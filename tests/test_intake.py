@@ -25,9 +25,10 @@ READY = (ROOT / "claims" / "alasfour-2024.yaml").read_bytes()
 BASE_RECORD = yaml.safe_load((ROOT / "attempts" / "amjad-2025-01.yaml").read_text())
 for key in ("verifications", "findings_review"):
     BASE_RECORD.pop(key, None)
-SCHEMAS = ROOT / "schemas"
+import use_protocol  # noqa: E402  (conftest.py puts tools/ on the path)
+SCHEMAS = use_protocol.PROTOCOL / "schemas"
 needs_schemas = pytest.mark.skipif(not (SCHEMAS / "attempt.schema.json").is_file(),
-                                   reason="the protocol is not laid over this checkout (tools/protocol.sh)")
+                                   reason="the protocol is neither laid over this checkout nor installed")
 
 
 def attestation(run=FORK, wf="attempt", sha="c" * 40, **over):

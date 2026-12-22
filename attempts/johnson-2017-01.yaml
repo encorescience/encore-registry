@@ -1,0 +1,1095 @@
+schema_version: 3
+id: johnson-2017-01
+datasets:
+- archive: crcns
+  id: pfc-5
+  version: unversioned
+  doi: 10.6080/K0ZC811B
+  relation: primary
+paper: doi:10.1016/j.cub.2017.05.046
+date: '2026-11-09'
+entry: johnson-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-14
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/catalystneuro/encore/actions/runs/42682552461
+inputs:
+- what: FieldTrip's biosemi64 neighbour template (template/neighbours/biosemi64_neighb.mat), which the
+    paper's *_stat_group.m scripts load through ft_prepare_neighbours; and FieldTrip's ft_specest_mtmconvol.m,
+    ft_specest_mtmfft.m and ft_networkanalysis.m, read to reimplement them.
+  source: https://github.com/fieldtrip/fieldtrip at commit b3909bfecc5273652756ed2e41f84e9195f96186
+outcomes:
+- claim: cohort-and-trials
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:cohort-and-trials
+  measured:
+  - 14
+  - 20
+  - 187.3
+  - 94.4
+  - 93.0
+  notes: 14 patients and 20 controls. Over all trials kept in data_derived.mat (reading a), 187.3 trials
+    per subject, 94.4 +- 21.1 (55 to 119) in the lesioned and 93.0 +- 22.1 (51 to 120) in the intact hemifield
+    under hemifield coding A (the descriptor's); coding B gives 93.7 +- 21.5 and 93.6 +- 21.8 with the
+    same ranges. Correct trials only (reading b) give 172.4 per subject, outside 187 +- 18.7, and lesioned
+    87.1 +- 21.2 (36 to 112), intact 85.2 +- 21.7 (34 to 116), whose minima fall outside the widened ranges.
+    Reading a matches.
+  deviations:
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: demographics-matched
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:demographics-matched
+  measured:
+  - 46.4
+  - 44.1
+  notes: No test gives p < 0.05. Age t(32) = 0.35, p = 0.725 (paper t < 0.36, p > 0.72); education t(32)
+    = -1.38, p = 0.178 (paper t < 1.22, p > 0.23); variance F(13,19) = 0.76, one-tailed p = 0.685 for
+    age and 1.42, p = 0.237 for education (paper F < 1.31, p > 0.31). Patients 46.4 +- 16.4 years, controls
+    44.1 +- 18.8. The education statistics do not match the paper's bounds, though they lead to the same
+    conclusion. Ages and education are from the docs summary files of the data set.
+  deviations:
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: patient-factors-no-effect
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:patient-factors-no-effect
+  notes: In the repeated-measures ANCOVA (14 patients, 11 between-subject terms as Table S2 lists them,
+    factors coded +-1, Type III, sphericity assumed) no term has p < 0.05; the smallest is gender, F(1,2)
+    = 7.96, p = 0.106, and the paper's bound is p > 0.14. Individual F values differ from Table S2 (age
+    7.27 against 4.38, gender 7.96 against 5.33, IQ 6.40 against 2.56). Coding the lesioned hemifield
+    as in Table S1 or as left/right by lesion side (coding B) changes only the hemifield terms, none significant
+    under either.
+  deviations:
+  - The ANCOVA is computed as SPSS GLM does it (Type III, effect-coded factors, raw covariates), reimplemented
+    with least squares; the paper ran it in SPSS 20. Etiology is coded stroke against tumour resection,
+    as the claims file says (one degree of freedom in Table S2).
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: table-s1-patient-accuracy
+  outcome: partially_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:table-s1-patient-accuracy
+  measured: 20
+  notes: 20 of 28 values are within 0.02 of Table S1 when trial-table hemifield 1 is taken as the lesioned
+    one for every patient (the coding of the docs summary file, which holds Table S1's values), with all
+    trial-table trials (reading a) or with the trials kept after cleaning (reading b). The 8 misses are
+    the values of pfc10 to pfc13 (|differences| 0.028 to 0.098), four of the five patients recorded in
+    two blocks (the fifth, pfc03, matches); their two trial tables hold 120 rows each (240 in all, numbered 1 to 120 and 2 to 240; pfc11 1 to 120 and 121 to 240),
+    so the misses do not come from missing rows. pfc14, with one table, matches within 0.02. Taking the descriptor's coding of the trial tables (1
+    left, 2 right) with the paper's note that the lesioned hemifield is the right one for left-lesioned
+    patients gives 6 to 12 of 28. Measured values range from 0.65 to 0.98, as in the table.
+  deviations:
+  - pfc01 to pfc14 are matched to Table S1 rows 1 to 14; lesion hemisphere, size, age and gender of the
+    docs file agree row by row.
+  - The hemifield coding that matches Table S1 (hemifield 1 lesioned in every patient) contradicts the
+    paper's own note and the descriptor; it is shown with the other codings, and the outcome is the same
+    count (20) under both denominators of the criterion.
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: accuracy-patients-impaired
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:accuracy-patients-impaired
+  measured:
+  - 0.952
+  - 0.872
+  - 25.83
+  notes: Mean accuracy is 0.952 +- 0.031 in controls and 0.872 +- 0.099 in patients (subject accuracy
+    over all trials, or the mean of six cells; identical). In the group-only binomial logit model (reading
+    b; 204 cells weighted by trial counts, random intercept per subject) the group effect is F(1,202)
+    = 25.83, p = 8.5e-7, patients lower, which meets p < 7e-5; the fit converged (largest gradient 6.8e-6).
+    The linear reading (a) gives F(1,202) = 11.68, p = 7.6e-4, which alone would be partial. F is outside
+    16.77 +- 1.68 in both, and Cohen's d on subject accuracies is 1.18 (paper 1.47). The full model's
+    group effect is F(1,196) = 0.22, p = 0.64 (linear, predictors as raw codes; the paper's 4.70, p =
+    0.03) and F = 11.68, p = 0.001 with centred predictors.
+  deviations:
+  - The Results call the model logit, the Methods linear; the criterion names both readings and asks for
+    the bound under one of them. The binomial logit reading meets it and the linear one does not; both
+    are shown.
+  - Linear model fitted with statsmodels MixedLM (REML); binomial model by maximum likelihood with 30-point
+    Gauss-Hermite quadrature (BFGS, polished by Nelder-Mead); F = (beta/se)^2 with the residual degrees
+    of freedom, as fitglme reports.
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: patients-above-chance
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:patients-above-chance
+  measured: 14.13
+  notes: On each patient's overall accuracy (reading a) t(13) = 14.13, one-tailed p = 1.4e-9, above 13.89.
+    Per hemifield (reading b) t = 13.63 and 13.76, and per hemifield and condition (reading c) t = 6.28
+    to 29.63, below 13.89 in four of six tests, so the claim holds under reading a only. Every test is
+    far above chance (largest p = 1.4e-5).
+  deviations:
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: accuracy-no-hemifield-condition-effect
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:accuracy-no-hemifield-condition-effect
+  notes: 'On the paper''s test with the data''s codes (hemifield 1/2, condition 1 to 3), as the criterion
+    names it, every p > 0.05 under both model readings: linear hemifield p = 0.915, condition F(1,200)
+    = 0.27, p = 0.602, interaction p = 0.715; binomial logit hemifield F = 0.11, p = 0.743, condition F
+    = 2.32, p = 0.129, interaction F = 0.62, p = 0.432 (Table S3 0.46, 1.74, 0.39). With hemifield 0/1
+    the linear model passes (condition p = 0.094) and the binomial model does not (condition F = 20.71,
+    p < 0.001). With condition as a factor (hemifield 0/1) the spatial condition differs from identity
+    (F(1,198) = 12.64, p < 0.001). With centred predictors, which test main effects, condition differs:
+    linear F(1,200) = 7.55, p = 0.007; binomial logit F = 50.46, p < 0.001; hemifield (p = 0.540 linear,
+    0.252 binomial) and the interaction (p = 0.715, 0.427) do not. Subject mean accuracy is 0.879, 0.956
+    and 0.922 in the identity, spatial and temporal conditions. Coding B: condition p = 0.022 (0/1) and
+    0.007 (centred); coding S1: 0.004 and 0.006. Full model, linear: condition p = 0.038 (0/1) and 0.183
+    (1/2). Changed from not_reproduced after the third verification round.'
+  deviations:
+  - Assumption, codes. fitglme is given the data's raw codes (hemifield 1/2 as data_derived.mat stores
+    it, condition 1 to 3), as the criterion's test has numeric predictors and condition with one degree
+    of freedom, but the paper does not say which codes it passed. A test on raw codes depends on them;
+    these are adopted because they are the data's own and their binomial F values are the closest to
+    Table S3. With hemifield 0/1 the binomial reading fails (condition p < 0.001); centred predictors,
+    condition as a factor and codings B and S1 are shown and also find a condition effect.
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+  assumed: true
+- claim: erp-lesioned-maintenance
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:erp-lesioned-maintenance
+  notes: Under coding A two group clusters pass p < 0.05 after 400 ms. One covers F5, F7, FT7, FC5, C3,
+    C5, T7 (with AF7, FC3, C1, P1, Pz, CPz, Cz, CP2) at 820 to 887 ms, p = 0.006; in it the patients'
+    mean ERP is +0.52 and the controls' -0.33, opposite signs. The other covers TP8, P4, P6, P8, P10,
+    PO8 at 754 to 863 ms, p = 0.014, controls 1.23 against patients -0.09 (patients attenuated). Both
+    match the paper's channels; on the Methods' clock they lie about 350 to 490 ms into maintenance, but
+    that clock could not be confirmed from the data (clock check), and the outcome rests on it as an assumption. Under coding B the anterior cluster
+    has p = 0.070 and under coding S1 the smallest p is 0.808.
+  deviations:
+  - The ERP is filtered on the trial average (the filter is linear), with mirror padding to 7.5 s and
+    FieldTrip's default FIR order; baseline is the mean over time of the correct-trial pretrial ERP pooled
+    over both hemifields, as erp_compute.m computes it (lines 57 to 92).
+  - Assumption, hemifield coding. The descriptor's coding (derived hemifield 2 lesioned in every subject,
+    coding A) is adopted, as it reproduces the paper's trial counts to the trial (claim cohort-and-trials);
+    codings B (left/right) and S1 (the docs summary file's) are shown and give different outcomes.
+  - 'Assumption, segment clock. Time 0 of the encoding-maintenance segment is taken as the first stimulus
+    onset, as the Methods define it (STAR Methods, Spatial Transformation, "1,500-ms encoding-maintenance
+    interval extending from the onset of the first stimulus"), and the criterion''s "after 400 ms" is read
+    on that clock. The data could not confirm it and argue against it: the stimulus hemifield is not decodable
+    from either segment (nor the previous or next trial''s), and the posterior ERP departs from zero only
+    at 656 ms (peak 684 ms), so the posterior cluster (754 to 863 ms) begins about 100 ms after the first
+    posterior response the data show. If the segment started about 550 ms before the stimulus, both clusters
+    would lie in encoding and the claim would not hold as the criterion states it. The Methods'' clock
+    is adopted as the only documented one.'
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+  assumed: true
+- claim: erp-processing-interaction
+  outcome: not_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:erp-processing-interaction
+  notes: No group by hemisphere cluster passes p < 0.05 at active processing (smallest p = 0.294 under
+    coding A, 0.500 under coding B, 0.126 under coding S1, 0.272 with the trial selection of erp_compute.m).
+    The patients' index over FP1-AF3-AF7-F5-F7-FC5-FT7 at 50 to 150 ms is higher than the controls' (0.38
+    against 0.05), the direction the paper reports. No group main effect under coding A (smallest p =
+    0.636) or B (0.156); coding S1 gives one (p = 0.048, right anterior channels, 441 to 531 ms) and the
+    code's selection another (p = 0.036, right posterior channels, 55 to 141 ms).
+  deviations:
+  - The processing segment is matched to trials by trial number; data_derived.mat stores it in another
+    order than the other segments, and erp_compute.m applies the encoding segment's indices to it. The
+    code's selection is shown as a variant.
+  - 'Segment clock. Time 0 of the encoding-maintenance segment is taken as the first stimulus onset and
+    of the processing segment as the test prompt offset, as the Methods define them (STAR Methods, Spatial
+    Transformation, "1,500-ms encoding-maintenance interval extending from the onset of the first stimulus").
+    The data could not confirm it: the stimulus hemifield is not decodable from either segment and the
+    posterior ERP departs from zero only at 656 ms.'
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: erp-intact-none
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:erp-intact-none
+  notes: 'For the intact hemifield no cluster has p < 0.05 under coding A: encoding-maintenance main effect
+    smallest p = 0.554, processing main effect 0.126, processing group by hemisphere 0.188; 0.518, 0.180
+    and 0.706 under coding B. The paper gives pcluster > 0.33; two tests here fall below 0.33. Under coding
+    S1, which swaps the patients'' hemifields, the processing group by hemisphere test has a cluster over
+    Fp1-AF7-AF3-F3-F5-F7-FT7-FC5 at 105 to 160 ms, p = 0.022. The hemifield split rests on the trial labels
+    lining up with the stimuli, which the clock check could not show (the hemifield is not decodable from
+    the task segments).'
+  deviations:
+  - Assumption, hemifield coding. The descriptor's coding (derived hemifield 2 lesioned in every subject,
+    coding A) is adopted, as it reproduces the paper's trial counts to the trial (claim cohort-and-trials);
+    codings B (left/right) and S1 (the docs summary file's) are shown and give different outcomes.
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+  assumed: true
+- claim: baseline-spectral-interaction
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:baseline-spectral-interaction
+  notes: One group by hemisphere cluster passes, p = 0.004 (the paper's value), over AF3, F3, F5 and FC3
+    from 3 to 19 Hz, with the patients' lesioned-minus-intact power above the controls' (index at AF3-F3-F5,
+    6 to 18 Hz, 2.48 against -0.30). The cluster extends below the paper's 6 Hz, down to 3 Hz.
+  deviations:
+  - All trials, 1 to 40 Hz (fft_compute.m uses 2 to 40 Hz; the claims file says 1 to 40).
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: baseline-no-group-effect
+  outcome: partially_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:baseline-no-group-effect
+  notes: No cluster of the group main effect passes (smallest p = 0.066, controls above patients at 13
+    to 40 Hz over 23 mostly anterior channels). 476 of 2560 channel-frequency points have uncorrected
+    p < 0.05, where the paper says uncorrected p > 0.05; the criterion marks the claim as only partly
+    holding when any point passes. Posterior lesioned-side alpha power is 17.4 in controls and 11.5 in
+    patients.
+  deviations:
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: power-anterior-theta-controls
+  outcome: blocked
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:power-anterior-theta-controls
+  notes: The analysis ran, but no window reading gives a valid 2 to 7 Hz Z on the deposited segments,
+    which have no buffers. FieldTrip's rule leaves no baseline below 7 Hz; its controls' maximum over
+    processing is 0.81 to 1.36. Windows running into the zero padding give a maximum of 3.74 at 0.53 s
+    of processing (3.81 and 3.69 per hemifield; 5.32 with r = all correct trials), which would meet the
+    criterion, but on stationary noise the same procedure gives a mean Z of 2.55 in the middle of a 1500
+    ms segment (standard error 0.17) and about -3.2 at its edges; on these recordings the padded Z exceeds
+    the matched Z by 1.75 at 0.5 to 1.0 s of encoding-maintenance and by 0.22 and 0.32 in processing.
+    The matched reading (500 ms pieces padded as the baseline is, this attempt's construction; 0.50 on
+    noise, standard error 0.27) gives a pooled maximum of 3.14 at 0.09 s of processing, below 3.29, 2.79
+    for hemifield 1, and 3.49 for hemifield 2 with its maximum in encoding. A test of the claim needs
+    the 1000 ms buffers the Methods name (STAR Methods, Preprocessing, "epoched the continuous data into
+    trials with 1000-ms buffers").
+  deviations:
+  - Window edges. FieldTrip's mtmconvol returns NaN wherever a 3/f window leaves the segment (ft_specest_mtmconvol.m
+    lines 305 to 317 at the pinned commit), so below 7 Hz no baseline value exists. The padded and matched
+    readings are shown with the bias of each measured on noise.
+  - The bootstrap of zbaseline.m (1000 draws of r baseline values) is replaced by its expectation, mean
+    and sd / sqrt(r) * sqrt((N - r) / (N - 1)).
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+  blocked_by: other
+- claim: power-posterior-alphabeta
+  outcome: not_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:power-posterior-alphabeta
+  notes: Over P1-P3-P5-P7-P9-PO3-PO7-O1 the 9 to 24 Hz Z is below -1.96 at no more than 4% of maintenance
+    time points with padded windows and at most 20% under FieldTrip's rule (r = all trials), in either
+    group; the maximum over maintenance is 0.21 to 1.75. In processing the group mean is below -3.29 at
+    0 to 28% of time points with r = trials of the hemifield and up to 54% with r = all trials. Read as
+    most subjects (O7 b), a majority is below -1.96 at no more than 24% of maintenance points and below
+    -3.29 at no more than 54% of processing points. The 12 to 35 Hz Z is above zero at 0 to 0.4 s in both
+    groups (0.38 to 1.10), and 8 to 12 Hz is slightly negative there (-0.42 controls, -0.51 patients).
+  deviations:
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: power-lowtheta-interaction
+  outcome: partially_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:power-lowtheta-interaction
+  notes: 'On the 3 to 4 Hz mean (O2 reading b), the lesioned hemifield gives a group by hemisphere cluster
+    over AF7, F5, F7, FT7 and FC5 at 12 to 352 ms of processing, p = 0.040 (the paper''s 0.04), with the
+    patients'' index below the controls'' (-1.79 against 0.27 over the segment); the intact hemifield''s
+    cluster over F5-F7-FT7-FC5 at 461 to 578 ms has p = 0.134 (paper 0.036), though its index differs
+    as much (-1.91 against 0.29). On channels by frequency by time (reading a, as tfr_stat_group_hem.m
+    runs it) neither hemifield is significant (p = 0.508 and 0.834; 0.502 and 0.826 on 2 to 40 Hz, the
+    code''s frequencies), though the leading cluster lies at 3 to 5 Hz in the same five channels. Variants,
+    reading b: coding B p = 0.040 and 0.114; coding S1 (patients'' hemifields swapped) 0.174 and 0.022;
+    the matched window reading 0.044 (first processing piece, lesioned hemifield) and at least 0.212 otherwise;
+    the processing-trial selection of tfr_compute.m 0.056 and 1.000. Under FieldTrip''s window rule there
+    is no value at 3 to 4 Hz. The hemifield split and the processing window rest on the trial labels and
+    the segment clock, which the clock check could not confirm.'
+  deviations:
+  - Assumption, window edges. The padded windows are adopted; the padding bias is the same in both homologs,
+    so it largely cancels in the hemisphere index, and the matched reading, which removes it, gives the
+    same pattern (one hemifield).
+  - Assumption, O2. The readings differ (reading a not significant in either hemifield). Reading b is
+    adopted, as Figure 2 reports the test on low-theta (3-4 Hz) asymmetry and the paper's tfr_stat_group.m
+    restricts frequencies when asked; reading a is shown, on 1 to 40 Hz (claims file) and 2 to 40 Hz (tfr_compute.m).
+  - Assumption, hemifield coding. The descriptor's coding (derived hemifield 2 lesioned in every subject,
+    coding A) is adopted, as it reproduces the paper's trial counts to the trial (claim cohort-and-trials);
+    codings B (left/right) and S1 (the docs summary file's) are shown and give different outcomes.
+  - 'Segment clock. Time 0 of the processing segment is taken as the test prompt offset, as the Methods
+    define it; the data could not confirm it (clock check), nor that the hemifield labels line up with
+    the stimuli. Every coding gives the same outcome.'
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+  assumed: true
+- claim: power-no-group-main-effect
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:power-no-group-main-effect
+  notes: No group main effect cluster passes on channels by frequency by time in either segment, hemifield
+    or window reading (smallest p = 0.388), nor with the processing-trial selection of tfr_compute.m (smallest
+    p = 0.632; 0.154 on band means). On band means (O2 reading b) the smallest p is 0.062 (3 to 4 Hz,
+    encoding-maintenance, lesioned hemifield). Controls minus patients is +1.18 to +1.31 Z in anterior
+    3 to 4 Hz during encoding-maintenance and -0.06 to +0.01 in processing; in posterior 9 to 24 Hz -0.43
+    to +0.14.
+  deviations:
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: psi-deltatheta-bottomup-encoding
+  outcome: not_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:psi-deltatheta-bottomup-encoding
+  notes: 'No reading gives the PFC (AF7-F5-F7-FC5-FT7, which is also the power-lowtheta cluster) to parieto-occipital
+    delta-theta Z at -9 or below within 100 ms of 400 ms in both groups. Nolte''s PSI: group means at
+    300 to 500 ms between -0.21 and 0.12 (codings A and B), and no subject reaches -1.96 there; with 6
+    bins its |Z| reached at most 2.87 on the surrogate and 2.69 on the data. Trialwise: minima 1.21 to
+    8.63, positive. Literal code: controls 7.63 and 12.27, patients -6.08 to -7.83. At most 57% of subjects
+    in a group reach -9 at some point there (literal, patients).'
+  deviations:
+  - Assumption, PSI. Nolte's PSI of the trial-averaged coherency (the method the Methods cite, Nolte et
+    al. 2008) is adopted for every Z threshold, as it is the only reading whose Z is close to calibrated
+    (sd 1.22 to 1.39 on white noise and on shuffled-trial surrogates, 1.26 and 1.46 on the data), though
+    9 to 19% of pairs pass |Z| > 1.96 against 5%, so its threshold is liberal. The structure of
+    psianalysis.m (0.61; the 0.60 version computes only the first time point and cannot give time courses)
+    is run with the conjugate (trialwise) and as written (literal); their Z has an sd of 33 to 104 under
+    those nulls and 36 to 106 on the data, and the literal Z's sign does not follow which channel leads. Both are shown.
+  - Window edges. Under FieldTrip's rule no delta-theta PSI exists in any segment (the 2 Hz window is
+    1.5 s), so the padded windows are used; for alpha-beta the fit reading is shown where values exist.
+  - 'Segment clock. Time 0 of the encoding-maintenance segment is taken as the first stimulus onset and
+    of the processing segment as the test prompt offset, as the Methods define them (STAR Methods, Spatial
+    Transformation, "1,500-ms encoding-maintenance interval extending from the onset of the first stimulus").
+    The data could not confirm it: the stimulus hemifield is not decodable from either segment and the
+    posterior ERP departs from zero only at 656 ms.'
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: psi-deltatheta-pfc-lead-controls
+  outcome: not_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:psi-deltatheta-pfc-lead-controls
+  notes: 'Nolte''s PSI: the controls'' Z is -0.06 to 0.04 at most in maintenance and 0.02 at most in early
+    processing, never above 1.96; the patients'' at most 0.40. Trialwise: the controls'' Z exceeds 1.96
+    in maintenance (maximum 19.2 and 15.0) but in early processing reaches only 4.27 and 0.17, and the
+    patients reach 10.5 to 14.4. The literal code gives controls 21.0 and 22.3 in early processing but
+    larger values at the segment edges (227), and patients up to 187. No reading has the controls'' maximum
+    in early processing with patients below 1.96.'
+  deviations:
+  - Assumption, PSI. Nolte's PSI of the trial-averaged coherency (the method the Methods cite, Nolte et
+    al. 2008) is adopted for every Z threshold, as it is the only reading whose Z is close to calibrated
+    (sd 1.22 to 1.39 on white noise and on shuffled-trial surrogates, 1.26 and 1.46 on the data), though
+    9 to 19% of pairs pass |Z| > 1.96 against 5%, so its threshold is liberal. The structure of
+    psianalysis.m (0.61; the 0.60 version computes only the first time point and cannot give time courses)
+    is run with the conjugate (trialwise) and as written (literal); their Z has an sd of 33 to 104 under
+    those nulls and 36 to 106 on the data, and the literal Z's sign does not follow which channel leads. Both are shown.
+  - Window edges. Under FieldTrip's rule no delta-theta PSI exists in any segment (the 2 Hz window is
+    1.5 s), so the padded windows are used; for alpha-beta the fit reading is shown where values exist.
+  - 'Segment clock. Time 0 of the encoding-maintenance segment is taken as the first stimulus onset and
+    of the processing segment as the test prompt offset, as the Methods define them (STAR Methods, Spatial
+    Transformation, "1,500-ms encoding-maintenance interval extending from the onset of the first stimulus").
+    The data could not confirm it: the stimulus hemifield is not decodable from either segment and the
+    posterior ERP departs from zero only at 656 ms.'
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: psi-deltatheta-group-clusters
+  outcome: not_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:psi-deltatheta-group-clusters
+  notes: 'Clustering per pair (reading a) or over neighbouring pairs (reading b) finds no cluster in any
+    segment, hemifield, coding (A, B) or PSI reading (Nolte, trialwise); smallest p = 0.104. The per-seed
+    test of psi_stat_group.m (each seed channel its own test, no correction across seeds) finds clusters
+    in 19 of 20 tests, but with the group labels shuffled it finds 2.3 per test on average and at least
+    one in 18 of 20 tests. Its clusters do not give the paper''s pattern either: with Nolte''s PSI (coding
+    A) they cover 3 of the 7 processing points of the lesioned window (300 to 500 ms of 100 to 700 ms)
+    and 3 of 6 of the intact window (0 to 500 ms), with both signs; trialwise 2 of 7 and 2 of 6; literal
+    4 of 7 and 2 of 6.'
+  deviations:
+  - Assumption, PSI. Nolte's PSI of the trial-averaged coherency (the method the Methods cite, Nolte et
+    al. 2008) is adopted for every Z threshold, as it is the only reading whose Z is close to calibrated
+    (sd 1.22 to 1.39 on white noise and on shuffled-trial surrogates, 1.26 and 1.46 on the data), though
+    9 to 19% of pairs pass |Z| > 1.96 against 5%, so its threshold is liberal. The structure of
+    psianalysis.m (0.61; the 0.60 version computes only the first time point and cannot give time courses)
+    is run with the conjugate (trialwise) and as written (literal); their Z has an sd of 33 to 104 under
+    those nulls and 36 to 106 on the data, and the literal Z's sign does not follow which channel leads. Both are shown.
+  - Window edges. Under FieldTrip's rule no delta-theta PSI exists in any segment (the 2 Hz window is
+    1.5 s), so the padded windows are used; for alpha-beta the fit reading is shown where values exist.
+  - Clustering. Readings a and b of the claims file and the per-seed test of psi_stat_group.m are all
+    run; none meets the criterion. The per-seed test's false-positive rate is measured with shuffled group
+    labels.
+  - 'Segment clock. Time 0 of the encoding-maintenance segment is taken as the first stimulus onset and
+    of the processing segment as the test prompt offset, as the Methods define them (STAR Methods, Spatial
+    Transformation, "1,500-ms encoding-maintenance interval extending from the onset of the first stimulus").
+    The data could not confirm it: the stimulus hemifield is not decodable from either segment and the
+    posterior ERP departs from zero only at 656 ms.'
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: psi-network-degree
+  outcome: not_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:psi-network-degree
+  notes: 'Nolte''s PSI, which counts 12% of baseline connections as true (|Z| > 1.96): no degree reading
+    gives a cluster with p < 0.05 in either hemifield or coding (smallest p = 0.084, coding B). The trialwise
+    and literal readings count 93 and 97% of baseline connections as true. With them the closest are the
+    sum of |Z| in either direction (reading c, trialwise) at 0 to 100 ms in FC6, C6, T8, CP6, P6, P8,
+    P10, PO8, p = 0.046, lesioned hemifield only; the code''s degree count (trialwise) at 800 ms, p =
+    0.022; and the literal out-degree count at 0 to 100 ms, p = 0.006, with patients above controls. No
+    reading has p <= 0.01 with patients below controls early in processing in both hemifields.'
+  deviations:
+  - Assumption, PSI. Nolte's PSI of the trial-averaged coherency (the method the Methods cite, Nolte et
+    al. 2008) is adopted for every Z threshold, as it is the only reading whose Z is close to calibrated
+    (sd 1.22 to 1.39 on white noise and on shuffled-trial surrogates, 1.26 and 1.46 on the data), though
+    9 to 19% of pairs pass |Z| > 1.96 against 5%, so its threshold is liberal. The structure of
+    psianalysis.m (0.61; the 0.60 version computes only the first time point and cannot give time courses)
+    is run with the conjugate (trialwise) and as written (literal); their Z has an sd of 33 to 104 under
+    those nulls and 36 to 106 on the data, and the literal Z's sign does not follow which channel leads. Both are shown.
+  - Window edges. Under FieldTrip's rule no delta-theta PSI exists in any segment (the 2 Hz window is
+    1.5 s), so the padded windows are used; for alpha-beta the fit reading is shown where values exist.
+  - Degree. The code's ft_networkanalysis 'degrees' on Z > 1.96 (in-degree plus out-degree) is run with
+    the claims file's three readings.
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+- claim: psi-alphabeta-bottomup
+  outcome: not_reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:psi-alphabeta-bottomup
+  notes: 'Nolte''s PSI: the alpha-beta Z from PFC to parieto-occipital channels never passes -1.96 in
+    either group, hemifield or coding (group means -0.53 to 0.46). Trialwise: the controls'' Z is mostly
+    positive (median 3.70 and 3.78; below -1.96 at 11 to 25% of time points). The literal code of psianalysis.m
+    meets the criterion in both groups, hemifields and codings, Z below -1.96 at 94% of encoding-maintenance
+    and 100% of processing points (median about -23), but its Z has an sd of 77 to 87 under the nulls
+    and its sign does not follow which channel leads (on a simulated lead of A over B, Z(A, B) = +24.69
+    for alpha-beta and -2.09 for delta-theta), so it does not measure the direction the claim states.'
+  deviations:
+  - Assumption, PSI. Nolte's PSI of the trial-averaged coherency (the method the Methods cite, Nolte et
+    al. 2008) is adopted for every Z threshold, as it is the only reading whose Z is close to calibrated
+    (sd 1.22 to 1.39 on white noise and on shuffled-trial surrogates, 1.26 and 1.46 on the data), though
+    9 to 19% of pairs pass |Z| > 1.96 against 5%, so its threshold is liberal. The structure of
+    psianalysis.m (0.61; the 0.60 version computes only the first time point and cannot give time courses)
+    is run with the conjugate (trialwise) and as written (literal); their Z has an sd of 33 to 104 under
+    those nulls and 36 to 106 on the data, and the literal Z's sign does not follow which channel leads. Both are shown.
+  - Window edges. The padded windows are used; the fit reading is shown where values exist.
+  - 'Segment clock. Time 0 of the encoding-maintenance segment is taken as the first stimulus onset and
+    of the processing segment as the test prompt offset, as the Methods define them (STAR Methods, Spatial
+    Transformation, "1,500-ms encoding-maintenance interval extending from the onset of the first stimulus").
+    The data could not confirm it: the stimulus hemifield is not decodable from either segment and the
+    posterior ERP departs from zero only at 656 ms.'
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+  assumed: true
+- claim: psi-alphabeta-no-group-effect
+  outcome: reproduced
+  notebook: reproduce_johnson_2017.ipynb
+  output: claim:psi-alphabeta-no-group-effect
+  notes: Clustering per pair or over neighbouring pairs (the claims file's readings a and b) finds no
+    alpha-beta cluster with p < 0.05 in any of 32 tests (both segments and hemifields, codings A and B,
+    Nolte's and the trialwise PSI; smallest p = 0.346). The per-seed test of psi_stat_group.m finds clusters
+    in 16 of its 20 tests, but with the group labels shuffled it finds 3.5 per test on average and at
+    least one in 20 of 20 tests, so its clusters do not show a group effect. Readings a and b also find
+    nothing for delta-theta, so their power to detect an effect is low. Controls minus patients in the
+    PFC to parieto-occipital Z is -0.22 to -0.04 with Nolte's PSI and +3.3 to +6.9 with the trialwise
+    PSI.
+  deviations:
+  - Assumption, PSI. Nolte's PSI of the trial-averaged coherency (the method the Methods cite, Nolte et
+    al. 2008) is adopted for every Z threshold, as it is the only reading whose Z is close to calibrated
+    (sd 1.22 to 1.39 on white noise and on shuffled-trial surrogates, 1.26 and 1.46 on the data), though
+    9 to 19% of pairs pass |Z| > 1.96 against 5%, so its threshold is liberal. The structure of
+    psianalysis.m (0.61; the 0.60 version computes only the first time point and cannot give time courses)
+    is run with the conjugate (trialwise) and as written (literal); their Z has an sd of 33 to 104 under
+    those nulls and 36 to 106 on the data, and the literal Z's sign does not follow which channel leads. Both are shown.
+  - Assumption, clustering. The claims file's readings a and b decide the outcome; the per-seed test of
+    psi_stat_group.m, which the claims file allows the author to follow, is shown, with its false-positive
+    rate measured on shuffled group labels (a significant cluster in 20 of 20 tests).
+  - The analysis runs in Python, not MATLAB and FieldTrip (release 20151205); mtmconvol, mtmfft, the FIR
+    low-pass, the cluster test (maxsum, minnbchan 2, correcttail prob) and the models are reimplemented
+    from FieldTrip's code at commit b3909bfecc5273652756ed2e41f84e9195f96186 and the paper's scripts.
+  assumed: true
+findings:
+- kind: format_error
+  statement: In data_derived.mat the proc (active processing) segment holds the same trials as the pretrial
+    and encmain segments but in another order, in all 34 subjects; its trialinfo is reordered with it.
+    Nothing in the descriptor says so.
+- kind: code_mismatch
+  statement: erp_compute.m and tfr_compute.m select the processing segment's correct trials and hemifields
+    with indices taken from encmain.trialinfo, so, given the reordering, they average processing trials
+    of the wrong accuracy and hemifield. With the code's selection the processing ERP gives a group main
+    effect (p = 0.036) that the matched trials do not (p = 0.636).
+- kind: code_mismatch
+  statement: 'psianalysis.m computes the cross-spectrum as the product of the two channels'' Fourier coefficients
+    without a complex conjugate (in both deposited versions). Its normalised cross-spectrum then equals
+    plus or minus exp(2i phase of channel B), independent of channel A except for its sign, which is not
+    the phase slope index of Nolte et al. (2008) that the Methods cite. It also Z scores a mean of per-trial
+    phase slopes on a null built from the trial-averaged coherency: run as written (or with the conjugate),
+    its Z has an sd of 33 to 104 on white noise and on trial-shuffled surrogates of these data (36 to 106
+    on the data), with 79
+    to 94% of pairs beyond 1.96, and on a simulated lead its sign does not follow which channel leads.
+    This literal code reproduces the paper''s alpha-beta PSI pattern (Z about -23 throughout in both groups).'
+- kind: methods_unavailable
+  statement: Question for the authors. The deposited segments are 500, 1500 and 900 ms long with no buffers,
+    so FieldTrip's mtmconvol with 3/f windows (tfr_compute.m, psi_compute.m) returns no value where a
+    window leaves the segment, no baseline power below 7 Hz, no 3 to 4 Hz power at all in processing,
+    and no delta-theta PSI in any segment. Were the analyses run on longer segments (the Methods mention
+    1000 ms buffers at epoching), or were windows allowed to run into the zero padding? This attempt assumed
+    the latter.
+- kind: metadata_error
+  statement: The descriptor says trialinfo column 3 of data_derived.mat is 1 intact and 2 lesioned visual
+    hemifield, but it equals the trial table's column C (1 left, 2 right) in every trial of every subject,
+    for left- and right-lesioned patients alike. The docs summary file (whose patient values are Table
+    S1's) gives the patients' lesioned-hemifield accuracy as that of trial-table hemifield 1 in 9 of 14
+    patients (pfc01 to pfc09, left- and right-lesioned; pfc03's two hemifields have nearly equal accuracy), which contradicts the paper's note that the lesioned
+    hemifield is the right one for left-lesioned patients. Early visual lateralisation (N1, 150 to 220
+    ms) is positive in 6 of 7 left-lesioned and 2 of 7 right-lesioned patients, which hints that the column
+    is left/right. The ERP and baseline results reproduce under the descriptor's coding and not under
+    the left/right one.
+- kind: metadata_insufficient
+  statement: Which 10 controls were swapped across the midline is not recorded; in the docs summary file
+    10 controls have their 'lesion' accuracy equal to hemifield 1 and 10 to hemifield 2 (with ties), which
+    may encode it, but no file says so.
+- kind: metadata_insufficient
+  statement: Six subjects (ctrl08, pfc03, pfc10 to pfc13) were recorded in two blocks with two trial tables
+    whose trial numbers overlap (for example pfc03 numbers 21 to 120 in one and 2 to 240 in the other;
+    ctrl08's first table has 123 rows numbered 1 to 240). Derived trials can be linked to a table
+    row only by trial number together with response time (6369 of 6369 linked this way). For 4 of these
+    patients (pfc10 to pfc13) the docs summary and Table S1 accuracies do not match the two tables (differences up to 0.098).
+- kind: format_error
+  statement: 'The channel order of data_derived.mat differs between subjects: in 13 subjects an interpolated
+    channel is moved to the end of the label list. Analyses that index channels by position, across subjects,
+    mix channels; the deposited scripts select channels by label for the hemisphere index but grand-average
+    the other data by position.'
+- kind: metadata_error
+  statement: The pretrial segment's fsample field reads 255.64 Hz in 33 subjects (256 in pfc11), though
+    its time axis (129 samples over 0 to 0.5 s) and the other segments are at 256 Hz. The descriptor's
+    summary gives 6 male patients; the docs summary file and the paper give 5.
+- kind: other
+  statement: The per-seed PSI cluster test of psi_stat_group.m tests each of the 64 seed channels at a
+    cluster level of 0.05 with no correction across seeds. With the group labels shuffled it finds at
+    least one significant cluster in 38 of 40 tests (2.3 and 3.5 per test on average for delta-theta and
+    alpha-beta); on the real labels it finds alpha-beta clusters in 16 of 20 tests, though the paper reports
+    none.
+- kind: other
+  statement: Whether the segments share the clock of the trial tables could not be established from the
+    data. The trial tables' epoch starts are fixed offsets (t_enc - t_pre = 1900 ms, t_proc - t_enc =
+    1400 ms plus the jitter, in every trial with times). But the stimulus hemifield cannot be decoded
+    from single trials of the encoding-maintenance or processing segments (mean AUC 0.486 to 0.534 over
+    34 subjects, no 100 ms window significant after correction), the patients' lateralised posterior ERP
+    never passes its threshold (largest |t| 2.60 against 4.14), and the posterior ERP departs from zero
+    only at 656 ms, with no response to the stimuli at 0 and 200 ms. The hemifield of the previous or next trial
+    is not decoded either (mean AUC 0.485 to 0.520), so the labels are not shifted by one trial. In the
+    pretrial segment, before the start screen, the hemifield is decoded slightly above chance (mean AUC
+    0.534 to 0.554), though hemifields are not blocked across trials. Either the time axis or the labels
+    may not line up with the stimuli.
+- kind: code_mismatch
+  statement: 'psianalysis_ver_0_60.m, the PSI code deposited at publication, has no loop over time: cs
+    = squeeze(csd(r,:,:,:)) indexes a five-dimensional array with four subscripts, so cs(:,:,fi) for fi
+    = 1:nfidx takes every frequency at the first time point only, and psi_compute_ver_0_60.m calls it
+    as psianalysis(pretrial,1) though it takes one argument. It cannot produce the PSI time courses of
+    Figures 3 and 4; the 0.61 update (May 2018) adds the loop.'
+- kind: other
+  statement: The paper's accuracy model (fitglme with numeric hemifield and condition codes and their interaction,
+    Table S3) tests each main effect where the other code is 0, not as a difference averaged over the other
+    factor. With centred predictors condition differs (linear F(1,200) = 7.55, p = 0.007; binomial logit
+    F = 50.46, p < 0.001); subject mean accuracy is 0.879, 0.956 and 0.922 in the identity, spatial and
+    temporal conditions, where the paper reports no difference between conditions.
+
+verifications:
+- date: '2026-11-09'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1: the first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper''s full text. The verifier read the archive listing
+    (S3 pfc-5/live/) and tested the helpers on synthetic data; it had no attempt record.'
+  results:
+  - claim: cohort-and-trials
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 11: 14 patients and 20 controls; under coding A with all kept trials, 187.3 trials per
+      subject, lesioned hemifield 94.4 +- 21.1 [55-119], intact 93.0 +- 22.1 [51-120]. This matches the
+      paper exactly.'
+    response: No change.
+  - claim: demographics-matched
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 13: age t = 0.35, p = 0.725; education t = -1.38, p = 0.178; variance F = 0.76 (p =
+      0.685) for age and 1.42 (p = 0.237) for education. No p < 0.05. Education misses the paper''s bounds
+      (|t| < 1.22, F < 1.31), but the criterion only asks for p >= 0.05.'
+    response: No change.
+  - claim: patient-factors-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 15: degrees of freedom match Table S2 (1,2 and 2,4). Smallest p is 0.106 (Gender) under
+      both codings.'
+    response: No change.
+  - claim: table-s1-patient-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 17: 20 of 28 values within 0.02 under coding S1, for both trial sources; misses are
+      pfc10-13 (all two-block subjects), pfc11 off by up to 0.098. Codings A and B give only 6-12 of 28.
+      It could not check why pfc10-14 do not match; trial-table row counts per block against 240 would
+      show it. Problem 12: Table S1 matches only under coding S1, the opposite of coding A used for the
+      trial counts and the EEG; the paper''s labels are inconsistent with each other.'
+    response: 'The data check now prints the rows of each trial table for the two-block subjects and pfc14:
+      120 rows in each table of pfc10 to pfc13 (240 in all), pfc14 one table of 183 rows, so the misses
+      do not come from missing rows. Added to the notes. Outcome unchanged.'
+  - claim: accuracy-patients-impaired
+    agrees: false
+    outcome: reproduced
+    reason: 'Cell 19: means 0.952 +- 0.031 and 0.872 +- 0.099 are within tolerance. The binomial group-only
+      model gives p = 8.5e-7, which passes. Its F of 25.8 is outside 16.77 +- 1.68, and the linear F of
+      11.7 (p = 7.6e-4) would only make it partial. Cohen''s d is 1.18 against the paper''s 1.47.'
+    response: 'Outcome changed from partially_reproduced to reproduced: the criterion asks for the bound
+      under one reading, and the binomial logit reading meets it. The assumption that adopted the linear
+      model is removed. The binomial fit, which reported no convergence, is now polished and its gradient
+      at the estimate printed (6.8e-6); the estimates are unchanged.'
+  - claim: patients-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21, reading (a): t(13) = 14.13, above 13.89. Readings (b) at 13.6-13.8 and (c) down
+      to 6.28 fail. Chance level 0.5 matches the paper.'
+    response: No change.
+  - claim: accuracy-no-hemifield-condition-effect
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 23: the linear model under coding A has all p > 0.05 (condition p = 0.094). It fails
+      under the binomial model (condition p < 0.001, the reading that reproduced the impairment), with
+      condition as a factor (p < 0.001), and under coding B (p = 0.022). Coding S1 was not run. Problem
+      7: hemifield is coded 0/1 and condition 1-3, with interactions, so condition is the simple effect
+      at hemifield = 0 and group in the full model is extrapolated to condition = 0; the notebook does
+      not state this parametrization.'
+    response: The parametrization is now stated and run three ways (hemifield 0/1, 1/2, and centred) in
+      the linear and binomial models. With centred predictors, which give the main effects the claim is
+      about, condition differs (linear p = 0.007, binomial p < 0.001); only the raw-coded linear models
+      and the binomial model with hemifield 1/2 give every p > 0.05. Outcome changed from reproduced to
+      not_reproduced, resting on the assumption of main effects with the binomial reading adopted for
+      the impairment claim; the criterion has no partial level for this claim of absence, so the verifier's
+      partially_reproduced is not taken, and the disagreement is recorded here. Codings B and S1 are now
+      shown; both give a condition effect (p = 0.022 and 0.004 with hemifield 0/1).
+  - claim: erp-lesioned-maintenance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27, coding A: a negative cluster (p = 0.006) holds F5-F7-FC5-FT7-C3-C5-T7 with opposite
+      signs (controls -0.33, patients 0.52). A positive cluster (p = 0.014) holds P6-P8-P10-PO8 with patients
+      lower. Both fall at 750-890 ms. Under coding B nothing passes (p = 0.070). This depends on the segment
+      clock (problem 1: no posterior evoked response between 0 and 400 ms, first significant point at
+      656 ms; if the segment starts about 550 ms before the stimulus, the clusters fall in encoding, not
+      maintenance).'
+    response: 'Added the clock checks the verifier asked for: the trial tables'' epoch columns (fixed
+      offsets, 1900 ms and 1400 ms plus the jitter), the patients'' lateralised posterior ERP by hemifield
+      (no point passes; largest |t| 2.60 against 4.14) and single-trial decoding of the hemifield (no
+      100 ms window significant in either task segment). The clock could not be established from the data;
+      this is stated in the notebook, the notes, a deviation and a finding. Coding S1 is now run (smallest
+      p 0.808). Outcome unchanged, resting on the hemifield coding and on the Methods'' definition of
+      the segments.'
+  - claim: erp-processing-interaction
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 29: the smallest interaction p is 0.27-0.50 across both codings and the code-index selection.
+      The index direction is right (patients 0.38, controls 0.05) but not significant.'
+    response: Coding S1 added (interaction p = 0.126). Outcome unchanged.
+  - claim: erp-intact-none
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 31: smallest cluster p is 0.126-0.706 in all six tests.'
+    response: 'Coding S1 added: its processing group by hemisphere test has a cluster with p = 0.022,
+      so the outcome now rests on coding A and is marked as assumed. Outcome unchanged.'
+  - claim: baseline-spectral-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: p = 0.004, patients'' index above controls'', over AF3, F3, F5 and FC3. The cluster
+      spans 3-19 Hz, wider than "about 6-18 Hz".'
+    response: No change.
+  - claim: baseline-no-group-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 35: no cluster passes (smallest p = 0.066). But 476 of 2,560 points have uncorrected
+      p < 0.05, and the criterion then calls the claim only partly holding.'
+    response: No change.
+  - claim: power-anterior-theta-controls
+    agrees: false
+    outcome: blocked
+    reason: 'Cell 39 meets the criterion only under the "pad" reading (group-mean peak Z 3.74, in processing).
+      Under FieldTrip''s "fit" rule the maximum is 0.81-1.36. A synthetic test shows "pad" alone gives
+      stationary noise a 2-7 Hz Z of 1-2.5, with the same edge-dip shape as the controls'' curve (problem
+      3). The deposited segments have no buffers, so a valid test is not possible. Problem 1: the notebook''s
+      own check finds no posterior evoked response between 0 and 400 ms and a first significant point
+      at 656 ms, which contradicts t = 0 being the first stimulus onset, yet the analysis uses that clock
+      for the "after 400 ms" ERP criterion, the PSI window at 400 ms and the power encoding window of
+      0-400 ms.'
+    response: 'Outcome changed from reproduced to blocked (other). The notebook now measures the padding
+      bias on noise (2.55 in the middle of a 1500 ms segment, standard error 0.17) and on these recordings
+      (pad exceeds a matched reading by 1.75 in mid encoding-maintenance), and runs a matched reading
+      (500 ms pieces padded as the baseline): pooled maximum 3.14, below 3.29. The matched reading is
+      this attempt''s construction and lies within 0.15 Z of the threshold, so it does not decide the
+      claim either.'
+  - claim: power-posterior-alphabeta
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 41: the fraction of maintenance with Z < -1.96 is at most 0.20, and the maximum maintenance
+      Z is positive, in every reading, group and hemifield. Problem 9: the "most subjects" reading (O7
+      b) is not computed; group means are near 0, so it would not change the outcome.'
+    response: 'Reading O7 b added: a majority of subjects is below -1.96 at no more than 24% of maintenance
+      points. Outcome unchanged.'
+  - claim: power-lowtheta-interaction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 43: the 3-4 Hz channel-by-time reading (O2 b) gives p = 0.040 in the lesioned hemifield
+      (AF7, F5, F7, FT7, FC5, correct sign) and p = 0.134 in the intact one. The paper code''s channel-by-frequency-by-time
+      reading (O2 a) gives p = 0.51 and 0.83. Coding B and the code''s processing-trial selection were
+      not run (problems 5 and 6). Problem 10: FREQS is 1-40 Hz while the deposited code uses 2-40 Hz.
+      Problem 6: coding A is well supported, as it reproduces the trial counts exactly, but the N1 check
+      suggests the derived code is raw left/right on swapped channels (positive in 11 of 20 controls,
+      6 of 7 left-lesioned and 2 of 7 right-lesioned patients); the coding could change power-lowtheta,
+      whose two hemifields disagree.'
+    response: Added codings B and S1, the processing-trial selection of tfr_compute.m, reading a on 2
+      to 40 Hz and the matched window reading. Every variant has at most one hemifield passing (coding
+      B 0.040 and 0.114; S1 0.174 and 0.022; matched 0.044 in one piece; code selection 0.056 and 1.000;
+      2 to 40 Hz 0.502 and 0.826). Outcome unchanged.
+  - claim: power-no-group-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: smallest p is 0.062 across 20 tests. The code-index processing selection was not
+      run for the processing power main effect (problem 5).'
+    response: Added the processing-trial selection of tfr_compute.m (smallest p 0.632, and 0.154 on band
+      means). Outcome unchanged.
+  - claim: psi-deltatheta-bottomup-encoding
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 50: group-mean Z at 300-500 ms is positive under "trialwise" (4.4-8.6), about 0 under
+      "nolte", and mixed in sign under "literal". Never <= -9 in both groups. Problem 2: on independent
+      white noise "trialwise" Z has SD 34-35 and "literal" SD 81-82, "nolte" 1.2-1.4, so the PSI thresholds
+      mean nothing under "trialwise" and "literal"; under "nolte" with 6 delta-theta bins Z <= -10 cannot
+      be reached at all. Problem 1: the notebook''s own check finds no posterior evoked response between
+      0 and 400 ms and a first significant point at 656 ms, which contradicts t = 0 being the first stimulus
+      onset, yet the analysis uses that clock for the "after 400 ms" ERP criterion, the PSI window at
+      400 ms and the power encoding window of 0-400 ms. Problem 8: the archive has psi_compute_ver_0_60.m
+      and psianalysis_ver_0_60.m, the version in use at publication (the 0.61 update is dated May 2018);
+      the notebook follows 0.61 and never reads 0.60.'
+    response: 'The calibration is now in the notebook (white noise, a simulated lead, and a trial-shuffled
+      surrogate of these recordings): only Nolte''s PSI has an sd near 1 (1.22 to 1.46), and it is adopted
+      for the PSI thresholds in place of the trialwise reading. Coding B added. The 0.60 scripts are read
+      and shown to compute only the first time point. Outcome unchanged.'
+  - claim: psi-deltatheta-pfc-lead-controls
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 52: controls peak in maintenance, not early processing (4.27 and 0.17 there). Patients''
+      maximum is 11-14 under "trialwise" and about 180 under "literal", not below 1.96. Problem 8: the
+      archive has psi_compute_ver_0_60.m and psianalysis_ver_0_60.m, the version in use at publication
+      (the 0.61 update is dated May 2018); the notebook follows 0.61 and never reads 0.60.'
+    response: Nolte's PSI adopted (problem 2); coding B added. Outcome unchanged.
+  - claim: psi-deltatheta-group-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 57: clustering readings (a) and (b) find no significant cluster anywhere. The code''s
+      per-seed reading (c) covers only 0-100 ms and isolated points in processing, not most of 100-700
+      or 0-500 ms. Problem 4: each of the 64 seeds is tested against its own maximum with no correction
+      across seeds, so about 3 false-positive clusters are expected per test. Problem 8: the archive has
+      psi_compute_ver_0_60.m and psianalysis_ver_0_60.m, the version in use at publication (the 0.61 update
+      is dated May 2018); the notebook follows 0.61 and never reads 0.60.'
+    response: Readings a, b and c now run with Nolte's and the trialwise PSI under codings A and B; the
+      per-seed test's false-positive rate is measured with shuffled group labels (2.3 clusters per test,
+      at least one in 18 of 20) and stated. PSI uses processing trials selected by their own trialinfo
+      (subtracterp.m), so no code-index variant applies (problem 5). Outcome unchanged.
+  - claim: psi-network-degree
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 59: no reading gives p <= 0.01 with patients lower early in processing in both hemifields.
+      The only p <= 0.01 (literal, out_count) has patients above controls. Problem 8: the archive has
+      psi_compute_ver_0_60.m and psianalysis_ver_0_60.m, the version in use at publication (the 0.61 update
+      is dated May 2018); the notebook follows 0.61 and never reads 0.60.'
+    response: Nolte's PSI added under codings A and B (no cluster with p < 0.05), with the fraction of
+      connections each reading counts as true (12, 93 and 97%). Outcome unchanged.
+  - claim: psi-alphabeta-bottomup
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 54: under "nolte" (the method the claims file names) group means are within +-0.5. "Trialwise"
+      gives a positive median for controls (3.7). Only "literal" meets the criterion (about -23 everywhere),
+      but problem 2 shows it is not a directional measure. Problem 8: the archive has psi_compute_ver_0_60.m
+      and psianalysis_ver_0_60.m, the version in use at publication (the 0.61 update is dated May 2018);
+      the notebook follows 0.61 and never reads 0.60.'
+    response: Nolte's PSI is now the adopted reading, with the calibration shown in the notebook; coding
+      B added. Outcome unchanged, marked as resting on the PSI reading.
+  - claim: psi-alphabeta-no-group-effect
+    agrees: false
+    outcome: reproduced
+    reason: 'Cell 61: under the claims file''s readings (a) and (b), no cluster in any segment or hemifield.
+      The code''s per-seed reading (c) has clusters with p = 0.002-0.046 in 7 of 8 tests, but it is uncorrected
+      across 64 seeds (problem 4). Readings (a) and (b) also find nothing for delta-theta, so their sensitivity
+      is low. Problem 8: the archive has psi_compute_ver_0_60.m and psianalysis_ver_0_60.m, the version
+      in use at publication (the 0.61 update is dated May 2018); the notebook follows 0.61 and never reads
+      0.60.'
+    response: Outcome changed from not_reproduced to reproduced, on readings a and b (32 tests, none significant),
+      marked as assumed. With shuffled group labels the per-seed test finds a significant cluster in 20
+      of 20 tests, so its clusters do not show a group effect. The low sensitivity of readings a and b
+      is stated in the notes.
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook of the first revision with its conclusions and summary,
+    the helper module, the claims file and the attempt record, with the paper''s full text and its round-1
+    report.'
+  results:
+  - claim: cohort-and-trials
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 13).
+    response: No change.
+  - claim: demographics-matched
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 16).
+    response: No change.
+  - claim: patient-factors-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 19).
+    response: No change.
+  - claim: table-s1-patient-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 22 and the record''s notes call the misses "the 4 patients recorded in two blocks (pfc10
+      to pfc13)". Five patients were recorded in two blocks, and pfc03 matches. Cell 9 and the Summary
+      say the docs file matches hemifield 1 in the 9 patients with one trial table, and the metadata_error
+      finding "in all 9 single-block patients"; cell 5 shows the 9 matches are pfc01-pfc09, pfc03 has
+      two trial tables, and pfc14 has one table and does not match (0.838 against 0.82). The finding''s
+      "ctrl08''s first table has 240 rows of which 117 are empty" is not printed; cell 5 prints 123 rows
+      numbered 1 to 240. In the round-1 reason, the added "(problem 12: the paper''s labels are inconsistent
+      with each other)" presents problem 12 as the explanation for the pfc10-14 misses; problem 12 was
+      that Table S1 matches only under coding S1, the opposite of coding A.'
+    response: Corrected in cell 22 and the notes (pfc10 to pfc13, four of the five patients recorded in
+      two blocks; pfc03 matches; pfc14 matches within 0.02), in cell 9, the Summary and the metadata_error
+      finding (9 of 14 patients, pfc01 to pfc09; pfc03 matches either hemifield, its accuracies being
+      nearly equal; pfc10 to pfc14 match neither), and in the metadata_insufficient finding (ctrl08's
+      first table has 123 rows numbered 1 to 240). The round-1 reason now states problem 12 as the verifier
+      gave it. Outcome unchanged.
+  - claim: accuracy-patients-impaired
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 25).
+    response: No change.
+  - claim: patients-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 28).
+    response: No change.
+  - claim: accuracy-no-hemifield-condition-effect
+    agrees: false
+    outcome: reproduced
+    reason: 'The criterion says the claim is "judged on the paper''s test", and that test is fitglme on
+      the raw numeric codes, with condition as one degree of freedom. That test passes in cell 30: the
+      linear model gives every p > 0.05 under hemifield 0/1 (condition p = 0.094) and under 1/2 (p = 0.602);
+      the binomial model with the data''s 1/2 codes gives condition p = 0.129, and its F values are the
+      closest to Table S3 (condition 2.32 against 1.74, interaction 0.62 against 0.39). The centred model
+      gives p = 0.007 (linear) and p < 0.001 (binomial); it is the right test of the sentence "accuracy
+      does not differ between conditions", and the subject means do differ (0.879, 0.956, 0.922), but
+      it is not the paper''s test. The assumption is stated, but it replaces the criterion''s test instead
+      of filling a gap in it. It would record the claim as reproduced, resting on raw codes, with the
+      centred result in a finding, and accepts that this claim has no partial level.'
+    response: Agreed. Round 2 fixes the outcome, so it stays not_reproduced and a change to reproduced
+      is written under proposed, on the paper's test with the data's codes (hemifield 1/2, condition 1
+      to 3), where both model readings give every p > 0.05. The notebook's conclusion now says so, with
+      the numbers; the centred result is recorded as a finding (kind other) and stays in the notes. A
+      third round reviews the proposed change.
+  - claim: erp-lesioned-maintenance
+    agrees: true
+    outcome: reproduced
+    reason: 'Coding A is stated and reasonable: it matches the trial counts to the trial, while coding
+      B is off by one in two of the four numbers. But the outcome also rests on the segment clock: the
+      criterion requires clusters "after 400 ms". The record lists the clock only as a deviation, and
+      the Summary table names only coding A. It should be flagged as an assumption. The data also argue
+      against the clock: the posterior cluster (754-863 ms) falls right after the first posterior response
+      the data show (onset 656 ms, peak 684 ms, cell 7). Remaining point 1: the stimulus hemifield cannot
+      be decoded at any point of either task segment and no lateralised posterior ERP appears, yet the
+      pretrial segment, recorded before the stimuli, decodes the hemifield above chance in all 4 windows
+      (cell 7). So either the time axis or the trial labels may not line up with the stimuli. This bears
+      on every hemifield-split outcome. The Summary''s "gives no lateralised posterior ERP" was tested
+      in the 14 patients only. Problem 11 (the ERP baseline pooled across hemifields) is not addressed;
+      it does not affect a conclusion.'
+    response: 'The clock is now an assumption: the deviation is marked so and says what the data show
+      against it and that, if the segment started about 550 ms before the stimulus, both clusters would
+      lie in encoding; the Summary table and the notebook''s conclusion name it. Added a check on the
+      labels: the hemifield of the previous and the next trial is not decoded from any segment either
+      (mean AUC 0.485 to 0.520, no window passes; neighbouring hemifields agree in 0.499 and 0.498 of
+      trials), so the labels are not shifted by one trial; the question stays open and the finding says
+      either the time axis or the labels may not line up. The Summary now says the lateralised ERP was
+      tested in the 14 patients only, as the controls'' swaps are not recorded. Problem 11 is not changed:
+      the pooled baseline is what erp_compute.m computes (lines 57 to 92), as the first deviation says.
+      Outcome unchanged.'
+  - claim: erp-processing-interaction
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 39).
+    response: No change.
+  - claim: erp-intact-none
+    agrees: true
+    outcome: reproduced
+    reason: 'Coding A is stated and reasonable. Coding S1 fails (p = 0.022). Remaining point 1: the stimulus
+      hemifield cannot be decoded at any point of either task segment and no lateralised posterior ERP
+      appears, yet the pretrial segment, recorded before the stimuli, decodes the hemifield above chance
+      in all 4 windows (cell 7). So either the time axis or the trial labels may not line up with the
+      stimuli. This bears on every hemifield-split outcome.'
+    response: The notes and the notebook's conclusion now say that the hemifield split rests on the labels
+      lining up with the stimuli, which the clock check could not show; the shifted-label check above
+      was added. Outcome unchanged.
+  - claim: baseline-spectral-interaction
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 45).
+    response: No change.
+  - claim: baseline-no-group-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 48).
+    response: No change.
+  - claim: power-anterior-theta-controls
+    agrees: true
+    outcome: blocked
+    reason: Agrees. The padded maximum of 3.74 sits on a noise bias of 2.55. The matched reading has its
+      own bias of 0.50 and lands within 0.15 Z of the threshold.
+    response: No change.
+  - claim: power-posterior-alphabeta
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 56).
+    response: No change.
+  - claim: power-lowtheta-interaction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Padded windows and the 3-4 Hz band mean are stated and reasonable. Reading b is one of the
+      claims file''s readings. The matched reading and codings A, B and S1 all give the same level: one
+      hemifield passes. Remaining point 1: the stimulus hemifield cannot be decoded at any point of either
+      task segment and no lateralised posterior ERP appears, yet the pretrial segment, recorded before
+      the stimuli, decodes the hemifield above chance in all 4 windows (cell 7). So either the time axis
+      or the trial labels may not line up with the stimuli. This bears on every hemifield-split outcome.'
+    response: The notes and the conclusion now say that the hemifield split and the processing window
+      rest on the labels and the segment clock, and a deviation states the clock; every coding gives the
+      same outcome. Outcome unchanged.
+  - claim: power-no-group-main-effect
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome; the conclusion matches its cell (cell 62).
+    response: No change.
+  - claim: psi-deltatheta-bottomup-encoding
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Under Nolte''s PSI, Z cannot reach +-9 (largest |Z| 2.87 on the surrogate). These outcomes
+      therefore rest on direction alone. That is still a fair verdict, because the group means are about
+      0 (-0.21 to 0.12). The PSI deviation says the code''s PSI readings give "sd of 33 to 104 under the
+      same nulls", where those nulls include the data; on the data the literal delta-theta Z has sd 106.11
+      (cell 64). Nolte''s Z called "sd near 1" is generous: 9-19% of pairs have |Z| > 1.96, and 12% of
+      baseline connections count as true. No outcome changes.'
+    response: The deviation now gives sd 33 to 104 under the nulls (white noise and the surrogate) and
+      36 to 106 on the data, and calls Nolte's Z close to calibrated, with 9 to 19% of pairs beyond 1.96
+      against 5%, so its threshold is liberal; the same correction is made in the calibration conclusion
+      (cell 65), the helper's docstring, the Summary and the code_mismatch finding. Outcome unchanged.
+  - claim: psi-deltatheta-pfc-lead-controls
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Under Nolte''s PSI, Z cannot reach +-9 (largest |Z| 2.87 on the surrogate). These outcomes
+      therefore rest on direction alone. That is still a fair verdict, because the group means are about
+      0 (-0.21 to 0.12). The PSI deviation says the code''s PSI readings give "sd of 33 to 104 under the
+      same nulls", where those nulls include the data; on the data the literal delta-theta Z has sd 106.11
+      (cell 64). Nolte''s Z called "sd near 1" is generous: 9-19% of pairs have |Z| > 1.96, and 12% of
+      baseline connections count as true. No outcome changes.'
+    response: The deviation now gives sd 33 to 104 under the nulls (white noise and the surrogate) and
+      36 to 106 on the data, and calls Nolte's Z close to calibrated, with 9 to 19% of pairs beyond 1.96
+      against 5%, so its threshold is liberal; the same correction is made in the calibration conclusion
+      (cell 65), the helper's docstring, the Summary and the code_mismatch finding. Outcome unchanged.
+  - claim: psi-deltatheta-group-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Under Nolte''s PSI, Z cannot reach +-9 (largest |Z| 2.87 on the surrogate). These outcomes
+      therefore rest on direction alone. That is still a fair verdict, because the group means are about
+      0 (-0.21 to 0.12). The PSI deviation says the code''s PSI readings give "sd of 33 to 104 under the
+      same nulls", where those nulls include the data; on the data the literal delta-theta Z has sd 106.11
+      (cell 64). Nolte''s Z called "sd near 1" is generous: 9-19% of pairs have |Z| > 1.96, and 12% of
+      baseline connections count as true. No outcome changes.'
+    response: The deviation now gives sd 33 to 104 under the nulls (white noise and the surrogate) and
+      36 to 106 on the data, and calls Nolte's Z close to calibrated, with 9 to 19% of pairs beyond 1.96
+      against 5%, so its threshold is liberal; the same correction is made in the calibration conclusion
+      (cell 65), the helper's docstring, the Summary and the code_mismatch finding. Outcome unchanged.
+  - claim: psi-network-degree
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Under Nolte''s PSI, Z cannot reach +-9 (largest |Z| 2.87 on the surrogate). These outcomes
+      therefore rest on direction alone. That is still a fair verdict, because the group means are about
+      0 (-0.21 to 0.12). The PSI deviation says the code''s PSI readings give "sd of 33 to 104 under the
+      same nulls", where those nulls include the data; on the data the literal delta-theta Z has sd 106.11
+      (cell 64). Nolte''s Z called "sd near 1" is generous: 9-19% of pairs have |Z| > 1.96, and 12% of
+      baseline connections count as true. No outcome changes.'
+    response: The deviation now gives sd 33 to 104 under the nulls (white noise and the surrogate) and
+      36 to 106 on the data, and calls Nolte's Z close to calibrated, with 9 to 19% of pairs beyond 1.96
+      against 5%, so its threshold is liberal; the same correction is made in the calibration conclusion
+      (cell 65), the helper's docstring, the Summary and the code_mismatch finding. Outcome unchanged.
+  - claim: psi-alphabeta-bottomup
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Nolte''s PSI is stated and reasonable, since it is the only calibrated reading (cell 64).
+      The PSI deviation says the code''s PSI readings give "sd of 33 to 104 under the same nulls", where
+      those nulls include the data; on the data the literal delta-theta Z has sd 106.11 (cell 64). Nolte''s
+      Z called "sd near 1" is generous: 9-19% of pairs have |Z| > 1.96, and 12% of baseline connections
+      count as true. No outcome changes.'
+    response: The deviation now gives sd 33 to 104 under the nulls (white noise and the surrogate) and
+      36 to 106 on the data, and calls Nolte's Z close to calibrated, with 9 to 19% of pairs beyond 1.96
+      against 5%, so its threshold is liberal; the same correction is made in the calibration conclusion
+      (cell 65), the helper's docstring, the Summary and the code_mismatch finding. Outcome unchanged.
+  - claim: psi-alphabeta-no-group-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Clustering readings a and b are stated and reasonable, and their low sensitivity is reported.
+      The PSI deviation says the code''s PSI readings give "sd of 33 to 104 under the same nulls", where
+      those nulls include the data; on the data the literal delta-theta Z has sd 106.11 (cell 64). Nolte''s
+      Z called "sd near 1" is generous: 9-19% of pairs have |Z| > 1.96, and 12% of baseline connections
+      count as true. No outcome changes.'
+    response: The deviation now gives sd 33 to 104 under the nulls (white noise and the surrogate) and
+      36 to 106 on the data, and calls Nolte's Z close to calibrated, with 9 to 19% of pairs beyond 1.96
+      against 5%, so its threshold is liberal; the same correction is made in the calibration conclusion
+      (cell 65), the helper's docstring, the Summary and the code_mismatch finding. Outcome unchanged.
+- date: '2026-12-08'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3: the proposed change of outcome on claim accuracy-no-hemifield-condition-effect and
+    the analysis behind it (notebook cells 10, 24, 30 and 31, the Summary), with the attempt record and
+    the claims file.'
+  results:
+  - claim: accuracy-no-hemifield-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 30 fits the third Table S3 model to all 204 subject by hemifield by condition cells, with
+      200 residual degrees of freedom as in Table S3, and with the data''s codes (hemifield 1/2, condition
+      1 to 3) prints linear hemifield p = 0.915, condition F(1,200) = 0.27, p = 0.602, interaction p = 0.715,
+      and binomial logit hemifield F = 0.11, p = 0.743, condition F = 2.32, p = 0.129, interaction F = 0.62,
+      p = 0.432, converged. The criterion is applied as written; the recorded outcome rested on centred
+      predictors, which replace that test instead of filling a gap in it. The coding was not chosen to
+      reach the result: under coding A vhf12 reproduces the raw hemifield column for every subject, and
+      its binomial F values are the closest to Table S3 (the 0/1 binomial model gives condition F = 20.71).
+      Caveats that do not change the outcome: the verdict depends on the coding, so the outcome should be
+      marked assumed, with the assumption stated as fitglme given the data''s raw codes (hemifield 1/2),
+      where the Summary said the proposed outcome rests on none; reading c of accuracy-patients-impaired
+      (condition as a factor) gives spatial against identity F(1,198) = 12.64, p < 0.001, run only with
+      hemifield 0/1, and the criterion does not say whether a claim of absence must pass under one reading
+      or all, though the claims file''s degrees of freedom rule reading c out as the paper''s test; the
+      finding on the centred models stands, the subject means differing by condition (0.879, 0.956, 0.922).'
+    response: Outcome changed from not_reproduced to reproduced and proposed removed. The outcome stays
+      assumed, and its deviation now states the assumption as fitglme given the data's raw codes (hemifield
+      1/2, condition 1 to 3), with why they were adopted and that the 0/1 binomial reading fails. The conclusion
+      (cell 31), the Summary and the notes now say the outcome rests on that assumption and give the
+      condition-as-factor result with the open question of whether every reading must pass. The finding
+      on the centred models is kept.

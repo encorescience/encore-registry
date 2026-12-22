@@ -1,19 +1,31 @@
-I've revised the attempt for every point in the round-1 report and re-run the entry. The notebook passes in 270 s, `tools/entry.py check` reports 0 errors, and the conclusions match the new outputs. Nothing is committed.
+I've worked through every point in the round-1 report and re-run the entry. The four tested outcomes are unchanged, though the numbers behind three of them moved. The notebook ran cleanly (481 s), `entry.py check` reports 0 errors, and nothing is committed.
 
-**Outcome changes**
-- **figs4-high-couplers-correlated:** changed from not reproduced to **partially reproduced**, resting on an assumption. Following the verifier's Problem 2, I now run all four claims both with duplicated units counted once and with every stored row kept, which gives 16 readings. I adopted every stored row because only then is the paper's third Tlx mouse selected, and the sessions and neurons come closer to the code's 20 and 411. Under `baa-r` all three bins are significant (0.026, 0.035, 0.130), and seven of the eight readings that keep every row agree. Most of the gain comes from the duplicates themselves: 12 of the 14 duplicated units fall in the top bin, each paired with its own copy at r = 1.
-- **figs4-middle-couplers-not-correlated:** changed from reproduced to **blocked (`methods_underspecified`)**, as the verifier proposed. Once every row is kept, the outcome no longer depends on which trials enter (O3) but on which firing rate the 0.5 Hz filter uses (O2): `baa-r` and `bab-r` give reproduced, `bba-r` and `bbb-r` give not reproduced. The Methods paragraph calls a window-based estimate "session-wide", so neither rate reading has a defensible basis. Across all 16 readings, eight give reproduced and eight do not.
-- **figs4-session-selection** stays not reproduced and **figs4-lowest-couplers-correlated** stays partially reproduced. Their measured values are now under `baa-r` (selection: 10 mice, 17 sessions, 575 and 5,686 pairs; lowest bin: 0.041). The verifier agreed with both, and with the 30 imaging claims blocked as `data_missing`.
+**What changed in the outcomes**
+- **Mice, sessions and pairs:** still not reproduced. The verifier's point 2 was right: in session 219030_20130829 two more pairs of units share about 98% of their spikes, so each is one neuron counted twice. Under the adopted reading these are now counted once, the copy with fewer spikes left out. That drops the session below 18 units, so the adopted reading now gives 6 + 2 mice, 14 sessions, 417 same-range and 4,414 different-range pairs (round 1: 7 + 2 mice, 15 sessions).
+- **Lowest bin:** kept as reproduced, resting on the adopted reading. The verifier would give partially reproduced, and that disagreement is recorded. The value is now 0.0566, in the middle of the 0.054–0.066 tolerance rather than 0.0007 inside it. The notes say plainly that two other defensible choices give partially reproduced: keeping the duplicate units (0.0507) and using the whole-recording firing rate (0.0496).
+- **Three highest bins:** still not reproduced (0.0051, 0.0187 and 0.0483; the first is not significant). The verifier agreed.
+- **Middle bins:** still reproduced (Holm p 0.29, 0.88, 0.55). A new check matters here: keeping the photostimulation trials in the sessions that record them makes two middle bins significant. The notes now say the outcome depends on treating the sessions with no photostimulation record as having no such trials.
+- **30 imaging claims:** still blocked as data missing; the verifier agreed.
 
 **Added or corrected**
-- **Paper's code output:** the notebook now reads the printed outputs of the paper's FigureS4.ipynb at the pinned commit (neurons per session, pair counts and mean differences per bin) and compares each reading with them.
-- **Outputs the verifier asked for:** a table of where the duplicated units fall (bins, couplings, twin correlations), sessions per mouse passing each filter, and trial-type counts per session.
-- **Photostimulation check:** it now covers every selected session. The four sessions from the Ai32 mice have no laser trace, no photostimulation onsets and no optogenetics metadata, recorded as a new minor finding (`metadata_insufficient`) at the end of the findings list.
-- **Updated findings:** the duplicate-units finding (still `critical`) now says the copies end up in the top coupling bin. The selection finding has the per-mouse detail. The `methods_unavailable` question to the authors now asks about the duplicates and the rate measure.
-- **Record and docs:** the README, the helper docstring, the inputs entry and a round-1 `verifications` block (results for all 34 claims, with the verifier's reasons and my responses) are updated.
+- **Outputs the verifier asked for:**
+  - The trials-table columns: there is no photostimulation column.
+  - The adopted reading's sessions, units per session, pairs per bin and bin edges.
+  - Units per session for every reading that keeps only units above 0.5 Hz: all fall in 18 to 25, as the authors' code prints.
+  - A breakdown of the 906 trials that have no task events: 559 non-performing, 347 marked hit.
+  - The correlation and bin of each near-duplicate pair.
+- **Evidence for the adopted choices:**
+  - Only 5 of the 9 Sim1 mice in the candidate pool have a photostimulation record, so the paper must have used sessions without one.
+  - There are only two Cre-only Tlx mice, so the paper's three Tlx mice need an Ai32 cross.
+  - The notes now also say that keeping the duplicate units comes closer to the paper's mice (7 + 3), so the paper may have kept them. I still count each unit once, as the protocol's rule requires.
+- **Firing-rate reading:** I kept "rate within the analysed windows", citing the paper's two uses of "session-wide", and state the whole-recording rate as also plausible.
+- **Two new findings, added at the end of the list:** the near-duplicate units, rated critical (round 2 will review the rating), and the trials without task events, rated minor. Each has its own notebook cell.
+- **Corrections:**
+  - The duplicate-units finding now gives 0.048 for the top bin without the duplicates (was 0.055).
+  - The question to the paper's authors now covers the near duplicates.
+  - The record wrongly said 9 sessions lack a photostimulation record; it is 13.
+- **Round 1 is recorded** under `verifications`. The verifier's point about the 0.06 tolerance went into a new file, `questions/gable-2026.yaml`, as a question for a reader; it would not change any outcome now.
 
 **Not done**
-- No question was added to `questions/gable-2026.yaml`, because the verifier found no misreading of the paper in the claims file.
-- I left the bootstrap's false-positive rate (Problem 5) and the zeroed single-trial types under O3 (b) (Problem 6) unchanged. The first is a property of the paper's method and is noted on the middle claim; the second is allowed by the claims file.
-- Whether the Ai32 sessions had light during trials cannot be settled from the files.
-- No reading reproduces the paper's exact 20 sessions.
+- **Finding photostimulation trials in the unrecorded sessions:** I tried to detect them from the spikes and couldn't. In the sessions that do record photostimulation, those trials don't differ in population firing rate (AUC about 0.5).
+- **Claims file:** not changed.

@@ -1,0 +1,710 @@
+# Claims for Marques-Smith, Neto, Lopes, Nogueira, Calcaterra, Frazao, Kim, Phillips, Dimitriadis
+# & Kampff (2018), "Recording from the same neuron with high-density CMOS probes and patch-clamp:
+# a ground-truth dataset and an experiment in collaboration", bioRxiv doi:10.1101/370080, on
+# CRCNS spe-1.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the bioRxiv preprint, version 1, full text from bioRxiv JATS XML (Prologue,
+# Introduction, Materials and Methods, Results, figure legends, Caveats, Discussion, footnotes),
+# and the three supplementary PDFs supplied with it: media-1 (Supplements to Figure 4-1 to 4-3),
+# media-2 (Supplement to Figure 5) and media-3 (Supplements to Figure 6-1 to 6-6). No PDF of the
+# main text was supplied, so numbers drawn only in figures (Figure 6D, the per-cell points of
+# Figures 4 and 5E) are not used. The Supplements to Figure 7 (7-1 to 7-8), which the text cites
+# for the per-cell waveform maps behind Figure 7E, were not supplied; the Figure 7E claims rest on
+# the numbers the Results text states.
+#
+# Code read: github.com/kampff-lab/sc.io, folder "Paired Recordings/Preprint Code", at commit
+# f1095961bb19c9ccb9e9fc4f8e54df7db57a1915 (2018-07-11, the last commit before the preprint; later
+# commits add a dot-product detectability analysis that is not in the preprint). It holds
+# 1_Filtering, CAR, patch spike detection and STA npx arrays.py (preprocessing, patch spike
+# detection, PSTA, peak-peak amplitude per channel); 2_Figure 3 (example c46); 3_Figure 4 and
+# supplements - Data summary.py (inclusion, PSTA spike features, putative cell type, Spearman
+# correlation of firing rate and amplitude); 4_Figure 5 and supplement - Spike Detectability.py
+# (extracellular threshold detection and PETHs); 5_Figure 6 and supplement - Spike
+# Reliability.py (per-spike features, z-score selection, running mean and SD, CV, slopes);
+# 6_Figure 7 - Joy division plots.py (Figure 7A-B heatmaps); 7_Figure 8 - Spike waveform
+# classifications.py (the waveform classes of Figure 7C-E); npx_map.csv and Data Summary.xlsx.
+# The code reads a per-cell metadata table ("Patch-Clamp Summary 2.0.xlsx", shared as
+# Data Summary.xlsx) for distance, depth, highest channel, PSTA amplitude, patch type, spike
+# count, recording length, cell type and session. Code methods fixed here, where the Methods are
+# silent:
+# - Extracellular preprocessing: per-channel median offset removed (already done in the shared
+#   data), sixth-order Butterworth high-pass at 200 Hz with filtfilt, then the median over all 384
+#   channels subtracted at each sample. Bits to microvolts by 2.34375.
+# - Patch spikes: the patch trace (sign-inverted for voltage-clamp) high-pass filtered (sixth-order
+#   Butterworth, filtfilt), positive crossings of 7 SD of the whole filtered trace lasting at least
+#   5 samples, the spike time being the maximum inside the crossing. The code builds the filter
+#   with a 30 kHz sampling rate on the 50 kHz patch trace, so its effective cutoff is about 167 Hz,
+#   not the 100 Hz of the Methods; the Methods' 100 Hz is the main reading, the code's filter a
+#   variant. The dataset's cxx_wc_spike_samples.npy holds the paper's own patch spike times.
+# - Patch-to-probe samples: patch sample divided by m = patch length / probe length, truncated.
+# - PSTA: the mean, over all patch spikes, of each channel's extracellular trace from 60 samples
+#   before to 60 after (121 samples, 2 ms either side). Peak-peak amplitude of a channel is max
+#   minus min of its PSTA in samples 45 to 74 (the code's slice 45:75, 0.5 ms either side of the
+#   patch spike). The
+#   "channel with highest amplitude" (nearest channel to the soma, by the Methods) is the channel
+#   with the largest such value.
+#
+# Data the paper describes: 43 paired recordings (cells c1 to c46, numbers 9, 11, 30 missing) from
+# urethane-anaesthetized Lister-Hooded rats, spontaneous activity, in primary motor and primary
+# somatosensory (forelimb, hindlimb, trunk) cortex, 15 recording sessions. Each pair is a
+# Neuropixels Phase3A Option 1 probe recording (384 channels, AP band, 30 kHz) and a patch-clamp
+# recording (about 50.023 kHz; 30 cell-attached voltage-clamp, 8 cell-attached current-clamp, 5
+# whole-cell), with sync channels. Per-cell metadata (distance from the pipette tip to the
+# nearest channel, cortical depth, predicted and highest channel, patch type, patch spike count,
+# recording length, PSTA amplitude) are in the dataset's Data_Summary.xlsx. Calibration of the
+# rig in air (Methods, Optical and Software alignment) is not part of the dataset.
+#
+# Tolerances. The paper's "mean ± SD" figures (distance, CVs, waveform shares) describe the spread
+# over the very cells the attempt re-measures, not the uncertainty of the mean; using the SD as a
+# tolerance would accept almost any result. They get 10% of the reported value instead, and the
+# SD itself is an expected value with 10%.
+schema_version: 2
+paper: doi:10.1101/370080
+claims:
+- id: dataset-43-cells-patch-modes
+  statement: The dataset holds 43 paired recordings, 38 in cell-attached mode (30 in voltage-clamp
+    and 8 in current-clamp) and 5 in whole-cell configuration.
+  source: Materials and Methods, Dual Recordings with Extracellular Probes and Patch-Clamp,
+    paragraph 1
+  quote: we remained and recorded in cell-attached mode, either in voltage-clamp mode (n = 30
+    cells) ... or current-clamp mode (n = 8 cells), without injecting current. The remaining 5 cells
+    in the dataset were recorded in whole-cell configuration
+  expected:
+  - quantity: paired recordings
+    value: 43
+    tolerance: 0
+  - quantity: cell-attached voltage-clamp recordings
+    value: 30
+    tolerance: 3
+  - quantity: cell-attached current-clamp recordings
+    value: 8
+    tolerance: 0.8
+  - quantity: whole-cell recordings
+    value: 5
+    tolerance: 0.5
+  criterion: Counted from the dataset's cell folders and the patch type of each cell in
+    Data_Summary.xlsx (the code maps its last two letters VC, IC and WC to the three modes, file
+    1). The total is a count of recordings and must match exactly; the tolerance on 43 is 0
+    because the paper's whole analysis counts this set.
+- id: distance-range
+  statement: The 43 neurons lay 10 to 144 um from the nearest probe channel, mean 59.6 um, SD 34
+    um.
+  source: Results, Where did we record?, paragraph 1; Figure 4A
+  quote: We recorded a total of 43 neurons with distances of 10-144μm between the patch pipette tip
+    and the closest channel on the Neuropixels probe ( Figure 4A ; Mean ± SD
+  expected:
+  - quantity: mean distance to nearest channel
+    value: 59.6
+    tolerance: 5.96
+    unit: um
+  - quantity: SD of distance to nearest channel
+    value: 34
+    tolerance: 3.4
+    unit: um
+  - quantity: minimum distance
+    value: 10
+    tolerance: 1
+    unit: um
+  - quantity: maximum distance
+    value: 144
+    tolerance: 14.4
+    unit: um
+  criterion: Distances are the Bonsai estimates the Methods describe (Bonsai-guided targeting),
+    read from the Distance column of Data_Summary.xlsx, as the paper's code does (file 3). The
+    paper does not say whether the SD is the population or the sample SD; both are reported and
+    either may match.
+- id: depth-mostly-layer-5
+  statement: Most paired recordings (36 of 43) were from neurons 700 to 1,500 um below the pia,
+    suggesting mostly layer 5.
+  source: Results, Where did we record?, paragraph 1; Figure 4B
+  quote: the vast majority of paired recordings were obtained from neurons located at 700 to 1,500
+    μm from the pial surface (36/43 neurons), suggesting we mostly recorded from neurons in cortical
+    layer (L)5
+  expected:
+    quantity: neurons at 700 to 1,500 um depth
+    value: 36
+    tolerance: 3.6
+  criterion: Count of cells whose cortical depth (Depth column of Data_Summary.xlsx, used for
+    Figure 4B in file 3) lies in 700 to 1,500 um, bounds included. The layer assignment is the
+    paper's interpretation and is not tested.
+- id: inclusion-21-of-43
+  statement: Of the 43 recordings, 21 met the inclusion criteria (more than 200 patch spikes, PSTA
+    peak-peak amplitude above 10 uV, canonical waveform); 16 had amplitudes below 10 uV, 2 fired
+    fewer than 200 spikes and 4 had non-canonical waveforms.
+  source: Materials and Methods, Inclusion criteria; Supplement to Figure 4-1
+  quote: a subsample of 21 was selected for further analysis on the basis of 3 criteria being met
+    ... Sixteen cells showed peak-peak amplitudes <10 μV; 2 cells fired less than 200 spikes over
+    the whole recording session; 4 cells showed non-canonical spike waveforms
+  expected:
+  - quantity: cells included
+    value: 21
+    tolerance: 2.1
+  - quantity: cells with PSTA peak-peak amplitude below 10 uV
+    value: 16
+    tolerance: 1.6
+  - quantity: cells with fewer than 200 patch spikes (among those of 10 uV or more)
+    value: 2
+    tolerance: 0.2
+  - quantity: cells with non-canonical waveforms (among those of 10 uV or more)
+    value: 4
+    tolerance: 0.4
+  criterion: PSTA and its peak-peak amplitude on the highest-amplitude channel as in the header
+    (file 1; Methods, Preprocessing). Cells at 10 uV or more (the code uses >= 10 on the table's
+    "JTA Peak-Peak Amplitude", file 3; the Methods say > 10) are then screened for patch spike
+    count (more than 200) and waveform shape. The code does not apply the shape rule; it removes a
+    hand-picked list of six cells (file 3, excluded_cells), which Supplement to Figure 4-1A shows
+    as 2 with fewer than 200 spikes and 4 non-canonical. The shape rule is the Methods' (i) a sharp
+    negative peak followed by a positive peak, or (ii) a positive peak followed by at least one
+    larger negative peak; how "sharp" and which peaks count is open. Readings are (a) the rule
+    applied to the PSTA of the highest channel, peaks taken as the global minimum and maximum of
+    the 121-sample PSTA (canonical when the minimum comes first, or the maximum comes first and
+    the minimum's magnitude exceeds the maximum's); (b) the six excluded cells read from
+    Supplement to Figure 4-1A and the patch spike counts. Reproduced when, under a reading, the
+    four counts are within tolerance; the per-cell list of included cells is reported and
+    compared with the 21 named in Supplement to Figure 4-1B.
+- id: clear-eap-vs-undetected-depth
+  statement: The laminar distribution of the 21 neurons with clear EAP waveforms was similar to
+    that of the 22 without, and bore no discernible relation to distance from the probe.
+  source: Results, Where did we record?, paragraph 2; Figure 4B; Supplement to Figure 4-3A
+  quote: The laminar distribution of neurons in the two groups was similar ( Figure 4B ) and bore no
+    discernible relation to distance to the probe (Supplement to Figure 4-3A)
+  depends_on:
+  - inclusion-21-of-43
+  criterion: The paper reports no test, and neither the Methods nor the code names one, so the
+    test is open. Readings are (a) a two-sided Mann-Whitney U test of cortical depth between the
+    21 included and 22 other cells; (b) a two-sample Kolmogorov-Smirnov test on the same depths.
+    For the second part, a Spearman correlation of depth with distance over all 43 cells.
+    Reproduced when, under a reading, the depth test gives p >= 0.05 and the depth-distance
+    correlation gives p >= 0.05; the medians and the correlation are reported either way.
+- id: firing-rate-not-correlated-with-amplitude
+  statement: The presence of neurons without a clear extracellular signature is not explained by
+    firing rate; across all recorded neurons, firing rate and PSTA amplitude are not correlated
+    (Spearman r = 0.115, p = 0.464).
+  source: Discussion, "Dark neurons", paragraph 1; Results, Where did we record?, paragraph 2;
+    Supplement to Figure 4-3C
+  quote: finding no correlation between firing rate and EAP amplitude for extracellularly-detected
+    and -undetected neurons (Spearman r = 0.115, p = 0.464; Supplement to Figure 4-3D)
+  statistics:
+  - test: Spearman correlation
+    statistic: r = 0.115
+    p: 0.464
+    n: all 43 recorded neurons
+  expected:
+    quantity: Spearman r of firing rate with PSTA peak-peak amplitude
+    value: 0.115
+    tolerance: 0.0115
+  criterion: As in file 3, firing rate is patch spike count divided by recording length in seconds
+    (whole session), amplitude the PSTA peak-peak amplitude of the highest channel, over all 43
+    cells, scipy spearmanr. A claim of absence, judged on this test at p < 0.05. Reproduced when p
+    >= 0.05 and r is within tolerance; partially reproduced when p >= 0.05 and r is outside it;
+    not reproduced when p < 0.05. The text cites Supplement to Figure 4-3D, but the plot is 4-3C
+    in the legend; the test is the same.
+- id: interneurons-5-of-21
+  statement: Trough-to-peak duration and half-width of the PSTA waveform separate 5 putative
+    interneurons (c7, c12, c16, c18 and c22) from 16 putative pyramidal cells among the 21
+    included cells, a proportion of 23.8%.
+  source: Results, What did we record?, paragraph 1; Figure 4C
+  quote: This procedure revealed the presence of 5 putative interneurons in our dataset (c7, c12,
+    c16, c18 and c22), which clustered separately from putative pyramidal cells by simultaneously
+    showing the shortest trough to peak and spike half-width durations
+  depends_on:
+  - inclusion-21-of-43
+  expected:
+  - quantity: putative interneurons among included cells
+    value: 5
+    tolerance: 0.5
+  - quantity: proportion of putative interneurons
+    value: 23.8
+    tolerance: 2.38
+    unit: percent
+  criterion: Features from the PSTA of the highest channel with the code's
+    extracellular_spike_features_adaptive (file 3; Methods, Spike Detection defines half-width as
+    the duration at half the negative peak amplitude, and duration as the time between the
+    negative and positive peaks). The code labels a cell an interneuron when half-width < 0.3 ms
+    and trough-to-peak duration < 0.4 ms (file 3), which settles the "clustered separately" of the
+    text. Reproduced when exactly the five named cells are interneurons; partially reproduced when
+    five cells are labelled and at least four of them are the named ones. The Cell Type column of
+    Data_Summary.xlsx is reported as a check.
+- id: interneurons-lower-amplitude
+  statement: Putative interneurons have lower PSTA peak-peak amplitudes than putative pyramidal
+    cells (median 12.7 against 64.4 uV; inter-quartile ranges 9.7 and 179.3 uV).
+  source: Results, What did we record?, paragraph 1; Figure 4E
+  quote: EAPs in the 5 putative interneurons in our sample were characterized by lower peak-peak
+    amplitude ( Figure 4E ; Median, inter-quartile range
+  depends_on:
+  - interneurons-5-of-21
+  expected:
+  - quantity: median PSTA peak-peak amplitude, pyramidal cells
+    value: 64.4
+    tolerance: 6.44
+    unit: uV
+  - quantity: inter-quartile range, pyramidal cells
+    value: 179.3
+    tolerance: 17.93
+    unit: uV
+  - quantity: median PSTA peak-peak amplitude, interneurons
+    value: 12.7
+    tolerance: 1.27
+    unit: uV
+  - quantity: inter-quartile range, interneurons
+    value: 9.7
+    tolerance: 0.97
+    unit: uV
+  criterion: Amplitudes as in the header, cell types from interneurons-5-of-21. The quartile
+    method is not given (the numbers were taken to GraphPad, file 3 comment); readings are numpy's
+    default linear interpolation and GraphPad's (n+1) quantile method. The medians decide the claim;
+    the IQRs are reported and matched under either reading.
+- id: distance-not-different-pc-in
+  statement: Distance to the probe does not differ between putative pyramidal cells and
+    interneurons (medians 67.6 and 72.2 um; Mann-Whitney U = 31, p = 0.495), so it does not explain
+    their amplitude difference.
+  source: Results, What did we record?, paragraph 1; Supplement to Figure 4-3B
+  quote: This difference between pyramids and interneurons was not explained by distance to the
+    probe, as this was not significantly different between them ... Mann-Whitney U = 31, p = 0.495
+  statistics:
+  - test: Mann-Whitney U
+    statistic: U = 31
+    p: 0.495
+    n: 16 putative pyramidal cells and 5 putative interneurons
+  depends_on:
+  - interneurons-5-of-21
+  expected:
+  - quantity: median distance, pyramidal cells
+    value: 67.6
+    tolerance: 6.76
+    unit: um
+  - quantity: inter-quartile range of distance, pyramidal cells
+    value: 57.2
+    tolerance: 5.72
+    unit: um
+  - quantity: median distance, interneurons
+    value: 72.2
+    tolerance: 7.22
+    unit: um
+  - quantity: inter-quartile range of distance, interneurons
+    value: 35.6
+    tolerance: 3.56
+    unit: um
+  - quantity: Mann-Whitney U
+    value: 31
+    tolerance: 3.1
+  criterion: A claim of absence, judged on the paper's test, a Mann-Whitney U test of the Distance
+    column between the two groups at p < 0.05. The test is not in the code, and the paper does not
+    say whether it was one- or two-sided or exact; the main reading is two-sided exact (GraphPad's
+    default), the normal approximation a variant. Reproduced when p >= 0.05; the medians, IQRs and
+    U are reported and matched (U may be reported as the smaller of the two U values).
+- id: distance-major-factor
+  statement: Distance from the probe is the major factor setting PSTA peak-peak amplitude; large
+    EAPs come from cells within about 60 to 80 um, though 3 cells 60 to 100 um away had EAPs above
+    200 uV, and 14 cells within 50 um (12 within 60 um among those without clear EAPs) gave small or
+    undetectable EAPs.
+  source: Discussion, Summary and "Dark neurons"; Caveats and limitations, Distance estimates;
+    Figure 4A
+  quote: we find that distance is the major factor determining the peak-peak extracellular signal
+    amplitude, though cell type-specific factors may also play a role
+  depends_on:
+  - inclusion-21-of-43
+  expected:
+  - quantity: cells 60 to 100 um away with PSTA amplitude above 200 uV
+    value: 3
+    tolerance: 0.3
+  - quantity: cells within 50 um with small or undetectable EAPs
+    value: 14
+    tolerance: 1.4
+  - quantity: cells without clear EAPs at less than 60 um
+    value: 12
+    tolerance: 1.2
+  criterion: Distance and amplitude as in distance-range and the header. The paper gives no test
+    of the main statement; the reading fixed here is a Spearman correlation of PSTA amplitude with
+    distance over all 43 cells, negative at p < 0.05. For the counts, "small or undetectable" can
+    be read as (a) the 22 cells not included (inclusion-21-of-43) or (b) cells with PSTA amplitude
+    below 10 uV; "within 50 um" as (a) <= 50 or (b) < 50 um. Reproduced when the correlation holds
+    and, under a reading, all three counts are within tolerance; partially reproduced when the
+    correlation holds and one or two counts match. The correlation test is the reader's choice,
+    not the paper's, and the outcome of the main statement rests on it as an assumption. Under
+    reading (a) the two counts are not consistent as printed, since 14 grey cells within 50 um imply at
+    least 14 within 60 um, against the Caveats' 12; both can fall within tolerance only at 13. The
+    Caveats and the Discussion cite "Figure 3A" for the 12 and the 3 cells, a slip for Figure 4A.
+- id: sessions-classified
+  statement: Of 15 recording sessions, 6 mixed neurons with and without clear EAPs, 3 gave only
+    neurons with clear EAPs, 2 began with detectable neurons and ended with undetectable ones, and
+    4 gave only undetected neurons; excluding the last two kinds and cells with fewer than 200
+    spikes leaves, of the 14 neurons without clear EAPs within 50 um of the probe, 7 candidate "dark
+    neurons" (c2, c3, c13, c15, c23, c25, c36).
+  source: Discussion, "Dark neurons", paragraph 1; Supplement to Figure 4-3D
+  quote: Out of a total of 15 recording sessions, 6 contained a mix of neurons with and others
+    without clear extracellular spike waveforms ... and 3 resulted only in neurons with clear EAPs
+    ... Two sessions initially produced neurons that could be detected extracellularly, but ended
+    with cells that could not ... whereas the remaining 4 sessions produced only undetected neurons
+    ... Narrowing down our list by these two criteria results in 7 cells
+  depends_on:
+  - inclusion-21-of-43
+  expected:
+  - quantity: sessions
+    value: 15
+    tolerance: 0
+  - quantity: mixed sessions
+    value: 6
+    tolerance: 0.6
+  - quantity: sessions with only clear EAPs
+    value: 3
+    tolerance: 0.3
+  - quantity: sessions clear at start and undetected at end
+    value: 2
+    tolerance: 0.2
+  - quantity: sessions with only undetected neurons
+    value: 4
+    tolerance: 0.4
+  - quantity: candidate dark neurons
+    value: 7
+    tolerance: 0
+  criterion: Sessions from the Session column of Data_Summary.xlsx (the table in Supplement to
+    Figure 4-3D lists the cells of each session), cells in recording order. "Clear EAP" is the
+    inclusion set of inclusion-21-of-43. A session is "clear at start, undetected at end" when its
+    included cells all precede its excluded ones; "mixed" otherwise when it has both. Dark-neuron
+    candidates are the cells outside the 21, within 50 um of the probe, that were recorded in neither of the last two kinds of
+    session and fired 200 or more patch spikes (the Discussion's two criteria). Reproduced when the session counts match and the seven
+    named cells are exactly the candidates. The Discussion narrows the list of the 14 neurons
+    lacking clear EAPs at < 50 um ("we cannot safely call the subset of 14 neurons ... Narrowing
+    down our list"), and the Potential projects section says the 7 were "within the estimated
+    range of detection"; so candidates must also lie within 50 um (Distance column), read as < 50
+    or <= 50 um as in distance-major-factor. The list without the distance bound is reported as a
+    variant.
+- id: predicted-channel-accuracy
+  statement: For 70% (15/21) of recordings with clear EAP waveforms, the channel predicted to be
+    closest to the soma was within 5 channels of the channel with the highest peak-peak amplitude.
+  source: Materials and Methods, Channel with highest peak-peak vs Channel estimated to be closest
+    to soma, paragraph 2
+  quote: For 70% of recordings with clear EAP waveforms (15/21), our estimate was off by 5 channels
+    or less
+  depends_on:
+  - inclusion-21-of-43
+  expected:
+    quantity: included recordings with prediction within 5 channels
+    value: 15
+    tolerance: 1.5
+  criterion: Highest channel from the PSTA (header). Predicted channel by the Methods' formula,
+    2 * ((1 - fraction_channel) * rows_inside) - 2, from the insertion length and targeted depth in
+    Data_Summary.xlsx; the table's own predicted channel or difference column is a variant. Count
+    the 21 included cells with an absolute difference of 5 channels or less.
+- id: fig3-c46-example
+  statement: In the example cell c46 (cell-attached voltage-clamp), averaging around 6,803 patch
+    spikes reveals distinct extracellular waveforms on 30 channels, largest on channel 181.
+  source: Results, Paired recording, a walk-through; Figure 3
+  quote: For c46, averaging activity in time windows around 6,803 spikes revealed a variety of
+    distinct extracellular spike waveforms, spread along 30 channels of the Neuropixels probe
+  expected:
+  - quantity: c46 patch spikes
+    value: 6803
+    tolerance: 680.3
+  - quantity: c46 highest-amplitude channel
+    value: 181
+    tolerance: 0
+  criterion: Patch spikes detected as in the header (the main reading the Methods' 100 Hz
+    high-pass; the code's filter and the dataset's c46_wc_spike_samples.npy as variants);
+    highest channel from the PSTA. The paper gives c46's distance as 65 um (Figure 3 text) and as
+    45 um (Figure 4D legend); the Distance value in Data_Summary.xlsx is reported against both and
+    is not part of the outcome.
+- id: fig5-detection-nine-cells
+  statement: Simple threshold detection (7 times the MAD) on the channel closest to the soma
+    detects more than 50% of the patch spikes for 9 of the 21 neurons; c28, c37, c45 and c46, the
+    cells with the largest negative peaks, had all their spikes detected, and for c28, c45 and c46
+    more spikes were detected than the neuron fired.
+  source: Results, Detecting patch-clamp spikes on the extracellular probe; Figure 5E; Supplement
+    to Figure 5C
+  quote: a total of 9 pair-recorded neurons had >50% of their spikes detected by a simple
+    threshold-crossing algorithm ran on the extracellular trace of the closest channel of the
+    extracellular probe
+  depends_on:
+  - inclusion-21-of-43
+  expected:
+    quantity: included neurons with detection ratio above 0.5
+    value: 9
+    tolerance: 0.9
+  criterion: As in file 4. Per channel, threshold = -7 * median(|x - median(x)|) of the
+    preprocessed trace; spikes at negative crossings, the time being the minimum in the next 10
+    samples. PETH of extracellular spike times relative to each patch spike (converted to probe
+    samples), within 50 ms, 101 bins over -50 to 50 ms. Detection ratio = the largest count of the
+    three bins at indices 48 to 50 divided by the number of patch spikes. Which channel is "closest"
+    is open; readings are (a) the highest-amplitude channel; (b) the channel the code uses, the
+    16th of the 30 channels in the 15-row block centred on the highest channel, in npx_map.csv
+    order. Reproduced when, under a reading, the count is within tolerance, c28, c37, c45 and c46
+    have ratios of 1 or more, and c28, c45 and c46 exceed 1; partially reproduced when only the
+    count matches. The nine cells found are compared with the nine of Supplement to Figure 5C
+    (c14, c19, c21, c24, c26, c28, c37, c45, c46). That is the set used for Figure 6, in which c27
+    was replaced by c24 (footnote 3), so the nine of Figure 5E may hold c27 in place of c24.
+- id: fig5-below-threshold-undetected
+  statement: Cells whose average EAP negative peak falls below the detection threshold have their
+    spikes detected poorly, while cells such as c21 and c14 show strong PETH peaks at 0 ms and
+    others such as c22 barely any.
+  source: Results, Detecting patch-clamp spikes on the extracellular probe; Figure 5A-E
+  quote: If a cell's average EAP peak falls below threshold (left of vertical line), its spikes will
+    always fail to be detected
+  depends_on:
+  - fig5-detection-nine-cells
+  criterion: Detection ratios as in fig5-detection-nine-cells. The x axis of Figure 5E, as in file
+    4, is log2 of the most negative value of the cell's PSTA over all channels divided by the
+    median threshold of its 30 channels. In file 4 the PSTA minimum is in microvolts
+    (sta_np_by_channel, scaled by 2.34375 in file 1) while the thresholds are computed on the
+    preprocessed trace in bits, which shifts the code's x values by log2(2.34375), about +1.23. The
+    legend ("fold-change between spike negative peak amplitude and detection threshold") and the
+    Results' "falls below threshold" need both in the same units, so the main reading puts both in
+    microvolts; the code's mixed units are a variant. Reproduced when every cell with a value below 0 has a
+    detection ratio below 0.5, c21 and c14 have ratios above 0.5 and c22 below 0.1; partially
+    reproduced when the first part holds with at most one exception. The 0.1 bound for "barely any"
+    is fixed here, not by the paper.
+- id: fig6-spikes-retained
+  statement: Selecting spikes of the 9 best-detected cells whose features have an average absolute
+    z-score under 1.0 against the PSTA waveform retained on average 85.4% of spikes.
+  source: Results, Variability in spike features within the same unit, paragraph 2; Figure 6A
+  quote: we set a strict criterion for spike selection of having an average z score under 1.0. This
+    resulted in an average of 85.4% of spikes being retained for further analysis
+  expected:
+    quantity: mean percentage of spikes retained
+    value: 85.4
+    tolerance: 8.54
+    unit: percent
+  criterion: Cells c14, c19, c21, c24, c26, c28, c37, c45 and c46 (Supplement to Figure 5C; the
+    code takes cells with PSTA amplitude >= 50 uV and drops c27, file 5). Per patch spike, the
+    eight features of file 5 on the 121-sample window of the highest channel. The Results say the
+    features were first extracted "for the PSTA waveform of each cell" and each spike's z-score
+    computed "relative to that of the average waveform"; the main reading takes the reference as
+    the features of the cell's PSTA, divided by the SD of each feature over the cell's spikes. The
+    code (file 5) uses the mean of each feature over all the cell's spikes as the reference, with
+    np.std over spikes; that is a variant. Retained when the mean absolute z over the eight
+    features is under 1.0 (Results; the code's <= 1.0 differs only at equality). Mean over cells
+    of the retained percentage.
+- id: fig6b-feature-cv
+  statement: Within a unit, amplitude features are the most reliable (CV of peak-peak amplitude
+    12.5%, negative peak 14.5%), followed by duration (18.1%) and positive peak (19.0%), then
+    peak-peak ratio (22.1%) and half-width (24.8%); duration symmetry is by far the most variable
+    (64.9%).
+  source: Results, Variability in spike features within the same unit, paragraph 3; Figure 6B
+  quote: In our dataset, the two most reliable features related to spike amplitude ... Spike
+    duration symmetry was by far the most variable feature (CV = 64.9 ± 14.3 %)
+  depends_on:
+  - fig6-spikes-retained
+  expected:
+  - quantity: CV of peak-peak amplitude
+    value: 12.5
+    tolerance: 1.25
+    unit: percent
+  - quantity: CV of negative peak amplitude
+    value: 14.5
+    tolerance: 1.45
+    unit: percent
+  - quantity: CV of duration
+    value: 18.1
+    tolerance: 1.81
+    unit: percent
+  - quantity: CV of positive peak amplitude
+    value: 19.0
+    tolerance: 1.9
+    unit: percent
+  - quantity: CV of peak-peak amplitude ratio
+    value: 22.1
+    tolerance: 2.21
+    unit: percent
+  - quantity: CV of half-width
+    value: 24.8
+    tolerance: 2.48
+    unit: percent
+  - quantity: CV of duration symmetry
+    value: 64.9
+    tolerance: 6.49
+    unit: percent
+  criterion: On the retained spikes of fig6-spikes-retained, per cell and feature, the running
+    mean and running SD over 100 spikes (Supplement to Figure 6-2 legend; file 5), the CV as the
+    mean of the running SD over the mean of the running mean, and the grand mean over the nine
+    cells. Reproduced when at least six of the seven CVs are within tolerance and peak-peak
+    amplitude has the lowest and symmetry the highest grand mean CV; partially reproduced when
+    the ordering holds but fewer CVs match. In file 5 the per-spike negative and positive peaks
+    are the peak in microvolts minus the median baseline in bits, and the half-amplitude for
+    half-width mixes the two scales; the Methods define the features as voltages, so the main
+    reading computes all of them in microvolts and the code as written is a variant (it changes
+    negative peak, positive peak, their ratio and half-width; peak-peak amplitude is the same
+    either way). The SDs across cells (3.1, 3.8, 4.5, 4.1, 4.3, 6.7,
+    14.3) are reported.
+- id: fig6b-sd-under-20-and-30-percent
+  statement: Peak-peak amplitude, negative and positive peak amplitudes and duration have SDs under
+    20% of their means; half-width and peak-peak amplitude ratio under 30%.
+  source: Discussion, Reliability of EAP waveform features
+  quote: peak-to-peak amplitude, negative and positive peak amplitude and peak-peak duration are
+    the most reliable qualities of an action potential, with standard deviations under 20% of the
+    value of their mean
+  depends_on:
+  - fig6b-feature-cv
+  criterion: Grand mean CVs of fig6b-feature-cv. Reproduced when the four named features are below
+    20% and half-width and ratio below 30%.
+- id: fig6c-amplitude-decline
+  statement: Over a recording, the three amplitude-related features decrease slightly in most of
+    the 9 cells, while the other four features show no reliable change.
+  source: Results, Variability in spike features within the same unit, paragraph 4; Figure 6C
+  quote: Of the 7 features analyzed, the 3 that are amplitude-related appeared to decrease slightly
+    over the course of a recording for the majority of cells. For the remaining 4 features, no
+    reliable change was apparent
+  depends_on:
+  - fig6-spikes-retained
+  criterion: Per cell and feature, the slope of an ordinary least-squares regression of the
+    feature on the index of the retained spike (file 5). Amplitude features are peak-peak
+    amplitude, |negative peak| and positive peak; the others half-width, duration, symmetry and
+    peak-peak ratio. "Majority" is 5 or more of 9 cells with negative slope. "No reliable change"
+    is not defined; the reading fixed here is a two-sided sign test over the nine slopes with p >=
+    0.05 (fewer than 8 of 9 with one sign). Reproduced when every amplitude feature has a negative
+    slope in at least 5 cells and none of the four others has a consistent sign; partially
+    reproduced when the amplitude part holds for two of three.
+- id: fig6-c14-amplitude-drift
+  statement: In c14 the peak-peak amplitude fell from about 120 uV at the start to about 90 uV by
+    the end of the recording.
+  source: Results, Variability in spike features within the same unit, paragraph 3; Supplement to
+    Figure 6-2
+  quote: peak-peak amplitude in c14 (top left, Supplement to Figure 6-2) decreased from
+    approximately 120 μV at the beginning to around 90 μV by the end of the recording
+  depends_on:
+  - fig6-spikes-retained
+  expected:
+  - quantity: c14 running mean peak-peak amplitude, start
+    value: 120
+    tolerance: 12
+    unit: uV
+  - quantity: c14 running mean peak-peak amplitude, end
+    value: 90
+    tolerance: 9
+    unit: uV
+  criterion: The first and last defined values of c14's 100-spike running mean of peak-peak
+    amplitude, as plotted in Supplement to Figure 6-2 (file 5). The code subtracts a baseline in
+    bits from peaks in microvolts, but the baseline cancels in peak-peak amplitude (positive minus
+    negative peak), so the unit question of fig6b-feature-cv does not arise here.
+- id: fig7-waveform-classes
+  statement: Over 100 channels around the soma of 10 putative pyramidal cells (1,000 PSTA
+    waveforms), 200 showed no spike and 708 were classified; biphasic negative waveforms made up
+    46.3% of classified waveforms per cell, biphasic positive 46.9% and triphasic 6.9%.
+  source: Results, Spatiotemporal dynamics of the extracellular action potential waveform,
+    paragraph 3; Figure 7E
+  quote: A total of 1,000 PSTA waveforms were analyzed, corresponding to 100 waveforms from each of
+    10 pyramidal cells. Out of all cells, in 200 waveforms, no spike could be detected. Out of the
+    remaining 800, 708 spikes could be classified into one of three types
+  expected:
+  - quantity: waveforms with no spike
+    value: 200
+    tolerance: 20
+  - quantity: waveforms classified into the three types
+    value: 708
+    tolerance: 70.8
+  - quantity: biphasic negative share per cell, mean
+    value: 46.3
+    tolerance: 4.63
+    unit: percent
+  - quantity: biphasic positive share per cell, mean
+    value: 46.9
+    tolerance: 4.69
+    unit: percent
+  - quantity: triphasic share per cell, mean
+    value: 6.9
+    tolerance: 0.69
+    unit: percent
+  criterion: Cells with PSTA peak-peak amplitude >= 50 uV (file 7, "7_Figure 8 - Spike waveform
+    classifications.py"; the text says the 10 putative pyramids above 50 uV). Channels are the 25
+    probe rows either side of the highest channel's row in npx_map.csv (100 channels; the Results
+    say 50 channels either side, the Figure 7E legend 100 either side; the code settles it as 50).
+    Each channel's PSTA is classified with classify_waveform at Tm = 1.5 (fifth-order Butterworth
+    low-pass at 3 kHz with lfilter, first difference, crossings of thresholds set from the SD of
+    the first 40 samples; '-11' biphasic negative, '1-1' biphasic positive, '1-11' triphasic, after
+    the code's merges of '-111' and '1-111'; an empty string is no spike). Shares are per cell over
+    its waveforms in the three classes, then mean over cells. Reproduced when the three means are
+    within tolerance and the two counts within tolerance; partially reproduced when the means match
+    and a count does not. SDs across cells (11.9, 10.0, 6.4) are reported.
+- id: fig7-waveform-locations
+  statement: Biphasic negative waveforms lie mainly at the soma and from 160 um below to 80 um above
+    it; biphasic positive waveforms lie mostly above the soma, up to 480 um towards the surface;
+    triphasic waveforms are restricted to about 100 um above the soma.
+  source: Results, Spatiotemporal dynamics of the extracellular action potential waveform,
+    paragraph 3; Figure 7C and 7E
+  quote: were mainly observed at the soma and locations of 160 μm below to 80 μm above it
+    (dorso-ventral axis). Biphasic positives compounded 46.9 ± 10.0% of waveforms per cell and were
+    found mostly above the soma, extending up to 480μm towards the surface, whereas Triphasic
+    waveforms were the rarest
+  depends_on:
+  - fig7-waveform-classes
+  criterion: Classes as in fig7-waveform-classes, pooled over the 10 cells by row offset from the
+    highest channel (20 um per row; higher channel numbers are towards the surface). "Mainly" is
+    read as more than half of a class's waveforms. Reproduced when more than half of biphasic
+    negative waveforms are between 8 rows below and 4 rows above the soma row, more than half of
+    biphasic positive waveforms are above the soma row and none of these beyond 24 rows above, and
+    the median offset of triphasic waveforms is between 2 and 8 rows above the soma row (40 to
+    160 um, fixed here for "~100 um"); partially reproduced when two of the three hold.
+- id: fig7ab-c21-early-negative-below-soma
+  statement: In c21 the earliest negative peak is not on the channel closest to the soma but a
+    couple of rows below it, and an early positive deflection is seen on rows more than 480 um
+    above.
+  source: Results, Spatiotemporal dynamics of the extracellular action potential waveform,
+    paragraph 2; Figure 7B
+  quote: A final point worth noting in c21 is that the earliest negative peak is not at the channel
+    closest to the soma ... a couple of rows below it
+  criterion: On c21's PSTA, the channels of the highest channel's probe column (file 6 uses one
+    column). The time of each channel's PSTA minimum within 1 ms of the patch spike. Reproduced
+    when the earliest minimum among channels whose PSTA amplitude exceeds 10 uV is 1 to 4 rows below
+    the highest channel. The 1 ms window, the 10 uV floor (borrowed from the inclusion criteria)
+    and the 1 to 4 rows (20 to 80 um, for "a couple of rows") are fixed here, not by the paper; the
+    paper says only that the heatmap shows the earliest negative peak below the soma. The positive deflection more than 480
+    um above is reported, not judged, since no threshold for it is given.
+- id: fig7a-c24-waveform-progression
+  statement: In c24 the PSTA on channel 218, the channel closest to the soma, begins with a negative
+    shift followed by a positive peak, and nearby channels follow a similar progression delayed in
+    time; moving up the probe the earliest phase becomes a positive deflection, giving triphasic
+    waveforms, and farther up the second positive peak disappears.
+  source: Results, Spatiotemporal dynamics of the extracellular action potential waveform,
+    paragraph 2; Figure 7A
+  quote: In c24, we can see that the earliest change in voltage for channel 218 (indicated on left;
+    corresponding magenta trace at right) is a negative shift ... Channels near the soma follow a
+    similar progression but delayed in time. As we move upward along rows, a different pattern is
+    observed
+  expected:
+    quantity: c24 highest-amplitude channel
+    value: 218
+    tolerance: 0
+  criterion: Highest channel from c24's PSTA (header); the Figure 7 legend marks the channel
+    closest to the soma in magenta, and the text calls 218 the magenta trace. Waveform classes on
+    the channels of the highest channel's probe column, by classify_waveform as in
+    fig7-waveform-classes (file 7). Reproduced when 218 is the highest channel, its PSTA is
+    biphasic negative, and above it in the column the median row offset of triphasic waveforms is
+    below that of biphasic positive waveforms; partially reproduced when 218 is the highest channel
+    and one of the other two holds. The delay of the neighbouring channels (time of each channel's
+    PSTA minimum against channel 218's) is reported, not judged, since the paper gives no measure
+    of it. The rule on row offsets is fixed here, not by the paper.
+- id: rig-alignment-in-air
+  statement: In air, the residual misalignment of the two manipulators was 9.9 um on average after
+    mechanical and optical alignment and 6.8 um after software alignment.
+  source: Materials and Methods, Optical Alignment and Software alignment
+  quote: The average distance error recorded in this volume was 9.9 ± 6.2 μm (n = 30 measures)
+  expected:
+  - quantity: residual misalignment after optical alignment
+    value: 9.9
+    tolerance: 0.99
+    unit: um
+  - quantity: residual misalignment after software alignment
+    value: 6.8
+    tolerance: 0.68
+    unit: um
+  criterion: The calibration measures in air are not in the dataset, which holds only the paired
+    recordings, and the paper names no other deposit. Untestable here.
+checks:
+- date: 2026-12-15
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, PSTA peak-peak window corrected to samples 45 to 74, the code's slice 45:75 (file 1).
+  - sessions-classified, the dark-neuron candidates now must lie within 50 um of the probe, since the Discussion narrows the list of 14 neurons lacking clear EAPs at < 50 um; statement and criterion amended, the list without the bound kept as a variant.
+  - fig5-detection-nine-cells, noted that Supplement to Figure 5C is the Figure 6 set after c27 was replaced by c24 (footnote 3), so the nine of Figure 5E may include c27.
+  - fig5-below-threshold-undetected, file 4 divides a PSTA minimum in microvolts by thresholds in bits; the legend needs both in one unit, so the main reading uses microvolts and the code's mixed units are a variant.
+  - fig6-spikes-retained, the Results take the z-score relative to the PSTA's features while the code uses the mean of per-spike features; by the protocol the paper's text is now the main reading and the code a variant; threshold set to under 1.0 as in the Results.
+  - fig6b-feature-cv, file 5 mixes microvolts and bits in negative peak, positive peak and half-width; the Methods define them as voltages, so the main reading is all in microvolts, the code a variant.
+  - fig6-c14-amplitude-drift, the baseline cancels in peak-peak amplitude, so the claimed choice between code and microvolt readings was void; criterion corrected.
+  - fig7ab-c21-early-negative-below-soma, the 1 ms window and 10 uV floor are now marked as fixed here, not by the paper.
+  - distance-major-factor, noted that the correlation test is the reader's assumption and that the printed 14 (< 50 um) and 12 (< 60 um) are inconsistent under one reading; both Figure 3A citations are slips for Figure 4A.
+  - fig7a-c24-waveform-progression added, as the Figure 7A finding on c24 had no claim.
+  - Open, Figure 3B (a time-locked extracellular waveform for each of 500 sampled c46 spikes) has no claim, as the paper gives no measure by which to judge "each and every" spike.
+  - Open, the code reads cell distances, depths, sessions and patch types from Data Summary.xlsx; that the dataset's Data_Summary.xlsx holds the same columns was not checked, as readers do not see the data.

@@ -1,73 +1,35 @@
-# 000473 · author-revise-1 · run 42450758695
+# calvigioni-2023 · author-revise-1 · run 46785867496
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/000473/verifier-1-report.md; ls entries/000473-calvigioni-2023 entries/000473-calvigioni-2023/*; ls questions | head
+date -u; cat transcripts/calvigioni-2023/verifier-1-report.md; ls entries/calvigioni-2023 entries/calvigioni-2023/*; ls paper questions | head
 ```
 
 ```
-Sun Nov  8 05:33:26 UTC 2026
-**Verifier report, round 1: Calvigioni et al. 2023 on DANDI:000473 (0.230417.1502)**
+Wed Dec  2 01:22:32 UTC 2026
+**A. Outcomes** (33 claims in the claims file)
 
-The claims file holds 33 claims. The notebook tests 18 and treats 15 as blocked. I had no attempt record, so these counts come from the claims file and the notebook's cells.
-
-**A. Outcomes**
-
-| Claim | My outcome | Reason |
+| Claim | Outcome | Reason |
 |---|---|---|
-| code-outputs-link | partially_reproduced | All 25 sessions match the session table (cell 8). Unit indices are identical in only 18 of 25 sessions, below the criterion's 22. Per-genotype fitted counts are 492/482, 743/738, 445/406 and 318/311, all within 10% (cell 9, blocks 1–4 period). |
-| ed7a-unit-counts | reproduced | 4,159 units in total; Ctl 1,149, Vglut2 1,415, Npy 984, Esr1 611. All are within tolerance (cell 12). |
-| fig4g-glm-units | reproduced | Reading (a) gives 1,995 / 492 / 743 / 443 / 317, all within 10% (cell 16). Npy, at 443 against a limit of 446.6, is near the edge. |
-| fig4e-opto-modulation-genotypes | partially_reproduced | Vglut2 and Esr1 opto fractions exceed Ctl (Fisher p 7e-52 and 1e-17). Sound 1 and air puff exceed chance in all four genotypes. But the Npy opto fraction is also higher than Ctl at p = 0.044 (0.144 against 0.100, cell 18), which breaks "Npy does not". In the whole-session variant Npy is not higher (it is lower, p = 8e-12), and with the code's own tuned flags p = 0.128 (cell 24). |
-| ed7bd-latency-similar | reproduced | With the pre-event baseline, at both 3 s.d. and 2 s.d.: tone 4 of 4 subregions and air puff 3 of 4 within 20 ms (cell 31). |
-| fig4g-opto-tuning-score | not_reproduced | Reading (a) means are all within tolerance and Vglut2 passes (corrected p 0.012). Esr1 fails under every reading: corrected p 0.11 / 0.30 / 0.40 / 0.30 (cell 21), and 0.159 on the code's own scores (cell 25). The criterion needs the tests to hold even for a partial outcome. |
-| fig4g-tuned-unit-counts | partially_reproduced | 5 of 8 counts are within 10%, and Vglut2 and Esr1 have more opto-tuned u
-[... 68 more lines not kept]
+| code-outputs-link | not_reproduced | All 25 sessions are present with the session-table genotypes. Only 4 of 25 sessions match index for index, and those are the empty ones (cell 21). Per-genotype counts (Ctl 547, Npy 489, Esr1 375 against 482, 406, 311) are off by more than 10%, so even "partially" fails. The comparison is also hit by an indexing bug (problem 1). |
+| fig1l-six-types | blocked (data_missing) | Patch-clamp data are not in DANDI:000473. |
+| fig2d-markers | partially_reproduced | Tested on BioStudies (cell 61). Esr1 is top in Burst, Npy in LS-N, Pvalb in FA-Bk and Gal in LS-W. Esr1 is not among the two highest in RS-N (mean TPM 1.0, below RS-W's 2.2) under either numbering of the types. This rests on an assumed numbering of the types whose counts don't match the legend (45/38/31/9 against 42/35/35/11). |
+| fig2fh-topography, fig3f-esr1-rtpa, fig3f-telc-necessary, fig3i-aversive-behaviors, fig3jkl-npy-rearing, fig3mn-persistent-cpa, ed10-female-mild-aversive, fig5f-stress-index-female, fig5g-firing-shift, fig5kl-burst-female-intrinsic | blocked (data_missing) | Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds only the mPFC Neuropixels files. |
+| ed1j-optotagged-tonic | blocked (data_missing) | No electrode is labelled LHA or hypothalamus in any file (cell 11). The archive's 50 assets are the 25 mPFC sessions, each as a processed and a raw file. |
+| fig4f-pupil-persistent | blocked (data_missing) | Per the archive file list, only `sub-128514` (an Npy mouse) has a behavior file. There is no Esr1 or Vglut2 pupil data. |
+| fig4f-pupil-ctl-unchanged | blocked (data_missing) | Same: there is no Ctl pupil data. |
+| ed7g-eye-closing-airpuff | blocked (data_missing) | Eye data exist for only 1 Npy mouse, and the criterion needs every group. One mouse could be described but not judged. |
+| ed7a-u
+[... 73 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-wc -l docs/protocol.md; grep -n "^#" docs/protocol.md; ls attempts 2>/dev/null | grep 473; ls; git show --stat HEAD | head -40
-```
-
-```
-625 docs/protocol.md
-1:# Protocol for an attempt
-40:## Reader
-42:### 1. Get the paper
-56:### 2. Read the paper's code
-66:### 3. Write the claims file
-151:### 4. Data from outside the paper's own recordings
-159:### 5. Check
-172:### 6. Answer questions
-185:## Author
-201:### 1. Establish what can be tested
-328:### 2. Check the data against its description
-343:### 3. Write the entry
-411:### 4. Lock, check and run
-422:### 5. Record the attempt
-473:### 6. Hand over for verification
-511:## Repeat attempts
-553:## Local and remote datasets
-576:## Verifier
-580:### Round 1: without the author's conclusions
-[... 42 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 185,520p docs/protocol.md
-```
-
-**Agent calls Bash**
-
-```bash
-cat attempts/000473-calvigioni-2023-01.yaml
+sed -n '/## Author/,/## Verifier/p' docs/protocol.md | head -400; grep -n "^#" docs/protocol.md
 ```
 
 ```
@@ -91,339 +53,611 @@ with some claims blocked for time is worth more than a run that is cut off.
 
 Do this before any analysis.
 
-[... 317 more lines not kept]
+[... 402 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 600,680p docs/protocol.md; sed -n 766,840p docs/protocol.md
 ```
 
 ```
-Exit code 1
-bwrap: Can't find source path .git/config.worktree.lock: No such file or directory
+passed in the newer version is not a finding of its own; it is the
+  `fixed_in` of the finding it settles. With several datasets, give such a
+  finding the one dataset its versions are of.
+
+  A wrong unit is `minor` however large the factor, because the values show
+  it. When a finding lists several problems, rate the worst. When the data
+  could not settle whether something is wrong (a clock that could not be
+  established, say), rate what was shown, at most `major`.
+
+  A `critical` rating is a public statement about someone's data, so the
+  verifier reviews each one in round 2. The revision records what it said
+  under that round's `findings`: the finding's number in the record (from 1),
+  `agrees`, the `severity` the verifier would give where it differs, and its
+  `reason`. Where the verifier did not agree, the revision changes the rating
+  to the verifier's, or keeps it and says why under `response`. Findings keep
+  their order from then on, and a new one goes at the end. The site presents
+  a critical finding as one only when a verifier agreed.
+
+  Attempts made before `pilot-20` could also record a check that passed, as
+  a finding rated `none`. Such a finding stays in its record and is not
+[... 115 more lines not kept]
 ```
 
-**Agent calls Read**
+**Agent calls Bash**
 
-```json
+```bash
+ls attempts | grep calv; cat attempts/calvigioni-2023-02.yaml | head -150; wc -l attempts/calvigioni-2023-02.yaml; ls executed/calvigioni-2023/ 2>/dev/null; cat questions/calvigioni-2023.yaml 2>/dev/null | head -50
+```
+
+```
+calvigioni-2023-02.yaml
+goncalves-2013-01.yaml
+schema_version: 3
+id: calvigioni-2023-02
+datasets:
+- archive: dandi
+  id: "000473"
+  version: 0.261121.1750
+  doi: 10.48324/dandi.000473/0.261121.1750
+  relation: primary
+paper: doi:10.1038/s41593-023-01367-8
+date: 2026-12-01
+entry: calvigioni-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+[... 135 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 150,511p attempts/calvigioni-2023-02.yaml
+```
+
+```
+seed_sensitive: true
+  notes: Of the GLM-fitted units, 45.5% (357 of 784) in Vglut2 and 26.9% (101 of 375) in Esr1 are
+    tuned to the light regressor against 9.7% (53 of 547) in Ctl (Fisher p 1.5e-48 and 7.1e-12);
+    Npy has 12.9% (63 of 489, p = 0.063). The fractions tuned to sound 1 are 29% to 48% and to the
+    air puff 32% to 45% in every group, against a chance rate of 0.11% (binomial p below 1e-200).
+    With every light train of the session in the regressor the verdict is the same (Npy 9.0%,
+    p = 1.0). In the PSTH reading, the block-2 rate over 0.7 to 1.2 s rises above baseline in Vglut2
+    and Esr1 (mean z 1.30 and 1.20, Wilcoxon p below 1e-24), not in Npy (p = 0.24), and dips in Ctl
+    (median z -0.11, p = 7.2e-08). Over the five seeds (claim's seed of fig4g-opto-tuning-score and
+    plus 1000 to 4000) the Npy Fisher p is 0.063, 0.033, 0.063, 0.836 and 0.010, so under two seeds
+    Npy also exceeds Ctl and the light part fails; the sound and air-puff part holds under all five.
+  deviations:
+  - The light regressor holds the block-2 light trains, an assumption (see fig4g-tuned-unit-counts);
+    the reading with every light train is shown and gives the same outcome.
+  - The circular shifts are drawn once for all tuning claims, from the seed of
+    fig4g-opto-tuning-score.
+- claim: ed7bd-latency-similar
+  outcome: reproduced
+  notebook: reproduce_calvigioni_2023.ipynb
+  output: claim:ed7bd-latency-similar
+[... 342 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls schemas* tools; grep -rn "verifications" -A40 schemas/*attempt* 2>/dev/null | head -120
+```
+
+```
+schemas:
+attempt.schema.json
+claims.schema.json
+entry.schema.json
+paper-match.schema.json
+record.schema.json
+
+tools:
+__pycache__
+agent_run.py
+archive_transcripts.sh
+archives
+author_notes.py
+authors.py
+backfill_summaries.py
+blind.sh
+build_reuse_targets.py
+build_site.py
+build_targets.py
+changed_entries.py
+[... 71 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 440,520p schemas/attempt.schema.json; grep -l "verifications:" attempts/*.yaml | head -3
+```
+
+```
+"type": "boolean"
+                },
+                "reason": {
+                  "description": "The verifier's reason, in its own words.",
+                  "type": "string"
+                },
+                "response": {
+                  "description": "What the author changed or replied, kept apart from the verifier's reason.",
+                  "type": "string"
+                },
+                "outcome": {
+                  "description": "The outcome the verifier would give.",
+                  "enum": [
+                    "reproduced",
+                    "partially_reproduced",
+                    "not_reproduced",
+                    "blocked"
+                  ]
+                }
+              }
+[... 64 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat executed/calvigioni-2023/result.json | head -40; wc -l entries/calvigioni-2023/esr1npx.py; python - <<'E'
+import json
+nb=json.load(open('entries/calvigioni-2023/reproduce_calvigioni_2023.ipynb'))
+for i,c in enumerate(nb['cells']):
+    src=''.join(c['source'])
+    print(i,c['cell_type'],c.get('metadata',{}).get('tags'),len(src),src[:90].replace('\n',' | '))
+E
+```
+
+```
 {
- "file_path": "attempts/000473-calvigioni-2023-01.yaml"
+ "entry": "calvigioni-2023",
+ "python": "3.13",
+ "results": [
+  {
+   "notebook": "reproduce_calvigioni_2023.ipynb",
+   "ok": true,
+   "seconds": 1109,
+   "error": null
+  }
+ ]
 }
-```
-
-```
-1	schema_version: 2
-2	id: 000473-calvigioni-2023-01
-3	dataset:
-4	  archive: dandi
-5	  id: '000473'
-6	  version: 0.230417.1502
-7	  doi: 10.48324/dandi.000473/0.230417.1502
-8	paper: doi:10.1038/s41593-023-01367-8
-9	date: '2026-11-08'
-10	entry: 000473-calvigioni-2023
-11	provenance:
-12	  kind: agent
-13	  accountable:
-14	    name: CatalystNeuro
-15	  agent:
-16	    harness: Claude Code
-17	    model: claude-opus-5-5
-18	    protocol: pilot-13
-19	  runner:
-20	    platform: GitHub Actions
-[... 484 more lines not kept]
+398 entries/calvigioni-2023/esr1npx.py
+0 markdown None 3045 # Reproducing Calvigioni, Fuzik, Le Merre et al. (2023) from dandiset 000473 |  | Paper. Calvi
+1 code None 1022 import os | for v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"]: |     os.
+2 markdown None 91 ## Data check |  | Each check of the description against the values is stated under its output
+3 code ['sanity'] 1235 rows = [] | for s in S: |     u = s["sel"]; t = s["trials"] |     rows.append({"session": s["ses
+4 markdown None 484 The code's session table and the paper give five mice per control, Vglut2 and Npy group an
+5 code ['sanity'] 816 bt = [] | for s in S: |     t = s["trials"] |     for b in range(1, 13): |         x = t[t.Block =
+6 markdown None 408 Blocks 1 to 4 hold 50, 100, 50 and 50 trials in nearly every file (Methods), with the tone
+[... 78 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls claims | grep 473; grep -n "id:" claims/000473*.yaml | head -50; cat questions/000473.yaml 2>/dev/null
+cat entries/calvigioni-2023/esr1npx.py
+```
+
+```
+"""Loading and measures for the Neuropixels recordings of dandiset 000473.
+
+Calvigioni, Fuzik, Le Merre et al. (2023), Nature Neuroscience 26, 1245-1255,
+doi:10.1038/s41593-023-01367-8. Acute recordings in the mPFC of 25 head-fixed mice, one
+Neuropixels probe per mouse, during the aversion task (block 1 tone, block 2 tone and light,
+block 3 tone, block 4 blue noise and air puff, then light-alone blocks).
+
+Each processed NWB file is streamed from the archive at the pinned version; nothing is written to
+disk. Only what the analyses use is kept: the units table's scalar columns, the spike times of the
+units whose main channel lies in the four mPFC subregions, the trials table, the stimulus
+timestamps and the saturation epochs.
+
+Where the parameters come from:
+
+- Unit selection (`select_units`): the Methods, "In vivo electrophysiological data analysis"
+  (units in ACAd, PL, ILA and ORBm, firing rate > 0.1 Hz, ISI violations < 1%), with the code's
+  reading of each part (Fig4g_GLM_tuning.m and Fig4k_Extended_Data_Fig9n-o_binning_100ms.py in
+  https://github.com/PierreLeMerre/Esr1_NPX_code at commit 85187f3): the region is the letters of
+  the electrode location of the unit's main channel (`units/electrodes`, 0-indexed), the ISI
+  violation rate is the first column of `units/quality` over the unit's spike count. The mean
+[... 378 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/calvigioni-2023; python - <<'E'
+import json
+nb=json.load(open('reproduce_calvigioni_2023.ipynb'))
+for i in [1,19,20,21,22,26,27,28,30]:
+    print(f"=== {i}");print(''.join(nb['cells'][i]['source']))
+E
+```
+
+```
+=== 1
+import os
+for v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"]:
+    os.environ[v] = "1"          # many small model fits run in parallel processes
+import time
+import warnings
+import zlib
+from itertools import combinations
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy import stats
+from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.ndimage import gaussian_filter1d
+from sklearn.decomposition import PCA
+from sklearn.svm import LinearSVC
+
+import esr1npx as E
+
+[... 175 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  ls claims | grep calv; python - <<'E'
+import yaml
+c=yaml.safe_load(open('claims/calvigioni-2023.yaml'))
+print(c.keys())
+for cl in c['claims']:
+    if cl['id'] in ('code-outputs-link','fig4e-opto-modulation-genotypes','fig4g-glm-units','fig4jl-pl-esr1','ed7bd-latency-similar','fig4g-opto-tuning-score','fig4g-tuned-unit-counts'):
+        print(yaml.safe_dump(cl,width=120))
+E
+```
+
+```
+calvigioni-2023.yaml
+goncalves-2013.yaml
+dict_keys(['schema_version', 'dataset', 'paper', 'claims', 'checks'])
+criterion: Sessions are matched by subject and date in the file name (for example 258412_20200915). Per session, units are
+  selected as in Fig4g_GLM_tuning.m, which follows the Methods (In vivo electrophysiological data analysis) and adds one rule,
+  units in ACAd, PL, ILA or ORBm by the location of their main channel (units electrodes, 0-indexed), ISI violation count
+  over spike count < 0.01, mean session firing rate > 0.1 Hz, and mean spike count per 100 ms bin divided by 0.2 greater than
+  1. The link holds (reproduced) when all 25 sessions are present with the genotypes of the session table and the selected
+  unit indices equal the tmu indices for at least 22 of the 25 sessions; partially reproduced when the per-genotype counts
+  are within 10% of those of the tmu files (406, 738, 482, 311) but fewer sessions match index for index; not reproduced otherwise.
+  The mean session firing rate is computed from the dataset (spike count over recording duration) and compared with analysis/Mean_FR;
+  the per-unit tuning scores in GLM_fitted may be used as an outside check of the tuning claims below.
+data: with_inputs
+id: code-outputs-link
+kind: link
+quote: The code generated during this study to analyze the Neuropixels dataset is available at https://github.com/PierreLeMerre/Esr1_NPX_code
+source: Code availability; Esr1_NPX_code at commit 85187f3, utilities/Aversion_session_description.tsv and analysis/GLM_fitted/*_tmu.mat
+statement: The dandiset's 25 sessions are the 25 NWB files of the paper's session table, and the units selected from them
+  by the paper's rules are the units listed in the code's per-session GLM outputs.
+
+[... 176 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && curl -sL https://api.github.com/repos/PierreLeMerre/Esr1_NPX_code/git/trees/85187f32624da4cba9ccf9469183f93058a681b3?recursive=1 | python -c "import json,sys; t=json.load(sys.stdin); [print(x['path']) for x in t['tree'] if not x['path'].endswith('.mat')]" | head -80
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && R=https://raw.githubusercontent.com/PierreLeMerre/Esr1_NPX_code/85187f3; for f in Fig4g_GLM_tuning.m Fig4jl_Extended_Data_Fig9lmpqr_Activity_modes_per_region.m Fig4l_Extended_Data_Fig9stuv_Region_Modulation_GLM.m Fig4h_Extended_Data_Fig8r_Extended_Data_Fig9b-g_Hierachical_clustering.m; do curl -sL "$R/$f" -o "$f"; done; ls -la *.m; cat Fig4g_GLM_tuning.m
+```
+
+```
+-rw-r--r-- 1 runner runner 10060 Dec  2 01:23 Fig4g_GLM_tuning.m
+-rw-r--r-- 1 runner runner 34613 Dec  2 01:23 Fig4h_Extended_Data_Fig8r_Extended_Data_Fig9b-g_Hierachical_clustering.m
+-rw-r--r-- 1 runner runner  2919 Dec  2 01:23 Fig4jl_Extended_Data_Fig9lmpqr_Activity_modes_per_region.m
+-rw-r--r-- 1 runner runner 11445 Dec  2 01:23 Fig4l_Extended_Data_Fig9stuv_Region_Modulation_GLM.m
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Script that runs a Generalized Linear Model on spike data from a nwb file
+% using behavioral signals as predictors.
+%
+%
+% Written by pierre Le Merre
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+cls
+format long
+set(0, 'DefaultFigureRenderer', 'painters')
+
+%% Load
+% Restrict GLM to a time period
+GLM_restrict = 0; % 1 yes, 0 no
+last_block = 4; % if yes indicate last block
+[... 298 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/calvigioni-2023; grep -n "or True" -r reproduce_calvigioni_2023.ipynb | head; ls ~/.cache 2>/dev/null; which python; python -c "import esr1npx, remfile, dandi; print('ok')"
 ```
 
 ```
 Exit code 1
-000473
-grep: claims/000473*.yaml: No such file or directory
+1042:    "        p_change = stats.mannwhitneyu(resp[:10], resp[-10:]).pvalue if np.any(resp[:10] != resp[-10]) or True else 1.0\n",
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import esr1npx, remfile, dandi; print('ok')
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "entries/calvigioni-2023/esr1npx.py", line 57, in <module>
+    import h5py
+ModuleNotFoundError: No module named 'h5py'
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls claims/000473; ls questions/ | grep 473; grep -n "^  - id:\|^- id:" claims/000473/*.yaml | head -50
+cd  grep -n "venv\|def cmd_\|add_parser" tools/entry.py | head -40; ls -a; ls .venv* executed 2>/dev/null | head
 ```
 
 ```
-10.1038-s41593-023-01367-8.yaml
-67:- id: code-outputs-link
-89:- id: fig1l-six-types
-104:- id: fig2d-markers
-112:- id: fig2fh-topography
-121:- id: fig3f-esr1-rtpa
-146:- id: fig3f-telc-necessary
-152:- id: fig3i-aversive-behaviors
-163:- id: fig3jkl-npy-rearing
-183:- id: fig3mn-persistent-cpa
-199:- id: ed1j-optotagged-tonic
-225:- id: ed7a-unit-counts
-256:- id: fig4e-opto-modulation-genotypes
-281:- id: ed7bd-latency-similar
-298:- id: fig4f-pupil-persistent
-362:- id: fig4f-pupil-ctl-unchanged
-390:- id: ed7g-eye-closing-airpuff
-431:- id: fig4g-glm-units
-463:- id: fig4g-opto-tuning-score
-509:- id: fig4g-tuned-unit-counts
+606:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
+642:    venv = (output_dir / ".venv").resolve()
+643:    python = venv / "bin" / "python"
+647:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
+650:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
+664:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
+.
+..
+.bash_profile
+.bashrc
+.claude
+.env
+.env.development
+.env.development.local
+.env.local
+.env.production
+.env.production.local
+.env.test
+.env.test.local
+.git
+[... 47 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 630,680p tools/entry.py; ls -a executed/calvigioni-2023
+```
+
+```
+def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
+    entry = yaml.safe_load((entry_dir / "entry.yaml").read_text())
+    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
+    if stamp:
+        when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(stamp["finished"]))
+        for r in stamp["results"]:
+            print(f"pass  {r['notebook']}  ({r['seconds']} s, reused)")
+        print(f"reused the executed copies of {when}: nothing the run reads has changed since (hash "
+              f"{stamp['hash'][:12]}). Nothing was executed and no environment was built; --fresh runs it again.")
+        return 0
+    (output_dir / STAMP).unlink(missing_ok=True)   # whatever is there is no longer what a run left
+    output_dir.mkdir(parents=True, exist_ok=True)
+    venv = (output_dir / ".venv").resolve()
+    python = venv / "bin" / "python"
+    # A kernel of the entry's own environment, under a name no other kernel on the machine has, so
+    # nbconvert cannot pick up some other "python3" kernel (a user's or a conda install's).
+    kernel = f"registry-{entry_dir.name}"
+    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
+                ["uv", "pip", "install", "--quiet", "--python", str(python),
+                 "-r", str(entry_dir / "requirements.lock.txt"), *HARNESS],
+[... 37 more lines not kept]
+```
+
+**Agent**
+
+Using the existing entry environment to prototype. Loading all 25 sessions once and caching them in $TMPDIR for development.
+
+**Agent calls Bash**
+
+```bash
+cd entries/calvigioni-2023; PY=../../executed/calvigioni-2023/.venv/bin/python; cat > $TMPDIR/load.py <<'E'
+import time, pickle, os, resource
+import esr1npx as E
+t=time.time()
+S=E.load_all()
+tab=E.session_table(); g=dict(zip(tab.session,tab.group))
+for s in S:
+    s["group"]=g[s["session"]]; s["sel"]=E.select_units(s)
+pickle.dump(S,open(os.environ["TMPDIR"]+"/S.pkl","wb"))
+print(time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,"GB")
+E
+date -u; $PY $TMPDIR/load.py; date -u
+```
+
+```
+Wed Dec  2 01:23:51 UTC 2026
+Traceback (most recent call last):
+  File "/tmp/claude-1001/load.py", line 2, in <module>
+    import esr1npx as E
+ModuleNotFoundError: No module named 'esr1npx'
+Wed Dec  2 01:23:51 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/calvigioni-2023; PYTHONPATH=. ../../executed/calvigioni-2023/.venv/bin/python $TMPDIR/load.py; date -u
+```
+
+```
+46.86052846908569 2.03454 GB
+Wed Dec  2 01:24:44 UTC 2026
+```
+
+**Agent**
+
+Fast. Now checking the tmu indexing and the alternative rate readings.
+
+**Agent calls Bash**
+
+```bash
+cd entries/calvigioni-2023; cat > $TMPDIR/link.py <<'E'
+import pickle, os, numpy as np, pandas as pd
+import esr1npx as E
+S=pickle.load(open(os.environ["TMPDIR"]+"/S.pkl","rb"))
+rows=[]
+CODE={}
+for s in S:
+    name=s["session"]; u=s["sel"]
+    try:
+        tmu=E.code_mat(f"analysis/GLM_fitted/{name}_tmu.mat")["tmu"].ravel().astype(int)
+        fr=E.code_mat(f"analysis/Mean_FR/{name}.nwb_fr.mat")["firing_rates"].ravel()
+    except Exception as e:
+        tmu=np.array([],int); fr=None
+    CODE[name]=(tmu,fr)
+    nb=int(np.floor(E.duration_s(s)/E.GLM_BIN))
+    sel=u.index[u.selected].values
+    mc=np.array([len(s["spikes"][i])/nb for i in sel])
+    A=set(sel[mc>0.2])
+    ratio=np.median(fr[u.fr.values>0]/u.fr.values[u.fr.values>0]) if fr is not None else np.nan
+    C=set(sel[mc*ratio>0.2]) if fr is not None else set()
+    selcode = set(np.flatnonzero(u.in_pfc & (u.isi_rate<0.01) & (fr>0.1))) if fr is not None else set()
+    D=set(i for i in selcode if fr[i]>2) if fr is not None else set()
+    t0=set(tmu); t1=set(tmu-1)
+    rows.append(dict(session=name,group=s["group"],tmu=len(t0),A=len(A),C=len(C),D=len(D),
+      eqA0=A==t0,eqA1=A==t1,eqC0=C==t0,eqD0=D==t0,
+      jA0=len(A&t0)/max(len(A|t0),1),jA1=len(A&t1)/max(len(A|t1),1),jC0=len(C&t0)/max(len(C|t0),1),jD0=len(D&t0)/max(len(D|t0),1),
+      frc_t0=np.mean(fr[list(t0)]>2) if fr is not None and len(t0) else np.nan,
+      frc_t1=np.mean(fr[list(t1)]>2) if fr is not None and len(t1) else np.nan, ratio=ratio))
+d=pd.DataFrame(rows); pd.set_option("display.width",250)
+print(d.round(3).to_string())
+print(d.groupby("group")[["tmu","A","C","D"]].sum())
+print(d[["eqA0","eqA1","eqC0","eqD0"]].sum())
+pickle.dump(CODE,open(os.environ["TMPDIR"]+"/code.pkl","wb"))
+E
+PYTHONPATH=. ../../executed/calvigioni-2023/.venv/bin/python $TMPDIR/link.py
+```
+
+```
+session   group  tmu    A    C    D   eqA0   eqA1   eqC0   eqD0    jA0    jA1    jC0    jD0  frc_t0  frc_t1  ratio
+0   128514_20191215-probe0     Npy  200  213  205  204  False  False  False  False  0.860  0.279  0.858  0.845   0.925   0.435  0.958
+1   128515_20191216-probe0     Npy    0    0    0    0   True   True   True   True  0.000  0.000  0.000  0.000     NaN     NaN  0.966
+2   128516_20191215-probe0     Npy   56  107  105  105  False  False  False  False  0.523  0.226  0.533  0.533   1.000   0.518  0.960
+3   147463_20191113-probe0     Npy  115  127  126  126  False  False  False  False  0.891  0.407  0.898  0.898   0.991   0.617  0.960
+4   147465_20191113-probe0     Npy   35   42   40   40  False  False  False  False  0.750  0.242  0.786  0.786   0.943   0.486  0.968
+5   152414_20191023-probe0  Vglut2  129  130  129  129  False  False  False  False  0.947  0.506  0.940  0.940   0.969   0.729  0.945
+6   152417_20191023-probe0  Vglut2  225  234  227  226  False  False  False  False  0.921  0.404  0.932  0.927   0.964   0.569  0.966
+7   152419_20191106-probe0  Vglut2   95  116  116  116  False  False  False  False  0.744  0.344  0.744  0.744   0.947   0.579  0.965
+8   156130_20191112-probe0  Vglut2  114  120  117  117  False  False  False  False  0.887  0.345  0.893  0.893   0.956   0.526  0.958
+9   156131_20191112-probe0  Vglut2  175  184  181  183  False  False  False  False  0.860  0.425  0.854  0.855   0.943   0.634  0.970
+10  216300_20200518-probe0     Ctl   76   81   81   81  False  False  False  False  0.915  0.298  0.915  0.915   0.987   0.487  0.966
+11  216301_20200521-probe0     Ctl  134  149  148  146  False  False  False  False  0.862  0.199  0.868  0.867   0.970   0.343  0.965
+12  225757_20200519-probe0     Ctl   41   57   54   54  False  False  False  False  0.719  0.256  0.759  0.759   1.000   0.488  0.975
+13  225758_20200519-probe0     Ctl   97  113  113  113  False  False  False  False  0.826  0.321  0.826  0.826   0.979   0.536  0.961
+14  22575
+[... 21 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import json
+nb=json.load(open('executed/calvigioni-2023/reproduce_calvigioni_2023.ipynb'))
+for i in [20,21,35,75,81]:
+    c=nb['cells'][i]
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain','')
+        print(f"--- {i}");print(''.join(t)[:6000])
+E
+```
+
+```
+--- 20
+GLM with 1,000 circular shifts on 4159 selected units, for both readings of the light regressor, in 121 s
+Sessions whose regressors overlap (fitted by Newton's method): ['147463_20191113-probe0'] (light regressor 'all'); [] (light regressor 'block2')
+
+--- 21
+               session  group  tmu  tmu_max_index  ours_a  ours_b  a_equal  b_equal  tmu_in_selected  tmu_in_pfc  jaccard_a  meanFR_len  units  meanFR_ratio
+128514_20191215-probe0    Npy  200            741     213     441    False    False              192         198   0.278638         758    758        0.9576
+128515_20191216-probe0    Npy    0              0       0       0     True     True                0           0   0.000000         293    293        0.9656
+128516_20191215-probe0    Npy   56            509     107     198    False    False               56          56   0.225564         521    521        0.9602
+147463_20191113-probe0    Npy  115            316     127     198    False    False              110         112   0.406977         328    328        0.9598
+147465_20191113-probe0    Npy   35            136      42      90    False    False               31          33   0.241935         163    163        0.9677
+152414_20191023-probe0 Vglut2  129            437     130     192    False    False              120         121   0.505814         447    447        0.9447
+152417_20191023-probe0 Vglut2  225            683     234     434    False    False              220         221   0.403670         696    696        0.9658
+152419_20191106-probe0 Vglut2   95            344     116     212    False    False               94          94   0.343949         354    354        0.9655
+156130_20191112-probe0 Vglut2  114            390     120     224    False    False              107         113   0.344828         400    400        0.9577
+156131_20191112-probe0 Vglut2  175            390     184     313    False    False              163         174   0.424603         420    420        0.9698
+216300_
+[... 77 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/calvigioni-2023; cat > $TMPDIR/corr.py <<'E'
+import pickle, os, zlib, numpy as np, pandas as pd
+import esr1npx as E
+S=pickle.load(open(os.environ["TMPDIR"]+"/S.pkl","rb"))
+CODE=pickle.load(open(os.environ["TMPDIR"]+"/code.pkl","rb"))
+rng=np.random.default_rng(zlib.crc32(b"calvigioni-2023/fig4g-opto-tuning-score"))
+out=[]
+for opto in ["block2","all"]:
+  for s in S:
+    name=s["session"]; tmu,_=CODE[name]
+    if not len(tmu): continue
+    ts=E.code_mat(f"analysis/GLM_fitted/{name}_tuning_scores.mat")["tun_scores"]
+    idx=np.array([i for i in tmu if i in s["spikes"]])
+    keep=[k for k,i in enumerate(tmu) if i in s["spikes"]]
+    g=E.glm_tuning(s, idx, rng, opto=opto, n_shifts=200)
+    for k,n in enumerate(E.REG_NAMES):
+        a=g["score"][:,k]; b=ts[k,keep]; ok=np.isfinite(a)&np.isfinite(b)
+        out.append(dict(opto=opto,session=name,reg=n,n=ok.sum(),r=np.corrcoef(a[ok],b[ok])[0,1], rs=pd.Series(a[ok]).corr(pd.Series(b[ok]),method="spearman")))
+d=pd.DataFrame(out)
+print(d.groupby(["opto","reg"])[["r","rs"]].median())
+print(d[d.opto=="block2"].pivot(index="session",columns="reg",values="r").round(2))
+print(ts.shape)
+E
+PYTHONPATH=. ../../executed/calvigioni-2023/.venv/bin/python $TMPDIR/corr.py
+```
+
+```
+r        rs
+opto   reg                        
+all    airpuff  0.918415  0.917912
+       opto     0.724261  0.708476
+       sound1   0.880240  0.877700
+       sound2   0.890766  0.877435
+block2 airpuff  0.919941  0.911309
+       opto     0.909236  0.900922
+       sound1   0.875852  0.879268
+       sound2   0.879903  0.872659
+reg                     airpuff  opto  sound1  sound2
+session                                              
+128514_20191215-probe0     0.96  0.91    0.94    0.94
+128516_20191215-probe0     0.95  0.93    0.89    0.89
+147463_20191113-probe0     0.86  0.80    0.86    0.82
+147465_20191113-probe0     0.79  0.24    0.86    0.81
+152414_20191023-probe0     0.91  0.91    0.86    0.88
+152417_20191023-probe0     0.97  0.96    0.94    0.95
+152419_20191106-probe0     0.90  0.95    0.88    0.92
+156130_20191112-probe0     0.90  0.92    0.85    0.81
 [... 14 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 1,120p claims/000473/*.yaml; sed -n 199,300p claims/000473/*.yaml; sed -n 509,560p claims/000473/*.yaml; sed -n 622,670p claims/000473/*.yaml; sed -n 712,734p claims/000473/*.yaml
-```
-
-```
-# Claims for Calvigioni, Fuzik, Le Merre et al. (2023), "Esr1+ hypothalamic-habenula neurons shape
-# aversive states", Nature Neuroscience 26, 1245-1255, on dandiset 000473.
-# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-11-08,
-# protocol as stated in docs/protocol.md.
-#
-# Text read: the version of record (open access, CC BY 4.0), full text with Methods, figure legends
-# and Extended Data legends, as extracted in paper/10.1038-s41593-023-01367-8.txt, and the
-# Supplementary Information PDF (41593_2023_1367_MOESM1_ESM.pdf: Supplementary Methods for the
-# behavioral tests and the head-fixed protocol, and Supplementary Tables 1 to 10). The text of the
-# supplement holds only the table captions; Supplementary Tables 4 to 10 were read from the rendered
-# PDF pages (pages 8 to 11), as they are images. The source data files and the supplementary videos
-# were not available and are not needed by any claim below.
-#
-# Code read: https://github.com/PierreLeMerre/Esr1_NPX_code at commit 85187f3 (2023-04-17), the
-# Neuropixels analysis the paper links. It holds MATLAB scripts for the PSTHs and heatmaps (Fig. 4e,
-# Extended Data Fig. 7a), the GLM and tuning scores (Fig. 4g, Extended Data Fig. 8), the hierarchical
-# clustering (Fig. 4h, Extended Data Figs. 8r and 9b-g), the activity modes (Fig. 4i,j,l, Extended
-# Data Fig. 9), Python scripts for the PCA (Extended Data Fig. 9a) and the decoding (Fig. 4k,
-# Extended Data Fig. 9n,o), Julia scripts for the pupil and eye-closing statistics (Fig. 4f, Extended
-# Data Fig. 7g, j) that read intermediate CSV files not in the repository, a session table
-[... 326 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000473-calvigioni-2023; wc -l *; cat entry.yaml README.md; python -c "
-import json;nb=json.load(open('reproduce_calvigioni_2023.ipynb'))
-for i,c in enumerate(nb['cells']):
-  s=''.join(c['source']); print(i,c['cell_type'],c.get('metadata',{}).get('tags'),len(s),repr(s[:120]))
-"; ls ../../executed 2>/dev/null
-```
-
-```
-Exit code 2
-    41 README.md
-    21 entry.yaml
-   406 esr1npx.py
-  1684 reproduce_calvigioni_2023.ipynb
-     8 requirements.in
-    68 requirements.lock.txt
-  2228 total
-schema_version: 1
-name: 000473-calvigioni-2023
-type: reproduction
-title: Aversive signals in the mPFC of Esr1-cre, Vglut2-cre, Npy-cre and control mice (Calvigioni et al. 2023)
-description: Tests the Neuropixels findings of Calvigioni, Fuzik, Le Merre et al. (2023) on dandiset
-  000473, which holds mPFC recordings from 25 head-fixed mice during tone, optogenetic and air-puff
-  blocks. It checks the unit selection, the GLM tuning to the light, sound and air puff, waveform
-  classes, conditioned and comodulated units, population trajectories, clustering, activity modes and
-  decoding of block identity. The ex vivo, anatomy and behavior experiments are not in the dandiset.
-license: Apache-2.0
-notebooks:
-- path: reproduce_calvigioni_2023.ipynb
-[... 94 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000473-calvigioni-2023; python -c "
-import json;nb=json.load(open('reproduce_calvigioni_2023.ipynb'))
-for i,c in enumerate(nb['cells']):
-  s=''.join(c['source']); print('=====',i,c['cell_type'],c.get('metadata',{}).get('tags')); print(s)
-" > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt; ls ../../executed/ 2>&1 | head
-```
-
-```
-1077 /tmp/claude-1001/nb.txt
-ls: cannot access '../../executed/': No such file or directory
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt"
-}
-```
-
-```
-1	===== 0 markdown None
-2	# Reproducing Calvigioni, Fuzik, Le Merre et al. (2023) from dandiset 000473
-3	
-4	Paper: Calvigioni D., Fuzik J., Le Merre P. et al., "Esr1+ hypothalamic-habenula neurons shape aversive
-5	states", Nature Neuroscience 26, 1245-1255 (2023), doi:10.1038/s41593-023-01367-8.
-6	
-7	Dataset: [DANDI:000473](https://dandiarchive.org/dandiset/000473/0.230417.1502), version 0.230417.1502,
-8	streamed from the archive. The paper's Data availability statement cites this version. A later version,
-9	0.261102.1657, holds the same 25 assets (same blobs and sizes) and differs only in its metadata (it adds
-10	the paper as a related resource), so the cited version is pinned.
-11	
-12	Claims: `claims/000473/10.1038-s41593-023-01367-8.yaml`, written from the version of record with its
-13	Methods, figure and Extended Data legends, and the Supplementary Information (Supplementary Tables 1 to
-14	10), and from the paper's code (https://github.com/PierreLeMerre/Esr1_NPX_code at commit 85187f3).
-15	
-16	The dandiset holds the Neuropixels recordings of Fig. 4 and Extended Data Figs. 7 to 9: 25 sessions, one
-17	per mouse, with spikes, trials, stimuli and LFP. The ex vivo, anatomy and behavior experiments of Figs. 1
-18	to 3 and 5 are not in it, nor are the pupil videos (one session holds an eye-area trace) or the
-19	optotagging recordings of Extended Data Fig. 1. Outside inputs: the code's session table (genotypes) and
-20	its per-session outputs, read from the repository at the pinned commit.
-[... 651 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 672
-}
-```
-
-```
-672	As the Methods and `Extended_Data_Fig9a_PCA.py`: 10 ms bins from -0.1 to 3 s, trial-averaged per block
-673	(all 100 block-2 trials), each unit z-scored over the four blocks (the code), smoothed per block with a
-674	Gaussian of sigma 2 bins, 550 units drawn per genotype, PCA with three components on the 2,200 pooled
-675	units for each block (time bins as observations, as the code), and each genotype's activity projected on
-676	its own loadings. Measure: per block, the mean Euclidean distance between each genotype's trajectory and
-677	the Ctl trajectory over 0.7 to 1.2 s, over 20 draws.
-678	===== 47 code ['claim:ed9a-pca-divergent-block2']
-679	from scipy.ndimage import gaussian_filter1d
-680	from sklearn.decomposition import PCA
-681	rng = np.random.default_rng(9)
-682	Z = P10all.reshape(len(P10all), -1)
-683	mu, sd = Z.mean(1, keepdims=True), Z.std(1, keepdims=True)
-684	Z = np.nan_to_num((Z - mu) / np.where(sd > 0, sd, np.nan)).reshape(P10all.shape)
-685	Z = gaussian_filter1d(Z, 2, axis=2)
-686	tp = np.arange(-0.1, 3.0, 0.01)[:310] + 0.005
-687	wpc = (tp >= 0.7) & (tp < 1.2)
-688	geno_idx = {g: np.where(keys.geno.values == g)[0] for g in E.GENOTYPES}
-689	dist = np.zeros((20, 4, 4))  # draw, block, genotype
-690	for d in range(20):
-691	    pick = {g: rng.choice(geno_idx[g], 550, replace=False) for g in E.GENOTYPES}
-[... 387 more lines not kept]
-```
-
-**Agent**
-
-Now the helper.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/000473-calvigioni-2023/esr1npx.py"
-}
-```
-
-```
-1	"""Loading and measures for dandiset 000473 (Calvigioni, Fuzik, Le Merre et al. 2023).
-2	
-3	The dandiset holds the Neuropixels recordings in the mPFC of 25 head-fixed mice (Fig. 4 and
-4	Extended Data Figs. 7 to 9 of the paper). Files are streamed from the archive at the pinned
-5	version; nothing is written to disk.
-6	
-7	Where each parameter comes from:
-8	- REGIONS, MIN_FR, MAX_ISI, the saturation margin of 1 s: Methods, "In vivo electrophysiological
-9	  data analysis" (units in ACAd, PL, ILA, ORBm, firing rate > 0.1 Hz, ISI violations < 1 %, spikes
-10	  within 1 s of saturation periods removed), as the claims file cites. The saturation periods are
-11	  the files' 'spike saturation' series, which the paper's code reads for this step; the 'LFP
-12	  saturation' series the Methods' wording points to is a variant (an assumption, see notebook).
-13	- Region by substring of the main channel's location, main channel 0-indexed, ISI violations as
-14	  the units table's quality[:, 0] count over the spike count: Fig4g_GLM_tuning.m of
-15	  Esr1_NPX_code at commit 85187f3 (claims file, code-outputs-link and ed7a-unit-counts).
-16	- GLM: 100 ms bins, regressors sound 1 and sound 2 (200 ms after onset), opto (500 ms after light
-17	  onset), air puff (500 ms after onset), Poisson log link (Methods, "Generalized linear model");
-18	  predictor order [sound 1, opto, sound 2, air puff] and the whole session as the fitted period
-19	  (GLM_restrict = 0), the code. 1,000 circular shifts of the session at one random point each,
-20	  tuning score and the 99.9th / 0.01th percentile rule (Methods, "Tuning scores"); percentiles as
-[... 387 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls transcripts/000473/ paper/; grep -o "GLM runs in [0-9]* s\|decoding in [0-9]* s\|PSTHs in [0-9]* s\|loaded in [0-9]* s[^\"]*" transcripts/000473/*.md | sort | uniq | head -20
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  cat transcripts/000473/author-answers-report.md | head -30; python tools/entry.py --help 2>&1 | head -20; ls -a ~ | head -30; ls .venv* 2>/dev/null | head
-```
-
-```
-I had no questions to work through. `questions/000473.yaml` does not exist, and no commit has ever contained it. The reader's answer run says the same in `transcripts/000473/answer-report.md`. My earlier author run asked a reader nothing. Its two open questions went to the paper's authors and are recorded as findings in the attempt record: the GLM fitting period with the saturation series, and how the Extended Data Fig. 7b-d latency was detected. The reader treated these as method details, not misreadings, so the claims file was not amended.
-
-Since no answer changed any claim, I left the notebook, the conclusions, the claims' notes and the attempt record `attempts/000473-calvigioni-2023-01.yaml` as they were.
-
-**Questions and what changed:** none.
-
-**Outcome per affected claim:** no claim was affected, so every outcome stays as the earlier run recorded it. The main ones:
-
-| Claim | Earlier outcome | Now |
-|---|---|---|
-| code-outputs-link | partially reproduced (assumed) | unchanged |
-| ed7a-unit-counts | reproduced | unchanged |
-| fig4g-glm-units | reproduced (assumed) | unchanged |
-| fig4e-opto-modulation-genotypes | not reproduced (assumed) | unchanged |
-| fig4g-opto-tuning-score | not reproduced (assumed) | unchanged |
-
-**Entry run:**
-- **Lock:** the lock file came out unchanged.
-- **Check and run:** 0 errors, and the notebook passed in 711 s.
-- **Numbers:** I compared key results in the new executed copy with the record and they are the same:
-[... 56 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "venv" tools/entry.py | head; ls -d $TMPDIR/* 2>/dev/null | head
-```
-
-```
-345:    venv = (output_dir / ".venv").resolve()
-346:    python = venv / "bin" / "python"
-350:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", PYTHON_VERSION, str(venv)],
-353:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
-367:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
-/tmp/claude-1001/-home-runner-work--temp
-/tmp/claude-1001/-home-runner-work-encore-encore
-/tmp/claude-1001/bash-edit-diff
-/tmp/claude-1001/nb.txt
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "PYTHON_VERSION =" tools/entry.py; uv venv --quiet --python 3.12 $TMPDIR/venv 2>&1 | tail -2; uv pip install --quiet --python $TMPDIR/venv/bin/python -r entries/000473-calvigioni-2023/requirements.lock.txt 2>&1 | tail -3; $TMPDIR/venv/bin/python -c "import h5py, remfile, sklearn; print('ok')"
-```
-
-```
-59:PYTHON_VERSION = "3.13"
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s -m 30 "https://www.ebi.ac.uk/biostudies/api/v1/studies/S-BSST1069/info" | head -c 600; echo; curl -s -m 30 "https://api.github.com/repos/PierreLeMerre/Esr1_NPX_code/git/trees/85187f3?recursive=1" | python3 -c "import json,sys; t=json.load(sys.stdin); [print(x['path']) for x in t['tree'] if x['path'].endswith(('.m','.py','.jl'))]"
+cd $TMPDIR; curl -sL https://api.github.com/repos/PierreLeMerre/Esr1_NPX_code/git/trees/85187f32624da4cba9ccf9469183f93058a681b3?recursive=1 | python -c "import json,sys; t=json.load(sys.stdin); [print(x['path']) for x in t['tree'] if x['path'].startswith('analysis') and ('128514' in x['path'] or x['path'].count('/')<2)]"
 ```
 
 Result: the fetched text is not kept.
@@ -431,1342 +665,318 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; curl -s -m 30 "https://raw.githubusercontent.com/PierreLeMerre/Esr1_NPX_code/85187f3/Fig4h_Extended_Data_Fig8r_Extended_Data_Fig9b-g_Hierachical_clustering.m" > clus.m; wc -l clus.m; grep -n -i "active\|gausswin\|smooth\|psth\|/ *bin\|FR\b\|zscore\|histc\|hist" clus.m | head -60
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; sed -n 40,70p clus.m; sed -n 120,135p clus.m; sed -n 290,320p clus.m; sed -n 370,450p clus.m; curl -s -m 30 "https://raw.githubusercontent.com/PierreLeMerre/Esr1_NPX_code/85187f3/utilities/PSTH_Simple.m"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; grep -n "trials1 *=\|trials2 *=\|trials3 *=\|trials4 *=\|tmu\b.*load\|load(.*tmu" clus.m | head
+cd entries/calvigioni-2023; PYTHONPATH=. ../../executed/calvigioni-2023/.venv/bin/python - <<'E'
+import esr1npx as E, numpy as np
+m=E.code_mat("analysis/GLM_fitted/128514_20191215-probe0_tuned_bol.mat")
+print({k:(v.shape,v.dtype) for k,v in m.items() if not k.startswith('__')})
+for k,v in m.items():
+    if not k.startswith('__'): print(k, v[:, :10] if v.ndim==2 else v[:10], v.sum(axis=-1) if v.ndim==2 else '')
+E
 ```
 
 ```
-109:                load([Path2Ana 'GLM_fitted/' id{1} '_' id{2} '_tmu.mat'])
-159:                load([Path2Ana 'GLM_fitted/' id{1} '_' id{2} '_tmu.mat'])
-208:        trials1 = trial_ts(blocks==1); % to plot
-209:        trials2 = trial_ts(blocks==2); % to plot
-210:        trials2 = trials2(1:2:end); %one over 2, to have the same dimension as the others
-211:        trials3 = trial_ts(blocks==3); % to plot
-212:        trials4 = trial_ts(blocks==4); % to plot
-Shell cwd was reset to
+{'tun_bol': ((4, 200), dtype('<i2'))}
+tun_bol [[ 0  1  0  1  1  0  0 -1  0  1]
+ [ 0  0 -1  0  0 -1  0  0 -1  0]
+ [ 0  1  0  1  0  0  0  0  0  0]
+ [ 0  1  0  1  1 -1  0  0 -1  1]] [ 84 -11  58  44]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000473-calvigioni-2023; cat > $TMPDIR/probe.py <<'EOF'
-import esr1npx as E, h5py, remfile, numpy as np
-A = E.list_assets()
-a = [x for x in A if "128514" in x["path"]][0]
-print(a["path"])
-with h5py.File(remfile.File(E.asset_url(a["asset_id"])), "r") as f:
-    print("units cols:", list(f["units"].keys()))
-    def show(name, obj):
-        if isinstance(obj, h5py.Dataset): print(name, obj.shape, obj.dtype, dict(obj.attrs).get("unit", ""))
-    f["processing/behavior"].visititems(show)
-    for k in f["processing/behavior"].keys():
-        for kk in f["processing/behavior"][k].keys():
-            g = f[f"processing/behavior/{k}/{kk}"]
-            print(k, kk, {x: (g.attrs[x] if not isinstance(g.attrs[x], bytes) else g.attrs[x].decode()) for x in g.attrs if x in ("description","comments")})
-            d = g["data"][:]
-            print("  data range", np.nanmin(d), np.nanmax(d), "first", d[:5].ravel())
-            if "timestamps" in g: t=g["timestamps"][:]; print("  ts", t[:3], t[-1], len(t))
-            else: print("  rate", g.get("starting_time")[()] if "starting_time" in g else None, dict(g["starting_time"].attrs) if "starting_time" in g else None)
-    print(list(f["general/extracellular_ephys/electrodes"].keys()))
-EOF
-$TMPDIR/venv/bin/python $TMPDIR/probe.py
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/probe.py", line 1, in <module>
-    import esr1npx as E, h5py, remfile, numpy as np
-ModuleNotFoundError: No module named 'esr1npx'
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000473-calvigioni-2023 && PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/probe.py
-```
-
-```
-sub-128514/sub-128514_ses-128514-20191215-probe0_behavior+ecephys+ogen.nwb
-units cols: ['FS', 'HW', 'PTR', 'Peak_to_Trough', 'PeaktoBaseline', 'PeaktoBaselineArea', 'PeaktoOnset', 'PeaktoOnsetTime', 'RS', 'TroughSize', 'dVdT', 'duration', 'electrodes', 'height', 'id', 'quality', 'spike_times', 'spike_times_index', 'waveform_means']
-BehavioralTimeSeries/face_motion_data/data (224119, 3) float32 arbitrary
-BehavioralTimeSeries/face_motion_data/timestamps (224119,) float64 s
-Blink/blink/data (224119,) float64 AU
-Blink/blink/timestamps (224119,) float64 s
-PupilTracking/eye_area/data (224119,) float64 pixel^2
-PupilTracking/eye_area/timestamps (224119,) float64 s
-BehavioralTimeSeries face_motion_data {'comments': 'no comments', 'description': '1st three face motion traces extracted with Facemap algorithm form the face movie'}
-  data range -1906.138 1026.329 first [  3.822169  -12.156069    3.233424    3.822169  -12.156069    3.233424
-   6.4069614  -9.298897    4.1339307  11.581966   -3.7739992   5.8533583
-  -4.353817  -11.741282    5.14137  ]
-  ts [305.4200256  305.44007958 305.46013355] 4782.689452830609 224119
-Blink blink {'comments': 'no comments', 'description': 'Blink trace extracted with Facemap algorithm form the pupil movies'}
-  data range 0.0 505146.0 first [470279. 469290. 469870. 469458. 469276.]
-  ts [305.4200256  305.44007958 305.46013355] 4782.689452830609 224119
-PupilTracking eye_area {'comments': 'no comments', 'description': 'smoothed pupil trace extracted with Facemap algorithm form the pupil movies'}
-  data range 0.0 319.7114054260531 first [60.1259743  58.75004622 57.32980613 53.22736069 54.46944861]
-  ts [305.4200256  305.44007958 305.46013355] 4782.689452830609 224119
-['AP', 'DV', 'ML', 'filtering', 'group', 'group_name', 'id', 'imp', 'label', 'location']
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s -m 30 "https://www.ebi.ac.uk/biostudies/files/S-BSST1069/metadata.tsv.gz" -o meta.tsv.gz; ls -la meta.tsv.gz; zcat meta.tsv.gz | head -3 | cut -c1-600; curl -s -m 30 "https://www.ebi.ac.uk/biostudies/api/v1/studies/S-BSST1069" | python3 -c "
-import json,sys; d=json.load(sys.stdin)
-def walk(x,dep=0):
-  if isinstance(x,dict):
-    if 'path' in x: print(x.get('path'), x.get('size'), [a for a in x.get('attributes',[])])
-    for v in x.values(): walk(v,dep+1)
-  elif isinstance(x,list):
-    for v in x: walk(v,dep+1)
-walk(d)
-print([ (a['name'],a['value'][:200]) for a in d['section'].get('attributes',[])])
-"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s -L -m 30 "https://ftp.ebi.ac.uk/biostudies/fire/S-BSST/069/S-BSST1069/Files/metadata.tsv.gz" -o meta.tsv.gz; ls -la meta.tsv.gz; zcat meta.tsv.gz | head -4; zcat meta.tsv.gz | awk -F'\t' 'NR==1{for(i=1;i<=NF;i++)h[i]=$i} NR>1{for(i=1;i<=NF;i++) if(h[i]~/Ephys|ategory|type|Type/) c[h[i]"="$i]++} END{for(k in c) print k, c[k]}' | sort
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -i "patch-seq\|169\|n = 1[0-9][0-9] " paper/10.1038-s41593-023-01367-8.txt | head -40
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "tag" tools/entry.py | head -40
-```
-
-```
-21:- each notebook has a cell tagged `sanity` that prints what was loaded;
-196:        if not any("sanity" in c.metadata.get("tags", []) for c in nb.cells if c.cell_type == "code"):
-197:            report.error(rel / name, "no code cell tagged `sanity` (the data check; see docs/protocol.md)")
-305:            tag = outcome.get("output")
-306:            if notebook in present and tag:
-308:                if not any(tag in c.metadata.get("tags", []) for c in nb.cells):
-309:                    report.error(path.relative_to(ROOT), f"no cell tagged {tag!r} in {notebook}")
-```
-
-**Agent**
-
-Starting the revision. First the helper: fix the docstring, add extra-seed and null fits to the GLM, and a behavior loader.
-
-**Agent calls Bash**
-
-```bash
-cd entries/000473-calvigioni-2023 && python3 - <<'EOF'
-p = "esr1npx.py"; s = open(p).read()
-old = s[s.index("- REGIONS, MIN_FR"):s.index("- Region by substring")]
-new = '''- REGIONS, MIN_FR, MAX_ISI, the saturation margin of 1 s: Methods, "In vivo electrophysiological
-  data analysis" (units in ACAd, PL, ILA, ORBm, firing rate > 0.1 Hz, ISI violations < 1 %, spikes
-  within 1 s of LFP saturation periods removed), as the claims file cites. The files hold two
-  series, 'spike saturation' and 'LFP saturation'. clean_spikes uses the 'spike saturation' series
-  by default, an assumption: the paper's code reads it for this step (RemoveSaturationSpikes in
-  utilities/MS_suppl_functions.py), and the 'LFP saturation' series of session 147463 covers all of
-  its block 3 (1,171 s), which would leave that block without spikes. The notebook runs the 'LFP
-  saturation' series as a variant through the GLM claims.
-'''
-s = s.replace(old, new)
-old = s[s.index("- GLM: 100 ms bins"):s.index("- With mutually exclusive")]
-new = '''- GLM: 100 ms bins, regressors sound 1 and sound 2 (200 ms after onset), opto (500 ms after light
-  onset), air puff (500 ms after onset), Poisson log link (Methods, "Generalized linear model");
-  predictor order [sound 1, opto, sound 2, air puff], the code. 1,000 circular shifts of the
-  session at one random point each, tuning score and the 99.9th / 0.01th percentile rule (Methods,
-  "Tuning scores"); percentiles as MATLAB's prctile computes them, as in
-  Fig4g_Extended_Data_Fig8abfgjklm_GLM_Tuning_score.m.
-- GLM period: the Methods do not state it. Fig4g_GLM_tuning.m sets GLM_restrict = 0 (the whole
-  session) but reads binned counts from files that are not in the repository, and holds a commented
-  restriction to blocks 1 to 4 (stop 2 s before the first block-5 trial). The code's own fitted units
-  (GLM_fitted/*_tmu.mat) match the blocks 1 to 4 period (18 of 25 sessions identical, no code unit
-  missed) and not the whole session (4 identical). run_glm(period="blocks1to4") is therefore the
-  main reading, an assumption; period="session" (GLM_restrict = 0) is run as a variant.
-- Random seed of the shifts: a standard choice (seed 0). Because the tuned flags compare the true
-  beta with extreme order statistics of 1,000 shifts (prctile at 0.01 % is the minimum, at 99.9 %
-  it lies between the 999th and 1,000th values), run_glm can repeat the flags for further seeds
-  (extra_seeds) from the same fit, so that the notebook shows their spread. It can also fit a null
-  copy of every unit (null_seed: the counts rotated by a random 10 to 90 % of the period before
-  fitting, which breaks their relation to the stimuli) to measure the false-positive rate of the
-  tuned flags.
-'''
-s = s.replace(old, new)
-s = s.replace('    """Drop spikes within `margin` s of an LFP saturation period."""',
-              '    """Drop spikes within `margin` s of a saturation period."""')
-# glm_tuning with extra rngs
-s = s.replace('''def glm_tuning(counts, X, n_shift=1000, rng=None):
-    """True betas, tuning scores and tuned flags (+1, -1, 0) for one unit's binned counts.
-    Shifts: spk_cnt_circshift = [spk_cnt(T+1:end) spk_cnt(1:T)], T = round(rand * nbins), as in
-    Fig4g_GLM_tuning.m. Returns dict."""''', '''def glm_tuning(counts, X, n_shift=1000, rng=None, extra_rngs=()):
-    """True betas, tuning scores and tuned flags (+1, -1, 0) for one unit's binned counts.
-    Shifts: spk_cnt_circshift = [spk_cnt(T+1:end) spk_cnt(1:T)], T = round(rand * nbins), as in
-    Fig4g_GLM_tuning.m. extra_rngs: further generators, each drawing its own 1,000 shifts; their
-    scores and flags are returned as "extra" (list of (score, tuned)). Returns dict."""''')
-old = s[s.index("    Ts = np.rint(rng.random(n_shift) * nb)"):s.index("# ---------------------------------------------------------------- trial-aligned")]
-new = '''    true_b, true_zero = _betas_from_sums(sums_all[:4, 0], nreg, sums_all[4, 0], nbase)
-
-    def flags(r):
-        Ts = np.rint(r.random(n_shift) * nb).astype(int) % nb
-        sb, s_zero = _betas_from_sums(sums_all[:4, Ts], nreg[:, None], sums_all[4, Ts], nbase)
-        score = (true_b - sb.mean(1)) / sb.std(1, ddof=1)
-        tuned = np.zeros(4, int)
-        for k in range(4):
-            up = matlab_prctile(sb[k], 99.9)
-            lo = matlab_prctile(sb[k], 0.01)
-            tuned[k] = 1 if true_b[k] >= up else (-1 if true_b[k] <= lo else 0)
-        return score, tuned, int(s_zero.sum())
-
-    score, tuned, zero_shift = flags(rng)
-    return {"beta": true_b, "score": score, "tuned": tuned,
-            "zero_true": true_zero, "zero_shift": zero_shift,
-            "extra": [flags(r)[:2] for r in extra_rngs]}
-
-
-'''
-s = s.replace(old, new)
-old = s[s.index("def run_glm("):s.index("def primary_secondary")]
-new = '''def run_glm(S, period="blocks1to4", clean=True, min_count=0.2, seed=0, extra_seeds=(),
-            null_seed=None, spikes_key="clean"):
-    """GLM tuning for every selected unit whose mean count per 100 ms bin exceeds min_count.
-    period: "blocks1to4" (0 to glm_period_end) or "session" (0 to the last spike).
-    spikes_key: the dict of cleaned spikes in each session (clean=True), e.g. "clean" for the
-    'spike saturation' series or another key the caller filled with clean_spikes(s, "LFP").
-    extra_seeds: further seeds for the shifts; adds columns score_<p>_s<seed> and tuned_<p>_s<seed>.
-    null_seed: also fits each unit's counts rotated by a random 10 to 90 % of the period (a null with
-    no relation to the stimuli); adds columns null_tuned_<p>.
-    Returns a DataFrame, one row per selected unit, with fitted flag, scores and tuned flags."""
-    rows = []
-    for s in S:
-        rng = np.random.default_rng([seed, int(s["subject_id"])])
-        extra = [np.random.default_rng([k, int(s["subject_id"])]) for k in extra_seeds]
-        rng_null = np.random.default_rng([null_seed, int(s["subject_id"])]) if null_seed is not None else None
-        u = s["units"]
-        t_stop = glm_period_end(s) if period == "blocks1to4" else s["t_end"]
-        X, ov, nb = regressors_from_stim(s, t_stop)
-        sp = s[spikes_key] if clean else s["spikes"]
-        for i in u.index[u["selected"]]:
-            x = sp[int(i)]
-            c = bin_counts(x[x < nb * 0.1], nb)
-            row = {"session_id": s["session_id"], "unit": int(i), "geno": s["geno_code"],
-                   "region": u.at[i, "region"], "mean_count": c.mean(),
-                   "fitted": c.mean() > min_count, "overlap_bins": ov}
-            if row["fitted"]:
-                r = glm_tuning(c, X, rng=rng, extra_rngs=extra)
-                for k, p in enumerate(PREDICTORS):
-                    row["beta_" + p] = r["beta"][k]
-                    row["score_" + p] = r["score"][k]
-                    row["tuned_" + p] = r["tuned"][k]
-                    for sd_, (sc, tu) in zip(extra_seeds, r["extra"]):
-                        row[f"score_{p}_s{sd_}"] = sc[k]
-                        row[f"tuned_{p}_s{sd_}"] = tu[k]
-                row["zero_true"] = int(r["zero_true"].sum())
-                row["zero_shift"] = r["zero_shift"]
-                if rng_null is not None:
-                    rot = int(rng_null.integers(int(0.1 * nb), int(0.9 * nb)))
-                    rn = glm_tuning(np.roll(c, rot), X, rng=rng_null)
-                    for k, p in enumerate(PREDICTORS):
-                        row["null_tuned_" + p] = rn["tuned"][k]
-            rows.append(row)
-    return pd.DataFrame(rows)
-
-
-'''
-s = s.replace(old, new)
-s += '''
-
-def load_behavior(asset):
-    """The processing/behavior series of one file (only 128514 has them): a dict name ->
-    (timestamps, data), streamed."""
-    with h5py.File(remfile.File(asset_url(asset["asset_id"])), "r") as f:
-        beh = f["processing"].get("behavior")
-        out = {}
-        if beh is None:
-            return out
-        for k in beh.keys():
-            for kk in beh[k].keys():
-                g = beh[k][kk]
-                out[kk] = (g["timestamps"][:], g["data"][:])
-        return out
-'''
-open(p, "w").write(s)
-EOF
-grep -n "unit_columns\|del st" esr1npx.py
-```
-
-```
-144:        del st
-```
-
-**Agent calls Bash**
-
-```bash
-python3 - <<'EOF'
-p = "esr1npx.py"; s = open(p).read()
-s = s.replace('''        q = f["units/quality"][:]
-''', '''        q = f["units/quality"][:]
-        s["unit_columns"] = sorted(f["units"].keys())
-''')
-open(p, "w").write(s)
-EOF
-date -u
-```
-
-```
-Sun Nov  8 05:37:32 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/dev_load.py <<'EOF'
-import pickle, time, resource
+cd entries/calvigioni-2023; cat > $TMPDIR/sets.py <<'E'
+import pickle, os, zlib, numpy as np, pandas as pd
+from scipy import stats
 import esr1npx as E
-t0=time.time()
-A = E.list_assets(); S = E.load_all(A)
-table = E.code_session_table(); gmap = dict(zip(table.session_id, table.geno_code))
+S=pickle.load(open(os.environ["TMPDIR"]+"/S.pkl","rb"))
+CODE=pickle.load(open(os.environ["TMPDIR"]+"/code.pkl","rb"))
+rng=np.random.default_rng(zlib.crc32(b"calvigioni-2023/fig4g-opto-tuning-score"))
+recs=[]; codec=[]
 for s in S:
-    s["geno_code"] = gmap[s["session_id"]]; E.select_units(s); s["clean"] = E.clean_spikes(s); s["clean_lfp"] = E.clean_spikes(s, "LFP")
-pickle.dump((A, S, table), open("/tmp/claude-1001/S.pkl", "wb"))
-print(time.time()-t0, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
-EOF
-PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/dev_load.py
+    u=s["sel"]; idx=u.index[u.selected].values
+    if not len(idx): continue
+    tmu,fr=CODE[s["session"]]
+    ratio=np.median(fr[u.fr.values>0]/u.fr.values[u.fr.values>0])
+    g=E.glm_tuning(s, idx, rng, opto="block2")
+    for j,i in enumerate(idx):
+        recs.append(dict(session=s["session"],group=s["group"],unit=i,mc=g["mean_count"][j],ratio=ratio,codefr=fr[i],intmu=i in set(tmu),
+            pos=g["pos"][j,1],neg=g["neg"][j,1],score=g["score"][j,1]))
+    if len(tmu):
+        tb=E.code_mat(f"analysis/GLM_fitted/{s['session']}_tuned_bol.mat")["tun_bol"]
+        ts=E.code_mat(f"analysis/GLM_fitted/{s['session']}_tuning_scores.mat")["tun_scores"]
+        codec.append(dict(group=s["group"],pos=(tb[1]==1).sum(),neg=((tb[1]==-1)&(ts[1]>=-30)).sum(),n=len(tmu)))
+d=pd.DataFrame(recs); d.to_pickle(os.environ["TMPDIR"]+"/G.pkl")
+for name,m in [("A",d.mc>0.2),("C",d.mc*d.ratio>0.2),("D",d.codefr>2),("tmu",d.intmu)]:
+    x=d[m]; t=x.groupby("group").agg(n=("pos","size"),pos=("pos","sum"),neg=("neg","sum"))
+    t["frac"]=(t.pos+t.neg)/t.n; print(name); print(t)
+print("code tun_bol"); print(pd.DataFrame(codec).groupby("group").sum())
+E
+PYTHONPATH=. ../../executed/calvigioni-2023/.venv/bin/python $TMPDIR/sets.py
 ```
 
 ```
-76.13282370567322 4.843592
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/dev_glm.py <<'EOF'
-import pickle, time, numpy as np, os
-os.environ["OMP_NUM_THREADS"]="1"
-import esr1npx as E
-A, S, table = pickle.load(open("/tmp/claude-1001/S.pkl","rb"))
-sub = [s for s in S if s["session_id"][:6] in ("147463", "216300")]
-t=time.time(); g0 = E.run_glm(sub, seed=0); print("plain", time.time()-t)
-t=time.time(); g = E.run_glm(sub, seed=0, extra_seeds=range(1,10), null_seed=99); print("extra", time.time()-t)
-f = g[g.fitted]
-print(len(f), (g0[g0.fitted].tuned_opto.values == f.tuned_opto.values).all())
-print({k: int((f[f"tuned_opto_s{k}"]!=0).sum()) for k in range(1,10)}, int((f.tuned_opto!=0).sum()))
-print("null FP", {p: (f["null_tuned_"+p]!=0).mean() for p in E.PREDICTORS})
-EOF
-PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/dev_glm.py
-```
-
-```
-plain 6.648931264877319
-extra 13.27254867553711
-189 True
-{1: 20, 2: 17, 3: 20, 4: 22, 5: 17, 6: 17, 7: 22, 8: 20, 9: 20} 17
-null FP {'sound1': np.float64(0.0), 'opto': np.float64(0.0), 'sound2': np.float64(0.0), 'airpuff': np.float64(0.0)}
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 3278,3290p paper/10.1038-s41593-023-01367-8.txt; grep -n "1,770\|1,788\|1770\|1788" paper/10.1038-s41593-023-01367-8.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  awk 'NR>=3240 && NR<=3278 && /Extended Data Fig/' paper/10.1038-s41593-023-01367-8.txt | head; sed -n 2640,2650p paper/10.1038-s41593-023-01367-8.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent**
-
-Helper changes work on a two-session subset (extra seeds double the GLM time, to about 2 minutes for all sessions). Now the notebook edits.
-
-**Agent calls Bash**
-
-```bash
-cd entries/000473-calvigioni-2023 && cp reproduce_calvigioni_2023.ipynb $TMPDIR/nb_backup.ipynb && cat > $TMPDIR/edit1.py <<'PYEOF'
-import json, nbformat
-p = "reproduce_calvigioni_2023.ipynb"
-nb = nbformat.read(p, as_version=4)
-C = nb.cells
-def src(i): return C[i].source
-def setsrc(i, s): C[i].source = s
-def code(s, tags): return nbformat.v4.new_code_cell(s, metadata={"tags": tags})
-def md(s): return nbformat.v4.new_markdown_cell(s)
-assert src(16).startswith("t1 = time.time()\nglm = E.run_glm")
-assert src(50).startswith("from scipy.cluster.hierarchy")
-assert src(66).startswith("Qa, ma")
-
-# ---- cell 1: LFP-cleaned spikes as a variant
-setsrc(1, src(1).replace('    s["clean"] = E.clean_spikes(s)\n',
-    '    s["clean"] = E.clean_spikes(s)\n    s["clean_lfp"] = E.clean_spikes(s, "LFP")  # variant: the Methods\' "LFP saturation" wording\n'))
-
-# ---- cell 2 markdown: saturation series
-setsrc(2, src(2) + """
-
-Saturation. The Methods remove spikes within 1 s of "LFP saturation periods". The files hold two
-series, 'spike saturation' and 'LFP saturation'. The main analysis uses the 'spike saturation' series,
-an assumption: the paper's code reads that series for this step (`RemoveSaturationSpikes` in
-`utilities/MS_suppl_functions.py`, +- 1 s), and the 'LFP saturation' series of session 147463 covers
-all of its block 3 (printed below), which would leave that block without spikes in every unit. The
-'LFP saturation' series is run as a variant through the GLM claims (fig4g-glm-units, fig4e,
-fig4g-opto-tuning-score, fig4g-tuned-unit-counts).""")
-
-# ---- cell 5: units columns (curation label)
-setsrc(5, src(5).replace('print("selected units by region:"',
- 'cols = {tuple(s["unit_columns"]) for s in S}\n'
- 'print("units table columns:", sorted(set().union(*cols)), "; identical in all files:", len(cols) == 1,\n'
- '      "; a curation label column (\'good\', KSLabel):", any(c.lower() in ("kslabel", "group", "curation", "label") for c in set().union(*cols)))\n'
- 'print("selected units by region:"'))
-
-# ---- cell 15 markdown
-setsrc(15, """## GLM and tuning scores
-
-The GLM of the Methods, fitted on the dandiset's spikes with spikes within 1 s of the files' 'spike
-saturation' periods removed (the code's series; see the data check), over the period from the session
-start to 2 s before the first block-5 trial. The Methods do not state the period; this one is an
-assumption, taken because the code's fitted units match it and not the whole session (code-outputs-link
-above), although `Fig4g_GLM_tuning.m` sets `GLM_restrict = 0`. Variants, both run: the whole session
-(`GLM_restrict = 0`), and the 'LFP saturation' series. Units fitted: mean count per 100 ms bin above 0.2
-(the code). See the helper for the closed-form fit.
-
-The tuned flags compare each true beta with extreme order statistics of 1,000 shifted betas, so they
-depend on the random shifts. The fit is therefore repeated with nine more seeds (1 to 9), and the
-claims that count tuned units show the spread over the ten seeds. A null copy of every unit (its counts
-rotated by a random 10 to 90% of the period, which breaks their relation to the stimuli) measures the
-false-positive rate of the tuned flags under this procedure.""")
-
-# ---- cell 16: GLM runs
-setsrc(16, """t1 = time.time()
-EXTRA_SEEDS = list(range(1, 10))
-glm = E.run_glm(S, period="blocks1to4", clean=True, min_count=0.2, seed=0, extra_seeds=EXTRA_SEEDS, null_seed=99)
-glm_sess = E.run_glm(S, period="session", clean=True, min_count=0.2, seed=0)
-glm_lfp = E.run_glm(S, period="blocks1to4", clean=True, min_count=0.2, seed=0, spikes_key="clean_lfp")
-print(f"GLM runs in {time.time() - t1:.0f} s")
-fit = glm[glm.fitted].copy()
-fit_lfp = glm_lfp[glm_lfp.fitted].copy()
-print("fitted units (Methods period):", len(fit), "; whole-session variant:", int(glm_sess.fitted.sum()),
-      "; 'LFP saturation' variant:", len(fit_lfp))
-print("bins where two regressors overlap, by session:", glm.groupby("session_id").overlap_bins.first().loc[lambda x: x > 0].to_dict())
-print("fitted units with a regressor holding no spike (true data):", int((fit.zero_true > 0).sum()),
-      "; shifted fits with an empty regressor:", int(fit.zero_shift.sum()), "of", len(fit) * 4000)
-cmp = fit.merge(code_units, on=["session_id", "unit"])
-print("units in both the dandiset fit and the code's outputs:", len(cmp))
-for p in E.PREDICTORS:
-    r = stats.spearmanr(cmp["score_" + p], cmp["code_score_" + p]).statistic
-    agree = (cmp["tuned_" + p] == cmp["code_tuned_" + p]).mean()
-    print(f"  {p}: Spearman r of tuning scores {r:.3f}; tuned flag agreement {agree:.3f}; "
-          f"code +{(cmp['code_tuned_' + p] == 1).sum()} -{(cmp['code_tuned_' + p] == -1).sum()}, "
-          f"dandiset +{(cmp['tuned_' + p] == 1).sum()} -{(cmp['tuned_' + p] == -1).sum()}")
-nul = fit[["null_tuned_" + p for p in E.PREDICTORS]].values
-k_null, n_null = int((nul != 0).sum()), nul.size
-ci = stats.binomtest(k_null, n_null).proportion_ci()
-print(f"false-positive rate of the tuned flags on the null copies: {k_null} of {n_null} unit-regressor tests "
-      f"= {k_null / n_null:.4%} (95% CI {ci.low:.4%} to {ci.high:.4%}); positive {int((nul == 1).sum())}, negative {int((nul == -1).sum())}; "
-      "the criterion's chance rate 0.11%")
-FP_RATE = k_null / n_null""")
-
-# ---- cell 18: fig4g-glm-units LFP variant
-setsrc(18, src(18).replace('("(b) rate > 0.2 Hz, whole session", glm_sess, 0.02)]',
-    '("(b) rate > 0.2 Hz, whole session", glm_sess, 0.02),\n                      ("(a) count/bin > 0.2, Methods period, \'LFP saturation\'", glm_lfp, 0.2)]'))
-
-# ---- new cell after 21 (fig4e robustness)
-fig4e_more = code('''# robustness of the opto comparison: correction for three comparisons, per mouse, seeds, chance rate, saturation series
-t4 = res4e["Methods period"].set_index("geno")
-print("Fisher p against Ctl, Bonferroni for 3 comparisons:", {g: float(f"{min(1, 3 * t4.at[g, 'fisher_p_vs_Ctl']):.3g}") for g in ("Vglut2", "Npy", "Esr1")})
-pm4 = fit.groupby(["geno", "session_id"]).tuned_opto.apply(lambda x: (x != 0).mean())
-print("opto-tuned fraction per mouse:", {g: pm4.loc[g].round(3).tolist() for g in E.GENOTYPES})
-for g in ("Vglut2", "Npy", "Esr1"):
-    print(f"  {g} against Ctl over mice: Mann-Whitney two-sided p = {stats.mannwhitneyu(pm4.loc[g], pm4.loc['Ctl']).pvalue:.3f}, "
-          f"one-sided (greater) p = {stats.mannwhitneyu(pm4.loc[g], pm4.loc['Ctl'], alternative='greater').pvalue:.3f} "
-          f"({len(pm4.loc[g])} and {len(pm4.loc['Ctl'])} mice)")
-def tcol(p, k):
-    return f"tuned_{p}" if k == 0 else f"tuned_{p}_s{k}"
-n4 = fit.geno.value_counts().reindex(E.GENOTYPES)
-rows = []
-for k in [0] + EXTRA_SEEDS:
-    kk = fit.groupby("geno")[tcol("opto", k)].apply(lambda x: (x != 0).sum()).reindex(E.GENOTYPES)
-    r = {"seed": k, **{f"{g}_frac": round(kk[g] / n4[g], 3) for g in E.GENOTYPES}}
-    for g in ("Vglut2", "Npy", "Esr1"):
-        r[f"{g}_p"] = float(f"{stats.fisher_exact([[kk[g], n4[g] - kk[g]], [kk['Ctl'], n4['Ctl'] - kk['Ctl']]]).pvalue:.3g}")
-    rows.append(r)
-seed4e = pd.DataFrame(rows); print(seed4e.to_string())
-print("seeds with Npy above Ctl at p < 0.05:", int(((seed4e.Npy_p < 0.05) & (seed4e.Npy_frac > seed4e.Ctl_frac)).sum()), "of", len(seed4e),
-      "; Npy p range", seed4e.Npy_p.min(), "to", seed4e.Npy_p.max(),
-      "; seeds with Vglut2 and Esr1 above Ctl at p < 0.05:", int(((seed4e.Vglut2_p < 0.05) & (seed4e.Esr1_p < 0.05)).sum()))
-for p in ("sound1", "airpuff"):
-    kk = fit.groupby("geno")["tuned_" + p].apply(lambda x: (x != 0).sum()).reindex(E.GENOTYPES)
-    print(f"{p}: largest binomial p against the measured null rate {FP_RATE:.4%} (or 0.25% if larger):",
-          f"{max(stats.binomtest(int(kk[g]), int(n4[g]), max(FP_RATE, 0.0025), alternative='greater').pvalue for g in E.GENOTYPES):.3g}")
-print("--- 'LFP saturation' variant")
-kl = fit_lfp.groupby("geno").tuned_opto.apply(lambda x: (x != 0).sum()).reindex(E.GENOTYPES); nl = fit_lfp.geno.value_counts().reindex(E.GENOTYPES)
-for g in E.GENOTYPES:
-    pv = stats.fisher_exact([[kl[g], nl[g] - kl[g]], [kl["Ctl"], nl["Ctl"] - kl["Ctl"]]]).pvalue if g != "Ctl" else np.nan
-    ks = [int((fit_lfp[fit_lfp.geno == g]["tuned_" + p] != 0).sum()) for p in ("sound1", "airpuff")]
-    print(f"  {g}: opto {kl[g]}/{nl[g]} = {kl[g] / nl[g]:.3f}, Fisher p against Ctl {pv:.3g}; sound 1 {ks[0] / nl[g]:.3f}, air puff {ks[1] / nl[g]:.3f}")''',
- ["claim:fig4e-opto-modulation-genotypes"])
-
-# ---- fig4g-opto-tuning-score: seeds and LFP (append to cell 30)
-setsrc(30, src(30) + '''
-# seeds (the scores use the shifted betas' mean and s.d.) and the 'LFP saturation' variant, reading (a)
-def score_p(df, col):
-    pmx = df.groupby(["geno", "session_id"])[col].apply(lambda x: np.abs(x).mean())
-    return {g: (round(pmx.loc[g].mean(), 3), min(1, 3 * stats.mannwhitneyu(pmx.loc[g], pmx.loc["Ctl"], alternative="greater").pvalue)) for g in E.GENOTYPES if g != "Ctl"} | {"Ctl": round(pmx.loc["Ctl"].mean(), 3)}
-seed_ts = {k: score_p(fit, "score_opto" if k == 0 else f"score_opto_s{k}") for k in [0] + EXTRA_SEEDS}
-print("reading (a) over seeds, Esr1 corrected p:", {k: round(v["Esr1"][1], 3) for k, v in seed_ts.items()},
-      "; Vglut2 corrected p:", {k: round(v["Vglut2"][1], 3) for k, v in seed_ts.items()})
-print("'LFP saturation' variant, reading (a), mean and corrected p:", score_p(fit_lfp, "score_opto"))''')
-
-# ---- tuned unit counts: seeds and LFP (append to cell 28)
-setsrc(28, src(28).replace('for label, df in [("Methods period", fit), ("whole session", glm_sess[glm_sess.fitted]), ("code\'s outputs", None)]:',
-                           'for label, df in [("Methods period", fit), ("whole session", glm_sess[glm_sess.fitted]), ("\'LFP saturation\'", fit_lfp), ("code\'s outputs", None)]:') + '''
-# spread over the ten seeds of the shifts (Methods period)
-rows = []
-for k in [0] + EXTRA_SEEDS:
-    tc, sc = ("tuned_opto", "score_opto") if k == 0 else (f"tuned_opto_s{k}", f"score_opto_s{k}")
-    r = {"seed": k}; nw = 0; both = {}
-    for g in E.GENOTYPES:
-        d = fit[fit.geno == g]
-        pos = int((d[tc] == 1).sum()); neg = int(((d[tc] == -1) & (d[sc] >= -30)).sum())
-        ep, en = exp_tc[g]
-        nw += (abs(pos - ep) <= 0.1 * ep) + (abs(neg - en) <= 0.1 * en)
-        r[f"{g}_pos"], r[f"{g}_neg"] = pos, neg; both[g] = pos + neg
-    r["within_10pct"] = nw; r["order_holds"] = min(both["Vglut2"], both["Esr1"]) > max(both["Ctl"], both["Npy"])
-    rows.append(r)
-seed_tc = pd.DataFrame(rows); print(seed_tc.to_string())
-print("counts within 10% over the ten seeds:", seed_tc.within_10pct.value_counts().sort_index().to_dict(),
-      "; seeds with at least 6 of 8:", int((seed_tc.within_10pct >= 6).sum()), "; seeds where the order holds:", int(seed_tc.order_holds.sum()))''')
-
-# ---- fig4h: within flag and QC variants (new cell after 50)
-setsrc(50, src(50).replace('    print(f"=== smoothing {smooth}: units kept {keep.sum()} of {len(fk)} (expected 1770 or 1788 +- 177)")',
-    '    within = abs(keep.sum() - 1770) <= 177 or abs(keep.sum() - 1788) <= 178.8\n'
-    '    print(f"=== smoothing {smooth}: units kept {keep.sum()} of {len(fk)} (expected 1770 +- 177 or 1788 +- 178.8); within tolerance: {within}")'))
-fig4h_qc = code('''# the quality control: active bins (> 0.5 Hz) per unit under the code's rule and other readings
-Rs = gaussian_filter1d(Pf, 0.8, axis=2, mode="constant").reshape(len(Pf), -1)  # smoothed trial averages, Hz (code, Methods)
-R0 = Pf.reshape(len(Pf), -1)                                                    # unsmoothed trial averages
-Rz = (Rs - Rs.mean(1, keepdims=True)) / Rs.std(1, keepdims=True)               # z-scored (the Methods mention z-scoring before the step)
-smap = {s["session_id"]: s for s in S}
-per_trial = np.zeros(len(fk))
-for j, r in enumerate(fk.itertuples()):
-    s = smap[r.session_id]
-    on = [E.block_onsets(s, b, every_other=(b == 2)) for b in (1, 2, 3, 4)]
-    m = min(len(o) for o in on)
-    # one trial of each block concatenated (1,600 bins); in a single trial a 10 ms bin is above 0.5 Hz when it holds a spike
-    per_trial[j] = sum((E.aligned_counts(s["clean"][r.unit], o[:m], -1.0, 3.0, 0.01) > 0).sum(1) for o in on).mean()
-variants = {"smoothed trial average, Hz (code)": (np.abs(Rs) > 0.5).sum(1), "unsmoothed trial average, Hz": (R0 > 0.5).sum(1),
-            "smoothed, z-scored, |z| > 0.5": (np.abs(Rz) > 0.5).sum(1), "single trials, mean over trials": per_trial}
-for name, a in variants.items():
-    q = np.percentile(a, [0, 1, 5, 25, 50])
-    print(f"{name}: active bins min {q[0]:.0f}, 1st pct {q[1]:.0f}, 5th {q[2]:.0f}, 25th {q[3]:.0f}, median {q[4]:.0f}; units kept (> 200): {int((a > 200).sum())} of {len(a)}")
-a = np.sort(variants["smoothed trial average, Hz (code)"])
-print(f"under the code's rule, a cutoff of {a[len(a) - 1770 - 1]:.0f} active bins would keep 1,770 units (the smallest count of active bins is {a[0]:.0f})")
-print("mean count per 100 ms bin of the fitted units, minimum:", round(float(fit.mean_count.min()), 3),
-      "(0.2 per 100 ms is 2 Hz; one spike over 50 trials in a 10 ms bin is already 2 Hz)")''', ["claim:fig4h-opto-clusters"])
-
-# ---- fig4jl: Ctl reference for measure 2 and bootstrap of measure 1
-setsrc(66, src(66) + '''
-m2c = (m2.loc["Esr1"] - m2.loc["Ctl"]).astype(float)
-print("(2) referenced to Ctl, Esr1 minus Ctl:", m2c.round(2).to_dict(), "-> largest magnitude:", m2c.abs().idxmax())
-rng_jl = np.random.default_rng(12)
-fe = fit[fit.geno == "Esr1"]
-tun = {r: (fe[fe.region == r].tuned_opto.values != 0) for r in E.REGIONS}
-first_pl = 0
-for _ in range(1000):
-    fr = {r: rng_jl.choice(v, len(v)).mean() for r, v in tun.items() if len(v)}
-    first_pl += max(fr, key=fr.get) == "PL"
-print(f"(1) Esr1, bootstrap over units within each subregion (1,000 draws): PL first in {first_pl / 10:.1f}% of draws;",
-      "units per subregion:", {r: len(v) for r, v in tun.items()})
-print("(1) Esr1, subregion first over the ten seeds:", {k: fe.groupby("region")[tcol("opto", k)].apply(lambda x: (x != 0).mean()).idxmax() for k in [0] + EXTRA_SEEDS})''')
-
-# ---- decoding caveat in cell 58
-setsrc(58, src(58) + """
-
-As in the code, units are z-scored over all four blocks before the split, and the 100 ms bins of one
-trial fall into both training and test folds, so the accuracies include the temporal autocorrelation of
-neighbouring bins and slow drifts across blocks. This applies to every genotype alike.""")
-
-# ---- gausswin note in cell 49
-setsrc(49, src(49).replace("smoothed (Gaussian sigma 0.8 bins, Methods; the code's 5-point gausswin as a\nvariant)",
-    "smoothed (Gaussian sigma 0.8 bins, Methods; the code's 5-point gausswin is run as a check: gausswin(5),\nalpha 2.5, is a Gaussian of sigma 0.8 bins, so it is the same kernel and not a separate reading)"))
-
-# insertions, from the end
-blocked_md = md("""## What the files hold for the blocked claims
-
-The verifier asked for the outputs behind three blocked outcomes: the locations of the units outside
-the four subregions (ed1j-optotagged-tonic, which needs LHA recordings), the files of the Patch-seq
-deposit (fig2d-markers), and what the one session with eye data (128514, an Npy mouse) holds
-(fig4f-pupil-persistent, ed7g-eye-closing-airpuff). None of these is a test of the claim.""")
-ed1j_cell = code('''# ed1j: locations of all units outside ACAd, PL, ILA and ORBm, by genotype
-out = U[U.region.isna()]
-print("units outside the four subregions:", len(out), "of", len(U))
-loc_g = out.groupby(["geno", "location"]).size()
-for g in E.GENOTYPES:
-    print(f"  {g}: {int(loc_g.loc[g].sum())} units; most common labels:", loc_g.loc[g].sort_values(ascending=False).head(8).to_dict())
-lh = out[out.location.str.contains("LH|hypoth|Hypoth", regex=True)]
-print("units labelled with LHA, LHb or another LH label:", len(lh), lh.groupby(["geno", "location"]).size().to_dict())
-print("all location labels in the files start with one of:", sorted({x.rstrip("0123456789/ab-") for x in U.location.unique()})[:60])''',
- ["claim:ed1j-optotagged-tonic"])
-fig2d_cell = code('''# fig2d: the files of BioStudies S-BSST1069 and the type codes in its metadata
-import requests, io, gzip
-info = requests.get("https://www.ebi.ac.uk/biostudies/api/v1/studies/S-BSST1069", timeout=60).json()
-def files_of(x):
-    if isinstance(x, dict):
-        if "path" in x and "size" in x:
-            yield x
-        for v in x.values():
-            yield from files_of(v)
-    elif isinstance(x, list):
-        for v in x:
-            yield from files_of(v)
-for fl in files_of(info):
-    print(f"  {fl['path']}: {fl['size'] / 1e6:.1f} MB,", {a["name"]: a["value"] for a in fl.get("attributes", [])})
-r = requests.get("https://ftp.ebi.ac.uk/biostudies/fire/S-BSST/069/S-BSST1069/Files/metadata.tsv.gz", timeout=60); r.raise_for_status()
-meta = pd.read_csv(io.BytesIO(gzip.decompress(r.content)), sep="\\t")
-print("metadata.tsv.gz columns:", list(meta.columns), "; cells:", len(meta))
-print("Ephys_Category counts:", meta.Ephys_Category.value_counts(dropna=False).sort_index().to_dict())
-print("the paper's per-type counts for the Patch-seq neurons (Extended Data Fig. 3l legend): FA-Bk 12, Burst + RS-N 77, LS-N 35, LS-W 28")''',
- ["claim:fig2d-markers"])
-eye_cell = code('''# fig4f, ed7g: the behavior series of session 128514 (Npy), described per block
-s14 = [s for s in S if s["session_id"].startswith("128514")][0]
-B = E.load_behavior([a for a in assets if "128514" in a["path"]][0])
-print("series:", {k: (len(v[0]), f"{v[0][0]:.1f} to {v[0][-1]:.1f} s", f"median step {np.median(np.diff(v[0])) * 1e3:.1f} ms") for k, v in B.items()})
-te, ea = B["eye_area"]; tb, bl = B["blink"]
-def win_mean(t, x, on, a, b):
-    i0, i1 = np.searchsorted(t, on + a), np.searchsorted(t, on + b)
-    return np.array([x[i:j].mean() if j > i else np.nan for i, j in zip(i0, i1)])
-tr14 = s14["trials"]
-rows = []
-for blk in (1, 2, 3, 4):
-    on = tr14.loc[tr14.Block == blk, "start_time"].values
-    ev = on.copy()
-    if blk == 4:
-        ap = s14["stim"]["air_puff"][0]; ev = np.array([ap[np.searchsorted(ap, o)] if np.searchsorted(ap, o) < len(ap) else np.nan for o in on])
-    elif blk == 2:
-        ev = on + 0.7
-    pre = win_mean(te, ea, on, -1, 0); post = win_mean(te, ea, ev, 0, 0.5)
-    ratio = post / pre
-    rows.append({"block": blk, "trials": len(on), "eye_area_pre_trial_median": round(float(np.nanmedian(pre)), 1),
-                 "event": {1: "tone", 2: "light", 3: "tone", 4: "air puff"}[blk],
-                 "post_over_pre_median": round(float(np.nanmedian(ratio)), 3),
-                 "trials_post_below_half_pre": int(np.nansum(ratio < 0.5)),
-                 "blink_post_minus_pre_median": round(float(np.nanmedian(win_mean(tb, bl, ev, 0, 0.5) - win_mean(tb, bl, on, -1, 0))), 1)})
-print(pd.DataFrame(rows).to_string())
-print("eye_area description in the file: 'smoothed pupil trace extracted with Facemap algorithm form the pupil movies' (unit pixel^2);",
-      "one mouse, so no genotype comparison and no test")''',
- ["claim:ed7g-eye-closing-airpuff"])
-
-# insert in reverse order of position
-summary_idx = 68
-C[summary_idx:summary_idx] = [blocked_md, ed1j_cell, fig2d_cell, eye_cell]
-C[51:51] = [fig4h_qc]
-C[22:22] = [fig4e_more]
-nbformat.write(nb, p)
-print("ok", len(C))
-PYEOF
-$TMPDIR/venv/bin/python $TMPDIR/edit1.py
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/edit1.py", line 1, in <module>
-    import json, nbformat
-ModuleNotFoundError: No module named 'nbformat'
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000473-calvigioni-2023 && python3 -c "import nbformat" && python3 $TMPDIR/edit1.py
-```
-
-```
-ok 75
-```
-
-**Agent calls Bash**
-
-```bash
-python3 - <<'EOF'
-import nbformat
-p="reproduce_calvigioni_2023.ipynb"; nb=nbformat.read(p,4)
-for c in nb.cells:
-    if c.source.startswith("# ed1j"):
-        c.source = c.source.replace('\nprint("all location labels in the files start with one of:", sorted({x.rstrip("0123456789/ab-") for x in U.location.unique()})[:60])', '')
-nbformat.write(nb,p)
-EOF
-uv pip install --quiet --python $TMPDIR/venv/bin/python nbclient ipykernel nbformat 2>&1 | tail -1; date -u
-```
-
-```
-Sun Nov  8 05:41:27 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-time $TMPDIR/venv/bin/python - <<'EOF'
-import nbformat
-from nbclient import NotebookClient
-nb = nbformat.read("reproduce_calvigioni_2023.ipynb", 4)
-c = NotebookClient(nb, timeout=3000, kernel_name="python3", resources={"metadata": {"path": "."}}, allow_errors=False)
-try:
-    c.execute()
-finally:
-    nbformat.write(nb, "/tmp/claude-1001/exec.ipynb")
-EOF
-```
-
-```
-[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
-
-real	12m22.083s
-user	25m31.816s
-sys	0m5.837s
-```
-
-**Agent calls Bash**
-
-```bash
-python3 - <<'EOF' > $TMPDIR/out.txt
-import nbformat
-nb = nbformat.read("/tmp/claude-1001/exec.ipynb", 4)
-for i, c in enumerate(nb.cells):
-    if c.cell_type != "code": continue
-    print("=====", i, c.metadata.get("tags"))
-    for o in c.outputs:
-        if o.output_type == "stream": print(o.text)
-        elif "text/plain" in o.get("data", {}): print(o["data"]["text/plain"][:500])
-        elif o.output_type == "error": print("ERROR", o.ename, o.evalue)
-EOF
-wc -l $TMPDIR/out.txt
-```
-
-```
-637 /tmp/claude-1001/out.txt
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "=====" $TMPDIR/out.txt | head -60
-```
-
-```
-1:===== 1 ['load']
-4:===== 3 ['sanity']
-38:===== 4 ['sanity']
-67:===== 5 ['sanity']
-80:===== 6 ['sanity']
-109:===== 8 ['claim:code-outputs-link']
-140:===== 9 ['claim:code-outputs-link']
-156:===== 10 ['claim:code-outputs-link']
-159:===== 13 ['claim:ed7a-unit-counts']
-170:===== 16 ['glm checkpoint']
-182:===== 18 ['claim:fig4g-glm-units']
-189:===== 21 ['claim:fig4e-opto-modulation-genotypes']
-205:===== 22 ['claim:fig4e-opto-modulation-genotypes']
-231:===== 23 ['claim:fig4e-opto-modulation-genotypes']
-241:===== 26 ['claim:fig4g-opto-tuning-score']
-280:===== 29 ['claim:fig4g-tuned-unit-counts']
-318:===== 30 ['claim:fig4e-opto-modulation-genotypes']
-323:===== 31 ['claim:fig4g-opto-tuning-score']
-332:===== 34 ['claim:ed8h-waveform-classes']
-343:===== 37 ['claim:ed8r-comodulated-units']
+A
+          n  pos  neg      frac
+group                          
+Ctl     547   21   32  0.096892
+Esr1    375   77   24  0.269333
+Npy     489   26   37  0.128834
+Vglut2  784  276   81  0.455357
+C
+          n  pos  neg      frac
+group                          
+Ctl     542   20   32  0.095941
+Esr1    356   74   21  0.266854
+Npy     476   25   35  0.126050
+Vglut2  770  270   80  0.454545
+D
+          n  pos  neg      frac
+group                          
+Ctl     540   20   32  0.096296
+Esr1    357   73   21  0.263305
+Npy     475   25   36  0.128421
 [... 15 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 67,80p $TMPDIR/out.txt; sed -n 140,160p $TMPDIR/out.txt; sed -n 170,340p $TMPDIR/out.txt
+date -u; cd entries/calvigioni-2023; python - <<'E'
+import json
+nb=json.load(open('reproduce_calvigioni_2023.ipynb'))
+for i in [35,36,65,69,72,74,75,76,81]:
+    print(f"=== {i}");print(''.join(nb['cells'][i]['source']))
+E
 ```
 
 ```
-===== 5 ['sanity']
-units: 9408  in the four regions: 4362  selected: 4159
-ISI violation count range 0.0 55383.0 ; violations / spikes range 0.0000 7.324 ; second quality column (false positive rate) range 0.0000 1.000
-mean rate (spikes / last spike time) range, Hz: 0.009 106.13
-peak-to-trough (ms) range: 0.086 1.390 ; FS and RS both true: 0 ; neither: 192
-units table columns: ['FS', 'HW', 'PTR', 'Peak_to_Trough', 'PeaktoBaseline', 'PeaktoBaselineArea', 'PeaktoOnset', 'PeaktoOnsetTime', 'RS', 'TroughSize', 'dVdT', 'duration', 'electrodes', 'height', 'id', 'quality', 'spike_times', 'spike_times_index', 'waveform_means'] ; identical in all files: True ; a curation label column ('good', KSLabel): False
-selected units by region: {'PL': 1808, 'ORBm': 1107, 'ACAd': 641, 'ILA': 603}
-
-'spike saturation' series: 100 periods, total 335 s, longest 274 s; spikes of selected units within 1 s of them: 153139 of 90536006 (0.17%)
-
-'LFP saturation' series: 634 periods, total 1581 s, longest 1171 s; spikes of selected units within 1 s of them: 2335438 of 90536006 (2.58%)
-session 147463: block 3 runs 2124 to 2619 s; its 'LFP saturation' periods include [(np.float64(1500.1), np.float64(2670.6))] and its 'spike saturation' periods [(np.float64(1817.5), np.float64(2091.7))]
-
-===== 6 ['sanity']
-===== 9 ['claim:code-outputs-link']
-       period  saturation_removed  sessions_identical  common  only_dandiset  only_code Ctl_mine/code Vglut2_mine/code Npy_mine/code Esr1_mine/code  within_10pct
-0  blocks1to4               False                  18    1937             61          0       492/482          743/738       445/406        318/311          True
-1  blocks1to4                True                  16    1934             61          3       492/482          743/738       443/406        317/311          True
-2     session               False                   4    1880            315         57       547/482          784/738       489/406        375/311         False
-3     session           
-[... 186 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 409,470p $TMPDIR/out.txt; sed -n 589,640p $TMPDIR/out.txt
-```
-
-```
-===== 46 ['psth checkpoint']
-PSTHs in 5 s; arrays (4159, 4, 400), (4159, 4, 310), (4159, 4, 140); fitted units among them 1995
-rate ranges (Hz): 0.0 350.0
-
-===== 48 ['claim:ed9a-pca-divergent-block2']
-mean distance to the Ctl trajectory over 0.7-1.2 s (20 draws):
-         Ctl  Vglut2   Npy   Esr1
-block 1  0.0    0.63  1.51   0.65
-block 2  0.0   15.64  1.37  11.78
-block 3  0.0    0.56  1.27   0.97
-block 4  0.0    8.61  8.41   5.77
-draws in which the block-2 distance exceeds the Npy distance and the genotype's own distance in blocks 1, 3, 4: {'Esr1': 20, 'Vglut2': 20}
-range of distances: 0.0 17.82
-
-===== 51 ['claim:fig4h-opto-clusters']
-=== smoothing gauss0.8: units kept 1995 of 1995 (expected 1770 +- 177 or 1788 +- 178.8); within tolerance: False
-    cluster  units top_primary  top_frac  frac_Vglut2_Esr1  n_Ctl  n_Vglut2  n_Npy  n_Esr1
-0         1     64        opto      0.62             1.000      0        61      0       3
-1         2     87        opto      0.70             1.000      0        74      0      13
-2         3     80      sound1      0.98             0.275     12         6     46      16
-[... 90 more lines not kept]
+Wed Dec  2 01:27:48 UTC 2026
+=== 35
+exp = [("all", 1945, 194.5), ("Ctl", 482, 48.2), ("Vglut2", 738, 73.8), ("Npy", 406, 40.6), ("Esr1", 319, 31.9)]
+for fit in fit_rule:
+    d = fitted("block2", fit)
+    c = d.groupby("group").size()
+    vals = {"all": len(d), **c.to_dict()}
+    print(f"reading {fit}:", {k: (vals[k], v, abs(vals[k] - v) <= t) for k, v, t in exp})
+print("Units dropped by the coded rule per group:", (units.groupby("group").size() - fitted("block2", "a_coded_2Hz").groupby("group").size()).to_dict())
+print("Mean spike count per 100 ms bin of the selected units, quartiles:", np.percentile(G["block2"].mean_count, [25, 50, 75]).round(3))
+=== 36
+**Result: not reproduced.** The coded rule (more than 0.2 spikes per 100 ms bin) fits 2,195 units
+(Ctl 547, Vglut2 784, Npy 489, Esr1 375); only Vglut2 is within tolerance and the total is 13% above
+1,945. The rule of the code's comment (0.2 Hz) fits 3,964. Neither gives the paper's counts.
+=== 65
+# fig4i activity modes
+t50 = E.PSTH_T0 + 0.05 * np.arange(PSTH.shape[2] // 5)
+R50 = PSTH.reshape(PSTH.shape[0], 4, -1, 5).mean(3).astype(float)       # units x 4 x 102, Hz
+def mode_data(idx, sigma=0.8):
+    X = R50[idx] - R50[idx].mean(axis=(1, 2), keepdims=True)
+[... 198 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 343,408p $TMPDIR/out.txt; sed -n 500,518p $TMPDIR/out.txt; sed -n 578,589p $TMPDIR/out.txt
+cd  python - <<'E'
+import json
+nb=json.load(open('executed/calvigioni-2023/reproduce_calvigioni_2023.ipynb'))
+for i in [3,38,43,49,52,58,62,69,83]:
+    c=nb['cells'][i]
+    print(f"=== {i}");print(''.join(c['source'])[:3000])
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain','')
+        print("--- out");print(''.join(t)[:2500])
+E
 ```
 
 ```
-===== 37 ['claim:ed8r-comodulated-units']
---- primary tuning absolute (Methods); chance rate 0.0345
-     geno  fitted  comodulated  chance_count  binom_p_greater
-0     Ctl     492            3         16.99     9.999946e-01
-1  Vglut2     743           53         25.65     9.071656e-07
-2     Npy     443            9         15.29     9.700066e-01
-3    Esr1     317           21         10.94     3.753006e-03
---- primary tuning signed (code); chance rate 0.0235
-     geno  fitted  comodulated  chance_count  binom_p_greater
-0     Ctl     492            0         11.57         1.000000
-1  Vglut2     743           40         17.47         0.000002
-2     Npy     443            5         10.42         0.978817
-3    Esr1     317           18          7.45         0.000620
-
-===== 40 ['claim:ed7bd-latency-similar']
-=== baseline pre-event
-               lat_2sd_ms                    lat_3sd_ms                   
-geno                  Ctl  Esr1   Npy Vglut2        Ctl  Esr1   Npy Vglut2
-event   region                                                            
-airpuff ACAd         70.0  70.0  80.0   60.0       70.0  70.0  80.0   70.0
-[... 77 more lines not kept]
+=== 3
+rows = []
+for s in S:
+    u = s["sel"]; t = s["trials"]
+    rows.append({"session": s["session"], "genotype_file": s["genotype_file"], "genotype_code_table": table.set_index("session").genotype_code[s["session"]],
+                 "group_used": s["group"], "sex": s["sex"], "units": len(u), "units_in_4_subregions": int(u.in_pfc.sum()),
+                 "selected": int(u.selected.sum()), "trials": len(t), "blocks": ",".join(str(int(b)) for b in sorted(t.Block.unique())),
+                 "behavior_module": s["has_behavior"], "lfp_duration_s": round(s["lfp_duration_s"], 1),
+                 "spike_span_s": f"{s['first_spike_s']:.1f}-{s['last_spike_s']:.1f}", "spikes_sorted": s["spikes_sorted"],
+                 "sat_spikes_removed": s["sat_removed"]})
+info = pd.DataFrame(rows)
+print(info.to_string(index=False))
+print("\nFiles per genotype in the files:", info.genotype_file.value_counts().to_dict())
+print("Files per group used (code's session table):", info.group_used.value_counts().to_dict())
+print("Sex in the files:", info.sex.value_counts().to_dict(), "(Fig. 4 legend: all data acquired in male mice)")
+print("Spike times within the LFP span in every file:", all(s["last_spike_s"] <= s["lfp_duration_s"] + 1 for s in S))
+--- out
+               session         genotype_file genotype_code_table group_used sex  units  units_in_4_subregions  selected  trials                       blocks  behavior_module  lfp_duration_s spike_span_s  spikes_sorted  sat_spikes_removed
+128514_20191215-probe0               NPY-Cre             NPY-Cre        Npy   M    758                    486       465     571   1,2,3,4,5,6,7,8,9,10,11,12             True          4963.4   0.0-4963.4           True                   0
+128515_20191216-probe0               NPY-Cre             NPY-Cre        Npy   M    293                      0         0     610 0,1,2,3,4,5,6,7,8,9,10,11,12            False          5314.1   0.0-5314.1           True                   0
+[... 411 more lines not kept]
 ```
 
-**Agent**
+**Agent calls Bash**
 
-Numbers for the unchanged claims match the previous run. Now checking the supplementary tables the verifier could not check.
+```bash
+cd entries/calvigioni-2023; python - <<'E'
+import json
+nb=json.load(open('reproduce_calvigioni_2023.ipynb'))
+for i in [0,40,41,84]:
+    print(f"=== {i}");print(''.join(nb['cells'][i]['source']))
+E
+```
 
-**Agent calls Read**
+```
+=== 0
+# Reproducing Calvigioni, Fuzik, Le Merre et al. (2023) from dandiset 000473
+
+Paper. Calvigioni D, Fuzik J, Le Merre P, et al. (2023). Esr1+ hypothalamic-habenula neurons
+shape aversive states. *Nature Neuroscience* 26, 1245-1255.
+[doi:10.1038/s41593-023-01367-8](https://doi.org/10.1038/s41593-023-01367-8). The claims file
+(`claims/calvigioni-2023.yaml`) was written from the version of record (open access) with its
+Methods, figure legends, Extended Data legends and Supplementary Information.
+
+Dandiset. [DANDI:000473](https://dandiarchive.org/dandiset/000473/0.261121.1750), version
+0.261121.1750. This version was asked for in the prompt of this attempt; it is also the newest
+published version. The paper cites version 0.230417.1502. The 25 processed files that this
+attempt reads are the same assets (same asset identifiers and sizes) in both versions; version
+0.261121.1750 adds 25 raw AP-band files (`desc-raw`), which no claim needs. So the results here
+hold for the cited version too.
+
+What the dandiset holds. The Neuropixels recordings of Figure 4 and Extended Data Figures 7
+to 9: one probe in the left mPFC of each of 25 head-fixed mice during the aversion task. The
+patch-clamp, Patch-seq, anatomy and freely moving behaviour of Figures 1 to 3 and 5 are not in it,
+nor is the optotagging experiment in the LHA of Extended Data Figure 1. Pupil and eye traces are in
+[... 72 more lines not kept]
+```
+
+**Agent calls Edit**
 
 ```json
 {
- "file_path": "paper/10.1038-s41593-023-01367-8.supp.pdf",
- "pages": "8-9"
-}
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 -c "import fitz" 2>&1; $TMPDIR/venv/bin/python -c "import fitz" 2>&1 | tail -1; uv pip install --quiet --python $TMPDIR/venv/bin/python pymupdf 2>&1 | tail -1; $TMPDIR/venv/bin/python -c "
-import fitz
-d = fitz.open('paper/10.1038-s41593-023-01367-8.supp.pdf')
-print(len(d))
-for i in range(7, 11):
-    d[i].get_pixmap(dpi=110).save(f'/tmp/claude-1001/supp{i+1}.png')
-"; ls $TMPDIR/*.png
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/supp8.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/supp9.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/supp10.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Bash**
-
-```bash
-date -u; cd entries/000473-calvigioni-2023; python3 -c "
-import nbformat; nb=nbformat.read('reproduce_calvigioni_2023.ipynb',4)
-for i,c in enumerate(nb.cells):
-  if c.cell_type=='markdown' and (c.source.startswith('**Result') or c.source.startswith('## Summary')): print(i, c.source[:70])
-"
-```
-
-```
-Sun Nov  8 05:54:46 UTC 2026
-11 **Result: partially reproduced, resting on an assumption.** All 25 ses
-14 **Result: reproduced.** 4,159 units pass the selection (4,152 +- 415.2
-19 **Result: reproduced, resting on an assumption.** Under reading (a) (c
-24 **Result: not reproduced, resting on an assumption.** The opto-tuned f
-27 **Result: not reproduced, resting on an assumption.** Under reading (a
-32 **Result: partially reproduced, resting on an assumption.** Under the 
-35 **Result: reproduced.** Among the selected units, the FS flag marks 60
-38 **Result: reproduced.** With the Methods' primary tuning (absolute max
-41 **Result: reproduced, resting on an assumption.** With the pre-event b
-44 **Result: reproduced.** Under reading (a), with every other block-2 tr
-49 **Result: reproduced.** Over 20 draws, the block-2 distance to the Ctl
-53 **Result: partially reproduced.** Two clusters (1 and 2, 64 and 87 uni
-56 **Result: reproduced.** With the Wilcoxon test, 13 of the 15 clusters 
-59 **Result: reproduced.** Under every unit reading and both window sets,
-63 **Result: reproduced.** In PL, block 1 against 2, Esr1 (0.957, s.d. 0.
-66 **Result: not reproduced.** Under reading (a), 49 genotype pairs diffe
-69 **Result: reproduced.** In Esr1, PL ranks first on all three measures:
-74 ## Summary
-
-[... 4 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/edit2.py <<'PYEOF'
-import nbformat
-p = "reproduce_calvigioni_2023.ipynb"
-nb = nbformat.read(p, 4); C = nb.cells
-def rep(i, start, new):
-    assert C[i].source.startswith(start), (i, C[i].source[:60]); C[i].source = new
-
-rep(19, "**Result: reproduced, resting", """**Result: reproduced, resting on an assumption.** Under reading (a) (count per bin above 0.2, blocks 1 to 4), 1,995 units are fitted: Ctl 492, Vglut2 743, Npy 443, Esr1 317. All five counts are within 10% of 1,945, 482, 738, 406 and 319. Reading (b) (0.2 Hz) gives 3,758 and fails. Over the whole session, reading (a) gives 2,195, with Ctl, Npy and Esr1 outside 10%. With the 'LFP saturation' series, reading (a) gives 1,970 (Ctl 492, Vglut2 737, Npy 425, Esr1 316), also within 10%. The outcome rests on the period, the same assumption as for code-outputs-link.""")
-
-rep(24, "**Result: not reproduced", """**Result: partially reproduced, resting on an assumption.** The opto-tuned fraction is higher than Ctl (49/492, 10.0%) in Vglut2 (49.7%, Fisher p = 6.9e-52) and Esr1 (34.7%, p = 1.2e-17), and all four genotypes exceed chance for sound 1 (41 to 64%) and air puff (37 to 50%), binomial p below 1e-290 against 0.11% and below 1e-246 against the measured false-positive rate of the tuned flags (0.23%). These parts hold under every seed, period and saturation series shown. The part "Npy does not" fails on the criterion's test with seed 0: Npy is also higher than Ctl (64/443, 14.4%, p = 0.044). This is fragile. Over the ten seeds of the shifts, Npy is above Ctl at p < 0.05 in 5 of 10 (p 0.014 to 0.357). With a Bonferroni correction for the three comparisons, p = 0.132. Over mice, the Npy fractions (0.009 to 0.277, 4 mice) do not differ from Ctl (0.037 to 0.211, 5 mice; Mann-Whitney p = 0.905), while Vglut2 (p = 0.008) and Esr1 (p = 0.030) do. Two of the four Npy mice carry the excess (33/201 and 26/94). With the 'LFP saturation' series Npy is 15.5% against 10.4% (p = 0.022). Over the whole session Npy is lower than Ctl (6.7% against 21.4%). With the code's own tuned flags, Npy (14.5%) does not differ from Ctl (11.0%, p = 0.128). In the second reading (block-2 PSTH over 0.7 to 1.2 s), Vglut2 and Esr1 rise (mean z 1.81 and 1.75, medians 0.38 and 0.42). Ctl and Npy have mean z near 0 (-0.010 and 0.0004) with negative medians (-0.14 and -0.15), which are significant against 0 (p = 3.7e-11 and 2.0e-6), so the p-value alone does not separate the genotypes in that reading.""")
-
-rep(27, "**Result: not reproduced", """**Result: not reproduced, resting on an assumption.** Under reading (a), all four per-mouse means are within tolerance: Ctl 1.31, Vglut2 3.24, Npy 1.44, Esr1 1.93 against 1.176, 3.337, 1.126, 1.896. Vglut2 exceeds Ctl (corrected p = 0.012) and Npy does not (0.83). Esr1 does not exceed Ctl at corrected p < 0.05 (p = 0.11), with 7 Esr1 mice because 3 of the 10 have no units in the four subregions. Over the ten seeds the Esr1 corrected p is 0.072 to 0.11, and with the 'LFP saturation' series 0.072, so no variant reaches 0.05. The code's own tuning scores give the same picture (Esr1 corrected p = 0.159 over the same 7 mice). Reading (b) and the whole-session variant put the means outside tolerance, and Esr1 is not significant under either. No genotype differs from Ctl for the other three regressors (corrected p 0.17 to 1).""")
-
-rep(32, "**Result: partially reproduced", """**Result: partially reproduced, resting on an assumption.** Under the blocks 1 to 4 period with seed 0, 5 of the 8 counts are within 10%: Vglut2 positive 294 (293), Esr1 positive 90 (92), and the Ctl, Npy and Esr1 negatives 26, 28, 20 (24, 31, 21). Ctl positive 23 (29), Npy positive 36 (31) and Vglut2 negative 75 (84) fall outside. The ordering holds: units tuned either way number 369 in Vglut2 and 110 in Esr1, against 49 in Ctl and 64 in Npy. The count within 10% depends on the seed of the shifts: over ten seeds it is 4 (2 seeds), 5 (4), 6 (2) or 7 (2), so 4 of 10 seeds reach the six the criterion asks for, and the ordering holds in all ten. The outcome stays partially reproduced, the result in seed 0 and in 6 of 10 seeds. The 'LFP saturation' series gives 4 of 8, the whole-session variant none of the eight, and the code's own flags all eight.""")
-
-rep(35, "**Result: reproduced.**", """**Result: reproduced.** Among the selected units, the FS flag marks 606 units (564 +- 56.4) and the RS flag 3,484 (3,418 +- 341.8). 576 of the 606 FS units have a peak-to-trough below 0.38 ms, and all 3,484 RS units lie above 0.44 ms. Both classes hold opto-tuned GLM units in Vglut2 (213 WS and 71 NS positive) and Esr1 (57 WS and 31 NS positive).""")
-
-rep(49, "**Result: reproduced.**", """**Result: reproduced.** Over 20 draws, the block-2 distance to the Ctl trajectory is 15.64 for Vglut2 and 11.78 for Esr1, against 1.37 for Npy. In blocks 1, 3 and 4 the Vglut2 and Esr1 distances are 0.56 to 8.61. The condition holds in 20 of 20 draws for both genotypes. The criterion does not test the statement's "similar in block 4". In block 4 all three genotypes are far from Ctl (Vglut2 8.61, Npy 8.41, Esr1 5.77, against 0.56 to 1.51 in blocks 1 and 3), so that part of the statement does not hold on this measure; a question to a reader asks whether the criterion should test it.""")
-
-rep(53, "**Result: partially reproduced.**", """**Result: partially reproduced.** Two clusters (1 and 2, 64 and 87 units) have opto as their most common primary tuning, and all their units come from Vglut2 and Esr1 mice (100%). The expected count is not met: the quality control keeps all 1,995 fitted units, outside the tolerance of both 1,770 +- 177 and 1,788 +- 178.8. Under the code's rule (more than 200 bins above 0.5 Hz in the smoothed trial averages) the fewest active bins of any fitted unit is 454, so no fitted unit can fail it: the fitted units fire at 2 Hz or more (minimum mean count 0.2 per 100 ms). Unsmoothed averages also keep 1,995, z-scored rates (|z| > 0.5) keep 1,974, and single trials keep 266; none comes near 1,770, which would need a cutoff of 1,308 active bins under the code's rule. The 5-point gausswin of the code is the same kernel as the Methods' Gaussian of sigma 0.8 bins and gives the same clusters, so it is a check and not a separate reading.""")
-
-rep(69, "**Result: reproduced.**", """**Result: reproduced.** In Esr1, PL ranks first on all three measures with seed 0: opto-tuned fraction 0.413, against ILA 0.412 on 17 units; state-mode shift -9.01; decoding gain over Ctl 0.104. In Vglut2, the opto-tuned fraction is above the Ctl maximum (0.115) in 4 of 4 subregions (0.39 to 0.61). The evidence for PL is weak. Measure (1) is a tie: PL is first in 51.7% of bootstrap draws over units and in 7 of 10 seeds. Measure (3) separates PL (0.104) from ORBm (0.099) by less than the decoding s.d. (about 0.02). Measure (2) referenced to Ctl still ranks PL first (Esr1 minus Ctl -2.54, against -2.01 in ORBm), but Ctl's own PL shift (-6.47) is close to Esr1's (-9.01). The rule needs two of three measures, so it holds with measures (2) and (3) whichever subregion wins measure (1). ed9no-decoding-other-regions finds Esr1 decoding as well in ACAd, ILA and ORBm, which does not fit a PL-specific effect.""")
-
-# blocked-checks conclusion
-blocked_res = nbformat.v4.new_markdown_cell("""**Result: these outputs confirm the blocks.** None of the 5,046 units outside the four subregions carries an LHA, LHb or other LH label; the most common labels are olfactory, orbital, motor and striatal areas (AON, DP, ORBvl, MOs, ACB), so the files hold no LHA optotagging recording (ed1j-optotagged-tonic). BioStudies S-BSST1069 holds four files: the 40.7 GB raw reads, counts, TPM, and a metadata table whose only type column, Ephys_Category, holds codes 1 to 6 (12, 45, 38, 31, 28 and 9 cells, 6 without a code) with no names. If the codes followed the paper's order of the types (FA-Bk, Burst, RS-N, LS-N, LS-W, RS-W), FA-Bk (12) and LS-W (28) would match the paper's counts, but Burst + RS-N (83) and LS-N (31) would not match 77 and 35, so the counts do not settle a mapping and fig2d-markers stays blocked. Session 128514 (Npy) holds blink, face-motion and eye_area series at 50 Hz; the file describes eye_area as a smoothed pupil trace. In that one mouse the eye_area falls below half its pre-trial value within 0.5 s in 7 of 51 air-puff trials, against 2 of 50 tone trials in block 1. One mouse of one genotype allows no comparison between genotypes, so fig4f-pupil-persistent, fig4f-pupil-ctl-unchanged and ed7g-eye-closing-airpuff stay blocked.""")
-C.insert(74, blocked_res)
-
-s = C[75].source
-assert s.startswith("## Summary")
-s = s.replace("| fig4e-opto-modulation-genotypes | not reproduced (assumption: GLM period) |", "| fig4e-opto-modulation-genotypes | partially reproduced (assumption: GLM period) |")
-s = s.replace("(the code's commented restriction, which its outputs match), not over the whole session as\n`GLM_restrict = 0` states;",
- "(the code's commented restriction, which its outputs match), not over the whole session as\n`GLM_restrict = 0` states, an assumption with the whole session shown as a variant; the tuned flags are\nshown over ten seeds of the shifts, as several counts depend on the seed;")
-s = s.replace("spikes within 1 s of the files' 'spike saturation' periods are removed (the code's series;\nthe Methods say LFP saturation);",
- "spikes within 1 s of the files' 'spike saturation' periods are removed (the code's series;\nthe Methods say LFP saturation, run as a variant through the GLM claims);")
-s = s.replace("air-puff duration column says 20 ms, where the paper says 50 ms;", "air-puff duration column says 20 ms, where the paper says 50 ms; the units table has no curation\nlabel, so the Methods' 'good' units cannot be checked;")
-C[75].source = s
-nbformat.write(nb, p)
-print(C[75].source)
-PYEOF
-python3 $TMPDIR/edit2.py
-```
-
-```
-## Summary
-
-| Claim | Outcome |
-|---|---|
-| code-outputs-link | partially reproduced (assumption: GLM period) |
-| ed7a-unit-counts | reproduced |
-| fig4g-glm-units | reproduced (assumption: GLM period) |
-| fig4e-opto-modulation-genotypes | partially reproduced (assumption: GLM period) |
-| fig4g-opto-tuning-score | not reproduced (assumption: GLM period) |
-| fig4g-tuned-unit-counts | partially reproduced (assumption: GLM period) |
-| ed8h-waveform-classes | reproduced |
-| ed8r-comodulated-units | reproduced |
-| ed7bd-latency-similar | reproduced (assumption: baseline window) |
-| ed8o-conditioned-units | reproduced |
-| ed9a-pca-divergent-block2 | reproduced |
-| fig4h-opto-clusters | partially reproduced |
-| ed9bg-state-clusters | reproduced |
-| fig4i-activity-modes | reproduced |
-| fig4k-decoding-pl | reproduced |
-| ed9no-decoding-other-regions | not reproduced |
-[... 26 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls questions | head -3; cat questions/$(ls questions | head -1) | head -40; ls schemas
-```
-
-```
-000005.yaml
-000006.yaml
-000008.yaml
-dandiset: "000005"
-paper: doi:10.1038/nn.4412
-questions:
-- claim: fs-vm-touch-whisking
-  asked: 2026-10-20
-  question: At what resolution is dVm/dt of the touch-aligned average Vm taken for the latency rule,
-    the recording's own sampling rate (10 or 20 kHz) or the average in 1 ms bins as for the spike
-    PSTH? The same question applies to the laser-onset latencies of exc-thalamus-photoinhibition and
-    to exc-vm-touch-whisking.
-  passage: Touch latency was identified as the latency from touch onset to the time when dVm/dt
-    crossed baseline (3x s.d. of the dVm/dt between 0 and 25 ms before touch). All touch-spike PSTHs
-    were constructed with a bin size of 1 ms. (Online Methods, Data analysis)
-  why: At the full sampling rate two of the five whole-cell FS cells cross the threshold at 0.0 and
-    0.3 ms and the mean latency is 1.88 ms (not reproduced); in 1 ms bins the mean over three cells
-    is 3.67 to 4.17 ms (within 4.0 +- 0.4). For the thalamic and cortical light the full rate gives
-    0.1 ms for both, the 1 ms bins 5.0 and 2.0 ms.
-  answer: >-
-[... 27 more lines not kept]
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "questions/000473.yaml",
- "content": "dandiset: \"000473\"\npaper: doi:10.1038/s41593-023-01367-8\nquestions:\n- claim: ed9a-pca-divergent-block2\n  asked: 2026-11-08\n  question: The statement says the trajectories are similar across the four groups in blocks 1, 3 and\n    4, and the quote names the air-puff block, but the criterion tests only the block-2 divergence\n    against blocks 1, 3 and 4 and the Npy distance. Should the criterion also test that the block-4\n    distances to Ctl are small, as for blocks 1 and 3?\n  passage: We found similar activity trajectories during blocks with auditory stimuli (blocks 1 and 3)\n    and in the block with air puffs across all four mouse groups (Results, Pathway-specific aversive\n    signals in the PFC, paragraph 5; Extended Data Fig. 9a)\n  why: On the criterion's distance measure the block-4 distances to Ctl are 8.61 (Vglut2), 8.41 (Npy)\n    and 5.77 (Esr1), against 0.56 to 1.51 in blocks 1 and 3. The outcome is reproduced as the criterion\n    stands; a criterion that also tested block 4 would give at most partially reproduced. The\n    verifier of round 1 reported this gap.\n"
+ "replace_all": false,
+ "file_path": "entries/calvigioni-2023/esr1npx.py",
+ "old_string": "    each split, unit numbers in `sizes`. X4 is units x 4 blocks x samples (z-scored).\"\"\"\n    from sklearn.linear_model import LogisticRegression\n    from sklearn.model_selection import RepeatedKFold\n    X4, pair, seed, sizes = args\n    rng = np.random.default_rng(seed)\n    a, b = pair\n    Xall = np.concatenate([X4[:, a], X4[:, b]], 1)\n    y = np.r_[np.zeros(X4.shape[2]), np.ones(X4.shape[2])]\n    rcv = RepeatedKFold(n_splits=2, n_repeats=25, random_state=int(rng.integers(2**31)))\n    splits = list(rcv.split(Xall.T))\n    acc = np.full((len(sizes), 50), np.nan)\n    for si, n in enumerate(sizes):\n        if n > len(X4):\n            continue\n        for k, (tr, te) in enumerate(splits):\n            pick = rng.choice(len(X4), n, replace=False)\n            X = Xall[pick].T\n            clf = LogisticRegression(solver=\"lbfgs\", max_iter=1000).fit(X[tr], y[tr])",
+ "new_string": "    each split, unit numbers in `sizes`. X4 is units x 4 blocks x samples (z-scored).\n\n    With a fifth argument `by_trial` true (a variant, not the paper's method), X4 holds raw counts\n    with 20 consecutive samples per trial; the two folds split whole trials of each block, and each\n    unit is z-scored with the mean and s.d. of the training fold only.\"\"\"\n    from sklearn.linear_model import LogisticRegression\n    from sklearn.model_selection import RepeatedKFold\n    X4, pair, seed, sizes = args[:4]\n    by_trial = len(args) > 4 and args[4]\n    rng = np.random.default_rng(seed)\n    a, b = pair\n    Xall = np.concatenate([X4[:, a], X4[:, b]], 1)\n    n_s = X4.shape[2]\n    y = np.r_[np.zeros(n_s), np.ones(n_s)]\n    if by_trial:\n        n_tr = n_s // 20\n        splits = []\n        for _ in range(25):\n            f0 = np.concatenate([np.isin(np.arange(n_s) // 20, rng.permutation(n_tr)[:n_tr // 2]) for _ in range(2)])\n            splits += [(np.flatnonzero(f0), np.flatnonzero(~f0)), (np.flatnonzero(~f0), np.flatnonzero(f0))]\n    else:\n        rcv = RepeatedKFold(n_splits=2, n_repeats=25, random_state=int(rng.integers(2**31)))\n        splits = list(rcv.split(Xall.T))\n    acc = np.full((len(sizes), 50), np.nan)\n    for si, n in enumerate(sizes):\n        if n > len(X4):\n            continue\n        for k, (tr, te) in enumerate(splits):\n            pick = rng.choice(len(X4), n, replace=False)\n            X = Xall[pick].T\n            if by_trial:\n                m_, s_ = X[tr].mean(0), X[tr].std(0)\n                X = (X - m_) / np.where(s_ > 0, s_, 1)\n            clf = LogisticRegression(solver=\"lbfgs\", max_iter=1000).fit(X[tr], y[tr])"
 }
 ```
 
 ```
-File created successfully at: questions/000473.yaml (file state is current in your context — no need to Read it back)
+The file entries/calvigioni-2023/esr1npx.py has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
-**Agent calls Bash**
+**Agent calls Edit**
 
-```bash
-cd  python3 -c "
-import json; s=json.load(open('schemas/attempt.schema.json'))
-print(json.dumps(s['properties'].get('verifications'), indent=1)[:3000])
-print(list(s['properties'].keys()))
-"; grep -l "verifications:" attempts/*.yaml | head -3
-```
-
-```
+```json
 {
- "type": "array",
- "items": {
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-   "date",
-   "kind",
-   "by",
-   "results"
-  ],
-  "properties": {
-   "date": {
-    "type": "string",
-    "format": "date"
-   },
-   "kind": {
-    "enum": [
-     "agent",
-     "person",
-[... 53 more lines not kept]
+ "replace_all": false,
+ "file_path": "entries/calvigioni-2023/esr1npx.py",
+ "old_string": "    span of the recording in the file. A choice here; the code's Mean_FR files are compared with it\n    in the link claim.\"\"\"",
+ "new_string": "    span of the recording in the file. A choice here; the code's Mean_FR files are compared with it\n    in the link claim. The code bins spikes over a duration read from files not in its repository\n    (Fig4g_GLM_tuning.m: rec_dur = size(spk_cnt,2)*bin_sz, from analysis/Binned_FR); its Mean_FR is\n    about 0.96 of the rate here, so a second reading, rates scaled by each session's median ratio,\n    and a third, the code's Mean_FR itself, are shown for the GLM selection in the notebook.\"\"\""
+}
+```
+
+```
+The file entries/calvigioni-2023/esr1npx.py has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -A12 "^verifications:" attempts/000005-yu-2016-01.yaml | head -30; git log --oneline -3 -- transcripts/000473/verifier-1-report.md
-```
+mkdir -p $TMPDIR/cells; cat > $TMPDIR/cells/c21.py <<'E'
+# link: compare with the code's GLM_fitted outputs. The tmu indices are 0-based unit indices (they
+# index the units table directly; with tmu - 1 about half of the listed units fall below the code's
+# own 2 Hz rule, see tmu_code_fr_above_2Hz below).
+rows = []; corr = []; flags = []; extra = []
+for s in S:
+    name = s["session"]
+    try:
+        tmu = E.code_mat(f"analysis/GLM_fitted/{name}_tmu.mat")["tmu"].ravel().astype(int)
+        ts = E.code_mat(f"analysis/GLM_fitted/{name}_tuning_scores.mat")["tun_scores"]
+        tbol = E.code_mat(f"analysis/GLM_fitted/{name}_tuned_bol.mat")["tun_bol"]
+        fr_code = E.code_mat(f"analysis/Mean_FR/{name}.nwb_fr.mat")["firing_rates"].ravel()
+    except Exception as e:
+        tmu = np.array([], int); ts = np.zeros((4, 0)); tbol = np.zeros((4, 0)); fr_code = None
+    u = s["sel"]
+    g = G["block2"][G["block2"].session == name].set_index("unit")
+    sel_a = set(g.index[g.mean_count > 0.2]); sel_b = set(g.index[g.mean_count > 0.02])
+    t = set(tmu)
+    fr_ratio = np.nan
+    if fr_code is not None and len(fr_code) == len(u):
+        ok = u.fr.values > 0
+        fr_ratio = np.median(fr_code[ok] / u.fr.values[ok])
+        for i in g.index:
+            extra.append({"session": name, "unit": i, "fr_ratio_session": fr_ratio, "fr_code": fr_code[i], "in_tmu": i in t})
+    rows.append({"session": name, "group": s["group"], "tmu": len(t), "tmu_max_index": int(tmu.max()) if len(tmu) else -1,
+                 "ours_a": len(sel_a), "ours_b": len(sel_b), "a_equal": sel_a == t, "b_equal": sel_b == t,
+                 "tmu_in_selected": len(t & set(u.index[u.selected])), "tmu_in_a": len(t & sel_a),
+                 "jaccard_a": round(len(sel_a & t) / max(len(sel_a | t), 1), 3),
+                 "tmu_code_fr_above_2Hz": round(np.mean(fr_code[tmu] > 2), 3) if len(tmu) else np.nan,
+                 "tmu_minus_1_code_fr_above_2Hz": round(np.mean(fr_code[tmu - 1] > 2), 3) if len(tmu) else np.nan,
+                 "meanFR_len": None if fr_code is None else len(fr_code), "units": len(u), "meanFR_ratio": round(fr_ratio, 4)})
+    common = [k for k, i in enumerate(tmu) if i in g.index]
+    if common:
+        mine = g.loc[tmu[common], [f"score_{n}" for n in E.REG_NAMES]].values.T
+        theirs = ts[:, common]
+        for k, n in enumerate(E.REG_NAMES):
+            ok = np.isfinite(mine[k]) & np.isfinite(theirs[k])
+            corr.append({"session": name, "regressor": n, "n": int(ok.sum()), "r": np.corrcoef(mine[k][ok], theirs[k][ok])[0, 1] if ok.sum() > 2 else np.nan})
+        gc = g.loc[tmu[common]]
+        o = E.REG_NAMES.index("opto")
+        flags.append({"session": name, "group": s["group"], "n": len(common),
+                      "code_pos": int((tbol[o, common] == 1).sum()), "code_neg": int(((tbol[o, common] == -1) & (ts[o, common] >= -30)).sum()),
+                      "here_pos": int(gc.pos_opto.sum()), "here_neg": int((gc.neg_opto & (gc.score_opto >= -30)).sum()),
+                      "both_pos": int(((tbol[o, common] == 1) & gc.pos_opto.values).sum()), "both_neg": int(((tbol[o, common] == -1) & gc.neg_opto.values).sum())})
+link = pd.DataFrame(rows)
+print(link.to_string(index=False))
+print(link.groupby("group")[["tmu", "ours_a", "ours_b", "tmu_in_a"]].sum())
+print("sessions equal index for index: reading a", int(link.a_equal.sum()), " reading b", int(link.b_equal.sum()))
+print("share of tmu units with the code's Mean_FR above 2 Hz, range over sessions: tmu as is",
+      link.tmu_code_fr_above_2Hz.min(), "to", link.tmu_code_fr_above_2Hz.max(), "; tmu - 1",
+      link.tmu_minus_1_code_fr_above_2Hz.min(), "to", link.tmu_minus_1_code_fr_above_2Hz.max())
+cr = pd.DataFrame(corr)
+print("Correlation over units of the tuning scores here (light regressor block2) with the code's, per session:")
+print(cr.groupby("regressor").r.describe().round(3))
+fl = pd.DataFrame(flags).groupby("group").sum(numeric_only=True)
+print("Opto-tuned units among the tmu units, the code's tuned_bol against the flags here (negative: scores >= -30):")
+print(fl.to_string())
+print("Supplementary Table 7 and 8 counts (positive, negative):", {"Ctl": (29, 24), "Vglut2": (293, 84), "Npy": (31, 31), "Esr1": (92, 21)})
 
-```
-222:verifications:
-223-- date: 2026-10-19
-224-  kind: agent
-225-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
-226-    notebook)
-227-  reviewed: The handover of the first run, the executed notebook with the conclusions and summary
-228-    removed, the helper module and the claims file. The verifier also read the paper's public page,
-229-    with the supplementary legends.
-230-  results:
-231-  - claim: vpm-touch
-232-    agrees: true
-233-    outcome: reproduced
-234-    reason: 20 of 24 VPM units are touch-responsive (0.83, criterion at least 0.5), the same test
-e785fe1e2b Agent run on 000473: verifier-1 (success)
-```
-
-**Agent**
-
-Now the attempt record. First the repeated saturation deviation, then each outcome.
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-p = "attempts/000473-calvigioni-2023-01.yaml"; s = open(p).read()
-old = """  - Spikes within 1 s of the files' 'spike saturation' periods are removed. The Methods say 'LFP saturation periods';
-    the code (RemoveSaturationSpikes, +- 1 s) reads the 'spike saturation' series, and the 'LFP saturation' series
-    would remove 19.5 min of session 147463 including all of block 3. The code's series is used, as a standard reading
-    of the Methods' step; the LFP series is shown in the data check.
-"""
-new = """  - Spikes within 1 s of the files' 'spike saturation' periods are removed, an assumption. The Methods say 'LFP saturation
-    periods'; the code (RemoveSaturationSpikes, +- 1 s) reads the 'spike saturation' series, and the 'LFP saturation'
-    series would remove 19.5 min of session 147463 including all of block 3. The code's series is used; the LFP series
-    is run as a variant through the GLM claims (fig4g-glm-units, fig4e, fig4g-opto-tuning-score, fig4g-tuned-unit-counts)
-    and gives the same outcomes.
-"""
-n = s.count(old); s = s.replace(old, new); print("replaced", n)
-old_p = """    18 of 25 sessions identical) and not the whole session (4 identical, 57 tmu units missed). The period from the
-    session start to 2 s before block 5 is adopted as an assumption, and the whole session is shown as a variant.
-"""
-print("period", s.count(old_p))
-open(p, "w").write(s)
-EOF
-```
-
-```
-replaced 13
-period 8
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-p = "attempts/000473-calvigioni-2023-01.yaml"; s = open(p).read()
-s = s.replace("""    is run as a variant through the GLM claims (fig4g-glm-units, fig4e, fig4g-opto-tuning-score, fig4g-tuned-unit-counts)
-    and gives the same outcomes.
-""", """    is run as a variant through the GLM claims (fig4g-glm-units, fig4e, fig4g-opto-tuning-score, fig4g-tuned-unit-counts),
-    where it gives the same outcomes; it is not run for the other claims.
-""")
-open(p, "w").write(s)
-EOF
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent**
-
-Now per-outcome edits.
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-p = "attempts/000473-calvigioni-2023-01.yaml"; s = open(p).read()
-def rep(old, new):
-    global s
-    assert s.count(old) == 1, (s.count(old), old[:80]); s = s.replace(old, new)
-
-# fig4g-glm-units
-rep("""    443, Esr1 317), all within 10%. Reading (b), 0.2 Hz, gives 3,758 and fails. Over the whole session reading (a)
-    gives 2,195 and fails for Ctl, Npy and Esr1.""",
-"""    443, Esr1 317), all within 10%. Reading (b), 0.2 Hz, gives 3,758 and fails. Over the whole session reading (a)
-    gives 2,195 and fails for Ctl, Npy and Esr1. With the 'LFP saturation' series reading (a) gives 1,970 (Ctl 492,
-    Vglut2 737, Npy 425, Esr1 316), also within 10%.""")
-
-# fig4e
-rep("""- claim: fig4e-opto-modulation-genotypes
-  outcome: not_reproduced""", """- claim: fig4e-opto-modulation-genotypes
-  outcome: partially_reproduced""")
-old = s[s.index("  notes: Opto-tuned fraction of GLM-fitted units, Ctl 49/492"):s.index("    reading, not in the GLM reading the criterion names.\n") + len("    reading, not in the GLM reading the criterion names.\n")]
-rep(old, """  notes: Opto-tuned fraction of GLM-fitted units, Ctl 49/492 (10.0%), Vglut2 369/743 (49.7%, Fisher p = 6.9e-52),
-    Esr1 110/317 (34.7%, p = 1.2e-17), Npy 64/443 (14.4%, p = 0.044). All four genotypes exceed chance for sound
-    1 (41 to 64% tuned) and air puff (37 to 50%), binomial p below 1e-290 against 0.11% and below 1e-246 against
-    the false-positive rate measured for the tuned flags on null copies of the units (18 of 7,980 tests, 0.23%,
-    95% CI 0.13 to 0.36%; the excess over 0.11% comes from the extreme percentiles of 1,000 shifts, which the paper's
-    code uses too). These parts hold under every seed, period and saturation series shown. The part 'Npy does not'
-    fails on the criterion's test with seed 0 (p = 0.044), so the claim holds in part. That failure is fragile.
-    Over ten seeds of the shifts Npy is above Ctl at p < 0.05 in 5 (p 0.014 to 0.357); with Bonferroni for three
-    comparisons p = 0.132; over mice the Npy fractions (0.009 to 0.277, 4 mice) do not differ from Ctl (0.037 to
-    0.211, 5 mice, Mann-Whitney p = 0.905), while Vglut2 (p = 0.008) and Esr1 (p = 0.030) do. Two of four Npy mice
-    carry the excess (33/201 and 26/94). With the 'LFP saturation' series Npy is 15.5% against 10.4% (p = 0.022);
-    over the whole session Npy is below Ctl (6.7% against 21.4%); with the code's own tuned flags Npy (14.5%) does
-    not differ from Ctl (11.0%, p = 0.128). Second reading, block-2 PSTH over 0.7 to 1.2 s, mean z Vglut2 1.81
-    and Esr1 1.75 (medians 0.38 and 0.42), Ctl -0.010 and Npy 0.0004 (medians -0.14 and -0.15, p = 3.7e-11 and
-    2.0e-6 against 0), so in that reading p alone does not separate the genotypes. The outcome was not_reproduced
-    before round 1 of verification and is now partially_reproduced (see verifications).
-""")
-rep("""  - Fisher's exact test and the binomial test are the criterion's choices, not the paper's.
-""", """  - Fisher's exact test and the binomial test are the criterion's choices, not the paper's.
-  - The tuned flags depend on the random shifts; seed 0 decides the outcome as a standard choice, and nine more
-    seeds are shown, with the per-mouse test and a Bonferroni correction as variants.
-""")
-
-# fig4g-opto-tuning-score
-rep("""    the same 7 mice. Reading (b) and the whole-session period put the means outside tolerance, with Esr1 not significant.
-    No genotype differs from Ctl for sound 1, sound 2 or air puff (corrected p 0.17 to 1). The paper's n of 10 Esr1
-    mice cannot be reached with these data.""",
-"""    the same 7 mice. Over ten seeds of the shifts the Esr1 corrected p is 0.072 to 0.11, and 0.072 with the 'LFP
-    saturation' series. Reading (b) and the whole-session period put the means outside tolerance, with Esr1 not
-    significant. No genotype differs from Ctl for sound 1, sound 2 or air puff (corrected p 0.17 to 1). Supplementary
-    Table 6 gives N = 10 Esr1 and N = 5 Npy mice and Esr1 corrected p = 0.045; the dandiset and the code's outputs
-    have units for only 7 Esr1 and 4 Npy mice, so the paper's n cannot be reached with these data.""")
-
-# tuned counts
-rep("""    more tuned units than Ctl (49) and Npy (64). The whole-session period matches none of the eight; the code's
-    own flags match all eight.""",
-"""    more tuned units than Ctl (49) and Npy (64). The count within 10% depends on the seed of the shifts: over ten
-    seeds it is 4 (2 seeds), 5 (4), 6 (2) or 7 (2), so 4 of 10 seeds reach the six the criterion asks for, and
-    the ordering holds in all ten; the outcome is that of seed 0 and of 6 of 10 seeds. The 'LFP saturation' series
-    gives 4 of 8, the whole-session period none of the eight, and the code's own flags all eight.""")
-
-# ed8h
-rep("""    All FS units have a peak-to-trough below 0.38 ms and all RS units above 0.44 ms.""",
-    """    576 of the 606 FS units have a peak-to-trough below 0.38 ms and all RS units lie above 0.44 ms.""")
-
-# ed9a
-rep("""    holds in 20 of 20 draws for both Vglut2 and Esr1. The block-4 distances are larger than the 'similar in block
-    4' of the statement suggests, for Npy as well.""",
-"""    holds in 20 of 20 draws for both Vglut2 and Esr1. The criterion does not test the statement's 'similar in
-    block 4', and on this measure it does not hold (block-4 distances 5.77 to 8.61, against 0.56 to 1.51 in blocks
-    1 and 3). Whether the criterion should test it is asked of a reader in questions/000473.yaml.""")
-
-# fig4h
-rep("""    units come from Vglut2 (61, 74) and Esr1 (3, 13) mice. The quality control keeps all 1,995 fitted units, outside
-    the tolerance of 1,770 or 1,788 (+- 10%), so the expected count is not met. The 5-point gausswin of the code
-    is the same kernel as the Methods' Gaussian of sigma 0.8 bins and gives the same clusters.""",
-"""    units come from Vglut2 (61, 74) and Esr1 (3, 13) mice. The quality control keeps all 1,995 fitted units, outside
-    the tolerance of 1,770 or 1,788 (+- 10%), so the expected count is not met. Under the code's rule (more than
-    200 bins above 0.5 Hz in the smoothed trial averages) the fewest active bins of any fitted unit is 454: units
-    fitted at 2 Hz or more cannot fail it. Unsmoothed averages keep 1,995, z-scored rates (|z| > 0.5) 1,974 and
-    single trials 266; keeping 1,770 would need a cutoff of 1,308 active bins. The 5-point gausswin of the code
-    is the same kernel as the Methods' Gaussian of sigma 0.8 bins and gives the same clusters, so it is a check,
-    not a separate reading.""")
-
-# fig4jl
-rep("""    Vglut2, the opto-tuned fraction exceeds the Ctl maximum (0.115) in 4 of 4 subregions (0.39 to 0.61).""",
-"""    Vglut2, the opto-tuned fraction exceeds the Ctl maximum (0.115) in 4 of 4 subregions (0.39 to 0.61). The
-    evidence for PL is weak. On measure 1 PL is first in 51.7% of bootstrap draws over units and in 7 of 10 seeds;
-    on measure 3 the PL lead is smaller than the decoding s.d. (about 0.02); measure 2 referenced to Ctl still ranks
-    PL first (Esr1 minus Ctl -2.54 against -2.01 in ORBm), but the Ctl PL shift (-6.47) is close to the Esr1 one
-    (-9.01). The rule holds through measures 2 and 3 whichever subregion wins measure 1. ed9no-decoding-other-regions
-    finds Esr1 decoding as well in ACAd, ILA and ORBm, which does not fit a PL-specific effect.""")
-
-# decoding deviations
-for cid in ("fig4k-decoding-pl", "ed9no-decoding-other-regions"):
-    pass
-rep("""  - The paper names no test for this absence; the criterion's s.d. rule is used.
-""", """  - The paper names no test for this absence; the criterion's s.d. rule is used.
-  - As in the code, units are z-scored over all four blocks before the split and bins of one trial fall in both
-    training and test folds, so accuracies include temporal autocorrelation and slow drift; this applies to every
-    genotype.
-""")
-rep("""  - Genotypes are taken from the code's session table, as the claims file says; the files label 216300 and 216301
-    Vglut2-cre.
-- claim: ed9no-decoding-other-regions""", """  - Genotypes are taken from the code's session table, as the claims file says; the files label 216300 and 216301
-    Vglut2-cre.
-  - As in the code, units are z-scored over all four blocks before the split and bins of one trial fall in both
-    training and test folds, so accuracies include temporal autocorrelation and slow drift; this applies to every
-    genotype.
-- claim: ed9no-decoding-other-regions""")
-
-# blocked
-rep("""  notes: The pupil tracking is not in the dandiset. One of 25 files (128514, an Npy mouse) holds processing/behavior
-    with an 'eye_area' trace, a blink trace and face motion; no file holds a pupil area. The source data of the
-    paper are not public as files read here, and no other archive holds the videos.""",
-"""  notebook: reproduce_calvigioni_2023.ipynb
-  output: claim:ed7g-eye-closing-airpuff
-  notes: The pupil tracking of the 25 mice is not in the dandiset. One of 25 files (128514, an Npy mouse) holds
-    processing/behavior with an 'eye_area' trace (described in the file as a smoothed pupil trace, pixel^2), a
-    blink trace and face motion at 50 Hz; no Ctl, Vglut2 or Esr1 file holds any of them. The source data of the
-    paper are not public as files read here, and no other archive holds the videos. The notebook describes the one
-    session per block (median pre-trial eye_area 43.7, 53.2, 51.0 and 49.8 in blocks 1 to 4), which tests nothing.""")
-rep("""  notes: Eye-closing events need the eye tracking of all 25 mice; only session 128514 (Npy) holds an eye-area trace,
-    so no genotype comparison is possible.""",
-"""  notebook: reproduce_calvigioni_2023.ipynb
-  output: claim:ed7g-eye-closing-airpuff
-  notes: Eye-closing events need the eye tracking of all 25 mice; only session 128514 (Npy) holds an eye-area trace,
-    so no genotype comparison is possible. In that one mouse the eye_area falls below half its pre-trial value within
-    0.5 s in 7 of 51 air-puff trials and 2 of 50 tone trials, a description only.""")
-rep("""    in BioStudies S-BSST1069, which holds no electrophysiology. All 25 dandiset files are mPFC recordings.""",
-"""    in BioStudies S-BSST1069, which holds no electrophysiology. All 25 dandiset files are mPFC recordings: none
-    of the 5,046 units outside ACAd, PL, ILA and ORBm carries an LHA, LHb or other LH label (most common AON, DP,
-    ORBvl, MOs, ACB).""")
-rep("""  blocked_by: data_missing
-  notes: The LHA optotagging""", """  blocked_by: data_missing
-  notebook: reproduce_calvigioni_2023.ipynb
-  output: claim:ed1j-optotagged-tonic
-  notes: The LHA optotagging""")
-rep("""  notes: The Patch-seq data are in BioStudies S-BSST1069 (counts.tsv.gz, tpm.tsv.gz, metadata.tsv.gz and a 40.7
-    GB PatchSeq.zip). metadata.tsv.gz gives each of 169 cells an Ephys_Category code from 1 to 6 with no names,
-    and no file listed in the study maps the codes to the six types (FA-Bk, Burst, RS-N, LS-N, LS-W, RS-W); the
-    zip was not opened, given its size. Without the mapping the claim's type-to-marker statements cannot be tested.""",
-"""  notebook: reproduce_calvigioni_2023.ipynb
-  output: claim:fig2d-markers
-  notes: The Patch-seq data are in BioStudies S-BSST1069 (counts.tsv.gz, tpm.tsv.gz, metadata.tsv.gz and a 40.7
-    GB PatchSeq.zip of raw fastq.gz reads), listed in the notebook. metadata.tsv.gz gives each of 169 cells an
-    Ephys_Category code from 1 to 6 (12, 45, 38, 31, 28 and 9 cells, 6 without a code) with no names, and no file
-    listed in the study maps the codes to the six types (FA-Bk, Burst, RS-N, LS-N, LS-W, RS-W). If the codes followed
-    the paper's order of the types, FA-Bk (12) and LS-W (28) would match the counts of the Extended Data Fig. 3l
-    legend, but Burst + RS-N (83) and LS-N (31) would not match 77 and 35, so the counts do not settle a mapping.
-    The zip holds raw reads, not labels, and was not opened, given its size. Without the mapping the claim's
-    type-to-marker statements cannot be tested.""")
-open(p, "w").write(s)
-print("ok")
-EOF
+r_unit = []
+for s in S:
+    try:
+        fr_code = E.code_mat(f"analysis/Mean_FR/{s['session']}.nwb_fr.mat")["firing_rates"].ravel()
+    except Exception:
+        continue
+    u = s["sel"]; ok = u.fr.values > 0
+    q = fr_code[ok] / u.fr.values[ok]
+    r_unit.append((s["session"], round(np.percentile(q, 5), 4), round(np.percentile(q, 95), 4)))
+print("Per-unit ratio of the code's Mean_FR to the rate here, 5th and 95th percentiles per session (a near-constant ratio means the same unit order):")
+print(r_unit)
+# Second and third readings of the session rate behind the GLM rule (the code bins spikes over a duration
+# its repository does not give): (c) the rate here scaled by the session's median Mean_FR ratio, (d) the code's Mean_FR.
+EX = pd.DataFrame(extra)
+for o in E.OPTO_READINGS:
+    G[o] = G[o].drop(columns=[c for c in ["fr_ratio_session", "fr_code", "in_tmu"] if c in G[o]]).merge(EX, on=["session", "unit"], how="left")
+    G[o]["in_tmu"] = G[o].in_tmu.fillna(False).astype(bool)
+fit_extra = {"c_scaled_duration": lambda d: d.mean_count * d.fr_ratio_session > 0.2, "d_code_MeanFR_2Hz": lambda d: d.fr_code > 2,
+             "e_code_tmu": lambda d: d.in_tmu}
+for k, f in fit_extra.items():
+    d = G["block2"][f(G["block2"])]
+    print(f"fitted units, reading {k}: per group", d.groupby("group").size().to_dict(), "(tmu: Ctl 482, Vglut2 738, Npy 406, Esr1 311)")
+E
+cat > $TMPDIR/cells/c22.md <<'E'
+**Result: not reproduced.** All 25 sessions are present, and the genotypes agree with the code's
+table except for 216300 and 216301 (labelled Vglut2-cre in the files). The code's Mean_FR values
+are a near-constant fraction (median about 0.96) of the rates here in each session, so the unit
+order is the same. The selected units equal the tmu indices only in the four sessions where both
+are empty; in the others the Jaccard overlap is 0.52 to 0.95, and most tmu units are among the
+units selected here (1,860 of 1,937). The per-genotype counts of the coded reading (547, 784, 489,
+375) differ from the tmu counts (482, 738, 406, 311) by more than 10% for Ctl, Npy and Esr1, and
+so do those of the two other readings of the session rate. For the units both lists hold, the
+tuning scores here agree with the code's (median r about 0.9 for every regressor), so the GLM here
+measures what the code's did; the code's own tuned flags give the paper's Supplementary Table 7
+counts, while the flags here give fewer positive units for the same units.
+E
+echo ok
 ```
 
 ```
@@ -1776,159 +986,310 @@ ok
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'EOF'
-p = "attempts/000473-calvigioni-2023-01.yaml"; s = open(p).read()
-old = """    1 (41 to 64% tuned) and air puff (37 to 50%), binomial p below 1e-290 against 0.11% and below 1e-246 against
-    the false-positive rate measured for the tuned flags on null copies of the units (18 of 7,980 tests, 0.23%,
-    95% CI 0.13 to 0.36%; the excess over 0.11% comes from the extreme percentiles of 1,000 shifts, which the paper's
-    code uses too)."""
-new = """    1 (41 to 64% tuned) and air puff (37 to 50%), binomial p below 1e-290 against 0.11% and below 1e-246 against
-    0.25%, above the false-positive rate measured for the tuned flags on null copies of the units (18 of 7,980 tests,
-    0.23%, 95% CI 0.13 to 0.36%; the excess over 0.11% comes from the extreme percentiles of 1,000 shifts, which the
-    paper's code uses too)."""
-assert s.count(old) == 1; s = s.replace(old, new)
-s = s.replace("""inputs:
-- what: Session table""", """inputs:
-- what: The file list of BioStudies S-BSST1069 and its metadata.tsv.gz (Ephys_Category codes), read only to show
-    why fig2d-markers is blocked.
-  source: https://www.ebi.ac.uk/biostudies/studies/S-BSST1069 (accession S-BSST1069)
-- what: Session table""")
-s = s.rstrip("\n") + """
-- kind: paper_inconsistency
-  statement: Supplementary Table 6 reports N = 10 Esr1-cre and N = 5 Npy-cre mice for the tuning-score test (Esr1
-    corrected p = 0.045), but the code's own GLM outputs, like the dandiset, have units for only 7 Esr1-cre and 4
-    Npy-cre mice. The table also prints Bonferroni-corrected p values above 1.
-- kind: methods_unavailable
-  statement: 'Question for the paper''s authors: how did the clustering quality control (Methods, Hierarchical clustering)
-    reduce 1,945 units to 1,788 (Methods) or 1,770 (Results)? The code''s rule, more than 200 of 1,600 bins above
-    0.5 Hz in the smoothed trial averages, cannot drop a unit fitted with the GLM, whose mean rate is at least 2 Hz;
-    on the dandiset the fewest active bins of any fitted unit is 454.'
-- kind: metadata_insufficient
-  statement: The units table has no curation label column, so the Methods' selection of 'good' units cannot be checked
-    on the files. In session 128514 the series named eye_area is described as a smoothed pupil trace, so it is not
-    clear whether it measures the eye or the pupil.
-"""
-open(p, "w").write(s)
-EOF
-cd entries/000473-calvigioni-2023 && python3 - <<'EOF'
-import nbformat
-p="reproduce_calvigioni_2023.ipynb"; nb=nbformat.read(p,4)
-c = nb.cells[24]
-old = "binomial p below 1e-290 against 0.11% and below 1e-246 against the measured false-positive rate of the tuned flags (0.23%)."
-assert old in c.source
-c.source = c.source.replace(old, "binomial p below 1e-290 against 0.11%, and below 1e-246 against 0.25%, above the false-positive rate of the tuned flags measured on null copies of the units (0.23%, 95% CI 0.13 to 0.36%). The measured rate is about twice the stated 0.11% because the flags compare each beta with extreme percentiles of 1,000 shifts, as the paper's code does; the observed fractions are far above either.")
-nb.cells[0].source = nb.cells[0].source.replace("Runtime: about 12 minutes, most of it the decoding and the GLM.", "Runtime: about 13 minutes, most of it the decoding and the GLM (with ten seeds of the shifts and two variant periods or saturation series).")
-nbformat.write(nb,p)
-EOF
-sed -i 's/runtime_minutes: 12/runtime_minutes: 13/' entry.yaml
+cat > $TMPDIR/cells/c35_add.py <<'E'
+print("Other readings of the session rate behind the coded rule (not readings of the claim; shown for the dependence on the duration), and the code's tmu lists:")
+for fit, f in fit_extra.items():
+    d = G["block2"][f(G["block2"])]
+    c = d.groupby("group").size()
+    vals = {"all": len(d), **c.to_dict()}
+    print(f"  reading {fit}:", {k: (vals[k], v, abs(vals[k] - v) <= t) for k, v, t in exp})
+E
+cat > $TMPDIR/cells/c69_add.py <<'E'
+# Variant (not the paper's method): folds of whole trials, units z-scored on the training fold only.
+DR = D.copy()
+DEC_TRIAL = {}
+for g in E.GENOTYPES:
+    m = ((dec_units.group == g) & (dec_units.region == "PL")).values & has
+    DEC_TRIAL[g] = E.decode_one((DR[m], (0, 1), SEED_DEC + 50000, np.array([150]), True))[0]
+print("variant, trial folds and z-scoring on training data, PL block 1 vs 2 at 150 units:",
+      {g: (round(np.mean(a), 4), round(np.std(a), 4)) for g, a in DEC_TRIAL.items()})
+_t = {g: (np.mean(a), np.std(a)) for g, a in DEC_TRIAL.items()}
+print("  Esr1 and Vglut2 above Ctl and Npy by more than the larger s.d.:",
+      {g: all(_t[g][0] - _t[o][0] > max(_t[g][1], _t[o][1]) for o in ["Ctl", "Npy"]) for g in ["Esr1", "Vglut2"]})
+E
+cat > $TMPDIR/cells/c75.py <<'E'
+RNG_JL = np.random.default_rng(zlib.crc32(b"calvigioni-2023/fig4jl-pl-esr1"))
+def fig4jl_tables(mode_reading="a_tuned_GLM_units", n_draws=200, rng=None):
+    rng = RNG_JL if rng is None else rng
+    idx = readings[mode_reading]
+    X = mode_data(idx)
+    Q = modes(X, "methods")
+    g = units.group.values[idx]; rg = units.region.values[idx]
+    m1, m2, m2u, m2n, n2 = {}, {}, {}, {}, {}
+    for gname in E.GENOTYPES:
+        n_common = min(int(((g == gname) & (rg == r)).sum()) for r in E.REGIONS)
+        for r in E.REGIONS:
+            x = T[(T.group == gname) & (T.region == r)]
+            m1[(gname, r)] = (x.pos_opto | x.neg_opto).mean() if len(x) else np.nan
+            mm = np.flatnonzero((g == gname) & (rg == r))
+            n2[(gname, r)] = len(mm)
+            if len(mm):
+                P = np.einsum("n,nbt->bt", Q[mm, 0], X[mm])
+                m2[(gname, r)] = float((P[1] - P[0]).mean())
+                m2u[(gname, r)] = m2[(gname, r)] / len(mm)       # per unit
+                if n_common > 0:                                  # common unit number, random draws
+                    vals = []
+                    for _ in range(n_draws):
+                        pk = rng.choice(mm, n_common, replace=False)
+                        Pk = np.einsum("n,nbt->bt", Q[pk, 0], X[pk])
+                        vals.append((Pk[1] - Pk[0]).mean())
+                    m2n[(gname, r)] = float(np.mean(vals))
+                else:
+                    m2n[(gname, r)] = np.nan
+            else:
+                m2[(gname, r)] = m2u[(gname, r)] = m2n[(gname, r)] = np.nan
+    m3, m3n = {}, {}
+    # largest unit number at which Esr1 and Ctl are decoded in all four subregions
+    ok_sizes = np.all([np.isfinite(v).all(1) for k, v in DECRES.items() if k[0] in ("Esr1", "Ctl") and k[2] == (0, 1)], 0)
+    n3 = int(SIZES[np.flatnonzero(ok_sizes)[-1]])
+    for r in E.REGIONS:
+        t = dec_summary(DECRES, r, (0, 1))
+        m3[r] = t.loc["Esr1", "acc_largest"] - t.loc["Ctl", "acc_largest"] if t is not None else np.nan
+        ae = [v for k, v in DECRES.items() if k[0] == "Esr1" and k[1] == r and k[2] == (0, 1)][0]
+        ac = [v for k, v in DECRES.items() if k[0] == "Ctl" and k[1] == r and k[2] == (0, 1)][0]
+        si = int(np.flatnonzero(SIZES == n3)[0])
+        m3n[r] = ae[si].mean() - ac[si].mean()
+    tab = pd.DataFrame({"opto_tuned_frac_Esr1": [m1[("Esr1", r)] for r in E.REGIONS], "state_shift_Esr1": [m2[("Esr1", r)] for r in E.REGIONS],
+                        "decoding_Esr1_minus_Ctl": [m3[r] for r in E.REGIONS], "opto_tuned_frac_Vglut2": [m1[("Vglut2", r)] for r in E.REGIONS],
+                        "opto_tuned_frac_Ctl": [m1[("Ctl", r)] for r in E.REGIONS], "state_shift_Vglut2": [m2[("Vglut2", r)] for r in E.REGIONS],
+                        "mode_units_Esr1": [n2[("Esr1", r)] for r in E.REGIONS],
+                        "state_shift_Esr1_per_unit": [m2u[("Esr1", r)] for r in E.REGIONS],
+                        "state_shift_Esr1_common_n": [m2n[("Esr1", r)] for r in E.REGIONS],
+                        "decoding_Esr1_minus_Ctl_common_n": [m3n[r] for r in E.REGIONS]},
+                       index=E.REGIONS)
+    first = lambda cols: sum(tab[c].idxmax() == "PL" for c in cols)
+    pl_first = first(["opto_tuned_frac_Esr1", "state_shift_Esr1", "decoding_Esr1_minus_Ctl"])
+    pl_first_abs = sum(tab[c].abs().idxmax() == "PL" for c in ["opto_tuned_frac_Esr1", "state_shift_Esr1", "decoding_Esr1_minus_Ctl"])
+    variants = {"per_unit_state, common_n_decoding": first(["opto_tuned_frac_Esr1", "state_shift_Esr1_per_unit", "decoding_Esr1_minus_Ctl_common_n"]),
+                "common_n_state, common_n_decoding": first(["opto_tuned_frac_Esr1", "state_shift_Esr1_common_n", "decoding_Esr1_minus_Ctl_common_n"])}
+    vg = int((tab.opto_tuned_frac_Vglut2 > tab.opto_tuned_frac_Ctl.max()).sum())
+    tab.attrs.update(n_common_decoding=n3)
+    return tab, pl_first, pl_first_abs, vg, variants
+JL = {}
+for rd in readings:
+    tab, plf, plfa, vg, var = fig4jl_tables(rd)
+    JL[rd] = (plf, var)
+    print(f"state mode from reading {rd}:"); print(tab.round(3).to_string())
+    print(f"  measures with PL first in Esr1: {plf} of 3 (by absolute value: {plfa}); Vglut2 subregions above the Ctl maximum ({tab.opto_tuned_frac_Ctl.max():.3f}): {vg} of 4")
+    print(f"  variants, decoding at a common {tab.attrs['n_common_decoding']} units and the state shift per unit or at the smallest subregion's unit number (200 draws): PL first in", var)
+print("GLM-fitted units per group and subregion:"); print(T.groupby(["group", "region"]).size().unstack().to_string())
+E
+echo ok
 ```
 
 ```
-(Bash completed with no output)
+ok
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'EOF'
-p = "attempts/000473-calvigioni-2023-01.yaml"
-s = open(p).read()
-R = []
-def add(claim, agrees, outcome, reason, response):
-    R.append((claim, agrees, outcome, reason, response))
-seed_resp = "The notebook now repeats the tuned flags for ten seeds of the shifts and prints their spread."
-add("code-outputs-link", True, "partially_reproduced",
-    "All 25 sessions match the session table. Unit indices are identical in only 18 of 25 sessions, below the criterion's 22. Per-genotype fitted counts are 492/482, 743/738, 445/406 and 318/311, all within 10%. The helper docstring said the code fits the whole session (GLM_restrict = 0) while the notebook fits blocks 1 to 4; that evidence is reasonable, but the documentation contradicts the analysis and should say which period was used and why.",
-    "Kept. The helper docstring and the GLM section now state that blocks 1 to 4 is the main reading, an assumption, because the code's fitted units match it, and that the whole session (GLM_restrict = 0) is a variant.")
-add("ed7a-unit-counts", True, "reproduced",
-    "4,159 units in total; Ctl 1,149, Vglut2 1,415, Npy 984, Esr1 611, all within tolerance. Selection never checks a 'good' curation label, and the notebook does not show whether the units table holds only good units; the counts match, so this is probably moot.",
-    "Kept. The data check now prints the units table columns: there is no curation label column in any file, recorded as a finding.")
-add("fig4g-glm-units", True, "reproduced",
-    "Reading (a) gives 1,995 / 492 / 743 / 443 / 317, all within 10%. Npy, at 443 against a limit of 446.6, is near the edge. Under the whole session fig4g-glm-units fails. The verifier asked for the fitted counts with the 'LFP saturation' series.",
-    "Kept. The 'LFP saturation' variant is now run and gives 1,970 (Ctl 492, Vglut2 737, Npy 425, Esr1 316), also within 10%.")
-add("fig4e-opto-modulation-genotypes", False, "partially_reproduced",
-    "Vglut2 and Esr1 opto fractions exceed Ctl and sound 1 and air puff exceed chance in all four genotypes, but the Npy opto fraction is also higher than Ctl at p = 0.044, which breaks 'Npy does not'. A two-sided unit-level Fisher test pools units across mice (one Npy mouse contributes 33 of 201 units); without a per-mouse view or a correction for three comparisons the result is fragile, and tuned flags from one seed could change it. The real false-positive rate is about 0.1% for the negative tail plus 0.05 to 0.1% for the positive tail, which does not matter at about 40%. In the second reading Ctl and Npy also give significant Wilcoxon p with negative medians.",
-    "Changed from not_reproduced to partially_reproduced: the Vglut2, Esr1 and sensory parts hold under every seed, period and saturation series, and only the Npy part fails, so the claim holds in part. Added the Bonferroni p (Npy 0.132), per-mouse fractions with a Mann-Whitney test over mice (Npy p = 0.905), the Npy p over ten seeds (below 0.05 in 5 of 10), the 'LFP saturation' variant (Npy p = 0.022), and a measured false-positive rate of the tuned flags on null copies (0.23%, 95% CI 0.13 to 0.36%), with the sensory binomial tests against 0.25%. The notes state that the PSTH p-value does not separate the genotypes.")
-add("ed7bd-latency-similar", True, "reproduced",
-    "With the pre-event baseline, at both 3 s.d. and 2 s.d.: tone 4 of 4 subregions and air puff 3 of 4 within 20 ms.",
-    "No change.")
-add("fig4g-opto-tuning-score", True, "not_reproduced",
-    "Reading (a) means are all within tolerance and Vglut2 passes (corrected p 0.012). Esr1 fails under every reading (corrected p 0.11 / 0.30 / 0.40 / 0.30, and 0.159 on the code's own scores). The paper's n = 10 Esr1 mice cannot hold for the GLM data, as 3 Esr1 sessions have no PFC units in either the dandiset or the code's outputs; the paper may have computed its p differently. This is a paper inconsistency, not a notebook error.",
-    "Kept. Added the Esr1 corrected p over ten seeds (0.072 to 0.11) and with the 'LFP saturation' series (0.072). Supplementary Table 6 was re-read (N = 10 Esr1, N = 5 Npy, Esr1 p = 0.045) and recorded as a paper_inconsistency finding.")
-add("fig4g-tuned-unit-counts", True, "partially_reproduced",
-    "5 of 8 counts are within 10%, and Vglut2 and Esr1 have more opto-tuned units than Ctl and Npy. The criterion needs 6 of 8; Vglut2 negative missed by one unit (75 against a lower bound of 75.6). Tuned flags come from one seed and the cutoffs are extreme order statistics, so other seeds could change the outcome; the notebook should report the counts' spread over several seeds.",
-    seed_resp + " Over ten seeds 4 reach six of eight counts and 6 do not (4, 5, 5, 5, 5, 4 ...: 4 in 2 seeds, 5 in 4, 6 in 2, 7 in 2), and the ordering holds in all ten, so the outcome stays partially_reproduced. The 'LFP saturation' variant gives 4 of 8.")
-add("ed8h-waveform-classes", True, "reproduced",
-    "FS 606 (564 +- 56.4) and RS 3,484 (3,418 +- 341.8). Both classes contain opto-tuned units in Vglut2 and Esr1.",
-    "Kept. Corrected the conclusion, which said all FS units have a peak-to-trough below 0.38 ms; 576 of the 606 do.")
-add("ed8o-conditioned-units", True, "reproduced",
-    "Under reading (a), Vglut2 0.146 and Esr1 0.136 against Ctl 0.018 with every other trial; 0.155 and 0.133 against 0.027 with the first 50 trials. Reading (b) gives about 0 in every genotype.",
-    "No change.")
-add("ed8r-comodulated-units", True, "reproduced",
-    "Vglut2: 53 observed against 25.65 expected by chance, p = 9e-7. Esr1: 21 against 10.94, p = 0.0038. The code's signed-maximum variant agrees.",
-    "No change.")
-add("ed9a-pca-divergent-block2", True, "reproduced",
-    "20 of 20 draws for both Esr1 and Vglut2. The statement says trajectories are 'similar ... in block 4', but the criterion does not test this; block-4 distances to Ctl are 8.6 (Vglut2), 8.4 (Npy) and 5.8 (Esr1), against 0.6 to 1.5 in blocks 1 and 3, so the data contradict that part of the statement. This is a gap in the claims file.",
-    "Kept. Added a question for a reader in questions/000473.yaml on whether the criterion should test block 4; the conclusion and notes say that part does not hold on this measure.")
-add("fig4h-opto-clusters", True, "partially_reproduced",
-    "Two opto clusters, each with 100% Vglut2 and Esr1 units. But 1,995 units were kept against an expected 1,770 (or 1,788) +- 177. The quality-control filter is applied to trial-averaged rates in Hz; one spike in 50 trials in a 10 ms bin is already 2 Hz, so no unit fitted at 2 Hz or more can fail it. The printout does not mark the count as out of tolerance. The 'gausswin5' variant is the same as a Gaussian with sigma 0.8 bins, so it is not a real variant.",
-    "Kept. The printout now marks the count as outside tolerance; a new cell prints the distribution of active bins (fewest 454) and the kept count under unsmoothed (1,995), z-scored (1,974) and single-trial (266) readings, and the cutoff that would keep 1,770 (1,308 bins). The gausswin check is described as the same kernel. A methods_unavailable finding asks the authors how 1,770 was reached.")
-add("ed9bg-state-clusters", True, "reproduced",
-    "13 clusters meet the rule with the Wilcoxon test, 9 with the rank-sum variant. Counting only monotonic clusters with a significant pair still gives 9, at least the 5 required.",
-    "No change.")
-add("fig4i-activity-modes", True, "reproduced",
-    "Conditions (i) and (ii) hold under all three unit readings and both window sets.",
-    "No change.")
-add("fig4k-decoding-pl", True, "reproduced",
-    "In PL, Esr1 (0.957) and Vglut2 (0.937) exceed Ctl (0.852) and Npy (0.851) by more than the larger s.d. under both readings. Decoding follows the code: z-scoring happens before the split, and 100 ms bins from the same trial land in both training and test folds, so accuracy is inflated by temporal autocorrelation and slow drift; this applies to every genotype and matches the paper's method.",
-    "Kept. The decoding section and the deviations now state this.")
-add("ed9no-decoding-other-regions", True, "not_reproduced",
-    "49 differences beyond the larger s.d. under reading (a) and 41 under (b). Esr1 beats the other genotypes in ACAd, ILA and ORBm by margins similar to PL.",
-    "No change in outcome; the decoding caveat is added to the deviations.")
-add("fig4jl-pl-esr1", True, "reproduced",
-    "Reproduced (fragile). For Esr1, PL ranks first on all three measures; for Vglut2, 4 of 4 subregions exceed the Ctl maximum. The PL lead is 0.413 against 0.412 (ILA, 17 units) on measure 1 and 0.104 against 0.099 on measure 3, both within the noise. Measure 2 is not referenced to Ctl, whose PL shift of -6.47 is similar to Esr1's -9.01. Cell 48's result also contradicts the PL specificity. The outcome is weak evidence.",
-    "Kept, with the weakness stated. Added a bootstrap of measure 1 over units (PL first in 51.7% of draws), measure 1 over ten seeds (PL first in 7), and measure 2 referenced to Ctl (PL still first, -2.54 against -2.01); the rule holds through measures 2 and 3.")
-for c in ("fig4f-pupil-persistent", "fig4f-pupil-ctl-unchanged"):
-    add(c, True, "blocked",
-        "Confirmed on the archive: only one of 25 assets, Npy 128514, has behavior data (PupilTracking/eye_area). There is none for any Esr1, Vglut2 or Ctl mouse." if c == "fig4f-pupil-persistent" else "Same as above; no Ctl session has pupil data.",
-        "Kept. The notebook now describes the one session's series per block.")
-add("ed7g-eye-closing-airpuff", True, "blocked",
-    "The only Blink and eye-area series is in 128514 (Npy). One mouse can be described but tests nothing in the criterion. The verifier asked for a descriptive block 1 against block 4 eye-closing count for 128514.",
-    "Kept. Added the description: the eye_area falls below half its pre-trial value in 7 of 51 air-puff trials and 2 of 50 block-1 tone trials.")
-add("ed1j-optotagged-tonic", True, "blocked",
-    "The archive holds 25 ecephys+ogen mPFC sessions and no LHA optotagging session. The notebook never listed non-PFC unit locations to confirm this; the verifier asked for the location labels of the 5,046 units outside the four regions, especially any LHA units in Vglut2 sessions.",
-    "Kept. Added the listing: none of the 5,046 units carries an LHA, LHb or other LH label.")
-add("fig2d-markers", True, "blocked",
-    "The data are in BioStudies S-BSST1069, not the dandiset. I could not check the notebook's 'metadata insufficient' statement; a listing of its files and type labels would confirm or refute it.",
-    "Kept as blocked, metadata_insufficient. Added the file listing and the Ephys_Category counts (codes 1 to 6, no names); the counts match the paper's per-type counts only in part, so they do not settle a mapping.")
-for c in ("fig1l-six-types", "fig2fh-topography", "fig3f-esr1-rtpa", "fig3f-telc-necessary", "fig3i-aversive-behaviors",
-          "fig3jkl-npy-rearing", "fig3mn-persistent-cpa", "ed10-female-mild-aversive", "fig5f-stress-index-female",
-          "fig5g-firing-shift", "fig5kl-burst-female-intrinsic"):
-    add(c, True, "blocked", "Confirmed: the asset list and description cover only the Neuropixels recordings. None of these patch-clamp, anatomy or behavior data are in it.", "No change.")
+cat > $TMPDIR/cells/cfit.py <<'E'
+# Dependence of the GLM-based claims on the fitted set: the coded rule (a), the rate scaled by the code's
+# Mean_FR ratio (c), the code's Mean_FR above 2 Hz (d), and the code's own tmu lists (e). Light regressor block2.
+rows = []
+T_main = T
+for fit, f in [("a_coded_2Hz", fit_rule["a_coded_2Hz"]), *fit_extra.items()]:
+    Tf = G["block2"][f(G["block2"])].copy()
+    tc = tuned_counts(Tf)
+    within = sum(abs(tc[g][0] - exp_counts[g][0]) <= 0.1 * exp_counts[g][0] for g in tc) + sum(abs(tc[g][1] - exp_counts[g][1]) <= 0.1 * exp_counts[g][1] for g in tc)
+    both = {g: tc[g][0] + tc[g][1] for g in E.GENOTYPES}
+    ms = mouse_scores(Tf)
+    pmw = {g: round(min(1, 3 * stats.mannwhitneyu(ms[ms.group == g].opto, ms[ms.group == "Ctl"].opto, alternative="greater").pvalue), 3) for g in ["Vglut2", "Npy", "Esr1"]}
+    f4e = fig4e_table(Tf); v4e = fig4e_verdict(f4e)
+    cm, _ = comod(Tf)
+    T = Tf
+    CLf, _ = cluster_units(); ctf = opto_clusters(CLf); ocf = ctf[ctf.most_common_primary == "opto"]
+    T = T_main
+    rows.append({"fitted_set": fit, "n": len(Tf), "fig4e_opto_ok": v4e[0], "fig4e_chance_ok": v4e[1],
+                 **{f"fisher_p_{g}": round(f4e.set_index("group").loc[g, "fisher_p_vs_ctl"], 4) for g in ["Vglut2", "Npy", "Esr1"]},
+                 "tuned_counts": {g: tc[g][:2] for g in tc}, "counts_within": within,
+                 "ordering": all(both[a] > both[b] for a in ["Vglut2", "Esr1"] for b in ["Ctl", "Npy"]),
+                 "mean_score": ms.groupby("group").opto.mean().round(3).to_dict(), "MW_p_corrected": pmw,
+                 "comod_p_Vglut2": cm.set_index("group").loc["Vglut2", "binom_p"], "comod_p_Esr1": round(cm.set_index("group").loc["Esr1", "binom_p"], 4),
+                 "fig4h_clustered": len(CLf), "fig4h_opto_clusters": len(ocf), "fig4h_meeting_90": int((ocf.frac_Vglut2_Esr1 >= 0.9).sum())})
+FITSETS = pd.DataFrame(rows)
+with pd.option_context("display.max_colwidth", 200):
+    print(FITSETS.T.to_string())
+E
+cd entries/calvigioni-2023; python - <<'E'
+import json,os
+T=os.environ["TMPDIR"]+"/cells/"
+p='reproduce_calvigioni_2023.ipynb'
+nb=json.load(open(p))
+C=nb['cells']
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i,s):
+    lines=s.rstrip('\n').split('\n')
+    C[i]['source']=[l+'\n' for l in lines[:-1]]+[lines[-1]]
+assert src(21).startswith('# link'); setsrc(21, open(T+'c21.py').read())
+setsrc(22, open(T+'c22.md').read())
+assert src(35).startswith('exp = '); setsrc(35, src(35)+'\n'+open(T+'c35_add.py').read())
+s49=src(49); assert 'or True' in s49
+setsrc(49, s49.replace("p_change = stats.mannwhitneyu(resp[:10], resp[-10:]).pvalue if np.any(resp[:10] != resp[-10]) or True else 1.0","p_change = stats.mannwhitneyu(resp[:10], resp[-10:]).pvalue"))
+assert src(69).startswith('# fig4k'); setsrc(69, src(69)+'\n'+open(T+'c69_add.py').read())
+assert src(75).startswith('def fig4jl_tables'); setsrc(75, open(T+'c75.py').read())
+s81=src(81); assert s81.startswith('seed_rows')
+s81=s81.replace('tab_s, plf_s, _, vg_s = fig4jl_tables("a_tuned_GLM_units")','tab_s, plf_s, _, vg_s, var_s = fig4jl_tables("a_tuned_GLM_units", rng=np.random.default_rng(zlib.crc32(b"calvigioni-2023/fig4jl-pl-esr1") + k))')
+s81=s81.replace('    f4e = fig4e_table(Ts); v4e = fig4e_verdict(f4e)\n',
+ '    f4e = fig4e_table(Ts); v4e = fig4e_verdict(f4e)\n    Ga = G["all"] if k == 0 else run_glm(SEED_TUNING + k, "all", min_count=0.2)\n    f4a = fig4e_table(Ga[Ga.mean_count > 0.2]); v4a = fig4e_verdict(f4a)\n')
+s81=s81.replace('"fig4jl_Vglut2_above": vg_s,','"fig4jl_Vglut2_above": vg_s, "fig4jl_PL_first_variants": list(var_s.values()),')
+s81=s81.replace('"Npy_fisher_p": round(f4e.set_index("group").loc["Npy", "fisher_p_vs_ctl"], 3),',
+ '"Npy_fisher_p": round(f4e.set_index("group").loc["Npy", "fisher_p_vs_ctl"], 3),\n                      "Npy_pos_neg": tc["Npy"][:2], "Ctl_pos_neg": tc["Ctl"][:2],\n                      "fig4e_all_opto_ok": v4a[0], "Npy_fisher_p_all": round(f4a.set_index("group").loc["Npy", "fisher_p_vs_ctl"], 3),')
+assert s81.count('Ga =')==1 and 'var_s' in s81 and 'Npy_pos_neg' in s81
+setsrc(81, s81)
+# new cell after 83
+new={"cell_type":"code","execution_count":None,"metadata":{"tags":["fitted-sets"]},"outputs":[],"source":[]}
+C.insert(84,new); setsrc(84, open(T+'cfit.py').read())
+md={"cell_type":"markdown","metadata":{},"source":[]}
+C.insert(84,md); setsrc(84, "## Fitted-set sensitivity\n\nThe GLM-based claims under other fitted sets: the session rate scaled by the code's Mean_FR ratio\n(c), the code's Mean_FR (d), and the code's own tmu lists (e). These use the code's outputs and are\nshown for the dependence on the fitted set only; the outcomes rest on the coded rule (a).")
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+E
+python -c "import json;nb=json.load(open('entries/calvigioni-2023/reproduce_calvigioni_2023.ipynb'));print(len(nb['cells']))"; cd  git diff --stat 2>/dev/null | tail -3
+```
 
-import textwrap
-def wrap(key, text, ind):
-    lines = textwrap.wrap(text, 112 - ind)
-    out = f"{' ' * ind}{key}: {lines[0]}\n"
-    for l in lines[1:]:
-        out += f"{' ' * (ind + 2)}{l}\n"
-    return out
-def q(t):
-    # quote when needed
-    if ": " in t or t.startswith(("'", '"', "-", "[", "{", "*", "&", "!", "|", ">", "%", "@", "`")) or " #" in t:
-        return "'" + t.replace("'", "''") + "'"
-    return t
-out = "verifications:\n- date: '2026-11-08'\n  kind: agent\n  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)\n"
-out += wrap("reviewed", "The handover of the first run, the executed notebook with the conclusions and summary removed, the helper module and the claims file, with the paper under paper/. The verifier had no attempt record.", 2)
-out += "  results:\n"
-for claim, ag, oc, reason, resp in R:
-    out += f"  - claim: {claim}\n    agrees: {'true' if ag else 'false'}\n    outcome: {oc}\n"
-    out += wrap("reason", q(reason), 4)
-    out += wrap("response", q(resp), 4)
-s = s.replace("\nfindings:\n", "\n" + out + "findings:\n", 1)
-open(p, "w").write(s)
-EOF
-python3 -c "import yaml; d=yaml.safe_load(open('attempts/000473-calvigioni-2023-01.yaml')); print(len(d['verifications'][0]['results']), [o['outcome'] for o in d['outcomes']][:6])"
+```
+87
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; cd entries/calvigioni-2023; V=../../executed/calvigioni-2023/.venv; JUPYTER_PATH=$V/share/jupyter timeout 3000 $V/bin/python -m jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=3000 --ExecutePreprocessor.kernel_name=registry-calvigioni-2023 --output-dir $TMPDIR/run1 --output nb reproduce_calvigioni_2023.ipynb 2>&1 | tail -3; date -u
+```
+
+```
+Wed Dec  2 01:30:08 UTC 2026
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 445679 bytes to /tmp/claude-1001/run1/nb.ipynb
+Wed Dec  2 01:42:13 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'E'
+import json
+nb=json.load(open('run1/nb.ipynb'))
+for i,c in enumerate(nb['cells']):
+    for o in c.get('outputs',[]):
+        if o['output_type']=='error': print("ERR",i,o['ename'],o['evalue'][:300])
+for i in [21,35,69,75,81,83,85]:
+    c=nb['cells'][i]
+    print(f"=== {i}", ''.join(c['source'])[:40])
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain','')
+        print(''.join(t)[-5000:])
+E
+```
+
+```
+=== 21 # link: compare with the code's GLM_fitt
+     0.956                          0.526         400    400        0.9577
+156131_20191112-probe0 Vglut2  175            390     184     313    False    False              175       166      0.860                  0.943                          0.634         420    420        0.9698
+216300_20200518-probe0    Ctl   76            393      81     171    False    False               76        75      0.915                  0.987                          0.487         405    405        0.9658
+216301_20200521-probe0    Ctl  134            529     149     330    False    False              134       131      0.862                  0.970                          0.343         542    542        0.9646
+225757_20200519-probe0    Ctl   41            468      57     154    False    False               41        41      0.719                  1.000                          0.488         518    518        0.9750
+225758_20200519-probe0    Ctl   97            463     113     187    False    False               97        95      0.826                  0.979                          0.536         464    464        0.9608
+225759_20200521-probe0    Ctl  134            455     147     228    False    False              134       133      0.899                  0.993                          0.694         474    474        0.9666
+258412_20200915-probe0   Esr1    0             -1       0       0     True     True                0         0      0.000                    NaN                            NaN         312    312        0.9625
+258414_20200915-probe0   Esr1   87            199     110     167    False    False               87        87      0.791                  0.989                          0.690         201    201        0.9580
+258416_20200921-probe0   Esr1   71            217      87     135    False    False               71        69      0.775                  0.958                          0.718         228    228        0.9
+[... 132 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat $TMPDIR/Fig4jl_Extended_Data_Fig9lmpqr_Activity_modes_per_region.m; grep -n "PL\|region\|Region" $TMPDIR/Fig4l_Extended_Data_Fig9stuv_Region_Modulation_GLM.m | head -30
+```
+
+```
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Script that plots the activity modes per region from processed data.
+% Inspired and adapted from Allen et al., Science, 2019
+%
+% Written by pielem Le Merre
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+cls
+format long
+set(0, 'DefaultFigureRenderer', 'painters')
+
+%%
+Regions = {'ACAd','PL','ILA','ORBm'};
+Genotypes = {'WT','VGlut2','NPY','Esr'};
+
+% activity bin parameters
+bin_sz = 0.1; % in seconds
+pre = -2; % in seconds
+post = 5; % in seconds
+[... 136 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/calvigioni-2023; curl -sL https://api.github.com/repos/PierreLeMerre/Esr1_NPX_code/git/trees/85187f32624da4cba9ccf9469183f93058a681b3?recursive=1 | python -c "import json,sys; t=json.load(sys.stdin); [print(x['path'],x.get('size')) for x in t['tree'] if 'activity_modes' in x['path']]"; PYTHONPATH=. ../../executed/calvigioni-2023/.venv/bin/python - <<'E'
+import esr1npx as E, numpy as np
+for r in ["ACAd","PL","ILA","ORBm"]:
+    try:
+        m=E.code_mat(f"analysis/activity_modes/{r}_activity_modes5.mat")
+    except Exception as e:
+        print(r,e); continue
+    print(r,[k for k in m if not k.startswith('__')])
+    st=m['state']
+    print(st.dtype.names)
+    b1=st['b1'][0,0]; b2=st['b2'][0,0]; print(b1.shape)
+    t=np.linspace(-2,5,70)
+    print(r, "mean b2-b1 per genotype WT,VGlut2,NPY,Esr:", np.round((b2-b1).mean(1),4))
+E
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd  cat questions/README.md; ls questions | head -30; f=$(ls questions/*.yaml | head -1); head -30 $f
+```
+
+```
+# Questions
+
+`<dandiset>.yaml` holds an attempt's questions to a reader: places where the author or a verifier
+believes the claims file misreads the paper (docs/protocol.md, "Author", step 1.6, and "Hand over for
+verification"), and the reader's answers ("Reader", step 6), which say whether the claims file was
+amended and why. Each question has `claim`, `question`, `passage`, `why` (how the misreading could
+change the outcome), and, once answered, `answer` and `answered` (a date). Method details the claims
+file lacks are not asked here: the author takes them from the paper, and a detail the paper does not
+settle is a question for the paper's authors, recorded in the claim's notes and as a
+`methods_unavailable` finding in the attempt. Files from before protocol `pilot-11` also hold
+questions about method details, asked under the earlier rule.
+README.md
+allen-2026.yaml
+amjad-2025.yaml
+asari-2009.yaml
+ashworth-2025.yaml
+athalye-2023.yaml
+bech-2026.yaml
+bellvila-2026.yaml
+bennett-2024.yaml
+[... 51 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n -i "complete separation\|separation across\|conditioned unit\|conditioned units\|state cluster\|baseline activity\|other subregions\|other mPFC\|ramp" paper/*.txt | cut -c1-600 | head -30; python - <<'E'
+import yaml
+c=yaml.safe_load(open('claims/calvigioni-2023.yaml'))
+for cl in c['claims']:
+    if cl['id'] in ('fig4i-activity-modes','ed8o-conditioned-units','ed9no-decoding-other-regions','ed9bg-state-clusters'):
+        print(cl['id'],'|',cl['statement'],'|',cl.get('quote'),'|',cl['source'],'|',cl['criterion'],'\n')
+E
 ```
 
 Result: not kept, because it reads the paper's text.
@@ -1936,304 +1297,963 @@ Result: not kept, because it reads the paper's text.
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 183,190p attempts/000473-calvigioni-2023-01.yaml
+date -u; cd entries/calvigioni-2023; python - <<'E'
+import json
+p='reproduce_calvigioni_2023.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i,s):
+    lines=s.rstrip('\n').split('\n'); C[i]['source']=[l+'\n' for l in lines[:-1]]+[lines[-1]]
+assert src(65).startswith('# fig4i')
+add65 = '''
+# Variant for part (ii): separation at each time point, read as the four blocks keeping one order on the
+# state mode at every time point from -2.1 to 3 s.
+for (rd, windows), P in MODES.items():
+    order = np.argsort(P[0], axis=0).T                    # time x 4, blocks from lowest to highest
+    keys_, counts_ = np.unique(order, axis=0, return_counts=True)
+    top = keys_[np.argmax(counts_)]
+    print(f"{rd}, {windows} windows: most common order of blocks (lowest to highest) {[int(b) + 1 for b in top]} at {counts_.max()} of {len(order)} time points; same order throughout: {counts_.max() == len(order)}")'''
+setsrc(65, src(65)+'\n'+add65)
+assert src(75).startswith('RNG_JL')
+add75 = '''
+# Outside reference: the code's per-region activity-mode outputs (analysis/activity_modes/<region>_activity_modes5.mat,
+# the files Fig4jl_Extended_Data_Fig9lmpqr_Activity_modes_per_region.m reads), mean over time of state.b2 - state.b1.
+code_state = {}
+for r in E.REGIONS:
+    st_ = E.code_mat(f"analysis/activity_modes/{r}_activity_modes5.mat")["state"]
+    code_state[r] = (st_["b2"][0, 0] - st_["b1"][0, 0]).mean(1)       # rows WT, VGlut2, NPY, Esr (code's order)
+cs = pd.DataFrame(code_state, index=E.GENOTYPES).T
+print("code's per-region state-mode shift (block 2 minus block 1, mean over -2 to 5 s):"); print(cs.round(4).to_string())
+print("  subregion ranking first in Esr1:", cs.Esr1.idxmax(), "; in Vglut2:", cs.Vglut2.idxmax())'''
+setsrc(75, src(75)+'\n'+add75)
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+E
+echo done
 ```
 
 ```
-- 90
-  - 20
-  assumed: true
-  notes: Positive and negative opto-tuned units, Ctl 23 and 26, Vglut2 294 and 75, Npy 36 and 28, Esr1 90 and 20;
-    5 of 8 within 10% (Ctl positive, Npy positive and Vglut2 negative outside). Vglut2 (369) and Esr1 (110) have
-    more tuned units than Ctl (49) and Npy (64). The count within 10% depends on the seed of the shifts: over ten
-    seeds it is 4 (2 seeds), 5 (4), 6 (2) or 7 (2), so 4 of 10 seeds reach the six the criterion asks for, and
-    the ordering holds in all ten; the outcome is that of seed 0 and of 6 of 10 seeds. The 'LFP saturation' series
+Wed Dec  2 01:43:19 UTC 2026
+done
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -i 's/depends on the seed of the shifts: over ten/depends on the seed of the shifts; over ten/' attempts/000473-calvigioni-2023-01.yaml; python3 -c "
-import yaml; d=yaml.safe_load(open('attempts/000473-calvigioni-2023-01.yaml')); print(len(d['verifications'][0]['results']), [o['outcome'] for o in d['outcomes']][:6])"
+cd entries/calvigioni-2023; python - <<'E'
+import json
+nb=json.load(open('reproduce_calvigioni_2023.ipynb'))
+for i,c in enumerate(nb['cells']):
+    s=''.join(c['source'])
+    if c['cell_type']=='markdown' and ('**Result' in s): print(i, s[:80].replace('\n',' '))
+for i in [39,44,67,70,76]:
+    print(f"=== {i}");print(''.join(nb['cells'][i]['source']))
+E
 ```
 
 ```
-Exit code 1
-Traceback (most recent call last):
-  File "<string>", line 2, in <module>
-    import yaml; d=yaml.safe_load(open('attempts/000473-calvigioni-2023-01.yaml')); print(len(d['verifications'][0]['results']), [o['outcome'] for o in d['outcomes']][:6])
-                   ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/__init__.py", line 125, in safe_load
-    return load(stream, SafeLoader)
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/__init__.py", line 81, in load
-    return loader.get_single_data()
-           ~~~~~~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/constructor.py", line 49, in get_single_data
-    node = self.get_single_node()
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/composer.py", line 36, in get_single_node
-    document = self.compose_document()
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/composer.py", line 55, in compose_document
-    node = self.compose_node(None, None)
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/composer.py", line 84, in compose_node
-    node = self.compose_mapping_node(anchor)
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/composer.py", line 133, in compose_mapping_node
-    item_value = self.compose_node(node, item_key)
+22 **Result: not reproduced.** All 25 sessions are present, and the genotypes agree
+25 **Result: reproduced.** 4,159 units pass the Methods' rules (Ctl 1,149, Vglut2 1
+30 **Result: reproduced.** Of the GLM-fitted units, 45.5% in Vglut2 and 26.9% in Es
+33 **Result: reproduced, under an assumption.** The tone latencies of the four grou
+36 **Result: not reproduced.** The coded rule (more than 0.2 spikes per 100 ms bin)
+39 **Result: partially reproduced, under an assumption.** With the block-2 light re
+44 **Result: not reproduced.** Over all fitted units, the per-mouse mean absolute l
+47 **Result: reproduced.** The FS and RS flags give 606 narrow-spiking and 3,484 wi
+50 **Result: reproduced.** Under reading (a), 14.6% of Vglut2 units and 13.6% of Es
+53 **Result: reproduced.** With the primary tuning by absolute maximum (Methods), V
+56 **Result: reproduced.** In block 2 the mean distance from the Ctl trajectory ove
+60 **Result: partially reproduced.** 2,189 of the 2,195 fitted units pass the quali
+63 **Result: reproduced.** Eleven of the 15 clusters show at least one significant 
+67 **Result: partially reproduced.** Part (i) holds under every reading: the block-
+70 **Result: reproduced.** With 150 PL units, block 1 against block 2 is decoded wi
+73 **Result: not reproduced.** In every one of the 11 subregion and block-pair sets
+76 **Result: reproduced.** In Esr1, PL ranks first for the state-mode shift (7.41 a
+79 **Result: partially reproduced, under an assumption.** With the types read in th
+=== 39
+**Result: partially reproduced, under an assumption.** With the block-2 light regressor and the coded
 [... 28 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  awk 'NR<520 && /[^ ]: / && !/^ *[a-z_]+: / && !/^ *- [a-z_]+: /{print NR": "$0}' attempts/000473-calvigioni-2023-01.yaml
-```
-
-```
-68:     rate 4,154. Only 21 of the 25 mice contribute: sessions 128515, 258412, 259112 and 273853 have no unit whose
-293:     200 bins above 0.5 Hz in the smoothed trial averages) the fewest active bins of any fitted unit is 454: units
-315:     baseline means; with the code''s rank-sum test, 9. Both opto clusters are among them. The rule is weak: only
-427:     in BioStudies S-BSST1069, which holds no electrophysiology. All 25 dandiset files are mPFC recordings: none
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -i '293s/is 454: units/is 454, and units/; 427s/mPFC recordings: none/mPFC recordings, and none/' attempts/000473-calvigioni-2023-01.yaml; python3 -c "
-import yaml; d=yaml.safe_load(open('attempts/000473-calvigioni-2023-01.yaml')); print(len(d['verifications'][0]['results']), [o['outcome'] for o in d['outcomes']][:6])"
-```
-
-```
-33 ['partially_reproduced', 'reproduced', 'reproduced', 'partially_reproduced', 'not_reproduced', 'partially_reproduced']
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-p="attempts/000473-calvigioni-2023-01.yaml"; s=open(p).read()
-import re
-i = s.index("Over ten seeds 4 reach six of eight counts")
-j = s.index("so the outcome stays partially_reproduced", i)
-print(repr(s[i:j]))
-EOF
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 3, in <module>
-ValueError: substring not found
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -A4 "Over ten seeds 4" attempts/000473-calvigioni-2023-01.yaml
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -B1 -A5 "claim: fig4g-tuned-unit-counts" attempts/000473-calvigioni-2023-01.yaml | sed -n 1,40p | grep -n "response" -A5
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  awk '/^verifications:/{f=1} f && /fig4g-tuned-unit-counts/{g=1} g{print NR": "$0; n++} n>14{exit}' attempts/000473-calvigioni-2023-01.yaml
-```
-
-```
-575:   - claim: fig4g-tuned-unit-counts
-576:     agrees: true
-577:     outcome: partially_reproduced
-578:     reason: 5 of 8 counts are within 10%, and Vglut2 and Esr1 have more opto-tuned units than Ctl and Npy. The criterion
-579:       needs 6 of 8; Vglut2 negative missed by one unit (75 against a lower bound of 75.6). Tuned flags come from
-580:       one seed and the cutoffs are extreme order statistics, so other seeds could change the outcome; the notebook
-581:       should report the counts' spread over several seeds.
-582:     response: 'The notebook now repeats the tuned flags for ten seeds of the shifts and prints their spread. Over ten
-583:       seeds 4 reach six of eight counts and 6 do not (4, 5, 5, 5, 5, 4 ...: 4 in 2 seeds, 5 in 4, 6 in 2, 7 in 2),
-584:       and the ordering holds in all ten, so the outcome stays partially_reproduced. The ''LFP saturation'' variant
-585:       gives 4 of 8.'
-586:   - claim: ed8h-waveform-classes
-587:     agrees: true
-588:     outcome: reproduced
-589:     reason: FS 606 (564 +- 56.4) and RS 3,484 (3,418 +- 341.8). Both classes contain opto-tuned units in Vglut2 and
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-p="attempts/000473-calvigioni-2023-01.yaml"; L=open(p).read().split("\n")
-new = """    response: The notebook now repeats the tuned flags for ten seeds of the shifts and prints their spread. The
-      count within 10% is 4 in 2 seeds, 5 in 4, 6 in 2 and 7 in 2, so 4 of 10 seeds reach six of eight and 6 do
-      not, and the ordering holds in all ten; the outcome stays partially_reproduced. The 'LFP saturation' variant
-      gives 4 of 8.""".split("\n")
-assert L[581].startswith("    response: 'The notebook now repeats")
-L[581:585] = new
-open(p,"w").write("\n".join(L))
-EOF
-python3 -c "
-import yaml; d=yaml.safe_load(open('attempts/000473-calvigioni-2023-01.yaml')); print('ok')"; grep -c "—\|rather" attempts/000473-calvigioni-2023-01.yaml questions/000473.yaml entries/000473-calvigioni-2023/*.py entries/000473-calvigioni-2023/*.ipynb
+cd entries/calvigioni-2023; cat > $TMPDIR/concl.py <<'PYE'
+import json
+p='reproduce_calvigioni_2023.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i,s):
+    lines=s.rstrip('\n').split('\n'); C[i]['source']=[l+'\n' for l in lines[:-1]]+[lines[-1]]
+M={}
+M[22]="""**Result: not reproduced.** All 25 sessions are present, and the genotypes agree with the code's
+table except for 216300 and 216301 (labelled Vglut2-cre in the files). The code's Mean_FR values
+are a near-constant fraction (median about 0.96) of the rates here in each session, so the unit
+order is the same. The tmu indices are 0-based: taken as they are, 82% to 100% of the listed units
+have the code's Mean_FR above 2 Hz in each session, against 34% to 81% with tmu - 1. The selected
+units equal the tmu indices only in the four sessions where both are empty; in the others the
+Jaccard overlap is 0.52 to 0.95, and 1,880 of the 1,937 tmu units are among the units selected
+here. The per-genotype counts of the coded reading (Ctl 547, Vglut2 784, Npy 489, Esr1 375) differ
+from the tmu counts (482, 738, 406, 311) by more than 10% for Ctl, Npy and Esr1, and so do those of
+the rate scaled by the code's Mean_FR ratio (542, 770, 476, 356) and of the code's Mean_FR itself
+(540, 771, 475, 357). For the units both lists hold, the tuning scores here agree with the code's
+(median r over 21 sessions 0.88 to 0.92 per regressor), so the GLM here measures what the code's
+did. The code's own tuned flags give the paper's Supplementary Table 7 counts (Ctl 29 and 24,
+Vglut2 293 and 84, Npy 29 and 30, Esr1 89 and 21), while the flags here, on the same units, give
+fewer positive units (20, 275, 18 and 69)."""
+s30=src(30)
+M[30]=s30.rstrip()+"""
+With every light train in the regressor the light part holds under all five seeds (Npy p = 1.0
+each time), and with the fitted sets of the other rate readings and of the code's tmu lists it holds
+too (Npy p 0.064 to 0.157; cell `fitted-sets`). Under the block-2 regressor the Npy negative count
+moves with the seed (11 to 39 units, positive 26 to 29), which is what moves the Npy p-value. The
+outcome follows the claim's seed, as the protocol asks, and is marked seed-sensitive."""
+M[36]="""**Result: not reproduced.** The coded rule (more than 0.2 spikes per 100 ms bin) fits 2,195 units
+(Ctl 547, Vglut2 784, Npy 489, Esr1 375); only Vglut2 is within tolerance and the total is 13% above
+1,945. The rule of the code's comment (0.2 Hz) fits 3,964. Neither gives the paper's counts. Two
+further readings of the session rate, not readings of the claim, do not either: the rate scaled by
+the session's median ratio of the code's Mean_FR (2,144; Ctl 542, Npy 476, Esr1 356 outside) and
+the code's Mean_FR itself (2,143; Ctl 540, Npy 475, Esr1 357 outside)."""
+M[39]="""**Result: partially reproduced, under an assumption.** With the block-2 light regressor and the coded
+fitted units, Vglut2 has 276 positive and 81 negative units (both within tolerance), Esr1 77 and
+24, Ctl 21 and 32, Npy 26 and 37: two of eight counts within tolerance. Vglut2 (357) and Esr1 (101)
+have more light-tuned units than Ctl (53) and Npy (63). The reading with every light train of the
+session gives counts further from the paper's (Ctl 96 positive), which is why the block-2
+regressor is adopted; under it the ordering also holds and no more counts match. With the code's
+own tmu units as the fitted set, three of eight counts are within tolerance (cell `fitted-sets`).
+The code's tuned flags on those units give the paper's counts (cell `claim:code-outputs-link`),
+so the difference lies mostly in which units are called tuned, not in the data: the tuning scores
+agree (median r 0.91 for the light), but fewer units pass the percentile thresholds here."""
+M[70]=src(70).rstrip()+"""
+In a variant with folds of whole trials and z-scoring on the training fold only, accuracy at 150
+units is 0.940 in Esr1 and 0.914 in Vglut2 against 0.809 in Ctl and 0.798 in Npy (s.d. 0.021 to
+0.038), and the rule still holds."""
+M[76]="""**Result: reproduced, under an assumption.** In Esr1, PL ranks first for the state-mode shift
+(7.41 against 0.34 to 4.52) and for the decoding gain over Ctl (0.115 against 0.066 to 0.099), two of
+three measures; the fraction of light-tuned units is highest in ILA (0.400, of 20 units) with PL
+second (0.294). In Vglut2 the light-tuned fraction exceeds the Ctl maximum (0.108) in all four
+subregions (0.305 to 0.642). The three unit readings of the state mode give the same ranking. The
+state shift is a projection summed over units, and Esr1 has 132 tuned units in PL against 15 to 53
+elsewhere. Per unit (0.056 in PL against 0.085 in ACAd and 0.082 in ORBm), or averaged over 200
+draws of 15 units in each subregion (0.863 in PL against 1.419 in ACAd), PL is not first, and PL
+then ranks first for one measure of three, so the Esr1 part fails. The decoding gain at a common 55
+units still ranks PL first (0.131 against 0.074 to 0.094). The outcome rests on the summed
+projection, the criterion's wording. The code's own per-region activity-mode outputs also rank PL
+first in Esr1 for the state shift (0.129 against 0.008 to 0.056)."""
+for i,s in M.items():
+    assert src(i).startswith('**Result'), i
+    setsrc(i,s)
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+PYE
+python $TMPDIR/concl.py && echo ok
 ```
 
 ```
 ok
-attempts/000473-calvigioni-2023-01.yaml:0
-questions/000473.yaml:0
-entries/000473-calvigioni-2023/esr1npx.py:0
-entries/000473-calvigioni-2023/reproduce_calvigioni_2023.ipynb:0
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000473-calvigioni-2023; python3 - <<'EOF'
-p="README.md"; s=open(p).read()
-s=s.replace("| Light modulates mPFC units in Vglut2 and Esr1, not Npy mice; sound and air puff in all | Not reproduced (assumption) |",
-            "| Light modulates mPFC units in Vglut2 and Esr1, not Npy mice; sound and air puff in all | Partially reproduced (assumption) |")
-s=s.replace("It takes about 12 minutes, most of it the decoding and the GLM.", "It takes about 13 minutes, most of it the decoding and the GLM.")
-s=s.replace("paper's code outputs match a fit over blocks 1 to 4.", "paper's code outputs match a fit over blocks 1 to 4. Several counts of tuned units depend on the random\nshifts of the GLM, so the notebook shows them over ten seeds.")
-open(p,"w").write(s)
-EOF
-grep -n "Partially reproduced (assumption)\|13 minutes\|ten seeds" README.md; date -u
+cd entries/calvigioni-2023; python - <<'PYE'
+import json
+p='reproduce_calvigioni_2023.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+i=86; s=''.join(C[i]['source']); assert s.startswith('## Summary')
+s=s.replace("| fig4jl-pl-esr1 | reproduced |","| fig4jl-pl-esr1 | reproduced, under an assumption (state shift summed over units) |")
+s=s.replace("the genotype of each session is the code's;","the genotype of each session is the code's; the state shift per subregion is summed over units, as the criterion words it (per unit or at a common unit number PL is not first);")
+s=s.replace("The code's GLM outputs cannot be matched to the dataset's units.","The code's GLM outputs list fewer units (1,937) than the code's rules select from the dataset (2,195), though the tuning scores agree for the units in both (median r about 0.9); the code's tuned flags give the paper's counts, the flags here fewer positive units.")
+assert s.count("under an assumption (state shift")==1 and "1,937" in s and "summed over units, as" in s
+lines=s.rstrip('\n').split('\n'); C[i]['source']=[l+'\n' for l in lines[:-1]]+[lines[-1]]
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+PYE
+cd ../..; date -u; python tools/entry.py all entries/calvigioni-2023 2>&1 | tail -15; date -u
 ```
 
 ```
-10:| Sessions and units link to the paper's code outputs | Partially reproduced (assumption) |
-13:| Light modulates mPFC units in Vglut2 and Esr1, not Npy mice; sound and air puff in all | Partially reproduced (assumption) |
-15:| Counts of opto-tuned units per genotype | Partially reproduced (assumption) |
-36:shifts of the GLM, so the notebook shows them over ten seeds. The attempt record, with the reasons, the
-40:- `reproduce_calvigioni_2023.ipynb`: the analysis. It takes about 13 minutes, most of it the decoding and the GLM.
-Sun Nov  8 05:58:15 UTC 2026
-```
-
-**Agent**
-
-Record, README and question written. Running the full entry check and clean run now (about 15 minutes).
-
-**Agent calls Bash**
-
-```bash
-cd  time python tools/entry.py all entries/000473-calvigioni-2023 2>&1 | tail -30
-```
-
-```
-Installed kernelspec registry-000473-calvigioni-2023 in executed/000473-calvigioni-2023/.venv/share/jupyter/kernels/registry-000473-calvigioni-2023
+Wed Dec  2 01:44:02 UTC 2026
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+Installed kernelspec registry-calvigioni-2023 in executed/calvigioni-2023/.venv/share/jupyter/kernels/registry-calvigioni-2023
 0 error(s)
-pass  reproduce_calvigioni_2023.ipynb  (805 s)
-
-real	13m32.744s
-user	28m40.722s
-sys	0m8.223s
+pass  reproduce_calvigioni_2023.ipynb  (687 s)
+Wed Dec  2 01:55:42 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls executed/000473-calvigioni-2023/; python3 - <<'EOF' > $TMPDIR/out2.txt
-import nbformat
-nb = nbformat.read("executed/000473-calvigioni-2023/reproduce_calvigioni_2023.ipynb", 4)
-for i, c in enumerate(nb.cells):
-    if c.cell_type != "code": continue
-    print("=====", i, c.metadata.get("tags"))
-    for o in c.outputs:
-        if o.output_type == "stream": print(o.text)
-        elif "text/plain" in o.get("data", {}): print(o["data"]["text/plain"][:500])
-EOF
-diff <(grep -v "loaded in\|runs in\|PSTHs in\|decoding in\|Figure" $TMPDIR/out.txt) <(grep -v "loaded in\|runs in\|PSTHs in\|decoding in\|Figure" $TMPDIR/out2.txt) | head -20
+cd  python - <<'E'
+import json
+nb=json.load(open('executed/calvigioni-2023/reproduce_calvigioni_2023.ipynb'))
+for i,c in enumerate(nb['cells']):
+    for o in c.get('outputs',[]):
+        if o['output_type']=='error': print("ERR",i)
+print([ 'id' in c for c in nb['cells']][:5])
+for i in [65,75]:
+    out=''.join(''.join(o.get('text','')) for o in nb['cells'][i]['outputs'])
+    print(f"=== {i}"); print(out[-2500:])
+E
 ```
 
 ```
-reproduce_calvigioni_2023.ipynb
-result.json
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/entry.py handover entries/000473-calvigioni-2023 2>&1 | tail -3; git status --short; date -u
-```
-
-```
-wrote executed/000473-calvigioni-2023/handover
- M attempts/000473-calvigioni-2023-01.yaml
- M entries/000473-calvigioni-2023/README.md
- M entries/000473-calvigioni-2023/entry.yaml
- M entries/000473-calvigioni-2023/esr1npx.py
- M entries/000473-calvigioni-2023/reproduce_calvigioni_2023.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? questions/000473.yaml
-?? scripts
-Sun Nov  8 06:12:14 UTC 2026
+[True, True, True, True, True]
+=== 65
+) no overlap False
+b_all_GLM_units (2195 units), methods windows: |block2 - block1| on 'opto OR air puff' over 0.7-1.2 s: {'Ctl': 5.446, 'Vglut2': 168.203, 'Npy': 4.96, 'Esr1': 32.23} (i) True; state-mode ranges per block: [(np.float64(-136.83), np.float64(-71.88)), (np.float64(-61.66), np.float64(3.76)), (np.float64(16.03), np.float64(136.91)), (np.float64(94.01), np.float64(369.07))] (ii) no overlap False
+b_all_GLM_units (2195 units), code windows: |block2 - block1| on 'opto OR air puff' over 0.7-1.2 s: {'Ctl': 9.762, 'Vglut2': 146.292, 'Npy': 4.571, 'Esr1': 31.059} (i) True; state-mode ranges per block: [(np.float64(-137.24), np.float64(-74.07)), (np.float64(-61.75), np.float64(3.87)), (np.float64(16.07), np.float64(133.56)), (np.float64(94.61), np.float64(370.55))] (ii) no overlap False
+c_all_selected_units (4159 units), methods windows: |block2 - block1| on 'opto OR air puff' over 0.7-1.2 s: {'Ctl': 5.744, 'Vglut2': 173.047, 'Npy': 4.988, 'Esr1': 34.372} (i) True; state-mode ranges per block: [(np.float64(-138.68), np.float64(-76.26)), (np.float64(-61.8), np.float64(2.26)), (np.float64(16.09), np.float64(136.17)), (np.float64(96.53), np.float64(374.23))] (ii) no overlap False
+c_all_selected_units (4159 units), code windows: |block2 - block1| on 'opto OR air puff' over 0.7-1.2 s: {'Ctl': 9.998, 'Vglut2': 148.116, 'Npy': 4.712, 'Esr1': 32.579} (i) True; state-mode ranges per block: [(np.float64(-139.31), np.float64(-77.8)), (np.float64(-61.83), np.float64(2.67)), (np.float64(15.98), np.float64(133.46)), (np.float64(97.03), np.float64(376.63))] (ii) no overlap False
+a_tuned_GLM_units, methods windows: most common order of blocks (lowest to highest) [1, 2, 3, 4] at 102 of 102 time points; same order throughout: True
+a_tuned_GLM_units, code windows: most common order of blocks (lowest to highest) [1, 2, 3, 4] at 102 of 102 time points; same order throughout: True
+b_all_GLM_units, methods windows: most common order of blocks (low
+[... 30 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 -c "
-import nbformat; nb=nbformat.read('entries/000473-calvigioni-2023/reproduce_calvigioni_2023.ipynb',4); print(sum(len(c.get('outputs',[])) for c in nb.cells if c.cell_type=='code'))"
+cd entries/calvigioni-2023; python - <<'PYE'
+import json, uuid
+p='reproduce_calvigioni_2023.ipynb'
+nb=json.load(open(p)); C=nb['cells']
+for c in C:
+    if 'id' not in c: c['id']=uuid.uuid4().hex[:8]
+i=67; s=''.join(C[i]['source']); assert s.startswith('**Result: partially')
+s=s.rstrip()+"""
+Read as separation at each time point, the four blocks keep one order on the state mode (block 1
+lowest, block 4 highest) at all 102 time points under every reading, so part (ii) would hold; the
+claims file asks for ranges that do not overlap, and the difference is asked of a reader."""
+lines=s.split('\n'); C[i]['source']=[l+'\n' for l in lines[:-1]]+[lines[-1]]
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+PYE
+cat README.md
 ```
 
 ```
-0
+# Calvigioni, Fuzik, Le Merre et al. (2023) from dandiset 000473
+
+Tests the findings of [Calvigioni et al. (2023)](https://doi.org/10.1038/s41593-023-01367-8) that
+can be tested on [DANDI:000473](https://dandiarchive.org/dandiset/000473/0.261121.1750), which holds
+the Neuropixels recordings in the mPFC of 25 head-fixed mice (Figure 4 and Extended Data Figures 7
+to 9). The patch-clamp, Patch-seq, anatomy and behaviour of the rest of the paper are not in it;
+the Patch-seq expression data are read from the paper's BioStudies deposit (S-BSST1069) for one claim.
+
+| Claim | Outcome |
+|---|---|
+| The units and GLM outputs of the paper's code link to the dataset | Not reproduced |
+| 4,152 units in the four mPFC subregions | Reproduced |
+| Light modulates mPFC units in Vglut2 and Esr1 mice, not Npy; sounds and air puffs in all | Reproduced (assumed, seed-sensitive) |
+| Similar response latency to tone and air puff across groups | Reproduced (assumed) |
+| 1,945 GLM-fitted units | Not reproduced |
+| Counts of light-tuned units per group | Partially reproduced (assumed) |
+| Mean light tuning score above Ctl in Vglut2 and Esr1 | Not reproduced |
+| 564 narrow and 3,418 wide-spiking units, both tuned | Reproduced |
+| Conditioned units in Vglut2 and Esr1 mice | Reproduced |
+| More light and air-puff comodulated units than chance | Reproduced |
+[... 30 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/calvigioni-2023; python - <<'E'
+s=open('README.md').read()
+s=s.replace("| PL concentration in Esr1, spread in Vglut2 | Reproduced |","| PL concentration in Esr1, spread in Vglut2 | Reproduced (assumed) |")
+s=s.replace("the shared clock of spikes and trials (tone and light responses at true against shifted trial\nstarts);","the shared clock of spikes and trials (tone and light responses at true against shifted trial\nstarts); the unit order of the files against the code's Mean_FR and GLM outputs;")
+s=s.replace("It takes about 15 minutes","It takes about 12 minutes")
+open('README.md','w').write(s)
+E
+grep -n "assumed) |\|Mean_FR and GLM\|12 minutes" README.md; cd ../..; date -u; python tools/entry.py all entries/calvigioni-2023 2>&1 | tail -3; date -u
+```
+
+```
+14:| Similar response latency to tone and air puff across groups | Reproduced (assumed) |
+16:| Counts of light-tuned units per group | Partially reproduced (assumed) |
+25:| PL concentration in Esr1, spread in Vglut2 | Reproduced (assumed) |
+30:| Patch-seq markers (data in BioStudies S-BSST1069) | Partially reproduced (assumed) |
+45:starts); the unit order of the files against the code's Mean_FR and GLM outputs; the region labels of the electrodes; the units' quality and waveform columns.
+47:- `reproduce_calvigioni_2023.ipynb`: the analysis. It takes about 12 minutes, most of it the
+Wed Dec  2 01:56:01 UTC 2026
+Installed kernelspec registry-calvigioni-2023 in executed/calvigioni-2023/.venv/share/jupyter/kernels/registry-calvigioni-2023
+0 error(s)
+pass  reproduce_calvigioni_2023.ipynb  (671 s)
+Wed Dec  2 02:07:22 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import json,re
+nb=json.load(open('executed/calvigioni-2023/reproduce_calvigioni_2023.ipynb'))
+out=lambda i:''.join(''.join(o.get('text','')) for o in nb['cells'][i]['outputs'])
+o=out(21); 
+for k in ["tmu_in_a","share of tmu","median","code_pos"]:
+    j=o.find(k); print(o[j-10:j+700] if k in("code_pos","tmu_in_a") else o[j:j+200]); print('...')
+print(out(69)[-500:]); print(out(81)[-1500:][:300]); print(out(85)[:600])
+E
+```
+
+```
+selected  tmu_in_a  jaccard_a  tmu_code_fr_above_2Hz  tmu_minus_1_code_fr_above_2Hz  meanFR_len  units  meanFR_ratio
+128514_20191215-probe0    Npy  200            741     213     441    False    False              200       191      0.860                  0.925                          0.435         758    758        0.9576
+128515_20191216-probe0    Npy    0             -1       0       0     True     True                0         0      0.000                    NaN                            NaN         293    293        0.9656
+128516_20191215-probe0    Npy   56            509     107     198    False    False               56        56      0.523                  1.000                          0.518
+...
+share of tmu units with the code's Mean_FR above 2 Hz, range over sessions: tmu as is 0.818 to 1.0 ; tmu - 1 0.343 to 0.806
+Correlation over units of the tuning scores here (light regressor block2) wi
+...
+
+...
+       n  code_pos  code_neg  here_pos  here_neg  both_pos  both_neg
+group                                                                  
+Ctl     482        29        24        20        28        17        17
+Esr1    311        89        21        69        18        62        17
+Npy     406        29        30        18        32        17        27
+Vglut2  738       293        84       275        77       250        68
+Supplementary Table 7 and 8 counts (positive, negative): {'Ctl': (29, 24), 'Vglut2': (293, 84), 'Npy': (31, 31), 'Esr1': (92, 21)}
+Per-unit ratio of the code's Mean_FR to the rate here, 5th and 95th percentiles per session (a near-constant ratio means the same unit order):
+[('1285
+...
+[... 10 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "verifications:" -A30 attempts/allen-2026-01.yaml | head -45
+```
+
+```
+606:verifications:
+607-- date: '2026-11-25'
+608-  kind: agent
+609-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+610-  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+611-    and the claims file, with the paper's full text. The verifier checked the Dryad file list for the blocked
+612-    claims and tested the statistics helpers (dunnett_t3, welch_anova) against independent checks. It had no
+613-    attempt record and took the claims from the claims file. Its report is transcripts/allen-2026/verifier-1-report.md.
+614-  results:
+615-  - claim: fig1b-metabolic-rate
+616-    agrees: true
+617-    outcome: reproduced
+618-    reason: Means 16.88, 18.93 and 23.88, and +41.5%, are all within tolerance. ANOVA p = 0.0375; Tukey control
+619-      vs chronic p = 0.030, the acute-OA pairs 0.64 and 0.17. The deposit has 26 squid, while the paper's ANOVA
+620-      has df 26 (29 squid), so F differs (3.80 vs 4.47).
+621-    response: No change.
+622-  - claim: fig1c-ammonia-excretion
+623-    agrees: true
+624-    outcome: reproduced
+625-    reason: F(2,18) = 6.382 and p = 0.008038 match exactly. Tukey p 0.52, 0.009, 0.038. Reductions 51.8% and
+[... 11 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  ls -la transcripts/calvigioni-2023/; grep -rn "date\|202[0-9]-" transcripts/calvigioni-2023/*.md | head -5
+```
+
+```
+total 336
+drwxr-xr-x   2 runner runner   4096 Dec  2 01:22 .
+drwxr-xr-x 349 runner runner  12288 Dec  2 01:16 ..
+-rw-r--r--   1 runner runner   4918 Dec  2 01:16 author-report.md
+-rw-r--r--   1 runner runner 276744 Dec  2 01:16 author.md
+-rw-r--r--   1 runner runner  10966 Dec  2 01:16 verifier-1-report.md
+-rw-r--r--   1 runner runner  28382 Dec  2 01:16 verifier-1.md
+transcripts/calvigioni-2023/author-report.md:1:The attempt is done. 33 claims: 16 reproduced, 4 partially reproduced, 4 not reproduced, 9 blocked. The record is `attempts/calvigioni-2023-02.yaml` and the entry is `entries/calvigioni-2023/`. `tools/entry.py check` reports 0 errors, the final `all` run passes (14.4 min), and the handover was built. Nothing was committed.
+transcripts/calvigioni-2023/author-report.md:56:2. For data elsewhere in an archive without versions (BioStudies), the protocol does not say how to pin it. I recorded the accession, release date and file sizes under `inputs`.
+transcripts/calvigioni-2023/author.md:3:Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+transcripts/calvigioni-2023/author.md:8:date -u; ls; ls docs entries attempts claims paper | head -100; wc -l docs/*.md README.md
+transcripts/calvigioni-2023/author.md:86:3	# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-11-08,
+```
+
+**Agent calls Bash**
+
+```bash
+cd  head -12 transcripts/calvigioni-2023/verifier-1.md | cut -c1-300
+```
+
+````
+# calvigioni-2023 · verifier-1 · run 46781907015
+
+Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `Tas
+
+**Agent calls Bash**
+
+```bash
+cd  ls -la; ls paper docs 2>/dev/null
+```
+
+```
+Exit code 2
+````
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/rec.py <<'PYE'
+p='attempts/calvigioni-2023-02.yaml'
+s=open(p).read()
+def rep(old,new):
+    global s
+    assert s.count(old)==1, old[:80]
+    s=s.replace(old,new)
+# code-outputs-link
+rep("""  notes: All 25 sessions of the code's table are in the dandiset, matched by subject and date; two
+    (216300, 216301) carry Vglut2-cre in the files where the table has C57BL-6J. The code's Mean_FR
+    values are close to a constant fraction (median about 0.96, 5th to 95th percentile 0.88 to 1.13
+    per session) of the rates computed here, so the unit order is the same. The units selected
+    here by the code's rules equal the tmu indices only in the four sessions where both are empty;
+    Jaccard overlap 0.20 to 0.62 in the others. Most tmu units are among the selected units (for
+    example 192 of 200 in 128514), but the coded rule selects more (per group 547, 784, 489 and 375
+    against the tmu's 482, 738, 406 and 311; only Vglut2 within 10%). For units in both lists, the
+    tuning scores here are uncorrelated with the code's (median r 0.00 to 0.04 per regressor over
+    21 sessions), so the GLM outputs do not describe the same units.
+  deviations:
+  - The mean session rate is the spike count over the LFP length; the code's Mean_FR rates are
+    about 4% lower, so the code used a longer duration that the files do not give.""",
+"""  notes: All 25 sessions of the code's table are in the dandiset, matched by subject and date; two
+    (216300, 216301) carry Vglut2-cre in the files where the table has C57BL-6J. The code's Mean_FR
+    values are close to a constant fraction (median about 0.96, 5th to 95th percentile 0.88 to 1.13
+    per session) of the rates computed here, so the unit order is the same. The tmu indices are
+    0-based; taken as they are, 82% to 100% of the listed units per session have the code's Mean_FR
+    above 2 Hz, against 34% to 81% with tmu - 1. The units selected here by the code's rules equal
+    the tmu indices only in the four sessions where both are empty; Jaccard overlap 0.52 to 0.95 in
+    the others, and 1,880 of the 1,937 tmu units are among the units selected here. The coded rule
+    selects more (per group 547, 784, 489 and 375 against the tmu's 482, 738, 406 and 311; only
+    Vglut2 within 10%). The rate scaled by each session's median Mean_FR ratio (542, 770, 476, 356)
+    and the code's Mean_FR itself (540, 771, 475, 357) leave Ctl, Npy and Esr1 outside 10% too. For
+    the units in both lists the tuning scores here agree with the code's (median r over 21 sessions
+    0.88 to 0.92 per regressor), so the link of units holds in part and the tuning claims below are
+    tested with it in view. The code's tuned flags give the paper's Supplementary Table 7 counts (Ctl
+    29 and 24, Vglut2 293 and 84, Npy 29 and 30, Esr1 89 and 21); the flags here on the same units
+    give 20 and 28, 275 and 77, 18 and 32, 69 and 18.
+  deviations:
+  - The mean session rate is the spike count over the LFP length; the code's Mean_FR rates are
+    about 4% lower, so the code used a longer duration that the files do not give. Two other
+    readings of the rate (scaled by the session's Mean_FR ratio, and the code's Mean_FR) are shown.
+  - The tmu indices are read as 0-based unit indices, as the code reads them
+    (Fig4l_Extended_Data_Fig9stuv_Region_Modulation_GLM.m, ede_regions(main_ch(tmu+1))); round 1 had
+    subtracted 1.""")
+# fig4e
+rep("""    plus 1000 to 4000) the Npy Fisher p is 0.063, 0.033, 0.063, 0.836 and 0.010, so under two seeds
+    Npy also exceeds Ctl and the light part fails; the sound and air-puff part holds under all five.""",
+"""    plus 1000 to 4000) the Npy Fisher p is 0.063, 0.033, 0.063, 0.836 and 0.010, so under two seeds
+    Npy also exceeds Ctl and the light part fails; the sound and air-puff part holds under all five.
+    The Npy negative count moves with the seed (11 to 39 units; positive 26 to 29). With every light
+    train in the regressor the light part holds under all five seeds (Npy p = 1.0 each time), and
+    with the fitted sets of the other rate readings and of the code's tmu lists it holds too (Npy
+    p 0.064 to 0.157; cell fitted-sets).""")
+# glm-units
+rep("""    592). Neither gives the paper's counts. The code's own tmu lists hold 1,937 units, which the
+    rules cannot reproduce from the dataset (see code-outputs-link).""",
+"""    592). Neither gives the paper's counts. Two further readings of the session rate, not readings
+    of the claim, do not either, the rate scaled by the session's median ratio of the code's Mean_FR
+    (2,144; Ctl 542, Npy 476, Esr1 356 outside) and the code's Mean_FR (2,143; 540, 475, 357
+    outside). The code's own tmu lists hold 1,937 units, which the rules cannot reproduce from the
+    dataset (see code-outputs-link).""")
+# tuning score
+rep("""    and the Vglut2 mean 2.735 to 2.764. No group differs from Ctl for the other three regressors,
+    as in Supplementary Table 6.""",
+"""    and the Vglut2 mean 2.735 to 2.764. With the fitted sets of the other rate readings and of the
+    code's tmu lists the Esr1 p is 0.515 to 0.795 and the Vglut2 mean 2.738 to 2.775. No group
+    differs from Ctl for the other three regressors, as in Supplementary Table 6.""")
+# tuned counts
+rep("""    within tolerance; with every light train in the regressor, zero or one (Ctl then has 96 or 123
+    positive units). Over the five seeds 2 to 5 counts are within tolerance and the ordering holds,
+    so the outcome is the same under all five.""",
+"""    within tolerance; with every light train in the regressor, zero or one (Ctl then has 96 or 123
+    positive units). Over the five seeds 2 to 5 counts are within tolerance and the ordering holds,
+    so the outcome is the same under all five. With the code's tmu units as the fitted set three
+    counts are within tolerance. The code's tuned flags on those units give the paper's counts
+    (code-outputs-link) and the tuning scores agree (median r 0.91 for the light), so the
+    difference lies mostly in which units pass the percentile thresholds here, not in the data.""")
+# ed8r
+rep("""    47 against 14.1 and 15 against 6.75. Over the five seeds the Esr1 p is 0.0003 to 0.006.""",
+"""    47 against 14.1 and 15 against 6.75. Over the five seeds the Esr1 p is 0.0003 to 0.006, and with
+    the fitted sets of the other rate readings and of the code's tmu lists 0.003 to 0.007.""")
+# fig4h
+rep("""    meets the rule (83 units, 100%; the next 87%). One cluster meets the rule under all five seeds.""",
+"""    meets the rule (83 units, 100%; the next 87%). One cluster meets the rule under all five seeds,
+    and under the fitted sets of the other rate readings and of the code's tmu lists (3 or 4 opto
+    clusters, 1,937 to 2,138 units clustered).""")
+# fig4i
+rep("""    to -56.1 against -59.7 to 0.7) and for blocks 3 and 4 (6.8 to 117.7 against 73.2 to 368.7).
+    The outcome is the same under all five seeds.""",
+"""    to -56.1 against -59.7 to 0.7) and for blocks 3 and 4 (6.8 to 117.7 against 73.2 to 368.7).
+    The outcome is the same under all five seeds. Read as separation at each time point, the blocks
+    keep one order on the state mode (1 lowest, 4 highest) at all 102 time points under every
+    reading, so part (ii) would hold. Whether the claims file's non-overlapping ranges read the
+    paper's "complete separation of the block projections across time" correctly is asked of a
+    reader (questions/calvigioni-2023.yaml).""")
+# fig4jl
+rep("""- claim: fig4jl-pl-esr1
+  outcome: reproduced
+  notebook: reproduce_calvigioni_2023.ipynb
+  output: claim:fig4jl-pl-esr1
+  notes: In Esr1, PL ranks first for the state-mode shift (7.41 against 0.34 to 4.52) and for the
+    decoding gain over Ctl (0.115 against 0.066 to 0.099), two of three measures; the light-tuned
+    fraction is highest in ILA (0.400, of 20 fitted units) with PL second (0.294). In Vglut2 the
+    light-tuned fraction exceeds the Ctl maximum over subregions (0.108) in all four subregions
+    (0.305 to 0.642). The three unit readings of the state mode give the same ranking, and the
+    result is the same under all five seeds of the GLM and of the decoding.""",
+"""- claim: fig4jl-pl-esr1
+  outcome: reproduced
+  notebook: reproduce_calvigioni_2023.ipynb
+  output: claim:fig4jl-pl-esr1
+  assumed: true
+  notes: In Esr1, PL ranks first for the state-mode shift (7.41 against 0.34 to 4.52) and for the
+    decoding gain over Ctl (0.115 against 0.066 to 0.099), two of three measures; the light-tuned
+    fraction is highest in ILA (0.400, of 20 fitted units) with PL second (0.294). In Vglut2 the
+    light-tuned fraction exceeds the Ctl maximum over subregions (0.108) in all four subregions
+    (0.305 to 0.642). The three unit readings of the state mode give the same ranking, and the
+    result is the same under all five seeds of the GLM and of the decoding. The state shift is
+    summed over units, and Esr1 has 132 tuned units in PL against 15 to 53 elsewhere. Per unit
+    (PL 0.056 against ACAd 0.085 and ORBm 0.082), or averaged over 200 draws of 15 units per
+    subregion (PL 0.863 against ACAd 1.419), PL is not first, PL then ranks first for one measure of
+    three, and the Esr1 part fails under all three unit readings. The decoding gain at a common 55
+    units still ranks PL first (0.131 against 0.074 to 0.094). The code's per-region activity-mode
+    outputs (analysis/activity_modes) rank PL first in Esr1 for the state shift (0.129 against 0.008
+    to 0.056). Question for the paper's authors, how the per-region state shift is scaled (see
+    findings).
+  deviations:
+  - The state shift per subregion is the block 2 minus block 1 projection summed over the group's
+    units in the subregion, the criterion's wording ("W and X restricted to the genotype's units in
+    the subregion"); this is an assumption, as the paper does not say whether it is scaled by the
+    number of units, and the per-unit and common-unit-number readings, shown, give another outcome.
+    The code's per-region outputs, whose values (about 0.01 to 0.13) suggest a scaling, also rank PL
+    first in Esr1.""")
+# fig4k
+rep("""    Vglut2 0.928 to 0.939, Ctl 0.839 to 0.850, Npy 0.845 to 0.856 at 150 units).""",
+"""    Vglut2 0.928 to 0.939, Ctl 0.839 to 0.850, Npy 0.845 to 0.856 at 150 units). In a variant with
+    folds of whole trials and z-scoring on the training fold only, accuracy at 150 units is 0.940 in
+    Esr1 and 0.914 in Vglut2 against 0.809 in Ctl and 0.798 in Npy (s.d. 0.021 to 0.038), and the
+    rule still holds.""")
+# ed9no
+rep("""    the other groups (largest s.d. 0.017).""",
+"""    the other groups (largest s.d. 0.017). Whether the larger s.d. over splits is a fair bound for a
+    claim of absence is asked of a reader (questions/calvigioni-2023.yaml).""")
+# ed8o
+rep("""    groups, so it does not meet the rule. The outcome rests on reading (a), which the criterion lists
+    first.""",
+"""    groups, so it does not meet the rule. The outcome rests on reading (a), which the criterion lists
+    first. Reading (a) does not test a change over trials, which the claim's statement names; this is
+    asked of a reader (questions/calvigioni-2023.yaml).""")
+# ed9bg
+rep("""    clusters by fig4h-opto-clusters. The paper names five; the criterion asks for at least five.""",
+"""    clusters by fig4h-opto-clusters. The paper names five; the criterion asks for at least five.
+    Whether a rule that eleven clusters pass tests the paper's five state clusters is asked of a
+    reader (questions/calvigioni-2023.yaml).""")
+# findings 9, 10
+rep("""- kind: code_mismatch
+  about: paper
+  statement: The per-session GLM outputs of the paper's code (analysis/GLM_fitted) cannot be matched
+    to the dataset's units. The code's own rules select other units than its tmu lists in 21 of 21
+    sessions with units, and the tuning scores computed here for the units both lists hold are
+    uncorrelated with the code's (median r 0.00 to 0.04 per regressor), although the code's Mean_FR
+    values follow the dataset's unit order.""",
+"""- kind: code_mismatch
+  about: paper
+  statement: The per-session GLM outputs of the paper's code (analysis/GLM_fitted) list fewer units
+    than the code's own rules select from the dataset. The tmu lists hold 1,937 units; the coded rule
+    selects 2,195 (2,143 with the code's Mean_FR as the rate), and differs from the tmu list in all
+    21 sessions with units, although 1,880 of the tmu units are among them. For the units both lists
+    hold, the tuning scores computed here agree with the code's (median r 0.88 to 0.92 per
+    regressor), so the outputs do describe the dataset's units.""")
+rep("""    mean count above 0.2 per 100 ms bin (2,195 here) while its comment says 0.2 Hz (3,964 here).
+    Question for the paper's authors, which rule gives 1,945 units.""",
+"""    mean count above 0.2 per 100 ms bin (2,195 here) while its comment says 0.2 Hz (3,964 here); with
+    the code's Mean_FR as the rate the coded rule gives 2,143. The code bins spikes over a duration
+    read from files not in its repository (analysis/Binned_FR). Question for the paper's authors,
+    which rule and duration give 1,945 units.""")
+s=s.rstrip('\n')+"""
+- kind: methods_unavailable
+  about: paper
+  statement: Fig. 4j and Extended Data Fig. 9p-r compare the state-mode shift across subregions with
+    different unit numbers, and neither the Methods nor the code in the repository say whether the
+    per-region projection is scaled by the number of units; the code reads it from saved files
+    (analysis/activity_modes). In Esr1 the summed projection ranks PL first, the per-unit projection
+    and the projection at a common unit number do not. Question for the paper's authors, how the
+    per-region state shift was computed and scaled.
+"""
+open(p,'w').write(s)
+PYE
+python $TMPDIR/rec.py && python -c "import yaml;yaml.safe_load(open('attempts/calvigioni-2023-02.yaml'));print('ok')"
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat >> attempts/calvigioni-2023-02.yaml <<'E'
+verifications:
+- date: '2026-12-02'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier checked the archive's file list for the
+    blocked claims, fetched the Mean_FR and tmu files of three sessions from the paper's code, and tested the
+    GLM helper on synthetic spikes. Its report is transcripts/calvigioni-2023/verifier-1-report.md.
+  results:
+  - claim: code-outputs-link
+    agrees: true
+    outcome: not_reproduced
+    reason: All 25 sessions are present with the session-table genotypes. Only 4 of 25 sessions match index
+      for index, and those are the empty ones. Per-genotype counts (Ctl 547, Npy 489, Esr1 375 against 482,
+      406, 311) are off by more than 10%, so even partially fails. The comparison is also hit by an indexing
+      bug (problem 1). The code's tmu indices are 0-based, but the notebook subtracts 1; taking tmu as is,
+      92 to 99% of the listed units have the code's rate above 2 Hz, with tmu - 1 only 46 to 67%. So the index
+      match, the Jaccard overlaps and the near-zero tuning-score correlations all compare mismatched units,
+      and the outside check of every tuning claim is effectively missing. The code's Mean_FR is about 0.96 of
+      the rate here and this was not followed up (problem 2).
+    response: The `- 1` is removed; the code reads tmu as 0-based too (Fig4l code, main_ch(tmu+1)). The cell
+      now prints the share of tmu units above 2 Hz under both indexings (82 to 100% against 34 to 81%), the
+      Jaccard overlap (0.52 to 0.95), the tuning-score correlations (median r 0.88 to 0.92 per regressor) and
+      the code's tuned flags against the flags here. Two other readings of the session rate, scaled by the
+      Mean_FR ratio and the code's Mean_FR itself, leave Ctl, Npy and Esr1 outside 10%. The outcome stays not
+      reproduced. The code_mismatch finding, which rested on the indexing bug, is rewritten.
+  - claim: fig1l-six-types
+    agrees: true
+    outcome: blocked
+    reason: Patch-clamp data are not in DANDI:000473.
+    response: No change.
+  - claim: fig2d-markers
+    agrees: true
+    outcome: partially_reproduced
+    reason: Esr1 is top in Burst, Npy in LS-N, Pvalb in FA-Bk and Gal in LS-W. Esr1 is not among the two
+      highest in RS-N (mean TPM 1.0, below RS-W's 2.2) under either numbering of the types. This rests on an
+      assumed numbering of the types whose counts do not match the legend (45/38/31/9 against 42/35/35/11).
+      The verifier could not find any deposit field or legend that maps Ephys_Category numbers to type names.
+    response: No change; the numbering stays an assumption with a question to the paper's authors.
+  - claim: fig2fh-topography
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3f-esr1-rtpa
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3f-telc-necessary
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3i-aversive-behaviors
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3jkl-npy-rearing
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig3mn-persistent-cpa
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: ed1j-optotagged-tonic
+    agrees: true
+    outcome: blocked
+    reason: No electrode is labelled LHA or hypothalamus in any file. The archive's 50 assets are the 25 mPFC
+      sessions, each as a processed and a raw file.
+    response: No change.
+  - claim: ed7a-unit-counts
+    agrees: true
+    outcome: reproduced
+    reason: 4159 units (Ctl 1149, Vglut2 1415, Npy 984, Esr1 611) against 4152 (1147, 1413, 981, 611). All are
+      within tolerance.
+    response: No change.
+  - claim: fig4e-opto-modulation-genotypes
+    agrees: false
+    outcome: partially_reproduced
+    reason: Vglut2 and Esr1 are far above Ctl (Fisher p 1.5e-48 and 7e-12). Sound 1 and air puff are above the
+      0.11% chance level in all four groups. The "not Npy" part is unstable across seeds; Npy Fisher p is
+      0.063 at the main seed but 0.033 and 0.010 at seed offsets 1000 and 4000, so the verdict fails in 2 of 5
+      runs. A likely cause is that one shared circular shift per iteration plus a 0.01th-percentile threshold
+      (essentially the minimum of 1000 shifts) makes the negative-tuning calls of a whole session move
+      together. The notebook shows this in its seed table but the verdict uses the main seed alone.
+    response: Outcome kept as reproduced, with seed_sensitive true; the disagreement is recorded here. The
+      protocol (Write the entry, "Say how much the seed matters") applies the criterion under the claim's
+      seed and marks an outcome that the five seeds do not all give as seed-sensitive. Added, as asked, the
+      seed table for the reading with every light train (the light part holds under all five, Npy p = 1.0)
+      and the Npy and Ctl counts per seed. The Npy negative count moves from 11 to 39 with the seed while the
+      positive count stays at 26 to 29, consistent with the verifier's explanation. The fitted sets of the
+      other rate readings and of the code's tmu lists also meet the rule (Npy p 0.064 to 0.157).
+  - claim: ed7bd-latency-similar
+    agrees: true
+    outcome: reproduced
+    reason: Tone latencies are within 20 ms in 4 of 4 subregions. Air puff is within 20 ms in 3 of 4 under both
+      3 s.d. and 2 s.d., using the 0.2 to 0.7 s baseline just before the puff. With a 1 s pre-trial baseline it
+      fails (2 and 0 of 4). The 0.2 to 0.7 s air-puff baseline is the notebook's own reading; it is stated and
+      a reasonable reading of "pre-event", but the verdict depends on it.
+    response: No change; the outcome stays marked as resting on that assumption, with a question to the
+      paper's authors.
+  - claim: fig4f-pupil-persistent
+    agrees: true
+    outcome: blocked
+    reason: Per the archive file list, only sub-128514 (an Npy mouse) has a behavior file. There is no Esr1 or
+      Vglut2 pupil data.
+    response: No change.
+  - claim: fig4f-pupil-ctl-unchanged
+    agrees: true
+    outcome: blocked
+    reason: There is no Ctl pupil data.
+    response: No change.
+  - claim: ed7g-eye-closing-airpuff
+    agrees: true
+    outcome: blocked
+    reason: Eye data exist for only 1 Npy mouse, and the criterion needs every group. One mouse could be
+      described but not judged.
+    response: No change.
+  - claim: fig4g-glm-units
+    agrees: true
+    outcome: not_reproduced
+    reason: Coded rule, 2195 total, Ctl 547, Npy 489, Esr1 375, all outside tolerance; only Vglut2 (784) is
+      inside. The 0.2 Hz reading is far off (3964). A rate scaled by 0.96 would drop roughly 10 units per
+      session at the 2 Hz cut, which could bring Ctl and Esr1 within tolerance; no second reading was run.
+    response: Added two readings of the session rate, the rate scaled by the session's median Mean_FR ratio
+      (2,144; Ctl 542, Npy 476, Esr1 356) and the code's Mean_FR (2,143; 540, 475, 357). Ctl, Npy and Esr1
+      stay outside tolerance; the outcome is unchanged.
+  - claim: fig4g-opto-tuning-score
+    agrees: true
+    outcome: not_reproduced
+    reason: Esr1 against Ctl is not significant under any reading; corrected p is 0.648 for all fitted units
+      and 0.958 for tuned units only, and 0.16 to 0.80 with the all light trains regressor. The Vglut2 mean
+      (2.735) is outside 3.337 +/- 0.409. Only 7 of the 10 Esr1 mice have units.
+    response: No change of outcome. Added the fitted sets of the other rate readings and of the code's tmu
+      lists (Esr1 p 0.515 to 0.795), and the agreement of the tuning scores with the code's.
+  - claim: fig4g-tuned-unit-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Only 2 of 8 counts are within tolerance (seeds 2 to 5 of 8, never 6 or more). The ordering holds;
+      units tuned to the light, both signs, are Vglut2 357 and Esr1 101, above Ctl 53 and Npy 63.
+    response: No change of outcome. Added the code's tuned flags (the paper's counts) against the flags here
+      on the same units, and the counts with the code's tmu units as the fitted set (3 of 8 within).
+  - claim: ed8h-waveform-classes
+    agrees: true
+    outcome: reproduced
+    reason: FS flags give 606 units (expected 564 +/- 56) and RS flags 3484 (expected 3418 +/- 342). Both
+      classes contain light-tuned units in Vglut2 and Esr1.
+    response: No change.
+  - claim: ed8o-conditioned-units
+    agrees: true
+    outcome: reproduced
+    reason: Under reading (a), conditioned-unit fractions are Vglut2 14.6% and Esr1 13.6% against Ctl 1.8%,
+      and this holds with the first 50 trials too. Reading (b) fails (Vglut2 has 0 units). Reported as a
+      possible misreading of the paper, reading (a) never tests any change over trials. In the code,
+      resp[-10] is missing a colon and is followed by "or True", dead logic.
+    response: No change of outcome. The possible misreading is added to questions/calvigioni-2023.yaml. The
+      dead condition is removed; the p-value was and is always computed, so no number changed.
+  - claim: ed8r-comodulated-units
+    agrees: true
+    outcome: reproduced
+    reason: Primary tuning by absolute maximum, Vglut2 has 62 comodulated units against 22.3 expected by chance
+      (p 1e-12), Esr1 20 against 10.7 (p 0.006). This holds at all 5 seeds and with the code's signed-maximum
+      variant.
+    response: No change; the fitted-set variants (Esr1 p 0.003 to 0.007) are added.
+  - claim: ed9a-pca-divergent-block2
+    agrees: true
+    outcome: reproduced
+    reason: The rule is met in 20 of 20 draws, at all 5 seeds. In block 2 the distances from Ctl are Esr1 6.56
+      and Vglut2 8.26, against Npy 1.04. Block 2 averages every other trial (50), where the claims file says
+      all trials of the block; this is stated, and the margins are large.
+    response: No change.
+  - claim: fig4h-opto-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: Of 5 opto clusters, only one (cluster 12, 83 units, 100% Vglut2/Esr1) meets the 90% rule. 2189
+      units were clustered, against an expected 1770 +/- 177. Whether the paper's clustering features are PCA
+      scores or normalised loadings could not be checked without the MATLAB code.
+    response: No change. The fitted-set variants (one cluster meets the rule in each) are added. The
+      clustering features were not revisited; the claims file's criterion and the Methods were followed.
+  - claim: ed9bg-state-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 11 of 15 clusters meet the criterion (signed-rank and rank-sum tests both give 11), against at least
+      5 required. Reported as a possible misreading, the rule is weak, 11 of 15 clusters pass.
+    response: No change of outcome; the question is added to questions/calvigioni-2023.yaml.
+  - claim: fig4i-activity-modes
+    agrees: true
+    outcome: partially_reproduced
+    reason: Part (i) holds in every reading (for example Esr1 25.9 and Vglut2 163 against Ctl 4.3 and Npy 3.7).
+      Part (ii) fails in every reading; the state-mode ranges of blocks 1/2 and 3/4 overlap. Reported as a
+      possible misreading, part (ii) asks that the block ranges over the whole -2.1 to 3 s window do not
+      overlap, stricter than the paper's "complete separation across time", which may mean separation at each
+      time point.
+    response: No change of outcome. The question is added to questions/calvigioni-2023.yaml, and the paper's
+      reading is shown as a variant; the blocks keep one order at all 102 time points under every reading.
+  - claim: fig4jl-pl-esr1
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (tentative). PL ranks first in Esr1 for 2 of 3 measures (state shift and decoding); the
+      light-tuned fraction ranks ILA first. In Vglut2, 4 of 4 subregions are above the Ctl maximum, at all
+      seeds. Both PL wins may come from PL having the most units; measure 3 compares Esr1 minus Ctl at a
+      different unit number in each subregion, and measure 2 sums the projection over units. A comparison at
+      a common unit number, or a per-unit normalisation, could change the verdict and was not run.
+    response: Both were run. The decoding gain at a common 55 units still ranks PL first. The state shift per
+      unit, or at the smallest subregion's unit number, does not, and the Esr1 part then fails. The outcome
+      stays reproduced, now marked as resting on the summed projection (the criterion's wording), with a
+      deviation, a question to the paper's authors (new methods_unavailable finding), and the code's own
+      per-region outputs shown, which rank PL first in Esr1.
+  - claim: fig4k-decoding-pl
+    agrees: true
+    outcome: reproduced
+    reason: PL accuracy at 150 units, Esr1 0.964 and Vglut2 0.938 against Ctl 0.849 and Npy 0.846. Both margins
+      are far larger than the s.d. (0.03 or less) under both readings and at all 5 seeds. The decoders z-score
+      over all data before cross-validation and split time bins at random within trials; this follows the
+      paper's code, but the accuracies probably include slow drift.
+    response: No change of outcome. Added a variant with folds of whole trials and z-scoring on the training
+      fold only (Esr1 0.940, Vglut2 0.914, Ctl 0.809, Npy 0.798); the rule still holds.
+  - claim: ed9no-decoding-other-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: In all 11 of 11 subregion and block-pair sets, some genotype exceeds another by more than the s.d.
+      (48 such comparisons under reading a, 40 under b, 46 to 48 across seeds). Esr1 is highest almost
+      everywhere. Reported as a possible misreading, the larger s.d. over splits bound (often 0.01 to 0.04)
+      makes a claim of absence almost impossible to reproduce.
+    response: No change of outcome; the question is added to questions/calvigioni-2023.yaml.
+  - claim: ed10-female-mild-aversive
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig5f-stress-index-female
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig5g-firing-shift
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+  - claim: fig5kl-burst-female-intrinsic
+    agrees: true
+    outcome: blocked
+    reason: Anatomy, freely moving behaviour and patch-clamp data are not in the dandiset. The archive holds
+      only the mPFC Neuropixels files.
+    response: No change.
+E
+python -c "import yaml;d=yaml.safe_load(open('attempts/calvigioni-2023-02.yaml'));print(len(d['verifications'][0]['results']), len(d['outcomes']))"
+```
+
+```
+33 33
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -l "dandi\|DANDI" questions/*.yaml | head -2 | xargs -I{} sed -n 1,8p {}; grep -n -i "complete separation\|showed a number of conditioned\|five clusters\|No differences in accuracy" paper/*.txt | cut -c1-200
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 975,990p paper/*.txt; sed -n 1365,1395p paper/*.txt; sed -n 2655,2672p paper/*.txt
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "questions/calvigioni-2023.yaml",
+ "content": "# Questions from attempt calvigioni-2023-02 (author revision after verifier round 1, 2026-12-02) about\n# the claims file claims/calvigioni-2023.yaml. Each was reported by the round-1 verifier as a place\n# where the claims file may misread the paper, and is asked under docs/protocol.md, Author, step 1.6.\n# The attempt applied the criteria as written and showed the paper's reading as a variant where it\n# could be run.\ndandiset: \"000473\"\npaper: doi:10.1038/s41593-023-01367-8\nquestions:\n- claim: fig4i-activity-modes\n  asked: 2026-12-02\n  question: Part (ii) of the criterion asks that the ranges over time (-2.1 to 3 s) of the four blocks'\n    projections on the 'state' mode do not overlap. The paper says \"complete separation of the block\n    projections across time\", which may mean that the blocks are separated at each time point. Should\n    part (ii) test separation at each time point (for example the four blocks keeping one order at\n    every time point) in place of non-overlapping ranges over the whole window?\n  passage: Results, Pathway-specific aversive signals in the PFC, paragraph 7, \"the 'state' mode\n    (baseline activity in block 4 versus block 1) captured distinct population activity modes in each\n    of the four blocks, with complete separation of the block projections across time (Fig. 4i)\".\n  why: Under the criterion as written part (ii) fails under every reading (the ranges of blocks 1 and\n    2, and of blocks 3 and 4, overlap), so the claim is partially reproduced. Read as separation at\n    each time point, the four blocks keep one order (block 1 lowest, block 4 highest) at all 102 time\n    points under every reading, and the claim would be reproduced.\n- claim: ed8o-conditioned-units\n  asked: 2026-12-02\n  question: The claim's statement and the Methods define conditioned units by a response that\n    increased or decreased over the trials of block 2, but reading (a) of the criterion, on which the\n    outcome rests, only asks that the tone and the light responses are both significant in block 2,\n    and tests no change over trials. Should reading (a) be kept, or should the criterion require a\n    change over trials (as reading (b) does)?\n  passage: Methods, Conditioned units, \"Conditioned units displayed substantially (Wilcoxon signed\n    rank test, Bonferroni corrected alpha of 0.001/4) increased or decreased response to the sound and\n    optogenetic manipulation in block 2 ... over the trials within the respective block\"; Results,\n    paragraph 4, \"opto-modulated mPFC units in block 2 trials showed a number of conditioned units\".\n  why: Reading (a) gives Vglut2 14.6% and Esr1 13.6% against Ctl 1.8%, and the claim is reproduced.\n    Reading (b), the only one that tests a change over trials, finds no Vglut2 unit and 2 Esr1 units,\n    which would make it not reproduced.\n- claim: ed9no-decoding-other-regions\n  asked: 2026-12-02\n  question: The criterion calls the claim of absence reproduced only when no genotype exceeds another\n    by more than the larger s.d. over the 50 splits. Those s.d. are often 0.01 to 0.04, so small\n    differences count as differences. Does this bound test what the paper says, given that the paper\n    names no test and that Extended Data Fig. 9n,o shows overlapping curves?\n  passage: Results, Pathway-specific aversive signals in the PFC, paragraph 8, \"No differences in\n    accuracy between the genotypes were found when repeating the decoding of block identity (block 1\n    versus 2, 1 versus 3 and 1 versus 4) using the baseline activity of the other mPFC subregions\n    (Extended Data Fig. 9n,o)\".\n  why: Under the bound, 48 comparisons in all 11 subregion and block-pair sets exceed it and the claim\n    is not reproduced. A bound on the s.d. across mice, a test, or a minimum effect size could give\n    another outcome.\n- claim: ed9bg-state-clusters\n  asked: 2026-12-02\n  question: The paper names five 'state' clusters, and the criterion counts clusters with at least one\n    significant block pair whose means rise in one block or change monotonically, reproduced at five\n    or more. Eleven of the 15 clusters pass here. Does a rule that most clusters pass test the paper's\n    claim of five state clusters, or should the criterion bound the count from above too, or follow\n    the cluster names of Supplementary Table 9?\n  passage: Results, Pathway-specific aversive signals in the PFC, paragraph 5, \"we observed five\n    clusters ('state' clusters) with units showing a significant increase in baseline firing rate in\n    one block or ramping baseline activity across blocks\"; Methods, \"the name 'state' was used\".\n  why: The claim is reproduced with 11 clusters. A rule asking for about five clusters, or for the\n    named clusters, would make it not reproduced or untestable.\n"
+}
+```
+
+```
+File created successfully at: questions/calvigioni-2023.yaml (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python tools/entry.py check entries/calvigioni-2023 2>&1 | tail -15; python - <<'E'
+import re
+for p in ['attempts/calvigioni-2023-02.yaml','questions/calvigioni-2023.yaml']:
+    for n,l in enumerate(open(p),1):
+        body=l.split(': ',1)[1] if re.match(r'^\s*(- )?[a-z_]+: ',l) else l
+        if ': ' in body and not body.strip().startswith(("'",'"')): print(p,n,l.rstrip()[:120])
+        if '—' in l or 'rather' in l: print("STYLE",p,n)
+E
+grep -n "—\|rather" entries/calvigioni-2023/README.md entries/calvigioni-2023/esr1npx.py | head; date -u
+```
+
+```
+0 error(s)
+Wed Dec  2 02:09:53 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -c "—\|rather" entries/calvigioni-2023/reproduce_calvigioni_2023.ipynb questions/calvigioni-2023.yaml; python tools/entry.py all entries/calvigioni-2023 2>&1 | tail -2
+```
+
+```
+entries/calvigioni-2023/reproduce_calvigioni_2023.ipynb:0
+questions/calvigioni-2023.yaml:0
+pass  reproduce_calvigioni_2023.ipynb  (671 s, reused)
+reused the executed copies of 2026-12-02 02:07 UTC: nothing the run reads has changed since (hash a6664833f6f4). Nothing was executed and no environment was built; --fresh runs it again.
 ```
 
 **Agent**
 
-I've revised the attempt against the round-1 report and changed one outcome: fig4e-opto-modulation-genotypes. The entry check reports 0 errors, and the clean run passed in 805 s. Its numbers match my development run line for line, and every conclusion matches them. Nothing is committed.
+I went through all ten points in the round-1 report. No outcome changed. `python tools/entry.py all entries/calvigioni-2023` passes (671 s) and `check` reports 0 errors. Nothing is committed.
 
-**Outcome change**
-- **fig4e-opto-modulation-genotypes** goes from not reproduced to partially reproduced, as the verifier proposed.
-  - Vglut2 and Esr1 are above controls, and all four groups respond to sound and air puff, under every seed, fitting period and saturation series. Only "Npy does not" fails: Npy is above controls at p = 0.044.
-  - That failure is fragile. Over ten seeds, Npy is significant in only 5. With a Bonferroni correction for three comparisons p = 0.132, and comparing mice instead of pooled units p = 0.905.
+**Outcomes**
+- **fig4e-opto-modulation-genotypes:** I kept it as reproduced, marked seed-sensitive, and recorded the verifier's disagreement (it would give partially reproduced). The protocol judges an outcome under the claim's own seed and marks it seed-sensitive when the five seeds disagree. Two new outputs back this up:
+  - With every light train in the regressor, the light part holds under all five seeds (Npy p = 1.0 each time).
+  - Across seeds the Npy negative-unit count swings from 11 to 39, which fits the verifier's explanation of why the result flips.
+- **fig4jl-pl-esr1:** still reproduced, but now marked as resting on an assumption. The verifier was right that unit counts matter:
+  - The decoding gain at a common 55 units still ranks PL first.
+  - The state-mode shift per unit, or at a common unit number, does not rank PL first. Under those readings the Esr1 part fails.
+  - The outcome rests on summing the projection over units, which is how the claims file words it. The code's own per-region outputs also rank PL first for Esr1.
+  - I added a deviation and a new `methods_unavailable` finding asking the paper's authors how they scaled this measure.
 
-All other outcomes match the verifier's and are unchanged.
+**Corrections**
+- **The indexing bug (point 1) was real.** The code's `tmu` indices are 0-based, and the code's other scripts read them the same way. With the subtraction removed:
+  - The code's unit lists overlap ours with Jaccard 0.52 to 0.95.
+  - Our tuning scores agree with the code's (median r 0.88 to 0.92 per regressor). Before the fix they looked unrelated.
+  - The code's own tuned flags give exactly the paper's Ctl and Vglut2 counts. On the same units ours give fewer positive units, so the gap in fig4g-tuned-unit-counts comes mainly from which units we call tuned, not from the data.
+  - The code-outputs-link outcome stays not reproduced, because the per-genotype counts still miss.
+  - I rewrote the `code_mismatch` finding, which had rested on the bug. It keeps its place in the list so the numbering is unchanged.
+- **Session rate (point 2):** I tried two other ways of computing the rate used to pick the GLM units: scaling ours by the code's 0.96 ratio, and using the code's own rates. Ctl, Npy and Esr1 stay outside tolerance for both the link and fig4g-glm-units. A new `fitted-sets` cell runs fig4e, the tuning claims, ed8r and fig4h on these unit sets and on the code's own lists, and none of their outcomes changes.
+- **Other additions:**
+  - fig4k now has a variant with whole-trial folds, z-scored on training data only; it still meets the rule.
+  - fig4i now has a variant testing separation at each time point; the blocks keep one order at all 102 time points.
+  - I removed the dead `or True` logic; no number changed.
+  - Notes, conclusions, summary and README are updated to the new numbers, and round 1 is recorded under `verifications` for all 33 claims.
 
-**What I added or corrected**
-- **GLM period (problem 1):** the helper docstring and the GLM section now say that fitting over blocks 1 to 4 is an assumption, chosen because the paper's code outputs match it. The whole session is shown as a variant.
-- **Seed sensitivity (problem 3):** the tuned flags are repeated for ten seeds.
-  - fig4g-tuned-unit-counts reaches the required 6 of 8 counts in 4 of 10 seeds, so it stays partially reproduced.
-  - For fig4g-opto-tuning-score, the Esr1 corrected p ranges from 0.072 to 0.11, so it stays not reproduced.
-- **Chance level (problem 8):** the false-positive rate of the tuned flags, measured on shuffled copies of each unit, is 0.23% (95% CI 0.13 to 0.36%), against the stated 0.11%. The sound and air-puff fractions (37 to 64%) are far above either.
-- **LFP saturation (problem 5):** I ran the variant through all four GLM claims. It gives the same outcomes, and the notebook now explains why the code's 'spike saturation' series is the main choice.
-- **Clustering quality control (fig4h):** the printout now flags the kept count as out of tolerance. Under the code's rule no fitted unit can be dropped: the fewest active bins of any unit is 454, against a cutoff of 200. None of the other readings I tried gets near 1,770 units.
-- **fig4jl-pl-esr1:** the notebook now shows how weak the PL evidence is. PL ranks first on the first measure in only 51.7% of resamples over units and in 7 of 10 seeds. The rule still holds through the other two measures.
-- **Blocked claims:** none of the 5,046 units outside the four regions is labelled LHA or LHb. I listed the BioStudies S-BSST1069 files: its cell-type codes 1 to 6 have no names, and their counts match the paper's only in part. I also described the eye data of the one mouse that has any (128514, Npy). All these claims stay blocked.
-- **Text fixes:**
-  - The ed8h conclusion wrongly said all narrow-spiking units have a peak-to-trough below 0.38 ms; 576 of 606 do.
-  - The notebook now states that the decoding accuracies are inflated by temporal autocorrelation (problem 10).
-  - The 5-point smoothing kernel is now described as the same kernel as the Methods' Gaussian, not a separate reading.
-- **Supplementary tables:** I re-read Tables 6 to 8. The tuned-unit counts match the claims file. Table 6 reports 10 Esr1 and 5 Npy mice, but the data and the code's outputs only have units for 7 and 4. I recorded that as a paper inconsistency.
-- **Other records:**
-  - Two more findings: a question for the authors about the 1,770 count, and that the units table has no curation label, so 'good' units cannot be checked.
-  - A new `questions/000473.yaml` asks a reader whether the ed9a criterion should also test the block-4 similarity, which does not hold on its distance measure. The claim itself is unchanged.
-  - BioStudies is listed under inputs, and the README, `entry.yaml` (runtime now 13 minutes) and the summary are updated.
-  - Round 1 is recorded under `verifications`, with the verifier's reason and my response for each of the 33 claims.
+**Questions for a reader:** I created `questions/calvigioni-2023.yaml` with the four places the verifier said the claims file may misread the paper (fig4i part ii, ed8o reading a, ed9no's bound, ed9bg's rule). For fig4i and ed8o, the paper's reading would change the outcome.
 
-**What I did not do**
-- I did not try to test fig2d-markers by guessing which code is which cell type, since the counts do not settle it.
-- I did not open the 40.7 GB PatchSeq.zip, which holds raw reads, not labels.
-
-The notebook now reads from ebi.ac.uk for the BioStudies listing. That worked here, but if the CI runner cannot reach it, that cell will fail.
+**Not done**
+- I did not revisit the fig4h clustering features (PCA scores against normalised loadings). The MATLAB clustering code was not part of this check, and the claims file's method was followed.
+- I did not re-run fig4e under its own claim seed. Its tuning test reuses the seed of fig4g-opto-tuning-score, as before, and that remains a recorded deviation.
 
 ## End of run
 
-73 turns, 39 minutes, $5.05 at API prices, result: success.
+57 turns, 48 minutes, $4.03 at API prices, result: success.

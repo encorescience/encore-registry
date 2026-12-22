@@ -1,0 +1,856 @@
+# Claims for Perrenoud, Leclerc, Geoffroy, Vitalis, Lambolez, Gallopin & Cauly (2022), PLoS ONE,
+# "Molecular and electrophysiological features of GABAergic neurons in the dentate gyrus reveal
+# limited homology with cortical interneurons", doi:10.1371/journal.pone.0270981, on Dryad
+# dataset 37pvmcvp1 (doi:10.5061/dryad.37pvmcvp1).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record, open access JATS text from Europe PMC (PMC9269967): main text,
+# Materials and methods, Results, figure legends, and the legends of the supplementary figures S1
+# to S9 (the S figures are images; no number below is read from them). S1 Table
+# (pone.0270981.s010.docx) was read from its embedded worksheet: binomial p-values for every
+# directed pair of the markers VGluT1, NOS1, PV, CR, NPY, SOM and CCK in hilar cluster 3. The
+# extracted text lacks the Data Availability statement; the dataset record names this paper. No
+# PDF page was opened.
+#
+# Code read. Zenodo record 10.5281/zenodo.6723946 (revision 2, published 2022-06-27), linked from
+# the Dryad record and marked there as the source of these data: Matlab scripts
+# Script1__Clustering_Fig2abcde_Fig3a.m, Script2__ParameterSets_Fig2f.m, Script3__AllvsGAD_FigS5.m,
+# Script4__PCALoadingTest_Fig3e.m, Script5__ClusteringCortex_Fig4ab.m,
+# Script6__CortexVsGyrus_Fig4cd_Fig5.m, JunctionPotentialCalculator.m, and Utilities.zip
+# (ClusterDist, PCAPermTest, PCAAngleTest, CentroidMahalDistTest, MahalanobisD, AssociationTest,
+# BinomialTest2, SortClusterBySize and others). The scripts read Input_Matrix_Hilus.xlsx and
+# Input_Matrix_Cortex300.xlsx, two of the dataset's files. No code for the histology counts is
+# published (the Methods name an IGOR PRO 6 procedure).
+#
+# Data the paper used, as it reports them.
+#   Histology. GAD67-GFP knock-in mice, P50 (the Methods say eight mice; the legends say n = 7
+#   mice per marker), immunostained for NeuN, CR, PV, SOM, NPY, NOS1 and VIP. For each mouse and
+#   marker a rostral (called ventral once in the Methods), median and caudal coronal slice; the
+#   GCL outer blade, hilar outer half, hilar inner half and GCL inner blade each cut into 8 depth
+#   bins, 32 bins in all (numbered 0 to 31 in the S1 legend, 1 to 32 in the Fig 1 legend). Cell
+#   counts and bin areas give densities. CR was not counted in the GCL bins; NeuN only in the
+#   hilus. The dataset's CellCounts_Histology.xlsx is described as holding these counts.
+#   Patch clamp with single-cell RT-PCR. 147 hilar neurons from horizontal slices of C57BL/6 mice
+#   aged 2 to 3 months, and 300 cortical interneurons from the barrel cortex of P14 to P17 mice,
+#   each with 16 electrophysiological parameters (RMP, Rm, tau m, Cm, sag ratio, rheobase or first
+#   spike delay, Asat, tau sat, msat, Csat or Fmax, spike amplitude A1, duration D1, AHP amplitude
+#   and latency, amplitude reduction, duration increase) and boolean detection of VGluT1, GAD65,
+#   GAD67, NOS1, PV, CR, NPY, VIP, SOM and CCK. Cells with fewer than two markers were excluded
+#   before the sample. The analyses use 24 parameters, the 16 electrophysiological ones and VGluT1,
+#   GAD (GAD65 or GAD67), NOS1, PV, CR, NPY, SOM and CCK; the code loads columns 1 to 22 and 24 to
+#   25 of the hilar matrix (B to AA), with GAD in column 18 of the loaded set. GABAergic hilar cells
+#   are those with GAD = 1 (51). Cortical cells with VIP (column 23 of the cortical matrix) are
+#   removed, leaving 268, and that column is dropped.
+#
+# Methods common to the clustering claims, from the Methods and the code (Script1, Script2,
+# Script5). Parameters z-scored within the population clustered (Matlab zscore, sample SD; a
+# constant column becomes zeros). Ward linkage on Euclidean distance. The number of clusters is
+# the k (2 to 10) that maximizes the shorter of the two branch lengths below the (k-1)th highest
+# node (Thorndike's method, utility ClusterDist). Ward clusters are renumbered by size, smallest
+# first (SortClusterBySize), and k-means is started at their centroids (Matlab kmeans, one start,
+# default batch and online phases). Silhouettes with Euclidean distance. Random seed 1984.
+# Open details shared by several claims:
+#   K. Matlab kmeans runs an online update phase after the batch phase; a reimplementation may
+#      lack it. Readings (a) batch then online phase as Matlab, (b) batch (Lloyd) phase only. The
+#      outcome is the one both give.
+#   P. Whether RMP and Csat are in the parameter set of the cortex against hilus tests (Fig 4D,
+#      Fig 5, the PC1 variance). The Results say they "were excluded from the parameter sets for
+#      subsequent analyses"; Script6 runs both sets ('All' and 'NoRMP_NoCSat', which drops loaded
+#      columns 1 and 9), and Fig 5's text says "using all electrophysiological and molecular
+#      parameters". Readings (a) without RMP and Csat (main, from the Results), (b) all parameters.
+#      The code takes Csat to be loaded column 9; in the Methods and S5 legend order (RMP, Rm, tau
+#      m, Cm, sag, delay, Asat, tau sat, msat, Csat) Csat is the 10th parameter and msat the 9th.
+#      Which parameter column 9 holds is to be read from the matrix's column labels; reading (a)
+#      drops RMP and Csat by label, and dropping columns 1 and 9 as the code does is shown as a
+#      variant when column 9 is not Csat.
+#   N. Resampling iterations. The Methods and Discussion say 10000, the Results and legends of
+#      Fig 3E, 4D and 5 say 1000; the code's default is 10000. Use 10000 (code) and show 1000 as a
+#      variant; it cannot change a p below 0.001 into one above 0.05.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0270981
+claims:
+- id: histo-gad-fraction-hilus
+  statement: GABAergic (GAD67-GFP) cells make up 40% of hilar NeuN-labelled neurons.
+  source: Results, GAD expression among neurons of the hilus and granular cell layer, paragraph 2;
+    S1F Fig
+  quote: GABAergic cells represented 40% of hilar neurons ( S1F Fig ).
+  expected:
+  - quantity: GFP-positive fraction of hilar NeuN-positive neurons
+    value: 40
+    tolerance: 4
+    unit: percent
+  criterion: Hilar bins only (8 to 23 in the 0 to 31 numbering of the S1 legend), rostral, median
+    and caudal slices together. The paper does not say how the fraction is pooled. Readings (a)
+    GFP and NeuN double-labelled counts over NeuN counts, pooled over mice and slices; (b) the
+    mean over mice of each mouse's fraction; (c) the ratio of summed densities. Reproduced when
+    one reading falls within tolerance.
+- id: histo-neun-even-gad-subgranular
+  statement: NeuN-labelled cells are evenly distributed through the hilus, while GABAergic neurons
+    are preferentially located near the subgranular layer.
+  source: Results, GAD expression among neurons of the hilus and granular cell layer, paragraph 2;
+    S1B to S1E Fig
+  quote: We found that NeuN-labeled cells were evenly distributed throughout the hilus ( S1 Fig ).
+    However, GABAergic neurons were preferentially located near the subgranular layer
+  criterion: The paper shows this in density histograms and reports no test, so the measure is
+    fixed here, not by the paper. Densities per bin (count over bin area) averaged over mice and
+    slices, hilar bins 8 to 23. GFP density in the hilar bins next to the GCL (8 and 23) is
+    compared with the central hilar bins (12 to 19), and the same ratio is computed for NeuN.
+    Reproduced when the GFP edge-to-centre ratio exceeds the NeuN ratio and the NeuN ratio lies
+    within 0.8 to 1.25 (no strong gradient). Per-bin profiles are shown for both.
+- id: histo-pv-fraction
+  statement: PV-immunoreactive cells make up 43% of GABAergic neurons in the GCL and 22% in the
+    hilus, and are concentrated near the GCL-hilus border.
+  source: Results, Distribution of the classical markers, paragraph 2; Fig 1B and S2B Fig
+  quote: GABAergic neurons expressing PV were found at all depths of the GCL and hilus but were more
+    concentrated near the GCL-hilus border (Figs 1B and S2B ). PV neurons represented 43% of
+    GABAergic neurons in the GCL and 22% in the hilus.
+  expected:
+  - quantity: PV-positive fraction of GFP cells, GCL
+    value: 43
+    tolerance: 4.3
+    unit: percent
+  - quantity: PV-positive fraction of GFP cells, hilus
+    value: 22
+    tolerance: 2.2
+    unit: percent
+  criterion: GCL is bins 0 to 7 and 24 to 31, hilus bins 8 to 23. The fractions are judged under
+    the pooling readings (a) to (c) of histo-gad-fraction-hilus; reproduced when both values fall
+    within tolerance under one reading. Concentration near the border, which the paper shows
+    without a test, is judged by the PV and GFP double-labelled density in bins 7, 8, 23 and 24
+    exceeding that in the central hilar bins 12 to 19, averaged over mice and slices.
+- id: histo-som-deep-hilus
+  statement: SOM-expressing GABAergic neurons are denser away from the GCL; about 80% of hilar SOM
+    neurons lie in the deep hilus (bins 10 to 21), and SOM neurons make up 27% of GABAergic
+    neurons in the hilus and 8% in the GCL.
+  source: Results, Distribution of the classical markers, paragraph 2; Fig 1C and S2C Fig
+  quote: Conversely, the density of SOM-expressing neurons was higher away from the GCL (Figs 1C and
+    S2C ). About 80% of SOM hilar neurons were found in the deep hilus (bins 10–21). SOM expressing
+    neurons represented 27% of GABAergic neurons in the hilus and 8% in the granular cell layer.
+  expected:
+  - quantity: fraction of hilar SOM-positive GABAergic cells in bins 10 to 21
+    value: 80
+    tolerance: 8
+    unit: percent
+  - quantity: SOM-positive fraction of GFP cells, hilus
+    value: 27
+    tolerance: 2.7
+    unit: percent
+  - quantity: SOM-positive fraction of GFP cells, GCL
+    value: 8
+    tolerance: 0.8
+    unit: percent
+  criterion: Pooling readings (a) to (c) of histo-gad-fraction-hilus. The bins named "10–21" are
+    not tied to a numbering. Readings (i) bins 10 to 21 in the 0 to 31 numbering of the S1
+    legend; (ii) bins 10 to 21 in the 1 to 32 numbering of the Fig 1 legend (9 to 20 in 0 to 31).
+    Reproduced when all three values fall within tolerance under one combination of readings.
+- id: histo-nos1-npy-fraction
+  statement: NOS1 is found in 35% of hilar and 31% of GCL GABAergic neurons, and NPY in 60% of
+    hilar and 31% of GCL GABAergic neurons; both follow the distribution of the GABAergic
+    population.
+  source: Results, Distribution of the classical markers, paragraph 2; Fig 1D and 1E, S3 Fig
+  quote: NOS1 and NPY expression followed the distribution of the overall GABAergic population ( Fig
+    1D and 1E ). 35% of GABAergic neurons were immunolabeled for NOS1 in the hilus and 31% in the
+    GCL ... NPY was expressed in 60% of hilar GABAergic neurons and 31% of GABAergic neurons
+    expressed NPY in the GCL
+  expected:
+  - quantity: NOS1-positive fraction of GFP cells, hilus
+    value: 35
+    tolerance: 3.5
+    unit: percent
+  - quantity: NOS1-positive fraction of GFP cells, GCL
+    value: 31
+    tolerance: 3.1
+    unit: percent
+  - quantity: NPY-positive fraction of GFP cells, hilus
+    value: 60
+    tolerance: 6
+    unit: percent
+  - quantity: NPY-positive fraction of GFP cells, GCL
+    value: 31
+    tolerance: 3.1
+    unit: percent
+  criterion: Pooling readings (a) to (c) of histo-gad-fraction-hilus; reproduced when all four
+    values fall within tolerance under one reading. Following the GABAergic distribution is shown
+    by the per-bin double-labelled densities against GFP densities; the paper gives no test, and
+    the correlation over the 32 bins of each marker's mean density with the GFP mean density is
+    reported as a descriptive measure fixed here.
+- id: histo-rostrocaudal
+  statement: CR neurons are denser in the rostral hilus than in the median and caudal hilus, and
+    NOS1 neurons are less dense in the caudal hilus.
+  source: Results, Distribution of the classical markers, paragraph 2; S2A Fig and S3A Fig
+  quote: CR neurons were denser in the rostral hilus compared to median and caudal hilus ( S2A Fig
+    ) ... The density of NOS1 neurons was lower in the caudal hilus ( S3A Fig ).
+  criterion: The paper shows this in histograms with no test. Hilar densities (bins 8 to 23) per
+    mouse and slice position, CR counted over all CR-positive cells (the black outline of S2A4) and
+    NOS1 over NOS1 and GFP double-labelled cells. Reproduced when the mean over mice of the
+    rostral CR density exceeds both the median and the caudal one, and the caudal NOS1 density is
+    below both the rostral and the median one. Paired Wilcoxon tests across mice are shown as a
+    variant, not part of the judgement, as the paper reports none.
+- id: histo-vip-rare
+  statement: VIP is virtually absent from the GCL and hilus; VIP-labelled cells are under 4% of
+    GABAergic cells across the dentate gyrus.
+  source: Results, Distribution of the classical markers, paragraph 2 (online data)
+  quote: Finally, we found that VIP was virtually not expressed in the GCL and hilus. VIP labeled
+    neurons accounted for less than 4% of GABAergic cells across the dentate gyrus (online data).
+  expected:
+  - quantity: VIP-positive fraction of GFP cells, GCL and hilus
+    value: 4
+    tolerance: 0
+    unit: percent
+  criterion: The paper reports a bound. All 32 bins and the three slice positions; pooling readings
+    (a) to (c) of histo-gad-fraction-hilus. Reproduced when the fraction is below 4% under one
+    reading. The tolerance is 0 because the paper gives a bound, not an estimate.
+- id: hilus-sample-composition
+  statement: Of 147 harvested hilar neurons, 96 expressed VGluT1 together with CR (60.4%) and CCK
+    (56.3%), as mossy cells do, and VIP was found in only 2 of 147.
+  source: Results, Clustering of hilar GABAergic neurons, paragraph 3
+  quote: We harvested 147 hilar neurons ... Ninety-six neurons expressed VGlut1, together with CR
+    (60.4%) and CCK (56.3%), which is characteristics of glutamatergic mossy cells. According to
+    our immunohistochemical data, we also found that VIP was rarely expressed in hilar neurons (2
+    out of 147).
+  expected:
+  - quantity: hilar neurons
+    value: 147
+    tolerance: 0
+    unit: cells
+  - quantity: glutamatergic hilar neurons
+    value: 96
+    tolerance: 0
+    unit: cells
+  - quantity: CR detection among them
+    value: 60.4
+    tolerance: 6.04
+    unit: percent
+  - quantity: CCK detection among them
+    value: 56.3
+    tolerance: 5.63
+    unit: percent
+  - quantity: hilar neurons with VIP
+    value: 2
+    tolerance: 0
+    unit: cells
+  criterion: Counts are rows of the hilar matrix meeting a stated criterion, so their tolerance is
+    0. Which 96 cells are meant is open. Readings (a) the cells without GAD (147 minus 51), as
+    Script3 computes the marker percentages for ~bl1GAD; (b) the cells with VGluT1 = 1, as the
+    text says. Reproduced when, under one reading, the count is 96 and both percentages are within
+    tolerance.
+- id: hilus-51-gabaergic
+  statement: The hilar sample holds 51 GABAergic neurons (expressing GAD65 and/or GAD67).
+  source: Results, Clustering of hilar GABAergic neurons, paragraph 4
+  quote: We found 51 GABAergic neurons in our sample (i.e. expressing GAD65 and/or GAD67).
+  expected:
+  - quantity: hilar GABAergic neurons
+    value: 51
+    tolerance: 0
+    unit: cells
+  criterion: Rows with GAD = 1 (loaded column 18, as in the code); GAD65 or GAD67 shown as a check.
+    Tolerance 0, as this is a count of rows meeting a stated criterion.
+- id: fig2abc-three-clusters
+  statement: Ward clustering of the 51 hilar GABAergic neurons on 16 electrophysiological and 8
+    molecular parameters, cut at the maximal distance step, gives 3 clusters; k-means started at
+    the Ward centroids reassigns one cell; the mean silhouette is 0.294 and every silhouette is
+    positive.
+  source: Results, Clustering of hilar GABAergic neurons, paragraph 4; Fig 2A to 2C, S4 Fig
+  quote: To delineate clusters in the dendrogram, we set a cutoff at the maximal distance step in
+    the tree ... This identified 3 main clusters ... This only resulted in the reassignment of one
+    cell ( Fig 2B ) ... The mean silhouette value across GABAergic neurons was 0.294. Positive
+    values of silhouette were observed for all neurons
+  expected:
+  - quantity: number of clusters
+    value: 3
+    tolerance: 0
+    unit: clusters
+  - quantity: cells reassigned by k-means
+    value: 1
+    tolerance: 0
+    unit: cells
+  - quantity: mean silhouette
+    value: 0.294
+    tolerance: 0.0294
+  depends_on:
+  - hilus-51-gabaergic
+  criterion: Methods common to the clustering claims (header), as Script1 runs them on the GAD
+    population. Reproduced when the cut gives 3 clusters, the mean silhouette is within tolerance,
+    no silhouette is negative, and the Ward and k-means partitions differ by one cell; partially
+    reproduced when the cluster count and silhouette hold but the reassignment count differs. The
+    k-means readings of open detail K are both run.
+- id: fig2d-pca
+  statement: On the first two principal components of the hilar GABAergic neurons, cluster 1 is
+    strongly separated from the rest while clusters 2 and 3 lie in closer continuity; the two
+    components explain 37.2% of the variance.
+  source: Results, Clustering of hilar GABAergic neurons, paragraph 4; Fig 2D
+  quote: The projection of our sample along the first and second order principal components
+    indicated a strong separation between cluster 1 and the rest of the data ( Fig 2D ). However,
+    clusters 2 and 3 seemed to lie in closer continuity. Together the first and second principal
+    components accounted for 37.2% of the sample variance.
+  expected:
+  - quantity: variance explained by PC1 and PC2
+    value: 37.2
+    tolerance: 3.72
+    unit: percent
+  depends_on:
+  - fig2abc-three-clusters
+  criterion: PCA of the z-scored GAD population on the 24 parameters (Matlab pca, as Script1).
+    The separation is shown visually in the paper; the measure is fixed here. In the PC1-PC2
+    plane, the distance between the centroids of clusters 1 and 3 and of clusters 1 and 2, each
+    divided by the pooled within-cluster SD, is compared with that between clusters 2 and 3.
+    Reproduced when the variance explained is within tolerance and both cluster 1 separations
+    exceed the cluster 2 to 3 separation.
+- id: fig2e-scrambling
+  statement: Scrambling one parameter at a time lowers clustering quality significantly for 10 of
+    the 16 electrophysiological parameters but, among the molecular ones, only for CR, NPY, SOM
+    and the glutamatergic marker VGluT1.
+  source: Results, Clustering of hilar GABAergic neurons, paragraph 5; Fig 2E
+  quote: "Scrambling resulted in a significant decrease in clustering quality for 10 out of 16
+    electrophysiological parameters. Surprisingly however, only 3 markers of interneuron
+    significantly impacted clustering: CR, NPY and SOM (together with the glutamatergic marker
+    VGlut1)."
+  expected:
+  - quantity: significant electrophysiological parameters
+    value: 10
+    tolerance: 1
+    unit: parameters
+  depends_on:
+  - fig2abc-three-clusters
+  criterion: As Script1. For each parameter, 1000 permutations of its z-scored values across the
+    51 cells; each permuted matrix is clustered by k-means started at the original Ward centroids,
+    and its mean silhouette taken on the permuted matrix. A parameter is significant when the 95th
+    percentile of the permuted mean silhouettes is below the original mean silhouette. Reproduced
+    when 9 to 11 electrophysiological parameters are significant (10% tolerance, rounded) and the
+    significant molecular parameters are exactly VGluT1, CR, NPY and SOM; partially reproduced when
+    the molecular set differs by one marker. The code's hard-coded significant set (Script2, loaded
+    columns 1 to 6, 11, 13, 15 and 16, and 17, 21, 22, 23) is compared with the result.
+- id: fig2f-parameter-subsets
+  statement: Clustering with only the significant parameters gives the same grouping as the full
+    set; electrophysiological or molecular parameters alone lower the mean silhouette (0.234 and
+    0.104) and reassign 14 and 12 neurons; significant electrophysiological parameters alone
+    reassign 15 neurons, and the four significant markers alone only 5.
+  source: Results, Clustering of hilar GABAergic neurons, paragraph 5; Fig 2F
+  quote: "Using all significant parameters ( Fig 2E ) resulted in the same grouping of interneurons as
+    with the full parameter set ... Using electrophysiological or molecular parameters in isolation
+    resulted in a decrease in clustering quality (mean silhouette, Electrophysiological: 0.234,
+    Molecular: 0.104) and in the reassignment of 14 and 12 neurons respectively ... (
+    Fig 2F , 5 th column, 15 reassigned cells). However, clustering based exclusively on the four
+    significant molecular markers VGlut1, CR, SOM and NPY resulted in the reassignment of only 5
+    neurons."
+  expected:
+  - quantity: reassigned, significant parameters
+    value: 0
+    tolerance: 0
+    unit: cells
+  - quantity: reassigned, electrophysiological
+    value: 14
+    tolerance: 1.4
+    unit: cells
+  - quantity: reassigned, molecular
+    value: 12
+    tolerance: 1.2
+    unit: cells
+  - quantity: reassigned, significant electrophysiological
+    value: 15
+    tolerance: 1.5
+    unit: cells
+  - quantity: reassigned, significant molecular
+    value: 5
+    tolerance: 0.5
+    unit: cells
+  - quantity: mean silhouette, electrophysiological
+    value: 0.234
+    tolerance: 0.0234
+  - quantity: mean silhouette, molecular
+    value: 0.104
+    tolerance: 0.0104
+  depends_on:
+  - fig2e-scrambling
+  criterion: As Script2. Each subset is z-scored on its own within the 51 cells, clustered with
+    Ward and k-means forced to 3 clusters, and each full-set cluster is mapped to the subset
+    cluster holding most of its cells; a reassignment is a cell whose mapped cluster differs.
+    Subsets are the code's (significant set from Script2, or from fig2e-scrambling as a variant).
+    The silhouette is open. Readings (a) mean silhouette of the subset partition computed on the
+    full 24-parameter data (the code's "Original parameter set"); (b) computed on the subset's own
+    parameters; each with the partition at the subset's Thorndike cluster count (as the code's
+    silhouette) and at 3 clusters. Reproduced when the five reassignment counts are within
+    tolerance and both silhouettes are within tolerance under one reading; partially reproduced
+    when the counts hold and the silhouettes do not.
+- id: fig3a-cluster1-mossy-like
+  statement: Hilar cluster 1 has 7 cells with high detection of VGluT1 (85.7%), CR (85.7%) and CCK
+    (71.4%), a more depolarized RMP (-51.1 +- 1.5 mV) and longer spikes (D1 1.30 +- 0.08 ms) than
+    cluster 2.
+  source: Results, Properties of hilar GABAergic interneuron clusters, paragraph 1; Fig 3A, S5 Fig
+  quote: "Cluster 1 consisted of 7 cells characterized by their high single-cell detection rate of
+    mRNAs for VGluT1 (85.7%), CR (85.7%) and CCK (71.4; Fig 3A ) ... They showed higher resting
+    membrane potential (RMP: -51.1 +- 1.5 mV, >Cluster 2, p = 0.035) and longer spike duration
+    (D1: 1.30 +- 0.08 ms, >Cluster 2, p = 0.040)"
+  statistics:
+  - about: RMP, cluster 1 against cluster 2
+    test: Mann-Whitney U-test
+    p: 0.035
+    n: 7 and 14 cells
+  - about: D1, cluster 1 against cluster 2
+    test: Mann-Whitney U-test
+    p: 0.04
+    n: 7 and 14 cells
+  expected:
+  - quantity: cluster 1 cells
+    value: 7
+    tolerance: 0.7
+    unit: cells
+  - quantity: VGluT1 detection
+    value: 85.7
+    tolerance: 8.57
+    unit: percent
+  - quantity: CR detection
+    value: 85.7
+    tolerance: 8.57
+    unit: percent
+  - quantity: CCK detection
+    value: 71.4
+    tolerance: 7.14
+    unit: percent
+  - quantity: RMP mean
+    value: -51.1
+    tolerance: 1.5
+    unit: mV
+  - quantity: D1 mean
+    value: 1.30
+    tolerance: 0.08
+    unit: ms
+  depends_on:
+  - fig2abc-three-clusters
+  criterion: Clusters are the k-means clusters of fig2abc-three-clusters, numbered by Ward size,
+    smallest first. Means with SEM as tolerance (the paper's stated spread). Reproduced when the
+    values are within tolerance and two-sided Mann-Whitney (ranksum, as Script2) gives cluster 1
+    above cluster 2 at p < 0.05 for RMP and D1. Script2 computes these means and tests as
+    db2Data(in1CluKM == iClu, iPar), with db2Data the full 147-row hilar matrix and the mask 51
+    long, so Matlab takes the first 51 rows of the matrix, which are the GAD cells only if the
+    matrix lists them first. Readings (a) the cluster's own GAD cells (the paper's text, main);
+    (b) the code's indexing, shown as a variant.
+- id: figs6-cluster1-with-glutamatergic
+  statement: In a Ward clustering of all 147 hilar neurons, 6 of the 7 cluster 1 cells fall in
+    the branch of glutamatergic neurons, while all cluster 2 and 3 cells fall in the other branch.
+  source: Results, Properties of hilar GABAergic interneuron clusters, paragraph 1; S6 Fig
+  quote: We found that most of the cells in cluster 1 (6 out of 7) segregated with glutamatergic
+    neurons, confirming that they likely correspond to mossy cells expressing small amounts of GAD
+    enzymes.
+  expected:
+  - quantity: cluster 1 cells in the glutamatergic branch
+    value: 6
+    tolerance: 0
+    unit: cells
+  depends_on:
+  - fig3a-cluster1-mossy-like
+  criterion: As Script3. The 147 cells z-scored on the 24 parameters, Ward linkage, cut into 2
+    branches. The glutamatergic branch is the one where most cells lack GAD (S6B). Reproduced when
+    6 of the 7 cluster 1 cells and none of the cluster 2 or 3 cells fall in it.
+- id: fig3a-cluster2-som-npy
+  statement: Hilar cluster 2 has 14 cells, all expressing NPY and SOM, with high input resistance
+    (480.6 +- 52.3 MOhm), time constant (90.730 +- 8.124 ms) and capacitance (200.0 +- 14.3 pF),
+    delayed firing at rheobase (534.0 +- 37.4 ms) and a larger adaptation amplitude than cluster
+    3 (35.6 +- 9.3 Hz).
+  source: Results, Properties of hilar GABAergic interneuron clusters, paragraph 2; Fig 3A, S5 Fig
+  quote: "Cluster 2 neurons included 14 neurons expressing NPY (100%) and SOM (100%, Fig 3A ). These
+    neurons tended to display high input resistance (Rm: 480.6 +- 52.3 MOhms), membrane time
+    constant (tic: 90.730 +- 8.124 ms) and membrane capacitance (Cm: 200.0 +- 14.3 pF). They also
+    often exhibited delayed firing at rheobase (1 st spike delay: 534.0 +- 37.4 ms) and a high
+    amplitude of adaptation at saturation (Asat: 35.6 +- 9.3 Hz, >Cluster 3 (p = 0.040))."
+  statistics:
+  - about: Asat, cluster 2 against cluster 3
+    test: Mann-Whitney U-test
+    p: 0.04
+    n: 14 and 30 cells
+  expected:
+  - quantity: cluster 2 cells
+    value: 14
+    tolerance: 1.4
+    unit: cells
+  - quantity: NPY detection
+    value: 100
+    tolerance: 10
+    unit: percent
+  - quantity: SOM detection
+    value: 100
+    tolerance: 10
+    unit: percent
+  - quantity: Rm mean
+    value: 480.6
+    tolerance: 52.3
+    unit: MOhm
+  - quantity: tau m mean
+    value: 90.73
+    tolerance: 8.124
+    unit: ms
+  - quantity: Cm mean
+    value: 200.0
+    tolerance: 14.3
+    unit: pF
+  - quantity: first spike delay mean
+    value: 534.0
+    tolerance: 37.4
+    unit: ms
+  - quantity: Asat mean
+    value: 35.6
+    tolerance: 9.3
+    unit: Hz
+  depends_on:
+  - fig2abc-three-clusters
+  criterion: As fig3a-cluster1-mossy-like (means with SEM as tolerance; readings (a) and (b) of
+    the Script2 row indexing). Reproduced when the values
+    are within tolerance and Asat is higher in cluster 2 than cluster 3 by two-sided Mann-Whitney
+    at p < 0.05. The Discussion gives 15 cells for this cluster; 14 is used, as 7 + 14 + 30 = 51.
+- id: fig3a-cluster3-heterogeneous
+  statement: Hilar cluster 3 has 30 cells expressing various markers at low detection rates, most
+    often CCK (53.3%), NPY (33.3%), PV (30.0%) and NOS1 (30.0%).
+  source: Results, Properties of hilar GABAergic interneuron clusters, paragraph 3; Fig 3A
+  quote: Finally, cluster 3 neurons consisted of 30 neurons expressing various classical markers of
+    interneuron, at low single-cell detection rates ( Fig 3A ) ... The most widely expressed
+    markers in cluster 3 were CCK (53.3%), NPY (33.3%), PV (30.0%) and NOS1 (30.0%).
+  expected:
+  - quantity: cluster 3 cells
+    value: 30
+    tolerance: 3
+    unit: cells
+  - quantity: CCK detection
+    value: 53.3
+    tolerance: 5.33
+    unit: percent
+  - quantity: NPY detection
+    value: 33.3
+    tolerance: 3.33
+    unit: percent
+  - quantity: PV detection
+    value: 30.0
+    tolerance: 3.0
+    unit: percent
+  - quantity: NOS1 detection
+    value: 30.0
+    tolerance: 3.0
+    unit: percent
+  depends_on:
+  - fig2abc-three-clusters
+- id: s1table-no-marker-association
+  statement: No pair of classical interneuron markers is co-expressed above chance in hilar
+    cluster 3.
+  source: Results, Properties of hilar GABAergic interneuron clusters, paragraph 3; S1 Table
+  quote: No marker pair was co-expressed above chance level ( S1 Table ).
+  depends_on:
+  - fig3a-cluster3-heterogeneous
+  criterion: A claim of absence, judged on the paper's test as the code runs it (AssociationTest,
+    called in Script1). For each pair (A, B) within cluster 3, the detection rate of B in cells
+    with A against cells without A, by a two-sided two-proportion z-test with pooled variance, p
+    = 2(1 - Phi(|z|)), uncorrected, alpha 0.05, both directions. Reproduced when no pair among
+    NOS1, PV, CR, NPY, SOM and CCK has p < 0.05; not reproduced when any does. S1 Table lists one
+    p-value per directed pair, VGluT1 included; its only value below 0.05 is VGluT1 with CR
+    (0.0098), VGluT1 not being a classical interneuron marker, so the claim is read as covering
+    the six classical markers. The full table is compared with S1 Table.
+- id: fig3e-correlational-structure
+  statement: A permutation test on the variance of principal component eigenvalues finds no
+    correlational structure in marker expression in clusters 1 and 3, and a significant one in
+    cluster 2.
+  source: Results, Properties of hilar GABAergic interneuron clusters, paragraph 4; Fig 3E
+  quote: Markers association is not significantly different from H0 in cluster 1 and 3 ... When
+    performing this procedure on classical interneurons markers in cluster 3, we found that the
+    variance of PC eigenvalue was not different from H0 ( Fig 3E2 ) ... However, a strong
+    correlational exists between markers in cluster 2 as demonstrated by the corresponding
+    significant higher distribution of the PC eigen value variance.
+  depends_on:
+  - fig2abc-three-clusters
+  criterion: As Script4 and PCAPermTest. Within each cluster, the GAD-population z-scores are
+    z-scored again (constant columns become zeros); the statistic is the variance of the PCA
+    percent explained; the null is 10000 permutations (open detail N) of each column
+    independently; p is the fraction of permuted values above the observed, significant at p <
+    0.05. The parameter set is open. Readings (a) the 8 molecular parameters (the code's 'Mol'
+    set; Methods "the values of each molecular marker"); (b) the six classical markers NOS1, PV,
+    CR, NPY, SOM and CCK ("classical interneurons markers"); (c) all 24 parameters (the set of the
+    code's worked example). Clusters 1 and 3 are claims of absence and are judged on reading (a)
+    alone; reproduced when neither has p < 0.05 and cluster 2 has p < 0.05; the other readings are
+    shown as variants.
+- id: cortex-sample-268
+  statement: The cortical comparison sample has 300 barrel cortex interneurons, of which 268
+    remain after removing VIP-expressing cells.
+  source: Results, Hilar and cortical GABAergic interneurons do not belong to the same neuronal
+    classes, paragraph 2
+  quote: we compared our sample of hilar GABAergic neurons to a sample of 300 cortical interneurons
+    from the barrel region of the mouse primary somatosensory cortex ... VIP-expressing neurons
+    were excluded from this cortical sample, resulting in a set of 268 cells.
+  expected:
+  - quantity: cortical interneurons after VIP exclusion
+    value: 268
+    tolerance: 0
+    unit: cells
+  criterion: Rows of the cortical matrix with VIP (column 23) not equal to 1, as Script5. Tolerance
+    0, a count of rows meeting a stated criterion.
+- id: fig4ab-cortex-four-clusters
+  statement: Clustering the 268 cortical interneurons gives four clusters, SOM and CR adapting
+    cells (18), SOM and NPY adapting cells (68), NPY cells with delayed firing (69, putative
+    neurogliaform) and fast-spiking PV cells (113).
+  source: Results, Hilar and cortical GABAergic interneurons do not belong to the same neuronal
+    classes, paragraph 3; Fig 4A and 4B, S7 Fig
+  quote: "This identified four clusters of cortical neurons ( Fig 4A ). Cortical cluster 1 and 2
+    stemmed from the same branch in the dendrogram and consisted of adapting neurons (msat:
+    Cluster 1: -21.7 +- 3.3 Hz/s; Cluster 2: -26.74 +- 2.06 Hz/s) expressing SOM (66.7% and 85.3%
+    respectively). In cluster 1 (18 neurons) SOM expression was associated with CR (100%), while
+    it was associated with NPY in cluster 2 (85.3%; 68 neurons). Cluster 3 comprised 69 neurons
+    expressing NPY (82.6%) ... These neurons showed a marked adaptation (msat: -24.55 +- 1.48
+    Hz/s) and delayed firing at rheobase (1 st spike delay: 283.8 +- 25.6 s) ... Finally, cluster
+    4 included 113 neurons expressing PV (93.8%) and having short action potentials (D1: 0.52 +-
+    0.01 ms) and high firing rates at saturation (CSat: 190.8 +- 4.1 Hz; S7 Fig )"
+  expected:
+  - quantity: cluster 1 cells
+    value: 18
+    tolerance: 1.8
+    unit: cells
+  - quantity: cluster 1 SOM detection
+    value: 66.7
+    tolerance: 6.67
+    unit: percent
+  - quantity: cluster 1 CR detection
+    value: 100
+    tolerance: 10
+    unit: percent
+  - quantity: cluster 1 msat
+    value: -21.7
+    tolerance: 3.3
+    unit: Hz/s
+  - quantity: cluster 2 cells
+    value: 68
+    tolerance: 6.8
+    unit: cells
+  - quantity: cluster 2 SOM detection
+    value: 85.3
+    tolerance: 8.53
+    unit: percent
+  - quantity: cluster 2 NPY detection
+    value: 85.3
+    tolerance: 8.53
+    unit: percent
+  - quantity: cluster 2 msat
+    value: -26.74
+    tolerance: 2.06
+    unit: Hz/s
+  - quantity: cluster 3 cells
+    value: 69
+    tolerance: 6.9
+    unit: cells
+  - quantity: cluster 3 NPY detection
+    value: 82.6
+    tolerance: 8.26
+    unit: percent
+  - quantity: cluster 3 msat
+    value: -24.55
+    tolerance: 1.48
+    unit: Hz/s
+  - quantity: cluster 3 first spike delay
+    value: 283.8
+    tolerance: 25.6
+    unit: ms
+  - quantity: cluster 4 cells
+    value: 113
+    tolerance: 11.3
+    unit: cells
+  - quantity: cluster 4 PV detection
+    value: 93.8
+    tolerance: 9.38
+    unit: percent
+  - quantity: cluster 4 D1
+    value: 0.52
+    tolerance: 0.01
+    unit: ms
+  - quantity: cluster 4 Csat
+    value: 190.8
+    tolerance: 4.1
+    unit: Hz
+  depends_on:
+  - cortex-sample-268
+  criterion: As Script5. The 268 cells z-scored on the 24 parameters, Ward linkage, k-means
+    started at the Ward centroids (open detail K). The Results say the clustering approach
+    described previously was repeated, which picks the cluster count by Thorndike's method
+    (ClusterDist, k from 2 to 10); Script5 computes that curve but fixes 4. The cluster count is
+    judged on the Thorndike count (Methods); the values are computed at 4 clusters (code). The code does not sort cortical clusters by
+    size, so clusters are matched to the paper's numbering by their marker profile (CR and SOM;
+    SOM and NPY; NPY; PV). Means with SEM as tolerance. The first spike delay is printed in s,
+    read as ms (the hilar delays are in ms and 283.8 s exceeds the 800 ms pulse). Reproduced when
+    the Thorndike count is 4 and all values are within tolerance; partially reproduced when the
+    four clusters with their marker profiles are found at 4 clusters but the Thorndike count
+    differs or some values fall outside.
+- id: figs8-rmp-csat-bias
+  statement: For every marker-defined set (GAD, PV, SOM, NPY), hilar and cortical neurons differ
+    very significantly in RMP and in firing rate at saturation (Csat), taken as a sample-wise bias.
+  source: Results, Hilar and cortical GABAergic interneurons do not belong to the same neuronal
+    classes, paragraph 5; S8 Fig
+  quote: We found that for all sets, there was a very significant difference in resting membrane
+    potential (RMP) and firing rate at saturation (Csat).
+  depends_on:
+  - cortex-sample-268
+  criterion: As Script6 ('All' parameter group). For each set, cortical and hilar cells with GAD
+    and the marker, each parameter compared by two-sided rank-sum test. "Very significant" has no
+    threshold in the paper. Readings (a) RMP and Csat p < 0.05 in all four sets; (b) p < 0.001 in
+    all four sets; (c) RMP and Csat are the two smallest p-values of each set (they are shown
+    first and in red in S8). Reproduced under reading (a) with the p-values and ranks reported;
+    readings (b) and (c) are shown.
+- id: figs8-twelve-differences
+  statement: Excluding RMP and Csat, 12 parameters differ significantly between hilar and cortical
+    GABAergic neurons.
+  source: Results, Hilar and cortical GABAergic interneurons do not belong to the same neuronal
+    classes, paragraph 6; S8 Fig
+  quote: Parameter wise comparisons revealed 12 significant differences between hilar and cortical
+    GABAergic neurons (Excluding RMP and Csat, S8 Fig ).
+  expected:
+  - quantity: parameters differing at p < 0.05
+    value: 12
+    tolerance: 1.2
+    unit: parameters
+  depends_on:
+  - cortex-sample-268
+  criterion: As Script6, GAD set. The 21 parameters left after removing GAD, RMP and Csat, each
+    compared by two-sided rank-sum test, uncorrected; a difference is p < 0.05 (the code's count in
+    the S8 panel title). Reproduced when the count is 11 to 13.
+- id: fig4c-projection
+  statement: Projected on the first two principal components of the cortical sample, cortical
+    clusters 1 and 2 and hilar cluster 2 (SOM) occupy a similar region, while hilar cluster 3
+    spans the territories of cortical clusters 2, 3 and 4 and its marker expression is not tied
+    to subregions.
+  source: Results, Hilar and cortical GABAergic interneurons do not belong to the same neuronal
+    classes, paragraph 6; Fig 4C
+  quote: Cortical clusters 1 (SOM-CR) and 2 (SOM-NPY) and hilar cluster 2 (SOM-NPY) occupied a
+    similar region of the parameter space, confirming their potential homology. By contrast, hilar
+    cluster 3 seemed to span across the territories occupied by cortical cluster 2 (SOM-NPY), 3
+    (NPY) and 4 (PV). Interestingly however, marker expression in hilar cluster 3 did not seem
+    associated with specific subregions ( Fig 4C , bottom-right).
+  depends_on:
+  - fig4ab-cortex-four-clusters
+  - fig3a-cluster3-heterogeneous
+  criterion: Projection as Script6 for the GAD set, whose figure has the layout of Fig 4C
+    (clusters and marker pies, cortex and hilus) (PCAAngleTest scores; both samples z-scored to
+    the cortical mean and SD, GAD column removed, cortical PCA, hilar cells projected on the
+    cortical coefficients), parameter set by open detail P, as Fig 4C is reported after RMP and
+    Csat were excluded. Script5's projection on all 24 parameters (NaN set to 0) is shown as a
+    variant. The paper judges by eye; the measure is fixed here. Each hilar cell is assigned the
+    cortical cluster whose PC1-PC2 centroid is nearest. Reproduced when most hilar cluster 2
+    cells are assigned to cortical cluster 1 or 2, hilar cluster 3 cells are assigned to each of
+    cortical clusters 2, 3 and 4 (at least 10% of them to each), and within hilar cluster 3 no
+    marker among PV, NOS1, NPY and SOM (the markers Script6 draws in the pies) separates cells in
+    PC1 or PC2 (two-sided rank-sum of cells with against without the marker, uncorrected, p >=
+    0.05; markers overlap within cells, so one test per marker). CCK is shown as a variant.
+- id: fig4d-pc1-misaligned
+  statement: The first principal components of hilar and cortical GABAergic neurons are close to
+    orthogonal, a cosine far lower than expected for 51 neurons drawn from the cortical population
+    (p < 0.001).
+  source: Results, Hilar and cortical GABAergic interneurons diversify along distinct axes,
+    paragraph 1; Fig 4D
+  quote: We found that the cosine angle between the first PCs of hilar and cortical neurons was
+    close to zero, indicating near orthogonality. This value was very significantly different from
+    the expected cosine value under H0 ( Fig 4D2 ).
+  statistics:
+  - test: resampling test (51 cortical neurons resampled)
+    p: 0.001
+    p_relation: "<"
+    n: 268 cortical and 51 hilar GABAergic neurons
+  depends_on:
+  - cortex-sample-268
+  - hilus-51-gabaergic
+  criterion: As Script6 and PCAAngleTest, GAD set, GAD column removed, parameter set by open detail
+    P. Both samples z-scored to the cortical mean and SD; reference is PC1 of the cortical cells
+    with GAD = 1 (Script6 selects on GAD in both samples; the paper's n is 268); the statistic is the absolute dot product of the reference with PC1 of the hilar cells;
+    the null is 10000 (open detail N) draws of 51 cortical cells without replacement, statistic
+    the absolute dot product of the reference with the draw's PC1; p is the fraction of null
+    values below the observed; seed 1949. Reproduced when p < 0.001 under reading P(a); the
+    cosine is reported. "Close to zero" has no threshold in the paper; it is read as a cosine
+    below 0.5 (an angle above 60 degrees), and the claim is partially reproduced when p < 0.001
+    but the cosine is 0.5 or more. Reading P(b) is shown.
+- id: pc1-variance-explained
+  statement: The first principal components explain 23.8% of the variance of hilar and 22.1% of
+    cortical interneurons.
+  source: Results, CCK, NOS1 and PV label different interneurons, paragraph 1
+  quote: Here, the first PCs accounted for 23.8% and 22.1% of the variance hilar and cortical
+    interneurons respectively.
+  expected:
+  - quantity: PC1 variance explained, hilar
+    value: 23.8
+    tolerance: 2.38
+    unit: percent
+  - quantity: PC1 variance explained, cortical
+    value: 22.1
+    tolerance: 2.21
+    unit: percent
+  depends_on:
+  - fig4d-pc1-misaligned
+  criterion: From PCAAngleTest on the GAD set, where the hilar data are scaled by the cortical
+    SD before PCA. Readings P(a) and P(b) for the parameter set, and for the hilar scaling (i)
+    cortical mean and SD (code) and (ii) the hilar sample's own z-scores. Reproduced when both
+    values fall within tolerance under one combination.
+- id: fig5-mahalanobis
+  statement: For every marker (GAD, NOS1, PV, NPY, SOM, CCK) the Mahalanobis distance between the
+    centroids of hilar and cortical neurons exceeds the null distribution (p < 0.001); it is
+    smallest for NPY (2.57) and SOM (3.05) and largest for CCK (4.77), NOS1 (4.00) and PV (3.90).
+  source: Results, CCK, NOS1 and PV label different interneurons, paragraph 2; Fig 5A
+  quote: For all markers, we found that Mahalanobis distances were greater than expected under the
+    null hypothesis ( Fig 5A2 ). Distances were smaller for NPY and SOM (2.57 and 3.05
+    respectively). By contrast, distances were the greatest for CCK (4.77), NOS1 (4.00) and PV
+    (3.90, Fig 5A2 ).
+  statistics:
+  - test: resampling test of centroid Mahalanobis distance
+    p: 0.001
+    p_relation: "<"
+    n: cortical and hilar neurons expressing each marker
+  expected:
+  - quantity: NPY distance
+    value: 2.57
+    tolerance: 0.257
+  - quantity: SOM distance
+    value: 3.05
+    tolerance: 0.305
+  - quantity: CCK distance
+    value: 4.77
+    tolerance: 0.477
+  - quantity: NOS1 distance
+    value: 4.00
+    tolerance: 0.4
+  - quantity: PV distance
+    value: 3.90
+    tolerance: 0.39
+  depends_on:
+  - cortex-sample-268
+  - hilus-51-gabaergic
+  criterion: As Script6 and CentroidMahalDistTest. For each marker, cortical and hilar cells with
+    GAD and the marker; the GAD and marker columns removed; parameter set by open detail P. Both
+    samples z-scored to the cortical subset's mean and SD; the distance is the Mahalanobis distance
+    of the hilar centroid from the cortical subset centroid, with the cortical subset's
+    covariance (nancov); the null is 10000 (open detail N) draws, without replacement, of as many
+    cortical cells as there are hilar cells with the marker (the Fig 5 legend, the Methods and the
+    code; the Results say 51 cortical neurons, which is the draw size for GAD only); p is the
+    fraction of null distances above the observed; seed 1949. Reproduced when all six p are below 0.001 and the five
+    distances are within tolerance under one reading of P; partially reproduced when the p-values
+    hold and the order (NPY and SOM below PV, NOS1 and CCK) holds but some values fall outside.
+- id: fig5bc-centroid-axis
+  statement: Projected on the cortical principal components and on the axis joining their
+    centroids, hilar and cortical neurons expressing CCK, NOS1, PV, NPY or SOM show a substantial
+    difference in distribution for every marker.
+  source: Results, CCK, NOS1 and PV label different interneurons, paragraph 2; Fig 5B and 5C
+  quote: As expected, we found a substantial qualitative difference between the distribution of
+    hilar and cortical neurons, for all markers.
+  depends_on:
+  - fig5-mahalanobis
+  criterion: Projection on the centroid-centroid axis as Script6 (CCAxeProjection), parameter set
+    by open detail P. The paper calls the difference qualitative and gives no test; the measure is
+    fixed here. Reproduced when, for each of the five markers, the hilar and cortical projections
+    differ by a two-sided rank-sum test at p < 0.05.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Code checked against the header, from Zenodo 10.5281/zenodo.6723946 (Script1 to Script6 and Utilities). ClusterDist, SortClusterBySize, AssociationTest (pooled two-proportion z-test), PCAPermTest, PCAAngleTest, CentroidMahalDistTest, CCAxeProjection, the scrambling rule of Script1 and the subset mapping of Script2 match the criteria as written. S1 Table was read from the docx worksheet; VGluT1 with CR (0.0098) is its only p below 0.05, as the file says.
+  - figs8-rmp-csat-bias. Removed the statistics entry (p < 0.05). The paper gives no p-value for this finding, only "very significant"; the bound was made up. The test stays in the criterion.
+  - figs8-twelve-differences. Removed the statistics entry (p < 0.05). It is the threshold used to count the 12 parameters, a method, not a result (protocol, statistics); it stays in the criterion.
+  - fig3a-cluster1-mossy-like and fig3a-cluster2-som-npy. Script2 indexes the full 147-row hilar matrix with the 51-cell cluster mask when it computes the electrophysiological means and rank-sum tests, so Matlab uses the first 51 rows of the matrix. Added readings (a) the cluster's GAD cells (main) and (b) the code's indexing (variant), as the paper's values may come from either.
+  - fig4ab-cortex-four-clusters. The criterion cut at 4 clusters as the code fixes, so a different Thorndike count could not fail the claim. The Results say the approach described previously (Thorndike's method) was repeated and identified four clusters; the count is now judged on Thorndike's method (Methods first), with values computed at 4 (code).
+  - fig4c-projection. The criterion cited Script5 with all 24 parameters. Fig 4C's layout (clusters and marker pies, cortex and hilus) is the figure Script6 draws for the GAD set, named Fig4cd, and the Results place it after RMP and Csat were excluded; the criterion now follows Script6 with open detail P, Script5 as a variant. The Kruskal-Wallis test over PV, NOS1, NPY and CCK groups assumed disjoint groups, but markers co-occur in cells; replaced by one rank-sum per marker (with against without), on the markers Script6 draws (PV, NOS1, NPY, SOM), CCK as a variant. Still a measure fixed here, as said.
+  - fig4d-pc1-misaligned. The reference PC1 is from the cortical cells with GAD = 1, as Script6 selects, not from all 268 by assumption.
+  - fig5-mahalanobis. Named the conflict on the null draw size. The legend, Methods and code draw as many cortical cells as hilar cells with the marker; the Results say 51. The criterion follows the legend and code.
+  - fig3e-correlational-structure. The statement includes cluster 1 but the quote did not support it; added the Fig 3E legend sentence that does.
+  - Header, open detail P. Script6 drops loaded columns 1 and 9 as RMP and Csat, but in the Methods and S5 legend order the 9th parameter is msat and Csat is the 10th. Added that which parameter column 9 holds is to be read from the column labels, and that reading (a) drops RMP and Csat by label.
+  - Open. The paper's main conclusion that PV, NOS1 and CCK hilar neurons lack discriminating electrophysiological properties has no claim of its own; it is covered by fig2e-scrambling (PV, NOS1, CCK not significant), fig4c-projection (markers not tied to subregions in cluster 3) and fig5-mahalanobis. The Fig 3D example cells are illustrations and have no claim.
+  - Open. Several criteria fix measures the paper never defines (histo-neun-even-gad-subgranular, the border and distribution parts of the histology claims, fig2d-pca, fig4c-projection, fig5bc-centroid-axis, the cosine bound in fig4d-pc1-misaligned). Each says so, and outcomes on them rest on that choice.
+  - Open. The Discussion gives 15 cells for hilar cluster 2 against 14 in the Results; the file uses 14 (7 + 14 + 30 = 51).

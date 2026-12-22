@@ -23,7 +23,7 @@ registry.
 
 ![Example badge](https://encorescience.org/badge/dandi/000003.svg)
 
-### What the badge counts
+### Counting
 
 The badge shows one number: the findings reproduced from the dataset. A finding counts when all of these are
 true:
@@ -122,7 +122,13 @@ Each entry in `papers` has:
 | `reproduced` | The number of the paper's findings reproduced from this dataset. |
 | `url` | The paper's page in the registry. |
 
-A dataset that no attempt has used has no JSON file, and the address returns 404.
+Every dataset with a page in the registry has this file: a dataset with an attempt, and a dataset whose paper's
+claims have been read but not yet tested. For a dataset with no attempt, `attempts` is empty and the outcome counts
+and `badge` are `null`. Any other address returns 404.
+
+The file also has the dataset's `name`, its `status`, its page (`url`), its `papers`, its `contributors`, and the
+`claims` read from its papers. For a DANDI dataset, the same file without these fields is also at
+`https://encorescience.org/api/dandiset/<id>.json`, the address it had before.
 
 `https://encorescience.org/data/datasets.json` lists every dataset in one file. Each row has a `badge` field
 with the badge's text, or `null`. Use it to find out which datasets have a badge without requesting each one.
@@ -134,7 +140,7 @@ registry.
 
 ![Example paper badge](https://encorescience.org/badge/papers/senzai-2017.svg)
 
-### What the badge counts
+### Counting
 
 The count follows the same rule as a dataset badge, for one paper:
 
@@ -188,6 +194,8 @@ Every paper listed in the registry has this file, tested or not. It allows reque
 | `badge` | The first style, with `text`, `reproduced`, `url`, `svg` and `alt`, or `null`. |
 | `outcome_counts` | The four counts of the styles with all the outcomes, or `null`. |
 | `badges` | The address of each style's image (`reproduced`, `outcomes`, `card`), or `null` for a style the paper does not have. |
+| `claims` | The paper's claims as read from it, in one list for each claims file. |
+| `results` | Each attempt on the paper, current or replaced: its outcome counts, each claim's outcome, and the address of its own JSON file (`api`). |
 | `caution` | A sentence to show next to any outcome. |
 
 Each row of `https://encorescience.org/data/papers.json` has a `badge` field with the badge's text, or `null`.
@@ -200,7 +208,7 @@ dataset.
 
 ![Example author badge](https://encorescience.org/badge/authors/0000-0002-3100-4800.svg)
 
-### What the badge counts
+### Counting
 
 The count follows the same rule as a dataset badge, over all of the person's papers in the registry:
 
@@ -273,6 +281,12 @@ Every person with a page has this file. It allows requests from any origin. Its 
 | `caution` | A sentence to show next to any outcome. |
 
 Each row of `https://encorescience.org/data/authors.json` has a `badge` field with the badge's text, or `null`.
+
+## JSON files
+
+The badges' JSON files are part of a set: each dataset, paper, attempt and person in the registry has a JSON file of
+its own, and one index lists them all. [The registry as JSON](https://encorescience.org/api/) documents the set: the
+address of each file, every field, the values a field can take, a JSON Schema for each file, and worked examples.
 
 ## Updates
 

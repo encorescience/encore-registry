@@ -88,6 +88,12 @@ jobs:
             | python tools/runner/describe.py queue "${{ vars.RUNNER_LANES || 3 }}" "${{ vars.CLAIMS_LANES || 1 }}" \
             > "$RUNNER_TEMP/queue.json" || rm -f "$RUNNER_TEMP/queue.json"
 
+      # The authors of the papers listed since papers/authors.yaml was last committed, from OpenAlex
+      # (tools/authors.py), so that a new paper's page names its authors without waiting for the file to be
+      # refreshed. A failed lookup leaves that paper without authors and does not stop the build.
+      - name: Look up the authors of new papers
+        run: python tools/authors.py || echo "Author lookup failed; building with papers/authors.yaml as committed"
+
       - name: Build the site
         run: |
           # Page views are counted only when the repository variable CF_ANALYTICS_TOKEN is set (tools/build_site.py, beacon).

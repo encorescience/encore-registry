@@ -1,11 +1,11 @@
-# jacobsen-2022 · claims-check · run 43670082869
+# jacobsen-2022 · claims-check · run 49947229662
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-ls paper/; cat claims/jacobsen-2022.yaml; grep -n "Reader" -A60 docs/protocol.md | sed -n '1,120p'
+cd  ls paper/ | grep -i jacob; python tools/claims_check.py claims/jacobsen-2022.yaml paper/jacobsen-2022.txt; cat claims/jacobsen-2022.yaml; grep -n -A60 "Reader" docs/protocol.md | head -150
 ```
 
 Result: not kept, because it reads the paper's text.
@@ -13,44 +13,18 @@ Result: not kept, because it reads the paper's text.
 **Agent calls Bash**
 
 ```bash
-cat claims/jacobsen-2022.yaml
+cd  ls paper/;
 ```
 
-```
-<persisted-output>
-Output too large (35.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/e2020af4-be4c-4f1b-b72d-fa5e6e5655d5/tool-results/bamqbu8e2.txt
-
-Preview (first 2KB):
-# Claims for Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser & Moser (2022), "All-viral
-# tracing of monosynaptic inputs to single birthdate-defined neurons in the intact brain",
-# Cell Reports Methods 2, 100221, tested on DANDI:000230.
-#
-# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
-# 2026-11-15, protocol pilot-14 as stated in docs/protocol.md.
-#
-# Text read: the version of record (PDF supplied by a person, paper and supplement), as
-# paper/10.1016-j.crmeth.2022.100221.txt: main text, figure legends, STAR Methods, and the
-# supplement's Tables S1 and S2. The supplement's Figures S1 to S4 and their legends are images
-# in the PDF and do not appear in the text; they were read from PDF pages 23 to 26. Values read
-# from figures (pie charts of Figures 3 and 4, latency, fidelity and firing rates printed in
-# Figures 5C, S3 and S4) were read from the PDF and are marked as such. The quote checker cannot
-# find the p-values 0.0036 and 0.0317 (Figure S2A legend) because that legend is not in the
-# text; both were confirmed by reading PDF page 24.
-#
-[... 13 more lines not kept]
-```
+Result: not kept, because it reads the paper's text.
 
 **Agent calls Bash**
 
 ```bash
-grep -n "Reader" docs/protocol.md | head;
+cd  python tools/claims_check.py claims/jacobsen-2022.yaml paper/10.1016-j.crmeth.2022.100221.txt; wc -l claims/jacobsen-2022.yaml paper/*.txt
 ```
 
-```
-15:  it against the paper. Readers never see the dataset's data.
-28:Reader runs are made with the [Paper run](../.github/workflows/papers.yml)
-43:## Reader
-```
+Result: not kept, because it reads the paper's text.
 
 **Agent calls Read**
 
@@ -63,178 +37,193 @@ grep -n "Reader" docs/protocol.md | head;
 ```
 1	# Claims for Jacobsen, Nair, Obenhaus, Donato, Slettmoen, Moser & Moser (2022), "All-viral
 2	# tracing of monosynaptic inputs to single birthdate-defined neurons in the intact brain",
-3	# Cell Reports Methods 2, 100221, tested on DANDI:000230.
+3	# Cell Reports Methods 2, 100221, tested on DANDI:000230 and EBRAINS:PH62-JRD.
 4	#
 5	# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
-6	# 2026-11-15, protocol pilot-14 as stated in docs/protocol.md.
-7	#
-8	# Text read: the version of record (PDF supplied by a person, paper and supplement), as
-9	# paper/10.1016-j.crmeth.2022.100221.txt: main text, figure legends, STAR Methods, and the
-10	# supplement's Tables S1 and S2. The supplement's Figures S1 to S4 and their legends are images
-11	# in the PDF and do not appear in the text; they were read from PDF pages 23 to 26. Values read
-12	# from figures (pie charts of Figures 3 and 4, latency, fidelity and firing rates printed in
-13	# Figures 5C, S3 and S4) were read from the PDF and are marked as such. The quote checker cannot
-14	# find the p-values 0.0036 and 0.0317 (Figure S2A legend) because that legend is not in the
-15	# text; both were confirmed by reading PDF page 24.
-16	#
-17	# Code: the paper reports no original code ("This paper does not report original code"). The
-18	# STAR Methods say the electrophysiology was analysed "with custom Python code ... as reported
-19	# in Rowland et al. (2018)" (eLife 7, doi:10.7554/eLife.36664), and that head direction score and
-20	# mean vector length were calculated as described there. No repository is linked, so none was
-[... 651 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "docs/protocol.md",
- "offset": 1,
- "limit": 200
-}
-```
-
-```
-1	# Protocol for an attempt
-2	
-3	Version: `pilot-14`. Record this version in the attempt's provenance.
-4	
-5	This is what agents, or people, do to attempt a target and deposit the
-6	result. A target is a dataset in a public archive and a paper it names. How
-7	each archive's datasets are named, versioned and read is in
-8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-9	([pilot notes](pilot-notes.md)); the reasons for the rules are there.
-10	
-11	An attempt has three roles, each a separate run with a separate context:
-12	
-13	- The **reader** reads the paper and writes the claims file: every finding,
-14	  and how each is to be tested, taken from the paper. A second reader checks
-15	  it against the paper. Readers never see the dataset's data.
-16	- The **author** tests the claims on the dataset. It reads the paper to
-17	  understand the claims, but the claims file binds it: it cannot change a
-18	  claim's statement, expected values or criterion. A method detail the file
-19	  lacks it takes from the paper, citing the passage, and it asks a reader
-20	  only when it believes the file misreads the paper.
-[... 180 more lines not kept]
+6	# 2026-12-17, protocol as stated in docs/protocol.md. Brought up to that protocol from the file
+7	# of 2026-11-15 (pilot-14), keeping its claim ids.
+8	#
+9	# Text read: the version of record, as paper/10.1016-j.crmeth.2022.100221.txt, flattened from
+10	# the open access JATS of PMC9142754 (Europe PMC): main text, figure legends and STAR Methods,
+11	# followed by the text extracted from the supplement (Document S1, mmc1, with Tables S1 and S2)
+12	# and from Document S2 (mmc2, the article plus supplement as typeset). The supplement's Figures
+13	# S1 to S4 and their legends are images in mmc1 (pages 2 to 5) and do not appear in the text.
+14	# PDF pages could not be rendered in this run, so the values from those legends and panels
+15	# (Figure S2A statistics, values printed in Figures S3B and S4) and from the main figures (pie
+16	# charts of Figures 3 and 4, values printed in Figure 5C) are carried over from the reading of the
+17	# PDF recorded in the check of 2026-11-15, and are marked as read from figures. The quote checker
+18	# cannot find the p-values 0.0036 and 0.0317 (Figure S2A legend) for that reason.
+19	#
+20	# Code: the paper reports no original code ("This paper does not report original code"). The
+[... 805 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python tools/claims_check.py claims/jacobsen-2022.yaml paper/10.1016-j.crmeth.2022.100221.txt; wc -l paper/*.txt
+cd  grep -n -B2 -A80 "Reader" docs/protocol.md | head -200
 ```
 
-Result: not kept, because it reads the paper's text.
-
-**Agent**
-
-Now the paper text.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "paper/10.1016-j.crmeth.2022.100221.txt",
- "limit": 700
-}
 ```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "paper/10.1016-j.crmeth.2022.100221.txt",
- "offset": 700,
- "limit": 1190
-}
+13-- The **reader** reads the paper and writes the claims file: every finding,
+14-  and how each is to be tested, taken from the paper. A second reader checks
+15:  it against the paper. Readers never see the dataset's data.
+16-- The **author** tests the claims on the dataset. It reads the paper to
+17-  understand the claims, but the claims file binds it: it cannot change a
+18-  claim's statement, expected values or criterion. A method detail the file
+19-  lacks it takes from the paper, citing the passage, and it asks a reader
+20-  only when it believes the file misreads the paper.
+21-- The **verifier** checks the author's work and must not be the author.
+22-
+23-So every claim, the values it must match and how it is judged are fixed from
+24-the paper before anyone analyses the data, and every method the analysis uses
+25-comes from the paper. Where the paper leaves a method open, the choice made is
+26-stated as an assumption, and the outcome is marked as resting on it.
+27-
+28:Reader runs are made with the [Paper run](../.github/workflows/papers.yml)
+29-workflow (roles `claims`, `claims-check` and `answer`), the only runs that
+30-write the claims file. The other runs are made with the
+31-[Agent run](../.github/workflows/attempt.yml) workflow, one role at a time:
+32-`author`, `author-answers` when a reader answered a question on the claims
+[... 91 more lines not kept]
 ```
-
-Result: not kept, because it reads the paper's text.
 
 **Agent calls Bash**
 
 ```bash
-grep -n "===\|STAR\|Conclusive\|QUANTIFICATION\|Analysis of\|latency\|fidelity\|Spearman\|Wilcoxon\|Table S\|Suite2p\|Hanning" paper/10.1016-j.crmeth.2022.100221.txt | sed -n '1,200p'
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "paper/10.1016-j.crmeth.2022.100221.txt",
- "offset": 700,
- "limit": 50
-}
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "paper/10.1016-j.crmeth.2022.100221.txt",
- "offset": 1141,
- "limit": 250
-}
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "paper/10.1016-j.crmeth.2022.100221.txt",
- "offset": 1388,
- "limit": 500
-}
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && python -c "
-import fitz
-d=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
-print(len(d))
-for i in [4,5,6,8,22,23,24,25]:
-    d[i].get_pixmap(dpi=150).save(f'p{i+1}.png')
-" && ls $TMPDIR
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && (which pdftoppm; python -c "import pymupdf" 2>&1; pip list 2>/dev/null | grep -i -E "pdf|mupdf")
+cd  sed -n 123,220p docs/protocol.md
 ```
 
 ```
-Exit code 1
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import pymupdf
-ModuleNotFoundError: No module named 'pymupdf'
+Methods, the figure legends, the supplement, or the code the paper
+     links, and the criterion says which. Search all of them before
+     treating a detail as open.
+   - A detail none of them fixes is recorded as a deviation that says so.
+     If it cannot change the outcome (a plotting bin, a random seed), use a
+     standard choice and say that it is one. If it could change the outcome
+     (how folds are formed, what a measure is compared with, how a penalty
+     is chosen), the criterion names the readings the paper's text allows,
+     before the analysis, and the notebook runs each of them. The outcome is
+     the one they all give; when they give different outcomes, the author
+     adopts the reading the paper best supports, as an assumption, or blocks
+     the claim as `methods_underspecified` when no choice is defensible
+     (author, step 1.6), with every result shown. An outcome that rests on a
+     choice the paper does not make is marked as resting on an assumption.
+   - For a claim of absence ("no difference", "did not change"), the
+     criterion names the test and threshold the paper used. The claim is
+     reproduced when that test does not find the effect and not reproduced
+     when it does; give the size of the effect either way. The rule for
+     several readings does not apply: absence is judged on the paper's test
+     alone, as written, even when the test mixes in a condition that does
+[... 78 more lines not kept]
 ```
 
 **Agent**
 
-The checker ran: all quotes match, with two p-values (Figure S2A legend) not in the text. I need to read the figures in the PDF to verify figure-read values; trying the Read tool on the PDF.
+The checker reports 2 problems (the Figure S2A p-values, not in the text). Now reading the paper.
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n -i "supplement\|Document S\|Table S1\|STAR\|^Figure\|Discussion\|Results" paper/10.1016-j.crmeth.2022.100221.txt | head -80
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "paper/10.1016-j.crmeth.2022.100221.txt",
+ "limit": 110
+}
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  awk 'NR>=110 && NR<=200 && length($0)>0' paper/10.1016-j.crmeth.2022.100221.txt | cut -c1-6000
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "^## \|^### " paper/10.1016-j.crmeth.2022.100221.txt | sed -n 1,200p
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  awk 'NR>=339 && NR<=460 && length($0)>0' paper/10.1016-j.crmeth.2022.100221.txt
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/fad33c21-b558-4794-9db9-6c2c4f50e1e6/tool-results/b7fd0qib9.txt"
+}
+```
+
+```
+1	## Resource availability
+2	## Lead contact
+3	Further information and requests for resources and reagents should be directed to and will be fulfilled by the lead contact, Edvard I Moser ( [removed: an e-mail address] ).
+4	## Materials availability
+5	The helper and rabies viruses used in this paper are available from the Viral Vector Core at the Kavli Institute for Systems Neuroscience, Norwegian University of Science and Technology (NTNU) in Trondheim, Norway.
+6	## Experimental model and subject details
+7	Experiments were performed in accordance with the Norwegian Animal Welfare Act and the European Convention for the Protection of Vertebrate Animals used for Experimental and Other Scientific Purposes (permit numbers 6021, 7163 and 18013). C57BL/6JBomTac (Cat#B6JBOM; RRID: IMSR_TAC:b6jbom, Taconic) mice were housed in temperature- and humidity-controlled cages with sex-matched siblings when possible with food and water provided ad libitum . A reversed 12h light/12h darkness schedule was maintained throughout. Both sexes were used, which did not seem to influence the results ( Tables S1 and S2 ), at embryonic and/or adult developmental stages.
+8	## Method details
+9	## Helper virus (AAV-hS-FLEX-TVA-HA-N2cG)
+10	A single Cre dependent rabies helper AAV that expresses the avian TVA receptor, 2xHA and rabies CVS-N2cG, under the human synapsin promoter, was designed and synthesized for the monosynaptic tracing experiments. The helper virus was packaged in AAV serotype 2/1 (having a mosaic of capsid 1 and 2). The construct pAAV-hS-FLEX-splitTVA-2A-2xHA-2A-CVS-N2cG was created by replacing EGFP-B19G genes in pAAV-hSyn-FLEX-splitTVA-EGFP-B19G (Cat#52473, Addgene) with a 2xHA-CVS-N2cG sequence. The positive clones were confirmed by restriction digestion analyses and sequencing. Endotoxin free plasmid maxipreps (Cat#12663, Qiagen) were made for AAV preparations. The day before transfection, 7 x 10 6 AAV-293 cells (Cat#CVCL_6871, Agilent, USA) were seeded in Dulbecco’s Modified Eagle M
+[... 52 more lines not kept]
+```
+
+**Agent**
+
+Read the main text and STAR Methods. Now the supplement tables.
+
+**Agent calls Bash**
+
+```bash
+cd  awk 'NR>=471 && NR<=3105' paper/10.1016-j.crmeth.2022.100221.txt | grep -n -i "Table S\|Figure S\|=====\|----\|Document\|Extracted\|Source" | head -60
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 477,997p paper/10.1016-j.crmeth.2022.100221.txt | paste -sd' ' | fold -w 4000
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "paper/10.1016-j.crmeth.2022.100221.supp-mmc1.pdf",
+ "pages": "2-5"
+}
+```
+
+Result: not kept, because it reads the paper's text.
 
 **Agent calls Read**
 
 ```json
 {
  "file_path": "paper/10.1016-j.crmeth.2022.100221.pdf",
- "pages": "23-26"
+ "pages": "3-9"
 }
 ```
 
@@ -243,104 +232,75 @@ Result: not kept, because it reads the paper's text.
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && python -m venv v >/dev/null && v/bin/pip install -q pymupdf 2>&1 | tail -2; v/bin/python -c "
-import pymupdf as fitz
-d=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
-print(len(d))
-for i in [4,5,6,8,22,23,24,25]:
-    d[i].get_pixmap(dpi=130).save(f'p{i+1}.png')
-"; ls
+cd  python -c "import fitz; print(fitz.__doc__)" 2>&1; mkdir -p $TMPDIR/pg
 ```
 
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/p24.png"
-}
 ```
-
-Result: no output.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/p25.png"
-}
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import fitz; print(fitz.__doc__)
+    ^^^^^^^^^^^
+ModuleNotFoundError: No module named 'fitz'
 ```
-
-Result: no output.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/p26.png"
-}
-```
-
-Result: no output.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && v/bin/python -c "
-import pymupdf as fitz
-d=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
-p=d[8]; r=p.rect
-p.get_pixmap(dpi=220, clip=fitz.Rect(0,r.height*0.45,r.width,r.height)).save('p9c.png')
-p=d[5]; p.get_pixmap(dpi=200, clip=fitz.Rect(r.width*0.4,0,r.width,r.height)).save('p6c.png')
-p=d[6]; p.get_pixmap(dpi=180).save('p7.png')
-"
+cd  which mutool gs convert magick qpdf 2>&1; python -c "import pypdf" 2>&1; python -c "import pdfplumber" 2>&1; ls .venv 2>/dev/null; pip download --help >/dev/null && echo pipok
 ```
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/p9c.png"
-}
+```
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import pypdf
+ModuleNotFoundError: No module named 'pypdf'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import pdfplumber
+ModuleNotFoundError: No module named 'pdfplumber'
+pipok
 ```
 
-Result: not kept, because it reads the paper's text.
+**Agent calls Bash**
 
-Result: no output.
+```bash
+cd $TMPDIR && timeout 120 pip install --target $TMPDIR/pylib pymupdf 2>&1 | tail -2
+```
+
+```
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Shell cwd was reset to
+```
 
 **Agent**
 
-The figure is on the page above the legend; rendering the top half.
+PyMuPDF installed into a temp directory, so I can render the figure pages myself instead of relying on the earlier reading.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && v/bin/python -c "
-import pymupdf as fitz
-d=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
-p=d[8]; r=p.rect
-p.get_pixmap(dpi=200, clip=fitz.Rect(0,0,r.width,r.height*0.5)).save('p9t.png')
-"
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/p9t.png"
-}
+cd  PYTHONPATH=$TMPDIR/pylib python -c "
+import fitz,os
+d=os.environ['TMPDIR']+'/pg'
+doc=fitz.open('paper/10.1016-j.crmeth.2022.100221.supp-mmc1.pdf')
+for i in range(1,5):
+    doc[i].get_pixmap(dpi=200).save(f'{d}/s{i+1}.png')
+doc=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
+print(len(doc))
+for i in range(len(doc)):
+    t=doc[i].get_text()
+    if 'Figure 5' in t[:3000] or 'Figure 3' in t[:3000] or 'Figure 4' in t[:3000]: print(i, t[:80].replace(chr(10),' '))
+"; ls $TMPDIR/pg
 ```
 
 Result: not kept, because it reads the paper's text.
 
-Result: no output.
-
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/p6c.png"
+ "file_path": "/tmp/claude-1001/pg/s3.png"
 }
 ```
 
@@ -348,180 +308,285 @@ Result: no output.
 
 ## Prompt
 
-[Image: original 1006x2175, displayed at 925x2000. Multiply coordinates by 1.09 to map to original image.]
+[Image: original 1501x2168, displayed at 1385x2000. Multiply coordinates by 1.08 to map to original image.]
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/p7.png"
+ "file_path": "/tmp/claude-1001/pg/s2.png"
 }
 ```
 
 Result: no output.
+
+**Message**
+
+[Image: original 1501x2168, displayed at 1385x2000. Multiply coordinates by 1.08 to map to original image.]
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/p23.png"
+ "file_path": "/tmp/claude-1001/pg/s4.png"
 }
 ```
 
 Result: no output.
 
-**Agent calls Edit**
+**Message**
+
+[Image: original 1501x2168, displayed at 1385x2000. Multiply coordinates by 1.08 to map to original image.]
+
+**Agent calls Read**
 
 ```json
 {
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "#   stimulation with a 2- to 4-ms latency\" and the Figure 5C legend says \"robust and reliable\n#   responses\"; no threshold is given. Readings (R-a) latency between 2 and 4 ms and fidelity at\n#   least 11.64%, the lowest fidelity among the cells Figure 5C shows as responsive; (R-b)\n#   latency between 2 and 4 ms and more pulses followed by a spike within 10 ms than pulses\n#   preceded by one in the 10 ms before (one-sided paired test, p < 0.05).",
- "new_string": "#   stimulation with a 2- to 4-ms latency\" and the Figure 5C legend says \"robust and reliable\n#   responses\"; no threshold is given. Reading (R-a) latency between 2 and 4 ms and fidelity at\n#   least 11.64%, the lowest fidelity among the cells Figure 5C shows as responsive. The paper\n#   makes no comparison with spikes before the pulse; such a comparison (pulses followed by a\n#   spike within 10 ms against pulses preceded by one in the 10 ms before) may be shown as a\n#   variant, and does not decide a claim."
+ "file_path": "/tmp/claude-1001/pg/s5.png"
 }
 ```
 
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+Result: no output.
+
+**Message**
+
+[Image: original 1501x2168, displayed at 1385x2000. Multiply coordinates by 1.08 to map to original image.]
+
+**Agent calls Bash**
+
+```bash
+cd  PYTHONPATH=$TMPDIR/pylib python -W ignore -c "
+import fitz,os
+d=os.environ['TMPDIR']+'/pg'
+doc=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
+for i in range(3,8):
+    doc[i].get_pixmap(dpi=150).save(f'{d}/m{i}.png')
+"; ls $TMPDIR/pg
 ```
 
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "  - quantity: fraction of animals with conclusive starter cells\n    value: 48.4\n    tolerance: 4.8\n    unit: percent\n  - quantity: animals with conclusive starter cells\n    value: 15\n    tolerance: 1.5\n    unit: animals\n  criterion: Counted from histology, with the classification of the STAR Methods\n    (Conclusive/inconclusive classification) over the 31 animals of Table S1, after the\n    exclusions the Methods name (two missed injections, one lost section). Reproduced when the\n    count and fraction are within tolerance and no conclusive animal has more than four starter\n    cells.",
- "new_string": "  - quantity: fraction of animals with conclusive starter cells\n    value: 48\n    tolerance: 4.8\n    unit: percent\n  - quantity: animals with conclusive starter cells\n    value: 15\n    tolerance: 1.5\n    unit: animals\n  criterion: Counted from histology, with the classification of the STAR Methods\n    (Conclusive/inconclusive classification) over the 31 animals of Table S1. The denominator is\n    31, so the exclusions the Methods name (two missed injections, one lost section) are taken as\n    already applied to Table S1. The 15 conclusive animals of Table S1 include the four with zero\n    starter cells and no rabies-positive cells (61159, 59943, 60218, 60920), although the Methods\n    call an animal inconclusive when no conclusive cell is found; the count follows Table S1.\n    Reproduced when the count and fraction are within tolerance and no conclusive animal has\n    more than four starter cells."
-}
-```
-
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "    their hippocampus are sparse, read as individually separable cells and not a filled layer,\n    as in the panel.",
- "new_string": "    their hippocampus are sparse, read as individually separable cells and not a filled layer,\n    as in the panel. Labelling along the injection track, which the legend of Figure S1B points\n    out with arrows, is left out."
-}
-```
-
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "  criterion: Latency, fidelity and responsiveness as defined in the opening comment, with both\n    responsiveness readings (R-a, R-b) and both pulse-time readings.",
- "new_string": "  criterion: Latency, fidelity and responsiveness (R-a) as defined in the opening comment, under\n    both pulse-time readings."
-}
-```
-
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "    open-field rate is closest to the printed value is taken, and the match is marked as\n    resting on that choice. Which",
- "new_string": "    open-field rate is closest to the printed value is taken, and the match is marked as\n    resting on that choice; a unit chosen this way is judged on its latency and fidelity only,\n    since its rate was used to choose it. Which"
-}
-```
-
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "    Reproduced when the unit is found in all six sessions, every latency lies within 1.8 to 4.4\n    ms, and at least 15 of the 18 values are within tolerance; partially reproduced when the\n    unit is found and responsive in every session but fewer values match.",
- "new_string": "    Reproduced when the unit is found in all six sessions, every latency lies within 1.8 to 4.4\n    ms, and all 18 values are within tolerance; partially reproduced when the unit is found and\n    responsive (R-a) in every session but some values miss."
-}
-```
-
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "    state. Units found as in fig5c-example-cells. Reproduced when the three units are not\n    responsive under either responsiveness reading and the values are within tolerance.",
- "new_string": "    state. Units found as in fig5c-example-cells. Reproduced when the three units are not\n    responsive (R-a) and the values are within tolerance."
-}
-```
-
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "    that is responsive (either reading) and classed",
- "new_string": "    that is responsive (R-a) and classed"
-}
-```
-
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "    session holding a responsive unit (either reading) is about",
- "new_string": "    session holding a responsive unit (R-a) is about"
-}
-```
-
-```
-The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Grep**
-
-```json
-{
- "pattern": "R-b|either reading|both responsiveness",
- "path": "claims/jacobsen-2022.yaml",
- "output_mode": "content"
-}
-```
-
-```
-No matches found
-```
+Result: not kept, because it reads the paper's text.
 
 **Agent**
 
-Now add the missing population-labelling claim and the check entry.
+Figure S1 to S4 values (S2A statistics, S3B and S4 printed values) are confirmed from the rendered PDF. Checking the main figures now.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/pg/m4.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/pg/m5.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/pg/m6.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/pg/m7.png"
+}
+```
+
+Result: no output.
+
+**Agent**
+
+Figure 5 is on another page; locating it.
+
+**Agent calls Bash**
+
+```bash
+cd  PYTHONPATH=$TMPDIR/pylib python -W ignore -c "
+import fitz,os
+d=os.environ['TMPDIR']+'/pg'
+doc=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
+for i in range(len(doc)):
+    t=doc[i].get_text()
+    if 'Figure 5.' in t or 'Figure 6.' in t or 'Figure 7.' in t: print(i)
+"
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  PYTHONPATH=$TMPDIR/pylib python -W ignore -c "
+import fitz,os
+d=os.environ['TMPDIR']+'/pg'
+doc=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
+p=doc[8]; r=p.rect
+p.get_pixmap(dpi=220, clip=fitz.Rect(0,r.height*0.35,r.width,r.height*0.8)).save(d+'/f5c.png')
+"
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/pg/f5c.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Bash**
+
+```bash
+cd  PYTHONPATH=$TMPDIR/pylib python -W ignore -c "
+import fitz,os
+d=os.environ['TMPDIR']+'/pg'
+doc=fitz.open('paper/10.1016-j.crmeth.2022.100221.pdf')
+p=doc[8]; r=p.rect
+p.get_pixmap(dpi=220, clip=fitz.Rect(0,r.height*0.08,r.width,r.height*0.42)).save(d+'/f5top.png')
+"
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/pg/f5top.png"
+}
+```
+
+Result: no output.
+
+**Agent**
+
+All main-figure values (Figure 2A, pies of Figures 3 and 4, Figure 5C) match the claims. Checking the criteria of Figures 2B and S2B against Table S1's own counts.
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+from scipy.stats import spearmanr, mannwhitneyu
+# (days, starters, hipp, EC) from Table S1, excluding 4 zero-starter animals
+rows="""16 1 8 0
+20 1 2 0
+21 I 2 0
+21 I 4 0
+22 I 3 5
+23 3 12 0
+23 4 38 0
+23 3 11 0
+23 I 30 0
+23 I 1 0
+24 2 101 0
+24 I 33 0
+25 I 32 33
+26 I 7 0
+26 1 36 0
+26 I 116 5
+27 I 72 0
+27 I 50 2
+27 I 7 0
+27 2 668 135
+28 1 35 4
+28 4 74 28
+28 I 54 0
+29 I 8 0
+30 1 27 0
+30 I 74 21
+30 I 97 0"""
+R=[l.split() for l in rows.splitlines()]
+d=[int(r[0]) for r in R]; h=[int(r[2]) for r in R]; e=[int(r[3]) for r in R]
+print(len(R), spearmanr(d,h), spearmanr(d,e))
+for g in ('I','C'):
+    S=[r for r in R if (r[1]=='I')==(g=='I')]
+    print(g,len(S),spearmanr([int(r[0]) for r in S],[int(r[2]) for r in S]),spearmanr([int(r[0]) for r in S],[int(r[3]) for r in S]))
+E
+```
+
+```
+Exit code 1
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'scipy'
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+def rank(x):
+    s=sorted(range(len(x)),key=lambda i:x[i]); r=[0]*len(x); i=0
+    while i<len(s):
+        j=i
+        while j+1<len(s) and x[s[j+1]]==x[s[i]]: j+=1
+        for k in range(i,j+1): r[s[k]]=(i+j)/2+1
+        i=j+1
+    return r
+def sp(a,b):
+    ra,rb=rank(a),rank(b); n=len(a); ma=sum(ra)/n; mb=sum(rb)/n
+    c=sum((x-ma)*(y-mb) for x,y in zip(ra,rb)); 
+    return c/(sum((x-ma)**2 for x in ra)*sum((y-mb)**2 for y in rb))**.5
+rows="""16 1 8 0
+20 1 2 0
+21 I 2 0
+21 I 4 0
+22 I 3 5
+23 3 12 0
+23 4 38 0
+23 3 11 0
+23 I 30 0
+23 I 1 0
+24 2 101 0
+24 I 33 0
+25 I 32 33
+26 I 7 0
+26 1 36 0
+26 I 116 5
+27 I 72 0
+27 I 50 2
+27 I 7 0
+27 2 668 135
+28 1 35 4
+28 4 74 28
+28 I 54 0
+29 I 8 0
+30 1 27 0
+30 I 74 21
+30 I 97 0"""
+R=[l.split() for l in rows.splitlines()]
+f=lambda S,k:[int(r[k]) for r in S]
+print(len(R), sp(f(R,0),f(R,2)), sp(f(R,0),f(R,3)))
+for g in 'IC':
+    S=[r for r in R if (r[1]=='I')==(g=='I')]
+    print(g,len(S),sp(f(S,0),f(S,2)),sp(f(S,0),f(S,3)))
+E
+```
+
+```
+27 0.5830368565388416 0.29046240049773286
+I 16 0.699491254744416 0.07832461659588653
+C 11 0.5747506123396287 0.5614131086130532
+```
 
 **Agent calls Edit**
 
@@ -529,8 +594,98 @@ Now add the missing population-labelling claim and the check entry.
 {
  "replace_all": false,
  "file_path": "claims/jacobsen-2022.yaml",
- "old_string": "- id: fig6b-imaged-input-cells",
- "new_string": "- id: population-targeting-mec-labelling\n  statement: With more Cre virus in utero and more helper virus in the adult, populations of\n    birthdate-matched hippocampal cells (E12, E14) could be targeted, as could a general\n    population when Cre was given with the helper virus in the adult; both approaches led to\n    broad labelling of input cells in the superficial MEC.\n  source: Results, The functional properties of input cells to birthdate-defined cell populations\n    can be determined with optogenetics in vivo, paragraph 2; Figures 5B, 6A, S1A and S3A\n  quote: Both approaches led to broad labeling of these populations’ input cells in the superficial\n    MEC (Figures 5B, 6A, S1A, and S3A)\n  criterion: The paper gives no count. Judged on the histology of mice 58313 (E12, Figure 5B),\n    58253 (E14, Figure 6A), 58695 (E12, Figure S1A) and 70375 (adult Cre, Figure S3A), Table S2.\n    Reproduced when rabies-labelled cells are found in layers 2 and 3 of the MEC of each, many\n    and spread across the layer as in the panels, judged by eye.\n- id: fig6b-imaged-input-cells"
+ "old_string": "  criterion: The paper reports no test for this panel. Counts of rabies-positive cells in the\n    ipsilateral MEC against days with rabies over the 27 animals of fig2b-rabies-cells-increase-\n    with-time. Readings (a) Spearman's rank correlation positive with p < 0.05, the test the\n    paper uses for the parallel panels Figures 2B and S2A; (b) no animal below 22 days has MEC\n    cells, as the panel shows. Reproduced when a reading holds. Table S1 gives entorhinal cortex",
+ "new_string": "  criterion: The paper reports no test for this panel. Counts of rabies-positive cells in the\n    ipsilateral MEC against days with rabies over the 27 animals of fig2b-rabies-cells-increase-\n    with-time. Readings (a) Spearman's rank correlation positive, the measure the paper uses for\n    the parallel panels Figures 2B and S2A, with its p-value reported but not required, since the\n    paper gives none (the EC counts of Table S1 give rho 0.29 over these 27 animals, p about\n    0.14); (b) no animal below 22 days has MEC cells, as the panel shows. Reproduced when both\n    hold, as the statement makes both points. Table S1 gives entorhinal cortex"
+}
+```
+
+```
+The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "claims/jacobsen-2022.yaml",
+ "old_string": "    sections (STAR Methods, Histology). Spread in um is read as that number of sections times\n    40 um. Reproduced when Spearman r is within tolerance and p < 0.05 over the same 27 animals\n    as fig2b-rabies-cells-increase-with-time.",
+ "new_string": "    sections (STAR Methods, Histology). How the count becomes um is open. The panel plots 0 um for\n    an inconclusive animal at 23 days (Table S1 gives one with a single rabies cell, 59975) and\n    about 80 um for the 22-day inconclusive animal with three cells, so a single section counts as\n    zero spread. Readings (a) (number of sections with rabies-positive cells minus one) times\n    40 um; (b) the distance from the first to the last such section, in sections of 40 um. The two\n    differ only when sections without rabies cells lie between them; reading (a) gives the same\n    ranks as the plain count of sections. Reproduced when Spearman r is within tolerance and\n    p < 0.05 over the same 27 animals as fig2b-rabies-cells-increase-with-time."
+}
+```
+
+```
+The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "claims/jacobsen-2022.yaml",
+ "old_string": "  statement: Without Cre and helper virus, RABV-tdTomato alone produces no tdTomato expression\n    in the hippocampus, so unpseudotyped rabies virus does not contribute to the labelling.",
+ "new_string": "  statement: Without Cre and helper virus, RABV-tdTomato alone produces no tdTomato expression\n    in the hippocampus, so unpseudotyped rabies virus does not seem to be an issue."
+}
+```
+
+```
+The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "claims/jacobsen-2022.yaml",
+ "old_string": "    when the one input is a granule cell more than 320 um from the starter along the\n    longitudinal axis, as the legend states (\"more than 320 mm away\", um garbled in the text).",
+ "new_string": "    when the one input is a granule cell more than 320 um from the starter along the\n    longitudinal axis, as the legend states (\"more than 320 μm away\")."
+}
+```
+
+```
+The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "claims/jacobsen-2022.yaml",
+ "old_string": "  criterion: The sentence does not say whether detection was by recording or by histology. Read\n    as detection by recording, the test available in the dandiset; reproduced when the earliest",
+ "new_string": "  criterion: The sentence does not say whether detection was by recording or by histology.\n    Readings (a) by recording, (b) by histology of the two mice; (b) has no deposited data\n    (opening comment), so the claim is judged on (a). Reproduced when the earliest"
+}
+```
+
+```
+The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "claims/jacobsen-2022.yaml",
+ "old_string": "# PDF pages could not be rendered in this run, so the values from those legends and panels\n# (Figure S2A statistics, values printed in Figures S3B and S4) and from the main figures (pie\n# charts of Figures 3 and 4, values printed in Figure 5C) are carried over from the reading of the\n# PDF recorded in the check of 2026-11-15, and are marked as read from figures. The quote checker\n# cannot find the p-values 0.0036 and 0.0317 (Figure S2A legend) for that reason.",
+ "new_string": "# The values from those legends and panels (Figure S2A statistics, values printed in Figures\n# S3B and S4) and from the main figures (Figure 2A, pie charts of Figures 3 and 4, values printed\n# in Figure 5C) were read from the PDF, and checked again from rendered pages in the check of\n# 2026-12-17; they are marked as read from figures. The quote checker cannot find the p-values\n# 0.0036 and 0.0317 (Figure S2A legend) for that reason."
+}
+```
+
+```
+The file claims/jacobsen-2022.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "claims/jacobsen-2022.yaml",
+ "old_string": "  - Open, cell classes (grid, head direction, border) rest on Rowland et al. (2018), which the Methods cite but neither reader has read; the author takes scores and thresholds from it.\n",
+ "new_string": "  - Open, cell classes (grid, head direction, border) rest on Rowland et al. (2018), which the Methods cite but neither reader has read; the author takes scores and thresholds from it.\n- date: 2026-12-17\n  kind: agent\n  model: claude-opus-5-5\n  ready: true\n  changes:\n  - figs2b-mec-inputs-increase-with-time, reading (a) no longer requires p < 0.05; the paper reports no test for Figure S2B, and the EC counts of Table S1 give Spearman rho 0.29 over the 27 animals (p about 0.14), so that threshold was not the paper's. Both readings are now required, since reading (b) alone does not test an increase and the statement makes both points.\n  - figs2a-spread-increases-with-time, the conversion of sections to um (number of sections times 40 um) was made up and conflicts with the panel, which plots 0 um for the animal with one rabies cell (59975); the criterion now names it open, with readings (sections minus one) times 40 um and first-to-last section distance.\n  - figs1a-no-expression-without-tva, statement softened to the paper's \"does not seem to be an issue\"; it said unpseudotyped virus does not contribute, which is more than the paper claims.\n  - fig4a-distant-granule-input, removed the note that um is garbled in the text; the text reads \"more than 320 μm away\".\n  - mec-inputs-from-two-weeks, the histology reading of \"detected\" is now named as a reading, untestable for lack of deposited histology, alongside the recording reading.\n  - Opening comment, the PDF was rendered in this check. Confirmed from the rendered pages, the Figure S2A legend (r = 0.54, p = 0.0036, p = 0.0317, n = 27, 5 and 4, Conclusive days 26-30), Figure 2A (counts 4, 5, 2, 2, 2; pie 48.4%), the pie values of Figures 3B, 3D, 4B and 4C, the values printed in Figures 5C, S3B and S4, and the S1A, S1B and S1C legends. Table S1 tallies (4, 5, 2, 2, 2 and 16 inconclusive; five conclusive animals at 26 to 30 days) and Table S1 hippocampal counts with starters included give Spearman R 0.583 over 27 animals, matching Figure 2B.\n  - Open, responsiveness (R-a) still rests on a fidelity floor taken from the lowest example of Figure 5C, a threshold the paper does not give.\n  - Open, cell classes still rest on Rowland et al. (2018), unread by either reader.\n"
 }
 ```
 
@@ -541,54 +696,42 @@ The file claims/jacobsen-2022.yaml has been updated successfully. (file state is
 **Agent calls Bash**
 
 ```bash
-cat >> claims/jacobsen-2022.yaml <<'EOF'
-checks:
-- date: 2026-11-15
-  kind: agent
-  model: claude-opus-5-5
-  ready: true
-  changes:
-  - fig2a-four-or-fewer-starters, expected fraction set to the paper's printed 48 (was 48.4, computed from 15 of 31).
-  - fig2a-four-or-fewer-starters, criterion now says the 31 of Table S1 are the animals left after the Methods' exclusions, and that the 15 conclusive animals include the four with zero starter cells (Table S1 tally 4+5+2+2+2), which the Methods' definition of inconclusive does not cover.
-  - Opening comment and fig5c-responsive-grid-cell, figs4-nonresponsive-cells, responsive-cells-at-19-days, mec-inputs-from-two-weeks, responsiveness reading R-b removed from the deciding readings; its pre-pulse paired test is not in the paper, so it is kept only as a variant that does not decide.
-  - fig5c-example-cells, a unit chosen by its open-field rate is now judged on latency and fidelity only, since matching the rate used to choose it would be circular.
-  - figs3-stable-input-cell, the rule of 15 of 18 values within tolerance was made up; full reproduction now needs all 18 values, partial reproduction is unchanged in substance.
-  - figs1b-sparse-cre, labelling along the injection track is left out, as the Figure S1B legend marks it with arrows.
-  - population-targeting-mec-labelling added; the population targeting and broad MEC input labelling of Figures 5B, 6A, S1A and S3A, a main finding, had no claim.
-  - Checked against the PDF and confirmed, the Figure S2A legend values (r = 0.54, p = 0.0036, p = 0.0317, n = 27, 5 and 4), the x-axis label Conclusive (days 26-30), the pie chart values of Figures 3B, 3D, 4B and 4C, the values printed in Figures 5C, S3B and S4, and the Table S1 counts used in every claim.
-  - Open, responsiveness has one reading (R-a), whose fidelity floor is taken from the lowest example in Figure 5C; the paper gives no threshold and no comparison with chance, so a fast-firing unit could pass by chance. The author shows the pre-pulse comparison as a variant.
-  - Open, cell classes (grid, head direction, border) rest on Rowland et al. (2018), which the Methods cite but neither reader has read; the author takes scores and thresholds from it.
-EOF
-python tools/claims_check.py claims/jacobsen-2022.yaml paper/10.1016-j.crmeth.2022.100221.txt
+cd  python tools/claims_check.py claims/jacobsen-2022.yaml paper/10.1016-j.crmeth.2022.100221.txt; grep -n " — \|rather" claims/jacobsen-2022.yaml; git status --short
 ```
 
 Result: not kept, because it reads the paper's text.
 
 **Agent**
 
-I checked the claims file against the paper, made seven changes, and marked it ready for an attempt (`ready: true`).
+I checked `claims/jacobsen-2022.yaml` against the paper, made five corrections, and the file is ready for an attempt. Nothing is committed.
 
-**Checker result:** `claims/jacobsen-2022.yaml: 28 claims, 25 quotes, 4 statistical values, 2 problems`. Every quote matches. The two problems are the p-values 0.0036 and 0.0317, which are in the Figure S2A legend. That legend is an image, so it is missing from the text. I read it in the PDF and both values are right, as are r = 0.54, n = 27, and the 5 and 4 animals.
+**Checker result:** `29 claims, 26 quotes, 4 statistical values, 2 problems`. The two problems are the Figure S2A p-values (0.0036 and 0.0317). They are only in the image of the supplement's legend, not in the text, and I confirmed both on the rendered PDF page.
 
-I also checked these against the PDF and found them correct: the "Conclusive (days 26-30)" axis label, the pie-chart percentages in Figures 3B, 3D, 4B and 4C, and every value printed in Figures 5C, S3B and S4. Every count taken from Table S1 matches the table, including the starter-cell spread 4/5/2/2/2/16 and the input totals 7, 26, 35, 34 and 4.
+**What I verified from the paper:** The earlier writer could not render the PDF, so I installed PyMuPDF in a temp directory and looked at the pages myself. The values read from figures all match:
+- the Figure S2A legend;
+- the Figure 2A counts and its 48.4% pie;
+- the pie charts in Figures 3B, 3D, 4B and 4C;
+- the numbers printed in Figures 5C, S3B and S4;
+- the Figure S1 legends.
+
+Table S1 gives the counts the claims use (4, 5, 2, 2, 2 and 16 inconclusive; five conclusive animals at 26 to 30 days). Its hippocampal counts give Spearman R = 0.583 over 27 animals, which matches Figure 2B.
 
 **Changes, by claim:**
-- **fig2a-four-or-fewer-starters:**
-  - The expected value is now the paper's printed 48%. It was 48.4, which the writer had worked out from 15 of 31.
-  - The criterion now says the 31 animals in Table S1 are what remains after the exclusions in the Methods.
-  - It also notes that the 15 "conclusive" animals include the 4 with zero starter cells. The Methods' definition of "inconclusive" would not count those as conclusive.
-- **Opening comment, fig5c-responsive-grid-cell, figs4-nonresponsive-cells, responsive-cells-at-19-days, mec-inputs-from-two-weeks:** I removed the second way of deciding whether a cell responds to the laser (reading R-b). It compared spikes before and after each pulse with a paired test, which the paper never does. The author can still show it as a variant, but it no longer decides any claim.
-- **fig5c-example-cells:** If a unit is picked because its firing rate is closest to the printed one, it is now judged on latency and fidelity only. Scoring it on the rate used to pick it would be circular.
-- **figs3-stable-input-cell:** The rule "15 of 18 values within tolerance" did not come from the paper. Full reproduction now needs all 18 values.
-- **figs1b-sparse-cre:** Labelling along the injection track is left out, because the Figure S1B legend marks the track with arrows.
-- **New claim, population-targeting-mec-labelling:** A main finding had no claim. Using more virus, the authors targeted whole populations of hippocampal cells, and this labelled many input cells in the superficial MEC (Figures 5B, 6A, S1A and S3A).
+- **figs2b-mec-inputs-increase-with-time:** The criterion required p < 0.05, but the paper reports no test for this panel. Table S1's own entorhinal counts give rho 0.29 (p about 0.14), so the claim would have failed on the paper's own numbers. A positive rho is now enough, with the p-value reported. The 22-day onset is now also required, since the statement makes that point too.
+- **figs2a-spread-increases-with-time:** The criterion converted spread as "number of sections times 40 µm", which the paper does not say. It also conflicts with the panel: the animal with a single rabies cell is plotted at 0 µm. This is now marked open, with two readings: (sections minus one) times 40 µm, or the distance from the first to the last section.
+- **figs1a-no-expression-without-tva:** The statement said unpseudotyped virus "does not contribute". I softened it to the paper's "does not seem to be an issue".
+- **fig4a-distant-granule-input:** I removed a wrong note saying the "µm" in the text is garbled; the text reads it correctly.
+- **mec-inputs-from-two-weeks:** "Detected" could mean by recording or by histology. Both are now named as readings; the histology one cannot be tested because those data were not deposited.
+- **Opening comment:** It now records that the figure values were checked on rendered pages. The new `checks` entry lists each change with its reason.
 
-**Still open (recorded under `checks`):**
-- **Laser responsiveness:** The paper gives no threshold. The one remaining rule (R-a) takes its cutoff from the lowest fidelity among the Figure 5C examples, 11.64%. The paper makes no comparison with chance, so a fast-firing cell could pass by accident.
-- **Cell types:** Grid, head direction and border cells are defined by the scores and thresholds in Rowland et al. (2018), which the Methods cite. Neither the first reader nor I have read that paper.
+**Still open:**
+- **Responsiveness threshold:** The paper gives no fidelity threshold for calling a cell responsive. The file uses 11.64%, the lowest of the three example cells in Figure 5C. A fast-firing cell could pass that by chance.
+- **Cell classes:** Grid, head direction and border cells are classified with the scores and thresholds of Rowland et al. (2018), which the Methods cite but neither reader has read.
 
-The file is not committed.
+Every claim lists both datasets. Each one comes from this paper, and each main finding has a claim.
+
+**Ready:** yes (`ready: true`).
 
 ## End of run
 
-40 turns, 3 minutes, $1.49 at API prices, result: success.
+49 turns, 4 minutes, $2.01 at API prices, result: success.

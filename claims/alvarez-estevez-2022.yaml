@@ -1,0 +1,944 @@
+# Claims for Alvarez-Estevez and Rijsman (2022), PLOS ONE, doi:10.1371/journal.pone.0275530, on
+# PhysioNet psg-ipa.
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-03, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC9522290, JATS
+# flattened to paper/10.1371-journal.pone.0275530.txt). Main text, Methods, Results, Tables 1 to
+# 4, figure legends and Discussion. No PDF was supplied; Figures 1 and 2 are bar plots of the
+# medians that Tables 2 and 3 print, so they were not needed. The reference list is not in the
+# extracted text. The supporting files were not supplied: S1 Appendix (scoring time per
+# recording and per scorer, Tables A1-A4, Figs A1-A4), S2 Appendix (kappa per recording, Tables
+# B1-B8), S3 Appendix (index ICC per recording, with paired Wilcoxon and Brown-Forsythe tests,
+# Tables C1-C10), S4 Appendix (correlation analyses validating the selection of recordings) and
+# S5 (the scoring EDF+ annotation files, ZIP). The paper's main results are all in Tables 2 to 4
+# of the main text, which aggregate over the five recordings of each task, so claims were
+# written for them; the per-recording results of S1 to S3 and the selection check of S4 have no
+# claims, as their numbers were not available.
+#
+# Code read: none. The paper links the Polyman software and the source of non-licensed versions
+# of its automatic scoring algorithms (ref 33), and a Matlab implementation of ICC(A,1) (ref
+# 38). Neither is analysis code for the kappa, Wilcoxon or Cohen's D results, and their URLs are
+# not in the extracted text, so no repository or commit was read. Every method below comes from
+# the Methods and the table footnotes.
+#
+# Data the paper used: 20 PSG recordings from the Haaglanden Medisch Centrum (HMC) sleep center,
+# The Hague, recorded in 2019 with SOMNOscreen plus devices and stored as EDF+, selected
+# automatically from 2801 recordings, 5 per task, for four tasks: sleep staging, leg movements,
+# respiratory events and EEG arousals (Table 1 gives age, sex and clinical PSG descriptors per
+# task group). Each of 12 expert HMC sleep technicians scored every recording of a task twice,
+# first manually (visual) and then semi-automatically (reviewing an automatic scoring), at least
+# 4 months apart, giving 40 scorings per scorer. Scoring was limited to Time In Bed (lights off
+# to lights on markers, pre-filled). For leg movements, respiratory events and arousals the
+# clinical hypnogram was pre-filled and could not be changed. Measured variables: the scorers'
+# annotations (sleep stages W, N1, N2, N3, R in 30 s epochs; leg movements per leg channel;
+# apneas, hypopneas and RERAs; oxygen desaturations, implied by ODI; EEG arousals) and the
+# active scoring time of each scoring, logged by Polyman with idle periods over a minute
+# removed. The PhysioNet record describes the 20 PSGs in the four task groups, each with manual
+# and computer-assisted scorings by 12 technologists; whether it holds the scoring times and
+# the clinical hypnograms is the author's to find. All claims use the dataset (data: dataset).
+#
+# Methods fixed by the paper (Analysis methods):
+#   - Kappa. Time inside TIB cut into non-overlapping mini-epochs, 30 s for sleep staging (5
+#     classes), 0.5 s for the other tasks (binary, event present if the mini-epoch overlaps an
+#     event the scorer marked). Cohen's kappa for each of the 66 pairs of the 12 scorers, per
+#     recording, so 330 values per task. For leg movements, the kappas of the left and right leg
+#     channels are averaged per pair and recording before the test.
+#   - Diagnostic indices. Per scorer and recording (60 per task). SE, SOL and WASO for sleep
+#     staging; AHI, AI, HI and ODI for respiratory events; ArI for arousals; LMI and PLMI per
+#     WASM2016 for leg movements. Agreement by ICC(A,1), two-way, absolute, single measures
+#     (McGraw and Wong), with 95% CI.
+#   - Tests. Paired Wilcoxon signed-rank test, alpha 0.05, manual against semi-automatic, on the
+#     330 matched kappa values and on the 60 matched scoring times per task. Effect size by
+#     Cohen's D; positive when the manual value is larger. ICC differences tested against the
+#     null r0 set to the manual ICC.
+#   - Summaries. Median and interquartile range; gain factor is the ratio of the manual and
+#     semi-automatic median times.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - Cohen's D for paired data. Readings: (a) mean of the paired differences over the SD of
+#     the differences (d_z); (b) difference of the means over the pooled SD of the two
+#     conditions (root of the mean of the two variances); (c) difference of the means over the
+#     SD of the manual values. Sign manual minus semi-automatic in all.
+#   - "Altogether" scoring time (n = 60 sums over the four tasks). Which recording of each task
+#     is summed with which is not said. Readings: (a) each scorer's four task times summed by
+#     recording position within each task, in the order the dataset lists them; (b) by the
+#     selection percentile of the recording (12.5th with 12.5th and so on), if the dataset says
+#     which recording had which percentile.
+#   - Kappa with no events. When both scorers mark no event of a class in a recording (as can
+#     happen for apneas), kappa is undefined; the paper reports n = 330 for every row. Readings:
+#     (a) such pairs counted as kappa 1 (full agreement); (b) left out, with n below 330.
+#   - Mini-epoch grid origin. Not stated; the grid starts at lights off, a standard choice that
+#     cannot change the outcome much.
+#   - Wake and sleep contexts for leg movements. Taken from the pre-filled clinical hypnogram,
+#     the only hypnogram the leg movement scorers saw (Methods, Rescoring task, paragraph 5);
+#     wake is stage W within TIB, sleep is N1, N2, N3 and R.
+#   - Respiratory event classes. "Apnea, Hypopnea, RERA" is any of the three marked; "Apneas"
+#     pools obstructive, central and mixed apneas, as the AASM apnea class does.
+#   - Index definitions, where the paper gives only names. SE as TST over TIB; SOL from lights
+#     off to the first epoch of any sleep stage; WASO as wake from sleep onset to lights on
+#     (reading a) or to the last sleep epoch (reading b). AHI, AI, HI, ODI and ArI as event
+#     counts per hour of TST, with TST from the clinical hypnogram for those tasks; events
+#     counted (a) over all TIB or (b) during sleep only. ODI from the desaturation events in the
+#     respiratory scorings. LMI and PLMI per WASM2016 (candidate LMs 0.5 to 10 s, bilateral
+#     combination, PLM series of at least 4 LMs with intermovement intervals of 10 to 90 s), in
+#     sleep, per hour of TST; respiratory-related LMs kept in the PLM counts, as the Methods
+#     (Analysis methods, paragraph 3) state, so this is not open.
+#   - ICC test against r0. The paper names no test. The McGraw and Wong F test of ICC(A,1)
+#     against r0 is the one ref 38's kind of implementation gives; its one-sided form (H1, ICC
+#     above r0) is the reading the printed SOL p = 0.5589 supports, as SOL has the lower
+#     semi-automatic ICC. The ICC is computed on the 5 recordings by 12 scorers matrix of an
+#     index (n = 60).
+schema_version: 2
+paper: doi:10.1371/journal.pone.0275530
+claims:
+- id: table1-sample
+  statement: The study uses 20 PSG recordings, 5 per task, scored by 12 scorers; the task groups
+    have median ages of 52, 57, 59 and 55 years (sleep staging, leg movements, respiratory events,
+    EEG arousals), 5, 1, 3 and 3 men, and median time in bed of 7.5, 7.3, 6.5 and 8.1 hours.
+  source: Methods, Rescoring task, paragraph 2; Table 1
+  quote: A total of 20 different PSG recordings were included in the final study dataset, hence
+    resulting in a total 40 different scoring exercises per scorer.
+  expected:
+  - quantity: recordings
+    value: 20
+    tolerance: 0
+  - quantity: scorers
+    value: 12
+    tolerance: 0
+  - quantity: median age, sleep staging group
+    value: 52.0
+    tolerance: 5.2
+    unit: years
+  - quantity: median age, leg movements group
+    value: 57.0
+    tolerance: 5.7
+    unit: years
+  - quantity: median age, respiratory events group
+    value: 59.0
+    tolerance: 5.9
+    unit: years
+  - quantity: median age, EEG arousals group
+    value: 55.0
+    tolerance: 5.5
+    unit: years
+  - quantity: men, sleep staging, leg movements, respiratory, arousal groups (5, 1, 3, 3), total
+    value: 12
+    tolerance: 0
+  - quantity: median TIB, sleep staging group
+    value: 7.5
+    tolerance: 0.75
+    unit: hours
+  - quantity: median TIB, leg movements group
+    value: 7.3
+    tolerance: 0.73
+    unit: hours
+  - quantity: median TIB, respiratory events group
+    value: 6.5
+    tolerance: 0.65
+    unit: hours
+  - quantity: median TIB, EEG arousals group
+    value: 8.1
+    tolerance: 0.81
+    unit: hours
+  criterion: Counts (recordings, scorers, men per group) must match exactly, as they are counts
+    of a fixed sample. Ages and TIB within 10%; TIB from the lights off and lights on markers.
+    Reproduced when all hold; partially reproduced when the counts hold and some ages or TIB do
+    not. The other Table 1 descriptors come from the clinical scorings, which the Methods do not
+    say are deposited, and are reported where the dataset allows.
+- id: time-sleep-staging
+  statement: Semi-automatic sleep staging takes less time than manual (median 24.54 against
+    32.62 minutes, gain factor 1.33, p = 0.0005, effect size 0.43).
+  source: Results, Analysis of scoring time, paragraph 2; Table 2, Sleep staging; Discussion,
+    Scoring time
+  quote: Our data has shown that 1.33 gain factor in scoring time associated to sleep staging when
+    using semi-automatic scoring
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0005
+    n: 60 matched scorings (12 scorers, 5 recordings)
+  expected:
+  - quantity: manual median scoring time
+    value: 32.62
+    tolerance: 3.262
+    unit: min
+  - quantity: semi-automatic median scoring time
+    value: 24.54
+    tolerance: 2.454
+    unit: min
+  - quantity: gain factor
+    value: 1.33
+    tolerance: 0.133
+  - quantity: Cohen's D
+    value: 0.4297
+    tolerance: 0.04297
+  criterion: Times are the logged active scoring times, n = 60 pairs (Table 2 footnote); gain
+    factor is the ratio of the medians (Table 2 footnote). Reproduced when both medians and the
+    gain factor are within tolerance and the paired Wilcoxon signed-rank test gives p < 0.05
+    with the manual times longer. Cohen's D is reported under each reading named in the opening
+    comment and holds when one reading is within tolerance; when only D fails, partially
+    reproduced.
+- id: time-leg-movements
+  statement: Semi-automatic leg movement scoring takes less time than manual (median 18.50
+    against 44.53 minutes, gain factor 2.41, p < 0.0001, effect size 1.35).
+  source: Results, Analysis of scoring time, paragraph 2; Table 2, Leg movements; Discussion,
+    Scoring time
+  quote: Specifically, a 2.41 gain factor (44.53 minutes for the manual approach, and 18.50 minutes
+    when using the semi-automatic procedure) for the leg movements’ detection task was obtained.
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 60 matched scorings (12 scorers, 5 recordings)
+  expected:
+  - quantity: manual median scoring time
+    value: 44.53
+    tolerance: 4.453
+    unit: min
+  - quantity: semi-automatic median scoring time
+    value: 18.50
+    tolerance: 1.85
+    unit: min
+  - quantity: gain factor
+    value: 2.41
+    tolerance: 0.241
+  - quantity: Cohen's D
+    value: 1.3475
+    tolerance: 0.13475
+  criterion: As for time-sleep-staging.
+- id: time-respiratory
+  statement: Semi-automatic respiratory event scoring takes less time than manual (median 14.58
+    against 23.81 minutes, gain factor 1.63, p < 0.0001, effect size 0.95).
+  source: Results, Analysis of scoring time, paragraph 2; Table 2, Respiratory events; Discussion,
+    Scoring time
+  quote: Our data shows a median gain factor of 1.63 when using semi-automatic scoring.
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 60 matched scorings (12 scorers, 5 recordings)
+  expected:
+  - quantity: manual median scoring time
+    value: 23.81
+    tolerance: 2.381
+    unit: min
+  - quantity: semi-automatic median scoring time
+    value: 14.58
+    tolerance: 1.458
+    unit: min
+  - quantity: gain factor
+    value: 1.63
+    tolerance: 0.163
+  - quantity: Cohen's D
+    value: 0.9474
+    tolerance: 0.09474
+  criterion: As for time-sleep-staging.
+- id: time-arousals
+  statement: Semi-automatic EEG arousal scoring takes less time than manual (median 21.78 against
+    27.50 minutes, gain factor 1.26, p = 0.0011, effect size 0.42).
+  source: Results, Analysis of scoring time, paragraph 2; Table 2, EEG arousals; Discussion,
+    Scoring time
+  quote: With regard to the scoring of EEG arousals, a gain factor of 1.26 (median of 27.50 minutes
+    for manual vs. 21.78 for semi-automatic) was obtained in the present study
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0011
+    n: 60 matched scorings (12 scorers, 5 recordings)
+  expected:
+  - quantity: manual median scoring time
+    value: 27.50
+    tolerance: 2.75
+    unit: min
+  - quantity: semi-automatic median scoring time
+    value: 21.78
+    tolerance: 2.178
+    unit: min
+  - quantity: gain factor
+    value: 1.26
+    tolerance: 0.126
+  - quantity: Cohen's D
+    value: 0.4233
+    tolerance: 0.04233
+  criterion: As for time-sleep-staging.
+- id: time-altogether
+  statement: Over the four tasks together, semi-automatic scoring takes less time than manual
+    (median 80.59 against 134.92 minutes, gain factor 1.67, p < 0.0001, effect size 1.75).
+  source: Results, Analysis of scoring time, paragraph 2; Table 2, Altogether
+  quote: Data in Table 2 unveil a consistent and statistically relevant effect toward less time
+    required for the completion of each task when using the semi-automatic scoring approach.
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 60 summed scorings (12 scorers, 5 recording positions)
+  expected:
+  - quantity: manual median total scoring time
+    value: 134.92
+    tolerance: 13.492
+    unit: min
+  - quantity: semi-automatic median total scoring time
+    value: 80.59
+    tolerance: 8.059
+    unit: min
+  - quantity: gain factor
+    value: 1.67
+    tolerance: 0.167
+  - quantity: Cohen's D
+    value: 1.7527
+    tolerance: 0.17527
+  depends_on:
+  - time-sleep-staging
+  - time-leg-movements
+  - time-respiratory
+  - time-arousals
+  criterion: The paper does not say how the 60 altogether values are formed. Each is taken as one
+    scorer's sum of four task times, one recording per task, under the pairings named in the
+    opening comment (by recording position, or by selection percentile). Reproduced when, under
+    one pairing, both medians and the gain factor are within tolerance and the paired Wilcoxon
+    signed-rank test gives p < 0.05 with manual longer; Cohen's D as for time-sleep-staging.
+    The medians, the gain factor and the test all depend on the pairing, so the result under
+    each pairing is shown.
+- id: time-task-ranking
+  statement: Manual leg movement scoring is the slowest task and respiratory scoring the
+    quickest; with semi-automatic scoring, sleep staging becomes the slowest and respiratory
+    scoring stays the quickest.
+  source: Results, Analysis of scoring time, paragraph 3; Table 2
+  quote: When comparing absolute time values among the different tasks, our results show that
+    detection of leg movements is the most time-consuming task when using manual analysis. Scoring
+    of respiratory events is relatively the quickest. The trend changes a bit when using the
+    semi-automatic approach, resulting in sleep staging being the slowest
+  depends_on:
+  - time-sleep-staging
+  - time-leg-movements
+  - time-respiratory
+  - time-arousals
+  criterion: On the per-task median times of Table 2 (n = 60 each). Reproduced when the manual
+    medians rank leg movements highest and respiratory lowest, and the semi-automatic medians
+    rank sleep staging highest and respiratory lowest. Partially reproduced when one approach's
+    ranking holds.
+- id: time-gain-ranking
+  statement: The time saved varies by task; it is largest for leg movements, then respiratory
+    events, and smaller for sleep staging and EEG arousals.
+  source: Results, Analysis of scoring time, paragraph 2; Table 2
+  quote: Gain factors vary per task, with the largest time savings relating to the scoring of leg
+    movements, followed by the analysis of the respiratory activity, and a less pronounced effect
+    associated with the sleep staging task and the scoring of EEG arousals.
+  depends_on:
+  - time-sleep-staging
+  - time-leg-movements
+  - time-respiratory
+  - time-arousals
+  criterion: Gain factors as ratios of median times (Table 2 footnote). Reproduced when leg
+    movements has the largest gain, respiratory events the second, and sleep staging and
+    arousals the two smallest (in either order).
+- id: kappa-sleep-staging
+  statement: Inter-scorer kappa for sleep staging rises from a median of 0.76 with manual
+    scoring to 0.80 with semi-automatic scoring (p < 0.0001, effect size -0.71).
+  source: Results, Analysis of kappa agreement, paragraph 3; Table 3, Sleep staging, TIB;
+    Discussion, Inter-rater agreement, Kappa scores, paragraph 2
+  quote: In our study we have reported an increase from Κ = 0.76 to Κ = 0.80 with the use of
+    semi-automatic scoring
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 330 scorer pairs (66 pairs, 5 recordings)
+  expected:
+  - quantity: manual median kappa
+    value: 0.76
+    tolerance: 0.076
+  - quantity: semi-automatic median kappa
+    value: 0.80
+    tolerance: 0.08
+  - quantity: Cohen's D
+    value: -0.7146
+    tolerance: 0.07146
+  criterion: Cohen's kappa over 30 s epochs inside TIB, five classes (W, N1, N2, N3, R), per
+    scorer pair and recording (Analysis methods, paragraphs 1 and 2). Reproduced when both
+    medians are within tolerance and the paired Wilcoxon signed-rank test on the 330 matched
+    values gives p < 0.05 with semi-automatic higher. Cohen's D under each reading named in the
+    opening comment, holding when one is within tolerance; when only D fails, partially
+    reproduced.
+- id: kappa-leg-movements
+  statement: Inter-scorer kappa for leg movements over time in bed rises from a median of 0.72
+    with manual scoring to 0.91 with semi-automatic scoring (p < 0.0001, effect size -2.02), the
+    largest effect of any task.
+  source: Results, Analysis of kappa agreement, paragraph 3; Table 3, Leg Movements, TIB;
+    Discussion, Inter-rater agreement, Kappa scores, paragraph 3
+  quote: Our results, involving 12 scorers, and using the more recent WASM2016 scoring standards,
+    resulted in global Κ = 0.72 for manual, and Κ = 0.91 for semi-automatic scoring, when examining
+    LMs during TIB, and using a 0.5s analysis step.
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 330 scorer pairs (66 pairs, 5 recordings)
+  expected:
+  - quantity: manual median kappa
+    value: 0.72
+    tolerance: 0.072
+  - quantity: semi-automatic median kappa
+    value: 0.91
+    tolerance: 0.091
+  - quantity: Cohen's D
+    value: -2.0223
+    tolerance: 0.20223
+  criterion: Binary 0.5 s mini-epochs inside TIB, a mini-epoch positive when it overlaps a leg
+    movement the scorer marked; kappa per leg channel, averaged over the two legs per pair and
+    recording (Results, Analysis of kappa agreement, paragraph 2). Judged as kappa-sleep-staging;
+    in addition, the absolute Cohen's D is the largest of the four tasks' TIB rows under the
+    reading used.
+- id: kappa-leg-movements-wake-sleep
+  statement: Leg movement kappa is lower during wake (0.67 manual, 0.89 semi-automatic) than
+    during sleep (0.75 and 0.92), and semi-automatic scoring raises it in both (p < 0.0001,
+    effect sizes -1.71 and -1.67).
+  source: Results, Analysis of kappa agreement, paragraph 4; Table 3, Leg Movements, Wake and
+    Sleep; Discussion, Inter-rater agreement, Kappa scores, paragraph 3
+  quote: Agreement falls respectively to Κ = 0.67 and Κ = 0.89 during wake periods, and improves to
+    Κ = 0.75 and Κ = 0.92 during TST.
+  statistics:
+  - about: wake
+    test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 330 scorer pairs
+  - about: sleep
+    test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 330 scorer pairs
+  expected:
+  - quantity: wake, manual median kappa
+    value: 0.67
+    tolerance: 0.067
+  - quantity: wake, semi-automatic median kappa
+    value: 0.89
+    tolerance: 0.089
+  - quantity: wake, Cohen's D
+    value: -1.7121
+    tolerance: 0.17121
+  - quantity: sleep, manual median kappa
+    value: 0.75
+    tolerance: 0.075
+  - quantity: sleep, semi-automatic median kappa
+    value: 0.92
+    tolerance: 0.092
+  - quantity: sleep, Cohen's D
+    value: -1.6704
+    tolerance: 0.16704
+  criterion: As kappa-leg-movements, with mini-epochs restricted to wake (W) or to sleep (N1, N2,
+    N3, R) of the clinical hypnogram within TIB, the reading named in the opening comment.
+    Reproduced when the four medians are within tolerance, both tests give p < 0.05 with
+    semi-automatic higher, and the sleep median exceeds the wake median for both approaches.
+    Cohen's D as in kappa-sleep-staging.
+- id: kappa-respiratory
+  statement: Inter-scorer kappa for respiratory events (apneas, hypopneas and RERAs together)
+    rises from a median of 0.55 with manual scoring to 0.66 with semi-automatic scoring (p <
+    0.0001, effect size -0.83).
+  source: Discussion, Inter-rater agreement, Kappa scores, paragraph 4; Table 3, Respiratory
+    events, Apnea, Hypopnea, RERA (TIB)
+  quote: With our settings, we have achieved rather lower agreement resulting in median Κ = 0.55
+    (improving to Κ = 0.66 with semi-automatic scoring).
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 330 scorer pairs (66 pairs, 5 recordings)
+  expected:
+  - quantity: manual median kappa
+    value: 0.55
+    tolerance: 0.055
+  - quantity: semi-automatic median kappa
+    value: 0.66
+    tolerance: 0.066
+  - quantity: Cohen's D
+    value: -0.8315
+    tolerance: 0.08315
+  criterion: Binary 0.5 s mini-epochs inside TIB, positive when overlapping any apnea, hypopnea or
+    RERA the scorer marked (Analysis methods, paragraph 1). Judged as kappa-sleep-staging, with
+    the readings for undefined kappa named in the opening comment.
+- id: kappa-apneas-hypopneas
+  statement: Kappa is higher for apneas (0.74 manual, 0.88 semi-automatic) than for hypopneas
+    (0.46 and 0.61), and semi-automatic scoring raises both (p < 0.0001, effect sizes -0.38 and
+    -0.96).
+  source: Discussion, Inter-rater agreement, Kappa scores, paragraph 4; Table 3, Respiratory
+    events, Apneas (TIB) and Hypopneas (TIB)
+  quote: We have obtained higher agreement for the scoring of apneas (median Κ = 0.74 for manual, Κ
+    = 0.88 for semi-automatic) than for the case of hypopneas (respectively Κ = 0.46 and Κ = 0.61).
+  statistics:
+  - about: apneas
+    test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 330 scorer pairs
+  - about: hypopneas
+    test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 330 scorer pairs
+  expected:
+  - quantity: apneas, manual median kappa
+    value: 0.74
+    tolerance: 0.074
+  - quantity: apneas, semi-automatic median kappa
+    value: 0.88
+    tolerance: 0.088
+  - quantity: apneas, Cohen's D
+    value: -0.3783
+    tolerance: 0.03783
+  - quantity: hypopneas, manual median kappa
+    value: 0.46
+    tolerance: 0.046
+  - quantity: hypopneas, semi-automatic median kappa
+    value: 0.61
+    tolerance: 0.061
+  - quantity: hypopneas, Cohen's D
+    value: -0.9569
+    tolerance: 0.09569
+  criterion: As kappa-respiratory, with mini-epochs positive for apneas only (obstructive, central
+    and mixed pooled) or hypopneas only. Reproduced when the four medians are within tolerance,
+    both tests give p < 0.05 with semi-automatic higher, and the apnea median exceeds the
+    hypopnea median for both approaches. Undefined kappa (no apneas marked by either scorer)
+    under both readings named in the opening comment; Cohen's D as in kappa-sleep-staging.
+- id: kappa-arousals
+  statement: Inter-scorer kappa for EEG arousals rises from a median of 0.58 with manual scoring
+    to 0.65 with semi-automatic scoring (p < 0.0001, effect size -0.62).
+  source: Discussion, Inter-rater agreement, Kappa scores, paragraph 5; Table 3, EEG Arousals, TIB
+  quote: Regardless, the reported range is consistent with our experimental results in the case of
+    manual scoring (Κ = 0.58). Our study shows, in addition, that better inter-scorer agreement can
+    be achieved if using semi-automatic scoring (up to Κ = 0.65 in our dataset).
+  statistics:
+  - test: paired Wilcoxon signed rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 330 scorer pairs (66 pairs, 5 recordings)
+  expected:
+  - quantity: manual median kappa
+    value: 0.58
+    tolerance: 0.058
+  - quantity: semi-automatic median kappa
+    value: 0.65
+    tolerance: 0.065
+  - quantity: Cohen's D
+    value: -0.6166
+    tolerance: 0.06166
+  criterion: Binary 0.5 s mini-epochs inside TIB, positive when overlapping an arousal the scorer
+    marked. Judged as kappa-sleep-staging.
+- id: kappa-task-ranking
+  statement: The highest kappa agreements, manual or semi-automatic, are in sleep staging and leg
+    movements, and arousal agreement is similar to that for respiratory events in general.
+  source: Results, Analysis of kappa agreement, paragraph 4; Table 3
+  quote: When comparing among the different tasks, the highest (either manual or semi-automatic)
+    agreements are achieved in the case of the sleep staging and leg movements’ detection tasks.
+  depends_on:
+  - kappa-sleep-staging
+  - kappa-leg-movements
+  - kappa-respiratory
+  - kappa-arousals
+  criterion: On the TIB median kappas of the four tasks (for respiratory events, the apnea,
+    hypopnea and RERA row). Reproduced when, for both approaches, sleep staging and leg
+    movements have the two highest medians and the arousal and respiratory medians differ by no
+    more than 0.05 (the largest such difference in Table 3, 0.03 manual and 0.01
+    semi-automatic, widened; the paper gives no threshold for "similar", so this one is fixed
+    here).
+- id: icc-trend
+  statement: Index ICCs tend to be higher with semi-automatic scoring for every index except SOL;
+    SE, AI and WASO have the highest ICCs, HI the lowest, followed by ArI; and every ICC is
+    significant against a null of zero agreement (p < 0.0001).
+  source: Results, Analysis of derived diagnostic indices, paragraph 2; Table 4
+  quote: When comparing absolute ICC values among the different tasks, a trend can be seen toward
+    higher inter-scorer agreement when using the semi-automatic scoring approach, with the only
+    exception of SOL.
+  statistics:
+  - about: every index and approach, ICC against r0 = 0
+    test: ICC significance test
+    p: 0.0001
+    p_relation: "<"
+    n: 60 (12 scorers, 5 recordings)
+  depends_on:
+  - icc-sleep-indices
+  - icc-leg-movement-indices
+  - icc-respiratory-indices
+  - icc-arousal-index
+  criterion: ICC(A,1) per index and approach on the 5 recordings by 12 scorers matrix. Reproduced
+    when the semi-automatic ICC is at least the manual ICC for the nine indices other than SOL
+    and lower for SOL; SE, AI and WASO have the three highest ICCs under both approaches; HI has
+    the lowest and ArI the second lowest ICC under manual scoring; and every ICC has p < 0.05
+    against r0 = 0. Partially reproduced when the ranking holds but up to two indices break the
+    direction. The paper's "ICC > 0.99" is read as the printed two-decimal values of 0.99 or
+    1.00. Note that Table 4 makes HI the lowest under semi-automatic scoring also (0.75, ArI
+    0.77).
+- id: icc-sleep-indices
+  statement: For sleep staging indices, ICCs are SE 0.99 manual and 1.00 semi-automatic (p =
+    0.0665 against the manual level), SOL 0.87 and 0.84 (p = 0.5589), and WASO 0.99 and 1.00 (p
+    = 0.0481); only the WASO increase is significant.
+  source: Results, Analysis of derived diagnostic indices, paragraph 3; Table 4, SE, SOL, WASO
+  quote: In this case, significant differences are obtained for the indices of WASO, LMI, PLMI, AI
+    and ODI. For SE, AHI, HI and ArI, the trend remains consistent toward higher ICC values when
+    using the semi-automatic scoring approach, albeit analyses do not reach statistical
+    relevance. Only for SOL higher ICC values are obtained under manual scoring
+  statistics:
+  - about: SE, semi-automatic ICC against r0 = 0.9938
+    test: ICC significance test against r0
+    p: 0.0665
+    n: 60 (12 scorers, 5 recordings)
+  - about: SOL, semi-automatic ICC against r0 = 0.8720
+    test: ICC significance test against r0
+    p: 0.5589
+    n: 60 (12 scorers, 5 recordings)
+  - about: WASO, semi-automatic ICC against r0 = 0.9924
+    test: ICC significance test against r0
+    p: 0.0481
+    n: 60 (12 scorers, 5 recordings)
+  - about: SE manual ICC
+    ci:
+      level: 0.95
+      low: 0.98
+      high: 1.00
+  - about: SE semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.99
+      high: 1.00
+  - about: SOL manual ICC
+    ci:
+      level: 0.95
+      low: 0.69
+      high: 0.98
+  - about: SOL semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.62
+      high: 0.98
+  - about: WASO manual ICC
+    ci:
+      level: 0.95
+      low: 0.98
+      high: 1.00
+  - about: WASO semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.99
+      high: 1.00
+  expected:
+  - quantity: SE manual ICC (r0)
+    value: 0.9938
+    tolerance: 0.0138
+  - quantity: SE semi-automatic ICC
+    value: 1.00
+    tolerance: 0.01
+  - quantity: SOL manual ICC (r0)
+    value: 0.8720
+    tolerance: 0.182
+  - quantity: SOL semi-automatic ICC
+    value: 0.84
+    tolerance: 0.22
+  - quantity: WASO manual ICC (r0)
+    value: 0.9924
+    tolerance: 0.0124
+  - quantity: WASO semi-automatic ICC
+    value: 1.00
+    tolerance: 0.01
+  criterion: Indices per scorer and recording from the sleep staging scorings, SE, SOL and WASO
+    as defined in the opening comment (WASO under both readings). ICC(A,1) on the 5 by 12
+    matrix, a two-way absolute single-measures ICC (Analysis methods, paragraph 3). Tolerances
+    are the paper's 95% CIs, each ICC to fall inside the printed interval (the tolerance given
+    is its larger half). The test of the semi-automatic ICC against r0 equal to the manual ICC,
+    in the one-sided McGraw and Wong F form named in the opening comment. Reproduced when the
+    six ICCs fall in their intervals, WASO has p < 0.05, and SE and SOL have p of 0.05 or above
+    (absence, judged on this test); partially reproduced when the ICCs hold and one test
+    outcome differs.
+- id: icc-leg-movement-indices
+  statement: For leg movement indices, ICCs rise significantly with semi-automatic scoring, LMI
+    from 0.92 to 0.98 (p = 0.0166) and PLMI from 0.94 to 0.98 (p = 0.0282).
+  source: Results, Analysis of derived diagnostic indices, paragraph 3; Table 4, LMI, PLMI;
+    Discussion, Inter-rater agreement, Diagnostic indices, paragraph 2
+  quote: Under this reference, our study is in fact the first one to set a reference for the
+    inter-expert agreement associated with the LM and PLM indices (ICC = 0.92 and 0.94,
+    respectively).
+  statistics:
+  - about: LMI, semi-automatic ICC against r0 = 0.9227
+    test: ICC significance test against r0
+    p: 0.0166
+    n: 60 (12 scorers, 5 recordings)
+  - about: PLMI, semi-automatic ICC against r0 = 0.9351
+    test: ICC significance test against r0
+    p: 0.0282
+    n: 60 (12 scorers, 5 recordings)
+  - about: LMI manual ICC
+    ci:
+      level: 0.95
+      low: 0.79
+      high: 0.99
+  - about: LMI semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.93
+      high: 1.00
+  - about: PLMI manual ICC
+    ci:
+      level: 0.95
+      low: 0.82
+      high: 0.99
+  - about: PLMI semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.93
+      high: 1.00
+  expected:
+  - quantity: LMI manual ICC (r0)
+    value: 0.9227
+    tolerance: 0.1327
+  - quantity: LMI semi-automatic ICC
+    value: 0.98
+    tolerance: 0.05
+  - quantity: PLMI manual ICC (r0)
+    value: 0.9351
+    tolerance: 0.1151
+  - quantity: PLMI semi-automatic ICC
+    value: 0.98
+    tolerance: 0.05
+  criterion: LMI and PLMI per scorer and recording per WASM2016 as given in the opening comment,
+    with respiratory-related LMs kept in the PLMI counts (Analysis methods, paragraph 3). ICC and
+    test as in icc-sleep-indices.
+    Reproduced when the four ICCs fall in their printed 95% CIs and both tests give p < 0.05;
+    partially reproduced when one test does.
+- id: icc-respiratory-indices
+  statement: For respiratory indices, ICCs rise significantly for AI (1.00 to 1.00, r0 =
+    0.9962, p = 0.0441) and ODI (0.84 to 0.98, p < 0.0001), and not significantly for AHI (0.99
+    to 0.99, p = 0.1901) and HI (0.60 to 0.75, p = 0.1160).
+  source: Results, Analysis of derived diagnostic indices, paragraph 3; Table 4, AHI, AI, HI, ODI
+  quote: In this case, significant differences are obtained for the indices of WASO, LMI, PLMI, AI
+    and ODI.
+  statistics:
+  - about: AHI, semi-automatic ICC against r0 = 0.9878
+    test: ICC significance test against r0
+    p: 0.1901
+    n: 60 (12 scorers, 5 recordings)
+  - about: AI, semi-automatic ICC against r0 = 0.9962
+    test: ICC significance test against r0
+    p: 0.0441
+    n: 60 (12 scorers, 5 recordings)
+  - about: HI, semi-automatic ICC against r0 = 0.6010
+    test: ICC significance test against r0
+    p: 0.1160
+    n: 60 (12 scorers, 5 recordings)
+  - about: ODI, semi-automatic ICC against r0 = 0.8370
+    test: ICC significance test against r0
+    p: 0.0001
+    p_relation: "<"
+    n: 60 (12 scorers, 5 recordings)
+  - about: AHI manual ICC
+    ci:
+      level: 0.95
+      low: 0.96
+      high: 1.00
+  - about: AHI semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.98
+      high: 1.00
+  - about: AI manual ICC
+    ci:
+      level: 0.95
+      low: 0.99
+      high: 1.00
+  - about: AI semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 1.00
+      high: 1.00
+  - about: HI manual ICC
+    ci:
+      level: 0.95
+      low: 0.31
+      high: 0.93
+  - about: HI semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.48
+      high: 0.96
+  - about: ODI manual ICC
+    ci:
+      level: 0.95
+      low: 0.62
+      high: 0.98
+  - about: ODI semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.95
+      high: 1.00
+  expected:
+  - quantity: AHI manual ICC (r0)
+    value: 0.9878
+    tolerance: 0.0278
+  - quantity: AHI semi-automatic ICC
+    value: 0.99
+    tolerance: 0.01
+  - quantity: AI manual ICC (r0)
+    value: 0.9962
+    tolerance: 0.0062
+  - quantity: AI semi-automatic ICC
+    value: 1.00
+    tolerance: 0.005
+  - quantity: HI manual ICC (r0)
+    value: 0.6010
+    tolerance: 0.329
+  - quantity: HI semi-automatic ICC
+    value: 0.75
+    tolerance: 0.27
+  - quantity: ODI manual ICC (r0)
+    value: 0.8370
+    tolerance: 0.217
+  - quantity: ODI semi-automatic ICC
+    value: 0.98
+    tolerance: 0.03
+  criterion: AHI, AI, HI and ODI per scorer and recording from the respiratory scorings, per hour
+    of TST of the clinical hypnogram, under both readings for which events count (opening
+    comment). ICC and test as in icc-sleep-indices; the AI semi-automatic interval (1.00 to 1.00)
+    is read as the rounding interval 0.995 to 1.00. Reproduced when the eight ICCs fall in their
+    intervals, AI and ODI have p < 0.05, and AHI and HI have p of 0.05 or above (absence, judged
+    on this test); partially reproduced when the ICCs hold and one test outcome differs.
+- id: icc-arousal-index
+  statement: The arousal index ICC rises from 0.68 with manual scoring to 0.77 with semi-automatic
+    scoring, not significantly (p = 0.2290).
+  source: Results, Analysis of derived diagnostic indices, paragraph 3; Table 4, ArI; Discussion,
+    Inter-rater agreement, Diagnostic indices, paragraph 2
+  quote: Our results fit approximately in the middle of that range (ICC = 0.68) improving to ICC =
+    0.76 when using semi-automatic scoring.
+  statistics:
+  - about: ArI, semi-automatic ICC against r0 = 0.6824
+    test: ICC significance test against r0
+    p: 0.229
+    n: 60 (12 scorers, 5 recordings)
+  - about: ArI manual ICC
+    ci:
+      level: 0.95
+      low: 0.39
+      high: 0.95
+  - about: ArI semi-automatic ICC
+    ci:
+      level: 0.95
+      low: 0.48
+      high: 0.97
+  expected:
+  - quantity: ArI manual ICC (r0)
+    value: 0.6824
+    tolerance: 0.2924
+  - quantity: ArI semi-automatic ICC
+    value: 0.77
+    tolerance: 0.29
+  criterion: ArI per scorer and recording, arousals per hour of TST of the clinical hypnogram,
+    under both event readings of the opening comment. Table 4 prints the semi-automatic ICC as
+    0.77, the Discussion as 0.76; both lie inside the printed CI, which is the tolerance. ICC
+    and test as in icc-sleep-indices. Reproduced when both ICCs fall in their intervals and the
+    test gives p of 0.05 or above (absence, judged on this test).
+- id: table4-index-distributions
+  statement: The median diagnostic indices over the 60 scorings per task, manual and
+    semi-automatic, are SE 89.11 and 90.31%, SOL 5.27 and 4.11 min, WASO 86.20 and 79.18 min,
+    LMI 25.27 and 31.73, PLMI 13.91 and 14.14, AHI 5.86 and 6.54, AI 1.26 and 1.57, HI 3.10 and
+    4.55, ODI 6.48 and 12.04, and ArI 17.57 and 18.38 per hour.
+  source: Table 4, Summary of index distributions
+  inferred: The medians appear only in Table 4; no sentence of the text states them.
+  expected:
+  - quantity: SE median, manual
+    value: 89.11
+    tolerance: 8.911
+    unit: "%"
+  - quantity: SE median, semi-automatic
+    value: 90.31
+    tolerance: 9.031
+    unit: "%"
+  - quantity: SOL median, manual
+    value: 5.27
+    tolerance: 0.527
+    unit: min
+  - quantity: SOL median, semi-automatic
+    value: 4.11
+    tolerance: 0.411
+    unit: min
+  - quantity: WASO median, manual
+    value: 86.20
+    tolerance: 8.62
+    unit: min
+  - quantity: WASO median, semi-automatic
+    value: 79.18
+    tolerance: 7.918
+    unit: min
+  - quantity: LMI median, manual
+    value: 25.27
+    tolerance: 2.527
+    unit: per hour
+  - quantity: LMI median, semi-automatic
+    value: 31.73
+    tolerance: 3.173
+    unit: per hour
+  - quantity: PLMI median, manual
+    value: 13.91
+    tolerance: 1.391
+    unit: per hour
+  - quantity: PLMI median, semi-automatic
+    value: 14.14
+    tolerance: 1.414
+    unit: per hour
+  - quantity: AHI median, manual
+    value: 5.86
+    tolerance: 0.586
+    unit: per hour
+  - quantity: AHI median, semi-automatic
+    value: 6.54
+    tolerance: 0.654
+    unit: per hour
+  - quantity: AI median, manual
+    value: 1.26
+    tolerance: 0.126
+    unit: per hour
+  - quantity: AI median, semi-automatic
+    value: 1.57
+    tolerance: 0.157
+    unit: per hour
+  - quantity: HI median, manual
+    value: 3.10
+    tolerance: 0.31
+    unit: per hour
+  - quantity: HI median, semi-automatic
+    value: 4.55
+    tolerance: 0.455
+    unit: per hour
+  - quantity: ODI median, manual
+    value: 6.48
+    tolerance: 0.648
+    unit: per hour
+  - quantity: ODI median, semi-automatic
+    value: 12.04
+    tolerance: 1.204
+    unit: per hour
+  - quantity: ArI median, manual
+    value: 17.57
+    tolerance: 1.757
+    unit: per hour
+  - quantity: ArI median, semi-automatic
+    value: 18.38
+    tolerance: 1.838
+    unit: per hour
+  criterion: Medians over the 60 scorer and recording values of each index (Table 4 footnote),
+    with the index definitions and readings of the opening comment. Reproduced when, under one
+    set of readings per index, at least 18 of the 20 medians are within tolerance; partially
+    reproduced for 12 to 17; not reproduced below 12. Medians of small rates (AI, HI) are
+    sensitive to single events, which is why two misses are allowed.
+checks:
+- date: 2026-12-03
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - time-sleep-staging. The quote is from the Discussion (Scoring time), which the source did not name; added.
+  - time-altogether. The criterion said the gain factor hardly depends on how recordings are paired across tasks; it is a ratio of the two medians, which do depend on the pairing. Sentence corrected.
+  - kappa-sleep-staging. The quote is from the Discussion (Kappa scores, paragraph 2), which the source did not name; added.
+  - kappa-leg-movements. The quote is from the Discussion (Kappa scores, paragraph 3), which the source did not name; added.
+  - kappa-leg-movements-wake-sleep. The quote is from the Discussion (Kappa scores, paragraph 3), which the source did not name; added.
+  - icc-leg-movement-indices. The quote is from the Discussion (Diagnostic indices, paragraph 2), which the source did not name; added.
+  - Header and icc-leg-movement-indices. Reading (b), respiratory-related LMs excluded from PLMI, contradicts Analysis methods paragraph 3, which says PLMI includes them. Removed; the criterion now uses the stated definition.
+  - Open, not settled. The ICC test against r0 is not named; the one-sided McGraw and Wong F test is adopted because SOL (semi-automatic ICC below r0) has p = 0.5589, which a two-sided test would not give. This is an assumption the absence outcomes of icc-sleep-indices, icc-respiratory-indices and icc-arousal-index rest on.
+  - Open, not settled. The wake and sleep contexts of kappa-leg-movements-wake-sleep, the pooling of apnea types, the index definitions (SE, SOL, WASO, event counting window) and the ODI source are not given by the paper; the header names the readings used.
+  - Open, not settled. The 0.05 bound for "similar" in kappa-task-ranking is set by the claims author; the paper gives none.

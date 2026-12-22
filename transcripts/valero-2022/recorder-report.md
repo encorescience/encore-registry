@@ -1,93 +1,15 @@
-I added the README row and appended the subsection below to the end of `docs/pilot-notes.md`. The row gives 4 reproduced, 6 partially, 6 not reproduced and 6 blocked. Nothing is committed, and the attempt, claims and entry are unchanged.
+I wrote the notes in `docs/pilot-notes/valero-2022-02.md` and the summary in `summaries/valero-2022-02.md`, which is 118 words. Nothing else in the repository was changed, and nothing is committed.
 
-### 000568, Valero et al. 2022
+**docs/pilot-notes/valero-2022-02.md**
 
-Four claims reproduced, six partially, six not reproduced and six blocked, all
-on the dandiset. Round 1 gave its own outcome for each claim from the notebook
-with its conclusions removed and agreed with all 22 as they then stood, but
-found that most light pulses are not in the files and that the place-field
-rule differed from buzcode's; the revision restricted control time to windows
-dark under the stated protocol and ported `bz_findPlaceFields1D`, which moved
-11 cells between place and non-place and changed five outcomes:
-`figs11-place-cell-fraction` to partially reproduced,
-`fig3a-place-cells-more-excitable` and `fig4d-light-unmasked-cofiring` to not
-reproduced, and `fig3g-spatial-information` and
-`fig4c-swr-cofiring-place-pairs` to reproduced. Round 2 agreed with 21 of the
-22 and disagreed on `fig3g-spatial-information`, whose larger increase for
-unmasked fields (p = 0.039) does not hold against time-matched control maps,
-where the increase is negative in both groups (p = 0.3); the author proposed
-partially reproduced and a third round agreed. The paper reports pulsed
-optogenetics with uLEDs in CA1 pyramidal neurons of four CaMKIIa-Cre::Ai32
-mice: light-induced spiking falls during sharp-wave ripples, rises in the
-place field and at the theta trough, unmasks place fields in non-place cells,
-and with these fields ripple cofiring tracks spatial overlap for pairs that
-include non-place cells. The cohort, the pulse protocol, the responsive
-fraction, ripple gain, theta phase, place-cell fractions, in-field gain,
-unmasked and ghost fields, stability, spatial information and ripple cofiring
-were tested, all claims that need light pulses or place fields on two sessions
-of one mouse (91 putative pyramidal cells, against the paper's 822). The light
-intensity and intracellular claims are blocked as `data_missing`, the
-excitatory against inhibitory comparison as `metadata_insufficient`, and the
-position decoding, assemblies and replay as `methods_underspecified`, since
-the Materials and Methods are in a supplement that could not be obtained.
-Some outcomes rest on weak ground: `fig1e-responsive-fraction` is reproduced
-only under reading (b), all stimulation epochs (72.5%), as the PreStim epoch
-gives 62.6%; `fig4c-swr-cofiring-place-pairs` passes at p = 0.032, in sess9
-only, with the same coefficient for place and non-place pairs (0.062) as for
-place cell pairs (0.060); `fig3a-place-cells-more-excitable` changed outcome
-with the new place-cell calls alone; and reading (a) of
-`fig3c-unmasked-fields` rests on 9 cells, 7 of which have a light field
-(77.8%, 95% interval 40.0 to 97.2%, including the paper's 69.3%). The author
-used the NIH author manuscript in PubMed Central (PMC9632609), took method
-details from buzcode and the first author's later lab code (HippoCookBook
-getuLEDResponse.m), and used pyramidal cells as units with a baseline rate
-below 5 Hz.
+# valero-2022, Valero et al. 2022, again on version 0.261203.0131
 
-The dandiset was converted by CatalystNeuro (catalystneuro/buzsaki-lab-to-nwb).
-Light pulse times are deposited for 2 of 28 sessions (fCamk1 sess9 and
-sess12), and only these have laps; twenty other sessions name uLED stimulation
-in their epochs but hold no pulse series. In those two sessions the files hold
-pulse series for 6 of the probe's 12 uLEDs (Site3 to Site8), two of them with
-only 120 to 221 pulses, and in PreStim the deposited pulses come at 5.76 and
-7.50 per s, where the stated protocol implies about 17 to 25; in sess9 the
-offsets between deposited pulses fall only near multiples of 20 ms, no
-putative pyramidal cell on shank Group3 responds to any deposited uLED, and
-time without a deposited pulse therefore cannot be taken as dark. The
-OptogeneticSeries are stated in watts but hold one value per uLED, 19 in sess9
-and 62623 to 63599 in sess12, so the paper's three intensities cannot be
-recovered. Units carry no cell type and the no-raw-data files no waveforms.
-The dandiset holds 28 sessions and 1351 units with a baseline rate below 5 Hz,
-where the paper reports 822 pyramidal neurons at 43.3 per session (about 19
-sessions), without saying which sessions the paper used, and 14 sessions
-include CNO or DMSO epochs that the paper does not describe. Other findings:
-every session is deposited twice, as a full file and a no-raw-data file with
-the same units, spike times, ripples and position, and the full file of
-fCamk3 sess20 is named without its session; the full file of fCamk3 sess17
-holds 378 s of raw signal and 6850 s of LFP of a 34621 s session, and the six
-full files of fCamk1 sess13 to sess19 hold no raw signal; session_start_time
-is 2016-03-15 in every file, while the session ids date the recordings to 2020
-and 2021; the linearized position holds 0 to 110 cm with a conversion factor
-of 100; six sessions name their epochs only by a time stamp; in fCamk3 sess13,
-fCamk3 sess17 and fCamk5 sess10 the deposited ripple intervals mark population
-bursts weakly (1.2 to 1.98 times the rate 1 s later); the units table of some
-files lacks the shank column; the paper gives 20 to 40 ms offsets between
-pulses and the files' description 40 to 60 ms; and the paper's 822 pyramidal
-neurons with 73% and 71% place cells leave about 230 non-place cells, against
-its 289 of 417.
+Nine claims reproduced, five partially, six not reproduced and two blocked, both for missing data, all on the dandiset, against four, six, six and six in the first attempt (valero-2022-01) on version 0.230705.1633. This attempt pins version 0.261203.0131, in which pulse times, laps and position are in 24 of 27 sessions and cell types in 23, and it was blind: the author did not see the earlier record, and a reconciliation compared the two afterwards. Two outcomes, `fig3c-unmasked-fields` and `fig3e-ghost-fields`, rest on an assumption: that spatial coherence is taken on the smoothed rate map. After the first run a reader answered the author's five questions from the supplement and amended the claims file (the cell types, the place-field rule, the high light-responsive subset, the theta reference and the criteria of figs9, fig3h, fig4ef and fig4gh), and the author re-ran every claim, which moved `figs11-place-cell-fraction`, `fig3c-unmasked-fields` and `fig4ef-assemblies` to not reproduced. The first verification round agreed with 20 of the 22 outcomes. It gave `fig1c-pulse-protocol` as reproduced, where the author kept partially reproduced, since the criterion counts every uLED with at least 1000 pulses and 3 of 219 fall outside the range, and asked a reader whether the non-stimulated shank should count. It gave `fig3e-ghost-fields` as partially reproduced; the author took its reading of the non-place group, but with coherence now on the smoothed map the outcome stayed reproduced, and the same change moved `fig3c-unmasked-fields` to reproduced (64.4%, against 2.4% on the unsmoothed map). The second round agreed with all 22, accepting fig3c and fig3e only as conditional on the coherence assumption and the claims header's 2.2 cm light bins (with 5 cm bins fig3c gives 31.8%), and nothing was proposed after it, so there was no third round. The paper, Valero, Zutshi, Yoon and Buzsaki, "Probing subthreshold dynamics of hippocampal neurons by pulsed optogenetics" (Science 375, 570-574), drives CA1 pyramidal neurons of CaMKIIa-Cre::Ai32 mice with 20 ms uLED pulses and reports that light-induced spiking falls during sharp-wave ripples, rises in the place field and at the theta trough, unmasks place fields in non-place cells, and with these fields improves position decoding, assemblies and replay. The claims were written from the NIH author manuscript and amended after reading the supplement, now in the registry, and the lab's getuLEDResponse.m (HippoCookBook) was read for the light-response test. The responsive fraction (75.1%, under reading (b) only), the ripple decrease, the in-field gain, the stronger light responses of place cells, the unmasked and ghost fields, spatial information, light-unmasked cofiring (p = 0.0498) and the excitatory against inhibitory comparison reproduce. The cohort (822 cells, but from 2 mice), the pulse protocol, the gain against baseline rate (rho = -0.497 against -0.19), place-pair cofiring and replay are partial; the theta trough gain, the equal place-cell fractions, the gain correlations, light stability, position decoding and assemblies are not reproduced; and the light intensity and intracellular claims are blocked. `fig3a-place-cells-more-excitable` rests mostly on the fCamk5 sessions (cohort p = 0.045), and in the cohort alone `figs11-place-cell-fraction` finds no difference (p = 0.28), which is asked of a reader. The reconciliation traces six changed outcomes to the new data, `fig3g-spatial-information` to a reading (this attempt ran no time-matched control maps, which in the earlier attempt gave negative increases in both groups), and `fig4c-swr-cofiring-place-pairs` and the three newly tested claims to the amended claims file. In round 2 the fig4ef text did not match its outputs because assembly membership changed with the BLAS thread count; the detection now runs on one thread. The author's session took about 2 h 50 min (02:23 to 05:13 UTC), and the notebook ran in 1617 s at first and 1777 s at the end. The harness left an empty `.claude/.cc-writes` directory in the entry that the author could not delete.
 
-The notebook ran in 272 s in the first clean run and in 289 s after round 3.
-The author's own choice of control maps as all time without light, made
-before noticing that the paper's control epochs are 20 ms intervals between
-pulses, was kept with time-matched windows as a variant, and that variant
-decided `fig3g-spatial-information`. After round 1 the paper could not be
-downloaded again (PMC returned 429 and 503 errors and Europe PMC a 500), the
-round-2 verifier could not run the new field rule as numpy was not installed,
-and untracked files in the repository root that the author did not create
-were left alone. The author's points on the protocol: no rule for when the
-paper's Methods cannot be obtained; reading the code the paper links to does
-not fit a general toolbox without scripts for the paper; no guidance for data
-a claim needs that exist for only a few sessions; the duplicate check does not
-cover every session deposited twice as a full and a no-raw-data file; a 10%
-tolerance narrower than sampling error for correlations; no category for a
-named data location without a pinned identifier; and no rule for what to
-record as measured when only a later reading of the criterion matches.
+The dataset was converted by CatalystNeuro (catalystneuro/buzsaki-lab-to-nwb). In fCamk1 sess16 the description and the units name shank 1 as the non-stimulated shank, but shank 1 carries 58,592 pulses of 15 ms or more, as many as shanks 2 and 4, and 16 of its 24 units respond to its own uLEDs, while shank 3 has 2156 pulses; in this session the lab's light_driven flag marks 11 of 50 pyramidal cells, against 43 by a re-run of the lab's test (major). The pulse table of the same session holds 167,707 entries in its first, 3.3 minute PreStim sub-epoch, 166,033 of them shorter than 1 ms and most on uLEDs 7 and 9 of shank 3, nearly half of the session's pulses, and fCamk5 sess12 holds 54,553 pulses under 15 ms. The 822 Pyramidal Cells in the files, 43.26 plus or minus 8.38 per session, all come from the 19 sessions of two mice, fCamk1 and fCamk3, as the dandiset's description says, where the paper reports four mice; the three fCamk2 sessions have no cell types, no uLED identity per pulse and no laps, and fCamk5 sess10 has no cell types. In every session with pulse times 0.72% to 1.85% of the pulses of 15 ms or more start before the previous pulse ends, although the supplement says no two light sites were stimulated at the same time. The deposited ripples were detected with thresholds that differ between sessions (edge and peak at 0.1 and 0.2 SD in fCamk1 sess17, 1.96 and 4 SD in sess9, 1 and 1.5 SD in most fCamk3 sessions) and an 80 to 240 Hz band, where the supplement describes 130 to 200 Hz, 5 SD peaks and 2 SD edges, and four sessions with ripples give no parameters. Two earlier findings remain: the three fCamk2 sessions name their epochs only by a time stamp and have no linearized position, and in fCamk3 sess17 and fCamk5 sess10 the ripple intervals mark population bursts weakly (1.98 and 1.22 times the rate 1 s later, against 2.12 to 3.61 in the other 23 sessions with at least 50 ripples). Of the first attempt's 15 findings nine are fixed, among them the missing pulses and uLEDs, the doubled files, the 2016 session dates and the position conversion factor, and three partly fixed. In the paper, the main text gives 20 to 40 ms offsets between pulses and the supplement 40 to 60 ms; in the files the median gap is 32.3 to 33.6 ms in 17 of the 19 cohort sessions. Four questions are put to the paper's authors: the window of the SPW-R peak rate in fig. S9B, how ties and control rates were handled in the Fig. 3H decoder, how spatial coherence was computed and whether light fields had to meet it, and how the Fig. 4H templates and post hoc test were formed.
+
+The author's points on the protocol: the claims file's premises (two sessions, no cell types) no longer held for this version, so the 19 fCamk1 and fCamk3 sessions and the deposited types were used, with the other versions as variants and a question to a reader; it does not say whether claims whose criterion asks for methods in the supplement may be tested once the supplement is available, and they were tested with its methods and marked as assumed; the claims header fixes method choices that contradict the supplement but is a comment, not a criterion, so the header was followed with the supplement's version as a variant; and it has no rule for spurious pulse entries, so pulses shorter than 15 ms were left out of every analysis but fig1c.
+
+**summaries/valero-2022-02.md**
+
+In this data the paper's core light-response findings held up, but most of what it says unmasked place fields add did not. Light-evoked spiking of CA1 pyramidal cells fell during sharp-wave ripples and was stronger inside place fields, and light revealed fields in non-place cells, though only under one reading of spatial coherence, which the paper does not define. The larger gain at the theta trough, more stable light fields, better position decoding from light-driven spikes, and stronger assemblies and replay with unmasked fields were not seen. Light intensity effects and the intracellular recordings could not be tested, as those data are not in the dataset. Several supplementary results, such as equal place-cell fractions, did not match either.

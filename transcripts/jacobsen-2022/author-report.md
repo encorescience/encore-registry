@@ -1,56 +1,60 @@
-I finished author steps 1 to 6 for `entries/jacobsen-2022/` and the record `attempts/jacobsen-2022-01.yaml`. The entry passes `tools/entry.py all` with 0 errors, the notebook runs in 81 s in a clean environment, and the handover is in `executed/jacobsen-2022/handover/`. Nothing is committed.
+Seven claims were tested and twenty blocked. All nine NWB files are byte-identical on DANDI:000230 (0.220506.1516, the version the paper cites and the newest published) and EBRAINS:PH62-JRD (v1), so every result holds for both. The entry passes `check` with no errors and runs in 302 s. The handover is in `executed/jacobsen-2022/handover/`. Nothing was committed.
 
-## 1. Outcomes
+**1. Outcomes**
 
 | Claim | Outcome |
 |---|---|
-| fig5c-functional-cell-types | reproduced, resting on an assumption (which shuffle reading) |
+| fig5c-functional-cell-types | reproduced, assumed (shuffle shift) |
 | fig5c-responsive-grid-cell | reproduced |
-| fig5c-example-cells | reproduced, resting on an assumption (which laser epoch for each day-17 cell) |
-| figs3-stable-input-cell | partially reproduced, resting on an assumption (same cell matched by waveform); 17 of 18 values match |
-| figs4-nonresponsive-cells | partially reproduced, resting on an assumption (definition of the head direction score); the head direction score and the peak rate miss |
+| fig5c-example-cells | reproduced (all 9 values match to the printed precision) |
+| figs3-stable-input-cell | partially reproduced, assumed (17 of 18 values; 18 of 18 if the open field is the first 30 min) |
+| figs4-nonresponsive-cells | partially reproduced (head direction score and tuning peak miss) |
 | responsive-cells-at-19-days | reproduced |
-| mec-inputs-from-two-weeks | reproduced |
-| 19 histology claims and 2 imaging claims | blocked, `data_missing` |
+| mec-inputs-from-two-weeks | reproduced, assumed (pulse time is the TTL onset) |
+| 20 histology and imaging claims (Fig. 2–4, 6, 7, S1, S2) | blocked, data_missing |
 
-With the pulse time taken as the laser onset, the latencies and fidelities in the paper come out exactly, to two decimals (for example T1 C89 at 2.75 ms and 40.73%).
+No outcome depends on the random seed.
 
-## 2. The dataset, assumptions and questions
+**2. Dataset, assumptions and questions**
 
-**Version.** 0.220506.1516 is the version the paper cites and also the latest published one.
+What the data hold:
+- Seven curated cells, which are the example cells of Figures 5C, S3 and S4. There is no histology or imaging.
+- Unit ids encode tetrode × 1000 + cell (1089 is T1 C89), which no field says.
+- With the first TTL event of each laser epoch left out, latency and fidelity measured from the TTL onset reproduce the printed values exactly.
 
-**What it holds.** Nine optrode sessions from mice 58313 and 70375, with only the 12 curated units shown in the figures. Unit ids are tetrode × 1000 + cluster, so the figure labels can be found directly. The histology and imaging are not in it, and the paper names no other deposit for them.
+Findings about the data:
+- **Major:**
+  - The datasets hold only that curated subset.
+  - No file marks the open-field part. In sub-70375 day 14 session 2 the tracking runs 2722 s: the rate over the first 1800 s is 1.064 Hz (paper 1.06), over the whole tracking 0.899 Hz.
+  - The day-17 positions span about 75 cm, against about 93 cm in every other session.
+  - LFP timestamps restart at 0 two to four times within each file (format error).
+- **Minor:**
+  - The first TTL event of each laser epoch is not a 1 ms pulse.
+  - The unit-id encoding is undocumented, and the two day-17 laser epochs are described only as "N/A".
+  - The Figure S3 cell has a different id in each of its six sessions, and nothing in the files links them.
 
-**Findings recorded:**
-- The open field part of each session is not an epoch in the files.
-- The two laser epochs of the day-17 session carry no power label; the other files say 20 mW.
-- The first laser event of every epoch is spurious: it starts at the epoch start and lasts 0.6 to 1.9 s.
-- The pulses come in trains of 6 every 2.6 s, where the Methods say "10 Hz continuously".
-- The LFP timestamps run backwards within each file.
-- `waveform_mean` is labelled volts but its values cannot be volts.
-- In day 14 session 2 of 70375, the paper's values match the first 1800 s and the first 275 pulses of a longer file; over the whole file the rate misses.
-- The day-17 open field covers only 76 × 75 cm.
+Assumptions:
+- The shuffle shift is at least 20 s. Taken literally, Rowland et al.'s "± 20 s" finds no border cell.
+- The open-field rate is taken over the whole tracked period.
+- The pulse time is the TTL onset.
 
-**Assumptions:**
-- The shuffle is a shift of at least 20 s. Read literally (within ±20 s), the border cell misses its threshold, 0.656 against 0.663.
-- Each day-17 example cell is matched to its own laser epoch: T1 C57 matches the second, T1 C52 the first.
-- The six 70375 units are one cell: their waveforms correlate 0.92 to 1.00.
+Methods came from Rowland et al. (2018) and the code it links (davidcrowland/archdata at commit 9452263).
 
-**Questions for the paper's authors** (recorded as `methods_unavailable` findings):
-- How is the head direction score defined? Rowland et al. (2018) name only the mean vector length. How is the 9.02 Hz peak of the tuning curve computed?
-- Which day-17 laser epoch does Figure 5C use?
-- What does "random interval between ± 20 s" mean in the shuffle?
+Questions for the paper's authors, each recorded as a `methods_unavailable` finding:
+- What is the head direction score? The paper prints 0.81, and the mean vector length is 0.90; Rowland et al. call these the same thing.
+- What was the shuffle shift?
+- Were open-field rates computed over the first 30 min?
+- What made a cell responsive, and is the TTL onset the pulse time?
 
-**Questions to a reader:** none.
+I asked no reader anything. I came across no earlier attempt.
 
-## 3. Problems with the protocol and tools
+**3. Where the protocol was unclear or missing something**
+1. "Each of the day's sessions is tried" did not cover two laser epochs in one session (day 17). I tried each epoch and the two pooled. The paper's two day-17 cells each match a different epoch.
+2. The claim's criterion for the Figure S3 cell needs a four-channel waveform match, but the files hold one waveform channel per unit. I relied on there being one unit per session and on the EBRAINS description, and showed the waveform correlations (0.918 to 0.998).
+3. `tools/entry.py` needs pyyaml, jsonschema and nbformat, which were not installed. I ran it with `uv run --with ...`.
+4. The protocol does not say whether a dataset should be read from one deposit or both when two deposits hold the same files. I read both, compared hashes and arrays, and analysed the DANDI copy.
 
-1. `tools/entry.py lock` wrote `python: "3.13"` into `entry.yaml`, and the entry schema then rejected that field. I removed the line; the Python version falls back to the lock file.
-2. The protocol does not say how to treat readings listed in the claims file's shared opening comment (here, laser onset against offset). I applied the rule for criteria, that a claim holds under any listed reading, and reported both readings for every claim.
-3. The protocol has no rule for an epoch choice made per unit, where the files leave two laser epochs unlabelled. I ran every option and marked the outcome as resting on an assumption.
-4. The cited paper's linked code (Rowland's archdata repository) gives parameters its Methods text leaves out, and in one case disagrees with the text (2 cm against 2.5 cm bins). The protocol's order of sources covers this paper's own code, not code of a paper it cites. I put the text first, used the code for the gaps, and listed the code under `inputs`.
-5. The claims file adds a fidelity floor to the responsiveness rule but gives no chance level, so the protocol's rule on chance levels could not be applied. I showed the fidelity in the 10 ms before each pulse and with the pulse times shifted by 50 ms.
+**4. Runtime and failures**
+The session ran from about 01:25 to 01:53 UTC. The notebook takes 5 min, 4 of them for the shuffles, with a peak memory of 395 MB. Nothing failed.
 
-## 4. Runtime and failures
-
-The work took about 21 minutes (03:04 to 03:25 UTC). The only failure was the `python` field in item 1. Untracked files such as `.bashrc` and `.idea` in the repository root are sandbox device files created at 03:03, before this run; I left them alone.
+One thing to clean up: the harness left an empty `entries/jacobsen-2022/.claude/.cc-writes/` directory. Removing it needed approval this session cannot give, so it is still there. Git does not track empty directories, so it will not be committed.

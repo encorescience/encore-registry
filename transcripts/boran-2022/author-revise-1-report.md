@@ -1,41 +1,40 @@
-I made every change the round-1 report asked for or explained why not, and re-ran the entry. `python tools/entry.py all` passed with 0 errors, the notebook ran in 15.5 min, and the conclusions match the new numbers. Nothing is committed or pushed.
+I answered every point in the round-1 report and changed one outcome: fig4c (distance largest in maintenance) goes from partially reproduced to reproduced, marked as resting on an assumption and as seed sensitive. The final `python tools/entry.py all entries/boran-2022` run passed in 52 minutes with 0 check errors. Its numbers match the conclusions, the summary, the README and `attempts/boran-2022-02.yaml`. Nothing was committed.
 
-**What changed in the outcomes**
+**Outcome change: fig4c-distance-largest-in-maintenance**
+- The verifier said each way of handling the trial edges biased the result (problem 5). So I now also measure speed and distance only at time points at least 3 kernel SD from the trial edges, where the edge handling cannot matter.
+- On those points, with neurons subsampled and the 200 ms kernel, maintenance is the largest period under both edge treatments (5.39 against fixation 5.26, p = 0.003; truncated 5.40 against 5.32). It also exceeds encoding, p = 0.001.
+- It is fragile:
+  - Maintenance is the largest in only 47% of runs.
+  - With the claim's seed plus 3000, fixation is larger.
+  - With trials subsampled, fixation is larger.
+- The record says all of this.
 
-Two outcomes went from partially reproduced to reproduced. Both are marked `assumed: true`.
+**Outcomes kept, with what changed behind them**
+- **fig4b (speed lowest in maintenance), still reproduced:** maintenance is slowest in every combination (p = 0.001). Encoding is highest on the edge-free points only with the 167 ms kernel, which I now also run (22.8 against 21.0, p = 0.031). So the result no longer depends on my edge correction alone.
+- **Region assignment (problem 2):** I added a per-session table of shafts, their atlas labels and coordinates, and unit counts.
+  - The verifier's mixed reading (participant 8's amygdala-named units counted as hippocampus) does give 439 / 217 / 151, all within tolerance.
+  - I did not adopt it. Participants 1 and 3 have the same pattern (3 and 46 units), and nothing in the paper or files singles out participant 8.
+  - A version of that rule applied to all participants gives 493 / 168 / 146, with entorhinal outside tolerance.
+  - In fig2c that all-participant rule puts all three counts within tolerance. It fails neurons-recorded, whose region reading the per-region claims must use, so fig2c stays partial.
+- **Trial alignment (problem 3):**
+  - Units are modulated from 360 ms after the memory array, at 10 ms resolution.
+  - No circular shift of the set-size labels (1 to 173 trials) makes set size visible.
+  - This rules out a whole-session shift of the labels, but not some other reordering. The "no set-size signal" finding now says so.
+- **Decoding (problems 6 and 7):**
+  - I corrected the description of the "own" trial-count variant.
+  - The paper's reading (all correct trials per session, unbalanced, 20 folds) gives 44.6 to 57.9%, with no session significant.
+  - A properly matched null (medians over runs) gives p = 0.94 for workload.
+  - The performance decoder's null has a 95th percentile of 57.8%, so the "not decoded" result is weak evidence. The notes say so.
+- **Response-time slope:** I added the slope on the set-size step as a variant (118.1 ms with medians) and per-session percentiles of the response timestamps.
 
-- **neurons-recorded:** The verifier pointed out that I had placed all 133 units whose tip contact has no MTL label in hippocampus, and never tried anything else. I now print a table of those units by session and bundle, with the atlas labels of contacts 1 to 4.
-  - No natural group of 41 exists. But the 28 units on PHR of participant 8 have contacts 2 and 3 labelled PhG.
-  - New rule (a2): give each of those units the label of the contact nearest the tip that has an MTL label, and use the electrode name only where no contact has one. This gives 467, 196 and 146 neurons (paper: 454, 209, 146), all within tolerance.
-  - I adopted a2 as the rule that keeps reading (a) anatomical. The record says plainly that I chose it after seeing the counts, so round 2 should weigh that.
-  - The old rule (a1) and the electrode-name reading (b) are still shown. Every per-region claim is now given under a2, a1 and b.
-- **fig2c-maintenance-neurons:** I added the check at 5000 permutations that the claims file promises. The paired counts are 58, 21 and 15 under a2 and 59, 20 and 15 under a1, all within tolerance of 55, 21 and 16.
-  - At 1000 permutations the counts depend on the random draw. Ten draws give hippocampus 55 to 59, entorhinal 20 to 22 and amygdala 14 to 16; the draw used for the significance test gave 61, just outside.
-  - The outcome takes the 5000-permutation counts.
+**Questions for a reader:** `questions/boran-2022.yaml` asks two:
+- whether "118 ms/item" is a slope per set-size step (problem 1);
+- whether the claims file's SNR reading (a) is the paper's "noise" (problem 4).
 
-The other 15 outcomes are unchanged, and the verifier agreed with all of my round-1 outcomes.
+These two claims stay as tested, partially reproduced and not reproduced.
 
-**What I added or corrected**
+The record now has a round-1 `verifications` block: the verifier agreed with all 17 outcomes, and each entry has its reason and my response. I also updated the dPCA notes: in this fit dPCs 2 to 4 are time components (problem 8).
 
-- **Spike and label alignment:** I added a per-session scan against 200 shuffled orders of the set-size labels.
-  - No session carries set-size information with the spikes paired to their own trial's label (k = 0).
-  - Pooled over the 7 sessions with all 192 trials, the information peaks when spikes are paired with the label three trials later (corrected p = 0.005). The 9 sessions with fewer trials show no peak at any shift.
-  - The trial table holds no trial numbering from the source.
-  - The finding and the notes on the decoding claims now say those failures may come from the deposited data.
-- **behavior-rt-set-size:** I added the verifier's variant as an extra output. Fitting median RT on the condition step (1 to 4) gives 118.1 ms, the paper's number. It is now a question for a reader in `questions/000575.yaml`, and the claim stays partially reproduced on the readings the claims file names.
-- **Other outputs the verifier asked for:**
-  - fig4a: dPCs 2 to 4 are time components in all 99 shuffled fits.
-  - Decoding: the training-set sizes are printed (114 per split under reading c, 190 under d, against the paper's 145 to 169).
-  - The regional k = 3 variant now uses 100 scrambled runs, so its smallest possible p is below .0125.
-- **Wording:**
-  - fig4c and decode-performance-not-significant now say their outcomes carry little weight.
-  - Where a criterion has no partial clause, the notes say partial is my judgment.
-  - The `welch_t` docstring no longer claims to match statcond. For equal group sizes the two t statistics are the same.
-- **Record and docs:**
-  - The README, the notebook header and summary, and `entry.yaml` (runtime) are updated.
-  - Round 1 is recorded under `verifications` with the verifier's reasons and my responses.
-
-**What I did not do**
-
-- I left the repetition counts below the paper's 500 and 1000 runs (decoding, the cluster reading, fig3b reading (b), fig4b reading (b)). Raising them would roughly double the run time, and none of those results is near a threshold.
-- I did not add a decoding reading that uses each session's whole unbalanced set of correct trials. The claims file does not name one, and accuracy is below chance under both readings it does name.
+**Not done**
+- I did not compare with the original files on G-Node GIN. GIN is not an archive the registry reads, and the claims file does not name those files as an input.
+- I did not repeat the 167 ms kernel runs over the other seeds; they use 200 runs each. The 200 ms edge-free reading was checked over all five seeds.

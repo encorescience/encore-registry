@@ -1,0 +1,1025 @@
+# Claims for Yang, Günter, Qi, Radnikow & Feldmeyer (2020), "Muscarinic and Nicotinic Modulation of
+# Neocortical Layer 6A Synaptic Microcircuits Is Cooperative and Cell-Specific", Cerebral Cortex 30,
+# 3528-3542, doi:10.1093/cercor/bhz324, on EBRAINS dataset 10.25493/93YQ-6QM ("Electrophysiological
+# data of cortical layer 6 neurons and synaptically coupled neuronal pairs").
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-15,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record, open access, from Europe PMC (PMC7233001, JATS flattened to
+# paper/10.1093-cercor-bhz324.txt): main text, Materials and Methods, figure legends, and the
+# supplementary materials file (cerebral_cortex_manuscript_supplementary_materials_06122019_bhz324.docx,
+# from the PMC open-data files), whose text is appended to the same file. It holds Supplementary
+# Table 1 and the legends of Supplementary Figures 1 to 5. No PDF was supplied; no figure was read.
+#
+# Code read: none. The paper links no code. It says the recordings were analysed with custom macros
+# for Igor Pro 6 and that miniature events were analysed with SpAcAn
+# (https://www.wavemetrics.com/project/SpAcAn); neither is a repository of the paper's analysis.
+#
+# Data the paper used. Wistar rats, P17 to 21, either sex; 350 um thalamocortical slices of
+# barrel cortex; whole-cell recordings at 30 to 33 C from layer 6A neurons (upper 60% of L6),
+# sampled at 10 kHz, filtered at 2.9 kHz (HEKA EPC10, Patchmaster), with biocytin filling and
+# later 3D reconstruction (Neurolucida). Pyramidal cells (PCs) are classed as corticocortical (CC)
+# or corticothalamic (CT) by their axonal projection pattern (Results, Cholinergic Responses in L6A
+# PCs Are Cell-Type Specific); interneurons by firing and morphology. Exclusion: series resistance
+# above 40 MOhm (50 MOhm in paired recordings) or resting potential above -50 mV at break-in.
+# Experiments: (1) current clamp, bath ACh 100 uM and 30 uM, with 1 s current steps (rheobase +100
+# pA); (2) voltage clamp, ACh currents with 20 uM atropine (ATRO); (3) puff ACh (100 uM, about 1 s)
+# with tropicamide (TRO, 1 uM, M4) or pirenzepine (PIR, 0.5 uM, M1); (4) dose-response curves of
+# muscarinic responses (with 1 uM mecamylamine and 0.5 uM TTX) and of the nicotinic response of CT
+# cells (with 200 nM ATRO); (5) 1 mM ACh in ATRO, and DHbE (10 uM); (6) mEPSCs at -70 mV in TTX and
+# gabazine, under control, 30 uM ACh, and ACh with TRO or DHbE; (7) paired recordings of
+# synaptically coupled L6A neurons (presynaptic CC or CT; postsynaptic CC, CT or interneuron), paired
+# APs at 10 Hz, control against 30 uM ACh, then with TRO, DHbE, PIR or MLA; (8) FoxP2 and M4
+# immunostaining, and morphology. Measured variables are membrane potential, holding current,
+# firing, mEPSC frequency and amplitude, uEPSP amplitude, paired-pulse ratio (PPR), CV, failure
+# rate, rise time, latency, decay time, intrinsic properties, and morphological measures.
+#
+# The dataset's archive description is general (single and dual patch-clamp recordings from layer 6
+# of rat barrel cortex, keyword acetylcholine) and it also names three other papers of the same lab
+# (two on adenosine, one on layer 4), so which experiments it holds is for the author to find.
+# Morphology and immunostaining may not be in it. Most claims need each cell's class (CC or CT); the
+# paper sets it from axonal morphology, so the author takes the class from the dataset's labels or
+# reconstructions, never from the ACh response itself, which would make claims circular.
+#
+# Rules from the Methods that apply to all claims. Values are mean +- SD. Paired comparisons use the
+# Wilcoxon signed-rank test; a paired Student's t-test when n = 4; the Mann-Whitney U test for
+# groups of different size; significance at P < 0.05; n is neurons or pairs.
+# Tolerances are the paper's stated SDs (its own spread), as the protocol asks; where an SD exceeds
+# the mean, the direction and the paper's test decide the claim.
+#
+# Details the paper leaves open, used in many criteria:
+# - Sidedness of the Wilcoxon test. Not stated. The printed exact p-values mix both: P = 0.0078
+#   (n = 7, Fig. 3D), P = 0.156 (n = 5, Fig. 3B), P = 6.1e-5 (n = 14, Fig. 2C) and P = 0.0002
+#   (n = 12, Fig. 3B) are only possible one-sided, while P = 0.188 (n = 5, Fig. 3A), P = 0.8125 and
+#   P = 0.9375 (n = 7, Fig. 4C) fit two-sided only; P = 0.0781 (n = 7, Fig. 4F) fits both, and
+#   P = 0.4258 (n = 7, Fig. 4F) and P = 0.75 (n = 6, Fig. 7B) fit neither exact test. Readings are (a) exact two-sided and (b) exact one-sided in the
+#   direction reported. Note that with n = 5 an exact two-sided test cannot reach P < 0.05 (its
+#   smallest p is 0.0625), so claims with n = 5 and P < 0.05 can only hold under (b) or under a
+#   normal approximation (c).
+# - Windows for "control" and "ACh" values (membrane potential, mEPSC, uEPSP). Not stated beyond
+#   "persisted until the end of bath application". Readings are (a) the mean over the baseline
+#   before application against the mean over the last part of the application (steady state), and
+#   (b) baseline against the peak change. The window lengths are a standard choice the author states.
+# - Rise time, latency and decay time are not defined in the paper. The paper cites Feldmeyer et al.
+#   1999 for synaptic analysis; the author states the definitions used.
+schema_version: 2
+paper: doi:10.1093/cercor/bhz324
+claims:
+- id: fig1ab-ach100-hp-dp
+  statement: Bath application of 100 uM ACh hyperpolarizes one subset of L6A PCs by -2.0 +- 1.0 mV
+    (n = 14) and depolarizes another by +9.5 +- 6.1 mV (n = 15).
+  source: Results, ACh Either Depolarizes or Hyperpolarizes L6A PCs through Activation of mAChRs,
+    paragraph 1; Figure 1A,B
+  quote: Following the bath application of 100 μM ACh, one subset of L6A PCs showed a membrane
+    potential HP by on average −2.0 ± 1.0 mV ( n = 14), whereas another was depolarized by +9.5 ±
+    6.1 mV ( n = 15; Fig. 1 A )
+  expected:
+  - quantity: mean hyperpolarization to 100 uM ACh
+    value: -2.0
+    tolerance: 1.0
+    unit: mV
+  - quantity: number of hyperpolarizing cells
+    value: 14
+    tolerance: 1.4
+  - quantity: mean depolarization to 100 uM ACh
+    value: 9.5
+    tolerance: 6.1
+    unit: mV
+  - quantity: number of depolarizing cells
+    value: 15
+    tolerance: 1.5
+  criterion: Cells recorded in current clamp with bath 100 uM ACh, split by the sign of the change in
+    resting membrane potential, as the Results do (the cell class is not named for this experiment).
+    The change is measured under the window readings of the opening comment. Reproduced when, under
+    one reading, both means and both counts are within tolerance.
+- id: fig1ab-firing-change
+  statement: During a suprathreshold 1 s step (rheobase +100 pA), ACh decreases the firing frequency
+    of hyperpolarizing L6A PCs and increases that of depolarizing L6A PCs.
+  source: Results, ACh Either Depolarizes or Hyperpolarizes L6A PCs through Activation of mAChRs,
+    paragraph 1; Figure 1A,B
+  quote: During the suprathreshold stimulus (100 pA above the rheobase current), the firing frequency
+    was decreased by ACh in L6A PCs indicating an ACh-induced hyperpolarization but increased in PCs
+    that exhibit a depolarizing ACh response
+  depends_on:
+  - fig1ab-ach100-hp-dp
+  criterion: The paper shows representative traces only and reports no test. Firing frequency is the
+    spike count in the 1 s step at rheobase +100 pA (Results), before and during 100 uM ACh, in the
+    cells of fig1ab-ach100-hp-dp that have both. Readings are (a) a Wilcoxon signed-rank test (the
+    Methods' paired test) at P < 0.05, with the sidedness readings of the opening comment, showing a
+    decrease in hyperpolarizing and an increase in depolarizing cells; (b) the change has the stated
+    sign in a majority of cells of each group. Reproduced when one reading holds for both groups;
+    partially reproduced when it holds for one.
+- id: fig1-persistent-monophasic
+  statement: The ACh-induced hyperpolarization and depolarization of L6A PCs are persistent, lasting
+    to the end of bath application, and puff application of ACh evokes a monophasic response with
+    no initial transient hyperpolarization.
+  source: Results, ACh Either Depolarizes or Hyperpolarizes L6A PCs through Activation of mAChRs,
+    paragraph 1; Supplementary Figure 1
+  quote: Notably, both ACh-induced hyperpolarization and depolarization were not transient but
+    persisted until the end of bath application ... however, ACh puff application onto L6A PCs
+    always resulted in a monophonic M 1 R-mediated response
+  criterion: No test is reported. Persistence holds when, in cells with bath ACh, the membrane
+    potential change in the last part of the application has the same sign as, and at least half
+    the size of, the peak change; the one-half fraction is a choice made here, since the paper gives
+    none, and the ratio is reported. Monophasic holds when no puff response of an L6A PC that
+    depolarizes shows a hyperpolarization preceding the depolarization beyond the baseline noise
+    (2 SD of the pre-puff baseline, a standard choice). Reproduced when both hold in every cell
+    tested, partially reproduced when both hold in a majority.
+- id: fig1cdg-atropine-block
+  statement: 20 uM atropine strongly blocks both the ACh-induced outward and inward currents of L6A
+    PCs, so both response types are mediated almost exclusively by mAChRs.
+  source: Results, ACh Either Depolarizes or Hyperpolarizes L6A PCs through Activation of mAChRs,
+    paragraph 2; Figure 1C,D,G,H
+  quote: Both the ACh-induced outward ( I out ) and I in currents were found to be strongly blocked
+    by ATRO (20 μM; Fig. 1 C,D ), suggesting that both ACh response types in L6A excitatory neurons
+    are almost exclusively mediated by mAChRs
+  statistics:
+  - about: I out group
+    test: Mann-Whitney U test
+    p: 0.0006
+    n: 7 neurons
+  - about: I in group
+    test: Mann-Whitney U test
+    p: 0.0022
+    n: 7 neurons
+  criterion: Voltage-clamp currents to bath ACh without and with 20 uM ATRO. The legend gives the
+    percentage block and a Mann-Whitney U test but does not say what is compared. Readings are (a)
+    ACh current amplitudes without against with ATRO, as two unpaired groups of the cells of each
+    type; (b) the percentage of the current remaining with ATRO against 100%. The printed P = 0.0006
+    (n = 7) is the smallest exact two-sided p of a Mann-Whitney test of 7 against 7 values, which
+    fits reading (a). Reproduced when, under
+    one reading, both groups (I out and I in) give P < 0.05 with the current reduced by ATRO.
+- id: fig1efh-m4-m1-block
+  statement: The puff-evoked ACh hyperpolarization is abolished by the M4 antagonist tropicamide (1
+    uM) and the depolarization is blocked by the M1 antagonist pirenzepine (0.5 uM).
+  source: Results, ACh Either Depolarizes or Hyperpolarizes L6A PCs through Activation of mAChRs,
+    paragraph 2; Figure 1E,F,G,H
+  quote: In the presence of 1 μM TRO (a selective M 4 R antagonist), the ACh-induced hyperpolarization
+    was abolished ( Fig. 1 E,G ). Conversely, the ACh-induced depolarization was blocked by 0.5 μM
+    pirenzepine
+  statistics:
+  - about: hyperpolarization group, TRO
+    test: Mann-Whitney U test
+    p: 0.029
+    n: 4 neurons
+  - about: depolarization group, PIR
+    test: Mann-Whitney U test
+    p: 0.0022
+    n: 6 neurons
+  criterion: Puff 100 uM ACh responses without and with TRO (hyperpolarizing cells) or PIR
+    (depolarizing cells), compared with the Mann-Whitney U test as the legend says, under the two
+    readings of fig1cdg-atropine-block. Reproduced when, under one reading, both groups give P < 0.05
+    with the response reduced by the antagonist.
+- id: fig1ij-muscarinic-ec50
+  statement: In the presence of mecamylamine and TTX, the ACh dose-response curves fitted with the
+    Hill equation give an EC50 of 6.2 +- 1.3 uM for hyperpolarizing L6A PCs (n = 5) and 26.7 +- 5.4
+    uM for depolarizing L6A PCs (n = 8).
+  source: Results, ACh Either Depolarizes or Hyperpolarizes L6A PCs through Activation of mAChRs,
+    paragraph 3; Figure 1I,J
+  quote: For hyperpolarizing L6A PCs, the ACh concentration for a half-maximum response (EC 50 ) was
+    6.2 ± 1.3 μM, while for depolarizing neurons, the EC 50 was 26.7 ± 5.4 μM
+  expected:
+  - quantity: EC50, hyperpolarizing PCs
+    value: 6.2
+    tolerance: 1.3
+    unit: uM
+  - quantity: EC50, depolarizing PCs
+    value: 26.7
+    tolerance: 5.4
+    unit: uM
+  criterion: Hill equation with Emin, Emax, Ehalf and Hill coefficient (Methods, Drug Application),
+    concentrations 0.3 to 300 uM (Results). The paper does not say whether the curve is fitted to
+    the mean response at each concentration (the legend plots means as filled circles) or to each
+    cell with EC50 then averaged, nor what the +- is. Readings are (a) a fit to the means, (b) the
+    mean of per-cell fits, (c) a fit to all cells' points pooled. Reproduced when, under one
+    reading, both EC50 values are within tolerance and the hyperpolarizing EC50 is the lower.
+- id: fig2-class-counts
+  statement: Of 105 morphologically reconstructed excitatory L6A neurons, 74 (70.5%) are putative CT
+    PCs and 31 (29.5%) putative CC PCs.
+  source: Results, Cholinergic Responses in L6A PCs Are Cell-Type Specific, paragraph 1
+  quote: Here, a total of 105 excitatory L6A neurons were recorded and morphologically reconstructed
+    ... Of all excitatory cells, 74 (70.5%) were identified as putative CT PCs, while 31 (29.5%) were
+    putative CC PCs
+  expected:
+  - quantity: reconstructed excitatory L6A neurons
+    value: 105
+    tolerance: 10.5
+  - quantity: fraction CT
+    value: 0.705
+    tolerance: 0.0705
+  - quantity: fraction CC
+    value: 0.295
+    tolerance: 0.0295
+- id: fig2b-cc-ct-morphology
+  statement: CC L6A PCs have a larger axonal length (15523 +- 5013 against 5209 +- 1462 um), a wider
+    horizontal axonal field span (1714 +- 350 against 358 +- 111 um), a wider dendritic field span
+    (361 +- 58 against 232 +- 28 um), more first-order axon collaterals and fewer dendrites than CT
+    PCs.
+  source: Results, Cholinergic Responses in L6A PCs Are Cell-Type Specific, paragraph 1; Figure 2B
+  quote: CC PCs have a significantly larger axonal length (15 523 ± 5013 vs. 5209 ± 1462 μm, P <
+    0.001) and horizontal axonal field span (1714 ± 350 vs. 358 ± 111 μm, P < 0.001) compared with
+    CT PCs ... 361 ± 58 vs. 232 ± 28 μm, P < 0.001, respectively, for CC vs. CT L6A PCs ... CC L6A
+    PCs have more first-order axon collaterals ( P < 0.001) but fewer dendrites ( P < 0.001) than CT
+    PCs
+  statistics:
+  - about: dendritic length
+    test: Mann-Whitney U test
+    p: 0.0015
+    n: 21 CC and 54 CT neurons
+  - about: dendritic field span
+    test: Mann-Whitney U test
+    p: 1.4e-10
+    n: 21 CC and 54 CT neurons
+  - about: number of dendritic main nodes
+    test: Mann-Whitney U test
+    p: 1.7e-6
+    n: 21 CC and 54 CT neurons
+  - about: axonal length
+    test: Mann-Whitney U test
+    p: 9.6e-8
+    n: 21 CC and 54 CT neurons
+  - about: axonal field span (printed as a second "dendritic field span" in the legend)
+    test: Mann-Whitney U test
+    p: 4.8e-11
+    n: 21 CC and 54 CT neurons
+  - about: number of axonal main nodes
+    test: Mann-Whitney U test
+    p: 8.5e-11
+    n: 21 CC and 54 CT neurons
+  expected:
+  - quantity: axonal length, CC
+    value: 15523
+    tolerance: 5013
+    unit: um
+  - quantity: axonal length, CT
+    value: 5209
+    tolerance: 1462
+    unit: um
+  - quantity: horizontal axonal field span, CC
+    value: 1714
+    tolerance: 350
+    unit: um
+  - quantity: horizontal axonal field span, CT
+    value: 358
+    tolerance: 111
+    unit: um
+  - quantity: dendritic field span, CC
+    value: 361
+    tolerance: 58
+    unit: um
+  - quantity: dendritic field span, CT
+    value: 232
+    tolerance: 28
+    unit: um
+  depends_on:
+  - fig2-class-counts
+  criterion: Measures from the 3D reconstructions (Neurolucida, shrinkage corrected by 1.1 in x and y
+    and 2.1 in z; Methods). The sample is open, as the legend gives n = 21 CC and 54 CT while the text
+    counts 31 and 74. Readings are (a) the reconstructions in the dataset that match the legend's
+    counts, (b) all classified reconstructions. Reproduced when, under one reading, the six means are
+    within tolerance, the five Mann-Whitney tests other than dendritic length give P < 0.001 in the
+    stated directions (CC larger for axonal length, both field spans and axonal main nodes; CC fewer
+    dendritic main nodes), and dendritic length differs at P < 0.05 (the legend prints P = 0.0015).
+    The text does not say in which direction dendritic length differs; it is reported.
+- id: supp2-cc-ct-intrinsic
+  statement: Compared with CT PCs, CC PCs have a lower input resistance, a longer onset time of the
+    first AP at rheobase, a longer AP half-width, and a smaller adaptation ratio (2nd ISI over 10th
+    ISI), owing to an initial spike burst.
+  source: Results, Cholinergic Responses in L6A PCs Are Cell-Type Specific, paragraph 2;
+    Supplementary Figure 2D
+  quote: Compared with CT PCs, CC PCs showed a significantly lower R in ( P < 0.05), a longer onset
+    time ( P < 0.01) for the first AP evoked by injecting a rheobase current and a longer AP
+    half-width ( P < 0.05) ... The AP adaptation ratio (2:10 ISI) of CC PCs was smaller ( P < 0.05)
+    than that of CT cells because they exhibited an initial spike burst
+  statistics:
+  - about: input resistance
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: "<"
+    n: 11 CC and 9 CT neurons
+  - about: onset time of first AP
+    test: Mann-Whitney U test
+    p: 0.01
+    p_relation: "<"
+    n: 11 CC and 9 CT neurons
+  - about: AP half-width
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: "<"
+    n: 11 CC and 9 CT neurons
+  - about: adaptation ratio
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: "<"
+    n: 11 CC and 9 CT neurons
+  depends_on:
+  - fig2-class-counts
+  criterion: Morphologically identified CC and CT cells, compared with the Mann-Whitney U test
+    (Supplementary Figure 2 legend). The paper does not define the measures beyond their names. Input
+    resistance is read as the steady-state voltage change over the injected current of a small
+    hyperpolarizing step; AP onset time as the time from step onset to the first AP peak at rheobase;
+    half-width as the AP width at half its amplitude from threshold; adaptation ratio as 2nd ISI over
+    10th ISI of the train, as the legend writes it. The train's current is not stated; readings are
+    the first step with at least 11 spikes, and the step used for Figure 1 (rheobase +100 pA).
+    Reproduced when, under one reading, all four differences have the stated direction and P < 0.05
+    (P < 0.01 for onset time); partially reproduced when two or three do.
+- id: supp3-foxp2
+  statement: CT L6A PCs are FoxP2-positive and CC PCs FoxP2-negative, and M4 receptor-positive
+    neurons in L6A are FoxP2-negative.
+  source: Results, Cholinergic Responses in L6A PCs Are Cell-Type Specific, paragraphs 3 and 4;
+    Supplementary Figure 3
+  quote: We found that CT L6A PCs were FoxP2-positive, while CC PCs are FoxP2-negative ( Supplementary
+    Figure 3 A,B ) ... We found that M 4 R-positive neurons were FoxP2-negative, while virtually no
+    FoxP2-positive neuron expressed M 4 Rs
+  criterion: Immunofluorescence images (n = 14 recorded neurons for FoxP2). Reproduced when every
+    recorded cell with a FoxP2 image and a class has FoxP2 positive for CT and negative for CC, and
+    the M4 and FoxP2 co-staining shows no or almost no double-labelled cell. Positivity is judged by
+    eye from the images, as the paper does not give a threshold.
+- id: fig2c-cc-hyperpolarized-30um
+  statement: 30 uM ACh hyperpolarizes CC L6A PCs by -1.76 +- 4.28 mV (from -61.9 +- 5.6 to -63.6 +-
+    7.0 mV, n = 35).
+  source: Results, Cholinergic Responses in L6A PCs Are Cell-Type Specific, paragraph 4; Figure 2C
+  quote: CC L6A PCs showed a hyperpolarizing response with a mean amplitude of −1.76 ± 4.28 mV (from
+    −61.9 ± 5.6 to −63.6 ± 7.0 mV; P < 0.05, n = 35)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.019
+    n: 35 CC neurons
+  expected:
+  - quantity: mean change in Vm, CC
+    value: -1.76
+    tolerance: 4.28
+    unit: mV
+  - quantity: Vm control, CC
+    value: -61.9
+    tolerance: 5.6
+    unit: mV
+  - quantity: Vm in ACh, CC
+    value: -63.6
+    tolerance: 7.0
+    unit: mV
+  depends_on:
+  - fig2-class-counts
+  criterion: CC cells with bath 30 uM ACh, control against ACh resting potential, Wilcoxon
+    signed-rank test (Figure 2C legend), under the window and sidedness readings of the opening
+    comment. Reproduced when, under one reading, the mean change is negative, the three values are
+    within tolerance and P < 0.05.
+- id: fig2c-ct-depolarized-30um
+  statement: 30 uM ACh depolarizes CT L6A PCs without exception, by +11.4 +- 4.6 mV (from -70.3 +-
+    5.1 to -58.8 +- 7.4 mV, n = 14).
+  source: Results, Cholinergic Responses in L6A PCs Are Cell-Type Specific, paragraph 4; Figure 2C
+  quote: In contrast, ACh (30 μM) induced a strong depolarization with a mean amplitude of +11.4 ±
+    4.6 mV (from −70.3 ± 5.1 to −58.8 ± 7.4 mV; P < 0.001, n = 14) in CT PCs without exception
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 6.1e-5
+    n: 14 CT neurons
+  expected:
+  - quantity: mean change in Vm, CT
+    value: 11.4
+    tolerance: 4.6
+    unit: mV
+  - quantity: Vm control, CT
+    value: -70.3
+    tolerance: 5.1
+    unit: mV
+  - quantity: Vm in ACh, CT
+    value: -58.8
+    tolerance: 7.4
+    unit: mV
+  depends_on:
+  - fig2-class-counts
+  criterion: As fig2c-cc-hyperpolarized-30um, for CT cells. Reproduced when, under one reading, every
+    CT cell depolarizes, the three values are within tolerance and P < 0.001. The printed P = 6.1e-5
+    is the smallest exact one-sided p for n = 14.
+- id: fig2d-response-vs-axon-span
+  statement: The ACh-induced change in membrane potential is strongly correlated with the horizontal
+    axonal field span across the two L6A PC types.
+  source: Results, Cholinergic Responses in L6A PCs Are Cell-Type Specific, paragraph 4; Figure 2D
+  quote: In Fig. 2 D , ACh-induced membrane potential changes are plotted against the horizontal
+    axonal field span revealing a strong correlation between axonal morphology and cholinergic
+    response for the two L6A PC types
+  depends_on:
+  - fig2c-cc-hyperpolarized-30um
+  - fig2c-ct-depolarized-30um
+  criterion: Cells with both a 30 uM ACh response and a reconstruction (legend, 27 CC and 13 CT). The
+    paper reports no coefficient or test. Readings are (a) Spearman and (b) Pearson correlation over
+    all cells pooled. Reproduced when, under one reading, the correlation is negative (wider axonal
+    span, more hyperpolarized) with P < 0.05, the Methods' level. "Strong" is not quantified; the
+    coefficient is reported.
+- id: fig3a-atropine-30um-no-effect
+  statement: In 200 nM atropine, 30 uM ACh has no effect on the membrane potential of CC (n = 5) or
+    CT (n = 5) PCs.
+  source: Results, CT PCs Are Selectively Activated by High Concentrations of ACh via a4b2 nAChRs,
+    paragraph 1; Figure 3A
+  quote: Under this condition, 30 μM ACh had no effect on both CC and CT PCs ( P > 0.05 for CC cells,
+    n = 5; P > 0.05 for CT cells, n = 5; Fig. 3 A )
+  statistics:
+  - about: CC
+    test: Wilcoxon signed-rank test
+    p: 0.188
+    n: 5 CC neurons
+  - about: CT
+    test: Wilcoxon signed-rank test
+    p: 0.0625
+    n: 5 CT neurons
+  depends_on:
+  - fig2-class-counts
+  criterion: A claim of absence, judged on the paper's test, the Wilcoxon signed-rank test at P <
+    0.05 on control against ACh resting potential, in each class. The printed P = 0.188 for n = 5 is
+    an exact two-sided value, so the test is run exact two-sided. Reproduced when neither class gives
+    P < 0.05; not reproduced when either does. The mean change in each class is reported.
+- id: fig3b-ct-depolarized-1mm
+  statement: In 200 nM atropine, 1 mM ACh depolarizes CT PCs by 7.7 +- 3.0 mV (n = 12).
+  source: Results, CT PCs Are Selectively Activated by High Concentrations of ACh via a4b2 nAChRs,
+    paragraph 1; Figure 3B
+  quote: application of 1 mM ACh, however, strongly depolarized CT PCs by 7.7 ± 3.0 mV ( P < 0.001, n
+    = 12)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.0002
+    n: 12 CT neurons
+  expected:
+    quantity: depolarization to 1 mM ACh in ATRO, CT
+    value: 7.7
+    tolerance: 3.0
+    unit: mV
+  depends_on:
+  - fig2-class-counts
+  criterion: Bath 1 mM ACh for 50 s (legend) in 200 nM ATRO, control against ACh resting potential,
+    Wilcoxon signed-rank test, under the window and sidedness readings of the opening comment (the
+    printed P = 0.0002 is the smallest exact one-sided p for n = 12). Reproduced when, under one
+    reading, the mean change is within tolerance and P < 0.001.
+- id: fig3b-cc-no-response-1mm
+  statement: In 200 nM atropine, 1 mM ACh produces no response in CC PCs (n = 5).
+  source: Results, CT PCs Are Selectively Activated by High Concentrations of ACh via a4b2 nAChRs,
+    paragraph 1; Figure 3B
+  quote: while CC PCs showed no response ( P > 0.05, n = 5; Fig. 3 B )
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.156
+    n: 5 CC neurons
+  depends_on:
+  - fig2-class-counts
+  criterion: A claim of absence, judged on the paper's test, the Wilcoxon signed-rank test at P <
+    0.05 on control against ACh resting potential. The printed P = 0.156 for n = 5 is an exact
+    one-sided value, so the test is run exact one-sided in the direction of the observed mean change
+    (two-sided shown as a variant). Reproduced when P >= 0.05; not reproduced otherwise. The mean
+    change is reported.
+- id: fig3c-nicotinic-ec50
+  statement: The nicotinic ACh response of CT PCs (in 200 nM atropine) has an EC50 of 1.2 +- 0.3 mM
+    (n = 5), about two orders of magnitude above the muscarinic EC50s.
+  source: Results, CT PCs Are Selectively Activated by High Concentrations of ACh via a4b2 nAChRs,
+    paragraph 1; Figure 3C
+  quote: A fit of dose–response relationship to the Hill equation gave an EC 50 of 1.2 ± 0.3 mM ( n
+    = 5) for the nicotinic ACh response ( Fig. 3 C )
+  expected:
+    quantity: nicotinic EC50, CT PCs
+    value: 1.2
+    tolerance: 0.3
+    unit: mM
+  criterion: Hill fit as in fig1ij-muscarinic-ec50, with its three readings (fit to means, mean of
+    per-cell fits, pooled points). Reproduced when, under one reading, the EC50 is within tolerance.
+- id: fig3d-dhbe-blocks-nicotinic
+  statement: The depolarization of CT PCs by 1 mM ACh in atropine is blocked by the a4b2 nAChR
+    antagonist DHbE (10 uM).
+  source: Results, CT PCs Are Selectively Activated by High Concentrations of ACh via a4b2 nAChRs,
+    paragraph 2; Figure 3D
+  quote: In the presence of DHßE (10 μM), a nicotinic antagonist specific for α 4 β 2 * nAChRs, the
+    ACh-dependent DP in CT PCs was eliminated
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.0078
+    n: 7 CT neurons
+  depends_on:
+  - fig2-class-counts
+  criterion: Depolarization to 1 mM ACh in ATRO alone against in ATRO with DHbE, paired, Wilcoxon
+    signed-rank test (legend). The printed P = 0.0078 is the smallest exact one-sided p for n = 7.
+    Reproduced when, under a sidedness reading, the depolarization is smaller with DHbE in every
+    cell or with P < 0.05.
+- id: fig4b-cc-mepsc-frequency-down
+  statement: 30 uM ACh decreases the mEPSC frequency of CC L6A PCs from 2.8 +- 0.8 to 2.2 +- 1.0 Hz
+    (n = 7), and this is reversed by the M4 antagonist tropicamide (2.2 +- 1.0 to 2.8 +- 1.0 Hz).
+  source: Results, ACh Differentially Modulate Miniature Spontaneous Activity of CC and CT L6A PCs,
+    paragraph 2; Figure 4A,B
+  quote: The frequency but not the amplitude of mEPSCs in CC L6A PCs decreased significantly in the
+    presence of 30 μM ACh (2.8 ± 0.8 vs. 2.2 ± 1.0 Hz; n = 7, P < 0.01), an effect that was blocked
+    by the M 4 Rs antagonist TRO (2.2 ± 1.0 vs. 2.8 ± 1.0 Hz; n = 7, P < 0.01)
+  statistics:
+  - about: control against ACh
+    test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    n: 7 CC neurons
+  - about: ACh against ACh with TRO
+    test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    n: 7 CC neurons
+  expected:
+  - quantity: mEPSC frequency control, CC
+    value: 2.8
+    tolerance: 0.8
+    unit: Hz
+  - quantity: mEPSC frequency ACh, CC
+    value: 2.2
+    tolerance: 1.0
+    unit: Hz
+  - quantity: mEPSC frequency ACh and TRO, CC
+    value: 2.8
+    tolerance: 1.0
+    unit: Hz
+  depends_on:
+  - fig2-class-counts
+  criterion: mEPSCs at -70 mV in 0.5 uM TTX and 10 uM gabazine, detected with SpAcAn at a 5 pA
+    threshold with no filtering (Methods); frequency is events over the analysed time in each
+    condition, whose window is open (opening comment). Wilcoxon signed-rank tests (legend). With n =
+    7, an exact two-sided test cannot reach P < 0.01 (its smallest p is 0.0156), and an exact
+    one-sided test reaches it only when every cell changes in the same direction (P = 0.0078); a
+    normal approximation is a third reading. Reproduced when, under a sidedness reading,
+    the three means are within tolerance and both tests give P < 0.01 in the stated directions;
+    partially reproduced when both give P < 0.05.
+- id: fig4c-cc-mepsc-amplitude-unchanged
+  statement: ACh does not change the mEPSC amplitude of CC L6A PCs, nor does tropicamide added to
+    ACh.
+  source: Results, ACh Differentially Modulate Miniature Spontaneous Activity of CC and CT L6A PCs,
+    paragraph 2; Figure 4C
+  quote: The frequency but not the amplitude of mEPSCs in CC L6A PCs decreased significantly
+  statistics:
+  - about: control against ACh
+    test: Wilcoxon signed-rank test
+    p: 0.8125
+    n: 7 CC neurons
+  - about: ACh against ACh with TRO
+    test: Wilcoxon signed-rank test
+    p: 0.9375
+    n: 7 CC neurons
+  depends_on:
+  - fig2-class-counts
+  criterion: A claim of absence, judged on the paper's test, the Wilcoxon signed-rank test at P <
+    0.05 on mean mEPSC amplitude per cell, control against ACh and ACh against ACh with TRO, exact
+    two-sided (the printed values fit it). Reproduced when neither gives P < 0.05. The mean changes
+    are reported.
+- id: fig4e-ct-mepsc-frequency-up
+  statement: 30 uM ACh increases the mEPSC frequency of CT L6A PCs from 0.95 +- 0.36 to 2.12 +- 0.68
+    Hz (n = 7), and DHbE returns it to control level (1.01 +- 0.55 Hz).
+  source: Results, ACh Differentially Modulate Miniature Spontaneous Activity of CC and CT L6A PCs,
+    paragraph 3; Figure 4D,E
+  quote: application of 30 μM ACh significantly decreased the interevent interval of mEPSCs in CT
+    PCs, reflecting an increase in mEPSC frequency (0.95 ± 0.36 vs. 2.12 ± 0.68 Hz; n = 7, P < 0.01)
+    ... In the presence of DHßE, the ACh-induced increase of mEPSCs frequency in CT L6A PCs was
+    reduced to control level (2.12 ± 0.68 vs. 1.01 ± 0.55; n = 7, P < 0.05
+  statistics:
+  - about: control against ACh
+    test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    n: 7 CT neurons
+  - about: ACh against ACh with DHbE
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 7 CT neurons
+  expected:
+  - quantity: mEPSC frequency control, CT
+    value: 0.95
+    tolerance: 0.36
+    unit: Hz
+  - quantity: mEPSC frequency ACh, CT
+    value: 2.12
+    tolerance: 0.68
+    unit: Hz
+  - quantity: mEPSC frequency ACh and DHbE, CT
+    value: 1.01
+    tolerance: 0.55
+    unit: Hz
+  depends_on:
+  - fig2-class-counts
+  criterion: As fig4b-cc-mepsc-frequency-down, for CT cells with ACh and then ACh with 10 uM DHbE.
+    The text gives P < 0.05 for the DHbE comparison and the Figure 4E legend marks P < 0.01; the
+    text's bound is used. Reproduced when, under a sidedness reading, the three means are within
+    tolerance, control against ACh gives P < 0.01 and ACh against ACh with DHbE gives P < 0.05, in
+    the stated directions.
+- id: fig4f-ct-mepsc-amplitude-unchanged
+  statement: The mEPSC amplitude of CT L6A PCs is not changed by ACh, nor by DHbE added to ACh.
+  source: Results, ACh Differentially Modulate Miniature Spontaneous Activity of CC and CT L6A PCs,
+    paragraph 3; Figure 4F
+  quote: while the mEPSc amplitude remained unaffected
+  statistics:
+  - about: control against ACh
+    test: Wilcoxon signed-rank test
+    p: 0.4258
+    n: 7 CT neurons
+  - about: ACh against ACh with DHbE
+    test: Wilcoxon signed-rank test
+    p: 0.0781
+    n: 7 CT neurons
+  depends_on:
+  - fig2-class-counts
+  criterion: A claim of absence, as fig4c-cc-mepsc-amplitude-unchanged, for CT cells (exact
+    two-sided, as for Figure 4C; P = 0.0781 for n = 7 fits it, and P = 0.4258 fits no exact
+    value for n = 7). Reproduced when neither comparison gives
+    P < 0.05.
+- id: ct-mepsc-atropine-no-effect
+  statement: Atropine does not affect the mEPSC frequency of CT L6A PCs.
+  source: Results, ACh Differentially Modulate Miniature Spontaneous Activity of CC and CT L6A PCs,
+    paragraph 3
+  quote: Because ATRO did not affect the mEPSC frequency, we argued that the cholinergic effects on
+    spontaneous mEPSCs in CT L6A PCs were not mediated by mAChRs
+  depends_on:
+  - fig2-class-counts
+  criterion: The paper shows no data, n or test for this. A claim of absence, judged on the Methods'
+    paired test, the Wilcoxon signed-rank test at P < 0.05 (exact two-sided), on mEPSC frequency of
+    CT cells with ACh against ACh with ATRO, in whatever CT cells the dataset holds with that
+    condition. The paper does not say which comparison it made; ACh against ACh with ATRO is the one
+    its argument (the ACh effect is not mediated by mAChRs) needs, and control against ATRO alone,
+    where the dataset holds it, is shown as a variant. Reproduced when P >= 0.05; not reproduced
+    otherwise; the change is reported.
+- id: supp4-cc-mepsc-dhbe
+  statement: In CC PCs, adding DHbE to ACh and tropicamide reduces mEPSC frequency without changing
+    mEPSC amplitude (n = 5), so a4b2 nAChRs also take part in the cholinergic modulation of
+    excitatory transmission onto CC PCs.
+  source: Results, ACh Differentially Modulate Miniature Spontaneous Activity of CC and CT L6A PCs,
+    paragraph 2; Supplementary Figure 4
+  quote: Similarly, when DHßE was coapplied with TRO and ACh, a reduction of mEPSC frequency without
+    a change in mEPSC amplitude was observed ( Supplementary Figure 4 )
+  statistics:
+  - about: mEPSC frequency
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 5 CC neurons
+  depends_on:
+  - fig2-class-counts
+  criterion: mEPSC frequency and amplitude under control, ACh, ACh with TRO, and ACh with TRO and
+    DHbE (Supplementary Figure 4). The legend does not say which pair of conditions gives P < 0.05;
+    the text reads as ACh with TRO against ACh with TRO and DHbE, the comparison used. With n = 5
+    an exact two-sided test cannot reach P < 0.05; readings are exact one-sided and normal
+    approximation. Reproduced when, under one reading, frequency falls with DHbE at P < 0.05 and
+    amplitude does not differ at P < 0.05 (two-sided, the absence part judged as written).
+- id: fig5-cc-uepsp-amplitude-down
+  statement: 30 uM ACh decreases the uEPSP amplitude of all connections with a presynaptic CC PC,
+    CC-CC from 0.45 +- 0.32 to 0.19 +- 0.14 mV (n = 20), CC-CT from 0.35 +- 0.22 to 0.19 +- 0.13 mV
+    (n = 5), and CC-interneuron from 0.90 +- 0.90 to 0.52 +- 0.58 mV (n = 9).
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraph 1; Figure 5D; Supplementary Table 1
+  quote: For CC–CC connections, the uEPSP amplitude decreased from 0.45 ± 0.32 to 0.19 ± 0.14 mV ( n
+    = 20 pairs, P < 0.001), and for CC–CT connections, it changed from 0.35 ± 0.22 to 0.19 ± 0.13 mV
+    ( n = 5 pairs, P < 0.05). For CC–interneuron connections, the mean uEPSP was reduced from 0.90 ±
+    0.90 to 0.52 ± 0.58 mV ( n = 9 pairs, P < 0.05)
+  statistics:
+  - about: CC-CC
+    test: Wilcoxon signed-rank test
+    p: 0.001
+    p_relation: "<"
+    n: 20 pairs
+  - about: CC-CT
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 5 pairs
+  - about: CC-interneuron
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 9 pairs
+  expected:
+  - quantity: uEPSP amplitude CC-CC control
+    value: 0.45
+    tolerance: 0.32
+    unit: mV
+  - quantity: uEPSP amplitude CC-CC ACh
+    value: 0.19
+    tolerance: 0.14
+    unit: mV
+  - quantity: uEPSP amplitude CC-CT control
+    value: 0.35
+    tolerance: 0.22
+    unit: mV
+  - quantity: uEPSP amplitude CC-CT ACh
+    value: 0.19
+    tolerance: 0.13
+    unit: mV
+  - quantity: uEPSP amplitude CC-interneuron control
+    value: 0.90
+    tolerance: 0.90
+    unit: mV
+  - quantity: uEPSP amplitude CC-interneuron ACh
+    value: 0.52
+    tolerance: 0.58
+    unit: mV
+  depends_on:
+  - fig2-class-counts
+  criterion: Paired recordings; sweeps aligned to presynaptic AP peaks and averaged; amplitude is the
+    maximum of the mean uEPSP minus the mean baseline (Methods, Data Analysis, after Feldmeyer et al.
+    1999). The baseline window and the sweeps forming each phase are open (opening comment).
+    Wilcoxon signed-rank test per connection type. Reproduced when, under one reading, the six means
+    are within tolerance and the three tests reach their bounds with amplitude reduced; partially
+    reproduced when two of three types do. The CC-CT bound (P < 0.05 at n = 5) is reachable only
+    one-sided or with a normal approximation.
+- id: fig5-cc-ppr-up
+  statement: ACh increases the paired-pulse ratio of CC-CC (1.0 +- 0.4 to 1.5 +- 0.7), CC-CT (1.2 +-
+    0.7 to 2.1 +- 1.6) and CC-interneuron (1.0 +- 0.5 to 1.2 +- 0.5) connections.
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraph 1; Figure 5D; Supplementary Table 1
+  quote: ACh also significantly increased the PPR of CC–CC (1.0 ± 0.4 vs. 1.5 ± 0.7, P < 0.01),
+    CC–CT (1.2 ± 0.7 vs. 2.1 ± 1.6, P < 0.05), and CC–interneuron (1.0 ± 0.5 vs. 1.2 ± 0.5, P <
+    0.01) connections
+  statistics:
+  - about: CC-CC
+    test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    n: 20 pairs
+  - about: CC-CT
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 5 pairs
+  - about: CC-interneuron
+    test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    n: 9 pairs
+  expected:
+  - quantity: PPR CC-CC control
+    value: 1.0
+    tolerance: 0.4
+  - quantity: PPR CC-CC ACh
+    value: 1.5
+    tolerance: 0.7
+  - quantity: PPR CC-CT control
+    value: 1.2
+    tolerance: 0.7
+  - quantity: PPR CC-CT ACh
+    value: 2.1
+    tolerance: 1.6
+  - quantity: PPR CC-interneuron control
+    value: 1.0
+    tolerance: 0.5
+  - quantity: PPR CC-interneuron ACh
+    value: 1.2
+    tolerance: 0.5
+  depends_on:
+  - fig2-class-counts
+  criterion: PPR is the second over the first uPSP amplitude of the mean response to paired APs at 10
+    Hz (Methods). Tests and readings as fig5-cc-uepsp-amplitude-down. Reproduced when, under one
+    reading, the six means are within tolerance and the three tests reach their bounds with PPR
+    increased; partially reproduced when two of three types do.
+- id: fig5e-cc-cv-failure-up
+  statement: After ACh, CC-CC and CC-interneuron connections show an increased CV, and CC-interneuron
+    connections an increased failure rate.
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraph 1; Supplementary Table 1
+  quote: Following the ACh application, CC–CC connections and CC–interneuron connections showed an
+    increase in the CV; at CC–interneuron connections, the failure rate was also significantly
+    increased
+  statistics:
+  - about: CV, CC-CC (Supplementary Table 1)
+    test: Wilcoxon signed-rank test
+    p: 0.001
+    p_relation: "<"
+    n: 20 pairs
+  - about: failure rate, CC-CC (Supplementary Table 1)
+    test: Wilcoxon signed-rank test
+    p: 0.001
+    p_relation: "<"
+    n: 20 pairs
+  - about: failure rate, CC-interneuron (Supplementary Table 1)
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 9 pairs
+  expected:
+  - quantity: CV CC-CC control
+    value: 0.7
+    tolerance: 0.3
+  - quantity: CV CC-CC ACh
+    value: 0.9
+    tolerance: 0.3
+  - quantity: CV CC-interneuron control
+    value: 0.8
+    tolerance: 0.5
+  - quantity: CV CC-interneuron ACh
+    value: 1.0
+    tolerance: 0.4
+  - quantity: failure rate CC-CC control
+    value: 25.2
+    tolerance: 22.3
+    unit: "%"
+  - quantity: failure rate CC-CC ACh
+    value: 56.8
+    tolerance: 29.8
+    unit: "%"
+  - quantity: failure rate CC-interneuron control
+    value: 34.3
+    tolerance: 34.8
+    unit: "%"
+  - quantity: failure rate CC-interneuron ACh
+    value: 49.3
+    tolerance: 32.5
+    unit: "%"
+  depends_on:
+  - fig2-class-counts
+  criterion: CV is the SD over the mean of uEPSP amplitudes; failures are events below 1.5 times the
+    SD of the baseline noise, and the failure rate their percentage (Methods). The text and
+    Supplementary Table 1 differ, as the table marks the CC-CC failure rate as changed (P < 0.001)
+    and does not mark the CC-interneuron CV. Readings are (a) the text's set (CV up in CC-CC and
+    CC-interneuron, failure rate up in CC-interneuron) and (b) the table's set (CV up in CC-CC,
+    failure rate up in CC-CC and CC-interneuron). Wilcoxon signed-rank test at P < 0.05 per
+    measure. Reproduced when, under one reading, every change of its set is an increase at P < 0.05
+    and the means are within tolerance. CC-CT CV and failure rate are reported.
+- id: supp-table1-kinetics-unchanged
+  statement: ACh does not affect uEPSP rise time, latency or decay time at connections with a
+    presynaptic CC or CT PC.
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraphs 1 and 2; Supplementary Table 1
+  quote: Other synaptic properties, like rise time, latency, and decay time, were not affected by ACh
+    ( Supplementary Table 1 ) ... No significant differences were detected in rise time, decay time,
+    and latency
+  depends_on:
+  - fig2-class-counts
+  criterion: A claim of absence, judged on the paper's test, the Wilcoxon signed-rank test at P <
+    0.05 (exact two-sided), control against ACh, for rise time, latency and decay time in the four
+    groups of Supplementary Table 1. The definitions are open (opening comment); rise time is read
+    as 20 to 80% of peak, latency as presynaptic AP peak to uEPSP onset, decay time as the time
+    constant of a single exponential fit, the usual definitions of the cited Feldmeyer et al. 1999.
+    Supplementary Table 1 itself marks CC-CC rise time as changed (1.5 +- 0.5 to 1.2 +- 0.6 ms, P <
+    0.01), against the text. Reproduced when no comparison other than CC-CC rise time gives P <
+    0.05; the CC-CC rise time result is reported against both the text and the table.
+- id: fig6-ct-uepsp-enhanced
+  statement: At the seven connections with a presynaptic CT PC (two CT-CT, one CT-CC, four
+    CT-interneuron), 30 uM ACh increases uEPSP amplitude from 0.10 +- 0.08 to 0.15 +- 0.10 mV and
+    reduces the PPR from 3.0 +- 1.7 to 0.8 +- 0.6.
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraph 2; Figure 6D
+  quote: In all synaptic connections established by CT PCs, ACh significantly enhanced the EPSP
+    amplitude (0.10 ± 0.08 vs. 0.15 ± 0.10 mV; n = 7 pairs, P < 0.05) and reduced the PPR (3.0 ±
+    1.7 vs. 0.8 ± 0.6; n = 7 pairs, P < 0.05; Fig. 6 )
+  statistics:
+  - about: uEPSP amplitude
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 7 pairs
+  - about: PPR
+    test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 7 pairs
+  expected:
+  - quantity: uEPSP amplitude CT connections control
+    value: 0.10
+    tolerance: 0.08
+    unit: mV
+  - quantity: uEPSP amplitude CT connections ACh
+    value: 0.15
+    tolerance: 0.10
+    unit: mV
+  - quantity: PPR CT connections control
+    value: 3.0
+    tolerance: 1.7
+  - quantity: PPR CT connections ACh
+    value: 0.8
+    tolerance: 0.6
+  depends_on:
+  - fig2-class-counts
+  criterion: Measures and readings as fig5-cc-uepsp-amplitude-down and fig5-cc-ppr-up, over the seven
+    CT connections pooled. "In all synaptic connections" reads as (a) the pooled test or (b) every
+    connection changes in the stated direction. Reproduced when, under one reading of each, the four
+    means are within tolerance and both changes hold at P < 0.05 (pooled) or in every connection.
+- id: fig7ab-tropicamide-blocks-cc
+  statement: At connections with a presynaptic CC PC (n = 6), tropicamide (1 uM) added to ACh fully
+    reverses the ACh-induced fall in uEPSP amplitude (1.0 +- 0.8 to 0.3 +- 0.2 mV in ACh, back to
+    1.0 +- 0.8 mV), and CV and failure rate in ACh with TRO do not differ from control.
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraph 3; Figure 7A,B
+  quote: The EPSP amplitude decreased from 1.0 ± 0.8 to 0.3 ± 0.2 mV during ACh application and fully
+    recovered to 1.0 ± 0.8 mV during coapplication of ACh and TRO. Moreover, TRO also blocked the
+    ACh effects on the CV (0.8 ± 0.2 for control vs. 0.9 ± 0.3 for ACh and TRO; n = 6 pairs, P =
+    0.75) and failure rate (27.0 ± 17.6% for control vs. 26.3 ± 19.6% for ACh and TRO; n = 6 pairs,
+    P = 1.00
+  statistics:
+  - about: CV, control against ACh and TRO
+    test: Wilcoxon signed-rank test
+    p: 0.75
+    n: 6 pairs
+  - about: failure rate, control against ACh and TRO
+    test: Wilcoxon signed-rank test
+    p: 1.0
+    n: 6 pairs
+  expected:
+  - quantity: uEPSP amplitude control
+    value: 1.0
+    tolerance: 0.8
+    unit: mV
+  - quantity: uEPSP amplitude ACh
+    value: 0.3
+    tolerance: 0.2
+    unit: mV
+  - quantity: uEPSP amplitude ACh and TRO
+    value: 1.0
+    tolerance: 0.8
+    unit: mV
+  - quantity: CV control
+    value: 0.8
+    tolerance: 0.2
+  - quantity: CV ACh and TRO
+    value: 0.9
+    tolerance: 0.3
+  - quantity: failure rate control
+    value: 27.0
+    tolerance: 17.6
+    unit: "%"
+  - quantity: failure rate ACh and TRO
+    value: 26.3
+    tolerance: 19.6
+    unit: "%"
+  depends_on:
+  - fig2-class-counts
+  criterion: Six CC-presynaptic pairs (2 CC-CC, 1 CC-CT, 3 CC-interneuron) with control, ACh, then
+    ACh with TRO. Measures as fig5-cc-uepsp-amplitude-down and fig5e-cc-cv-failure-up. The recovery
+    of amplitude has no test in the paper; it holds when the ACh with TRO mean is within tolerance
+    of control and above the ACh mean in at least five of six pairs (a choice made here). The CV and
+    failure-rate parts are claims of absence judged on the Wilcoxon signed-rank test at P < 0.05,
+    exact two-sided (P = 1.00 fits it; P = 0.75 fits no exact value for n = 6, so ties or a normal
+    approximation are possible, and the result is shown under both). Reproduced when the means are within tolerance, the
+    recovery holds, and neither absence test gives P < 0.05.
+- id: fig7b-tropicamide-ppr-below-control
+  statement: With ACh and tropicamide together, the PPR of CC-presynaptic connections is smaller
+    than in control (1.1 +- 0.3 against 1.3 +- 0.4, n = 6).
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraph 3; Figure 7B
+  quote: Coapplication of ACh and TRO resulted in a smaller PPR than control (1.1 ± 0.3 vs. 1.3 ±
+    0.4; n = 6 pairs, P < 0.05; Fig. 7 B )
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    n: 6 pairs
+  expected:
+  - quantity: PPR ACh and TRO
+    value: 1.1
+    tolerance: 0.3
+  - quantity: PPR control
+    value: 1.3
+    tolerance: 0.4
+  depends_on:
+  - fig7ab-tropicamide-blocks-cc
+  criterion: Same six pairs. The preceding sentence of the paper says that TRO "increased" the PPR,
+    against the numbers given; the claim follows the numbers. Wilcoxon signed-rank test, with the
+    sidedness readings of the opening comment (n = 6 exact two-sided reaches P < 0.05 only when all
+    six pairs fall). Reproduced when, under one reading, both means are within tolerance and the PPR
+    is lower with ACh and TRO at P < 0.05.
+- id: supp5-cc-ct-pair-pir-tro
+  statement: In one CC-CT pair, the ACh-induced reduction of release recovers only when tropicamide
+    is added with pirenzepine, not with pirenzepine alone.
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraph 3; Supplementary Figure 5
+  quote: The ACh-induced reduction in synaptic release probability recovered only after coapplication
+    of TRO together with PIR but not when PIR (0.5 μM) was applied alone ( Supplementary Figure 5 )
+  criterion: A single pair, with phases control, ACh, ACh with PIR, ACh with PIR and TRO
+    (Supplementary Figure 5B). Reproduced when the mean first uEPSP amplitude in ACh with PIR stays
+    below half of the way back from the ACh level to control, and in ACh with PIR and TRO returns to
+    at least half of the way (the one-half mark is a choice made here; the paper gives none). The
+    phase means and PPRs are reported.
+- id: fig7c-dhbe-blocks-ct-enhancement
+  statement: At connections with a presynaptic CT PC (n = 4), DHbE blocks the ACh-induced increase of
+    uEPSP amplitude and decrease of PPR, while pirenzepine and MLA have no effect, so the
+    enhancement is mediated by presynaptic a4b2 nAChRs.
+  source: Results, ACh Induces a Reduction of Presynaptic Neurotransmitter Release in CC L6A PCs but
+    an Increase in CT PCs, paragraph 4; Figure 7C
+  quote: While PIR and MLA had no effect, DHßE blocked the increase of EPSP amplitude and the decrease
+    of PPR ( Fig. 7 C )
+  statistics:
+  - about: ACh against ACh with DHbE, first uEPSP amplitude and PPR
+    test: paired Student's t-test
+    p: 0.05
+    p_relation: "<"
+    n: 4 pairs
+  depends_on:
+  - fig6-ct-uepsp-enhanced
+  criterion: CT-presynaptic pairs with ACh then ACh with 10 uM DHbE, paired Student's t-test (legend,
+    and Methods for n = 4). The legend does not say which comparison is starred; readings are (a)
+    ACh against ACh with DHbE and (b) control against ACh. Reproduced when, under one reading,
+    amplitude falls and PPR rises with DHbE (from the ACh level) at P < 0.05 for both. The PIR and
+    MLA parts have no n, data or test in the paper; they are reported where the dataset holds those
+    conditions, judged as claims of absence with the paired test at P < 0.05 (paired t-test when n
+    = 4, Wilcoxon otherwise).
+checks:
+- date: 2026-12-15
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, sidedness of the Wilcoxon test. It said P = 0.0781 (n = 7, Fig. 4F) fits two-sided; computed exact distributions show it fits one-sided and two-sided alike, P = 0.8125 and 0.9375 (Fig. 4C) fit two-sided only, and P = 0.4258 (n = 7) and P = 0.75 (n = 6) fit no exact value. Corrected.
+  - fig1cdg-atropine-block. Source now Figure 1C,D,G,H, since the legend gives the I out and I in statistics for the summary panels G,H without saying which. Added that the printed P = 0.0006 is the smallest exact two-sided Mann-Whitney p for 7 against 7 values, which fits reading (a).
+  - fig1efh-m4-m1-block. Source was Figure 1E,F,H; the Results cite Fig. 1 E,G for TRO and F,H for PIR, so it is now Figure 1E,F,G,H.
+  - fig2b-cc-ct-morphology. The criterion required P < 0.001 in all six Mann-Whitney tests, but the legend prints P = 0.0015 for dendritic length. Dendritic length is now judged at the Methods' P < 0.05, the other five at P < 0.001.
+  - fig4b-cc-mepsc-frequency-down. The criterion said an exact two-sided test reaches P < 0.01 at n = 7 when every cell changes in one direction; its smallest p is 0.0156, so only the one-sided test (P = 0.0078, every cell) or a normal approximation reach it. Corrected; this applies also to fig4e-ct-mepsc-frequency-up, which refers to it.
+  - fig4f-ct-mepsc-amplitude-unchanged. Restated the sidedness note in line with the header correction.
+  - fig7ab-tropicamide-blocks-cc. The criterion said P = 0.75 (n = 6) fits an exact two-sided test; it fits no exact value, so the absence tests are shown with and without a normal approximation.
+  - ct-mepsc-atropine-no-effect. The paper does not say which comparison showed that ATRO did not affect mEPSC frequency; the criterion now says so, keeps ACh against ACh with ATRO (the comparison the paper's argument needs) and names control against ATRO alone as a variant.
+  - Open. Several printed p-values fit no exact Wilcoxon value, so whether the paper used exact tests, a normal approximation or tie corrections cannot be settled from the text; the criteria keep the readings named in the header.
+  - Open. Windows for control and ACh values, the definitions of rise time, latency and decay time, and the method of the Hill fits are not given in the paper; the criteria name readings and standard choices.
+  - Open. No PDF or figure images were available, so panel contents (for example which bars Figure 1G and 1H hold) could not be read.

@@ -1,0 +1,594 @@
+# Claims for Aksenov, Doubovikov, Serdyukova, Gascoigne, Miller, Drobyshevsky & Linsenmeier,
+# "Assessing chance in neuro-vascular interactions", NeuroImage (2026), 121676, on DANDI:001689.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-08, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC12863138, JATS
+# flattened to paper/10.1016-j.neuroimage.2025.121676.txt). Main text, Methods, Table 1 and
+# the legends of Figures 1 to 5. No PDF was supplied, so the figures were not seen. The
+# supplement (Figures S1 to S4, and the "Supplement" the Results cite for the Lasso
+# regression) is not under paper/ and was not read. Only one finding rests on it (Figure
+# S4, claim figs4-no-total-synchronization), and the main text states that finding; its
+# statistics are not in the main text.
+#
+# Code read: github.com/eddoubov/AssessingChanceinNeuroVascularInteractions, commit
+# cb6269caf76e87c9f0467ba35426e028364d6bb4 (2025-09-18), linked in the Data and code
+# availability statement. It holds PaperCode/NeuronVasomotionFunc.py (lag matrix, rolling
+# windows, AAFT surrogates through pyunicorn, the surrogate p-value, the CMA synchronization
+# index and participation index), "Bootstrap Testing Final.ipynb" (the rolling window
+# correlation and Lasso analysis for recorded and surrogate experiments, single units and
+# LFP bands) and "Output_Bootstrap_Data_fin.ipynb" (counts of Bonferroni-correlated
+# experiments, SI and participation clusters, outputs to CSV). The repository also holds
+# processed data CSVs (not opened). It has no code for the MAP estimate, the binomial
+# p-values, the paired t-tests or the MUA model of Figure 4. What the code fixes, where the
+# Methods are silent:
+#   - Lags are 0 to 10 samples (0 to 5 s at 2 Hz); the neuron or band series leads PO2
+#     (PO2 at t against the unit at t - lag). The correlation kept for a window is the signed
+#     maximum over lags (argmax, not the largest absolute value).
+#   - Windows are 240 samples stepped by 1 sample, over samples 0 to 1200 for single units
+#     and 0 to 1190 for LFP bands. Each window is z-scored before the correlation.
+#   - The window's Lasso uses the lag-shifted units (each at the lag of its maximum
+#     correlation) plus a constant column, sklearn Lasso(alpha=0.1); R is the square root of
+#     the fit's R-squared.
+#   - The p-value of a correlation is computed at the experiment's best-fit window (largest
+#     Lasso R): 1000 pairs of AAFT surrogates of that window's z-scored unit and PO2 series,
+#     each giving the maximum correlation over the same lags; p is two-sided from the z-score
+#     of the observed value against the mean and SD of this null. An experiment is
+#     Bonferroni-correlated when any unit has p < 0.05/M (M its units) or, for an LFP band,
+#     p < 0.05/7.
+#   - Surrogate experiments draw one of the 43 experiments at random with replacement, make
+#     AAFT surrogates of the whole PO2 series and of the whole unit (or band) series, and run
+#     the same analysis, 100 iterations of 43. For single units the run used the Cholesky
+#     version, which in each window whitens the surrogate units and imposes the correlation
+#     matrix of the recorded units in the same window.
+#   - The SI is computed with 100 AAFT surrogates of the window's units, each smoothed with a
+#     6-point moving average; the eigenvalue threshold uses K = z(1 - a/2) with a = 0.05/M
+#     passed in and divided by M again inside CMA_Sync (0.05/M^2 in effect).
+#   - The participation threshold in the output notebook is 0.3.
+# The arithmetic of Table 1 confirms the Methods' Bayesian step. Each MAP equals the mean
+# surrogate count divided by 43 (for example 5.95/43 = 0.1384), which is the MAP of the
+# posterior Beta(1 + sum z, 1 + sum (43 - z)) under the uniform prior with sequential
+# updating, and each LFP p-value equals P(Binomial(43, MAP) >= recorded count) to within
+# the rounding of the printed MAP (0.094, 0.318 and 0.183 against the printed 0.0935, 0.316
+# and 0.185 for theta, gamma 1 and gamma 3). The single-unit p-value does not match. With p_null 0.124 and 15 of 43,
+# P(Z >= 15) is 1.2e-4. The printed 6.53e-6 equals P(Z >= 17).
+#
+# Data the paper used: 11 female Dutch-belted rabbits, awake and head restrained, a bundle of
+# four microwires in whisker barrel (somatosensory) cortex, layer IV. 43 resting state
+# experiments of 10 min each. Per experiment, tissue PO2 (one microwire polarized to -0.7 V,
+# digitized at 20 Hz), single units (spike sorted with KlustaKwik in SpikeSort 3D; 638
+# neurons in total) and LFP (1 to 150 Hz). Processing (Methods, Data processing and LFP band
+# data analysis): signals normalized, outliers beyond 5 SD filtered, single units and PO2
+# brought to 2 Hz by linear interpolation, PO2 and unit series smoothed with a 6-point moving
+# average, PO2 detrended by OLS. LFP resampled to 200 Hz, integrated power in delta 0-4 Hz,
+# theta 4-7 Hz, alpha 8-15 Hz, beta 16-31 Hz, gamma1 30-50 Hz, gamma2 50-80 Hz and gamma3
+# 80-100 Hz from a spectrogram with 2 s windows and 1.995 s overlap, z-scored. The code
+# repository's README describes its CSVs as these processed 2 Hz series (PO2 and single
+# units; PO2 and the seven bands) for the 43 experiments; the dandiset (86 NWB assets, 0.03
+# GB) is described as the data for reproducing this paper's analysis. Whether it holds the
+# processed series, the raw signals, or MUA is the author's to find. Supplementary
+# stimulation data (Figure S2) are not part of the claims.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - W, the window that defines a Bonferroni-correlated single-unit experiment. The Methods
+#     say the Lasso best-fit window "is not used to define Bonferroni-correlated
+#     experiments", which "are based solely on the rolling window correlation matrix", and
+#     define z_obs as experiments with a significant neuron "during a specific time window".
+#     The code tests each unit only at the Lasso best-fit window. The Methods also define
+#     the experiments of the limited synchronization test as those "which contain at least
+#     one Bonferroni correlated neuron during the best fit time window" (Statistical test for
+#     limited synchronization), which is W-a. Readings: (W-a) the code and that paragraph,
+#     the best-fit window only; (W-b) the Methods' definition of z_obs, any window of the
+#     rolling matrix P' with its own surrogate p-value, Bonferroni over the M units. W-b is
+#     the main reading for the prevalence test, W-a its variant; both are run, with the
+#     surrogate experiments run the same way. For LFP bands the Methods fix the best-fit
+#     window by Lasso R (LFP band data analysis), so W does not arise.
+#   - S, the size of surrogate single-unit experiments. Methods, "at most 15 surrogate
+#     single units", all of them when the drawn experiment has 15 or fewer. The code skips a
+#     draw with fewer than 15 units (it counts as not significant). Readings: (S-a) the
+#     Methods; (S-b) the code.
+#   - L, the Lasso penalty. The Methods write the objective as (1/N)||y - Xb||^2 + lambda
+#     ||b||_1 with lambda 0.1; the code uses sklearn's (1/2N)||y - Xb||^2 + alpha ||b||_1
+#     with alpha 0.1. Readings: (L-a) the Methods' objective (sklearn alpha 0.05); (L-b) the
+#     code (sklearn alpha 0.1). The code adds a constant column; with z-scored series it
+#     has no effect.
+#   - K, the SI significance threshold (Eq. 2). Methods, "the z-score value corresponding to
+#     a 5 % Bonferroni significance level", and the null from 1000 surrogates (Surrogate
+#     testing for p-values, "we always set I = 1000"). Code, 0.05/M^2 two-sided and 100
+#     surrogates. Readings: (K-a) 0.05/M two-sided, 1000 surrogates; (K-b) the code.
+#   - P, the participation threshold. Methods and Results, PI greater than 0.15; the output
+#     notebook, 0.3. Readings: (P-a) 0.15, the main reading; (P-b) 0.3, the code's variant.
+#   - Preprocessing, only if the dataset holds unprocessed signals. The 5 SD outlier filter
+#     can be read as (a) samples beyond 5 SD removed and interpolated or (b) clipped at 5 SD;
+#     the moving average is taken as trailing, as in the code's smooth_mat.
+#   - Random seeds of the surrogates, a standard choice that cannot change the outcome
+#     beyond the sampling spread the tolerances allow.
+schema_version: 2
+paper: doi:10.1016/j.neuroimage.2025.121676
+claims:
+- id: su-neuron-count
+  statement: 638 single neurons were recorded across the 43 resting state experiments.
+  source: Results, Genuine and random correlations between neuronal activity and PO2,
+    paragraph 1; Methods, Data processing
+  quote: We recorded 638 neurons, with an average firing rate similar to previous studies in
+    awake rabbits
+  expected:
+  - quantity: single units over the 43 experiments
+    value: 638
+    tolerance: 63.8
+  - quantity: resting state experiments of 10 min
+    value: 43
+    tolerance: 0
+  criterion: Count of sorted single units over all 43 resting state experiments. The
+    experiment count is exact, since every surrogate test is built on N_E = 43 (Methods,
+    Surrogate testing for Bonferroni correlated experiments).
+- id: su-bonferroni-experiments
+  statement: 15 of the 43 recorded experiments are Bonferroni-correlated (at least one
+    single unit correlated with PO2 beyond the surrogate null after Bonferroni correction);
+    surrogate experiments give about 5 by chance, p_null is estimated at 0.124, and 15 is
+    very unlikely under the binomial null.
+  source: Results, Genuine and random correlations between neuronal activity and PO2,
+    paragraph 3; Methods, Surrogate testing for Bonferroni correlated experiments,
+    paragraph 4; Figure 2E and 2F
+  quote: In our surrogate analysis of 43 experiments, we found that, on average, about 5
+    surrogate experiments showed significant correlation by chance alone ... Bayesian
+    analysis converged to estimate the probability of chance correlations ( p null ) at 0.124
+    ... The likelihood of observing 15 significant experiments in our recorded data,
+    according to a binomial distribution, was very low p = 6.53 × 10 - 6
+  statistics:
+  - test: one-sided binomial test, P(Z_null >= z_obs) with Z_null ~ B(43, p_null), p_null
+      the MAP from 100 iterations of 43 surrogate experiments
+    p: 6.53e-6
+    n: 43 experiments, 15 Bonferroni-correlated
+  expected:
+  - quantity: Bonferroni-correlated recorded experiments, of 43
+    value: 15
+    tolerance: 1.5
+  - quantity: mean Bonferroni-correlated surrogate experiments per iteration of 43
+    value: 5
+    tolerance: 0.5
+  - quantity: MAP estimate of p_null
+    value: 0.124
+    tolerance: 0.0124
+  criterion: Method from the Methods (Rolling window correlation analysis; Surrogate testing
+    for p-values; Surrogate testing for Bonferroni correlated experiments; Simulation of
+    neuronal synchronization) and the code. Per unit and window, the signed maximum Pearson
+    correlation with PO2 over lags of 0 to 5 s; its p-value two-sided from 1000 AAFT
+    surrogate pairs; Bonferroni at 0.05/M. Under readings W-a and W-b (header), each with S-a
+    and S-b for the surrogate experiments (Cholesky-synchronized units, 100 iterations of 43,
+    experiments drawn with replacement) and L-a and L-b where the best-fit window is used.
+    p_null is the MAP of the sequentially updated Beta posterior from a uniform prior (the
+    sum of surrogate counts over 4300), and p is P(B(43, p_null) >= z_obs). Reproduced when,
+    under one reading, the three values are within tolerance and p < 0.05. Partially
+    reproduced when p < 0.05 but a value is out of tolerance. The printed p (6.53e-6) is not
+    a target. It does not follow from 15 and 0.124 (which give 1.2e-4; it equals the
+    probability of 17 or more), so the p computed from the counts found is reported beside
+    it.
+- id: su-significant-neurons
+  statement: 20 of the 638 neurons were significantly correlated with PO2 after correction
+    for multiple comparisons, and these periods of correlation took about 10% of the
+    recording time.
+  source: Results, Genuine and random correlations between neuronal activity and PO2,
+    paragraph 1
+  quote: Out of these, 20 neurons showed significant correlation with PO2 after correcting
+    for multiple comparisons. These periods of correlation accounted for about 10 % of the
+    total recording time.
+  depends_on:
+  - su-bonferroni-experiments
+  expected:
+  - quantity: Bonferroni-significant neurons
+    value: 20
+    tolerance: 2
+  - quantity: fraction of total recording time in periods of significant correlation
+    value: 0.10
+    tolerance: 0.01
+  criterion: Same test as su-bonferroni-experiments. Neurons are counted under W-a (units
+    with p < 0.05/M at their experiment's best-fit window) and W-b (units with p < 0.05/M in
+    any window). The paper does not say how the time fraction is measured. Readings, (a)
+    under W-b, the union over experiments of the time covered by windows in which any unit
+    is significant, over the 430 min recorded; (b) under W-b, the number of windows with
+    any significant unit over all windows; (c) under W-a, the time covered by the 2 min
+    best-fit windows of the Bonferroni-correlated experiments over 430 min (15 such windows
+    give 7%). Reproduced when, under one reading, both values are within tolerance;
+    partially reproduced when only the neuron count is.
+- id: fig2ab-example-correlations
+  statement: Example recorded neurons reach correlations with PO2 of r = 0.53 (an irregular
+    neuron) and r = 0.42 (a relatively regular neuron, rare in the data).
+  source: Figure 2A and 2B legend; Results, Genuine and random correlations between
+    neuronal activity and PO2, paragraph 2
+  quote: A and B show examples of experimental data with high correlations between PO 2 and
+    single units ( r = 0.53 , r = 0.42 , respectively)
+  depends_on:
+  - su-bonferroni-experiments
+  expected:
+  - quantity: correlation, example of Figure 2A
+    value: 0.53
+    tolerance: 0.053
+  - quantity: correlation, example of Figure 2B
+    value: 0.42
+    tolerance: 0.042
+  criterion: The legend does not name the experiments. Among the Bonferroni-significant
+    neurons of su-significant-neurons (under W-a, then W-b), the correlations at their
+    significant window, signed maximum over lags of 0 to 5 s. Reproduced when at least one
+    neuron falls within each tolerance. Which neuron is regular cannot be checked from the
+    text.
+- id: lfp-delta-exceeds-chance
+  statement: For the delta band (0 to 4 Hz), 16 of 43 recorded experiments are
+    Bonferroni-correlated with PO2 against 5.95 +/- 2.46 in surrogate experiments; the MAP
+    estimate of p_null is 0.1384 and p = 1.14e-4, significant at the Bonferroni level. Delta
+    is the only band above chance.
+  source: Table 1, Delta row; Results, Genuine and random correlations between LFP and PO2,
+    paragraph 3; Figure 1C and 1D
+  quote: These results indicate that the number of Bonferroni correlated experiments from our
+    actual recordings for every band, with the exception of the delta band, is too low to
+    conclude a statistically significant relationship to PO 2
+  statistics:
+  - test: one-sided binomial test, P(Z_null >= z_obs) with Z_null ~ B(43, MAP of p_null)
+    p: 1.14e-4
+    corrected: Bonferroni ("significance at the Bonferroni level", Table 1 footnote)
+    n: 43 experiments, 16 Bonferroni-correlated
+  expected:
+  - quantity: Bonferroni-correlated recorded experiments, delta
+    value: 16
+    tolerance: 1.6
+  - quantity: mean Bonferroni-correlated surrogate experiments, delta
+    value: 5.95
+    tolerance: 2.46
+    unit: experiments of 43
+  - quantity: MAP estimate of p_null, delta
+    value: 0.1384
+    tolerance: 0.0572
+  criterion: Method from the Methods (LFP band data analysis; Surrogate testing for
+    Bonferroni correlated experiments) and the code. Per experiment, the band's best 2 min
+    window is the one with the largest Lasso R of PO2 on the lag-shifted band (L-a and L-b);
+    there the signed maximum correlation over lags of 0 to 5 s is tested against 1000 AAFT
+    surrogate pairs, two-sided, at 0.05/7. Surrogate experiments draw experiments with
+    replacement, make AAFT surrogates of the whole PO2 and band series and apply the same
+    best-window selection, 100 iterations of 43. MAP and p as in su-bonferroni-experiments.
+    The tolerance of the surrogate mean is the SD Table 1 gives, and that of the MAP is the
+    same SD over 43. Reproduced when the three values are within tolerance and p < 0.05/7
+    (0.0071; the Bonferroni level over the seven bands). Partially reproduced when p <
+    0.05/7 but a value is out of tolerance.
+- id: lfp-theta-not-above-chance
+  statement: For the theta band (4 to 7 Hz), 8 of 43 recorded experiments are
+    Bonferroni-correlated against 4.25 +/- 1.75 in surrogates (MAP of p_null 0.110), p =
+    0.0935, not significant.
+  source: Table 1, Theta row; Results, Genuine and random correlations between LFP and PO2,
+    paragraph 3
+  quote: These results indicate that the number of Bonferroni correlated experiments from our
+    actual recordings for every band, with the exception of the delta band, is too low to
+    conclude a statistically significant relationship to PO 2
+  statistics:
+  - test: one-sided binomial test, P(Z_null >= z_obs) with Z_null ~ B(43, MAP of p_null)
+    p: 0.0935
+    n: 43 experiments, 8 Bonferroni-correlated
+  expected:
+  - quantity: Bonferroni-correlated recorded experiments, theta
+    value: 8
+    tolerance: 0.8
+  - quantity: mean Bonferroni-correlated surrogate experiments, theta
+    value: 4.25
+    tolerance: 1.75
+    unit: experiments of 43
+  criterion: A claim of absence, judged on the paper's test as in lfp-delta-exceeds-chance.
+    Reproduced when the binomial p is not below 0.05/7; not reproduced when it is. The
+    counts and the MAP are reported either way. Table 1 prints a MAP of 0.110 for theta,
+    which does not equal 4.25/43 (0.0988, the alpha row's value). The MAP 0.110 gives p =
+    0.094, the printed p; 4.25/43 gives p = 0.057. The theta mean, identical to the alpha
+    row, may be a copy error (0.110 x 43 = 4.73, inside the tolerance of 4.25 +/- 1.75). The
+    MAP is reported and not used as a target.
+- id: lfp-alpha-not-above-chance
+  statement: For the alpha band (8 to 15 Hz), 7 of 43 recorded experiments are
+    Bonferroni-correlated against 4.25 +/- 1.75 in surrogates (MAP of p_null 0.0988), p =
+    0.127, not significant.
+  source: Table 1, Alpha row; Results, Genuine and random correlations between LFP and PO2,
+    paragraph 3
+  quote: These results indicate that the number of Bonferroni correlated experiments from our
+    actual recordings for every band, with the exception of the delta band, is too low to
+    conclude a statistically significant relationship to PO 2
+  statistics:
+  - test: one-sided binomial test, P(Z_null >= z_obs) with Z_null ~ B(43, MAP of p_null)
+    p: 0.127
+    n: 43 experiments, 7 Bonferroni-correlated
+  expected:
+  - quantity: Bonferroni-correlated recorded experiments, alpha
+    value: 7
+    tolerance: 0.7
+  - quantity: mean Bonferroni-correlated surrogate experiments, alpha
+    value: 4.25
+    tolerance: 1.75
+    unit: experiments of 43
+  - quantity: MAP estimate of p_null, alpha
+    value: 0.0988
+    tolerance: 0.0407
+  criterion: A claim of absence, judged on the paper's test as in lfp-delta-exceeds-chance.
+    Reproduced when the binomial p is not below 0.05/7; not reproduced when it is. The
+    counts are reported either way.
+- id: lfp-beta-not-above-chance
+  statement: For the beta band (16 to 31 Hz), 4 of 43 recorded experiments are
+    Bonferroni-correlated against 4.39 +/- 1.95 in surrogates (MAP of p_null 0.102), p =
+    0.652, not significant.
+  source: Table 1, Beta row; Results, Genuine and random correlations between LFP and PO2,
+    paragraph 3
+  quote: These results indicate that the number of Bonferroni correlated experiments from our
+    actual recordings for every band, with the exception of the delta band, is too low to
+    conclude a statistically significant relationship to PO 2
+  statistics:
+  - test: one-sided binomial test, P(Z_null >= z_obs) with Z_null ~ B(43, MAP of p_null)
+    p: 0.652
+    n: 43 experiments, 4 Bonferroni-correlated
+  expected:
+  - quantity: Bonferroni-correlated recorded experiments, beta
+    value: 4
+    tolerance: 0.4
+  - quantity: mean Bonferroni-correlated surrogate experiments, beta
+    value: 4.39
+    tolerance: 1.95
+    unit: experiments of 43
+  - quantity: MAP estimate of p_null, beta
+    value: 0.102
+    tolerance: 0.0453
+  criterion: A claim of absence, judged on the paper's test as in lfp-delta-exceeds-chance.
+    Reproduced when the binomial p is not below 0.05/7; not reproduced when it is. The
+    counts are reported either way.
+- id: lfp-gamma1-not-above-chance
+  statement: For the gamma 1 band (30 to 50 Hz), 6 of 43 recorded experiments are
+    Bonferroni-correlated against 4.63 +/- 2.24 in surrogates (MAP of p_null 0.108), p =
+    0.316, not significant.
+  source: Table 1, Gamma 1 row; Results, Genuine and random correlations between LFP and
+    PO2, paragraph 3
+  quote: These results indicate that the number of Bonferroni correlated experiments from our
+    actual recordings for every band, with the exception of the delta band, is too low to
+    conclude a statistically significant relationship to PO 2
+  statistics:
+  - test: one-sided binomial test, P(Z_null >= z_obs) with Z_null ~ B(43, MAP of p_null)
+    p: 0.316
+    n: 43 experiments, 6 Bonferroni-correlated
+  expected:
+  - quantity: Bonferroni-correlated recorded experiments, gamma 1
+    value: 6
+    tolerance: 0.6
+  - quantity: mean Bonferroni-correlated surrogate experiments, gamma 1
+    value: 4.63
+    tolerance: 2.24
+    unit: experiments of 43
+  - quantity: MAP estimate of p_null, gamma 1
+    value: 0.108
+    tolerance: 0.0521
+  criterion: A claim of absence, judged on the paper's test as in lfp-delta-exceeds-chance.
+    Reproduced when the binomial p is not below 0.05/7; not reproduced when it is. The
+    counts are reported either way.
+- id: lfp-gamma2-not-above-chance
+  statement: For the gamma 2 band (50 to 80 Hz), 4 of 43 recorded experiments are
+    Bonferroni-correlated against 3.25 +/- 1.67 in surrogates (MAP of p_null 0.0756), p =
+    0.411, not significant.
+  source: Table 1, Gamma 2 row; Results, Genuine and random correlations between LFP and
+    PO2, paragraph 3
+  quote: These results indicate that the number of Bonferroni correlated experiments from our
+    actual recordings for every band, with the exception of the delta band, is too low to
+    conclude a statistically significant relationship to PO 2
+  statistics:
+  - test: one-sided binomial test, P(Z_null >= z_obs) with Z_null ~ B(43, MAP of p_null)
+    p: 0.411
+    n: 43 experiments, 4 Bonferroni-correlated
+  expected:
+  - quantity: Bonferroni-correlated recorded experiments, gamma 2
+    value: 4
+    tolerance: 0.4
+  - quantity: mean Bonferroni-correlated surrogate experiments, gamma 2
+    value: 3.25
+    tolerance: 1.67
+    unit: experiments of 43
+  - quantity: MAP estimate of p_null, gamma 2
+    value: 0.0756
+    tolerance: 0.0388
+  criterion: A claim of absence, judged on the paper's test as in lfp-delta-exceeds-chance.
+    Reproduced when the binomial p is not below 0.05/7; not reproduced when it is. The
+    counts are reported either way.
+- id: lfp-gamma3-not-above-chance
+  statement: For the gamma 3 band (80 to 100 Hz), 7 of 43 recorded experiments are
+    Bonferroni-correlated against 4.70 +/- 2.09 in surrogates (MAP of p_null 0.109), p =
+    0.185, not significant.
+  source: Table 1, Gamma 3 row; Results, Genuine and random correlations between LFP and
+    PO2, paragraph 3
+  quote: These results indicate that the number of Bonferroni correlated experiments from our
+    actual recordings for every band, with the exception of the delta band, is too low to
+    conclude a statistically significant relationship to PO 2
+  statistics:
+  - test: one-sided binomial test, P(Z_null >= z_obs) with Z_null ~ B(43, MAP of p_null)
+    p: 0.185
+    n: 43 experiments, 7 Bonferroni-correlated
+  expected:
+  - quantity: Bonferroni-correlated recorded experiments, gamma 3
+    value: 7
+    tolerance: 0.7
+  - quantity: mean Bonferroni-correlated surrogate experiments, gamma 3
+    value: 4.70
+    tolerance: 2.09
+    unit: experiments of 43
+  - quantity: MAP estimate of p_null, gamma 3
+    value: 0.109
+    tolerance: 0.0486
+  criterion: A claim of absence, judged on the paper's test as in lfp-delta-exceeds-chance.
+    Reproduced when the binomial p is not below 0.05/7; not reproduced when it is. The
+    counts are reported either way.
+- id: fig1b-surrogates-correlate-every-band
+  statement: Independently generated surrogate LFP and PO2 series, analysed like the
+    recorded data, give Bonferroni-significant correlations in every LFP band.
+  source: Results, Genuine and random correlations between LFP and PO2, paragraph 1; Figure
+    1B
+  quote: Creating surrogates for all 43 experiments and applying the same correlation
+    analysis methodology that we did for our recorded experimental data revealed that
+    multiple correlations existed between our surrogate LFP and PO 2 data across every band
+    of interest
+  criterion: The surrogate experiments of lfp-delta-exceeds-chance, for each of the seven
+    bands. The paper gives no count for this sentence beyond Table 1's surrogate means
+    (3.25 to 5.95 per 43). Reproduced when every band has more than one Bonferroni-correlated
+    surrogate experiment (p < 0.05/7) over the 100 iterations ("multiple correlations").
+    The per-band mean is reported beside Table 1's.
+- id: fig1c-delta-surrogate-histogram
+  statement: In the delta band, about 22% of the 100 surrogate iterations contain exactly 5
+    Bonferroni-correlated surrogate experiments, and the histogram follows the binomial with
+    the MAP p_null.
+  source: Figure 1C legend
+  quote: For example, around 22 % (0.22,Y axis) of the total number of iterations include 5
+    Bonferroni correlated cases (X axis) for the delta band
+  depends_on:
+  - lfp-delta-exceeds-chance
+  expected:
+  - quantity: fraction of iterations with 5 Bonferroni-correlated surrogate experiments,
+      delta
+    value: 0.22
+    tolerance: 0.041
+  criterion: From the delta surrogate iterations of lfp-delta-exceeds-chance. The tolerance
+    is the sampling SE of a proportion of 0.22 over 100 iterations (0.041), wider than 10%
+    of the value because the paper's own value is one draw of 100 iterations. The binomial
+    B(43, MAP) probability of 5 is reported beside it (the red line of Figure 1C).
+- id: figs4-no-total-synchronization
+  statement: In the Bonferroni-correlated experiments, the synchronization index of single
+    units does not differ between the window of best Lasso fit to PO2 and the window of
+    weakest fit; correlated periods are not periods of total synchronization.
+  source: Results, Total neuronal synchronization and aggregated single unit activity,
+    paragraph 3; Figure S4A and S4B (supplement, not read); Methods, Statistical test for
+    total synchronization
+  quote: We analyzed the distribution of synchronization index values ( Li et al., 2007 ) and
+    found no significant difference between periods of high vs. low correlation between
+    single units and PO 2 ( Figure S4A and S4B )
+  depends_on:
+  - su-bonferroni-experiments
+  criterion: A claim of absence, judged on the paper's test (Methods, Statistical test for
+    total synchronization). For each of the Bonferroni-correlated experiments (15 in the
+    paper; the set found under W-a, and under W-b as a variant), the Lasso R of PO2 on all
+    lag-shifted units in every window (L-a and L-b), and the SI (Eq. 2, all units, K-a and
+    K-b) at the windows of maximal and minimal R. Paired t-test of the two SI values over
+    the experiments. Reproduced when p > 0.05 under each reading run; not reproduced when p
+    <= 0.05, in either direction, since the Results state "no significant difference" (the
+    Methods frame the test as SI higher at the best-fit window; the direction is reported).
+    The mean SI at both windows and the p are
+    reported. The supplement's statistics were not read.
+- id: fig3-bulk-activity-does-not-track-po2
+  statement: In example experiments where single neurons are correlated with PO2 (one
+    positively, with 15 recorded units; one negatively, with a single Bonferroni-correlated
+    neuron), the averaged single-unit activity and the multi-unit activity are not
+    correlated with PO2.
+  source: Figure 3 legend; Results, Total neuronal synchronization and aggregated single
+    unit activity, paragraph 5
+  quote: Activity of certain single neurons is positively correlated to PO 2 (A) whereas
+    averaged single unit activity (B) or multi-unit activity (MUA) (C) are not
+  depends_on:
+  - su-bonferroni-experiments
+  criterion: The paper gives no test for this. The measure that fits its Methods is the
+    same surrogate test as for a unit (signed maximum correlation over lags of 0 to 5 s,
+    1000 AAFT surrogate pairs, two-sided) applied to the mean of all z-scored units (and to
+    MUA if the dataset holds it) at the experiment's best-fit window, at p < 0.05. The two
+    experiments are not named. Readings, (a) the Bonferroni-correlated experiment with 15
+    units and a positive significant neuron, and the one with exactly one significant
+    neuron, negatively correlated (when either is not unique, all candidates); (b) every
+    Bonferroni-correlated experiment, as the Results generalize ("bulk measures such as MUA
+    and mean SU perform poorly in predicting PO 2"). Reproduced when the mean (and MUA)
+    is not significant in both examples under (a), or in at least half of the experiments
+    under (b), while their significant neuron is. The correlations are reported.
+- id: fig4-mua-model-synchrony-needed
+  statement: In a model MUA built from 90 surrogate units with random weights, a reference
+    unit reaches a correlation of 0.6 with MUA only when at least 30% of neurons are
+    partially synchronized (rho = 0.5); when 25% of the synchronized neurons are negatively
+    correlated with the other 75%, at least 50% must be synchronized.
+  source: Figure 4 legend; Methods, MUA analysis
+  quote: found that at least 30 % of neurons should be partially synchronized neurons to have
+    0.6 correlation between MUA and a reference single unit ... The model showed that in the
+    case of partial synchronization, at least 50 % of neurons should be synchronized to get
+    0.6 correlation between MUA and the reference single unit
+  expected:
+  - quantity: fraction of 90 units partially synchronized (rho 0.5, all positive) for a
+      correlation of 0.6
+    value: 0.30
+    tolerance: 0.03
+  - quantity: fraction synchronized (rho 0.5, 75% positive and 25% negative) for a
+      correlation of 0.6
+    value: 0.50
+    tolerance: 0.05
+  criterion: Method from the Methods (MUA analysis). Q = 90 surrogate units, each an AAFT
+    surrogate of a randomly drawn unit of the experiment in one 2 min window; MUA = sum of
+    the units weighted by U[0,1] draws; a sample of increasing size synchronized with
+    Cholesky decomposition to pairwise correlation 0.5 (for rho = 1, set equal to the
+    reference unit); 1000 iterations per size, mean Pearson correlation of the reference
+    unit with MUA. For the mixed case, the synchronized sample split into 75% and 25% with
+    +0.5 within each part and -0.5 between them, the reference unit in the 75% part. The
+    paper does not give the correlation within the negative part, the size of the negative
+    correlation, or where the reference unit sits; this matrix (positive semi-definite, all
+    pairs at magnitude 0.5) is the reading taken, and these details are open. The threshold is the smallest synchronized fraction whose mean
+    correlation reaches 0.6. The experiment and window are open. Readings, (a) the best-fit
+    window of the Figure 3A experiment (15 units, see fig3-bulk-activity-does-not-track-po2);
+    (b) the best-fit window of every Bonferroni-correlated experiment, the median threshold.
+    Reproduced when both thresholds are within tolerance under one reading; partially when
+    one is.
+- id: fig5i-participating-clusters-predict-po2
+  statement: Across the Bonferroni-correlated experiments, Lasso regression of PO2 on the
+    neurons of the participating cluster (participation index above 0.15) explains PO2
+    significantly better than regression on the non-participating neurons.
+  source: Figure 5I and its legend; Results, Limited synchronization reveals effect of
+    single unit activity on PO2, paragraph 5; Methods, Statistical test for limited
+    synchronization
+  quote: Generalizing these results to all Bonferroni correlated experiments, Lasso
+    regression on participating clusters showed significantly higher explanatory power
+    compared to non-participating clusters ( Fig. 5I )
+  statistics:
+  - test: comparison of Fisher's Z-transformed regression R, participating against
+      non-participating clusters (paired t-test, Methods)
+    p: 0.0009
+    p_relation: <
+    n: Bonferroni-correlated experiments (the number in Fig. 5I is not stated)
+  depends_on:
+  - su-bonferroni-experiments
+  criterion: Method from the Methods (Single unit synchronization index; Statistical test
+    for limited synchronization) and the Figure 5 legend. The experiments are those with at
+    least one Bonferroni-correlated neuron during the best fit time window (Methods,
+    Statistical test for limited synchronization, that is the set of su-bonferroni-experiments
+    under W-a; the set under W-b is a variant). In each, at the best-fit window, PI_i = lambda_1 v_i1^2 from the eigen-decomposition
+    of the units' correlation matrix; the participating cluster is the units with PI above
+    the threshold (P-a 0.15, P-b 0.3), the rest non-participating. Lasso of PO2 on each
+    cluster's lag-shifted units (L-a and L-b), R the square root of R-squared, Fisher's Z
+    (arctanh R), paired t-test between clusters. An experiment with an empty cluster is open.
+    Readings, (i) it is left out; (ii) the empty cluster's R is 0. Reproduced when, under
+    one reading, R is higher for participating clusters with p < 0.05; partially when
+    higher but p >= 0.05. The p is reported against the paper's p < 0.0009.
+- id: fig5-example-clusters-fit-better
+  statement: In the two Figure 3 experiments, one with positive and one with mainly negative
+    correlations, Lasso regression on the neurons of the participating cluster fits PO2
+    better, during periods of high synchronization.
+  source: Figure 5A to 5H legend; Results, Limited synchronization reveals effect of single
+    unit activity on PO2, paragraphs 3 and 4
+  quote: Both examples of positive (A-D) and negative (E-H) correlation between single
+    neurons and PO 2 show a better fit for PO 2 after Lasso regression was applied to
+    neurons selected based on their participating clusters (PC)
+  depends_on:
+  - fig3-bulk-activity-does-not-track-po2
+  - fig5i-participating-clusters-predict-po2
+  criterion: The experiments of fig3-bulk-activity-does-not-track-po2, reading (a). The
+    paper does not say what the fit is better than. Readings, (a) the Lasso R of the
+    participating cluster exceeds the absolute correlation of the best single
+    Bonferroni-correlated neuron at the best-fit window (Figure 3A and 3G; the legend says
+    "For comparison, experiments from Fig. 3 are used"); (b) it exceeds the Lasso R of the
+    non-participating cluster; (c) it exceeds the absolute correlation of the averaged
+    single-unit activity (and MUA, if the dataset holds it) with PO2 at the best-fit window
+    (Figure 3B, 3C, 3H and 3I).
+    Participating cluster and Lasso as in fig5i-participating-clusters-predict-po2 (P-a and
+    P-b, L-a and L-b). Reproduced when both examples hold under one reading; partially when
+    one does. The SI at the best-fit window is reported.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - lfp-theta-not-above-chance, criterion corrected. It said the MAP 0.110 and 4.25/43 both give p near 0.094; 4.25/43 gives 0.057, and only 0.110 gives the printed 0.0935. The note now says so and flags the theta mean (identical to alpha) as a possible copy error.
+  - fig1b-surrogates-correlate-every-band, criterion. The threshold "in at least half of the 100 iterations" is not in the paper; replaced by more than one Bonferroni-correlated surrogate experiment per band, from the Results' "multiple correlations".
+  - figs4-no-total-synchronization, criterion. Outcome left undefined when p <= 0.05 with SI lower at the best-fit window; the Results state no significant difference, so p <= 0.05 in either direction is not reproduced.
+  - fig4-mua-model-synchrony-needed, criterion. The block matrix (+0.5 within parts, -0.5 between) was called the one valid matrix the paper describes; it is not, since the paper does not give the within-part correlation of the negative 25%, the negative correlation's size or the reference unit's part. Named as the reading taken, with these details open.
+  - fig5i-participating-clusters-predict-po2, statistics n and criterion. The paper does not say Fig. 5I has 15 experiments; the Methods (Statistical test for limited synchronization) define its set as experiments with a Bonferroni-correlated neuron during the best fit window (W-a), now stated, with W-b as variant.
+  - fig5-example-clusters-fit-better, criterion. The legend's "For comparison" means the Figure 3 experiments are reused, not a comparison with the single neuron; quote corrected, and reading (c), fit better than the averaged single units and MUA of Figure 3B, 3C, 3H and 3I, added as a reading the text allows.
+  - Header, reading W. Added that the Methods paragraph on limited synchronization supports W-a, so W-a is not only the code's choice.
+  - Header, Table 1 arithmetic. The LFP p-values match the binomial only to within the rounding of the printed MAP (theta, gamma 1, gamma 3), not to printed precision.
+  - Open. The single-unit p (6.53e-6) does not follow from 15 and 0.124 (1.2e-4; it equals P(Z >= 17)); the claim keeps it as the paper's value and does not target it.
+  - Open. The supplement (Figures S1 to S4, Lasso details) is not under paper/; figs4-no-total-synchronization rests on Figure S4, whose statistics were not read.
+  - Open. Code claims were spot checked at commit cb6269c (lags 0 to 10, 240-sample windows, Lasso alpha 0.1, CMA threshold a/M divided again by M, 100 SI surrogates, PI threshold 0.3); the rest of the header's code notes were not re-read.

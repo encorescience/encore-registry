@@ -1,0 +1,716 @@
+schema_version: 3
+id: kroon-2019-01
+datasets:
+- archive: ebrains
+  id: H38T-5C2
+  version: v1
+  doi: 10.25493/H38T-5C2
+  relation: primary
+paper: doi:10.3389/fncel.2019.00315
+date: '2026-12-16'
+entry: kroon-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49851014830
+inputs:
+- what: Allen Institute for Brain Science, human middle temporal gyrus single-nucleus RNA-seq,
+    release of 2018-06-14 (Hodge et al., 2018), file human_MTG_gene_expression_matrices_2018-06-14.zip
+    (exon and intron count matrices, sample and gene tables), read for the GRM1 and GRM5 claims. The
+    release has no DOI; it is pinned by its fixed download id and the file's sha256
+    (cf5207902880df44e1271b38f577b0a28061971712f0e780fe08f113115b6eab), which the notebook checks.
+  source: https://celltypes.brain-map.org/api/v2/well_known_file_download/694416044
+outcomes:
+- claim: fig1d-pyr-sipsc-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds one current-clamp step recording per interneuron (15 in layer 1, 14 in
+    layer 2/3), at most 80 s each. It holds no voltage-clamp sIPSC recordings of pyramidal neurons
+    and no recording made before, during and after DHPG. The paper's Data Availability statement
+    says the raw data are available from the authors on request; no other public deposit of them
+    was found (the registry's list of anonymously readable EBRAINS datasets has one other dataset
+    of this group, AXTS-EN0, which belongs to Obermayer et al. 2018).
+- claim: fig1e-pyr-sipsc-amplitude-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No sIPSC recordings of pyramidal neurons under DHPG in the dataset (see
+    fig1d-pyr-sipsc-frequency).
+- claim: fig1f-pyr-sipsc-rise-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No sIPSC recordings of pyramidal neurons under DHPG in the dataset (see
+    fig1d-pyr-sipsc-frequency).
+- claim: fig1g-pyr-sipsc-decay-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No sIPSC recordings of pyramidal neurons under DHPG in the dataset (see
+    fig1d-pyr-sipsc-frequency).
+- claim: results-pyr-tau-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no pyramidal neuron recordings, and no cell is recorded at the start and
+    the end of an experiment; each cell has one step protocol.
+- claim: fig2b-mc-depolarized
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer 2/3 folder holds step recordings of 14 interneurons. 6 of them fall outside the
+    narrow, fast-firing group; all 6 fire below 100 Hz, 5 have broader spikes (one has a 0.40 ms
+    half-width), and 4 have rebound spikes. This is consistent with Martinotti cells being among
+    them, but there is no recording during DHPG.
+- claim: fig2c-mc-fire
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of Martinotti cells during DHPG in the dataset (see fig2b-mc-depolarized).
+- claim: fig2f-mc-unitary-ipsp
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Every file holds one cell; the connected Martinotti cell and pyramidal neuron pair is not
+    in the dataset.
+- claim: fig2g-mglur1a-in-sst
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The immunohistochemistry (images or counts) is not in the dataset, and the paper gives no
+    other public source for it.
+- claim: fig2h-grm-in-sst
+  outcome: partially_reproduced
+  notebook: reproduce_kroon_2019.ipynb
+  output: claim:fig2h-grm-in-sst
+  notes: In SST nuclei of layers 2 and 3 (501) the median CPM is 1.9 for GRM1 and 837 for GRM5, both
+    above zero, so (a) holds. GRM1 is higher in SST than in PVALB (0.45) and layer 1 PAX6/LAMP5 nuclei
+    (0.97), but GRM5 is lower in SST than in PVALB (1298) and layer 1 PAX6/LAMP5 nuclei (990), so (b)
+    fails for GRM5. Layers 1 to 3 (860 SST nuclei; GRM1 1.4, GRM5 922) and the all-inhibitory layer 1
+    group (GRM1 1.2, GRM5 724) give the same outcome. GRM1 is detected in 76% of layer 2/3 SST nuclei,
+    but its median of 1.9 CPM is far below the 325 CPM of layer 2/3 excitatory nuclei; SST nuclei of
+    all layers have a GRM1 median of 125 CPM, from deeper SST types. The outcome rests on the CPM
+    reading. The paper says only "counts per million (CPM)" (Methods, Quantification of GRM1 and
+    GRM5 Expression). With exon-only CPM the median of both genes in SST nuclei is 0 under both layer
+    readings (GRM1 detected in 17.6% and GRM5 in 40.1% of layer 2/3 SST nuclei), so (a) fails and the
+    claim is not reproduced. Exon plus intron CPM is assumed, as the release's own CPM measure; the
+    question is put to the paper's authors (finding 6). The criterion's "strong" as a median above zero
+    is asked of a reader (questions/kroon-2019.yaml).
+  assumed: true
+  deviations:
+  - The paper does not give the Allen release. The human MTG release of 2018-06-14 is the one Hodge
+    et al. (2018) describe, the source the Methods cite ("human temporal cortical tissue, postmortem
+    or surgically resected, sectioned and dissected per layer (Hodge et al., 2018)").
+  - Assumed, CPM is exon plus intron counts per million, the release's own measure (its readme,
+    printed in the notebook, defines genes_detected_cpm_criterion as genes "with CPM values greater
+    than 0, intron and exon counts included", and its FPKM as "only exon counts included"); the paper
+    says only CPM (Methods, Quantification of GRM1 and GRM5 Expression). The genes detected per
+    nucleus computed this way equal the release's count in every nucleus. Exon-only CPM is run as the
+    second reading and gives a different outcome for this claim, fig3g-grm-in-l1 and
+    fig5c-grm-in-pyr.
+  - SST, PVALB and PAX6/LAMP5 nuclei are taken by the marker in the cluster name (the Methods pool
+    "SST, PVALB, PAX6/LAMP5, and excitatory types"); nuclei without a cluster are left out. The
+    criterion does not give the layers of the PVALB comparison; the same layers as the SST nuclei
+    are used, and PVALB nuclei of all layers (GRM5 median 1221) give the same result.
+- claim: fig3c-l1-sipsc-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer 1 folder holds a current-clamp step recording for each of 15 interneurons, the
+    paper's count of recorded layer 1 cells, but no sIPSC recording before, during or after DHPG.
+- claim: fig3d-l1-sipsc-amplitude-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No sIPSC recordings of layer 1 interneurons under DHPG in the dataset (see
+    fig3c-l1-sipsc-frequency).
+- claim: fig3e-l1-holding-current
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No voltage-clamp recording under DHPG in the dataset; the overview's holding currents are
+    the bias currents of the step recordings.
+- claim: fig3f-l1-no-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer 1 step recordings are made without DHPG; the 3 current-clamp recordings during
+    DHPG are not in the dataset.
+- claim: fig3g-grm-in-l1
+  outcome: not_reproduced
+  notebook: reproduce_kroon_2019.ipynb
+  output: claim:fig3g-grm-in-l1
+  notes: GRM5 is detected (CPM above zero) in 94.8% of layer 1 inhibitory nuclei (727) and in all 148
+    layer 1 PAX6/LAMP5 nuclei, but GRM1 is detected in 72.4% and 73.0% of them, not below one half,
+    in both groups. GRM1 levels are low (medians 1.2 and 1.0 CPM against 724 and 990 for GRM5);
+    with a detection threshold of 1 CPM the GRM1 fractions are 0.532 and 0.486, and with 10 CPM 0.414
+    and 0.304. These thresholds are variants the criterion does not use; under the criterion's CPM
+    above zero the claim's "rarely" does not hold. The outcome rests on the CPM reading. With
+    exon-only CPM the criterion is met narrowly under the PAX6/LAMP5 reading (GRM5 detected in 50.7%
+    of 148 nuclei, GRM1 in 12.8%), which would make the claim reproduced; under the all-inhibitory
+    reading GRM5 is detected in 39.2% and it fails. That exon-only result is fragile. By donor, GRM5
+    is detected in more than half of the PAX6/LAMP5 nuclei only for H200.1025 (0.788 of 33), against
+    0.40 (25), 0.438 (89) and 0.0 (1) for the other three. Exon plus intron CPM is assumed, as for
+    fig2h-grm-in-sst. Whether "rarely" should be read as detection or as level is asked of a reader
+    (questions/kroon-2019.yaml).
+  assumed: true
+  deviations:
+  - The Allen release, the CPM (assumed) and the grouping are as for fig2h-grm-in-sst.
+- claim: fig4c-fs-depolarized-no-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The layer 2/3 folder holds step recordings of 8 narrow-spiking, fast-firing cells (by a
+    0.45 ms half-width and 100 Hz cut; 7 with 0.4 ms), consistent with fast-spiking interneurons,
+    but no recording during DHPG.
+- claim: fig4d-grm-in-pv
+  outcome: reproduced
+  notebook: reproduce_kroon_2019.ipynb
+  output: claim:fig4d-grm-in-pv
+  notes: In PVALB nuclei of layers 2 and 3 (289) the median CPM is 1298 for GRM5 and 0.45 for GRM1,
+    and GRM5 is detected in 100% of nuclei against 52.6% for GRM1. PVALB nuclei of all layers (702)
+    give 1221 against 0.44 and 100% against 53.6%. Exon-only CPM gives the same outcome (medians 21.4
+    against 0, detected in 66.1% against 3.5% in layers 2 and 3; 22.3 against 0 and 67.9% against 6.1%
+    in all layers).
+  deviations:
+  - The Allen release, the CPM and the grouping are as for fig2h-grm-in-sst; the outcome is the same
+    under both CPM readings.
+- claim: fig4f-fs-ipsp-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of fast-spiking interneurons during DHPG in the dataset (see
+    fig4c-fs-depolarized-no-firing).
+- claim: fig4g-fs-ipsp-amplitude
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of fast-spiking interneurons during DHPG in the dataset (see
+    fig4c-fs-depolarized-no-firing).
+- claim: results-fs-no-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4c-fs-depolarized-no-firing and fig4f-fs-ipsp-frequency, both blocked for
+    missing data.
+- claim: fig5b-pyr-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no pyramidal neuron recordings.
+- claim: fig5c-grm-in-pyr
+  outcome: reproduced
+  notebook: reproduce_kroon_2019.ipynb
+  output: claim:fig5c-grm-in-pyr
+  notes: Of 3423 excitatory nuclei dissected from layers 2 and 3, 99.0% have GRM1 CPM above zero
+    (threshold one half) and 100% have GRM5 CPM above zero (threshold 0.9); the medians are 325 and
+    1124 CPM. Layer 2 and layer 3 separately, and each of the four donors, give fractions above both
+    thresholds. The outcome rests on the CPM reading. With exon-only CPM GRM1 is detected in 60.6%
+    (above one half) but GRM5 in 74.0% (below 0.9), and no layer or donor reaches 0.9 for GRM5 (0.58 to
+    0.75), so the claim would be partially reproduced. Exon plus intron CPM is assumed, as for
+    fig2h-grm-in-sst.
+  assumed: true
+  deviations:
+  - The Allen release and the CPM (assumed) are as for fig2h-grm-in-sst; excitatory nuclei are those of the
+    Glutamatergic class.
+- claim: results-sepsc-subset-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no sEPSC recordings.
+- claim: fig5f-sepsc-frequency-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no sEPSC recordings.
+- claim: fig5g-sepsc-unchanged-anova
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no sEPSC recordings.
+- claim: fig5j-eepsc-depression
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no evoked EPSC recordings.
+- claim: discussion-mc-mediate-inhibition
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on eight claims, all blocked for missing data.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The dataset holds one current-clamp step recording (24 to 80 s) for each of 15 layer 1 and
+    14 layer 2/3 interneurons, used to identify cell types. It holds none of the paper's DHPG
+    experiments (voltage-clamp sIPSCs, sEPSCs and evoked EPSCs, current-clamp recordings during DHPG),
+    no pyramidal neuron recordings, not the connected Martinotti cell and pyramidal neuron pair, and
+    not the immunohistochemistry. 23 of the paper's 27 claims cannot be tested; the paper says the
+    raw data are available from the authors on request.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-no-dhpg
+- kind: metadata_error
+  severity: minor
+  statement: The overview spreadsheet names 2016_10_05_s6c1_0000.abf, which is not in the dataset; the
+    deposited file of that cell is 2016_10_05_s6c1_0003.abf. The row's holding current, -60 pA, does
+    not match the deposited file, whose recorded command current is about -3 pA before the step, so
+    the row likely describes another recording of the cell.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-overview-filename
+- kind: other
+  about: data
+  severity: minor
+  statement: The 16 patients of the overview match the paper's Table 1 only in part. 9 have a patient
+    of the same sex and age in Table 1 and 14 one within a year; two (a 53-year-old and a
+    19-year-old woman) have none. Patient H0094 (a 22-year-old man) matches only Table 1's patient 25,
+    whose tissue is occipital, while the descriptor says all tissue came from the middle temporal
+    gyrus. Either the ages are counted differently or some cells come from patients outside the
+    paper.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-donors-table1
+- kind: metadata_error
+  severity: minor
+  statement: The data descriptor's author contributions name people (T.S.H., A.K., H.C.B., G.T-S.,
+    J.J.C.) who are not among its authors and give the conceptualization to J.O., T.S.H. and H.D.M.;
+    the section appears to be copied from another dataset's descriptor.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-descriptor
+- kind: other
+  about: data
+  severity: minor
+  statement: The overview and the descriptor give one high-chloride intracellular solution (70
+    K-gluconate, 70 KCl) and CNQX and D-APV for every cell, layer 2/3 interneurons included. The paper
+    used that solution only for its sIPSC recordings of pyramidal neurons and layer 1 interneurons,
+    and a 148 mM K-gluconate solution for its current-clamp recordings, which include its Martinotti
+    and fast-spiking cells. The step recordings cannot tell the two apart, so either the metadata are
+    wrong or these cells were recorded under conditions the paper does not report.
+  notebook: reproduce_kroon_2019.ipynb
+  output: finding-descriptor
+- kind: methods_unavailable
+  statement: The paper does not give the Allen Institute release it used, how CPM was computed, or
+    which layers form each group beyond "selected cortical layers of interest", and its statements on
+    expression ("strong", "rarely", "most", "virtually all") have no stated measure. Which release,
+    normalization and layers did the authors use, and what measure supports "only rarely express
+    GRM1" for layer 1 interneurons, given that GRM1 reads are found in about 72% of layer 1
+    interneuron nuclei of the 2018 MTG release? In particular, was CPM computed from exon plus intron
+    counts or from exon counts only? In the 2018 MTG release the two give different outcomes for three
+    of the four expression claims (SST, layer 1 and pyramidal nuclei); this attempt assumed exon plus
+    intron counts, the release's own CPM measure.
+verifications:
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module kroon2019.py and the claims file, with the paper's full text. The verifier listed the
+    EBRAINS archive's files itself; it did not download the Allen release. Its report is transcripts/kroon-2019/verifier-1-report.md.
+  results:
+  - claim: fig1d-pyr-sipsc-frequency
+    agrees: true
+    outcome: blocked
+    reason: The archive has no pyramidal-neuron recordings, no voltage-clamp recordings and no DHPG recordings
+      (cell 14; its own archive listing agrees). It queried the EBRAINS data proxy and found the same
+      34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before,
+      during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig1e-pyr-sipsc-amplitude-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Same as fig1d. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig1f-pyr-sipsc-rise-slower
+    agrees: true
+    outcome: blocked
+    reason: Same as fig1d. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig1g-pyr-sipsc-decay-slower
+    agrees: true
+    outcome: blocked
+    reason: Same as fig1d. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: results-pyr-tau-unchanged
+    agrees: true
+    outcome: blocked
+    reason: There are no pyramidal neurons and no recordings from before and after an experiment. It queried
+      the EBRAINS data proxy and found the same 34 objects; the largest ABF is 9.6 MB, far too small for
+      15 minutes or more of recording before, during and after DHPG, and no part of any blocked claim
+      can be tested.
+    response: No change.
+  - claim: fig2b-mc-depolarized
+    agrees: true
+    outcome: blocked
+    reason: The longest file is 80 s of current steps, with no DHPG period (cell 14). It queried the EBRAINS
+      data proxy and found the same 34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes
+      or more of recording before, during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig2c-mc-fire
+    agrees: true
+    outcome: blocked
+    reason: Same as fig2b. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig2f-mc-unitary-ipsp
+    agrees: true
+    outcome: blocked
+    reason: There is no paired recording. Every file has a single voltage channel, plus a command-current
+      channel in 7 files. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig2g-mglur1a-in-sst
+    agrees: true
+    outcome: blocked
+    reason: The dataset holds no immunohistochemistry. It queried the EBRAINS data proxy and found the
+      same 34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before,
+      during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig2h-grm-in-sst
+    agrees: true
+    outcome: partially_reproduced
+    reason: Criterion (a) holds, the median CPM of SST nuclei is above zero for both genes (GRM1 1.9 and
+      GRM5 837 in L2-3; 1.4 and 922 in L1-3). Criterion (b) fails for GRM5 under every reading, because
+      PVALB is higher (1298 in L2-3, 1221 in all layers) (cells 25 and 27). A GRM1 median of 1.9 CPM hardly
+      supports "strong", and (a) holds only narrowly (see B1).
+    response: 'Point B1: the notebook now computes every GRM claim with exon-only CPM as well (helper
+      allen_expression and group_summary, cells 25 and 27). With exon-only CPM the median of both genes
+      in SST nuclei is 0 under both layer readings, so (a) fails and the claim would be not reproduced.
+      The notebook prints the release readme, which defines its CPM criterion with "intron and exon counts
+      included" and its FPKM with exon counts only; exon plus intron CPM is kept as an assumption, the
+      outcome is marked assumed, its notes give both readings, and the methods_unavailable finding (6)
+      now asks the authors which counts they used. Point B2 is added to questions/kroon-2019.yaml; the
+      criterion is applied as written. Point B4 was already shown as a variant. Point B3: cell 25 now
+      lists every GABAergic cluster with the marker it is pooled by. Outcome unchanged.'
+  - claim: fig3c-l1-sipsc-frequency
+    agrees: true
+    outcome: blocked
+    reason: There are no DHPG or voltage-clamp files. It queried the EBRAINS data proxy and found the
+      same 34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before,
+      during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig3d-l1-sipsc-amplitude-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Same as fig3c. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig3e-l1-holding-current
+    agrees: true
+    outcome: blocked
+    reason: The overview's "Ihold (pA)" column is a single value per file and is not tied to DHPG. It
+      queried the EBRAINS data proxy and found the same 34 objects; the largest ABF is 9.6 MB, far too
+      small for 15 minutes or more of recording before, during and after DHPG, and no part of any blocked
+      claim can be tested.
+    response: No change.
+  - claim: fig3f-l1-no-firing
+    agrees: true
+    outcome: blocked
+    reason: There are 15 L1 step recordings, but none with DHPG. It queried the EBRAINS data proxy and
+      found the same 34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording
+      before, during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig3g-grm-in-l1
+    agrees: true
+    outcome: not_reproduced
+    reason: The fraction of nuclei with GRM1 CPM above zero is 0.724 (all L1 inhibitory) and 0.730 (L1
+      PAX6/LAMP5). Both are above the 0.5 limit, while GRM5 is at 0.95 to 1.0 (cell 29). This outcome
+      depends on the CPM definition (B1).
+    response: 'Point B1: with exon-only CPM the criterion is met narrowly under the PAX6/LAMP5 reading
+      (GRM5 detected in 0.507 of 148 nuclei, GRM1 in 0.128) and fails under the all-inhibitory reading
+      (GRM5 0.392), so the claim would be reproduced under that CPM. Exon plus intron CPM is kept as an
+      assumption (see fig2h-grm-in-sst), the outcome is marked assumed, and the notes give both readings;
+      cell 30 also prints the detection-threshold variants and the exon-only fractions by donor. Point
+      B2 is added to questions/kroon-2019.yaml. Outcome unchanged.'
+  - claim: fig4c-fs-depolarized-no-firing
+    agrees: true
+    outcome: blocked
+    reason: No DHPG recordings. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig4d-grm-in-pv
+    agrees: true
+    outcome: reproduced
+    reason: In PVALB nuclei, GRM5 is above GRM1 on both measures. Median CPM 1298 against 0.45 in L2-3,
+      1221 against 0.44 in all layers. Fraction above zero 1.0 against 0.53 (cell 31).
+    response: 'Point B1: exon-only CPM gives the same outcome (medians 21.4 against 0, detected in 0.661
+      against 0.035 in L2-3), now printed in cell 33 and stated in the notes. Outcome unchanged.'
+  - claim: fig4f-fs-ipsp-frequency
+    agrees: true
+    outcome: blocked
+    reason: No DHPG recordings. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig4g-fs-ipsp-amplitude
+    agrees: true
+    outcome: blocked
+    reason: No DHPG recordings. It queried the EBRAINS data proxy and found the same 34 objects; the largest
+      ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after DHPG,
+      and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: results-fs-no-correlation
+    agrees: true
+    outcome: blocked
+    reason: Both claims it depends on (fig4c, fig4f) are blocked. It queried the EBRAINS data proxy and
+      found the same 34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording
+      before, during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig5b-pyr-firing
+    agrees: true
+    outcome: blocked
+    reason: No pyramidal neurons. It queried the EBRAINS data proxy and found the same 34 objects; the
+      largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after
+      DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig5c-grm-in-pyr
+    agrees: true
+    outcome: reproduced
+    reason: In excitatory nuclei from L2 and L3 (n = 3423), the fraction above zero is 0.990 for GRM1
+      (limit above 0.5) and 1.000 for GRM5 (limit at least 0.9). This holds in each layer and each donor
+      (cell 33).
+    response: 'Point B1: exon-only CPM is now printed in cell 36. GRM1 is detected in 0.606 and GRM5 in
+      0.740 of L2-3 excitatory nuclei, below the 0.9 for virtually all in every layer and donor, so the
+      claim would be partially reproduced under that CPM. This reverses the verifier''s expectation that
+      fig5c is far from its thresholds under either reading. Exon plus intron CPM is kept as an assumption,
+      the outcome is marked assumed, and the notes give both readings. Outcome unchanged.'
+  - claim: results-sepsc-subset-increase
+    agrees: true
+    outcome: blocked
+    reason: No sEPSC recordings. It queried the EBRAINS data proxy and found the same 34 objects; the
+      largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and after
+      DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig5f-sepsc-frequency-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Same as results-sepsc-subset-increase. It queried the EBRAINS data proxy and found the same
+      34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before,
+      during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig5g-sepsc-unchanged-anova
+    agrees: true
+    outcome: blocked
+    reason: Same as results-sepsc-subset-increase. It queried the EBRAINS data proxy and found the same
+      34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before,
+      during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: fig5j-eepsc-depression
+    agrees: true
+    outcome: blocked
+    reason: No evoked EPSC recordings. It queried the EBRAINS data proxy and found the same 34 objects;
+      the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before, during and
+      after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+  - claim: discussion-mc-mediate-inhibition
+    agrees: true
+    outcome: blocked
+    reason: Every claim it depends on is blocked. It queried the EBRAINS data proxy and found the same
+      34 objects; the largest ABF is 9.6 MB, far too small for 15 minutes or more of recording before,
+      during and after DHPG, and no part of any blocked claim can be tested.
+    response: No change.
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with the conclusion cells and the summary, the attempt record, the
+    README, the helper module kroon2019.py and the claims file, with the paper's full text. The verifier did not
+    download the Allen release. Its report is transcripts/kroon-2019/verifier-2-report.md. No finding is rated critical,
+    so there was none to review; the verifier saw nothing in the outputs that points to a critical problem and called
+    finding 2 rightly minor. In reply to its point that the summary overstates two checks, the summary now says
+    the step command is checked against the recorded current in 7 of 29 files only, and that the layer 2/3 cells
+    split 8 and 6 at the 0.45 ms cut and 7 and 7 only at 0.4 ms.
+  results:
+  - claim: fig1d-pyr-sipsc-frequency
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig1e-pyr-sipsc-amplitude-unchanged
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig1f-pyr-sipsc-rise-slower
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig1g-pyr-sipsc-decay-slower
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: results-pyr-tau-unchanged
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig2b-mc-depolarized
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry. Separately, the notes' "6 of them with broader spikes
+      and slower firing and 4 of those with rebound spikes" is not supported. In cell 11, one of the 6 cells outside
+      the fast-spiking group, L2-3/2016_09_14_s3c1, has a 0.40 ms half-width, as narrow as the fast-spiking cells.
+      It is in that group only because it fires at 66 Hz. So 5 have broader spikes. All 6 fire below 100 Hz, and
+      the count of 4 with rebound spikes is correct.
+    response: The verifier found the notes' "6 of them with broader spikes and slower firing" unsupported, since
+      in cell 11 L2-3/2016_09_14_s3c1 has a 0.40 ms half-width and is outside the fast-spiking group only because
+      it fires at 66 Hz, so 5 have broader spikes. The notes now say 6 fall outside the narrow, fast-firing group,
+      all 6 fire below 100 Hz, 5 have broader spikes and 4 have rebound spikes. Outcome unchanged.
+  - claim: fig2c-mc-fire
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig2f-mc-unitary-ipsp
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig2g-mglur1a-in-sst
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig2h-grm-in-sst
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 27 shows (a) holds and (b) fails on GRM5 under every layer reading and both L1 groups. With exon-only
+      CPM the outcome is not reproduced. The assumption is stated in the notes and deviations, and it is reasonable.
+      Cell 23 prints the release readme, which defines the CPM criterion as "intron and exon counts included", and
+      the gene count recomputed from exon plus intron reads matches the release's count in 15928 of 15928 nuclei.
+    response: No change.
+  - claim: fig3c-l1-sipsc-frequency
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig3d-l1-sipsc-amplitude-unchanged
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig3e-l1-holding-current
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig3f-l1-no-firing
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig3g-grm-in-l1
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees under the stated assumption, which is reasonable. Cell 30 shows GRM1 detected in 0.724 and 0.730
+      of nuclei. Under exon-only CPM the PAX6/LAMP5 reading meets the criterion, but narrowly, as GRM5 is detected
+      in 0.507 of 148 nuclei. Cell 30's by-donor output shows only one donor above one half (H200.1025, 0.788; the
+      others 0.40, 0.438 and 0.0 with n = 1). So the alternative outcome is fragile as well as assumption-dependent.
+      The record does not say this, though it changes no outcome. Separately, "under both readings" in the notes
+      means the two groupings but reads as both CPM readings; under exon-only CPM GRM1 is at 0.199 and 0.128 (cell
+      30). This is ambiguous wording, not a wrong number.
+    response: The notes now say "in both groups" in place of "under both readings", and add that the exon-only result
+      rests on one donor, with the by-donor fractions from cell 30. The round-1 reasons above cite the round-1 cell
+      numbers (29, 31, 33); in the current notebook those outputs are in cells 30, 33 and 36, as the round-1 responses
+      say. Outcome unchanged.
+  - claim: fig4c-fs-depolarized-no-firing
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig4d-grm-in-pv
+    agrees: true
+    outcome: reproduced
+    reason: Cell 33 shows the criterion met under both CPM readings and both layer readings. Leaving it unmarked
+      as assumed is right.
+    response: No change.
+  - claim: fig4f-fs-ipsp-frequency
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig4g-fs-ipsp-amplitude
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: results-fs-no-correlation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig5b-pyr-firing
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig5c-grm-in-pyr
+    agrees: true
+    outcome: reproduced
+    reason: Agrees under the assumption. Cell 36 shows 0.990 and 1.000 with exon plus intron counts, against 0.606
+      and 0.740 exon-only, which would make it partially reproduced. The assumption is stated.
+    response: No change.
+  - claim: results-sepsc-subset-increase
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig5f-sepsc-frequency-unchanged
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig5g-sepsc-unchanged-anova
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: fig5j-eepsc-depression
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry.
+    response: No change.
+  - claim: discussion-mc-mediate-inhibition
+    agrees: true
+    outcome: blocked
+    reason: I agree with all of them. Cell 14 shows the longest file is 80 s, no primary channel records current
+      (so there is no voltage clamp), and no file or protocol mentions DHPG. Cell 3 lists only interneuron step
+      files, and the dataset holds no immunohistochemistry. discussion-mc-mediate-inhibition depends on eight claims
+      (claims file), and all eight are blocked.
+    response: No change.

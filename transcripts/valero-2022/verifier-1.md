@@ -1,179 +1,68 @@
-# 000568 · verifier-1 · run 39069446521
+# valero-2022 · verifier-1 · run 47055009361
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls docs paper 2>/dev/null; cat *.y*ml *.json 2>/dev/null | head -200
+cd  ls -la; ls paper; ls docs 2>/dev/null
 ```
 
 ```
-total 352
-drwxr-xr-x 5 runner runner    4096 Oct 17 21:10 .
-drwxr-xr-x 7 runner runner    4096 Oct 17 21:10 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 17 21:04 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 17 21:04 .bashrc
-drwxr-xr-x 5 runner runner    4096 Oct 17 21:10 .claude
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .env
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .env.development
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .env.development.local
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .env.local
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .env.production
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .env.production.local
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .env.test
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .env.test.local
-drwx------ 2 runner runner    4096 Oct 17 21:10 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 17 21:04 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 17 21:04 .github
--rw-r--r-- 1 runner runner       0 Oct 17 21:10 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 17 21:04 .idea
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 17 21:04 .mcp.json
-[... 218 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 200,400p 10.1126-science.abm1891.yaml; ls .claude
-```
-
-```
-value: 69.3
-    tolerance: 6.9
-    unit: percent
-  criterion: Non-place putative pyramidal cells of the two sessions with a light map field
-    (same field rule as the control maps) in at least one direction. Readings of the
-    denominator are (a) light-responsive non-place cells, with light maps from the uLEDs each
-    responds to, (b) all non-place cells, with light maps from every uLED with at least 1000
-    pulses. Reproduced when the fraction is within tolerance under one reading.
-- id: fig3e-ghost-fields
-  statement: The spatial location of light-induced spikes matches that of spikes without
-    stimulation, both for place fields of place cells (P < 1e-40) and for unmasked place fields
-    of non-place cells, whose sparse control spikes form ghost fields (P < 1e-10).
-  source: Results, fifth paragraph; Figure 3, C and E
-  depends_on:
-  - fig3c-unmasked-fields
-  criterion: For each field (control fields of light-responsive place cells; light fields of
-    light-responsive non-place cells, reading (a) of fig3c-unmasked-fields), the peak bin of
-    the control map and of the light map in the same direction. Reproduced when the two peak
-    positions are positively correlated (Pearson, p < 0.05) in both groups; partially
-    reproduced when in one. The paper's test (chi-squared against 500 shuffles) is not
-[... 90 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'EOF'
-import json
-nb=json.load(open('reproduce_valero_2022.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print(f"\n======== CELL {i} [{c['cell_type']}] ========")
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print('--- out:'); print(''.join(o['text'])[:6000])
-        elif 'data' in o:
-            d=o['data']
-            if 'text/plain' in d: print('--- out:'); print(''.join(d['text/plain'])[:6000])
-            if 'image/png' in d: print('[image]')
-        elif o.get('output_type')=='error': print('ERROR', o['ename'], o['evalue'])
-EOF
-```
-
-```
-<persisted-output>
-Output too large (92.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/b35d8870-7d7f-406f-8478-4f8b41000466/tool-results/bu50wcfqg.txt
-
-Preview (first 2KB):
-======== CELL 0 [markdown] ========
-# Reproducing Valero et al. (2022) from dandiset 000568
-
-Paper. Valero M, Zutshi I, Yoon E, Buzsaki G (2022). Probing subthreshold dynamics of hippocampal
-neurons by pulsed optogenetics. Science 375, 570-574.
-[doi:10.1126/science.abm1891](https://doi.org/10.1126/science.abm1891). This attempt used the full
-text of the NIH author manuscript in PubMed Central (PMC9632609): the main report and its figure
-legends. The Materials and Methods and figures S1 to S15 are in the supplement, which could not be
-obtained (PMC's copy is behind a captcha and the publisher's is not open access). Claims about
-supplementary figures are taken from the main text's statements of them, and method details come
-from the code named below.
-
-Dandiset. [DANDI:000568](https://dandiarchive.org/dandiset/000568/0.230705.1633), version
-0.230705.1633, streamed. The paper cites no DANDI version; its data statement points to the Buzsaki
-Lab Databank, whose page lists this dandiset for the paper (its other copy is on Globus, which needs
-an account and has no pinned identifier, so it was not used). This is the only published version.
-[... 14 more lines not kept]
+Exit code 2
+total 284
+drwxr-xr-x 6 runner runner    4096 Dec  3 07:40 .
+drwxr-xr-x 8 runner runner    4096 Dec  3 07:40 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec  3 07:03 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec  3 07:03 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec  3 07:40 .claude
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .env
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .env.development
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .env.local
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .env.production
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .env.test
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .env.test.local
+drwx------ 2 runner runner    4096 Dec  3 07:40 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec  3 07:03 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec  3 07:03 .github
+-rw-r--r-- 1 runner runner       0 Dec  3 07:40 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec  3 07:03 .idea
+[... 22 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/b35d8870-7d7f-406f-8478-4f8b41000466/tool-results/bu50wcfqg.txt"
+ "file_path": "valero-2022.yaml"
 }
 ```
 
 ```
-1	
-2	======== CELL 0 [markdown] ========
-3	# Reproducing Valero et al. (2022) from dandiset 000568
-4	
-5	Paper. Valero M, Zutshi I, Yoon E, Buzsaki G (2022). Probing subthreshold dynamics of hippocampal
-6	neurons by pulsed optogenetics. Science 375, 570-574.
-7	[doi:10.1126/science.abm1891](https://doi.org/10.1126/science.abm1891). This attempt used the full
-8	text of the NIH author manuscript in PubMed Central (PMC9632609): the main report and its figure
-9	legends. The Materials and Methods and figures S1 to S15 are in the supplement, which could not be
-10	obtained (PMC's copy is behind a captcha and the publisher's is not open access). Claims about
-11	supplementary figures are taken from the main text's statements of them, and method details come
-12	from the code named below.
-13	
-14	Dandiset. [DANDI:000568](https://dandiarchive.org/dandiset/000568/0.230705.1633), version
-15	0.230705.1633, streamed. The paper cites no DANDI version; its data statement points to the Buzsaki
-16	Lab Databank, whose page lists this dandiset for the paper (its other copy is on Globus, which needs
-17	an account and has no pinned identifier, so it was not used). This is the only published version.
-18	The draft holds the same 138 assets (paths, sizes and asset ids, printed below), so nothing the
-19	analysis uses differs.
-20	
-[... 707 more lines not kept]
+1	# Claims for Valero, Zutshi, Yoon & Buzsaki (2022), Science 375, 570-574, on dandiset 000568.
+2	# Source: the NIH author manuscript in PubMed Central (PMC9632609), full text of the main report
+3	# and its figure legends. The Materials and Methods and figures S1 to S15 are in the supplement,
+4	# which could not be obtained (the PMC file is behind a captcha and Science's copy is not open),
+5	# so method details below come from the legends, from buzcode (the code the paper names) and
+6	# from the first author's later lab code, as stated per claim.
+7	#
+8	# When these criteria were written the author had seen the data check only: the file list,
+9	# every group and table of the files, unit counts and baseline-epoch firing rates per session,
+10	# the epoch names, the number of laps and ripples per session, the stored values of the pulse
+11	# series, and the first few pulse timestamps of one session (which showed 20 ms pulses and
+12	# gaps of 1 to 2 s between the first pulses of a uLED). No claim's analysis had been run.
+13	#
+14	# What the data check showed when the criteria were first written: 28 sessions from 4 mice,
+15	# each deposited twice (a full file and a no-raw-data file with the same units); the pulse
+16	# times of the uLEDs were then in 2 sessions only (fCamk1 sess9 and sess12), and only these 2
+17	# sessions had laps. Claims that need light pulses or place fields are tested on the sessions
+18	# with pulse times and laps, whichever they are in the version of the dandiset used.
+19	#
+20	# Amended 2026-12-03 after reading the supplement (Materials and Methods and figs. S1 to S15),
+[... 553 more lines not kept]
 ```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/b35d8870-7d7f-406f-8478-4f8b41000466/tool-results/bu50wcfqg.txt",
- "offset": 728,
- "limit": 780
-}
-```
-
-```
-728	    k = swr[[a, b]].dropna()
-729	    k = k[np.isfinite(k).all(axis=1)]
-730	    diff = k[a] - k[b]
-731	    w = stats.wilcoxon(k[a], k[b])
-732	    print(f"{name}: n = {len(k)}, median inside {k[a].median():.2f}, outside {k[b].median():.2f}, "
-733	          f"median paired difference {diff.median():.2f}, lower inside in {(diff < 0).sum()} of {len(k)}, "
-734	          f"Wilcoxon p = {w.pvalue:.2g}")
-735	    for sess, g in k.assign(session=swr.loc[k.index, "session"]).groupby("session"):
-736	        dd = g[a] - g[b]
-737	        print(f"    {sess}: n = {len(g)}, median difference {dd.median():.2f}, lower inside {(dd < 0).sum()}, "
-738	              f"p = {stats.wilcoxon(g[a], g[b]).pvalue:.2g}" if len(g) > 5 else f"    {sess}: n = {len(g)}")
-739	fig, ax = plt.subplots(figsize=(4, 4))
-740	ax.scatter(swr.d_out, swr.d_in, s=10, c="C0")
-741	lim = [min(swr.d_out.min(), swr.d_in.min()), max(swr.d_out.max(), swr.d_in.max())]
-742	ax.plot(lim, lim, "k:", lw=1)
-743	ax.set_xlabel("light - control outside ripples (Hz)")
-744	ax.set_ylabel("light - control inside ripples (Hz)")
-745	plt.show()
-746	print("Axes span every point: x", np.round([swr.d_out.min(), swr.d_out.max()], 1), "y", np.round([swr.d_in.min(), swr.d_in.max()], 1))
-747	--- out:
-[... 754 more lines not kept]
-```
-
-**Agent**
-
-Notebook read. Now the helper module.
 
 **Agent calls Read**
 
@@ -184,38 +73,309 @@ Notebook read. Now the helper module.
 ```
 
 ```
-1	"""Loading and measures for dandiset 000568 (Valero, Zutshi, Yoon & Buzsaki 2022).
+1	"""Loading and measures for Valero, Zutshi, Yoon & Buzsaki (2022) on DANDI:000568.
 2	
-3	Valero M, Zutshi I, Yoon E, Buzsaki G (2022). Probing subthreshold dynamics of hippocampal
-4	neurons by pulsed optogenetics. Science 375, 570-574. doi:10.1126/science.abm1891.
-5	
-6	Each session is deposited twice: a full file with the wideband and LFP signals, and a
-7	"no-raw-data" file with the same units, events and behaviour. Spikes, events and position are
-8	read from the small files; the LFP, when needed, from the full file. Files are streamed from the
-9	archive at the pinned version; nothing is written to disk.
-10	
-11	Each file holds, per session: sorted units (spike times only, no cell type and no waveform),
-12	epochs, ripple intervals, linearized position on a 110 cm linear track, the laps (`trials`), and
-13	in two sessions only, the times of the light pulses of each uLED (`OptogeneticSeriesSite<n>`;
-14	four samples per pulse, off-on-on-off).
-15	
-16	Where the parameters come from. The paper's Materials and Methods are in its supplement, which
-17	this attempt could not obtain; the main text and figure legends give only the pulse length
-18	(20 ms) and the use of "random intervals (20 ms) between the light pulses" as control epochs.
-19	The other choices are:
-20	
-[... 419 more lines not kept]
+3	The data are streamed from the archive at the pinned version (VERSION). Where a parameter comes from:
+4	
+5	- claims: the claims file, claims/valero-2022.yaml (its criteria and the method choices of its header). Its header
+6	  was amended on 2026-12-03 to follow the supplement (cell types, place-field rule, high light-responsive cells,
+7	  theta phase reference).
+8	- suppl: the paper's Materials and Methods in the supplement (paper/10.1126-science.abm1891.txt), cited by
+9	  section.
+10	- code: getuLEDResponse.m of the lab's HippoCookBook at commit 0cbded3 (cited by the claims file).
+11	- standard: a standard choice for a detail that cannot change a result.
+12	"""
+13	from __future__ import annotations
+14	
+15	import warnings
+16	
+17	import numpy as np
+18	import pandas as pd
+19	import h5py
+20	import remfile
+[... 510 more lines not kept]
 ```
-
-**Agent**
-
-The notebook and helper are read. Next I'll get the paper text and the DANDI metadata to check the blocked claims and the uLED count.
 
 **Agent calls Bash**
 
 ```bash
-cd  mkdir -p paper; curl -sL "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC9632609/unicode" -o paper/PMC9632609_bioc.json; ls -la paper; head -c 500 paper/PMC9632609_bioc.json; echo; curl -s "https://api.dandiarchive.org/api/dandisets/000568/versions/0.230705.1633/" -o $TMPDIR/meta.json; python3 -c "
-import json;m=json.load(open('$TMPDIR/meta.json'));print(m.get('description'));print(m.get('assetsSummary'))"
+cd  python3 -c "
+import json
+nb=json.load(open('reproduce_valero_2022.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print('='*20,i,c['cell_type'])
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        if 'text' in o: print('--OUT--');print(''.join(o['text']))
+        elif 'data' in o:
+            d=o['data']
+            if 'text/plain' in d: print('--OUT--');print(''.join(d['text/plain'])[:3000])
+            if 'image/png' in d: print('[image]')
+        elif o.get('output_type')=='error': print('ERR',o['ename'],o['evalue'])
+"
+```
+
+```
+<persisted-output>
+Output too large (151.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/a95b1002-b8f2-4f06-b1aa-8f2c10ad0b56/tool-results/bpl2yoixk.txt
+
+Preview (first 2KB):
+==================== 0 markdown
+# Valero, Zutshi, Yoon & Buzsaki (2022) on DANDI:000568
+
+Paper: M. Valero, I. Zutshi, E. Yoon, G. Buzsaki, "Probing subthreshold dynamics of hippocampal neurons by pulsed
+optogenetics", Science 375, 570-574 (2022), doi:10.1126/science.abm1891.
+
+Dataset: DANDI:000568, version 0.261203.0131 (doi:10.48324/dandi.000568/0.261203.0131). This version was asked
+for by the prompt of this attempt; it is also the newest published version. The paper cites no version of the
+dandiset (it points to the Buzsaki lab databank).
+
+Claims: `claims/valero-2022.yaml`, written from the PubMed Central author manuscript of the main text and its
+legends, and amended on 2026-12-03 after a reader answered this attempt's questions
+(`questions/valero-2022.yaml`) from the supplement (Materials and Methods, figures S1 to S15), now under `paper/`.
+The amended header takes cell types from the deposited classification, the place-field rule from the supplement,
+and the "high light-responsive" cells of fig. S4D for the later light analyses; the criteria of fig2b, figs9, fig3h,
+fig4ef and fig4gh now follow the supplement. Method details the claims file still lacks are taken from the
+[... 24 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a95b1002-b8f2-4f06-b1aa-8f2c10ad0b56/tool-results/bpl2yoixk.txt",
+ "limit": 700
+}
+```
+
+```
+1	==================== 0 markdown
+2	# Valero, Zutshi, Yoon & Buzsaki (2022) on DANDI:000568
+3	
+4	Paper: M. Valero, I. Zutshi, E. Yoon, G. Buzsaki, "Probing subthreshold dynamics of hippocampal neurons by pulsed
+5	optogenetics", Science 375, 570-574 (2022), doi:10.1126/science.abm1891.
+6	
+7	Dataset: DANDI:000568, version 0.261203.0131 (doi:10.48324/dandi.000568/0.261203.0131). This version was asked
+8	for by the prompt of this attempt; it is also the newest published version. The paper cites no version of the
+9	dandiset (it points to the Buzsaki lab databank).
+10	
+11	Claims: `claims/valero-2022.yaml`, written from the PubMed Central author manuscript of the main text and its
+12	legends, and amended on 2026-12-03 after a reader answered this attempt's questions
+13	(`questions/valero-2022.yaml`) from the supplement (Materials and Methods, figures S1 to S15), now under `paper/`.
+14	The amended header takes cell types from the deposited classification, the place-field rule from the supplement,
+15	and the "high light-responsive" cells of fig. S4D for the later light analyses; the criteria of fig2b, figs9, fig3h,
+16	fig4ef and fig4gh now follow the supplement. Method details the claims file still lacks are taken from the
+17	supplement and cited where used (in `valero.py` as "suppl").
+18	
+19	This is a repeat attempt, made blind to the earlier ones.
+20	
+[... 680 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a95b1002-b8f2-4f06-b1aa-8f2c10ad0b56/tool-results/bpl2yoixk.txt",
+ "offset": 700,
+ "limit": 700
+}
+```
+
+```
+700	      f"by the buzcode rule {int(c.place_buz.sum())} ({100 * c.place_buz.mean():.1f}%)")
+701	--OUT--
+702	maps for 1159 cells in 24 sessions: 10 s
+703	pyramidal cells 1074; place cells by the header's rule 486 (45.3%), by the buzcode rule 628 (58.5%)
+704	
+705	==================== 14 markdown
+706	## figs11-place-cell-fraction
+707	
+708	> More than half of the pyramidal neurons were place cells, 73% of light-responsive and 71% of non-responsive
+709	> neurons, with no difference between them (P = 0.90, chi-squared test).
+710	
+711	Criterion: pyramidal cells of the sessions with pulse times and laps, light-responsive as in fig1e (all responsive
+712	cells), place cells by the control maps with the header's field rule; chi-squared test of the 2 x 2 table with
+713	Yates' correction; reproduced when it finds no difference (p >= 0.05) and both fractions are within tolerance (73 +-
+714	7.3% and 71 +- 7.1%); partially reproduced when no difference but a fraction outside; not reproduced when the test
+715	finds a difference. Variants: the cohort, the lab's `light_driven` flag, the buzcode rule, the rate rule.
+716	==================== 15 code
+717	def place_table(df, resp_col="responsive", place_col="place"):
+718	    df = df.dropna(subset=[resp_col])
+719	    tab = pd.crosstab(df[resp_col].astype(bool), df[place_col].astype(bool)).reindex(index=[True, False], columns=[True, False], fill_value=0)
+[... 680 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a95b1002-b8f2-4f06-b1aa-8f2c10ad0b56/tool-results/bpl2yoixk.txt",
+ "offset": 1400
+}
+```
+
+```
+File content (28471 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a95b1002-b8f2-4f06-b1aa-8f2c10ad0b56/tool-results/bpl2yoixk.txt",
+ "offset": 1400,
+ "limit": 400
+}
+```
+
+```
+1400	==================== 39 code
+1401	def joined(u, key):
+1402	    m = {d: (u[key][d] if d in u[key] else u["ctrl"][d]) for d in (0, 1)}   # cells without effective sites keep control maps
+1403	    return np.r_[m[0], m[1]]
+1404	
+1405	def pair_table(names, overlap_key="ctrl"):
+1406	    rows = []
+1407	    for n in names:
+1408	        s = S[n]
+1409	        iv = s.intervals("BaselinePre", "BaselinePost")
+1410	        rp = s.ripples[V.in_intervals(s.ripples.start_time.to_numpy(), iv)]
+1411	        cells = [i for i in np.where(s.pyramidal())[0] if (n, i) in PU]
+1412	        cnt = np.array([np.searchsorted(s.spikes[i], rp.stop_time) - np.searchsorted(s.spikes[i], rp.start_time) for i in cells], float)
+1413	        info = UT.set_index(["session", "unit"]).loc[[(n, i) for i in cells]]
+1414	        maps = [joined(PU[(n, i)], overlap_key) for i in cells]
+1415	        for a in range(len(cells)):
+1416	            for b in range(a + 1, len(cells)):
+1417	                ma, mb = maps[a], maps[b]
+1418	                if cnt[a].std() == 0 or cnt[b].std() == 0:
+1419	                    continue
+[... 380 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a95b1002-b8f2-4f06-b1aa-8f2c10ad0b56/tool-results/bpl2yoixk.txt",
+ "offset": 1800,
+ "limit": 400
+}
+```
+
+```
+1800	               p_type=an.loc["C(type)", "PR(>F)"], p_stim=an.loc["C(stim)", "PR(>F)"], p_inter=an.loc["C(type):C(stim)", "PR(>F)"],
+1801	               inc_PC=round(inc["PC"], 3), inc_mixed=round(inc["mixed"], 3))
+1802	    if show:
+1803	        print(an)
+1804	    return out
+1805	
+1806	t = time.time()
+1807	ASM = find_assemblies(seed("fig4ef-assemblies"))
+1808	print(f"assemblies: {len(ASM)} in {ASM.session.nunique()} sessions ({time.time() - t:.0f} s); members per assembly median "
+1809	      f"{ASM.members.apply(len).median():.0f}; types {ASM.type.value_counts(dropna=False).to_dict()}; with the variant typing "
+1810	      f"{ASM.type_v.value_counts(dropna=False).to_dict()}")
+1811	F4E = assembly_test(ASM, show=True)
+1812	print("\nmain:", F4E)
+1813	print("variant, mixed with at least one place cell:", assembly_test(ASM, "type_v"))
+1814	print("cohort:", assembly_test(ASM[ASM.cohort]))
+1815	--OUT--
+1816	assemblies: 230 in 24 sessions (17 s); members per assembly median 3; types {'mixed': 182, 'PC': 39, nan: 9}; with the variant typing {'mixed': 135, 'nonPC': 47, 'PC': 39, nan: 9}
+1817	
+1818	--OUT--
+1819	                     sum_sq      df         F    PR(>F)
+[... 380 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/a95b1002-b8f2-4f06-b1aa-8f2c10ad0b56/tool-results/bpl2yoixk.txt",
+ "offset": 2199
+}
+```
+
+```
+2199	print(f"Pyramidal Cell in fCamk1 and fCamk3: {int(coh.pyr.sum())} over {len(coh)} sessions; the paper: 822 in four mice, "
+2200	      f"43.3 per session")
+2201	--OUT--
+2202	         units    pyr  int_  unknown   pulses  laps
+2203	subject                                            
+2204	fCamk1     409  340.0  67.0      2.0  1155310  1148
+2205	fCamk2     129    0.0   0.0      0.0        0     0
+2206	fCamk3     564  482.0  77.0      5.0  2650323  2582
+2207	fCamk5     295  190.0  29.0      6.0  1313233  1277
+2208	sessions per subject: {'fCamk1': 8, 'fCamk2': 3, 'fCamk3': 11, 'fCamk5': 5}
+2209	sessions without cell types: ['fCamk2-201012-sess1', 'fCamk2-201013-sess2', 'fCamk2-201014-sess3', 'fCamk5-210406-sess10']
+2210	sessions without uLED codes or laps: ['fCamk2-201012-sess1', 'fCamk2-201013-sess2', 'fCamk2-201014-sess3']
+2211	Pyramidal Cell in fCamk1 and fCamk3: 822 over 19 sessions; the paper: 822 in four mice, 43.3 per session
+2212	
+2213
+```
+
+**Agent calls Bash**
+
+```bash
+cd paper; wc -c *.txt; grep -n -i -E "coheren|place field analysis|Position prediction|Optogenetic light stimulation analysis|Theta phase locking|high light|evoked rate|Assembly analysis|Bayesian|Ripple detection|n-fold|Max Corr|baseline firing|S10|S9" 10.1126-science.abm1891.txt | head -80
+```
+
+```
+88727 10.1126-science.abm1891.txt
+7:pmc Science Science 319 nihpa 0404511 Science (New York, N.Y.) 0036-8075 1095-9203 pmc-is-collection-domain yes pmc-collection-title NIHPA Author Manuscripts PMC9632609 PMC9632609.1 9632609 9632609 NIHMS1804419 35113721 10.1126/science.abm1891 NIHMS1804419 NIHPA1804419 1 Article Probing subthreshold dynamics of hippocampal neurons by pulsed optogenetics Valero Manuel 1 * Zutshi Ipshita 1 Yoon Euisik 2 3 Buzsáki György 1 4 5 * 1 Neuroscience Institute, Langone Medical Center, New York University, New York, NY 10016, USA 2 Department of Electrical Engineering and Computer Science, University of Michigan, Ann Arbor, MI 48109, USA 3 Center for Nanomedicine, Institute for Basic Science (IBS) and Graduate Program of Nano Biomedical Engineering (Nano BME), Yonsei University, Seoul 03722, South Korea 4 Neuroscience Institute and Department of Neurology, Langone Medical Center, New York, NY 10016, USA 5 Center for Neural Science, New York University, New York, NY 10003, USA Author contributions: M.V. and G.B. designed the experiments. M.V. performed and analyzed the experiments with I.Z. G.B. and M.V. wrote the paper with contributions from other authors. * Corresponding author. [removed: an e-mail address] (M.V.); [removed: an e-mail address] (G.B.) 04 2 2022 03 2 2022 375 6580 420698 570 574 19 05 2022 03 11 2022 03 11 2022 13 06 2024 Permissions https://www.science.org/help/reprints-and-permissions This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law. Understanding how excitatory (E) and inhibitory (I) inputs are integrated by neurons requires monitoring their subthreshold behavior. We probed the subthreshold dynamics using optogenetic depolarizing pulses in hippocampal neuronal assemblies in freely moving mice. Excitability decreased during sharp-wave ripples coupled with increased I. In contrast to this “negative gain,” optogenetic probing showed increased within-field exci
+[... 21 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "paper/10.1126-science.abm1891.txt",
+ "offset": 200,
+ "limit": 230
+}
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd paper; sed -n 560,800p 10.1126-science.abm1891.txt
+```
+
+```
+(B) Average rate change induced by current (from 0.3 to 3 nA in 0.3 nA steps) for different 
+voltage-dependent currents (from 0.35 to 2.85 nA of conductance amplification at -27 to -41 
+mV). (C) Same as in B but after estimating firing rate with a non-linear function (Methods). 
+
+=== page 13 ===
+ 
+ 
+13 
+ 
+ 
+Fig. S4: Unit classification and physiological properties of the light-responding neurons.  
+(A) Units (n = 966, n = 4 mice) were classified based on through-to-peak latency, burstiness (40) 
+and firing rate. Each dot corresponds to one unit. Units were grouped into putative excitatory 
+cells (n = 822, PYR cells) and inhibitory interneurons (n = 144, INT), on the basis of the 
+bimodality of the marginal distributions of trough-to-peak latencies, burstiness and firing rate 
+(dot size) (see details in Methods). Light-responding (Resp PYR) and disynaptically activated 
+interneurons (Resp INT) are superimposed on the clouds as black crosses and dots, respectively. 
+(B) Average spike waveform for Resp PYR and non-Resp PYR (left). Same for Resp INT and 
+non-Resp INT (center). Right, Resp PYR and non-Resp PYR were similar in their spike duration 
+(P = 0.09 between PYR and Resp PYR, Tukey test after two-ways ANOVA correction) but 
+[... 221 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000568/versions/0.261203.0131/assets/?page_size=200" -o assets.json; python3 -c "
+import json;d=json.load(open('assets.json'));print(d['count'])
+for a in d['results']: print(a['path'], a['size'])
+"; curl -s "https://api.dandiarchive.org/api/dandisets/000568/versions/0.261203.0131/" -o ver.json; python3 -c "
+import json;d=json.load(open('ver.json'));print(d.get('description'));print(json.dumps(d.get('assetsSummary'),indent=0))"
 ```
 
 Result: the fetched text is not kept.
@@ -224,342 +384,168 @@ Result: the fetched text is not kept.
 
 ```bash
 cd  python3 -c "
-import json
-d=json.load(open('paper/PMC9632609_bioc.json'))
-out=[]
-for p in d[0]['documents'][0]['passages']:
-    out.append('['+p['infons'].get('section_type','')+'/'+p['infons'].get('type','')+'] '+p['text'])
-open('paper/PMC9632609.txt','w').write('\n\n'.join(out))
-"; wc -c paper/PMC9632609.txt; grep -n -i -E "uLED|μLED|shank|offset|intensit|822|611|485|553|417|place cell|trough|random" paper/PMC9632609.txt | cut -c1-600
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n '7,13p;127,140p' paper/PMC9632609.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 - <<'EOF'
-import numpy as np
+import numpy as np, pandas as pd, valero as V
 rng=np.random.default_rng(0)
-for N in (4,6,8,10,12):
-  for kept in (4,):
-    n=300000
-    site=rng.integers(0,N,n)
-    off=rng.uniform(0.020,0.040,n)
-    on=np.cumsum(0.020+off)
-    k=site<kept
-    o=on[k]; gap=(o[1:]-(o[:-1]+0.02))*1000
-    per=[np.median(np.diff(on[site==j])) for j in range(kept)]
-    lighton_kept=k.sum()*0.02/on[-1]
-    print(f"N={N} active, {kept} kept: median gap {np.median(gap):.1f} ms, 5th {np.percentile(gap,5):.1f}, frac 20-40 {np.mean((gap>=20)&(gap<=40)):.3f}, per-site interval median {np.median(per):.3f} s, kept light-on frac {lighton_kept:.3f}, total light-on {n*0.02/on[-1]:.3f}")
-EOF
+# overlaps
+print(V.overlaps(np.array([0.0,0.1,0.195,0.3]), np.array([0.2]), np.array([0.25])))
+# control_onsets
+p=pd.DataFrame(dict(start_time=[1.0,1.05,1.075,1.2],stop_time=[1.02,1.07,1.095,1.22],code=[1,2,3,1]))
+print(V.control_onsets(p, np.array([[0,10]])))
+# coherence of smooth gaussian field vs noisy sparse
+x=np.arange(50); f=10*np.exp(-(x-25)**2/20)
+print('coh clean', V.coherence(f))
+# simulate sparse light map: occupancy 0.4 s/bin, poisson
+for occ in (0.4,2,10):
+  c=[]
+  for _ in range(200):
+    k=rng.poisson(f*occ); c.append(V.coherence(k/occ))
+  print('occ',occ,'median coh',np.median(c),'frac>0.7',np.mean(np.array(c)>0.7))
+print(V.find_fields(f,'header',f))
+print(V.skaggs_info(np.ones(50),np.ones(50)), V.skaggs_info(np.r_[np.zeros(49),1.0],np.ones(50)), np.log2(50))
+c=np.full((10,50),0.0); c[:, :]=f
+print('mse perfect', V.maxcorr_mse(c, (np.arange(50)+.5)*2.2, rng))
+"
 ```
 
 ```
 Exit code 1
 Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
+  File "<string>", line 2, in <module>
+    import numpy as np, pandas as pd, valero as V
 ModuleNotFoundError: No module named 'numpy'
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls .claude  which -a python python3; ls ~/.venv* /opt 2>/dev/null; find / -name "numpy" -maxdepth 6 -type d 2>/dev/null | head
+cd  ls ~/.venv* /opt 2>/dev/null; which -a python3 python; uv --version 2>/dev/null; pip --version 2>/dev/null
 ```
 
 ```
-17e03f08-2adb-41f7-9bef-a818e22e9d58.sh
-2c02b2c6-9348-48ed-b3e2-bcfe20443355.sh
-59ee6e56-c975-40b5-90d5-c45220014b33.sh
-_github_workflow
-_runner_file_commands
-bc115be9-b3d8-4c2c-91d9-1b57e8f89098.sh
-bunfig.toml
-cefba507-5698-4b72-b51e-27473c43b55b.sh
-f91b3213-4c05-402a-b7f7-59c0925f92b9.sh
-node_modules
-package-lock.json
-package.json
-pnpm-lock.yaml
-preflight.err
-preflight.jsonl
-progress.py
-prompt.md
-run.jsonl
-stderr.txt
-transcript.py
-[... 26 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-for p in /usr/bin/python3 /opt/hostedtoolcache/Python/3.13.16/x64/bin/python3; do $p -c "import numpy, scipy; print('$p', numpy.__version__, scipy.__version__)" 2>&1 | tail -1; done; cd $TMPDIR && python3 -m venv venv >/dev/null 2>&1 && ./venv/bin/pip install -q numpy scipy 2>&1 | tail -2; ./venv/bin/python -c "import numpy,scipy;print(numpy.__version__)"
-```
-
-```
-ModuleNotFoundError: No module named 'numpy'
-ModuleNotFoundError: No module named 'numpy'
-2.5.4
-Shell cwd was reset to
+/opt:
+actionarchivecache
+az
+containerd
+google
+hca
+hostedtoolcache
+microsoft
+pipx
+pipx_bin
+post-generation
+primer
+runner-cache
+volume-initializer
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3
+/usr/bin/python3
+/bin/python3
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+/opt/hostedtoolcache/Python/3.13.18/x64/python
+/usr/bin/python
+[... 3 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; ./venv/bin/python - <<'EOF'
-import numpy as np
+cd  cat > $TMPDIR/t.py <<'EOF'
+import numpy as np, pandas as pd, sys
+sys.path.insert(0,'.')
+import valero as V
 rng=np.random.default_rng(0)
-for N in (4,6,8,12):
-    kept=4
-    n=300000
-    site=rng.integers(0,N,n)
-    off=rng.uniform(0.020,0.040,n)
-    on=np.cumsum(0.020+off)
-    k=site<kept
-    o=on[k]; gap=(o[1:]-(o[:-1]+0.02))*1000
-    per=[np.median(np.diff(on[site==j])) for j in range(kept)]
-    print(f"N={N} active, {kept} kept: median gap {np.median(gap):.1f} ms, 5th {np.percentile(gap,5):.1f}, 95th {np.percentile(gap,95):.0f}, frac 20-40 {np.mean((gap>=20)&(gap<=40)):.3f}, per-site median {np.median(per):.3f} s, kept light-on {k.sum()*0.02/on[-1]:.3f}, total light-on {n*0.02/on[-1]:.3f}")
+print(V.overlaps(np.array([0.0,0.1,0.195,0.3]), np.array([0.2]), np.array([0.25])))
+p=pd.DataFrame(dict(start_time=[1.0,1.05,1.075,1.2],stop_time=[1.02,1.07,1.095,1.22],code=[1,2,3,1]))
+print(V.control_onsets(p, np.array([[0,10]])))
+x=np.arange(50); f=10*np.exp(-(x-25)**2/20)
+print('coh clean', V.coherence(f))
+for occ in (0.2,0.5,2,10):
+  c=[]
+  for _ in range(300):
+    k=rng.poisson(f*occ); c.append(V.coherence(k/occ))
+  c=np.array(c); print('occ/bin',occ,'median coh',round(np.nanmedian(c),3),'frac>0.7',np.mean(c>0.7))
+print(V.find_fields(f,'header',f))
+print(V.skaggs_info(np.ones(50),np.ones(50)), V.skaggs_info(np.r_[np.zeros(49),1.0],np.ones(50)), np.log2(50))
+c=np.tile(f,(10,1))
+print('mse noiseless field', V.maxcorr_mse(c, (np.arange(50)+.5)*2.2, rng))
 EOF
+uv run --quiet --with numpy --with pandas --with scipy --with h5py --with remfile --with requests python $TMPDIR/t.py
 ```
 
 ```
-N=4 active, 4 kept: median gap 30.0 ms, 5th 21.0, 95th 39, frac 20-40 1.000, per-site median 0.149 s, kept light-on 0.400, total light-on 0.400
-N=6 active, 4 kept: median gap 35.0 ms, 5th 21.5, 95th 140, frac 20-40 0.665, per-site median 0.211 s, kept light-on 0.267, total light-on 0.400
-N=8 active, 4 kept: median gap 61.7 ms, 5th 22.0, 95th 227, frac 20-40 0.499, per-site median 0.290 s, kept light-on 0.200, total light-on 0.400
-N=12 active, 4 kept: median gap 86.1 ms, 5th 23.0, 95th 378, frac 20-40 0.331, per-site median 0.425 s, kept light-on 0.133, total light-on 0.400
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -sL https://raw.githubusercontent.com/buzsakilab/buzcode/e615663b2b100782d1f378580f6d7aaa35c12937/analysis/placeFields/bz_findPlaceFields1D.m -o pf.m; wc -l pf.m; grep -n -i -E "addParameter|threshold|minSize|maxSize|minPeak|sepEdge|field" pf.m | head -80
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-sed -n 140,235p $TMPDIR/pf.m
-```
-
-```
-% Maximum FR along maze
-        maxFR = max(max(z));
-
-        % If there is no firing rate, go to next unit
-        if maxFR == 0,
-          mapStats{unit,1}{c}.field = logical(zeros(size(z)));
-          continue;
-        end
-
-        nBinsX = max([1 length(x)]);	% minimum number of bins is 1
-        circX = 0; circY = 0;
-        % Each time we find a field, we will remove it from the map; make a copy first
-        % Try to find more fields until no remaining bin exceeds min value
-        i=1;
-        while true,
-            % Are there any candidate (unvisited) peaks left?
-            [peak,idx] = max(z(:));
-            % If separation from edges is less than sepEdge, go to next unit
-            if (idx < sepEdge) | (idx > sizeMaze-sepEdge)
-                break;
-[... 76 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  $TMPDIR/venv/bin/python - <<'EOF'
-import sys, types, numpy as np
-for m in ("h5py","remfile","dandi","dandi.dandiapi"):
-    sys.modules[m]=types.ModuleType(m)
-sys.modules["dandi.dandiapi"].DandiAPIClient=object
-import valero as v
-# 1. broad field with a clear bump: base 1.5 Hz everywhere + peak 6 Hz in 8 bins
-m=np.full(50,1.5); m[20:28]=6.0
-print("broad bump fields:", v.find_fields(m))
-# buzcode-like subfield: z-m thresholded at (peak-m)*0.2
-z=m-0.2*m.max(); print("buzcode subfield bins:", np.flatnonzero(z>=(m.max()-0.2*m.max())*0.2))
-# 2. pulses parsing: off-on-on-off samples at 1 ms rise
-t=[];d=[]
-for o in (1.0,2.0):
-    t+= [o, o+0.001, o+0.019, o+0.020]; d+=[0,5,5,0]
-p=v._pulses({"data":type("D",(),{"__getitem__":lambda s,k:np.array(d,float),"attrs":{}})(),"timestamps":type("T",(),{"__getitem__":lambda s,k:np.array(t)})()})
-print("pulses on/off:", p["on"], p["off"])
-# 3. control_onsets
-s={"pulses":{"A":{"on":np.array([1.0,1.05,1.3]),"off":np.array([1.02,1.07,1.32])}}}
-print("control onsets:", v.control_onsets(s))
-# 4. spatial info of uniform map = 0, peaked map > 0
-occ=np.ones(50); print("SI uniform", v.spatial_info(np.ones(50),occ), "SI peaked", round(v.spatial_info(np.r_[np.zeros(45),np.ones(5)*10],occ),3), "log2(10)=",round(np.log2(10),3))
-# 5. theta phase convention: cos at 8 Hz -> phase 0 at peaks
-tt=np.arange(0,10,1/1250); ph=v.theta_phase(np.cos(2*np.pi*8*tt))
-print("phase at peaks (deg):", np.degrees(ph[[6250, 6250+78]]).round(1), "at trough:", np.degrees(ph[6250+78//2]).round(1))
-# 6. rate_map: constant 5 Hz Poisson spikes, uniform running
-rng=np.random.default_rng(0)
-laps=np.array([[i*10, i*10+5, i%2] for i in range(40)],float)
-pos_t=np.arange(0,400,0.01); pos_x=np.where((pos_t%10)<5, (pos_t%10)/5*110, 0); 
-s={"pos_t":pos_t,"pos_x":pos_x}
-g=v.lap_grid(s,laps)
-spk=np.sort(rng.uniform(0,400,2000))  # 5 Hz
-rm=v.rate_map(spk,g,np.ones(len(g["t"]),bool))
-print("rate map mean over bins (expect 5):", np.nanmean(rm).round(2), "fields on flat map:", [v.find_fields(rm[d]) for d in (0,1)])
-EOF
-```
-
-```
-broad bump fields: []
-buzcode subfield bins: [20 21 22 23 24 25 26 27]
-pulses on/off: [1. 2.] [1.02 2.02]
-control onsets: [0.98 1.03 1.28]
-SI uniform 0.0 SI peaked 3.322 log2(10)= 3.322
-phase at peaks (deg): [ -0.  179.7] at trough: 89.9
-rate map mean over bins (expect 5): 4.91 fields on flat map: [[], []]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; url="https://api.dandiarchive.org/api/dandisets/000568/versions/0.230705.1633/assets/?page_size=200"; curl -s "$url" -o assets.json; ./venv/bin/python - <<'EOF'
-import json, collections
-a=json.load(open('assets.json'))
-print(a['count'])
-paths=[x['path'] for x in a['results']]
-ext=collections.Counter(p.rsplit('.',1)[-1] for p in paths); print(ext)
-print([p for p in paths if not p.endswith(('.nwb',))][:6])
-print([p for p in paths if 'icephys' in p.lower() or 'intra' in p.lower()])
-open('ids.txt','w').write('\n'.join(x['asset_id']+' '+x['path'] for x in a['results'] if 'sess9' in x['path'] and 'no-raw' in x['path']))
-EOF
-cat ids.txt
-```
-
-```
-138
-Counter({'avi': 82, 'nwb': 56})
-['sub-fCamk1/sub-fCamk1_ses-fCamk1-200902-sess13_behavior+ecephys+image/ee253149-84cc-47d3-b06f-287c51eb3771_external_file_0.avi', 'sub-fCamk1/sub-fCamk1_ses-fCamk1-200827-sess9_behavior+ecephys+image+ogen/f8fd9725-9333-4ca5-8ca6-58e3bbd02c7a_external_file_0.avi', 'sub-fCamk1/sub-fCamk1_ses-fCamk1-200901-sess12_behavior+ecephys+image+ogen/89ebdad6-2d0c-482a-a3c3-360aff9a35a3_external_file_0.avi', 'sub-fCamk1/sub-fCamk1_ses-fCamk1-200904-sess15_behavior+ecephys+image/765f9a64-c0a0-44e7-bd9b-6806ad83c6a1_external_file_0.avi', 'sub-fCamk1/sub-fCamk1_ses-fCamk1-200908-sess16_behavior+ecephys+image/62940430-4678-48cd-81f6-f2e330376f17_external_file_0.avi', 'sub-fCamk1/sub-fCamk1_ses-fCamk1-200909-sess17_behavior+ecephys+image/f3253c08-8d14-4b6c-8a71-eeb7528df3dd_external_file_0.avi']
-[]
-5ebbad0f-9bb4-4221-8402-8c5aac09ddc8 sub-fCamk1/sub-fCamk1_ses-fCamk1-200827-sess9-no-raw-data_behavior+ecephys+image+ogen/5fe28cbc-aa73-4556-b83e-3820267be98d_external_file_0.avi
-9fc5a60e-af09-4099-ac22-ee54211f55e4 sub-fCamk1/sub-fCamk1_ses-fCamk1-200827-sess9-no-raw-data_behavior+ecephys+image+ogen.nwb
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000568/versions/0.230705.1633/assets/9fc5a60e-af09-4099-ac22-ee54211f55e4/" -o am.json; ./venv/bin/python -c "
-import json;m=json.load(open('am.json'))
-print(list(m.keys()))
-print(json.dumps(m.get('variableMeasured'),indent=0)[:800])
-for g in m.get('wasGeneratedBy',[]): print(g.get('name'), '|', (g.get('description') or '')[:2500])
-"; grep -o -i -E ".{200}(uled|led|intensit|site|interneuron|cell.type).{200}" am.json | head -20
-```
-
-Result: the fetched text is not kept.
-
-**Agent**
-
-The helpers pass the synthetic checks apart from the missing sub-field rule. Last step: confirm the claim count from the claims file.
-
-**Agent calls Bash**
-
-```bash
-cd  grep -c "^- id:" 10.1126-science.abm1891.yaml; grep "^- id:" 10.1126-science.abm1891.yaml | tr '\n' ' '
-```
-
-```
-22
-- id: cohort-counts - id: fig1c-pulse-protocol - id: fig1e-responsive-fraction - id: fig1i-swr-decrease - id: figs10-swr-gain-vs-baseline-rate - id: fig2b-theta-trough-gain - id: figs11-place-cell-fraction - id: fig2e-infield-gain - id: figs12-gain-rate-correlations - id: fig3a-place-cells-more-excitable - id: fig3c-unmasked-fields - id: fig3e-ghost-fields - id: fig3f-light-stability - id: fig3g-spatial-information - id: fig4c-swr-cofiring-place-pairs - id: fig4d-light-unmasked-cofiring - id: fig1j-light-intensity - id: fig1km-intracellular - id: figs9-excitatory-vs-inhibitory-swr - id: fig3h-position-decoding - id: fig4ef-assemblies - id: fig4gh-replay
+[False False  True False]
+[0.98 1.03 1.18]
+coh clean 0.9993041463177833
+occ/bin 0.2 median coh 0.592 frac>0.7 0.2733333333333333
+occ/bin 0.5 median coh 0.797 frac>0.7 0.7533333333333333
+occ/bin 2 median coh 0.939 frac>0.7 1.0
+occ/bin 10 median coh 0.987 frac>0.7 1.0
+[(20, 30, 25, 10.0)]
+0.0 5.643856189774724 5.643856189774724
+mse noiseless field 2034.4686476190477
 ```
 
 **Agent**
 
-# Verifier report, round 1: Valero et al. 2022 (doi:10.1126/science.abm1891) on DANDI 000568 v0.230705.1633
+**A. Outcomes**
 
-The claims file has 22 claims: 16 are tested in the notebook and 6 are listed as blocked. There was no attempt record in the directory, so I took the counts from the claims file and the notebook. My outcomes are 5 reproduced, 5 partially reproduced, 6 not reproduced and 6 blocked.
+The claims file lists 22 claims. The notebook tests 20 and treats 2 as blocked.
 
-The paper text is the PMC author manuscript (PMC9632609), saved under `paper/` as `paper/PMC9632609_bioc.json` and `paper/PMC9632609.txt`.
-
-## A. Outcomes
-
-| Claim | My outcome | Reason |
+| Claim | Outcome | Reason |
 |---|---|---|
-| cohort-counts | partially_reproduced | Reading (a), cell 15: 4 mice and a mean of 48.2 per session (within 43.3 ± 8.37), but 1351 pyramidal cells against 822 ± 82. Reading (b) has only 3 mice. |
-| fig1c-pulse-protocol | partially_reproduced | Cell 17: median duration 19.75 ms and per-uLED median intervals of 0.281 to 0.383 s pass. The end-to-start gap medians of 60.4 and 80.0 ms fail the 18 to 44 ms band. The likely cause is uLEDs whose pulses were not deposited (problem 1). |
-| fig1e-responsive-fraction | reproduced | Cell 19: reading (b) gives 66/91 = 72.5%, within 74.3 ± 7.4. Reading (a) gives 62.6%, outside. Only 91 cells from one mouse. |
-| fig1i-swr-decrease | reproduced | Cell 22: n = 57. Reading (a) has a median paired difference of -2.13 Hz, lower inside ripples in 49/57, p = 6.8e-9. Reading (b) also holds, and so does each session. |
-| figs10-swr-gain-vs-baseline-rate | partially_reproduced | Cell 24: reading (a) gives rho = -0.437 (p = 1.8e-55), outside -0.19 ± 0.068. Reading (b) gives rho = -0.002. Negative and significant, but not within tolerance. |
-| fig2b-theta-trough-gain | not_reproduced | Cell 26: trough minus peak gain has a median of -0.09 Hz and p = 0.14. In the 6-bin variant the largest gain is at +30°. |
-| figs11-place-cell-fraction | not_reproduced | Cell 29: place cells are 78.9% of responsive cells (within tolerance) and 52.9% of non-responsive cells (outside 71 ± 7.1). The chi-squared test with Yates' correction gives p = 0.018, so it finds a difference. |
-| fig2e-infield-gain | reproduced | Cell 31: 64 fields, median in-field minus out-of-field gain 2.74 Hz, p = 9.1e-8, both sessions significant. The ratio variant goes the other way (problem 6). |
-| figs12-gain-rate-correlations | not_reproduced | Cell 33: rho = 0.051 against out-of-field rate (target 0.17 ± 0.084) and -0.065 against home-cage rate (target 0.25 ± 0.084). Neither is within tolerance. |
-| fig3a-place-cells-more-excitable | reproduced | Cell 35: medians 2.07 Hz for place cells and 0.94 Hz for non-place cells, Kruskal-Wallis p = 0.0041. Below the median baseline rate the difference is not significant (p = 0.32), which the paper says rate does not explain. |
-| fig3c-unmasked-fields | not_reproduced | Cell 37: reading (a) gives 10/12 = 83.3% and reading (b) gives 12/28 = 42.9%, both outside 69.3 ± 6.9. Reading (a) has only n = 12. Reading (b) is barely above the 35.7% that randomly thinned control maps give. |
-| fig3e-ghost-fields | partially_reproduced | Cell 40: place fields r = 0.857, p = 1.3e-18. Unmasked fields r = 0.31, p = 0.2 (n = 19). The shuffle variant gives p = 0.002 in both. |
-| fig3f-light-stability | not_reproduced | Cell 42: light stability is lower than control in both groups (place p = 6.2e-5 in the wrong direction; unmasked p = 0.087). The time-matched control variant shows no difference. |
-| fig3g-spatial-information | partially_reproduced | Cell 44: the control-light correlation holds for place fields (p = 2e-6) but not for unmasked fields (p = 0.093). The increase is larger for unmasked fields (p = 0.0019), but that disappears against time-matched control (p = 0.64) and is partly a selection effect (problem 7). |
-| fig4c-swr-cofiring-place-pairs | not_reproduced | Cell 46: place-cell pairs give rho = 0.041, p = 0.21, so part 1 fails. Place/non-place pairs give rho = 0.112, p = 0.0008, so the claimed absence also fails. |
-| fig4d-light-unmasked-cofiring | reproduced | Cell 48: rho = 0.124, p = 0.035, meeting the criterion as written. The same pairs with control maps give a stronger rho (0.191, p = 0.001), and sess12 alone gives -0.13, so the claim that the relationship appears only with light is not supported (problem 8). |
-| fig1j-light-intensity | blocked (data_missing) | Agreed. Each uLED's pulse series stores a single constant value (cell 9 output), and no other session has pulse series. |
-| fig1km-intracellular | blocked (data_missing) | Agreed. The archive holds 56 NWB files and 82 AVI files from 4 mice, with no intracellular or rat data (asset list and assetsSummary). |
-| figs9-excitatory-vs-inhibitory-swr | blocked (metadata_insufficient) | Agreed as stated, but a proxy test was possible (problem 11). |
-| fig3h-position-decoding | blocked (methods_underspecified) | Agreed. The data needed (spikes, laps and position in 2 sessions) are present, so only the method is missing. |
-| fig4ef-assemblies | blocked (methods_underspecified) | Agreed. Data present; the ICA bin size and chance level are unknown. |
-| fig4gh-replay | blocked (methods_underspecified) | Agreed. Data present; the decoder and shuffle settings are unknown. |
+| cohort-counts | partially_reproduced | Under reading (a), with all 27 sessions, there are 4 mice and a mean of 44.4 per session, both within tolerance, but the total of 1198 is outside 822 ± 82 (cell 6). Reading (c), fCamk1 plus fCamk3, gives 822 cells and 43.26 ± 8.38 per session, but only 2 mice. |
+| fig1c-pulse-protocol | reproduced | Median duration is 19.90 ms, the median gap is 33.3 ms, and per-uLED median intervals have a median of 0.40 s (cell 8). After dropping pulses under 15 ms, 3 of 219 uLEDs fall outside 0.27 to 0.66 s. All 3 are code 8 in fCamk1, about 1000 pulses each at intervals of about 4.5 s, consistent with the lab's non-stimulated shank 3 (see C). |
+| fig1e-responsive-fraction | reproduced | Reading (b) gives 75.1% (807/1074), within 74.3 ± 7.4. Reading (a) gives 66.3%, outside (cell 10). |
+| fig1i-swr-decrease | reproduced | In 573 high-responsive cells the response drops inside ripples: reading (a) median difference −1.13 Hz, p = 1e-43; reading (b) p = 2e-90 (cell 33). It holds in each of the 3 mice. |
+| figs10-swr-gain-vs-baseline-rate | partially_reproduced | Reading (a) gives ρ = −0.497 (p = 3e-67), negative but outside −0.19 ± 0.068. Reading (b) gives ρ = −0.052, p = 0.089 (cell 35). See problem 5. |
+| fig2b-theta-trough-gain | not_reproduced | Trough gain minus peak gain has a median of 0.001 Hz, p = 0.24. The 8-bin profile is flat (cell 43). |
+| figs11-place-cell-fraction | not_reproduced | Place-cell fractions are 49.0% of responsive and 37.8% of non-responsive cells; the χ² test gives p = 0.0006, so it finds a difference (cell 15). The cohort alone gives p = 0.54. |
+| fig2e-infield-gain | reproduced | Over 452 fields, in-field minus out-of-field gain has a median of +1.92 Hz, p = 7e-46. It holds in every mouse and variant (cell 17). |
+| figs12-gain-rate-correlations | not_reproduced | Every reading gives ρ_out between −0.33 and −0.05 and ρ_home between −0.10 and −0.01, all outside tolerance and of the wrong sign (cell 19). |
+| fig3a-place-cells-more-excitable | reproduced | Place-cell median response is 1.50 Hz against 1.20 Hz for non-place cells; Kruskal-Wallis p = 4e-5 (cell 21). The result rests on fCamk5 (problem 6). |
+| fig3c-unmasked-fields | not_reproduced | Under the header rule, 2.4% of non-place cells (reading a) and 2.1% of directions (reading b) have a light field, against 69.3 ± 6.9 (cell 23). The verdict depends on how coherence is computed (problem 1). |
+| fig3e-ghost-fields | partially_reproduced | Place group: r = 0.77, p = 1e-77. For non-place cells as the criterion specifies ("unmasked_np", n = 9): r = 0.63, p = 0.07. The notebook's "unmasked" group passes (n = 16, p = 0.001) only because it adds directions of place cells (problem 3). |
+| fig3f-light-stability | not_reproduced | For place fields, light maps are less stable than control (median difference −0.12, p = 1e-28). For unmasked fields, p = 1.0 (cell 29). |
+| fig3g-spatial-information | reproduced | Control and light information are correlated in both groups (ρ = 0.86 and 0.66; p ≤ 0.006). The increase is larger for unmasked fields: Kruskal-Wallis p = 4e-4, or 2e-4 for unmasked_np (cell 31). The unmasked group has only 9 to 16 directions. |
+| fig4c-swr-cofiring-place-pairs | partially_reproduced | Part 1 holds: place-cell pairs ρ = 0.076, p = 1e-7. Part 2 fails: place/non-place pairs ρ = 0.027, p = 0.005 (cell 39). Under the buzcode field rule part 2 holds (p = 0.14). |
+| fig4d-light-unmasked-cofiring | reproduced | ρ = 0.035, p = 0.035, which meets the criterion. The control maps of the same pairs correlate more strongly (ρ = 0.059, p = 4e-4) (cell 41; problem 7). |
+| figs9-excitatory-vs-inhibitory-swr | reproduced | With 50 ms bins, fold change is 2.06 for pyramidal cells and 1.98 for interneurons; Kruskal-Wallis p = 0.028 (cell 37). The result is fragile: with 100 ms bins the order reverses. |
+| fig3h-position-decoding | not_reproduced | Light raises the error (ANOVA p = 3e-22 in the wrong direction). Non-place light minus place control is +255 cm², i.e. worse. The group order is wrong (cells 45 and 46), and this holds for all 5 seeds. |
+| fig4ef-assemblies | not_reproduced | Mixed assemblies also exceed chance (p = 6e-19). The interaction p is 0.91, and p_type ranges from 0.02 to 0.63 across ICA seeds (cells 48 and 49). |
+| fig4gh-replay | partially_reproduced | Part 1 holds: under T1, 11.5% of events are significant against 5% chance, binomial p = 2e-25. Part 2 fails: Friedman p = 0.41, Tukey T2 vs T1 p = 0.81. The smoothed-coherence variant gives p = 0.93 (cell 51). |
+| fig1j-light-intensity | blocked (data_missing) | Confirmed. The pulse table has no intensity column, and the description gives one amplitude per session. The supplement says intensity was kept constant per animal, so no part of the within-neuron comparison across three intensities can be tested. |
+| fig1km-intracellular | blocked (data_missing) | Confirmed from the archive API: all 94 assets are extracellular ecephys/behavior NWB files and video, with no icephys. |
 
-## B. Problems
+**B. Problems**
 
-1. **[affects a conclusion] Most pulses are not in the files** (`all_light_intervals`, `control_onsets`, cells 17, 20, 27). The paper's probes have 12 uLEDs (4 shanks × 3). The files hold series for 6, and 2 of those have only 120 to 221 pulses. I simulated 12 uLEDs fired at random with 20 to 40 ms gaps and kept 4 of them. This gives a median gap of 86 ms, 33% of gaps in 20 to 40 ms, and 13.3% light-on time. The notebook shows 60 to 80 ms, 30 to 32%, and 12.6 to 13.6%. So about two thirds of pulses are probably missing, and the "no uLED on" control time (`ctrl_mask`, 88 to 90% of lap time) likely contains light from undeposited uLEDs about 27% of the time.
-   - This contaminates the control maps behind place-cell calls (figs11, fig3c, fig3e to g, fig4c), the control rates in fig2e and figs12, and the fig1c gap test.
-   - Cells marked non-responsive may respond to uLEDs that are not in the files (figs11, fig1e).
-   - The 20 ms pre-onset control windows used in fig1i and fig2b stay dark under the stated protocol and are unaffected.
-   - The notebook never examines this.
+1. **[affects a conclusion]** Spatial coherence is computed on the unsmoothed map (`valero.coherence`, `find_fields`; cells 13 and 23). Light maps have about a tenth of the control occupancy (cell 23: 259 s inside any pulse against 895 s control, and fewer still for a cell's effective sites). On synthetic data, a clean 10 Hz field with 0.2 s per bin passes coherence > 0.7 only 27% of the time; at 0.5 s per bin it passes 75% of the time. Two outputs suggest the rule is distorted:
+   - Light-map coherence medians are 0.15 to 0.46.
+   - The place-cell fraction is 45%, while the paper has 73% (fig. S11A: 601 place cells).
 
-2. **[affects a conclusion] `find_fields` differs from buzcode's `bz_findPlaceFields1D`.** It leaves out the sub-field rule (re-threshold at z − 0.2·peak and keep the sub-field when it is under half the size) and the check that the map dips between fields. On a synthetic map with an 8-bin 6 Hz bump on a 1.5 Hz floor, `find_fields` returns no field, while buzcode's rule gives bins 20 to 27. Higher-rate cells and light maps, whose rates are raised everywhere, are therefore pushed toward "no field". This bears on figs11, fig3a, fig3c and fig4c/d. The docstring says it follows the buzcode defaults.
+   The paper leaves "coherence" undefined. The notebook ran coherence on the smoothed map only for light fields, and never for control maps, so there is no consistent alternative reading for figs11, fig3c, fig3e/f/g, fig4c/d, fig4ef or fig4gh. Fig4c flips with the field rule, and fig3c reaches 67.7% (per cell) under the smoothed variant.
+2. **[affects a conclusion; claims-file misreading]** The claims header builds light maps with 2.2 cm bins. The supplement's Optogenetic light stimulation analysis says that for the place-field analysis "pulses were grouped in 5 cm bins". This compounds problem 1 for fig3c and the claims that depend on it.
+3. **[affects a conclusion]** `field_groups` (cell 25): the main "unmasked" group pools directions of place cells that have no control field. The fig3e criterion says "unmasked light fields of ... non-place cells". Under that reading the second group fails (p = 0.07).
+4. **[affects a conclusion; claims-file issue]** "Sessions with pulse times and laps" now includes the 5 fCamk5 sessions. The dandiset description says these are not in the paper's counts, and their responsive and place fractions are far lower (41% responsive; 34% place). On the cohort alone, figs11 shows no difference (p = 0.54) and fig3a is not significant (p = 0.07). So the session set decides both verdicts.
+5. **[affects a conclusion]** figs10 reading (a) (`rho_table`): r_out is close to the baseline rate, so log2(r_in/r_out) against the baseline is mathematically coupled and biased negative. The partial verdict rests on this reading. Reading (b), which has no such coupling, gives p = 0.089. Fig. S10B correlates with waking or NREM rates; the waking variant gives (b) ρ = 0.013.
+6. **[does not affect a conclusion]** fig3a, cell 21: per mouse, p is 0.41 for fCamk1, 0.08 for fCamk3 and 8e-5 for fCamk5. The pooled test does not account for mouse.
+7. **[does not affect a conclusion; claims-file weakness]** The fig4d criterion does not require light overlap to exceed control overlap. In the data, control overlap is the stronger of the two, which contradicts the claim's "appears with light".
+8. **[may affect fig3h; untested]** `maxcorr_mse`: a single-neuron MaxCorr decoder with random tie-breaking is at chance even for a noiseless place field. My synthetic test gives 2034 cm² against a chance level of 2017. Group differences therefore mostly reflect how many bins are at zero and noise in per-lap light rates. Random tie-breaking is the author's own choice and no other tie rule was run.
+9. **[does not affect a conclusion]** fig4ef (cell 47): the supplement's 10 ms Gaussian smoothing is omitted, a departure from the cited passage. Part 1 fails robustly across seeds anyway.
+10. **[does not affect a conclusion]** `response_test` skips a uLED when `n_code[k] <= min_pulses`, which excludes uLEDs with exactly 1000 pulses; the header says "at least 1000".
+11. **[does not affect a conclusion]** In cell 11 all five seeds give exactly 66.29%, which implies the bootstrap criterion never binds. This was not examined.
+12. **[does not affect a conclusion]** figs11 uses responsiveness reading (a) only. Fig1e passes only under reading (b), and (b) was not run for figs11.
+13. **[does not affect a conclusion]** figs12: the S12C legend uses the waking rate and "all place cells"; neither variant was run. All readings run give the wrong sign.
+14. **[does not affect a conclusion]** fig2b: the assumption that rel_y grows toward the brain surface is stated in a comment but not shown. The deposited `theta_phase` column of the pulse table is not used as a cross-check. The spike-phase histogram (53% of spikes in the trough half) is consistent with the channel choice.
 
-3. **[affects a conclusion] The whole optogenetic test rests on 2 sessions of one mouse** (fig1e and every claim after it). Sample sizes are 57 to 91 cells and 12 to 28 non-place cells, against the paper's 485 to 822 cells and 417 non-place cells. In fig3c reading (a), the 95% interval for 10/12 runs from about 52% to 98% and includes 69.3%. The criterion's ±10% tolerance does not account for this.
+**C. What I could not check, and the output that would settle it**
 
-4. **[affects a conclusion] The theta phase assumes an LFP rate of exactly 1250 Hz and a start at 0 s** (`read_lfp`, cell 26). Neither value is read from the file. The clock check uses ripples 600 s into BaselinePre, about 2 to 4 h before the Maze epoch. A rate error of 0.01% would shift the clock by about 0.8 s by the Maze epoch and scramble theta phase. The notebook also does not confirm the trough convention, for example by showing that control spikes prefer ±180°, and does not check light artifacts in the 6 to 10 Hz band.
-
-5. **[affects a conclusion] No chance level for the responsiveness test** (`responsive_sites`, cells 13 and 19). The test is never run on sham onsets, such as shifted or random times, so the false-positive fraction behind 62.6% and 72.5% is unknown. Reading (b) passes and reading (a) does not, so a few points of false positives matter. N_BOOT is 100 where the source code uses 500.
-
-6. **[does not affect a conclusion] fig2e: additive and multiplicative gain disagree** (cell 31). The light/control ratio is lower inside the field (2.16 vs 2.89, p = 0.0004), so the in-field excess may only reflect scaling with rate. The claim is about the difference, so the outcome stands.
-
-7. **[affects a conclusion] Selection bias in fig3f and fig3g** (cells 38, 42, 44). The unmasked group is chosen for having a light-map field and no control field. That inflates light spatial information and deflates control spatial information by construction, and light maps rest on about 8× less time than control maps. Part 2 of fig3g should count only with the time-matched control, where p = 0.64.
-
-8. **[does not affect a conclusion] The fig4d criterion does not test the claimed contrast** (cell 48). The claim is that the relationship appears with light. The notebook's own control-map rho for the same pairs (0.191) is larger than the light-map rho (0.124), and the effect is carried by sess9 alone.
-
-9. **[does not affect a conclusion] figs10 uses the first epoch even when it is unlabelled** (cell 24). In fCamk2 and some other sessions the first epoch is named only by a timestamp. The change and the baseline rate also share spikes, but the out-of-ripple variant (-0.466) rules that coupling out as a driver.
-
-10. **[does not affect a conclusion] The fig3f halves include stimulation-free laps in sess9** (cell 42). Laps 11 to 60 and 71 to 120 include baseline laps 52 to 60 and 102 to 111. This only affects the control maps.
-
-11. **[does not affect a conclusion] figs9 is declared blocked while the same proxy is used elsewhere.** The notebook defines pyramidal cells by a rate threshold throughout. The 130 units at 5 Hz or above could have served as putative interneurons for an in-ripple versus out-of-ripple gain comparison, labelled as a proxy. The blocked claims have no cells at all: there is no output showing the constant intensity values per file or the units table's columns.
-
-12. **[does not affect a conclusion] The paper's counts don't agree with each other.** 417 non-place cells out of 822 (51%) conflicts with 71 to 73% place cells. The reading of the fig3c denominator is therefore uncertain.
-
-## C. What I could not check
-
-- **Whether 12 uLEDs actually ran.** Outputs that would settle it:
-  - the `stimulus/presentation` keys and their descriptions in each file;
-  - the probe and device metadata;
-  - the total pulse rate per second in PreStim, compared with the about 20/s the protocol implies.
-- **The units table columns.** Absence of a cell type rests on the notebook's statement. The asset metadata lists "Units" only and the loader reads `spike_times` and `unit_name`. Printing `f["units"].keys()` would settle it.
-- **The LFP rate and start time.** Printing the `ElectricalSeriesLFP` rate and starting time, and repeating the ripple-power check inside the Maze epoch, would verify the theta phase.
-- **The phase convention.** A phase histogram of control spikes would confirm which phase is the trough.
-- **The false-positive rate of the responsiveness test**, from the same test run on onsets jittered by ±200 ms.
-- **How many cells the missing sub-field rule changes.** Counting maps rejected only because the region above 0.2 of the peak covers more than 60% of the track would show how many cells problem 2 moves between place and non-place.
-- **Methods.** I could not read the supplement's Methods (paywalled), so the response test, field definition and control-window rule could not be checked against the paper. I did not open any NWB file, per the instructions.
+- **getuLEDResponse.m:** I could not check whether `response_test` matches the code, which is not available here. A per-unit comparison with the deposited `light_driven` flag, split by which of the three tests fails, would show where they disagree (overall agreement is 0.888; in sess16 the flag marks 11 cells against 43 by the test).
+- **Field rule:** the place-cell fraction and fig3c under coherence on the smoothed map applied to both control and light maps, and with light maps at 5 cm bins.
+- **fig1c exceptions:** the shank of the 3 code-8 uLEDs that fall outside the interval range.
+- **Electrode orientation:** the sign of rel_y against ripple-band and sharp-wave polarity per shank, and the agreement between the computed theta phase and the deposited `theta_phase` per pulse.
+- **Pulse order:** whether pulse and ripple tables are sorted by start time. `searchsorted`, `control_onsets` and `overlaps` assume they are, and no output asserts it.
+- **fig3h:** the decoder's MSE under a lap-shuffle null, and under the alternative tie rule.
+- **figs10:** a partial correlation, or a rate change computed against a baseline measured in a separate epoch, to remove the coupling in reading (a).
 
 ## End of run
 
-20 turns, 5 minutes, result: success.
+18 turns, 4 minutes, $2.10 at API prices, result: success.

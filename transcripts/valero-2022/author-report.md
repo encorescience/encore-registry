@@ -1,63 +1,66 @@
-I did steps 1 to 5 of the protocol and built the handover (step 6) for dandiset 000568. `entry.py check` reports 0 errors, and `entry.py all` passed: the notebook ran from a clean environment in 272 s. Nothing was committed.
+I finished steps 1 to 5 and built the handover package (step 6). The entry is at `entries/valero-2022/`, the record at `attempts/valero-2022-02.yaml`, and the questions for a reader at `questions/valero-2022.yaml`. I did not come across any earlier attempt's results.
 
-I used the full text of the NIH author manuscript in PMC (PMC9632609): the main report and its figure legends. The supplement, which holds the Materials and Methods and figures S1 to S15, could not be obtained: PMC serves it behind a captcha and the publisher's copy is not open access. I pinned version 0.230705.1633, the only published version; the paper cites no DANDI version, and the draft holds the same 138 assets.
-
-**(1) Outcomes per claim**
+## 1. Outcomes
 
 | Claim | Outcome |
 |---|---|
-| cohort-counts | partially reproduced (4 mice and 48.2 cells per session match; 1351 putative pyramidal cells against 822) |
-| fig1c-pulse-protocol | partially reproduced (20 ms pulses and 0.28 to 0.38 s per-uLED intervals match; median offset between pulses is 60 and 80 ms, not 20 to 40) |
-| fig1e-responsive-fraction | reproduced, under reading (b) only (72.5%) |
-| fig1i-swr-decrease | reproduced (p = 6.8e-09) |
-| figs10-swr-gain-vs-baseline-rate | partially reproduced (rho = -0.437, stronger than -0.19) |
-| fig2b-theta-trough-gain | not reproduced |
-| figs11-place-cell-fraction | not reproduced (chi-squared p = 0.018, where the paper reports no difference) |
-| fig2e-infield-gain | reproduced |
-| figs12-gain-rate-correlations | not reproduced |
-| fig3a-place-cells-more-excitable | reproduced |
-| fig3c-unmasked-fields | not reproduced |
-| fig3e-ghost-fields | partially reproduced |
-| fig3f-light-stability | not reproduced |
-| fig3g-spatial-information | partially reproduced |
-| fig4c-swr-cofiring-place-pairs | not reproduced |
-| fig4d-light-unmasked-cofiring | reproduced |
-| fig1j-light-intensity | blocked: data_missing |
-| fig1km-intracellular | blocked: data_missing |
-| figs9-excitatory-vs-inhibitory-swr | blocked: metadata_insufficient |
-| fig3h-position-decoding, fig4ef-assemblies, fig4gh-replay | blocked: methods_underspecified |
+| cohort-counts | Partially reproduced: 822 pyramidal cells, 43.26 ± 8.38 per session, but from 2 mice, not 4 |
+| fig1c-pulse-protocol | Partially reproduced: 3 of 174 uLEDs repeat too slowly, all on the non-stimulated shank |
+| fig1e-responsive-fraction | Reproduced: 608/822 (74.0%); the lab's own flag gives 611/822 |
+| fig1i-swr-decrease | Reproduced (p = 1.3e-44) |
+| figs10-swr-gain-vs-baseline-rate | Partially reproduced: rho −0.53 / −0.11, outside −0.19 ± 0.068 |
+| fig2b-theta-trough-gain | Not reproduced (p = 0.097) |
+| figs11-place-cell-fraction | Partially reproduced: no difference (p = 0.17), but fractions 64.5% and 58.9% are too low |
+| fig2e-infield-gain | Reproduced (p = 3e-57) |
+| figs12-gain-rate-correlations | Not reproduced under any of three readings |
+| fig3a-place-cells-more-excitable | Reproduced, but only just (p = 0.046) |
+| fig3c-unmasked-fields | Reproduced (70.8%) |
+| fig3e-ghost-fields | Reproduced |
+| fig3f-light-stability | Not reproduced: light maps are less stable than control maps |
+| fig3g-spatial-information | Reproduced |
+| fig4c-swr-cofiring-place-pairs | Partially reproduced: place/non-place pairs also correlate (p = 1.5e-6) |
+| fig4d-light-unmasked-cofiring | Reproduced, weakly (rho = 0.034, p = 0.024); control maps give the same |
+| figs9-excitatory-vs-inhibitory-swr | Reproduced, resting on an assumption (peak window) |
+| fig1j-light-intensity | Blocked: data missing |
+| fig1km-intracellular | Blocked: data missing |
+| fig3h-position-decoding | Not reproduced, resting on an assumption |
+| fig4ef-assemblies | Partially reproduced, resting on an assumption |
+| fig4gh-replay | Partially reproduced, resting on an assumption |
 
-**(2) What the dandiset holds and what is wrong with it**
-- **Contents:** 28 sessions from 4 mice. Each session is deposited twice, a full file and a "no-raw-data" file, with identical units, spikes, ripples and position. Each session is counted once.
-- **Pulse times:** only 2 of 28 sessions have them (fCamk1 sess9 and sess12), and only these two have laps. Twenty other sessions say "uLED random stim" in their epochs but hold no pulses. So every light and place-field claim rests on two sessions of one mouse (91 putative pyramidal cells).
-- **Pulse values:** stated in watts, but each uLED has one constant value (19 in one session, about 63000 in the other). There are no intensity levels, and series exist for only 6 of the probe's 12 uLEDs.
-- **No cell types:** units have no cell type and the small files have no waveforms. I took pyramidal cells as units below 5 Hz in the baseline epoch.
-- **Wrong metadata:**
-  - `session_start_time` is 2016-03-15 in every file, though the sessions are from 2020 and 2021.
-  - The linearized position has a conversion factor of 100 on values that are already in cm.
-- **File problems:**
-  - One full file is named without its session.
-  - The fCamk3 sess17 full file holds only 378 s of raw signal of a 34621 s session.
-  - Six fCamk1 full files have no raw signal.
-- **Undescribed or unlabelled sessions:**
-  - Six sessions have no epoch labels.
-  - 14 sessions include CNO or DMSO epochs that the paper does not describe.
-  - The dandiset does not say which sessions the paper used.
-- **Ripples:** in 3 sessions the deposited ripple intervals mark population bursts weakly.
+No outcome changed across the five seeds.
 
-**(3) Where the protocol was unclear, wrong or missing something**
-1. There is no rule for when the paper's Methods text cannot be obtained. I used the main text and legends, took method details from code, recorded a `methods_unavailable` finding, and blocked claims as `methods_underspecified` where the main text and code do not fix the procedure.
-2. "Read the code the paper links to" did not fit. The paper names buzcode, a general toolbox with no scripts for this paper. I also read the first author's later lab code (HippoCookBook), which the paper does not cite, and used its light-response test, labelled as other software.
-3. There is no guidance for a dandiset where the data a claim needs exist for only a few sessions. I tested on the 2 sessions and recorded it as a deviation on each claim, not as `partially_reproduced`.
-4. The duplicate check is about recordings counted twice. Here every session is deposited twice as a full and a no-raw-data file. I proved the pairs identical, counted each session once, and recorded it as a finding of kind `other`.
-5. The tolerance rule ("10% of the value") is narrower than sampling error for correlations. For rho values I used the 95% half-width at the paper's n and gave the reason, as the protocol allows.
-6. There is no category for a named data location that exists but has no pinned identifier (the Buzsaki Lab Databank on Globus). I treated it as not public and pinned, so the intracellular claim is `data_missing`.
-7. **My own error:** I fixed control maps as "all time without light" before noticing that the main text defines control epochs as 20 ms intervals between pulses. I kept the fixed choice and showed time-matched control windows as a variant for Figures 3F and 3G. For 3G this variant changes the conclusion.
-8. "Measured: the first reading the criterion lists" does not say what to record when only a later reading matches (fig1e). I recorded the matching reading's value and said so in the notes.
+## 2. Dataset, assumptions and questions
 
-**(4) Runtime and failures**
-- The notebook takes about 4.5 minutes; most of it is streaming.
-- Nothing failed in the final run. Two failures came from my own code: a variable name collision, and pairing files by name instead of by the session_id inside them. Both were fixed before the final run.
-- Untracked dotfiles (`.bashrc`, `.gitconfig`, `.idea` and others) are in the working tree. They came from the runner environment, not this attempt, and I left them alone.
+**About the dataset.** This version holds 27 sessions. 24 of them have pulse codes, laps and position, and 23 have deposited cell types. The deposited Pyramidal Cell counts of the 19 fCamk1 and fCamk3 sessions sum to exactly the paper's 822. The four problems below are recorded as minor findings, each shown in its own notebook cell:
+- The paper's 822 cells come from two mice, not the four the paper states.
+- fCamk1 sess16 has 167,707 spurious sub-millisecond pulse entries in a 3.3-minute sub-epoch. In that session the lab's light-driven flag marks 11 of 50 pyramidal cells, against 43 when I re-ran the lab's test without those entries.
+- About 1% of pulses start before the previous one ends, although the paper says no two sites were lit at once.
+- Ripple detection thresholds differ between sessions and from the paper's Methods.
 
-The new files are `claims/000568/10.1126-science.abm1891.yaml`, `attempts/000568-valero-2022-01.yaml` and `entries/000568-valero-2022/`. The verifier's package is in `executed/000568-valero-2022/handover/`.
+Checks that passed: the counts against the description, the units and ranges, lap direction against `visited_arm`, and a shared clock for spikes, pulses, ripples and position.
+
+**Paper findings.** The main text gives 20 to 40 ms between pulses while the supplement gives 40 to 60 ms (paper_inconsistency). Four questions for the paper's authors are recorded as methods_unavailable:
+- figs9: assumed a 50 ms window at the ripple peak; with 100 ms the result reverses.
+- fig3h: assumed 2.2 cm position bins.
+- fig4ef: assumed "chance" means pairs that share no assembly.
+- fig4gh: assumed which home-cage epochs supply the events, and how templates and significance are defined.
+
+**Questions for a reader (5).** The claims file was written without the supplement, so I asked about:
+- the theta channel and band in fig2b;
+- the place-field rule in the claims header;
+- the 5 Hz rate rule for pyramidal cells and the "two sessions" wording;
+- the "high light-responsive" subset of cells (485) that the paper's later analyses use;
+- writing proper criteria for figs9, fig3h, fig4ef and fig4gh.
+
+## 3. Where the protocol was unclear or did not fit
+
+1. The claims file's premises no longer hold for this version: it assumes two sessions and no cell types. I used the 19 fCamk1/fCamk3 sessions and the deposited cell types for the main analysis, showed the 24-session and rate-rule versions as variants, recorded this as a deviation and asked a reader.
+2. The supplement became available after the claims were written, and some claim criteria only say "needs methods in the supplement". The protocol does not say whether the author may then test such a claim. I tested them with the supplement's methods, wrote the pass/fail rule from the paper, and marked them as resting on an assumption.
+3. The claims header fixes method choices that contradict the supplement, but the header is a comment, not a criterion. I followed the header, ran the supplement's version as a variant, and asked a reader.
+4. Spurious pulse entries: I left out pulses shorter than 15 ms from every analysis except fig1c, which reports all deposited pulses. This is recorded as a deviation.
+
+## 4. Runtime and failures
+
+- **Runtime.** The notebook runs in 27 min (1617 s). The whole session took about 2 h 50 min, from 02:23 to 05:13 UTC.
+- **Failures.** Nothing failed in the final run, and the check gives 0 errors.
+- **Stray folder in the entry.** The harness left an empty `entries/valero-2022/.claude/.cc-writes` directory. My attempt to delete it was denied because it needed approval and none could be given in this session, so it is still there. Please delete it before the workflow commits the entry.

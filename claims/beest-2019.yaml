@@ -1,0 +1,866 @@
+# Claims for van Beest, Mukherjee, Kirchberger et al. on EBRAINS dataset VKV1-X9C.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-21, protocol as stated in docs/protocol.md (version pilot-20).
+#
+# Text read: paper/10.2139-ssrn.3441090.txt. The registry names the SSRN preprint
+# (doi:10.2139/ssrn.3441090, "A Fovea-Like Representation of Space in Mouse Visual Cortex"),
+# but the text supplied is its version of record, "Mouse visual cortex contains a region of
+# enhanced spatial resolution", Nature Communications 12, 4029 (2021),
+# doi:10.1038/s41467-021-24311-5: main text, Methods, Supplementary Information
+# (Supplementary Figs. 1 to 8), the peer review file and the reporting summary. All claims are
+# read from the version of record. The PDF could not be rendered in this run, so figure
+# values are taken from the text layer of the PDF where it prints them.
+#
+# Code read: https://github.com/fattsmellf/Focea-pRF-Fits at commit
+# af76819185656949417ef93cb73537abbe8f41c3 (README.md and pRF_examplecode.m). It fits the
+# wide-field pRF model to one example session: every other pixel of the 800 x 800 image (a
+# 400 x 400 map), a regression without constant for each Gaussian (lscov), Gaussians whose
+# gain beta is negative set to infinite error, the Gaussian of least squared error kept,
+# FWHM = 2 sqrt(2 ln 2) sigma, and fit quality as Pearson's r between the prediction and the
+# 31 evoked responses. The Code Availability statement says the rest of the analysis code is
+# deposited with the data on EBRAINS; it was not read here, as it sits among the dataset's
+# files, so the author may read it and should follow it where these criteria name a detail as
+# open.
+#
+# Data the paper describes (Methods, Animals and the sections that follow):
+# - Wide-field calcium imaging through a cleared skull of 28 Thy1-GCaMP6f mice viewing 31
+#   (or 58, combined) checkerboard bar stimuli, 15 repeats, 20 Hz imaging. 11 mice imaged
+#   bilaterally (22 hemispheres; Fig. 1f, 1h, 1i, 1k, Supplementary Figs. 3 and 4) and 17
+#   unilaterally (Fig. 1e, 1j; Supplementary Fig. 2 shows 15). Measured variables are per-pixel
+#   pRF azimuth, elevation, FWHM size and model correlation; visual areas from field sign.
+# - Laminar electrophysiology (32-channel NeuroNexus probe) in V1 of 28 awake mice (17 of the
+#   unilaterally imaged ones plus 11 others), 89 penetrations, 1794 recording sites,
+#   multi-unit activity to sparse noise; per-site Gaussian RF centre and FWHM, r2 and BVI,
+#   and cortical layer (superficial, layer 4, deep).
+# - Two-photon imaging of layer 2 of V1 in three Thy1-GCaMP6f mice (M1 to M3) tiling most of
+#   V1, sparse noise; single-cell ROIs with RF fits and cortical positions, and RF maps from
+#   smoothed raw images (cells plus neuropil). Two-photon imaging of five higher visual areas
+#   (LM, AL, RL, AM, PM) in five mice.
+# - A go/no-go grating detection task in four mice (five trained, one excluded) at six
+#   positions and spatial frequencies 0.25 to 0.75 cycles/deg.
+# - Head and eye tracking in four freely moving C57Bl/6J mice in open field (43 recordings),
+#   social interaction (10), object tracking (38) and head-fixed (29) conditions, with IMU
+#   head pitch and roll, and top-view tracking in the object-tracking chamber.
+# The dataset's title and description name the wide-field pRF maps, the laminar
+# electrophysiology, the V1 two-photon tiling and the higher-area two-photon data. They do not
+# mention the behavioural acuity task or the eye tracking in freely moving mice, which the
+# Data Availability statement nonetheless places at the same DOI ("All data"); whether the
+# dataset holds them is the author's to find.
+#
+# Shared definitions, from the Methods (Wide-field pRF analysis, equation 7). The focea is
+# [azimuth 0 deg, elevation 20 deg]. r-eccentricity is
+# arctan(sqrt(tan(da)^2 + tan(de)^2 / cos(da)^2)), with da the pRF azimuth minus 0 and de the
+# elevation minus 20 deg (the text layer garbles the fraction; this is its reading, and the
+# author is to check it against the PDF). RF and pRF sizes are FWHM in degrees.
+schema_version: 2
+paper: doi:10.2139/ssrn.3441090
+claims:
+- id: fig1b-prf-model-fit
+  statement: The Gaussian pRF model fits the wide-field responses to the 31 bar stimuli well;
+    for an example pixel the correlation between model and data is 0.99.
+  source: Results, Wide-field imaging reveals a region with small pRFs, paragraph 1; Figure 1b
+  quote: The pRF model provided an excellent fit to the average calcium signals obtained in
+    response to checkerboard mapping stimuli (Fig. 1b)
+  statistics:
+  - test: Pearson's correlation, H0 r = 0, two-tailed
+    statistic: r = 0.99
+    p: 0.001
+    p_relation: "<"
+    n: 31 bar stimuli, one example pixel
+  expected:
+  - quantity: Pearson's r between model and data, best example pixel
+    value: 0.99
+    tolerance: 0.099
+  criterion: The pRF fit as in the Methods (Wide-field pRF analysis) and the linked
+    pRF_examplecode.m. Gaussians with centres from -90 to 90 deg azimuth and -60 to 60 deg
+    elevation at 2 deg spacing and FWHM 20 to 120 deg in 2 deg steps, kept when the centre lies
+    in the stimulated region; predicted responses as the sum of Gaussian times bar aperture;
+    gain by regression without constant, negative gains excluded (code); least squared error
+    wins; fit quality as Pearson's r over the 31 responses. Which pixel is "the example" is not
+    fixed; the code plots the pixel of highest r. Reproduced when the highest-r V1 pixel of
+    some session has r of at least 0.891 and the median r of V1 pixels above the 0.75 map
+    threshold is reported.
+- id: fig1d-prf-size-range
+  statement: Wide-field pRF sizes range from about 40 deg to over 100 deg FWHM, much larger
+    than single-cell RFs.
+  source: Results, Wide-field imaging reveals a region with small pRFs, paragraph 1; Figure 1d
+  quote: The maps of pRF size (Fig. 1d) revealed pRFs with sizes of approximately 40° to over
+    100° of visual angle
+  expected:
+  - quantity: smallest pRF sizes (FWHM)
+    value: 40
+    tolerance: 4
+    unit: deg
+  - quantity: largest pRF sizes (FWHM), at least
+    value: 100
+    tolerance: 10
+    unit: deg
+  criterion: Pixels thresholded at Pearson's r 0.75 (Methods), per hemisphere. "Approximately
+    40 to over 100" is read as the range of the map, which the paper does not define by a
+    percentile. Readings named here are (a) the 1st and 99th percentile and (b) the 5th and
+    95th percentile of pRF size over thresholded pixels pooled across mice. Reproduced when,
+    under one reading, the low end is within 36 to 44 deg and the high end exceeds 90 deg.
+- id: fig1d-small-prf-region
+  statement: The pRF size maps show an organized gradient, with a distinct region of small
+    pRFs centred on the lateral border of V1 and extending into LM, AL and RL, in the cortex
+    representing the binocular zone in front of the mouse; it was seen in both hemispheres of
+    all imaged mice.
+  source: Results, Wide-field imaging reveals a region with small pRFs, paragraph 1; Figure 1d
+    and 1e legends
+  quote: A distinct region with smaller pRF sizes was surrounded by regions preferring larger
+    sizes (Fig. 1d). The region with small pRF sizes was centered on the lateral border of the
+    primary visual cortex (V1), but extended into neighboring areas including LM, AL, and RL
+  criterion: Per hemisphere, on the pRF size map thresholded at r 0.75 with area borders from
+    field sign (Methods, Field-sign analysis; threshold t = 0.3), the location of the
+    smallest-pRF region. The paper defines the region only visually; it is taken here as the
+    pixels in the lowest decile of pRF size within the hemisphere's thresholded map. Reproduced
+    when, in at least 90% of hemispheres, the centroid of that region lies within V1 or within
+    0.5 mm of V1's lateral border, and the region includes pixels of LM, AL or RL. The
+    decile and the 0.5 mm are choices of this file, not of the paper, and the author shows the
+    maps.
+- id: fig1fg-smallest-at-focea
+  statement: When V1 pRF sizes are binned by azimuth and elevation, pRFs are smallest at
+    azimuth 0 deg (straight ahead) and elevation 20 deg, and grow with distance from that
+    point (the focea).
+  source: Results, Wide-field imaging reveals a region with small pRFs, paragraph 1; Figure 1f
+    and 1g
+  quote: pRFs were smallest at azimuths of 0° (i.e., directly in front of the mouse) and at an
+    elevation of 20° above the horizontal plane (Fig. 1f)
+  expected:
+  - quantity: azimuth of smallest binned pRF size
+    value: 0
+    tolerance: 10
+    unit: deg
+  - quantity: elevation of smallest binned pRF size
+    value: 20
+    tolerance: 10
+    unit: deg
+  criterion: V1 pixels of the 22 bilaterally imaged hemispheres (11 mice), thresholded at r
+    0.75, binned by azimuth and by elevation and pRF size averaged per bin, then averaged
+    across mice (Results paragraph 1; Fig. 1f legend). The bin width is not given for Fig. 1f;
+    the readings are 5 deg (the bin of Fig. 2c) and 10 deg. Tolerance of one 10 deg bin, as
+    the reported location is a bin and 10% of zero is undefined. Reproduced when, under one
+    reading, the azimuth bin of smallest mean size and the elevation bin of smallest mean
+    size are each within tolerance.
+- id: fig1hi-prf-size-linear-in-r-eccentricity
+  statement: pRF size in V1 is linearly related to r-eccentricity, the distance from the
+    focea; the linear model fits well (r2 above 0.9 in left and right V1) with an average slope
+    of 0.78 deg of pRF size per deg across 22 hemispheres.
+  source: Results, Wide-field imaging reveals a region with small pRFs, paragraph 1; Figure 1h
+    and 1i
+  quote: The surface was well-fit (r2 > 0.9 for left and right hemispheres of V1) by a linear
+    model (see Methods) in which the pRF size was proportional to the distance to the focea ...
+    with an average slope of 0.78
+  statistics:
+  - about: example hemisphere, slope against zero (Fig. 1h)
+    test: linear regression, H0 beta = 0, two-tailed
+    statistic: beta = 0.82
+    p: 0.001
+    p_relation: "<"
+    n: one hemisphere
+  expected:
+  - quantity: mean slope of pRF size on r-eccentricity over hemispheres
+    value: 0.78
+    tolerance: 0.078
+  - quantity: r2 of the linear model, left and right V1, at least
+    value: 0.9
+    tolerance: 0.09
+  criterion: Per V1 hemisphere (r 0.75 threshold), the model pRF FWHM = G * r-eccentricity + c
+    of Methods equation 6, G and c by Nelder-Mead minimisation (fminsearch) of squared errors
+    weighted by 1 / r-eccentricity (Methods). The Fig. 1h and 1i legends call the per-hemisphere
+    slope a linear regression (H0 beta = 0, two-tailed), so an unweighted least-squares
+    regression of pRF size on r-eccentricity is a second reading of the slope. The mean of G
+    over the 22 hemispheres must lie within tolerance. Where the r2 is computed is open, and the readings are (a) on the binned
+    azimuth by elevation surface of Fig. 1g, averaged across mice, for left and for right V1;
+    (b) per pixel in each hemisphere, then averaged (Supplementary Fig. 3b gives 81% on
+    average for the focea model, which suggests reading (a) for the 0.9). Reproduced when the
+    slope is within tolerance and, under one reading, r2 exceeds 0.81 in both hemispheres;
+    partially reproduced when only the slope holds.
+- id: fig1-minimum-fit-location
+  statement: The minimum pRF size fits lie at azimuth -1 deg and elevation 20 deg in the left
+    hemisphere and at azimuth -1 deg and elevation 17 deg in the right.
+  source: Results, Wide-field imaging reveals a region with small pRFs, paragraph 1
+  quote: Minimum pRF size fits were obtained at [azimuth = −1°, elevation = 20°] in the left
+    hemisphere and [azimuth = −1°, elevation = 17°] in the right hemisphere
+  expected:
+  - quantity: left hemisphere, azimuth of minimum
+    value: -1
+    tolerance: 5
+    unit: deg
+  - quantity: left hemisphere, elevation of minimum
+    value: 20
+    tolerance: 5
+    unit: deg
+  - quantity: right hemisphere, azimuth of minimum
+    value: -1
+    tolerance: 5
+    unit: deg
+  - quantity: right hemisphere, elevation of minimum
+    value: 17
+    tolerance: 5
+    unit: deg
+  criterion: The Methods do not say how the minimum was fitted; equation 6 fixes the centre at
+    [0, 20]. Readings are (a) the model of equation 6 with the centre azimuth and elevation as
+    two more free parameters, fitted with the same weighted Nelder-Mead minimisation to the
+    pooled V1 pixels of each side; (b) the same per hemisphere, then the mean per side; (c) the
+    minimum of the across-mouse binned surface of Fig. 1g after linear interpolation.
+    Tolerance of 5 deg, as 10% of -1 deg is below the 2 deg grid of pRF centres; this is a
+    choice of this file. Reproduced when all four values are within tolerance under one
+    reading.
+- id: figs3a-higher-areas-larger-same-centre
+  statement: In LM, RL and PM, pRFs are larger than in V1, but the relationship of pRF size to
+    azimuth and elevation is qualitatively similar and the smallest pRFs are still centred
+    near [0, 20] deg.
+  source: Results, Wide-field imaging reveals a region with small pRFs, paragraph 1;
+    Supplementary Fig. 3a
+  quote: pRF sizes were larger in LM, RL, and PM than in V1, but the smallest pRFs were still
+    centered on approximately [0°, 20°]
+  criterion: Bilateral mice, areas from field sign (Methods). Per area, the mean pRF size over
+    thresholded pixels pooled per hemisphere, and the binned azimuth and elevation profiles
+    with the bin readings of fig1fg-smallest-at-focea. No test is reported. Reproduced when the
+    mean pRF size of each of LM, RL and PM exceeds that of V1 in a majority of hemispheres
+    (one-sided paired Wilcoxon signed-rank over hemispheres, p < 0.05, a choice of this file)
+    and each area's smallest binned size lies within 10 deg of azimuth 0 and elevation 20.
+- id: fig1jk-cmf-vertical-meridian
+  statement: Cortical magnification is highest near the vertical meridian (azimuth 0 deg) and
+    raised in binocular regions (azimuth below 30 deg), but there is no increase in cortical
+    magnification at 20 deg elevation, where pRFs are smallest.
+  source: Results, Wide-field imaging reveals a region with small pRFs, paragraph 1; Figure 1j
+    and 1k
+  quote: the cortical magnification factor (CMF) was higher close to the vertical meridian
+    (azimuth = 0°) but we did not observe an increase in the cortical magnification at an
+    elevation of 20°, the locus of the smallest pRF size (Fig. 1j, k)
+  criterion: The Methods do not say how CMF (mm2 per deg2) is computed from the wide-field
+    maps. Readings are (a) the cortical area of a pixel divided by the visual-field area its
+    neighbourhood spans, from the determinant of the Jacobian of the azimuth and elevation
+    maps; (b) the area of cortex per 5 deg by 5 deg bin of visual space divided by 25. Per
+    hemisphere, CMF binned by azimuth and by elevation. Reproduced when, under one reading,
+    the mean CMF in bins with absolute azimuth below 30 deg exceeds that of bins above 30 deg
+    in a majority of the 22 hemispheres and the azimuth bin of greatest CMF lies within 15 deg
+    of 0, while the elevation bin of greatest CMF is not within 10 deg of 20 deg in the
+    across-mouse average. The thresholds besides 30 deg are choices of this file.
+- id: figs3b-binocularity-poor-predictor
+  statement: Distance from the focea explains pRF size better than binocularity; the focea
+    model explains on average 81% of the variance and a binocular-only model 37%, and adding
+    binocularity to r-eccentricity adds nothing (82%).
+  source: Supplementary Fig. 3b; Results, Wide-field imaging reveals a region with small pRFs,
+    paragraph 1
+  quote: The focea model explained, on average, 81% of the variance of pRF size and the
+    binocular model 37% (paired t-test, t21 = 14.7, p << 0.001). A full model containing both
+    r-eccentricity and binocularity did not explain more variance than the model based on
+    distance from the focea alone (mean explained variance = 82%, likelihood ratio test,
+    p>0.05)
+  statistics:
+  - about: focea model against binocular model, explained variance
+    test: paired t-test
+    statistic: t21 = 14.7
+    p: 0.001
+    p_relation: "<"
+    n: 22 hemispheres
+  - about: full model against focea model
+    test: likelihood ratio test
+    p: 0.05
+    p_relation: ">"
+    n: 22 hemispheres
+  expected:
+  - quantity: mean r2, focea model
+    value: 0.81
+    tolerance: 0.081
+  - quantity: mean r2, binocular model
+    value: 0.37
+    tolerance: 0.037
+  - quantity: mean r2, full model
+    value: 0.82
+    tolerance: 0.082
+  criterion: Per hemisphere, regressions of pRF size on r-eccentricity, on a 0/1 binocular
+    predictor, and on both. Binocular is azimuth within 15 deg of 0, the boundary the paper
+    uses for two-photon data (Results, Two-photon imaging, paragraph 1); the wide-field
+    figure uses no explicit boundary, and the Fig. 1k legend's 30 deg is named as a second
+    reading. Whether the regressions are on pixels or on the binned surface is open, the
+    readings being per pixel and per azimuth by elevation bin. Reproduced when, under one
+    reading, the three means are within tolerance, the paired t-test over 22 hemispheres has
+    p < 0.001 with the focea model higher, and the likelihood ratio test of full against focea
+    model is not significant at 0.05 (judged per hemisphere, in a majority, as the paper
+    does not say how it pooled them).
+- id: figs4-not-due-to-morphing
+  statement: The small pRFs at the focea are not an artefact of the spherical stimulus
+    correction; rotating the mouse 16.6 deg relative to the screen does not shift the
+    relationship between azimuth and pRF size, and slope and intercept do not differ.
+  source: Supplementary Fig. 4; Results, Wide-field imaging reveals a region with small pRFs,
+    paragraph 1
+  quote: The observed data did not show this relationship and the two data sets were
+    statistically indistinguishable (t-test on beta slope and intercept, p > 0.05)
+  statistics:
+  - test: t-test on beta slope and intercept
+    p: 0.05
+    p_relation: ">"
+  criterion: A claim of absence, judged on the paper's test, a t-test on the regression slope
+    (beta) and intercept between the rotated sessions and the standard sessions (Supplementary
+    Fig. 4b). The paper does not say which mice or sessions form the two sets, nor the
+    regressor; the legend describes the relationship between azimuth and pRF size, so the
+    readings are (a) pRF size on r-eccentricity per session (equation 6) and (b) pRF size on
+    pRF azimuth per session, each over V1 pixels thresholded at r 0.75. Whether the t-test is
+    paired or unpaired is not stated; it is taken as two-sample, with a paired variant where
+    the same mice were imaged in both. The author adopts the reading the paper best supports,
+    as an assumption, and shows the other. Reproduced when neither slope nor intercept differs
+    at p < 0.05; not reproduced when either does. The effect sizes are reported.
+- id: fig2c-ephys-weak-slope
+  statement: Multi-unit RF size in V1 rises only weakly with r-eccentricity, much more
+    shallowly than wide-field pRF size, though significantly (beta 0.038, r2 0.009, p < 0.001;
+    1794 sites in 89 penetrations in 28 mice).
+  source: Results, The size of the spiking receptive fields of cells varies weakly with
+    eccentricity, paragraph 1; Figure 2c
+  quote: 'The slope of the regression of RF size on r-eccentricity was considerably shallower
+    than in the wide-field data, though due to the large size of the dataset it was still
+    significantly greater than zero (linear regression: β = 0.038; r2 = 0.009, p < 0.001)'
+  statistics:
+  - test: linear regression, H0 beta = 0, two-tailed
+    statistic: beta = 0.038, r2 = 0.009
+    p: 0.001
+    p_relation: "<"
+    n: 1794 recording sites, 89 penetrations, 28 mice
+  expected:
+  - quantity: slope of RF size on r-eccentricity
+    value: 0.038
+    tolerance: 0.0038
+  - quantity: r2
+    value: 0.009
+    tolerance: 0.0009
+  criterion: Per site, MUA averaged 50 to 400 ms after onset per check, a 2D Gaussian fitted,
+    sites kept when r2 > 0.33 and BVI < 1 (Methods, Electrophysiology). Whether 1794 counts
+    sites before or after these exclusions is open; the layer counts of Fig. 2d sum to 1792
+    and the ANCOVA has 1786 error degrees of freedom, so the 1794 is read as the analysed
+    sites. Ordinary least squares of FWHM on r-eccentricity over sites. Reproduced when the
+    slope is positive with p < 0.001 and within tolerance; partially reproduced when the slope
+    is positive and significant but outside tolerance and below 0.2, still far shallower than
+    the wide-field slope.
+- id: fig2c-rf-size-below-30
+  statement: Despite the slight increase with eccentricity, the average multi-unit RF size at
+    the larger eccentricities stays below 30 deg, so it cannot account for the wide-field
+    increase.
+  source: Results, The size of the spiking receptive fields of cells varies weakly with
+    eccentricity, paragraph 1; Figure 2c
+  quote: the average RF size at the larger eccentricities remained below 30°
+  depends_on:
+  - fig2c-ephys-weak-slope
+  criterion: Sites as in fig2c-ephys-weak-slope, binned by r-eccentricity in 5 deg bins (the
+    bin size of the Fig. 2c legend). "Larger eccentricities" is not defined; the readings are
+    (a) every bin above 30 deg r-eccentricity holding at least 10 sites and (b) the largest
+    three such bins; the 30 deg and the 10 sites are choices of this file. Reproduced when, under one reading, every bin mean is below 30 deg.
+- id: fig2d-layers-similar-slopes
+  statement: The slope of RF size on r-eccentricity is significant within each laminar
+    compartment (superficial, layer 4, deep) and does not differ significantly among them.
+  source: Figure 2d; Results, The size of the spiking receptive fields of cells varies weakly
+    with eccentricity, paragraph 1
+  quote: The slope of the relationship between r-eccentricity and RF size was significant in
+    the individual layers. The slope did not differ significantly across laminar compartments
+    (ANCOVA, F2,1786 = 3, p = 0.05)
+  statistics:
+  - about: layer by eccentricity interaction
+    test: ANCOVA
+    statistic: F(2, 1786) = 3
+    p: 0.05
+  criterion: Sites with BVI < 1 and their layer assignment (from the current source density,
+    Methods). The sample the paper's test was run on is fixed by the paper itself, the per-layer
+    n of Fig. 2d (1003, 337, 452, 1792 sites) and the ANCOVA's 1786 error degrees of freedom
+    (1792 sites less six parameters). The selection that gives this sample is used, which is
+    r2 > 0.3 in the deposited Fig. 2 code (Code/FoceaPaper_Figure2_Createfigure.m, laminar
+    section, as the attempt reports it); the Methods' r2 > 0.33 (Methods, Electrophysiology),
+    used for fig2c-ephys-weak-slope, is shown as a variant. The figure prints per-layer n of 1003, 337 and 452, slopes of
+    0.032, 0.094 and 0.057 and p of 0.02, below 0.001 and below 0.001, but which layer each
+    belongs to cannot be read from the text layer; the author reads them off the figure. The
+    slope part is reproduced when each layer's slope is positive with p < 0.05. The absence of
+    a difference is judged on the paper's ANCOVA (RF size on r-eccentricity, layer and their
+    interaction); as the paper's p of 0.05 sits on the threshold, the interaction is taken as
+    not different when p >= 0.05 and the F and p are reported either way. Reproduced when both
+    parts hold.
+- id: figs5a-2p-cell-rf-size-flat
+  statement: In the V1 two-photon data there is no obvious relationship between the RF size of
+    individual cells and their RF azimuth, elevation or r-eccentricity.
+  source: Results, Two-photon imaging reveals lower scatter of RFs in the focea, paragraph 1;
+    Supplementary Fig. 5a
+  quote: There was no obvious relationship between the azimuth, elevation, or r-eccentricity of
+    the individual cells’ RF and the RF size (Supplementary Fig. 5)
+  criterion: Cells of the three V1 mice with r2 > 0.33, BVI < 1 and a positive visual response
+    (Methods, Two-photon imaging). The paper reports no test. Per mouse, regressions of RF
+    FWHM on azimuth, elevation and r-eccentricity. Reproduced when, for each of the three
+    predictors, the slope is not significant (p < 0.05) in the same direction in all three
+    mice ("no consistent relationship", Supplementary Fig. 5a), and the absolute
+    r-eccentricity slope is below 0.2 in each mouse. The 0.2 is a choice of this file, set
+    against the single-cell slopes Fig. 4h shows as squares; the paper gives no bound.
+- id: fig4c-cmf-azimuth-elevation
+  statement: In V1 two-photon data, magnification along azimuth varies by a factor of two,
+    from about 0.01 mm/deg in the periphery to 0.02 to 0.03 mm/deg in the binocular zone,
+    while along elevation it is roughly constant at about 0.04 mm/deg.
+  source: Results, Two-photon imaging reveals lower scatter of RFs in the focea, paragraph 1;
+    Figure 4c
+  quote: Magnification in the azimuth direction varied by a factor of two from approximately
+    0.01 mm/deg in the periphery to 0.02–0.03 mm/deg in the binocular zone (Fig. 4c),
+    confirming the findings from the wide-field data (Fig. 1k). In the elevation direction, CMF
+    was relatively constant with a value of ~0.04 mm/deg
+  expected:
+  - quantity: azimuth CMF in the periphery
+    value: 0.01
+    tolerance: 0.001
+    unit: mm/deg
+  - quantity: azimuth CMF in the binocular zone, lower bound of range
+    value: 0.02
+    tolerance: 0.002
+    unit: mm/deg
+  - quantity: azimuth CMF in the binocular zone, upper bound of range
+    value: 0.03
+    tolerance: 0.003
+    unit: mm/deg
+  - quantity: elevation CMF
+    value: 0.04
+    tolerance: 0.004
+    unit: mm/deg
+  criterion: Methods, Measurement of cortical magnification factor and RF scatter. Cortical
+    axes rotated so azimuth runs along x and elevation along y; the foceal representation
+    found with 100 um windows as the point whose mean RF lies closest to [0, 20]; cell-body
+    position against RF azimuth (elevation) fitted by robust least-absolute-residual
+    nonlinear regression with equation 13, which the text layer garbles as x = e^(log(va)/b);
+    the author checks its form in the PDF, the reading here being x = exp(log(a v) / b). CMF
+    is the difference of the fitted function at 5 deg steps (-60 to 20 deg azimuth, -30 to 30
+    deg elevation) divided by 5. The rotation method is not stated (readings are the
+    principal axis of the azimuth gradient, or of the elevation gradient). Mean across the
+    three mice. The paper does not bound "periphery" or "binocular zone" for Fig. 4c; the
+    binocular zone is read as within 15 deg of 0 (the boundary of the Results, Two-photon
+    imaging, paragraph 1), and the periphery as beyond 15 deg or beyond 30 deg (Fig. 1k
+    legend), both readings. "Over most evaluation points" means more than half, a choice of
+    this file. Reproduced when, under one reading, the mean azimuth CMF in the periphery is
+    within 0.009 to 0.011, the CMF within 15 deg of 0 lies within 0.018 to 0.033, and the
+    elevation CMF lies within 0.036 to 0.044 over most evaluation points; partially reproduced when the azimuth CMF is at
+    least 1.5 times higher in the binocular zone than in the periphery but the values fall
+    outside these bounds.
+- id: fig4e-scatter-increases-with-eccentricity
+  statement: Scatter of V1 single-cell RF positions around the magnification fit increases
+    with r-eccentricity, significantly in each of the three mice, so visual space is better
+    organized at the focea.
+  source: Results, Two-photon imaging reveals lower scatter of RFs in the focea, paragraph 1;
+    Figure 4d and 4e
+  quote: 'In all three mice, there was a significant linear relationship between RF scatter and
+    eccentricity (Bootstrap test, see Methods, all mice: p < 0.01, Fig. 4e)'
+  statistics:
+  - test: bootstrap test, one-tailed
+    p: 0.01
+    p_relation: "<"
+    n: three mice, each tested separately
+  depends_on:
+  - fig4c-cmf-azimuth-elevation
+  criterion: Per mouse, residuals (mm) of cell-body cortical distance from the foceal
+    representation against the equation 13 fit on RF r-eccentricity; the interquartile range
+    of the residuals per bin; a linear regression of IQR on bin centre; significance as the
+    proportion of null slopes, from scrambling the order of the residuals, at least as large
+    as the observed slope (Methods). The binning is stated two ways, and both are readings
+    (a) ten non-overlapping bins of 10% of cells each, centred on their mean r-eccentricity
+    (Methods); (b) 10 deg sliding windows between 0 and 50 deg (Results; Fig. 4d legend), the
+    step of the slide not given (1 deg here). The number of null draws is not given; 10000 is
+    a standard choice. Reproduced when the slope is positive with p < 0.01 in all three mice
+    under one reading; partially reproduced when that holds in two.
+- id: binocular-scatter-no-difference
+  statement: RF scatter does not differ between the monocular (azimuth beyond 15 deg) and
+    binocular (within 15 deg) regions of V1.
+  source: Results, Two-photon imaging reveals lower scatter of RFs in the focea, paragraph 1
+  quote: However, the distribution of the residuals was very similar in both regions (bootstrap
+    test, all three mice p > 0.05, see Methods)
+  statistics:
+  - test: bootstrap test on the difference in residual standard deviation
+    p: 0.05
+    p_relation: ">"
+    n: three mice, each tested separately
+  depends_on:
+  - fig4c-cmf-azimuth-elevation
+  criterion: A claim of absence, judged on the paper's test (Methods). Per mouse, cells split
+    at |azimuth| 15 deg; the standard deviation of the residuals from the equation 13 fit in
+    the monocular group minus that in the binocular group; p as the proportion of differences
+    from scrambling the residual order that exceed the observed one, one-sided. Which fit's
+    residuals is not stated; the readings are the azimuth fit and the eccentricity fit, and
+    the author takes the azimuth fit, as the split is on azimuth, with the other as variant.
+    Reproduced when p > 0.05 in all three mice; not reproduced when p < 0.05 in any. The
+    differences are reported.
+- id: fig4h-scatter-analysis-slope
+  statement: pRFs built from single-cell RFs within cortical windows grow linearly with
+    r-eccentricity, the slope steepening with window size, significant in all three mice at
+    400 um radius, reaching about 0.25, below the wide-field 0.78.
+  source: Results, Two-photon imaging reveals lower scatter of RFs in the focea, paragraphs 1
+    and 2; Figure 4f to 4h
+  quote: The slope of the relationship became steeper with larger analysis windows (p < 0.05
+    for all three mice at window sizes of 400 μm radius; Fig. 4h) ... the slope of the
+    regression reached a value of ~0.25 for a window radius of 400 μm
+  statistics:
+  - test: t-test on the regression slope, two-tailed
+    p: 0.05
+    p_relation: "<"
+    n: three mice, 400 um windows, each tested separately
+  expected:
+  - quantity: slope of pRF size on r-eccentricity, 400 um windows
+    value: 0.25
+    tolerance: 0.025
+  depends_on:
+  - figs5a-2p-cell-rf-size-flat
+  criterion: Methods, Two-photon pRF analysis. Reliable cells only; windows of radius 50, 100,
+    200 and 400 um centred on each cell ROI; a circle of diameter equal to each cell's FWHM
+    placed at its RF centre, the convex hull of the circles, pRF diameter = 2 sqrt(area / pi);
+    pRF size regressed on r-eccentricity with the number of cells and its square root as
+    co-regressors. Open, with readings named here, are (a) the r-eccentricity of a window's pRF
+    as the centroid of the convex hull, (b) the mean RF centre of its cells, (c) the RF centre
+    of the cell it is centred on; and the minimum number of cells per window, read as at
+    least 3 (the fewest that bound a hull with area) or at least 2. Whether 0.25 is the mean
+    over mice or the example mouse (the text cites Fig. 4d; the Fig. 4g example prints beta
+    0.21) is open, and the mean over the three mice is taken. Reproduced when, under one
+    reading, the slope at 400 um is positive with p < 0.05 in all three mice, the mean slope is
+    within tolerance, and the mean slope increases from 50 to 400 um; partially reproduced
+    when the significance and the steepening hold but the mean is out of tolerance.
+- id: fig4i-cell-number-not-related
+  statement: The number of cells in an analysis window is not related to r-eccentricity, so
+    cell number does not drive the pRF size relationship.
+  source: Results, Two-photon imaging reveals lower scatter of RFs in the focea, paragraph 1;
+    Figure 4i
+  quote: Furthermore, there was no significant relationship between cell number and
+    eccentricity (p > 0.05, linear regression) (Fig. 4i)
+  statistics:
+  - test: linear regression, two-tailed
+    p: 0.05
+    p_relation: ">"
+  depends_on:
+  - fig4h-scatter-analysis-slope
+  criterion: A claim of absence, judged on the paper's test, a linear regression of cells per
+    window on the window's r-eccentricity, per mouse, with the r-eccentricity reading adopted
+    in fig4h-scatter-analysis-slope. The window size of Fig. 4i is not stated; the readings are
+    400 um (the size of the Fig. 4f example, which fits the axis of up to 150 cells) and each
+    of 50 to 400 um, as the co-regressors are used at every size. Reproduced when p > 0.05 in
+    each mouse; not reproduced when p < 0.05 in any. The slopes are reported.
+- id: fig5c-raw-image-slope-approaches-widefield
+  statement: pRFs built from RFs of raw image pixels (cell bodies plus neuropil) grow with
+    r-eccentricity more steeply than those from cell bodies, approaching the wide-field slope
+    at 400 um windows.
+  source: Results, Two-photon imaging reveals lower scatter of RFs in the focea, paragraph 3;
+    Figure 5b and 5c
+  quote: The slope of the relationship was larger than that for the cell body data and
+    approached the slope values for the wide-field data at 400 μm window sizes (Fig. 5c)
+  depends_on:
+  - fig4h-scatter-analysis-slope
+  criterion: Methods, Two-photon pRF analysis. Raw images smoothed with a 77 by 77 pixel
+    sliding mean, downsampled eightfold, RFs fitted per pixel with the same reliability
+    criteria, maps stitched with linear interpolation; windows of 50 to 400 um kept when at
+    least 75% of pixels hold data; pRF as the convex hull as for cells; the fraction of pixels
+    with data as co-regressor. Window placement on the map (every pixel, or a grid) is not
+    stated, and both are readings. The Fig. 5e summary is the mean over three mice at 400 um.
+    "Approached" is not given a bound; it is read here as within 0.39 to 1.17 (half to one and
+    a half times the wide-field 0.78), a choice of this file. Reproduced when, under one
+    reading, the raw-image slope at 400 um exceeds the cell-body slope in each mouse and its
+    mean lies in that band.
+- id: fig5d-raw-intercept-matches-widefield
+  statement: The intercept of the raw-image regression, the expected pRF size at the focea,
+    approaches the minimum wide-field pRF sizes (about 40 to 50 deg) only at 200 to 400 um
+    window radius, and at 400 um pRF sizes are similar to the wide-field ones.
+  source: Figure 5d legend; Results, Two-photon imaging reveals lower scatter of RFs in the
+    focea, paragraph 3
+  quote: This approached the minimum values observed in the wide-field data (approximately
+    40–50°) only at window sizes of 200–400 μm radius
+  expected:
+  - quantity: raw-image intercept at 400 um, range
+    value: 45.5
+    tolerance: 9.5
+    unit: deg
+  depends_on:
+  - fig5c-raw-image-slope-approaches-widefield
+  criterion: The intercept of the regression of fig5c-raw-image-slope-approaches-widefield per
+    window size, mean over mice. The 40 to 50 deg range widened by 10% of each bound gives 36
+    to 55 deg. The Results place the match at 400 um ("at this window size"). Reproduced when
+    the mean intercept lies in 36 to 55 deg at 400 um and below 36 deg at 50 and 100 um; the
+    200 um value is reported.
+- id: figs6-neuropil-scatter-steeper
+  statement: Neuropil RF maps are less scattered than single-cell maps, but their scatter
+    rises more steeply with r-eccentricity, which accounts for the steeper raw-image pRF slope.
+  source: Supplementary Fig. 6; Results, Two-photon imaging reveals lower scatter of RFs in the
+    focea, paragraph 3
+  quote: while the neuropil maps were generally less scattered than the single-cell ... maps, the
+    relationship between scatter and r-eccentricity was steeper than for single cells
+    (Supplementary Fig. 6)
+  depends_on:
+  - fig5c-raw-image-slope-approaches-widefield
+  criterion: Supplementary Fig. 6a. Windows of 400 um radius on the single-cell and the
+    neuropil (raw image) data; per window the mean Euclidean distance of each cell's or
+    pixel's RF centre from the aggregate RF centre; regressed on the aggregate's
+    r-eccentricity per mouse. The aggregate centre is not defined; readings are the mean of
+    the RF centres and the centroid of the convex hull. Reproduced when, under one reading,
+    the neuropil slope exceeds the cell slope in all three mice and the mean neuropil scatter
+    is below the mean cell scatter in each mouse. The paper's response to reviewers says the
+    neuropil slopes were more than double; that ratio is reported but not required, as it is
+    not in the article.
+- id: fig6c-higher-area-rf-size
+  statement: In higher visual areas LM and AL, single-cell RF size increases with
+    r-eccentricity (LM beta 0.18, p < 0.001; AL beta 0.24, p < 0.01), while RF size in RL, AM
+    and PM shows no significant relationship.
+  source: Results, Functional significance of the focea, paragraph 1; Figure 6b and 6c
+  quote: 'The size of the RFs in areas LM (Fig. 6b) and AL increased with r-eccentricity with
+    slope values similar to that obtained using the scatter analysis on cell bodies in V1
+    (Fig. 4g, h) (LM: β = 0.18, p < 0.001. AL: β = 0.24, p < 0.01). RF sizes in areas RL, AM,
+    and PM, however, did not exhibit a significant relationship with eccentricity (all p >
+    0.05)'
+  statistics:
+  - about: LM slope
+    test: linear regression, H0 beta = 0, two-tailed
+    statistic: beta = 0.18
+    p: 0.001
+    p_relation: "<"
+    n: 959 LM cells
+  - about: AL slope
+    test: linear regression, H0 beta = 0, two-tailed
+    statistic: beta = 0.24
+    p: 0.01
+    p_relation: "<"
+  - about: RL, AM and PM slopes
+    test: linear regression, H0 beta = 0, two-tailed
+    p: 0.05
+    p_relation: ">"
+    n: 505 RL cells; AM and PM not given
+  expected:
+  - quantity: LM slope of RF size on r-eccentricity
+    value: 0.18
+    tolerance: 0.018
+  - quantity: AL slope of RF size on r-eccentricity
+    value: 0.24
+    tolerance: 0.024
+  criterion: Cells meeting the reliability criteria (Methods, Two-photon imaging) in each
+    higher area of the five mice, area assignment from the wide-field field-sign maps
+    (Methods). Per area, ordinary least squares of RF FWHM on r-eccentricity over cells pooled
+    across mice (LM n = 959 suggests pooling); a model with mouse as a covariate is a second
+    reading. Reproduced when LM and AL slopes are within tolerance with p below 0.001 and 0.01
+    respectively, and RL, AM and PM slopes each have p > 0.05 (the absence part on the paper's
+    test as written); partially reproduced when LM and AL are significantly positive but
+    outside tolerance, or when one of RL, AM, PM is significant.
+- id: fig7-acuity-higher-at-focea
+  statement: Spatial frequency thresholds range from 0.4 to 0.65 cycles/deg, differ across
+    location in all four mice, and are higher at the focea (mean 0.56) than at the
+    inferior-central location (mean 0.47), significantly in each mouse.
+  source: Results, Functional significance of the focea, paragraph 2; Figure 7b and 7c;
+    Supplementary Fig. 7
+  quote: The acuity was higher at the focea (mean threshold = 0.56 cycs/deg) than at the
+    inferior-central position (mean threshold = 0.47 cycs/deg)
+  statistics:
+  - about: threshold differs across location
+    test: likelihood ratio test
+    p: 0.01
+    p_relation: "<"
+    n: four mice, each tested separately
+  - about: focea against inferior location
+    test: likelihood ratio test, two-tailed
+    p: 0.01
+    p_relation: "<"
+    n: four mice, each tested separately
+  expected:
+  - quantity: mean threshold at the focea
+    value: 0.56
+    tolerance: 0.056
+    unit: cycles/deg
+  - quantity: mean threshold at the inferior-central location
+    value: 0.47
+    tolerance: 0.047
+    unit: cycles/deg
+  - quantity: range of thresholds, low bound
+    value: 0.4
+    tolerance: 0.04
+    unit: cycles/deg
+  - quantity: range of thresholds, high bound
+    value: 0.65
+    tolerance: 0.065
+    unit: cycles/deg
+  criterion: Methods, Visual detection experiment. Per mouse, a logistic function of hit rate
+    on spatial frequency fitted by maximum likelihood (Palamedes), guess rate fixed at the
+    false-alarm rate, lapse rate shared across positions, threshold as the inflexion point.
+    The test compares a full model (thresholds free per position, common slope) with a
+    restricted one (common threshold), LR = -2 (logL restricted - logL full) against chi-square
+    with 1 degree of freedom, as the Methods state; for the across-location test the readings
+    are 1 df as written and df equal to the number of positions minus 1. The four lateral
+    positions are pooled (Fig. 7 legend); readings for pooling are pooling their trials into
+    one condition or averaging four fitted thresholds. Which sessions are pooled and whether
+    the false-alarm rate is per session or per mouse are not stated (per mouse here). Fig. 7a
+    prints 0.56, 0.46 and 0.43 for focea, lateral and inferior, read as the example mouse.
+    Reproduced when the means are within tolerance, every threshold lies within 0.36 to 0.715,
+    and both tests give p < 0.01 in all four mice; partially reproduced when the focea is
+    higher than inferior in all four mice but a value or a test falls short.
+- id: fig7c-focea-above-lateral
+  statement: Acuity at the focea is also higher than at the lateral locations in three
+    of the four mice, a result the authors treat with caution.
+  source: Results, Functional significance of the focea, paragraph 2; Figure 7c
+  quote: Foceal acuity was also higher than at the lateral locations in three out of four mice
+    (Fig. 7c)
+  depends_on:
+  - fig7-acuity-higher-at-focea
+  expected:
+  - quantity: mice with focea threshold above lateral threshold
+    value: 3
+    tolerance: 0
+  criterion: Thresholds as in fig7-acuity-higher-at-focea, with its readings for pooling the
+    lateral positions. Reproduced when the focea threshold exceeds the lateral one in exactly
+    three of four mice under one reading.
+- id: fig8b-focea-in-binocular-zone
+  statement: In freely moving mice the foceal projection stays near azimuth 0 and falls in the
+    binocular zone 99.5% of the time.
+  source: Results, Eye movements in freely moving mice hold the focea in front of the animal,
+    paragraph 2; Figure 8b
+  quote: The azimuth position of the foceal projection was largely confined to azimuths close
+    to zero and the foceal projection fell in the binocular zone of freely moving mice 99.5%
+    of the time (Fig. 8b)
+  expected:
+  - quantity: fraction of time the foceal projection is in the binocular zone
+    value: 99.5
+    tolerance: 0.5
+    unit: percent
+  criterion: Methods, Eye and head tracking. Per eye, the focea in eye coordinates from the
+    average head-fixed eye position and the eye geometry model (eye axes at 60 deg azimuth and
+    30 deg elevation), combined with tracked eye position, IMU pitch and roll, and torsion
+    0.325 times pitch. Binocular zone as the overlap of the two eyes' 180 deg visual fields
+    (Fig. 8b legend). Which frames form the denominator is open, and the readings are (a) the
+    example mouse in the open field (Fig. 8b); (b) all mice and freely moving conditions
+    pooled; (c) the mean over mice. Tolerance 0.5 percentage points, as 10% of 99.5 would
+    allow values above 100 and lose meaning; this is a choice of this file. Reproduced when,
+    under one reading, the fraction is at least 99.0%.
+- id: fig8d-focea-elevation-stabilized
+  statement: Compensatory eye movements with torsion hold the foceal projection at about 10 to
+    20 deg elevation in all freely moving contexts (16.3, 15.9 and 17.0 deg in open field,
+    social interaction and object tracking); with the eyes fixed in the head it would lie
+    near 0 deg (0.8, 0.8, 0.3 deg), a significant difference in each context.
+  source: Results, Eye movements in freely moving mice hold the focea in front of the animal,
+    paragraphs 2 and 3; Figure 8c and 8d; Methods, Eye and head tracking in freely moving mice
+  quote: The ... fixed foceal projection had a different position than the unfixed projection in
+    all three behavior types (paired t-test, all p < 0.001)
+  statistics:
+  - test: paired t-test
+    p: 0.001
+    p_relation: "<"
+    n: four mice, three behaviour types tested separately
+  expected:
+  - quantity: focea elevation, open field
+    value: 16.3
+    tolerance: 2.6
+    unit: deg
+  - quantity: focea elevation, social interaction
+    value: 15.9
+    tolerance: 2.4
+    unit: deg
+  - quantity: focea elevation, object tracking
+    value: 17.0
+    tolerance: 3.2
+    unit: deg
+  - quantity: fixed-in-head elevation, open field
+    value: 0.8
+    tolerance: 0.8
+    unit: deg
+  - quantity: fixed-in-head elevation, social interaction
+    value: 0.8
+    tolerance: 0.8
+    unit: deg
+  - quantity: fixed-in-head elevation, object tracking
+    value: 0.3
+    tolerance: 1.3
+    unit: deg
+  criterion: Tolerances are the SEM the Methods give (Fig. 8d legend, mean and SEM across eyes
+    and mice). Focea directions as in fig8b-focea-in-binocular-zone, binned on a 1 deg
+    spherical grid (sphere 10 cm, vector 15 cm from the eye centre), elevation as the
+    circular mean of the marginal over azimuth (CircStat), after stratified sampling of pitch
+    and roll in 5 deg bins to equal frequencies across conditions (Methods). The random subset
+    of the stratification is a seed, a standard choice that should not change the outcome.
+    The control assumes the eyes fixed at their head-fixed average. What the paired t-test
+    pairs is open; readings are (a) eyes of all mice (8), (b) mice with eyes averaged (4),
+    (c) recordings. Reproduced when all six means are within tolerance and the paired test
+    gives p < 0.001 in each context under one reading; partially reproduced when the focea
+    means lie within 10 to 20 deg and the control means below 5 deg but a test or tolerance
+    fails.
+- id: fig8d-focea-elevation-less-variable
+  statement: Without compensatory eye movements, the elevation of the foceal projection would
+    vary considerably more, significantly in each behaviour type.
+  source: Results, Eye movements in freely moving mice hold the focea in front of the animal,
+    paragraph 3; Figure 8d bottom
+  quote: its variation was considerably larger than if the compensatory eye movements were
+    taken into account (Fig. 8d) (paired t-test, p < 0.001 for all three behavior types)
+  statistics:
+  - test: paired t-test
+    p: 0.001
+    p_relation: "<"
+    n: four mice, three behaviour types tested separately
+  depends_on:
+  - fig8d-focea-elevation-stabilized
+  criterion: Circular standard deviation of the elevation marginal (CircStat), focea against
+    fixed-in-head control, per context, with the pairing readings of
+    fig8d-focea-elevation-stabilized. Reproduced when the control SD exceeds the focea SD in
+    each context with paired p < 0.001 under one reading.
+- id: figs8-torsion-gain
+  statement: Eye torsion in head-fixed, passively tilted mice is roughly linear in head pitch,
+    with a gain of about 0.325 (correlations -0.48 and -0.53 in two mice), and changing the
+    gain by 33% changes the focea elevation by about 10%.
+  source: Methods, Eye and head tracking in freely moving mice, paragraphs 2 and 4;
+    Supplementary Fig. 8a and 8d
+  quote: we found that torsion in mice was approximately linearly related to head pitch with a
+    value of around 0.325 (Supplementary Fig. 8a) ... a change in torsion gain of 33% resulted
+    in a 10% change in focea elevation (Supplemental Fig. 8d)
+  expected:
+  - quantity: torsion gain, magnitude
+    value: 0.325
+    tolerance: 0.0325
+  - quantity: Pearson r, mouse 1
+    value: -0.48
+    tolerance: 0.048
+  - quantity: Pearson r, mouse 2
+    value: -0.53
+    tolerance: 0.053
+  - quantity: change in focea elevation for a 33% change in gain
+    value: 10
+    tolerance: 1
+    unit: percent
+  criterion: Torsion against head pitch from the two passively tilted mice (right eye), a
+    linear fit per mouse; 0.325 is the mean of the two mice's gains, which the response to
+    reviewers gives as 0.30 and 0.35 ("All analyses in the revised manuscript were updated to
+    use the average torsion gain value (0.325)"); the per-mouse gains are reported against
+    those values but not required. The 10% from rerunning fig8d-focea-elevation-stabilized
+    with gains 0.217 and 0.433; how the paper summarises the change over contexts and the two
+    gains is not stated, and the readings are the mean relative change over contexts and
+    gains, and the change per context. Reproduced when the mean gain and both r values are
+    within tolerance and the elevation change is within tolerance under one reading.
+- id: fig8e-foe-near-focea
+  statement: During forward locomotion the focus of expansion of optic flow lies close to the
+    foceal projection of both eyes, and flow magnitude increases with r-eccentricity in all
+    four mice.
+  source: Results, Eye movements in freely moving mice hold the focea in front of the animal,
+    paragraph 4; Figure 8e; Supplementary Fig. 8e
+  quote: The FOE was close to the foceal projection of both eyes (Fig. 8e) and the magnitude of
+    optic flow increased with r-eccentricity in all four mice (p < 0.001, Wald test)
+  statistics:
+  - about: flow magnitude against r-eccentricity
+    test: Wald test
+    p: 0.001
+    p_relation: "<"
+    n: four mice, each tested separately
+  criterion: Methods, optical flow. Object-tracking task; frames with body speed > 10 cm/s and
+    absolute head minus body velocity < 1 cm/s; a 10 deg grid around each eye's mean focea
+    (plus or minus 50 deg azimuth, 40 deg elevation) projected into the chamber model; flow as
+    the change in azimuth and elevation of each grid ray's wall intersection between frames,
+    circular mean per grid point per mouse. The FOE is not defined operationally; it is read
+    here as the grid point of least mean flow magnitude, and "close" as within 20 deg (two grid
+    steps) of the focea, a choice of this file. The regression behind the Wald test is not
+    stated; readings are (a) mean flow magnitude per grid point on the point's r-eccentricity,
+    per mouse; (b) per frame and grid point flow magnitude on r-eccentricity, per mouse.
+    Reproduced when, under one reading, the slope is positive with p < 0.001 in all four mice
+    and the FOE lies within 20 deg of the focea for both eyes in the across-mouse field.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1hi-prf-size-linear-in-r-eccentricity, criterion. Added an unweighted least-squares slope as a second reading, as the Fig. 1h and 1i legends call the per-hemisphere slope a linear regression while the Methods use weighted fminsearch.
+  - figs4-not-due-to-morphing, criterion. It asserted that the rotated and standard sessions come from the same mice and that the regressor is r-eccentricity; the paper says neither, and the Supplementary Fig. 4 legend speaks of the relationship between azimuth and pRF size. Both regressors are now named as readings, and the sets as not stated.
+  - fig2c-rf-size-below-30, criterion. The 30 deg and the 10-site minimum are now marked as choices of this file.
+  - figs5a-2p-cell-rf-size-flat, criterion. The statement covers azimuth, elevation and r-eccentricity but only r-eccentricity was judged; all three are now judged. Removed the assertion that the paper calls 0.2 small, which it does not; the 0.2 stays as a choice of this file.
+  - fig4c-cmf-azimuth-elevation, criterion. "Periphery beyond 30 deg" was a boundary the paper does not give for Fig. 4c; beyond 15 deg (the paper's monocular boundary) and beyond 30 deg (Fig. 1k) are now readings, and "most evaluation points" is defined as a choice.
+  - fig4i-cell-number-not-related, criterion. It said Fig. 4i shows 400 um windows; the legend does not say. 400 um and each window size are now readings.
+  - fig5c-raw-image-slope-approaches-widefield, statistics removed. The text never reports which raw-image slopes are significant (the Fig. 5c legend only says asterisks mark significant values, and the text layer holds none), and the finding is a comparison of slopes for which no test is reported.
+  - fig5d-raw-intercept-matches-widefield. Expected value 45 with tolerance 9.5 gave 35.5 to 54.5, not the 36 to 55 the criterion states (40 to 50 widened by 10% of each bound); value set to 45.5. The criterion required the match at 200 or 400 um; the Results place it at 400 um ("at this window size"), so 400 um is now required and 200 um reported.
+  - figs8-torsion-gain, criterion. Whether 0.325 is a mean or a pooled slope was left open; the response to reviewers in the supplied text settles it as the mean of the two mice's gains (0.30 and 0.35). The aggregation of the 10% change over contexts and gains is now named as open, with readings.
+  - Open, fig1b-prf-model-fit. The legend prints p <= 0.001; the schema allows only "<", which is recorded.
+  - Open, header and fig4c-cmf-azimuth-elevation. The forms of equations 7 and 13 are garbled in the text layer and the PDF could not be rendered in this run either; the author is to check them in the PDF.
+  - Open, fig1d-small-prf-region. The legend says the region was seen in all imaged mice; the criterion's 90% of hemispheres, lowest decile and 0.5 mm are choices of this file, not of the paper.
+  - Open, fig2d-layers-similar-slopes. Which layer has which n, slope and p in Fig. 2d cannot be read from the text layer.

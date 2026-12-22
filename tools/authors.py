@@ -6,7 +6,9 @@ OpenAlex, for the paper pages' author lists and the author pages (tools/build_si
 
 The papers are those listed for datasets (papers/datasets/). OpenAlex links authors to their ORCID iDs far more
 often than Crossref does (84% of authors against 21%, on a sample of 25 papers on 2026-11-11); an author OpenAlex
-gives no ORCID for is listed by name and has no author page. The site reads the file; it does not query OpenAlex.
+gives no ORCID for is listed by name and has no author page. The site build reads the file; it does not query
+OpenAlex. The site's workflows (site.yml, preview.yml) run this script before each build, so a paper listed since the
+file was last committed gets its authors. Commit the file from time to time, so the build has few papers to look up.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import use_protocol  # noqa: E402,F401  (the protocol's tools, laid or installed)
 import paper_records  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -1,37 +1,91 @@
-# garud-2026 · author-revise-1 · run 45600575471
+# garud-2026 · author-revise-1 · run 49109727464
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/garud-2026/verifier-1-report.md; ls entries/garud-2026 entries/garud-2026/*; ls questions paper
+date -u; cat docs/protocol.md | head -c 200000 | wc -c; ls entries/garud-2026 transcripts/garud-2026 paper questions 2>&1 | head -50
 ```
 
 ```
-Wed Nov 25 11:08:56 UTC 2026
-**A. Outcomes** (18 claims in the claims file)
+Sun Dec 13 12:44:12 UTC 2026
+50016
+entries/garud-2026:
+README.md
+entry.yaml
+floeder.py
+reproduce_garud_2026.ipynb
+requirements.in
+requirements.lock.txt
 
-| Claim | Outcome | Reason |
-|---|---|---|
-| floeder-subjects-sessions | reproduced | Cell 14: 18 mice, 16 to 24 sessions each, both classes in every mouse. Class medians are 16.6 and 53.7 s. Sessions run in blocks (L…S…L), not day-by-day alternation (cell 5); the criterion does not test the order. |
-| fig4a-lick-short-above-long | reproduced | Cell 16, two-tailed paired t-test: short 2.39 Hz against long 1.60 Hz, t(17)=4.15, p=6.7e-4 (reading a) and 6.8e-4 (reading b). Short is higher in 16 of 18 mice. |
-| fig4b-long-iti-dip-below-baseline | partially_reproduced | Cell 18: the long-ITI measure is below 0 under all 8 readings (t −11.6 to −13.7, p<1e-9). The short-ITI last kept bin is below zero (−0.0067 ± 0.0011 SEM, above 0 in 1 of 18 mice), so the short-ITI part fails. |
-| fig4d-dip-deepens-with-training | partially_reproduced | Cell 21: no reading meets the full criterion. fit/reward/trials with all-session numbering gives slope<0, p=0.0043, r_within −0.283 (in tolerance); the two readings with p<0.001 have r_within ≈ −0.35 (out of tolerance). |
-| fig4c-lick-rate-rises-with-training | reproduced | Cell 24, long-only sessions with all-session numbering: slope 0.103, p=1.2e-5, r_pooled 0.648 (tolerance 0.585 to 0.715). |
-| krausz-included-observations | reproduced | Cell 26: exactly 264,042 rows across 10 rats. |
-| fig2a-ramp-toward-goal | reproduced | Cell 28: mean per-rat r = −0.68, t(9)=−7.25, p=4.8e-5. |
-| fig2b-ramp-scales-with-reward | reproduced | Cell 30: high slope −0.036 against low −0.015, t(9)=−7.30, p=4.6e-5. The mean-DA reading also holds. |
-| fig2c-ramp-similar-early-late | reproduced | Cell 32: p=0.52 (claim of absence). The late ramp is slightly steeper (−0.0277 against −0.0253), so the legend's "modest reduction" is not seen. |
-| fig2d-ramp-scales-with-velocity | reproduced | Cell 34: fast 0.162 against slow −0.053, t(9)=7.40, p=4.1e-5, 10 of 10 rats. |
-| fig2e-velocity-c
-[... 233 more lines not kept]
+paper:
+10.64898-2026.04.07.716149.txt
+
+questions:
+README.md
+adams-2017.yaml
+allen-2026.yaml
+alvarez-estevez-2022.yaml
+amjad-2025.yaml
+asari-2009.yaml
+[... 32 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "^#" docs/protocol.md | head -80; wc -l docs/protocol.md
+ls transcripts/ | head; ls transcripts/garud-2026* -R 2>&1|head; ls; find . -path ./node_modules -prune -o -name "*garud*" -print | head -30
+```
+
+```
+000165
+000230
+001212
+001777
+001871
+README.md
+adams-2017
+aimon-2019
+aksenov-2026
+alasfour-2024
+transcripts/garud-2026:
+author-report.md
+author.md
+verifier-1-report.md
+verifier-1.md
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+[... 35 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat transcripts/garud-2026/verifier-1-report.md; cat attempts/garud-2026-02.yaml
+```
+
+```
+**A. Outcomes** (the claims file lists 18 claims; 5 were tested on the dandiset, 13 are blocked)
+
+| Claim | Outcome | Reason |
+|---|---|---|
+| floeder-subjects-sessions | reproduced | Cell 18: 18 mice have photometry and events, each has 16 to 24 sessions, and both classes occur in every mouse. The class medians match neither of the paper's sets under one definition. Cue to next cue is 16.5 s short and 54.1 s long; reward to next cue is 7.5 s and 45.2 s. The Results' "~8 / ~55" and the Methods' "~15 / ~45" each mix the two definitions. |
+| fig4a-lick-short-above-long | reproduced | Cell 20: short 2.39 vs long 1.60 licks/s, short higher in 16 of 18 mice, t(17) = 4.15, p = 0.00067 (reading a) and 0.00068 (reading b). |
+| fig4b-long-iti-dip-below-baseline | partially_reproduced | Cell 22: the long-ITI tonic measure is below zero in all 8 readings, 18 of 18 mice each time, t from −11.4 to −13.2, p < 1e-8. Cell 23: the short-ITI last bin is below zero in all 4 readings (mean −0.0056 to −0.0067, at most 1 of 18 mice above zero), so the short-ITI part fails. |
+| fig4d-dip-deepens-with-training | partially_reproduced | Cell 25: the slope is negative in 16 of 16 fits, with p < 0.05 in 8 of them (best p = 0.0076). No fit reaches p < 0.001. Pooled r is −0.11 to −0.15 everywhere. Within-subject r lands in tolerance (−0.283) only in fits where the slope's p = 0.64. |
+| fig4c-lick-rate-rises-with-training | reproduced | Cell 28, long sessions with session number among all sessions: slope +0.103, p = 1.2e-5, pooled r = 0.648, within 0.65 ± 0.065. With session number among long sessions only: r = 0.646. Using all sessions gives r = 0.536, out of tolerance, but one reading is enough. |
+| krausz-included-observations, fig2a, fig2b, fig2c, fig2d, fig2e, fig2f, fig2gh, fig3, fig3cd, fig5bc, fig5d (12 claims) | blocked (other: data hosted elsewhere and not downloadable from a script) | The claims file marks these `data: elsewhere` on Mendeley. I confirmed the DANDI API lists only 27 mou
+[... 325 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "^#" docs/protocol.md
 ```
 
 ```
@@ -45,59 +99,29 @@ grep -n "^#" docs/protocol.md | head -80; wc -l docs/protocol.md
 186:### 6. Answer questions
 199:## Author
 215:### 1. Establish what can be tested
-370:### 2. Check the data against its description
-385:### 3. Write the entry
-470:### 4. Lock, check and run
-490:### 5. Record the attempt
-599:### 6. Hand over for verification
-637:## Repeat attempts
-703:## Local and remote datasets
-726:## Verifier
-730:### Round 1: without the author's conclusions
-755:### Round 2: with the author's conclusions
-[... 2 more lines not kept]
+374:### 2. Check the data against its description
+398:### 3. Write the entry
+483:### 4. Lock, check and run
+503:### 5. Record the attempt
+639:### 6. Hand over for verification
+677:## Repeat attempts
+743:## Local and remote datasets
+766:## Verifier
+770:### Round 1: without the author's conclusions
+795:### Round 2: with the author's conclusions
+[... 1 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat entries/garud-2026/entry.yaml; cat entries/garud-2026/README.md; ls records 2>/dev/null | head; ls; git log --oneline | head -5
-```
-
-```
-schema_version: 1
-name: garud-2026
-type: reproduction
-title: Continuous temporal difference learning and dopamine (Garud & Morris 2026)
-description: Tests the findings of Garud and Morris (2026) on the dopamine photometry of dandiset
-  001552 (Floeder et al. 2025), its Figure 4 on tonic dopamine and licking in short-ITI and
-  long-ITI Pavlovian sessions, and on the Krausz et al. (2023) hex-level table from Mendeley Data,
-  its Figures 2, 3 and 5 on dopamine ramps, velocity and model comparison in freely moving rats.
-license: Apache-2.0
-python: "3.13"
-notebooks:
-- path: reproduce_garud_2026.ipynb
-  title: Reproducing Garud & Morris (2026) from dandiset 001552 and the Krausz hex-level table
-  runtime_minutes: 5
-helpers:
-- ctd.py
-related:
-- id: dandi:001552/0.250828.1728
-  relation: uses_data
-- id: doi:10.17632/m59zdjpm9h.1
-[... 74 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 1,42p docs/protocol.md; sed -n 199,214p docs/protocol.md; sed -n 470,640p docs/protocol.md; sed -n 726,779p docs/protocol.md
+sed -n 1,42p docs/protocol.md; sed -n 199,374p docs/protocol.md
 ```
 
 ```
 # Protocol for an attempt
 
-Version: `pilot-18`. Record this version in the attempt's provenance.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
 This is what agents, or people, do to attempt a target and deposit the
 result. A target is a dataset in a public archive and a paper it names. How
@@ -115,1900 +139,1963 @@ An attempt has three roles, each a separate run with a separate context:
   claim's statement, expected values or criterion. A method detail the file
   lacks it takes from the paper, citing the passage, and it asks a reader
   only when it believes the file misreads the paper.
-[... 263 more lines not kept]
+[... 198 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat attempts/garud-2026-01.yaml; ls executed/garud-2026/; ls transcripts/garud-2026/
+sed -n 374,830p docs/protocol.md
 ```
 
 ```
-schema_version: 3
-id: garud-2026-01
-datasets:
-- archive: dandi
-  id: "001552"
-  version: 0.250828.1728
-  doi: 10.48324/dandi.001552/0.250828.1728
-  relation: reuses
-paper: doi:10.64898/2026.04.07.716149
-date: 2026-11-25
-entry: garud-2026
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-    harness: Claude Code
-    model: claude-opus-5-5
-    protocol: pilot-18
-  runner:
-[... 310 more lines not kept]
+### 2. Check the data against its description
+
+Descriptive metadata is often wrong. For every quantity the analysis uses,
+check the description against the values: units and ranges, sampling rates,
+counts of subjects, sessions, trials and cells, the size of an arena, which
+conditions exist. Show that every data stream shares the clock of the trial
+tables, using a contrast between conditions where an overall check cannot
+tell a response from an offset (with spikes and a trial table only, decoding
+a task variable in windows around the trial start does this; for continuous
+sessions, decoding the annotations with the labels shifted in time), and name any
+session where this could not be established. A description that a check
+supports but does not prove is reported as consistent with the data, not as
+shown. Where they disagree, trust the data, say so in the notebook,
+and record it as a finding. A check that passed is not a finding: the
+notebook shows it, and the entry's README says which checks were made.
+
+Show each problem in the data with code. Give it a cell of its own, tagged
+`finding-<short-name>`, that loads only what it needs and prints the values
+that show the problem (the two recordings' correlation, the timestamps that
+are not seconds, the counts that differ), in a few lines that a reader could
+[... 426 more lines not kept]
+```
+
+**Agent**
+
+Read the protocol and the round-1 report. Now looking at the schema for `verifications` and at an example record.
+
+**Agent calls Bash**
+
+```bash
+grep -l "verifications:" attempts/*.yaml | head -3; grep -n "verifications" -A60 schemas/*attempt* | head -150
+```
+
+```
+attempts/adams-2017-01.yaml
+attempts/alasfour-2024-01.yaml
+attempts/allen-2026-01.yaml
+400:    "verifications": {
+401-      "type": "array",
+402-      "items": {
+403-        "type": "object",
+404-        "additionalProperties": false,
+405-        "required": [
+406-          "date",
+407-          "kind",
+408-          "by",
+409-          "results"
+410-        ],
+411-        "properties": {
+412-          "date": {
+413-            "type": "string",
+414-            "format": "date"
+415-          },
+416-          "kind": {
+[... 44 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls claims/ | grep garud; ls claims/garud-2026* 2>/dev/null; wc -l entries/garud-2026/ctd.py; python -c "
-import json;nb=json.load(open('entries/garud-2026/reproduce_garud_2026.ipynb'))
-for i,c in enumerate(nb['cells']): print(i,c['cell_type'],len(''.join(c['source'])), ''.join(c['source'])[:90].replace('\n',' | '))
-"; cat questions/README.md | head -60
+sed -n 460,530p schemas/attempt*.json; ls schemas; grep -n "verifications:" -A25 attempts/allen-2026-01.yaml | head -40
 ```
 
 ```
-garud-2026.yaml
-claims/garud-2026.yaml
-565 entries/garud-2026/ctd.py
-0 markdown 2464 # Reproducing Garud & Morris (2026) on DANDI:001552 and the Krausz et al. (2023) table |  | **
-1 code 1270 import time | import warnings |  | import matplotlib.pyplot as plt | import numpy as np | import pan
-2 markdown 88 ## Data check |  | Each check of the metadata against the values is stated under its output.
-3 code 565 print("Files per subject and group:") | print(assets.groupby(["group", "subject"]).size().to
-4 markdown 386 The dandiset holds 27 mice. The 9 `JF-VR-FP` mice (16 files each, "photometry_only") have | 
-5 code 1258 per = T.groupby("subject").agg(group=("group", "first"), sessions=("day", "size"), |        
-6 markdown 379 Sessions come in blocks, not alternating day by day: the `JF-FP` mice have 8 long-ITI sess
-7 code 1506 clk = T[["subject", "day", "group", "stated_rate", "clock_a", "clock_resid", "clock_pairs"
-8 markdown 487 The stated rate is wrong in part of the `JF-FP` files: they state 120481.9 Hz (or timestam
-9 code 2060 con = pd.DataFrame({"cls": T.cls, "true": T.contrast_true, |                     "shifted_me
-10 markdown 975 The extreme ΔF/F values come from short stretches where both channels fall near zero (list
-11 code 1219 print("hexLevelDf columns:", list(hexdf.columns)) | print("rows", len(hexdf), "| rats", hexd
-12 markdown 424 The table matches the Methods' description: 298,918 rows, 10 rats, 82 sessions (5 to 12 pe
-13 markdown 164 ## floeder-subjects-sessions |  | > The Floeder dataset holds 18 mice, each with 16 to 24 sess
-14 code 603 n_mice = T.subject.nunique() | counts = T.groupby("subject").size() | both = T.groupby("subjec
-15 markdown 346 **Result: reproduced.** 18 mice have photometry and events, with 16 to 24 sessions each, a
-16 markdown 123 ## fig4a-lick-short-above-long |  | > Mice show higher anticipatory lick rates in short-ITI se
-[... 62 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat claims/garud-2026.yaml
-```
-
-```
-# Claims for Garud & Morris (2026), "Continuous Temporal Difference Learning as a Unifying
-# Theory of Dopamine Function", bioRxiv doi:10.64898/2026.04.07.716149, on DANDI:001552.
-#
-# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub
-# Actions"), 2026-11-25, protocol pilot-18 as stated in docs/protocol.md (Reader, steps 1 to 4).
-#
-# Text read: the bioRxiv preprint, version posted April 8, 2026
-# (paper/10.64898-2026.04.07.716149.txt, extracted from the PDF): main text, figure legends,
-# Table 1 legend and Methods. No PDF was supplied and no figure was read. The supplementary
-# information is not in the text read. The paper cites it for the derivation (Supplementary
-# S1), the phasic conditioning walkthrough (Supplementary Figure S1), the analysis of the
-# Brown et al. (2026) dataset (Supplementary Figure S2), and "Further detailed methods". The
-# claims on DANDI:001552 (Figure 4) rest on the main Methods, which describe that analysis in
-# full enough to test; any detail the supplement may add to it was not seen. The claim on
-# Supplementary Figure S2 rests on the supplement and has only the main-text sentence.
-#
-# Code read: none. Code Availability links https://osf.io/g3e2d/. On 2026-11-25 its OSF API
-# (api.osf.io/v2/nodes/g3e2d/) answered 401, authentication required, so the project is not
-# public and no file could be listed or read. No method detail below is settled by code. The
-# Methods say all analyses were run in Julia v1.12, integration with DifferentialEquations.jl
-[... 425 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/garud-2026/ctd.py"
 }
-```
-
-```
-1	"""Loading and measures for testing Garud & Morris (2026) on DANDI:001552 and the Krausz et al.
-2	(2023) hex-level table.
-3	
-4	Floeder et al. (2025), DANDI:001552, version 0.250828.1728 (the version the paper's Data
-5	Availability cites). Each session file holds the raw 470 nm and 405 nm photometry, two TTL
-6	channels and the behaviour event log (``eventCode``: 15 sound 1 = cue onset, 10 fixed solenoid 3
-7	= reward, 5 lick onset; the mapping is in the series description).
-8	
-9	Clock. The photometry series state a rate of 120481.9 Hz, or timestamps of about 8.3 microseconds
-10	per sample, in the 9 ``JF-FP`` mice, and 130 Hz in the ``JF-dLight-ramp2`` mice, and start at 0,
-11	while the event log runs on another clock. ``photometry_ttl2`` steps up once per cue. The helper
-12	finds its rising edges and fits event time = a * sample index + b by least squares against the
-13	cue times of the event log (the data check prints a and the residuals); every photometry sample
-14	is placed on the event clock through this fit. This is an inference from the data, not a stated
-15	mapping.
-16	
-17	Krausz et al. (2023), Mendeley Data doi:10.17632/m59zdjpm9h.1, file hexLevelDf.csv.zip, read in
-18	memory (SHA-256 below). Column meanings are read from the values (the data check prints them).
-19	
-20	Where each parameter comes from:
-[... 546 more lines not kept]
+          },
+          "reviewed": {
+            "description": "What was reviewed, e.g. a commit, when the attempt changed afterwards.",
+            "type": "string"
+          },
+          "findings": {
+            "description": "From protocol pilot-18, in round 2: what the verifier said of each finding the record rates `critical` (docs/protocol.md, the attempt record).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "finding",
+                "agrees"
+              ],
+              "properties": {
+                "finding": {
+                  "description": "The finding's number in this record's `findings`, from 1.",
+                  "type": "integer",
+[... 82 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/garud-2026; python -c "
-import json;nb=json.load(open('../../executed/garud-2026/reproduce_garud_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-  if i in (0,1,3,4,5,6,7,8,9,10,11,12) or i>=19 and i<=26 or i>=33 and i<=35 or i>=48:
-    print('=====',i,c['cell_type']); print(''.join(c['source']))
-    if c['cell_type']=='code':
-      for o in c.get('outputs',[]):
-        t=o.get('text') or o.get('data',{}).get('text/plain','')
-        print('--->', ''.join(t)[:3500])
-"
-```
-
-```
-<persisted-output>
-Output too large (55.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/40836f4f-432e-4f28-9059-f14dbf7a23f0/tool-results/b4xp0pq5z.txt
-
-Preview (first 2KB):
-===== 0 markdown
-# Reproducing Garud & Morris (2026) on DANDI:001552 and the Krausz et al. (2023) table
-
-**Paper.** Garud S, Morris L (2026). Continuous Temporal Difference Learning as a Unifying Theory
-of Dopamine Function. bioRxiv preprint,
-[doi:10.64898/2026.04.07.716149](https://doi.org/10.64898/2026.04.07.716149), version posted April
-8, 2026. The claims file was written from this preprint's text (main text, legends and Methods);
-the supplement was not available.
-
-**Dataset.** [DANDI:001552](https://dandiarchive.org/dandiset/001552/0.250828.1728), version
-0.250828.1728 (Floeder et al. 2025), streamed from the archive. This is the version the paper's
-Data Availability cites, so it is pinned. A later version, 0.250903.1802, holds the same assets
-(same paths, asset ids and sizes; data check), so the choice does not change the analysis.
-
-**Outside data.** The paper's Figures 2, 3 and 5 use the Krausz et al. (2023) hex-level table,
-which the paper cites at Mendeley Data
-[... 21 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/40836f4f-432e-4f28-9059-f14dbf7a23f0/tool-results/b4xp0pq5z.txt"
-}
-```
-
-```
-1	===== 0 markdown
-2	# Reproducing Garud & Morris (2026) on DANDI:001552 and the Krausz et al. (2023) table
-3	
-4	**Paper.** Garud S, Morris L (2026). Continuous Temporal Difference Learning as a Unifying Theory
-5	of Dopamine Function. bioRxiv preprint,
-6	[doi:10.64898/2026.04.07.716149](https://doi.org/10.64898/2026.04.07.716149), version posted April
-7	8, 2026. The claims file was written from this preprint's text (main text, legends and Methods);
-8	the supplement was not available.
-9	
-10	**Dataset.** [DANDI:001552](https://dandiarchive.org/dandiset/001552/0.250828.1728), version
-11	0.250828.1728 (Floeder et al. 2025), streamed from the archive. This is the version the paper's
-12	Data Availability cites, so it is pinned. A later version, 0.250903.1802, holds the same assets
-13	(same paths, asset ids and sizes; data check), so the choice does not change the analysis.
-14	
-15	**Outside data.** The paper's Figures 2, 3 and 5 use the Krausz et al. (2023) hex-level table,
-16	which the paper cites at Mendeley Data
-17	[doi:10.17632/m59zdjpm9h.1](https://doi.org/10.17632/m59zdjpm9h.1). Its file hexLevelDf.csv.zip is
-18	read into memory and checked against its SHA-256. These claims are `data: elsewhere` and are
-19	counted apart from the dandiset.
-20	
-[... 676 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/40836f4f-432e-4f28-9059-f14dbf7a23f0/tool-results/b4xp0pq5z.txt",
- "offset": 697
-}
-```
-
-```
-697	
-698	===== 59 markdown
-699	**Result: partially reproduced.** The Gaussian profile wins in 9 of 10 rats under both readings
-700	(the paper: 8, with 1 exponential and 1 power-law). The mean R² is above 0.8 for no shape with
-701	no minimum (0.54 to 0.73), and for three of four with at least 5 observations per mean
-702	(hyperbolic 0.77).
-703	===== 60 markdown
-704	## fig5bc-gaussian-ct-td-best
-705	
-706	> Of six models of approach dopamine, the Gaussian continuous-time TD model fits best summed
-707	> across rats and wins in 8 of 10 rats by BIC.
-708	
-709	The Methods fit each model by Nelder-Mead from many starts. Here the linear parameters (A, B, c)
-710	are solved by least squares for each value of the spatial scale (λ or σ), and the scale is found
-711	by a grid of 120 values and a bounded refinement. This finds the least-squares optimum the
-712	multi-start search looks for, without random starts.
-713	===== 61 code
-714	t0 = time.time()
-715	B, P = {}, {}
-716	for rat, g in I.groupby("rat"):
-[... 121 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -i "krausz\|stationary\|nelder\|recover\|non-approach\|supplement\|µL\|probab" paper/*.txt | head -80
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 725,812p paper/*.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 1,60p tools/entry.py | head -80; ls -a ~/.cache 2>/dev/null | head; ls executed/garud-2026; cat executed/garud-2026/result.json | head -30
-```
-
-```
-"""Lock, check and run one entry. This is the whole local workflow for a deposit.
-
-    python tools/entry.py lock  entries/<name>   # pin the environment
-    python tools/entry.py check entries/<name>   # validate metadata and conventions
-    python tools/entry.py check entries/*/       # the same for every entry, in one process
-    python tools/entry.py run   entries/<name>   # execute every notebook from a clean environment
-    python tools/entry.py all   entries/<name>   # check, then run
-    python tools/entry.py handover entries/<name> # the verifier's package, from the executed copies
-
-`lock` compiles the entry's requirements.in (direct dependencies only) into
-requirements.lock.txt with every version pinned.
-
-`check` validates entry.yaml, and the claims and attempt files that mention
-the entry, against the schemas, and applies the conventions that keep a result
-tied to the data:
-
-- every notebook in the directory is listed in entry.yaml, and exists;
-- notebooks are committed without outputs;
-- the lock file is present and newer requirements are not left unlocked;
-- each notebook, or a helper it imports, names the dataset the entry uses (its identifier and version);
-[... 54 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && uv venv -q -p 3.13 venv && uv pip install -q -p venv/bin/python -r entries/garud-2026/requirements.lock.txt 2>&1 | tail -3; venv/bin/python -c "import h5py, statsmodels, remfile; print('ok')"
-```
-
-```
-ok
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > load.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, pandas as pd
-df = ctd.load_hex(); df.to_pickle("hex.pkl")
-EOF
-time venv/bin/python load.py && ls -la hex.pkl
-```
-
-```
-real	0m5.419s
-user	0m4.020s
-sys	0m0.326s
--rw-r--r-- 1 runner runner 58592220 Nov 25 11:10 hex.pkl
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > ex1.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, pandas as pd, numpy as np
-df = pd.read_pickle("hex.pkl")
-print(df.head(12)[['hexlabel','port','rwd','session','trial','DA','vel','dtop','hexesFromPort','pairedHexState','tri','critCP']].to_string())
-s = df[df.hexesFromPort.isna() & (df.port==-100)]
-print(len(s), s.vel.describe())
-print("dtop vs hexesFromPort corr", df[['dtop','hexesFromPort']].corr())
-b1 = df[df.vel.notna() & (df.port==-100)]
-print("b1 rows with d:", b1.d.notna().sum(), "d==0 offport", (b1.d==0).sum())
-EOF
-venv/bin/python ex1.py
-```
-
-```
-hexlabel  port  rwd  session  trial       DA    vel  dtop  hexesFromPort  pairedHexState  tri  critCP
-0          2  -100    0        2      1 -0.02322  14.56  19.0            NaN              -1    1       0
-1         49  -100    0        2      1  0.03287   8.45  19.0           17.0               1    1       0
-2         47  -100    0        2      1 -0.92900   7.87  19.0           16.0             125    1       0
-3         42  -100    0        2      1 -0.25630  30.73  19.0           15.0             118    1       0
-4         37  -100    0        2      1 -0.02802  21.53  19.0           14.0             107    1       0
-5         31  -100    0        2      1  0.09930  20.66  19.0           13.0              93    1       0
-6         36  -100    0        2      1 -0.25930  29.42  19.0           12.0              77    1       0
-7         30  -100    0        2      1 -0.10110  37.53  19.0           11.0              90    1       0
-8         25  -100    0        2      1  0.26500  37.75  19.0           10.0              73    1       1
-9         20  -100    0        2      1 -0.01400  33.53  19.0            9.0              59    1       0
-10        24  -100    0        2      1  0.26170  40.84  19.0            8.0              46    1       0
-11        19  -100    0        2      1 -0.69530  43.38  19.0            7.0              56    1       0
-18493 count    18409.000000
-mean        19.800468
-std         14.131452
-min          0.000000
-25%         10.695000
-50%         15.900000
-75%         25.050000
-[... 7 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > ex2.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, pandas as pd, numpy as np, time
-from scipy import optimize
-df = pd.read_pickle("hex.pkl")
-I = df[ctd.included(df)]
-def fit(model, d, v, y, grid):
-    n=len(y)
-    if model=="Velocity":
-        _, sse = ctd._linear_given_shape([v], y); return sse, np.nan, False
-    f = lambda p: ctd._linear_given_shape(ctd._bases(model, d, v, p), y)[1]
-    vals = np.array([f(p) for p in grid]); i=int(np.argmin(vals))
-    a,b = grid[max(i-1,0)], grid[min(i+1,len(grid)-1)]
-    r = optimize.minimize_scalar(f, bounds=(a,b), method="bounded")
-    p,s = (r.x,r.fun) if r.fun<=vals[i] else (grid[i],vals[i])
-    return s, p, i in (0,len(grid)-1)
-pos = np.geomspace(1e-5, 5, 150)
-gexp = np.concatenate([-pos[::-1], [0.0], pos])
-ggau = np.geomspace(0.3, 1e4, 200)
-t=time.time()
-rows=[]
-for rat,g in I.groupby("rat"):
-    d,v,y = g.d.to_numpy(float), g.vel.to_numpy(), g.DA.to_numpy()
-    for m in ctd.MODEL_K:
-        old = ctd.fit_model(m,d,v,y)
-        s,p,ab = fit(m,d,v,y, ggau if "gauss" in m else gexp)
-        rows.append(dict(rat=rat,model=m,old_sse=old["sse"],new_sse=s,old_p=old["p"],new_p=p,at_bound=ab,n=len(y)))
-R=pd.DataFrame(rows); print(time.time()-t)
-R["dsse"]=R.new_sse-R.old_sse
-print(R.to_string())
-R["bic"]=R.n*np.log(R.new_sse/R.n)+R.model.map(ctd.MODEL_K)*np.log(R.n)
-B=R.pivot(index="rat",columns="model",values="bic"); s=B.sum()
-print((s-s.min()).round(1).to_dict()); print(B.idxmin(1).value_counts())
-print("main effects", (s["dV/dt exp"]-s["CT TD exp"]+s["dV/dt gauss"]-s["CT TD gauss"])/2, (s["CT TD exp"]-s["CT TD gauss"]+s["dV/dt exp"]-s["dV/dt gauss"])/2)
-R.to_pickle("R.pkl")
-EOF
-venv/bin/python ex2.py
-```
-
-```
-entries/garud-2026/ctd.py:454: RuntimeWarning: divide by zero encountered in divide
-  gss = np.exp(-d ** 2 / (2 * p ** 2))
-22.77142572402954
-        rat        model       old_sse       new_sse       old_p        new_p  at_bound      n          dsse
-0   IM-1272    CT TD exp  19438.397348  19438.397348    0.035997     0.035997     False  33620  7.639755e-11
-1   IM-1272  CT TD gauss  19399.354167  19399.354167    8.486714     8.486714     False  33620  0.000000e+00
-2   IM-1272    dV/dt exp  19501.901563  19501.901563    0.112408     0.112407     False  33620 -3.965397e-09
-3   IM-1272  dV/dt gauss  19440.764988  19440.764988    7.073783     7.073784     False  33620 -1.455192e-11
-4   IM-1272        Value  19509.780408  19509.780408    0.007232     0.007232     False  33620  0.000000e+00
-5   IM-1272     Velocity  19833.089313  19833.089313         NaN          NaN     False  33620  0.000000e+00
-6   IM-1273    CT TD exp   6044.385517   6044.385517    0.055450     0.055448     False  10653  1.333319e-09
-7   IM-1273  CT TD gauss   6040.604096   6040.604096    8.445792     8.445791     False  10653  3.637979e-12
-8   IM-1273    dV/dt exp   6057.419022   6057.419022    0.094582     0.094582     False  10653  8.094503e-10
-9   IM-1273  dV/dt gauss   6042.447770   6042.447770    7.885983     7.885984     False  10653  1.818989e-12
-10  IM-1273        Value   6159.075652   6159.075652    0.072388     0.072388     False  10653  2.310117e-09
-11  IM-1273     Velocity   6235.059963   6235.059963         NaN          NaN     False  10653  0.000000e+00
-12  IM-1276    CT TD exp  16829.174553  16829.174553    0.030844     0.030845     False  43299  1.143417e-08
-13  IM-1276  CT TD gauss  16789.658641  16789.658641    9.361416     9.361416     False  43299 -3.637979e-12
-14  IM-1276    dV/dt exp  16889.271130  16889.271130    0.085531     0.085531     False  43299 -1.208900e-08
-15  IM-1276  dV/dt gauss  16813.441964  16813.441964    8.143937     8.143936     False  43299 -3.637979e-12
-[... 50 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > ex3.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, pandas as pd, numpy as np
-df = pd.read_pickle("hex.pkl")
-I = df[ctd.included(df)]
-b1 = df[df.vel.notna() & (df.port == -100) & df.DA.notna()].copy()
-# start hex: one hex beyond the trial's next row
-nxt = b1.groupby(["session","trial"]).d.shift(-1)
-first = b1.d.isna()
-print("start rows", first.sum(), "next d available", nxt[first].notna().sum())
-b1["d"] = np.where(first, nxt + 1, b1.d)
-b1 = b1[b1.d >= 1]
-print("b1 rows", len(b1), "stationary", (b1.vel<5).sum(), "I stationary", (I.vel<5).sum())
-for name, X in (("a", I), ("b1", b1)):
-    for mo in (1,5):
-        rows=[]
-        for rat,g in X.groupby("rat"):
-            d,V = ctd.recover_value(g, mo)
-            f = {k: ctd.fit_profile(k,d,V) for k in ctd.PROFILES}
-            w = min(f, key=lambda k: f[k]["bic"])
-            lo={k:ctd.PROFILE_BOUNDS[k] for k in f}
-            atb=[k for k in f if np.isclose(f[k]["p"],lo[k][0],rtol=1e-3) or np.isclose(f[k]["p"],lo[k][1],rtol=1e-3)]
-            rows.append(dict(rat=rat,n=len(d),w=w,A=f[w]["A"],p=f[w]["p"],near=V[0],far=V[-1],atb=",".join(atb)))
-        R=pd.DataFrame(rows); print(name,mo,"A>0",(R.A>0).sum(),R.w.value_counts().to_dict()); print(R.to_string())
-EOF
-venv/bin/python ex3.py
-```
-
-```
-start rows 18409 next d available 17368
-b1 rows 281410 stationary 3178 I stationary 2579
-a 1 A>0 7 {'gaussian': 9, 'exponential': 1}
-       rat   n            w         A          p      near  far                                        atb
-0  IM-1272  22     gaussian  0.686267  60.000000  0.067530  0.0  exponential,hyperbolic,power-law,gaussian
-1  IM-1273  23     gaussian  0.304635  18.697851  0.150421  0.0           exponential,hyperbolic,power-law
-2  IM-1276  23     gaussian  0.037069   3.961231  0.022829  0.0                                           
-3  IM-1291  23     gaussian  1.388848  60.000000  0.240119  0.0  exponential,hyperbolic,power-law,gaussian
-4  IM-1292  22     gaussian -1.474208  60.000000 -0.093631  0.0  exponential,hyperbolic,power-law,gaussian
-5  IM-1322  16     gaussian  0.115543   6.906981  0.107675  0.0                                  power-law
-6  IM-1398  24     gaussian  3.670249  60.000000  0.534507  0.0  exponential,hyperbolic,power-law,gaussian
-7  IM-1434  16  exponential  0.189709   0.427456  0.015187  0.0                                 hyperbolic
-8  IM-1478  18     gaussian -0.496377  26.094954 -0.110414  0.0           exponential,hyperbolic,power-law
-9  IM-1532  18     gaussian -0.750651  60.000000 -0.040421  0.0  exponential,hyperbolic,power-law,gaussian
-a 5 A>0 6 {'gaussian': 9, 'power-law': 1}
-       rat   n          w             A          p      near  far                                        atb
-0  IM-1272   6   gaussian  7.356446e-02   7.459062  0.038127  0.0                                  power-law
-1  IM-1273   6   gaussian -2.437784e-02   4.880118  0.021319  0.0                                 hyperbolic
-2  IM-1276  10   gaussian -9.723729e-02   3.723557 -0.030395  0.0                                 hyperbolic
-3  IM-1291   8   gaussian  8.500522e-02   3.545129  0.078104  0.0                                           
-[... 31 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > ex4.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, pandas as pd, numpy as np
-ctd.PROFILE_BOUNDS = {"exponential": (1e-6, 20), "hyperbolic": (1e-6, 1e3), "power-law": (1e-6, 20), "gaussian": (0.1, 1e4)}
-df = pd.read_pickle("hex.pkl")
-I = df[ctd.included(df)]
-b1 = df[df.vel.notna() & (df.port == -100) & df.DA.notna()].copy()
-nxt = b1.groupby(["session","trial"]).d.shift(-1)
-first = b1.d.isna()
-b1["d"] = np.where(first, nxt + 1, b1.d)
-b1 = b1[b1.d >= 1]
-for name, X in (("a", I), ("b1", b1)):
-    for mo in (1,5):
-        rows=[]
-        for rat,g in X.groupby("rat"):
-            d,V = ctd.recover_value(g, mo)
-            f = {k: ctd.fit_profile(k,d,V) for k in ctd.PROFILES}
-            w = min(f, key=lambda k: f[k]["bic"])
-            lo=ctd.PROFILE_BOUNDS
-            atb=[k for k in f if np.isclose(f[k]["p"],lo[k][0],rtol=1e-3) or np.isclose(f[k]["p"],lo[k][1],rtol=1e-3)]
-            rows.append(dict(rat=rat,n=len(d),w=w,A=f[w]["A"],p=f[w]["p"],near=V[0],atb=",".join(atb), **{k[:3]:f[k]["r2"] for k in f}))
-        R=pd.DataFrame(rows); print(name,mo,"A>0",(R.A>0).sum(),R.w.value_counts().to_dict(), R[["exp","hyp","pow","gau"]].mean().round(3).to_dict()); print(R.to_string())
-EOF
-venv/bin/python ex4.py
-```
-
-```
-a 1 A>0 7 {'gaussian': 9, 'exponential': 1} {'exp': 0.659, 'hyp': 0.65, 'pow': 0.538, 'gau': 0.732}
-       rat   n            w             A             p      near                                        atb       exp       hyp       pow       gau
-0  IM-1272  22     gaussian  18368.343150  10000.000000  0.067530  exponential,hyperbolic,power-law,gaussian  0.709451  0.709450  0.571726  0.771266
-1  IM-1273  23     gaussian      0.304635     18.697851  0.150421           exponential,hyperbolic,power-law  0.836406  0.836405  0.652346  0.882561
-2  IM-1276  23     gaussian      0.037069      3.961229  0.022829                                             0.574755  0.552223  0.531644  0.653867
-3  IM-1291  23     gaussian  37472.560790  10000.000000  0.240119  exponential,hyperbolic,power-law,gaussian  0.386579  0.386576  0.253429  0.529583
-4  IM-1292  22     gaussian -39744.842973  10000.000000 -0.093631  exponential,hyperbolic,power-law,gaussian  0.909554  0.909553  0.722249  0.961878
-5  IM-1322  16     gaussian      0.115543      6.906981  0.107675                                  power-law  0.940498  0.937728  0.921325  0.959329
-6  IM-1398  24     gaussian  98074.310550   9999.783416  0.534507  exponential,hyperbolic,power-law,gaussian  0.665885  0.665884  0.511341  0.744334
-7  IM-1434  16  exponential      0.189709      0.427457  0.015187                                 hyperbolic  0.463400  0.402959  0.453839  0.462034
-8  IM-1478  18     gaussian     -0.496377     26.094954 -0.110414           exponential,hyperbolic,power-law  0.941026  0.941025  0.731585  0.992016
-9  IM-1532  18     gaussian -20578.657350   9999.604741 -0.040421  exponential,hyperbolic,power-law,gaussian  0.161784  0.161783  0.029468  0.361888
-a 5 A>0 6 {'gaussian': 9, 'power-law': 1} {'exp': 0.818, 'hyp': 0.765, 'pow': 0.81, 'gau': 0.821}
-       rat   n          w             A             p      near                                        atb       exp       hyp       pow       gau
-0  IM-1272   6  
-[... 34 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && curl -s "https://api.dandiarchive.org/api/dandisets/001552/versions/0.250828.1728/assets/?page_size=5&metadata=true" | head -c 1500; echo; curl -s -o /dev/null -w "%{http_code}\n" "https://www.biorxiv.org/content/10.64898/2026.04.07.716149v1.supplementary-material"; curl -s "https://data.mendeley.com/public-api/datasets/m59zdjpm9h" | head -c 3000
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && curl -s https://raw.githubusercontent.com/Berke-lab/DA_maze/main/README.md | head -c 200; echo; curl -s "https://api.github.com/repos/Berke-lab/DA_maze" | head -c 400; echo; curl -s "https://api.github.com/search/code?q=nom_rwd+repo:Berke-lab/DA_maze" | head -c 300
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && curl -s https://raw.githubusercontent.com/Berke-lab/DA_maze/main/README.md | grep -n -i -B2 -A2 "nom_rwd\|probab\|µl\|ul\b" | head -40; curl -s "https://api.github.com/repos/Berke-lab/DA_maze/git/trees/main?recursive=1" | grep '"path"' | head -50
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && for f in DA/Modules/single_rat_da.py DA/Modules/hexLevelAnalyses.py DA/Modules/photometryQuantifications.py; do curl -s https://raw.githubusercontent.com/Berke-lab/DA_maze/main/$f > $(basename $f); done; grep -n -i "nom_rwd\|prob" single_rat_da.py hexLevelAnalyses.py photometryQuantifications.py | head -30
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && grep -n -i "nom_rwd\|rwd_a\|pRwd\|reward prob\|p(rwd\|nom_" single_rat_da.py hexLevelAnalyses.py photometryQuantifications.py | head -20; curl -s https://raw.githubusercontent.com/Berke-lab/DA_maze/main/README.md | sed -n 1,80p
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && curl -s "https://api.github.com/repos/Berke-lab/DA_maze/commits/main" | grep -m1 '"sha"'; cat > ex5.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, h5py, remfile
-a = ctd.session_table(ctd.list_assets())
-for grp in ("FP", "dLight-ramp2", "VR-FP"):
-    r = a[a.group == grp].iloc[0]
-    with h5py.File(remfile.File(ctd.s3_url(r.asset_id)), "r") as h:
-        print(r.path)
-        def show(name, obj):
-            if isinstance(obj, h5py.Dataset): print("  ", name, obj.shape, dict(obj.attrs).get("description", b"")[:80] if "description" in obj.attrs else "")
-            else:
-                d = obj.attrs.get("description"); print("  ", name + "/", (d[:100] if d is not None else ""))
-        h["processing"].visititems(show) if "processing" in h else print("  no processing")
-        print("  acquisition:", list(h["acquisition"].keys()))
-EOF
-venv/bin/python ex5.py 2>&1 | head -80
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > ex6.py <<'EOF'
-import requests, pandas as pd, collections, time
-t=time.time()
-url="https://api.dandiarchive.org/api/dandisets/001552/versions/0.250828.1728/assets/?page_size=1000&metadata=true"
-out=[]
-while url:
-    p=requests.get(url,timeout=120).json(); out+=p["results"]; url=p["next"]
-print(len(out), time.time()-t)
-c=collections.Counter()
-for a in out:
-    g=a["path"].split("/")[0].rsplit("-",1)[0]
-    vm=tuple(sorted(v.get("value") for v in a["metadata"].get("variableMeasured",[])))
-    c[(g,vm)]+=1
-for k,v in c.items(): print(k,v)
-EOF
-venv/bin/python ex6.py
-```
-
-```
-502 0.5110194683074951
-('sub-JF-FP', ('ProcessingModule',)) 144
-('sub-JF-dLight-ramp2', ('ProcessingModule',)) 214
-('sub-JF-VR-FP', ()) 144
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > ex7.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, pandas as pd, numpy as np
-from scipy import stats
-df = pd.read_pickle("hex.pkl"); I = df[ctd.included(df)]
-ph = I.groupby(["rat","hexlabel"]).agg(DA=("DA","mean"), d=("d","mean")).reset_index()
-r = ctd.per_rat_r(ph, "d", "DA"); t = stats.ttest_1samp(r, 0)
-print(r.round(3).to_dict(), r.mean(), t)
-D = I.d.value_counts().index[:20].sort_values(); print(D.tolist())
-ra = [stats.pearsonr(I[I.d == x].DA, I[I.d == x].vel)[0] for x in D]
-print(stats.pearsonr(D, ra))
-EOF
-venv/bin/python ex7.py
-```
-
-```
-{'IM-1272': -0.624, 'IM-1273': 0.022, 'IM-1276': -0.265, 'IM-1291': -0.429, 'IM-1292': -0.118, 'IM-1322': -0.393, 'IM-1398': -0.349, 'IM-1434': -0.368, 'IM-1478': -0.331, 'IM-1532': -0.142} -0.2998817007804855 TtestResult(statistic=np.float64(-5.1875001492639), pvalue=np.float64(0.0005735628301673758), df=np.int64(9))
-[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 21.0]
-PearsonRResult(statistic=np.float64(-0.5601908298236347), pvalue=np.float64(0.010202569502518776))
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > ex8.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, pandas as pd, numpy as np, time
-from scipy import optimize
-df = pd.read_pickle("hex.pkl"); I = df[ctd.included(df)]
-R = pd.read_pickle("R.pkl")
-def pred(model, theta, d, v):
-    if model == "Velocity": A, c = theta; return A*v + c
-    p = theta[-1]; coefs = theta[:-1]
-    B = ctd._bases(model, d, v, p)
-    return sum(cf*b for cf, b in zip(coefs[:-1], B)) + coefs[-1]
-t=time.time(); out=[]
-for rat,g in I.groupby("rat"):
-    d,v,y = g.d.to_numpy(float), g.vel.to_numpy(), g.DA.to_numpy()
-    for m in ctd.MODEL_K:
-        if m=="Velocity": continue
-        p = R[(R.rat==rat)&(R.model==m)].new_p.iloc[0]
-        coef,sse = ctd._linear_given_shape(ctd._bases(m,d,v,p), y)
-        th0 = np.r_[coef, p]
-        f = lambda th: np.sum((y-pred(m,th,d,v))**2)
-        r = optimize.minimize(f, th0, method="Nelder-Mead", options=dict(maxiter=20000, maxfev=20000, xatol=1e-10, fatol=1e-10))
-        out.append((rat,m,sse,r.fun,r.nfev))
-print(time.time()-t)
-for o in out: print(o, o[3]-o[2])
-EOF
-venv/bin/python ex8.py
-```
-
-```
-6.20703649520874
-('IM-1272', 'CT TD exp', 19438.397347636284, np.float64(19438.397347632526), 269) -3.7580321077257395e-09
-('IM-1272', 'CT TD gauss', 19399.354166802557, np.float64(19399.354166802554), 290) -3.637978807091713e-12
-('IM-1272', 'dV/dt exp', 19501.90156344493, np.float64(19501.90156344419), 192) -7.421476766467094e-10
-('IM-1272', 'dV/dt gauss', 19440.76498844585, np.float64(19440.76498844584), 214) -1.0913936421275139e-11
-('IM-1272', 'Value', 19509.78040813996, np.float64(19509.780408139944), 229) -1.4551915228366852e-11
-('IM-1273', 'CT TD exp', 6044.38551697631, np.float64(6044.385516972052), 261) -4.25825419370085e-09
-('IM-1273', 'CT TD gauss', 6040.604095699931, np.float64(6040.604095699926), 295) -5.4569682106375694e-12
-('IM-1273', 'dV/dt exp', 6057.419021635622, np.float64(6057.4190216347), 190) -9.222276275977492e-10
-('IM-1273', 'dV/dt gauss', 6042.4477701948545, np.float64(6042.447770194853), 220) -1.8189894035458565e-12
-('IM-1273', 'Value', 6159.075651852952, np.float64(6159.075651849727), 202) -3.2250682124868035e-09
-('IM-1276', 'CT TD exp', 16829.17455298478, np.float64(16829.174552970027), 260) -1.4752004062756896e-08
-('IM-1276', 'CT TD gauss', 16789.658641247395, np.float64(16789.658641247395), 293) 0.0
-('IM-1276', 'dV/dt exp', 16889.271130397497, np.float64(16889.271130396715), 186) -7.821654435247183e-10
-('IM-1276', 'dV/dt gauss', 16813.44196404052, np.float64(16813.441964040518), 222) -3.637978807091713e-12
-('IM-1276', 'Value', 16962.5947280451, np.float64(16962.59472804473), 207) -3.710738383233547e-10
-('IM-1291', 'CT TD exp', 13032.013378929776, np.float64(13032.013378929627), 256) -1.4915713109076023e-10
-('IM-1291', 'CT TD gauss', 13018.924423040016, np.float64(13018.924423040015), 295) -1.8189894035458565e-12
-('IM-1291', 'dV/dt exp', 13139.67950991295, np.float64(13139.679509909705), 199) -3.245077095925808e-09
-('IM-1291', 'dV/dt gauss', 13105.571957224905, np.float64(13105.571957224889), 223) -1.6370904631912708e-11
-[... 32 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/garud-2026 && python - <<'EOF'
-p="ctd.py"; s=open(p).read()
-old='''- Model forms and parameter counts: Methods, "Model Comparison". BIC = n ln(SSE/n) + k ln n:
-  assumption named in the criteria (standard for least squares).
-"""'''
-new='''- Model forms and parameter counts: Methods, "Model Comparison". BIC = n ln(SSE/n) + k ln n:
-  assumption named in the criteria (standard for least squares). The Methods' Nelder-Mead is
-  unconstrained, so the exponential rate λ may be negative and σ is searched up to 10,000 hexes,
-  where the Gaussian is flat over the maze. The Figure 3 profiles keep their scale positive (decaying
-  with distance), as the paper reads A > 0 as a net increase toward the goal, which holds only for
-  a decaying profile; their scale is searched from 1e-6 (and σ from 0.1) up to the same wide limits.
-"""'''
-assert old in s; s=s.replace(old,new)
-old='''PROFILE_BOUNDS = {"exponential": (1e-4, 5), "hyperbolic": (1e-4, 50), "power-law": (1e-4, 10),
-                  "gaussian": (0.3, 60)}'''
-new='''PROFILE_BOUNDS = {"exponential": (1e-6, 20), "hyperbolic": (1e-6, 1e3), "power-law": (1e-6, 20),
-                  "gaussian": (0.1, 1e4)}'''
-assert old in s; s=s.replace(old,new)
-old='''    coef, sse = _linear_given_shape([f(d, 1.0, p, 0.0)], V)
-    n = len(V)
-    sst = float(np.sum((V - V.mean()) ** 2))
-    return {"A": coef[0], "p": p, "c": coef[1], "sse": sse,
-            "r2": 1 - sse / sst if sst > 0 else np.nan, "bic": bic(sse, n, 3)}'''
-new='''    coef, sse = _linear_given_shape([f(d, 1.0, p, 0.0)], V)
-    n = len(V)
-    sst = float(np.sum((V - V.mean()) ** 2))
-    return {"A": coef[0], "p": p, "c": coef[1], "sse": sse,
-            "r2": 1 - sse / sst if sst > 0 else np.nan, "bic": bic(sse, n, 3),
-            "at_bound": i in (0, len(grid) - 1)}'''
-assert old in s; s=s.replace(old,new)
-old='''# Six models of Methods, "Model Comparison". For the nonlinear spatial scale the SSE is profiled
-# over the linear parameters (A, B, c by least squares), which finds the same optimum as a
-# Nelder-Mead search over all parameters.'''
-new='''# Six models of Methods, "Model Comparison". For the nonlinear spatial scale the SSE is profiled
-# over the linear parameters (A, B, c by least squares), which finds the same optimum as a
-# Nelder-Mead search over all parameters; nelder_mead_check runs that search from the optimum.
-# λ may be negative (unconstrained, as Nelder-Mead is); σ is searched from 0.3 to 10,000 hexes.
-LAMBDA_GRID = np.concatenate([-np.geomspace(1e-5, 5, 150)[::-1], [0.0], np.geomspace(1e-5, 5, 150)])
-SIGMA_GRID = np.geomspace(0.3, 1e4, 200)'''
-assert old in s; s=s.replace(old,new)
-old='''    gauss = "gauss" in model
-    grid = np.geomspace(0.3, 100, 120) if gauss else np.geomspace(1e-4, 5, 120)
-'''
-new='''    grid = SIGMA_GRID if "gauss" in model else LAMBDA_GRID
-'''
-assert old in s; s=s.replace(old,new)
-old='''    p, sse = (res.x, res.fun) if res.fun <= vals[i] else (grid[i], vals[i])
-    return {"sse": float(sse), "p": float(p), "bic": bic(sse, n, MODEL_K[model]),
-            "at_bound": i in (0, len(grid) - 1)}
-'''
-new='''    p, sse = (res.x, res.fun) if res.fun <= vals[i] else (grid[i], vals[i])
-    coef, _ = _linear_given_shape(_bases(model, d, v, p), y)
-    return {"sse": float(sse), "p": float(p), "coef": coef, "bic": bic(sse, n, MODEL_K[model]),
-            "at_bound": i in (0, len(grid) - 1)}
-
-
-def nelder_mead_check(model, d, v, y, fit):
-    """SSE after a Nelder-Mead search over all parameters started from the profiled optimum."""
-    def sse(theta):
-        b = _bases(model, d, v, theta[-1])
-        pred = sum(c * x for c, x in zip(theta[:-2], b)) + theta[-2]
-        return float(np.sum((y - pred) ** 2))
-    res = optimize.minimize(sse, np.r_[fit["coef"], fit["p"]], method="Nelder-Mead",
-                            options={"maxiter": 20000, "maxfev": 20000, "xatol": 1e-10,
-                                     "fatol": 1e-10})
-    return res.fun
-'''
-assert old in s; s=s.replace(old,new)
-old='''def clock_contrast('''
-new='''def cue_locked(t, sig, cues, before=5, after=15):
-    """Mean signal in 1 s bins from `before` s before to `after` s after each cue."""
-    edges = np.arange(-before, after + 1)
-    rows = []
-    for c in cues:
-        i0, i1 = np.searchsorted(t, [c - before, c + after])
-        k = ((t[i0:i1] - c + before) // 1.0).astype(int)
-        v = sig[i0:i1]
-        ok = np.isfinite(v) & (k >= 0) & (k < len(edges) - 1)
-        cnt = np.bincount(k[ok], minlength=len(edges) - 1)
-        s = np.bincount(k[ok], weights=v[ok], minlength=len(edges) - 1)
-        with np.errstate(invalid="ignore", divide="ignore"):
-            rows.append(np.where(cnt > 0, s / cnt, np.nan))
-    return np.nanmean(rows, 0) if rows else np.full(len(edges) - 1, np.nan)
-
-
-def file_contents(asset_id):
-    """Acquisition series and processing groups of one file."""
-    with h5py.File(remfile.File(s3_url(asset_id)), "r") as h:
-        proc = []
-        if "processing" in h:
-            h["processing"].visit(proc.append)
-        return {"acquisition": sorted(h["acquisition"].keys()), "processing": proc}
-
-
-def clock_contrast('''
-assert old in s; s=s.replace(old,new)
-old='''            s["dff_pct"] = tuple(float(x) for x in np.nanpercentile(sig, [0.1, 50, 99.9]))
-'''
-new='''            s["dff_pct"] = tuple(float(x) for x in np.nanpercentile(sig, [0.1, 50, 99.9]))
-            s["dff_mean"] = float(np.nanmean(sig))
-            s["cue_trace"] = cue_locked(d["t"], sig, d["cue"])
-'''
-assert old in s; s=s.replace(old,new)
-open(p,"w").write(s)
-EOF
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && cat > ex9.py <<'EOF'
-import sys; sys.path.insert(0, "entries/garud-2026")
-import ctd, numpy as np, time
-a = ctd.session_table(ctd.list_assets())
-t=time.time()
-r = a[(a.group=="FP")].iloc[10]
-s = ctd.session_summary(r.asset_id); print(r.path, s["median_ici"], np.round(s["cue_trace"],4), s["dff_mean"], time.time()-t)
-print(ctd.file_contents(a[a.group=="VR-FP"].asset_id.iloc[3]))
-EOF
-venv/bin/python ex9.py
-```
-
-```
-entries/garud-2026/ctd.py:309: RuntimeWarning: Mean of empty slice
-  tr = np.nanmean(m, 0)
-entries/garud-2026/ctd.py:578: RuntimeWarning: Mean of empty slice
-  s[f"trace_{corr}"] = np.nanmean(kept_bins(means, counts, "trials")[:, :80], 0) \
-sub-JF-FP-F1/sub-JF-FP-F1_ses-Day20.nwb 16.671000000000006 [-0.0059 -0.0082 -0.0076 -0.0096 -0.0145  0.0426 -0.0168 -0.013  -0.0012
-  0.0034  0.004   0.0059  0.0007  0.0156  0.0251 -0.0068 -0.0127 -0.0077
- -0.0035 -0.0052] 1.2196759610623682e-06 1.9078330993652344
-{'acquisition': ['photometry_405', 'photometry_470', 'photometry_ttl1', 'photometry_ttl2'], 'processing': []}
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/garud-2026 && python - <<'EOF'
-p="ctd.py"; s=open(p).read()
-old='''def fit_model(model, d, v, y):
-    n = len(y)'''
-new='''def fit_model(model, d, v, y, grid=None):
-    n = len(y)'''
-assert old in s; s=s.replace(old,new)
-old='''    grid = SIGMA_GRID if "gauss" in model else LAMBDA_GRID
-'''
-new='''    if grid is None:
-        grid = SIGMA_GRID if "gauss" in model else LAMBDA_GRID
-'''
-assert old in s; s=s.replace(old,new)
-open(p,"w").write(s)
-EOF
-grep -n "Velocity\"" ctd.py | head
-```
-
-```
-457:           "Velocity": 2}
-469:    if model == "Velocity":
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import json;nb=json.load(open('reproduce_garud_2026.ipynb'))
-for i in (13,14,15,17,18,31,32,36,37,40,46,47):
-  print('=====',i); print(''.join(nb['cells'][i]['source']))
-print(nb['cells'][1].get('metadata'), nb['cells'][3].get('metadata'))
-"
-```
-
-```
-===== 13
-## floeder-subjects-sessions
-
-> The Floeder dataset holds 18 mice, each with 16 to 24 sessions, alternating between short-ITI
-> and long-ITI conditions across days.
-===== 14
-n_mice = T.subject.nunique()
-counts = T.groupby("subject").size()
-both = T.groupby("subject").cls.nunique() == 2
-print("mice with photometry and events:", n_mice)
-print("sessions per mouse: min", counts.min(), "max", counts.max(), "| all in 14.4 to 26.4:",
-      bool(counts.between(14.4, 26.4).all()))
-print("both classes in every mouse:", bool(both.all()))
-print("session median inter-cue interval, median by class (s):", T.groupby("cls").median_ici.median().round(1).to_dict(),
-      "| against Results ~8 and ~55 s, Methods ~15 and ~45 s")
-print("mice without events (VR-FP):", vr.subject.nunique())
-===== 15
-**Result: reproduced.** 18 mice have photometry and events, with 16 to 24 sessions each, and every
-mouse has both classes. The class medians of the inter-cue interval are about 16.6 s and 53.7 s, so
-the short value fits the Methods' ~15 s and the long value the Results' ~55 s. The sessions are in
-[... 74 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/edit_nb.py <<'PYEOF'
-import json
-p = "reproduce_garud_2026.ipynb"
-nb = json.load(open(p))
-C = nb["cells"]
-def get(i): return "".join(C[i]["source"])
-def put(i, s):
-    lines = s.split("\n")
-    C[i]["source"] = [l + "\n" for l in lines[:-1]] + [lines[-1]]
-def rep(i, old, new):
-    s = get(i); assert old in s, (i, old[:60]); put(i, s.replace(old, new))
-
-# cell 1: check every VR-FP file and list processing/ of one file per group
-rep(1, '''vr = assets[assets.group == "VR-FP"]
-vr_first = ctd.load_session(vr.asset_id.iloc[0])
-''', '''vr = assets[assets.group == "VR-FP"]
-from concurrent.futures import ThreadPoolExecutor
-with ThreadPoolExecutor(8) as ex:
-    vr_contents = list(ex.map(ctd.file_contents, vr.asset_id))
-contents_one = {g: ctd.file_contents(with_events[with_events.group == g].asset_id.iloc[0])
-                for g in ("FP", "dLight-ramp2")}
-''')
-# cell 3
-rep(3, '''print("\\nSession descriptions:", T.session_description.value_counts().to_dict(),
-      "| VR-FP file 1:", vr_first["session_description"], "events:", vr_first["has_events"])''',
-'''print("\\nSession descriptions:", T.session_description.value_counts().to_dict())
-vr_acq = pd.Series([", ".join(c["acquisition"]) for c in vr_contents]).value_counts()
-print("VR-FP files by acquisition contents:", vr_acq.to_dict(),
-      "| with any processing module:", sum(bool(c["processing"]) for c in vr_contents), "of", len(vr_contents))
-for g, c in contents_one.items():
-    print(f"first {g} file: acquisition {c['acquisition']}; processing {c['processing']}")''')
-put(4, '''The dandiset holds 27 mice. All 144 files of the 9 `JF-VR-FP` mice hold only the raw photometry
-and TTL channels, with no event log and no processing module, so they cannot be used for any
-Figure 4 measure; the 18 `JF-FP` and `JF-dLight-ramp2` mice have photometry and the event log,
-which matches the paper's n = 18. In these files `processing/` holds only the task parameters, so
-there is no depositor ΔF/F; ΔF/F is formed here from the raw 470 and 405 nm channels. The two
-published versions hold the same assets, so the choice of version does not matter for the
-analysis.''')
-# cell 9: cue-locked trace
-rep(9, '''print("\\nsessions analysed after counting each recording once:", len(T), "of", len(T_all))''',
-'''print("\\nsessions analysed after counting each recording once:", len(T), "of", len(T_all))
-cue_tr = pd.DataFrame([s["cue_trace"] for s in summaries], columns=np.arange(-5, 15))
-print("\\nCue-locked ΔF/F (fit reading), mean over sessions, 1 s bins starting at the second shown "
-      "(cue at 0, reward at 9):")
-print(cue_tr.groupby(T.cls.values).mean().round(4).to_string())
-print("short-ITI sessions with the 0-1 s bin above the -2 to 0 s mean:",
-      int((cue_tr[0] > cue_tr[[-2, -1]].mean(1))[T.cls.values == "short"].sum()), "of", int((T.cls == "short").sum()),
-      "| with the 9-10 s bin above the 7-9 s mean:",
-      int((cue_tr[9] > cue_tr[[7, 8]].mean(1))[T.cls.values == "short"].sum()))''')
-rep(10, '''With the fitted clock, the reward response of long-ITI sessions is larger at the true reward
-times than at shifted ones, which supports the alignment; in short-ITI sessions the shifted
-windows land on other trial events, so the contrast cannot tell there, and those sessions rest on
-the same TTL2 fit.''', '''With the fitted clock, the reward response of long-ITI sessions is larger at the true reward
-times than at shifted ones, which supports the alignment. In short-ITI sessions the shifted
-windows land on other trial events, so that contrast cannot tell; the cue-locked trace does. In
-both classes ΔF/F rises in the first second after the cue and again in the second after the
-reward at 9 s (counts above), so the short-ITI sessions are aligned too.''')
-# cell 11/12: reward units
-rep(11, '''print("destination reward of included rows (µL):", I.dest_rwd.value_counts().sort_index().to_dict())''',
-'''print("destination reward of included rows (nom_rwd of the port the trial ends at):",
-      I.dest_rwd.value_counts().sort_index().to_dict())''')
-rep(12, '''first row (the start hex) and 0 at the port.''', '''first row (the start hex) and 0 at the port. The nominal rewards take the values 10, 20, 50, 80 and
-90. The paper calls them µL; the Krausz et al. code (github.com/Berke-lab/DA_maze, commit 27eb743,
-`DA/Modules/hexLevelAnalyses.py`) divides `nom_rwd_chosen` by 100 and calls it pRwd, so they are
-reward probabilities in percent. The split at 80 and 20 is the same either way.''')
-# fig4b
-rep(19, '''Eight readings: correction (fit, own) x ITI reference (reward, cue) x observation (trials,
-samples). The long-ITI test is one-sample, one-tailed, across mice of each mouse's mean tonic
-measure; the short-ITI part is the last kept bin before the next cue.''',
-'''Eight readings: correction (fit, own) x ITI reference (reward, cue) x observation (trials,
-samples). The long-ITI test is one-sample, one-tailed, across mice of each mouse's mean tonic
-measure; the short-ITI part is the last kept bin before the next cue. Of the ITI references, the
-paper best supports the one from reward: the median time from reward to the next cue is 7.6 s in
-short and 44.7 s in long sessions (data check), the Results' ~8 s and the Methods' ~45 s, while
-from cue to cue the long value is 53.7 s. The reward reading is adopted where one is needed; all
-are shown.
-
-Baseline is ΔF/F of zero (criterion). Both corrections regress the 405 nm signal over the whole
-session, so the mean ΔF/F of a session is close to zero by construction (printed below), and
-stretches without transients come out below zero. A late-ITI value below zero is therefore partly
-set by this centering; the test cannot tell a tonic dip from it.''')
-rep(20, '''print("\\nlong-ITI sessions:", len(L), "| short-ITI sessions:", len(Sh))''',
-'''print("\\nlong-ITI sessions:", len(L), "| short-ITI sessions:", len(Sh))
-print("session mean ΔF/F (fit reading) over all samples: median", f"{T.dff_mean.median():.2g}",
-      "| largest absolute value", f"{T.dff_mean.abs().max():.2g}")''')
-put(22, '''**Result: partially reproduced.** In long-ITI sessions the late-ITI ΔF/F is below zero in all
-18 mice under every reading (mean -0.0036 to -0.0061, t(17) from -11.6 to -13.7, one-tailed p
-below 1e-9), and under the adopted reading from reward (mean -0.0046 and -0.0061). The short-ITI
-part does not hold: the last kept bin before the next cue is below zero (mean -0.0067 under the
-trial reading, -0.0056 under the sample reading, above zero in 1 and 0 of 18 mice), so the
-short-ITI trace has fallen below the baseline of zero before the next trial. As the session mean
-ΔF/F is zero by construction, values below zero in quiet stretches are expected from the
-correction alone; the long-ITI part matches the paper's sign, but it does not by itself show a
-tonic dip.''')
-# fig2a
-rep(34, '''curve = pm.groupby("d").DA.mean()''', '''ph = I.groupby(["rat", "hexlabel"]).agg(DA=("DA", "mean"), d=("d", "mean")).reset_index()
-r2a_hex = ctd.per_rat_r(ph, "d", "DA")
-tt_hex = stats.ttest_1samp(r2a_hex, 0)
-print(f"per hex position (mean DA and mean distance of each hex): mean r {r2a_hex.mean():.3f}, "
-      f"t(9) = {tt_hex.statistic:.2f}, p = {tt_hex.pvalue:.2g}; negative in {(r2a_hex < 0).sum()} of 10")
-curve = pm.groupby("d").DA.mean()''')
-put(35, '''**Result: reproduced.** DA is higher nearer the port: the per-rat r between distance and mean DA
-per distance is negative in 9 of 10 rats (mean -0.68, t(9) = -7.25, p = 4.8e-05). Averaging per
-hex position, as the Methods say, with each hex at its mean distance, the mean r is -0.30
-(t(9) = -5.19, p = 0.00057), negative in 9 of 10 rats.''')
-# fig2f
-rep(48, '''Under readings (a) and (b) the 20 distances are 1 to 20, the ones with the most rows (from 908
-rows at 20 down to 1 at 28; see the counts printed); under (c) the 20 hex positions with the
-most included rows, each at its mean distance.''',
-'''Under readings (a) and (b) the 20 distances are 1 to 20, the 20 nearest the goal; distance 21
-has more rows than 20 (1097 against 908; see the counts printed), so the 20 distances with the
-most rows (1 to 19 and 21) are shown under (a) as well. Under (c) the 20 hex positions with the
-most included rows, each at its mean distance.''')
-rep(49, '''for name, x, y in (("(a) pooled r per distance", D, ra), ("(b) per-rat r averaged", D, rb), ("(c) 20 hex positions", dc, rc)):''',
-'''Dm = np.sort(I.d.value_counts().index[:20].to_numpy())
-ram = [stats.pearsonr(I[I.d == x].DA, I[I.d == x].vel)[0] for x in Dm]
-for name, x, y in (("(a) pooled r per distance", D, ra), ("(a) the same, 20 distances with most rows", Dm, ram),
-                   ("(b) per-rat r averaged", D, rb), ("(c) 20 hex positions", dc, rc)):''')
-put(50, '''**Result: reproduced.** Under reading (a), the within-distance DA-velocity r falls with distance
-to the goal, r = -0.494 with df = 18 and p = 0.027, the paper's values, over distances 1 to 20.
-Over the 20 distances with the most rows (1 to 19 and 21) the same reading gives r = -0.56
-(p = 0.010), out of tolerance, so the match depends on taking the 20 distances nearest the goal.
-Reading (b) gives r = -0.58 (p = 0.0075, out of tolerance), and reading (c), over hex positions,
-the opposite sign.''')
-# fig3
-put(54, '''## fig3-recovered-value-increases
-
-> The value function recovered from moving minus stationary dopamine shows a net increase toward
-> the goal in 8 of 10 rats.
-
-The Methods give no minimum number of observations for a position's moving and stationary
-means; two readings are run: at least 1 (no minimum, the literal reading) and at least 5 of each.
-The Methods give Figure 2G-H and Figure 3 the same moving and stationary estimates, and Figure
-2G-H matched the paper only with all rows off the ports (b1), so both row sets are run: (a) the
-approach rows, and (b1) all rows off the ports. In (b1) the start hex of each trial has no
-distance in the table; it is placed one hex beyond the trial's next row (without it, (b1) would
-add only 290 rows at distance 0, which have no place on the axis). The profiles keep a positive
-scale (decaying with distance), as the paper reads A > 0 as a net increase toward the goal; the
-scale is searched from 1e-6 (σ from 0.1) to 20 per hex (hyperbolic 1000, σ 10,000 hexes), and fits
-whose best grid point is at a bound are counted. At the upper σ bound and the lower rate bound a
-profile is nearly quadratic or linear in distance, and the sign of A still gives the direction of
-the fitted change.''')
-put(55, '''X1 = hexdf[hexdf.vel.notna() & (hexdf.port == -100)].copy()
-nxt = X1.groupby(["session", "trial"]).d.shift(-1)
-X1["d"] = X1.d.fillna(nxt + 1)
-X1 = X1[X1.d >= 1]
-fits3 = {}
-rows = []
-for rset, X in (("(a) approach", I), ("(b1) off the ports", X1)):
-    for mo in (1, 5):
-        for rat, g in X.groupby("rat"):
-            d, V = ctd.recover_value(g, mo)
-            f = {k: ctd.fit_profile(k, d, V) for k in ctd.PROFILES}
-            w = min(f, key=lambda k: f[k]["bic"])
-            fits3[(rset, mo, rat)] = (d, V, f)
-            rows.append({"rows": rset, "min_obs": mo, "rat": rat, "distances": len(d), "V_near": V[0],
-                         "winner": w, "A_winner": f[w]["A"], "scale_winner": f[w]["p"],
-                         "winner_at_bound": f[w]["at_bound"], "fits_at_bound": sum(f[k]["at_bound"] for k in f),
-                         **{f"r2_{k}": f[k]["r2"] for k in f}})
-fig3 = pd.DataFrame(rows)
-print("rows (b1):", len(X1), "| stationary rows (a)", int((I.vel < ctd.STATIONARY).sum()),
-      "(b1)", int((X1.vel < ctd.STATIONARY).sum()), "| V is 0 at the farthest distance")
-print(fig3.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
-for (rset, mo), g in fig3.groupby(["rows", "min_obs"]):
-    print(f"\\n{rset}, min_obs {mo}: rats with A > 0 in the BIC winner: {(g.A_winner > 0).sum()} of 10; "
-          f"V nearest above V farthest: {(g.V_near > 0).sum()} of 10; winners {g.winner.value_counts().to_dict()}; "
-          f"winners at a bound {int(g.winner_at_bound.sum())}")
-    print("   mean R² by shape:", g[[c for c in g if c.startswith("r2_")]].mean().round(3).to_dict())''')
-put(56, '''**Result: partially reproduced, resting on an assumption.** With the approach rows and no
-minimum number of observations, the BIC-winning profile has A > 0 in 7 of 10 rats, against 8 in
-the paper; with at least 5 observations per mean it is 6 of 10. With all rows off the ports (b1)
-the counts are the same, 7 and 6, so the row set does not bring the count to 8. Widening the
-bounds of the profile scale leaves the counts unchanged; several winning fits sit at the upper σ
-bound, where the Gaussian is nearly quadratic in distance. One fit (IM-1292, at least 5
-observations) has a very large negative A at σ near 0.8: the Gaussian there fits only the nearest
-point, which lies below the rest.''')
-put(58, '''for (rset, mo), g in fig3.groupby(["rows", "min_obs"]):
-    r2 = g[[c for c in g if c.startswith("r2_")]].mean()
-    print(f"{rset}, min_obs {mo}: winners {g.winner.value_counts().to_dict()}; mean R² {r2.round(3).to_dict()}; "
-          f"all four above 0.8: {bool((r2 > 0.8).all())}")''')
-put(59, '''**Result: partially reproduced.** With the approach rows the Gaussian profile wins in 9 of 10
-rats under both readings (the paper: 8, with 1 exponential and 1 power-law); the tenth is
-exponential with no minimum and power-law with a minimum of 5. With all rows off the ports it wins
-in 10 of 10 (no minimum) and 8 of 10 with 1 exponential and 1 hyperbolic (minimum of 5). The mean
-R² is above 0.8 for all four shapes under no reading: with no minimum it is 0.50 to 0.73, and with
-a minimum of 5 three of four shapes reach 0.8 at most (hyperbolic 0.77).''')
-# fig5
-put(60, '''## fig5bc-gaussian-ct-td-best
-
-> Of six models of approach dopamine, the Gaussian continuous-time TD model fits best summed
-> across rats and wins in 8 of 10 rats by BIC.
-
-The Methods fit each model by Nelder-Mead from many starts. Here the linear parameters (A, B, c)
-are solved by least squares for each value of the spatial scale, and the scale is found by a grid
-and a bounded refinement. As Nelder-Mead is unconstrained, λ is searched from -5 to 5 per hex
-(negative λ is a profile that rises with distance) and σ from 0.3 to 10,000 hexes (flat over the
-maze). A Nelder-Mead search over all parameters is then run from each optimum to check that it
-finds nothing lower. The first round's narrower search (λ from 1e-4 to 5, σ from 0.3 to 100) is
-shown beside it.''')
-put(61, '''t0 = time.time()
-narrow = {"exp": np.geomspace(1e-4, 5, 120), "gauss": np.geomspace(0.3, 100, 120)}
-B, B0, S, P, NM = {}, {}, {}, {}, {}
-for rat, g in I.groupby("rat"):
-    d, v, y = g.d.to_numpy(float), g.vel.to_numpy(), g.DA.to_numpy()
-    fits = {m: ctd.fit_model(m, d, v, y) for m in ctd.MODEL_K}
-    fits0 = {m: ctd.fit_model(m, d, v, y, grid=None if m == "Velocity" else narrow["gauss" if "gauss" in m else "exp"])
-             for m in ctd.MODEL_K}
-    B[rat] = {m: f["bic"] for m, f in fits.items()}
-    B0[rat] = {m: f["bic"] for m, f in fits0.items()}
-    S[rat] = {m: f["sse"] for m, f in fits.items()}
-    P[rat] = {m: f.get("p") for m, f in fits.items()}
-    P[rat]["at_bound"] = sum(bool(f.get("at_bound", False)) for f in fits.values())
-    NM[rat] = {m: ctd.nelder_mead_check(m, d, v, y, f) - f["sse"] for m, f in fits.items() if m != "Velocity"}
-B, B0, S, P, NM = (pd.DataFrame(x).T for x in (B, B0, S, P, NM))
-summed, summed0 = B.sum(), B0.sum()
-print("SSE per rat and model:")
-print(S.round(2).to_string())
-print("\\nΔBIC per rat relative to its best model:")
-print((B.sub(B.min(1), axis=0)).round(1).to_string())
-print("\\nsummed BIC minus the best summed:", (summed - summed.min()).round(1).to_dict())
-print("winners:", B.idxmin(1).value_counts().to_dict())
-print("first round's narrower search: summed BIC minus the best", (summed0 - summed0.min()).round(1).to_dict(),
-      "| winners", B0.idxmin(1).value_counts().to_dict())
-print("\\nfitted spatial scale per rat (λ per hex or σ in hexes), and fits whose best grid point was at a bound:")
-print(P.round(3).to_string())
-print("\\nNelder-Mead from the optimum, change in SSE: lowest", f"{NM.min().min():.2g}", "| largest", f"{NM.max().max():.2g}")
-print(f"fits took {time.time() - t0:.0f} s")''')
-put(62, '''**Result: reproduced.** The Gaussian CT TD model has the lowest summed BIC and wins in 8 of 10
-rats; dV/dt Gaussian wins in the other 2. With λ allowed below zero, the exponential CT TD and
-Value fits of three rats move to a negative λ and lower their SSE, and the exponential CT TD
-model is now 412 above the Gaussian one in summed BIC (473 with the first round's narrower
-search); the winners do not change. One Gaussian CT TD fit (IM-1322) runs to the upper σ bound,
-where its SSE is within 0.2 of the fit at σ = 100. Nelder-Mead from each optimum finds no lower
-SSE.''')
-put(64, '''readings = lambda s: {
-    "(a) main effects": ((s["dV/dt exp"] - s["CT TD exp"] + s["dV/dt gauss"] - s["CT TD gauss"]) / 2,
-                         (s["CT TD exp"] - s["CT TD gauss"] + s["dV/dt exp"] - s["dV/dt gauss"]) / 2),
-    "(b) tonic at Gaussian, profile at CT TD": (s["dV/dt gauss"] - s["CT TD gauss"], s["CT TD exp"] - s["CT TD gauss"]),
-    "(c) tonic at exponential, profile at dV/dt": (s["dV/dt exp"] - s["CT TD exp"], s["dV/dt exp"] - s["dV/dt gauss"]),
-}
-for label, s in (("wide search", summed), ("first round's narrower search", summed0)):
-    print(label)
-    for k, (tonic, prof) in readings(s).items():
-        print(f"  {k}: tonic ΔBIC {tonic:.1f} (1156 ± 115.6: {abs(tonic - 1156) <= 115.6}), "
-              f"Gaussian profile ΔBIC {prof:.1f} (706 ± 70.6: {abs(prof - 706) <= 70.6})")''')
-put(65, '''**Result: reproduced.** Under reading (a), the main effects, the tonic term improves the summed
-BIC by 1201 and the Gaussian profile by 665, both within tolerance of 1156 and 706. With the
-first round's narrower search they were 1170 and 696; allowing λ below zero moved both by about
-30, within the tolerance.''')
-json.dump(nb, open(p, "w"), indent=1, ensure_ascii=False)
-open(p, "a").write("\n")
-PYEOF
-cd entries/garud-2026 && head -c 300 reproduce_garud_2026.ipynb | cat -A | head -5; tail -c 100 reproduce_garud_2026.ipynb | cat -A
-```
-
-```
-{$
- "cells": [$
-  {$
-   "cell_type": "markdown",$
-   "id": "342c329a",$
-on 3",$
-   "language": "python",$
-   "name": "python3"$
-  }$
- },$
- "nbformat": 4,$
- "nbformat_minor": 5$
-}$
-```
-
-**Agent calls Bash**
-
-```bash
-grep -c "ΔF" reproduce_garud_2026.ipynb; grep -c '\\u0394' reproduce_garud_2026.ipynb; cp reproduce_garud_2026.ipynb $TMPDIR/nb_backup.ipynb; python $TMPDIR/edit_nb.py && git diff --stat
-```
-
-```
-7
-0
- entries/garud-2026/ctd.py                     |  66 ++++++--
- entries/garud-2026/reproduce_garud_2026.ipynb | 221 +++++++++++++++++++-------
- 2 files changed, 218 insertions(+), 69 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-date -u; cd  && timeout 3000 python tools/entry.py all entries/garud-2026 2>&1 | tail -30
-```
-
-```
-Wed Nov 25 11:15:11 UTC 2026
-Installed kernelspec registry-garud-2026 in executed/garud-2026/.venv/share/jupyter/kernels/registry-garud-2026
-0 error(s)
-pass  reproduce_garud_2026.ipynb  (417 s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;nb=json.load(open('executed/garud-2026/reproduce_garud_2026.ipynb'))
-for i in (1,3,9,20,34,49,55,58,61,64):
-    c=nb['cells'][i]
-    for o in c.get('outputs',[]):
-        t=o.get('text') or o.get('data',{}).get('text/plain','')
-        s=''.join(t)
-        if i==9: s=s[s.find('sessions analysed'):]
-        if i==20: s=s[s.find('long-ITI sessions:'):][:400]
-        print('=====',i); print(s[:6000])
-"
-```
-
-```
-===== 1
-dandiset 001552 version 0.250828.1728: 502 files; 356 sessions read in full; hexLevelDf 298918 rows; 371 s
-
-===== 3
-Files per subject and group:
-group         subject           
-FP            JF-FP-F1              16
-              JF-FP-F2              16
-              JF-FP-F4              16
-              JF-FP-F5              16
-              JF-FP-M1              16
-              JF-FP-M2              16
-              JF-FP-M4              16
-              JF-FP-M7              16
-              JF-FP-M8              16
-VR-FP         JF-VR-FP-F1           16
-              JF-VR-FP-F2           16
-              JF-VR-FP-F3           16
-              JF-VR-FP-F4           16
-              JF-VR-FP-F6           16
+grep -n "fig4\|floeder" -A40 claims/garud-2026.yaml | sed -n 1,400p | grep -v "^--$" | head -260
+```
+
+```
+54:- id: floeder-subjects-sessions
+55-  statement: The Floeder dataset holds 18 mice, each with 16 to 24 sessions, alternating between
+56-    short-ITI and long-ITI conditions across days.
+57-  source: Methods, Datasets, paragraph 2; Methods, Floeder (2025) dataset, paragraph 1
+58-  quote: Mice (n = 18) completed 16–24 sessions each, alternating between short-ITI (~15 s median
+59-    inter-trial interval) and long-ITI (~45 s) conditions across days
+60-  expected:
+61-  - quantity: mice
+62-    value: 18
+63-    tolerance: 0
+64-    unit: mice
+65-  - quantity: fewest sessions in a mouse
+66-    value: 16
+67-    tolerance: 1.6
+68-    unit: sessions
+69-  - quantity: most sessions in a mouse
+70-    value: 24
+71-    tolerance: 2.4
+72-    unit: sessions
+73-  criterion: Mice with photometry and event data are counted, so the tolerance on the count is
 [... 151 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/edit2.py <<'PYEOF'
+grep -n -i "floeder\|ITI\|inter-trial\|tonic" paper/*.txt | head -80
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -n 696,722p paper/*.txt; grep -n -i "Floeder (2025) dataset" -A25 paper/*.txt | sed -n 1,60p
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd entries/garud-2026; cat entry.yaml README.md | head -80; wc -l floeder.py; python - <<'E'
 import json
-p = "reproduce_garud_2026.ipynb"
-nb = json.load(open(p)); C = nb["cells"]
-def get(i): return "".join(C[i]["source"])
-def put(i, s):
-    lines = s.split("\n"); C[i]["source"] = [l + "\n" for l in lines[:-1]] + [lines[-1]]
-def rep(i, old, new):
-    s = get(i); assert old in s, (i, old[:60]); put(i, s.replace(old, new))
-rep(9, '''"| with the 9-10 s bin above the 7-9 s mean:",
-      int((cue_tr[9] > cue_tr[[7, 8]].mean(1))[T.cls.values == "short"].sum()))''',
-'''"| with the 9-10 s bin above the 5-7 s mean:",
-      int((cue_tr[9] > cue_tr[[5, 6]].mean(1))[T.cls.values == "short"].sum()))''')
-rep(10, '''In
-both classes ΔF/F rises in the first second after the cue and again in the second after the
-reward at 9 s (counts above), so the short-ITI sessions are aligned too.''', '''In
-both classes ΔF/F rises sharply in the first second after the cue, from a flat level before it,
-and rises again from 8 to 10 s around the reward at 9 s (counts above), so the short-ITI sessions
-are aligned too.''')
-put(59, '''**Result: partially reproduced.** With the approach rows the Gaussian profile wins in 9 of 10
-rats under both readings (the paper: 8, with 1 exponential and 1 power-law); the tenth is
-exponential with no minimum and power-law with a minimum of 5. With all rows off the ports it wins
-in 10 of 10 with no minimum, and in 8 of 10, with 1 exponential and 1 hyperbolic, with a minimum
-of 5. The mean R² is above 0.8 for all four shapes under no reading: with no minimum it is 0.50 to
-0.73; with a minimum of 5, three of four shapes exceed 0.8 with the approach rows (hyperbolic
-0.77) and two of four with all rows off the ports.''')
-rep(62, '''One Gaussian CT TD fit (IM-1322) runs to the upper σ bound,
-where its SSE is within 0.2 of the fit at σ = 100. Nelder-Mead from each optimum finds no lower
-SSE.''', '''One Gaussian CT TD fit (IM-1322) runs to the upper σ bound,
-where its SSE is within 0.2 of the fit at σ = 100. Nelder-Mead over all parameters from each
-optimum lowers no SSE by more than 1e-7.''')
-rep(65, '''allowing λ below zero moved both by about
-30, within the tolerance.''', '''allowing λ below zero moved both by 31,
-and both stay within the tolerance.''')
-s = get(66)
-s = s.replace('''the minimum count per position in the value recovery), every
-reading is run and shown.''', '''the minimum count per position in the value recovery, and which rows give the stationary
-estimates of the value recovery), every reading is run and shown; for Figure 4B the ITI from
-reward is adopted, as its medians (7.6 and 44.7 s) match the paper's ~8 and ~45 s.''')
-s = s.replace('''The model fits of
-Figure 5 solve the linear parameters by least squares and search the spatial scale on a grid, in
-place of multi-start Nelder-Mead; the value recovery integrates with scipy's RK45 in place of
-Julia's Tsit5.''', '''The model fits of
-Figure 5 solve the linear parameters by least squares and search the spatial scale on a wide grid
-(λ from -5 to 5, σ up to 10,000 hexes), in place of multi-start Nelder-Mead, and a Nelder-Mead
-search from each optimum confirms it; the value recovery integrates with scipy's RK45 in place of
-Julia's Tsit5. Baseline for Figure 4B is ΔF/F of zero, and the session-wide correction makes the
-session mean ΔF/F zero, so a late-ITI value below zero is partly set by the correction.''')
-s = s.replace('''Sessions are in blocks of 8 long-ITI and 8 short-ITI sessions (then 7 or 8 long), not alternating
-across days as the paper describes.''', '''The files hold no depositor ΔF/F (`processing/` has only the task parameters). Sessions are in
-blocks of 8 long-ITI and 8 short-ITI sessions (then 7 or 8 long), not alternating across days as
-the paper describes. In the Krausz table the nominal rewards the paper calls µL are reward
-probabilities in percent, as the Krausz et al. code reads them.''')
-put(66, s)
-json.dump(nb, open(p, "w"), indent=1, ensure_ascii=False); open(p, "a").write("\n")
-PYEOF
-cd entries/garud-2026 && python $TMPDIR/edit2.py && python -c "
-import json;nb=json.load(open('reproduce_garud_2026.ipynb'));print(''.join(nb['cells'][66]['source']))"
+nb=json.load(open('reproduce_garud_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print(i,c['cell_type'],c['metadata'].get('tags'),''.join(c['source'])[:150].replace('\n',' | '))
+E
+```
+
+```
+schema_version: 1
+name: garud-2026
+type: reproduction
+title: Tonic dopamine and vigour in the Floeder et al. data (Garud and Morris 2026)
+description: Tests the findings of Garud and Morris (2026) that rest on DANDI:001552, the NAc dLight
+  photometry of Floeder et al. (2025) in head-fixed mice in short-ITI and long-ITI Pavlovian sessions
+  (Figure 4). It counts the mice and sessions, compares anticipatory licking between conditions, measures
+  the tonic dopamine dip late in the long ITI and its trend over training, and the trend of licking. The
+  photometry is put on the event clock with the files' TTL channels. The paper's Krausz et al. (2023)
+  claims are on Mendeley Data, which refused the download here.
+license: Apache-2.0
+python: "3.13"
+notebooks:
+- path: reproduce_garud_2026.ipynb
+  title: Reproducing Garud and Morris (2026) on DANDI:001552
+  runtime_minutes: 10
+helpers:
+- floeder.py
+related:
+- id: dandi:001552/0.250828.1728
+[... 87 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat floeder.py
+```
+
+```
+"""Loading and measures for DANDI:001552 (Floeder et al. 2025), as used by Garud & Morris (2026).
+
+Every parameter says where it comes from:
+- [criterion] the claim's criterion in claims/garud-2026.yaml, which cites the paper;
+- [paper] a passage of the paper (Garud & Morris 2026, bioRxiv 10.64898/2026.04.07.716149), cited;
+- [assumption] a choice the paper leaves open, with the reason;
+- [standard] a detail that cannot change a result, said to be a standard choice;
+- [data] a fact read from the files, checked in the notebook.
+"""
+import hashlib
+import time
+
+import h5py
+import numpy as np
+import pandas as pd
+import remfile
+import requests
+
+DANDISET = "001552"
+VERSION = "0.250828.1728"  # the version the paper's Data Availability cites
+[... 348 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd ../../executed/garud-2026; ls; python - <<'E'
+import json
+nb=json.load(open('reproduce_garud_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    if i in (35,): continue
+    print('=====',i,c['metadata'].get('tags'))
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain','')
+        print(''.join(t)[:5000])
+E
+```
+
+```
+reproduce_garud_2026.ipynb
+result.json
+===== 1 None
+===== 3 ['sanity']
+assets in 0.250828.1728 502 | in 0.250903.1802: 502 | same paths: True | same blobs: True
+              subjects  files   MB
+group                             
+FP                   9    144  581
+VR-FP                9    144  209
+dLight-ramp2         9    214  352
+
+loaded 502 files in 613 s; peak memory 0.54 GB
+
+===== 4 ['sanity']
+                                                    files       rate_min       rate_max
+group        has_events description     time_base                                      
+FP           True       cues            rate          117     130.000000  120481.927711
+                                        timestamps     27  120472.884467  120497.686235
+VR-FP        False      photometry_only rate          144     130.000000     130.000000
+dLight-ramp2 True       cues            rate          214     130.000000     130.000000
+[... 241 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  ls questions/ | grep garud; cat questions/README.md | head -60; cat questions/allen-2026.yaml | head -40
+```
+
+```
+# Questions
+
+`<dandiset>.yaml` holds an attempt's questions to a reader: places where the author or a verifier
+believes the claims file misreads the paper (docs/protocol.md, "Author", step 1.6, and "Hand over for
+verification"), and the reader's answers ("Reader", step 6), which say whether the claims file was
+amended and why. Each question has `claim`, `question`, `passage`, `why` (how the misreading could
+change the outcome), and, once answered, `answer` and `answered` (a date). Method details the claims
+file lacks are not asked here: the author takes them from the paper, and a detail the paper does not
+settle is a question for the paper's authors, recorded in the claim's notes and as a
+`methods_unavailable` finding in the attempt. Files from before protocol `pilot-11` also hold
+questions about method details, asked under the earlier rule.
+# Questions from attempt allen-2026-01 (author, 2026-11-25) about the claims file
+# claims/allen-2026.yaml. Each is asked under docs/protocol.md, Author, step 1.6. The attempt applied
+# the criteria as written and showed the reading the questions propose as a variant.
+dataset: DRYAD:rjdfn2zqz
+paper: doi:10.1038/s42003-025-09506-6
+questions:
+- claim: fig4b-shared-down-sets
+  asked: 2026-11-25
+  question: The criterion reads "36" as (a) the sets down-regulated in either treatment or (b) all sets
+[... 31 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/garud-2026; python - <<'E'
+import json
+nb=json.load(open('reproduce_garud_2026.ipynb'))
+for i in (0,1,2,3,5,7,8,15,16,24,25,26,27,28,29,30,32,33,36):
+    c=nb['cells'][i]
+    print('=====',i,c['cell_type'],c['metadata'].get('tags'))
+    print(''.join(c['source']))
+E
+```
+
+```
+===== 0 markdown None
+# Reproducing Garud & Morris (2026) on DANDI:001552
+
+**Paper.** Garud S, Morris L (2026). Continuous Temporal Difference Learning as a Unifying Theory of
+Dopamine Function. bioRxiv, [doi:10.64898/2026.04.07.716149](https://doi.org/10.64898/2026.04.07.716149).
+The claims file (`claims/garud-2026.yaml`) was written from the preprint posted April 8, 2026: main
+text, legends and Methods; the supplementary information was not in the text read.
+
+**Dandiset.** [DANDI:001552](https://dandiarchive.org/dandiset/001552/0.250828.1728), version
+0.250828.1728, "Floeder et al (2025) Mesolimbic dopamine ramps reflect environmental timescales".
+This is the version the paper's Data Availability cites (10.48324/dandi.001552/0.250828.1728), so it
+is pinned. A later version, 0.250903.1802, holds the same 502 assets with the same blobs; the
+notebook checks this below, so every finding here holds for both published versions.
+
+**What the paper uses from it (Figure 4).** NAc dLight photometry (470 and 405 nm) with cue, reward and
+lick events, in 18 head-fixed mice in short-ITI and long-ITI Pavlovian sessions. The paper's other
+data (Krausz et al. 2023, Figures 2, 3 and 5) are on Mendeley Data (doi:10.17632/m59zdjpm9h.1), and
+Supplementary Figure S2 uses Brown et al. (2026).
+
+No random numbers are drawn anywhere in this notebook, so no seed is used.
+[... 236 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/garud-2026 && python - <<'E'
+s=open('floeder.py').read()
+old_dff='''def dff(f470, f405, reading="a"):'''
+new_dff='''def light_off(f470, frac=0.1):
+    """Samples where the 470 nm channel is near 0: below frac times the session median [standard;
+    the notebook shows these are runs at the end of a session, the light off, and isolated zero
+    samples]. Returns a boolean mask."""
+    med = np.nanmedian(f470)
+    return np.isfinite(f470) & (f470 < frac * med)
+
+
+def dff(f470, f405, reading="a", exclude=None):'''
+assert old_dff in s; s=s.replace(old_dff,new_dff)
+old='''    No filtering is named, so none is applied [criterion]. Non-finite samples stay NaN.
+    """
+    ok = np.isfinite(f470) & np.isfinite(f405)'''
+new='''    No filtering is named, so none is applied [criterion]. Non-finite samples stay NaN.
+    exclude: a mask of samples left out of the fit and the means and set to NaN (the light-off
+    samples, a variant the notebook shows); None keeps every finite sample, as read.
+    """
+    ok = np.isfinite(f470) & np.isfinite(f405)
+    if exclude is not None:
+        ok &= ~exclude'''
+assert old in s; s=s.replace(old,new)
+
+old='''    if np.isfinite(al["a"]):
+        t = (np.arange(len(arr["470"])) - al["b"]) / al["a"]
+        x = {r: dff(arr["470"], arr["405"], r) for r in readings}
+        hd["bins"] = {r: reward_locked_bins(t, x[r], tt) for r in readings}'''
+new='''    off = light_off(arr["470"])
+    run = np.flatnonzero(~off[::-1])
+    hd["light_off_samples"] = int(off.sum())
+    hd["light_off_end_samples"] = int(run[0]) if len(run) else len(off)  # length of the run at the end
+    if np.isfinite(al["a"]):
+        t = (np.arange(len(arr["470"])) - al["b"]) / al["a"]
+        x = {r: dff(arr["470"], arr["405"], r) for r in readings}
+        hd["bins"] = {r: reward_locked_bins(t, x[r], tt) for r in readings}
+        # variant: the light-off samples left out of the dF/F fit and set to NaN [notebook]
+        for r in readings:
+            hd["bins"][r + "x"] = (reward_locked_bins(t, dff(arr["470"], arr["405"], r, off), tt)
+                                   if off.any() else hd["bins"][r])
+        if off.any():
+            hd["light_off_end_s"] = float(t[-1] - t[len(off) - hd["light_off_end_samples"] - 1]) \\
+                if hd["light_off_end_samples"] < len(off) else np.nan
+            hd["last_event_to_end_s"] = float(t[-1] - hd["event_times"].max())
+        # mean dF/F (reading a, light-off samples excluded) inside the trial windows, cue to 3 s
+        # after reward, and outside them, from the first cue to the last [notebook, verifier]
+        xa = dff(arr["470"], arr["405"], readings[0], off)
+        inside = np.zeros(len(t), bool)
+        for c, r in zip(tt.cue.values, tt.reward.values):
+            end = (r if np.isfinite(r) else c + 9.0) + 3.0
+            i0, i1 = np.searchsorted(t, [c, end])
+            inside[i0:i1] = True
+        span = (t >= tt.cue.values[0]) & (t <= tt.cue.values[-1])
+        hd["window_means"] = dict(session=float(np.nanmean(xa)), inside=float(np.nanmean(xa[span & inside])),
+                                  outside=float(np.nanmean(xa[span & ~inside])))'''
+assert old in s; s=s.replace(old,new)
+
+old='''def tonic_measure(s, corr="a", iti="a", obs="a"):'''
+new='''def tonic_trials(s, corr="a", iti="a", obs="a"):
+    """The kept second-half bins of tonic_measure, one row per trial and bin (trial, k, mean)."""
+    tt, b = s["trials"], s["bins"][corr]
+    lim = tt["iti_" + iti]
+    sel = tt.index[(lim >= MIN_ITI) & tt.reward.notna()]
+    b = b[b.trial.isin(sel)].copy()
+    if b.empty:
+        return b
+    if obs == "a":
+        cnt = b.groupby("k").trial.nunique()
+        b = b[b.k.isin(cnt.index[cnt >= MIN_OBS])]
+    else:
+        b = b[b.n >= MIN_OBS]
+    # midpoint relative to reward
+    mid = (lim / 2) if iti == "a" else (tt.cue + lim / 2 - tt.reward)
+    return b[b.k * BIN >= mid.reindex(b.trial).values]
+
+
+def tonic_measure(s, corr="a", iti="a", obs="a"):'''
+assert old in s; s=s.replace(old,new)
+old='''    Returns (measure, number of trials, number of trial bins).
+    """
+    tt, b = s["trials"], s["bins"][corr]
+    lim = tt["iti_" + iti]
+    sel = tt.index[(lim >= MIN_ITI) & tt.reward.notna()]
+    b = b[b.trial.isin(sel)].copy()
+    if b.empty:
+        return np.nan, 0, 0
+    if obs == "a":
+        cnt = b.groupby("k").trial.nunique()
+        b = b[b.k.isin(cnt.index[cnt >= MIN_OBS])]
+    else:
+        b = b[b.n >= MIN_OBS]
+    # midpoint relative to reward
+    mid = (lim / 2) if iti == "a" else (tt.cue + lim / 2 - tt.reward)
+    b = b[b.k * BIN >= mid.reindex(b.trial).values]
+    return'''
+new='''    corr may also be "ax" or "bx", the readings with the light-off samples excluded.
+    Returns (measure, number of trials, number of trial bins).
+    """
+    b = tonic_trials(s, corr, iti, obs)
+    if b.empty:
+        return np.nan, 0, 0
+    return'''
+assert old in s; s=s.replace(old,new)
+
+old='''    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            m = smf.mixedlm("y ~ x", z, groups=z.subject, re_formula="~x").fit(reml=True)
+            slope, p, conv = m.params["x"] * sy / sx, m.pvalues["x"], bool(m.converged)
+        except Exception as e:  # reported in the notebook
+            slope, p, conv = np.nan, np.nan, f"failed: {e}"'''
+new='''    # a fit that does not converge with the default optimiser is tried again with others, and
+    # the first that converges is kept; optimiser names which [standard]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        slope, p, conv, used = np.nan, np.nan, False, None
+        for method in (None, "lbfgs", "powell", "nm"):
+            try:
+                kw = {} if method is None else dict(method=method)
+                m = smf.mixedlm("y ~ x", z, groups=z.subject, re_formula="~x").fit(reml=True, **kw)
+                slope, p, conv, used = m.params["x"] * sy / sx, m.pvalues["x"], bool(m.converged), method or "default"
+            except Exception as e:  # reported in the notebook
+                conv, used = f"failed: {e}", method or "default"
+            if conv is True:
+                break'''
+assert old in s; s=s.replace(old,new)
+s=s.replace('''    return dict(slope=slope, p=p, converged=conv, r_pooled''','''    return dict(slope=slope, p=p, converged=conv, optimiser=used, r_pooled''')
+open('floeder.py','w').write(s)
+E
+grep -n "lme_trend\|optimiser" floeder.py | head
+```
+
+```
+/bin/bash: line 1: cd: entries/garud-2026: No such file or directory
+343:def lme_trend(df, y, x):
+346:    subject"], fitted by REML with statsmodels' default optimiser [standard]. Also the two
+353:    # fitted on standardised x and y, which helps the optimiser with dF/F values near 0.005;
+```
+
+**Agent calls Bash**
+
+```bash
+pwd
+```
+
+```
+entries/garud-2026
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+s=open('floeder.py').read()
+old_dff='''def dff(f470, f405, reading="a"):'''
+new_dff='''def light_off(f470, frac=0.1):
+    """Samples where the 470 nm channel is near 0: below frac times the session median [standard;
+    the notebook shows these are runs at the end of a session, the light off, and isolated zero
+    samples]. Returns a boolean mask."""
+    med = np.nanmedian(f470)
+    return np.isfinite(f470) & (f470 < frac * med)
+
+
+def dff(f470, f405, reading="a", exclude=None):'''
+assert old_dff in s; s=s.replace(old_dff,new_dff)
+old='''    No filtering is named, so none is applied [criterion]. Non-finite samples stay NaN.
+    """
+    ok = np.isfinite(f470) & np.isfinite(f405)'''
+new='''    No filtering is named, so none is applied [criterion]. Non-finite samples stay NaN.
+    exclude: a mask of samples left out of the fit and the means and set to NaN (the light-off
+    samples, a variant the notebook shows); None keeps every finite sample, as read.
+    """
+    ok = np.isfinite(f470) & np.isfinite(f405)
+    if exclude is not None:
+        ok &= ~exclude'''
+assert old in s; s=s.replace(old,new)
+
+old='''    if np.isfinite(al["a"]):
+        t = (np.arange(len(arr["470"])) - al["b"]) / al["a"]
+        x = {r: dff(arr["470"], arr["405"], r) for r in readings}
+        hd["bins"] = {r: reward_locked_bins(t, x[r], tt) for r in readings}'''
+new='''    off = light_off(arr["470"])
+    run = np.flatnonzero(~off[::-1])
+    hd["light_off_samples"] = int(off.sum())
+    hd["light_off_end_samples"] = int(run[0]) if len(run) else len(off)  # length of the run at the end
+    if np.isfinite(al["a"]):
+        t = (np.arange(len(arr["470"])) - al["b"]) / al["a"]
+        x = {r: dff(arr["470"], arr["405"], r) for r in readings}
+        hd["bins"] = {r: reward_locked_bins(t, x[r], tt) for r in readings}
+        # variant: the light-off samples left out of the dF/F fit and set to NaN [notebook]
+        for r in readings:
+            hd["bins"][r + "x"] = (reward_locked_bins(t, dff(arr["470"], arr["405"], r, off), tt)
+                                   if off.any() else hd["bins"][r])
+        hd["light_off_end_s"] = hd["light_off_end_samples"] / al["a"]
+        hd["last_event_to_end_s"] = float(t[-1] - hd["event_times"].max())
+        # mean dF/F (reading a, light-off samples excluded) inside the trial windows, cue to 3 s
+        # after reward, and outside them, from the first cue to the last [notebook, verifier]
+        xa = dff(arr["470"], arr["405"], readings[0], off)
+        inside = np.zeros(len(t), bool)
+        for c, r in zip(tt.cue.values, tt.reward.values):
+            end = (r if np.isfinite(r) else c + 9.0) + 3.0
+            i0, i1 = np.searchsorted(t, [c, end])
+            inside[i0:i1] = True
+        span = (t >= tt.cue.values[0]) & (t <= tt.cue.values[-1])
+        hd["window_means"] = dict(session=float(np.nanmean(xa)), inside=float(np.nanmean(xa[span & inside])),
+                                  outside=float(np.nanmean(xa[span & ~inside])))'''
+assert old in s; s=s.replace(old,new)
+
+old='''def tonic_measure(s, corr="a", iti="a", obs="a"):'''
+new='''def tonic_trials(s, corr="a", iti="a", obs="a"):
+    """The kept second-half bins of tonic_measure, one row per trial and bin (trial, k, mean)."""
+    tt, b = s["trials"], s["bins"][corr]
+    lim = tt["iti_" + iti]
+    sel = tt.index[(lim >= MIN_ITI) & tt.reward.notna()]
+    b = b[b.trial.isin(sel)].copy()
+    if b.empty:
+        return b
+    if obs == "a":
+        cnt = b.groupby("k").trial.nunique()
+        b = b[b.k.isin(cnt.index[cnt >= MIN_OBS])]
+    else:
+        b = b[b.n >= MIN_OBS]
+    # midpoint relative to reward
+    mid = (lim / 2) if iti == "a" else (tt.cue + lim / 2 - tt.reward)
+    return b[b.k * BIN >= mid.reindex(b.trial).values]
+
+
+def tonic_measure(s, corr="a", iti="a", obs="a"):'''
+assert old in s; s=s.replace(old,new)
+old='''    Returns (measure, number of trials, number of trial bins).
+    """
+    tt, b = s["trials"], s["bins"][corr]
+    lim = tt["iti_" + iti]
+    sel = tt.index[(lim >= MIN_ITI) & tt.reward.notna()]
+    b = b[b.trial.isin(sel)].copy()
+    if b.empty:
+        return np.nan, 0, 0
+    if obs == "a":
+        cnt = b.groupby("k").trial.nunique()
+        b = b[b.k.isin(cnt.index[cnt >= MIN_OBS])]
+    else:
+        b = b[b.n >= MIN_OBS]
+    # midpoint relative to reward
+    mid = (lim / 2) if iti == "a" else (tt.cue + lim / 2 - tt.reward)
+    b = b[b.k * BIN >= mid.reindex(b.trial).values]
+    return'''
+new='''    corr may also be "ax" or "bx", the readings with the light-off samples excluded.
+    Returns (measure, number of trials, number of trial bins).
+    """
+    b = tonic_trials(s, corr, iti, obs)
+    if b.empty:
+        return np.nan, 0, 0
+    return'''
+assert old in s; s=s.replace(old,new)
+
+old='''    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            m = smf.mixedlm("y ~ x", z, groups=z.subject, re_formula="~x").fit(reml=True)
+            slope, p, conv = m.params["x"] * sy / sx, m.pvalues["x"], bool(m.converged)
+        except Exception as e:  # reported in the notebook
+            slope, p, conv = np.nan, np.nan, f"failed: {e}"'''
+new='''    # a fit that does not converge with the default optimiser is tried again with others, and
+    # the first that converges is kept; optimiser names which [standard]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        slope, p, conv, used = np.nan, np.nan, False, None
+        for method in (None, "lbfgs", "powell", "nm"):
+            try:
+                kw = {} if method is None else dict(method=method)
+                m = smf.mixedlm("y ~ x", z, groups=z.subject, re_formula="~x").fit(reml=True, **kw)
+                slope, p, conv, used = m.params["x"] * sy / sx, m.pvalues["x"], bool(m.converged), method or "default"
+            except Exception as e:  # reported in the notebook
+                conv, used = f"failed: {e}", method or "default"
+            if conv is True:
+                break'''
+assert old in s; s=s.replace(old,new)
+s=s.replace('''    return dict(slope=slope, p=p, converged=conv, r_pooled''','''    return dict(slope=slope, p=p, converged=conv, optimiser=used, r_pooled''')
+open('floeder.py','w').write(s)
+E
+grep -n "optimiser=used" floeder.py
+```
+
+```
+415:    return dict(slope=slope, p=p, converged=conv, optimiser=used, r_pooled=r_pooled, p_pooled=p_pooled,
+```
+
+**Agent**
+
+Helper patched. Testing it on two sessions in the entry's environment.
+
+**Agent calls Bash**
+
+```bash
+ls ../../executed/garud-2026/.venv/bin | head; date -u
+```
+
+```
+activate
+activate.bat
+activate.csh
+activate.fish
+activate.nu
+activate.ps1
+activate.xsh
+activate_this.py
+deactivate.bat
+debugpy
+Sun Dec 13 12:46:24 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/t.py <<'E'
+import time, resource, numpy as np, pandas as pd
+import floeder as F
+a=F.list_assets()
+sub=a[a.path.isin(["sub-JF-FP-F1/sub-JF-FP-F1_ses-Day1.nwb","sub-JF-dLight-ramp2-F1/sub-JF-dLight-ramp2-F1_ses-Day2.nwb","sub-JF-FP-M4/sub-JF-FP-M4_ses-Day6.nwb"])]
+t=time.time(); S=F.load_sessions(sub); print(time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
+for p,s in S.items():
+    print(p, s['light_off_samples'], s['light_off_end_samples'], s['light_off_end_s'], s['last_event_to_end_s'], s['window_means'])
+    for r in ('a','ax','b','bx'):
+        print(r, F.tonic_measure(s, r,'a','a'))
+    print(F.tonic_trials(s,'a','a','a').groupby('trial')['mean'].mean().head())
+E
+PYTHONPATH=. ../../executed/garud-2026/.venv/bin/python $TMPDIR/t.py
+```
+
+```
+4.3509743213653564 0.239392
+sub-JF-FP-F1/sub-JF-FP-F1_ses-Day1.nwb 0 0 0.0 65.29702772916062 {'session': -3.502219259067182e-06, 'inside': 0.02182980673552803, 'outside': -0.0039061867394609645}
+a (-0.0012954903592058407, 11, 131)
+ax (-0.0012954903592058407, 11, 131)
+b (-0.0012611021344397788, 11, 131)
+bx (-0.0012611021344397788, 11, 131)
+trial
+6    -0.009985
+7    -0.008073
+9     0.003289
+14    0.007795
+15    0.021876
+Name: mean, dtype: float64
+sub-JF-FP-M4/sub-JF-FP-M4_ses-Day6.nwb 0 0 0.0 4.412065866345529 {'session': 3.4066110056551535e-07, 'inside': 0.020884477438489635, 'outside': -0.004168709164274873}
+a (-0.004467078655503138, 18, 281)
+ax (-0.004467078655503138, 18, 281)
+b (-0.004454028394221634, 18, 281)
+bx (-0.004454028394221634, 18, 281)
+trial
+2     0.007965
+[... 17 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/edit_nb.py <<'E'
+import json
+fn='reproduce_garud_2026.ipynb'
+nb=json.load(open(fn))
+C=nb['cells']
+def code(src,tags):
+    return dict(cell_type='code',metadata=dict(tags=tags),source=src.strip('\n').splitlines(True),outputs=[],execution_count=None)
+def md(src,tags=None):
+    m=dict(tags=tags) if tags else {}
+    return dict(cell_type='markdown',metadata=m,source=src.strip('\n').splitlines(True))
+def find(prefix):
+    for i,c in enumerate(C):
+        if ''.join(c['source']).startswith(prefix): return i
+    raise KeyError(prefix)
+
+# light-off counts after the range cell
+i=find('d_all["range470"]')
+C.insert(i+1, code('''
+# light-off samples: 470 nm below 10% of the session median
+d_all["light_off"] = [sessions[p]["light_off_samples"] for p in d_all.path]
+d_all["light_off_end_s"] = [sessions[p]["light_off_end_s"] for p in d_all.path]
+d_all["last_event_to_end_s"] = [sessions[p]["last_event_to_end_s"] for p in d_all.path]
+lo = d_all[d_all.light_off > 0]
+print("sessions with light-off samples:", len(lo), "of", len(d_all),
+      "| with a run at the end:", int((lo.light_off_end_s > 0).sum()),
+      "| with only isolated samples:", int((lo.light_off_end_s == 0).sum()))
+print(lo[["path", "light_off", "light_off_end_s", "last_event_to_end_s"]].to_string(index=False,
+      float_format=lambda x: f"{x:.1f}"))
+print("light-off samples not in the end run, per session: max",
+      int((lo.light_off - (lo.light_off_end_s * lo.fitted_rate).round()).max()))
+''',['sanity']))
+
+# 60 sessions not peaking at 0 or +9
+i=find('shifts = next(')
+C.insert(i+1, md('''The sessions whose aligned cue response does not peak at a shift of 0 or +9 s are listed below with
+their response curve from -3 to +12 s, the size of the response at 0 against the largest one at a
+shift of 2 s or more from 0 and 9, and the alignment's residual.'''))
+C.insert(i+2, code('''
+pk = d_all.peak_aligned
+odd = d_all[~pk.isin([0, 9])].copy()
+cra = cr["aligned"]
+sel = np.flatnonzero(~pk.isin([0, 9]).values)
+far = ~np.isin(shifts, [-1, 0, 1, 8, 9, 10])
+odd["resp0"] = cra[sel, shifts == 0][:, 0] if cra[sel, shifts == 0].ndim == 2 else cra[sel][:, shifts == 0][:, 0]
+odd["resp0"] = cra[sel][:, shifts == 0][:, 0]
+odd["resp9"] = cra[sel][:, shifts == 9][:, 0]
+odd["max_far"] = np.nanmax(cra[sel][:, far], axis=1)
+print("sessions not peaking at 0 or +9 s:", len(odd), "| by group:", odd.group.value_counts().to_dict(),
+      "| peak shift counts:", odd.peak_aligned.value_counts().sort_index().to_dict())
+print("of these, response at 0 above every shift >= 2 s from 0 and 9:", int((odd.resp0 > odd.max_far).sum()),
+      "| response at 0 positive:", int((odd.resp0 > 0).sum()))
+print("peak at -1 or +1 (next to the cue) or +8 or +10 (next to the reward):",
+      int(odd.peak_aligned.isin([-1, 1, 8, 10]).sum()))
+show = (shifts >= -3) & (shifts <= 12)
+curves = pd.DataFrame(cra[sel][:, show], columns=shifts[show], index=odd.path.str.split("/").str[1].str[4:-4])
+print("\\ncue response (dF/F, 1 s after minus 1 s before) by shift (s) in these sessions:")
+print(pd.concat([odd.set_index(curves.index)[["peak_aligned", "resid_ms"]], curves.round(4)], axis=1).to_string())
+''',['sanity']))
+
+# F4 day labels by date, after the condition blocks cell
+i=find('drop = ["sub-JF-dLight-ramp2-F2')
+C.insert(i+1, code('''
+# session dates of dLight-ramp2-F4 against the cohort's other mice, days 17 to 24, and two
+# alternative session numberings: rank by start time, and calendar days since the first session
+d["date"] = d.start.str[:10]
+dates = d[d.group == "dLight-ramp2"].pivot_table(index="subject", columns="day", values="date", aggfunc="first")
+print(dates.loc[:, 17:24].to_string())
+d["num_date"] = d.groupby("subject").start_dt.rank(method="first").astype(int)
+d["num_cal"] = d.groupby("subject").start_dt.transform(lambda s: (s - s.min()).dt.days)
+print("sessions whose rank by start time differs from their rank by day:", int((d.num_date != d.num_all).sum()),
+      d.loc[d.num_date != d.num_all, ["subject", "day", "num_all", "num_date"]].values.tolist())
+''',['sanity']))
+
+# fig4b extra
+i=find('res = []\nfor corr, obs in itertools.product')
+C.insert(i+1, md('''How much of the dip comes from the normalisation: dF/F is referenced to the whole session (the fit
+of reading a, the session means of reading b), so it averages to about 0 over a session. Below, the
+per-session mean dF/F inside the trial windows (cue to 3 s after reward) and outside them, the
+long-ITI reward-locked trace in the same form as the short-ITI one, and the long-ITI measure with
+the light-off samples left out of the dF/F (readings ax and bx).'''))
+C.insert(i+2, code('''
+wm = pd.DataFrame([dict(path=p, **sessions[p]["window_means"]) for p in d.path]).merge(d[["path", "subject", "cls"]])
+ws = wm.groupby(["subject", "cls"])[["session", "inside", "outside"]].mean().groupby("cls").agg(["mean", "sem"])
+print("per-session mean dF/F (reading a, light-off excluded), mean (SEM) over subjects:")
+print(ws.to_string(float_format=lambda x: f"{x:.4f}"))
+lt_ = wm[wm.cls == "long"].merge(d.loc[L, ["path", "tonic_aaa"]])
+sm_out = lt_.groupby("subject")[["outside", "tonic_aaa"]].mean()
+t = stats.ttest_rel(sm_out.tonic_aaa, sm_out.outside)
+print(f"long-ITI tonic measure (aaa) {sm_out.tonic_aaa.mean():.4f} against the session's mean outside the "
+      f"trial windows {sm_out.outside.mean():.4f}: below it in {(sm_out.tonic_aaa < sm_out.outside).sum()} of 18, "
+      f"paired t(17) = {t.statistic:.2f}, p = {t.pvalue:.2g}")
+# long-ITI reward-locked trace (reading a, trials with ITI >= 30 s from reward, bins with >= 20 trials)
+tr_l = []
+for p, sub in zip(d[L].path, d[L].subject):
+    s = sessions[p]
+    sel = s["trials"].index[(s["trials"].iti_a >= F.MIN_ITI) & s["trials"].reward.notna()]
+    b = s["bins"]["a"][lambda b: b.trial.isin(sel)]
+    g = b.groupby("k").agg(m=("mean", "mean"), n=("trial", "nunique"))
+    tr_l.append(g[g.n >= F.MIN_OBS].m.rename(p).to_frame().T.assign(subject=sub))
+tr_l = pd.concat(tr_l).groupby("subject").mean()
+cols = [k for k in tr_l.columns if k <= 60 and (k < 10 or k % 5 == 0)]
+print("\\nlong-ITI reward-locked trace, mean (SEM) over subjects by 1-s bin after reward (selected bins):")
+print(pd.DataFrame(dict(mean=tr_l.mean(), sem=tr_l.sem(), subjects=tr_l.notna().sum())).T[cols].round(4).to_string())
+print("bins with all 18 subjects: 0 to", int(max(k for k in tr_l.columns if tr_l[k].notna().sum() == 18)),
+      "| range of the subject-mean trace:", round(float(tr_l.mean().min()), 4), "to", round(float(tr_l.mean().max()), 4))
+# the long-ITI measure with the light-off samples excluded from dF/F
+res = []
+for corr, it, obs in itertools.product(("ax", "bx"), "ab", "ab"):
+    r = corr + it + obs
+    d.loc[L, "tonic_" + r] = [F.tonic_measure(sessions[p], corr, it, obs)[0] for p in d[L].path]
+    sm = d[L].groupby("subject")["tonic_" + r].mean()
+    t = stats.ttest_1samp(sm.dropna(), 0, alternative="less")
+    res.append(dict(reading=r, mean=sm.mean(), below_zero=int((sm < 0).sum()), t=t.statistic, p=t.pvalue,
+                    sessions_changed=int((d.loc[L, "tonic_" + r] != d.loc[L, "tonic_" + r.replace("x", "")]).sum()),
+                    max_change=(d.loc[L, "tonic_" + r] - d.loc[L, "tonic_" + r.replace("x", "")]).abs().max()))
+print("\\nlong-ITI tonic measure with light-off samples excluded:")
+print(pd.DataFrame(res).to_string(float_format=lambda x: f"{x:.3g}"))
+''',['claim:fig4b-long-iti-dip-below-baseline']))
+
+# fig4d extra after the per-group cell
+i=find('# per group and per session block')
+C.insert(i+1, md('''Variants that bear on why p and r miss: the dLight-ramp2 mice alone under every reading; the
+light-off samples excluded (readings ax and bx); session number by start time and by calendar day;
+dLight-ramp2-F4, whose day labels after the copied file are uncertain, left out; and a trial-level
+model, each trial's mean over its kept second-half bins regressed on session number with random
+intercepts and slopes per subject. None of these is a reading the criterion names; they are shown,
+and the outcome is decided on the criterion's readings above.'''))
+C.insert(i+2, code('''
+def fits(df, readings, nums):
+    rows = []
+    for r in readings:
+        for num in nums:
+            rows.append(dict(reading=r, number=num, **F.lme_trend(df, "tonic_" + r, num)))
+    t = pd.DataFrame(rows)
+    t["r_in_tol"] = ((t.r_pooled + 0.29).abs() <= 0.029) | ((t.r_within + 0.29).abs() <= 0.029)
+    return t
+cols = ["reading", "number", "slope", "p", "converged", "optimiser", "r_pooled", "r_within", "n_sessions", "n_subjects", "r_in_tol"]
+R8 = ["".join(x) for x in itertools.product("ab", "ab", "ab")]
+v = {}
+v["dLight-ramp2 only"] = fits(d[L & (d.group == "dLight-ramp2")], R8, ("num_all", "num_long"))
+v["light-off excluded"] = fits(d[L], ["".join(x) for x in itertools.product(("ax", "bx"), "ab", "ab")], ("num_all", "num_long"))
+v["numbered by start time / calendar day"] = fits(d[L], R8, ("num_date", "num_cal"))
+v["without dLight-ramp2-F4"] = fits(d[L & (d.subject != "JF-dLight-ramp2-F4")], R8, ("num_all", "num_long"))
+for k, t in v.items():
+    print(f"--- {k}: slope < 0 in {(t.slope < 0).sum()} of {len(t)}, p < 0.05 in {((t.slope < 0) & (t.p < 0.05)).sum()}, "
+          f"p < 0.001 in {((t.slope < 0) & (t.p < 0.001)).sum()}, p < 0.05 with r in tolerance in "
+          f"{((t.slope < 0) & (t.p < 0.05) & t.r_in_tol).sum()}, not converged {(t.converged != True).sum()}")
+    print(t[cols].to_string(index=False, float_format=lambda x: f"{x:.4g}"))
+# trial-level model
+rows = []
+for r in R8:
+    corr, it, obs = r
+    parts = []
+    for p in d[L].path:
+        b = F.tonic_trials(sessions[p], corr, it, obs)
+        if len(b):
+            parts.append(b.groupby("trial")["mean"].mean().rename("y").reset_index().assign(path=p))
+    tl = pd.concat(parts).merge(d.loc[L, ["path", "subject", "num_all", "num_long"]])
+    tl["tonic_trial"] = tl.y
+    for num in ("num_all", "num_long"):
+        rows.append(dict(reading=r, number=num, trials=len(tl), **F.lme_trend(tl, "tonic_trial", num)))
+tlv = pd.DataFrame(rows)
+tlv["r_in_tol"] = ((tlv.r_pooled + 0.29).abs() <= 0.029) | ((tlv.r_within + 0.29).abs() <= 0.029)
+print(f"--- trial level: slope < 0 in {(tlv.slope < 0).sum()} of {len(tlv)}, p < 0.05 in {((tlv.slope < 0) & (tlv.p < 0.05)).sum()}, "
+      f"p < 0.001 in {((tlv.slope < 0) & (tlv.p < 0.001)).sum()}, not converged {(tlv.converged != True).sum()}")
+print(tlv[["trials"] + cols].drop(columns="n_sessions").to_string(index=False, float_format=lambda x: f"{x:.4g}"))
+''',['claim:fig4d-dip-deepens-with-training']))
+nb['cells']=C
+json.dump(nb,open(fn,'w'),indent=1,ensure_ascii=False)
+open(fn,'a').write('\n')
+E
+../../executed/garud-2026/.venv/bin/python $TMPDIR/edit_nb.py && git -C ../.. status --short 2>/dev/null | head; head -c 300 reproduce_garud_2026.ipynb
+```
+
+```
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "f784bc63",
+   "metadata": {},
+   "source": [
+    "# Reproducing Garud & Morris (2026) on DANDI:001552\n",
+    "\n",
+    "**Paper.** Garud S, Morris L (2026). Continuous Temporal Difference Learning as a Unifying Theory of\n",
+    "Dopamine Func
+```
+
+**Agent calls Bash**
+
+```bash
+../../executed/garud-2026/.venv/bin/python - <<'E'
+import json,uuid
+fn='reproduce_garud_2026.ipynb'
+nb=json.load(open(fn))
+for c in nb['cells']:
+    if 'id' not in c: c['id']=uuid.uuid4().hex[:8]
+    src=''.join(c['source'])
+    if 'odd["resp0"] = cra[sel, shifts == 0]' in src:
+        src=src.replace('odd["resp0"] = cra[sel, shifts == 0][:, 0] if cra[sel, shifts == 0].ndim == 2 else cra[sel][:, shifts == 0][:, 0]\n','')
+        c['source']=src.splitlines(True)
+json.dump(nb,open(fn,'w'),indent=1,ensure_ascii=False); open(fn,'a').write('\n')
+E
+grep -c '"id"' reproduce_garud_2026.ipynb
+```
+
+```
+46
+```
+
+**Agent**
+
+Testing the new cells on a 4-mouse subset before the full run.
+
+**Agent calls Bash**
+
+```bash
+../../executed/garud-2026/.venv/bin/python - <<'E'
+import json
+nb=json.load(open('reproduce_garud_2026.ipynb'))
+src=[]
+for c in nb['cells']:
+    if c['cell_type']=='code':
+        s=''.join(c['source'])
+        if 'requests.get("https://data.mendeley' in s: continue
+        src.append(s)
+patch='''
+import floeder as F
+_la=F.list_assets
+def list_assets(version=F.VERSION):
+    a=_la(version)
+    return a[a.subject.isin(["JF-FP-F1","JF-FP-M4","JF-dLight-ramp2-F4","JF-dLight-ramp2-F1","JF-VR-FP-F1"])]
+F.list_assets=list_assets
+'''
+src.insert(1,patch)
+open('/tmp/claude/sub.py' if False else __import__('os').environ['TMPDIR']+'/sub.py','w').write('\n# ----\n'.join(src))
+E
+cd $TMPDIR && time PYTHONPATH=entries/garud-2026 executed/garud-2026/.venv/bin/python sub.py 2>&1 | tail -150
+```
+
+```
+assets in 0.250828.1728 95 | in 0.250903.1802: 502 | same paths: False | same blobs: True
+              subjects  files   MB
+group                             
+FP                   2     32  115
+VR-FP                1     16   25
+dLight-ramp2         2     47   75
+loaded 95 files in 103 s; peak memory 0.40 GB
+                                                    files       rate_min       rate_max
+group        has_events description     time_base                                      
+FP           True       cues            rate           28     130.000000  120481.927711
+                                        timestamps      4  120479.384315  120481.687725
+VR-FP        False      photometry_only rate           16     130.000000     130.000000
+dLight-ramp2 True       cues            rate           47     130.000000     130.000000
+
+sessions with events: 79 | subjects: 4
+                    sessions  trials  rewards  median_ici_min  median_ici_max  lick_rate_mean
+group        cls                                                                             
+FP           long         16     640      640           37.58           67.94            1.44
+             short        16    1600     1600           14.26           16.94            1.55
+dLight-ramp2 long         31    1242     1240           43.20           70.44            1.50
+[... 84 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i 's/"JF-FP-F1","JF-FP-M4"/"JF-FP-F1","JF-FP-F5","JF-FP-M4"/' sub.py && time PYTHONPATH=entries/garud-2026 executed/garud-2026/.venv/bin/python sub.py 2>&1 | sed -n '/^sub-JF-FP-F1\/sub-JF-FP-F1_ses-Day1.nwb | stored/,$p' | grep -v "^JF-FP\|^JF-dL" | tail -230
+```
+
+```
+sub-JF-FP-F1/sub-JF-FP-F1_ses-Day1.nwb | stored rate 120481.9277114078 Hz, 329554 samples -> 2.735 s
+   last behaviour event at 2657.124 s
+sub-JF-FP-F5/sub-JF-FP-F5_ses-Day1.nwb | timestamps [2.3240e-06 1.0624e-05 1.8924e-05] ... 2.716755668 for 327319 samples
+   last behaviour event at 2690.436 s
+FP files with a stored rate above 1000 Hz or timestamps: 32 of 48
+          count   mean    std   min    25%    50%    75%     max
+offset_s   95.0  19.39  19.02  5.12  11.17  14.42  19.43  138.66
+fitted samples per event-clock second: FP [120.291, 129.979] | dLight-ramp2 [130.004, 130.055]
+cue response peak shift on the files' own clock (s), median 12.0 | on the aligned clock 0.0
+                                                 path                      start  n_trials  lick_rate                           hash470
+76  sub-JF-dLight-ramp2-F4/sub-JF-dLight-ramp2-F4_...  2024-08-27T11:40:09-07:00        40      2.025  d150d27282b7893214c0dea66c9207c8
+77  sub-JF-dLight-ramp2-F4/sub-JF-dLight-ramp2-F4_...  2024-08-27T11:40:09-07:00        40      2.025  d150d27282b7893214c0dea66c9207c8
+Traceback (most recent call last):
+  File "/tmp/claude-1001/sub.py", line 144, in <module>
+    sa, sb = sessions[a], sessions[b]
+             ~~~~~~~~^^^
+KeyError: 'sub-JF-dLight-ramp2-F2/sub-JF-dLight-ramp2-F2_ses-Day3.nwb'
+
+real	2m8.954s
+user	0m26.334s
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i 's/"JF-dLight-ramp2-F4",/"JF-dLight-ramp2-F4","JF-dLight-ramp2-F2",/' sub.py && time PYTHONPATH=entries/garud-2026 executed/garud-2026/.venv/bin/python sub.py 2>&1 | sed -n '/^sub-JF-FP-F4\|sessions whose start date/,$p' | grep -v "^JF-FP\|^JF-dL\|^ *JF-" | tail -230
+```
+
+```
+sessions whose start date is earlier than the previous day's: 0
+subject
+day                         17          18          19          20          21          22          23          24
+subject                                                                                                           
+sessions whose rank by start time differs from their rank by day: 0 []
+                           group  sessions  short  long
+subject                                                
+
+mice with photometry and events: 6 | mice in the dandiset: 7 (VR-FP mice, photometry only: 1 )
+sessions per mouse: min 16 max 24 | all in 14.4-26.4: True | both classes in every mouse: True
+with the duplicate files counted: [16, 24]
+
+median intervals by class (s):
+        cue_to_next_cue  reward_to_next_cue  session_median_ici_median
+cls                                                                  
+long             53.72               44.72                      53.72
+short            16.55                7.55                      16.57
+per subject, reading (a):
+ cls                  long  short
+subject                         
+[... 53 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/garud-2026 && ../../executed/garud-2026/.venv/bin/python - <<'E'
+import json
+fn='reproduce_garud_2026.ipynb'
+nb=json.load(open(fn))
+for c in nb['cells']:
+    s=''.join(c['source'])
+    if 'bins with all 18 subjects' in s:
+        s=s.replace('print("bins with all 18 subjects: 0 to", int(max(k for k in tr_l.columns if tr_l[k].notna().sum() == 18)),',
+                    'print(f"bins with all {len(tr_l)} subjects: 0 to", int(max(k for k in tr_l.columns if tr_l[k].notna().sum() == len(tr_l))),')
+        s=s.replace('below it in {(sm_out.tonic_aaa < sm_out.outside).sum()} of 18, "\n      f"paired t(17)','below it in {(sm_out.tonic_aaa < sm_out.outside).sum()} of {len(sm_out)}, "\n      f"paired t({len(sm_out) - 1})')
+        c['source']=s.splitlines(True)
+json.dump(nb,open(fn,'w'),indent=1,ensure_ascii=False); open(fn,'a').write('\n')
+E
+grep -c "of {len(sm_out)}" reproduce_garud_2026.ipynb
+cd $TMPDIR && ../home 2>/dev/null; executed/garud-2026/.venv/bin/python - <<'E'
+import json,os
+nb=json.load(open('entries/garud-2026/reproduce_garud_2026.ipynb'))
+src=[]
+for c in nb['cells']:
+    if c['cell_type']=='code':
+        s=''.join(c['source'])
+        if 'requests.get("https://data.mendeley' in s: continue
+        s=s.replace('sessions = F.load_sessions(assets, workers=4)','''import pickle,os
+if os.path.exists("S.pkl"): sessions=pickle.load(open("S.pkl","rb"))
+else:
+    sessions = F.load_sessions(assets, workers=4); pickle.dump(sessions,open("S.pkl","wb"))''')
+        src.append(s)
+patch=open('sub.py').read().split('\n# ----\n')[1]
+src.insert(1,patch)
+open('sub2.py','w').write('\n# ----\n'.join(src))
+E
+grep -n "ramp2-F2" sub2.py | head -3
+```
+
+```
+1
+24:    return a[a.subject.isin(["JF-FP-F1","JF-FP-F5","JF-FP-M4","JF-dLight-ramp2-F4","JF-dLight-ramp2-F2","JF-dLight-ramp2-F1","JF-VR-FP-F1"])]
+145:for a, b in [("sub-JF-dLight-ramp2-F2/sub-JF-dLight-ramp2-F2_ses-Day3.nwb", "sub-JF-dLight-ramp2-F2/sub-JF-dLight-ramp2-F2_ses-Day4.nwb"),
+151:dates = d_all[d_all.subject.isin(["JF-dLight-ramp2-F1", "JF-dLight-ramp2-M1", "JF-dLight-ramp2-F2", "JF-dLight-ramp2-F4"])
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && time PYTHONPATH=entries/garud-2026 executed/garud-2026/.venv/bin/python sub2.py 2>&1 | sed -n '/^long-ITI reward-locked trace/,$p' | tail -150
+```
+
+```
+sem       0.0094  0.0041  0.0030  0.0025  0.0015  0.0021  0.0024  0.002  0.0018  0.0013  0.0013  0.0005  0.0004  0.0006  0.0008  0.0007  0.0009  0.0018  0.0014  0.0012  0.0004
+subjects  6.0000  6.0000  6.0000  6.0000  6.0000  6.0000  6.0000  6.000  6.0000  6.0000  6.0000  6.0000  6.0000  6.0000  6.0000  6.0000  6.0000  5.0000  5.0000  4.0000  2.0000
+bins with all 6 subjects: 0 to 44 | range of the subject-mean trace: -0.0083 to 0.0436
+
+long-ITI tonic measure with light-off samples excluded:
+  reading     mean  below_zero     t        p  sessions_changed  max_change
+0    axaa -0.00444           6 -8.07 0.000237                 5    0.000107
+1    axab -0.00758           6 -6.96  0.00047                 2    0.000138
+2    axba  -0.0035           6 -7.57  0.00032                 2    0.000157
+3    axbb -0.00677           6 -7.25 0.000391                 2    0.000157
+4    bxaa -0.00446           6 -8.18 0.000222                 5     8.8e-05
+5    bxab -0.00759           6 -6.93 0.000481                 2    0.000117
+6    bxba -0.00351           6 -7.69 0.000296                 2    0.000135
+7    bxbb -0.00678           6 -7.21   0.0004                 2    0.000135
+   reading    number      slope        p  converged optimiser  r_pooled  p_pooled  r_within  n_sessions  n_subjects  r_in_tol_pooled  r_in_tol_within
+0      aaa   num_all  -3.85e-05   0.2662       True   default  -0.02497    0.8422   -0.1549          66           6            False            False
+1      aaa  num_long -0.0001393      NaN       True    powell  -0.05003    0.6899   -0.1414          66           6            False            False
+2      aab   num_all  -0.000152  0.03326       True   default  -0.09901    0.4183   -0.4048          69           6            False            False
+3      aab  num_long -0.0002254 0.004414       True   default   -0.1473    0.2272   -0.3975          69           6            False            False
+4      aba   num_all -1.992e-05   0.5865       True     lbfgs  -0.0108
+[... 135 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/garud-2026 && ../../executed/garud-2026/.venv/bin/python - <<'E'
+s=open('floeder.py').read()
+old=s[s.index('    # a fit that does not converge with the default optimiser'):s.index('    r_pooled, p_pooled = stats.pearsonr')]
+new='''    # a fit that does not converge with the default optimiser, or gives no p-value, is tried
+    # again with others, and the first that converges with a p-value is kept; when none does, the
+    # default fit is reported as it is. optimiser names which [standard]
+    fits = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for method in ("default", "lbfgs", "powell", "nm"):
+            try:
+                kw = {} if method == "default" else dict(method=method)
+                m = smf.mixedlm("y ~ x", z, groups=z.subject, re_formula="~x").fit(reml=True, **kw)
+                fits.append((m.params["x"] * sy / sx, m.pvalues["x"], bool(m.converged), method))
+            except Exception as e:  # reported in the notebook
+                fits.append((np.nan, np.nan, f"failed: {e}", method))
+            if fits[-1][2] is True and np.isfinite(fits[-1][1]):
+                break
+    good = [f for f in fits if f[2] is True and np.isfinite(f[1])]
+    slope, p, conv, used = good[0] if good else fits[0]
+'''
+s=s.replace(old,new)
+open('floeder.py','w').write(s)
+E
+sed -n '/^def lme_trend/,$p' floeder.py
+```
+
+```
+def lme_trend(df, y, x):
+    """Linear mixed-effects model y ~ x with random intercepts and slopes per subject [paper,
+    Methods, Floeder: "linear mixed-effects models with random intercepts and slopes per
+    subject"], fitted by REML with statsmodels' default optimiser [standard]. Also the two
+    readings of the printed r [criterion]: Pearson r over all subject-session values pooled,
+    and after removing each subject's means. Returns a dict."""
+    import statsmodels.formula.api as smf
+    from scipy import stats
+    import warnings
+    df = df[[y, x, "subject"]].dropna().rename(columns={y: "y", x: "x"})
+    # fitted on standardised x and y, which helps the optimiser with dF/F values near 0.005;
+    # the slope is converted back to the original units and its p-value is unchanged [standard]
+    sx, sy = df.x.std(), df.y.std()
+    z = pd.DataFrame(dict(x=(df.x - df.x.mean()) / sx, y=(df.y - df.y.mean()) / sy, subject=df.subject))
+    # a fit that does not converge with the default optimiser, or gives no p-value, is tried
+    # again with others, and the first that converges with a p-value is kept; when none does, the
+    # default fit is reported as it is. optimiser names which [standard]
+    fits = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+[... 16 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -i 's/    subject"\], fitted by REML with statsmodels'"'"' default optimiser \[standard\]. Also the two/    subject"], fitted by REML with statsmodels'"'"' default optimiser, others where it fails (below)\n    [standard]. Also the two/' floeder.py && sed -n '/^def lme_trend/,/Returns a dict/p' floeder.py; date -u; cd ../.. && time python tools/entry.py all entries/garud-2026 2>&1 | tail -20
+```
+
+```
+def lme_trend(df, y, x):
+    """Linear mixed-effects model y ~ x with random intercepts and slopes per subject [paper,
+    Methods, Floeder: "linear mixed-effects models with random intercepts and slopes per
+    subject"], fitted by REML with statsmodels' default optimiser, others where it fails (below)
+    [standard]. Also the two
+    readings of the printed r [criterion]: Pearson r over all subject-session values pooled,
+    and after removing each subject's means. Returns a dict."""
+Sun Dec 13 12:57:29 UTC 2026
+Installed kernelspec registry-garud-2026 in executed/garud-2026/.venv/share/jupyter/kernels/registry-garud-2026
+0 error(s)
+pass  reproduce_garud_2026.ipynb  (535 s)
+
+real	9m3.525s
+user	2m4.460s
+sys	0m11.097s
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/garud-2026; python - <<'E'
+import json
+nb=json.load(open('reproduce_garud_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    s=''.join(c['source'])
+    if not any(k in s for k in ('light-off samples: 470','pk = d_all.peak_aligned','session dates of dLight-ramp2-F4','wm = pd.DataFrame','def fits(','out = []\nfor corr','per group and per session')): continue
+    print('=====',i,c['metadata'].get('tags'))
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain','')
+        print(''.join(t)[:9000])
+E
+```
+
+```
+===== 7 ['sanity']
+sessions with light-off samples: 7 of 358 | with a run at the end: 2 | with only isolated samples: 5
+                                                      path  light_off  light_off_end_s  last_event_to_end_s
+                    sub-JF-FP-F1/sub-JF-FP-F1_ses-Day8.nwb         41              0.0                  5.0
+                   sub-JF-FP-F1/sub-JF-FP-F1_ses-Day13.nwb          1              0.0                 41.3
+                   sub-JF-FP-F1/sub-JF-FP-F1_ses-Day20.nwb         37              0.0                 19.2
+                    sub-JF-FP-F4/sub-JF-FP-F4_ses-Day5.nwb          1              0.0                 14.8
+                   sub-JF-FP-M7/sub-JF-FP-M7_ses-Day10.nwb        118              0.0                 41.3
+sub-JF-dLight-ramp2-M4/sub-JF-dLight-ramp2-M4_ses-Day9.nwb       2951             22.7                734.5
+sub-JF-dLight-ramp2-M5/sub-JF-dLight-ramp2-M5_ses-Day9.nwb       2975             22.9                694.3
+light-off samples not in the end run, per session: max 118
+
+===== 11 ['sanity']
+sessions not peaking at 0 or +9 s: 60 | by group: {'FP': 39, 'dLight-ramp2': 21} | peak shift counts: {3: 1, 4: 2, 7: 3, 8: 53, 11: 1}
+of these, response at 0 above every shift >= 2 s from 0 and 9: 32 | response at 0 positive: 57
+peak at -1 or +1 (next to the cue) or +8 or +10 (next to the reward): 53
+
+cue response (dF/F, 1 s after minus 1 s before) by shift (s) in these sessions:
+                              peak_aligned  resid_ms      -3      -2      -1       0       1       2       3       4       5       6       7       8       9      10      11      12
+path                                                                                                                                                                                
+[... 219 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd ../../entries/garud-2026; python - <<'E'
+import json
+nb=json.load(open('reproduce_garud_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']=='markdown': print(i, c['metadata'].get('tags'), ''.join(c['source'])[:100].replace('\n',' '))
+E
+date -u
+```
+
+```
+0 None # Reproducing Garud & Morris (2026) on DANDI:001552  **Paper.** Garud S, Morris L (2026). Continuous
+2 None ## Data check  The dandiset is listed from the archive, and each file is streamed. `floeder.load_ses
+5 None Checks of the description against the values:  - The photometry series have no units beyond "a.u." a
+8 None **Clock check.** The cue response (mean dF/F in the 1 s after the cue minus the 1 s before) is compu
+10 None The sessions whose aligned cue response does not peak at a shift of 0 or +9 s are listed below with 
+12 None ### Findings about the data  Each cell below loads only what it needs and prints the values that sho
+18 None ### The sessions the analysis uses  The two duplicated files are counted once: the recording dated 2
+21 None ## floeder-subjects-sessions  > The Floeder dataset holds 18 mice, each with 16 to 24 sessions, alte
+23 ['conclusion'] **Result: reproduced.** 18 mice have photometry and events (9 FP mice with 16 sessions each and 9 dL
+24 None ## fig4a-lick-short-above-long  > Mice show higher anticipatory lick rates in short-ITI sessions tha
+26 ['conclusion'] **Result: reproduced.** The anticipatory lick rate is higher in short-ITI sessions under both readin
+27 None ## fig4b-long-iti-dip-below-baseline  > During the late inter-trial interval of long-ITI sessions, d
+30 None How much of the dip comes from the normalisation: dF/F is referenced to the whole session (the fit o
+32 ['conclusion'] **Result: partially reproduced.** Under all eight readings the long-ITI tonic measure is below zero 
+33 None ## fig4d-dip-deepens-with-training  > In long-ITI sessions the tonic dopamine dip deepens across tra
+36 None Variants that bear on why p and r miss: the dLight-ramp2 mice alone under every reading; the light-o
+38 ['conclusion'] **Result: not reproduced, resting on an assumption.** Under the adopted reading (dF/F formula a, ITI
+39 None ## fig4c-lick-rate-rises-with-training  > Anticipatory lick rate increases across training sessions,
+41
+[... 3 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/md.py <<'E'
+import json
+fn='reproduce_garud_2026.ipynb'
+nb=json.load(open(fn))
+C=nb['cells']
+def setmd(i, start, text):
+    assert ''.join(C[i]['source']).startswith(start), (i, ''.join(C[i]['source'])[:50])
+    C[i]['source']=text.strip('\n').splitlines(True)
+def repl(i, old, new):
+    s=''.join(C[i]['source']); assert old in s, (i, old); C[i]['source']=s.replace(old,new).splitlines(True)
+
+repl(5, '''A few sessions end with about 23 s of values near 0 after the last
+  event (the light off, outside every analysed window), and a few hold one to three isolated
+  zero samples, which are kept as they are.''', '''Samples near 0 (470 nm below 10% of the session median, the light
+  off) are counted below: two sessions end with about 23 s of them, long after the last event, and
+  five hold 1 to 118 isolated ones. They are kept as read in the main analysis; the fig4b and fig4d
+  sections also show the results with them left out of the dF/F.''')
+setmd(10, 'The sessions whose aligned', '''The sessions whose aligned cue response does not peak at a shift of 0 or +9 s are listed below with
+their response curve from -3 to +12 s, the size of the response at 0 against the largest one at a
+shift of 2 s or more from 0 and 9, and the alignment's residual. Of the 60, 53 peak at +8 s, the
+second before the reward, where the response rises into the reward (the step from 7-8 s to 8-9 s
+after the cue); 57 have a positive response at the cue, and the 7 that peak elsewhere (+3, +4, +7,
++11 s) have small responses throughout. Their alignment residuals are those of the other sessions.
+On the files' own clock no such pattern is seen (the peak is at a median of 12 s). These sessions
+are consistent with the aligned clock.''')
+repl(18, '''Session number is the
+session's place among the mouse's kept sessions in day order (reading a) or among its long-ITI
+sessions (reading b).''', '''Session number is the
+session's place among the mouse's kept sessions in day order (reading a) or among its long-ITI
+sessions (reading b). Below, the dLight-ramp2 session dates for days 17 to 24: in ramp2-F4 Day20 and
+Day22 are both dated 2024-09-16 (Day20 of the other mice), with no Day21, so the day of one of the two
+is uncertain. Ranking the sessions by start time gives the same order as the day labels in every
+mouse; fig4d also shows session number by start time and by calendar day, and the fit without
+ramp2-F4.''')
+setmd(32, '**Result: partially reproduced.**', '''**Result: partially reproduced.** Under all eight readings the long-ITI tonic measure is below zero in
+all 18 mice (mean -0.0035 to -0.0069 dF/F, t(17) from -11.4 to -13.2, p < 1e-8), and it stays so with
+the light-off samples left out of the dF/F (t(17) from -11.3 to -13.2; at most 9 sessions change, by
+at most 0.001). The short-ITI part does not hold: the last kept bin before the next cue is below zero,
+not above (mean -0.0056 to -0.0067 dF/F, above zero in at most 1 of 18 mice); the short-ITI trace is
+above zero only in the first second after reward (0.018) and below zero from the second bin (1 to
+2 s) on.
+
+The baseline of zero is the session's mean dF/F. The trial windows hold the cue and reward responses
+(mean 0.020 in long sessions, 0.004 in short), so the rest of the session lies below zero (-0.0043
+long, -0.0068 short), and the long-ITI tonic measure (-0.0045) does not differ from the session's
+mean outside the trial windows (paired t(17) = -1.06, p = 0.30). In the long-ITI trace the signal is
+near zero from 3 to 10 s after reward (-0.0014 to 0.0024) and then falls to -0.0042 at 30 s and
+-0.0052 at 50 s. The dip below zero that the criterion tests is thus largely set by the
+normalisation, while a fall over the long ITI is seen in the trace; the claims file's reading of
+baseline is asked of a reader (questions/garud-2026.yaml).''')
+setmd(36, 'Variants that bear', '''Variants that bear on why p and r miss: the dLight-ramp2 mice alone under every reading; the
+light-off samples excluded (readings ax and bx); session number by start time and by calendar day;
+dLight-ramp2-F4, whose day labels after the copied file are uncertain, left out; and a trial-level
+model, each trial's mean over its kept second-half bins regressed on session number with random
+intercepts and slopes per subject. None of these is a reading the criterion names (the paper has 18
+mice and a per-session measure); they are shown, and the outcome is decided on the criterion's
+readings above.''')
+setmd(38, '**Result: not reproduced', '''**Result: partially reproduced.** The fixed slope on session number is negative under all 16
+readings and reaches p < 0.05 under 8 of them (ITI from cue to next cue with observations counted as
+trials, p = 0.0076 to 0.047; or observations counted as samples with session number among long
+sessions, p = 0.023 to 0.024), with r out of tolerance in each (pooled -0.11 to -0.15, within subject
+-0.20 to -0.37). No reading reaches p < 0.001, so the claim is partially reproduced under the
+criterion's rule that one reading suffices. Under the reading with the ITI from reward and an
+observation a trial (aaa), p = 0.64 and 0.47, and r is -0.13 pooled and -0.28 within subject, the
+latter inside the tolerance.
+
+The variants do not reach the paper's values under the criterion's readings either: with the
+light-off samples excluded, 8 of 16 have p < 0.05 and none p < 0.001; with session number by start
+time or calendar day, 8 of 16 have p < 0.05 and none p < 0.001; without ramp2-F4, 6 of 16 have
+p < 0.05. The trend comes from the dLight-ramp2 mice: alone they give p < 0.05 in 16 of 16 readings,
+p < 0.001 in 10, and p < 0.001 with r in tolerance in some (aaa, p = 0.00045, r = -0.315 pooled);
+the FP mice alone give p = 0.88 (aaa) and 0.81 (aba). The trial-level model gives p < 0.05 in 10 of 16
+and p < 0.001 in 2 (aaa and baa with session number among all sessions, p = 0.00075 and 0.00071),
+with trial-level r of -0.03 to -0.11.''')
+setmd(44, '## Summary', ''.join(C[44]['source']))
+repl(44, '| fig4d-dip-deepens-with-training | not reproduced (assumed: ITI from reward to next cue) |', '| fig4d-dip-deepens-with-training | partially reproduced |')
+repl(44, '''The ITI reference and the
+20-observation rule change the outcome of fig4d; the reading with the ITI from reward and an
+observation a trial is adopted as an assumption.''', '''The ITI reference and the
+20-observation rule decide whether the fig4d slope is significant: 8 of the 16 readings give
+p < 0.05 and none p < 0.001, so fig4d is partially reproduced; the dLight-ramp2 mice alone, and a
+trial-level model, come closer to the paper's values, which suggests the paper's selection or model
+may differ from the readings run here. The baseline of fig4b is read as zero dF/F, the session mean,
+and the long-ITI measure does not differ from the session's mean outside the trial windows.''')
+json.dump(nb,open(fn,'w'),indent=1,ensure_ascii=False); open(fn,'a').write('\n')
+E
+python $TMPDIR/md.py && python -c "
+import json;nb=json.load(open('reproduce_garud_2026.ipynb'));print(''.join(nb['cells'][44]['source']));print(''.join(nb['cells'][23]['source']));print(''.join(nb['cells'][0]['source'])[-1200:])"
 ```
 
 ```
 ## Summary
 
-| Claim | Data | Outcome |
-|---|---|---|
-| floeder-subjects-sessions | DANDI:001552 | reproduced |
-| fig4a-lick-short-above-long | DANDI:001552 | reproduced |
-| fig4b-long-iti-dip-below-baseline | DANDI:001552 | partially reproduced |
-| fig4d-dip-deepens-with-training | DANDI:001552 | partially reproduced |
-| fig4c-lick-rate-rises-with-training | DANDI:001552 | reproduced |
-| krausz-included-observations | hexLevelDf (elsewhere) | reproduced |
-| fig2a-ramp-toward-goal | hexLevelDf (elsewhere) | reproduced |
-| fig2b-ramp-scales-with-reward | hexLevelDf (elsewhere) | reproduced |
-| fig2c-ramp-similar-early-late | hexLevelDf (elsewhere) | reproduced |
-| fig2d-ramp-scales-with-velocity | hexLevelDf (elsewhere) | reproduced |
-| fig2e-velocity-covaries-with-distance | hexLevelDf (elsewhere) | reproduced |
-| fig2f-coupling-grows-near-goal | hexLevelDf (elsewhere) | reproduced |
-| fig2gh-stationary-dip | hexLevelDf (elsewhere) | reproduced, resting on an assumption |
-| fig3-recovered-value-increases | hexLevelDf (elsewhere) | partially reproduced, resting on an assumption |
-| fig3cd-gaussian-shape-wins | hexLevelDf (elsewhere) | partially reproduced |
-| fig5bc-gaussian-ct-td-best | hexLevelDf (elsewhere) | reproduced |
-[... 31 more lines not kept]
+| Claim | Outcome |
+|---|---|
+| floeder-subjects-sessions | reproduced |
+| fig4a-lick-short-above-long | reproduced |
+| fig4b-long-iti-dip-below-baseline | partially reproduced |
+| fig4d-dip-deepens-with-training | partially reproduced |
+| fig4c-lick-rate-rises-with-training | reproduced |
+| twelve Krausz claims (Figures 2, 3, 5) | blocked: not runnable, the Mendeley download is refused to scripts |
+| figs2-no-velocity-coupling-without-goal | blocked: methods underspecified, the supplement was not available |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
+the differences from the paper's method.
+
+**How the analysis differs from the paper's.** The paper does not say how dF/F is formed, where the ITI
+starts, what an "observation" is in the 20-observation rule, how session number is counted or how r
+is computed; every reading named in the claims file is run and shown. The ITI reference and the
+20-observation rule decide whether the fig4d slope is significant: 8 of the 16 readings give
+p < 0.05 and none p < 0.001, so fig4d is partially reproduced; the dLight-ramp2 mice alone, and a
+[... 39 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; cd  && timeout 3000 python tools/entry.py all entries/garud-2026 2>&1 | tail -3; python -c "
-import json;nb=json.load(open('executed/garud-2026/reproduce_garud_2026.ipynb'))
-for i in (9,55,58,61,64):
-    for o in nb['cells'][i].get('outputs',[]):
-        s=''.join(o.get('text') or o.get('data',{}).get('text/plain',''))
-        if i==9: s=s[s.find('Cue-locked'):]
-        if i==55: s=s[s.find('(b1) off the ports        5'):]
-        if i==61: s=s[s.find('summed BIC'):s.find('fitted')]+s[s.find('Nelder'):]
-        print('=====',i); print(s[:3000])
-"
+cd ../../executed/garud-2026; python - <<'E'
+import json,re
+nb=json.load(open('reproduce_garud_2026.ipynb'))
+t=''.join(nb['cells'][11]['outputs'][0]['text'])
+rows=[l.split() for l in t.splitlines() if l.startswith('JF-')]
+r=[float(x[2]) for x in rows]; print(len(rows), min(r), max(r))
+for x in rows:
+    if x[1] not in ('8',): print(x[:3], max(abs(float(v)) for v in x[3:]))
+E
 ```
 
 ```
-Wed Nov 25 11:22:57 UTC 2026
-Installed kernelspec registry-garud-2026 in executed/garud-2026/.venv/share/jupyter/kernels/registry-garud-2026
-0 error(s)
-pass  reproduce_garud_2026.ipynb  (418 s)
-===== 9
-Cue-locked ΔF/F (fit reading), mean over sessions, 1 s bins starting at the second shown (cue at 0, reward at 9):
-          -5      -4      -3      -2      -1       0       1       2       3       4       5       6       7       8       9       10      11      12      13      14
-long  -0.0046 -0.0046 -0.0048 -0.0048 -0.0048  0.0652  0.0242  0.0154  0.0140  0.0117  0.0100  0.0093  0.0092  0.0233  0.0444  0.0076  0.0009 -0.0020 -0.0011  0.0004
-short -0.0077 -0.0079 -0.0066 -0.0058 -0.0056  0.0234 -0.0007 -0.0013  0.0004  0.0018  0.0034  0.0031  0.0024  0.0185  0.0184 -0.0065 -0.0100 -0.0099 -0.0071 -0.0047
-short-ITI sessions with the 0-1 s bin above the -2 to 0 s mean: 143 of 144 | with the 9-10 s bin above the 5-7 s mean: 116
-
-===== 55
-(b1) off the ports        5 IM-1272          7  0.0329    gaussian    0.0695          6.23            False              0           0.927          0.921          0.92        0.943
-(b1) off the ports        5 IM-1273          7  0.0208    gaussian    -0.039          4.96            False              1           0.148          0.132         0.137        0.168
-(b1) off the ports        5 IM-1276         11 -0.0573  hyperbolic    -0.319        0.0111            False              1           0.791          0.791         0.789        0.766
-(b1) off the ports        5 IM-1291          9  0.0687    gaussian    0.0822          3.44            False              0           0.951          0.935          0.93        0.965
-(b1) off the ports        5 IM-1292         11 -0.0312    gaussian -5.19e+10         0.803            False              1           0.706          0.412         0.706        0.706
-(b1) off the ports        5 IM-1322          8  0.0578    gaussian    0.0865          5.79            False              0           0.992          
-[... 40 more lines not kept]
+60 1.940643 3.395683
+['JF-FP-F2_ses-Day25', '4', '2.554756'] 0.0275
+['JF-FP-F2_ses-Day26', '7', '2.891628'] 0.0295
+['JF-FP-F2_ses-Day33', '11', '2.705874'] 0.0166
+['JF-FP-M1_ses-Day21', '7', '2.818138'] 0.0338
+['JF-FP-M2_ses-Day21', '7', '2.730762'] 0.0331
+['JF-FP-M4_ses-Day20', '3', '2.551913'] 0.03
+['JF-dLight-ramp2-M2_ses-Day14', '4', '2.612718'] 0.0186
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls schemas; python - <<'EOF'
-import json,glob
-for f in glob.glob("schemas/*attempt*"):
-    s=json.load(open(f))
-    def find(o,path=""):
-        if isinstance(o,dict):
-            for k,v in o.items():
-                if k in ("verifications",): print(f, path, json.dumps(v,indent=1)[:4000])
-                find(v,path+"/"+k)
-        elif isinstance(o,list):
-            for x in o: find(x,path)
-    find(s)
-EOF
+cd ../../entries/garud-2026; python - <<'E'
+import json
+fn='reproduce_garud_2026.ipynb'
+nb=json.load(open(fn)); C=nb['cells']
+def repl(i, old, new):
+    s=''.join(C[i]['source']); assert old in s, (i, old); C[i]['source']=s.replace(old,new).splitlines(True)
+repl(10,'''and the 7 that peak elsewhere (+3, +4, +7,
++11 s) have small responses throughout. Their alignment residuals are those of the other sessions.''','''and the 7 that peak elsewhere (+3, +4, +7,
++11 s) have small peaks (at most 0.017) and a dip at +9 s, the reward. Their alignment residuals,
+1.9 to 3.4 ms, are within the range of the other sessions.''')
+repl(38,'''p < 0.001 in 10, and p < 0.001 with r in tolerance in some (aaa, p = 0.00045, r = -0.315 pooled);''','''p < 0.001 in 10, and p < 0.001 with r in tolerance in 4 (aaa, aba, baa and bba with session number
+among all sessions; aaa p = 0.00045, r = -0.315 pooled);''')
+repl(38,'''with trial-level r of -0.03 to -0.11.''','''with trial-level r of -0.03 to -0.06 pooled and -0.05 to -0.12 within subject.''')
+json.dump(nb,open(fn,'w'),indent=1,ensure_ascii=False); open(fn,'a').write('\n')
+E
+grep -n "dip at +9" reproduce_garud_2026.ipynb | head -2
 ```
 
 ```
-attempt.schema.json
-claims.schema.json
-entry.schema.json
-paper-match.schema.json
-schemas/attempt.schema.json /properties {
- "type": "array",
- "items": {
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-   "date",
-   "kind",
-   "by",
-   "results"
-  ],
-  "properties": {
-   "date": {
-    "type": "string",
-    "format": "date"
-   },
-[... 93 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  f=$(grep -l "^verifications:" attempts/*.yaml | head -1); echo $f; sed -n '/^verifications:/,$p' $f | head -40; grep -l "general-purpose\|verifier-1" attempts/*.yaml | head -2; grep -h "  by:" attempts/*.yaml | sort | uniq -c | sort -rn | head -5; grep -h "  reviewed:" attempts/*.yaml | head -3
-```
-
-```
-attempts/amjad-2025-01.yaml
-verifications:
-- date: '2026-10-15'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper's full text (PMC12183687). The verifier read the
-    archive's file list and metadata through the DANDI API and tested the helpers on synthetic inputs
-    (beta_power, burst_onsets, window_mean, codes_per_trial, rereference, fscv_window_mean, best_lag,
-    reward_blocks). It had no attempt record and took the claims from the claims file.
-  results:
-  - claim: insertion-yield
-    agrees: true
-    outcome: blocked
-    reason: The archive has 3 assets with sites c8dg, c3bs, c3a and cl3, and nothing about implanted
-      or failed sensors. Figure 3 names 4 functional Monkey T sites against the paper's "3/14", so
-      "sensor" may mean probe. Neither count can be checked; an implant log of sensors per monkey is
-      not in the archive.
-    response: No change.
-  - claim: chronic-duration
-[... 31 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/edit_rec.py <<'PYEOF'
-p = "attempts/garud-2026-01.yaml"
-s = open(p).read()
-def rep(old, new):
-    global s
-    assert s.count(old) == 1, old[:70]
-    s = s.replace(old, new)
-rep('''  source: doi:10.17632/m59zdjpm9h.1 (Mendeley Data, version 1)
-''', '''  source: doi:10.17632/m59zdjpm9h.1 (Mendeley Data, version 1)
-- what: The Krausz et al. (2023) analysis code, read (not run) for the meaning of the nom_rwd
-    columns, which DA/Modules/hexLevelAnalyses.py divides by 100 and calls pRwd.
-  source: https://github.com/Berke-lab/DA_maze at commit 27eb7435d0989817978f731a57ce7e82cecc3575
-''')
-# fig4b
-rep('''    short-ITI reward response has resolved, and gone below zero, before the next trial.
-''', '''    short-ITI reward response has resolved, and gone below zero, before the next trial. Of the
-    ITI references the paper best supports the one from reward (median reward to next cue 7.57 s
-    short and 44.72 s long, the Results' ~8 s and the Methods' ~45 s; cue to cue the long median is
-    53.7 s), which is adopted where one reading is needed; the outcome is the same under all eight.
-    Both corrections regress the 405 nm signal over the whole session, so each session's mean
-    ΔF/F is zero by construction (median 2e-08, largest 0.003 in absolute value), and stretches
-    without transients come out below zero; a late-ITI value below the criterion's baseline of
-    zero is partly set by this centering, and the test cannot separate a tonic dip from it. A
-    cue-locked trace confirms the short-ITI alignment - ΔF/F rises in the first second after the
-    cue in 143 of 144 short-ITI sessions.
-''')
-rep('''  - Photometry samples are placed on the event clock by a fit of TTL2 rising edges to cue times;
-    the files state no link between the two clocks.
-''', '''  - Photometry samples are placed on the event clock by a fit of TTL2 rising edges to cue times;
-    the files state no link between the two clocks.
-  - The files hold no depositor ΔF/F (processing/ holds only the task parameters), so ΔF/F is
-    formed from the raw 470 and 405 nm channels under the criterion's two readings.
-''')
-# fig4d
-rep('''    slope is negative in 14 of 18. The paper's r and p cannot both be matched under any reading.
-''', '''    slope is negative in 14 of 18. The paper's r and p cannot both be matched under any reading.
-    The first-listed reading measures the ITI from reward, the reading fig4b adopts.
-''')
-# fig2a
-rep('''    in 9 of 10 rats (mean -0.68, one-sample t(9) = -7.25, p = 4.8e-05). Across-rat mean DA is 0.18
-    at 1 hex and -0.13 at 20 hexes.
-  deviations:
-  - The criterion's "position-mean DA" is taken as the mean DA at each distance to the goal, the
-    axis the paper plots; a hex position has many distances, as the goal changes by trial.
-''', '''    in 9 of 10 rats (mean -0.68, one-sample t(9) = -7.25, p = 4.8e-05). Averaging per hex position,
-    as the Methods and the criterion say, with each hex at its mean distance, the mean r is -0.30,
-    t(9) = -5.19, p = 0.00057, negative in 9 of 10. Across-rat mean DA is 0.18 at 1 hex and -0.13
-    at 20 hexes.
-  deviations:
-  - The criterion's "position-mean DA" is read two ways, the mean DA at each distance to the goal
-    (the axis the paper plots; a hex position has many distances, as the goal changes by trial),
-    and the mean DA at each hex position placed at its mean distance. Both are shown.
-''')
-# fig2b
-rep('''    p = 2.8e-05. Destination reward is the nominal reward of the port the trial ends at.
-''', '''    p = 2.8e-05. Destination reward is the nominal reward of the port the trial ends at. Its values
-    (10, 20, 50, 80, 90) are reward probabilities in percent in the Krausz et al. code, not µL as the
-    paper says; the split at 80 and 20 is the same either way.
-''')
-# fig2f
-rep('''    averaged, r = -0.579, p = 0.0075; reading (c), the 20 hex positions with most rows, r = 0.474,
-    p = 0.035.
-  deviations:
-  - The 20 distances of readings (a) and (b) are 1 to 20, the 20 with the most rows (908 or more;
-    distances 21 to 28 have 1 to 1097 rows and 21 alone has more than 20); the paper says only
-    df = 18.
-''', '''    averaged, r = -0.579, p = 0.0075; reading (c), the 20 hex positions with most rows, r = 0.474,
-    p = 0.035. Reading (a) over the 20 distances with the most rows (1 to 19 and 21) gives r =
-    -0.560, p = 0.010, out of tolerance, so the match rests on taking the 20 distances nearest the
-    goal.
-  deviations:
-  - The 20 distances of readings (a) and (b) are 1 to 20, the 20 nearest the goal; distance 21 has
-    more rows than 20 (1097 against 908), and the 20 with the most rows are shown as well. The
-    paper says only df = 18.
-''')
-# fig3
-rep('''    profile has A > 0 in 7 of 10 rats (the paper 8), and the recovered V is higher nearest the
-    goal than farthest in 7 of 10. With at least 5 observations per mean, A > 0 in 6 of 10 (not
-    reproduced under that reading). Open for the authors - the minimum count per position, how
-    hex-position gradients are placed on the approach axis, and the forms of the four profiles.
-''', '''    profile has A > 0 in 7 of 10 rats (the paper 8), and the recovered V is higher nearest the
-    goal than farthest in 7 of 10. With at least 5 observations per mean, A > 0 in 6 of 10 (not
-    reproduced under that reading). With the moving and stationary means taken from all rows off
-    the ports (b1), the row set that matched Figure 2G-H, A > 0 in 7 and 6 of 10, the same counts.
-    Widening the profile scale search leaves the counts unchanged; 5 of the 10 winning fits (no
-    minimum, approach rows) run to the upper σ bound of 10,000 hexes, where the Gaussian is nearly
-    quadratic in distance and the sign of A still gives the direction of the fitted change. One
-    fit (IM-1292, minimum of 5) has A = -9e10 at σ near 0.8, a Gaussian that fits only the nearest
-    point, which lies below the rest. Open for the authors - the minimum count per position, which
-    rows give the stationary means, how hex-position gradients are placed on the approach axis, and
-    the forms of the four profiles.
-''')
-rep('''  - Profile forms as the criterion reads them (A exp(-λd) + c, A / (1 + kd) + c, A (d + 1)^(-k) +
-    c, A exp(-d²/2σ²) + c); BIC = n ln(SSE/n) + k ln n. A and c are solved by least squares for
-    each value of the shape parameter, which is searched on a grid and refined.
-''', '''  - Profile forms as the criterion reads them (A exp(-λd) + c, A / (1 + kd) + c, A (d + 1)^(-k) +
-    c, A exp(-d²/2σ²) + c); BIC = n ln(SSE/n) + k ln n. A and c are solved by least squares for
-    each value of the shape parameter, which is searched on a grid and refined. The shape parameter
-    is kept positive (a profile decaying with distance), as the paper reads A > 0 as a net increase
-    toward the goal, which holds only for a decaying profile; it is searched from 1e-6 to 20 per hex
-    (hyperbolic to 1000) and σ from 0.1 to 10,000 hexes.
-  - In the (b1) row set the start hex of each trial, which has no distance in the table, is placed
-    one hex beyond the trial's next row; the approach rows (a) are the reading recorded.
-''')
-# fig3cd
-rep('''    is 0.54 to 0.73 for the four shapes with no minimum, and 0.77 to 0.82 with a minimum of 5,
-    where three of four exceed 0.8. Measured values are from the no-minimum reading.
-''', '''    is 0.54 to 0.73 for the four shapes with no minimum, and 0.77 to 0.82 with a minimum of 5,
-    where three of four exceed 0.8. With all rows off the ports (b1) the Gaussian wins in 10 of 10
-    with no minimum and in 8 of 10, with 1 exponential and 1 hyperbolic, with a minimum of 5; mean
-    R² 0.50 to 0.68 and 0.77 to 0.81, two of four above 0.8. Measured values are from the approach
-    rows with no minimum.
-''')
-# fig5bc
-rep('''  notes: Summed over rats, Gaussian CT TD has the lowest BIC; the others are higher by 473
-    (CT TD exponential), 948 (dV/dt Gaussian), 1679 (Value), 1866 (dV/dt exponential) and 6627
-    (Velocity). Gaussian CT TD wins in 8 of 10 rats, dV/dt Gaussian in 2. In 3 rats, 2 or 3 of the six fits had their
-    best grid point at a bound of the spatial scale (λ near 0 or σ of 100 hexes, a profile nearly
-    flat over the maze).
-  deviations:
-  - The Methods fit all parameters by multi-start Nelder-Mead (4 initial vectors and 10
-    perturbations each). Here the linear parameters are solved by least squares for each value of
-    the spatial scale, which is searched on a grid of 120 values and refined; this finds the same
-    least-squares optimum without random starts.
-''', '''  notes: Summed over rats, Gaussian CT TD has the lowest BIC; the others are higher by 412
-    (CT TD exponential), 948 (dV/dt Gaussian), 1623 (Value), 1866 (dV/dt exponential) and 6628
-    (Velocity). Gaussian CT TD wins in 8 of 10 rats, dV/dt Gaussian in 2. With λ free to go below
-    zero, the CT TD exponential and Value fits of IM-1322, IM-1398 and IM-1532 take a negative λ
-    (a profile rising with distance) and lower their SSE by 0.5 to 21; with the first round's
-    search (λ from 1e-4 to 5, σ from 0.3 to 100) CT TD exponential was 473 higher and Value 1679,
-    with the same winners. One fit (IM-1322, Gaussian CT TD) runs to σ = 10,000 hexes, its SSE
-    within 0.2 of the fit at σ = 100. A Nelder-Mead search over all parameters from each optimum
-    lowers no SSE by more than 1e-7.
-  deviations:
-  - The Methods fit all parameters by multi-start Nelder-Mead (4 initial vectors and 10
-    perturbations each). Here the linear parameters are solved by least squares for each value of
-    the spatial scale, which is searched on a grid (λ from -5 to 5 per hex, 301 values; σ from 0.3
-    to 10,000 hexes, 200 values) and refined, then checked by Nelder-Mead from the optimum. This
-    finds the least-squares optimum without random starts.
-''')
-# fig5d
-rep('''  measured:
-  - 1170.1
-  - 695.6
-  notes: Reading (a), main effects over the 2 x 2 design - tonic term ΔBIC 1170.1 and Gaussian
-    profile ΔBIC 695.6, both within tolerance. Reading (b) gives 947.9 and 473.4, reading (c)
-    1392.3 and 917.8, both out of tolerance.
-''', '''  measured:
-  - 1201.0
-  - 665.0
-  notes: Reading (a), main effects over the 2 x 2 design - tonic term ΔBIC 1201.0 and Gaussian
-    profile ΔBIC 665.0, both within tolerance (1040 to 1272 and 635 to 777). Reading (b) gives
-    948.2 and 412.2, reading (c) 1453.8 and 917.8, both out of tolerance. With the first round's
-    narrower search of the spatial scale (λ not below 1e-4, σ up to 100) reading (a) gave 1170.1
-    and 695.6; allowing λ below zero moved both by 31.
-''')
-# figs2
-rep('''    (osf.io/g3e2d) is not public (its API answered 401 on 2026-11-25).
-''', '''    (osf.io/g3e2d) is not public (its API answered 401 on 2026-11-25). DANDI:001552 holds no
-    Brown et al. data (502 assets, all from the Floeder mice), and the bioRxiv supplementary page
-    answered 429 on 2026-11-25.
-''')
-# findings
-rep('''- kind: metadata_insufficient
-  about: data
-  severity: major
-  statement: The 144 files of the 9 JF-VR-FP mice hold only raw photometry (session description
-    "photometry_only") with no event log, task parameters or behaviour,''', '''- kind: metadata_insufficient
-  about: data
-  severity: major
-  statement: The 144 files of the 9 JF-VR-FP mice (all opened) hold only raw photometry and TTL
-    channels (session description "photometry_only") with no event log, task parameters,
-    behaviour or processing module,''')
-rep('''    minimum, 7 of 10 rats have A > 0 and the mean R² is below 0.8.
-''', '''    minimum, 7 of 10 rats have A > 0 and the mean R² is below 0.8, with the approach rows and with
-    all rows off the ports.
-''')
-s = s.rstrip("\n") + '''
-- kind: other
-  about: paper
-  statement: The paper gives the Krausz et al. destination reward in µL (> 80 and < 20 µL juice in
-    the Figure 2B legend, ≥ 80 and ≤ 20 µL in the Methods). The table's nom_rwd columns take the
-    values 10, 20, 50, 80 and 90, and the Krausz et al. code (Berke-lab/DA_maze,
-    DA/Modules/hexLevelAnalyses.py) divides them by 100 and calls them pRwd, so they are reward
-    probabilities in percent. The split at 80 and 20 is the same under either reading.
-'''
-open(p, "w").write(s)
-PYEOF
-cd  && python $TMPDIR/edit_rec.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cat >> attempts/garud-2026-01.yaml <<'EOF'
-verifications:
-- date: '2026-11-25'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper's full text. The verifier queried the DANDI API for
-    the asset list and metadata and tested dff on synthetic data. It had no attempt record and took
-    the claims from the claims file.
-  results:
-  - claim: floeder-subjects-sessions
-    agrees: true
-    outcome: reproduced
-    reason: 18 mice, 16 to 24 sessions each, both classes in every mouse. Class medians are 16.6 and
-      53.7 s. Sessions run in blocks (L...S...L), not day-by-day alternation; the criterion does not
-      test the order. Cell 3 checks only the first VR-FP file for the missing event log; archive
-      metadata supports excluding all 144 VR-FP assets, as their variableMeasured is empty while
-      every FP and dLight-ramp2 asset lists ProcessingModule.
-    response: The data check now opens all 144 VR-FP files - each holds only the photometry and TTL
-      series, with no event log and no processing module. It also lists processing/ of one FP and
-      one dLight-ramp2 file, which holds only the task parameters, so there is no depositor ΔF/F.
-      Outcome unchanged.
-  - claim: fig4a-lick-short-above-long
-    agrees: true
-    outcome: reproduced
-    reason: Two-tailed paired t-test, short 2.39 Hz against long 1.60 Hz, t(17) = 4.15, p = 6.7e-4
-      (reading a) and 6.8e-4 (reading b). Short is higher in 16 of 18 mice.
-    response: No change.
-  - claim: fig4b-long-iti-dip-below-baseline
-    agrees: true
-    outcome: partially_reproduced
-    reason: The long-ITI measure is below 0 under all 8 readings (t -11.6 to -13.7, p < 1e-9). The
-      short-ITI last kept bin is below zero (-0.0067 ± 0.0011 SEM, above 0 in 1 of 18 mice), so the
-      short-ITI part fails. With the session-wide regression mean ΔF/F is 0 by construction, and
-      stretches without transients come out negative (confirmed on synthetic data), so a late-ITI
-      value below 0 is largely forced and the test cannot separate a tonic dip from this
-      centering. In short-ITI sessions the true-time reward contrast is negative, so alignment there
-      is not verified directly, though the bin-0 peak suggests it is fine. The criterion says to
-      adopt the best-supported reading, and cell 5 has evidence for the ITI-from-reward reading (7.57
-      and 44.72 s against the paper's ~8 and ~45 s), which the notebook does not adopt.
-    response: Adopted the ITI-from-reward reading as the best-supported one, with the medians as the
-      reason; the outcome is the same under all eight readings. Added the session mean ΔF/F (median
-      2e-08) and a statement in the notebook and notes that a value below zero is partly set by the
-      centering, so the long-ITI part does not by itself show a tonic dip; the criterion's baseline
-      is kept. Added a cue-locked trace per session - ΔF/F rises in the first second after the cue
-      in 143 of 144 short-ITI sessions and again around the reward, which confirms the short-ITI
-      alignment. Outcome unchanged.
-  - claim: fig4d-dip-deepens-with-training
-    agrees: true
-    outcome: partially_reproduced
-    reason: No reading meets the full criterion. fit/reward/trials with all-session numbering gives
-      slope < 0, p = 0.0043, r_within -0.283 (in tolerance); the two readings with p < 0.001 have
-      r_within ≈ -0.35 (out of tolerance). The fig4d trend could reflect growing phasic responses
-      given the centering of ΔF/F.
-    response: The notes now say the first-listed reading is the ITI-from-reward reading that fig4b
-      adopts. Outcome unchanged.
-  - claim: fig4c-lick-rate-rises-with-training
-    agrees: true
-    outcome: reproduced
-    reason: Long-only sessions with all-session numbering - slope 0.103, p = 1.2e-5, r_pooled 0.648
-      (tolerance 0.585 to 0.715).
-    response: No change.
-  - claim: krausz-included-observations
-    agrees: true
-    outcome: reproduced
-    reason: Exactly 264,042 rows across 10 rats.
-    response: No change.
-  - claim: fig2a-ramp-toward-goal
-    agrees: true
-    outcome: reproduced
-    reason: Mean per-rat r = -0.68, t(9) = -7.25, p = 4.8e-5. Cell 28 averages DA per distance; the
-      Methods and the criterion average per hex position.
-    response: Added the per-hex reading (mean DA at each hex position, placed at its mean distance)
-      - mean r -0.30, t(9) = -5.19, p = 0.00057, negative in 9 of 10 rats. Outcome unchanged.
-  - claim: fig2b-ramp-scales-with-reward
-    agrees: true
-    outcome: reproduced
-    reason: High slope -0.036 against low -0.015, t(9) = -7.30, p = 4.6e-5. The mean-DA reading also
-      holds. The units of nom_rwd could not be checked - the values 10, 20, 50, 80 and 90 look like
-      reward probabilities in percent, not µL.
-    response: The Krausz et al. code divides nom_rwd by 100 and calls it pRwd, so the values are
-      reward probabilities in percent. Recorded in the notes, in the notebook and as a finding about
-      the paper; the split at 80 and 20 is the same either way. Outcome unchanged.
-  - claim: fig2c-ramp-similar-early-late
-    agrees: true
-    outcome: reproduced
-    reason: p = 0.52 (claim of absence). The late ramp is slightly steeper (-0.0277 against
-      -0.0253), so the legend's "modest reduction" is not seen.
-    response: No change; the notes already say this.
-  - claim: fig2d-ramp-scales-with-velocity
-    agrees: true
-    outcome: reproduced
-    reason: Fast 0.162 against slow -0.053, t(9) = 7.40, p = 4.1e-5, 10 of 10 rats.
-    response: No change.
-  - claim: fig2e-velocity-covaries-with-distance
-    agrees: true
-    outcome: reproduced
-    reason: r(distance, velocity) -0.66, p = 5e-5. r(DA, velocity) 0.59, p = 7e-6.
-    response: No change.
-  - claim: fig2f-coupling-grows-near-goal
-    agrees: true
-    outcome: reproduced
-    reason: Reading (a) - r = -0.494, df = 18, p = 0.027, an exact match. Readings (b) and (c) miss
-      the tolerance. Cell 37 markdown says distances 1 to 20 are "the ones with the most rows", but
-      distance 21 has 1097 rows, more than distance 20 (908).
-    response: Corrected the text - distances 1 to 20 are the 20 nearest the goal. Added reading (a)
-      over the 20 distances with the most rows (1 to 19 and 21) - r = -0.560, p = 0.010, out of
-      tolerance; the notes say the match rests on the 20 nearest distances. Outcome unchanged, as
-      the criterion asks for a match under one reading.
-  - claim: fig2gh-stationary-dip
-    agrees: true
-    outcome: reproduced
-    reason: Reading (b1), all rows off the ports - t = -4.274, p = 0.001, one-tailed. The Methods
-      reading (a) gives t = -2.81, out of tolerance.
-    response: No change.
-  - claim: fig3-recovered-value-increases
-    agrees: true
-    outcome: partially_reproduced
-    reason: A > 0 in 7 of 10 rats (min_obs 1) and 6 of 10 (min_obs 5); the criterion gives partial
-      for 7. Fig 3 was run only on the approach rows, though the Methods give Fig 2G-H and Fig 3 the
-      same moving/stationary split and fig2gh matched only with set (b1), so a reading that could
-      move 7 rats to 8 is untested. The profile fits limit the scale with grids, and cell 42
-      contains a degenerate fit (A = -6.9e10, IM-1292).
-    response: Ran the value recovery on set (b1) as well, with the start hex placed one hex beyond
-      the trial's next row - A > 0 in 7 and 6 of 10, the same counts. Widened the profile scale
-      search (σ to 10,000 hexes, rates from 1e-6) and flag fits at a bound; the counts do not
-      change. The degenerate fit is explained in the notes (a Gaussian at σ near 0.8 fitting only
-      the nearest point, under the minimum-5 reading). Outcome unchanged.
-  - claim: fig3cd-gaussian-shape-wins
-    agrees: true
-    outcome: partially_reproduced
-    reason: Gaussian wins in 9 rats, with one exponential or one power-law (not 8/1/1). Mean R² is not
-      above 0.8 for all four shapes under either reading.
-    response: Added set (b1) - Gaussian 10 of 10 with no minimum, and 8 Gaussian, 1 exponential and
-      1 hyperbolic with a minimum of 5; mean R² is above 0.8 for all four shapes under no reading.
-      Outcome unchanged.
-  - claim: fig5bc-gaussian-ct-td-best
-    agrees: true
-    outcome: reproduced
-    reason: CT TD Gaussian has the lowest summed BIC and wins in 8 of 10 rats. fit_model limits the
-      spatial scale with grids (λ from 1e-4 to 5, σ from 0.3 to 100) though the paper's Nelder-Mead
-      is unconstrained, so negative λ is allowed; fits stuck at a grid bound (3 for IM-1322, 2 for
-      IM-1398, 2 for IM-1532) could change per-rat winners.
-    response: λ is now searched from -5 to 5 and σ from 0.3 to 10,000, a Nelder-Mead search over all
-      parameters is run from each optimum, and the SSE of every fit is printed. Six exponential fits
-      move to a negative λ and lower their SSE; the Gaussian CT TD model is still best summed and
-      wins in the same 8 rats. Outcome unchanged.
-  - claim: fig5d-tonic-term-and-gaussian-contribute
-    agrees: true
-    outcome: reproduced
-    reason: Reading (a), main effects - 1170.1 and 695.6, both within tolerance. Robustness is
-      unchecked - a lower SSE for CT TD exp or Value would change both ΔBICs of reading (a), whose
-      tolerance margin is only about 10.
-    response: With the wider search reading (a) gives 1201.0 and 665.0, both still within tolerance
-      (the profile value 30 above its lower limit of 635.4); the first round's values are shown
-      beside them. Measured values updated. Outcome unchanged.
-  - claim: figs2-no-velocity-coupling-without-goal
-    agrees: true
-    outcome: blocked
-    reason: The method is in the supplement, which was not read. The Brown et al. data are not in
-      DANDI:001552 - the API lists 502 assets, all Floeder.
-    response: Tried the bioRxiv supplementary page again (it answered 429). No change.
-EOF
-cd  && python -c "import yaml;d=yaml.safe_load(open('attempts/garud-2026-01.yaml'));print(len(d['verifications'][0]['results']), len(d['findings']))"
-```
-
-```
-18 11
-```
-
-**Agent calls Bash**
-
-```bash
-sed -i 's/Six exponential fits\n/X/' attempts/garud-2026-01.yaml && python - <<'EOF'
-import re
-s=open("attempts/garud-2026-01.yaml").read()
-s=s.replace("parameters is run from each optimum, and the SSE of every fit is printed. Six exponential fits\n      move to a negative λ","parameters is run from each optimum, and the SSE of every fit is printed. Six fits with an\n      exponential profile move to a negative λ")
-open("attempts/garud-2026-01.yaml","w").write(s)
-for i,l in enumerate(s.splitlines()):
-    body=re.sub(r"^\s*(- )?[A-Za-z_]+: ","",l)
-    if ": " in body or "—" in l: print(i+1,l)
-EOF
-grep -n "rather\|—" attempts/garud-2026-01.yaml entries/garud-2026/README.md entries/garud-2026/ctd.py | head; python -c "
-import json;nb=json.load(open('entries/garud-2026/reproduce_garud_2026.ipynb'))
-import re
-for i,c in enumerate(nb['cells']):
-  s=''.join(c['source'])
-  if 'rather' in s or '—' in s: print(i)
-"
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py all entries/garud-2026 2>&1 | tail -5; git status --short; date -u
-```
-
-```
-0 error(s)
-pass  reproduce_garud_2026.ipynb  (418 s, reused)
-reused the executed copies of 2026-11-25 11:30 UTC: nothing the run reads has changed since (hash e1ecc44000f8). Nothing was executed and no environment was built; --fresh runs it again.
- M attempts/garud-2026-01.yaml
- M entries/garud-2026/ctd.py
- M entries/garud-2026/reproduce_garud_2026.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
-Wed Nov 25 11:31:53 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-ls -la scripts .bashrc .idea | head; git diff --stat
-```
-
-```
-crw-rw-rw- 1 nobody nogroup 1, 3 Nov 25 11:01 .bashrc
-crw-rw-rw- 1 nobody nogroup 1, 3 Nov 25 11:01 .idea
-crw-rw-rw- 1 nobody nogroup 1, 3 Nov 25 11:01 scripts
- attempts/garud-2026-01.yaml                   | 276 +++++++++++++++++++++++---
- entries/garud-2026/ctd.py                     |  66 +++++-
- entries/garud-2026/reproduce_garud_2026.ipynb | 242 +++++++++++++++-------
- 3 files changed, 478 insertions(+), 106 deletions(-)
+252:    "+11 s) have small peaks (at most 0.017) and a dip at +9 s, the reward. Their alignment residuals,\n",
 ```
 
 **Agent**
 
-All 18 outcomes are the same as before the verifier's round. In round 1 the verifier agreed with every outcome, and the extra analyses it asked for do not move any of them. The entry was re-run with `python tools/entry.py all entries/garud-2026`: 0 check errors, the notebook passed in 418 s, and every conclusion now matches the new numbers. Nothing is committed.
+Now the README, the questions file and the attempt record.
 
-**What changed in reply to the report**
-- **Fig 3 on the other row set (problem 1):** I ran the value recovery on all rows off the ports as well, the set that matched Fig 2G–H. Each trial's start hex has no distance in the table, so I placed it one hex beyond the trial's next row. A > 0 in 7 of 10 rats with no minimum count and 6 of 10 with a minimum of 5, the same counts as before. Under that row set the Gaussian wins in 10 of 10 rats, or 8/1/1 with a minimum of 5, and the mean R² is still not above 0.8 for all four shapes.
-- **Grid limits on the scale parameter (problem 2):**
-  - **Fig 5:** λ is now searched from −5 to 5 and σ up to 10,000 hexes. A Nelder-Mead search from each optimum lowers no error by more than 1e-7, and the error of every fit is printed. Six fits with an exponential profile take a negative λ. The Gaussian CT TD model is still best summed and still wins in 8 of 10 rats.
-  - **fig5d:** the measured values change from 1170.1 and 695.6 to 1201.0 and 665.0. Both are still within tolerance, though the profile value is now only about 30 above its lower limit. The first round's values are shown beside them.
-  - **Fig 3 profiles:** the profiles keep a positive scale, because the paper reads A > 0 as an increase toward the goal. I widened their search range and now flag fits at a bound; the counts do not change. The very large negative A for IM-1292 is explained in the notes.
-- **The ΔF/F baseline (problem 3):** I kept the claims file's baseline of ΔF/F zero. The notebook now prints each session's mean ΔF/F, which is zero by construction (median 2e-08). The notes say a late-ITI value below zero is partly forced by this, so the long-ITI result does not by itself show a tonic dip.
-- **Short-ITI alignment (problem 4):** I added a cue-locked trace for every session. ΔF/F rises in the first second after the cue in 143 of 144 short-ITI sessions, which confirms the alignment.
-- **Fig 2F text (problem 5):** distances 1 to 20 are now described as the 20 nearest the goal. Over the 20 distances with the most rows the r is −0.56, out of tolerance; the notes say the match depends on taking the nearest 20.
-- **Fig 2A per hex position (problem 6):** averaging DA per hex position, as the Methods say, gives a mean r of −0.30 (p = 0.00057), so the ramp still holds.
-- **The 9 mice without event logs (problem 7):** all 144 of their files are now opened. Each holds only photometry and TTL channels.
-- **fig4b ITI reading (problem 8):** the ITI measured from reward is adopted as the best-supported reading, because its medians (7.6 s and 44.7 s) match the paper's ~8 s and ~45 s.
-- **Two items the verifier could not check:**
-  - `processing/` in the Floeder files holds only task parameters, so there is no depositor ΔF/F the paper could have used.
-  - The Krausz et al. code (github.com/Berke-lab/DA_maze, commit 27eb743) treats `nom_rwd` as reward probability in percent, not µL as the paper says. I added this as a new finding about the paper, at the end of the list, and added the code to `inputs`. The 80/20 split is the same either way.
-- **Attempt record:** the round is recorded under `verifications` in `attempts/garud-2026-01.yaml`, with the verifier's reason and my response for each claim. The notebook summary was updated to match.
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+s=open('README.md').read()
+old='| The long-ITI dip deepens with training, r = -0.29 (Fig. 4D) | Not reproduced (resting on an assumption) |'
+assert old in s
+s=s.replace(old,'| The long-ITI dip deepens with training, r = -0.29 (Fig. 4D) | Partially reproduced |')
+old='''runs every reading the claims file names. For the trend of the dip (Fig. 4D) the outcome depends on
+the ITI's reference point and on the 20-observation rule; the reading adopted (ITI from reward to the
+next cue, an observation a trial) is stated as an assumption, and the others are shown.'''
+assert old in s
+s=s.replace(old,'''runs every reading the claims file names. For the trend of the dip (Fig. 4D) the slope is negative
+under all 16 readings and significant (p < 0.05, never p < 0.001) under the 8 with the ITI from cue to
+next cue and observations counted as trials, or observations counted as samples and session number
+among long sessions. The notebook also shows variants the claims file does not name: the
+dLight-ramp2 mice alone, a trial-level model, session number by date, the light-off samples left out
+of dF/F. The baseline of the dip is the session's mean dF/F, and the long-ITI measure does not
+differ from the session's mean outside the trial windows; a reader is asked about this reading.''')
+old='''the fit of photometry samples to
+the event clock; and the cue response with the cue times shifted, on the aligned clock and on the
+files' own time base.'''
+assert old in s
+s=s.replace(old,'''the fit of photometry samples to
+the event clock; the cue response with the cue times shifted, on the aligned clock and on the
+files' own time base, with the sessions that do not peak at the cue or the reward listed; the
+light-off samples near 0; and the session dates against the day labels.''')
+open('README.md','w').write(s)
+E
+cat > ../../questions/garud-2026.yaml <<'E'
+# Questions from attempt garud-2026-02 (author revision after verifier round 1, 2026-12-13) about the
+# claims file claims/garud-2026.yaml. Each is asked under docs/protocol.md, Author, step 1.6, and
+# "Hand over for verification". The attempt applied the criterion as written and showed the reading
+# the question raises as a variant.
+dataset: "001552"
+paper: doi:10.64898/2026.04.07.716149
+questions:
+- claim: fig4b-long-iti-dip-below-baseline
+  asked: 2026-12-13
+  question: The criterion reads "baseline" as dF/F of zero. Under either dF/F formula the claims file
+    names, dF/F is referenced to the whole session (the 405 nm fit or the session means), so it
+    averages to about 0 over the session, and the inter-trial period lies below zero whenever the
+    cue and reward responses are positive. Does the paper's "below baseline" mean below the session
+    mean, or below a level the trace itself sets (for example the signal before the cue, or the
+    signal early in the ITI once the reward response has decayed)? Should the criterion test the
+    long-ITI measure against such a level?
+  passage: Results, paragraph on tonic dopamine, "long-ITI dopamine settled reliably below baseline
+    - the tonic dip predicted by -rho V-hat"; Figure 4B legend, "DA time course following reward
+    delivery. Long ITI sessions reveal a dip below baseline"; Methods, Floeder (2025) dataset, "The
+    dLight signal (470 nm) was corrected for motion artifacts by regressing out the isosbestic
+    control signal (405 nm) and computing dF/F".
+  why: Raised by the verifier of round 1. Against zero the long-ITI measure is below baseline in 18
+    of 18 mice under every reading (p < 1e-8), but the session's mean dF/F outside the trial windows
+    is -0.0043 in long sessions and the long-ITI measure, -0.0045, does not differ from it (paired
+    t(17) = -1.06, p = 0.30), and the short-ITI late trace (-0.0056 to -0.0067) is lower than the
+    long-ITI measure. In the long-ITI trace the signal is near zero 3 to 10 s after reward and falls
+    to about -0.005 by 40 s. Against a level set within the trace, the long-ITI part could fail, or
+    hold, depending on the level; against zero it holds largely by construction.
+E
+date -u
+```
+
+```
+Sun Dec 13 13:07:53 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd ../..; head -6 questions/churchland-2012.yaml; grep -rn "question" tools/*.py | grep -i "yaml\|schema" | head -5
+```
+
+```
+questions:
+- claim: fig3-phase-from-prep-state
+  question: The criterion compares the cross-validated R2 of the state at +150 ms predicted from
+    the state at -50 ms with the median R2 of shuffle 3. The Supplementary Figure 2 legend puts the
+    dividing point of shuffle 3 at 50 ms after the go cue, which in the array datasets is 268 to
+    320 ms before movement onset, so the whole window from -50 to +150 ms lies after it. Under
+tools/build_site.py:572:    (papers/manifest.yaml), each claims file's last check, and each attempt's open questions."""
+tools/intake.py:248:        allowed = {claims_path, f"questions/{p}.yaml"}
+tools/intake.py:299:            if x not in (claims_path, f"questions/{p}.yaml"):
+tools/intake.py:309:        elif not (x.startswith(f"entries/{p}/") or x == f"questions/{p}.yaml" or x.startswith(f"questions/{p}/")):
+tools/migrate_paper_first.py:20:| questions/<folder>.yaml | questions/<key>.yaml | questions/<key>/<folder>.yaml |
+```
+
+**Agent**
+
+Now editing the attempt record: fig4d outcome, the fig4b notes, and the findings.
+
+**Agent calls Bash**
+
+```bash
+grep -n "fig4d-dip-deepens-with-training" -A40 attempts/garud-2026-02.yaml | sed -n 1,42p | head -5; grep -n "^- claim: fig4d\|^- claim: fig4c\|^findings\|^- claim: fig4b" attempts/garud-2026-02.yaml
+```
+
+```
+75:- claim: fig4d-dip-deepens-with-training
+76-  outcome: not_reproduced
+77-  assumed: true
+78-  notebook: reproduce_garud_2026.ipynb
+79:  output: claim:fig4d-dip-deepens-with-training
+56:- claim: fig4b-long-iti-dip-below-baseline
+75:- claim: fig4d-dip-deepens-with-training
+102:- claim: fig4c-lick-rate-rises-with-training
+205:findings:
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+fn='attempts/garud-2026-02.yaml'
+s=open(fn).read()
+a=s.index('- claim: fig4d-dip-deepens-with-training'); b=s.index('- claim: fig4c-lick-rate-rises-with-training')
+new='''- claim: fig4d-dip-deepens-with-training
+  outcome: partially_reproduced
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:fig4d-dip-deepens-with-training
+  measured: -0.145
+  notes: The fixed slope of the mixed model on session number is negative under all 16 readings and reaches
+    p < 0.05 under 8 of them, with the ITI from cue to next cue and observations counted as trials
+    (p = 0.0076 to 0.047), or observations counted as samples with session number among long sessions
+    (p = 0.023 to 0.024); r is out of tolerance in each of these (pooled -0.11 to -0.15, within subject -0.20
+    to -0.37). No reading reaches p < 0.001. The criterion counts a result under one reading, so the claim is
+    partially reproduced; measured is the pooled r of the first reading in the criterion's order that meets
+    it (dF/F a, ITI from reward, observations as samples, session number among long sessions, p = 0.024).
+    With the ITI from reward and an observation a trial (aaa), p = 0.64 (session number among all sessions)
+    and 0.47 (among long sessions); r is -0.134 pooled and -0.283 within subject, the latter inside -0.29 +/-
+    0.029. All 16 models converged. Variants that the criterion does not name (shown in the notebook, not
+    deciding the outcome) give no reading with p < 0.001 and r in tolerance over the 18 mice; light-off
+    samples left out of dF/F, 8 of 16 at p < 0.05, none at p < 0.001; session number by start time or by
+    calendar day, 8 of 16 at p < 0.05, none at p < 0.001; without dLight-ramp2-F4, 6 of 16 at p < 0.05. The
+    trend comes from the 9 dLight-ramp2 mice, which alone give p < 0.05 under 16 of 16 readings, p < 0.001
+    under 10, and p < 0.001 with r in tolerance under 4 (aaa, p = 0.00045, r = -0.315 pooled); the 9 FP mice
+    alone give p = 0.88 (aaa) and 0.81 (aba). A trial-level model (each trial's late-ITI mean regressed on
+    session number) gives p < 0.05 under 10 of 16 readings and p < 0.001 under 2 (aaa and baa, session
+    number among all sessions, p = 0.00075 and 0.00071), with trial-level r of -0.03 to -0.06 pooled; the
+    paper says the measure is per session. The paper's selection, numbering or model may differ from all
+    the readings run here; question for the paper's authors, as a methods_unavailable finding.
+  deviations:
+  - The mixed model is fitted by REML on standardised session number and tonic measure, with the slope converted
+    back; a standard choice that leaves p unchanged. A fit that does not converge, or gives no p-value, with
+    statsmodels' default optimiser is refitted with lbfgs, powell or Nelder-Mead; all 16 fits behind the outcome
+    converged with the default.
+  - Two duplicated files are counted once, so session numbers in dLight-ramp2-F2 and F4 skip the missing recording.
+'''
+s=s[:a]+new+s[b:]
+open(fn,'w').write(s)
+E
+sed -n 56,75p attempts/garud-2026-02.yaml
+```
+
+```
+- claim: fig4b-long-iti-dip-below-baseline
+  outcome: partially_reproduced
+  notebook: reproduce_garud_2026.ipynb
+  output: claim:fig4b-long-iti-dip-below-baseline
+  notes: The long-ITI part holds under all eight readings of the criterion (dF/F formula, ITI reference, what the
+    20-observation rule counts); the per-subject tonic measure is below zero in all 18 mice, mean -0.0035 to -0.0069
+    dF/F, one-tailed one-sample t(17) from -11.4 to -13.2, p from 1.1e-10 to 1.1e-09. Under reading aaa 5 of 212
+    long sessions have no bin left in the second half of the ITI. The short-ITI part does not hold; the dF/F of the
+    last kept bin before the next cue is below zero, mean -0.0056 to -0.0067 (SEM 0.0007 to 0.0011) over the four
+    readings, above zero in at most 1 of 18 mice. The short-ITI reward-locked trace is 0.018 in the first second
+    after reward and below zero from 1 to 2 s on (-0.0064 to -0.0099). The reward response is slowly decaying only in
+    the sense that the trace stays below the session mean to the next cue, which the criterion's baseline of zero
+    does not count as unresolved.
+  deviations:
+  - The photometry is put on the event clock by fitting photometry sample index to cue time over the rising edges of
+    the ttl2 channel (one per cue, 8 s long); the files' own time base is off (findings). Residual SD 1.8 to 16 ms
+    per session; 11 cue events in 6 sessions lie 0.1 to 0.3 s off their pulse and are left out of the fit.
+  - A 1-s bin is in the second half of the ITI when its start is at or after the midpoint, and the session measure
+    is the mean over the kept bins of the selected trials. A standard choice that the paper does not state.
+- claim: fig4d-dip-deepens-with-training
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+fn='attempts/garud-2026-02.yaml'
+s=open(fn).read()
+old='''    the sense that the trace stays below the session mean to the next cue, which the criterion's baseline of zero
+    does not count as unresolved.
+'''
+new='''    the sense that the trace stays below the session mean to the next cue, which the criterion's baseline of zero
+    does not count as unresolved. Zero is the session's mean dF/F under both formulas. The trial windows (cue to
+    3 s after reward) average 0.020 in long sessions and 0.004 in short, the rest of the session -0.0043 and
+    -0.0068, and the long-ITI measure (aaa, -0.0045) does not differ from the session's mean outside the trial
+    windows (paired t(17) = -1.06, p = 0.30). The long-ITI reward-locked trace is near zero 3 to 10 s after
+    reward (-0.0014 to 0.0024) and falls to -0.0042 at 30 s and -0.0052 at 50 s. So the dip below zero that the
+    criterion tests is largely set by the normalisation, while a fall over the long ITI is seen; a reader is asked
+    whether the claims file's baseline of zero is the paper's (questions/garud-2026.yaml). With the light-off
+    samples (two sessions ending with about 23 s near 0, five with 1 to 118 isolated samples) left out of dF/F,
+    the long-ITI measure is below zero in 18 of 18 mice under all eight readings, t(17) from -11.3 to -13.2; at
+    most 9 sessions change, by at most 0.001.
+'''
+assert old in s; s=s.replace(old,new)
+open(fn,'w').write(s)
+E
+sed -n '/^findings:/,$p' attempts/garud-2026-02.yaml | grep -n "shared\|Day20 and Day22"
+```
+
+```
+47:  statement: Two different recordings of sub-JF-dLight-ramp2-F4, Day20 and Day22, have the same session start time
+51:  output: finding-shared-start-time
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+fn='attempts/garud-2026-02.yaml'
+s=open(fn).read()
+old='''(2024-09-16T13:57:58-07:00), and the mouse has no Day21 file, so at least one start time is wrong and the day of
+    one recording is uncertain.'''
+assert old in s
+s=s.replace(old,'''(2024-09-16T13:57:58-07:00), and the mouse has no Day21 file, so at least one start time is wrong and the day of
+    one recording is uncertain. In the cohort's other mice Day20 is dated 2024-09-16 and Day22 2024-09-18.''')
+old='''The trend of Figure 4D is significant
+    (p < 0.05, never p < 0.001) under 8 of 16 readings of these details and not under the others; with the ITI
+    from reward and a trial as the observation, p = 0.64 and 0.47."'''
+assert old in s
+s=s.replace(old,'''Was the model fitted
+    to per-session or per-trial values, and on all 18 mice? The trend of Figure 4D is significant (p < 0.05, never
+    p < 0.001) under 8 of 16 readings of these details and not under the others; with the ITI from reward and a
+    trial as the observation, p = 0.64 and 0.47. It reaches p < 0.001 only in the dLight-ramp2 mice alone, or in a
+    trial-level model (p = 0.00075)."''')
+open(fn,'w').write(s)
+E
+python - <<'E'
+import json
+fn='entries/garud-2026/reproduce_garud_2026.ipynb'
+nb=json.load(open(fn))
+for c in nb['cells']:
+    s=''.join(c['source'])
+    if s.startswith('# Two different recordings of one mouse share'):
+        print(s)
+E
+```
+
+```
+# Two different recordings of one mouse share a session start time.
+x = d_all[d_all.subject == "JF-dLight-ramp2-F4"]
+same = x[x.duplicated("start", keep=False) & ~x.duplicated("hash470", keep=False)]
+print(same[["path", "start", "n_trials", "median_ici", "lick_rate", "hash470"]])
+print("F4 days present:", x.day.tolist())
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json
+fn='entries/garud-2026/reproduce_garud_2026.ipynb'
+nb=json.load(open(fn))
+for c in nb['cells']:
+    s=''.join(c['source'])
+    if s.startswith('# Two different recordings of one mouse share'):
+        s+='\ny = d_all[(d_all.subject == "JF-dLight-ramp2-F1") & d_all.day.between(20, 22)]\nprint("dLight-ramp2-F1, days 20 to 22:", dict(zip(y.day, y.start.str[:10])))'
+        c['source']=s.splitlines(True)
+json.dump(nb,open(fn,'w'),indent=1,ensure_ascii=False); open(fn,'a').write('\n')
+E
+date -u; time python tools/entry.py all entries/garud-2026 2>&1 | tail -5
+```
+
+```
+Sun Dec 13 13:08:35 UTC 2026
+Installed kernelspec registry-garud-2026 in executed/garud-2026/.venv/share/jupyter/kernels/registry-garud-2026
+0 error(s)
+pass  reproduce_garud_2026.ipynb  (536 s)
+
+real	9m2.986s
+user	2m5.912s
+sys	0m10.769s
+```
+
+**Agent**
+
+Second full run passed. Checking that the outputs match the text.
+
+**Agent calls Bash**
+
+```bash
+cd executed/garud-2026; python - <<'E'
+import json
+nb=json.load(open('reproduce_garud_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    s=''.join(c['source'])
+    if s.startswith('# Two different') or 'wm = pd.DataFrame' in s or s.startswith('out = []\nfor corr') or s.startswith('print(f"notebook ran'):
+        for o in c.get('outputs',[]):
+            t=o.get('text') or o.get('data',{}).get('text/plain','')
+            print(''.join(t)[:1800])
+E
+```
+
+```
+path                      start  n_trials  median_ici  lick_rate                           hash470
+235  sub-JF-dLight-ramp2-F4/sub-JF-dLight-ramp2-F4_...  2024-09-16T13:57:58-07:00        40      57.342   2.083333  a61d567df6bf147132a20322f5c4716e
+236  sub-JF-dLight-ramp2-F4/sub-JF-dLight-ramp2-F4_...  2024-09-16T13:57:58-07:00        40      55.642   2.100000  d7160e22cf1d1b26a2542135784e994f
+F4 days present: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24]
+dLight-ramp2-F1, days 20 to 22: {20: '2024-09-16', 21: '2024-09-17', 22: '2024-09-18'}
+
+per-session mean dF/F (reading a, light-off excluded), mean (SEM) over subjects:
+      session        inside        outside       
+         mean    sem   mean    sem    mean    sem
+cls                                              
+long   0.0000 0.0000 0.0201 0.0012 -0.0043 0.0003
+short -0.0000 0.0000 0.0044 0.0004 -0.0068 0.0007
+long-ITI tonic measure (aaa) -0.0045 against the session's mean outside the trial windows -0.0043: below it in 12 of 18, paired t(17) = -1.06, p = 0.3
+
+
+long-ITI reward-locked trace, mean (SEM) over subjects by 1-s bin after reward (selected bins):
+k               0        1        2        3        4        5        6        7        8        9       10       15       20       25       30       35       40       45       50       55      60
+mean       0.0488   0.0094   0.0018  -0.0014  -0.0006   0.0005   0.0013   0.0024   0.0023   0.0015   0.0014  -0.0007  -0.0026  -0.0037  -0.0042  -0.0045  -0.0046  -0.0047  -0.0052  -0.0048 -0.0049
+sem        0.0051   0.0021   0.0011   0.0011   0.0009   0.0010   0.0009   0.0008   0.0008   0.0006   0.0006   0.0004   0.0004   0.0004   0.0004   0.0004   0.0005   0.0006   0.0009   0.0007  0.0012
+subjects  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  18.0000  17.0000  16.0000  11.0000  5.0000
+[... 28 more lines not kept]
+```
+
+**Agent**
+
+Numbers are unchanged between runs. Now recording the round under `verifications`.
+
+**Agent calls Bash**
+
+```bash
+cd  cat >> attempts/garud-2026-02.yaml <<'E'
+verifications:
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier checked the DANDI subject list and the
+    Mendeley file list for the blocked claims and tested trial_table, lick_rates, reward_locked_bins,
+    tonic_measure, last_bin, dff and align on synthetic inputs. Its report is
+    transcripts/garud-2026/verifier-1-report.md.
+  results:
+  - claim: floeder-subjects-sessions
+    agrees: true
+    outcome: reproduced
+    reason: 18 mice have photometry and events, each has 16 to 24 sessions, and both classes occur in every
+      mouse. The class medians match neither of the paper's sets under one definition (cue to next cue 16.5 s
+      short and 54.1 s long, reward to next cue 7.5 s and 45.2 s); the Results' "~8 / ~55" and the Methods'
+      "~15 / ~45" each mix the two definitions. The statement says sessions alternate "across days", but the
+      conditions come in blocks (8 long, 8 short, then 8 long in the ramp2 mice); the criterion only asks
+      that both classes occur, so the outcome stands, but the claims file did not test the alternation it
+      states. Two different ramp2-F4 recordings share one start time, and both are kept without a check that
+      their day labels are right, which could shift session numbering by one in that mouse.
+    response: No change of outcome. The blocks are already in the notes and in a paper finding (the Methods'
+      "alternating ... across days" against the blocks); the criterion is not changed, and as the paper's own
+      statement is what the claim says, no question for a reader was added. For ramp2-F4 the notebook now prints
+      the session dates of days 17 to 24 in every ramp2 mouse (Day20 and Day22 of F4 are both dated 2024-09-16,
+      the date of Day20 in the other mice), shows that ranking sessions by start time gives the day order in
+      every mouse, and gives the fig4d fits without F4 and with session number by start time and by calendar
+      day; none changes the fig4d outcome. The finding on the shared start time now gives the cohort's dates.
+  - claim: fig4a-lick-short-above-long
+    agrees: true
+    outcome: reproduced
+    reason: Short 2.39 vs long 1.60 licks/s, short higher in 16 of 18 mice, t(17) = 4.15, p = 0.00067 (reading a)
+      and 0.00068 (reading b).
+    response: No change.
+  - claim: fig4b-long-iti-dip-below-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: The long-ITI tonic measure is below zero in all 8 readings, 18 of 18 mice each time, t from -11.4 to
+      -13.2, p < 1e-8; the short-ITI last bin is below zero in all 4 readings, so the short-ITI part fails. Both
+      dF/F formulas reference dF/F to the whole session, so a session averages to about 0 and, if cue and reward
+      responses are positive, the late ITI lands below zero almost by construction; the short-ITI late trace is
+      more negative than the long-ITI measure. The long-ITI "dip" passes the criterion but is weak evidence of a
+      dip below a meaningful baseline, a weakness of the claims file's reading, not a coding error. A few
+      sessions end with about 23 s of light-off values near 0 that stay in the session-wide fit and means; the
+      notebook neither counts these sessions nor tests their effect.
+    response: No change of outcome. Added the outputs the verifier asked for; the per-session mean dF/F inside the
+      trial windows (0.020 long, 0.004 short) and outside them (-0.0043, -0.0068), the long-ITI measure against
+      the session's mean outside the trial windows (-0.0045 against -0.0043, paired p = 0.30), and the long-ITI
+      reward-locked trace (near zero 3 to 10 s after reward, -0.0042 at 30 s, -0.0052 at 50 s). The conclusion
+      and the notes now say that the dip below zero is largely set by the normalisation, and the baseline
+      reading is asked of a reader in questions/garud-2026.yaml. The light-off samples are now counted (two
+      sessions with about 23 s at the end, five with 1 to 118 isolated samples) and the long-ITI measure is
+      recomputed with them left out of dF/F; it is below zero in 18 of 18 mice under all eight readings (t(17)
+      -11.3 to -13.2), with at most 9 sessions changing by at most 0.001.
+  - claim: fig4d-dip-deepens-with-training
+    agrees: false
+    outcome: partially_reproduced
+    reason: The slope is negative in 16 of 16 fits, with p < 0.05 in 8 of them (best p = 0.0076). No fit reaches
+      p < 0.001. Pooled r is -0.11 to -0.15 everywhere. Within-subject r lands in tolerance (-0.283) only in
+      fits where the slope's p = 0.64. The training trend comes entirely from the dLight-ramp2 group; FP alone
+      gives p = 0.88 and the ramp2 mice alone give slope p = 0.0005 with pooled r = -0.315, which would meet
+      the full criterion but is not a reading the claims file allows (the paper says n = 18). It suggests the
+      paper's selection or session numbering may differ from all the readings run here. The light-off samples
+      could change fig4d's marginal p-values. The notebook does not show why p and r miss; a trial-level mixed
+      model, the ramp2-only fit under all readings, and session numbering by recording date would have tested
+      whether another plausible selection gives r = -0.29 at p < 0.001.
+    response: Outcome changed from not_reproduced (assumed) to partially_reproduced, and assumed removed. The
+      criterion takes the tonic measure "with its readings" and counts a result "under one reading", as was
+      done for fig4c; 8 of the 16 readings give a negative slope at p < 0.05 with r out of tolerance and none
+      p < 0.001, which is the criterion's partially reproduced. Adopting the reward-referenced ITI as an
+      assumption applied fig4b's rule for choosing among readings to a criterion that does not need it. Added
+      the variants the verifier asked for, which do not decide the outcome; the ramp2 mice alone under all 16
+      readings (p < 0.001 in 10, with r in tolerance in 4), light-off samples excluded (8 of 16 at p < 0.05,
+      none at p < 0.001), session number by start time and by calendar day (8 of 16, none), without ramp2-F4 (6
+      of 16), and a trial-level model (10 of 16 at p < 0.05, 2 at p < 0.001, with trial-level r of -0.03 to
+      -0.06 pooled). The methods_unavailable finding now also asks whether the model was fitted to per-session
+      or per-trial values and on all 18 mice. The non-converged FP-only fit under reading aba (a side analysis)
+      is now refitted with lbfgs, which converges (p = 0.81).
+  - claim: fig4c-lick-rate-rises-with-training
+    agrees: true
+    outcome: reproduced
+    reason: Long sessions with session number among all sessions give slope +0.103, p = 1.2e-5, pooled
+      r = 0.648, within 0.65 +/- 0.065; with session number among long sessions only, r = 0.646. Using all
+      sessions gives r = 0.536, out of tolerance, but one reading is enough.
+    response: No change.
+E
+for c in krausz-included-observations fig2a-ramp-toward-goal fig2b-ramp-scales-with-reward fig2c-ramp-similar-early-late fig2d-ramp-scales-with-velocity fig2e-velocity-covaries-with-distance fig2f-coupling-grows-near-goal fig2gh-stationary-dip fig3-recovered-value-increases fig3cd-gaussian-shape-wins fig5bc-gaussian-ct-td-best fig5d-tonic-term-and-gaussian-contribute; do cat >> attempts/garud-2026-02.yaml <<E
+  - claim: $c
+    agrees: true
+    outcome: blocked
+    reason: The claims file marks these data elsewhere, on Mendeley. The DANDI API lists only 27 mouse subjects
+      (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. On Mendeley the file list answers 200, but a HEAD
+      request on hexLevelDf.csv.zip returns 403 with a Cloudflare challenge. No part can be tested from 001552.
+      The verifier gave the reason as other (data hosted elsewhere and not downloadable from a script).
+    response: No change. The block is kept as not_runnable, the reason the protocol gives for a public outside
+      input whose fetch cannot be made in the run; the verifier's own check found the same refusal.
+E
+done
+cat >> attempts/garud-2026-02.yaml <<'E'
+  - claim: figs2-no-velocity-coupling-without-goal
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The supplement that holds the method was not available, and the
+      data are Brown et al. (2026), which are not in 001552 (subject list confirmed). No part can be tested.
+    response: No change.
+E
+python -c "
+import yaml;d=yaml.safe_load(open('attempts/garud-2026-02.yaml'));print(len(d['outcomes']),len(d['verifications'][0]['results']))
+yaml.safe_load(open('questions/garud-2026.yaml'))"
+grep -n ": " attempts/garud-2026-02.yaml | grep -v "^[0-9]*: *-\? *[a-z_]*: " | head
+```
+
+```
+18 18
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+fn='attempts/garud-2026-02.yaml'
+s=open(fn).read()
+old='''      notebook neither counts these sessions nor tests their effect.
+    response: No change of outcome.'''
+assert s.count(old)==1
+s=s.replace(old,'''      notebook neither counts these sessions nor tests their effect. 60 of 358 sessions do not peak at shift 0 or
+      +9 s on the aligned clock, and they are not examined; alignment otherwise looks sound (every cue matched,
+      residual about 2.6 ms, ttl2 pulses of 8.00 s).
+    response: No change of outcome.''')
+old='''      -11.3 to -13.2), with at most 9 sessions changing by at most 0.001.
+'''
+s=s.replace(old,'''      -11.3 to -13.2), with at most 9 sessions changing by at most 0.001. The 60 sessions that do not peak at
+      0 or +9 s are now listed with their response curves; 53 peak at +8 s, the second before the reward, 57
+      have a positive response at the cue, the other 7 have small peaks (at most 0.017), and their residuals
+      (1.9 to 3.4 ms) are within the range of the other sessions, so they are consistent with the aligned clock.
+''')
+open(fn,'w').write(s)
+E
+grep -n "—\|rather" attempts/garud-2026-02.yaml questions/garud-2026.yaml entries/garud-2026/README.md entries/garud-2026/floeder.py entries/garud-2026/reproduce_garud_2026.ipynb | head; ls tools; python tools/entry.py check entries/garud-2026 2>&1 | tail -5
+```
+
+```
+__pycache__
+agent_run.py
+api_schemas
+archive_transcripts.sh
+archives
+author_notes.py
+authors.py
+backfill_summaries.py
+blind.sh
+build_dryad_targets.py
+build_ebrains_targets.py
+build_figshare_targets.py
+build_openneuro_targets.py
+build_osf_targets.py
+build_physionet_targets.py
+build_reuse_targets.py
+build_site.py
+build_sparc_targets.py
+build_targets.py
+build_zenodo_targets.py
+[... 35 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json,yaml,jsonschema
+s=json.load(open('schemas/attempt.schema.json'))
+d=yaml.safe_load(open('attempts/garud-2026-02.yaml'))
+d=json.loads(json.dumps(d,default=str))
+v=jsonschema.Draft202012Validator(s) if '2020' in s.get('$schema','') else jsonschema.Draft7Validator(s)
+errs=list(v.iter_errors(d)); print(len(errs)); [print(e.message[:200], list(e.path)) for e in errs[:5]]
+E
+grep -n "attempt" tools/entry.py | head
+```
+
+```
+0
+13:`check` validates entry.yaml, and the claims and attempt files that mention
+89:    """The identifier of the one dataset a claims file or attempt record is about, in its archive: None for a
+90:    paper's own claims file (claims/<paper>.yaml) and for an attempt on several datasets."""
+98:    """The identifiers of every dataset an attempt record used."""
+113:def lookup(index: dict, attempt: dict):
+114:    """The claims an attempt was tested on: the per-dataset file of its one dataset if there is one, else the
+116:    one = dataset_id(attempt)
+117:    if one is not None and (attempt.get("paper"), one) in index:
+118:        return index[(attempt.get("paper"), one)]
+119:    return index.get((attempt.get("paper"), None))
+```
+
+**Agent**
+
+I've answered every point in the round-1 report and re-run the entry: `python tools/entry.py all entries/garud-2026` passes (536 s, peak memory 0.52 GB). `entry.py check` reports 0 errors and the attempt record validates against its schema. The numbers were identical across the two full runs, and the conclusions, summary, README and record now match the new outputs.
+
+**Outcomes**
+- **fig4d-dip-deepens-with-training:** changed from not reproduced (resting on an assumption) to **partially reproduced**, with `assumed` removed. The verifier was right. The criterion takes the tonic measure "with its readings" and counts a result "under one reading", as I already did for fig4c. 8 of 16 readings give a negative slope at p < 0.05 with r out of tolerance, and none reaches p < 0.001. `measured` is now -0.145, the pooled r of the first reading in the criterion's order that meets this.
+- All other outcomes are unchanged, and the verifier agreed with them. For the 12 Krausz claims it gave the block reason as "other" where I have `not_runnable`. I kept `not_runnable`, since it is the reason the protocol gives for a public outside file that can't be fetched in the run, and recorded the difference.
+
+**Outputs added for the verifier's requests**
+- **Light-off samples:** counted. Two sessions end with about 23 s near 0, and five have 1 to 118 isolated samples. Leaving them out of the dF/F changes nothing material in fig4b or fig4d.
+- **fig4b, how much of the dip comes from normalisation:** most of it. Inside the trial windows the mean dF/F is 0.020, and the rest of a long session averages -0.0043. The long-ITI measure (-0.0045) does not differ from that (paired p = 0.30). The long-ITI trace is near zero 3 to 10 s after reward and falls to about -0.005 by 50 s. The conclusion and notes now say so.
+- **The 60 sessions that don't peak at the cue or reward:** listed with their response curves. 53 peak at +8 s, the second before the reward, 57 respond positively at the cue, and their residuals are normal. They are consistent with the aligned clock.
+- **dLight-ramp2-F4:** the session dates are now printed. Day20 and Day22 are both dated 2024-09-16; in the other mice Day22 is 2024-09-18. Ranking sessions by start time gives the day order in every mouse.
+- **fig4d variants** (shown in the notebook; they don't decide the outcome):
+
+  | Variant | p < 0.05 | p < 0.001 |
+  |---|---|---|
+  | dLight-ramp2 mice alone | 16 of 16 | 10 (4 also with r in tolerance) |
+  | Light-off samples excluded | 8 of 16 | none |
+  | Session number by start time or calendar day | 8 of 16 | none |
+  | Without ramp2-F4 | 6 of 16 | none |
+  | Trial-level model | 10 of 16 | 2 (r about -0.05) |
+
+- **Non-converging fits:** the helper now retries them with other optimisers. The FP-only side fit converges with lbfgs (p = 0.81). All 16 fits behind the outcome converged with the default, as before.
+
+**Record and questions**
+- Round 1 is recorded under `verifications` for all 18 claims, with the verifier's reasons from its report and my replies.
+- The shared-start-time finding now gives the cohort's dates. The `methods_unavailable` finding now also asks the paper's authors whether the Fig. 4D model was fitted per session or per trial, and on all 18 mice.
+- New `questions/garud-2026.yaml` asks a reader whether the claims file's "baseline = dF/F of zero" is what the paper means, since that zero is the session mean.
 
 **Not done**
-- No questions were added to `questions/garud-2026.yaml`. The verifier did not report any place where the claims file misreads the paper.
-- The supplement is still unavailable: the bioRxiv page returned "too many requests" (HTTP 429). So `figs2-no-velocity-coupling-without-goal` stays blocked (methods underspecified).
-- The round's `findings` review only happens in round 2, so it has nothing to record yet.
+- I added no question about the "alternating across days" wording. That wording is the paper's own, and the claim repeats it faithfully. The mismatch with the data (blocks of 8 sessions, not day-by-day alternation) is already recorded as a finding about the paper.
+- I didn't change any claim statement, expected value or criterion.
+- I didn't build a handover package, because round 2 reviews the full executed notebook in `executed/garud-2026/`.
+- Nothing is committed.
 
 ## End of run
 
-47 turns, 23 minutes, $3.55 at API prices, result: success.
+47 turns, 35 minutes, $3.13 at API prices, result: success.

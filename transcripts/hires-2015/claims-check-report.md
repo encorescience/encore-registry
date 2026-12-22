@@ -1,23 +1,24 @@
-I checked the claims file, corrected eight claims, added one new claim, and recorded a `checks` entry marking it ready. Nothing was committed.
+I checked the claims file and corrected it. It is fit for an attempt (`ready: true`).
 
-**Checker result:** `45 claims, 42 quotes, 16 statistical values, 2 problems`. Both problems are formatting, not errors. The paper prints the two p-values as "2.30e-5" (fig3c-touch-spikes-l5) and "1.0e-5" (fig5-modulation-correlations), with trailing zeros the checker doesn't match. Both values are correct and I left them as they are. Every quote matches the text word for word.
+**Checker result:** `claims/hires-2015.yaml: 45 claims, 42 quotes, 16 statistical values, 2 problems`. Both problems are false alarms. The flagged p-values (2.30e-5 in fig3c-touch-spikes-l5 and 1.0e-5 in fig5-modulation-correlations) appear in the paper exactly as recorded; the checker misses them because of the trailing zeros. The file parses and every quote matched.
 
 **Changes, by claim:**
-- **fig3c-touch-spikes-l4c2:** exploration time was not limited to the sample epoch. The Results define it as "whisking or touch in the sample epoch", so I added that limit.
-- **fig3c-touch-spikes-outside** (fig3c-touch-spikes-l5, the fig3d claims and the Table 1 rows inherit this): the rule "cells without a latency count as 0%" is made up, and Table 1 contradicts it. Six of the ten L4 cells outside C2 have no latency, yet the group median is 3.6%, so they cannot all be at 0%. I replaced the rule with two readings for where such a cell's window starts, and kept the 0% rule only as a variant.
-- **latency-determinable:** one reading searched for the latency up to the touch response cutoff. That is circular, because the cutoff is computed after the latency, so I removed it.
-- **fig4a-touch-detection-c2:** the "equal error" threshold is not in the paper. The Methods use an "optimal threshold" found on half the data, which I read as the one maximizing percent correct.
-- **fig5c-modulation-index:** the velocity reading "mean over 1 to 5 ms before onset" was invented. I replaced it with the frame before onset, from "just before touch" and "pretouch velocity".
-- **example-cell-ff-around-touch:** Figure 6 calls its neuron "an example neuron" and never says it is the Figure 1 cell. I named this as open, with two readings: the Figure 1 cell, or any L4 C2 cell.
-- **example-cell-sample-ff:** the paper does not say whose FF = 7.51 is. The statement no longer says it is the example cell's. Three readings are named: the example cell, the mean over the 41 L4 cells, and the mean over all 52 cells.
-- **l5-higher-rates:** the paper compares L5 with L4 cells both inside and outside C2, but the criterion only compared with L4 C2. I added L4 outside C2.
-- **example-cell-phase-modulation (new):** the example neuron's phase modulation depth "close to 1" (Results, paragraph 5; Figure 1G-H) had no claim. It now has one, with the protocol's default tolerance of 10%.
+- **table1-l4-outside:** the Table 1 row has 18 values, but the file listed only 15 and its rule counted 17. I added the missing median latency (18 ms, 10% tolerance) and listed the two zero medians for spikes per touch, so the rule now counts 18.
+- **fig3c-touch-spikes-outside:** the arithmetic was wrong. With 10 cells and a median of 3.6%, at most five cells can be at 0%, not four. The conclusion still holds: the six cells without a latency were not all set to 0%.
+- **text-whisking-rates, whisking-rate-l4-no-change, whisking-rate-l5-increase, table1-l4-c2:** the file treated "do whisking periods include touch?" as open. The Methods settle it: whisking epochs exclude touch, and touch is added only to define exploration time. I replaced that with the question the paper does leave open: whether the licking and 70 ms post-touch exclusions also apply to whisking time. The paper states them only for whisking cycles.
+- **fig3c-touch-spikes-l4c2 and the claims built on it:** the touch window starts at a latency taken from a spike histogram around touch, and the file did not say which one. The Figure 3 supplement legends say the windows were computed from all touches. I added this as an open detail, with all touches as the first reading and first touches as the second.
+- **fig6d-not-refractory:** the Results say "a median refractory period of 2.3 ms", which allows each cell its own minimum spike interval (median 2.3 ms in Table 1). The file had fixed 2.3 ms for every cell, so I added both readings.
+- **example-cell-ff-around-touch:** the file gave two pass rules without saying where they came from. I added the sources. The "within 0.1 of 1" bound is the protocol's 10% of the paper's approximate value. The "below 1 at the peak" rule comes from the Results and Figure 6A.
 
-**Still open** (recorded in the file, not changed):
-- **table1-l4-c2, table1-l4-outside, table1-l5:** the pass rules (at least 15 of 18, or 13 of 17, values within tolerance) are the claim writer's, not the paper's.
-- **fig6s1b-clusters-less-variable:** the paper shows this test for one example neuron only. Requiring it in more than half the cells, and for the first group, is the claim writer's choice.
-- **fig6d-not-refractory:** the paper compares data and model only in a figure. Both comparison rules in the criterion are invented.
-- **fig4a-touch-detection-outside:** the rule used to judge detection as "poor" (a 95% bound) is not from the paper.
-- **whisking-rate-l4-no-change:** the paper names the Wilcoxon signed-rank test only for L5. The claim assumes the same test for L4.
+**Still open:**
+- **whisking-rate-l4-no-change:** the file records the Wilcoxon signed rank test for L4, but the paper names that test only for L5, in the same sentence.
+- **l5-higher-rates:** the paper reports no test. The rank-sum test and the rule for a partial result were added by whoever wrote the claims.
+- **latency-determinable:** the 0 to 50 ms search window is borrowed from the paper's decoding methods; the paper gives none for latency.
+- **Rules carried over from the earlier check:** these also come from the claims writer, not the paper:
+  - the all-values rule for the Table 1 claims;
+  - which cells and touch groups are judged in fig6s1b-clusters-less-variable;
+  - the comparison rules in fig6d-not-refractory;
+  - what "poor" means in fig4a-touch-detection-outside;
+  - the ordering condition in fig3d-phase-only.
 
-**Ready:** yes, `ready: true`. The remaining problems are judgement rules on a few secondary claims, and none affects the main findings, which all have claims.
+Every main finding of the paper has a claim, and none comes from outside the paper. I added the check entry dated 2026-12-14, nothing was committed, and the file contains no em dashes or "rather".

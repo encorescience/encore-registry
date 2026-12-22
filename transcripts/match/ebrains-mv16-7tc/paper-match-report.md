@@ -1,0 +1,6 @@
+I added one verdict to `papers/match/ebrains-mv16-7tc.yaml`, and the file passes `python tools/paper_match.py validate`.
+
+- **doi:10.1038/s42003-023-05093-6** (Communications Biology, 2023): `primary`, set by the cheap checks. I left it unchanged. It was decided by the paper's Data availability section: "available in the EBRAINS repository with the identifier 10.25493/MV16-7TC".
+- **doi:10.1101/2022.09.27.509527** (bioRxiv preprint): I gave it `primary`. Its full text is not in `paper/`, so I read the abstract on Europe PMC and bioRxiv. It is the preprint of the paper above: the same authors (Brys … Halje) and the same recordings. The deciding evidence is its abstract, which describes the "effects of classic psychedelics (LSD, DOI) and dissociative psychedelics (ketamine, PCP) on neuronal firing rates and local field potentials" in freely moving rats. That matches the archive's description of the dataset: local field potentials and single units from 9 rats given LSD, DOI, ketamine, PCP or amphetamine.
+
+Because both papers are primary, the question of where the data live elsewhere does not arise. Under the pipeline's rule for preprints, `papers/triage.yaml` should list the preprint under `not_papers` so the published version replaces it. That file is not kept from this run, so a person needs to make that change.

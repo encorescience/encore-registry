@@ -1,27 +1,35 @@
-I've answered every point in the round-2 report. No outcome changed and none is proposed for a third round. The entry was re-run with `python tools/entry.py all entries/malfatti-2026`: checks pass with 0 errors and the notebook passes (about 18 min). Nothing is committed.
+I've answered every point in the round-2 report. No outcome changed and I proposed no change. The entry re-ran with `python tools/entry.py all entries/malfatti-2026` (0 errors, 21.7 min), and all conclusions now match the new numbers.
 
-**Outcomes:** unchanged. 26 blocked, 3 reproduced, 1 partially reproduced, 4 not reproduced. The verifier agreed with all 34.
+**Outcomes:** 3 reproduced, 1 partially reproduced, 4 not reproduced, 26 blocked, the same as before. The verifier agreed with all 34 outcomes and both critical findings, and round 2 is now recorded under `verifications` with its reasons and my responses. I added no question to `questions/malfatti-2026.yaml`, because the report found no place where the claims file misreads the paper.
 
-**Corrected or added, by report point:**
-- **2a, per 10 min in sessions 5 and 6:**
-  - The verifier was right that both halves of session 5 are divided by the whole recording's length. The paper's own code does the same: BehavOnly.py lines 333–344 give both halves the file's duration and line 378 divides by it. So I kept this as the criterion's reading ("normalised to 10 min as the code does") and recorded it as a deviation.
-  - I added a variant that divides each half by its own length. Under it, session 5 has 123.1 total and 30.3 successful prehensions per 10 min, above session 2 (88.7 and 24.0), so the session 5 decrease fails. The verifier said the same.
-  - I kept fig1fh-session-effect as reproduced. It is judged on raw counts, the criterion's first reading, which is also what Figure 1F–H plots ("Total number"). Cell 28 and the notes now say all of this plainly.
-  - Under the new variant the genotype p stays above 0.05 (smallest over everything still 0.141).
-  - New finding 16 (about the paper) reports this property of the code. It is added at the end, so the other findings keep their numbers.
-- **2b, 2c, 2d, Summary:**
-  - It now says realigning the four mice gives one genotype part of fig4fh in 4 of 6 readings, the criterion's partial outcome.
-  - The LFP scale is "4 to 60 times" the other mice.
-  - The start times "look like placeholders" instead of being stated as fact.
-- **2e, prehension-overlap notes:** the "less than 1 point" holds only for reading (a) with the code's detection. Over all readings and both detections the change is up to 2.04 points, and the notes give the verifier's two examples.
-- **2f, finding 5:** cell 21 now also prints the z score at the best lag. "At any lag" was wrong: 66546 session 12 peaks at −2.0 s with z 18.6, and 66128 session 11 at 3.3 s with z 4.5. The statement now says their clock could not be established.
-- **2g, streaming time:** it varied from 23 to 50 min over the five runs of this attempt, so cell 19 now points to the printed figure and the notes give that range. The README's run time is now "about 10 to 20 minutes".
-- **Record:** round 2 is under `verifications`, with all 34 claims and the verifier's reasons in its words. Its `findings` cover numbers 3 and 4 (agreed, critical) and number 5.
+**fig4fh-gamma-session13 still rests on two controls.** I added the realignment the verifier asked for: a fourth clock reading, `mouse_lag`, which shifts each offset control's files by that mouse's own lag and so keeps all six controls. It gives:
+- **Partially reproduced** on the main reading (low gamma Cre+ minus control 0.154, ATS p = 0.034, ANOVA p = 0.45) and in 2 of 8 per-recording readings.
+- **Not reproduced** in the other 6.
 
-**Not done, and why:**
-- **Finding 5 stays `major`.** The verifier would rate it critical. But the protocol caps a finding at `major` when the data cannot settle the problem ("a clock that could not be established"), and no LED or sync trace is deposited. The verifier agrees the offset is unconfirmed. The disagreement is recorded under `response`.
-- **Not checkable here:**
-  - the `ats` function was not compared with R's nparLD, because R is not available;
-  - the deposited LFP channel and the per-mouse session 5 split times are still unknown;
-  - which 6 miniscope mice the paper used cannot be told from the paper or the files.
-- **No reader questions added:** the report names no place where the claims file misreads the paper.
+But at the shifted times the prehension-triggered LFP stands out in only 5 of the 12 files of these mice. In session 13 it does not for sub-69107 and sub-69110 (z −0.57 to 1.48), so their windows are not shown to sit on their prehensions, and a mouse's offset is not constant across its files. I kept the files whose clock is established as the assumed reading, since it is the only one where every window is verified. The notes, the conclusion and the deviation now say plainly that:
+- the test has only two controls and little power;
+- one of them, sub-66228, is as low as the offset controls;
+- the claim would be partially reproduced on the files' and realigned clocks, on the main reading of `mouse_lag`, and with normalisation over a mouse's sessions.
+
+**Other output added:**
+- **fig4e-high-theta-accuracy, tested within mouse on the established files:** 4 mice qualify, and successful beats failed at p < 0.05 in 0 of 16 readings. The `mouse_lag` clock also gives 0 of 16.
+- **fig4d-theta-genotype and supfig7-lfp-nonprehension on `mouse_lag`:** no change (0 of 16 readings; at most 2 of 7 interactions).
+- **Classification check:** a new cell fetches the paper's own ReachClassify from its repository at the pinned commit and runs it next to my port on twelve files. The classes are identical in 44 of 44 comparisons (2064 prehensions), so the overlap difference in prehension-overlap does not come from the classification step.
+- **Finding 1 (Session6 is a copy of Session5):** the cell now compares all 30 tracked series, not just one. All are identical between Session5 and Session6 in all 13 mice, and Session6 differs from Session7 in all 13.
+
+**Text corrected:** each sentence the verifier quoted, in the README, the notebook and the record:
+- the run time;
+- the claim that the clock offset *produces* the gamma difference, now replaced by what the outputs show, with both Mann-Whitney p (0.13 and 0.53);
+- "level with the Cre+ mice";
+- "p at least 0.06";
+- "times unrelated to their prehensions";
+- the `total_own` sentence, which holds only for the Methods' detection;
+- the lag exceptions in finding 2.
+
+I also updated the video streaming estimate for the blocked imaging claims to this run's rate: about 31 minutes, not 21.
+
+**Not done:**
+- **Success rates against Figures 1H and 4B:** not compared. The paper gives them only as plotted points, and the PDF figures could not be rendered here.
+- **`versions` / `fixed_in` on the two critical findings:** not set. The pinned version 0.261113.1541 is the dataset's only published version, so there is no other version to check.
+
+Nothing is committed.

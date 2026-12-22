@@ -1,0 +1,41 @@
+# Questions from attempt lawlor-2018-01 (author revision after verifier round 1, 2026-12-14) about
+# the claims file claims/lawlor-2018.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: crcns:pmd-1
+paper: doi:10.1007/s10827-018-0696-6
+questions:
+- claim: tab1-directional-tuning
+  asked: 2026-12-14
+  question: The criterion says the untuned comprehensive model is "model_num 10, the 40 direction-tuned
+    covariates left out". In the code at the pinned commit these are two different models. Model 10 in
+    TW_define_filters.m keeps the 20 untuned movement filters and filters only covariate 8 (speed),
+    while the comprehensive model 11 filters covariates 4 to 8 (x and y velocity, x and y acceleration
+    and speed), so model 10 leaves out velocity and acceleration as well as the tuned covariates.
+    Which does the paper mean by the directional tuning effect, the code's model 10 or the comprehensive
+    model with only the 40 tuned covariates left out? The claim tab1-effect-ordering uses the same medians.
+  passage: Results, PMd recordings from monkeys during a reaching task, paragraph 10, on the comprehensive
+    model, "we computed the predictive power lost by leaving it out"; Table 1, row Comprehensive, Directional
+    tuning. Code, TW_define_filters.m lines 1022 to 1198 (model_num 10, cov_num_in [1] and [8]) and lines
+    1382 and 1389 (model_num 11, cov_num_in [4 5 6 7 8]); process.m lines 58 to 66; main.m lines 447 and
+    461 (do_untuned_model).
+  why: The two models give effects about seven times apart. On the paper's reach set with the Methods'
+    widths, model 10 gives medians of 0.0103 (Monkey M) and 0.0136 (Monkey T) with 30 and 29 neurons
+    significant, close to Table 1, and the time-warp effect is below the tuning effect, so tab1-effect-ordering
+    holds. Leaving out only the 40 tuned covariates gives 0.0012 and 0.0019 with 13 and 17 neurons, and
+    tab1-effect-ordering fails. The attempt adopts model 10 as an assumption.
+- claim: fig8-warp-paths
+  asked: 2026-12-14
+  question: The criterion reads "a reach needing little correction (reach 28) as a relatively diagonal
+    path" as reach 28 having the largest share of diagonal steps (tau + 1) of the four example reaches.
+    Under the uniform prior the inferred paths mostly alternate horizontal and up-2 steps, so a path
+    can stay close to the diagonal with few diagonal steps. Should "relatively diagonal" be read as
+    closeness of the path to the diagonal (for example the mean or largest |tau - t|), as Figure 8D
+    shows it, and not as the share of diagonal steps?
+  passage: Results, PMd recordings from monkeys during a reaching task, paragraph 7, and the legend
+    of Figure 8 (reach 28, little correction); Methods, DTW Priors (steps of 0, 1 or 2 bins).
+  why: Reach 28 has the smallest diagonal-step share of the four (0.033, against 0.067 for reaches 154
+    and 276), so the claim is not reproduced as written. Measured by distance from the diagonal, reach
+    28's path is among the most diagonal of all 368 reaches (mean |tau - t| 1.56 bins, 10th smallest;
+    largest 5 bins against a median of 8; slope 1.026), and the closest of the four examples, which
+    would make the claim reproduced. The verifier also found that the criterion's other two tests
+    discriminate little (every reach passes the stretch test and 0.40 of reaches pass the shift test).

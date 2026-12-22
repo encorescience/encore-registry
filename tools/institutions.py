@@ -42,6 +42,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import use_protocol  # noqa: E402,F401  (the protocol's tools, laid or installed)
 import datasets  # noqa: E402
 from journals import key  # noqa: E402
 

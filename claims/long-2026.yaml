@@ -1,0 +1,1132 @@
+# Claims for Long, Hughes, Kumar et al. (2026), Nature Communications, "Loss of oxytocin receptor
+# function disrupts neural signatures of pair bonding and fidelity in the nucleus accumbens",
+# doi:10.1038/s41467-026-76876-8, tested on DANDI:001700.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record as open access JATS from Europe PMC (PMC13661945), flattened
+# to paper/10.1038-s41467-026-76876-8.txt: main text, Table 1, figure legends of Figures 1 to 5,
+# Methods, Data and Code availability. No PDF was supplied. Not under paper/ and not read: the
+# Supplementary Information (Supplementary Figures 1 to 12), Supplementary Data 1 / Supplementary
+# File 1 (the detailed statistics, the behavioral outliers and the transformation applied to each
+# behavioral data set), the behavior workbook Long_NatComms_BehaviorData.xlsx and the Source
+# Data. The main findings (Figures 1 to 4) rest on the main text and its legends, which give
+# their tests. Claims whose only support is a Supplementary Figure are quoted from the Results
+# sentence that states them and carry no statistics, since those are in the missing supplement;
+# their criteria use the Methods and code only.
+#
+# Code read. github.com/manolilab/Long_et_al_NatComms2026 (named in Code availability), commit
+# b011f342c34af63369fa1fa9395b61f26fcecf2b (2026-07-28). It holds MATLAB scripts for the neural
+# panels of Figures 1 to 4 (code/figure_1.m to figure_4.m) and of several Extended Data figures,
+# the preprocessing wrapper (code/preprocessing/dff_preprocess_wrapper_withTrimming.m and
+# functions/preprocessData_withTrimming.m), the trace export and statistics functions
+# (functions/makeLfData.m, makeLfDataPPT.m, transitionExportV2.m, PPTtransitionExportV2.m,
+# DataTransformModv2.m, runLME.m, comparePhotLines.m, makeMarkov.m), the Markov live script
+# (code/Markov_Analysis_release.mlx), MATLAB metadata tables, and the BORIS behavior scoring
+# files of every assay (data/video/<assay>/*.csv). It holds no code for the behavioral statistics
+# (run in Prism, Methods), the EMD or Poisson GLM tests, the per-animal regressions of Figures 3i
+# to 3k and 4l to 4o, or the survival regressions (run in R, Methods).
+#
+# The dataset. DANDI:001700, published version 0.260729.2330, titled as the paper, NWB, prairie
+# voles. By Data availability it holds the neural data, videos and associated metadata; the
+# behavior data are in the paper's supplementary workbook. The hand-scored behavior events the
+# neural analyses align to are also in the code repository's BORIS files; whether the NWB files
+# carry them is the author's to find. Where they do not, the BORIS files at the commit above are
+# the paper's own scoring (an input, data with_inputs).
+#
+# Data the paper used. Adult sexually naive prairie voles (Microtus ochrogaster), wild type (WT)
+# and Oxtr 1-/- (MU), both sexes; 76 animals, 31 rejected (Methods, Animals). GCaMP6m (with
+# tdTomato control) in the medial NAc, one optic fiber, TDT RZ5P photometry with sinusoidal
+# excitation (465 and 560 nm LEDs), behavior video at 20 frames per second. Assays per focal
+# vole (Fig. 1a; Methods, Behavior): Introduction to a naive WT opposite-sex partner (day 0, 30
+# min); Mating after estrus induction (48 h after introduction, 30 min); Partner preference test
+# (PPT, 3-chamber, 3 h; 6 h after pairing in females, day 5 in males); Separation and reunion
+# (1 h separation, 30 min reunion); Stranger rejection (novel opposite-sex vole, 20 min). Scored
+# behaviors (Table 1): non-AG sniff ("Investigate" in the code), AG sniff ("Sniff"), side-by-side
+# contact ("Huddle"), mount, intromission, strike, defensive strike, tussle, aggression receipt,
+# defensive rear; in the PPT also chamber entries and exits, with partner and stranger sides.
+# Group sizes for the introduction: WT female 8, MU female 9, WT male 11, MU male 9 (Fig. 1f).
+# Male PPT groups: WT 10, MU partner-preferring (PPref) 5, MU stranger-preferring (SPref) 3, and
+# one MU male with no preference (Fig. 3c); the code names the SPref males V5161, V5168 and
+# V5457 (makeLfData.m) and the no-preference male V3975 (figure_3.m).
+#
+# The neural method used by every photometry criterion below ("the neural method"), from the
+# Methods (Photometry Analysis; Photometry data) and the code, which agree on each point:
+# - Delta F/F. Lock-in demodulation of each channel by FFT (GCaMP modulated at 217 Hz, tdTomato
+#   at 320 Hz, the band of 8 bins on either side averaged), 8th-order IIR low-pass at 100 Hz,
+#   trimming, robust linear fit of tdTomato to GCaMP (robustfit), Delta F/F = (GCaMP - fit) / fit
+#   (preprocessData_withTrimming.m). Where the dataset holds the processed Delta F/F, it is used.
+# - Events. Onsets of the named behavior within the assay (1800 s for introduction, mating and
+#   reunion, 1200 s for stranger rejection, 10800 s for the PPT), dropping events during
+#   experimenter intervention. For social touch, only onsets preceded by at least 2 s of no
+#   interaction are kept (ieiType "anyBehavior" in transitionExportV2.m), and traces with a strike
+#   in the 2 s before are dropped. Chamber entries and exits: here the Methods and the code
+#   differ. The Methods (Photometry Analysis) exclude timestamps with a strike or a chamber
+#   transition in the 2 s baseline; figure_2.m keeps only a 2 s interval between events of the
+#   same kind (ieiType "thisBehavior", removeIeiTraces "No"), so an exit followed within 2 s by
+#   an entry, or a strike in the baseline, is kept. The Methods' rule is the main reading and the
+#   code's a variant. A PPT social bout is the onset of a non-AG sniff, AG
+#   sniff or side-by-side contact with the partner or the stranger ("Affiliative").
+# - Traces from -2 to 5 s, each z-scored to the mean and SD of its own -2 to 0 s; traces with
+#   missing samples dropped. Peak = maximum z from 0 to 2 s; AUC = trapz of z from 0 to 2 s over
+#   samples at 95.3674 Hz (makeLfData.m; so AUC is in z x samples, as Methods "trapz" implies).
+# - Statistics. Peak and AUC are Box-Cox transformed after adding |min| + 1, pooled over the
+#   table that the comparison uses (both sexes for Figure 1, females for Figure 2, the male
+#   groups for Figures 3 and 4); traces that are outliers (3 scaled MAD from the median, MATLAB
+#   isoutlier, on the transformed values) in both peak and AUC are removed. A linear mixed effects
+#   model, transformed value ~ fixed effects with interaction + (1|vole), effects coding, F tests
+#   from its ANOVA (runLME.m). Post hoc, pairwise LMEs between groups that share a level, Sidak
+#   corrected. Point-by-point PETH comparisons (the red lines) use an LME at each time point on
+#   Box-Cox transformed z values with Benjamini-Yekutieli correction.
+# - Animals left out of the neural analyses by the code: introduction B1669, V3974, V4064,
+#   V8546 (figure_1.m, figure_4.m); PPT V3974, V4011, B1661 (figure_2.m, figure_3.m); V3975
+#   (no preference) from the male PPT groups; and for Figure 4 the introduction data of V3974,
+#   V3975, V3977, V5488 and V1259 (males not represented in the PPT).
+# - Per-animal neural values are the mean of the Box-Cox transformed values (Methods).
+#
+# Open for every neural claim. Supplementary File 1, which holds the per-test details, is not
+# under paper/. Where the paper prints a statistic once for two panels (Figure 1o and 1p) the
+# criterion names it.
+schema_version: 2
+paper: doi:10.1038/s41467-026-76876-8
+claims:
+- id: dataset-groups-link
+  kind: link
+  statement: The dataset holds the photometry recordings of the paper's groups, so that the trace
+    counts of Figure 1n can be rebuilt from it.
+  source: Figure 1 legend, panels f, n, o, q and r; Supplementary File 1, sheet Figure 1, rows o
+    and r; Data availability
+  quote: Neural data, videos, and associated metadata are publicly available on the DANDI Archive
+  criterion: Count the focal voles of the introduction by sex and genotype, and rebuild the AG
+    sniff traces of Figure 1n with the neural method. The legend prints 393, 272, 358 and 435
+    traces under panel n (AG sniffs) and 269, 160, 219 and 257 under panel q (non-AG sniffs), but
+    the AG sniff LME has denominator df 901 (panels o and p) and the non-AG one 1454 (panels r and
+    s), in the legend and in Supplementary File 1. With four fixed effects these fit 905 and 1458
+    traces, the sums of the panel q and panel n counts. The two lists of counts are taken as
+    swapped in the legend, and the expected AG sniff counts are 269, 160, 219 and 257. The link
+    holds (reproduced) when the introduction has recordings for at least the animals of Figure 1f
+    (WT female 8, MU female 9, WT male 11, MU male 9) and the four AG sniff trace counts are each
+    within 10% of 269, 160, 219 and 257; partially reproduced when the animals are present but the
+    counts differ by more; not reproduced when the groups cannot be formed. The counts as printed
+    under panel n are reported as a variant.
+- id: fig1f-social-time-sex-by-genotype
+  statement: During the introduction, Oxtr 1-/- females spent less time in social bouts with a
+    novel male than WT females, while Oxtr 1-/- males spent more time in social bouts with a novel
+    female than WT males (a sex by genotype interaction).
+  source: Figure 1f; Results, Loss of Oxtr sex-specifically alters NAc neural responses, paragraph 3
+  quote: Compared to WT females, Oxtr 1−/− females exhibited less investigative and affiliative
+    (side-by-side) social interaction with males, reflected in both the total amount of time spent
+    in social interactions and the number of social bouts initiated
+  statistics:
+  - test: two-sided two-way ANOVA, Sex by Genotype, Sidak post hoc comparisons
+    statistic: F 1,33 = 40.42
+    p: 0.0001
+    p_relation: "<"
+    n: WT female 8, Oxtr 1-/- female 9, WT male 11, Oxtr 1-/- male 9 voles
+  criterion: Per vole, the percent of the 30 min introduction spent in social bouts (non-AG
+    sniff, AG sniff or side-by-side contact separated by less than 2 s of no interaction; Table 1,
+    Methods, Behavioral data analysis), from the start of the assay. A two-way ANOVA (sex,
+    genotype, interaction) with Sidak post hoc tests (Methods, Behavior data). Reproduced when the
+    interaction has p < 0.05, MU females are below WT females and MU males above WT males, each
+    by a Sidak-corrected post hoc test at p < 0.05; partially reproduced when the interaction and
+    one of the two post hoc differences hold. Supplementary File 1 is missing, so two details are open,
+    which animals were removed as behavioral outliers (3 scaled MAD on total social interaction,
+    Methods) and whether the data were log transformed; the readings are the raw percentages and
+    their log transform, each after the 3 MAD exclusion.
+- id: fig1g-i-behaviors-sex-by-genotype
+  statement: The sex by genotype interaction holds for each type of social touch during the
+    introduction, non-AG sniffing, AG sniffing and side-by-side contact, with Oxtr 1-/- females
+    lower than WT females and Oxtr 1-/- males showing increased social investigation.
+  source: Figure 1g to 1i; Results, Loss of Oxtr sex-specifically alters NAc neural responses,
+    paragraph 3
+  quote: In contrast, Oxtr 1−/− males displayed increased social investigation of female partners
+    when compared to WT males and Oxtr 1−/− females
+  statistics:
+  - about: non-AG sniffing, percent of assay time
+    test: two-way ANOVA, Sex by Genotype, Sidak post hoc comparisons
+    statistic: F 1,33 = 13.62
+    p: 0.0008
+  - about: AG sniffing, percent of assay time
+    test: two-sided two-way ANOVA, Sex by Genotype, Sidak post hoc comparisons
+    statistic: F 1,33 = 28.05
+    p: 0.0001
+    p_relation: "<"
+  - about: side-by-side contact, percent of assay time
+    test: two-sided two-way ANOVA, Sex by Genotype, Sidak post hoc comparisons
+    statistic: F 1,33 = 21.58
+    p: 0.0001
+    p_relation: "<"
+  criterion: For each behavior, per vole the percent of the introduction spent in it, and a
+    two-way ANOVA as in fig1f-social-time-sex-by-genotype, with the same open readings. Reproduced
+    when all three interactions have p < 0.05 and MU females are below WT females in each;
+    partially reproduced when one or two interactions hold. Male differences are reported.
+- id: fig1j-contact-breakdown
+  statement: The breakdown of social contact time into AG sniffing, non-AG sniffing and
+    side-by-side contact differs by sex, genotype and behavior (three-way interaction).
+  source: Figure 1j
+  quote: Mean breakdown of social contact by the percentage of contact time engaged in AG
+    sniffing, non-AG sniffing, and side-by-side contact (linear mixed effects model [LME], Sex by
+    Genotype by Behavior, p = 0.0045)
+  statistics:
+  - test: linear mixed effects model, Sex by Genotype by Behavior
+    p: 0.0045
+  criterion: Per vole, the percent of contact time in each of the three behaviors. An LME,
+    percent ~ sex x genotype x behavior + (1|vole). The paper does not say whether the
+    percentages were transformed or how the F test was formed; the readings are raw percentages
+    and Box-Cox transformed percentages, with the code's LME form (runLME.m). Reproduced when the
+    three-way interaction has p < 0.05 under the readings.
+- id: fig1k-bout-initiation-no-interaction
+  statement: The percentages of social bouts initiated with non-AG sniff, AG sniff or
+    side-by-side contact show no sex by genotype by behavior interaction.
+  source: Figure 1k
+  quote: Percentages of social bouts initiated with non-AG sniff, AG sniff, or side-by-side contact
+    (LME, Sex by Genotype by Behavior, P = 0.65)
+  statistics:
+  - test: linear mixed effects model, Sex by Genotype by Behavior
+    p: 0.65
+  criterion: A claim of absence. Per vole, the percent of social bouts whose first behavior is
+    each of the three. The paper's test, an LME with the three-way interaction and vole as random
+    effect, at alpha 0.05 (Methods, Statistics). Reproduced when the three-way interaction has
+    p >= 0.05; not reproduced when p < 0.05. The size of the interaction is reported either way.
+- id: fig1m-markov-ag-to-side-by-side
+  statement: Markov chain modeling shows that Oxtr 1-/- females are less likely than WT females to
+    transition from anogenital investigation to side-by-side contact during the introduction.
+  source: Figure 1l and 1m; Results, Loss of Oxtr sex-specifically alters NAc neural responses,
+    paragraph 3
+  quote: Markov chain modeling of behavior revealed that Oxtr 1−/− females were less likely than WT
+    females to transition from anogenital investigation to side-by-side contact
+  statistics:
+  - test: two-sided permutation test on F statistic, Sex by Genotype, Sidak-corrected post hoc t
+      tests
+    statistic: F 1,33 = 14.2
+    p: 0.011
+    corrected: Sidak
+  criterion: As the Methods (Markov chains) and makeMarkov.m do. Per vole, the sequence of scored
+    states in the first 30 min with intervention, assay start and point events removed, keeping
+    no interaction, non-AG sniff, AG sniff and side-by-side contact; counts of transitions
+    between successive events with self transitions set to zero, normalized by row to
+    probabilities. For each transition of the 4 x 4 matrix, a two-way ANOVA F for sex by genotype
+    compared with 10,000 shuffles of the animals' matrices, and the permutation p values Sidak
+    corrected over all transitions with a nonzero p (Methods, Markov chains; the legend's "with
+    Sidak corrections"; Markov_Analysis_release.mlx). For the AG sniff to side-by-side transition,
+    post hoc two-sample t tests (WT female against MU female and the other three pairs of
+    Markov_Analysis_release.mlx), Sidak corrected over the four. Reproduced when the corrected
+    permutation p of that transition is below 0.05 and the female post hoc comparison has
+    corrected p < 0.05 with MU lower.
+- id: fig1n-p-ag-sniff-female-activity-lower
+  statement: At the onset of AG sniffs of a novel male, Oxtr 1-/- females show lower NAc peak
+    z-scored Delta F/F and AUC than WT females, while males show no genotype difference.
+  source: Figure 1n to 1p; Results, Loss of Oxtr sex-specifically alters NAc neural responses,
+    paragraph 4
+  quote: Oxtr 1−/− females exhibited decreased peak fluorescence and area under the curve (AUC) at
+    the onset of anogenital investigations of males, while males showed no differences in
+    activity in the NAc associated with this behavior
+  statistics:
+  - about: peak z-scored Delta F/F (Fig. 1o)
+    test: LME, Sex by Genotype, Sidak-corrected post hoc LMEs
+    statistic: F 1,901 = 7.14
+    p: 0.0077
+    n: WT female 393, Oxtr 1-/- female 272, WT male 358, Oxtr 1-/- male 435 traces
+  - about: AUC of z-scored Delta F/F (Fig. 1p)
+    test: LME, Sex by Genotype, Sidak-corrected post hoc LMEs
+    statistic: F 1,901 = 7.14
+    p: 0.0077
+  criterion: The neural method on AG sniff onsets in the introduction, both sexes and genotypes
+    pooled for the Box-Cox transform and the LME (sex x genotype + (1|vole)), as figure_1.m does.
+    The legend prints the same F and p for peak and AUC, so one of the two may be a copy; each
+    measure is judged on its own test. Reproduced when, for both peak and AUC, the sex by
+    genotype interaction has p < 0.05, the Sidak-corrected WT female against MU female LME has
+    p < 0.05 with MU lower (by median), and the WT male against MU male LME has p >= 0.05;
+    partially reproduced when this holds for one of the two measures.
+- id: fig1q-s-non-ag-sniff-no-difference
+  statement: NAc activity at the onset of non-AG sniffs during the introduction does not differ
+    by sex and genotype, in peak or AUC.
+  source: Figure 1q to 1s; Results, Loss of Oxtr sex-specifically alters NAc neural responses,
+    paragraph 4
+  quote: In contrast, activity associated with non-anogenital sniffs or social bouts initiated by
+    side-by-side contact did not differ between either male or female WT and Oxtr 1−/− voles
+  statistics:
+  - about: peak
+    test: LME, Sex by Genotype
+    statistic: F 1,1454 = 0.53
+    p: 0.47
+    n: WT female 269, Oxtr 1-/- female 160, WT male 219, Oxtr 1-/- male 257 traces
+  - about: AUC
+    test: LME, Sex by Genotype
+    statistic: F 1,1454 = 1.06
+    p: 0.30
+  criterion: A claim of absence. The neural method on non-AG sniff onsets in the introduction, the
+    paper's LME (sex x genotype + (1|vole)) at alpha 0.05 as figure_1.m does. Reproduced when the
+    sex by genotype interaction has p >= 0.05 for both peak and AUC; not reproduced when either
+    has p < 0.05. The side-by-side initiated bouts (Supplementary Fig. 4q to 4s) are not part of
+    this claim; they are fig1-side-by-side-bouts-no-difference. Effect sizes are reported.
+- id: fig1-side-by-side-bouts-no-difference
+  statement: NAc activity at the onset of social bouts initiated by side-by-side contact during the
+    introduction does not differ between WT and Oxtr 1-/- voles of either sex.
+  source: Results, Loss of Oxtr sex-specifically alters NAc neural responses, paragraph 4;
+    Supplementary Fig. 4q to 4s
+  quote: In contrast, activity associated with non-anogenital sniffs or social bouts initiated by
+    side-by-side contact did not differ between either male or female WT and Oxtr 1−/− voles
+  criterion: A claim of absence. The neural method on the onsets of introduction social bouts whose
+    first behavior is side-by-side contact (2 s of no interaction before, Methods), both sexes
+    and genotypes pooled, LME sex x genotype + (1|vole) as for Figure 1o to 1s (Methods,
+    Photometry data). The paper's test is in the missing supplement; the reading is that of
+    Figure 1r and 1s, at alpha 0.05. Reproduced when the sex by genotype interaction has p >= 0.05
+    for both peak and AUC and no Sidak-corrected WT against MU LME within a sex has p < 0.05; not
+    reproduced when any does. Effect sizes are reported.
+- id: supp4e-k-mutant-males-no-strikes
+  statement: During the introduction, Oxtr 1-/- males strike the female significantly less than WT
+    males do, and no Oxtr 1-/- male strikes the female at all.
+  source: Results, Loss of Oxtr sex-specifically alters NAc neural responses, paragraph 3;
+    Supplementary Fig. 4e to 4k; Discussion, paragraph 4
+  quote: Moreover, Oxtr 1−/− males engaged in significantly less agonistic behavior (strikes)
+    towards females than WT males, with no mutant males displaying strikes towards females
+  criterion: Per male, the number of strikes (Table 1) toward the female in the 30 min
+    introduction. The paper's test is in the missing supplement; the Methods name a generalized
+    Poisson GLM for count data and a binomial test for proportion data (Methods, Behavior data),
+    so the readings are (a) a generalized Poisson GLM of strike count on genotype and (b) a
+    binomial test of the proportion of males that struck, MU against WT. Reproduced when no MU
+    male has a strike and WT males strike more under a reading at p < 0.05; partially reproduced
+    when no MU male strikes but neither test reaches p < 0.05.
+- id: survival-auc-predicts-latency-wt-males
+  statement: In a mixed effects survival regression, NAc AUC during a sniff-initiated bout
+    interacts with sex and genotype in predicting the latency to the next bout; higher AUC
+    predicts longer latencies in WT but not Oxtr 1-/- males, and no relationship is found in
+    females.
+  source: Results, Loss of Oxtr sex-specifically alters NAc neural responses, paragraph 5
+  quote: We found a significant sex by genotype by AUC interaction (see Supplementary Data 1
+    "Statistics"). Post hoc analyses revealed that increased AUC of NAc calcium activity
+    significantly predicted longer latencies in WT, but not Oxtr 1−/− , males. No relationship
+    between activity and latency to next behavior was identified in females.
+  criterion: As the Methods (Survival regressions) state. Per sniff-initiated bout of the
+    introduction, the Box-Cox transformed AUC (outliers removed as in the neural method) and the
+    latency to the next social bout; a mixed effects Cox regression of latency on sex x genotype
+    x AUC with vole as random effect; when the three-way term has p < 0.05, a model per sex of
+    genotype x AUC, and when that term is significant, a model per genotype of AUC, Sidak
+    corrected. Reproduced when the three-way term has p < 0.05, the WT male AUC term has
+    corrected p < 0.05 with longer latency (hazard ratio below 1) and the MU male term does not.
+    The R code is not released and Supplementary Data 1 is missing, so open are which bouts are
+    "initiated by sniffing" (readings (a) AG sniff onsets, the traces of Figure 1n; (b) AG and
+    non-AG sniff onsets) and how latency is measured (readings (i) from bout onset to the next
+    bout onset, the code's NextBehTime; (ii) from bout end to the next bout onset); every
+    combination is run.
+- id: supp5-female-reunion-ag-investigation
+  statement: WT females investigate a partner anogenitally less at reunion (day 4) than at the
+    introduction, while Oxtr 1-/- females show low anogenital investigation regardless of bonding,
+    and the genotypes do not differ after bonding.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males, paragraph
+    1; Supplementary Fig. 5b, 5c
+  quote: We found that WT females exhibited reduced anogenital investigation of a partner during
+    reunion compared to their first encounter (Supplementary Fig. 5b, c ). Oxtr 1−/− females showed
+    low levels of anogenital investigation regardless of bonding status, and WT and Oxtr 1−/−
+    females did not differ in levels of investigation of a partner following bonding.
+  criterion: Per female, percent of assay time in AG sniffing in the introduction and the reunion.
+    The test is in the missing supplement; the Methods name, for this design, a two-way repeated
+    measures ANOVA (genotype x assay) with Sidak post hoc comparisons (Methods, Behavior data).
+    Reproduced when WT females are lower at reunion than introduction (Sidak p < 0.05), MU females
+    show no such difference, and WT and MU do not differ at reunion; partially reproduced when
+    the WT decrease holds alone.
+- id: supp5d-female-side-by-side-reunion
+  statement: Both WT and Oxtr 1-/- females spend more time in side-by-side contact with the
+    partner at reunion than with the same male at the introduction.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males, paragraph
+    1; Supplementary Fig. 5d
+  quote: Similarly, both WT and Oxtr 1−/− females spent more time in affiliative side-by-side
+    contact with their familiar partner during reunion compared to the same male during the
+    introduction
+  criterion: Per female, percent of assay time in side-by-side contact in the introduction and
+    reunion; a two-way repeated measures ANOVA (genotype x assay) with Sidak post hoc tests, the
+    Methods' test for this design (the paper's test is in the missing supplement). Reproduced
+    when the reunion is higher in each genotype at Sidak p < 0.05; partially reproduced in one.
+- id: supp5e-g-female-non-ag-activity-reunion
+  statement: In both WT and Oxtr 1-/- females, NAc activity during non-AG sniffs of the partner is
+    higher at reunion than during the introduction.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males, paragraph
+    1; Supplementary Fig. 5e to 5g
+  quote: Activity in the NAc of both WT and Oxtr 1−/− females was higher during non-anogenital
+    investigations of familiar partners at the time of reunion than of novel partners during
+    introduction
+  criterion: The neural method on non-AG sniff onsets of females in the introduction and reunion,
+    pooled for the transform, LME transformed value ~ genotype x assay + (1|vole), Sidak post hoc
+    LMEs within genotype. Reproduced when, for peak or AUC, reunion exceeds introduction in both
+    genotypes at corrected p < 0.05; partially reproduced in one genotype. Whether the paper's
+    model also held the stranger rejection assay (Supplementary Fig. 5e shows three assays) is
+    open; the readings are the two-assay model and the three-assay model (introduction, reunion,
+    stranger), each run.
+- id: supp5h-q-female-activity-similar-after-bonding
+  statement: After bonding, WT and Oxtr 1-/- females show similar NAc activity with their
+    partners and with stranger males, despite the difference in AG sniff activity at the
+    introduction.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males,
+    paragraphs 1 and 2; Supplementary Fig. 5h to 5q
+  quote: WT and Oxtr 1−/− females exhibited similar patterns of activity in the NAc following
+    bonding ... Both WT and Oxtr 1−/− females did not differ in their neural responses to stranger
+    males after bonding
+  criterion: A claim of absence. The neural method on AG sniff and non-AG sniff onsets of females
+    at reunion and at stranger rejection; per behavior and assay, the Sidak-corrected post hoc
+    LME of WT against MU from the model of supp5e-g-female-non-ag-activity-reunion (both of its
+    readings). Reproduced when no WT against MU comparison at reunion or stranger rejection has
+    corrected p < 0.05; not reproduced when any does.
+- id: supp5c-female-stranger-ag-investigation
+  statement: WT females investigate a novel stranger male anogenitally less after bonding than
+    they did a novel partner at the introduction, while Oxtr 1-/- females show consistently low
+    chemosensory investigation.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males, paragraph
+    2; Supplementary Fig. 5c
+  quote: WT females exhibited reduced anogenital investigation of a novel male following bonding
+    (stranger), compared to when they were first paired with a novel male
+  criterion: Per female, percent of assay time in AG sniffing in the introduction and the stranger
+    rejection; a two-way repeated measures ANOVA (genotype x assay) with Sidak post hoc tests (the
+    Methods' test; the paper's is in the missing supplement). Reproduced when WT is lower at
+    stranger rejection at Sidak p < 0.05 and MU shows no difference.
+- id: supp6-female-mating-no-genotype-difference
+  statement: Loss of Oxtr does not affect females' mating or social behavior with the partner
+    during the mating assay.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males, paragraph
+    3; Supplementary Fig. 6a to 6f
+  quote: Loss of Oxtr did not affect females’ mating or social behaviors with the partner
+  criterion: A claim of absence. Per female, percent of the 30 min mating assay in mounting
+    receipt, intromission receipt, non-AG sniff, AG sniff and side-by-side contact, and their
+    counts. The panels and tests are in the missing supplement; the Methods' tests are a t test
+    (Welch when variances differ, Mann-Whitney when not normal after log transform) for
+    continuous measures and a generalized Poisson GLM for counts. Reproduced when no measure
+    differs by genotype at p < 0.05; not reproduced when one does.
+- id: supp6g-l-mounting-activity-decrease
+  statement: During mounting attempts, female NAc activity gradually falls below baseline, more
+    so in attempts that proceed to intromission than in those that do not.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males, paragraph
+    3; Supplementary Fig. 6g to 6l
+  quote: During mounting attempts, activity within the NAc gradually decreased below baseline, and
+    this decrease was greater during successful mounting attempts in which the male partner was
+    able to proceed to intromission compared to attempts after which intromission did not occur
+  criterion: The neural method on mount onsets of females in the mating assay, split into mounts
+    followed by intromission and those not (the code's saved tables "Mounts and Trans to Mounts
+    with / without progress to Intromit"), with the -2 to 5 s window. Reproduced when, over the
+    measurement window, the mean z trace is below zero for both kinds and lower (AUC over the
+    window, LME on kind + (1|vole)) for mounts that proceed to intromission at p < 0.05. The window over which the
+    paper measured "gradually decreased" is in the missing supplement; the readings are 0 to 2 s
+    (the neural method's window) and 0 to 5 s.
+- id: supp6m-x-female-mating-side-by-side-activity
+  statement: During mating, Oxtr 1-/- females show higher NAc activity during side-by-side contact
+    than WT females, with no genotype difference for other social interactions.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males, paragraph
+    3; Supplementary Fig. 6m to 6x
+  quote: Oxtr 1−/− females showed higher levels of activity during side-by-side contact when
+    compared to WT animals, while no such differences were observed during any other social
+    interactions
+  criterion: The neural method on female onsets of side-by-side contact, non-AG sniff and AG
+    sniff in the mating assay, LME transformed value ~ genotype + (1|vole) per behavior.
+    Reproduced when, for peak or AUC, side-by-side contact is higher in MU at p < 0.05 and the
+    other behaviors show no genotype difference at p < 0.05.
+- id: fig2b-female-partner-preference
+  statement: Six hours after the introduction, females of both genotypes spend significantly more
+    of the PPT in social bouts with the partner than with the stranger.
+  source: Figure 2b; Results, Loss of Oxtr modulates neural and behavioral responses to novel
+    males, paragraph 4
+  quote: All females, regardless of genotype, interacted significantly more with their partner than
+    with the stranger
+  statistics:
+  - test: two-sided 2-way repeated measures ANOVA, main effect of Stimulus animal
+    statistic: F 1, 16 = 109.4
+    p: 0.0001
+    p_relation: "<"
+    n: WT 8, Oxtr 1-/- 10 voles
+  criterion: Per female, percent of the 3 h PPT in social bouts with partner and with stranger; a
+    two-way repeated measures ANOVA (genotype x stimulus animal), with the open readings of
+    fig1f-social-time-sex-by-genotype. Reproduced when the stimulus main effect has p < 0.05 with
+    partner higher, and partner exceeds stranger within each genotype by Sidak post hoc test.
+- id: fig2c-female-side-by-side-index-no-difference
+  statement: The side-by-side contact preference index of females does not differ between WT and
+    Oxtr 1-/- females; both prefer side-by-side contact with the partner.
+  source: Figure 2c; Results, Loss of Oxtr modulates neural and behavioral responses to novel
+    males, paragraph 4
+  quote: and displayed a clear preference to engage in affiliative side-by-side contact with their
+    partner
+  statistics:
+  - test: two-sided permutation test on Earth-Movers Distance
+    statistic: EMD = 0.079
+    p: 0.52
+    n: WT 8, Oxtr 1-/- 10 voles
+  expected:
+  - quantity: EMD between WT and Oxtr 1-/- side-by-side preference indices
+    value: 0.079
+    tolerance: 0.0079
+  criterion: Index per female = (partner - stranger) / (partner + stranger) of percent PPT time in
+    side-by-side contact (Methods, Behavior data). A claim of absence for the genotype
+    difference, on the paper's test, the EMD between the genotypes' index distributions against
+    10,000 shuffles of genotype labels, two-sided, alpha 0.05. Reproduced when p >= 0.05 and the
+    median index is above 0 in each genotype; not reproduced when p < 0.05. How the EMD is
+    computed on index values (one-dimensional Wasserstein distance on the raw values, the
+    standard choice) is not stated; the EMD value is reported against 0.079.
+- id: fig2d-e-female-stranger-chamber-entries
+  statement: Oxtr 1-/- females enter the stranger's chamber less often than the partner's, and
+    their chamber entry preference index differs from that of WT females, which enter both
+    chambers equally.
+  source: Figure 2d and 2e; Results, Loss of Oxtr modulates neural and behavioral responses to
+    novel males, paragraph 5; Discussion, paragraph 3
+  quote: Furthermore, Oxtr 1−/− females were less likely to enter the stranger male’s chamber
+  statistics:
+  - about: number of entries, genotype by chamber
+    test: generalized linear model with two-parameter Poisson distribution, Sidak-corrected post
+      hoc GLMs
+    statistic: Z 1,16 = −2.675
+    p: 0.0074
+    n: WT 8, Oxtr 1-/- 10 voles
+  - about: chamber entry preference index
+    test: two-sided permutation test on Earth-Movers Distance
+    statistic: EMD = 0.14
+    p: 0.01
+  criterion: Per female, the counts of entries into the partner and stranger chambers (more than
+    half the body across, Methods). A generalized Poisson GLM of count on genotype x chamber with
+    Sidak post hoc GLMs (Methods, Behavior data); the index of entries and the EMD permutation
+    test as in fig2c-female-side-by-side-index-no-difference. Reproduced when the genotype by
+    chamber term has p < 0.05 with MU entries to the stranger lower than to the partner, and the
+    EMD test has p < 0.05; partially reproduced when one holds. The software and whether the GLM
+    accounts for repeated counts per vole are not stated; the reading is a generalized Poisson
+    GLM without a random effect, as the Methods describe.
+- id: supp7c-female-stranger-side-by-side-avoidance
+  statement: Every WT female had at least two bouts of side-by-side contact with the stranger in
+    the PPT, while Oxtr 1-/- females avoided stranger males.
+  source: Results, Loss of Oxtr modulates neural and behavioral responses to novel males, paragraph
+    5; Supplementary Fig. 7c
+  quote: In contrast to WT females, all of which showed at least two bouts of side-by-side contact
+    with strangers, Oxtr 1−/− females avoided stranger males
+  criterion: Per female, the number of side-by-side contact bouts with the stranger in the PPT.
+    Reproduced when all 8 WT females have at least 2 and the MU females' counts are lower (the
+    Methods' count test, a generalized Poisson GLM, at p < 0.05).
+- id: fig2f-h-female-stranger-activity-lower
+  statement: In the PPT, Oxtr 1-/- females show lower NAc peak and AUC during social bouts with
+    the stranger than WT females, and lower than during their own bouts with the partner, while
+    partner-related activity is similar between genotypes.
+  source: Figure 2f to 2h; Results, Loss of Oxtr modulates neural and behavioral responses to
+    novel males, paragraphs 4 and 5
+  quote: Both peak and AUC of calcium activity in the NAc during interactions with the stranger male
+    were significantly decreased in Oxtr 1−/− females when compared to WT females, as well as Oxtr
+    1−/− females’ interactions with partners
+  statistics:
+  - about: peak
+    test: LME, Genotype by Stimulus animal, Sidak-corrected post hoc LMEs
+    statistic: F 1,2015 = 5.53
+    p: 0.019
+    n: WT partner 539, WT stranger 444, Oxtr 1-/- partner 732, Oxtr 1-/- stranger 304 traces
+  - about: AUC
+    test: LME, Genotype by Stimulus animal, Sidak-corrected post hoc LMEs
+    statistic: F 1,2015 = 7.22
+    p: 0.0073
+  criterion: The neural method on PPT social bout onsets of females, the female table transformed
+    and modeled (genotype x stimulus + (1|vole)) as figure_2.m does. Reproduced when, for both
+    peak and AUC, the interaction has p < 0.05, MU stranger is lower than WT stranger and lower
+    than MU partner (Sidak-corrected LMEs, p < 0.05), and WT partner against MU partner has
+    p >= 0.05; partially reproduced when this holds for one measure or when two of the three
+    post hoc results hold for both.
+- id: fig2i-k-partner-chamber-entry-auc
+  statement: Entry into the partner's chamber elicits a greater NAc AUC than entry into the
+    stranger's chamber in females, regardless of genotype.
+  source: Figure 2i to 2k; Results, Loss of Oxtr modulates neural and behavioral responses to
+    novel males, paragraph 5
+  quote: Entry into the partner chamber elicited greater total activity (AUC) than entry into the
+    stranger chamber, regardless of genotype
+  statistics:
+  - about: AUC, main effect of stimulus animal
+    test: LME, main effect of Stimulus animal
+    statistic: F 1,637 = 12.13
+    p: 0.00053
+    n: WT partner 184, WT stranger 182, Oxtr 1-/- partner 160, Oxtr 1-/- stranger 115 traces
+  - about: peak, genotype by stimulus animal
+    test: LME, Genotype by Stimulus animal
+    statistic: F 1,637 = 0.094
+    p: 0.76
+  criterion: The neural method on female PPT chamber entries (center to a side chamber, onset of
+    the chamber), LME genotype x stimulus + (1|vole) as figure_2.m does. Entries with a strike or
+    a chamber transition in the 2 s baseline are excluded (Methods, Photometry Analysis); the
+    code's filter (2 s interval between entries only, no other removal) is run as a variant. Reproduced when the AUC stimulus main
+    effect has p < 0.05 with partner higher and the genotype by stimulus term of the AUC model has
+    p >= 0.05.
+- id: fig2l-n-mutant-female-stranger-exit-activity
+  statement: Oxtr 1-/- females show greater NAc activity than WT females on leaving the stranger's
+    chamber.
+  source: Figure 2l to 2n (the Results cite Fig. 2j); Results, Loss of Oxtr modulates neural and
+    behavioral responses to novel males, paragraph 5
+  quote: however, Oxtr 1−/− females exhibited greater NAc activity upon leaving the stranger chamber
+    than WT females
+  statistics:
+  - about: peak
+    test: LME, Genotype by Stimulus animal, Sidak-corrected post hoc LMEs
+    statistic: F 1,649 = 7.87
+    p: 0.0052
+    n: WT partner 187, WT stranger 195, Oxtr 1-/- partner 150, Oxtr 1-/- stranger 121 traces
+  - about: AUC
+    test: LME, Genotype by Stimulus animal, Sidak-corrected post hoc LMEs
+    statistic: F 1,649 = 4.80
+    p: 0.029
+  criterion: The neural method on female PPT chamber exits (side chamber to center, onset of the
+    center), LME genotype x stimulus + (1|vole) as figure_2.m does. Exits with a strike or a
+    chamber transition in the 2 s baseline are excluded (Methods, Photometry Analysis); the
+    code's filter (2 s interval between exits only) is run as a variant. Reproduced when, for peak or
+    AUC, the interaction has p < 0.05 and MU stranger exits exceed WT stranger exits by the
+    Sidak-corrected LME at p < 0.05; partially reproduced when only the interactions hold.
+- id: supp8-male-mating-no-difference
+  statement: During mating, WT and Oxtr 1-/- males do not differ in mating or prosocial behavior,
+    related NAc activity, or the relation of neural activity to subsequent behavior.
+  source: Results, Loss of Oxtr disrupts NAc neural signatures of partner preference in male
+    prairie voles, paragraph 1; Supplementary Fig. 8a to 8m
+  quote: During mating, WT and Oxtr 1−/− males did not differ in their mating or prosocial
+    behavior, related NAc activity, or relationship of neural activity to subsequent behavior
+  criterion: A claim of absence. Behavior as in supp6-female-mating-no-genotype-difference for
+    males (mount, intromission, sniffs, side-by-side contact); neural activity with the neural
+    method on male onsets of mount, non-AG sniff, AG sniff and side-by-side contact in the mating
+    assay, LME genotype + (1|vole) per behavior. Reproduced when no behavior measure and no neural
+    peak or AUC differs by genotype at p < 0.05; not reproduced when one does. The survival part
+    is reported only, as its model for mating is in the missing supplement.
+- id: fig3b-male-partner-preference-disrupted
+  statement: In the day-5 PPT, loss of Oxtr disrupts male partner preference, with a genotype by
+    stimulus animal interaction in time spent in social bouts.
+  source: Figure 3b; Results, Loss of Oxtr disrupts NAc neural signatures of partner preference in
+    male prairie voles, paragraph 1
+  quote: In contrast to our observations in females, loss of Oxtr disrupted the display of partner
+    preference in males even after 5 days of cohabitation
+  statistics:
+  - test: two-sided 2-way repeated measures ANOVA, Genotype by Stimulus animal, Sidak-corrected post
+      hoc comparisons
+    statistic: F 1,17 = 4.926
+    p: 0.040
+    n: WT 10, Oxtr 1-/- 9 voles
+  criterion: Per male, percent of the 3 h PPT in social bouts with partner and stranger; a two-way
+    repeated measures ANOVA (genotype x stimulus animal) with Sidak post hoc tests, with the open
+    readings of fig1f-social-time-sex-by-genotype. Reproduced when the interaction has p < 0.05
+    and WT males show partner above stranger by the post hoc test while MU males do not.
+- id: fig3c-male-preference-index-distribution
+  statement: The distributions of the social interaction and side-by-side contact preference
+    indices differ between WT and Oxtr 1-/- males.
+  source: Figure 3c
+  quote: Left, social interaction preference index scores (two-sided permutation test on
+    Earth-Movers Distance [EMD], EMD = 0.64, p = 0.014). Right, side-by-side contact preference
+    index scores (two-sided permutation test on EMD, EMD = 0.068, p = 0.019)
+  statistics:
+  - about: social interaction preference index
+    test: two-sided permutation test on Earth-Movers Distance
+    statistic: EMD = 0.64
+    p: 0.014
+  - about: side-by-side contact preference index
+    test: two-sided permutation test on Earth-Movers Distance
+    statistic: EMD = 0.068
+    p: 0.019
+  criterion: Indices per male as in fig2c-female-side-by-side-index-no-difference, the EMD
+    permutation test of WT against MU (10,000 shuffles). Reproduced when both tests have p < 0.05;
+    partially reproduced when one does. The EMD values are reported against those printed; 0.64
+    and 0.068 differ by a factor of ten for indices on the same scale, so one may be misprinted,
+    and they are not used to judge.
+- id: fig3c-male-preference-subgroups
+  statement: Fifty-six percent of Oxtr 1-/- males prefer side-by-side contact with the partner
+    (index above 0.5) and 33% prefer the stranger (index below -0.5), while all WT males show
+    robust partner preference.
+  source: Figure 3c; Results, Loss of Oxtr disrupts NAc neural signatures of partner preference in
+    male prairie voles, paragraph 1
+  quote: Fifty-six percent of Oxtr 1−/− males preferred to engage in side-by-side contact with the
+    partner (index score >0.5, “partner-preferring”), while 33% spent little time with the partner
+    in favor of the stranger (index score <−0.5, “stranger-preferring,” Fig. 3c ). In contrast,
+    all WT males exhibited robust preference for partners.
+  expected:
+  - quantity: Oxtr 1-/- males with side-by-side preference index above 0.5
+    value: 56
+    tolerance: 5.6
+    unit: percent of 9
+  - quantity: Oxtr 1-/- males with side-by-side preference index below -0.5
+    value: 33
+    tolerance: 3.3
+    unit: percent of 9
+  criterion: Side-by-side preference index per male from the PPT scoring (Methods, Behavior data).
+    With 9 MU males the expected values are 5 and 3 animals. Reproduced when both counts match and
+    every WT male has an index above 0.5. "Robust" is read as index above 0.5, the paper's
+    threshold; WT indices are reported.
+- id: supp9c-f-male-chamber-transitions
+  statement: All males, regardless of genotype or preference, show greater NAc activity on
+    entering the partner's chamber than the stranger's, and greater activity on exiting the
+    stranger's chamber than the partner's.
+  source: Results, Loss of Oxtr disrupts NAc neural signatures of partner preference in male
+    prairie voles, paragraph 2; Supplementary Fig. 9c to 9f
+  quote: All males showed increased activity in the NAc upon entering the partner’s chamber versus
+    that of the stranger and, inversely, increased activity when exiting strangers’ versus
+    partners’ chambers
+  criterion: The neural method on male PPT chamber entries and exits, as in
+    fig2i-k-partner-chamber-entry-auc and fig2l-n-mutant-female-stranger-exit-activity (the
+    Methods' baseline exclusion, the code's filter as a variant), with the male groups (WT, PPref, SPref) and the LME group x stimulus + (1|vole).
+    Reproduced when, for peak or AUC, entries have a stimulus effect with partner higher and exits
+    a stimulus effect with stranger higher, each at p < 0.05, with no group by stimulus
+    interaction at p < 0.05. Whether the paper grouped males by genotype or by preference here is
+    in the missing supplement; both groupings are run.
+- id: fig3f-h-partner-activity-greater-wt-ppref
+  statement: In both WT and partner-preferring Oxtr 1-/- males, NAc activity is greater during
+    social bouts with the partner than with the stranger, and partner-preferring Oxtr 1-/- males
+    show higher partner-related activity than WT males.
+  source: Figure 3f to 3h; Results, Loss of Oxtr disrupts NAc neural signatures of partner
+    preference in male prairie voles, paragraph 2
+  quote: In both WT and partner-preferring Oxtr 1−/− males, activity was significantly greater
+    during social interactions with partners compared to social interactions with strangers (Fig.
+    3f–h , Supplementary Figs. 9g–p and 10a ). Moreover, partner-preferring Oxtr 1−/− males showed
+    even higher levels of activity in the NAc during social interactions with partners compared to
+    WT males (Fig. 3h ).
+  statistics:
+  - about: peak
+    test: LME, Group by Stimulus animal, Sidak-corrected post hoc LMEs
+    statistic: F 2,3847 = 3.24
+    p: 0.039
+    n: WT partner 932, WT stranger 1193, PPref partner 296, PPref stranger 500, SPref partner 111,
+      SPref stranger 821 traces
+  - about: AUC
+    test: LME, Group by Stimulus animal, Sidak-corrected post hoc LMEs
+    statistic: F 2,3847 = 4.18
+    p: 0.015
+  criterion: The neural method on male PPT social bout onsets, groups WT, PPref and SPref (V3975
+    removed), transformed and modeled (group x stimulus + (1|vole)) as figure_3.m does.
+    Reproduced when the interaction has p < 0.05 for peak or AUC, partner exceeds stranger in WT
+    and in PPref (Sidak-corrected LMEs, p < 0.05, for peak or AUC), and PPref partner exceeds WT
+    partner in AUC at corrected p < 0.05; partially reproduced when the partner over stranger
+    results hold without the PPref over WT result.
+- id: fig3f-h-spref-minimal-difference
+  statement: Stranger-preferring Oxtr 1-/- males show minimal difference in NAc activity between
+    bouts with partner and stranger, and their partner-related activity is lower than that of
+    partner-preferring Oxtr 1-/- males.
+  source: Figure 3f to 3h; Results, Loss of Oxtr disrupts NAc neural signatures of partner
+    preference in male prairie voles, paragraph 3
+  quote: In contrast, stranger-preferring Oxtr 1−/− males showed minimal differences in activity in
+    the NAc when comparing interactions with partners or strangers ... Levels of activity during
+    interactions with partners were lower in stranger-preferring Oxtr 1−/− males when compared to
+    partner-preferring Oxtr 1−/− males
+  depends_on:
+  - fig3f-h-partner-activity-greater-wt-ppref
+  criterion: From the model of fig3f-h-partner-activity-greater-wt-ppref. Reproduced when SPref
+    partner against SPref stranger has Sidak-corrected p >= 0.05 for both peak and AUC, and SPref
+    partner is below PPref partner at corrected p < 0.05 for peak or AUC; partially reproduced
+    when one of the two holds.
+- id: fig3i-spref-smaller-difference-trend
+  statement: Individual stranger-preferring Oxtr 1-/- males tend to have a smaller difference
+    between mean partner- and stranger-related NAc activity than partner-preferring Oxtr 1-/-
+    males (a trend).
+  source: Figure 3i; Results, Loss of Oxtr disrupts NAc neural signatures of partner preference in
+    male prairie voles, paragraph 3
+  quote: Individual stranger-preferring Oxtr 1−/− males tended to have a smaller difference in mean
+    partner- versus mean stranger-related activity in the NAc when compared to partner-preferring
+    Oxtr 1−/− males ( p = 0.064 for peak and p = 0.077 for AUC, Fig. 3i )
+  statistics:
+  - about: peak difference
+    test: two-sided permutation test on F statistic
+    p: 0.064
+    n: WT 10, Oxtr 1-/- PPref 5, Oxtr 1-/- SPref 3 voles
+  - about: AUC difference
+    test: two-sided permutation test on F statistic
+    p: 0.077
+  depends_on:
+  - fig3f-h-partner-activity-greater-wt-ppref
+  criterion: Per male, the mean of Box-Cox transformed partner peak (or AUC) minus the mean for the
+    stranger (Methods, Photometry data), from the traces of fig3f-h-partner-activity-greater-wt-ppref;
+    one-way ANOVA F over WT, PPref and SPref against 10,000 shuffles of group labels. Trends are
+    considered at p < 0.07 (Methods, Statistics). Reproduced when SPref has the smallest mean
+    difference of the three groups and the permutation p < 0.07 for peak or AUC (the paper's
+    trend threshold; its peak p of 0.064 meets it, its AUC p of 0.077 does not); not reproduced
+    when SPref is not below PPref.
+- id: fig3j-k-mutant-auc-difference-predicts-interaction
+  statement: In Oxtr 1-/- males, the per-animal partner minus stranger AUC difference correlates
+    positively with time in social interaction with the partner and negatively with time with the
+    stranger; in WT males neither correlation holds.
+  source: Figure 3j and 3k; Results, Loss of Oxtr disrupts NAc neural signatures of partner
+    preference in male prairie voles, paragraph 3
+  quote: For Oxtr 1−/− males, the difference in partner- versus stranger-related activity in the
+    NAc strongly predicted the amount of social interaction displayed towards either female
+  statistics:
+  - about: Oxtr 1-/- males, AUC difference against partner interaction
+    test: Pearson correlation
+    statistic: r = 0.91
+    p: 0.0007
+  - about: Oxtr 1-/- males, AUC difference against stranger interaction
+    test: Pearson correlation
+    statistic: r = −0.96
+    p: 0.0001
+    p_relation: "<"
+  - about: WT males, partner
+    test: Pearson correlation
+    statistic: r = 0.19
+    p: 0.61
+  - about: WT males, stranger
+    test: Pearson correlation
+    statistic: r = 0.10
+    p: 0.78
+  expected:
+  - quantity: Oxtr 1-/- r, AUC difference against percent time with partner
+    value: 0.91
+    tolerance: 0.091
+  - quantity: Oxtr 1-/- r, AUC difference against percent time with stranger
+    value: -0.96
+    tolerance: 0.096
+  depends_on:
+  - fig3i-spref-smaller-difference-trend
+  criterion: Per male, the AUC difference of fig3i-spref-smaller-difference-trend against the
+    percent of PPT time in social interaction with partner and with stranger; Pearson correlation
+    per genotype. The legend does not give the MU n, but the printed p values fit 9 MU males,
+    the no-preference male V3975 included (r = 0.91 gives p = 0.0007 with n = 9 and 0.0017 with
+    n = 8; r = -0.96 gives p < 0.0001 with n = 9 and 0.00016 with n = 8), so the reading is all 9
+    MU males; the 8 without V3975 are run as a variant. Reproduced when both MU r are within
+    tolerance with p < 0.05 and both WT correlations have p >= 0.05.
+- id: supp11-male-chemoinvestigation-trajectories
+  statement: WT and Oxtr 1-/- males do not differ in how chemosensory investigation changes from
+    the introduction to the reunion or stranger rejection; all males increase side-by-side contact
+    with the partner at reunion, and NAc activity during non-AG sniffs of the partner is greater
+    at reunion than at the introduction regardless of genotype.
+  source: Results, Loss of Oxtr regulates behavioral and neural trajectories of pair bonding,
+    paragraph 1; Supplementary Fig. 11a to 11n
+  quote: found no differences between WT and Oxtr 1−/− males (Supplementary Fig. 11a–d ). All males
+    displayed increased side-by-side contact with the familiar partner upon reunion compared to the
+    naïve partner during the introduction ... Regardless of Oxtr function, activity in the NAc was
+    greater during non-anogenital sniffs of female partners upon reunion compared to the
+    introduction
+  criterion: Behavior as in supp5-female-reunion-ag-investigation and
+    supp5d-female-side-by-side-reunion for males; neural activity as in
+    supp5e-g-female-non-ag-activity-reunion for males. Reproduced when no genotype by assay
+    interaction in AG or non-AG sniffing has p < 0.05, side-by-side contact is higher at reunion
+    in each genotype, and non-AG sniff peak or AUC is higher at reunion in each genotype (Sidak
+    p < 0.05); partially reproduced when two of the three hold.
+- id: fig4b-mutant-males-more-social-at-intro
+  statement: At the introduction, Oxtr 1-/- males engage in more social interaction with the new
+    female than WT males, with no difference between future partner- and stranger-preferring
+    Oxtr 1-/- males.
+  source: Figure 4b; Results, Loss of Oxtr regulates behavioral and neural trajectories of pair
+    bonding, paragraph 2
+  quote: Naïve Oxtr 1−/− males engage in more prosocial interactions when first introduced to a
+    female (Fig. 4b ). We found no difference in the total amount of social behaviors when we
+    compared partner- versus stranger-preferring Oxtr 1−/− males
+  statistics:
+  - about: WT against Oxtr 1-/- males
+    test: two-sided t test
+    statistic: t(15) = 3.62
+    p: 0.0028
+    n: WT 10, Oxtr 1-/- PPref 3, Oxtr 1-/- SPref 3 voles
+  criterion: Per male with both introduction and PPT data, percent of the introduction in social
+    interaction. Reproduced when MU exceeds WT by a two-sided t test at p < 0.05 and PPref against
+    SPref does not differ at p < 0.05 (the paper's test for that is in the missing supplement;
+    the Methods' permutation test on the F statistic over the three groups with Sidak post hoc
+    permutation tests is used). The t test's 15 degrees of freedom imply 17 animals while the
+    legend lists 16 (10 + 3 + 3); the readings are the 16 listed and these plus the no-preference
+    male V3975.
+- id: fig4c-intro-behavior-breakdown
+  statement: During the introduction, stranger-preferring Oxtr 1-/- males tend to spend more of
+    their interaction time in side-by-side contact, while partner-preferring Oxtr 1-/- males spend
+    more in anogenital investigation.
+  source: Figure 4c; Results, Loss of Oxtr regulates behavioral and neural trajectories of pair
+    bonding, paragraph 2
+  quote: Stranger-preferring Oxtr 1−/− males tended to spend more of their interaction time engaged
+    in highly affiliative side-by-side contact compared to partner-preferring Oxtr 1−/− males, who
+    spent more time engaged in anogenital investigation
+  statistics:
+  - about: the panel's only printed test, a main effect of behavior; the legend prints no group
+      term or group comparison
+    test: two-sided 2-way repeated measures ANOVA with Geisser-Greenhouse correction, main effect of
+      Behavior
+    statistic: F 1.167,15.16 = 10.37
+    p: 0.0043
+  criterion: Per male (the 16 of fig4b-mutant-males-more-social-at-intro), percent of contact time
+    in AG sniffing, non-AG sniffing and side-by-side contact; two-way repeated measures ANOVA
+    (group x behavior) with Geisser-Greenhouse correction. Reproduced when the behavior main
+    effect has p < 0.05, SPref has the larger mean side-by-side share and PPref the larger mean AG
+    share. The paper calls the group difference a tendency, so no post hoc threshold is required;
+    the Sidak post hoc results are reported.
+- id: fig4e-intro-behavior-predicts-ppt
+  statement: In Oxtr 1-/- males, the share of introduction contact spent AG sniffing and spent in
+    side-by-side contact each predict the percent of PPT time in side-by-side contact with the
+    partner 5 days later, in opposite directions.
+  source: Figure 4d and 4e; Results, Loss of Oxtr regulates behavioral and neural trajectories of
+    pair bonding, paragraph 2
+  quote: Thus, behavior exhibited by Oxtr 1−/− males during the first 30 min of interaction with a
+    female can predict patterns of partner preference 5 days later
+  statistics:
+  - about: AG sniffing share against PPT partner side-by-side
+    test: linear regression
+    statistic: R 2 = 0.86; F 1,5 = 29.55
+    p: 0.0029
+  - about: side-by-side share against PPT partner side-by-side
+    test: linear regression
+    statistic: R 2 = 0.76; F 1,4 = 12.93
+    p: 0.023
+  expected:
+  - quantity: R2, AG sniffing share against PPT partner side-by-side
+    value: 0.86
+    tolerance: 0.086
+  - quantity: R2, side-by-side share against PPT partner side-by-side
+    value: 0.76
+    tolerance: 0.076
+  criterion: Per Oxtr 1-/- male with both assays, x = percent of introduction contact time in AG
+    sniffing (or side-by-side contact), y = percent of PPT time in side-by-side contact with the
+    partner; ordinary least squares regression. The degrees of freedom imply 7 males for the AG
+    regression and 6 for the side-by-side one; which male is dropped from the second is not
+    stated (possibly a behavioral outlier listed in the missing supplement), so the readings are
+    all MU males with both assays, and each leave-one-out set of 6. Reproduced when, under a
+    reading, AG share has a positive slope and side-by-side share a negative slope, both with
+    p < 0.05 and R2 within tolerance; partially reproduced when the signs and p hold but R2 does
+    not. Sign of the slopes is from the Results (correlated in opposing directions) and the
+    Discussion (more chemoinvestigation with later partner preference).
+- id: fig4f-h-intro-non-ag-no-difference
+  statement: NAc activity at non-AG sniffs during the introduction is similar across WT, future
+    partner-preferring and future stranger-preferring Oxtr 1-/- males.
+  source: Figure 4f to 4h; Results, Loss of Oxtr regulates behavioral and neural trajectories of
+    pair bonding, paragraph 3
+  quote: In contrast, activity in the NAc associated with non-anogenital investigation was similar
+    across all males
+  statistics:
+  - about: peak
+    test: LME
+    statistic: F 2,596 = 1.16
+    p: 0.31
+    n: WT 338, Oxtr 1-/- PPref 138, Oxtr 1-/- SPref 123 traces
+  - about: AUC
+    test: LME
+    statistic: F 2,596 = 1.35
+    p: 0.26
+  criterion: A claim of absence. The neural method on male non-AG sniff onsets in the
+    introduction, the males of figure_4.m (group from the PPT, LME group + (1|vole)), alpha 0.05.
+    Reproduced when the group effect has p >= 0.05 for both peak and AUC; not reproduced when
+    either has p < 0.05.
+- id: fig4i-k-intro-ag-activity-spref-higher
+  statement: During the introduction, NAc activity at AG sniffs is greater in Oxtr 1-/- males that
+    later prefer the stranger than in those that later prefer the partner.
+  source: Figure 4i to 4k; Results, Loss of Oxtr regulates behavioral and neural trajectories of
+    pair bonding, paragraph 3
+  quote: During the earliest interactions with a partner, activity in the NAc associated with
+    anogenital investigation was greater in Oxtr 1−/− males that went on to prefer strangers
+    compared to those that went on to prefer partners
+  statistics:
+  - about: AUC
+    test: LME, Sidak-corrected post hoc LMEs
+    statistic: F 2,355 = 3.40
+    p: 0.035
+    n: WT 187, Oxtr 1-/- PPref 129, Oxtr 1-/- SPref 42 traces
+  - about: peak
+    test: LME
+    statistic: F 2,355 = 2.03
+    p: 0.13
+  criterion: The neural method on male AG sniff onsets in the introduction, as figure_4.m does
+    (group + (1|vole)). Reproduced when the AUC group effect has p < 0.05 and SPref exceeds PPref
+    by the Sidak-corrected LME at p < 0.05; partially reproduced when the AUC group effect holds
+    with SPref highest but the post hoc does not.
+- id: fig4l-m-intro-ag-activity-predicts-ppt-huddling
+  statement: In Oxtr 1-/- males but not WT males, mean NAc AUC at AG sniffs during the
+    introduction predicts side-by-side contact with the partner and with the stranger in the PPT 5
+    days later.
+  source: Figure 4l and 4m; Results, Loss of Oxtr regulates behavioral and neural trajectories of
+    pair bonding, paragraph 3
+  quote: the mean neural activity following an anogenital sniff during initial interactions with a
+    female strongly correlated with affiliative side-by-side behavior displayed towards partners
+    and strangers 5 days later in individual Oxtr 1−/− , but not WT, males
+  statistics:
+  - about: Oxtr 1-/- partner
+    test: linear regression
+    statistic: R 2 = 0.95; F 1,4 = 83.04
+    p: 0.0008
+  - about: Oxtr 1-/- stranger
+    test: linear regression
+    statistic: R 2 = 0.72; F 1,4 = 10.07
+    p: 0.034
+  - about: WT partner
+    test: linear regression
+    statistic: R 2 = 0.074; F 1,8 = 0.64
+    p: 0.45
+  - about: WT stranger
+    test: linear regression
+    statistic: R 2 = 0.16; F 1,8 = 1.49
+    p: 0.26
+  expected:
+  - quantity: Oxtr 1-/- R2, AG sniff AUC against PPT partner side-by-side
+    value: 0.95
+    tolerance: 0.095
+  - quantity: Oxtr 1-/- R2, AG sniff AUC against PPT stranger side-by-side
+    value: 0.72
+    tolerance: 0.072
+  depends_on:
+  - fig4i-k-intro-ag-activity-spref-higher
+  criterion: Per male, the mean Box-Cox transformed AUC of the traces of
+    fig4i-k-intro-ag-activity-spref-higher (Methods, Photometry data) against percent PPT time in
+    side-by-side contact with partner and with stranger; OLS per genotype (6 MU, 10 WT). Reproduced
+    when both MU regressions have p < 0.05 with R2 within tolerance, partner slope negative and
+    stranger slope positive (Results, paragraph 5 of this section), and both WT regressions have
+    p >= 0.05; partially reproduced when the MU p and signs hold but an R2 does not.
+- id: fig4n-o-intro-activity-predicts-ppt-activity
+  statement: In Oxtr 1-/- males, NAc activity at AG sniffs during the introduction is strongly
+    inversely related to partner-related activity in the PPT 5 days later, with no such relation
+    in WT males.
+  source: Figure 4n and 4o; Results, Loss of Oxtr regulates behavioral and neural trajectories of
+    pair bonding, paragraph 3
+  quote: Neural activity in the NAc of Oxtr 1−/− males was strongly inversely correlated between
+    early and late interactions with the same female ... We observed no correlation between early
+    and future partner-related activity in WT males
+  statistics:
+  - about: Oxtr 1-/- partner
+    test: linear regression
+    statistic: R 2 = 0.88; F 1,4 = 28.39
+    p: 0.006
+  - about: Oxtr 1-/- stranger
+    test: linear regression
+    statistic: R 2 = 0.09; F 1,4 = 0.40
+    p: 0.56
+  - about: WT partner
+    test: linear regression
+    statistic: R 2 = 0.32; F 1,8 = 3.73
+    p: 0.090
+  - about: WT stranger
+    test: linear regression
+    statistic: R 2 = 0.040; F 1,8 = 0.33
+    p: 0.58
+  expected:
+  - quantity: Oxtr 1-/- R2, introduction AG sniff AUC against PPT partner bout AUC
+    value: 0.88
+    tolerance: 0.088
+  depends_on:
+  - fig4i-k-intro-ag-activity-spref-higher
+  - fig3f-h-partner-activity-greater-wt-ppref
+  criterion: Per male, x as in fig4l-m-intro-ag-activity-predicts-ppt-huddling, y = mean Box-Cox
+    transformed AUC of PPT social bouts with the partner (and with the stranger) from
+    fig3f-h-partner-activity-greater-wt-ppref; OLS per genotype. Reproduced when the MU partner
+    regression has a negative slope, p < 0.05 and R2 within tolerance, and the WT partner
+    regression has p >= 0.05; partially reproduced when the MU sign and p hold without R2.
+- id: side-by-side-preceded-by-sniffs
+  statement: Most (73.8%) side-by-side contact events during the introductions are preceded by
+    sniff investigations.
+  source: Results, Loss of Oxtr regulates behavioral and neural trajectories of pair bonding,
+    paragraph 4
+  quote: The majority (73.8%) of side-by-side events during introductions were preceded by sniff
+    investigations.
+  expected:
+    quantity: percent of side-by-side events preceded by a sniff
+    value: 73.8
+    tolerance: 7.38
+    unit: percent
+  criterion: Over the introductions, each side-by-side contact onset counted as preceded by a sniff
+    when the state event before it is a non-AG or AG sniff (the "Investigate or Sniff" to
+    "Huddle" transition of figure_4.m). Open are which introductions are pooled and what counts
+    as preceding. Readings (a) all introductions of both sexes; (b) male introductions only (the
+    paragraph is about males); (c) the males of Figure 4. Preceding is read (i) as the directly
+    preceding state event, and (ii) as within the same social bout (no gap of 2 s or more).
+    Reproduced when any reading is within tolerance.
+- id: fig4p-q-spref-more-side-by-side-at-intro
+  statement: Future stranger-preferring Oxtr 1-/- males spend more time in side-by-side contact,
+    in longer bouts, with the partner during the introduction than WT and partner-preferring
+    Oxtr 1-/- males.
+  source: Figure 4p and 4q; Results, Loss of Oxtr regulates behavioral and neural trajectories of
+    pair bonding, paragraph 4
+  quote: We observed that stranger-preferring Oxtr 1−/− males spent significantly more time in
+    side-by-side contact and in longer bouts of this contact with partner females during initial
+    interactions than both WT males and partner-preferring Oxtr 1−/− males
+  statistics:
+  - about: percent of introduction time in side-by-side contact
+    test: two-sided permutation test on F statistic, Sidak-corrected post hoc permutation tests on t
+      statistic
+    p: 0.0062
+    n: WT 10, Oxtr 1-/- PPref 3, Oxtr 1-/- SPref 3 voles
+  - about: number of side-by-side contact events
+    test: GLM with 2-parameter Poisson distribution, Sidak-corrected post hoc GLMs
+    statistic: F 2,13 = 6.99
+    p: 0.030
+  criterion: Per male of Figure 4b, percent of the introduction in side-by-side contact; one-way
+    ANOVA F against 10,000 shuffles of the three group labels, then permutation t tests with
+    Sidak correction (Methods, Behavior data). Reproduced when the permutation p < 0.05 and SPref
+    exceeds both WT and PPref at corrected p < 0.05; partially reproduced when the omnibus holds
+    with SPref highest. Bout length (Fig. 4q, the per-animal 95th percentile of bout durations) is
+    reported, as the paper gives no test for it in the legend.
+- id: fig4r-t-transition-activity-spref-higher
+  statement: At the transition from sniffing to side-by-side contact during the introduction,
+    future stranger-preferring Oxtr 1-/- males show higher peak NAc activity.
+  source: Figure 4r to 4t; Results, Loss of Oxtr regulates behavioral and neural trajectories of
+    pair bonding, paragraph 4
+  quote: the transition from such sniffs to side-by-side contact during initial interactions was
+    associated with higher peak activity in the NAc in future stranger-preferring Oxtr 1−/− males
+  statistics:
+  - about: peak
+    test: LME, Sidak-corrected post hoc LMEs
+    statistic: F 2,274 = 4.34
+    p: 0.014
+    n: WT 97, Oxtr 1-/- PPref 98, Oxtr 1-/- SPref 82 traces
+  - about: AUC
+    test: LME, Sidak-corrected post hoc LMEs
+    statistic: F 2,274 = 3.15
+    p: 0.045
+  criterion: The neural method on the onsets of non-AG or AG sniffs directly followed by
+    side-by-side contact in male introductions, without the 2 s interval filter (as the legend
+    and figure_4.m say), the males of Figure 4, LME group + (1|vole). Reproduced when the peak
+    group effect has p < 0.05 and SPref exceeds at least one other group by the Sidak-corrected
+    LME at p < 0.05 with SPref the highest median; partially reproduced when the group effect
+    holds alone.
+- id: supp11y-bb-transition-activity-predicts-preference
+  statement: In Oxtr 1-/- males but not WT males, mean NAc responses at sniff to side-by-side
+    transitions during the introduction correlate with partner or stranger preference 5 days
+    later.
+  source: Results, Loss of Oxtr regulates behavioral and neural trajectories of pair bonding,
+    paragraph 4; Supplementary Fig. 11y to 11bb
+  quote: Similarly, mean NAc neural responses at the onset of such transitions were strongly
+    correlated with patterns of preference for partners or strangers 5 days later in Oxtr 1−/− ,
+    but not WT, males
+  depends_on:
+  - fig4r-t-transition-activity-spref-higher
+  criterion: As in fig4l-m-intro-ag-activity-predicts-ppt-huddling, with the per-animal means of
+    the transition traces of fig4r-t-transition-activity-spref-higher (peak and AUC). Reproduced
+    when, for peak or AUC, at least one MU regression on PPT side-by-side contact (partner or
+    stranger) has p < 0.05 and no WT regression does.
+- id: supp12a-e-rest-activity-decrease
+  statement: NAc activity decreases below baseline during prolonged periods of quiet rest.
+  source: Methods, Photometry Analysis, paragraph 3; Supplementary Fig. 12a to 12e
+  quote: we observed that NAc activity decreased below baseline during prolonged periods of quiet
+    restfulness
+  criterion: As the Methods (Photometry data, paragraph 3) describe. Per rest onset, median raw
+    Delta F/F from -30 to 0 s and from 0 to 30 s; Box-Cox transformed; LME with time (pre against
+    post) and random effects of vole and trace; the per-animal mean change (post - pre) tested
+    against 0 by a two-tailed one-sample t test. Reproduced when post is lower in the LME at
+    p < 0.05 and the mean change is negative with p < 0.05. How a rest period is scored is in the
+    missing supplement; the reading is the onset of the scored "No interaction" states lasting at
+    least 30 s, the only scored state that can stand for rest, and the claim is blocked if the
+    dataset marks rest otherwise.
+- id: supp12f-m-assay-start-increase
+  statement: Across assays, NAc calcium signal rises around the introduction of the stimulus animal
+    or removal of barriers and decays to pre-assay levels within roughly 100 s.
+  source: Methods, Photometry Analysis, paragraph 3; Supplementary Fig. 12f, 12g
+  quote: across all assays, we observed a notable increase in calcium signal that often preceded the
+    introduction of the stimulus animal or removal of barriers ... This signal decayed to pre-assay
+    levels within roughly 100 s
+  expected:
+    quantity: time for the assay-start signal to return to pre-assay level
+    value: 100
+    tolerance: 10
+    unit: s
+  criterion: As the Methods (Photometry data, paragraph 3) describe. Per animal and assay, raw
+    Delta F/F from -10 to 180 s around assay start; at each time point Box-Cox transform the
+    values together with the pre-assay constant (the mean from -10 to 0 s, 0.0237 in the paper),
+    LME with vole as random effect against the constant, Benjamini-Yekutieli corrected.
+    Reproduced when the signal is significantly above the constant after assay start and the
+    last significant time point is within 100 +/- 10 s.
+- id: supp12o-r-tdtomato-no-motion-artifact
+  statement: The tdTomato control signal, extracted and z-scored as the GCaMP signal, shows little
+    change at the onset of sniffs or attacks, so the GCaMP responses are not motion artifacts.
+  source: Methods, Photometry Analysis, paragraph 4; Supplementary Fig. 12o to 12r
+  quote: This demonstrated there was little effect of motion at the onset of behaviors such as
+    sniffs or even behaviors that entail a great deal of movement, such as attacks
+  criterion: The neural method applied to the tdTomato channel (theseTransRedZd in makeLfData.m)
+    at AG sniff, non-AG sniff and strike onsets of the introduction. "Little effect" is not given
+    a number in the text read; the reading fixed here is that the mean z-scored tdTomato peak from
+    0 to 2 s is less than half the GCaMP peak for each behavior. Reproduced when that holds for
+    all three; partially reproduced for one or two. This threshold is a reading, not the paper's,
+    and the outcome rests on it.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, neural method. The Methods (exclude chamber transitions with a strike or chamber transition in the 2 s baseline) and figure_2.m (2 s interval between same-kind transitions only, removeIeiTraces "No") differ; the file called them in agreement. The Methods' rule is now the main reading and the code's a variant.
+  - fig1m-markov-ag-to-side-by-side. The criterion did not say that the omnibus permutation p is Sidak corrected over all transitions of the 4 x 4 matrix; the legend ("with Sidak corrections"), the Methods (Markov chains) and Markov_Analysis_release.mlx all do so, and the criterion now judges the corrected p.
+  - fig1q-s-non-ag-sniff-no-difference. Pointer to the new claim for side-by-side initiated bouts replaces the note that left them untested.
+  - fig1-side-by-side-bouts-no-difference (new). The Results state that activity at bouts initiated by side-by-side contact did not differ by genotype in either sex; the finding had no claim, though other supplement-only findings do.
+  - supp4e-k-mutant-males-no-strikes (new). The Results and Discussion state that Oxtr 1-/- males struck females less than WT males and none struck at all; the finding had no claim. Its readings are the Methods' count and proportion tests.
+  - supp6g-l-mounting-activity-decrease. The criterion fixed 0 to 5 s and then named 0 to 2 s and 0 to 5 s as readings; it now judges over the window of each reading.
+  - fig2i-k-partner-chamber-entry-auc, fig2l-n-mutant-female-stranger-exit-activity, supp9c-f-male-chamber-transitions. Criteria said "as figure_2.m does" for the event filter, which departs from the Methods; they now use the Methods' baseline exclusion with the code's filter as a variant.
+  - fig3i-spref-smaller-difference-trend. The pass threshold p < 0.1 was not from the paper; it is now the Methods' trend threshold p < 0.07.
+  - fig3j-k-mutant-auc-difference-predicts-interaction. The file said r = 0.91 with p = 0.0007 fits n of 8 or 9; it fits only 9 (n = 8 gives p = 0.0017, and r = -0.96 gives 0.00016, not < 0.0001). The reading is now all 9 MU males, with the 8 without V3975 as a variant.
+  - fig4l-m-intro-ag-activity-predicts-ppt-huddling. The slope signs come from paragraph 5 of the section, not paragraph 4; citation corrected.
+  - fig4c-intro-behavior-breakdown. Added an about to the statistic, which is a main effect of behavior and not the group difference the claim states. Open, not settled, whether it belongs under statistics at all; it is the panel's only printed test.
+  - Open. Supplementary Information and Supplementary File 1 are not under paper/; tests, outliers and transforms of every supplement-only claim and of the behavioral claims remain open and are named as readings in their criteria.
+  - Open. supp12a-e-rest-activity-decrease (rest read as "No interaction" lasting 30 s or more) and supp12o-r-tdtomato-no-motion-artifact (tdTomato peak below half the GCaMP peak) rest on readings the paper does not give; both criteria say so.
+  - Open. fig1n-p prints the same F 1,901 = 7.14 and p = 0.0077 for peak and AUC, possibly a copy; each measure is judged on its own test.
