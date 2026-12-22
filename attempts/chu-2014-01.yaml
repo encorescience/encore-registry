@@ -142,7 +142,7 @@ outcomes:
   - The measured values are those of M1, in the order of the expected values, without those of M2.
   - The averaging is open and the readings differ. The number matches under reading (b), and a reported
     number that can be read in more than one way counts as reproduced when one reading matches (docs/protocol.md,
-    Reader, step 3).
+    Reader, step 3). The outcome is not marked as assumed for that reason, though it depends on the reading.
 - claim: figs2-evoked-vs-spontaneous
   outcome: blocked
   blocked_by: data_missing
@@ -157,9 +157,10 @@ outcomes:
     It marks 428 without same-channel pairs and 425 with Tag = 1. The jitter test recomputed from the
     deposited spikes gives more: 510, 491, 463 and 489 of 2211 pairs under the four readings of O6 (20.9
     to 23.1%). It makes the same call as the file in 82 to 83% of pairs, where 67 to 68% is expected by
-    chance. Of the recomputed counts only plus or minus 25 ms in one train on different channels (443)
-    is within the tolerance. The outcome rests on the authors'' own significance variable. Over five seeds
-    the count for every third unit, fixed windows and one train, is 50 to 62.'
+    chance. Of the recomputed counts only those with shifts of up to 25 ms in one train are within the
+    tolerance, and only on different channels (443) or with Tag = 1 (442). The outcome rests on the authors''
+    own significance variable. Over five seeds the count for every third unit, fixed windows and one train,
+    is 50 to 62.'
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -182,15 +183,16 @@ outcomes:
   output: claim:fig6hi-raw-peak-declines
   assumed: true
   measured: -0.058
-  notes: The correlation of the deposited raw peak height with distance over significant pairs is r =
-    -0.058 (p = 0.22, n = 441). The sign and the size fit the paper's -0.1 (tolerance 0.05), but it is
+  notes: 'The correlation of the deposited raw peak height with distance over significant pairs is r =
+    -0.058 (p = 0.22, n = 441). The sign and the size fit the paper''s -0.1 (tolerance 0.05), but it is
     not significant in any pair set (p 0.22 to 0.31). With the raw peak recomputed from the spikes as
     the paper defines it, over the pairs the file marks significant, r is -0.112 (p = 0.021, n = 428),
     and -0.071 (p = 0.15) without same-channel pairs. With significance recomputed as well, r is -0.081
     and -0.079 (p = 0.069 and 0.079) with fixed 50 ms windows, and -0.115 and -0.123 (p = 0.014 and 0.007)
-    with shifts of up to 25 ms. Over all 2278 pairs, r is -0.076 (p = 0.0003). The effect has the paper's
-    sign and size throughout and is significant in some variants only. Changed from not reproduced after
-    round 1.
+    with shifts of up to 25 ms. Over all 2278 pairs, r is -0.076 (p = 0.0003). The effect has the paper''s
+    sign throughout and is significant in some variants only. Its size is outside the tolerance in some:
+    r is -0.049 with Tag = 1, and -0.039 for the file''s raw peak over the 428 flagged pairs with spikes.
+    Changed from not reproduced after round 1.'
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -199,9 +201,9 @@ outcomes:
   - The measured values are those of M1, in the order of the expected values, without those of M2.
   - The deposited raw heights differ from the peak of the 1 ms correlogram of the deposited spikes, the
     paper's definition, so both are tested.
-  - 'Assumed: an effect of the right sign and size that is significant in some variants and not in others
-    is partial. The criterion has no rule for variants that disagree. By the deposited heights alone it
-    would be not reproduced.'
+  - 'Assumed: an effect that has the right sign in every variant and is significant in some of them is
+    partial. The criterion has no rule for variants that disagree. By the deposited heights alone it would
+    be not reproduced.'
 - claim: fig6jk-cp-declines
   outcome: reproduced
   notebook: reproduce_chu_2014.ipynb
@@ -247,6 +249,10 @@ outcomes:
     reading alone would give reproduced, the log alone not reproduced.'
   - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
     their log does not exist.
+  - One matching reading is not taken as enough here, as it is for firing-rates. That rule is for a reported
+    number that can be read in more than one way. This claim's criterion gives no number to match, and
+    the transform is a method detail, for which the outcome is the one all readings give (docs/protocol.md,
+    Author, step 1.6).
 - claim: fig8-od-pair-types
   outcome: partially_reproduced
   notebook: reproduce_chu_2014.ipynb
@@ -375,7 +381,8 @@ outcomes:
   notes: The model's AUC (0.691) is higher than after shuffling within penetration (0.543, p = 5e-16)
     and within row (0.539, p = 5e-15). Both shuffled values are within tolerance of the paper's 0.57 and
     0.53. The paired test agrees. Over five seeds the shuffled AUCs are 0.543 to 0.563 and 0.531 to 0.543.
-    The other pair sets agree.
+    The other pair sets agree. With significance recomputed from the spikes the outcome is the same at
+    every seed (at the claim's seed, shuffled 0.573 to 0.595 and 0.538 to 0.550).
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -436,7 +443,8 @@ outcomes:
   output: claim:pair-cv-slightly-better
   notes: 'The mean AUC is 0.711 across pairs and 0.694 across cells, 2.4% higher. Over five seeds the
     gain is 2.1 to 3.2%, and 2.8 to 3.1% in the other pair sets. Explained variance differs far more:
-    12.0 against 6.2% for CP, and 14.8 against -6.6% for CS.'
+    12.0 against 6.2% for CP, and 14.8 against -6.6% for CS. With significance recomputed from the spikes
+    the gain is 2.1 to 3.3% over the readings of O6 and the seeds.'
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -481,11 +489,14 @@ outcomes:
   notes: 'No single-factor value is within tolerance: SF/phase/orientation -2.4% (paper 2.2), STRF 4.2%
     (6.5), color 0.4% (4.6), distance -2.1% (0.8). The three tunings are significant, but SF/phase/orientation
     does not explain more than distance, so the rule for a partial result fails as well. Median training
-    p is 0.0017, 7e-09 and 1e-05 for the tunings. The order of SF/phase/orientation and distance is the
-    same in all pair sets and over five seeds. Across pairs the values are 1.4, 7.4, 4.0 and 1.2%, and
-    with no cross-validation 1.7, 7.7, 4.3 and 1.5%. With significance recomputed, SF/phase/orientation
-    explains more than distance under one of the four readings of O6 (-1.25 against -1.57%, shifts of
-    up to 25 ms in both trains), which would be partially reproduced.'
+    p is 0.0017, 7e-09 and 1e-05 for the tunings. With all pairs the order of SF/phase/orientation and
+    distance is the same over five seeds. In the other two pair sets the two are nearly tied and SF/phase/orientation
+    is above distance, by at most 0.17 points, at two of five seeds without same-channel pairs and at
+    one of five with Tag = 1, and in both sets at the seed of table1-best-predictors. There the outcome
+    would be partially reproduced. Across pairs the values are 1.4, 7.4, 4.0 and 1.2%, and with no cross-validation
+    1.7, 7.7, 4.3 and 1.5%. With significance recomputed, SF/phase/orientation explains more than distance
+    under one of the four readings of O6 (-1.25 against -1.57%, shifts of up to 25 ms in both trains),
+    which would be partially reproduced.'
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -558,6 +569,8 @@ outcomes:
     as it is not documented.
   - The four significant pairs with a deposited strength of 0 are left out of the strength models, as
     their log does not exist.
+  - The two readings of the ranking differ. The criterion asks for the ranking under one of them, so no
+    reading is assumed, though the outcome depends on it.
 - claim: strf-sta-beats-energy
   outcome: blocked
   blocked_by: data_missing
@@ -660,12 +673,14 @@ outcomes:
     shared splits the changes are -0.8 and -5.5 points. The test is weak: it would find a contribution
     of 5.7 points for CP or 26.6 for CS with 80% power. The fit to all pairs, which does not depend on
     splits, agrees (p = 0.21 for CP and 0.55 for CS). For CS the test is close to uninformative, as explained
-    variance is negative with and without distance. The result holds for the deposited correlations. With
-    significance and strength recomputed from the deposited spikes, the paper''s test finds nothing at
-    the claim''s seed (p 0.18 to 0.57 for CS, 0.54 to 0.88 for CP), but it finds a contribution of distance
-    to CS at one to three of the four other seeds, and in 15 to 30 of 100 redraws, against 1 of 100 with
-    the deposited values. On shared splits distance adds 1.6 to 3.8 points to CS at every seed (p below
-    1e-4), and the likelihood ratio test finds it for both measures (p 0.01 or lower).'
+    variance is negative with and without distance. The deposited values are not uniform either. Without
+    the strengths under 0.0005 the paper''s test still finds nothing at any of the five seeds (CS p 0.16
+    to 0.47), but the likelihood ratio test finds distance for CS (p = 0.031), and model selection keeps
+    it. With significance and strength recomputed from the deposited spikes, the paper''s test finds nothing
+    at the claim''s seed (p 0.18 to 0.57 for CS, 0.54 to 0.88 for CP), but it finds a contribution of
+    distance to CS at one to three of the four other seeds, and in 15 to 30 of 100 redraws, against 1
+    of 100 with the deposited values. On shared splits distance adds 1.6 to 3.8 points to CS at every
+    seed (p below 1e-4), and the likelihood ratio test finds it for both measures (p 0.01 or lower).'
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -700,12 +715,14 @@ outcomes:
   notebook: reproduce_chu_2014.ipynb
   output: claim:fig11ad-order-of-factors
   seed_sensitive: true
-  notes: Adding distance to three or more factors never raises explained variance significantly (0 of
+  notes: 'Adding distance to three or more factors never raises explained variance significantly (0 of
     5 subsets for CP and for CS). Adding STRF raises it for all 15 subsets for CP, by at least 4.1 points,
     but only for 9 of 15 for CS. Over the other seeds STRF raises CS in 10 or 11 of 15 subsets. With one
     seed distance raises CP significantly for 1 of 5 subsets, where neither part would hold. With two
-    or more factors included, distance is significant in 0 of 11 subsets at the claim's seed. The other
-    pair sets agree.
+    or more factors included, distance is significant in 0 of 11 subsets at the claim''s seed. The other
+    pair sets agree. With recomputed correlations the outcome is partial for the other part: STRF raises
+    explained variance in all 15 subsets for both measures, and distance raises that of CS significantly
+    in 2 of 5 subsets of three or more factors at the claim''s seed.'
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -724,7 +741,10 @@ outcomes:
     Over five seeds the median training p of distance alone for CP is 0.058 to 0.12. This is near the
     limit, and each training fit has about a quarter of the 512 pairs. Without cross-validation, distance
     alone is clearly significant for CP in such subsamples (median p below 0.001), and not in the five-factor
-    model (0.39).
+    model (0.39). With significance recomputed from the spikes distance alone predicts CP (median training
+    p 0.023 to 0.047 over the four readings of O6 at the claim's seed, 0.0092 to 0.039 at the others),
+    and the outcome would be not reproduced. In the five-factor model it is not significant (p 0.17 or
+    higher).
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -740,11 +760,17 @@ outcomes:
   notebook: reproduce_chu_2014.ipynb
   output: claim:vertical-diagonal-distance
   assumed: true
-  notes: Vertical distance predicts CP, alone (coefficient -1.15 per mm, median training p = 0.005) and
-    in the five-factor model (-1.06, p = 0.014). Diagonal distance does so alone (p = 8e-05). Neither
-    predicts strength (p 0.18 or higher). CP falls from 0.365 at the same depth to 0.045 at 1.2 mm. The
-    z-test of the coefficient agrees (0.016 and 0.026), as does the fit to all pairs (p below 1e-6). Only
-    the z-test of the explained variance does not find it. Four other seeds and the other pair sets agree.
+  notes: 'Vertical distance predicts CP, alone (coefficient -1.15 per mm, median training p = 0.005) and
+    in the five-factor model (-1.06, p = 0.014). Diagonal distance does so alone (p = 8e-05). In the five-factor
+    model diagonal distance has p = 0.052 for CP, and 0.025 to 0.049 at the four other seeds. In the training
+    fits neither predicts strength (p 0.18 or higher at all five seeds). The fit to all pairs is less
+    clear: p = 0.031 for diagonal distance alone, and 0.058 and 0.051 for vertical distance alone and
+    in the five-factor model. CP falls from 0.365 at the same depth to 0.045 at 1.2 mm. For vertical distance
+    and CP the z-test of the coefficient agrees (0.016 and 0.026), as does the fit to all pairs (p below
+    1e-6). Only the z-test of the explained variance does not find it. At four other seeds vertical distance
+    has p 0.0023 to 0.0042 alone and 0.0076 to 0.014 in the five-factor model, and diagonal distance alone
+    p below 1e-4. The other pair sets agree. With recomputed correlations both distances predict CP and
+    strength (p 0.009 or lower), and the outcome is the same.'
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -790,13 +816,16 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_chu_2014.ipynb
   output: claim:model-selection-three-factors
+  assumed: true
   notes: For CP the selection ends with SF/phase/orientation, STRF and color, as in the paper. For CS
     distance is dropped but OD stays, with a negative coefficient. By the coefficients of the fit to all
     pairs. OD enters at the screening with all pairs (p = 0.176 and 0.120, under the limit of 0.2). In
     CP it is then dropped (p = 0.69), as is distance (p = 0.20). With training-fit p-values CP also ends
-    with the three tunings, and CS with SF/phase/orientation and color, over five seeds. Distance is dropped
-    under every reading. With recomputed correlations distance stays in both models, and without strengths
-    under 0.0005 it stays in that of CS. The outcome would then be not reproduced.
+    with the three tunings, and CS with SF/phase/orientation and color, over five seeds. By the z-test
+    of the coefficient over splits, reading (b) of O4, CP ends with STRF and color and CS with color alone,
+    at all five seeds, so no model ends with the three tunings and the outcome would be not reproduced.
+    Distance is dropped under every reading. With recomputed correlations distance stays in both models,
+    and without strengths under 0.0005 it stays in that of CS. The outcome would then be not reproduced.
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -806,6 +835,9 @@ outcomes:
     their log does not exist.
   - The rule for a partial result, two of four models with distance dropped in all, is read for M1 as
     one of two.
+  - 'Assumed: the p-value in the selection is that of the coefficient in a fit, as the criterion uses
+    it. 2.4.9 does not say which p-value was used. The fit to all pairs and the training fits both give
+    partially reproduced, the z-test over splits not reproduced.'
 - claim: table2-likelihood-ratio
   outcome: partially_reproduced
   notebook: reproduce_chu_2014.ipynb
@@ -838,7 +870,9 @@ outcomes:
     12.9 and 14.2%. It does no worse than the five-factor model on the same splits (7.6 and -8.1%). Over
     five seeds it is 7.7 to 8.7% and -3.7 to 0.7%, above the five-factor model each time. Across pairs
     it is 12.2 and 16.9%, which would be close to the paper. Recomputed under the four readings of O6
-    the three-factor model explains 9.9 to 12.3% of CP and 4.8 to 5.8% of CS.
+    the three-factor model explains 9.9 to 12.3% of CP and 4.8 to 5.8% of CS. The 12.3%, with fixed windows
+    and both trains jittered, is within the tolerance for CP (12.9, 1.29). CS is outside it in every reading,
+    so the outcome would be the same.
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -866,7 +900,7 @@ outcomes:
     tolerance under any reading. With 200 fits, only STRF for CP differs at the claim''s seed (p = 0.001),
     which would make the outcome partial, but not at the four other seeds. With 20 fits one other seed
     gives only STRF for CP. The test compares random splits, so which coefficients differ changes with
-    the draw.'
+    the draw. With recomputed correlations none of the 6 coefficients is within tolerance.'
   deviations:
   - Tested on M1 only. M2 is not in the data set, and the M1 part of the criterion decides.
   - The pair set is open (O1). It is run on all 2278 pairs, on the 2257 without same-channel pairs, and
@@ -916,11 +950,15 @@ verifications:
 - date: '2026-12-22'
   kind: agent
   by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper. The verifier read the archive's file listing and tested
+  reviewed: 'Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper. The verifier read the archive''s file listing and tested
     the helper functions on synthetic data, where it found no code errors. It did not download the data
     or re-run the notebook. Numbers in square brackets in its reasons are cells of that notebook. The
-    report is transcripts/chu-2014/verifier-1-report.md.
+    report is transcripts/chu-2014/verifier-1-report.md. What it could not check: whether recomputed CP
+    and CS change the other model claims, whether tiny strengths drive the negative CS explained variance,
+    and whether the unit depths are right (all three were added to the notebook in reply); which reading
+    of the STRF similarity gives the listed values, since the similarities come precomputed; the supplement
+    and all M2 results; and the numbers themselves.'
   results:
   - claim: sample-units-pairs
     agrees: true
@@ -1313,6 +1351,354 @@ verifications:
     outcome: blocked
     reason: No OD-block spikes.
     response: No change.
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions and summary, the helper module, the
+    claims file, the record and the README, with the paper. The verifier did not download the data or
+    re-run the notebook. It agreed with all 54 outcomes, so none is proposed to change. Where the report
+    gives no reason of its own for a claim, the reason here is its general statement. It found no finding
+    rated critical, and would raise none to critical. It noted that the record did not carry section C
+    of its first report ("Could not check"), which is now under round 1. Numbers in square brackets are
+    cells of the notebook it read. The report is transcripts/chu-2014/verifier-2-report.md.
+  results:
+  - claim: sample-units-pairs
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'README: "correlogram peaks match each unit to a sorted cluster on its channel." This holds
+      for 67 of 68 units; the unit on channel 127 has none [3]. [0]: "The MD5 sum of the file read is
+      that of `crcns-pvc5.zip`". [1] prints the published checksums only. No MD5 of the file read is computed.'
+    response: The README now says 67 of the 68 units. The notebook now computes the MD5 of the zip as
+      read, and it equals the published one.
+  - claim: double-detections
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: figs1-temporal-cutoff
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig1de-od-depth
+    agrees: true
+    outcome: reproduced
+    reason: 'OD sign: now has independent support from Figure 1D, r = +0.86 against −0.86 [41].'
+    response: No change.
+  - claim: fig1f-od-similarity-skew
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig2g-3g-4h-unimodal-similarities
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: strf-sta-stc-counts
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: color-tuned-cells
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig4fg-hue-luminance-preference
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig5-similarity-declines-with-distance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: firing-rates
+    agrees: true
+    outcome: reproduced
+    reason: Agree, if the protocol rule is as the record quotes it. `docs/protocol.md` was not among my
+      materials. Only reading (b) matches, and its unit set is incomplete. The outcome depends on the
+      reading chosen but is not marked. "One matching reading is enough" is applied here but not to `fig6lm-cs-weak-decline`;
+      the record should say why.
+    response: 'The rule is quoted from docs/protocol.md, Reader, step 3. Not marked as assumed, because
+      no reading was chosen: one match is enough under that rule. The conclusion, the summary and the
+      deviation now say so, and say that the outcome depends on the reading. Why the rule does not apply
+      to fig6lm-cs-weak-decline is stated there.'
+  - claim: figs2-evoked-vs-spontaneous
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig7-significant-fraction
+    agrees: true
+    outcome: reproduced
+    reason: 'Notes: "only plus or minus 25 ms in one train on different channels (443) is within the tolerance."
+      The same reading restricted to Tag = 1 gives 442, also within [55].'
+    response: The notes now give both counts.
+  - claim: fig7-height-vs-significance
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig6hi-raw-peak-declines
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree. Notes: "The effect has the paper''s sign and size throughout." The sign holds. The
+      size does not: r = −0.049 in set (c), and −0.039 for the file''s raw peak over the 428 pairs [58].
+      Both are outside −0.1 ± 0.05. That mixed variants count as partial is a judgement call, stated as
+      such.'
+    response: The notes, the conclusion and the assumption now claim the sign throughout and not the size,
+      and give the two values outside the tolerance.
+  - claim: fig6jk-cp-declines
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig6lm-cs-weak-decline
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. The log result turns on the smallest strengths (p = 0.17, or 0.034 without those under
+      0.0002) [64]. The untransformed reading alone would give reproduced, and "one matching reading is
+      enough" is applied to `firing-rates` but not here. The record should say why. The Figure 6L axis
+      limit (about 0.0002) motivates one cut-off. I could not render the PDF this round, so I did not
+      check it.
+    response: 'The conclusion and a deviation now say why: that rule is for a reported number, and this
+      claim turns on an open method detail. The limit of 0.0002 is the lowest strength label in the text
+      extracted from Figure 6L and 6M (paper/10.1016-j.visres.2014.01.008.txt), which the notebook now
+      says.'
+  - claim: fig8-od-pair-types
+    agrees: true
+    outcome: partially_reproduced
+    reason: I withdraw my not_reproduced. One of the two parts holds in every configuration [45]. The
+      claims file still misreads the paper. The paper says "many significant pairs are contra–contra";
+      the criterion asks for "the most".
+    response: No change of outcome. The claim is not changed by the author. The question to a reader is
+      in questions/chu-2014.yaml and is still open; it now gives the verifier's round-2 view.
+  - claim: fig8-layer4-od
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'OD sign: now has independent support from Figure 1D, r = +0.86 against −0.86 [41].'
+    response: No change.
+  - claim: fig8-color-pairs
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig8-depth
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'All pairs as the pair set: sound, and shown to matter.'
+    response: No change.
+  - claim: fig9ac-cp-explained-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: cp-goodness-of-fit
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig9bd-auc-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig9bd-auc-above-shuffled
+    agrees: true
+    outcome: reproduced
+    reason: Six model claims were not repeated on recomputed values, as [157] says, this one among them.
+    response: Repeated under the four readings of O6 at five seeds. The outcome would be the same.
+  - claim: cs-explained-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: '[160], Summary: "It stays below the paper''s with recomputed correlations and without the
+      smallest strengths, though it is then positive for strength." Without strengths under 0.0002 it
+      is −1.41% [153]. It is positive only with the 0.0005 cut or recomputed strengths.'
+    response: The summary now gives the value for each variant, with -1.4% without the strengths under
+      0.0002.
+  - claim: cs-shuffled-near-chance
+    agrees: true
+    outcome: not_reproduced
+    reason: Several outcomes would change with recomputed values, this one among them. These are disclosed
+      in [157] and the notes. Keeping the authors' values as primary is reasonable.
+    response: No change.
+  - claim: pair-cv-slightly-better
+    agrees: true
+    outcome: reproduced
+    reason: Six model claims were not repeated on recomputed values, as [157] says, this one among them.
+    response: Repeated under the four readings of O6 at five seeds. The outcome would be the same.
+  - claim: table1-od-non-significant
+    agrees: true
+    outcome: reproduced
+    reason: Agree. The 3.5.4 quote is in the paper and supports the cross-validated test.
+    response: No change.
+  - claim: od-third-monkey
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: table1-cp-single-factor-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Notes: "The order of SF/phase/orientation and distance is the same in all pair sets and over
+      five seeds." True in [99]. In [105], at another claim''s seed, sets (b) and (c) put SF/phase/orientation
+      above distance, which would meet the partial rule. The margin in set (b) is 0.03 points. Set (a)
+      is stable over all seeds shown.'
+    response: Corrected. The five seeds are now run in all three sets. The order holds at every seed in
+      set (a), and changes at two seeds in set (b) and one in set (c). The notes and the conclusion say
+      so.
+  - claim: table1-cs-single-factor-variance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'O4(a) p-values: the argument against O4(c) is sound. Several outcomes would change with recomputed
+      values, this one among them. These are disclosed in [157] and the notes. Keeping the authors'' values
+      as primary is reasonable.'
+    response: No change.
+  - claim: table1-best-predictors
+    agrees: true
+    outcome: partially_reproduced
+    reason: Several outcomes would change with recomputed values, this one among them. These are disclosed
+      in [157] and the notes. Keeping the authors' values as primary is reasonable.
+    response: No change.
+  - claim: color-strongest-predictor
+    agrees: true
+    outcome: reproduced
+    reason: 'It depends on the reading chosen but is not marked. [160], Summary: "an outcome that depends
+      on the choice is marked as resting on an assumption." Not true of `color-strongest-predictor` [108].'
+    response: Not marked, because the criterion asks for the ranking under one reading, so none was chosen.
+      The summary, the conclusion and a deviation now say this, and that the outcome depends on the reading.
+  - claim: strf-sta-beats-energy
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: orientation-sf-alone
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: table1-single-factor-betas
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: table1-combined-betas
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: cv-distance-single-factor
+    agrees: true
+    outcome: reproduced
+    reason: 'O4(a) p-values: the argument against O4(c) is sound. Several outcomes would change with recomputed
+      values, this one among them. These are disclosed in [157] and the notes. Keeping the authors'' values
+      as primary is reasonable.'
+    response: No change.
+  - claim: fig11ef-distance-adds-nothing
+    agrees: true
+    outcome: reproduced
+    reason: '[124]: "This holds for the deposited correlations only." The deposited values are not uniform
+      either. Without strengths under 0.0005, the likelihood ratio test finds distance for CS (p = 0.031),
+      and model selection keeps it [153]. The paper''s own test still finds nothing at any of the five
+      seeds [154]. The notes, the Summary and the README omit this. The main claim depends on whose correlations
+      are used. The record, Summary and README say this openly.'
+    response: Added to the conclusion, the notes, the summary, the table of variants and the README.
+  - claim: fig11ef-tunings-add
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig11ad-order-of-factors
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[160], Summary: "The claims that rest on differences in that measure fail with it." Too general.
+      `fig11ef-distance-adds-nothing` rests on such a difference and is reproduced. `fig11ad-order-of-factors`
+      is partial. Six model claims were not repeated on recomputed values, as [157] says, this one among
+      them.'
+    response: 'The summary now names the outcome of each of these claims. The claim is repeated on recomputed
+      values: it would stay partial, but the STRF part holds and distance adds to CS in 2 of 5 subsets.'
+  - claim: distance-equal-sampling
+    agrees: true
+    outcome: reproduced
+    reason: Six model claims were not repeated on recomputed values, as [157] says, this one among them.
+      It bears on the role of distance.
+    response: Repeated under the four readings of O6. Distance alone then predicts CP (p 0.023 to 0.047),
+      which would make the outcome not reproduced. The outcome stays on the deposited values. The conclusion,
+      the notes and the table of variants say this.
+  - claim: vertical-diagonal-distance
+    agrees: true
+    outcome: not_reproduced
+    reason: '[139] and notes: "Neither predicts strength (p 0.18 or higher)." True only of the training-fit
+      p-values. The fit to all pairs gives p = 0.031 for diagonal distance alone and 0.051 to 0.058 for
+      vertical [138]. "Four other seeds … agree" was checked only for vertical distance alone and CP.
+      O4(a) p-values: the argument against O4(c) is sound. Six model claims were not repeated on recomputed
+      values, as [157] says, this one among them. It bears on the role of distance.'
+    response: Corrected, with the p-values of the fit to all pairs. The four other seeds are now run for
+      both distances, both models and both measures. Repeated on recomputed values, where both distances
+      predict strength as well and the outcome would be the same.
+  - claim: fig10ab-factor-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: fig10cd-reduced-additivity
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: model-selection-three-factors
+    agrees: true
+    outcome: partially_reproduced
+    reason: Not marked, and its notes omit a reading. Under O4(b), CP ends with STRF and color only, and
+      CS with color only [141]. No model then ends with the three tunings, so the outcome would be not_reproduced.
+      The finding on undefined p-values also omits this claim from its list of affected outcomes. Several
+      outcomes would change with recomputed values, this one among them. These are disclosed in [157]
+      and the notes. Keeping the authors' values as primary is reasonable.
+    response: Marked as resting on an assumption, with the assumption stated as a deviation. The reading
+      is in the notes and the conclusion, and is now run at five seeds, which agree. The claim is added
+      to the finding.
+  - claim: table2-likelihood-ratio
+    agrees: true
+    outcome: partially_reproduced
+    reason: Several outcomes would change with recomputed values, this one among them. These are disclosed
+      in [157] and the notes. Keeping the authors' values as primary is reasonable.
+    response: No change.
+  - claim: table3-reduced-model-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: '[157]: "not reproduced", with no qualification. With "window, both" the CP value is 12.3%
+      [153], inside 12.9 ± 1.29. CS still fails (4.8%), so the outcome need not change. The table and
+      the notes should say so.'
+    response: The table, the notes and the conclusion now say so.
+  - claim: table3-reduced-betas
+    agrees: true
+    outcome: not_reproduced
+    reason: '20 fits: sound. Six model claims were not repeated on recomputed values, as [157] says, this
+      one among them.'
+    response: Repeated under the four readings of O6. The outcome would be the same.
+  - claim: table3-consistent-across-monkeys
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: table3-similarity-scores
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: hue-luminance-only-combined
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
+  - claim: od-block-glm
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 54 stated outcomes, for M1 only.
+    response: No change.
 findings:
 - kind: data_missing
   severity: major
@@ -1399,7 +1785,8 @@ findings:
   statement: 'The paper gives p-values "with cross-validation" (3.5.3) without defining them. Question
     for the authors: is the p-value that of the coefficient in the training fits, a test of the coefficient
     over splits, or a test of the explained variance? The first is assumed here. The readings give different
-    outcomes for table1-cs-single-factor-variance, cv-distance-single-factor and vertical-diagonal-distance.'
+    outcomes for table1-cs-single-factor-variance, cv-distance-single-factor, vertical-diagonal-distance
+    and model-selection-three-factors.'
 - kind: methods_unavailable
   statement: 'The Figure 6 legend does not say whether correlation strength was log-transformed before
     it was correlated with distance. In M1 the log gives p = 0.17 and the untransformed strength p = 0.002,

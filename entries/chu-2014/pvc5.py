@@ -14,7 +14,9 @@ details listed in the header of claims/chu-2014.yaml.
 - Shuffling: 2.4.11.
 Assumptions and standard choices are named in the functions that make them.
 """
+import hashlib
 import io
+import urllib.request
 import zipfile
 import zlib
 
@@ -43,6 +45,15 @@ SEEDS = (0, 1000, 2000, 3000, 4000)
 # --- loading --------------------------------------------------------------------------------------
 def open_zip():
     return zipfile.ZipFile(fsspec.open(URL, block_size=2**20).open())
+
+
+def md5_of_zip():
+    """MD5 of the whole archive, streamed and not kept, to compare with the published checksums.md5."""
+    h = hashlib.md5()
+    with urllib.request.urlopen(URL) as r:
+        while block := r.read(2**20):
+            h.update(block)
+    return h.hexdigest()
 
 
 def load_pairs(z):

@@ -53,7 +53,7 @@ spontaneous activity. Every outcome below speaks for M1 alone.
 | `vertical-diagonal-distance` | Not reproduced, rests on an assumption |
 | `fig10ab-factor-correlations` | Partially reproduced |
 | `fig10cd-reduced-additivity` | Not reproduced |
-| `model-selection-three-factors` | Partially reproduced |
+| `model-selection-three-factors` | Partially reproduced, rests on an assumption |
 | `table2-likelihood-ratio` | Partially reproduced |
 | `table3-reduced-model-variance` | Not reproduced |
 | `table3-reduced-betas` | Not reproduced, rests on an assumption, changes with the seed |
@@ -64,16 +64,19 @@ spontaneous activity. Every outcome below speaks for M1 alone.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The outcomes use the significance and strength the authors deposited. The notebook repeats most of the model claims with both
+The outcomes use the significance and strength the authors deposited. The notebook repeats the model claims with both
 recomputed from the deposited spikes, and without the smallest strengths. Some outcomes would then differ. In particular,
 with recomputed correlations horizontal distance keeps a small contribution to correlation strength beyond the tunings, so
-the paper's main claim (`fig11ef-distance-adds-nothing`) is less secure than its outcome alone suggests.
+the paper's main claim (`fig11ef-distance-adds-nothing`) is less secure than its outcome alone suggests. The deposited
+values are not uniform on this either: without the strengths under 0.0005 the paper's own test still finds nothing, but the
+likelihood ratio test finds distance for strength (p = 0.031), and model selection keeps it.
 
 Checks made on the data: of the eight placements of the 68 units on the probe that the distances allow, one matches the
 channels with spike files; the Euclidean distances
 follow from the horizontal and vertical ones; spike times are sorted and span 922.6 s; the block shows no response locked
 to the stimulus rates of the paper's other blocks, which is consistent with spontaneous activity; correlogram peaks match
-each unit to a sorted cluster on its channel.
+67 of the 68 units to a sorted cluster on their channel (the last is on channel 127, which has no spike file); the MD5 sum
+of the zip as read is the published one.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/chu-2014-01.yaml`](../../attempts/chu-2014-01.yaml).
