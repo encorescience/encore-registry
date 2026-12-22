@@ -24,14 +24,16 @@ potential, AHP peak and capacitance.
 
 The test read into Figure 4C counts the 14 current steps of a neuron as independent, which makes its p values too small.
 With sex shuffled between neurons, the differences found on the 27 neurons have p = 0.16 (slopes) and 0.15 (elevations).
+The claim that a minority of males drives the difference is tested on the nominal p values too.
 
 Checks made on the data: the counts of neurons, animals and ages against the paper; the derived columns
 against their definitions; the summary sheet against the per-neuron sheets; the normality of each property
 against the test the paper chose; the filed FI slopes against the paper's range; and the files against the SHA-256 Dryad lists. The problems found, the main one
 being that the columns recorded after TTX and picrotoxin sit on the wrong rows, are in the attempt record,
-[`attempts/willett-2016-01.yaml`](../../attempts/willett-2016-01.yaml), and each has a cell in the notebook.
+[`attempts/willett-2016-01.yaml`](../../attempts/willett-2016-01.yaml), and each problem with the data names the
+notebook cell that shows it. The four findings about the paper are explained in the record.
 
-- `reproduce_willett_2016.ipynb`: the analysis. It takes under a minute.
+- `reproduce_willett_2016.ipynb`: the analysis. A clean run takes about 20 seconds, as timed by `tools/entry.py run`.
 - `nac_msn.py`: loads the summary sheet and the per-neuron sheets, and runs the tests.
 
 The notebook reads the workbook from the directory where the registry stages Dryad files, because Dryad requires a
