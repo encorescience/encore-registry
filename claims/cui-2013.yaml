@@ -76,8 +76,9 @@
 # O9. "+/-" is not defined except once as an SE (Results, Selectivity and coding, paragraph 2). It
 #     is taken as the paper's uncertainty of the average, and is the tolerance where printed.
 # O10. The average of a percentage improvement. Results give medians (25.3%, 26.2%) and the legend of
-#     Figure 4 other values (22.0%, 21.7%) for the same data. Where the paper does not say which is
-#     meant, mean and median over cells are both run.
+#     Figure 4 other values (22.0%, 21.7%) for the same data, without naming them; they are taken as
+#     means, since the medians are given apart. Where the paper does not say which is meant, mean
+#     and median over cells are both run.
 # O11. Tests not named. The panels of Figure 5B to 5E give p-values with no test. The paper's tests
 #     for paired values are the Wilcoxon signed-rank test (Figures 4 and 7A) and the t test
 #     (Figures 7 and 8). Readings are (a) Wilcoxon signed-rank, main; (b) paired t test.
@@ -87,17 +88,23 @@
 # Abstract's "approximately one-third" with opposite overlapping suppression is 15 of 55 in the
 # Results. Methods cite a Figure 5G that does not exist.
 #
-# Statements left without a claim, as the paper gives neither a number nor a measure: the
+# Statements left without a claim, as the paper gives no number, or no measure to judge them by: the
 # reliability of responses to repeats (Fig. 1B, one neuron), relaxing the same tuning at all
-# positions (data not shown), the effect of eye movements on responses (data not shown), and
-# orthogonal DS-Sup being usually confined to one side of the receptive field (Fig. 6B).
+# positions (data not shown), the effect of eye movements on responses (data not shown),
+# orthogonal DS-Sup being usually confined to one side of the receptive field (Fig. 6B), the
+# parametric spiking nonlinearity describing the measured one well (Methods, Modeling of MT
+# neurons), and the decoding not being sensitive to the size of the object (no data shown). The
+# Discussion says that the gain in decoding is "most significant" with orthogonal suppression (Fig.
+# 8D); the panel shows this for vz only, so it is reported under fig8d-gain-depends-on-type and does
+# not decide.
 schema_version: 2
 paper: doi:10.1523/jneurosci.0203-13.2013
 claims:
 - id: methods-recordings
   statement: The sample is 102 single MT units, 63 (M1) and 18 (M2) on single electrodes and 21 (M1)
     on a multisite array; 84 were tested with a moving aperture and 18 without, 20 also with
-    repeats of a 5-s segment, for a median of about 18 min per unit.
+    repeats of a 5-s segment. The refresh rate was 60 Hz for 73 units, and the median stimulus
+    length was about 18 min per unit.
   source: Methods, Electrophysiology recordings and behavioral task; Methods, Visual stimuli,
     paragraphs 1 and 2
   quote: Extracellular recordings were performed on 102 well-isolated single units in area MT ...
@@ -198,8 +205,10 @@ claims:
     p_relation: ">"
   criterion: A claim of absence, judged on the paper's test. The MO model fitted with Eq. 3 and with
     Eq. 4 to the units kept, cross-validated likelihood per cell, and a Wilcoxon rank-sum test
-    between the two sets. Reproduced when p > 0.05, not reproduced otherwise; the median difference
-    is given either way, and a paired signed-rank test is shown as a variant. The paper does not
+    between the two sets. Reproduced when p > 0.05, not reproduced otherwise. The paper prints p >
+    0.1 as the result and names no threshold for this test; 0.05 is the level it uses elsewhere
+    (Figures 4, 5, 7 and 8). "Models of each type" does not say which model was refitted; the MO model is
+    taken, as the paragraph is about it. The median difference is given either way, and a paired signed-rank test is shown as a variant. The paper does not
     describe the function f of Eq. 4; the same 10 tent functions are used on projected velocity, a
     choice stated as an assumption. The likelihood is per spike (O1).
 
@@ -245,13 +254,15 @@ claims:
     Hz, excitatory weights and improvements over the MO model of about 9% with DS-Sup, 10% with NS-Sup and
     13% with both, read from Figure 3F). Reproduced when the fit of that unit selects both
     components, with a preferred direction difference in the antagonistic group of
-    fig5f-group-counts and later peaks of both suppressive kernels. Otherwise it is
-    blocked, as no other unit can stand for it.
+    fig5f-group-counts, later peaks of both suppressive kernels, and a higher cross-validated
+    likelihood than the MO model. The paper gives no measure for the footprints ("essentially
+    non-overlapping", "two areas"), so the weight maps and the Overlap of Eq. 12 are shown and do
+    not decide. Otherwise it is blocked, as no other unit can stand for it.
 
 - id: fig4a-explained-variance
   statement: On the repeated segment the models explain 34.5% of the variance of the response, and
-    adding suppression improves explained variance significantly, by 22.0% on average and 25.3% in
-    the median.
+    adding suppression improves explained variance significantly, by 22.0% (legend, taken as the
+    average) and by 25.3% in the median.
   source: Figure 4A and legend; Results, Extension of the hierarchical modeling framework with
     suppression, paragraph 4
   quote: This analysis reveals that the models can explain 34.5 ... 3.1% of the variance of the
@@ -288,10 +299,10 @@ claims:
 
 - id: fig4b-likelihood-improvement
   statement: For the same neurons, adding suppression improves the cross-validated likelihood
-    significantly, by 21.7% on average and 26.2% in the median.
+    significantly, by 21.7% (legend, taken as the average) and by 26.2% in the median.
   source: Figure 4B and legend; Results, Extension of the hierarchical modeling framework with
     suppression, paragraph 4
-  quote: Cross-validated likelihood (LLx) for the MO and ES models, showing a similar trend as in A.
+  quote: 26.2% of LLx ... Cross-validated likelihood (LLx) for the MO and ES models, showing a similar trend as in A.
     Percentage improvement is 21.7 ... 5.0%
   statistics:
   - about: LLx of the ES against the MO model, paired
@@ -569,12 +580,13 @@ claims:
     (Methods, Data analyses, paragraph 3), direction difference between the theta_p of DS-Sup and of
     excitation folded to 0 to 180 degrees. Reproduced when the three fractions are within
     tolerance under one reading; partially reproduced when matching and opposite tuning are the two
-    most common (the outer 30-degree bins of the marginal histogram in Figure 5F hold more neurons
-    than any inner bin but the second) and a fraction is outside. The group boundaries are not
+    most common (each of the two outer 30-degree bins of the marginal histogram in Figure 5F holds more
+    neurons than any of the four inner bins, as drawn there) and a fraction is outside. The group boundaries are not
     given. The readings are (a) 45 and 135 degrees, which the colors in Figure 5F follow; (b) the same with
     opponent cells also asked to overlap ("overlapping opponent suppression", legend), with the
-    Overlap of Eq. 12 at or above the lowest drawn for that group, about 0.33. Which neuron is kept per
-    multisite experiment is not said; at least 1000 random choices are run and the median fractions
+    Overlap of Eq. 12 at or above the lowest drawn for that group, about 0.34. The Methods keep 5 of the
+    21 multisite neurons, one per experiment. Which one is kept, and whether it is picked before or
+    after selecting neurons with DS-Sup, is not said; at least 1000 random choices are run and the median fractions
     used, with their range.
 
 - id: fig5f-opponent-overlaps
@@ -631,7 +643,9 @@ claims:
     which the continuous optic flow data do not contain. Reproduced when the correlation for
     NS-Sup is within tolerance with p < 0.05 and that for DS-Sup has p > 0.05. The paper defines
     neither the strength of a component nor the extent of size tuning, nor the number of neurons.
-    For strength, the quantities it computes per component are the summed spatial weight and the
+    That size tuning
+    "is not limited to" antagonistic neurons has no count or measure; the extent in each group of
+    fig5f-group-counts is shown and does not decide. For strength, the quantities it computes per component are the summed spatial weight and the
     improvement of LLx on adding the component; both are run. For extent, it names none; the drop
     from the peak to the largest size, as a fraction of the peak, is a standard index and rests on
     an assumption. If no choice is defensible the claim is blocked as methods_underspecified.
@@ -725,9 +739,11 @@ claims:
     tolerance under one reading; partially reproduced when the Spearman correlation is negative
     with p < 0.05 and a value is outside. The legend prints 0.92 +/- 0.05 for translation only, and
     the figure shows about 0.70 at 100%; both lie within the tolerances. Open details and readings. The
-    amplitude of the components is not given; it follows the recorded stimulus. The fraction is of
+    amplitude of the components is not given; that of the recorded stimulus is used, an assumption.
+    The fraction is of
     power (axis of Figure 7B) or of amplitude. The output is the firing rate or the generating
-    signal. Samples are constant in time. The stimulus fills the model's grid or the unit's
+    signal. Whether a sample varies in time is not said; it is
+    held constant, an assumption. The stimulus fills the model's grid or the unit's
     aperture.
 
 - id: fig7b-dssup-drives-divergence
@@ -794,7 +810,8 @@ claims:
     translational component of the stimulus. Reproduced when the MO model is higher than the ES
     model and than the DS-Sup-only model by t test at p < 0.05 at 10, 20, 30 and 40%, and the
     MO and NS-Sup-only models do not differ at p < 0.05 at those levels; partially reproduced when only
-    the comparison with the ES model holds. Open details and readings. There are two translational
+    the comparison with the ES model holds. The paper gives no test that the difference is largest at
+    10 to 40%; the difference at each level is reported and does not decide. Open details and readings. There are two translational
     components and one coefficient; it is the correlation with translation along the neuron's
     preferred direction, the multiple correlation with both, or the mean of the two. The t test is
     paired or unpaired.
@@ -871,7 +888,8 @@ claims:
     in the opponent group; partially reproduced when both positive groups hold but the opponent
     group also gains. The number of cells per group among the 33 is not given. The bracket in
     Figure 8D spans the three dimensions, so the test may be per dimension (main) or on the
-    dimensions pooled; both are run.
+    dimensions pooled; both are run. The reduction in each group is reported, for the Discussion's
+    remark that it is most significant with orthogonal suppression.
 
 - id: decoding-degrades-off-center
   statement: Decoding by both models gets significantly worse when the stimulus is not at the center
@@ -888,3 +906,28 @@ claims:
     and tested off center. Displacements of 5 and 10 degrees, one and two steps of the paper's
     grid, are an assumption. Reproduced when error rises for both models at p < 0.05 (t test, as in
     Figure 8) for vx, vy and vz under one reading at both displacements.
+
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header O10. Said that the legend of Figure 4 does not name its 22.0% and 21.7%; reading them as means is an inference from the medians given in the Results.
+  - Header, statements without a claim. Added the parametric spiking nonlinearity, the insensitivity to object size, and the Discussion's remark on orthogonal suppression and decoding, with the reason each has no claim.
+  - methods-recordings. The statement now gives the 73 units at 60 Hz, which expected already tested.
+  - subunit-formulation-equivalent. The criterion used p > 0.05 against a printed p > 0.1 without a reason, and fitted the MO model as if the paper named it; both are now stated as choices with their basis.
+  - fig3-example-neuron. The statement says the ES model predicts better than the MO model but the criterion did not test it; added. The footprints have no measure in the paper, so they are shown and do not decide.
+  - fig4a-explained-variance, fig4b-likelihood-improvement. The statements said "on average", which the legend does not print; now marked as a reading.
+  - fig4b-likelihood-improvement. The quote lacked the median of 26.2%; added from Results, Extension, paragraph 4.
+  - fig5f-group-counts. The partial rule let the second inner bin exceed the outer ones; Figure 5F shows both outer bins (about 18 and 13) above every inner bin (at most about 10), so the exception is removed.
+  - fig5f-group-counts. The lowest overlap drawn for the opponent group is about 0.34, not 0.33. Added the "5 of 21" multisite neurons of Data analyses, paragraph 3, and the open order of selection.
+  - size-tuning-nssup-strength. The first half of the statement had no criterion; the paper gives no measure, so it is reported and does not decide.
+  - fig7b-mo-es-diverge. The amplitude of the components and samples constant in time were stated as facts; the paper gives neither, so both are now named as assumptions.
+  - fig7c-mo-follows-translation. Said that the 10 to 40% part of the statement has no test in the paper and is reported only.
+  - fig8d-gain-depends-on-type. The reduction per group is reported, for the Discussion's remark.
+  - Checked without change. The checker does not find 1e-6 (Figure 5B) and 1e-11 (Figure 7B, twice) because the extraction splits the exponents; the rendered PDF pages print p < 10^-6 and p < 10^-11. The symbols lost in the other values checked there, and the values read from Figures 2 to 5, 7 and 8, agree with the PDF apart from the 0.34 above.
+  - Open. The zero of LLx (O1), the reference model (O2) and the penalty strengths (O3) are not settled by the paper and bear on most claims; the readings stand.
+  - Open. The paper gives 0.91 (Results) and 0.92 (legend of Figure 7B) for translation only, and 0.67 (Results) against about 0.70 drawn for no translation; the Results are followed and the tolerances cover both.
+  - Open. What keeps the decoder of Figure 8 from fitting its training data exactly is not said; the three readings in fig8c-es-decodes-better stand.
+  - Open. The strength of NS-Sup and the extent of size tuning are not defined, and the off-center decoding has no displacement or test; those two criteria rest on assumptions.
