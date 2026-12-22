@@ -1,0 +1,701 @@
+schema_version: 3
+id: fayat-2024-01
+datasets:
+  - archive: ebrains
+    id: 8ATR-V87
+    version: v1
+    doi: 10.25493/8ATR-V87
+    relation: primary
+paper: doi:10.1101/2024.09.20.613901
+date: '2026-12-22'
+entry: fayat-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50974736514
+inputs:
+  - what: The features and the summary table of the rat segments (data_example/features.pickle and summary_table.pickle),
+      used in cluster-identity-link only, and the code itself, for details of the methods (the shake
+      rule, the bandwidth, the features).
+    source: https://github.com/rfayat/DISSeCT at commit 0503c3f (Zenodo 10.5281/zenodo.17077913)
+  - what: The category of each cluster and its percentages of segments and time, transcribed from S6
+      Table of the paper.
+    source: doi:10.1371/journal.pbio.3003431, S6 Table
+  - what: The source of estim_ncp of the R package FactoMineR 2.4, rewritten in Python for pca-30-components.
+    source: CRAN package FactoMineR 2.4, R/estim_ncp.r
+outcomes:
+  - claim: cluster-identity-link
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:cluster-identity-link
+    notes: The 44 322 window ids of the dataset and of the code release are the same, in the same order.
+      All 240 features recomputed from the dataset agree with the released ones (largest difference
+      3e-5 SD). The shares of the 45 clusters agree with S6 Table within 0.07 points of segments and
+      0.05 points of time when outliers are left out of the totals; with all segments the largest differences
+      are 0.11 and 0.36. A mixture refitted here (reading b) gives 42 distinct names for 48 clusters.
+    deviations:
+      - The percentages of S6 Table are compared with totals that leave out outlier segments. The table
+        does not say so; it is the total under which all 45 agree.
+  - claim: segmentation-durations
+    outcome: reproduced
+    notebook: segmentation.ipynb
+    output: claim:segmentation-durations
+    measured:
+      - 518.5
+      - 44727
+      - 373.3
+      - 695.5
+      - 200.0
+      - 813.3
+    notes: All five values are within tolerance with the recording 20211222_AM-RF010-00 as the reference
+      (measured values), under all five seeds of the 10 000 sample subset (segments 45 908 to 46 588
+      and medians 370 to 373 ms when every fifth minute is scaled up). Its change points are 94.8% the
+      same as the deposited ones. Of the 32 recordings tried as reference, five give all five values,
+      and values pooled over all recordings do not (51 337 segments, median 337 ms). Question for the
+      authors, which recording gave the mean, SD and bandwidth used for all recordings, and was the
+      bandwidth the formula of the code or the one printed in S1 Text.
+    deviations:
+      - Assumed, the reference recording is 20211222_AM-RF010-00. The code (notebook 01) says that one
+        recording was used and does not name it; it is inferred from the agreement of the change points
+        with the deposited ones (94.8% on every fifth minute, next best 63.8%).
+      - The reading of each recording in turn is run on every fifth minute of all blocks, and in full
+        for the inferred reference and for pooled values.
+      - The bandwidth is the inverse of the median squared distance (the code). The formula printed
+        in S1 Text 1.1 gives far fewer segments (median 567 ms, mean 5.4 s).
+    assumed: true
+  - claim: pca-30-components
+    outcome: reproduced
+    notebook: model_selection.ipynb
+    output: claim:pca-30-components
+    measured: 30
+    notes: estim_ncp with its smooth method returns 30 for features without outliers, on the deposited
+      segments and on those detected here, and 31 with outliers. The lowest value of the criterion is
+      at 38; the function returns the number before the first rise. With generalized cross-validation
+      the criterion falls up to 230 components. Question for the authors, which method and largest number
+      of components were given to estim_ncp.
+    deviations:
+      - Assumed, the method of estim_ncp is smooth. The paper does not state it (S1 Text 3.1), and the
+        default method gives no optimum on these features.
+      - estim_ncp is rewritten in Python from the source of FactoMineR 2.4.
+    assumed: true
+  - claim: gmm-48-clusters
+    outcome: reproduced
+    notebook: model_selection.ipynb
+    output: claim:gmm-48-clusters
+    measured: 50
+    notes: Full covariances have the best BIC at every number of components tried. The best of ten fits
+      is at 50 components; 48 is 2 077 below, less than ten fits at one number differ. With the four
+      other seeds the best is at 50, 48, 52 and 48.
+    deviations:
+      - The grid is 5, 20, 35, 50, 65, 80 and 100 components for the four covariance types, then every
+        integer from 40 to 54 for full covariances, with ten fits each. The paper does not state its
+        step.
+      - The four other seeds use three fits at every second number from 40 to 54, as the whole grid
+        does not fit the time limit.
+      - The EM algorithm is rewritten to be faster; it gives the log-likelihood, iterations and BIC
+        of scikit-learn.
+  - claim: outlier-segments-share
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:outlier-segments-share
+    measured:
+      - 1.697
+      - 3.694
+    notes: 752 segments, the same as the deposited flags. On the segments detected here the shares are
+      1.68% and 3.78%.
+  - claim: fig1c-outliers-wet-dog-shakes
+    outcome: partially_reproduced
+    notebook: clusters.ipynb
+    output: claim:fig1c-outliers-wet-dog-shakes
+    measured:
+      - 21.0
+      - 11.4
+    notes: With the largest norms of a segment and neighbours left out, shakes are 67.6%, vigorous movements
+      11.4% and immobility 21.0% of 333 segments. With mean norms they are 44.4, 26.1 and 29.4%. When
+      neighbours are counted by their own kinematics, immobility is the largest class (59.6%). The 120
+      segments that are not shakes by the code rule split by duration at 1 s into 17.4% and 18.6% of
+      333 segments, near the 17% and 21% of the Methods, and 7.7% and 8.2% of all 752, near the 8% and
+      9% of the bar of Fig 1C, so the two sets of percentages fit two totals. Question for the authors,
+      are the percentages of the Methods taken over the segments above the threshold and those of Fig
+      1C over all excluded ones.
+    deviations:
+      - The classes come from the kinematics given in the Methods, as the videos are not deposited.
+      - Assumed, a segment is classed by its largest norms, as the Methods describe the peaks of these
+        events, and neighbours of shakes are left out, as they are excluded for the shake next to them.
+    assumed: true
+  - claim: sparse-clusters-share
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:sparse-clusters-share
+    measured:
+      - 2.062
+      - 0.992
+    notes: The largest traces are those of clusters 36, 35 and 31. Without outliers in the totals the
+      shares are 2.10% and 1.03%.
+    deviations:
+      - The covariance of each component is computed from the deposited posterior probabilities and
+        the features recomputed here, as the model is not deposited.
+  - claim: s2-cpd-beats-fixed-windows
+    outcome: reproduced
+    notebook: model_selection.ipynb
+    output: claim:s2-cpd-beats-fixed-windows
+    measured:
+      - 7.25
+      - 2.049
+    notes: The ablation removes 3 222 windows (7.25%) and 908 segments (2.05%), the counts of the paper.
+      With outliers removed first, windows have the higher log-likelihood with immobility kept at 5,
+      25, 48 and 100 components, and change-point segments at 25, 48 and 100 with immobility removed
+      (at 48, -44.67 against -46.42), without overlap of the fits; at 5 the fits overlap. The other
+      four seeds agree at 48. With outliers kept, change-point segments are better after ablation at
+      all four numbers, but also before it from 25 on, which would be partially reproduced. Question
+      for the authors, were outliers removed before this comparison.
+    deviations:
+      - Assumed, outliers are removed first, as in the main analysis, where this is the step before
+        the mixture (Methods).
+      - Ten fits at 48 components and two at 5, 25 and 100; the other seeds have two fits at 48.
+    assumed: true
+  - claim: s3-gaussian-kernel-isolates-shakes
+    outcome: partially_reproduced
+    notebook: segmentation.ipynb
+    output: claim:s3-gaussian-kernel-isolates-shakes
+    notes: Over 213 shakes and with equal mean durations, the Gaussian kernel leaves 0.06 change points
+      inside a shake and the linear one 3.9 or 1.2 (two readings of the STFT window). The limits of
+      the segment that holds the shake are closer to the oscillation for the Gaussian kernel in 54 to
+      85% of shakes when the oscillation is cut at 0.1 or 0.25 of its peak, and in 55% and 26% at 0.5.
+      By the nearest change points the linear kernel is closer in every reading, because it cuts the
+      shake into pieces. The five seeds agree. Question for the authors, how accurate isolation was
+      judged, and what the half-bandwidth of 125 ms of the DPSS window means.
+    deviations:
+      - Assumed, the boundaries compared are those of the segment that holds most of the oscillation,
+        as the paper speaks of isolating shakes. The nearest change points are shown as the other reading.
+      - The oscillation is the envelope of the angular velocity from 14 to 22 Hz above a fraction of
+        its peak; the paper gives no measure.
+      - The DPSS half-bandwidth of 125 ms is read as NW = 37.5 (125 ms in samples) and NW = 2.5. The
+        STFT step is 10 ms, a standard choice.
+    assumed: true
+  - claim: s2c-parallel-cpd-equivalent
+    outcome: reproduced
+    notebook: segmentation.ipynb
+    output: claim:s2c-parallel-cpd-equivalent
+    notes: From 5 minutes on the adjusted Rand index is 0.996 or more in all stretches; with 1 minute
+      it is 0.981 to 0.998. The same durations in random order give 0.31. The five seeds agree.
+    deviations:
+      - The stretches are the first and the last 30 minutes of the two blocks that are long enough;
+        the paper does not name its recording.
+  - claim: fig1f-cluster-purity
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the label of each of the 100 snippets per cluster. The labels of the observer are not
+      in the dataset, the code release or the companion software INSpECT, and the videos (about 1.3
+      TB) are only shared upon request, says the data descriptor.
+  - claim: fig1c-categories-split
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the labels of the snippets; counting rows of S6 Table is not a test. The labels of
+      the observer are not in the dataset, the code release or the companion software INSpECT, and the
+      videos (about 1.3 TB) are only shared upon request, says the data descriptor.
+  - claim: fig1d-category-shares
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig1d-category-shares
+    measured:
+      - 17.98
+      - 35.65
+      - 18.95
+      - 22.65
+    notes: All four within tolerance. The refitted clusters give 19.8, 38.5, 18.9 and 21.1%. Judged
+      on the deposited clusters (reading a).
+  - claim: s12c-random-selection-purity
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the labels of both samples of snippets. The labels of the observer are not in the dataset,
+      the code release or the companion software INSpECT, and the videos (about 1.3 TB) are only shared
+      upon request, says the data descriptor.
+  - claim: fig2a-rapid-rotation-clusters
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig2a-rapid-rotation-clusters
+    measured:
+      - 18
+      - 178.9
+      - 37.31
+      - 10.85
+    notes: With the angle between headings, 18 clusters; duration 178.9 +- 44.8 ms over cluster medians.
+      The histogram has a trough at 125 to 175 deg/s. With the sparse clusters there are 20 clusters,
+      38.9% of segments and 11.3% of time. The angle of the whole rotation gives 19 clusters. Judged
+      on the deposited clusters (reading a).
+    deviations:
+      - The three sparse clusters (31, 35, 36) are left out, which the criterion does not say. Assumed,
+        because Fig 2B and Fig 3A draw only clusters with a behavioral category.
+    assumed: true
+  - claim: fig2b-constant-rotation-angle
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig2b-constant-rotation-angle
+    measured: 42.8
+    notes: r = 0.033, p = 0.90 over the 16 clusters without rearing termination, whose mean angle is
+      40.3 +- 5.3 degrees; all 16 are within 27 to 55 degrees. Over all 18 clusters the mean is 42.8
+      +- 8.8 and r = 0.27 (p = 0.28). Judged on the deposited clusters (reading a).
+    deviations:
+      - The printed mean fits all 18 clusters and the printed r the 16 without rearing termination;
+        both readings are shown. The sparse clusters are left out, as in fig2a-rapid-rotation-clusters.
+  - claim: fig2b-duration-falls-with-speed
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig2b-duration-falls-with-speed
+    measured: -0.864
+    notes: p = 1.6e-5 over 16 clusters with median durations; r = -0.869 with mean durations. Over all
+      18 clusters r is -0.71 (medians) and -0.74 (means). Judged on the deposited clusters (reading
+      a).
+    deviations:
+      - The value within tolerance is that of the 16 clusters without rearing termination, one of the
+        two readings of the criterion. The sparse clusters are left out, as in fig2a-rapid-rotation-clusters.
+  - claim: fig2c-pitch-separates-categories
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig2c-pitch-separates-categories
+    notes: Median pitch of the grooming clusters -64.9 to -50.4 degrees, orienting -43.1 to -13.6, rearing
+      9.3 to 45.1. Absolute azimuth speeds of the grooming clusters are 5 to 84 deg/s, against 218 for
+      the median orienting cluster. Judged on the deposited clusters (reading a).
+  - claim: fig3a-fastest-clusters
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig3a-fastest-clusters
+    measured: 70.1
+    notes: Speeds of clusters 46, 13 and 37 are 11.9, 8.8 and 7.6 cm/s; the sparse cluster 36 has 8.75.
+      With smoothed speed the share is 74.9%, just outside the tolerance, and the ranking is the same.
+      Judged on the deposited clusters (reading a). The ranking does not hold within each rat.
+    deviations:
+      - The three sparse clusters (31, 35, 36) are left out, which the criterion does not say. Assumed,
+        because Fig 2B and Fig 3A draw only clusters with a behavioral category.
+      - The speed is the displacement from frame to frame (the first reading of the criterion); smoothing
+        is the other reading.
+    assumed: true
+  - claim: fig3a-idle-clusters-immobile
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig3a-idle-clusters-immobile
+    notes: Median share immobile 0.553 in cluster 6, 0.443 in cluster 38 and 0 in all others. Mean durations
+      1.87 and 4.54 s. Judged on the deposited clusters (reading a).
+  - claim: fig3c-rapid-locomotion-step-rhythm
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig3c-rapid-locomotion-step-rhythm
+    notes: anG,z peaks at 6.2 Hz (cluster 46) and 7.1 Hz (13), or 6.4 and 7.6 Hz with logarithms, and
+      is the largest axis there in the units of WaveletComp. In g, anG,x and anG,z are about equal at
+      the peak of cluster 46 (2.39 and 2.37). Judged on the deposited clusters (reading a).
+    deviations:
+      - Wavelets are computed in Python with the formula of WaveletComp on signals standardised per
+        block, which gives the released features.
+  - claim: fig3d-sniffing-locomotion-10hz
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig3d-sniffing-locomotion-10hz
+    measured:
+      - 9.66
+      - 9.33
+    notes: Both 9.33 Hz with logarithms. Each is the largest of its sensor. Judged on the deposited
+      clusters (reading a).
+  - claim: fig3e-sniffing-locomotion-pitch
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig3e-sniffing-locomotion-pitch
+    measured: -42.2
+    notes: Mean -42.6 degrees; the medians of clusters 46 and 13 are -14.8 and -0.8. Judged on the deposited
+      clusters (reading a).
+  - claim: fig3f-roll-bimodal-in-rapid-locomotion
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig3f-roll-bimodal-in-rapid-locomotion
+    notes: Modes of roll at -3.8 and 8.7 degrees for clusters 46 and 13 and at 4.8 for cluster 37; near
+      -3 and 7 in the smoothed 2D histogram. They match the modes drawn in Fig 3F (-4 and 8), not the
+      5 to 10 degrees of the text. All 32 blocks have at least 10% of segments on each side. Judged
+      on the deposited clusters (reading a).
+    deviations:
+      - Bins of 2 degrees, smoothing of 1.5 and 2 bins and the bandwidth of Scott for the density are
+        standard choices.
+  - claim: locomotion-roll-follows-turning
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:locomotion-roll-follows-turning
+    measured: 0.154
+    notes: p = 9e-17, 2869 segments. The left ear is down in left turns. The axes agree with the video.
+      By rat r is 0.10 to 0.20. Judged on the deposited clusters (reading a).
+  - claim: fig4b-high-sniffing-clusters
+    outcome: partially_reproduced
+    notebook: clusters.ipynb
+    output: claim:fig4b-high-sniffing-clusters
+    notes: With the formula as printed, the top seven are 37, 9, 25, 16, 24, 40 and 14, six of the seven
+      of the paper. The other eleven readings (unit, power or amplitude, reduction over time) hold two
+      to four. Net angular speeds of 7, 16 and 40 are 59.1, 38.1 and 45.5 deg/s. With the heading change
+      rate in rad/s the same reading gives the seven clusters of the paper with 37, 16, 40 and 7 first.
+      Question for the authors, was eta in the sniffing score in rad/s, and was W the power of the standardised
+      signal. Judged on the deposited clusters (reading a).
+    deviations:
+      - Assumed, W is the power of the transform of the signal standardised per block and the median
+        over time in a segment, as in the wavelet features of the code; the Methods call W a power.
+      - The unit of eta is degrees/s, as the Methods and the criterion say; rad/s is shown as a variant.
+    assumed: true
+  - claim: fig4c-sniffing-pitch-bimodal
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig4c-sniffing-pitch-bimodal
+    notes: Modes at -43.9 and 50.8 degrees in the seven clusters, resting pitch -18.2, one mode at -17.9
+      in the others. Judged on the deposited clusters (reading a).
+  - claim: sniffing-peak-frequencies
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:sniffing-peak-frequencies
+    measured:
+      - 9.43
+      - 9.06
+    notes: Over the seven clusters of Fig 4B, averaged over clusters. Averaged over segments the values
+      are 8.77 +- 2.45 and 5.39 +- 3.64 Hz, the second outside its tolerance. With the peak sought from
+      5 to 15 Hz they are 8.93 +- 1.74 and 8.20 +- 1.69. Question for the authors, over what range the
+      peak of a segment was sought. Judged on the deposited clusters (reading a).
+    deviations:
+      - The number matches under one of the two readings of the criterion (clusters, not segments).
+        The outcome follows the rule for a reported number, which is reproduced when any reading matches.
+  - claim: fig5a-roll-yaw-coupling
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig5a-roll-yaw-coupling
+    measured: 0.95
+    notes: 34 clusters; 0.954 for the 31 without the sparse ones. Median residual 0.60 in grooming clusters
+      and 0.07 in the others. Judged on the deposited clusters (reading a).
+  - claim: fig5a-body-licking-tilt
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:fig5a-body-licking-tilt
+    notes: Rolls of 115, -113 and -101 degrees in clusters 0, 17 and 26, at pitches of -47, -50 and
+      -67; the next cluster has 43. Judged on the deposited clusters (reading a).
+  - claim: fig5b-grooming-components
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the secondary labels of the snippets. The labels of the observer are not in the dataset,
+      the code release or the companion software INSpECT, and the videos (about 1.3 TB) are only shared
+      upon request, says the data descriptor.
+  - claim: fig5c-body-licking-4hz
+    outcome: partially_reproduced
+    notebook: clusters.ipynb
+    output: claim:fig5c-body-licking-4hz
+    measured: 7.85
+    notes: anG,x in cluster 17 has peaks at 4.06 and 7.85 Hz, and the second is the higher (18.0 against
+      14.6; in three of four rats). The angular velocity about x has the order of the paper, 3.92 Hz
+      and then 7.58 Hz. The heights in the anG panel of Fig 5C3 are those of the angular velocity here.
+      Question for the authors, are the two panels of Fig 5C3 exchanged. Judged on the deposited clusters
+      (reading a).
+    deviations:
+      - Both rhythms are present in anG,x and only their order differs, which is taken as partially
+        reproduced.
+  - claim: fig6a-hmm-16-states
+    outcome: reproduced
+    notebook: sequences.ipynb
+    output: claim:fig6a-hmm-16-states
+    measured: 17
+    notes: Viterbi training gives 17 states on one sequence and on separate ones. With the other four
+      seeds it gives 10, 16, 7 and 11. Baum-Welch training (hmmlearn) gives 18, with a far higher BIC.
+      Question for the authors, which training was used.
+    deviations:
+      - The training is that of S1 Text 5.4 (Viterbi paths). Baum-Welch is run as a variant under the
+        seed of the claim.
+    seed_sensitive: true
+  - claim: fig6b-transitions-within-categories
+    outcome: reproduced
+    notebook: sequences.ipynb
+    output: claim:fig6b-transitions-within-categories
+    notes: With the summed emission as category, 2 of 3 rearing, 6 of 6 grooming and 4 of 6 orienting
+      states keep their largest transition in the category. Mean probability between rearing and grooming
+      0.011, orienting 0.047, locomotion 0.254. Without self transitions the outcome is the same. Of
+      the other four seeds one gives both parts, one only the second and two neither. With the category
+      of the most likely cluster the first part fails (1 of 2 and 1 of 5), under every seed. Baum-Welch
+      training gives both parts.
+    deviations:
+      - The model is that of fig6a-hmm-16-states and uses its seeds (Viterbi training, one joined sequence).
+      - Assumed, the category of a state is the one with the largest summed emission. The criterion
+        says its highest emissions; the single most likely cluster is the other reading.
+    assumed: true
+    seed_sensitive: true
+  - claim: fig6c-characteristic-sequences
+    outcome: partially_reproduced
+    notebook: sequences.ipynb
+    output: claim:fig6c-characteristic-sequences
+    notes: The rearing chain (0.74, 0.31) and rearing with locomotion (1.00, 0.52) are complete. The
+      return from reorientation to scratching (0.00) and the first step of the head lifting chain (0.00)
+      are not found. The other four seeds give 3, 3, 1 and 0 complete sequences, and Baum-Welch training
+      3.
+    deviations:
+      - The model is that of fig6a-hmm-16-states and uses its seeds (Viterbi training, one joined sequence).
+      - When two states of the paper fall in one fitted state, there is no transition between them and
+        the sequence does not count.
+    seed_sensitive: true
+  - claim: s8-hmm-groups-left-right
+    outcome: reproduced
+    notebook: sequences.ipynb
+    output: claim:s8-hmm-groups-left-right
+    notes: Pairs 28 and 18, 1 and 42, 27 and 39, 34 and 44. The other four seeds give six pairs each,
+      Baum-Welch training five. When the states are shuffled over clusters, four or more pairs occur
+      in 1.4% of draws.
+    deviations:
+      - The model is that of fig6a-hmm-16-states and uses its seeds (Viterbi training, one joined sequence).
+      - The left (1, 27, 34) and right (42, 44, 39) head turns are paired one to one.
+  - claim: s11-hmm-splits-mixed-clusters
+    outcome: not_reproduced
+    notebook: sequences.ipynb
+    output: claim:s11-hmm-splits-mixed-clusters
+    notes: Neither cluster has its two highest probabilities in the two states of the paper, under any
+      of the five seeds. The two states of the paper for cluster 12 (8 and 2), and those for cluster
+      19 (3 and 11), fall in one fitted state each. Cluster 12 is still split (0.74 and 0.15), with
+      forepaws at 3.2 and 1.4 cm. With Baum-Welch training cluster 19 is in the two states of the paper
+      (0.56 and 0.41), and cluster 12 is split into segments with the forepaws at 1.6 and 5.6 cm.
+    deviations:
+      - The model is that of fig6a-hmm-16-states and uses its seeds (Viterbi training, one joined sequence).
+      - The height of snout and forepaws in the 3D pose stands in for the labels of cluster 12. It does
+        not decide the outcome.
+  - claim: s12b-kpms-fewer-syllables
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:s12b-kpms-fewer-syllables
+    measured:
+      - 23
+      - 36
+      - 23
+      - 43
+    notes: The four numbers of the paper. The numbers of clusters count the outliers as one more cluster;
+      without them they are 35 and 42.
+    deviations:
+      - The deposited syllables of the best of the six models (run 6) are used; Keypoint-MoSeq is not
+        fitted again.
+  - claim: s12a-kpms-instance-durations
+    outcome: partially_reproduced
+    notebook: clusters.ipynb
+    output: claim:s12a-kpms-instance-durations
+    measured: 366.7
+    notes: Instances from 0.5 to 2 s are 0.348 of syllable instances and 0.336 of segments. Under 0.2
+      s they are 0.215 and 0.243, the other way. When instances of exactly 0.2 s (six frames) are counted
+      as short, they are 0.269 and 0.249.
+    deviations:
+      - The deposited syllables are used.
+      - Short is strictly under 0.2 s, as printed. The result turns with the instances of exactly six
+        frames, which is shown.
+  - claim: s12f-syllable-purity-robust
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the labels of snippets of clusters and syllables. The labels of the observer are not
+      in the dataset, the code release or the companion software INSpECT, and the videos (about 1.3
+      TB) are only shared upon request, says the data descriptor.
+  - claim: s13-agreement-by-category
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the category of each syllable, which comes from the labels and is not tabulated in
+      the paper. The labels of the observer are not in the dataset, the code release or the companion
+      software INSpECT, and the videos (about 1.3 TB) are only shared upon request, says the data descriptor.
+  - claim: dissect-kpms-rand-index
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:dissect-kpms-rand-index
+    measured: 0.174
+    notes: Outliers left out. Without the sparse clusters too it is 0.175, and with outliers 0.163.
+      By rat 0.13 to 0.25. Shifted syllables give 0.0005.
+    deviations:
+      - The deposited syllables are used.
+  - claim: kpms-misses-fine-motifs
+    outcome: reproduced
+    notebook: clusters.ipynb
+    output: claim:kpms-misses-fine-motifs
+    notes: Among 26 syllables above 0.5% of the time, the largest part held by scratching is 0.09, by
+      hindpaw licking 0.05 and by shakes 0.01. The main syllables are 26, 11 and 11 for clusters 17,
+      0 and 26, and 23 for cluster 43. Syllable 26 is 73% body licking and syllable 23 is 58% facial
+      grooming. The distributions of body licking and facial grooming over syllables overlap by 0.50.
+      Judged on the deposited clusters (reading a).
+    deviations:
+      - Assumed, the clusters of DISSeCT stand in for the labels of the observer, as the criterion proposes.
+      - Assumed, syllables below 0.5% of the time are left out. The paper labelled only syllables above
+        5% of it. Syllable 85, with 30 frames in all, lies wholly in cluster 45.
+    assumed: true
+  - claim: dissect-faster-than-kpms
+    outcome: blocked
+    blocked_by: not_runnable
+    notes: The claim compares with Keypoint-MoSeq on an NVIDIA Quadro RTX 6000. The runner has no GPU,
+      so the comparison was not run.
+  - claim: mouse-gmm-33-clusters
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: fig7b-new-regions-under-ldopa
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: fig7c-susm-similar-before-ldopa
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: fig7c-susm-falls-after-ldopa
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: pd-ipsiversive-rotations
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: lid-contraversive-rotations
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: fig7d-rotations-track-susm
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: fig7e-pre-treatment-susm-predicts-rotations
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: fig8a-overused-clusters
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: fig8e-upward-movement-roll-bias
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset holds rat recordings only. The paper names no deposit of the mouse recordings
+      (its data statement names this dataset and two code archives), and the file list has no mouse
+      files.
+  - claim: s12g-category-purity
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the labels of snippets of clusters and syllables. The labels of the observer are not
+      in the dataset, the code release or the companion software INSpECT, and the videos (about 1.3
+      TB) are only shared upon request, says the data descriptor.
+  - claim: s12-category-granularity
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the category of each syllable. The labels of the observer are not in the dataset, the
+      code release or the companion software INSpECT, and the videos (about 1.3 TB) are only shared
+      upon request, says the data descriptor.
+findings:
+  - kind: metadata_error
+    about: data
+    severity: major
+    notebook: clusters.ipynb
+    output: finding-lost-samples
+    statement: The IMU files of the first 14 blocks (20211213_AM-RF010-02 to 20211215_AM-RF013-00) lack
+      about 3.4% of their samples. The counter skips one or two counts there, the angular velocity changes
+      by two steps across a gap, and a 60 s video chunk spans 18 005 counts but about 17 400 rows. The
+      descriptor says one sample per row at 300 Hz and does not mention missing samples. Times and frequencies
+      computed from rows are off by about 3.5% in these blocks; the counter gives the right time. The
+      other 18 blocks have at most 34 gaps, one of them of 257 counts (20211215_PM-RF012-00).
+  - kind: metadata_error
+    about: data
+    severity: minor
+    notebook: clusters.ipynb
+    output: finding-acceleration-range
+    statement: The accelerometer range is described as 2 g, but values reach 4.09 g on each axis, in
+      0.3 to 0.8% of the samples of the two blocks shown.
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    notebook: clusters.ipynb
+    output: finding-pose-units
+    statement: The unit of the 3D pose coordinates is not stated in the descriptor or the files. The
+      values (tail base from 0 to 0.56 in a 70 cm arena) fit metres. 107 frames have no pose.
+  - kind: data_missing
+    about: data
+    severity: major
+    notebook: clusters.ipynb
+    output: finding-labels-videos-mice
+    statement: The labels that the observer gave to the video snippets (category and secondary label)
+      are not deposited, nor are the videos, which the descriptor offers upon request. Eight claims
+      on purity, categories and grooming actions cannot be tested.
+  - kind: data_missing
+    about: data
+    severity: major
+    notebook: clusters.ipynb
+    output: finding-labels-videos-mice
+    statement: The mouse recordings of the paper (4 sham and 12 lesioned mice) are not in the dataset,
+      and the paper names no other deposit. Ten claims cannot be tested.
+  - kind: paper_inconsistency
+    statement: The sniffing score with the heading change rate in degrees/s, as the Methods print it,
+      does not give the ranking of Fig 4B (six of its seven clusters, in another order). With the rate
+      in rad/s it gives the seven clusters, with 37, 16, 40 and 7 first, and a value near 0.74 for cluster
+      37.
+  - kind: paper_inconsistency
+    statement: The panels of non-gravitational acceleration and angular velocity in Fig 5C3 appear to
+      be exchanged. For cluster 17 the mean power near 4 Hz of the angular velocity about x is 888 and
+      that of the acceleration along x near 8 Hz is 427, the heights drawn in the other panel.
+  - kind: paper_inconsistency
+    statement: The shares of immobility and vigorous movements among outliers are 17% and 21% in the
+      Methods and about 8% and 9% in Fig 1C. They fit one count of about 120 segments over two totals,
+      the 333 segments above the threshold and the 752 excluded with the neighbours of shakes.
+  - kind: paper_inconsistency
+    statement: The bandwidth formula printed in S1 Text 1.1 (inverse of the median inner product) gives
+      far fewer segments (mean 5.4 s) than the paper reports. The formula of the code (inverse of the
+      median squared distance) gives those of the paper.
+  - kind: paper_inconsistency
+    statement: The paper labelled only syllables above 5% of the recording time, but only 3 of the deposited
+      syllables are above it; 26 are above 0.5%.
+  - kind: methods_unavailable
+    statement: Question for the authors. The mean, SD and kernel bandwidth used to segment all recordings
+      come from one recording that neither the paper nor the code names. Was it 20211222_AM-RF010-00,
+      the only one that gives back most deposited change points?
+  - kind: methods_unavailable
+    statement: Question for the authors. Which method and largest number of components were given to
+      estim_ncp (S1 Text 3.1)? The smooth method returns 30, and the default gives no optimum.
+  - kind: methods_unavailable
+    statement: Question for the authors. Was the hidden Markov model trained along Viterbi paths (S1
+      Text 5.4) or with the Baum-Welch training of hmmlearn, which the Methods name? The two give different
+      models here, and the claims on transitions and split clusters depend on it.
+  - kind: methods_unavailable
+    statement: Question for the authors. Are the sparse clusters left out of the counts of Fig 2A and
+      of the ranking of Fig 3A? With them there are 20 rapid rotation clusters, and cluster 36 is third
+      in speed.
+  - kind: methods_unavailable
+    statement: Question for the authors. Were outlier segments and windows removed before the comparison
+      of change-point segments with fixed windows (S2E Fig)? The order before ablation depends on it.
+  - kind: methods_unavailable
+    statement: Question for the authors. How was the accuracy of isolating shakes judged in S3 Fig,
+      and what is the half-bandwidth of 125 ms of the DPSS window, a parameter that is not a time?
+  - kind: methods_unavailable
+    statement: Question for the authors. In what frequency range was the peak of each segment sought
+      for the average peak frequencies of sniffing? Over 5 to 15 Hz the segments give the printed 8.2
+      +- 1.7 Hz, and over the whole range they do not.
+  - kind: methods_unavailable
+    statement: Question for the authors. In the outlier classes (Methods, Outlier removal), are the
+      norms of a segment its largest or its mean, are neighbours of shakes counted, and where is the
+      limit between immobility and vigorous movements?
+  - kind: methods_unavailable
+    statement: Question for the authors. In the sniffing score, is W the power of the transform of the
+      standardised signal, as the wavelet features of the code, and is it reduced over a segment by
+      the median or the largest value?
+  - kind: methods_unavailable
+    statement: Question for the authors. How is a hidden state given a behavioral category in Fig 6B,
+      by its most likely cluster or by the summed emission of the clusters of a category? Most states
+      here spread over many clusters, and the claim depends on it.
+  - kind: methods_unavailable
+    statement: Question for the authors. From what share of the time were syllables labelled? The text
+      says 5%, and the claim that no syllable isolates scratching was tested here on syllables above
+      0.5%.
