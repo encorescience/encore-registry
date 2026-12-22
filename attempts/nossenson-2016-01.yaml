@@ -1,0 +1,468 @@
+schema_version: 3
+id: nossenson-2016-01
+datasets:
+- archive: crcns
+  id: bst-1
+  version: unversioned
+  doi: 10.6080/K0HT2M77
+  relation: primary
+paper: doi:10.1016/j.neucom.2015.10.007
+date: 2026-12-22
+entry: nossenson-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51152444581
+outcomes:
+- claim: outliers-in-13-of-20-files
+  outcome: not_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:outliers-in-13-of-20-files
+  measured: 19
+  notes: 19 of 20 recordings have at least one sample beyond six SD, under both readings of the SD; the
+    paper says 13. Only file 6 has none. The count depends on the definition, 13 recordings have at least
+    3 such samples, and 13 have a sample beyond 8 SD. Files 3, 15, 16, 18 and 19 have a single sample;
+    file 15, which the paper treats as free of outliers, has one at 6.2 SD. Files 5 and 20 have 11 and
+    32, as the paper says they have outliers.
+  deviations:
+  - The paper gives six SD for removing outliers, not for counting them; the claims file adopts it for
+    the count.
+  - Each trace's constant offset is subtracted first, which the paper does not mention. The stop bands
+    are 20 Hz wide, as in the authors' code, and no anti-alias filter is added to the recordings already
+    filtered at 3000 Hz. The same preprocessing is used for every claim.
+- claim: fig4-wider-histogram-during-stimulus
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig4-wider-histogram-during-stimulus
+  notes: The voltage SD is larger during the stimulus in 20 of 20 recordings under all four readings,
+    by a factor of 1.08 to 1.49.
+- claim: fig4-gaussian-shape
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig4-gaussian-shape
+  notes: In all 20 recordings, and under all four readings, at least 91% of each histogram's area lies
+    under the Gaussian of the same mean and variance. This rests on an assumed limit of 90%. At 95% file
+    20 fails and 19 of 20 pass. The tails are heavier than Gaussian where outliers are kept, and in file
+    20 also without them (excess kurtosis 2.5 outside the stimulus). Question for the paper's authors,
+    see the findings of kind methods_unavailable.
+  deviations:
+  - ASSUMPTION, the paper judges closeness to a Gaussian by eye. A histogram is taken as Gaussian-like
+    when at least 90% of its area lies under the Gaussian of the same mean and variance, after the registry's
+    default tolerance of 10%.
+  assumed: true
+- claim: mean-response-near-zero
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:mean-response-near-zero
+  measured: 0.144
+  notes: With amplitude read as SD, the mean response falls at every step of averaging and its ratio to
+    the raw amplitude is within 10% of one over the square root of n in 20 of 20 recordings, for the first
+    50 and for all responses, with and without outliers (median 1.015 times the expected value). With
+    amplitude read as the peak it is within 10% in only 4 to 7 of 20.
+  deviations:
+  - Amplitude is read as the standard deviation or as the peak absolute value over 0 to 0.8 s; the first
+    reading decides.
+- claim: fig5-variance-peak-and-plateau
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig5-variance-peak-and-plateau
+  notes: The variance peaks after onset and settles above its earlier level in 20 of 20 recordings, on
+    the fitted and the empirical curve, with and without outliers. In the empirical curve, without outliers,
+    the peak is 2.7 to 7.5 times and the plateau 1.13 to 2.02 times the level before the stimulus.
+  deviations:
+  - Fit windows (steady response from 150 ms after response onset, no response from 300 ms after its end)
+    and spectra of order 6 are taken from the authors' code.
+- claim: fig5-variance-undershoot-after-offset
+  outcome: partially_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig5-variance-undershoot-after-offset
+  notes: The fitted curve dips below its earlier level in 20 of 20 recordings, as the model imposes. In
+    the data, the 0.1 s after offset is below the level before the stimulus in 15 of 20, and it is also
+    followed by a return towards that level in 12 of 20. Files 1, 2, 7, 8, 10, 11, 15 and 17 do not show
+    both. The dip is at most 17% (file 20).
+  deviations:
+  - Fit windows (steady response from 150 ms after response onset, no response from 300 ms after its end)
+    and spectra of order 6 are taken from the authors' code.
+- claim: fig5-model-fits-variance
+  outcome: partially_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig5-model-fits-variance
+  notes: The least squares and maximum likelihood curves both show the peak, the plateau and the undershoot
+    in 20 of 20 recordings. The empirical curve shows the peak and plateau in 20 of 20 but the undershoot
+    with recovery in 12 of 20, so the match is partial. The fit explains 71% to 90% of the variance of
+    the empirical curve.
+  deviations:
+  - Fit windows (steady response from 150 ms after response onset, no response from 300 ms after its end)
+    and spectra of order 6 are taken from the authors' code.
+- claim: fig6-energy-noise-falls-with-memory
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig6-energy-noise-falls-with-memory
+  notes: The noise before onset falls from Ts/32 (0.43 uWatt) to Ts/8 (0.22) to Ts/2 (0.12) when read
+    over the 60 responses (b), and over the last 0.1 s before onset. Over all stimulus-free time (a),
+    the order fails, as Ts/2 (0.35) is above Ts/8 (0.30), its slow decay after each stimulus falls in
+    that time. Reading (b) is adopted as an assumption. Question for the paper's authors, see the findings
+    of kind methods_unavailable.
+  deviations:
+  - ASSUMPTION, noise is read as the spread over responses before onset (the dashed lines of Figure 6b),
+    because the other reading, SD over all stimulus-free time, includes the decay of the response itself.
+  assumed: true
+- claim: fig6-likelihood-ratio-flat-baseline
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig6-likelihood-ratio-flat-baseline
+  notes: Relative to the rise of its mean trace, the noise before onset over the 60 responses (b) is 0.058
+    for the likelihood ratio and 0.071 to 0.096 for the energy detectors; with the exact gains it is 0.026.
+    Over all stimulus-free time (a) the likelihood ratio is the noisiest (0.32 against 0.10 to 0.21),
+    because it swings far below baseline after each stimulus. The criterion asks for one reading.
+  deviations:
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome.
+- claim: fig6b-shapes-after-onset
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig6b-shapes-after-onset
+  notes: All four averages rise after onset and stay above baseline until offset. The Ts/32 statistic
+    peaks at 18 ms and then settles at 39% of its early peak. The time of the maximum grows with memory,
+    18, 68 and 453 ms. The exact gains give the same.
+  deviations:
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome.
+- claim: fig6b-likelihood-ratio-drops-at-offset
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig6b-likelihood-ratio-drops-at-offset
+  notes: After offset the average likelihood ratio falls from 21.5 to -151, below its baseline of -16.
+    The half fall takes 7.7 ms for the likelihood ratio and 10.8, 37.5 and 147 ms for Ts/32, Ts/8 and
+    Ts/2, and the steepest slope gives the same order. The exact gains agree.
+  deviations:
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome.
+- claim: fig7a-model-detector-90-percent
+  outcome: not_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig7a-model-detector-90-percent
+  notes: With the gains of the authors' code the model based detector reaches 90% detection at a PFA of
+    0.0029 (2904 of 998,873 samples; 0.0038 after the first 10 stimuli). That is about 3 times lower than
+    the best energy detector, not 1000 times. Nearly all of the false alarms are two events, at 124.0
+    and 126.4 s. The authors' full pipeline gives 0.0035. The exact gains reach 90% with no false alarm
+    sample, which would reproduce the claim, so the outcome rests on the assumed gains. Question for the
+    paper's authors, see the findings of kind methods_unavailable.
+  deviations:
+  - ASSUMPTION, The detector's gains, register range and onset prior are not in the paper; those of the
+    authors' code are assumed (MUA_parameter_estimation_carmen.m, MUA_detector.m, MUA_real_data_detection_carmen_test_bench.m).
+    Its gains drop the covariance between state and sample noise that the paper's covariance model has.
+    Gains that keep it are run as a variant.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+  assumed: true
+- claim: fig7a-energy-detector-90-percent
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig7a-energy-detector-90-percent
+  measured: 0.0075
+  notes: Among the energy detectors Ts/8 is the first to reach 90% detection, at a PFA of 0.0075 over
+    the whole recording and 0.0077 after the first 10 stimuli (paper 0.007, tolerance 0.0007). Ts/32 needs
+    0.022 and Ts/2 0.081.
+  deviations:
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+- claim: fig7-energy-near-optimal-from-one-percent
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig7-energy-near-optimal-from-one-percent
+  notes: From PFA 0.01 upward the model based detector is ahead of Ts/8 by at most 0.029, and by 0.043
+    with the exact gains; both are within the limit of 0.044. The largest difference is at 0.01.
+  deviations:
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+- claim: fig7-long-memory-lags
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig7-long-memory-lags
+  measured: 0.197
+  notes: Ts/2 stays below the other two at every PFA under 0.2. Over the whole recording the gap first
+    falls to 0.01 at PFA 0.197, and it is 0.0098 at 0.2, so both readings of joining hold. After the first
+    10 stimuli it does so at 0.237, outside the tolerance, with a gap of 0.012 at 0.2.
+  deviations:
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run. The claim's number matches under the first.
+- claim: fig8-outlier-saturates-model-detector
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig8-outlier-saturates-model-detector
+  notes: The pulse at 77.38 s in file 5 (50 SD) drives the log likelihood ratio to 3121, 16 times its
+    maximum during any stimulus. At PFA 0.035 it holds the model based flag on for 412 ms, about one stimulus
+    length, and the Ts/8 flag for 257 ms. At 0.0035 the durations are 400 and 203 ms. The ratio is large,
+    not infinite. The energy statistic also exceeds its maximum during stimuli, by 12.7 times. The exact
+    gains agree.
+  deviations:
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome.
+  - The printed PFA of 0.035 and 0.0035, the value in the authors' code, are both run.
+- claim: fig9a-energy-better-with-outliers
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig9a-energy-better-with-outliers
+  notes: With the outliers in file 5, both Ts/32 and Ts/8 detect more than the model based detector from
+    PFA 0.0014 to 0.0059 (to 0.0039 after the first 10 stimuli), by up to 0.60 and 0.57. The exact gains
+    give nearly the same range.
+  deviations:
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+- claim: energy-detector-less-affected-by-outliers
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:energy-detector-less-affected-by-outliers
+  notes: In file 5 the outliers cost the model based detector up to 0.97 of detection probability at equal
+    PFA, and the energy detectors 0.32, 0.58 and 0.19. Over the 19 recordings with outliers the median
+    losses are 0.76 against 0.05, 0.18 and 0.02. One combination of readings disagrees, the median after
+    the first 10 stimuli, 0.13 for the model and 0.16 for the middle energy detector. The exact gains
+    agree with the claim under every reading. Question for the paper's authors, see the findings of kind
+    methods_unavailable.
+  deviations:
+  - ASSUMPTION, the whole recording is scored, as Figure 6b averages all 60 stimuli. Scoring only the
+    part after the first 10 stimuli reverses the median over recordings, with the code's gains.
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome. This is with the whole recording scored.
+  assumed: true
+- claim: fig9b-model-better-after-removal
+  outcome: partially_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig9b-model-better-after-removal
+  notes: After removal the model based detector in file 5 is above all three energy detectors at every
+    PFA up to 0.015, the range of Figure 9b, by at least 0.012. Over all PFA, as the sentence says, it
+    is not strictly above everywhere, it falls below Ts/32 and Ts/8 by at most 0.0003 at PFA between 0.47
+    and 0.71. Reading the claim as written, over all PFA, it holds in part; over the figure's range it
+    is reproduced. With the exact gains the order is reversed below PFA 0.003, by up to 0.49. Question
+    for the paper's authors, see the findings of kind methods_unavailable.
+  deviations:
+  - ASSUMPTION, the range is all PFA, as the sentence says. Under the other reading, 0 to 0.015 as in
+    Figure 9b, the claim is reproduced.
+  - ASSUMPTION, The detector's gains, register range and onset prior are not in the paper; those of the
+    authors' code are assumed (MUA_parameter_estimation_carmen.m, MUA_detector.m, MUA_real_data_detection_carmen_test_bench.m).
+    Its gains drop the covariance between state and sample noise that the paper's covariance model has.
+    Gains that keep it are run as a variant.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+  assumed: true
+- claim: fig9b-detection-at-low-false-alarm
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:fig9b-detection-at-low-false-alarm
+  measured:
+  - 0.9282
+  - 0.1975
+  notes: At PFA 1.178E-4 the model based detector finds 0.928 (paper 0.955) and Ts/32 0.198 (paper 0.183),
+    both within tolerance, when the part after the first 10 stimuli is scored. Over the whole recording
+    they are 0.932 and 0.157, and the second is just outside. Ts/8 gives 0.147 and 0.153. The authors'
+    full pipeline gives 0.81 and 0.18. With the exact gains the model based detector finds nothing at
+    this PFA, so the outcome rests on the assumed gains. Question for the paper's authors, see the findings
+    of kind methods_unavailable.
+  deviations:
+  - ASSUMPTION, The detector's gains, register range and onset prior are not in the paper; those of the
+    authors' code are assumed (MUA_parameter_estimation_carmen.m, MUA_detector.m, MUA_real_data_detection_carmen_test_bench.m).
+    Its gains drop the covariance between state and sample noise that the paper's covariance model has.
+    Gains that keep it are run as a variant.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run. Both values match under the second, with Ts/32.
+  assumed: true
+- claim: outlier-removal-restores-roc
+  outcome: partially_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:outlier-removal-restores-roc
+  notes: After removal the model based detector is above all three energy detectors at every PFA up to
+    0.015 in 14 of the 19 recordings with outliers (15 after the first 10 stimuli), against 9 without
+    removal. It fails in files 1, 10, 13, 17 and 18, by less than 0.004 in the last three. Without removal
+    the order is reversed somewhere at low PFA in 10. With the exact gains removal helps less, from 6
+    to 8 of 16. Question for the paper's authors, see the findings of kind methods_unavailable.
+  deviations:
+  - ASSUMPTION, The detector's gains, register range and onset prior are not in the paper; those of the
+    authors' code are assumed (MUA_parameter_estimation_carmen.m, MUA_detector.m, MUA_real_data_detection_carmen_test_bench.m).
+    Its gains drop the covariance between state and sample noise that the paper's covariance model has.
+    Gains that keep it are run as a variant.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+  assumed: true
+- claim: model-better-in-19-of-20
+  outcome: partially_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:model-better-in-19-of-20
+  measured: 16
+  notes: The highest count under any combination of readings is 16 of 20 (PFA up to 0.015, after the first
+    10 stimuli; 15 over the whole recording), against 19 in the paper. Files 1, 10, 13 and 17 fail. Over
+    all PFA the count is at most 9 of 20, mostly because of tiny reversals at high PFA. Allowing the model
+    based detector to be up to 0.01 lower gives 18 of 20, all but files 1 and 10. With the exact gains
+    9 of 17 recordings count. Question for the paper's authors, see the findings of kind methods_unavailable.
+  deviations:
+  - ASSUMPTION, The detector's gains, register range and onset prior are not in the paper; those of the
+    authors' code are assumed (MUA_parameter_estimation_carmen.m, MUA_detector.m, MUA_real_data_detection_carmen_test_bench.m).
+    Its gains drop the covariance between state and sample noise that the paper's covariance model has.
+    Gains that keep it are run as a variant.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+  - The variants with exact gains and with the authors' full pipeline leave out files 10 to 12, for computing
+    time.
+  assumed: true
+- claim: gap-large-only-at-low-false-alarm
+  outcome: partially_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:gap-large-only-at-low-false-alarm
+  notes: The lead over the best energy detector is larger at PFA 1.178E-4 than anywhere from 0.01 up in
+    18 of 20 recordings, one short of the 19 required. Files 1 and 10 fail, file 10 narrowly (0.050 against
+    0.054). After the first 10 stimuli it holds in 19. The median lead falls from 0.55 at 1.178E-4 to
+    0.034 at 0.01 and 0.003 at 0.1. With the exact gains it holds in 8 of 17. Question for the paper's
+    authors, see the findings of kind methods_unavailable.
+  deviations:
+  - ASSUMPTION, the whole recording is scored, as Figure 6b averages all 60 stimuli. Scoring only the
+    part after the first 10 stimuli gives 19 of 20 and would reproduce the claim.
+  - ASSUMPTION, The detector's gains, register range and onset prior are not in the paper; those of the
+    authors' code are assumed (MUA_parameter_estimation_carmen.m, MUA_detector.m, MUA_real_data_detection_carmen_test_bench.m).
+    Its gains drop the covariance between state and sample noise that the paper's covariance model has.
+    Gains that keep it are run as a variant.
+  assumed: true
+- claim: recording-1-mixed-result
+  outcome: partially_reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:recording-1-mixed-result
+  measured: 0.035
+  notes: In recording 1 the model based detector does lose its lead as PFA grows, but not at 0.5. Against
+    Ts/2, the best energy detector, it leads only from PFA 0.009 to 0.034 and is then mostly below. Against
+    2Ts it leads up to 0.68 and is below after that; against Ts/16 it leads from 0.011 to 0.95. With the
+    exact gains the last crossing with Ts/2 is at 0.62. No reading puts the crossing within 0.45 to 0.55
+    with one order on each side.
+  deviations:
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+- claim: recording-1-lower-performance
+  outcome: reproduced
+  notebook: reproduce_nossenson_2016.ipynb
+  output: claim:recording-1-lower-performance
+  notes: Recording 1 is the lowest of the 20 for the best energy detector and for the model based detector,
+    at both values of PFA. At 0.01 it reaches 0.03 (model) and 0.07 (energy), against medians of 0.97
+    and 0.93 in the others. With the exact gains it is also below the median throughout.
+  deviations:
+  - The detector's register range and onset prior are taken from the authors' code, as the paper does
+    not give them; both sets of Kalman gains (the code's, and those that keep the noise shared by state
+    and sample) give this outcome.
+  - The part of the recording scored is open in the paper; both readings (all of it, and all after the
+    first 10 stimuli) are run.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The headers give the unit of every electrode channel as volt with scale 1, but the values
+    are 16 bit integers with a constant offset of up to 172 counts. The conversion (10 V range, gain 10,000)
+    is only in the authors' code. The traces of files 15 to 19 have an SD of 1400 to 1530 counts against
+    243 to 504 in the others, and nothing says whether their gain was the same.
+  notebook: reproduce_nossenson_2016.ipynb
+  output: finding-voltage-scale
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Files 7 to 12 hold one electrode channel and files 13 and 14 hold three. The documentation
+    says that files 1 to 14 hold four.
+  notebook: reproduce_nossenson_2016.ipynb
+  output: finding-channels-and-rates
+- kind: identifier_missing
+  about: data
+  severity: major
+  statement: Nothing in the files or the documentation links the 20 recordings to the paper's 8 rats.
+    Five source file names mention a rat number (files 10 to 12, 13 and 20). Results cannot be broken
+    down by animal.
+  notebook: reproduce_nossenson_2016.ipynb
+  output: finding-animals
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The documentation says that channel 2 holds the stimulus times and is titled Tone. In files
+    1 to 9 they are in channel 9, titled CS; in files 1 to 6 channel 2 is an electrode channel, and in
+    files 7 to 9 there is no channel 2.
+  notebook: reproduce_nossenson_2016.ipynb
+  output: finding-stimulus-channel
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The recordings are sampled at 10 to 41.7 kHz (14.3 kHz in files 1 to 6). The paper says that
+    the voltage was digitized at 15 kHz. The headers give the right intervals.
+  notebook: reproduce_nossenson_2016.ipynb
+  output: finding-channels-and-rates
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Supplement Table 1, reproduced in the documentation, lists file 20 as a tetrode recording.
+    The file has 8 electrode channels, and the text of the documentation counts it among the TiN array
+    files. Its onset intervals are 2.45, 3.08 and 6.45 s, where the table gives only their mean, 5.2236
+    s.
+  notebook: reproduce_nossenson_2016.ipynb
+  output: finding-channels-and-rates
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which Kalman gains did the detector behind the figures use? The
+    distributed MUA_parameter_estimation_carmen.m drops the covariance between the noise of the state
+    and of the sample, which the paper's covariance model has. With the code's gains file 15 reaches 90%
+    detection at PFA 0.0029, not below 5E-6; with the full gains it does so with no false alarm, but then
+    file 5 detects nothing at PFA 1.178E-4, where the paper reports 95.5%. The code's gains, register
+    range and prior were assumed.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Over which PFA range, and which part of each recording, were the
+    ROC curves compared? The text says every false alarm probability, while Figure 9b and most panels
+    of supplement Figure 5 end at 0.015. Whether the first 10 stimuli, used to fit the model, were scored
+    is not said. All PFA and the whole recording were assumed; the other readings change the outcomes
+    of fig9b-model-better-after-removal and gap-large-only-at-low-false-alarm.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. How was the noise level of the energy statistics in Figure 6 judged,
+    as the spread over responses before onset or over all time without stimulus? The first was assumed;
+    under the second Ts/2 is noisier than Ts/8, because its decay after each stimulus is included.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. By what measure were the histograms of Figure 4 judged to be Gaussian-like?
+    At least 90% of the area under the matched Gaussian was assumed.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. How were the 13 files with outliers identified? With the paper's
+    six SD threshold 19 of 20 recordings have at least one such sample. A limit of 8 SD, or of 3 samples,
+    gives 13.
+- kind: code_mismatch
+  about: paper
+  statement: The authors' code differs from the paper. It removes outliers beyond 5 SD of the steady response
+    to the first 10 stimuli, not 6 SD. It applies stop bands at 150, 250 and 350 Hz to file 20 only, not
+    at 250 and 450 Hz to all. Its stimulus durations for files 1, 3 and 14 differ from supplement Table
+    1, as do its energy memories for files 10 and 16 from supplement Figure 5.
+- kind: code_mismatch
+  about: paper
+  statement: The top script of the distributed code, MUA_real_data_detection_carmen_test_bench.m, reads
+    pn_files2_with_line_numbers_win2.csv, which is not in the archive; the zip has pn_files2_with_line_numbers_win.csv.
+- kind: paper_inconsistency
+  about: paper
+  statement: Section 3.2.2 gives a PFA of 0.035 for the flags of Figure 8, but at 0.015 both detectors
+    already exceed 90% detection in Figure 9a. The code uses 0.0035, so 0.035 is probably a misprint.
+    The outlier is placed at about 77.5 s in section 3.1.1 and at 77.73 s in section 3.2.2; in the file
+    it is at 77.38 s.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods say that each recording has 60 stimuli. Supplement Table 1 and the files give
+    56, 43, 47 and 144 in files 1, 2, 9 and 20.
