@@ -8,10 +8,13 @@ and the best pose of each.
 What differs or is chosen here:
 - The rotamers are not given in the paper. Every combination of the common tyrosine rotamers of the
   penultimate rotamer library (Lovell et al. 2000: p90, t80, m-85, m-30) and of the crystal
-  conformation is built, and those without a clash are docked (`receptor_models`).
+  conformation is built, and those with all three side chains turned and without a clash are docked
+  (`receptor_models`). It is one of the libraries UCSF Chimera offers (its Rotamers documentation lists it
+  as "Richardson (common-atom)"); SI 5.1 names Chimera and not the library.
 - AutoDock Vina 1.2 replaces the Vina in PyRx 0.8, with the same (`vina`) scoring function.
 - Hydrogens come from PDBFixer (receptor) and RDKit (ligand), and the ligand geometry from RDKit's
   MMFF94 in place of Chem3D's MM2. The Vina score uses no charges, so none are assigned.
+- Iperoxo is docked back as a positive control (`redock`), which the paper does not report.
 - A pose is assigned to the orthosteric site by distance (`site_of`), as the paper judged it by eye.
 """
 
@@ -20,11 +23,13 @@ from __future__ import annotations
 import io
 import itertools
 import os
+import random
 import tempfile
 
 import fsspec
 import numpy as np
 from meeko import MoleculePreparation, PDBQTWriterLegacy
+from openmm import Platform
 from openmm.app import PDBFile
 from pdbfixer import PDBFixer
 from rdkit import Chem
@@ -40,8 +45,8 @@ ROTAMERS = {"p90": (62, 90), "t80": (-177, 80), "m-85": (-65, -85), "m-30": (-65
 CLASH = 2.3      # heavy atoms closer than this (Angstrom) clash. Lenient: at 2.6 no library rotamer fits (see the notebook)
 SMILES = {iso: f"O=C1c2ccccc2C(=O)N1CCC[N+](C)(C)Cc1ccc(/N=N{b}c2ccc(C[N+](C)(C)CC#CCOC3=NOCC3)cc2)cc1"
           for iso, b in (("trans", "/"), ("cis", "\\"))}
-RING = Chem.MolFromSmarts("C1=NOCC1")                   # the isoxazoline of the iperoxo moiety
-IPX_N = Chem.MolFromSmarts("[N+](C)(C)CC#C")            # its ammonium, first atom
+IPX_SMILES = "C[N+](C)(C)CC#CCOC1=NOCC1"
+IPX_PART = Chem.MolFromSmarts("[N+](C)(C)CC#CCOC1=NOCC1")   # the iperoxo moiety, from its ammonium to its isoxazoline
 PHT = Chem.MolFromSmarts("O=C1c2ccccc2C(=O)N1")
 
 
@@ -59,11 +64,14 @@ def iperoxo(text: str) -> np.ndarray:
 def receptor_atoms(text: str) -> list:
     """Chain A with missing side-chain atoms and hydrogens added: residue number, residue, atom, element, xyz."""
     chain = "\n".join(x for x in text.splitlines() if x.startswith("ATOM") and x[21] == "A" and x[16] in " A")
-    fixer = PDBFixer(pdbfile=io.StringIO(chain + "\nEND\n"))
+    # The Reference platform and a seeded `random` make the hydrogens the same on every call: OpenMM starts them at
+    # random positions and minimises, and a change in their coordinates changes the result of a Vina seed.
+    fixer = PDBFixer(pdbfile=io.StringIO(chain + "\nEND\n"), platform=Platform.getPlatformByName("Reference"))
     fixer.missingResidues = {}          # the gap of the third intracellular loop is left open
     fixer.findNonstandardResidues()
     fixer.findMissingAtoms()
     fixer.addMissingAtoms(seed=1)
+    random.seed(1)
     fixer.addMissingHydrogens(7.4)
     out = io.StringIO()
     PDBFile.writeFile(fixer.topology, fixer.positions, out, keepIds=True)
@@ -159,6 +167,33 @@ def receptor_pdbqt(atoms, xyz) -> str:
     return "\n".join(lines) + "\n"
 
 
+def pdbqt(mol) -> str:
+    text, ok, message = PDBQTWriterLegacy.write_string(MoleculePreparation().prepare(mol)[0])
+    if not ok:
+        raise RuntimeError(message)
+    return text
+
+
+def iperoxo_ligand():
+    """Iperoxo built from its SMILES, for docking it back as a positive control."""
+    mol = Chem.AddHs(Chem.MolFromSmiles(IPX_SMILES))
+    AllChem.EmbedMolecule(mol, randomSeed=1)
+    AllChem.MMFFOptimizeMolecule(mol, maxIters=20000)
+    return mol, pdbqt(mol)
+
+
+def iperoxo_crystal(text: str):
+    """The iperoxo of the crystal structure as a molecule with its bond orders."""
+    lines = [x for x in text.splitlines() if x.startswith("HETATM") and x[17:20] == "IXO" and x[21] == "A"]
+    return AllChem.AssignBondOrdersFromTemplate(Chem.MolFromSmiles(IPX_SMILES), Chem.MolFromPDBBlock("\n".join(lines) + "\nEND\n"))
+
+
+def rmsd(mol, xyz, crystal) -> float:
+    """Heavy-atom RMSD to the crystal's iperoxo without moving the pose, over the symmetry-equivalent matches."""
+    ref = crystal.GetConformer().GetPositions()
+    return min(float(np.sqrt(((xyz[list(m)] - ref) ** 2).sum(1).mean())) for m in mol.GetSubstructMatches(crystal, uniquify=False))
+
+
 def ligand(isomer: str):
     """The molecule in RDKit and its PDBQT."""
     mol = Chem.AddHs(Chem.MolFromSmiles(SMILES[isomer]))
@@ -170,11 +205,7 @@ def ligand(isomer: str):
     low, high = (-10, 10) if isomer == "cis" else (170, 190)
     field.MMFFAddTorsionConstraint(*mol.GetSubstructMatch(Chem.MolFromSmarts("cN=Nc")), False, low, high, 1000.0)
     field.Minimize(maxIts=20000)
-    setup = MoleculePreparation().prepare(mol)[0]
-    text, ok, message = PDBQTWriterLegacy.write_string(setup)
-    if not ok:
-        raise RuntimeError(message)
-    return mol, text
+    return mol, pdbqt(mol)
 
 
 def azo_dihedral(mol) -> float:
@@ -182,18 +213,27 @@ def azo_dihedral(mol) -> float:
     return abs(dihedral(mol.GetConformer().GetPositions()[list(m)]))
 
 
-def pose_xyz(pose: str, ligand_text: str, n_atoms: int) -> np.ndarray:
-    """Heavy-atom coordinates of the first pose in RDKit's atom order, from Meeko's index map."""
-    pairs = []
+def pose_xyz(pose: str, ligand_text: str, mol) -> np.ndarray:
+    """Heavy-atom coordinates of the first pose in the atom order of `mol`; hydrogens are NaN.
+
+    Meeko's index map (REMARK SMILES IDX) numbers the atoms of the SMILES that Meeko writes beside it, which
+    has its own atom order. That SMILES is matched to `mol` to bring the coordinates back. Atoms that are
+    equivalent by symmetry may be exchanged, which does not move the centre of a group."""
+    pairs, smiles = [], None
     for x in ligand_text.splitlines():
         if x.startswith("REMARK SMILES IDX"):
             v = [int(k) for k in x.split()[3:]]
             pairs += list(zip(v[::2], v[1::2]))
+        elif x.startswith("REMARK SMILES "):
+            smiles = x.split()[2]
+    order = mol.GetSubstructMatch(Chem.MolFromSmiles(smiles))
+    if len(order) != mol.GetNumHeavyAtoms():
+        raise ValueError("the SMILES in the PDBQT does not match the ligand")
     at = {int(x[6:11]): [float(x[30:38]), float(x[38:46]), float(x[46:54])] for x in pose.split("ENDMDL")[0].splitlines()
           if x.startswith(("ATOM", "HETATM"))}
-    out = np.full((n_atoms, 3), np.nan)
+    out = np.full((mol.GetNumAtoms(), 3), np.nan)
     for smiles_index, serial in pairs:
-        out[smiles_index - 1] = at[serial]
+        out[order[smiles_index - 1]] = at[serial]
     return out
 
 
@@ -213,7 +253,7 @@ def site_of(mol, xyz, ipx) -> dict:
     """Distance of the centres of the iperoxo moiety (from its ammonium to its isoxazoline) and of the
     phthalimide to the centre of the crystal's iperoxo. The part in the orthosteric site is the one within 4
     Angstrom of it, about half the length of iperoxo (an assumption)."""
-    match = mol.GetSubstructMatch(Chem.MolFromSmarts("[N+](C)(C)CC#CCOC1=NOCC1"))
+    match = mol.GetSubstructMatch(IPX_PART)
     d_ipx = float(np.linalg.norm(xyz[list(match)].mean(0) - ipx.mean(0)))
     d_pht = float(np.linalg.norm(xyz[list(mol.GetSubstructMatch(PHT))].mean(0) - ipx.mean(0)))
     part = "iperoxo" if d_ipx <= min(4, d_pht) else "phthalimide" if d_pht <= 4 else "neither"
@@ -228,5 +268,16 @@ def dock(job) -> dict:
     v.dock(exhaustiveness=exhaustiveness, n_poses=9)
     if len(v.energies(n_poses=1)) == 0:
         return {"model": name, "isomer": isomer, "seed": seed, "affinity": np.nan}
-    xyz = pose_xyz(v.poses(n_poses=1), ligand_text, mol.GetNumAtoms())
-    return {"model": name, "isomer": isomer, "seed": seed, "affinity": float(v.energies(n_poses=1)[0][0]), **site_of(mol, xyz, ipx)}
+    xyz = pose_xyz(v.poses(n_poses=1), ligand_text, mol)
+    return {"model": name, "isomer": isomer, "seed": seed, "affinity": float(v.energies(n_poses=1)[0][0]), **site_of(mol, xyz, ipx),
+            "pose": v.poses(n_poses=1)}
+
+
+def redock(job) -> dict:
+    """One Vina run of iperoxo itself: its best pose's affinity and RMSD to the crystal's iperoxo."""
+    name, receptor_text, mol, ligand_text, seed, crystal, exhaustiveness = job
+    v = docker(receptor_text, 1, seed)
+    v.set_ligand_from_string(ligand_text)
+    v.dock(exhaustiveness=exhaustiveness, n_poses=9)
+    xyz = pose_xyz(v.poses(n_poses=1), ligand_text, mol)
+    return {"model": name, "seed": seed, "affinity": float(v.energies(n_poses=1)[0][0]), "RMSD": rmsd(mol, xyz, crystal)}

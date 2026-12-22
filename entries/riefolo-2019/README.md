@@ -8,7 +8,7 @@ tadpole and photochemical data of the paper are not in it.
 | Claim | Outcome |
 |---|---|
 | Sharp response to 30 pM iperoxo (IPX) | Reproduced (assumed) |
-| Light does not alter the response to IPX | Blocked: metadata insufficient |
+| Light does not alter the response to IPX | Not reproduced (assumed) |
 | Trans-PAI induces responses at 10 and 30 pM | Reproduced (assumed) |
 | 365 nm light reduces the responses | Reproduced (assumed) |
 | 460 nm light restores them | Reproduced (assumed) |
@@ -18,15 +18,18 @@ tadpole and photochemical data of the paper are not in it.
 | Chemistry, SI controls, rats, tadpoles, two-photon (31 claims) | Blocked: data missing |
 
 "Assumed" marks an outcome that rests on a choice the paper does not make. The paper gives no test
-or threshold for a response in Fig. 3, so the claims file's rule is used. A failure to reproduce
-here may be a failure of this attempt, not of the paper: see the reasoning and the differences from
-the paper's method.
+or threshold for a response in Fig. 3, so the claims file's rule is used. In the IPX recording the
+light starts while the response is still fading, so the failed test does not show an effect of
+light. A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
 
 Before using the dataset, note that the last 20 minutes of the Fig. 3C sheet, titled 10 pM PAI, are
-the IPX recording of the Fig. 3A sheet, and that no sheet gives the drug or light times. The attempt
+the IPX recording of the Fig. 3A sheet, and that no cell gives the drug or light times. The only
+marks are unlabelled coloured blocks drawn on one chart of the Fig. 3A sheet, which put the light on
+the first IPX recording 5 min earlier than the published figure. The attempt
 record is [`attempts/riefolo-2019-01.yaml`](../../attempts/riefolo-2019-01.yaml).
 
 - `reproduce_riefolo_2019.ipynb`: the calcium imaging claims and the data checks. It takes under a minute.
-- `docking_riefolo_2019.ipynb`: the docking runs, about 20 minutes on 4 CPUs.
-- `riefolo.py`: loading the workbook, F/F0, response sizes and the response rule.
+- `docking_riefolo_2019.ipynb`: the docking runs, with iperoxo docked back as a control, about 25 minutes on 4 CPUs.
+- `riefolo.py`: loading the workbook, its chart marks and the data descriptor, F/F0, response sizes and the response rule.
 - `docking.py`: the receptor models, the ligands and the docking runs.

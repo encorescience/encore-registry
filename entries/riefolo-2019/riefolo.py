@@ -13,6 +13,12 @@ Where the parameters come from:
   and 3b, as the paper prints no times. Fig. 3c has a 2 min scale bar in place of an axis. Measured
   on it, the drug bar starts 3.0 min, the 365 nm bar 10.0 min and the 460 nm bar 15.0 min after the
   start of the traces, and the traces last 25 min, so the same periods are used for it.
+- IPX_1_PERIODS, for the first IPX recording only: no cell of the workbook gives a time, but a chart on
+  the Fig. 3A sheet, drawn over cell70 of that recording, has an orange bar, a purple block and a blue
+  block (`chart_marks`). The claims file's header says that times marked in the dataset are used. The
+  blocks have no label. They are read by the colours of the paper's Fig. 3 legend ("Purple bars indicate
+  illumination at 365 nm, blue bars indicate illumination at 460 nm"), and each is taken as the 5 min of
+  SI 4.1 ("Light intervals lasted a total of 5 minutes"). This reading is an assumption.
 - F0 (open in the paper; the claims file's two readings): `f_over_f0` uses the mean of the cell over
   the 3 min before the drug, and `Recording.supplied` holds F/F0 as the workbook supplies it, where
   F0 is the mean of the first 31 frames.
@@ -25,6 +31,8 @@ from __future__ import annotations
 
 import hashlib
 import io
+import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -32,6 +40,7 @@ import fsspec
 import numpy as np
 import openpyxl
 from openpyxl.utils import column_index_from_string
+from pypdf import PdfReader
 from scipy.signal import find_peaks
 
 DATASET = "ebrains:9V51-TJT/v1"
@@ -41,6 +50,8 @@ WORKBOOK = "Characterization-of-PAI.xlsx"
 
 FRAME_S = 4.0
 PERIODS = {"baseline": (0, 3), "drug": (3, 10), "365 nm": (10, 15), "460 nm": (15, 20), "after": (20, 25)}
+IPX_1_PERIODS = {"365 nm": (5, 10), "460 nm": (10, 15)}
+DESCRIPTOR = "DataDescriptor.pdf"
 
 
 @lru_cache(maxsize=None)
@@ -64,6 +75,32 @@ def block(sheet: str, first: str, last: str, row0: int, row1: int) -> np.ndarray
     rows = workbook()[sheet].iter_rows(min_row=row0, max_row=row1, min_col=column_index_from_string(first),
                                        max_col=column_index_from_string(last), values_only=True)
     return np.array([[v if isinstance(v, (int, float)) else np.nan for v in r] for r in rows], float)
+
+
+def descriptor_text() -> str:
+    """The text of the data descriptor deposited beside the workbook."""
+    with fsspec.open(URL + DESCRIPTOR) as f:
+        return "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(f.read())).pages)
+
+
+def chart_marks() -> list:
+    """Shapes drawn on the charts of the workbook, which openpyxl does not read: the chart, the ranges it
+    plots, and each shape's text, colour, and left and right edge as fractions of the chart's width."""
+    z = zipfile.ZipFile(io.BytesIO(workbook_bytes()))
+    local = lambda e: e.tag.split("}")[1]
+    out = []
+    for name in sorted(n for n in z.namelist() if n.startswith("xl/charts/chart")):
+        rels = f"xl/charts/_rels/{name.split('/')[-1]}.rels"
+        ranges = sorted({e.text for e in ET.fromstring(z.read(name)).iter() if local(e) == "f"})
+        for rel in ET.fromstring(z.read(rels)):
+            if "drawings" not in rel.get("Target"):
+                continue
+            for anchor in ET.fromstring(z.read("xl/drawings/" + rel.get("Target").split("/")[-1])):
+                edges = [float(e.text) for e in anchor.iter() if local(e) == "x"]
+                colour = [e.get("val") for p in anchor.iter() if local(p) == "spPr" for e in p.iter() if local(e) in ("srgbClr", "schemeClr")]
+                out.append({"chart": name.split("/")[-1], "plots": ranges, "text": "".join(e.text or "" for e in anchor.iter() if local(e) == "t"),
+                            "colour": colour[0] if colour else None, "left": edges[0], "right": edges[1]})
+    return out
 
 
 @dataclass
@@ -135,34 +172,39 @@ def response(f: np.ndarray, period) -> dict:
             "holds": bool(mean[k] - sem[k] > bound)}
 
 
-def classify(trace: np.ndarray, period, reference, k_sd: float = 3.0, prominence: float = 0.08) -> dict:
+def classify(trace: np.ndarray, period, reference="baseline", k_sd: float = 3.0, prominence: float = 0.08,
+             sharp: float = 0.5) -> dict:
     """The time course of one cell in a period, after the three types of the claim's criterion.
 
     The paper defines no type and gives no threshold, so everything here is an assumption. The trace is
-    smoothed over 3 frames. The level to compare with is the mean of the reference window plus `k_sd` of
-    its standard deviations (3, a common choice). A peak has a prominence of at least `prominence` in
-    F/F0. Oscillatory: two or more peaks. Transient: one peak, with the last minute of the period back
-    below the level. Step: at least 90% of the frames from the first crossing of the level to the end of
-    the period above it, and no two separate peaks. Anything else is given as none.
+    smoothed over 3 frames. The level to compare with is the mean of the reference window, by default the 3
+    min before the drug as the criterion compares with baseline, plus `k_sd` of its standard deviations (3, a
+    common choice). A peak has a prominence of at least `prominence` in F/F0. Oscillatory: two or more
+    peaks. Transient: one peak, with the last minute of the period back below the level. Step: at least 90%
+    of the frames from the first crossing of the level to the end of the period above it, no two separate
+    peaks, and a sharp rise, at least `sharp` of the height above the reference gained within one minute, so
+    that a slow drift is not a step. Anything else is given as none.
     """
     smooth = np.convolve(np.pad(trace, 1, mode="edge"), np.ones(3) / 3, mode="valid")
     ref, s = frames(reference, len(trace)), frames(period, len(trace))
     level = smooth[ref].mean() + k_sd * smooth[ref].std(ddof=1)
     part = smooth[s]
-    # Prominence is measured with the minute before the period included, so that a rise at its start counts.
+    # The minute before the period is included, so that a rise at its start counts.
     pad = 15
-    peaks, _ = find_peaks(smooth[s.start - pad:s.stop], prominence=prominence)
+    extended = smooth[s.start - pad:s.stop]
+    peaks, _ = find_peaks(extended, prominence=prominence)
     n_peaks = int((peaks >= pad).sum())
     above = part > level
     first = int(np.argmax(above)) if above.any() else None
     stays = float(above[first:].mean()) if first is not None else 0.0
     end_above = bool(part[-15:].mean() > level)
+    rise = float((extended[pad:] - extended[:-pad]).max() / (part.max() - smooth[ref].mean()))
     if n_peaks >= 2:
         kind = "oscillatory"
     elif n_peaks == 1 and not end_above:
         kind = "transient"
-    elif first is not None and stays >= 0.9 and end_above:
+    elif first is not None and stays >= 0.9 and end_above and rise >= sharp:
         kind = "step"
     else:
         kind = "none"
-    return {"type": kind, "peaks": n_peaks, "fraction_above": round(stays, 2), "end_above": end_above}
+    return {"type": kind, "peaks": n_peaks, "fraction_above": round(stays, 2), "end_above": end_above, "rise_in_1_min": round(rise, 2)}
