@@ -42,11 +42,14 @@ outcomes:
     notes: The 44 322 window ids of the dataset and of the code release are the same, in the same order.
       All 240 features recomputed from the dataset agree with the released ones (largest difference 3e-5
       SD). The shares of the 45 clusters agree with S6 Table within 0.07 points of segments and 0.05 points
-      of time when outliers are left out of the totals; with all segments the largest differences are
-      0.11 and 0.36. A mixture refitted here (reading b) gives 42 distinct names for 48 clusters.
+      of time when outliers are left out of the totals; with all segments 43 of 45 agree on segments and
+      34 of 45 on time (largest differences 0.11 and 0.36), which would be partially reproduced. A mixture
+      refitted here (reading b) gives 42 distinct names for 48 clusters. Question for the authors, are
+      the percentages of S6 Table taken over the segments that are not outliers.
     deviations:
-      - The percentages of S6 Table are compared with totals that leave out outlier segments. The table
-        does not say so; it is the total under which all 45 agree.
+      - Assumed, the percentages of S6 Table are shares of totals that leave out outlier segments. The
+        table does not say so; it is the total under which all 45 clusters agree.
+    assumed: true
   - claim: segmentation-durations
     outcome: reproduced
     notebook: segmentation.ipynb
@@ -83,7 +86,9 @@ outcomes:
       segments and on those detected here, and 31 with outliers. The lowest value of the criterion is
       at 38; the function returns the number before the first rise. With generalized cross-validation
       the criterion falls up to 230 components. Question for the authors, which method and largest number
-      of components were given to estim_ncp.
+      of components were given to estim_ncp. The criterion calls the number the minimum of the error from
+      estim_ncp; the minimum itself, 38, is outside the tolerance, and the number the function returns
+      is taken, as the paper used the function (S1 Text 3.1). A reader is asked about the wording (questions/fayat-2024.yaml).
     deviations:
       - Assumed, the method of estim_ncp is smooth. The paper does not state it (S1 Text 3.1), and the
         default method gives no optimum on these features.
@@ -252,7 +257,9 @@ outcomes:
     measured: 42.8
     notes: r = 0.033, p = 0.90 over the 16 clusters without rearing termination, whose mean angle is 40.3
       +- 5.3 degrees; all 16 are within 27 to 55 degrees. Over all 18 clusters the mean is 42.8 +- 8.8
-      and r = 0.27 (p = 0.28). Judged on the deposited clusters (reading a).
+      and r = 0.27 (p = 0.28). Judged on the deposited clusters (reading a). With the sparse clusters
+      counted the outcome is the same (r = 0.160, p = 0.53 over 18 clusters without rearing termination,
+      mean 43.5 degrees over all 20), so it does not rest on leaving them out.
     deviations:
       - The printed mean fits all 18 clusters and the printed r the 16 without rearing termination; both
         readings are shown. The sparse clusters are left out, as in fig2a-rapid-rotation-clusters.
@@ -263,6 +270,10 @@ outcomes:
     measured: -0.864
     notes: p = 1.6e-5 over 16 clusters with median durations; r = -0.869 with mean durations. Over all
       18 clusters r is -0.71 (medians) and -0.74 (means). Judged on the deposited clusters (reading a).
+      With the sparse clusters counted r is -0.821 (p = 3.0e-5) with median durations over 18 clusters
+      without rearing termination, still within tolerance, and -0.664 with mean durations, outside it.
+      The outcome is the same, as one reading within tolerance is enough, so it does not rest on leaving
+      them out.
     deviations:
       - The value within tolerance is that of the 16 clusters without rearing termination, one of the
         two readings of the criterion. The sparse clusters are left out, as in fig2a-rapid-rotation-clusters.
@@ -420,7 +431,8 @@ outcomes:
       and 3, so the support is weak. Baum-Welch training (hmmlearn) gives 18, and 19, 18, 16 and 17 with
       the other seeds, a BIC higher by about 26 000 to 29 000, and 6 on each simulated sequence. A reader
       is asked which training should be the main reading (questions/fayat-2024.yaml). Question for the
-      authors, which training was used.
+      authors, which training was used. Of the 300 Baum-Welch fits of each seed 277 to 280 stopped at
+      100 iterations, the number the paper also used (S1 Text 5.4), so most had not converged.
     deviations:
       - The training is that of S1 Text 5.4 (Viterbi paths), the main reading of the criterion. Baum-Welch
         is run as a variant under the same five seeds.
@@ -432,10 +444,12 @@ outcomes:
     notes: With the summed emission as category, 2 of 3 rearing, 6 of 6 grooming and 4 of 6 orienting
       states keep their largest transition in the category. Mean probability between rearing and grooming
       0.011, orienting 0.047, locomotion 0.254. Without self transitions the outcome is the same. Of the
-      other four seeds one gives both parts, one only the second and two neither. With the category of
-      the most likely cluster the first part fails (1 of 2 and 1 of 5) and the second holds, under every
-      seed and both trainings, which would be partially reproduced. With the summed emission Baum-Welch
-      training gives both parts under all five seeds.
+      other four seeds one gives both parts (+3000), one only the second (+2000) and one neither (+1000);
+      in the last (+4000) the first part fails and the second is undefined, as no state is locomotion.
+      With the category of the most likely cluster the first part fails (1 of 2 and 1 of 5) and the second
+      holds, which would be partially reproduced; so it is under every seed and both trainings, except
+      that the second part is undefined in one model (Viterbi, +3000), where no state is orienting. With
+      the summed emission Baum-Welch training gives both parts under all five seeds.
     deviations:
       - The model is that of fig6a-hmm-16-states and uses its seeds (Viterbi training, one joined sequence).
       - Assumed, the category of a state is the one with the largest summed emission. The criterion says
@@ -452,7 +466,8 @@ outcomes:
       not found. The other four seeds give 3, 3, 1 and 0 complete sequences, of which 2, 2, 1 and 0 are
       different fitted transitions. With a fitted state of its own for each state of the paper the five
       seeds give 2, 1, 2, 1 and 2. Baum-Welch training gives 3, 3, 2, 2 and 1. With 16 states fixed, two
-      of its five models give all four sequences, a variant that decides nothing.
+      of its five models give all four sequences, a variant that decides nothing. The outcome may reflect
+      the training used here and not the paper, and only the authors can say which training they used.
     deviations:
       - The model is that of fig6a-hmm-16-states and uses its seeds (Viterbi training, one joined sequence).
       - When two states of the paper fall in one fitted state, there is no transition between them and
@@ -478,7 +493,8 @@ outcomes:
       own fitted state does not change the result. Cluster 12 is still split (0.74 and 0.15), with forepaws
       at 3.2 and 1.4 cm. With Baum-Welch training cluster 19 is in the two states of the paper under one
       of five seeds (0.56 and 0.41), and cluster 12 under none. With 16 states fixed and Baum-Welch training,
-      one of five models gives both splits, a variant that decides nothing.
+      one of five models gives both splits, a variant that decides nothing. The outcome may reflect the
+      training used here and not the paper, and only the authors can say which training they used.
     deviations:
       - The model is that of fig6a-hmm-16-states and uses its seeds (Viterbi training, one joined sequence).
       - The height of snout and forepaws in the 3D pose stands in for the labels of cluster 12. It does
@@ -553,7 +569,7 @@ outcomes:
     blocked_by: not_runnable
     notes: The claim compares with Keypoint-MoSeq on an NVIDIA Quadro RTX 6000. The runner has no GPU,
       so the comparison was not run. The steps of DISSeCT in this entry's code, a rewrite of the paper's,
-      take about 5 minutes without UMAP, scaled from one block (model_selection.ipynb), against 28 min
+      take about 3.1 minutes without UMAP, scaled from one block (model_selection.ipynb), against 28 min
       48 s in S4 Table; code and machine differ, so this says nothing about the ratio.
   - claim: mouse-gmm-33-clusters
     outcome: blocked
@@ -634,8 +650,8 @@ findings:
     severity: minor
     notebook: clusters.ipynb
     output: finding-acceleration-range
-    statement: The accelerometer range is described as 2 g, but values reach 4.09 g on each axis, in 0.3
-      to 0.8% of the samples of the two blocks shown.
+    statement: The accelerometer range is described as 2 g, but values reach 4.04, 4.01 and 4.09 g on
+      x, y and z, in 0.3 to 0.8% of the samples of the two blocks shown.
   - kind: metadata_insufficient
     about: data
     severity: minor
@@ -682,7 +698,7 @@ findings:
   - kind: methods_unavailable
     statement: Question for the authors. The mean, SD and kernel bandwidth used to segment all recordings
       come from one recording that neither the paper nor the code names. Was it 20211222_AM-RF010-00,
-      the only one that gives back most deposited change points?
+      which gives back by far the largest share of the deposited change points (94.8%, next 63.8%)?
   - kind: methods_unavailable
     statement: Question for the authors. Which method and largest number of components were given to estim_ncp
       (S1 Text 3.1)? The smooth method returns 30, and the default gives no optimum.
@@ -726,6 +742,10 @@ findings:
       library the paper names, hmmlearn, trains its categorical model with Baum-Welch. The Baum-Welch
       models are closer to the paper: 16 to 19 states over five seeds, against 7 to 17, and with 16 states
       one of five gives every sequence of Fig 6C and both splits of S11 Fig.'
+  - kind: methods_unavailable
+    statement: Question for the authors. Are the percentages of S6 Table taken over the segments that
+      are not outliers? The shares of all 45 clusters agree with the dataset only then; with all segments
+      in the totals 43 of 45 agree on segments and 34 of 45 on time.
 verifications:
   - date: '2026-12-22'
     kind: agent
@@ -772,7 +792,9 @@ verifications:
         outcome: partially_reproduced
         reason: No reading gives both 17% and 21%. Shakes are the largest class only with neighbours left
           out (67.6% max, 44.4% mean). (Problem 9) Neighbours of shakes fall into "immobile" by default,
-          giving 59.6%. The paper's two sets of percentages probably use different denominators.
+          giving 59.6%. Splitting non-shake outliers at 1 s gives 7.7% and 8.2% of 752, close to Fig 1C's
+          bar, and 17.4% and 18.6% of 333, close to the Methods. The paper's two sets of percentages probably
+          use different denominators.
         response: Outcome unchanged. The notebook now prints the classes of the neighbours alone, and
           the result says that the 59.6% comes from the default class.
       - claim: sparse-clusters-share
@@ -947,9 +969,11 @@ verifications:
         agrees: false
         outcome: partially_reproduced
         reason: Seed 0 gives 17, but other seeds give 10, 16, 7 and 11. Baum-Welch gives 18, outside tolerance.
-          (Problem 3) Viterbi training cannot select the number of states. S1 Text 5.4 describes Viterbi,
-          but the paper used hmmlearn, whose training is Baum-Welch. That more plausible reading was run
-          with one seed only.
+          (Problem 3) Viterbi training cannot select the number of states. On my synthetic sequence with
+          6 true states, hmm.grid with Viterbi chose 9, 6 and 10 over three seeds. Baum-Welch chose 6
+          each time. On the data, Viterbi's best BIC is about 28,000 worse than Baum-Welch's. S1 Text
+          5.4 describes Viterbi, but the paper used hmmlearn, whose training is Baum-Welch. That more
+          plausible reading was run with one seed only.
         response: 'Kept as reproduced, with the disagreement recorded. The criterion makes Viterbi training
           the main reading, and the protocol takes the outcome under the claim''s own seed (17, within
           tolerance) and marks it as sensitive to the seed. The verifier''s point on the training is confirmed:
@@ -1111,4 +1135,352 @@ verifications:
         outcome: blocked
         reason: I listed all 585 archive files, rat IMU, pose and exports only. There are no observer
           labels or videos. "kpms_label" files hold syllable numbers.
+        response: No change.
+  - date: '2026-12-22'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+    reviewed: Round 2. The full executed notebooks with the conclusions and the summaries, the claims
+      file, the attempt record and the paper. The verifier worked from the printed outputs, and did not
+      download the data, re-run the notebooks or run the helpers. It agreed with all 56 outcomes and found
+      the points of round 1 resolved, apart from the run time figure. It listed seven sentences that the
+      outputs do not support or that say too much, which are corrected (the one on the acceleration range
+      is in finding 2). No finding is rated critical; it would raise none, and called major defensible
+      for finding 1. Its report is transcripts/fayat-2024/verifier-2-report.md.
+    results:
+      - claim: cluster-identity-link
+        agrees: true
+        outcome: reproduced
+        reason: Rests on an assumption but lacks the flag. All 45 shares match only if S6 Table leaves
+          outliers out of its totals. With all segments, 43 of 45 match on segments and 34 of 45 on time,
+          which would be partial. The assumption is well supported.
+        response: Outcome unchanged. It is now marked as assumed, the result and the notes give the outcome
+          with all segments, and a question to the authors is added as the last finding.
+      - claim: segmentation-durations
+        agrees: true
+        outcome: reproduced
+        reason: The assumption is stated and reasonable. (Section 2, item 3) Finding 11's "the only one
+          that gives back most deposited change points" is not supported. In segmentation cell 5 other
+          recordings also share more than half (0.638, 0.623, 0.550, 0.509, 0.503 and 0.502). "By far
+          the largest share (94.8%, next 63.8%)" would be supported.
+        response: Outcome unchanged. Finding 11 now has the wording the verifier gives.
+      - claim: pca-30-components
+        agrees: true
+        outcome: reproduced
+        reason: The assumption is stated and reasonable. The claims file says the number is "the minimum
+          of the cross-validation error". estim_ncp returns the component before the first rise. The minimum
+          is at 38, outside tolerance, while the function returns 30. The paper used the function, so
+          the outcome stands, but the criterion's wording should be reported.
+        response: Outcome unchanged. A question for a reader is added to questions/fayat-2024.yaml, and
+          the result and the notes say that the minimum itself is outside the tolerance.
+      - claim: gmm-48-clusters
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: outlier-segments-share
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig1c-outliers-wet-dog-shakes
+        agrees: true
+        outcome: partially_reproduced
+        reason: The assumption is stated and reasonable. (Point 9) Resolved. The record of my round-1
+          reasons leaves out my split of the non-shake outliers at 1 s. The omission does not misrepresent
+          me.
+        response: Outcome unchanged. The sentence is added to the round 1 reason.
+      - claim: sparse-clusters-share
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: s2-cpd-beats-fixed-windows
+        agrees: true
+        outcome: reproduced
+        reason: The assumption is stated and reasonable. (Point 10) Resolved for the adopted reading,
+          with ten fits at all four K. The grid still has only four values, as disclosed.
+        response: No change.
+      - claim: s3-gaussian-kernel-isolates-shakes
+        agrees: true
+        outcome: partially_reproduced
+        reason: The assumption is stated and reasonable. s3 still has no measure from the paper, and its
+          two measures disagree in direction.
+        response: No change. The result says that the measures disagree, and the question to the authors
+          on the measure stands.
+      - claim: s2c-parallel-cpd-equivalent
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig1f-cluster-purity
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig1c-categories-split
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig1d-category-shares
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: s12c-random-selection-purity
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig2a-rapid-rotation-clusters
+        agrees: true
+        outcome: reproduced
+        reason: The assumption is stated and reasonable. (Section 2, item 5) "Figs 2 and 3A leave out
+          the sparse clusters, without saying so" is stronger than the outputs allow. The outcomes treat
+          this as an assumption, and finding 14 asks the authors about it.
+        response: Outcome unchanged. The summary now says that this is an assumption and a question for
+          the authors.
+      - claim: fig2b-constant-rotation-angle
+        agrees: true
+        outcome: reproduced
+        reason: Leaves out the sparse clusters, the choice flagged as assumed in fig2a, but lacks the
+          flag. No values with them included are printed.
+        response: Outcome unchanged. The values with the sparse clusters counted are now printed (r =
+          0.160, p = 0.53, mean 43.5 degrees). They give the same outcome, so it does not rest on the
+          assumption and the flag is not set.
+      - claim: fig2b-duration-falls-with-speed
+        agrees: true
+        outcome: reproduced
+        reason: Leaves out the sparse clusters, the choice flagged as assumed in fig2a, but lacks the
+          flag. No values with them included are printed.
+        response: Outcome unchanged. The values with the sparse clusters counted are now printed. With
+          median durations r is -0.821, within tolerance, so the outcome does not rest on the assumption
+          and the flag is not set; with mean durations it is -0.664, outside, which the notes say.
+      - claim: fig2c-pitch-separates-categories
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig3a-fastest-clusters
+        agrees: true
+        outcome: reproduced
+        reason: The assumption is stated and reasonable. (Section 2, item 5) "Figs 2 and 3A leave out
+          the sparse clusters, without saying so" is stronger than the outputs allow. The outcomes treat
+          this as an assumption, and finding 14 asks the authors about it.
+        response: Outcome unchanged. The summary now says that this is an assumption and a question for
+          the authors.
+      - claim: fig3a-idle-clusters-immobile
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig3c-rapid-locomotion-step-rhythm
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig3d-sniffing-locomotion-10hz
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig3e-sniffing-locomotion-pitch
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig3f-roll-bimodal-in-rapid-locomotion
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: locomotion-roll-follows-turning
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig4b-high-sniffing-clusters
+        agrees: true
+        outcome: partially_reproduced
+        reason: The assumption is stated and reasonable. The claims file copies the printed °/s correctly,
+          but its readings omit that WaveletComp standardises the signal. With rad/s, fig4b would be fully
+          reproduced. (Section 2, item 4) "The score of Fig 4B was therefore computed with radians and
+          the unit is misprinted" is stronger than the outputs allow. The match within 0.004 is strong
+          evidence, but this is an inference; "most likely a misprint" is the right wording.
+        response: Outcome unchanged. The result now says that the unit is most likely a misprint, which
+          only the authors can confirm. The question to a reader of round 1 already asks about the unit
+          and the standardised signal.
+      - claim: fig4c-sniffing-pitch-bimodal
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: sniffing-peak-frequencies
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig5a-roll-yaw-coupling
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig5a-body-licking-tilt
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig5b-grooming-components
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig5c-body-licking-4hz
+        agrees: true
+        outcome: not_reproduced
+        reason: The changed outcome is right, the main anG,x peak is at 7.85 Hz. The claims file takes
+          the anG,x axis from a figure whose panels appear exchanged. The quoted text names no axis. With
+          ω,x instead of anG,x, the peaks at 3.92 and 7.58 Hz would meet fig5c.
+        response: No change. The question to a reader of round 1 already asks this.
+      - claim: fig6a-hmm-16-states
+        agrees: true
+        outcome: reproduced
+        reason: I now accept this. The criterion makes Viterbi training the main reading, and the claim's
+          own seed gives 17, within tolerance. The support is weak, and the notebook says so. Only 2 of
+          5 Viterbi seeds and 2 of 5 Baum-Welch seeds are within tolerance. (Section 2, item 7) The text
+          does not say that 277 to 280 of 300 Baum-Welch fits stopped at the 100-iteration cap. The paper
+          also used 100 iterations, so this is a caveat, not an error. Only the authors can say which
+          training was used. The record of my round-1 reasons leaves out my synthetic result and the BIC
+          gap of about 28,000. The omission does not misrepresent me.
+        response: Outcome unchanged. The result and the notes now give the number of fits that stopped
+          at the cap. The question on the training stands, for a reader and for the authors. The two points
+          are added to the round 1 reason.
+      - claim: fig6b-transitions-within-categories
+        agrees: true
+        outcome: reproduced
+        reason: I now accept this. Summed emission fits the Fig 6 legend ("dominant main behavioral category"),
+          and all five Baum-Welch models meet both parts. Only 2 of 5 Viterbi seeds do. With the most
+          likely cluster as category, the outcome would be partial. Both facts are stated. (Section 2,
+          item 6) For seed +4000 the rearing-locomotion value is nan, as that model has no locomotion
+          state. The second part is undefined there, not failed.
+        response: Outcome unchanged. The code now prints such a case as undefined, and the text says so.
+          The same check showed one more case, which the notebook had counted as holding. With the most
+          likely cluster as category, the Viterbi model of seed +3000 has no orienting state, so the second
+          part is undefined there and holds in nine of the ten models, not ten.
+      - claim: fig6c-characteristic-sequences
+        agrees: true
+        outcome: partially_reproduced
+        reason: Only the authors can say which training was used. With 16 states fixed, one Baum-Welch
+          model of five meets fig6b, fig6c, s8 and s11 together. The partial outcome may therefore reflect
+          the training, not the paper.
+        response: Outcome unchanged. The notes now say so.
+      - claim: s8-hmm-groups-left-right
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: s11-hmm-splits-mixed-clusters
+        agrees: true
+        outcome: not_reproduced
+        reason: Only the authors can say which training was used. With 16 states fixed, one Baum-Welch
+          model of five meets fig6b, fig6c, s8 and s11 together. The negative outcome may therefore reflect
+          the training, not the paper.
+        response: Outcome unchanged. The notes now say so.
+      - claim: s12b-kpms-fewer-syllables
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: s12a-kpms-instance-durations
+        agrees: true
+        outcome: partially_reproduced
+        reason: (Point 7) Resolved. It was already shown.
+        response: No change.
+      - claim: s12f-syllable-purity-robust
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: s13-agreement-by-category
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: dissect-kpms-rand-index
+        agrees: true
+        outcome: reproduced
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: kpms-misses-fine-motifs
+        agrees: true
+        outcome: partially_reproduced
+        reason: The changed outcome is right, overlap is 0.50, and the main syllable is shared in three
+          rats. The assumption is stated and reasonable.
+        response: No change.
+      - claim: dissect-faster-than-kpms
+        agrees: true
+        outcome: blocked
+        reason: (Section 2, item 1) "These steps take about 5 minutes here" is not supported. Cell 16
+          prints 4.0 min (26 + 82 + 125 + 5 s).
+        response: Still blocked. The notebook's text now points at the printed total, and the notes give
+          it from the final run (3.1 minutes).
+      - claim: mouse-gmm-33-clusters
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig7b-new-regions-under-ldopa
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig7c-susm-similar-before-ldopa
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig7c-susm-falls-after-ldopa
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: pd-ipsiversive-rotations
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: lid-contraversive-rotations
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig7d-rotations-track-susm
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig7e-pre-treatment-susm-predicts-rotations
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig8a-overused-clusters
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: fig8e-upward-movement-roll-bias
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: s12g-category-purity
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
+        response: No change.
+      - claim: s12-category-granularity
+        agrees: true
+        outcome: blocked
+        reason: Agrees with all 56 stated outcomes; no separate remark on this claim.
         response: No change.

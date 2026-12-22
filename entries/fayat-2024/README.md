@@ -7,7 +7,7 @@ recordings, the videos and the observer's labels are not in it.
 
 | Claim | Outcome |
 |---|---|
-| The deposited segments and clusters are those of the paper | Reproduced |
+| The deposited segments and clusters are those of the paper | Reproduced, on an assumption |
 | Change-point detection gives about 44 322 segments, median 377 ms | Reproduced, on an assumption |
 | Parallel detection equals the detection on 30 minutes | Reproduced |
 | A Gaussian kernel isolates wet dog shakes better than a linear one | Partially reproduced, on an assumption |
