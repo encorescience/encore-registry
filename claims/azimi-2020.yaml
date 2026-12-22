@@ -27,11 +27,15 @@
 #     imaging in 5 mice awake and again anesthetized, MUA in 3 mice (108 units, 41 above 1 Hz).
 #
 # Terms used in the criteria, from Data analysis, the MUA Methods and the Figure 5 legend.
+#   Imaging preprocessing: each pixel divided by its mean over the first 200 ms, the mean blank (S)
+#     subtracted and divided by, "in some cases" ICA to remove artifacts, then a spatial Gaussian (20
+#     pixels) and a high-pass Butterworth filter (order 4, 33 pixels).
 #   Imaging traces: df/f, averaged over trials and over pixels of the region of interest, divided by
 #     the first peak of the control (V) response (100% contrast in the contrast series).
 #   MUA traces: spike counts in 200 ms bins averaged over trials. Spontaneous traces are divided by the
 #     mean count in the first 1 s. Evoked traces have that mean subtracted and are divided by the
-#     response to the first stimulus in V.
+#     response to the first stimulus in V. The evoked component is formed (Vph minus Sph) before that
+#     mean is subtracted (MUA Methods).
 #   Evoked component: Vph minus Sph. Amplitude: mean in w1, 400 ms around the response peak. Baseline:
 #     mean in w2, 200 ms before each stimulus onset (1 s for MUA). Magnitude: absolute difference of
 #     amplitude and baseline.
@@ -54,6 +58,11 @@
 #   Several printed p-values do not follow from the printed mean, SEM and n under a one-sample t test
 #     (for example -0.10 +/- 0.02, n = 8, p = 0.039, and -0.18 +/- 0.03, n = 6, p > 0.05), so the SEM
 #     may not be over animals. The paper does not say what else it is over.
+#   Equation 6 is printed with its parenthesis misplaced, as c^n / (c^n + c50)^n. The standard form is
+#     used, because the Methods define c50 as the contrast of the half-maximal response.
+#   Peaks for the contrast tuning: Methods, "peak maxima of each contrast response (mean over
+#     experiments)"; Figure 8 legend, "peak values of traces shown in ai-aiii". Readings are (a) the peak
+#     of each animal's trace, averaged, (b) the peak of the mean trace.
 # Tolerances are the paper's SEM where it prints one, otherwise 10%. Other tolerances are explained in
 # the criterion.
 schema_version: 2
@@ -141,7 +150,7 @@ claims:
     significant, and its bounds are not printed. The readings are (a) the bounds as drawn, about 0.7 to
     6.9 s after photostimulation onset, (b) the significant period found in fig3a-suppression-onset-ca.
     Reproduced when, under either, the mean is within tolerance, p < 0.05, and it is more negative than
-    the mean over the whole period.
+    the mean over the whole period by a one-sided paired t test at p < 0.05 (Figure 3Aii).
 - id: fig3b-suppression-onset-mua
   statement: Spontaneous multi-unit firing in V1 is significantly suppressed after 750 ms of DRN
     photostimulation.
@@ -195,8 +204,9 @@ claims:
     tolerance: 0.08
   criterion: As fig3b-spontaneous-mua-early, with the mean over the whole 16 s of photostimulation
     (Figure 3 legend) and the same two readings of the unit. Reproduced when, under either, the mean is
-    within tolerance with p < 0.05. Whether the mean trace stays below the S trace to the end of
-    photostimulation is reported, for the statement's second part.
+    within tolerance with p < 0.05. For the statement's second part, two things are reported, whether the
+    mean trace stays below the S trace to the end of photostimulation, and the paired t test of this window
+    against the early one, which Figure 3Bii marks n.s.
 - id: fig4-spontaneous-divisive
   statement: Suppression of spontaneous firing by DRN photostimulation is divisive. In a linear model
     of firing after against before photostimulation onset, photostimulation lowers the slope (0.93 for
@@ -354,6 +364,7 @@ claims:
     tolerance: 0.04
   criterion: As fig5ci-amplitude-reduction-ca, on MUA traces in 200 ms bins with the mean of the first 1 s
     subtracted and divided by the response to the first stimulus in V (MUA Methods), and w1 of 400 ms. The
+    evoked component is Vph minus Sph taken before that subtraction (MUA Methods). The
     unit is open, with the readings (a) one mean per animal, (b) units pooled. Reproduced when, under a
     reading, both means are within tolerance with p < 0.05; partially reproduced when both are negative
     with p < 0.05 and one or both are outside tolerance.
@@ -444,8 +455,10 @@ claims:
     (legend), drawn over the responses to stimuli 1 and 2, at about -2.6 to -1.8 s and 0.4 to 1.2 s from
     photostimulation onset. The boxes as drawn span about 0.8 s, so the readings are (a) 400 ms around each
     peak, (b) the boxes as drawn. Rates are divided by the largest pre value over all units, and Equation 7
-    is fitted once with Vph and once with the evoked component. Reproduced when, under either, the slopes
-    are within tolerance and both b4 are below 0 with p < 0.05 while b2 does not differ from 0; partially
+    is fitted once with Vph and once with the evoked component. The level of the evoked component is open,
+    since panel a draws it at the spontaneous level of the other traces and not near 0. The readings are (i)
+    Vph minus Sph, (ii) Vph minus the change of Sph from its mean over the first 1 s, which keeps that level.
+    Reproduced when, under a combination of these readings, the slopes are within tolerance and both b4 are below 0 with p < 0.05 while b2 does not differ from 0; partially
     reproduced when the tests hold and a slope is outside tolerance.
   depends_on:
   - fig4-spontaneous-divisive
@@ -458,13 +471,14 @@ claims:
   criterion: A claim of absence. The paper reports no test for these 4 mice, but says the paradigms and
     analysis of Figure 5A and 5B were used, so its test is the paired t test with permutation correction.
     Compare the magnitude of Vph, and of the evoked component, with V at stimuli 2 to 7, and the baseline
-    of Sph with S. Reproduced when no comparison has p < 0.05, not reproduced when any does. With
+    of Sph with S, one-sided for suppression, the direction tested in Figure 5 (the other direction is
+    shown). Reproduced when no comparison has p < 0.05, not reproduced when any does. With
     4 animals a sign-flip p-value cannot fall below 1/16 and so could never find an effect; the t test's own
     uncorrected p-values decide, an assumption. The test is weak, so the sizes of the differences are given
     beside those of the 8 ChR2 mice.
 - id: fig6b-mdl-magnitude-restored
-  statement: With 5-HT2A receptors blocked by MDL, the magnitude of the evoked component no longer differs from
-    control, except just after the drug's onset (stimulus 2).
+  statement: With 5-HT2A receptors blocked by MDL, the magnitudes of the evoked component and of the evoked
+    response do not differ significantly from control, except just after the drug's onset (stimulus 2).
   source: Results, Distinct and independent contribution of 5-HT2A and 5-HT1A receptors, paragraph 1; Figure 6Bi
   quote: the trace of the evoked component ( Figure 6aii , gray) is nearly identical to control conditions (
     Figure 6aii , black) with no significant difference between magnitude values ( Figure 6bi ) except for a
@@ -518,7 +532,8 @@ claims:
   criterion: A claim of absence, judged on the paper's test for this panel, the paired t test with permutation
     correction (Figure 6 legend) over 4 animals, of the Sph baseline (w2) against control at stimuli 2 to 7.
     Reproduced when no stimulus has Sph below control at p < 0.05 (one-sided), not reproduced when any does.
-    The control is S, the matching condition without light. With 4 animals a sign-flip p-value cannot fall
+    The control is open (V or S baselines, as in fig5bii-baseline-follows-spontaneous), so the absence must
+    hold against both. With 4 animals a sign-flip p-value cannot fall
     below 1/16 and so could never find an effect; the t test's own uncorrected p-values decide, an
     assumption.
 - id: fig6d-way-magnitude-still-suppressed
@@ -564,7 +579,8 @@ claims:
     tolerance: 0.03
   criterion: Per animal, the magnitude difference averaged over stimuli 2 to 7 (Figure 7 legend), as in
     fig5cii-magnitude-reduction-ca. One-sided two-sample t test of the 6 MDL animals against the 8 without
-    drug. Reproduced when both means are within tolerance and suppression is weaker with MDL at p < 0.05;
+    drug, for Vph (the bars Figure 7A compares) and for the evoked component (the text names both bars).
+    Reproduced when both means are within tolerance and suppression is weaker with MDL at p < 0.05 for both;
     partially reproduced when only the comparison holds. The one-sample test against 0 is reported and does
     not decide the outcome, because the paper's p > 0.05 does not follow from its own mean, SEM and n.
 - id: fig7a-way-leaves-magnitude-suppression
@@ -615,9 +631,9 @@ claims:
     tolerance: 0.02
   criterion: Mean Sph over the early window (Figure 7 legend), with the two readings of its bounds given in
     fig3a-spontaneous-ca-early-window. Absence is judged on a one-sided one-sample t test for a value below
-    0. Not reproduced when p < 0.05. Otherwise reproduced when the mean is also higher than in the 8 animals
-    without drug by a two-sample t test at p < 0.05, and partially reproduced when it is not. Whether the
-    mean is within tolerance is reported.
+    0. Not reproduced when p < 0.05. Otherwise reproduced when the mean is within tolerance and higher than
+    in the 8 animals without drug by a one-sided two-sample t test at p < 0.05, and partially reproduced
+    when either of these fails.
 - id: fig7b-mdl-leaves-spontaneous-suppression
   statement: Blocking 5-HT2A receptors does not remove the suppression of spontaneous activity (-0.40), which
     does not differ from that without the drug.
@@ -637,7 +653,8 @@ claims:
   criterion: Mean Sph over the early window as in fig7b-way-abolishes-spontaneous-suppression. The comparison
     with no drug is a two-sample t test (Figure 7 legend; marked n.s. in Figure 7B). Not reproduced when
     suppression with MDL is weaker at p < 0.05 or does not differ from 0. Otherwise reproduced when the mean
-    is within tolerance, and partially reproduced when it is not.
+    is within tolerance, and partially reproduced when it is not. The test for stronger suppression with MDL
+    is reported.
 - id: fig8-contrast-tuning-shifted-down
   statement: DRN photostimulation suppresses responses at every contrast and shifts the fitted contrast
     tuning curve down. The curve of the evoked component lies between those of control and evoked response.
@@ -657,7 +674,7 @@ claims:
     tolerance: 0.092
   criterion: Peak of each contrast's response, normalized to the control peak at 100%, averaged over the 18
     animals and fitted with Equation 6, R = Rmax c^n / (c^n + c50^n) + R0 (Methods, Contrast tuning
-    function). Reproduced when the fitted Vph curve is below the control curve at all five contrasts, the
+    function; the printed form and the two readings of the peak are in the header). Reproduced when the fitted Vph curve is below the control curve at all five contrasts, the
     curve of the evoked component lies between them at 25, 50 and 100%, and the three R2 are within
     tolerance; partially reproduced when the order of the curves holds and an R2 does not. What R2 is taken
     over is open. The readings are (a) the five mean peaks, (b) the peaks of single animals. Starting
@@ -818,8 +835,9 @@ claims:
   criterion: Suppression is Vph minus V at each contrast, with the three readings of the measure given in
     fig8bi-low-contrast-suppression. Paired t test over the same 5 mice, awake against anesthetized. The name
     "two-paired" is open, and is read as (a) two-sided paired, (b) one-sided paired, the Methods' default.
-    Reproduced when, under a reading, suppression is weaker awake with p < 0.05 at 100, 50 and 25% and
-    p > 0.05 at 12 and 6%; partially reproduced when it is weaker with p < 0.05 at one or two of the higher
+    Reproduced when, under a reading, Vph minus V is below 0 in awake mice at 100, 50 and 25% (one-sided
+    one-sample t test, p < 0.05, as Figure 9Bi marks), suppression is weaker awake
+    with p < 0.05 at 100, 50 and 25% and p > 0.05 at 12 and 6%; partially reproduced when it is weaker with p < 0.05 at one or two of the higher
     contrasts.
 - id: fig9bi-awake-component-equals-response
   statement: In awake mice, suppression of the evoked response and of the evoked component do not differ at any
@@ -870,8 +888,8 @@ claims:
     anesthesia (-0.17), with no significant difference between the states over the whole photostimulation
     window.
   source: Results, Intensity of visual input is scaled by 5-HT-induced normalization of cortical activity,
-    paragraph 3; Results, The weight of spontaneous activity in response normalization, paragraph 5; Figure
-    9Bii
+    paragraph 3; Results, The weight of spontaneous activity in response normalization
+    differs between awake and anesthetized states, paragraph 5; Figure 9Bii
   quote: in the awake state, suppression of spontaneous activity (−0.11±0.3, n=5 animals, p=0.022, one-sample t
     test; Figure 9bii , left blue bar), even though similarly significant as in the anesthetized state
     (−0.17±0.04, n=5 animals, p=0.005, one-sample t test
@@ -1009,7 +1027,7 @@ claims:
   statement: Response magnitude under photostimulation, relative to control, is higher awake (0.78) than under
     anesthesia (0.52), so suppression is weaker awake.
   source: Results, The weight of spontaneous activity in response normalization differs between awake and
-    anesthetized states, paragraph 6
+    anesthetized states, paragraph 6, which cites Figures 8Bi and 9Bi
   quote: suppression of the magnitude is constant during photostimulation ( Figure 5biii ) and always lower in the
     awake (0.78±0.1, n=5) as compared to the anesthetized state (0.52±0.2, n=18, p<0.001, two-sample t test
   statistics:
@@ -1069,6 +1087,11 @@ claims:
     p: 0.01
     p_relation: "<"
     n: 5 animals
+  - about: anesthetized against 0 (Figure 9, figure supplement 2 legend)
+    test: one-sample t test
+    p: 0.001
+    p_relation: "<"
+    n: 18 animals
   - about: awake against anesthetized
     test: two-sample t test
     p: 0.001
@@ -1086,3 +1109,30 @@ claims:
     trace. One-sided one-sample t test in each state and one-sided two-sample t test between them. Reproduced
     when, under a reading, both means are within tolerance and all three tests have p < 0.05; partially
     reproduced when both are below 0 with p < 0.05 but another part fails.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. Added the imaging preprocessing (Methods, Data analysis), which the file did not describe.
+  - Header, fig5ci-amplitude-reduction-mua. Added that the MUA evoked component is formed before the baseline is subtracted (MUA Methods, last sentence).
+  - Header, fig8-contrast-tuning-shifted-down. Equation 6 is misprinted in the paper as c^n / (c^n + c50)^n; the file gave the standard form without saying so. The reason for the standard form is now stated.
+  - Header, fig8-contrast-tuning-shifted-down and the claims that use its fits. The peak was fixed as the mean of single-animal peaks. The Methods and the Figure 8 legend also allow the peak of the mean trace, now a named reading.
+  - fig3a-spontaneous-ca-early-window. The comparison of the two windows had no test in the criterion; it now uses the paired t test marked in Figure 3Aii.
+  - fig3b-spontaneous-mua-sustained. Added the comparison of the two windows, marked n.s. in Figure 3Bii, as a reported result.
+  - fig5s2-evoked-divisive. The level of the evoked component was not raised as open. Panel a draws it at the spontaneous level, which a plain Vph minus Sph would not give, and the level can change the fit; two readings are named.
+  - fig5s3-sham-no-effect. The direction of the test was missing; it is one-sided for suppression, as in the Figure 5 analysis the legend refers to.
+  - fig6b-mdl-magnitude-restored. The statement named only the evoked component while the criterion also tested Vph. Figure 6Bi shows both without marks after stimulus 2, and marks stimulus 2 for Vph only, so the statement now names both.
+  - fig6d-way-spontaneous-suppression-abolished. The control was fixed as S, which the paper does not say and the sister claims treat as open; the absence must now hold against V and S.
+  - fig7a-mdl-reduces-magnitude-suppression. The criterion did not say which measure is compared between groups; it is now both, as the text names both bars.
+  - fig7b-way-abolishes-spontaneous-suppression. The expected mean did not count towards the outcome; it now does, as in fig7b-mdl-leaves-spontaneous-suppression. The two-sample test is stated as one-sided (Statistical analysis).
+  - fig7b-mdl-leaves-spontaneous-suppression. Only weaker suppression was tested; the opposite direction is now reported too.
+  - fig9-awake-suppression-weaker. The first part of the statement, suppression in awake mice, was not tested; added with the one-sample tests of Figure 9Bi.
+  - awake-spontaneous-at-peak-smaller. Added the one-sample test of the anesthetized state (p < 0.001), given in the legend of Figure 9, figure supplement 2.
+  - fig9bii-spontaneous-suppressed-both-states, awake-remaining-magnitude-higher. Completed the sources (section title; the figures the text cites).
+  - Open. The permutation correction is not described. The absence claims fig5biii-magnitude-equals-component and fig6b-mdl-magnitude-restored rest on the largest-t reading, which is lenient towards absence.
+  - Open. For the claims of absence with 4 animals (fig5s3-sham-no-effect, fig6d-way-spontaneous-suppression-abolished) uncorrected p-values decide over many comparisons, so one can fall below 0.05 by chance. No reading of the paper's correction can work with 4 animals.
+  - Open. The legend of Figure 9, figure supplement 2 gives p < 0.001 for Sph at the peak under anesthesia to a one-sample test, the Results to a two-sample test. Both are recorded.
+  - Open. In Figure 9, figure supplement 2Bi the gray bars seem to follow the sum of the two weights and not g x Eph alone (near 0 at 6%), which fits the reading in fig9s2-low-contrast-weights-anesthetized but is not stated in the paper.
+  - Open. Rules that are this file's and not the paper's, each named as such in its criterion, are the factor of a half in fig5s1-mua-baseline-explained and the SEM rule in fig9c-awake-normalization-by-gain. The shares needed for a partial outcome are also this file's.
