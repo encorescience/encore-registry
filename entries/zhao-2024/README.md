@@ -47,9 +47,11 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 Checks made on the files: digests against Dryad's list; the same quantity in different files (Fig1B and 1C, Fig2A2B
-and 3F, Fig3A and 3B to 3F, Fig4B to 4H, Fig5A5B and 5C, Fig6B to 6E, Fig7CE and 7FG); duplicate sessions; and the time
-step of the HMM, which the epoch edges show to be 5 s. The row order of the animals is supported for the coupling
-file and only in part for the Granger file. The problems found, with the reasons for each outcome, are in
+and 3F, Fig3A and 3B to 3F, Fig4B to 4H, Fig5A5B and 5C, Fig6B to 6F, Fig7CE and 7FG), which agree except in three
+places listed as findings (Fig4F against 4G, Fig3E against 3A, Fig6F against 6D); sessions that appear twice, of which
+the ten files with values per session have none; and the time step of the HMM, which the epoch edges show to be 5 s.
+The row order of the animals is supported for the coupling file and only in part for the Granger file. The problems
+found, with the reasons for each outcome, are in
 [`attempts/zhao-2024-01.yaml`](../../attempts/zhao-2024-01.yaml).
 
 - `reproduce_zhao_2024.ipynb`: the analysis. It takes under a minute.
