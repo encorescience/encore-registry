@@ -5,14 +5,14 @@ Tests the findings of [Valerio et al. (2024)](https://doi.org/10.1126/sciadv.adi
 Figures 1 to 6, one per unit except in Figure 2A (one population average per standard tone), and no recordings. A match shows that the deposited values support the paper's
 statistics; it does not test how the values were computed from the recordings.
 
-Of 46 claims, 19 are reproduced, 6 partially reproduced, 3 not reproduced and 18 blocked.
+Of 46 claims, 19 are reproduced, 5 partially reproduced, 4 not reproduced and 18 blocked.
 
 | Claims | Outcome |
 |---|---|
 | CSI across ages in ICC, MGV and A1, and between areas (Figure 1, six claims) | Reproduced |
 | Adaptation to the standard in the first trials (Figure 2A) | Reproduced, on an assumption |
 | Deviant response grows with the number of standards (Figure 2C) | Partially reproduced, on an assumption |
-| Standard response is flat within a sequence (Figure 2D) | Partially reproduced, on an assumption; a change to not reproduced is proposed for a third verification round |
+| Standard response is flat within a sequence (Figure 2D) | Not reproduced, on an assumption (flat after the first standard, 5 to 10% below it in 4 of 12 groups) |
 | Spontaneous activity and bandwidth across ages (Figure 3A, 3C) | Reproduced |
 | CSI unrelated to spontaneous activity, to bandwidth, and to best frequency (Figures 3B, 3D, S3) | Not reproduced (three claims; best frequency on an assumption) |
 | Coefficients of Table S1, control groups | Partially reproduced (23 of the 24 that can be computed, of 36) |
