@@ -6,7 +6,7 @@
 # TEXT READ. The full text under paper/ (main text, Methods, all 15 figures). Its header calls it the
 # version of record, but every page is stamped "AUTHOR SUBMITTED MANUSCRIPT - JNE-103206.R2", so it is
 # the revised manuscript and page numbers below are its own. The paper cites no supplement and links no
-# code ("customized algorithms written in MATLAB", Results, paragraph 1). Figures 1 to 15 were
+# code ("customized algorithms written in MATLAB", Results, paragraph 2). Figures 1 to 15 were
 # read from the PDF where the text loses their content.
 #
 # DATA THE PAPER USED (sections 2.1 to 2.3). One adult male rhesus macaque. A 64-channel subdural ECoG
@@ -41,7 +41,7 @@
 # D7 Performance (equations 11 and 12), on the testing data. r is the Pearson correlation of measured and
 #    estimated trajectory (the square root missing from the printed denominator is taken as a misprint);
 #    NRMS is the root mean squared error over the range of the measured trajectory.
-# D8 Tests (Results, paragraph 1). "The Wilcoxon rank-sum test and Friedman test followed by
+# D8 Tests (Results, paragraph 2). "The Wilcoxon rank-sum test and Friedman test followed by
 #    Tukey-Kramer post-hoc test", significance at p < 0.05.
 #
 # DETAILS THE PAPER LEAVES OPEN, cited in the criteria as O1 to O8. No code settles them. For each the
@@ -90,11 +90,16 @@
 # INCONSISTENCIES IN THE PAPER. Left hand, LDA+PLS, state-based: r in Z is 0.75 ± 0.07 (3.5.2, on Figure 14)
 # and 0.77 ± 0.09 (on Figure 15), and the spread in Y 0.10 and 0.09, for what is described as the same
 # analysis. The spread of the right hand's average r is 0.13 (4.1) and 0.14 (4.2), of its NRMS 0.04 and 0.03.
+# LDA+PLS against PLS and PCA is given p < 0.001 overall in 4.2, but p < 0.01 for the left hand's r in 3.5.2
+# and p < 0.01 in the Abstract. The state-based method against both others in bilateral movement is given
+# p < 0.01 in 4.1, but p < 0.05 for NRMS in 3.5.2. The bounds of 3.5.2 are the ones recorded. Section 3.1
+# calls the ipsilateral and contralateral information maps different in theta-alpha and gamma1; 4.4 says
+# the informative sites differ between states of movement in delta, theta-alpha, beta and gamma1.
 schema_version: 2
 paper: doi:10.1088/1741-2552/ab848b
 claims:
 - id: fig4-informative-sites-low-bands
-  statement: Mutual information between ECoG band power and hand trajectory is highest above the
+  statement: Mutual information between ECoG band power and hand trajectory is higher than elsewhere above the
     principal sulcus for the delta band, between the central and arcuate sulci for the theta-alpha and
     gamma1 bands, and in both regions for the beta band, for ipsilateral and contralateral movements.
   source: Results, 3.1 Spatial mutual information analysis, paragraph 1; Figure 4
@@ -126,15 +131,17 @@ claims:
 - id: fig4-ipsi-contra-maps-differ
   statement: The spatial distributions of mutual information in the theta-alpha and gamma1 bands differ
     between ipsilateral and contralateral movements.
-  source: Results, 3.1 Spatial mutual information analysis, paragraph 1; Figure 4
+  source: Results, 3.1 Spatial mutual information analysis, paragraph 1; Figure 4; Discussion, 4.4
   quote: the spatial distributions obtained in θ−α and γ1bands for ipsilateral and contralateral
     movements are different
   criterion: Mutual information maps as in fig4-informative-sites-low-bands (D1, O2, O8). No test or
-    measure is given. "Different" is read against the delta and beta bands, whose maps the paper does not
-    call different, as (a) in shape, the Pearson correlation over channels of the ipsilateral and
-    contralateral maps is lower, or (b) in level, the mean absolute difference over channels divided by
-    the band's mean is larger. Under a reading the claim holds when both theta-alpha and gamma1 differ
-    more than both delta and beta. Reproduced when it holds; partially reproduced when only one of
+    measure is given, so one is fixed here. "Different" is read against other bands, which are (i) delta and
+    beta, as 3.1 names only theta-alpha and gamma1, or (ii) gamma2, gamma3 and hfECoG, as 4.4 says the
+    informative sites differ between states of movement in all four lower bands while in these three the
+    information is spread over all electrodes. The measure is (a) in shape, the Pearson correlation over channels of the ipsilateral and
+    contralateral maps is lower, or (b) in level, a larger mean absolute difference over channels divided by
+    the band's mean. Under a reading the claim holds when both theta-alpha and gamma1 differ
+    more than every band they are read against. Both measures are reported for all seven bands. Reproduced when it holds; partially reproduced when only one of
     theta-alpha and gamma1 does. Needs no electrode positions.
 - id: fig5-lda-patterns-differ
   statement: The spatial patterns of LDA weights for right hand movement, left hand movement and idle
@@ -169,7 +176,9 @@ claims:
   criterion: Bilateral sessions. Low-level features u (D1) and LDA outputs v (D3), each reduced by
     principal component analysis to its first two components (Figure 6 legend). Labels are open (O1), as is
     the interval's place (O2). The session shown, and whether its training or testing samples are drawn,
-    are not given; readings are (a) training and (b) testing samples, in all 6 sessions. The paper judges by
+    are not given; readings are (a) training and (b) testing samples, in all 6 sessions. Whether u is
+    normalised here is open too, as the points of Figure 6(a) centre near 3.4 and 3.1, not zero; readings
+    are (i) z-scored as in D1 and (ii) log power before the z-score. The paper judges by
     eye, so a measure is fixed here, the trace of the between-class scatter times the inverse
     within-class scatter of the three states in the plane. Reproduced when it is larger for v than for u
     in at least 5 of the 6 sessions; partially reproduced when in 3 or 4. The training reading favours v,
@@ -185,8 +194,11 @@ claims:
     averaged over the 64 channels; for each session the mean over movement samples minus the mean over
     idle samples. Labels (O1) and the interval's place (O2) are open. The idle baseline is not given;
     readings are (a) all idle samples and (b) idle samples more than 6 s after a movement's end, as
-    Figure 7 shows power changes just after movements. No test is given, so the session values are
-    compared with zero by a Wilcoxon signed-rank test at p < 0.05 (a standard choice). Reproduced when
+    Figure 7 shows power changes just after movements. No test is given for
+    this finding, so the sessions' movement means are compared with their idle means by the paper's
+    two-sample test, the Wilcoxon rank-sum test at p < 0.05 (D8); a signed-rank test on the differences,
+    which the paper does not name, is shown as a variant only. "Strong" is judged in fig7-weak-ers-delta,
+    where the sizes are compared. Reproduced when
     the difference is negative and significant for both bands in both paradigms; partially reproduced
     when for two or three of the four.
 - id: fig7-weak-ers-delta
@@ -208,8 +220,9 @@ claims:
     as the baseline. The window is not given; in Figure 7 the rise starts at the movement's end and lasts
     some seconds, so the readings are (a) 0 to 3 s and (b) 0 to 6 s. The quoted rise in one contralateral
     session at 14.05-14.15 min, without movement, is not tested. Reproduced when the change is positive and
-    significant (signed-rank over sessions, p < 0.05) for all four bands in both paradigms; partially
-    reproduced when for at least four of the eight.
+    significant (rank-sum test as in fig7-erd-theta-alpha-beta, p < 0.05) for all four bands in both paradigms; partially
+    reproduced when for at least four of the eight. "Strong" has no measure in the paper; the notes give each
+    change beside the "weak" one of the delta band.
 - id: fig8-contra-better-high-bands
   statement: Decoding from the gamma and hfECoG bands alone is significantly better for contralateral than
     for ipsilateral hand movement.
@@ -229,7 +242,8 @@ claims:
     is not said; readings are (i) a test per band and (ii) one test on the bands pooled, with units as
     in O6. Under (i) the finding needs p < 0.05 with contralateral higher in every band named, and under
     (ii) in the pooled test. Reproduced when it is found; partially reproduced when under (i) it is found
-    in some of the bands only. The notes say whether p < 0.001 is reached.
+    in some of the bands only. The paper prints p < 0.001 once, at the end of the sentence on high and low
+    bands, and it is read as covering both. The notes say whether it is reached.
 - id: fig8-ipsi-better-low-bands
   statement: Decoding from the theta-alpha and beta bands alone is significantly better for ipsilateral
     than for contralateral hand movement.
@@ -278,7 +292,8 @@ claims:
     hfECoG as the contralateral median band).
 - id: fig9a-ipsi-example
   statement: In an example ipsilateral session the state-based method improves r over PLSR by 0.19, 0.19
-    and 0.20 in X, Y and Z, and lowers NRMS by 0.02, 0.03 and 0.03.
+    and 0.20 in X, Y and Z (to 0.71, 0.72 and 0.75), and lowers NRMS by 0.02, 0.03 and 0.03 (to 0.10, 0.12
+    and 0.12).
   source: Results, 3.5.1 Ipsilateral and contralateral movements, paragraph 1; Figure 9(a)
   quote: the correlation coefficients enhanced by 0.19, 0.19, and 0.20 in X ... and the NRMS decoding errors
     by 0.02, 0.03, and 0.03
@@ -289,16 +304,30 @@ claims:
   - {quantity: "NRMS reduction from PLSR, X", value: 0.02, tolerance: 0.01}
   - {quantity: "NRMS reduction from PLSR, Y", value: 0.03, tolerance: 0.01}
   - {quantity: "NRMS reduction from PLSR, Z", value: 0.03, tolerance: 0.01}
-  criterion: The session is not named. It is to be identified by its measured trajectory alone, never by
+  - {quantity: "state-based r, X", value: 0.71, tolerance: 0.071}
+  - {quantity: "state-based r, Y", value: 0.72, tolerance: 0.072}
+  - {quantity: "state-based r, Z", value: 0.75, tolerance: 0.075}
+  - {quantity: "PLSR r, X", value: 0.52, tolerance: 0.052}
+  - {quantity: "PLSR r, Y", value: 0.53, tolerance: 0.053}
+  - {quantity: "PLSR r, Z", value: 0.55, tolerance: 0.055}
+  - {quantity: "state-based NRMS, X", value: 0.10, tolerance: 0.01}
+  - {quantity: "state-based NRMS, Y", value: 0.12, tolerance: 0.012}
+  - {quantity: "state-based NRMS, Z", value: 0.12, tolerance: 0.012}
+  - {quantity: "PLSR NRMS, X", value: 0.12, tolerance: 0.012}
+  - {quantity: "PLSR NRMS, Y", value: 0.15, tolerance: 0.015}
+  - {quantity: "PLSR NRMS, Z", value: 0.15, tolerance: 0.015}
+  criterion: The gains are in the text and the values they come from are printed over the traces of Figure
+    9(a). The session is not named. It is to be identified by its measured trajectory alone, never by
     its decoding result, as the ipsilateral session with a 3 min stretch of testing data holding exactly
     five reaches, peaking at about 0.1, 0.7, 1.35, 2.05 and 2.6 min (read from Figure 9(a)). If no session
     or several match, the claim cannot be judged. In that session, the state-based decoder (D2, D4)
     against PLSR (D5), with O1 to O4 open; r and NRMS (D7) over (a) the 3 min drawn or (b) the whole 5 min
-    of testing data, as the paper does not say. Reproduced when all six values are within tolerance;
-    partially reproduced when the state-based method is better on all six but sizes differ.
+    of testing data, as the paper does not say. Reproduced when all 18 values are within tolerance;
+    partially reproduced when the state-based method is better on all six comparisons but sizes differ.
 - id: fig9b-contra-example
   statement: In an example contralateral session the state-based method reaches r of 0.79, 0.81 and 0.90 in
-    X, Y and Z against 0.55, 0.60 and 0.66 for PLSR, and lowers NRMS by 0.03, 0.03 and 0.06.
+    X, Y and Z against 0.55, 0.60 and 0.66 for PLSR, and lowers NRMS by 0.03, 0.03 and 0.06 (to 0.09,
+    0.09 and 0.10).
   source: Results, 3.5.1 Ipsilateral and contralateral movements, paragraph 2; Figure 9(b)
   quote: the correlation coefficients obtained using the state-based method are 0.79, 0.81, and 0.90 ...
     while they are 0.55, 0.60, and 0.66 for PLSR method ... The improvements in NRMS errors are 0.03, 0.03,
@@ -313,9 +342,15 @@ claims:
   - {quantity: "NRMS reduction from PLSR, X", value: 0.03, tolerance: 0.01}
   - {quantity: "NRMS reduction from PLSR, Y", value: 0.03, tolerance: 0.01}
   - {quantity: "NRMS reduction from PLSR, Z", value: 0.06, tolerance: 0.01}
-  criterion: As fig9a-ipsi-example, for the contralateral session whose measured trajectory has reaches
+  - {quantity: "state-based NRMS, X", value: 0.09, tolerance: 0.01}
+  - {quantity: "state-based NRMS, Y", value: 0.09, tolerance: 0.01}
+  - {quantity: "state-based NRMS, Z", value: 0.10, tolerance: 0.01}
+  - {quantity: "PLSR NRMS, X", value: 0.12, tolerance: 0.012}
+  - {quantity: "PLSR NRMS, Y", value: 0.12, tolerance: 0.012}
+  - {quantity: "PLSR NRMS, Z", value: 0.16, tolerance: 0.016}
+  criterion: The NRMS values are printed over the traces of Figure 9(b). As fig9a-ipsi-example, for the contralateral session whose measured trajectory has reaches
     peaking at about 0.4, 0.9, 1.05, 1.2, 1.8, 2.45 and 2.8 min of the stretch drawn (read from Figure
-    9(b)). Reproduced when all nine values are within tolerance; partially reproduced when the state-based
+    9(b)). Reproduced when all 15 values are within tolerance; partially reproduced when the state-based
     method has higher r and lower NRMS in all directions but values differ.
 - id: fig10-contra-reach-example
   statement: For one contralateral reach, the state-based method gives the lowest NRMS in X and Y (0.13 and
@@ -430,8 +465,8 @@ claims:
   criterion: State-based decoder (D2, D4) and NRMS of D7 on the testing data, averaged over the 10 sessions and
     three directions; O1 to O4 open. Reproduced when both are within tolerance; partially when one is.
 - id: fig12-unilateral-nrms-improvement
-  statement: The state-based method performs significantly better than PLSR and Kalman filtering during
-    unilateral movements, in NRMS error as in r.
+  statement: The state-based method decodes significantly better than PLSR and Kalman filtering during
+    unilateral movements.
   source: Discussion, 4.1 Decoding, paragraph 2; Figure 12, bottom
   quote: Compared to the PLSR and Kalman filtering, state-based method significantly improves the decoding
     performance (p< 0.05) during unilateral movements
@@ -440,7 +475,7 @@ claims:
     p: 0.05
     p_relation: "<"
     n: 10 ipsilateral and 10 contralateral sessions
-  criterion: The sentence follows both the r and the NRMS averages; r is tested in fig12-ipsi-improvement and
+  criterion: The paper does not name the measure. The sentence follows both the r and the NRMS averages; r is tested in fig12-ipsi-improvement and
     fig12-contra-improvement, so NRMS is tested here. Decoders D2, D4, D5 and D6, NRMS of D7, tests of D8,
     with O1 to O7 open. Reproduced when the state-based NRMS is significantly lower (p < 0.05) than that of
     both methods in both paradigms; partially reproduced when in two or three of the four comparisons.
@@ -463,7 +498,8 @@ claims:
     differences are given either way.
 - id: fig13-bilateral-example
   statement: In an example bilateral session the state-based method decodes the right hand with NRMS of 0.11,
-    0.12 and 0.10 in X, Y and Z, and the left hand with 0.16, 0.12 and 0.11.
+    0.12 and 0.10 and r of 0.66, 0.73 and 0.78 in X, Y and Z, and the left hand with NRMS of 0.16, 0.12 and
+    0.11 and r of 0.58, 0.78 and 0.85.
   source: Results, 3.5.2 Bilateral movement, paragraph 1; Figure 13
   quote: For the right hand movements, the NRMS errors in X-, Y-, and Z-directions are 0.11, 0.12, and 0.10,
     while the NRMS errors of 0.16, 0.12, and 0.11 are achieved for the left hand movement
@@ -474,12 +510,18 @@ claims:
   - {quantity: "NRMS, left hand, X", value: 0.16, tolerance: 0.016}
   - {quantity: "NRMS, left hand, Y", value: 0.12, tolerance: 0.012}
   - {quantity: "NRMS, left hand, Z", value: 0.11, tolerance: 0.011}
-  criterion: The session is not named. It is to be identified by its measured trajectories alone, as the
+  - {quantity: "r, right hand, X", value: 0.66, tolerance: 0.066}
+  - {quantity: "r, right hand, Y", value: 0.73, tolerance: 0.073}
+  - {quantity: "r, right hand, Z", value: 0.78, tolerance: 0.078}
+  - {quantity: "r, left hand, X", value: 0.58, tolerance: 0.058}
+  - {quantity: "r, left hand, Y", value: 0.78, tolerance: 0.078}
+  - {quantity: "r, left hand, Z", value: 0.85, tolerance: 0.085}
+  criterion: The r values are printed over the traces of Figure 13. The session is not named. It is to be identified by its measured trajectories alone, as the
     bilateral session with a stretch of about 2.6 min of testing data in which the left hand peaks at about
     0.25, 0.6, 0.9 and 1.1 min and the right hand then at about 1.4, 1.8, 2.2 and 2.4 min (read from Figure
-    13). If no session or several match, the claim cannot be judged. Decoder D3 and D4, NRMS of D7, O1 to O4
-    open, over (a) the stretch drawn or (b) all 4 min of testing data. Reproduced when all six values are
-    within tolerance; partially reproduced when at least three are.
+    13). If no session or several match, the claim cannot be judged. Decoder D3 and D4, r and NRMS of D7, O1 to O4
+    open, over (a) the stretch drawn or (b) all 4 min of testing data. Reproduced when all twelve values are
+    within tolerance; partially reproduced when at least six are.
 - id: fig11c-bilateral-better-than-others
   statement: During bilateral movement the results of the state-based method differ significantly from, and are
     better than, those of PLSR and of the Kalman filter.
@@ -672,3 +714,25 @@ claims:
     and hand are not named, so r and NRMS are tested for each hand. Reproduced when no test finds a difference at
     0.05; partially reproduced when one of the four measure and hand pairs differs; not reproduced when more do. The
     sizes of the differences are given either way, and the notes say whether p exceeds 0.5.
+checks:
+- date: 2026-12-22
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, TEXT READ and D8. The MATLAB sentence and the statistical tests were cited to Results, paragraph 1; they are in paragraph 2 (page 12).
+  - Header, inconsistencies. Added the differing p bounds for LDA+PLS against PLS and PCA (Abstract, 3.5.2, 4.2) and for the bilateral comparison of methods (3.5.2, 4.1), and the difference between 3.1 and 4.4 on which information maps differ.
+  - fig4-informative-sites-low-bands, statement. "Highest" said more than the paper's "more informative regions", and more than the criterion tests; now "higher than elsewhere".
+  - fig4-ipsi-contra-maps-differ, criterion and source. It said the paper does not call the delta and beta maps different, but Discussion 4.4 says the informative sites in delta, theta-alpha, beta and gamma1 differ for different states of movement. That sentence is removed, the contrast with delta and beta is kept as the reading of 3.1, and a contrast with gamma2, gamma3 and hfECoG is added as the reading of 4.4.
+  - fig6-lda-separates-states, criterion. Whether the low-level features are normalised was not named as open; the points of Figure 6(a) are not centred on zero as z-scored features would be. Both readings are named.
+  - fig7-erd-theta-alpha-beta, fig7-weak-ers-delta, fig7-ers-gamma-after-movement, criteria. The deciding test was a signed-rank test, which the paper never names; it is now the rank-sum test of Results, paragraph 2, with the signed-rank test as a variant.
+  - fig7-erd-theta-alpha-beta, fig7-ers-gamma-after-movement, criteria. "Strong" is in the statements but was not addressed; the criteria now say where sizes are compared, and that the paper gives no measure.
+  - fig8-contra-better-high-bands, criterion. The p < 0.001 is printed once, after the clause on low bands; the criterion now says it is read as covering both clauses.
+  - fig9a-ipsi-example, statement, expected and criterion. Added the r and NRMS of both methods printed in Figure 9(a), from which the gains come (10%, at least 0.01).
+  - fig9b-contra-example, statement, expected and criterion. Added the NRMS of both methods printed in Figure 9(b).
+  - fig13-bilateral-example, statement, expected and criterion. Added the six r values printed in Figure 13; the partial threshold is still half of the values.
+  - fig12-unilateral-nrms-improvement, statement. "In NRMS error as in r" is not in the paper, which says "decoding performance"; removed, and the criterion says the measure is not named.
+  - Open, not settled. Movement labels, interval place, folds, the Kalman state, the mutual information estimator and the test behind most p-values are not in the paper and no code is linked (O1 to O8); outcomes that depend on them rest on assumptions.
+  - Open, not settled. The measures and cut-offs for findings the paper judges by eye (Figures 4 to 7) are fixed in the file, not taken from the paper; outcomes there rest on those choices.
+  - Open, not settled. The sessions of Figures 9, 10 and 13 are not named, so these claims can be judged only if the measured trajectory identifies the session.
+  - Open, no claim written. Discussion 4.4 says the LDA maps separate right and left hand more distinctly than the mutual information maps; it is a remark on figures with no measure or test.
