@@ -1,0 +1,616 @@
+schema_version: 3
+id: bellet-2021-01
+datasets:
+- archive: ebrains
+  id: cj9n-6cz
+  version: v1
+  doi: 10.25493/CJ9N-6CZ
+  relation: primary
+paper: doi:10.1101/2021.10.04.463064
+date: '2026-12-22'
+entry: bellet-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50974845428
+inputs:
+- what: Recordings of the control experiment (two sessions of monkey A), which the paper deposited apart
+    from the local-global data. Used by the claims on Figures 6 and S6 only.
+  source: https://doi.org/10.6084/m9.figshare.24311929.v1
+outcomes:
+- claim: tables2-trial-counts
+  outcome: not_reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:tables2-trial-counts
+  notes: With habituation trials included, as the criterion says, none of the 16 session totals equals
+    Table S2; each is 200 trials higher (250 in the last session of monkey A, which has a fifth block).
+    Without the first 50 trials of each block, all 16 totals match exactly. All 6 and 10 sessions are
+    there. The mismatch comes from the criterion's reading of the table, which is asked of a reader in
+    `questions/bellet-2021.yaml`.
+  deviations:
+  - Table S2 is read by the criterion as including habituation trials. The count without them, which matches
+    the table exactly, is shown as a variant and the reading is asked of a reader.
+- claim: fig2d-selectivity-types
+  outcome: partially_reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig2d-selectivity-types
+  measured:
+  - 25.3
+  - 5.6
+  - 36.8
+  - 32.4
+  notes: 'With the Holm-Sidak correction 25.3% of 70 responsive neurons are non-linear mixed, 5.6% linear
+    mixed, 36.8% classical and 32.4% not selective, against 28, 4, 33 and 35%: two of four are within
+    tolerance. With Benjamini-Hochberg none is (52.5, 10.4, 28.6 and 8.5%). The outcome is the same under
+    all five seeds. Over the five seeds, the Holm-Sidak shares range from 25.3 to 26.8, 4.1 to 5.6, 35.2
+    to 38.3 and 32.4%.'
+  deviations:
+  - 'Correction for multiple comparisons, both readings of O1 run: Benjamini-Hochberg, which the Methods
+    cite, and Holm-Sidak, the default of the call in the code.'
+  - 70 neurons pass the responsiveness test here; the paper's code prints 67 and Table S1 lists 66.
+  - The code draws Figure 2D from the ANOVA on all test trials, not on the subsamples the Methods describe.
+    That is shown as a variant (none of four within tolerance).
+- claim: fig2-selectivity-variables
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig2-selectivity-variables
+  measured:
+  - 25.1
+  - 4.7
+  - 3.2
+  - 16.3
+  - 17.5
+  - 1.5
+  notes: Under Holm-Sidak the stimulus by local interaction is the most frequent (25.1%, against 4.7%
+    local by global and 3.2% stimulus by global), and neurons selective for the stimulus alone (16.3%)
+    or local deviance alone (17.5%) outnumber those for global deviance alone (1.5%). Local by global
+    (paper 8%) and stimulus alone (paper 13%) are outside their tolerance. The order also holds under
+    Benjamini-Hochberg, and under all five seeds. Over the five seeds, the Holm-Sidak shares range, in
+    the order of the expected values, from 23.6 to 25.1, 4.7, 3.2, 16.3, 17.5 to 19.0 and 1.5%.
+  deviations:
+  - 'Correction for multiple comparisons, both readings of O1 run: Benjamini-Hochberg, which the Methods
+    cite, and Holm-Sidak, the default of the call in the code.'
+- claim: figs2-informative-channels
+  outcome: not_reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs2-informative-channels
+  notes: 'At most two of the six named channels rank first, under any reading: the two for local deviance
+    (11 in monkey A, 19 in monkey H), counted from 0 at the peak bin. Counted from 0, channel 10 ranks
+    third or fourth for global deviance, channel 54 first to sixth for global deviance and second to sixth
+    for the stimulus, and channel 33 second to 45th for the stimulus. Counted from 1, no named channel
+    is first. All five seeds agree. Question for the authors: how was the most informative channel of
+    each variable chosen (which axis and bin, and averaged how over sessions)? The legend of Figure S2
+    says only "the most informative channels of the decoding procedure".'
+  deviations:
+  - The absolute value is taken before averaging over folds and sessions, or after; the criterion leaves
+    this open and both are run.
+  - The stimulus axis is that of the regression after the last onset, which has bins; the axis from before
+    it is a variant.
+- claim: fig3af-stimulus-identity
+  outcome: partially_reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig3af-stimulus-identity
+  notes: Identity is decoded for every item in both monkeys, with peaks of 0.955 to 0.970 (monkey A) and
+    0.926 to 0.930 (monkey H) for items 1 to 3. For the last item the peak is 0.830 and 0.866, and on
+    xY trials alone, where the image changes, 0.716 and 0.822. So the last item is decoded above chance,
+    but with a peak that rounds to 0.8 in monkey A, below the 0.9 the criterion asks. Decoding is also
+    not above chance in the first one or two bins after the last onset, where the label has switched and
+    the response has not. On xx|xx trials alone, the ones the code plots, the peaks are 0.896 to 0.951
+    for all items and the criterion would be met. The outcome is the same under all five seeds. Over the
+    five seeds, the peaks per item range from 0.955 to 0.956, 0.966 to 0.968, 0.970 and 0.826 to 0.831
+    in monkey A and from 0.926 to 0.927, 0.930 to 0.931, 0.926 to 0.929 and 0.862 to 0.866 in monkey H.
+  deviations:
+  - AUROC over all test trials, as the Methods say; the code's restriction to global standards, and its
+    plotted xx|xx trials, are variants (V3), of which the last meets the criterion.
+  - Variants V1 (threshold 4) and V2 (4 cells) give the same outcome.
+- claim: fig3bg-serial-position
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig3bg-serial-position
+  notes: 'On xx trials the probability of the shown position is 0.697, 0.407, 0.344 and 0.514 for items
+    1 to 4 in monkey A and 0.642, 0.319, 0.299 and 0.428 in monkey H: all above 0.25, with the first and
+    last highest. All five seeds agree. With the code''s longer window and all trials (V4), item 4 of
+    monkey A falls to 0.240 and the outcome would be partial. Over the five seeds, the four probabilities
+    vary by at most 0.004.'
+  deviations:
+  - Test trials and the 300 ms window of the Methods; the code's 575 ms window with habituation trials
+    is variant V4, which would give a partial outcome.
+- claim: fig3bg-first-item-reactivation
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig3bg-first-item-reactivation
+  notes: After the last onset the probability of position 1 is higher on xY than on xx trials by 0.295
+    (monkey A) and 0.227 (monkey H) over 0 to 300 ms, and by 0.339 and 0.240 over 100 to 400 ms, in all
+    16 sessions and under all five seeds. Over the five seeds, the differences vary by at most 0.004.
+  deviations:
+  - Both windows the criterion names were run and agree.
+- claim: figs3-last-item-incomplete-trials
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs3-last-item-incomplete-trials
+  notes: Over 0 to 600 ms after the last shown onset, the probability of position 4 is higher on aborted
+    than on completed trials for all three stop positions in both monkeys (monkey A 0.188 against 0.079,
+    0.266 against 0.158, 0.379 against 0.280; monkey H 0.153 against 0.117, 0.215 against 0.173, 0.327
+    against 0.224). Over 300 to 900 ms this holds only for stops after items 1 and 2 in monkey A, since
+    that window reaches the fourth item of completed trials after a stop at item 3. All five seeds agree.
+    Over the five seeds, the differences over 0 to 600 ms range from 0.098 to 0.110 in monkey A and 0.034
+    to 0.103 in monkey H.
+  deviations:
+  - Both windows the criterion names were run; only 0 to 600 ms meets it in full.
+  - Aborted trials are read by the mean of the ten fold decoders, and compared with held-out completed
+    xx trials. Neither is stated in the paper.
+- claim: fig3ch-global-context
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig3ch-global-context
+  notes: Context is decoded in all 4 bins before the sequence (AUROC 0.643 to 0.648 in monkey A, 0.623
+    to 0.628 in monkey H) and in all 72 bins of the first three items (up to 0.757 and 0.695). Variants
+    V1 to V3 and all five seeds agree. The bins just before the onset hold some later activity through
+    the 50 ms smoothing. The surrogates shuffle trials, so they do not remove slow drifts between blocks,
+    which the design confounds with context. Over the five seeds, the mean AUROC before the sequence ranges
+    from 0.641 to 0.647 and 0.625 to 0.631, and over the first three items from 0.716 to 0.720 and 0.675
+    to 0.678.
+  deviations:
+  - The code tests context on global standards only (V3), shown as a variant.
+- claim: tables3-s4-context-channels
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:tables3-s4-context-channels
+  measured:
+  - 59.0
+  - 21.8
+  - 12.0
+  - 6.9
+  - 7.2
+  - 4.8
+  - 3.5
+  - 3.4
+  notes: 'With Holm-Sidak correction and test trials, all eight counts are within tolerance: 59.0 responsive
+    channels per session in monkey A and 21.8 in monkey H, 12.0 and 6.9 of them sensitive to context,
+    7.2 and 3.5 firing less in xx blocks and 4.8 and 3.4 more. With all trials three of eight are, and
+    with Benjamini-Hochberg none is. The first row of Table S3 is matched more closely with rates over
+    0 to 1.5 s (4.44 and 6.55 spikes/s, paper 4.44 and 6.49) than over the 0 to 1.8 s of the criterion
+    (4.14 and 6.29); with that window 11.2 and 6.6 channels are sensitive to context.'
+  deviations:
+  - 'Correction for multiple comparisons, both readings of O1 run: Benjamini-Hochberg, which the Methods
+    cite, and Holm-Sidak, the default of the call in the code. Only the second matches the paper.'
+  - Trials, both readings of O2 run. Only test trials match, and the N of Table S3 (383 and 352 in session
+    1) are those of the test trials.
+- claim: figs4ab-example-channels
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs4ab-example-channels
+  notes: 'Numbered from 0, each of the four channels is significant in the stated direction in at least
+    one session, with the same sign for both stimuli: channel 54 (monkey A) 9.2 spikes/s in xx and 11.2
+    in xY blocks, channel 45 (monkey H) 3.7 and 7.2, channel 18 30.5 and 21.9 (monkey A) and 2.2 and 1.7
+    (monkey H). Numbered from 1, at most two are.'
+  deviations:
+  - Channel numbers read from 0 and from 1 (O4), under each reading of O1 and O2. Three of the four combinations
+    meet the criterion when counted from 0.
+- claim: fig3di-local-deviance
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig3di-local-deviance
+  measured:
+  - 0.2
+  - 0.175
+  notes: Local deviance is decoded with a peak AUROC of 0.992 at 0.200 s in monkey A and 0.921 at 0.175
+    s in monkey H, significant from the first bins after the onset to 1.4 s. The peak times are the same
+    under all five seeds, and variants V1 and V2 agree. Over the five seeds, the peak times are 0.200
+    and 0.175 s throughout.
+  deviations:
+  - Variants V1 (threshold 4) and V2 (4 cells) of the code give the same outcome.
+- claim: figs4gh-unpredicted-local-deviants
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs4gh-unpredicted-local-deviants
+  notes: On the local axis, rare xY trials are told from frequent ones with a peak AUROC of 0.726 in monkey
+    A and 0.592 in monkey H, both significant. At the peak of local decoding the projection of xY|xx exceeds
+    that of xY|xY (7.15 and 5.26; 3.11 and 2.58), and both exceed the xx types (-0.72 to 0.07). All five
+    seeds agree. Over the five seeds, the peaks range from 0.725 to 0.729 and 0.592 to 0.596.
+- claim: fig3ej-global-deviance
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig3ej-global-deviance
+  measured:
+  - 0.55
+  - 0.475
+  notes: Global deviance is decoded above chance with a peak AUROC of 0.712 at 0.550 s in monkey A and
+    0.651 at 0.475 s in monkey H, later than the local peaks at 0.200 and 0.175 s. The maximum is broad
+    (within 0.01 from 0.525 to 0.575 s and from 0.450 to 0.525 s). Under two of the other four seeds the
+    peak of monkey A falls at 0.575 s, just outside the tolerance, and the outcome would be partial. Over
+    the five seeds, the peak times are 0.550, 0.575, 0.550, 0.575 and 0.525 s in monkey A and 0.475, 0.475,
+    0.500, 0.525 and 0.525 s in monkey H, and the outcomes are reproduced, partial, reproduced, partial
+    and reproduced.
+  seed_sensitive: true
+  deviations:
+  - Variants V1 (threshold 4) and V2 (4 cells) of the code give the same outcome.
+- claim: fig3ej-biphasic
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig3ej-biphasic
+  notes: In the first phase only local deviants are clearly positive on the global axis, more so when
+    unpredicted (xY|xx 2.87 and xY|xY 1.47 in monkey A, 0.66 and 0.13 in monkey H; xx types -0.15 to 0.15).
+    Later both rare types lie above both frequent types, under both readings of the second phase. The
+    signs are opposite in every case but reading (a) of monkey A, where the frequent types are slightly
+    positive (0.35 and 0.02). All five seeds agree. Over the five seeds, the first-phase projections of
+    xY|xx and xY|xY range from 2.87 to 2.97 and 1.47 to 1.52 in monkey A and from 0.57 to 0.66 and 0.11
+    to 0.15 in monkey H.
+  deviations:
+  - Both readings of the second phase that the criterion names were run and agree.
+- claim: figs4cd-global-deviance-by-sequence
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs4cd-global-deviance-by-sequence
+  notes: 'Rare trials are told from frequent ones both among xY trials (peak AUROC 0.798 and 0.692) and
+    among xx trials (0.699 and 0.633). The first significant bin after the onset is earlier for xY: 0.050
+    against 0.100 s in monkey A, 0.100 against 0.175 s in monkey H. Under one of the other four seeds
+    the order in monkey A does not hold and the outcome would be partial. Over the five seeds, the first
+    significant bins for xY and xx are 0.050 and 0.100, 0.050 and 0.075, 0.075 and 0.025, 0.050 and 0.100,
+    0.025 and 0.050 s in monkey A, and 0.100 and 0.175, 0.075 and 0.175, 0.075 and 0.150, 0.075 and 0.150,
+    0.100 and 0.175 s in monkey H; the third seed gives the partial outcome.'
+  seed_sensitive: true
+- claim: figs4ef-cross-condition
+  outcome: partially_reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs4ef-cross-condition
+  notes: 'In monkey H the decoder trained on xx trials generalizes to xY trials under both readings (significant
+    within 0.150 to 0.700 s). In monkey A it does so later: with all trials from 0.500 to 0.675 s, which
+    touches the 300 to 500 ms period, and with balanced classes only from 0.550 to 0.650 s, which does
+    not. The peaks are low (0.564 to 0.583), and in monkey A the AUROC is below 0.5 in other periods,
+    late ones included. Two of the other four seeds bring the balanced cluster of monkey A into the period
+    and give a full reproduction. Question for the authors: were the frequent xx trials subsampled to
+    the number of rare ones when this decoder was trained? The Methods (Cross-condition decoding of global
+    deviance) say only that the sessions were pooled. Over the five seeds, the largest AUROC from 0.3
+    to 0.5 s with balanced classes is 0.536, 0.567, 0.538, 0.563 and 0.520 in monkey A and 0.558, 0.576,
+    0.572, 0.571 and 0.583 in monkey H (with all trials 0.558 and 0.580 throughout); the second and fourth
+    give the full reproduction.'
+  seed_sensitive: true
+  deviations:
+  - Class balance in training is not in the paper and its code for this decoder is not published. Both
+    readings of the criterion were run; monkey A meets it under one only.
+- claim: figs4gh-local-axis-no-global
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs4gh-local-axis-no-global
+  notes: 'No cluster above 0.5 begins in the late period on the local axis: AUROC of rare against frequent
+    xx trials is 0.316 to 0.468 from 0.3 s in monkey A, and 0.449 to 0.587 from 0.2 s in monkey H, whose
+    only positive cluster begins at 0.125 s. Monkey A is significantly below 0.5 from 0.450 to 1.350 s,
+    as the legend reports. On the global axis the same trials reach 0.676 and 0.624. All five seeds agree.
+    Over the five seeds, the largest late AUROC ranges from 0.458 to 0.468 and 0.583 to 0.594.'
+- claim: figs5ab-eye-velocity-local
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-no-eye-position
+  notes: The test needs horizontal and vertical eye position on every trial. No table of the dataset has
+    an eye signal (all columns are printed), and the Figshare deposit the paper cites holds the same four
+    files. The archive of the control experiment has no local-global sessions.
+- claim: figs5ab-eye-velocity-global
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-no-eye-position
+  notes: The test needs horizontal and vertical eye position on every trial. No table of the dataset has
+    an eye signal (all columns are printed), and the Figshare deposit the paper cites holds the same four
+    files. The archive of the control experiment has no local-global sessions.
+- claim: figs5ab-deviance-without-eye-movements
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-no-eye-position
+  notes: The test needs horizontal and vertical eye position on every trial. No table of the dataset has
+    an eye signal (all columns are printed), and the Figshare deposit the paper cites holds the same four
+    files. The archive of the control experiment has no local-global sessions. The neural part of the
+    claim cannot be tested without the trials to remove.
+- claim: participation-ratio
+  outcome: partially_reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:participation-ratio
+  measured:
+  - 74
+  - 72
+  - 71
+  - 70
+  - 73
+  - 67
+  - 74
+  - 70
+  - 74
+  - 59
+  - 70
+  - 55
+  - 72
+  - 54
+  - 72
+  - 58
+  notes: 'With the code''s measure (b), 12 of 16 values are within 10% of the paper''s: all eight of monkey
+    A (70 to 74%) and the four regression subspaces of monkey H (67 to 72%). The item positions of monkey
+    H are lower (54 to 59%, against 66 to 70%). With the measure the Methods describe (a), none is: the
+    share of significant sites is 11 to 56% in monkey A and 12 to 52% in monkey H. All five seeds agree
+    on the outcome. Over the five seeds, the values of (b) range from 67.2 to 76.3% in monkey A, and in
+    monkey H from 65.9 to 76.5% for the regression subspaces and 51.7 to 65.5% for the item positions.'
+  deviations:
+  - Both readings of O3 were run. The values given are those of (b), the code's; under (a), the Methods'
+    definition, no value is within tolerance.
+  - For (a) the coefficients come from one balanced sample of the test trials per session, not from ten
+    folds.
+  - The code takes the global axis at the peak bin of local decoding; its own peak is used here and the
+    code's choice is shown.
+- claim: figs5cd-interactions-main-effects
+  outcome: partially_reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs5cd-interactions-main-effects
+  notes: With interactions in the regression the three main effects stay significant in both monkeys,
+    but decoding of the stimulus drops by 12.8% (0.913 to 0.797, monkey A) and 11.3% (0.895 to 0.794,
+    monkey H), more than the 10% the criterion allows. Local and global deviance drop by 2.1 to 9.2%.
+    With the rates of Figure 3 (V6) the stimulus stays within 10% and global deviance of monkey H does
+    not (-12.8%). All five seeds agree. Over the five seeds, the peaks with interactions range from 0.965
+    to 0.967 (local), 0.613 to 0.627 (global) and 0.797 to 0.804 (stimulus) in monkey A and from 0.832
+    to 0.839, 0.550 to 0.559 and 0.794 to 0.804 in monkey H.
+  deviations:
+  - Rates of the 50 ms moving window that the Methods give for Figure S5; the code's rates (V6) and threshold
+    (V1) are variants with the same outcome.
+- claim: figs5cd-interactions-decoded
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:figs5cd-interactions-decoded
+  notes: 'All three interactions are decoded above chance in both monkeys: local by global (peak AUROC
+    0.888 and 0.636), stimulus by local (0.862 and 0.845) and stimulus by global (0.627 and 0.658). Some
+    bins are significant before the last onset, where the block already predicts part of each product.
+    All five seeds, and the variant with V1 and V6, agree. Over the five seeds, the peaks range from 0.879
+    to 0.888, 0.861 to 0.867 and 0.619 to 0.634 in monkey A and from 0.631 to 0.649, 0.837 to 0.845 and
+    0.653 to 0.673 in monkey H.'
+- claim: fig4a-d-context-after-any-trial
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig4a-d-context-after-any-trial
+  notes: Context is decoded in all 72 bins of 0 to 1.8 s in both monkeys, on trials after xx (AUROC 0.632
+    to 0.749 in monkey A, 0.638 to 0.688 in monkey H) and after xY (0.624 to 0.745 and 0.581 to 0.662).
+    All five seeds agree. Over the five seeds, the mean AUROC after xx and after xY ranges from 0.702
+    to 0.716 and 0.702 to 0.713 in monkey A and from 0.656 to 0.660 and 0.634 to 0.645 in monkey H.
+- claim: fig4ef-context-weakened
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig4ef-context-weakened
+  notes: 'On the trial after a global deviant the projection on the context axis moves towards the other
+    context in all four cases: +0.085 (p = 0.023) in xx and -0.157 (p = 0.00023) in xY blocks of monkey
+    A, +0.180 (p = 7e-14) and -0.079 (p = 0.00023) in monkey H. One of the other four seeds leaves one
+    case above 0.05 and would be partial. When only deviants with no other deviant nearby are kept (69
+    to 119 per case), one of four cases is significant. Over the five seeds, the four differences are
+    +0.085, -0.157, +0.180, -0.079; +0.067, -0.175, +0.177, -0.069; +0.083, -0.157, +0.171, -0.080; +0.087,
+    -0.145, +0.175, -0.090; and +0.104, -0.200, +0.168, -0.085; the second seed gives the partial outcome.'
+  seed_sensitive: true
+  deviations:
+  - As in the code, other global deviants may lie among the trials from 3 before to 5 after. Leaving those
+    out is a variant with a fifth or less of the events, in which only one case is significant.
+- claim: fig4ef-context-restored
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig4ef-context-restored
+  notes: Three trials after the deviant the signal is not significantly weaker than on the deviant's own
+    trial in any of the four cases (differences towards the other context at most 0.010, smallest p 0.082
+    and in the other direction). Two trials after, one case is still weaker (monkey H, xx blocks, +0.060,
+    p = 0.0076). All five seeds agree. Among deviants with no other deviant nearby, that case is still
+    weaker at trial 3 (+0.136, p = 0.016). Over the five seeds, the differences at trial 3 range from
+    -0.082 to -0.030, -0.017 to +0.047, +0.011 to +0.016 and 0.000 to +0.016.
+  deviations:
+  - As in the code, other global deviants may lie among the trials. Leaving those out is a variant, in
+    which one case is still weaker at trial 3.
+- claim: fig4gh-habituation-slope
+  outcome: partially_reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig4gh-habituation-slope
+  measured:
+  - 0.0127
+  - 0.0064
+  notes: 'The separation of xY and xx blocks grows over habituation in both monkeys (Z = 8.15 and 9.60),
+    but the slopes are about twice the paper''s: 0.0127 and 0.0064 per trial with unscaled axes, against
+    0.0069 and 0.0031, and larger with unit axes. With training balanced as in the code the Z values are
+    8.84 and 8.76, close to the paper''s 8.87 and 8.65, so the difference looks like a constant scale
+    factor near 2. The outcome is the same under all five seeds. Question for the authors: what scale
+    do the published slopes have? With the published code''s steps the slopes come out at 0.0133 and 0.0063,
+    about twice the printed 0.0069 and 0.0031, with nearly the same Z. Over the five seeds, the unscaled
+    slopes range from 0.0124 to 0.0130 and 0.0063 to 0.0067.'
+  deviations:
+  - Both readings of the axis scale were run; neither gives slopes within the paper's interval.
+- claim: fig4ij-context-on-deviance-axis
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig4ij-context-on-deviance-axis
+  notes: During the first three items the global deviance axis separates xY from xx blocks with a mean
+    AUROC of 0.569 (monkey A) and 0.558 to 0.562 (monkey H), significant in 67 to 70 of 72 bins, whether
+    trials are pooled or sessions averaged. All five seeds and variant V5 agree. Over the five seeds,
+    the mean AUROC ranges from 0.562 to 0.576 in monkey A and 0.554 to 0.581 in monkey H.
+  deviations:
+  - Trials pooled over sessions, and AUROCs averaged over sessions, were both run and agree.
+- claim: fig4ij-rare-xx-extra-deviation
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig4ij-rare-xx-extra-deviation
+  notes: Around the peak of global decoding, rare xx trials lie further along the axis than over their
+    own first three items (1.259 against 0.002 in monkey A, 0.214 against 0.187 in monkey H) and than
+    xY|xY trials (0.064 and -0.344). The first difference is small in monkey H (0.027 to 0.073 over the
+    five seeds). All five seeds agree. Over the five seeds, the two differences range from 1.12 to 1.37
+    and 0.92 to 1.24 in monkey A and from 0.027 to 0.073 and 0.48 to 0.56 in monkey H.
+- claim: fig5-generalization-context
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig5-generalization-context
+  notes: 'Context axes from one session decode context in sessions with another image pair during the
+    first three items, in both monkeys, but weakly: peak AUROC 0.566 in monkey A and 0.521 in monkey H
+    (0.592 and 0.533 for the same pair). All five seeds and variant V3 agree. Over the five seeds, the
+    different-pair peaks range from 0.566 to 0.579 and 0.521 to 0.531.'
+  deviations:
+  - The code tests global standards only (V3), a variant with the same outcome.
+- claim: fig5-generalization-local-deviance
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig5-generalization-local-deviance
+  notes: Local axes from one session decode local deviance in sessions with another image pair with a
+    peak AUROC of 0.979 in monkey A and 0.867 in monkey H (0.974 and 0.894 for the same pair), significant
+    to 1.4 s. All five seeds and variant V2 agree. Over the five seeds, the different-pair peaks are 0.979
+    in monkey A and range from 0.859 to 0.868 in monkey H.
+- claim: fig5-generalization-global-deviance
+  outcome: reproduced
+  notebook: reproduce_bellet_2021.ipynb
+  output: claim:fig5-generalization-global-deviance
+  notes: Global axes from one session decode global deviance in sessions with another image pair with
+    a peak AUROC of 0.605 in monkey A and 0.545 in monkey H (0.614 and 0.567 for the same pair), significant
+    in both. All five seeds and variant V2 agree. Over the five seeds, the different-pair peaks range
+    from 0.605 to 0.629 and 0.541 to 0.551.
+- claim: fig6b-deviance-decoder
+  outcome: reproduced
+  notebook: control_experiment.ipynb
+  output: claim:fig6b-deviance-decoder
+  notes: For images left out of training, the deviance decoder tells XXXY from XXXX (peak AUROC 0.751),
+    WXYZ from XXXX (0.684) and a change from a repeat at earlier items (0.667), each with a significant
+    cluster at p < 0.01. All five seeds and variant V1 agree. Over the five seeds, the three peaks range
+    from 0.750 to 0.751, 0.683 to 0.685 and 0.667.
+  deviations:
+  - The trial counter restarts correctly at each log file; in the code the last trial of a file and the
+    first of the next share a number.
+- claim: fig6c-deviance-not-adaptation
+  outcome: reproduced
+  notebook: control_experiment.ipynb
+  output: claim:fig6c-deviance-not-adaptation
+  notes: The decoder's output is higher for XXXY than for WXYZ, with a peak AUROC of 0.613 and significant
+    clusters from 0.120 to 0.540 s (431 and 418 chunks). All five seeds and variant V1 agree. Over the
+    five seeds, the peak ranges from 0.612 to 0.613.
+  deviations:
+  - The classifiers are those of fig6b-deviance-decoder, under its seeds; the label shuffles use this
+    claim's seeds.
+- claim: figs6-change-decoder
+  outcome: reproduced
+  notebook: control_experiment.ipynb
+  output: claim:figs6-change-decoder
+  notes: A decoder trained on change against repeat at the second and third items tells XXXY from XXXX
+    (peak AUROC 0.783) and gives a higher response to XXXY than to WXYZ (0.604, significant from 0.190
+    to 0.300 s). All five seeds agree. Over the five seeds, the four peaks range from 0.782 to 0.783,
+    0.694 to 0.695, 0.664 to 0.665 and 0.603 to 0.604.
+  deviations:
+  - The trial counter restarts correctly at each log file; in the code the last trial of a file and the
+    first of the next share a number.
+- claim: fig6a-change-response-declines
+  outcome: reproduced
+  notebook: control_experiment.ipynb
+  output: claim:fig6a-change-response-declines
+  notes: 'In WXYZ chunks the peak probability of a deviant is above 0.5 at all four positions and falls
+    at each step: 0.650, 0.585, 0.568 and 0.551 (418 chunks). The mean over 0 to 600 ms is also above
+    0.5 everywhere but does not fall from the third item (0.516) to the fourth (0.523). All five seeds
+    agree. Over the five seeds, the peak responses vary by at most 0.002.'
+  deviations:
+  - Both readings of the response were run; the criterion is met by the peak, (b), and not by the mean,
+    (a).
+  - The classifiers are those of fig6b-deviance-decoder, under its seeds.
+- claim: fig6d-diverse-mua
+  outcome: reproduced
+  notebook: control_experiment.ipynb
+  output: claim:fig6d-diverse-mua
+  notes: 'Of the five channels lowest on the deviance axis, three fire significantly less to XXXY than
+    to XXXX (channel 23: 16.0 against 21.8 spikes/s, p = 2.6e-07), and all five highest fire more (channel
+    21: 7.7 against 4.4, p = 1.4e-08). Over all 96 channels 22 fire more and 3 less at p < 0.01. All five
+    seeds agree. Over the five seeds, the t values of the five lowest channels range from -5.79 to -1.59
+    and those of the five highest from 2.93 to 7.80.'
+  deviations:
+  - The classifiers are those of fig6b-deviance-decoder, under its seeds.
+findings:
+- kind: data_missing
+  statement: The dataset has no eye position. The paper's analysis of eye velocity and of deviance responses
+    without eye movements (Figure S5A,B) needs it for every trial, and three claims are blocked. The columns
+    of all tables are spikes, stimulus, block and reward variables.
+  severity: major
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-no-eye-position
+- kind: data_missing
+  statement: The parietal column PPC_MU has no spikes on any channel in session 20200306 of A11 and in
+    the five sessions of 2020 of H07 (20200624, 20200625, 20200626, 20200701, 20200702). The files do
+    not say so; the arrays are there and empty. The data descriptor says that parietal and prefrontal
+    data of A11 were recorded together and that the parietal data of H07 come from separate sessions,
+    while in the file the five 2019 sessions of H07 hold both. The paper does not use these data.
+  severity: major
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-ppc-empty-sessions
+- kind: other
+  statement: In 9 of 16 sessions, 1 to 8 pairs of prefrontal channels have spike counts in 5 ms bins that
+    correlate above 0.5. Examples are channels 22 and 24 (counted from 0) of H07 on 20200626, where 93%
+    of the bins with a spike on the less active channel also have one on the other (6% expected by chance),
+    and channels 10 and 12 of A11 on 20200311 (90%, 7% expected). The data descriptor says that simultaneous
+    events across channels were excluded. Channels in these pairs are not independent, which matters for
+    correlations and for counts of channels. The files do not show whether the cause is crosstalk, a shared
+    reference or a copied signal.
+  about: data
+  severity: major
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-shared-spikes
+- kind: metadata_error
+  statement: The data descriptor says that spike times are in ms and that time zero is 1000 ms before
+    the first stimulus. In the files they are in seconds, from -0.4 to 1.6, from the onset of the item
+    of each row. The same spike therefore appears in the rows of several items, which is not said either.
+  severity: minor
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-time-units
+- kind: metadata_insufficient
+  statement: The columns of the tables are not described. blockType is a code from 0 to 3 without a legend;
+    the data show that it names the frequent sequence of the block (0 aa, 1 aB, 2 bb, 3 bA), in agreement
+    with the paper's code.
+  severity: minor
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-block-codes
+- kind: format_error
+  statement: Four completed trials of A11 and one of H07 lack the row of their second or third item, so
+    taking the four rows before the last item, as the paper's code does, mixes in an item of another trial.
+  severity: minor
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-missing-item-rows
+- kind: data_missing
+  statement: The table of isolated neurons of H07 has 9 of the 10 sessions; 20191127 is missing, and no
+    note says whether no neuron was isolated.
+  severity: minor
+  notebook: reproduce_bellet_2021.ipynb
+  output: finding-single-unit-sessions
+- kind: selection_undocumented
+  statement: Table S2 gives the number of "completed trials in each recording session". Its totals equal,
+    in all 16 sessions, the completed trials without the 50 habituation trials of each block. The table
+    does not say that these are left out.
+  about: paper
+- kind: metadata_error
+  statement: The data descriptor says that multi-unit activity was filtered from 500 to 6000 Hz with an
+    FIR filter. The paper's Methods give 600 to 3000 Hz with a Butterworth filter. The files hold no filter
+    setting that would settle it.
+  severity: minor
+- kind: code_mismatch
+  statement: 'The Methods say that p values were corrected by false discovery rate (Benjamini and Hochberg).
+    The code calls the statsmodels function multipletests with its default, Holm-Sidak. The channel counts
+    of the paper (64 and 22 responsive, 12 and 6 sensitive to context) are matched here by Holm-Sidak
+    and not by Benjamini-Hochberg, which gives 71.0 and 27.5 responsive and 26.0 and 11.4 sensitive channels.
+    Question for the authors: was Holm-Sidak used for all reported counts?'
+- kind: code_mismatch
+  statement: The Methods define the participation ratio as the fraction of sites with a significant coefficient
+    against 100 permutations. The code computes a ratio of variances over the training folds. The reported
+    values (66 to 74%) are near those of the code's measure (12 of 16 within 10%); the Methods' measure
+    gives 11 to 56% and matches none.
+- kind: methods_unavailable
+  statement: 'The scale of the habituation slopes (0.0069 and 0.0031 per trial) could not be recovered.
+    The steps of the published code give 0.0133 and 0.0063 with nearly the paper''s Z values (8.84 and
+    8.76, against 8.87 and 8.65). Question for the authors: were the projections or the difference between
+    blocks divided by 2, or scaled in another way?'
+- kind: methods_unavailable
+  statement: 'The Methods do not say whether the classes were balanced when the cross-condition decoder
+    of global deviance was trained, and its code is not published. In monkey A the period in which it
+    generalizes depends on it. Question for the authors: were frequent xx trials subsampled to the number
+    of rare ones?'
+- kind: methods_unavailable
+  statement: 'The legend of Figure S2 names the most informative channels per variable without saying
+    how they were chosen. Question for the authors: which axis, time bin and average over sessions gave
+    channels 10, 11 and 33 in monkey A and 19 and 54 in monkey H?'
+- kind: paper_inconsistency
+  statement: The Random permutation test section says that AUROCs were averaged over 7 sessions in monkey
+    A. Table S2, the Sequence paradigm section, the code and the dataset have 6.
