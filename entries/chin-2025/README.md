@@ -29,6 +29,10 @@ reasoning and the differences from the paper's method.
 To use `rdf.csv`, keep one row per participant and `question`, and take the condition from `sound`. The file
 holds every response three times, once under each value of `condition`. `load_responses` in the helper does this.
 
+Ten participants gave responses within 0.5 s of the epoch being shown, and all ten have a kappa near zero. Seven
+are in the least experienced group. The paper keeps them, and so do the outcomes above. Without them, neither
+the higher kappa with sound in that group nor the correlation of experience with kappa is significant.
+
 Checks made on the data: the kappa recomputed from the responses equals the deposited kappa in all 80 blocks,
 the `sound` labels agree with the block order, the median times equal the deposited ones, the epochs per stage
 are those of the task's code, and no participant's responses are deposited twice.

@@ -34,7 +34,8 @@ Where the parameters come from:
 - The deposited code settles two of these for correctly staged epochs (`soundspindle.R`, section
   "WILCOXON SIGNED RANK REACTION TIME"): average and sigma over all participants' correct trials
   (reading ii, after incorrect trials are removed), then each participant's mean time per block
-  (reading b).
+  (reading b). The notebook prints the section, and those of the other tests, under "The deposited
+  analysis code". The code has no test of the time over all epochs.
 - The mixed model for the variant of fig5-no-stage-differences has the formula in `soundspindle.R`
   (section "CORRECT STAGE W/ STAGE INTERACTION", where it is commented out). The likelihood is
   integrated with Gauss-Hermite quadrature of 15 (participant) and 11 (experience group) nodes, a
@@ -165,7 +166,8 @@ P_COLUMNS = ["W1", "W2", "W2cc", "W3", "W3cc"]
 
 
 # Reading i pools the responses to one epoch. The dataset has no epoch identifier (`question` is the
-# position in a participant's own random order), so it cannot be run as written. "i-stage" pools the
+# position in a participant's own random order), so it cannot be run as written. The two stand-ins are this
+# attempt's own, and "i-stage" is the closer one: "i-position" pools unrelated epochs. "i-stage" pools the
 # responses to epochs of the same test block and correct stage, "i-position" those with the same `question`.
 POOLS = {"i-stage": ["block", "correctStage"], "i-position": ["question"], "ii": [], "iii": ["pid"], "iv": ["pid", "sound"]}
 
