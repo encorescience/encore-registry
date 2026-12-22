@@ -108,7 +108,7 @@ outcomes:
   - Frames with framewise displacement above 0.05 mm are censored, taken from the Reporting Summary's Volume censoring
     entry ("RABIES 0.5.1, 0.05 mm framewise displacement threshold"). Assumed, the FD is the mean displacement of
     the brain voxels computed from the deposited rigid parameters, as RABIES's voxelwise FD is not deposited; it
-    censors 2 of 9600 frames, and results without censoring are shown and agree.
+    censors 2 of 9576 frame-to-frame displacements, and results without censoring are shown and agree.
   - Assumed, the CSF regressor is the mean over the DSURQE ventricle labels, standing for RABIES's commonspace CSF
     mask, which the paper does not name and which is not deposited.
   - Assumed, the HypoAtlas labels replace the DSURQE labels where both are set; the paper says only that the HypoAtlas
@@ -216,13 +216,18 @@ outcomes:
   notebook: reproduce_sicardi_2026.ipynb
   output: claim:figs3-known-networks
   notes: Under threshold (a), z > 2, the naming rule finds three of the four networks among the 30 components (default
-    mode, component 16 with 575 of 1109 suprathreshold voxels in the cingulate areas; hippocampus, 11; lateral cortex,
-    0) and no hypothalamic component; threshold (b) finds the same three. With the seed plus 1000 to 4000 the count
-    under (a) is 3, 3, 4 and 3, so one seed of five gives the reproduced outcome. The rule names 24 of 30 components
-    after the lateral cortex, the largest group (5980 voxels); counting the voxels outside the four groups as a
-    fifth group, two networks are found under either threshold. The substitute's maps are scaled by their spatial
-    standard deviation, so z > 2 keeps 2.1 to 5.2% of each map's voxels (median 2.8%; a Gaussian gives 2.3%), close
-    to a fixed top share, unlike Melodic's noise-normalized z.
+    mode, component 24 with 592 of 1100 suprathreshold voxels in the cingulate areas; hippocampus, 29; lateral cortex,
+    19) and no hypothalamic component; threshold (b) finds the same three (lateral cortex, 28). The ICA gives other
+    components on other machines with the same seed, so the spread over runs matters more than these numbers. Over
+    20 seeds (the claim's seed plus 0 to 19000), 10 find all four under (a) and 10 find three, the hypothalamus being
+    the one missed; (b) finds three under 19 and two under one. With the claim's seed and the PCA output perturbed
+    by a relative 1e-12, two of three runs find all four under (a). In the copy the second verifier read, the claim's
+    seed found three and the seeds plus 1000 to 4000 found four each. Whether a hypothalamic network is named is
+    close to even chances. The rule names 22 of 30 components after the lateral cortex, the largest group (5980
+    voxels); counting the voxels outside the four groups as a fifth group, two networks are found under either
+    threshold. The substitute's maps are scaled by their spatial standard deviation, so z > 2 keeps 2.1 to 4.4%
+    of each map's voxels (median 2.7%; a Gaussian gives 2.3%), close to a fixed top share, unlike Melodic's noise-normalized
+    z.
   deviations:
   - FSL Melodic cannot be installed in the entry's pip-locked environment. The group ICA is a Python substitute
     (temporal concatenation of the variance-normalized cleaned data of the 12 mice, PCA to 30 dimensions, spatial
@@ -230,9 +235,11 @@ outcomes:
     scaling is an assumption that bears on threshold (a).
   - Threshold (b), Melodic's mixture model at 0.5, is approximated by a three-class Gaussian mixture of each map's
     values.
-  - The group ICA runs in float64 on one BLAS thread. The first run used float32 and threaded BLAS, and the same
-    seed gave different components on another machine (4 networks named there, 3 on the first verifier's copy and
-    3 here), so the ICA outcomes are sensitive to small numerical differences.
+  - The group ICA (scikit-learn FastICA, run in float64 on one BLAS thread) is sensitive to numerical differences
+    of the size of rounding. With the PCA output multiplied by (1 + 1e-12 x Gaussian noise), 18 to 21 of the 30
+    components correlate below 0.9 with their best match in the unperturbed run, so the same seed gives other components
+    on other machines (each executed copy so far has differed). The outcome is taken from the claim's seed as the
+    claims file fixes it, with the spread over 20 seeds and three perturbed runs in the notes.
   - The group ICA is computed once for the three ICA claims, with the seed of fig8a-novel-hypothalamic-components.
   - The pipeline and assumptions of fc-no-sex-difference for the cleaning; voxels are the atlas voxels nonzero in
     every run, ventricles left out (32091 voxels).
@@ -242,15 +249,16 @@ outcomes:
   notebook: reproduce_sicardi_2026.ipynb
   output: claim:fig8a-novel-hypothalamic-components
   notes: 'DSURQE has no diagonal band label, so the basal forebrain stands for it, as the criterion says. Under
-    threshold (a), 8 components have suprathreshold voxels in both the LPO and the basal forebrain, and none of
-    them is one of the four network components (8, 12, 13, 14, 18, 20, 22, 26). Component 18 has 243 basal forebrain
-    and 9 LPO voxels of 1405, with the piriform cortex, amygdala and olfactory tubercle; in several others the LPO
-    holds 1 to 3 voxels. Under (b) more components meet the rule. Every other seed gives at least 4 such components.
-    The criterion''s one-voxel rule is met by chance often: a component''s suprathreshold voxels placed at random
-    meet it with probability 0.91 on average (27.3 of 30 expected), and each component''s own map moved by a random
-    translation, which keeps its clustering, meets it with probability 0.16 (4.7 of 30 expected). The 8 found are
-    about twice the second chance level, and the result says little about a component like the one in Figure 8a.
-    A reader is asked whether the rule should ask for more (questions/sicardi-2026.yaml).'
+    threshold (a), 6 components have suprathreshold voxels in both the LPO and the basal forebrain (2, 6, 7, 10,
+    13 and 21), and none of them is one of the three network components (24, 29 and 19). Component 2 has 125 basal
+    forebrain and 3 LPO voxels of 1049, with the amygdala, piriform cortex and olfactory tubercle; component 6 has
+    the most LPO voxels (12 of 679, with 45 in the basal forebrain). Under (b), 18 components meet the rule. Over
+    20 seeds the count under (a) is 4 to 12, never 0, and the three perturbed runs of the claim''s seed give 7,
+    8 and 7, so the outcome holds in every run. The criterion''s one-voxel rule is met by chance often: a component''s
+    suprathreshold voxels placed at random meet it with probability 0.91 on average (27.3 of 30 expected), and
+    each component''s own map moved by a random translation, which keeps its clustering, meets it with probability
+    0.16 (4.9 of 30 expected). The 6 found are close to the second chance level, and the result says little about
+    a component like the one in Figure 8a. A reader is asked whether the rule should ask for more (questions/sicardi-2026.yaml).'
   deviations:
   - The ICA substitute of figs3-known-networks.
 - claim: ica-no-sex-difference
@@ -260,20 +268,26 @@ outcomes:
   output: claim:ica-no-sex-difference
   notes: 'Dual regression of the 30 group maps, then per component a two-sample t test of male against female stage-2
     maps, both directions, with family-wise correction over voxels by all 792 relabelings of the 12 mice. Under
-    TFCE (the deciding reading) one component-direction has a voxel at p < 0.05 (component 4, M>F, p 0.023); the
-    voxelwise maximum-t variant finds one other (component 29, F>M, p 0.025). With the group ICA redone under the
-    seed plus 1000 to 4000 (TFCE null from 100 relabelings), 1, 1, 3 and 2 component-directions pass, so the outcome
-    is the same under all five seeds. These are 60 tests each corrected only over voxels, as FSL dual_regression
-    reports them: about 3 would pass by chance, and at least one would pass with probability 0.95 if they were independent.
-    Corrected over all 60 component-directions (a variant), the smallest p is 0.756. The outcome follows the criterion,
-    but the evidence for a sex difference is at chance level, on 5 males and 7 females; a reader is asked whether
-    the criterion should correct across components (questions/sicardi-2026.yaml).'
+    TFCE (the deciding reading) one component-direction has a voxel at p < 0.05 (component 18, F>M, p 0.0025); the
+    voxelwise maximum-t variant finds the same one. With the group ICA redone under the seed plus 1000 to 4000 (TFCE
+    null from 100 relabelings), 3, 2, 6 and 2 component-directions pass, so the outcome is the same under all five
+    seeds. With the claim''s seed and the PCA output perturbed by a relative 1e-12 (three runs), 3, 2 and 0 pass,
+    so one of these eight runs would give reproduced. These are 60 tests each corrected only over voxels, as FSL
+    dual_regression reports them: about 3 would pass by chance, and at least one would pass with probability 0.95
+    if they were independent. Corrected over all 60 component-directions (a variant), the smallest p is 0.088 with
+    the claim''s seed and 0.07 to 0.96 in the seven other runs, none below 0.05; in the copy the second verifier
+    read (other components, same seed), two component-directions passed within components (5 and 14, M>F) and
+    one passed across all 60 (p 0.008). The outcome follows the criterion, but the evidence for a sex difference
+    is at chance level in this copy, on 5 males and 7 females; a reader is asked whether the criterion should correct
+    across components (questions/sicardi-2026.yaml).'
   deviations:
   - The ICA substitute of figs3-known-networks; dual regression and the permutation test are reimplemented in Python
     (stage 2 with variance-normalized time courses, pooled-variance t as the randomise GLM).
-  - The group ICA runs in float64 on one BLAS thread. The first run used float32 and threaded BLAS, and the same
-    seed gave different components on another machine (4 networks named there, 3 on the first verifier's copy and
-    3 here), so the ICA outcomes are sensitive to small numerical differences.
+  - The group ICA (scikit-learn FastICA, run in float64 on one BLAS thread) is sensitive to numerical differences
+    of the size of rounding. With the PCA output multiplied by (1 + 1e-12 x Gaussian noise), 18 to 21 of the 30
+    components correlate below 0.9 with their best match in the unperturbed run, so the same seed gives other components
+    on other machines (each executed copy so far has differed). The outcome is taken from the claim's seed as the
+    claims file fixes it, with the spread over 20 seeds and three perturbed runs in the notes.
   - 792 relabelings, the exhaustive set for 12 mice, in place of the 5000 permutations the claims file names; randomise
     also runs the exhaustive set when it is smaller.
   - TFCE with H 2, E 0.5 and 26-connectivity as randomise -T, with 50 height steps per map, a standard choice coarser
@@ -417,7 +431,9 @@ findings:
     the one-group tests of Figure 8c and 8d, named as Mann-Whitney U? A Wilcoxon signed-rank test against 0 gives
     no significant connection with the rest of the brain, a Mann-Whitney test against zeros gives 120. (5) Were
     the dual-regression results corrected across the 30 components? Corrected only within components, 1 of 60 component-directions
-    passes here; corrected across all 60, none does.
+    passes in this attempt's executed copy; corrected across all 60, none does (smallest p 0.088). The group ICA
+    substitute gives other components on other machines, and in another copy 2 passed within components and 1 across
+    all 60.
 verifications:
 - date: '2026-12-21'
   kind: agent
@@ -490,7 +506,8 @@ verifications:
     response: Outcome kept. After the re-run (float64 ICA) one component-direction passes (p 0.023), and 1, 1, 3
       and 2 under the other seeds. The notebook now prints the chance level (3 expected; P of at least one 0.95)
       and a variant corrected over all 60 (smallest p 0.756), and the criterion's per-component correction is asked
-      of a reader in questions/sicardi-2026.yaml.
+      of a reader in questions/sicardi-2026.yaml. (The numbers are those of revision 1's run; the ICA gives other
+      components on other machines, and round 2 records those of the current copy.)
   - claim: fig8a-novel-hypothalamic-components
     agrees: true
     outcome: reproduced
@@ -500,7 +517,8 @@ verifications:
       time.'
     response: Outcome kept. After the re-run 8 components meet the rule. The notebook now computes the chance level
       two ways (random voxels 0.91 per component; a randomly translated map 0.16, 4.7 of 30 expected), the notes
-      state both, and the one-voxel rule is asked of a reader in questions/sicardi-2026.yaml.
+      state both, and the one-voxel rule is asked of a reader in questions/sicardi-2026.yaml. (Numbers of revision
+      1's run; see round 2.)
   - claim: figs3-known-networks
     agrees: false
     outcome: partially_reproduced
@@ -509,7 +527,7 @@ verifications:
     response: Outcome changed to partially_reproduced. The record's reproduced came from the author's first run,
       whose float32 ICA gave other components than the workflow's run the verifier saw. With the ICA made float64
       on one thread, the re-run finds 3 of 4 under the main seed (no hypothalamic component) and 3, 3, 4 and 3 under
-      the other seeds, as the verifier found.
+      the other seeds, as the verifier found. (Numbers of revision 1's run; see round 2.)
   - claim: fig8cd-significant-connections
     agrees: true
     outcome: reproduced
@@ -687,4 +705,239 @@ verifications:
     agrees: true
     outcome: blocked
     reason: No MRS data in any of the deposits.
+    response: No change.
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook of revision 1 as the workflow re-ran it, with the conclusions and the
+    summary, the helper module, the claims file and the attempt record, with the paper. Report in
+    transcripts/sicardi-2026/verifier-2-report.md; cell numbers in the reasons are 0-based indices into that
+    notebook, counting markdown cells. No finding is rated critical, and the verifier said none should be: finding
+    1 (subject count, major) is shown by cell 9 and rated right, findings 2 to 4 (minor) are rated appropriately,
+    and the sanity output of finding 2 shows the 24 motion-table columns. Points without a claim of their own,
+    with the response. Cell 16 said the contrast measure cannot tell an offset of this size from the shape of the
+    ventricles, which no output shows; the sentence is removed. The Summary and the fc notes said 2 of 9600 frames
+    where cell 13 says 2 of 9576; corrected. The README said about 43 minutes where cell 59 printed 46.2; it now
+    says about 40, from this run (37.5 min), and entry.yaml 39. Section C (no TFCE comparison with FSL randomise,
+    no Melodic maps, the sex of female51 and female52 cannot be checked) stays open, as FSL cannot be installed in
+    the entry''s environment and the files do not record sex.'
+  results:
+  - claim: fmri-dataset-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cells 3, 7 and 9 show 12 mice (7 F, 5 M), each with 2 runs x 400 frames at TR 1.5 s. Table S5 in the paper
+      does list 6 F and 6 M for fMRI, as the notes say.
+    response: No change.
+  - claim: atlas-24-nuclei
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I now accept it. The criterion asks for 24 nuclei with separate left and right labels, and cell 18 shows 20
+      of the 24 with both plus the extra ZI. Claims-file issue, reported and not corrected: the claim takes "left
+      and right labelled apart" to cover midline structures (ME, MnPO, SuM, VOLT). The paper cannot mean that.'
+    response: Outcome kept, and the claim is not changed. The claims-file point is added to questions/sicardi-2026.yaml as
+      a question for a reader, citing the Methods passage on left and right labels.
+  - claim: fig8b-excluded-nuclei
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 21 shows 5 of the 6 excluded nuclei below 6 voxels, and 4 of the 18 retained nuclei also below 6.
+    response: No change.
+  - claim: fc-no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: Agree, with little power. Cell 26, smallest BH p 0.675; the floor of 264 pairs is shown, and 12 reach it.
+    response: No change to the outcome. The notes' 2 of 9600 frames is corrected to 2 of 9576, as cell 13 prints.
+  - claim: fig8cd-significant-connections
+    agrees: true
+    outcome: reproduced
+    reason: Agree, under reading (b) only. Cell 30, 59 of 153 (8c) and 120 of 2556 (8d) under (b); reading (a) gives 0
+      for 8d; the t-test variant gives 42 and 13.
+    response: No change.
+  - claim: fc-arh-vmh
+    agrees: true
+    outcome: reproduced
+    reason: Agree on the deposited placement. Cell 34. The atlas-shift variant makes it not significant (cell 44), and
+      the notes say so. The reproduced outcome depends on the atlas placement; the README row "Reproduced" carries
+      no caveat, though the Summary does.
+    response: Outcome kept. The README row now reads "Reproduced (not with the atlas moved one voxel on z)".
+  - claim: fc-subiculum-mpoa
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Cell 36.
+    response: No change.
+  - claim: fc-lha-dmh
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Cell 38.
+    response: No change.
+  - claim: fli-no-lateralization
+    agrees: true
+    outcome: reproduced
+    reason: Agree, with little power. Cell 41.
+    response: No change.
+  - claim: figs3-known-networks
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree on the main seed. Cell 48 finds 3 of 4 networks. But cell 50 shows all four other seeds finding 4 of
+      4, so the outcome depends more on the seed than the record says. The text's components (default mode 16,
+      hippocampus 11, lateral cortex 0), seed counts (3, 3, 4 and 3), component 16 with 575 of 1109, 24 of 30
+      named after the lateral cortex and median 2.8% do not match cells 47, 48 and 50 (components 7, 13 and 26; 4,
+      4, 4 and 4; component 7 with 579 of 1092; 23; 0.027). figs3 reaches 4 of 4 networks under 4 of the 5 seeds.
+    response: The ICA cannot be made the same on every machine. The notebook now shows that multiplying the PCA output by
+      (1 + 1e-12 x Gaussian noise) changes 18 to 21 of the 30 components (|r| below 0.9 with their best match), so
+      the statement that float64 on one BLAS thread fixed it is withdrawn from cell 46, the README, the Summary
+      and the deviations. The seed cell now runs 20 seeds and three perturbed runs of the claim's seed, and the
+      dual-regression seed cell adds the correction over all 60 component-directions and the perturbed runs. The
+      conclusions, notes, Summary, finding 6 item (5) and the questions were rewritten from this executed copy,
+      which differs again from the copy the verifier read; the component numbers are those of this copy and the
+      notes say so. Outcome kept on the claim's seed, which in this copy finds 3 of 4 (components 24, 29 and 19,
+      no hypothalamic one). Over 20 seeds 10 find all four and 10 find three, and two of the three perturbed runs
+      find four; the notes give this spread and keep seed_sensitive. No change of outcome is proposed, as the
+      claim's seed gives the partial outcome here and the spread over seeds is even.
+  - claim: fig8a-novel-hypothalamic-components
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Cell 49 has 10 qualifying components, and the rule is weak. The text's eight components, the four
+      network components (8, 12, 13, 14, 18, 20, 22, 26), component 18 with 243 basal forebrain and 9 LPO voxels
+      of 1405 (in cell 49 component 18 has LPO 4 and BF 1 of 881; the component described is component 0, LPO 8,
+      BF 229 of 1406), 4.7 of 30 and 27.3 do not match cell 49 (10 found, 4.8 and 27.2).
+    response: The ICA cannot be made the same on every machine. The notebook now shows that multiplying the PCA output by
+      (1 + 1e-12 x Gaussian noise) changes 18 to 21 of the 30 components (|r| below 0.9 with their best match), so
+      the statement that float64 on one BLAS thread fixed it is withdrawn from cell 46, the README, the Summary
+      and the deviations. The seed cell now runs 20 seeds and three perturbed runs of the claim's seed, and the
+      dual-regression seed cell adds the correction over all 60 component-directions and the perturbed runs. The
+      conclusions, notes, Summary, finding 6 item (5) and the questions were rewritten from this executed copy,
+      which differs again from the copy the verifier read; the component numbers are those of this copy and the
+      notes say so. Outcome kept. In this copy 6 components meet the rule under (a) (component 2 is the one most
+      like Figure 8a), 4.9 are expected from randomly translated maps, and every one of 20 seeds and three
+      perturbed runs gives 4 or more.
+  - claim: ica-no-sex-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree; the outputs support it more strongly than the notes do. Cell 55 shows two component-directions,
+      component 5 M>F (p 0.0013) and component 14 M>F (p 0.0063), and the voxelwise test finds the same two; cell
+      56 prints 2, 2, 2 and 2 for the other seeds; corrected over all 60, cell 55 prints 0.008 with 1 below 0.05,
+      so the outcome is no longer at chance level, though on a Python substitute with 5 vs 7 mice. The
+      float64-on-one-thread fix did not make the ICA reproducible across machines, and the conclusions describe a
+      run that is not the one deposited.
+    response: The ICA cannot be made the same on every machine. The notebook now shows that multiplying the PCA output by
+      (1 + 1e-12 x Gaussian noise) changes 18 to 21 of the 30 components (|r| below 0.9 with their best match), so
+      the statement that float64 on one BLAS thread fixed it is withdrawn from cell 46, the README, the Summary
+      and the deviations. The seed cell now runs 20 seeds and three perturbed runs of the claim's seed, and the
+      dual-regression seed cell adds the correction over all 60 component-directions and the perturbed runs. The
+      conclusions, notes, Summary, finding 6 item (5) and the questions were rewritten from this executed copy,
+      which differs again from the copy the verifier read; the component numbers are those of this copy and the
+      notes say so. Outcome kept. In this copy one component-direction passes (component 18, F>M, p 0.0025) and
+      none passes the correction over all 60 (smallest p 0.088); the four other seeds give 3, 2, 6 and 2 and the
+      three perturbed runs 3, 2 and 0, so seven of eight runs give not reproduced. The notes say that the copy the
+      verifier read had one component-direction passing even across all 60, and the question to a reader now says
+      that this correction would decide the claim. No change of outcome is proposed.
+  - claim: fig4-7-wdsc
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2b-mpn-volume
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2b-volumes-male-larger
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: volume-no-other-dimorphism
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2c-so-volume-left
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2d-fa-female-higher
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: md-rd-no-difference
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: ndi-range
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2e-lpo-fa-right
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2e-pmv-fa-female
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2e-mpn-mpoa-fa-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig2f-lpo-odi-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: noddi-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: sc-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig3bc-sli-right
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig3de-lha-connections
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: arh-vmh-me-structural
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig9c-gaba-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig9c-naa-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: fig9c-ins-gly-male
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: mrs-no-other-differences
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
+    response: No change.
+  - claim: mrs-serine-detected
+    agrees: true
+    outcome: blocked
+    reason: The 22 blocked claims, agree.
     response: No change.
