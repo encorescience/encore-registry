@@ -69,20 +69,23 @@ fit of participants).
 
 - The learning rule gives 26 participants who learned nH 0 and 22 who learned nH 1 or 2, the paper's numbers, with the
   same six non-learners as Supplementary Figure 2.
-- The mixed models match the t values of Table 2, those of RT when RT, episode number and dS are standardised, and so do the statistics on difficulty (F = 59.7 for
-  performance, 160.1 for RT).
+- The mixed models match the t values of Table 2, those of RT when RT, episode number and dS are standardised, and so do the statistics on difficulty (F = 160.1 for
+  RT; F = 59.7 for performance when it is recomputed from the stimuli, 51.0 with the stored values, against the paper's 59).
 - The learning times agree with Supplementary Figure 2 in 150 of 168 blocks, and in 157 when the blocks of a horizon are
   placed by their number and not in the order performed.
 - The model behaves as described in the simulations: RT with tau and Delta, learning time with k and uncertainty, and
   the example of Figure 8.
-- The fit of the sample participants is as good as printed (8 of 9 values), but the fitted parameters are not those of
+- The goodness of fit of the sample participants is within 10% of the printed one in 8 of 9 values. Within that margin the
+  initial performance of participant 1 is fitted less well than printed (0.888 against 0.96). The fitted parameters are not those of
   Table 1 (at most 3 of 9 values in 64 readings). Participant 1 always has the highest learning rate in these. With
   alpha tied to beta, as in the linked code, the result is the same (at most 3 of 9 in 64 readings), though one further
-  seed of eight reaches 5.
+  seed of eight reaches 5. One simulated block per grid point determines tau and beta poorly, so the mismatch reflects this
+  as well as any difference from the paper.
 - Recovery of known parameters is weaker than printed when a data set is one block, and near the printed values under
-  easier designs.
+  easier designs. With alpha tied to beta on centred stimuli, one seed of five comes within 10% of all three.
 - For all 28 participants two of three median fits match for the first nH 1 block. For the second all three do, but under
-  three of five seeds only.
+  three of five seeds only. Without the four participants whose nH 0 block has many onsets at the end of the second
+  stimulus, the first block matches under three of five seeds.
 
 ## Findings about the dataset
 
@@ -104,6 +107,8 @@ fit of participants).
 ## Differences from the paper's method
 
 - Own code for the learning rule and the mixed models, as the paper publishes none.
+- Learning times are the number of the episode at which the rule is met, as the figures seem to show, where the text
+  defines them as the episodes before it. Both counts are given.
 - The learning rule, the coding of trial and episode number, and the assignment of trials to strategies are open in
   the paper; every reading was run.
 - The RT model was fitted in seconds and also with RT, episode number and dS standardised, the scale of Table 2.
@@ -128,7 +133,7 @@ fit of participants).
    number run within a horizon, within a block or through the session? The group and horizon effects depend on the
    first, and the change over time on the second. Were RT, E and dS standardised? The values of Table 2 are matched so.
 3. Strategies (Supplementary Figure 1). How is a trial assigned to the size, location or order strategy, and when is
-   a strategy considered throughout the session?
+   a strategy considered throughout the session? In which order were the stimuli shown to subj_069?
 4. Fit of the model (2.4 and 2.5). How are the stimuli scaled (the code centres each pair and derives beta from
    alpha; the text varies beta alone), what are the bounds of the time shift and the grid steps, how many simulated
    trials does each grid point have, which reward term was used, and which block was fitted for each participant in
