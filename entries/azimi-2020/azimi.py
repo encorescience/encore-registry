@@ -13,7 +13,10 @@ Where the parameters come from:
 
 - Stimulus timing. Methods, "Visual stimuli and DRN photostimulation": gratings of 200 ms every 3 s,
   200 ms pre-stimulus time, photostimulation from 2.5 s after recording onset for 16 s; in the
-  contrast series, photostimulation starts 700 ms before the grating and lasts to the end.
+  contrast series, photostimulation starts 700 ms before the grating and lasts to the end. The
+  contrast tables do not follow that. The light's ripple is there from their first sample, which
+  in the Figure 9 tables is 0.98 s before the grating, so the grating's onset is taken from the traces
+  (notebook, "Data check").
 - Sampling. Imaging tables have 1500 samples for the 30 s of a condition, so 50 Hz (the Methods give
   a camera rate of 100 Hz). The contrast tables are at the same rate (an inference, see the
   notebook). MUA is in 200 ms bins (Methods, MUA).
@@ -28,9 +31,13 @@ Where the parameters come from:
 - Tests. "one sided t test: one-sample, two-sample, and paired t test with permutation correction for
   multiple comparisons" (Statistical analysis). The permutation correction is not described; the
   readings are the claims file's.
-- Standard choices that the paper does not give: a peak is searched for in the first 1 s after a
-  stimulus (the notebook shows the whole 3 s interval as a variant), and the Naka-Rushton fits start
-  from a grid of values with Rmax, c50 and n positive.
+- Peak search (an assumption). The paper gives no window in which a peak is sought. It is the first 1 s
+  after the grating, in the stimulus trains and in the contrast series alike (SEARCH). It can change
+  an outcome, so the notebook shows other windows, up to the next grating or the end of the trace.
+- Evoked component. Vph minus Sph (Methods, Data analysis; claims file, header), computed here. The
+  deposited column Vph_Sph is the same except in the awake table (notebook, "Data check").
+- Standard choice that the paper does not give: the Naka-Rushton fits start from a grid of values with
+  Rmax, c50 and n positive.
 """
 
 from __future__ import annotations
@@ -55,6 +62,7 @@ STIM = 10 + 150 * np.arange(10)             # imaging: grating onsets (0.2 s, th
 PS = slice(125, 925)                        # imaging: 2.5 to 18.5 s
 EARLY = slice(125 + 35, 125 + 345)          # 0.7 to 6.9 s after photostimulation onset (claims file)
 DURING = slice(1, 7)                        # stimuli 2 to 7
+SEARCH = 50                                 # samples after a grating in which a peak is sought, 1 s (assumption)
 
 BIN = 0.2                                   # MUA bin, s
 TIMELINES = {"4.2/6.5": (21, 6.5), "4.4/6.7": (22, 6.7)}   # MUA: bin of the first grating, photostimulation onset (s)
@@ -161,7 +169,7 @@ def normalized(table) -> dict[str, np.ndarray]:
     return out
 
 
-def windows(n, w1="own", search=50):
+def windows(n, w1="own", search=SEARCH):
     """Amplitude (w1), baseline (w2) and magnitude, animals x 10 stimuli, for V, Vph and E; w2 for Sph and S."""
     amp, base, mag = {}, {}, {}
     for c in ("V", "Vph", "E", "Sph", "S"):
@@ -230,32 +238,35 @@ def gain_model(pre0, post0, pre1, post1):
 
 # ---------------------------------------------------------------- contrast series
 
-def contrast(table, onset):
+def _stop(onset, search):
+    return None if search is None else onset + search
+
+
+def contrast(table, onset, search=SEARCH):
     """Contrast tables divided by each animal's control peak at 100%.
 
-    Returns {condition: animals x contrasts x samples} for V, Vph, E (the deposited Vph_Sph) and
-    E_calc (Vph - Sph from the deposited columns), and Sph, S (animals x samples).
+    Returns {condition: animals x contrasts x samples} for V, Vph, E (Vph - Sph) and E_dep (the
+    deposited column Vph_Sph), and Sph, S (animals x samples). search: samples after the onset in
+    which peaks are sought, None for the rest of the trace.
     """
-    peak = table["V_100"][:, onset:].max(1)[:, None]
+    peak = table["V_100"][:, onset:_stop(onset, search)].max(1)[:, None]
     out = {"Sph": table["Sph"] / peak}
     s = [table[k] for k in ("S1", "S2", "S") if k in table]
     out["S"] = np.mean(s, 0) / peak
-    for c, prefix in (("V", "V_"), ("Vph", "Vph_"), ("E", "Vph_Sph_")):
-        if f"{prefix}100" in table:
-            out[c] = np.stack([table[f"{prefix}{k}"] / peak for k in CONTRASTS], 1)
-    out["E_calc"] = out["Vph"] - out["Sph"][:, None]
-    out.setdefault("E", out["E_calc"])
+    for c, prefix in (("V", "V_"), ("Vph", "Vph_"), ("E_dep", "Vph_Sph_")):
+        out[c] = np.stack([table[f"{prefix}{k}"] / peak for k in CONTRASTS], 1)
+    out["E"] = out["Vph"] - out["Sph"][:, None]
     return out
 
 
-def peaks(traces, onset):
+def peaks(traces, onset, search=SEARCH):
     """Peak after the grating's onset, along the last axis."""
-    return traces[..., onset:].max(-1)
+    return traces[..., onset:_stop(onset, search)].max(-1)
 
 
-def around_peak(traces, onset, half=10):
+def around_peak(traces, onset, search=SEARCH, half=10):
     """Mean in w1, 400 ms (20 samples) around each trace's own peak after the onset."""
-    p = onset + traces[..., onset:].argmax(-1)
+    p = onset + traces[..., onset:_stop(onset, search)].argmax(-1)
     flat, q = traces.reshape(-1, traces.shape[-1]), p.ravel()
     return np.array([r[max(i - half, 0):i + half].mean() for r, i in zip(flat, q)]).reshape(p.shape)
 
@@ -283,13 +294,13 @@ def r_squared(y, fitted):
     return 1 - ((y - fitted) ** 2).sum() / ((y - y.mean()) ** 2).sum()
 
 
-def duration(trace, onset, contiguous=True):
+def duration(trace, onset, contiguous=True, search=SEARCH):
     """Time above 50% of the peak, ms (Methods, "Latency and duration"); NaN when the peak is not above 0.
 
     contiguous: the unbroken stretch around the peak, as Figure 8, figure supplement 1a draws it (t50);
     otherwise all samples after the onset that are above half the peak.
     """
-    p = onset + trace[onset:].argmax()
+    p = onset + trace[onset:_stop(onset, search)].argmax()
     if trace[p] <= 0:
         return np.nan
     above = trace > 0.5 * trace[p]
@@ -304,8 +315,11 @@ def duration(trace, onset, contiguous=True):
 
 
 def latency(trace, onset):
-    """First time after the onset above mean + 2 SD of the 700 ms before it, ms (Methods); NaN if never."""
-    before = trace[onset - 35:onset]
+    """First time after the onset above mean + 2 SD of the 700 ms before it, ms (Methods); NaN if never.
+
+    Figure 8 has 34 samples (680 ms) before the grating, and all of them are used.
+    """
+    before = trace[max(onset - 35, 0):onset]
     hit = np.where(trace[onset:] > before.mean() + 2 * before.std(ddof=1))[0]
     return hit[0] * 1000 / FS if len(hit) else np.nan
 
