@@ -14,6 +14,7 @@ paragraph n, of the paper; "O1" to "O8" are the open points of claims/crandall-2
   canonical motifs     ASSUMPTION (O1), see MOTIFS
   peak cut             O2, see the notebook
   reference            O4, both readings: wire minus reference ("d") and wire as stored ("w")
+  burst rate           bursts per motif duration (O5 a) in the primary reading; 1 / onset interval is shown
   envelope step        40 samples (0.91 ms), a standard choice; threshold crossings are interpolated
   entropy variance     Wiener entropy as in Sound Analysis Pro: 9.27 ms windows, 1 ms step, 1,024-point
                        FFT, two Slepian tapers, log of geometric over arithmetic mean power. A
@@ -68,6 +69,9 @@ MOTIFS = {
 # The longest syllable of motif 1 (start, end in s), the one tracked for entropy variance (Methods,
 # Behavioral analysis). For bu70 it has the shape of the insets of Figure 4A.
 SYLLABLE = {"bu70": (.275, .485), "bu81": (.30, .48), "bu46": (.215, .485), "bu57": (.01, .205), "bu15": (.35, .575)}
+
+# The two picks of each juvenile are cut from the same song: how much later motif 1 starts than motif 2, in s.
+SHIFT = {b: MOTIFS[b][0][1] - MOTIFS[b][1][1] for b in SYLLABLE}
 
 
 def members(zipname):
@@ -242,27 +246,26 @@ def _job(a):
             r = ncc(se, t)
             for i in peaks(r, len(t) // 2, opt["floor"]):
                 found.append((c, i, float(r[i]), len(t)))
-        # neural envelopes, only when something needs them
+        # neural envelopes, only when something needs them; the RMS in silence for every recording
         cut = opt["silence"]
         pads = md in opt["pads"]
         ne = {}
-        if found or pads:
-            ref = d["ref"].astype(np.float32)
-            for e in B["el"]:
-                w = d["e%d" % e].astype(np.float32)
-                for rn, x in (("d", w - ref), ("w", w)):
-                    a_ = np.abs(bandpass(x, (300, 6000)))
-                    for o in (("long", "longer", "lab") if rn == "d" else ("long",)):
+        ref = d["ref"].astype(np.float32)
+        for e in B["el"]:
+            w = d["e%d" % e].astype(np.float32)
+            for rn, x in (("d", w - ref), ("w", w)):
+                a_ = np.abs(bandpass(x, (300, 6000)))
+                for o in (("long", "longer", "lab") if rn == "d" else ("long", "longer")):
+                    if found or (pads and o == "long"):
                         ne[e, rn, o] = smooth(a_, o)
-                    if pads:
-                        rec.setdefault("raw", {})[e, rn] = _pads(x, a_, se, cut)
+                rec.setdefault("raw", {})[e, rn] = _pads(x, a_, se, cut)
         for c, i, r, n in found:
             h = dict(c=c, i=i, r=r)
-            keys = ne if c == 0 else [k for k in ne if k[1:] == ("d", "long")]
-            h["ne"] = {k: ne[k][i:i + n] for k in keys}
+            h["ne"] = {k: ne[k][i:i + n] for k in ne if c == 0 or k[2] != "lab"}
+            if syl is not None:
+                h["ev"] = _ev(sng, se, i, [v + SHIFT[bird] * c for v in syl])
             if c == 0:
-                if syl is not None:
-                    h["ev"] = _ev(sng, se, i, syl)
+                h["se"] = se[i:i + n].astype(np.float16)
                 h["feat"] = features(sng[i * DOWN:(i + n) * DOWN]).astype(np.float16)
             rec["hits"].append(h)
         if pads:
@@ -359,7 +362,7 @@ def index():
     return out
 
 
-def load(birds, idx, tm, floor=0.6, procs=16):
+def load(birds, idx, tm, floor=0.6, procs=12):
     """One pass over every file of the birds. Several processes, since most of the wait is network."""
     jobs = []
     for b in birds:
@@ -375,7 +378,7 @@ def load(birds, idx, tm, floor=0.6, procs=16):
     return out
 
 
-PAD_DAYS = 6                              # the youngest days read for the silence around songs
+PAD_DAYS = 6                              # the youngest days read for the envelope around songs
 
 
 # ---------------------------------------------------------------- bursts
@@ -444,15 +447,22 @@ def days_of(bird, M, e, cut, c=0, minn=1, valid=True):
     return sorted([d for d in n if n[d] >= minn], key=lambda d: date_of(bird, d))
 
 
-def day_table(M, md, e, cut, c=0, ref="d", order="long", thr="mean", valid=True, folder=None):
-    Y = [h["ne"][e, ref, order] for h in M if h["md"] == md and h["c"] == c and h["r"] >= cut
+def day_table(M, md, e, cut, c=0, ref="d", order="long", thr="mean", valid=True, folder=None, split=None):
+    """Burst measures of one day. With split (an hour), the recordings before and from that hour each get their
+    own threshold (used for Blue-70 at 99 days, whose electrode level steps up at 14 h)."""
+    H = [h for h in M if h["md"] == md and h["c"] == c and h["r"] >= cut
          and (h["ok"][e] or not valid) and (folder is None or h["folder"].startswith(folder))]
-    return burst_table(np.array(Y), thr) if Y else None
+    if split is not None:
+        late = [int(h["name"][3:5]) >= split for h in H]
+        T = [burst_table(np.array([h["ne"][e, ref, order] for h, l in zip(H, late) if l == v]), thr) for v in (False, True)]
+        return {k: np.concatenate([t[k] for t in T]) for k in T[0]}
+    return burst_table(np.array([h["ne"][e, ref, order] for h in H]), thr) if H else None
 
 
-def electrode(bird, M, e, cut, which="young", minn=1, c=0, **k):
-    """One electrode's burst measures: ms for durations and Hz for rates, with days and motif count."""
-    ds = days_of(bird, M, e, cut, c, minn)
+def electrode(bird, M, e, cut, which="young", minn=1, c=0, ages=None, **k):
+    """One electrode's burst measures: ms for durations and Hz for rates, with days and motif count.
+    ages = (first, last) keeps only the days on which the bird was that old."""
+    ds = [d for d in days_of(bird, M, e, cut, c, minn) if ages is None or ages[0] <= age(bird, d) <= ages[1]]
     ds = ds[:1] if which == "young" else ds
     if not ds:
         return None
