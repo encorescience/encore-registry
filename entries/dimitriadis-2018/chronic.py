@@ -5,12 +5,13 @@ authors. Only plain arrays (.npy without pickles, and the t-SNE program's result
 over https and into memory. The pickled data frames beside them are never loaded.
 """
 import io
+import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import requests
-from scipy import ndimage, stats
+from scipy import ndimage, signal, stats
 from scipy.spatial.distance import cdist
 
 DATASET = "73bb52d7-d217-4da1-98f8-d81e10063499"
@@ -67,6 +68,36 @@ def fetch(path, first=None, last=None):
             problem = repr(error)
         time.sleep(3)
     raise OSError(f"{path}: {problem}")
+
+
+def folder_listing(prefix=""):
+    """Files (with bytes) and folders directly under a folder of the data set."""
+    for attempt in range(8):
+        r = requests.get(URL.rstrip("/"), params=dict(prefix=prefix, delimiter="/", limit=1000), timeout=300)
+        if r.ok:
+            break
+        time.sleep(3)                               # it answers 504 now and then
+    r.raise_for_status()
+    return {o.get("name") or o["subdir"]: o.get("bytes") for o in r.json()["objects"]}
+
+
+def pieces(path):
+    """Where a file's bytes are: [(path, bytes)]. A large file is served as a JSON list of its pieces."""
+    if not fetch(path, 0, 1).startswith(b"["):
+        return [(path, float("inf"))]
+    top = path.split("/")[0] + "/"
+    return [(top + p["name"].split("/" + top, 1)[1], p["bytes"]) for p in json.loads(fetch(path))]
+
+
+def fetch_range(parts, first, stop):
+    """Bytes first to stop (exclusive) of a file given by its pieces."""
+    out, at = [], 0
+    for path, size in parts:
+        low, high = max(first, at), min(stop, at + size)
+        if low < high:
+            out.append(fetch(path, low - at, high - at - 1))
+        at += size
+    return b"".join(out)
 
 
 def array(path):
@@ -255,32 +286,56 @@ def template_troughs(session, channels_at_once=64):
     return low, array(folder + main + "channel_positions.npy") * MICRONS
 
 
-def average_troughs(session, unit_index):
-    """Depth in microvolts of the average raw waveform's trough below its median, unit by electrode.
+def average_troughs(session, kept):
+    """Depth of the average raw waveform's trough below its median, kept unit by electrode, in counts of the
+    raw AP file.
 
-    avg_spike_template.npy holds averages of the raw samples; one count is 1.2 V / 1023 / 1000 (Methods'
-    10-bit converter and gain of 1000)."""
+    avg_spike_template.npy holds averages of raw samples over the spikes of each of the 2240 templates. For
+    Animal 1 day 10 the file of that name has only 838 rows; the full one is avg_spike_template_original.npy."""
     folder, main = SESSIONS[session]
-    head = fetch(folder + main + "avg_spike_template.npy", 0, 255)
+    name = "avg_spike_template_original.npy" if session == LAST[1] else "avg_spike_template.npy"
+    parts = pieces(folder + main + name)
+    head = fetch_range(parts, 0, 256)
     size = 10 + int.from_bytes(head[8:10], "little")
     text = head[10:size].decode("latin1")
-    kind = "<f8" if "<f8" in text else "<f4"
     n, c, t = (int(v) for v in text.split("'shape': (")[1].split(")")[0].split(","))
-    block = c * t * int(kind[2])
+    if "<f8" not in text or "'fortran_order': False" not in text or n <= kept.max():
+        raise ValueError(text)
+    block = c * t * 8
 
-    def one(first):
-        raw = fetch(folder + main + "avg_spike_template.npy", size + first * block, size + min(first + 32, n) * block - 1)
-        x = np.frombuffer(raw, kind).reshape(-1, c, t)
-        return np.median(x, 2) - x.min(2)
+    def eight(k):                                   # requests of about 9 MB; many small ones are ten times slower
+        x = np.frombuffer(fetch_range(parts, size + k * block, size + min(k + 8, n) * block), "<f8").reshape(-1, c, t)
+        return (np.median(x, 2) - x.min(2)).astype(np.float32)
 
-    with ThreadPoolExecutor(4) as pool:
-        out = np.concatenate(list(pool.map(one, range(0, n, 32))))
-    return out[unit_index] * 1.2e6 / 1023 / 1000 if n > len(unit_index) else out * 1.2e6 / 1023 / 1000
+    depth = np.zeros((n, c), np.float32)
+    wanted = np.unique(kept // 8) * 8
+    with ThreadPoolExecutor(12) as pool:
+        for k, part in zip(wanted, pool.map(eight, wanted)):
+            depth[k:k + 8] = part
+    return depth[kept]
+
+
+def raw_noise(session, seconds=5):
+    """The Methods' sigma of every sorted electrode, in counts of the raw AP file (int16, 1368 channels), over
+    the 5 s from seven tenths of the file (the window of the code for the acute recordings), after a
+    third-order Butterworth band-pass of 500 to 3500 Hz (the Methods' band)."""
+    folder, main = SESSIONS[session]
+    parts = pieces(folder + "Data/Amplifier_APs.bin")
+    samples = sum(size for _, size in parts) // (2 * 1368)
+    start, step = samples // 10 * 7, RATE // 4
+    with ThreadPoolExecutor(8) as pool:
+        raw = list(pool.map(lambda k: fetch_range(parts, (start + k * step) * 2736, (start + (k + 1) * step) * 2736),
+                            range(seconds * 4)))
+    x = np.frombuffer(b"".join(raw), "<i2").reshape(-1, 1368)
+    sos = signal.butter(3, [500, 3500], "bandpass", fs=RATE, output="sos")
+    electrodes = array(folder + main + "channel_map.npy").ravel()
+    return np.array([np.median(np.abs(signal.sosfiltfilt(sos, x[:, e].astype(float)))) for e in electrodes]) / 0.6745
 
 
 def group_sizes(hit, peak, positions, reach=50.0):
     """Electrodes in `hit` (unit by electrode) that connect to the unit's peak electrode in steps of up to
-    `reach` micrometres (two rows, so that one missing row does not cut a group)."""
+    `reach` micrometres. The paper gives no distance. 50 um (two rows, so that one missing row does not cut a
+    group) is a choice of this attempt, and the notebook shows 25 and 33 um beside it."""
     near = cdist(positions, positions) <= reach
     sizes = []
     for row, start in zip(hit, peak):
@@ -382,8 +437,12 @@ def poke_analysis(animal, seeds, permutations):
     return rows, keep
 
 
+PAPER_COUNT = 1.2 / 1023 * 1171.87      # uV per count in the paper's scale (cmos.py); 1.173 at a gain of 1000
+
+
 def spread_analysis(session):
-    """Electrodes per spike under each reading of spike-spread-40-electrodes, one row per reading."""
+    """Electrodes per spike under each reading of spike-spread-40-electrodes, one row per reading and joining
+    distance, and a check of the average waveforms against the templates."""
     folder, main = SESSIONS[session]
     s = sorting(session)
     marks = array(folder + main + "template_marking.npy").ravel()
@@ -393,20 +452,26 @@ def spread_analysis(session):
     low = low[kept]
     rows = []
 
-    def row(reading, sizes):
-        order = np.argsort(sizes)
-        share = np.cumsum(weight[order]) / weight.sum()
-        q = [int(sizes[order][np.searchsorted(share, p)]) for p in (0.05, 0.5, 0.95)]
-        rows.append({"session": session, "reading": reading, "5%": q[0], "median": q[1], "95%": q[2],
-                     "spikes on 40 or more": weight[sizes >= 40].sum() / weight.sum(),
-                     "spikes on 9 to 55": weight[(sizes >= 9) & (sizes <= 55)].sum() / weight.sum(),
-                     "smallest": int(sizes.min()), "largest": int(sizes.max())})
+    def add(reading, hit, peak):
+        for reach in (50, 33, 25):
+            sizes = group_sizes(hit, peak, positions, reach)
+            order = np.argsort(sizes)
+            share = np.cumsum(weight[order]) / weight.sum()
+            q = [int(sizes[order][np.searchsorted(share, p)]) for p in (0.05, 0.5, 0.95)]
+            rows.append({"session": session, "reading": reading, "reach": reach, "5%": q[0], "median": q[1], "95%": q[2],
+                         "spikes on 40 or more": weight[sizes >= 40].sum() / weight.sum(),
+                         "spikes on 9 to 55": weight[(sizes >= 9) & (sizes <= 55)].sum() / weight.sum(),
+                         "smallest": int(sizes.min()), "largest": int(sizes.max())})
 
     for m in (0.1, 0.2, 0.3, 0.5, 1.0):
-        hit = low < (np.median(low, 1) - m * low.std(1))[:, None]
-        row(f"template, {m} SD below median", group_sizes(hit, low.argmin(1), positions))
-    if session == LAST[3]:
-        depth = average_troughs(session, kept)
-        for m in (1, 2):
-            row(f"average waveform, trough over {m} x 12 uV", group_sizes(depth > 12 * m, depth.argmax(1), positions))
-    return rows
+        add(f"template, {m} SD below median", low < (np.median(low, 1) - m * low.std(1))[:, None], low.argmin(1))
+    depth, sigma = average_troughs(session, kept), raw_noise(session)
+    works = sigma > 0
+    for m in (1, 2):
+        add(f"average, over {m} x own noise", (depth > m * sigma) & works, np.where(works, depth, -1).argmax(1))
+    add("average, over the paper's 12 uV", depth > 12 / PAPER_COUNT, depth.argmax(1))
+    apart = np.linalg.norm(positions[depth.argmax(1)] - positions[low.argmin(1)], axis=1)
+    return rows, dict(session=session, units=len(kept), electrodes=len(sigma), without_signal=int((~works).sum()),
+                      noise_counts=np.median(sigma[works]), noise_uV_at_gain_1000=np.median(sigma[works]) * 1.2e6 / 1023 / 1000,
+                      noise_uV_paper_scale=np.median(sigma[works]) * PAPER_COUNT,
+                      same_peak_within_50_um=float((apart <= 50).mean()))

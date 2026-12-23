@@ -7,15 +7,18 @@ electrode with a CMOS scanning probe?", on two data sets of the authors:
 The acute CMOS recordings come from the Google Drive folder that the paper's page linked, and one passive
 recording from CRCNS:spe-2.
 
+There are three notebooks. `ultradense_survey.ipynb` has the claims on Figure 7, `acute_cmos.ipynb` those on noise and
+Figure 1, and `reproduce_dimitriadis_2018.ipynb` those on the chronic sessions.
+
 | Claim | Outcome |
 |---|---|
 | The survey has 18 recordings, four penetrations, five regions | Reproduced |
 | 255 electrodes in the area of 20 CMOS electrodes | Reproduced |
 | One neuron is seen on several adjacent electrodes | Reproduced |
 | Amplitudes and places of the four example neurons | Partially reproduced |
-| Noise with 2 and with 12 groups powered | Reproduced |
-| Noise with the external and the internal reference | Reproduced |
-| Noise in the brain, CMOS against passive probe | Reproduced |
+| Noise with 2 and with 12 groups powered | Reproduced, in the paper's scale |
+| Noise with the external and the internal reference | Reproduced, in the paper's scale |
+| Noise in the brain, CMOS against passive probe | Reproduced, in the paper's scale |
 | Spikes in cortex, hippocampus and thalamus at once | Reproduced |
 | 831 to 1389 units per session | Reproduced |
 | More than 1000 units over seven regions | Reproduced |
@@ -28,15 +31,23 @@ recording from CRCNS:spe-2.
 | The order of regions holds across animals | Not reproduced |
 | Losses at 16 times lower density | Reproduced |
 | Unit shares at two lower densities (Table 2) | Reproduced |
-| Self-similar regions in the t-SNE of firing rates | Reproduced |
-| 6 of 72 behavioural clusters are localised | Reproduced |
+| Self-similar regions in the t-SNE of firing rates | Reproduced, weakly |
+| 6 of 72 behavioural clusters are localised | Reproduced, but fragile |
 | Behavioural clusters spread less with the full probe | Reproduced |
-| Variance explained by 40 components (13% and 33%) | Partially reproduced |
+| Variance explained by 40 components (13% and 33%) | Partially reproduced, the direction only |
 | Impedance, noise in saline (three claims) | Blocked: data missing |
 | Four of five probes recovered intact | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
+
+The noise of the CMOS probe matches the paper only with the scale factor of the authors' workflow. With the gain of 1000
+that their own document states, the values are about 15% lower and outside the tolerance.
+
+Checks made on the data: the electrode map against the correlation of neighbours, the packet counter and the channel order
+of the CMOS files, the authors' electrode lists, the refractory periods of the sorted units, and the deposited labels against
+Table 1. Google Drive limits how much of a file it serves in a day, so `acute_cmos.ipynb` can fail after many runs and then
+has to be run again later.
 
 The chronic claims start from the authors' curated spike sorting and t-SNE embeddings, which are in the EBRAINS
 data set. The raw data were not sorted again for them. The attempt record, with the reasons and the differences from the

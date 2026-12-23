@@ -21,9 +21,13 @@ Where each parameter comes from:
   length 40), median of each group of 120 channels (external reference only), multiplication by 1171.87
   and rounding to int16. The FIR design is that of FrequencyFilter.cs in github.com/bonsai-rx/bonsai,
   tag 2.3 (commit 70e9b72).
+- Gain. `gain_statement` reads it from "Information about the dataset.docx" in the same folder. The raw
+  values themselves do not show it.
 - Noise, its 5 s window at seven tenths of the file, and the electrode lists: Noise1344chs.py in
   github.com/georgedimitriadis/themeaningofbrain at commit f138cf5, as the claims' criteria say.
 """
+import ast
+import re
 import tarfile
 import time
 
@@ -32,10 +36,13 @@ import requests
 from isal import igzip
 from scipy import ndimage, signal
 
+from ultradense import docx_text
+
 FS = 20000
 PACKET = 2004
 VOLTS_PER_BIT = 1.2 / 1023
 WORKFLOW_SCALE = 1171.87
+LEAD = 40000             # samples read before the 5 s, for the filters and the running baseline to settle
 
 # Google Drive file ids, listed from the folder on 2026-12-22 (last modified 2018-01-30).
 NSK = {
@@ -62,8 +69,47 @@ def _get(file_id, first, last):
                          headers={"Range": f"bytes={first}-{last}"}, timeout=300)
         if r.status_code == 206:
             return r
+        if "Quota exceeded" in r.text[:3000]:   # Google limits how much of a file is served in a day
+            raise OSError(f"Google Drive's daily quota for {file_id} is used up; try again later")
         time.sleep(5 * (attempt + 1))           # it answers 503 now and then
     raise OSError(f"Google Drive answered {r.status_code} for {file_id}")
+
+
+FOLDER = "1wsrT5e6lV4uCLWPWtazVD20dvoavmb05"
+ABOUT = "1wqY24Jl1i5H1GC8fZyveGYjH_UVOJ3N_"       # "Information about the dataset.docx"
+CODE = ("https://raw.githubusercontent.com/georgedimitriadis/themeaningofbrain/f138cf5/ExperimentSpecificCode/"
+        "_2018_2019_Neuroseeker_Paper/_2018_Neuroseeker_paper_JN/Noise1344chs.py")
+
+
+def drive_listing(folder=FOLDER):
+    """Names and ids in a folder of the Google Drive deposit."""
+    r = requests.get("https://drive.google.com/embeddedfolderview", params=dict(id=folder), timeout=120)
+    r.raise_for_status()
+    return {name: i for i, name in re.findall(r'id="entry-([^"]+)".*?flip-entry-title">(.*?)<', r.text, re.S)}
+
+
+def gain_statement():
+    """The sentence of the deposit's own description that gives the gain."""
+    text = docx_text(_get(ABOUT, 0, 10 ** 7).content)
+    return next(s.strip() for s in re.split(r"(?<=\.) ", text) if "gain was" in s)
+
+
+def code_electrodes():
+    """The two electrode selections of Noise1344chs.py, worked out from the lists written in it (which
+    count channels from 1, except one range that the script does not shift)."""
+    r = requests.get(CODE, timeout=120)
+    r.raise_for_status()
+    selections, lists = [], {}
+    for line in r.text.splitlines():
+        found = re.match(r"(OFF|lfp|ref|OUT)channels\s*=\s*np\.(array|arange)\((.*)\)\s*$", line)
+        if found:
+            name, kind, inside = found.groups()
+            values = ast.literal_eval(f"({inside})" if kind == "arange" else inside)
+            lists[name] = np.arange(*values) if kind == "arange" else np.array(values)
+        elif line.startswith("channels_idx_bad"):
+            shift = {k: 1 if f"{k}channels-1" in line else 0 for k in lists}
+            selections.append(np.setdiff1d(np.arange(1440), np.concatenate([lists[k] - shift[k] for k in lists])))
+    return selections
 
 
 def nsk_info(name):
@@ -133,6 +179,19 @@ def noise(x):
     return np.array([np.median(np.abs(trace.astype(float))) for trace in x]) / 0.6745
 
 
+def rms(x):
+    """Root mean square of each trace about its mean, the variant named in the claims' convention M1."""
+    return x.astype(float).std(axis=1)
+
+
+def slow_share(raw):
+    """Share of each channel's raw variance that is left in its means over 40 samples (2 ms), so at low
+    frequency. AP channels were high-passed at 500 Hz on the probe, and LFP channels low-passed."""
+    x = raw[:, :raw.shape[1] // 40 * 40].astype(np.float32)
+    total = x.var(axis=1)
+    return np.divide(x.reshape(len(x), -1, 40).mean(2).var(axis=1), total, out=np.zeros(len(x)), where=total > 0)
+
+
 def read_passive(samples, skip=0):
     """`samples` samples from sample `skip` of the passive 128-channel recording, in uV
     (30 kHz, unsigned 16-bit with zero at 32768, 0.195 uV per bit: Noise1344chs.py)."""
@@ -167,16 +226,18 @@ def noise_job(name):
     """Noise of one recording over the 5 s from seven tenths of the file, under each processing."""
     info, spec = nsk_info(name), NSK[name]
     start = int(info["samples"] / 10 * 7)
-    raw, counter = read_nsk(name, start - 40000, 140500)
+    raw, counter = read_nsk(name, start - LEAD, LEAD + 100500)
     electrodes = AP_G1_G2 if spec["groups_on"] in (2, 12) else AP_IN_BRAIN
     raw = raw[:(electrodes.max() // 120 + 1) * 120]         # whole groups, as the median needs them
-    used = slice(40000, 140000)
+    used = slice(LEAD, LEAD + 100000)
     out = dict(name=name, groups=spec["groups_on"], reference=spec["reference"], electrodes=len(electrodes),
                minutes=info["samples"] / FS / 60, left_over=info["left_over"], modified=info["modified"],
                counter_steps=np.unique(np.diff(counter)).tolist(), raw_range=(int(raw.min()), int(raw.max())))
     x = authors_processing(raw, spec["reference"])[:, used].copy()
     sigma = noise(x[electrodes])
     out["noise"], out["sem"] = sigma.mean(), sigma.std(ddof=1) / np.sqrt(len(sigma))
+    out["rms"] = rms(x[electrodes]).mean()
+    out["slow"] = slow_share(raw[:, used])
     out["gain 1000"] = out["noise"] * 1000 / WORKFLOW_SCALE
     y = authors_processing(raw, spec["reference"], subtract_median=spec["reference"] != "external")[:, used]
     out["median step reversed"] = noise(y[electrodes]).mean()
@@ -231,4 +292,5 @@ def passive_job(_=None):
     wide = noise(bandpass_passive(x, 500, 0.95 * 15000))
     narrow = noise(bandpass_passive(x, 500, 3500))
     return dict(name=SPE2_FILE, minutes=size / 256 / 30000 / 60, noise=wide.mean(),
-                sem=wide.std(ddof=1) / np.sqrt(128), narrow=narrow.mean())
+                sem=wide.std(ddof=1) / np.sqrt(128), narrow=narrow.mean(),
+                rms=rms(bandpass_passive(x, 500, 0.95 * 15000)).mean())

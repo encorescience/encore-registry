@@ -21,16 +21,25 @@ github.com/georgedimitriadis/themeaningofbrain at commit f138cf5):
   Kilosort 1); Th_single_ch=4 (default 6; at 6 too few single-channel crossings remain on this very
   dense probe after whitening for it to learn its waveform shapes); dmin=12 um and batches of 40000
   samples, for speed.
+- Kilosort's own diagnostic figures are switched off (they took about half of the time and are not used).
+  The clustering seed is the claim's. The instruction set of PyTorch, MKL and OpenBLAS is held at AVX2, so
+  that rounding differs less between machines: an earlier run of the same code on another machine gave a
+  few units more or fewer.
 - Stretch sorted: SORT_SECONDS from the middle of each recording. ASSUMPTION: the paper does not say
   which spikes were averaged.
 """
 import io
 import os
+import re
 import tarfile
 import tempfile
 import time
+import zipfile
 import zlib
 
+os.environ.setdefault("ATEN_CPU_CAPABILITY", "avx2")
+os.environ.setdefault("MKL_CBWR", "AVX2")
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
 os.environ.setdefault("KILOSORT_LOCAL_DOWNLOADS_PATH", os.path.join(tempfile.gettempdir(), "kilosort"))
 
 import numpy as np
@@ -47,6 +56,7 @@ N_CHANNELS = 256
 REFERENCE = 31
 NON_FUNCTIONAL = [7, 8, 19, 28, 30, 32, 34, 94, 131, 137, 148, 149, 151, 162, 171, 232]
 SORT_SECONDS = 180
+REFRACTORY = 40                              # samples (2 ms), for the share of short intervals that is reported
 HALF = 40                                    # samples either side of the spike in a mean waveform
 SETTINGS = dict(fs=FS, batch_size=40000, nblocks=0, Th_single_ch=4, dmin=12)
 
@@ -65,6 +75,28 @@ def summary_table():
     """DataSummary.xlsx: label, file name, depth, AP and ML of each recording."""
     sheet = openpyxl.load_workbook(io.BytesIO(get("docs/DataSummary.xlsx"))).active
     return [row[:5] for row in sheet.iter_rows(min_row=3, values_only=True) if row[0]]
+
+
+def listing(prefix):
+    """Every file of a data set in the CRCNS bucket (hdr-1/ or spe-2/), with its size in bytes."""
+    r = requests.get("https://crcnsarchive.s3-us-west-2.amazonaws.com/", timeout=120,
+                     params={"list-type": "2", "prefix": prefix, "max-keys": "1000"})
+    r.raise_for_status()
+    if "<IsTruncated>true" in r.text:
+        raise ValueError("listing is longer than one page")
+    found = re.findall(r"<Key>(.*?)</Key>.*?<Size>(\d+)</Size>", r.text)
+    return {k: int(n) for k, n in found if not k.endswith("/")}
+
+
+def docx_text(raw):
+    """Plain text of a .docx file, one line per paragraph."""
+    xml = zipfile.ZipFile(io.BytesIO(raw)).read("word/document.xml").decode()
+    return re.sub(r"<[^>]+>", "", re.sub(r"</w:p>", "\n", xml))
+
+
+def description():
+    """The data set's own description, as text."""
+    return docx_text(get("docs/crcns_hdr-1_data_description.docx"))
 
 
 def electrode_map():
@@ -133,8 +165,10 @@ def _sort(data, xy, seed, cache):
     import logging
 
     import torch
-    from kilosort import run_kilosort, spikedetect
+    from kilosort import plots, run_kilosort, spikedetect
 
+    for name in ("plot_diagnostics", "plot_spike_positions"):
+        setattr(plots, name, lambda *args, **kwargs: None)
     logging.disable(logging.CRITICAL)
     torch.set_num_threads(1)
     original = spikedetect.run
@@ -167,8 +201,9 @@ def _sort(data, xy, seed, cache):
                                   results_dir=folder, device=torch.device("cpu"))
     finally:
         spikedetect.run = original
-    st, clusters, good = result[1], result[2], result[6]
-    return st[:, 0].astype(int), np.asarray(clusters).astype(int), np.asarray(good).astype(bool)
+    st, clusters, good, contamination = result[1], result[2], result[6], result[7]
+    return (st[:, 0].astype(int), np.asarray(clusters).astype(int), np.asarray(good).astype(bool),
+            np.asarray(contamination, float))
 
 
 def _mean_waveforms(data, groups):
@@ -208,12 +243,15 @@ def sort_recording(job):
     cache = {}
     for k, seed in enumerate(job["seeds"]):
         cache["last"] = k == len(job["seeds"]) - 1
-        times, clusters, good = _sort(data, xy, seed, cache)
+        times, clusters, good, contamination = _sort(data, xy, seed, cache)
         inside = (times > HALF) & (times < len(data) - HALF - 1)
         ids = [u for u in np.unique(clusters) if (inside & (clusters == u)).sum() >= 2]
         groups = [times[inside & (clusters == u)] for u in ids]
         sorting = dict(seed=seed, good=good[ids], n=np.array([len(g) for g in groups]),
-                       dropped_units=len(np.unique(clusters)) - len(ids))
+                       dropped_units=len(np.unique(clusters)) - len(ids), contamination=contamination[ids],
+                       short_intervals=np.array([(np.diff(np.sort(g)) < REFRACTORY).mean() for g in groups]))
+        if k == 0:
+            sorting["times"] = groups[:]
         real = len(groups)
         nulls = job["null_seeds"] if k == 0 else []
         for s in nulls:
@@ -237,6 +275,14 @@ def troughs(waveforms):
 def peak_to_peak(waveforms):
     central = waveforms[..., HALF - 20:HALF + 20]
     return central.max(-1) - central.min(-1)
+
+
+def coincident(a, b, within=10):
+    """Share of the spikes of the unit with fewer spikes that fall within `within` samples of the other's."""
+    a, b = sorted((np.sort(a), np.sort(b)), key=len)
+    i = np.searchsorted(b, a)
+    gap = np.minimum(np.abs(a - b[np.clip(i, 0, len(b) - 1)]), np.abs(a - b[np.clip(i - 1, 0, len(b) - 1)]))
+    return float((gap <= within).mean())
 
 
 def footprint(depth, rowcol, rule, sigma):
