@@ -1,4 +1,4 @@
-# Questions from attempt murris-2021-01 (author-revise-1, 2026-12-22) about claims/murris-2021.yaml, asked
+# Questions from attempt murris-2021-01 (author-revise-1 and author-revise-2, 2026-12-22) about claims/murris-2021.yaml, asked
 # under docs/protocol.md, "Hand over for verification". The claims are tested as the claims file has them.
 paper: doi:10.1016/j.neuron.2021.02.013
 questions:
@@ -29,3 +29,22 @@ questions:
     control category. The deposited script dprime_group_control.R adds time*visual_field, and that model
     gives 0.520, 0.761, 0.614 and 0.308 for the post phase, the values of Table S3. All intervals are
     above zero under both, so the outcome is the same.
+- claim: tables4-no-categorical-change-in-patches
+  asked: 2026-12-22
+  question: The criterion uses a parametric bootstrap, since the paper does not state the type for the linear
+    models. The deposited script of Table S4 calls lm.boot, which resamples rows. Should the criterion name that
+    bootstrap, as the header of the claims file asks the author to record what the scripts fix?
+  passage: The type of bootstrap for the linear models is not stated; a parametric one, as for the behavioral
+    models, is used and a residual one is shown (criterion). lboot <- lm.boot(lmodel, R = 1000)
+    (scripts_storage/TablesS4_S5_visual_non_specific_model/stats_ols_stimulus_resp.R, line 29).
+  why: Raised by the round-2 verifier. With resampled rows and the claim's own seed one of the 45 intervals excludes
+    zero (right am of M1), and the outcome would be not reproduced in place of reproduced. Under the four
+    other seeds none does.
+- claim: tables4-right-patches-more-affected
+  asked: 2026-12-22
+  question: The criterion takes the bootstrap of tables4-no-categorical-change-in-patches, which is parametric. Should
+    it name resampled rows, as lm.boot in the deposited script does?
+  passage: As for tables4-no-categorical-change-in-patches.
+  why: Raised by the round-2 verifier. With resampled rows 5 left patches increase under every seed, as in Table S4, and
+    the outcome would be reproduced in place of partially reproduced. The parametric bootstrap gives 4 under the
+    claim's own seed.

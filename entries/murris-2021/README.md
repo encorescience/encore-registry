@@ -49,11 +49,20 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 and the differences from the paper's method.
 
 The whole-brain claims are tested on the t and p maps the authors deposited. The models their criteria
-name were not run, because the betas per run and voxel are not in the dataset, and the peaks they are
-judged at are extremes of the same maps. Temporal SNR is not defined in the paper. Every measure of it
-tried here, on all 203 raw runs, finds a difference between the hemispheres in at least one of the four
-tests, but none is the measure of the paper's Table S6, whose level lies between those found here. The attempt
-record, with the reasons and the differences from the paper's method, is
+name were not run, because the betas per run and voxel are not in the dataset. The peaks of Table 1, at
+which Figures 4A and S6A are judged, are extremes of the same maps. Figure 6 is judged on the deposited masks.
+
+Two outcomes on single patches (Table S4) depend on the type of bootstrap. The criteria name a parametric
+one. With resampled rows, as `lm.boot` in the authors' scripts does, and the claims' own seeds, "More right
+than left patches affected" would be reproduced and "No patch changed its categorical response" would not.
+
+Temporal SNR is not defined in the paper. Every measure of it tried here, on all 203 raw runs, finds a
+difference between the hemispheres in at least two of the four tests, with or without slow drift. Under four
+other seeds of the registration it is at least one. None is the measure of the paper's Table S6, whose level lies between
+those found here. For the whole brain in raw images the differences have the signs of Table S6, and the
+disagreement is mainly in the p values.
+
+The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/murris-2021-01.yaml`](../../attempts/murris-2021-01.yaml).
 
 Checks made of the data against its description: cue durations, numbers of runs, sessions, bins
@@ -61,11 +70,15 @@ and patches, the range of d-prime, the pairing of each round against the labels 
 trials, and the categorical betas against the visual ones. Files were compared by checksum to find
 copies. The problems found are listed in the summary of the first notebook.
 
-- `reproduce_murris_2021.ipynb`: behavior, maps and patch responses. About ten minutes.
-- `classify_pixels.ipynb`: the pixel classifiers of Figure S5. About nine minutes.
+Running times are those on the 4-CPU GitHub Actions runner of this attempt, where they differed between
+runs by up to a factor of two.
+
+- `reproduce_murris_2021.ipynb`: behavior, maps and patch responses. About 12 minutes.
+- `classify_pixels.ipynb`: the pixel classifiers of Figure S5. About 19 minutes.
 - `classify_alexnet.ipynb`: the AlexNet classifiers, and the monkeys beside all classifiers. About
-  38 minutes, nearly all of it computing kernels.
-- `tsnr.ipynb`: temporal SNR of the two hemispheres, from the raw fMRI runs. About 20 minutes, most of
+  60 minutes, nearly all of it computing kernels.
+- `classify_alexnet_seeds.ipynb`: the main reading of the AlexNet classifiers under five seeds. About 18 minutes.
+- `tsnr.ipynb`: temporal SNR of the two hemispheres, from the raw fMRI runs. About 40 minutes, much of
   it reading 34 GB.
 - `murris.py`: loading of every table and map, the mixed models with their bootstrap, and the
   tests. Other notebooks on this dataset can import it.

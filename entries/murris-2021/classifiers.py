@@ -17,9 +17,11 @@ Where the parameters come from:
 from __future__ import annotations
 
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from sklearn.svm import SVC
+from threadpoolctl import threadpool_limits
 
 from murris import fetch_many
 
@@ -198,11 +200,16 @@ def layer1(X, conv1, relu):
     """Responses of the 55 x 55 x 96 units of layer 1, after or before the rectifier."""
     W, b = conv1
     F = np.empty((len(X), 55 * 55 * 96), np.float32)
-    for i, x in enumerate(X):
-        im = RESIZE @ x.reshape(SIDE, SIDE) @ RESIZE.T
-        patches = np.lib.stride_tricks.sliding_window_view(im, (11, 11))[::4, ::4].reshape(-1, 121)
-        r = patches @ W + b
-        F[i] = (np.maximum(r, 0) if relu else r).ravel()
+
+    def some(start):
+        for i in range(start, min(start + 50, len(X))):
+            im = RESIZE @ X[i].reshape(SIDE, SIDE) @ RESIZE.T
+            patches = np.lib.stride_tricks.sliding_window_view(im, (11, 11))[::4, ::4].reshape(-1, 121)
+            r = patches @ W + b
+            F[i] = (np.maximum(r, 0) if relu else r).ravel()
+
+    with threadpool_limits(1), ThreadPoolExecutor(4) as ex:            # images in parallel, each on one thread
+        list(ex.map(some, range(0, len(X), 50)))
     return F
 
 
