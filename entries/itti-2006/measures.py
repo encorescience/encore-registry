@@ -18,15 +18,15 @@ def valid(status, blinks=True):
     return (status != 5) & (blinks | ((status != 2) & (status != 3)))
 
 
-def pool(scores, traces, onset=270, columns=None, seed=0, blinks=True, border=True, keep=None):
+def pool(scores, traces, onset=270, columns=None, draw=1, seed=0, blinks=True, border=True, keep=None):
     """{variant: (human (n, 6), random (n, 6))}, the same valid samples in every variant.
 
-    columns: None for the main maps with random draw number `seed`; otherwise six columns of
-    salience.COLS, with the first random draw. border=False leaves out gaze outside the sampling area.
+    draw, seed: the random locations, those of claim number `draw` of salience.DRAW_CLAIMS under its seed
+    number `seed`. columns: None for the main maps; otherwise six columns of salience.COLS (first seed). border=False leaves out gaze outside the sampling area.
     keep: function of (clip, observer) that selects traces. Undefined scores stay NaN and are
     left out of each statistic.
     """
-    from salience import MAIN
+    from salience import DRAW_CLAIMS, MAIN
     variants = [v for v in VARIANTS if any(k[0] == v for k in scores)]
     keys = sorted({k[1:] for k in scores if keep is None or keep(*k[1:])})
     H, R = {v: [] for v in variants}, {v: [] for v in variants}
@@ -39,7 +39,8 @@ def pool(scores, traces, onset=270, columns=None, seed=0, blinks=True, border=Tr
         for v in variants:
             s = scores[v, c, o]
             H[v].append(s["human"][ok][:, MAIN if columns is None else columns])
-            R[v].append(s["random"][ok][..., seed] if columns is None else s["random_all"][ok][:, columns])
+            R[v].append(s["random"][ok][..., draw * (s["random"].shape[2] // len(DRAW_CLAIMS)) + seed] if columns is None
+                        else s["random_all"][ok][:, columns, draw])
     return {v: (np.concatenate(H[v]), np.concatenate(R[v])) for v in variants}
 
 
@@ -161,3 +162,136 @@ def per_trace(scores, traces, variant, onset=270, column=0):
             ok = valid(traces[c, o][onset:onset + len(r["human"]), 3])
             out[c, o] = 100 * float(np.nanmean(r["human"][ok][:, column]))
     return out
+
+
+def undefined(scores, variant):
+    """{measure: samples without a score}, where the map is flat (nothing in it) or on the first input."""
+    from salience import MAIN
+    return dict(zip(NAMES, np.sum([np.isnan(r["human"][:, MAIN]).sum(0) for k, r in scores.items() if k[0] == variant], 0).tolist()))
+
+
+def _changes(a, b):
+    """Change of the mean score of each feature from variant b to variant a, with the share of samples lower."""
+    return lambda s: f"{a} minus {b} (share of samples lower): " + ", ".join(
+        f"{n} {x:+.2f} ({t[0]:.3f}, p {t[1]:.0e})" for n, x, t in
+        zip(NAMES[1:], (s[a]["human"] - s[b]["human"])[1:], s[a, b][1:]))
+
+
+def _score(v):
+    return lambda s: (f"human {s[v]['human'][0]:.2f}, random {s[v]['random'][0]:.2f}, human below random in "
+                      f"{_t(s[v]['test'][0])}")
+
+
+def _t(t):
+    return f"{t[0]:.3f} of {t[2]}, p {t[1]:.1e}"
+
+
+# what is printed beside the outcome of each claim
+NUMBERS = {
+    "table1-nsnf-salience": _score("NS.NF"),
+    "table1-nsf-salience": _score("NS.F"),
+    "table1-sf-salience": _score("S.F"),
+    "table1-random-at-chance": lambda s: "random " + ", ".join(f"{v} {s[v]['random'][0]:.3f}" for v in VARIANTS),
+    "foveation-improves-salience": lambda s: (
+        f"NS.F - NS.NF {s['NS.F']['human'][0] - s['NS.NF']['human'][0]:+.2f}, NS.F lower in {_t(s['NS.F', 'NS.NF'][0])}"),
+    "shifting-improves-salience": lambda s: (
+        " > ".join(f"{s[v]['human'][0]:.2f}" for v in VARIANTS)
+        + f"; S.F below NS.NF {_t(s['S.F', 'NS.NF'][0])}; below NS.F {_t(s['S.F', 'NS.F'][0])}"),
+    "all-variants-between-humans-and-chance": lambda s: ", ".join(f"{v} {s[v]['human'][0]:.2f}" for v in VARIANTS),
+    "fig5-human-tail-towards-zero": lambda s: "human / random tail " + ", ".join(
+        f"{v} {s[v]['tail'][0][0]:.3f} / {s[v]['tail'][1][0]:.3f}" for v in VARIANTS),
+    "table1-features-above-chance": lambda s: "smallest share below random " + ", ".join(
+        f"{v} {min(t[0] for t in s[v]['test'][1:]):.3f}" for v in VARIANTS) + "; highest human score " + ", ".join(
+        f"{v} {NAMES[1 + int(np.argmax(s[v]['human'][1:]))]} {s[v]['human'][1:].max():.1f}" for v in VARIANTS),
+    "salience-better-than-each-feature": lambda s: (
+        f"salience {s['NS.NF']['human'][0]:.2f}, best feature {s['NS.NF']['human'][1:].min():.2f}; margin in NS.F and S.F "
+        + ", ".join(f"{s[v]['human'][1:].min() - s[v]['human'][0]:+.2f}" for v in VARIANTS[1:] if v in s)),
+    "salience-better-than-intensity": lambda s: "intensity minus salience " + ", ".join(
+        f"{v} {s[v]['human'][3] - s[v]['human'][0]:+.2f}" for v in VARIANTS),
+    "foveation-improves-flicker-orientation": _changes("NS.F", "NS.NF"),
+    "foveation-intensity-unchanged": lambda s: (
+        f"change {s['NS.F']['human'][3] - s['NS.NF']['human'][3]:+.2f}, NS.F lower in {_t(s['NS.F', 'NS.NF'][3])}"),
+    "shifting-feature-changes": _changes("S.F", "NS.F"),
+    "table2-variant-affects-human-scores": lambda s: "F " + ", ".join(
+        f"{n} {a[0]:.0f}" for n, a in zip(NAMES, s["anova"][0])) + f"; largest p {max(a[1] for a in s['anova'][0]):.1e}",
+    "table2-variant-barely-affects-random": lambda s: "F (p) " + ", ".join(
+        f"{n} {a[0]:.2f} ({a[1]:.2f})" for n, a in zip(NAMES, s["anova"][1])),
+    "intensity-least-affected": lambda s: "order by F: " + " < ".join(
+        f"{NAMES[1 + i]} {s['anova'][0][1 + i][0]:.0f}" for i in np.argsort([a[0] for a in s["anova"][0][1:]])),
+}
+
+
+# ------------------------------------------------------------------ the human-derived map
+def human_tasks(sel, traces, four, reading="a"):
+    """[(clip, target, predictors)] under the claims file's readings (a), (b) and (c)."""
+    from salience import OBSERVERS, first_three
+    out = []
+    for c in sel:
+        obs = [o for o in OBSERVERS if (c, o) in traces]
+        three = first_three(traces, c, four)
+        if reading == "a":
+            out += [(c, o, [p for p in obs if p != o][:3]) for o in three]
+        elif reading == "b" and all(o in obs for o in four):
+            out += [(c, o, [p for p in four if p != o]) for o in four]
+        elif reading == "c":
+            out += [(c, o, three) for o in obs if o not in three][:1]
+    return out
+
+
+def human_scores(tasks, traces, frames, onset=270, blinks=True, border=True, **kw):
+    """Scores at the target's gaze and at random (five seeds) of each task, valid samples only, and the targets."""
+    import salience as S
+    gens = [S.rng("table1-three-humans-predict-one", k) for k in range(5)]
+    H, R, who = [], [], []
+    for c, o, p in tasks:
+        n = S.n_samples(traces[c, o], onset, frames[c])
+        h, r = S.human_derived([traces[c, q] for q in p], traces[c, o], n, np.stack([g.random(n) for g in gens], 1), onset, **kw)
+        t = traces[c, o][onset:onset + n]
+        ok = valid(t[:, 3], blinks)
+        if not border:
+            ok &= (t[:, 0] >= 48) & (t[:, 0] < 592) & (t[:, 1] >= 48) & (t[:, 1] < 432)
+        H.append(h[ok])
+        R.append(r[ok])
+        who.append(o)
+    return H, R, who
+
+
+# ------------------------------------------------------------------ tables of readings
+def draw_of(claim):
+    """The random draw of a claim: its own where it draws, else that of the salience claims."""
+    from salience import DRAW_CLAIMS
+    return DRAW_CLAIMS.index(claim) if claim in DRAW_CLAIMS else DRAW_CLAIMS.index("own")
+
+
+class Readings:
+    """The criteria under several settings, {name: (scores, arguments of pool)}. Every row of a claim uses the
+    random locations of that claim's own seed, the same ones for the same sample, so rows differ by the reading."""
+
+    def __init__(self, settings, traces, human_derived):
+        self.settings, self.traces, self.hd, self.cache = settings, traces, human_derived, {}
+
+    def summary(self, name, claim=""):
+        key = name, draw_of(claim)
+        if key not in self.cache:
+            scores, kw = self.settings[name]
+            self.cache[key] = summary(pool(scores, self.traces, draw=key[1], **kw))
+        return self.cache[key]
+
+    def outcome(self, name, claim):
+        hd = self.hd[name] if isinstance(self.hd, dict) else self.hd
+        return outcomes(self.summary(name, claim), hd).get(claim)
+
+    def show(self, claim, f):
+        """One line per reading: the outcome of the criterion and the numbers behind it."""
+        for n in self.settings:
+            o = self.outcome(n, claim)
+            if o:
+                print(f"{n:52s} {o:22s} {f(self.summary(n, claim))}")
+
+    def matrix(self, claims):
+        print("R reproduced, P partially reproduced, N not reproduced, - not testable in that run")
+        for i, n in enumerate(self.settings):
+            print(f"  {i + 1:2d} {n}")
+        print(" " * 44 + " ".join(f"{i + 1:2d}" for i in range(len(self.settings))))
+        for c in claims:
+            print(f"{c:44s}" + " ".join(f"{(self.outcome(n, c) or '-')[0].upper():>2s}" for n in self.settings))

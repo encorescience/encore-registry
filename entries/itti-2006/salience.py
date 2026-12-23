@@ -31,12 +31,19 @@ what is taken from it is an ASSUMPTION for details that the paper and JEI leave 
   scale 4: toolkit (ColorOps.C, PyramidOps.C, FilterOps.C, FlickerChannel.C, PyrBuilder.C,
   DirectionChannel.C, SingleChannel.C, fancynorm.C). ASSUMPTION.
 - Foveation: paper, eq. 1-2 (9 x 9 Gaussian pyramid, 3/4-chamfer distance to a 2 degree disc, linear
-  interpolation between levels). `reach` is the distance at which the coarsest level is used; the
-  readings 400 and 530 pixels are the claims file's [K].
+  interpolation between levels). `reach` is the distance at which the coarsest level is used, so K is
+  (levels - 1) / reach; the readings 400 and 530 pixels are the claims file's [K]. The view printed in
+  Figure 4b (640 pixels wide) fits 400, and those of Figure 3 (1024 wide) fit 600 to 800.
+  ASSUMPTION (main setting, reach=None): the coarsest level is reached at half the diagonal of the input,
+  400 pixels in NS.F and 640 in S.F, the one rule that fits both figures. For NS.F this is reading (a) of
+  the claims file, which gives its 400 pixels "of a frame 640 wide"; 400 pixels in S.F too is a reading.
 - S.F: paper, Figure 3 and Input shifting and embedding (photograph 2048 x 1400, field of view
-  1024 x 768 centred at the eye).
+  1024 x 768 centred at the eye). ASSUMPTION: the photograph is used at its printed brightness (the paper
+  says the one used was slightly darker, not by how much), the yellow rectangle drawn on it is filled in
+  from its two sides, and where the view passes the edge of the photograph it is grey (level 64).
 - Sampling area: display minus 48 pixels (paper, Results, paragraph 3). Metric: paper, equation 3.
 """
+import functools
 import io
 import multiprocessing
 import os
@@ -113,6 +120,7 @@ def load_traces():
     return out
 
 
+@functools.lru_cache(maxsize=40)
 def read_clip(clip):
     return _retry(lambda: open_zip(1).read(f"{ROOT}stimuli/{clip}.mpg"))
 
@@ -535,13 +543,13 @@ def n_samples(trace, onset, nframes):
     return min(len(trace) - onset, int(np.ceil(nframes * FRAME_MS * RATE / 1000)))
 
 
-def score_clip(clip, variant, traces, nframes, draws, onset=270, reach=400, levels=4, refresh="frame",
+def score_clip(clip, variant, traces, nframes, draws, onset=270, reach=None, levels=4, refresh="frame",
                photo=None, limit=None):
     """Scores of one clip under one model variant.
 
     traces: {observer: array of x, y, pupil, status}; draws: {observer: (samples, k) uniform numbers}.
-    Returns {observer: {human (samples, NC), random (samples, len(MAIN), k), random_all (samples, NC) for the
-    first draw, border4 (samples,), salience R at the eye with a border of 64 pixels}}, NaN where the metric is
+    Returns {observer: {human (samples, NC), random (samples, len(MAIN), k), random_all (samples, NC, claims)
+    for the first seed of each claim that draws, border4 (samples,), salience R at the eye with a border of 64 pixels}}, NaN where the metric is
     undefined (a flat map). NS.NF scores all observers in one pass over the clip.
     onset: samples dropped before the first frame (the README's first frame is sample 271, so 270). refresh: "frame" or "sample" (240 Hz).
     """
@@ -554,6 +562,7 @@ def score_clip(clip, variant, traces, nframes, draws, onset=270, reach=400, leve
     sf = variant == "S.F"
     W, H = (1024, 768) if sf else (640, 480)
     model, mw, mh = Model(W, H), W // 16, H // 16
+    reach = reach or np.hypot(W, H) / 2                          # half the diagonal: 400 (NS.F) and 640 (S.F)
     fov = None if variant == "NS.NF" else Foveator(W, H, reach, levels)
     if sf:                                     # the crop can pass the edge of the photograph: grey border
         pad = 520
@@ -622,7 +631,7 @@ def score_clip(clip, variant, traces, nframes, draws, onset=270, reach=400, leve
                            r["border4"][s:s + 1])
     for r in out.values():
         r["human"], q = r["human"][:, _INV], r["random"][:, _INV]
-        r["random"], r["random_all"] = q[:, MAIN], q[:, :, 0].copy()
+        r["random"], r["random_all"] = q[:, MAIN], q[:, :, ::max(q.shape[2] // len(DRAW_CLAIMS), 1)].copy()
     return out
 
 
@@ -696,17 +705,17 @@ def _job(key, args, kw):
     return key, score_clip(*args, **kw)
 
 
-def score_many(jobs, workers=4):
-    """Run score_clip on {key: (args, kwargs)} in separate processes. Returns {key: result}.
+@functools.lru_cache(maxsize=1)
+def _pool(workers):
+    """One set of processes for all runs, so that each compiles the filters once. They are spawned, not
+    forked: the archive's reader keeps a thread that a fork would break."""
+    return ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"))
 
-    The processes are spawned, not forked: the archive's reader keeps a thread that a fork would break.
-    """
-    out = {}
-    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as ex:
-        for f in as_completed([ex.submit(_job, k, a, kw) for k, (a, kw) in jobs.items()]):
-            k, r = f.result()
-            out[k] = r
-    return out
+
+def score_many(jobs, workers=4):
+    """Run score_clip on {key: (args, kwargs)} in separate processes. Returns {key: result}."""
+    ex = _pool(workers)
+    return dict(f.result() for f in as_completed([ex.submit(_job, k, a, kw) for k, (a, kw) in jobs.items()]))
 
 
 # ------------------------------------------------------------------ sets of runs
@@ -720,29 +729,32 @@ def rng(claim, k=0):
     return np.random.default_rng(zlib.crc32(f"itti-2006/{claim}".encode()) + 1000 * k)
 
 
-def random_draws(pairs, traces, claims=DRAW_CLAIMS, seeds=5):
+def random_draws(groups, traces, claims=DRAW_CLAIMS):
     """{(variant, clip, observer): uniform numbers (samples, len(claims) * seeds)}.
 
-    One column per claim and seed. A claim's generator draws for the three variants one after the other, so
-    that the variants have independent random locations; "own" is the variant's own salience claim.
+    groups: list of (pairs, seeds). One column per claim and seed. A claim's generator draws for the three
+    variants one after the other, so that the variants have independent random locations, and goes on from one
+    group to the next, so that a trace has the same draws whatever follows; "own" is the variant's own
+    salience claim.
     """
-    n = [len(traces[p]) for p in pairs]
     out = {}
-    for vi, v in enumerate(OWN):
-        cols = []
-        for c in claims:
-            for k in range(seeds):
-                g = rng(OWN[v] if c == "own" else c, k)
-                cols.append(g.random((1 if c == "own" else 3, sum(n)), dtype=np.float32)[0 if c == "own" else vi])
-        for p, u in zip(pairs, np.split(np.stack(cols, 1), np.cumsum(n)[:-1])):
-            out[(v,) + tuple(p)] = u
+    gens = {(vi, c, k): rng(v if c == "own" else c, k) for vi, v in enumerate(OWN.values()) for c in claims
+            for k in range(max(g[1] for g in groups))}
+    shared = {(c, k): gens[0, c, k] for _, c, k in gens if c != "own"}
+    for pairs, seeds in groups:
+        n = [len(traces[p]) for p in pairs]
+        three = {(c, k): shared[c, k].random((3, sum(n)), dtype=np.float32)
+                 for c in claims if c != "own" for k in range(seeds)}
+        for vi, v in enumerate(OWN):
+            cols = [gens[vi, c, k].random(sum(n), dtype=np.float32) if c == "own" else three[c, k][vi]
+                    for c in claims for k in range(seeds)]
+            for p, u in zip(pairs, np.split(np.stack(cols, 1), np.cumsum(n)[:-1])):
+                out[(v,) + tuple(p)] = u
     return out
 
 
-def run_set(pairs, traces, frames, photo, variants=tuple(OWN), draws=None, workers=4, **kw):
+def run_set(pairs, traces, frames, photo, draws, variants=tuple(OWN), workers=4, **kw):
     """{(variant, clip, observer): scores} for (clip, observer) pairs, slowest jobs first."""
-    if draws is None:
-        draws = random_draws(pairs, traces, ("table2-variant-barely-affects-random",), 1)
     jobs = {}
     for v in variants:
         for c in dict.fromkeys(p[0] for p in pairs):
@@ -794,25 +806,57 @@ def printed_map(image, w, h):
     return np.nanmean(np.nanmean(q.reshape(h, q.shape[0] // h, w, W // w), 3), 1)
 
 
-def model_maps(frames):
-    """Integrated salience maps M, R and T after the raw `frames` (NS.NF)."""
-    m, V, a = Model(640, 480), 0, np.exp(-FRAME_MS / TAU)
-    for f in frames:
+def model_maps(frames, eyes=None, photo=None, reach=400):
+    """Integrated salience maps M, R and T after `frames`: raw, or with the eye position of each frame
+    foveated (NS.F) or, with the photograph too, shifted, embedded and foveated (S.F)."""
+    w, h = (640, 480) if photo is None else (1024, 768)
+    m, V, a = Model(w, h), 0, np.exp(-FRAME_MS / TAU)
+    fov = None if eyes is None else Foveator(w, h, reach)
+    for k, f in enumerate(frames):
+        if photo is not None:
+            f = fov(embed(f, photo, eyes[k]), 512, 384)
+        elif eyes is not None:
+            f = fov(f, *eyes[k])
         x = m.step(f)
         V = V * a + (1 - a) * np.stack([x[:5].sum(0), x[5:10].sum(0), x[10]])
     return V
 
 
+def embed(frame, photo, eye):
+    """The 1024 x 768 view centred at the eye, of the photograph with the frame pasted in."""
+    pad, (x, y) = 520, PASTE
+    c = np.full((1400 + 2 * pad, 2048 + 2 * pad, 3), 64, np.uint8)
+    c[pad:-pad, pad:-pad] = photo
+    c[pad + y:pad + y + 480, pad + x:pad + x + 640] = frame
+    x0, y0 = pad + x + int(eye[0]) - 512, pad + y + int(eye[1]) - 384
+    return c[y0:y0 + 768, x0:x0 + 1024].copy()
+
+
+def rms_after_fit(target, f, ok):
+    """RMS difference over the pixels `ok` after a linear fit of each colour channel."""
+    e = [target[..., k][ok] - np.polyval(np.polyfit(f[..., k][ok], target[..., k][ok], 1), f[..., k][ok]) for k in range(3)]
+    return float(np.sqrt(np.mean(np.square(e))))
+
+
+def marks(t):
+    """Pixels near the coloured marks (yellow, green, cyan) that the figures draw."""
+    r, g, b = (t[..., k].astype(int) for k in range(3))
+    m = ((g > 200) & (b < 140)) | (g - r > 60) | ((g > 200) & (r < 140))
+    return cv2.dilate(m.astype(np.uint8), np.ones((9, 9))).astype(bool)
+
+
 def view_misfit(view, frame, photo, eye, reach, levels):
-    """RMS difference (grey levels) inside the clip between a printed view and this foveation, after a linear fit."""
-    x, y = PASTE
-    c = photo.copy()
-    c[y:y + 480, x:x + 640] = frame
-    x0, y0 = x + eye[0] - 512, y + eye[1] - 384
-    f = Foveator(1024, 768, reach, levels)(c[y0:y0 + 768, x0:x0 + 1024].copy(), 512, 384).astype(float)
+    """RMS difference (grey levels) inside the clip between a view printed in Figure 3 and this foveation."""
+    f = Foveator(1024, 768, reach, levels)(embed(frame, photo, eye), 512, 384).astype(float)
     u, v = np.meshgrid(np.arange(1024), np.arange(768))
-    ok = (abs(u + x0 - x - 320) < 312) & (abs(v + y0 - y - 240) < 232) & (np.hypot(u - 512, v - 384) > 30)
+    ok = (abs(u + eye[0] - 512 - 320) < 312) & (abs(v + eye[1] - 384 - 240) < 232) & (np.hypot(u - 512, v - 384) > 30)
     t = view.astype(float)
     ok &= ~cv2.dilate(((t[..., 1] > 200) & (t[..., 2] < 140)).astype(np.uint8), np.ones((9, 9))).astype(bool)
-    e = [t[..., k][ok] - np.polyval(np.polyfit(f[..., k][ok], t[..., k][ok], 1), f[..., k][ok]) for k in range(3)]
-    return float(np.sqrt(np.mean(np.square(e))))
+    return rms_after_fit(t, f, ok)
+
+
+def panel_misfit(view, frame, eye, reach, levels):
+    """The same for the foveated frame printed in the middle of Figure 4b (640 x 480)."""
+    ok = np.zeros((480, 640), bool)
+    ok[8:-8, 8:-8] = True
+    return rms_after_fit(view.astype(float), Foveator(640, 480, reach, levels)(frame, *eye).astype(float), ok & ~marks(view))
