@@ -2199,8 +2199,14 @@ DATA_USAGE_URL = "https://code.claude.com/docs/en/data-usage"
 REGISTRY_PAGES = ("overview", "papers", "datasets", "authors", "pipeline")
 
 
-def footer(data: dict, root: str) -> str:
-    """The foot of every page: where everything is, who is behind the site, and how to read an outcome."""
+FOOT_NOTE = """<p class="foot-note">Outcomes describe what one attempt could reproduce from the data in the dataset, with the methods
+available. A failure to reproduce may be a failure of the agent, and is not a judgement of the paper.</p>
+"""
+
+
+def footer(data: dict, root: str, note: bool = True) -> str:
+    """The foot of every page: where everything is, who is behind the site and, with `note`, how to read an outcome
+    (left out on a page whose body says it)."""
     def column(head: str, links: list[tuple[str, str]]) -> str:
         items = "".join(f'<li><a href="{e(href)}">{e(label)}</a></li>' for label, href in links)
         return f'<div class="foot-col"><h2>{e(head)}</h2><ul>{items}</ul></div>'
@@ -2224,9 +2230,7 @@ def footer(data: dict, root: str) -> str:
     <a href="{CN_URL}">CatalystNeuro</a>.</p></div>
   {columns}
 </div>
-<p class="foot-note">Outcomes describe what one attempt could reproduce from the data in the dataset, with the methods
-available. A failure to reproduce may be a failure of the agent, and is not a judgement of the paper.</p>
-<p class="foot-legal">Generated {e(data["records_updated"][:10])} from the registry's files. Code under the
+{FOOT_NOTE if note else ""}<p class="foot-legal">Generated {e(data["records_updated"][:10])} from the registry's files. Code under the
 <a href="{REPO_URL}/blob/main/LICENSE">Apache-2.0 license</a>; the registry's records are in the public domain
 (<a href="{REPO_URL}/blob/main/LICENSE-data">CC0</a>).</p>
 </div></footer>'''
@@ -2261,7 +2265,7 @@ def shell(data: dict, title: str, root: str, active: str, body: str, scripts: st
 
     The bar is the site's: the registry, how it works, and a menu of what it offers each audience (audience_menu).
     The pages of the registry
-    (REGISTRY_PAGES) carry a second bar with its lists. With `bleed`, the body lays out its own full-width bands
+    (REGISTRY_PAGES) carry a second bar with its lists; Pipeline, the maintainers' page, is linked from the foot. With `bleed`, the body lays out its own full-width bands
     (the home page); otherwise it sits in the page's column."""
     r = rows_cache(data)
     n_papers = sum(1 for p in papers_of(data) if p["attempts"])
@@ -2279,8 +2283,7 @@ def shell(data: dict, title: str, root: str, active: str, body: str, scripts: st
         for key, label, href, n in [("overview", "Overview", f"{root}registry/", None),
                                     ("datasets", "Datasets", f"{root}datasets/", n_datasets),
                                     ("papers", "Papers", f"{root}papers/", n_papers),
-                                    ("authors", "Authors", f"{root}authors/", None),
-                                    ("pipeline", "Pipeline", f"{root}pipeline/", None)]:
+                                    ("authors", "Authors", f"{root}authors/", None)]:
             current = ' aria-current="page"' if key == active else ""
             count = f'<span class="n">{n:,}</span>' if n is not None else ""
             subnav += f'<a href="{href}"{current}>{label}{count}</a>'
@@ -2308,7 +2311,7 @@ def shell(data: dict, title: str, root: str, active: str, body: str, scripts: st
   <button class="theme" id="theme" type="button" aria-label="Colour theme: auto. Change theme" title="Colour theme"><span aria-hidden="true">◐</span><span class="t">Auto</span></button>
 </div></nav>
 {subnav}{main}
-{footer(data, root)}
+{footer(data, root, note=CAUTION not in body and 'id="limits"' not in body)}
 {THEME_JS}
 {scripts}{beacon(data)}
 </body></html>
@@ -2663,24 +2666,11 @@ def page_overview(data: dict) -> str:
 # a curator. Everything it shows as evidence (the numbers, the journals) is read from the registry when the site is
 # built, so it never drifts from the record. The registry's own overview is at registry/ (page_overview).
 
+# The method in three lines: the page of the method says the rest (ABOUT_STEPS).
 HOME_STEPS = [
-    ("The claims are written from the paper",
-     "A reader agent records the paper's key findings as claims, each with the numbers it rests on, a tolerance, and "
-     "the test that will decide it. A second reader checks them against the paper. The claims are fixed before any "
-     "analysis is run, and the readers never see the data."),
-    ("Each claim is tested on the data",
-     "An author agent checks the dataset against its own description, then writes a notebook that streams the data "
-     "from the archive and tests each claim. What it learns about the data along the way is recorded as findings."),
-    ("An independent agent verifies the work",
-     "A verifier, in a separate run that has not seen the author's reasoning or conclusions, reviews the notebook and "
-     "the paper and decides its own outcome for each claim. The author answers each point and revises the analysis."),
-    ("The result is a record anyone can check",
-     "Every claim has an outcome and the reasoning behind it. The notebook runs again in a clean environment, and the "
-     "agents' transcripts are kept with the record."),
-    ("The paper's authors can respond",
-     "An author of the paper who thinks a check is wrong, or who has something to add, responds from the paper's "
-     "page. Once we confirm who wrote the response, it is shown there with the check, and a new check is run "
-     "with what the response adds."),
+    ("Claims", "One agent writes down the paper's key findings as claims before anyone looks at the data."),
+    ("Tests", "A second agent tests each claim on the data in a notebook, and records what it finds wrong with the data."),
+    ("Verification", "A third agent reviews the work without seeing the conclusions, and decides its own outcomes."),
 ]
 
 # The outcomes in a sentence each, as the protocol defines them (docs/protocol.md, "One outcome per claim").
@@ -3022,6 +3012,15 @@ REPLICATES = {"papers": "four", "runs": "three to five", "claims": 87, "unanimou
 RECORD_SCHEMA_URL = f"{PROTOCOL_REPO_URL}/blob/main/schemas/record.schema.json"
 
 
+# What the pages for institutions, funders, authors and archives say alike: the middle of the three steps of the
+# check, and the limits. Each is a sentence or two; the page of the method has the detail, and each audience's page
+# says only what is its own.
+CHECK_STEP = "Encore tests each claim of the paper on the data and lists every problem in the data or the code."
+CHECK_MORE = '<p class="more-detail"><a href="../method/">Each step of a check</a> is described in the method.</p>'
+LIMITS_HTML = """<p>The checks are made by AI agents, and agents make mistakes. A finding is a question for the lab to answer,
+      not a verdict on the paper. <a href="../method/#limits">Reading an outcome</a></p>"""
+
+
 def blocked_reasons(attempts: list[dict]) -> dict:
     """Why the blocked claims that rest on the dataset alone could not be tested, with the number of each reason,
     the most common first: the claims outcome_counts counts as blocked for the group "dataset"."""
@@ -3146,8 +3145,7 @@ def page_institutions(data: dict) -> str:
     example = f'{root}papers/{shown[1]["key"]}/' if shown else f"{root}registry/"
     steps = [
         "A lab runs Encore on its paper and its data before it submits.",
-        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
-        "that are wrong, code that disagrees with the paper.",
+        CHECK_STEP,
         "The lab fixes each problem or answers it. Your institution gets a record that the check was made and what "
         "the lab did.",
     ]
@@ -3184,6 +3182,7 @@ def page_institutions(data: dict) -> str:
     </div></div>
   <h2 class="section-head" id="check">The check</h2>
   <ol class="steps">{steps_html}</ol>
+  {CHECK_MORE}
   <h2 class="section-head" id="benefits">Benefits</h2>
   <div class="benefits">{benefits_html}</div>
   <div class="panel" id="policy"><h2>Policy</h2>
@@ -3198,10 +3197,7 @@ def page_institutions(data: dict) -> str:
       <p>The checks are made by an AI model, and an institution with an enterprise licence can run them under its
       own agreement with the provider.</p></div>
     <div class="panel" id="limits"><h2>Limits</h2>
-      <p>The checks are made by AI agents, and agents make mistakes. A finding is a question for the lab to answer,
-      not a verdict on the paper.</p>
-      <p>Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.
-      The next attempt takes their response into account.</p></div>
+      {LIMITS_HTML}</div>
   </div>
   {institutions_table(data)}
   <div class="panel contact-panel" id="contact"><h2>Pilot</h2>
@@ -3226,8 +3222,7 @@ def page_funders(data: dict) -> str:
     example = f'{root}papers/{shown[1]["key"]}/' if shown else f"{root}registry/"
     steps = [
         "A funded lab runs Encore on its paper and its data before it submits.",
-        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
-        "that are wrong, code that disagrees with the paper.",
+        CHECK_STEP,
         "The lab fixes each problem or answers it. You get a record for each paper, and a view across your portfolio.",
     ]
     benefits = [
@@ -3257,13 +3252,14 @@ def page_funders(data: dict) -> str:
     <p>Gaps are found later, when another lab tries to reuse the data, and by then the grant has often ended.</p></div>
   <h2 class="section-head" id="check">The check</h2>
   <ol class="steps">{steps_html}</ol>
+  {CHECK_MORE}
   <h2 class="section-head" id="benefits">Benefits</h2>
   <div class="benefits">{benefits_html}</div>
   <div class="grid2">
     <div class="panel" id="policy"><h2>Policy</h2>
       <p>The policy we suggest is &ldquo;before submitting a manuscript to a journal, run the check and respond to
-      every finding.&rdquo; A lab responds by fixing the data, by correcting the paper, or by explaining why the
-      finding is wrong.</p></div>
+      every finding.&rdquo; The page for
+      institutions says <a href="{root}institutions/#policy">how a lab responds</a>.</p></div>
     <div class="panel" id="published"><h2>Published papers</h2>
       <p>The public registry already tests published papers with deposited data, whoever funded them. A pilot can
       start with a report on the papers your grantees have already published.</p></div>
@@ -3272,14 +3268,9 @@ def page_funders(data: dict) -> str:
     <div class="panel" id="privacy"><h2>Privacy</h2>
       <p>A lab's results before publication are private. They are seen by the lab and, under your policy, by you.
       The public registry on this site covers published papers only, and no agreement with a funder changes a
-      public record.</p>
-      <p>The checks are made by an AI model, and a funder or institution with an enterprise licence can run them
-      under its own agreement with the provider.</p></div>
+      public record.</p></div>
     <div class="panel" id="limits"><h2>Limits</h2>
-      <p>The checks are made by AI agents, and agents make mistakes. A finding is a question for the lab to answer,
-      not a verdict on the paper.</p>
-      <p>Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.
-      The next attempt takes their response into account.</p></div>
+      {LIMITS_HTML}</div>
   </div>
   <div class="panel contact-panel" id="contact"><h2>Pilot</h2>
     <p>The checking tool and the public registry are available today. Records for funders and the portfolio view
@@ -3297,14 +3288,6 @@ RUN_REQUEST_URL = f"{REPO_URL}/issues/new?template=run-request.yml"
 QUEUE_DOC_URL = f"{REPO_URL}/blob/main/docs/queue.md"
 BADGES_DOC_URL = f"{REPO_URL}/blob/main/docs/badges.md"
 RUNNER_URL = "https://github.com/encorescience/encore-runner"
-# The two paragraphs the pages for authors and labs and for archives give under "Limits": those of the page for
-# institutions.
-LIMITS_HTML = """<p>The checks are made by AI agents, and agents make mistakes. A finding is a question for the lab to answer,
-      not a verdict on the paper.</p>
-      <p>Authors can respond to an attempt, to clarify a point or to correct the agent where it made a mistake.
-      The next attempt takes their response into account.</p>"""
-
-
 def example_paper_badge(data: dict) -> tuple[dict, dict] | None:
     """A real paper with a badge, and the badge, for the page for authors and labs: the paper the site shows as its
     example (home_example) when it has one, or else the first paper with one, by key."""
@@ -3340,8 +3323,7 @@ def page_labs(data: dict) -> str:
     example = f'{root}papers/{shown[1]["key"]}/' if shown else f"{root}registry/"
     steps = [
         "You run Encore on your paper and your data, on your own machine, before you submit or upload.",
-        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
-        "that are wrong, code that disagrees with the paper.",
+        CHECK_STEP,
         "You fix each problem and run the check again. The report stays on your machine.",
     ]
     steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
@@ -3370,6 +3352,7 @@ def page_labs(data: dict) -> str:
     <p>A gap is found later, by a reviewer or a reader, when it is harder to fix.</p></div>
   <h2 class="section-head" id="check">The check</h2>
   <ol class="steps">{steps_html}</ol>
+  {CHECK_MORE}
   <div class="panel next-step"><p>The tool is free and open source, and it runs with your own Claude account.</p>
     <p class="hero-actions"><a class="button" href="{root}check/">Check your data</a></p></div>
   <h2 class="section-head" id="registry">The registry</h2>
@@ -3435,8 +3418,7 @@ def page_archives(data: dict) -> str:
                     for k in sorted(keys, key=lambda k: (-per[k], names[k].lower())))
     steps = [
         "A curator runs Encore on a submitted dataset and its paper, before the dataset is published.",
-        "Encore tests each claim of the paper on the data and lists every problem: data that are missing, labels "
-        "that are wrong, code that disagrees with the paper.",
+        CHECK_STEP,
         "The curator sends the list to the depositor, who fixes the data before publication.",
     ]
     steps_html = "".join(f'<li class="panel"><span class="offer-n">{n}</span><p>{e(text)}</p></li>'
@@ -4582,7 +4564,7 @@ def page_about(data: dict) -> str:
       be read afterwards in the <a href="{REPO_URL}/tree/main/transcripts">transcripts</a> and the
       <a href="{REPO_URL}/actions">agent runs</a>. The <a href="{root}pipeline/">pipeline</a> page shows where each
       paper stands, from the match to its datasets to verification.</p></div>
-    <div class="panel"><h2>Reading an outcome</h2>
+    <div class="panel" id="limits"><h2>Reading an outcome</h2>
       <p>An outcome says what one attempt could recover from the data in a dataset, with the methods available to it.
       A failure to reproduce may be a failure of the attempt, and is not a finding that the paper is wrong. Claims that
       also use data from outside the dataset, or that rest on data the paper deposited in another archive, are counted
