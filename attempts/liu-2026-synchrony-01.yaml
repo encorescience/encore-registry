@@ -1,0 +1,801 @@
+schema_version: 3
+id: liu-2026-synchrony-01
+datasets:
+- archive: dandi
+  id: "001788"
+  version: 0.260921.1942
+  doi: 10.48324/dandi.001788/0.260921.1942
+  relation: primary
+paper: doi:10.1113/jp290937
+date: 2026-12-25
+entry: liu-2026-synchrony
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51779861864
+inputs:
+- what: 'From the paper''s code repository. Used in the analysis: the list of hindpaw sessions (as copied
+    in the header of the claims file), the order of the condition codes and the time of the first pulse.
+    Used only to check: the unit tables (mfr_df files) for the mixed models, the published paw-centre
+    rates (zfr_dict_pawcenter.pickle) for the recovered trial times, and the spike widths (spk_dur_samp
+    files) to match units. The registered unit depths in the unit tables were used to choose the settings
+    of the search for layer IV, and to show the results with the authors'' placement as a variant.'
+  source: https://github.com/EmanuelLab/Liu_Worthy_Emanuel_2026 at commit 441def484f6497f31f64e0b7445b88e37cf78561
+outcomes:
+- claim: fig1a-selective-expression
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the immunostained skin sections. The dandiset holds no images and the paper names
+    no other archive.
+- claim: fig1b-terminal-follows-nerve-does-not
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No DRG recording is in the dandiset (all 38 files are S1 recordings; the file list and every
+    file's electrode locations were read), and the paper names only DANDI:001788 for its data. Its code
+    repository, https://github.com/EmanuelLab/Liu_Worthy_Emanuel_2026 at 441def4, has under data/ only
+    derived arrays (spike samples and counts of one unit's receptive field map, spike times of the example
+    trains, and a per-unit summary), not recordings, so nothing independent can be tested.
+- claim: fig1cd-example-neuron-follows-trains
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No DRG recording is in the dandiset (all 38 files are S1 recordings; the file list and every
+    file's electrode locations were read), and the paper names only DANDI:001788 for its data. Its code
+    repository, https://github.com/EmanuelLab/Liu_Worthy_Emanuel_2026 at 441def4, has under data/ only
+    derived arrays (spike samples and counts of one unit's receptive field map, spike times of the example
+    trains, and a per-unit summary), not recordings, so nothing independent can be tested.
+- claim: fig1e-ltmrs-follow-up-to-40hz
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No DRG recording is in the dandiset (all 38 files are S1 recordings; the file list and every
+    file's electrode locations were read), and the paper names only DANDI:001788 for its data. Its code
+    repository, https://github.com/EmanuelLab/Liu_Worthy_Emanuel_2026 at 441def4, has under data/ only
+    derived arrays (spike samples and counts of one unit's receptive field map, spike times of the example
+    trains, and a per-unit summary), not recordings, so nothing independent can be tested.
+- claim: drg-response-latency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No DRG recording is in the dandiset (all 38 files are S1 recordings; the file list and every
+    file's electrode locations were read), and the paper names only DANDI:001788 for its data. Its code
+    repository, https://github.com/EmanuelLab/Liu_Worthy_Emanuel_2026 at 441def4, has under data/ only
+    derived arrays (spike samples and counts of one unit's receptive field map, spike times of the example
+    trains, and a per-unit summary), not recordings, so nothing independent can be tested.
+- claim: fig2-centre-stimulation-drives-s1
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig2-centre-stimulation-drives-s1
+  assumed: true
+  measured:
+  - 394
+  notes: 'The 5 Hz part holds and the count does not. With recovered trial times six sessions (3 mice)
+    give 332 light-responsive units (one test on all trials, default window), and 332 to 394 over the
+    four readings, against 273 (accepted 245.7 to 300.3); over the five seeds 324 to 405 (331 to 336 for
+    the reading given). All eight sessions give 349 to 412. The 5 Hz grand mean is 0.81, 0.57 and 0.52
+    after the three pulses against a highest baseline bin of 0.05 (z reading b), and holds in the other
+    two readings and in each of the three animals. At the trial times stated in the files the count is
+    219 to 323, and two of four readings (285 and 249) would be in tolerance, but those times are wrong
+    for most of the ALC sessions. The ALC files have no depth or raw data, so units outside S1''s layers
+    cannot be left out; whether that explains the excess could not be tested. The measured value is the
+    first reading the criterion lists (any pattern, 0.5 s) and all give the same outcome. Question for
+    the paper''s authors, in the findings: the true trial times of the ALC sessions, and which units were
+    counted.'
+  deviations:
+  - 'Assumed: the trial times of ALC6_day1, day3 and day4 are the stated table moved to where each session''s
+    own spikes respond, since the files carry another session''s times. The authors'' published paw-centre
+    rates, not used to find the shift, match units at the moved times and none at the stated ones.'
+  - ALC4_day3 and ALC4_day4 are left out of the main count, as their times cannot be recovered. Six sessions
+    of eight and three mice of four are used.
+  - Units are not limited to S1 layers in the paw-centre files, which give no depth.
+  - The paper does not say how the four patterns are combined or the test window. The four readings of
+    the criterion are shown.
+- claim: fig2-sustained-fraction
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig2-sustained-fraction
+  measured:
+  - 11.7
+  - 8.1
+  - 24.7
+  notes: 20 Hz 11.7 +- 5.8% (39 of 332), 40 Hz 8.1 +- 6.5% (27) and the physiological train 24.7 +- 9.2%
+    (82), against 32.2 (from 13.4 accepted), 26.0 (from 13.0) and 25.6%. Only the physiological train
+    is within tolerance, under all four readings of a light-responsive unit. Over the five seeds 20 Hz
+    is 11.7 to 13.6% (inside the tolerance under two), 40 Hz 6.9 to 8.1% and physiological 24.7 to 25.4%,
+    so the outcome is the same. The three sessions whose stated times are right give 15.0, 10.9 and 24.9%,
+    and at the stated times no reading passes either. The counts in the paper are 88, 70 and 71 of 273.
+  deviations:
+  - Six of eight sessions, with the recovered trial times of fig2-centre-stimulation-drives-s1.
+  - The values measured are for units responsive in one test on all trials at the default window, the
+    reading that gives the paper's units in fig3b.
+- claim: fig3b-forepaw-responsive-sai
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig3b-forepaw-responsive-sai
+  measured:
+  - 47.8
+  - 1455
+  - 696
+  notes: 'One ZETA test on all 300 trials with the default window gives 696 of 1,455 units, 47.8 +- 11.8%.
+    The other readings give 59.6 to 72.9% and 867 to 1,061 units, out of tolerance. By chance (each trial
+    moved by its own random time) one test passes 3.4 to 4.5% of units and any of ten 24.4 to 32.9%. In
+    the condition of the largest response the rate rises in 579 to 695 units and falls in 1 to 117, over
+    the nine readings. Seeds give 47.8, 47.5, 47.5, 48.5 and 48.1%. With all 1,545 units 46.5% (719),
+    and the other placements of layer IV 47.6 and 47.9%, the outcome is the same. Question for the paper''s
+    authors, in the findings: how the ZETA test combined conditions, and its window.'
+  deviations:
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The paper does not say how the ten conditions are combined or the test window. The four readings of
+    the criterion are shown, and one passes.
+  - ZETA test compiled in this entry with the defaults of zetapy 4.2 (100 resamplings); both sides of
+    0.05 agree with zetapy in 40 of 40 test units.
+- claim: fig3c-forepaw-responsive-rai-similar
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig3c-forepaw-responsive-rai-similar
+  assumed: true
+  measured:
+  - 59.4
+  - 1309
+  - 777
+  notes: '777 of 1,309 units, 59.4 +- 24.4%. TrkB against TrkC over animals (mean of sessions) t(13) =
+    1.34, p = 0.202; units pooled p = 0.192; sessions t(21) = 1.67, p = 0.109. The paper prints t(13)
+    = 1.80, p = 0.0867. Sessions range from 10 to 89%. Seeds give 59.4, 59.8, 60.0, 60.0 and 60.0%, p
+    0.179 to 0.211. With all 1,417 units the count is out of tolerance (at most 1,410.2) and the outcome
+    would be partially reproduced; with the authors'' depths it is reproduced (1,274 units). Question
+    for the paper''s authors, in the findings: the depth range of the units counted.'
+  deviations:
+  - 'Assumed: Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods
+    (Laminar and cell-type identification); the paper does not state this selection. Depths are measured
+    here from the raw data, with layer IV''s centre at the earliest current sink after the first pulse.'
+- claim: fig3d-sync-recruits-more-pads-forepaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig3d-sync-recruits-more-pads-forepaw
+  measured:
+  - 0.479
+  notes: condsync +0.479, p = 0.0045 (ZETA, default window) and +0.475, p = 0.010 (paired t-test), both
+    within tolerance; -0.023, p = 0.80 with the ZETA test's 0.5 s window. Seeds give +0.479, +0.465, +0.424,
+    +0.451 and +0.461 for the default window (p 0.0045 to 0.012). Sync recruits more pads in 13 of 15
+    animals.
+  deviations:
+  - The paper does not define a responsive pad. The three readings of the criterion are shown and two
+    pass; the measured value is the ZETA test at the window that gives the paper's units.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig3d-sai-recruits-fewer-pads-forepaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig3d-sai-recruits-fewer-pads-forepaw
+  measured:
+  - -0.605
+  notes: genoTrkC -0.605, p = 0.022 (ZETA, default window) and -0.719, p = 0.026 (paired t-test), within
+    tolerance; -0.252, p = 0.37 with the 0.5 s window. Seeds give -0.605, -0.573, -0.575, -0.577 and -0.601
+    (p 0.022 to 0.036).
+  deviations:
+  - As for fig3d-sync-recruits-more-pads-forepaw.
+- claim: fig3d-no-interaction-forepaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig3d-no-interaction-forepaw
+  assumed: true
+  notes: 'condsync:genoTrkC +0.169, p = 0.32 with the ZETA test at its default window (paper 0.173, p
+    = 0.362), p 0.27 to 0.40 over the five seeds; +0.230, p = 0.24 with the paired t-test. With the 0.5
+    s window it is +0.362, p = 0.0085, and the claim would not be reproduced. Question for the paper''s
+    authors, in the findings: the window of the ZETA test and what made a pad responsive.'
+  deviations:
+  - 'Assumed: the ZETA test''s default window. The paper gives no window; the default is the only one
+    that gives the paper''s number of responsive units in fig3b and fig4b, and the Methods call the test
+    parameter-free.'
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig3e-recording-sites-forepaw
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The sites found by histology are not in the dandiset, whose electrode tables give only the location
+    S1 and no coordinates, and the paper names no other archive for them. The code repository holds none
+    either.
+- claim: fig4b-hindpaw-responsive-sai
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig4b-hindpaw-responsive-sai
+  measured:
+  - 39.6
+  - 455
+  - 180
+  notes: 180 of 455 units, 39.6 +- 9.7%, with one ZETA test on all trials at the default window. The other
+    readings give 57.1 to 70.3% (260 to 320 units), out of tolerance. Seeds give 39.6, 40.4, 38.9, 38.9
+    and 39.1%. The outcome is the same with every placement of layer IV and with all 480 units (39.6%).
+  deviations:
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The four readings of the criterion are shown, and one passes, the same as in fig3b.
+  - The hindpaw sessions are named by the paper's code, not by the files.
+- claim: fig4c-hindpaw-responsive-rai-similar
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig4c-hindpaw-responsive-rai-similar
+  measured:
+  - 58.0
+  - 488
+  - 283
+  notes: 283 of 488 units, 58.0 +- 13.1%. TrkB against TrkC t(7) = 1.91, p = 0.097 (paper t(7) = 1.672,
+    p = 0.138), animal means 56.4 and 39.0%. Seeds give 58.0, 57.8, 58.8, 58.6 and 57.8%, p 0.078 to 0.130.
+    The outcome is the same with every placement of layer IV and with all 527 units.
+  deviations:
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+- claim: fig4d-sync-recruits-more-pads-hindpaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig4d-sync-recruits-more-pads-hindpaw
+  seed_sensitive: true
+  measured:
+  - 0.566
+  notes: Reproduced under one of three readings. condsync +0.566, p = 0.034 with the paired t-test; +0.523,
+    p = 0.10 with the ZETA test at its default window and +0.264, p = 0.25 at 0.5 s. Over the five seeds,
+    which change the responsive units, the paired t-test gives +0.566, +0.568, +0.562, +0.600 and +0.576
+    with p = 0.034, 0.048, 0.053, 0.032 and 0.047, so under one seed no reading passes. With the ZETA
+    test at its default window sync recruits more pads in 7 of 9 animals. fig4d-sai-recruits-fewer-pads-hindpaw
+    holds under another reading, so no single reading gives both hindpaw claims at p < 0.05.
+  deviations:
+  - The three readings of a responsive pad are shown and one passes, the paired t-test named in a comment
+    of the code's plot_Fig3D4D_npads.ipynb.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig4d-sai-recruits-fewer-pads-hindpaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig4d-sai-recruits-fewer-pads-hindpaw
+  measured:
+  - -0.694
+  notes: genoTrkC -0.694, p = 0.043, and interaction -0.060, p = 0.85, with the ZETA test at its default
+    window (paper -0.782, p = 0.042, and -0.025). Seeds give -0.694, -0.771, -0.758, -0.720 and -0.771
+    (p 0.021 to 0.043). Paired t-test -0.883, p = 0.077; ZETA at 0.5 s -0.339, p = 0.47.
+  deviations:
+  - The three readings of a responsive pad are shown and one passes.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig4e-recording-sites-hindpaw
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The sites found by histology are not in the dandiset, whose electrode tables give only the location
+    S1 and no coordinates, and the paper names no other archive for them. The code repository holds none
+    either.
+- claim: fig6a-onset-interaction
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6a-onset-interaction
+  measured:
+  - 0.282
+  notes: condsync:genoTrkC +0.284, p = 0.0095 under (b, i). Under (a) and (b) all six combinations are
+    significant and within tolerance (+0.251 to +0.315, p 0.0039 to 0.014). Under (c) it is +1.361 to
+    +1.508, p 0.048 to 0.073, out of tolerance. The measured value is (a, i), the first listed. Under
+    (b, i) the seeds give +0.284, +0.284, +0.279, +0.278 and +0.276. 8 of the 1,473 units have no z-score
+    under (a), 11 under (c), none under (b).
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6a-sync-larger-onset-sai-only
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6a-sync-larger-onset-sai-only
+  notes: '(b, i), before correction: TrkC animals +0.304, p = 0.00073, units +0.281, p = 1.1e-30; TrkB
+    animals +0.040, p = 0.70, units -0.017, p = 0.53. All 18 combinations of the nine readings with two
+    or four comparisons agree, under all five seeds.'
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - The number of Bonferroni comparisons is not stated. Two and four are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+- claim: fig6b-sync-larger-sustained-forepaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6b-sync-larger-sustained-forepaw
+  measured:
+  - 0.273
+  notes: condsync +0.291, p = 0.00019, interaction -0.093, p = 0.16 under (b, i) (paper 0.286 and -0.098,
+    p = 0.164). All six combinations of (a) and (b) pass (+0.256 to +0.291); (c) is significant out of
+    tolerance (+1.6). Positive in all 15 animals. The measured value is (a, i). Seeds under (b, i) give
+    +0.286 to +0.291.
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6b-rai-larger-sustained-forepaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6b-rai-larger-sustained-forepaw
+  measured:
+  - -0.106
+  notes: genoTrkC -0.111, p = 0.033 under (b, i) (paper -0.113, p = 0.030). Five combinations pass ((a,
+    i), (a, iii) and the three of (b)), (a, ii) is not significant (-0.080, p = 0.071) and (c) is significant
+    out of tolerance. The measured value is (a, i). Seeds under (b, i) give -0.109 to -0.112, p 0.030
+    to 0.035.
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6cd-no-layer-effect-forepaw
+  outcome: not_reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6cd-no-layer-effect-forepaw
+  assumed: true
+  notes: 'Under (b, i) layer is significant at onset, F(3, 1431) = 4.29, p = 0.005; layer by genotype
+    at onset p = 0.892, layer sustained p = 0.704, layer by genotype sustained p = 0.943. The sync minus
+    async onset z is largest in layer II/III in both genotypes (TrkC 0.412, against 0.202, 0.243 and 0.336
+    in IV, V and VI; TrkB 0.118 against -0.058, -0.065 and 0.026). Seeds give p = 0.005, 0.012, 0.008,
+    0.006 and 0.013. The outcome rests on where layer IV is placed. With the authors'' own registered
+    depths on the same spikes the layer effect at onset has p = 0.146 and the claim would be reproduced,
+    and with the same row in every session p = 0.073. The sink found here is a mean of 43 um from the
+    authors'' centre, and a constant row 31 um. With this sink (b, ii), (b, iii) and all of (c) also give
+    an onset effect, and (a) a sustained one in two of three combinations; (a, iii) gives none. 26 responsive
+    units above 119 um are in no layer. Question for the paper''s authors, in the findings: how the earliest
+    sink was identified, and the depth of each unit.'
+  deviations:
+  - 'Assumed: how the earliest current sink is found, which the paper does not say. CSD of the average
+    over all trials, smoothed along the probe, first sink after 5 ms. Its settings were chosen as those
+    closest to the authors'' registered depths, before any layer result was computed with them.'
+  - The sink is at the first laser pulse, not at the onset of skin indentation (Methods), as the criterion
+    allows; the files hold no indentation.
+  - 'Assumed: combination (b, i), the baseline bins of all trials together and the highest mean z over
+    the 0.5 s. The code keeps one baseline rate per unit (units_select_base_fr) and defines the 0.5 s
+    stimulus window. The paper does not state either.'
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6c-genotype-onset-difference
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6c-genotype-onset-difference
+  assumed: true
+  notes: Genotype F(1, 9.8) = 7.99, p = 0.018, coefficient +0.269 (paper p = 0.0021, +0.310); with the
+    authors' depths p = 0.0020, +0.308. Seeds give p = 0.018, 0.029, 0.022, 0.021 and 0.022. Significant
+    in all six combinations of (a) and (b); under (c) p is 0.059 to 0.089 with the same sign.
+  deviations:
+  - 'Assumed: combination (b, i), the baseline bins of all trials together and the highest mean z over
+    the 0.5 s. The code keeps one baseline rate per unit (units_select_base_fr) and defines the 0.5 s
+    stimulus window. The paper does not state either.'
+  - Layers as in fig6cd-no-layer-effect-forepaw.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6ef-no-cell-type-effect-forepaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6ef-no-cell-type-effect-forepaw
+  assumed: true
+  notes: '(b, i): cell type p = 0.672 at onset and 0.367 sustained, interaction p = 0.620 and 0.551. The
+    other two (b) combinations and all seeds agree. Under (a) the sustained cell type effect (-0.141 to
+    -0.177, p < 0.001) and its interaction (p 0.008 to 0.019) are significant, and under (c) the sustained
+    cell type effect in two of three, so the claim would not be reproduced there. FS and RS units 234
+    and 462 in TrkC (paper 248 and 447), 252 and 525 in TrkB (257 and 516). Question for the paper''s
+    authors, in the findings: how the z-score baseline is pooled.'
+  deviations:
+  - 'Assumed: combination (b, i), the baseline bins of all trials together and the highest mean z over
+    the 0.5 s. The code keeps one baseline rate per unit (units_select_base_fr) and defines the 0.5 s
+    stimulus window. The paper does not state either.'
+  - Trough-to-peak time measured here from the average raw waveform of up to 150 spikes, as the files
+    hold no waveforms.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6g-no-onset-effect-hindpaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6g-no-onset-effect-hindpaw
+  assumed: true
+  notes: '(b, i): condsync +0.157, p = 0.078, and genoTrkC -0.167, p = 0.14 (paper 0.149, p = 0.085, and
+    -0.145, p = 0.127). Seeds give p 0.076 to 0.11 for condsync. The gain is positive in all nine animals.
+    Under (b, ii) condsync has p = 0.047, and with no depth limit p = 0.046 under (b, i), and the claim
+    would not be reproduced.'
+  deviations:
+  - 'Assumed: combination (b, i), the baseline bins of all trials together and the highest mean z over
+    the 0.5 s. The code keeps one baseline rate per unit (units_select_base_fr) and defines the 0.5 s
+    stimulus window. The paper does not state either.'
+  - 'Assumed: Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods
+    (Laminar and cell-type identification); the paper does not state this selection. Depths are measured
+    here from the raw data, with layer IV''s centre at the earliest current sink after the first pulse.'
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6h-sync-larger-sustained-hindpaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6h-sync-larger-sustained-hindpaw
+  measured:
+  - 0.255
+  notes: condsync +0.210, p = 0.012 under (b, i) (paper 0.202, p = 0.0084). All six combinations of (a)
+    and (b) pass (+0.181 to +0.255); (c) is significant out of tolerance. The measured value is (a, i).
+    Seeds under (b, i) give +0.203 to +0.213.
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6h-sai-smaller-sustained-hindpaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6h-sai-smaller-sustained-hindpaw
+  measured:
+  - -0.128
+  notes: genoTrkC -0.125, p = 0.000093 under (b, i) (paper -0.130, p = 0.00003). Five combinations pass;
+    (a, iii) gives -0.107, p = 0.055, and (c) is significant out of tolerance. The measured value is (a,
+    i). Seeds under (b, i) give -0.121 to -0.127.
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6ij-no-layer-effect-hindpaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6ij-no-layer-effect-hindpaw
+  assumed: true
+  notes: '(b, i): layer p = 0.283 at onset and 0.373 sustained, layer by genotype 0.873 and 0.504. The
+    same with every seed, with the authors'' depths and with a constant row. Four of the other eight combinations
+    give one layer term with p < 0.05 ((a, ii), (a, iii), (b, ii), (c, iii)), and the claim would not
+    be reproduced there. Layer by sex is significant sustained (p = 0.016) and not at onset (p = 0.654).'
+  deviations:
+  - 'Assumed: combination (b, i), the baseline bins of all trials together and the highest mean z over
+    the 0.5 s. The code keeps one baseline rate per unit (units_select_base_fr) and defines the 0.5 s
+    stimulus window. The paper does not state either.'
+  - Layers as in fig6cd-no-layer-effect-forepaw.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig6kl-no-cell-type-effect-hindpaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig6kl-no-cell-type-effect-hindpaw
+  assumed: true
+  notes: '(b, i): cell type p = 0.853 at onset and 0.228 sustained, interaction 0.711 and 0.095. The same
+    with every seed and placement of layer IV. The sustained interaction is significant under (b, ii)
+    (p = 0.007), under all of (a) (0.001 to 0.030) and under (c, ii) (0.040). FS and RS units 65 and 115
+    in TrkC (paper 63 and 111), 79 and 204 in TrkB (84 and 200).'
+  deviations:
+  - 'Assumed: combination (b, i), the baseline bins of all trials together and the highest mean z over
+    the 0.5 s. The code keeps one baseline rate per unit (units_select_base_fr) and defines the 0.5 s
+    stimulus window. The paper does not state either.'
+  - Trough-to-peak time measured here from the raw data.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: rai-larger-variability-forepaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:rai-larger-variability-forepaw
+  notes: Reproduced in 13 of 36 readings (9 z-score readings and the same pads in Hz, centre mean or median),
+    13 or 14 under every seed. (b, i) with the mean as centre gives F = 8.11, 21.77, 50.75 and 41.10 with
+    the larger SD in TrkB; (a, i), the first listed, fails for the synchronous onset response only (p
+    = 0.062). In Hz the synchronous onset does not differ. One animal, BPP1, has much of the TrkB spread.
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Paper names neither the quantity nor the centre of the test; both are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+- claim: rai-larger-variability-hindpaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:rai-larger-variability-hindpaw
+  notes: Reproduced in 27 of 36 readings, 26 to 28 over the seeds, including (a, i), the first listed
+    (F = 14.67, 19.12, 60.99, 35.50). In Hz with the median as centre the synchronous onset does not reach
+    0.05.
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Paper names neither the quantity nor the centre of the test; both are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+- claim: async-sai-rarely-sustained
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:async-sai-rarely-sustained
+  notes: Asynchronous 9.8% against synchronous 21.9% under (a, i), the first listed; 9.5 and 22.7% under
+    (b, i). Over the nine combinations the asynchronous share is 9.4 to 10.1% and seven are below the
+    10% rule. Over the seeds 4 to 8 combinations are below it, and (b, i) gives 9.5, 9.6, 9.8, 9.5 and
+    9.6%. The rate in windows before the pulses, chance, is 3.1%. Hindpaw 6.7 to 8.9% against 14.0 to
+    18.9%. BTT3_day7 reaches 30%. The part of the sentence on LFPs is covered by fig7b-sync-larger-sustained-lfp-forepaw.
+  deviations:
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods (Laminar and
+    cell-type identification); the paper does not state this selection. Depths are measured here from
+    the raw data, with layer IV's centre at the earliest current sink after the first pulse.
+- claim: rai-stronger-especially-async
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:rai-stronger-especially-async
+  assumed: true
+  seed_sensitive: true
+  measured:
+  - -0.315
+  notes: Narrowly. genoTrkC -0.315, p = 0.042, with the interaction +0.304, under (b, ii), the only one
+    of the nine combinations that passes with the claim's seed; -0.285, p = 0.054 under (b, i), and -0.190
+    to -0.286 with p 0.051 to 0.16 under the others of (a) and (b). Over the five seeds 1, 0, 0, 2 and
+    1 combinations pass, so two seeds give not reproduced; (b, i) gives -0.285, -0.272, -0.266, -0.283
+    and -0.278, p 0.053 to 0.069. With the authors' depths or a constant row for layer IV three combinations
+    pass, and with no depth limit none. The interaction is positive in all nine.
+  deviations:
+  - 'Assumed: Units tested are those at 0 to 1,200 um of depth, the span of the layers in the Methods
+    (Laminar and cell-type identification); the paper does not state this selection. Depths are measured
+    here from the raw data, with layer IV''s centre at the earliest current sink after the first pulse.'
+  - The paper does not say how the z-score's baseline is pooled or how the largest response is measured.
+    All nine combinations of the criterion are shown.
+  - Responsive units are those of fig3b-forepaw-responsive-sai (forepaw) or fig4b-hindpaw-responsive-sai
+    (hindpaw), with the seeds of those claims, as the claim uses that selection.
+  - The model is fitted with Python code written here (REML, Satterthwaite's degrees of freedom), as R
+    cannot be locked in the entry's environment. On the authors' own unit tables it gives the paper's
+    printed estimates for Figures 6A, 6B and 6G to three decimals.
+- claim: fig7a-lfp-largest-in-layer-iv
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig7a-lfp-largest-in-layer-iv
+  notes: Layer IV is the largest of the four in both genotypes under all eight combinations of reading
+    and window, and with all three placements of layer IV. (a, i) at onset, layers II/III, IV, V and VI,
+    TrkC 87.1, 129.0, 49.9 and -22.5 uV; TrkB 92.0, 113.9, 43.5 and -28.9. Layer IV is the largest in
+    13 of 13 and 9 of 10 sessions. BRC5 day 2 shows the same.
+  deviations:
+  - The clock of the raw LFP stream is corrected (see the findings), values are taken as 0.195 uV per
+    count, and layer IV is placed as in fig6cd-no-layer-effect-forepaw.
+  - Magnitude, pad and window are not defined in the paper. The criterion's readings are shown.
+- claim: fig7b-lfp-onset-no-difference
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig7b-lfp-onset-no-difference
+  assumed: true
+  notes: '(a, i): forepaw condition F(1, 13) = 0.00, p = 0.98, genotype p = 0.20; hindpaw condition p
+    = 0.47, genotype p = 0.59. The same under (a, ii) and with the authors'' depths. Under (b), the largest
+    deflection, condition is significant in both regions (p = 0.010 and 0.0013), and the claim would not
+    be reproduced. The forepaw interaction is significant under (a) (p = 0.015, paper p = 0.388), with
+    synchronous larger in TrkC (160.4 against 135.7 uV) and smaller in TrkB (99.9 against 128.6); hindpaw
+    interaction p = 0.44. Question for the paper''s authors, in the findings: how the LFP magnitude and
+    the pad were defined.'
+  deviations:
+  - 'Assumed: reading (a), the size of the mean in the window, with the pad taken by the onset response.
+    The Figure 7B legend says "Mean Layer IV LFP magnitude" and the Results "we therefore calculated the
+    mean layer IV LFP responses from the pedal pad that evoked the largest response". The measure for
+    the pad is not stated.'
+  - The clock of the raw LFP stream is corrected (see the findings), values are taken as 0.195 uV per
+    count, and layer IV is placed as in fig6cd-no-layer-effect-forepaw.
+- claim: fig7b-sync-larger-sustained-lfp-forepaw
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig7b-sync-larger-sustained-lfp-forepaw
+  notes: '(a, i): condition F(1, 13) = 29.48, p = 0.00012, synchronous larger in TrkC (18.7 against -0.3
+    uV) and TrkB (28.9 against 3.4), interaction p = 0.44. All four readings and three placements of layer
+    IV agree. Positive in 14 of 15 animals.'
+  deviations:
+  - The clock of the raw LFP stream is corrected (see the findings), values are taken as 0.195 uV per
+    count, and layer IV is placed as in fig6cd-no-layer-effect-forepaw.
+  - Magnitude and pad are not defined in the paper. The criterion's readings are shown.
+- claim: fig7b-hindpaw-sustained-lfp-genotype-only
+  outcome: reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig7b-hindpaw-sustained-lfp-genotype-only
+  assumed: true
+  notes: '(a, i): genotype F(1, 7) = 17.85, p = 0.0039, TrkB larger (16.0 and 11.3 uV against 9.7 and
+    0.6); condition p = 0.18. Genotype is significant under every reading and placement. Condition has
+    p = 0.045 under (a, ii), 0.092 there with the authors'' depths, and 0.016 under (b), where the claim
+    would be partially reproduced.'
+  deviations:
+  - 'Assumed: reading (a), the size of the mean in the window, with the pad taken by the onset response.
+    The Figure 7B legend says "Mean Layer IV LFP magnitude" and the Results "we therefore calculated the
+    mean layer IV LFP responses from the pedal pad that evoked the largest response". The measure for
+    the pad is not stated.'
+  - The clock of the raw LFP stream is corrected (see the findings), values are taken as 0.195 uV per
+    count, and layer IV is placed as in fig6cd-no-layer-effect-forepaw.
+- claim: fig7b-hindpaw-lfp-smaller-than-forepaw
+  outcome: partially_reproduced
+  notebook: reproduce_liu_2026.ipynb
+  output: claim:fig7b-hindpaw-lfp-smaller-than-forepaw
+  assumed: true
+  notes: Smaller in both windows after averaging, under every reading (69.5 against 131.2 uV at onset
+    under (a, i)), and in 6 of 8 comparisons under (a) and 7 of 8 under (b). Under (a) the exceptions
+    are the sustained asynchronous responses, near zero in forepaw S1 (TrkC 0.6 against -0.3 uV, TrkB
+    11.3 against 3.4). With the same row for layer IV in every session, all eight hold under (b).
+  deviations:
+  - 'Assumed: layer IV placed as in fig6cd-no-layer-effect-forepaw. All eight comparisons hold only with
+    a constant row.'
+  - The clock of the raw LFP stream is corrected (see the findings), values are taken as 0.195 uV per
+    count, and layer IV is placed as in fig6cd-no-layer-effect-forepaw.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: The six ALC files carry one identical trials table (start_time and trial_type), which fits
+    only ALC6_day2. In the other five the spikes do not respond at the stated times. For ALC6_day1, day3
+    and day4 the table fits after moving it by +14.1, +231.0 and +31.0 s, confirmed by two halves of the
+    units and by the authors' published rates. For ALC4_day3 and ALC4_day4 no shift stands out, so their
+    trial times cannot be recovered from the files.
+  notebook: reproduce_liu_2026.ipynb
+  output: finding-paw-centre-trial-times
+- kind: metadata_error
+  severity: critical
+  statement: In all 32 files with raw data the AP and LFP streams are stated at exactly 30,000 and 2,500
+    Hz from 0 s, on the clock of the spike times and trials. Spikes appear in the raw signal earlier than
+    their stored times, by a lag that grows steadily to 113 to 117 ms at the end of a session. The true
+    rate against the spike clock is 29,997.14 to 29,997.20 Hz (93 to 95 ppm slow). Raw data cut at the
+    stated trial times drift by a tenth of a second.
+  notebook: reproduce_liu_2026.ipynb
+  output: finding-raw-clock
+- kind: metadata_error
+  severity: critical
+  statement: 'In eight files the LFP stream starts 4.0 to 16.4 ms after the AP stream, though both are
+    stated to start at 0 s: BPU4_day1, BQE3_day3, BQQ4_day1, BQQ4_day3, BRD2_day2, BTK4_day2, BTM3_day1
+    and BTT3_day2.'
+  notebook: reproduce_liu_2026.ipynb
+  output: finding-lfp-start
+- kind: metadata_error
+  severity: major
+  statement: BRO3_day7 and BTT3_day7 hold both experiments, and codes 0 to 3 of trial_type stand for four
+    pad conditions in the 3 s trials and for the four paw-centre patterns in the 5.5 s trials. The column's
+    description gives the patterns codes 10 to 13, which do not occur. Pooled by code, 30 pad trials and
+    50 paw-centre trials are mixed. Only the trial length separates them.
+  notebook: reproduce_liu_2026.ipynb
+  output: finding-pattern-codes
+- kind: metadata_insufficient
+  severity: major
+  statement: The units tables hold only spike times and a quality label, and the electrode tables no positions,
+    so depth, layer, cell type and peak channel, on which the paper's Figures 6 and 7 rest, are not in
+    the files. For the six ALC files, which have no raw recording, they cannot be measured either.
+  notebook: reproduce_liu_2026.ipynb
+  output: finding-no-depth
+- kind: metadata_insufficient
+  severity: major
+  statement: The files do not say which paw was stimulated, what the condition codes 0 to 9 stand for
+    (0 to 4 synchronous, 5 to 9 asynchronous, from the paper's code), or that the first light pulse comes
+    1 s after start_time. The paw is known only from the session lists of the paper's code.
+  notebook: reproduce_liu_2026.ipynb
+  output: finding-pattern-codes
+- kind: data_missing
+  severity: major
+  statement: The recordings from dorsal root ganglia (Figure 1B to 1E), the skin histology (Figure 1A)
+    and the recording sites found by histology (Figures 3E and 4E) are not in the dandiset, whose title
+    and description announce sensory neuron recordings. The paper names no other archive.
+  notebook: reproduce_liu_2026.ipynb
+  output: finding-no-drg
+- kind: metadata_error
+  severity: minor
+  statement: The raw AP and LFP series are stated in volts with a conversion of 1.0 but hold integer counts;
+    the median unit would be 721 V in BRC5_day2. A scale of 0.195 uV per count gives plausible amplitudes
+    and is assumed here.
+  notebook: reproduce_liu_2026.ipynb
+  output: finding-raw-scale
+- kind: data_missing
+  severity: minor
+  statement: The six ALC files hold no raw AP or LFP data, and in BRO3_day7 and BTT3_day7 the raw data
+    cover the pad trials only (about 1,220 s of sessions with trials to about 2,400 s).
+  notebook: reproduce_liu_2026.ipynb
+  output: sanity
+- kind: selection_undocumented
+  about: paper
+  statement: The files hold 1,545, 1,417, 480 and 527 units for the four groups where the paper counts
+    1,469, 1,282, 456 and 504. Units between 0 and 1,200 um of depth give 1,455, 1,309, 455 and 488 with
+    the depths measured here. Was the count limited to units in the S1 layers? The paper does not say.
+- kind: methods_unavailable
+  statement: 'The Methods do not say how the ZETA test was applied: one test on all trials or one for
+    each condition, and with what window. One test on all 300 trials with the toolbox''s default window
+    gives the paper''s responsive units; the other readings give far more. Is that what was done, and
+    does it hold for the paw-centre sessions?'
+- kind: methods_unavailable
+  statement: What made a pad responsive in Figures 3D and 4D is not stated. A comment in the code (plot_Fig3D4D_npads.ipynb)
+    points to a paired t-test, the Methods to the ZETA test. The two hindpaw claims hold under different
+    ones here, and the absence of an interaction in forepaw S1 depends on the ZETA test's window. Which
+    was used, and with what window and cutoff?
+- kind: methods_unavailable
+  statement: Over what was the baseline mean and SD of the z-score taken (each trial, all trials of a
+    unit, or the trial average), and how was the largest response measured? Pooling all trials gives the
+    paper's values here. The absences in Figures 6E, 6F and 6I to 6L depend on it.
+- kind: methods_unavailable
+  statement: How was the earliest current sink identified in sessions without skin indentation, and what
+    are the resulting depths of the units? The sink found here is a mean of 43 um from the centres implied
+    by the depths in the paper's repository, and the absence of a layer effect in Figure 6C holds with
+    those depths and not with the ones measured here.
+- kind: methods_unavailable
+  statement: How was the LFP magnitude in Figure 7B defined (mean or largest deflection in the window),
+    and by which window was the pad with the largest response chosen? The absence of an onset difference
+    holds for the mean and not for the largest deflection.
+- kind: methods_unavailable
+  statement: What are the true trial times of the ALC sessions? The analysis of Figure 2 needs them, and
+    two sessions cannot be used without them. And which of their units are the 273 of the paper? 332 units
+    respond in six sessions here.
+- kind: paper_inconsistency
+  statement: For the responsive fractions of Figure 3C the paper prints t(13) = 1.80, p = 0.0867. With
+    13 degrees of freedom (animals) t = 1.80 gives p = 0.095; the printed p fits 21 (sessions).
