@@ -76,11 +76,20 @@
 #   from the last feature, which equals the Methods' formula when values are imputed.
 # RF (STAR Methods, Random forest classifier; ephys_classifiers.ipynb). Imputed features plus depth
 #   from pia, the one von Economo neuron removed, types with at least 4 cells (across layers) or 3
-#   (within a layer), 80/20 stratified split, z-scored on the training set, class-balanced random
+#   (within a layer), stratified train/test split, z-scored on the training set, class-balanced random
 #   forest, grid search (n_estimators 50/100/150, max_depth 5/10/15, min_samples_split 2/5/10,
 #   min_samples_leaf 1/2/4) with 3-fold stratified CV, all seeds 42, refit on weighted F1 (code).
-#   Open detail: the code makes one version stratified by type and one by type and paradigm, and the
-#   paper does not say which is shown. Both are readings.
+#   Split. The Methods say 80/20 for all. The electrophysiology and morphology notebooks do that; the
+#   combined-feature notebook (morphoelectric_classifiers.ipynb) sets train_size=0.75, and the
+#   test-set counts printed in the figures agree with it (71 of 282 cells in Figure 2C, 16 of 62 in
+#   5D, 10 of 39 in 6D, 20 of 79 in S6C, 16 of 61 in S9D, 14 of 56 in S10B). So combined-feature
+#   classifiers use 75/25, and 80/20 is a variant for them.
+#   Depth. The electrophysiology classifier takes normalized depth from pia; the morphology and
+#   combined ones take soma aligned distance from pia. "Without depth" drops that one feature.
+#   Open detail: for electrophysiology only, the code makes one version stratified by type and one by
+#   type and paradigm, and the paper does not say which is shown. Both are readings. The second is
+#   skipped by the code when a type and paradigm group has fewer than 2 cells, and is not made for
+#   the cells restricted to both modalities. Morphology and combined features are stratified by type.
 # DEPTH (STAR Methods, Feature x depth regression; Figure S8 legend; me_interaction.ipynb). Type II
 #   two-way ANOVA, feature ~ group * normalized depth from pia; Benjamini-Hochberg over the p-values
 #   of all terms and features of the modality (code; the Methods say only that p-values were
@@ -89,11 +98,16 @@
 # DP (STAR Methods, Discriminability; dprime/). Per pair of supertypes a balanced random forest,
 #   3-fold cross-validated probabilities, d' = sqrt(2) * z(ROC AUC), absolute value, averaged over
 #   pairs. The Methods and Results take supertypes with at least 3 cells; the code keeps only those
-#   with more than 3. The Methods' rule is the main result, the code's a variant.
+#   with more than 3. The Methods' rule is the main result, the code's a variant. From the code, as
+#   the Methods do not say: imputed features with depth included, L5 ET(ME) cells left out, robust
+#   scaling, KNN imputation and removal of extreme outliers (pipelines.py), scikit-learn's default
+#   forest with balanced_subsample weights and seed 42, and an AUC of 1 replaced by (n - 1)/n, n the
+#   cells of the pair, so that d' stays finite (cluster_pairs.py).
 # SPECIES (STAR Methods, Cross species; cross_species/). Human temporal cortex, macaque temporal
 #   cortex, mouse TEa; Kruskal-Wallis across species within L5 IT and within L5 ET, BH across
 #   features within each subclass (Methods), Dunn with BH. The code applies one BH across features
-#   and both subclasses together; that is a variant.
+#   and both subclasses together; that is a variant. Its electrophysiology set is the features named
+#   "combined_..." only (4_species_box_plots_depth_matched_ephys.ipynb).
 schema_version: 2
 paper: doi:10.1016/j.celrep.2026.118269
 claims:
@@ -255,9 +269,9 @@ claims:
   - quantity: weighted F1, morphoelectric
     value: 0.854
     tolerance: 0.0854
-  criterion: Method RF across layers, electrophysiology and dendrite features of the cells with both
-    (morphoelectric_classifiers.ipynb); the morphology comes from the Brain Image Library or the repository
-    tables.
+  criterion: Method RF across layers, 75/25 split (see RF), electrophysiology and dendrite
+    features of the cells with both (morphoelectric_classifiers.ipynb); the morphology comes from
+    the Brain Image Library or the repository tables.
 - id: figs5b-same-cells-classifier
   statement: With the classifiers restricted to the same 282 neurons, accuracies stay similar across
     modalities, 0.895 for electrophysiology, 0.807 for morphology and 0.873 combined (81% to 90%).
@@ -276,9 +290,10 @@ claims:
   - quantity: accuracy, morphoelectric, same cells
     value: 0.873
     tolerance: 0.0873
-  criterion: Method RF across layers on the neurons with both electrophysiology and dendrite reconstruction
-    (me_filter in the code). The three values were read from Figure S5B. Reproduced when all three are
-    within tolerance.
+  criterion: Method RF across layers on the neurons with both electrophysiology and dendrite
+    reconstruction (me_filter in the code), split 80/20 for the single modalities and 75/25 for
+    the combined features (see RF). The three values were read from Figure S5B. Reproduced when
+    all three are within tolerance.
 - id: figs5d-depth-removed-ephys
   statement: Removing cortical depth lowers the electrophysiology classifier only slightly, to accuracy
     0.876 and weighted F1 0.871.
@@ -317,8 +332,10 @@ claims:
   - quantity: accuracy without depth, morphoelectric
     value: 0.845
     tolerance: 0.0845
-  criterion: Method RF without the soma depth features. Values read from Figure S5D (the last digit
-    of 0.845 is partly hidden).
+  criterion: Method RF without soma aligned distance from pia, the one depth feature the code
+    drops. Values read from Figure S5D. Reproduced when both are within tolerance and each
+    accuracy is below its with-depth accuracy by no more than 6.6 percentage points, as in
+    figs5d-depth-removed-ephys.
 - id: fig2d-apical-reach
   statement: The apical dendrites of L2/3 IT and L5 ET neurons reach closest to the pia; those of the
     other subclasses generally end deeper.
@@ -484,10 +501,15 @@ claims:
     of neurons, revealed subclass-dependent differences in current composition, but within-subclass
     variability and substantial overlap between groups
   statistics:
-  - about: pairs starred in Figure S5F (total current, L2 IT against L5 IT; A-type current, L4 IT against
-      L2 IT, L3 IT and L6 CT, and L5 IT against L2 IT)
+  - about: pairs with one star in Figure S5F (total current, L2 IT against L5 IT; A-type current, L4 IT
+      against L3 IT and L6 CT, and L5 IT against L2 IT)
     test: Dunn's post hoc test
     p: 0.05
+    p_relation: <
+    corrected: FDR (Benjamini-Hochberg)
+  - about: A-type current, L4 IT against L2 IT (three stars in Figure S5F)
+    test: Dunn's post hoc test
+    p: 0.001
     p_relation: <
     corrected: FDR (Benjamini-Hochberg)
   data: with_labels
@@ -548,6 +570,17 @@ claims:
     5, 8, 10, 12, 13) (Figure S5H; ttype_layer_dict.json). A second reading compares the between-layer
     pairs alone. Reproduced when the across value exceeds both within-layer means. Morphology and combined
     features, which the sentence also covers, need outside data and are variants.
+- id: figs5g-l23-widest-range
+  statement: The L2/3 IT subclass has the broadest range of supertype discriminability (d') among the
+    subclasses.
+  source: Results, L2-enriched IT supertypes differ in dendritic complexity and intrinsic excitability,
+    paragraph 1; Figure S5G
+  quote: The L2/3 IT subclass exhibited the broadest range of discriminability among subclasses
+  data: with_labels
+  criterion: Method DP on the electrophysiology features. The range is the largest minus the smallest
+    pairwise d' of a subclass (the points of Figure S5G). Reproduced when it is largest in L2/3 IT among
+    subclasses with at least two pairs of eligible supertypes. The sentence names no modality; morphology
+    and combined features need outside data and are variants.
 - id: fig3a-l23-bimodal
   statement: L2/3 IT neurons have a bimodal laminar distribution in MERFISH, the superficial peak being
     the L2-enriched supertypes L2/3 IT_1, _6 and _7.
@@ -570,7 +603,7 @@ claims:
     test: Kruskal-Wallis
     p: 2.7e-06
     corrected: FDR (Benjamini-Hochberg)
-    n: 34, 41, 4 and 13 neurons
+    n: 34 L2 IT_6, 41 L2 IT_1, 4 L2 IT_7 and 13 L2 IT_2 neurons
   - about: number of basal branches (p read from Figure S6B)
     test: Kruskal-Wallis
     p: 7.6e-05
@@ -584,6 +617,19 @@ claims:
     features are in GitHub AllenInstitute/human_patchseq_excitatory, commit a80766e28a480cd151761df6d50de6663987419d
   criterion: Method KW on dendrite features among the Layer 2 supertypes. Reproduced when L2 IT_6 exceeds
     L2 IT_1 by Dunn q < 0.05 in basal total length, number of basal branches and total apical length.
+- id: fig3e-l2-top-morphology
+  statement: Basal dendrite length and horizontal extent have the largest effect sizes among the L2-enriched
+    supertypes.
+  source: Results, L2-enriched IT supertypes differ in dendritic complexity and intrinsic excitability,
+    paragraph 3; Figure 3E
+  quote: with basal dendrite length and horizontal extent showing the largest effect size among L2-enriched
+    types
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1223 (reconstructions); the paper's computed morphology
+    features are in GitHub AllenInstitute/human_patchseq_excitatory, commit a80766e28a480cd151761df6d50de6663987419d
+  criterion: Method ETA among the Layer 2 supertypes, dendrite features. Reproduced when basal total length
+    and horizontal basal extent have the two largest eta2 values, as in Figure 3E; partially when both
+    are in the top four.
 - id: fig3g-l2it1-2-excitability
   statement: L2 IT_1 and L2 IT_2 have higher input resistance, lower rheobase and steeper F-I slope
     than the other L2-enriched supertypes.
@@ -596,7 +642,7 @@ claims:
     test: Kruskal-Wallis
     p: 1.76e-09
     corrected: FDR (Benjamini-Hochberg)
-    n: 94, 106, 4 and 47 neurons
+    n: 94 L2 IT_6, 106 L2 IT_1, 4 L2 IT_7 and 47 L2 IT_2 neurons
   - about: F-I slope (p read from Figure S6B)
     test: Kruskal-Wallis
     p: 4.63e-09
@@ -696,7 +742,7 @@ claims:
     test: Kruskal-Wallis
     p: 0.018
     corrected: FDR (Benjamini-Hochberg)
-    n: 5, 24, 27, 43, 45 and 9 neurons
+    n: 5 L3 IT_8, 24 L3 IT_12, 27 L3 IT_10, 43 L3 IT_13, 45 L3 IT_5 and 9 L3 IT_3 neurons
   data: with_labels
   criterion: Initial instantaneous rate (FEAT), method KW among Layer 3 supertypes. Reproduced when
     L3 IT_12 and _5 have the two highest medians and no Dunn pair with either has q < 0.05. Figure S6D
@@ -873,6 +919,17 @@ claims:
     tolerance: 7.5
     unit: '%'
   criterion: Share of L4 IT nuclei in the reference taxonomy labelled L4 IT_2 (Figure 4A prints 0.755).
+- id: figs9a-l4-depth-order
+  statement: L4 IT_3 and L4 IT_4 lie more superficially than L4 IT_2 and L4 IT_1.
+  source: Results, L4 IT supertypes exhibit diverse AP kinetics, paragraph 1; Figures 4B and S9A
+  quote: L4 IT_3 and L4 IT_4 were located more superficially than L4 IT_2 and L4 IT_1
+  data: elsewhere
+  where: GitHub AllenInstitute/human_patchseq_excitatory, commit a80766e28a480cd151761df6d50de6663987419d,
+    data/human/spatial (isodepths; also Table S3)
+  criterion: Kernel density of GASTON isodepth per supertype in the one MTG section (STAR Methods, Spatial
+    transcriptomic isodepth calculation; Figure S9A). The text gives no test. Reproduced when the density
+    peaks of L4 IT_3 and L4 IT_4 are both nearer the pia than those of L4 IT_2 and L4 IT_1. Median isodepths
+    are reported.
 - id: figs9b-l4it2-axon
   statement: L4 IT_2 axons have a stronger bias toward the pia and more bifurcations than L4 IT_4 axons.
   source: Results, L4 IT supertypes exhibit diverse AP kinetics, paragraph 1; Figures 4D and S9B
@@ -882,12 +939,12 @@ claims:
     test: Kruskal-Wallis
     p: 0.00055
     corrected: FDR (Benjamini-Hochberg)
-    n: 4, 16, 23 and 8 neurons
+    n: 4 L4 IT_3, 16 L4 IT_4, 23 L4 IT_2 and 8 L4 IT_1 neurons
   - about: max axon branch order across L4 supertypes (p read from Figure S9B)
     test: Kruskal-Wallis
     p: 0.015
     corrected: FDR (Benjamini-Hochberg)
-    n: 4, 16, 23 and 8 neurons
+    n: 4 L4 IT_3, 16 L4 IT_4, 23 L4 IT_2 and 8 L4 IT_1 neurons
   data: elsewhere
   where: Brain Image Library doi:10.35077/g.1223 (reconstructions); the paper's computed morphology
     features are in GitHub AllenInstitute/human_patchseq_excitatory, commit a80766e28a480cd151761df6d50de6663987419d
@@ -977,11 +1034,13 @@ claims:
   - quantity: R2 of AP downstroke on A-type current
     value: 0.5
     tolerance: 0.05
-  criterion: OLS regression of AP downstroke (FEAT, mV/ms, negative) on A-type density over L4 IT nucleated-patch
-    cells (Figure 4G legend). The panel prints "r=0.50" and the legend calls it R2; the line falls,
-    so 0.50 is read as R2, and |r| is the other reading. Reproduced when the slope is negative (faster
-    downstroke with more current), p < 0.05 and the value is within tolerance under a reading; partially
-    when only the value fails.
+  criterion: OLS regression of AP downstroke (FEAT, mV/ms, negative) on A-type density over L4 IT
+    nucleated-patch cells (Figure 4G legend). The panel prints "r=0.50" and the legend calls it
+    R2. It is read as R2, because the line falls and because the printed p of 0.00032 fits R2 =
+    0.50 with about 21 cells, while r = 0.50 would need about 48, more than the L4 IT nucleated
+    patches of Figures 4G.3 and S5F (26 at most). Reproduced when the slope is negative (faster
+    downstroke with more current), p < 0.05 and R2 is within tolerance; partially when only the
+    value fails.
 - id: fig4g5-kcnd-downstroke
   statement: KCND2 and KCND3 expression are each significantly associated with AP downstroke speed across
     L4 IT neurons.
@@ -1167,6 +1226,20 @@ claims:
     subclasses (ephys_statistics.ipynb, "Subclasses within Layer 5"). Reproduced when L5/6 NP has the
     highest median of both and exceeds L5 IT by Dunn q < 0.05 in both; partially when the medians only
     are so ordered. Values per supertype are reported.
+- id: fig5f-np-sparse-dendrites
+  statement: L5/6 NP neurons have sparse dendrites.
+  source: Results, L5 neurons have diverse IT, ET, and high-excitability NP phenotypes, paragraph 3;
+    Figures 5E and 5F
+  quote: L5/6 NP neurons had distinctive morphological and electrophysiological characteristics, including
+    sparse dendritic morphologies
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1223 (reconstructions); the paper's computed morphology
+    features are in GitHub AllenInstitute/human_patchseq_excitatory, commit a80766e28a480cd151761df6d50de6663987419d
+  criterion: The paper names no measure or comparison for "sparse". Figure 5F shows number of basal branches,
+    basal total length and total apical length by layer 5 supertype, and these are used. Reproduced when
+    L5/6 NP has the lowest median of the three layer 5 subclasses in both basal features; partially for
+    one. Total apical length and method KW over the three subclasses are reported. This choice is the
+    reader's.
 - id: figs10c-np-a-type
   statement: In preliminary recordings (n = 2) L5/6 NP neurons have a larger A-type relative to delayed
     rectifier current than other subclasses.
@@ -1257,10 +1330,12 @@ claims:
   quote: while L5 ET_1 and _2 were transcriptomically distinct, we did not identify electrophysiological
     differences between them
   data: with_labels
-  criterion: A claim of absence. The Methods give Mann-Whitney U tests for two groups, BH across the
-    feature set. The code compares supertypes within each subclass by Kruskal-Wallis with BH, the same
-    comparison for two groups, shown as a variant. Reproduced when no electrophysiological feature has
-    q < 0.05; not reproduced when any has. The numbers of cells and effect sizes are reported.
+  criterion: A claim of absence. The Methods give Mann-Whitney U tests for two groups, BH across
+    the feature set. The L5 ET(ME) cells have no supertype and are left out. The code compares
+    supertypes within each subclass by Kruskal-Wallis with BH, and its list of L5 ET types also
+    holds L5 ET(ME), which would make a third group; that test is a variant. Reproduced when no
+    electrophysiological feature has q < 0.05; not reproduced when any has. The numbers of cells
+    and effect sizes are reported.
 - id: figs10e-ven
   statement: One insular L5 ET_2 neuron has the morphology of a von Economo neuron, with its axon leaving
     a basal dendrite more than 70 um from the soma center.
@@ -1477,7 +1552,7 @@ claims:
     test: Kruskal-Wallis
     p: 0.018
     corrected: FDR (Benjamini-Hochberg)
-    n: 17, 13, 9 and 6 neurons
+    n: 17 L6 IT Car3, 13 L6 IT, 9 L6 CT and 6 L6b neurons
   data: elsewhere
   where: Brain Image Library doi:10.35077/g.1223 (reconstructions); the paper's computed morphology
     features are in GitHub AllenInstitute/human_patchseq_excitatory, commit a80766e28a480cd151761df6d50de6663987419d
@@ -1517,7 +1592,7 @@ claims:
     test: Kruskal-Wallis
     p: 4.1e-06
     corrected: FDR (Benjamini-Hochberg)
-    n: 28, 29, 24 and 13 neurons
+    n: 28 L6 IT Car3, 29 L6 IT, 24 L6 CT and 13 L6b neurons
   data: with_labels
   criterion: Medians per supertype and method KW over the layer 6 subclasses. Reproduced when L6 IT
     Car3 exceeds L6 IT, L6 CT and L6b in input resistance by Dunn q < 0.05 (Figure S11F), its median
@@ -1534,7 +1609,7 @@ claims:
     test: Kruskal-Wallis
     p: 0.0015
     corrected: FDR (Benjamini-Hochberg)
-    n: 25, 27, 24 and 12 neurons
+    n: 25 L6 IT Car3, 27 L6 IT, 24 L6 CT and 12 L6b neurons
   data: with_labels
   criterion: Adaptation index ("adaptation mean"), method KW over the layer 6 subclasses. Reproduced
     when L6 IT has the highest mean and median and exceeds the other three subclasses by Dunn q < 0.05
@@ -1719,12 +1794,15 @@ claims:
   - quantity: r, mouse
     value: -0.84
     tolerance: 0.084
-  criterion: Input resistance ~ basal length * species with HC3 errors, type II ANOVA, BH over the two
-    subclasses, Pearson r per species (STAR Methods, Input resistance x dendrite length regression;
-    5_input_resistance_dendrite_length_species_interaction.ipynb). p = 0.31 is the interaction in the
-    panel and Methods and the species term in the legend; both are readings. Reproduced when basal length
-    has p < 0.05, the three r are within tolerance with p < 0.05, and the term under a reading is not
-    significant. Morphology and the macaque and mouse data are the repository tables data/macaque and
+  criterion: Input resistance ~ basal length * species with HC3 errors, type II ANOVA, BH over the
+    two subclasses, Pearson r per species (STAR Methods, Input resistance x dendrite length
+    regression; 5_input_resistance_dendrite_length_species_interaction.ipynb). p = 0.31 is the
+    interaction in the panel and Methods and the species term in the legend; both are readings.
+    The per-species p-values are those of the Pearson correlation, uncorrected, in the code, while
+    the legend of Figure S12, which repeats this panel, calls them FDR-corrected robust F-tests;
+    the code decides and the other is shown. Reproduced when basal length has p < 0.05, the three
+    r are within tolerance with p < 0.05, and the term under a reading is not significant.
+    Morphology and the macaque and mouse data are the repository tables data/macaque and
     data/mouse.
 - id: figs12-rin-apical-length
   statement: In L5 IT neurons input resistance also falls with apical dendritic length, with no significant
@@ -1858,3 +1936,54 @@ claims:
   data: with_inputs
   criterion: A claim of absence, tests as in fig7f-rin-basal-length within L5 ET. Reproduced when no
     species has a correlation with p < 0.05 for either compartment and both interactions have q >= 0.05.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header RF, fig2c-me-classifier, figs5b-same-cells-classifier. The file gave an 80/20 split for
+    every classifier. morphoelectric_classifiers.ipynb uses train_size=0.75, and the test-set
+    counts printed in Figures 2C, 5D, 6D, S6C, S9D and S10B are 25% of the cells for combined
+    features. Combined features now use 75/25, with the Methods' 80/20 as a variant.
+  - Header RF. The two stratifications exist only in the electrophysiology notebook, and the one
+    by paradigm is skipped for groups under 2 cells and for cells restricted to both modalities.
+    The header implied both for all modalities. The depth feature of each modality is now named
+    from the code.
+  - Header DP. Added what the code fixes and the Methods leave out (preprocessing, forest
+    settings, depth included, L5 ET(ME) left out, AUC of 1 replaced by (n - 1)/n). Without the
+    last, d' is infinite for a perfectly separated pair.
+  - Header SPECIES. Added that the code's electrophysiology set holds only the combined features,
+    which sets the scope of the FDR correction.
+  - figs5d-depth-removed-morpho-me. The 0.845 is fully legible in Figure S5D, so the caveat is
+    removed; the code drops one depth feature, not several; the rule for a small drop, given only
+    for electrophysiology, is now stated here too.
+  - fig4g4-ia-downstroke. Removed the reading of 0.50 as |r|. The printed p of 0.00032 fits R2 =
+    0.50 with about 21 cells, and r = 0.50 would need about 48, more than the paper recorded.
+  - figs5f-k-currents-subclass. L4 IT against L2 IT in A-type current has three stars in Figure
+    S5F, not one; recorded as its own entry with p < 0.001.
+  - res-l5et1-et2-no-difference. The criterion called the code's Kruskal-Wallis test the same
+    comparison for two groups; the code's list of L5 ET types also holds L5 ET(ME). Corrected, and
+    those cells are left out of the main test.
+  - fig7f-rin-basal-length. Named the disagreement on the per-species p-values (uncorrected
+    Pearson in the code, FDR-corrected robust F-test in the legend of Figure S12). It carries over
+    to figs12-rin-apical-length and figs12-l5et-rin-length, which use the same tests.
+  - fig3e-l2it6-dendrites, fig3g-l2it1-2-excitability, figs6d-l3-burst, figs9b-l4it2-axon,
+    figs11e-l6b-apical, fig6f-l6-passive-types, figs11f-l6it-adaptation. The n values were listed
+    without their groups, in the figures' order, which is not numerical; each n now names its
+    group.
+  - figs5g-l23-widest-range, fig3e-l2-top-morphology, figs9a-l4-depth-order,
+    fig5f-np-sparse-dendrites. Added; the Results state these findings and no claim covered them.
+  - Confirmed by reading. The values the checker does not find in the text are printed in Figures
+    4, S5, S6 and S8 to S12, or are the bounds of four-star marks in Figure 7, and match the
+    rendered pages.
+  - Open. Tables S1 to S3 were not supplied, so the test behind res-morphology-no-covariate-effect
+    and the exact p-values behind the stars could not be checked.
+  - Open. The paper does not say which stratification the electrophysiology classifiers show, what
+    the combined features combine, or how the membrane time constant is defined; the header names
+    the readings.
+  - Open. The text says input resistance of L5 ET neurons is greater in human and macaque than in
+    mouse, and Figure 7E shows the reverse; fig7e-l5et-rin-sag keeps both readings.
+  - Open. The Results give 86% for the layer 6 electrophysiology classifier and the legend of
+    Figure 6D gives 0.895; the matrix supports the legend, which fig6d-l6-classifier-ephys
+    follows.
