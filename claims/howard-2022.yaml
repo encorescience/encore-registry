@@ -47,17 +47,20 @@
 #   and offset of that recording.
 # - Input resistance (IPFX input_resistance, ipfx 1.0.3) is the slope of a line fitted to the most
 #   negative voltage against the current, over sweeps without spikes whose step is below 0 pA and
-#   above the floor subthresh_min_amp. The paper does not give the floor. Notebook 07 uses -100 pA
-#   (and baseline_interval 0.0001 s) for the 2018 and 2019 human and mouse recordings, and -500 pA
-#   (and baseline_interval 0.05 s) for the recordings in its natcom folder, which are those listed in
-#   github.com/stripathy/valiante_lab_abf_process, output_files/cell_final_raw_meta_df.csv; a
-#   recording in both groups is taken from natcom (notebook 08). Readings, as the Methods are silent:
-#   (F1) the floors by group, as the code has them; (F2) -100 pA for every cell; (F3) -500 pA for
-#   every cell. F1 is the paper's code and is the main result; F2 and F3 are variants.
+#   above the floor subthresh_min_amp. When only one sweep qualifies, IPFX adds the point (0 pA,
+#   baseline voltage of that sweep over baseline_interval). The paper does not give the floor.
+#   Notebook 07 uses -100 pA (and baseline_interval 0.0001 s) for the 2018 and 2019 human and mouse
+#   recordings, and -500 pA (and baseline_interval 0.05 s) for the recordings in its natcom folder,
+#   which are those listed in github.com/stripathy/valiante_lab_abf_process,
+#   output_files/cell_final_raw_meta_df.csv; a recording in both groups is taken from natcom
+#   (notebook 08). Readings, as the Methods are silent: (F1) the floors by group, as the code has
+#   them; (F2) -100 pA for every cell; (F3) -500 pA for every cell. F1 is the paper's code and is
+#   the main result; F2 and F3 are variants.
 # - Sag ratio (IPFX sag) is (peak minus steady state) over (peak minus baseline), taken from the
 #   sweep without spikes whose peak deflection is closest to -100 mV. The floor does not enter it.
-# - AP width (IPFX width) is the width at half height of the first spike of the rheobase sweep, the
-#   spiking sweep with the smallest positive current; notebook 07 takes that spike.
+# - AP width (IPFX width) is the width at half height, between trough and peak (between threshold and
+#   peak when that level lies below threshold), of the first spike of the rheobase sweep, the spiking
+#   sweep with the smallest positive current; notebook 07 takes that spike.
 # - Average rate (IPFX avg_rate) is the number of spikes between onset and offset over that
 #   duration, at the "hero" sweep: the lowest spiking sweep between 39 and 61 pA above rheobase, or,
 #   when there is none, the spiking sweep closest to 39 pA above rheobase.
@@ -219,7 +222,10 @@ claims:
     the number of subjects of each. The tolerance is 0 because these are exact counts. Reproduced when
     the five counts and the subjects (17 women and 16 men temporal, 1 man parietal, 1 woman frontal)
     match and every parietal and frontal cell is L5 in standard aCSF. Partially reproduced when the
-    three region counts match and another part does not.
+    three region counts match and another part does not. The Methods (Human surgical tissue, paragraph
+    1) give 34 patients with temporal, 1 with frontal and 1 with parietal lobe epilepsy and 4 with
+    tumors, which adds to more than the 35 subjects and counts diagnoses; the 33 temporal subjects of
+    the figure are followed.
 - id: human-age-distribution
   statement: The human subjects were 21 to 59 years old, with a mean age of 40.5 years (SD 12.0).
   source: Methods, Human surgical tissue, paragraph 1
@@ -253,17 +259,21 @@ claims:
   datasets:
   - "000293"
   data: elsewhere
-  where: NeuroMorpho.org, NMO_159989 to NMO_159995 (identifiers from notebook 08 of the paper's
-    repository)
+  where: NeuroMorpho.org, NMO_159989, NMO_159990, NMO_159991, NMO_159993, NMO_159994, NMO_159995 and
+    either NMO_159992 (notebook 08 of the paper's repository) or NMO_194161 (notebook 01)
   expected:
     quantity: cells with a reconstruction at NeuroMorpho.org
     value: 7
     tolerance: 0
-  criterion: Reproduced when the seven identifiers that notebook 08 maps to recordings each resolve at
+  criterion: The paper does not list the seven cells, and its code gives two lists that share six. The
+    seventh is recording 19122043 with NMO_159992 in the comments of notebook 08 (reading a), or
+    19320017 with NMO_194161 in the map of notebook 01, which fills the neuromorpho_id column of the
+    metadata (reading b). Reproduced when, under either reading, the seven identifiers each resolve at
     NeuroMorpho.org to a reconstruction of a human cortical neuron and the seven recordings are in
-    dandiset 000293. The tolerance is 0 because this is an exact count. By layer, solution and sex,
-    Figure 1 places one in L2/3, two in L3c and one in L5 of women in aCSF, one in L2/3 and one in
-    L5 of men in aCSF, and one in L3c of men with blockers; the agreement is reported.
+    dandiset 000293. Both readings are shown. The tolerance is 0 because this is an exact count. By
+    layer, solution and sex, Figure 1 places one in L2/3, two in L3c and one in L5 of women in aCSF,
+    one in L2/3 and one in L5 of men in aCSF, and one in L3c of men with blockers; the agreement is
+    reported.
 - id: qc-baseline-drift
   statement: In every recording of the final dataset, the baseline voltage of every sweep stays within
     10 mV of its value in the first current step.
@@ -310,7 +320,9 @@ claims:
     bottom row of the figure (tolerance 10% of each). Reproduced when, in all three, the metadata give
     L5 and the stated species and solution, those sweeps have steps of -300, 100 and 400 pA, the first
     has no spike, and the 400 pA sweep has more spikes than the rheobase sweep. Partially reproduced
-    when this holds in two of the three. The legend calls 400 pA the "most depolarizing" step, while
+    when this holds in two of the three. The legend says the steps were applied to each neuron, while
+    notebook 09 draws the current of the mouse recording only, so the steps of each recording are
+    reported. The legend calls 400 pA the "most depolarizing" step, while
     the code takes index 14 and comments out the final sweep; whether larger steps exist is reported
     and does not decide the claim.
 - id: fig3a-blockers-raise-input-resistance
@@ -430,8 +442,8 @@ claims:
     L5 neurons (2.25 against 1.55 ms).
   source: Results, paragraph 4; Figure 3D
   quote: when comparing the width of APs from recordings in human neurons (2.25 ± 0.890 ms, n = 18) and
-    mouse neurons (1.55 ± 0.783, n = 11), there was a significant difference detected, t (23) = 2.23, P =
-    0.0355
+    mouse neurons (1.55 ± 0.783, n = 11), there was a significant difference detected, t (23) =
+    2.23, P = 0.0355
   statistics:
   - test: 2-sample t-test
     statistic: t(23) = 2.23
@@ -517,12 +529,15 @@ claims:
   datasets:
   - "000293"
   criterion: Notebook 09 names the recordings, 18320021 (NMDG) and 18o22020 (sucrose), and plots the
-    first sweep of each, onset 0.0382 s and offset 1.0371 s. The figure shows one current trace, at
-    about -240 pA. The deflection is the baseline (mean over the 0.03 s before onset) minus the steady
-    voltage (mean over the last 0.03 s of the step), the windows of the IPFX sag measure. Reproduced
-    when both cells are L23 with synaptic blockers and the stated cutting solutions, their first
-    sweeps have steps within 10% of each other, and the NMDG deflection is larger. Partially
-    reproduced when the steps differ but the deflection per pA is larger for NMDG.
+    first sweep of each, onset 0.0382 s and offset 1.0371 s. The figure shows one current trace, which
+    the code takes from the NMDG recording, at about -220 pA (read from the axis, whose lower tick is
+    -240). Notebook 08 lists 18320021 among the putative interneurons, which the legend does not say;
+    this is reported and does not decide the claim. The deflection is the baseline (mean over the
+    0.03 s before onset) minus the steady voltage (mean over the last 0.03 s of the step), the
+    windows of the IPFX sag measure. Reproduced when both cells are L23 with synaptic blockers and
+    the stated cutting solutions, their first sweeps have steps within 10% of each other, and the
+    NMDG deflection is larger. Partially reproduced when the steps differ but the deflection per pA
+    is larger for NMDG.
 - id: fig5a-lobe-input-resistance
   statement: In human neurons recorded in standard aCSF, layers pooled, input resistance does not differ
     significantly between frontal, parietal and temporal cortex.
@@ -637,9 +652,10 @@ claims:
     layers and drops cells labelled epileptogenic. The test is run on all human cells in standard aCSF,
     layers pooled, epileptogenic cells kept (81 in Table 1), since the printed pairs of R and p in the
     four panels fit samples of 45 to 87, 79 to 100, 76 to 92 and 67 to 82 cells (from the t
-    distribution, allowing for rounding), which excludes the 40 L5 cells and the 66 left by the code's
-    filter. Reproduced when p is 0.05 or more; not reproduced when it is below. L5 cells alone (the
-    legend) and the code's filter are shown as variants, and R is given beside the printed value.
+    distribution, allowing for rounding), which excludes the 40 L5 cells and the at most 66 left by the
+    code's filter (the temporal cells of Figure 1 in standard aCSF, less any labelled ones).
+    Reproduced when p is 0.05 or more; not reproduced when it is below. L5 cells alone (the legend)
+    and the code's filter are shown as variants, and R is given beside the printed value.
 - id: fig6-seizure-duration-input-resistance
   statement: In human neurons recorded in standard aCSF, input resistance shows no correlation with the
     years of seizure before surgery (R = -0.019, p = 0.86).
@@ -696,3 +712,21 @@ claims:
     recorded duration are left out, as stat_cor does. Reproduced when the Pearson p is 0.05 or more;
     not reproduced when it is below. L5 cells alone and the code's filter are shown as variants, with R
     beside the printed value.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, input resistance. Added what IPFX 1.0.3 does when a single sweep qualifies (it adds the sweep's own baseline at 0 pA), since the baseline interval then enters the result.
+  - Header, AP width. Said between which voltages the half height is taken (IPFX 1.0.3, find_widths), which the file left out.
+  - morphologies-neuromorpho, where and criterion. The file took its identifiers from notebook 08 only. Notebook 01, which fills the metadata, has NMO_194161 (recording 19320017) where notebook 08 has NMO_159992 (19122043). Both lists are now named as readings.
+  - fig4c-example-hyperpolarization, criterion. The current step was given as about -240 pA, which is the axis tick; the trace lies at about -220 pA. Added that the trace is the NMDG recording's (notebook 09) and that notebook 08 lists that cell as a putative interneuron.
+  - fig2-example-traces, criterion. Added that notebook 09 draws the current of the mouse recording only, so equal steps in the two human cells rest on the legend.
+  - fig1-region-sex-counts, criterion. Added that the Methods count 34 patients with temporal lobe epilepsy against 33 temporal subjects in the figure, and why the figure is followed.
+  - fig6-age-input-resistance, criterion. The code's filter leaves at most 66 cells, not exactly 66, because it would also drop any labelled temporal cells of the one subject the Results except (Results, paragraph 6).
+  - Confirmed by reading, no change. The checker does not find P = 0.97, 0.86 and 0.35 (Figure 6A, 6B, 6D) because they are printed only in the figure image; the image on PubMed Central shows them, with R as recorded.
+  - Open. The paper gives 132 recordings but 118 and 11 cells, and does not explain the other 3; total-recordings and the two cell counts keep the paper's numbers.
+  - Open. The Methods do not give the current floor for input resistance; the code's floors (F1) are the main result and F2 and F3 are variants.
+  - Open. The legend of Figure 6 says L5 neurons, while the printed R and p fit about 81 cells; the pooled cells are the main result and L5 alone is a variant.
+  - Open. The text and the legends of Figures 3D and 4 disagree (significance of AP width between species; recording solution of the cutting solution comparison); the criteria say which is followed and why.
