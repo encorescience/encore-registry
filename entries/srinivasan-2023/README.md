@@ -8,7 +8,7 @@ cortex in five mice, 80 trials of 10 odors each. The fly claims use the recordin
 
 | Claim | Where | Outcome |
 |---|---|---|
-| mouse-odor-name-link | S1 Data, sheet fig1f (names), and S12 Data, sheet figs6b (response sizes of single trials) | Reproduced |
+| mouse-odor-name-link | S1 Data, sheet fig1f (names), and S12 Data, sheet figs6b (response sizes of single trials) | Reproduced, on an assumption |
 | mouse-fig1f-per-trial | Results, Mouse, paragraph 2 | Reproduced, on an assumption |
 | mouse-fig1g-across-trials | Results, Mouse, paragraph 2 | Reproduced, on an assumption |
 | mouse-fig1h-size-reliability | Figure 1H | Reproduced |
@@ -23,7 +23,7 @@ cortex in five mice, 80 trials of 10 odors each. The fly claims use the recordin
 | mouse-figf-mixed-reliability | Fig F in S1 Text, panels B and E | Partially reproduced, on an assumption |
 | mouse-figb-variability | Methods, Fig B in S1 Text, paragraph 2 | Reproduced |
 | mouse-figb-sd-signal | Fig B in S1 Text, panel D | Reproduced |
-| figb-mouse-more-variable-than-fly | Fig B in S1 Text, legend title and panel B | Reproduced |
+| figb-mouse-more-variable-than-fly | Fig B in S1 Text, legend title and panel B | Reproduced, on an assumption |
 | mouse-figc-unreliable-decorrelated | Fig C in S1 Text, panel F | Reproduced |
 | mouse-fig4e-overlap-similar | Results, Reliable and unreliable cells encode different amounts of odor information, paragraph 6 | Reproduced |
 | mouse-fig4g-overlap-dissimilar | Results, Reliable and unreliable cells encode different amounts of odor information, paragraph 6 | Partially reproduced |
@@ -61,16 +61,22 @@ cortex in five mice, 80 trials of 10 odors each. The fly claims use the recordin
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Most mouse outcomes turn on one step. The claims file judges on dF/F of the fluorescence minus 0.7 times neuropil, and
+Many mouse outcomes, 14 of 33, turn on one step. The claims file judges on dF/F of the fluorescence minus 0.7 times neuropil, and
 neither the paper nor its code states the baseline or any smoothing. The entry smooths the signal with a Gaussian of SD 1
 frame and divides by a running baseline over 60 s. This is an assumption, chosen because it gives the paper's single-trial
-sizes in S12 Data. With it nearly all printed values are met. Without the smoothing most of them are not, whichever baseline
+sizes in S12 Data. With it 57 of the 69 printed values for mice are met. Without the smoothing most of them are not, whichever baseline
 is used. Every claim is shown with two other readings of dF/F and with the undivided signal, and the outcomes that would
-change are marked "on an assumption". For mouse 164 the match shows that the steps behind the figures were recovered. The
+change under another reading of dF/F are marked "on an assumption". For mouse 164 the match shows that the steps behind the figures were recovered. The
 other four mice (Table E) are the independent check.
+
+The comparison of mouse and fly variability rests on another assumption, that each species keeps the response size of the
+paper's code. The code subtracts the threshold for the mouse and not for the fly. With the threshold subtracted in both, over
+significant trials, the fly is slightly the more variable (mean CV 0.766 against 0.757).
 
 The accuracies of the decoders for reliable and unreliable cells have no chance level of 0.10 or 0.5, because the paper's
 method sets cells outside a class to zero in test trials too. The notebooks show what the decoders give with shuffled odors.
+With the code's split, the lead of reliable cells in LDA accuracy is within what shuffled odors
+give, in the mouse and in the fly.
 
 Checks made on the data: counts of cells, trials and odors against the paper, frame rate and clocks of the planes, the
 odor's onset against the mean response, and the alignment of odor codes and frames, from the correlation of trials of the
