@@ -70,6 +70,19 @@ rests on an assumption about a method the paper leaves open.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
 
+## Outcomes to read with care
+
+- `fig3n-activity-leads-termination` meets its criterion, and so do freezing bouts put at random times. It is no evidence
+  that activity leads the end of freezing.
+- `fig6b-firing-lower-in-freezing` and `figs4b-extinction-firing-lower-in-freezing` rest on a way of signing the peak that
+  makes most of the effect by itself.
+- The unit claims rest on z-scoring the trial average. The Methods name the other order, which gives far fewer responsive
+  units than the paper reports.
+- `fig2mn-retrieval-low` would be reproduced with a 5 s baseline. This is asked of a reader in
+  [`questions/tuna-2025.yaml`](../../questions/tuna-2025.yaml).
+- `fig3ei-extinction-retrieval-same-size` is blocked because it depends on a blocked claim. The comparison it states can be
+  made and supports it, and the first verifier would call it reproduced.
+
 ## Before using the data
 
 Two event markers are wrong in some files, and nothing in the files says so.

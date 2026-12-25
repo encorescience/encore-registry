@@ -19,7 +19,8 @@ Aversive-Coding-in-the-Reuniens at 87cc6d2) and pMAT (github.com/djamesbarker/pM
   labelled as the load cell. It is taken to be channel FP64, the one continuous channel beyond the 16 or
   32 of the array: it does not follow the neural channels, it clips at the same values in every rat, and
   it jumps at the shock (notebook, data check). The script's signal is in percent; the clipping range is
-  taken as 100 percent (LOADCELL_FULL_SCALE, half the distance between the two clipping values).
+  taken as 100 percent (LOADCELL_FULL_SCALE, half the distance between the two clipping values). The channel rests
+  within 1.8 percent of zero (notebook, finding-load-cell-channel); "loadcell_centered" subtracts that level.
 - ASSUMPTION, sampling. The 5 Hz signal is the absolute value of one sample every 200 ms; the mean of the
   absolute value over each 200 ms is kept as a variant ("mean").
 - Shock onset. In the RErec files `shock_onset_selected` follows the tone by 11.1 s, and EVT02 falls 1.0 s
@@ -36,7 +37,9 @@ Aversive-Coding-in-the-Reuniens at 87cc6d2) and pMAT (github.com/djamesbarker/pM
   electrophysiology rats (10.1 s after CS onset).
 - ASSUMPTIONS where the paper is open; the notebook shows the other readings. Photometry responses: maximum in
   the 2 s after the event, z-scored to the 2 s before it. Units: z on the trial-averaged histogram, against the 5 s
-  before each CS. Freezing termination and CS offset: each window's own first second as baseline. Peak firing:
+  before each CS. The Methods sentence has the other order (firing "was normalized with z-scores to the baseline
+  (CS-free) period and averaged across CS trials"); averaging first was chosen because only it gives numbers of
+  responsive units near the paper's, which is a calibration to the result. Freezing termination and CS offset: each window's own first second as baseline. Peak firing:
   maximum outside freezing, minimum inside. Smoothing before the third derivative: sigma 3 samples at 20 Hz.
 - [DFF], [PFT], [PCS], [UCS], [UFT], [PEAK], [CLU], [STAT], [COL]: as the claims file gives them, with
   every reading it names as an option of the function.
@@ -171,9 +174,13 @@ def load_session(key, url) -> dict:
                     d["neural_r"] = float(np.nanmedian(np.abs(others[np.triu_indices(len(others), 1)])))
             x = np.concatenate(x)
             d["lc_range"] = (int(x.min()), int(x.max()))
+            w = x[:len(x) // 1000 * 1000].reshape(-1, 1000).astype(float)      # resting level: median raw value of the
+            sd = w.std(1)                                                      # stillest tenth of the 1 s windows
+            d["lc_rest"] = float(np.median(w[sd <= np.quantile(sd, 0.1)]))
             a = np.abs(x.astype(float)) / LOADCELL_FULL_SCALE * 100
             n = len(a) // 200
             d["loadcell"] = a[:n * 200:200].astype("f4")
+            d["loadcell_centered"] = (np.abs(x[:n * 200:200] - d["lc_rest"]) / LOADCELL_FULL_SCALE * 100).astype("f4")
             d["loadcell_mean"] = a[:n * 200].reshape(n, 200).mean(1).astype("f4")
             d["loadcell_50ms"] = a[:n * 200].reshape(-1, 50).mean(1).astype("f4")
     return d
@@ -236,6 +243,12 @@ def lc_bouts(d, threshold=FREEZE_THRESHOLD, signal="loadcell") -> np.ndarray:
     """Freezing bouts of an electrophysiology session (s, on the clock of the spikes)."""
     s, e = runs(d[signal], threshold)
     return np.c_[s, e] / FREEZE_HZ + d["t0"]
+
+
+def shift_bouts(bouts, start, duration, rng) -> np.ndarray:
+    """The bouts moved together by one random time of at least 30 s, wrapped around the recording (a chance control)."""
+    on = (bouts[:, 0] - start + rng.uniform(30, duration - 30)) % duration + start
+    return np.c_[on, on + np.diff(bouts, axis=1)[:, 0]]
 
 
 def lc_freezing(d, t0, t1, threshold=FREEZE_THRESHOLD, signal="loadcell") -> float:
@@ -365,7 +378,8 @@ def cs_response(d, trials, event="onset", baseline="a", measure="max", by_trial=
 
 def slope_times(z, sigma, fs=20.0):
     """Around freezing termination (z from -2 to 2 s): the lead of activation, the time of the largest
-    slope and its height. Lead: time before 0 of the largest third derivative in the second before 0.
+    slope and its height. Lead: time before 0 of the largest third derivative in the second before 0, so it is
+    positive for any trace, and has to be compared with shift_bouts.
     sigma: Gaussian smoothing in samples (0 for none)."""
     y = gaussian_filter1d(z, sigma) if sigma else z
     t = (np.arange(len(z)) - len(z) // 2) / fs
@@ -402,21 +416,35 @@ def cs_free_counts(d, spikes, width, reading):
     return c[free]
 
 
+def cs_free_histogram(d, spikes, trials, width, sham=0.0):
+    """Counts of the CS-free bins of the peri-CS histogram, averaged over trials: baseline (c) with order (ii).
+
+    The bins run from the end of the previous CS (and shock) to the CS, over the session's shortest interval, so
+    that every trial has them."""
+    gap = np.diff(d["tones"]).min() - CS_S - (1.2 if "shock" in d else 0)
+    n = int((gap + min(sham, 0)) / width)
+    return counts(spikes, d["tones"][trials] + sham, -n * width, 0, width).mean(0)
+
+
 UNIT_READINGS = {"a-i": "5 s before each CS, z per trial then mean", "a-ii": "5 s before each CS, mean then z",
-                 "b": "180 s before the first CS", "c": "all CS-free time"}
+                 "b": "180 s before the first CS", "c-i": "all CS-free time, z per trial then mean",
+                 "c-ii": "all CS-free time, mean then z"}
 
 
 def unit_z(d, spikes, trials, event="onset", reading="a-ii", width=BIN, a=0.0, b=EVOKED_S, sham=0.0):
     """[UCS] z-scored firing, averaged over trials, in bins from a to b s after the event.
 
     `sham` moves the events and the 5 s baseline by that many seconds, for a rate of false responses.
-    With baselines (b) and (c) one mean and SD serve every trial, so z before or after averaging is the same."""
+    With baseline (b), and with (c) in order (i), one mean and SD of single bins serve every trial. Baseline (b) is one
+    stretch of time and has no trial average. For (c) the trial average of the CS-free bins has a smaller SD than single
+    bins, so order (ii) is a reading of its own ("c-ii", cs_free_histogram)."""
     tones = d["tones"][trials] + sham
     ref = {"onset": tones, "offset": tones + CS_S, "us": d["shock"][trials] if "shock" in d else None,
            "us_marker": d["shock_marker"][trials] if "shock_marker" in d else None}[event]
     y = counts(spikes, ref, a, b, width).astype(float)
-    if reading in ("b", "c"):
-        base = cs_free_counts(d, spikes, width, reading)
+    if reading in ("b", "c-i", "c-ii"):
+        base = (cs_free_histogram(d, spikes, trials, width, sham) if reading == "c-ii"
+                else cs_free_counts(d, spikes, width, reading[0]))
         m, s = base.mean(), base.std()
         return (y.mean(0) - m) / s if s > 0 else np.full(y.shape[1], np.nan)
     base = counts(spikes, tones, -5, 0, width).astype(float)
