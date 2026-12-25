@@ -37,7 +37,8 @@
 #   cued extinction, context C, 45 CS alone at 30 s intervals; day 7 extinction retrieval, context
 #   C, 5 CS alone at 30 s intervals. 180 s without stimuli before the first CS.
 #   Humans: fMRI (BOLD) in 293 (conditioning), 311 (extinction) and 412 (extinction retrieval)
-#   participants. The paper offers these data on request only, and the archive's description of
+#   participants. The paper offers its data on request, with the source data of its graphs in the
+#   Supplementary Data file (Data availability), and the archive's description of
 #   DANDI:002052 names the rat recordings alone. The claims on them are kept for coverage; they are
 #   the paper's own recordings (data left at its default), and no public archive is named.
 #
@@ -75,14 +76,19 @@
 #     Figure 2M, N). The baseline and the peak's window are not stated. Readings of the baseline:
 #     (a) mean and SD of the 2 s before the event (Fiber_photometry_zscore.m, which labels its
 #     panels CS Onset and CS Offset); (b) mean and SD of the 5 s before CS onset (axes of Figure 2E
-#     to H; pMAT's default baseline), used for onset, offset and US alike; (c) pMAT's own z, median
-#     and MAD of that 5 s baseline. Readings of the measure: (i) the maximum in the 2 s after the
+#     to H; pMAT's default baseline), used for onset, offset and US alike; (c) pMAT's own z,
+#     which takes 470 - fit (not divided by the fit) and uses the median and MATLAB's mad() of that
+#     5 s baseline (by default the mean absolute deviation, not the median one). Readings of the measure: (i) the maximum in the 2 s after the
 #     event (window of the script); (ii) the mean of those 2 s (mean_pos_z in the script). Values
 #     are taken on the animal's trace averaged over the trials compared, or trial by trial where
-#     Trials is a factor. (a) with (i) is the best supported.
+#     Trials is a factor. (a) with (i) is the best supported
+#     ("peak" in the legend, the window of the script). Against (i), some rats are below zero in
+#     Figure 2N and near zero in Figure 2M and O, which a maximum over 2 s seldom gives, so (ii) is
+#     shown beside it in every claim that uses this method.
 #   [UCS] Units at the CS and US (Methods, Data analysis). Firing rate in 50 ms bins, z-scored to
 #     the baseline (CS-free) period and averaged over the trials compared; a unit is CS- or
-#     US-responsive when any 50 ms bin in the first 250 ms after CS or US onset has z of 3 or more.
+#     US-responsive when any 50 ms bin in the first 250 ms after CS or US onset has z of 3 or more (that one bin is
+#     enough is how "z-score values >=3 in 50 ms bins during the first 250 ms" is read here).
 #     Not stated: the baseline's extent and whether z is taken before or after averaging. Readings
 #     of the baseline: (a) the 5 s before each CS (axes of Figure 4D); (b) the 180 s before the
 #     first CS; (c) all CS-free time of the session. Readings of the order: (i) z per trial, then the
@@ -115,15 +121,27 @@
 #     joined matrix, which the notebook uses for its elbow plot, are a variant.
 #   [STAT] p < 0.05; repeated-measures ANOVA followed by Tukey's test (Methods, Statistics), in
 #     GraphPad Prism. Sex enters as a between-animal factor where the degrees of freedom show it
-#     (F5,35 and F2,14 for 9 rats, F5,105 and F9,189 for 23). Fractional or reduced degrees of
+#     (F5,35 and F9,63 for 9 rats, F5,105 and F9,189 for 23). Fractional or reduced degrees of
 #     freedom (F1.418,7.092; F2,18) show a Geisser-Greenhouse correction in some tests. Where the
-#     paper prints whole ones the uncorrected test is the main result and the corrected a variant.
+#     paper prints whole ones that fit its p the uncorrected test is the main result and the
+#     corrected a variant.
+#   [COL] The rat photometry tests of Figure 2D (Cued Extinction), 2M and 2N. Their printed p-values do
+#     not follow from the printed degrees of freedom (F2,18 = 6.408 gives 0.0079, printed 0.006;
+#     F2,14 = 12.13 and 12.72 give 0.0009 and 0.0007, both printed 0.0013), so the degrees of freedom
+#     are rounded from a Geisser-Greenhouse correction. Over 9 rats without a Sex factor, corrected
+#     values near 2.3 and 18.4 (Figure 2D) and 1.7 and 13.7 (2M) give the printed p and round to the
+#     printed numbers; with Sex between rats none do. For 2N neither design fits exactly. The Results
+#     say male and female data were collapsed. Readings: (1) repeated-measures ANOVA over 9 rats
+#     without Sex, Geisser-Greenhouse corrected, the best supported; (2) the same with Sex between
+#     rats. The uncorrected p is shown as a variant.
 #     Tests are two-sided (not stated; a standard choice).
 #   When the readings of a claim give different outcomes, the protocol's rule applies: the reading
 #   the paper best supports, as an assumption.
 #
 # Oddities of the paper, recorded as printed: F10,40 for freezing at extinction retrieval does not
-# fit 9 rats and 5 trials; the third-derivative test for extinction has t7 (8 rats) where the
+# fit 9 rats and 5 trials (40 is the error of 9 rats, BL and 5 trials, without Sex, whose effect has 5
+# degrees of freedom); the dotted reference line in Figure S2D is drawn at -5 on the axis, not at 0, so
+# its plotted Stop values are mostly negative while the legend reports an increase; the third-derivative test for extinction has t7 (8 rats) where the
 # legend gives n = 9; Figure 4F marks p = 0.004 with three asterisks; Figure 3Q (signal power) has no
 # result in the text and is not a claim here.
 schema_version: 2
@@ -245,12 +263,14 @@ claims:
     (vmPFC), amygdala, and HPC
   criterion: >-
     Seed-based connectivity in CONN, Fisher-transformed correlations of the RE with each of the five
-    regions with task activity regressed out, t-tests against zero with FDR (Methods, Intrinsic
-    connectivity). Reproduced when all five are positive at corrected p < 0.05, partially when three
-    or four are. Needs the human fMRI data.
+    regions on the resting-state time series, excluding task-related activity, t-tests against zero
+    with FDR (Methods, Intrinsic connectivity). Figure 1D shows the values separately for the
+    conditioning, extinction and extinction retrieval scans. Reproduced when all five are positive at
+    corrected p < 0.05 in each of the three; partially reproduced when most of the fifteen are. Needs the human fMRI data.
 - id: fig1c-human-no-task-connectivity
-  statement: In humans, the RE shows no significant task-related connectivity with these fear-network
-    regions during conditioning, extinction or extinction retrieval.
+  statement: In humans, the RE shows no significant task-related connectivity with the main fear-network
+    regions (dACC, sgACC, vmPFC, amygdala and hippocampus) during conditioning, extinction or
+    extinction retrieval.
   source: Results, BOLD activity in the human RE, paragraph 5; Figure 1C
   quote: >-
     we found no significant connectivity values with any of the main ‘fear network’ regions during
@@ -366,8 +386,9 @@ claims:
     maximum. Readings: (1) each rat's maximum for that stimulus over its 5 trials; (2) each rat's
     maximum over both stimuli. The printed 59 error degrees of freedom fit neither a fully
     repeated-measures design on 7 rats (24) nor a stated model, so the main test is the
-    repeated-measures ANOVA the text names, Stimulus and Trials within rats, and an ANOVA with rat
-    as a random intercept only is a variant. Reproduced when the interaction has p < 0.05.
+    repeated-measures ANOVA the text names, Stimulus and Trials within rats. Variants are an ANOVA with
+    rat as a random intercept only (54) and an ordinary two-way ANOVA that ignores rat, which has 60,
+    or 59 with one value missing, and so comes closest to the printed test. Reproduced when the interaction has p < 0.05.
   depends_on: [fig2j-conditioning-cs-evoked, fig2k-us-evoked]
 - id: fig2d-photometry-extinction-freezing
   statement: The photometry rats extinguish freezing to the CS across the cued extinction session.
@@ -382,8 +403,8 @@ claims:
     p: 0.006
     n: 9 rats
   criterion: >-
-    Freezing by [FRZ] and [DAY], BL and 9 blocks of 5 trials, ANOVA with Trial blocks within and Sex
-    between rats, Geisser-Greenhouse corrected ([STAT]). Reproduced when the block effect has p <
+    Freezing by [FRZ] and [DAY], BL and 9 blocks of 5 trials, repeated-measures ANOVA with Trial
+    blocks within rats, in the design and readings of [COL]. Reproduced when the block effect has p <
     0.05 and mean freezing in block 9 is below block 1.
 - id: figs1a-photometry-extinction-sex
   statement: In the photometry rats, females freeze less than males during cued extinction, with a
@@ -404,7 +425,8 @@ claims:
     statistic: F(9, 63) = 1.057
     p: 0.4067
   criterion: >-
-    The ANOVA of fig2d-photometry-extinction-freezing. Reproduced when Sex has p < 0.05 with females
+    Freezing as in fig2d-photometry-extinction-freezing, ANOVA with Trial blocks within and Sex between
+    rats, uncorrected degrees of freedom (F1,7 and F9,63, which give the printed p). Reproduced when Sex has p < 0.05 with females
     lower and the interaction has p of 0.05 or more; partially reproduced when only the Sex effect
     holds.
   depends_on: [fig2d-photometry-extinction-freezing]
@@ -425,8 +447,8 @@ claims:
   - {about: early against late extinction, test: Tukey post-hoc, p: 0.0056}
   criterion: >-
     CS-onset response by [PCS] and [DAY], per rat, for the first 5 and last 5 of the 45 extinction
-    trials and the 5 retrieval trials. ANOVA with Time within and Sex between rats (the degrees of
-    freedom), then Tukey. Reproduced when Time has p < 0.05 and early exceeds late at p < 0.05;
+    trials and the 5 retrieval trials. Repeated-measures ANOVA with Time within rats, in the
+    design and readings of [COL], then Tukey. Reproduced when Time has p < 0.05 and early exceeds late at p < 0.05;
     partially reproduced when only the Time effect holds with early above late.
 - id: fig2n-cs-offset-decreases
   statement: RE calcium activity rises at CS offset in early extinction trials, and this response
@@ -462,7 +484,8 @@ claims:
   criterion: >-
     A claim of absence, on the paper's test. Freezing by [FRZ], BL and 5 CS trials, ANOVA with Trials
     within and Sex between rats. The printed F10,40 fits no design the text gives, so the design of
-    the other five-trial sessions (F5,35) is used. Reproduced when Trials has p of 0.05 or more; mean
+    the other five-trial sessions (F5,35) is used; the same ANOVA without Sex (F5,40, which has the
+    printed error term) is a variant. Reproduced when Trials has p of 0.05 or more; mean
     freezing is reported beside the first extinction block.
 - id: fig2mn-retrieval-low
   statement: At extinction retrieval, CS-evoked RE calcium activity is lower than in early extinction
@@ -785,8 +808,7 @@ claims:
   criterion: >-
     A claim of absence, on the paper's test, a Wilcoxon signed-rank test over the CS-responsive units. The
     value compared is not stated. Readings: (1) peak z in the 250 ms after CS and after US onset; (2)
-    mean z in the same windows; (3) the pairs are the five 50 ms bins of the population average, not
-    units. Units are the pairs in the main result. Reproduced when the paper's test does not find a
+    mean z in the same windows. The pairs are units. Reproduced when the paper's test does not find a
     difference at p < 0.05 and mean firing is above baseline after both stimuli.
   depends_on: [fig4e-conditioning-response-types]
 - id: fig4d-extinction-onset-decreases
@@ -943,7 +965,8 @@ claims:
     non-decrement, early only is fear, late only is extinction, neither is nonresponsive (Results, same
     paragraph). Reproduced when all four counts are within tolerance under one reading; partially
     reproduced when all four classes occur and each of the three responsive classes holds at least 20% of
-    the responsive units (the paper has 33, 37 and 30%, which it calls similar).
+    the responsive units (the paper has 33, 37 and 30%; the 20% floor is a choice made here, not the
+    paper's).
   depends_on: [fig4d-extinction-onset-decreases]
 - id: figs3-cs-clusters
   statement: Hierarchical clustering of CS-aligned firing gives four clusters in early and six in late
@@ -1138,3 +1161,26 @@ claims:
     Method and labels of fig6c-six-clusters on the context extinction session. Reproduced when both values are
     within tolerance; partially reproduced when most units are in clusters lower in freezing, at least one
     cluster is higher, and a value is outside.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig2d-photometry-extinction-freezing, fig2m-cs-onset-decreases, fig2n-cs-offset-decreases (and fig2mn-retrieval-low, which uses their Tukey tests). The file read F2,14 as an uncorrected ANOVA with Sex between rats and put Sex in the F2,18 test. The printed p-values do not follow from those degrees of freedom. A Geisser-Greenhouse corrected ANOVA on 9 rats without Sex gives the printed p and degrees of freedom for Figure 2D and 2M, and the Results say the sexes were collapsed. Added as [COL], with the design that has Sex as the second reading, and corrected [STAT].
+  - figs1a-photometry-extinction-sex. Its criterion borrowed the ANOVA above, which no longer has Sex. Now states its own design, Sex between rats and uncorrected, which F1,7 and F9,63 and their p-values fit.
+  - fig2d-photometry-retrieval-freezing. Added the ANOVA without Sex (F5,40) as a variant, since the printed error term of 40 is that of 9 rats without Sex.
+  - fig2jk-stimulus-by-trials. Added the ordinary two-way ANOVA as a variant, since its 60 error degrees of freedom (59 with one value missing) are the closest to the printed 59.
+  - fig4d-conditioning-cs-us-similar. Removed the reading that pairs five 50 ms bins. An exact signed-rank test on five pairs gives only multiples of 0.0625, so it cannot give the printed 0.1771, and the paper does not suggest it.
+  - fig1d-human-intrinsic-connectivity. Figure 1D shows the connectivity separately for the three scans, which the criterion left out; now required in each. "Task activity regressed out" replaced by the wording of the Methods.
+  - fig1c-human-no-task-connectivity. The statement said "these regions" without naming them; the five regions are now named from the Methods.
+  - fig5-extinction-cell-types. Said that the 20% floor for a partial outcome is not from the paper, and removed "which it calls similar", since the Results give the percentages without that word (the Discussion says it only of extinction and fear cells).
+  - "[PCS]. pMAT's z takes 470 - fit, not dF/F, and MATLAB's mad() is by default the mean absolute deviation; the file said MAD. Added that values below zero in Figure 2N speak against a maximum over 2 s, so the mean is shown beside it."
+  - "[UCS]. Said that one bin at z of 3 or more being enough is a reading of the Methods sentence."
+  - Opening comment. The paper offers all its data on request, not the human data alone, and names source data for its graphs. Added the reference line at -5 in Figure S2D to the oddities.
+  - Open. The baselines and peak windows of the photometry and unit z-scores, the extinction day analysed, the sign of the peak in Figure 6B and S4, the smoothing before the third derivative and the tests of Figure 3D, H, L are not in the paper or its code. The criteria name the readings.
+  - Open. For Figure 2N neither ANOVA design gives both the printed p and the printed degrees of freedom.
+  - Open. The Supplementary Data file (source data of the graphs) was not under paper/ and could settle several readings.
+  - Open. Findings without a claim, judged minor. The spread of the cell types over animals (Figure 5C, "relatively homogeneous", no test), the absence of sex effects on the two context days in the electrophysiology rats (ps > 0.05), and signal power in Figure 3Q, which the text does not discuss.
+  - Open. Several rules for a partial outcome are choices of the claims file, since the paper has none.
+  - Checked, unchanged. Every quote, p-value and interval by the checker; each printed p recomputed from its F or t and degrees of freedom, which agree apart from the three tests above and rounding; cluster sizes and fractions; Figures 1 to 4, 6 and S1 to S4; the authors' code and pMAT at the cited commits.
