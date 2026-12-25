@@ -34,7 +34,7 @@ the outer arms swapped, and in darkness.
 | fig4a-distinct-coactive-subsets | Reproduced | Descriptive pattern present; absent in a split-half check |
 | fig4d-ca1-predicts-v1 | Reproduced | 54.4% of 992 units |
 | figs7c-vector-beats-mean | Reproduced | Intercept 0.029, p = 1e-5 |
-| fig4e-dark-active-enriched | Not reproduced | 87.6%, but no enrichment among tested units (p = 0.28) |
+| fig4e-dark-active-enriched | Reproduced | 87.6%, p = 1e-5 against all other V1 units; p = 0.28 among modelled units |
 | fig4e-dark-active-better-predicted | Partially reproduced | p = 0.017 |
 | fig4f-predictable-more-path-invariant | Reproduced | p = 0.0004 |
 
@@ -52,8 +52,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
   decoder and the ripple model and are never used to decide an outcome.
 
 The findings about the dataset and the paper, the reasons for each outcome and the differences from the paper's method are in
-[`attempts/lee-2026-01.yaml`](../../attempts/lee-2026-01.yaml). One question about the claims file is in
-[`questions/lee-2026.yaml`](../../questions/lee-2026.yaml).
+[`attempts/lee-2026-01.yaml`](../../attempts/lee-2026-01.yaml). One question about the claims file, on
+the comparison group of `fig4e-dark-active-enriched`, and the reader's answer are in
+[`questions/lee-2026.yaml`](../../questions/lee-2026.yaml). The answer amended the criterion, and the outcome of that claim changed from
+not reproduced to reproduced.
 
 ## Files
 
