@@ -19,7 +19,8 @@ commit 23d24b8d4815e89127f8871bc466223c48b9b0f6):
 - Choice: the first of ports 2 and 4 entered after trial start (N1). Reading "a" uses the free-choice
   trials (both lights). Reading "b" starts at the 5th event 12, as getmarkers_DD2.m does. The variant
   "any2" calls a trial small when port 2 was entered at all (DD_FTgranger.m).
-- Electrodes: evec in DDrewL_ExcelExtraction_v2.m (N2), channel numbers from 1.
+- Electrodes: evec in DDrewL_ExcelExtraction_v2.m (N2), channel numbers from 1. The list `elecs` in
+  DD_FTgranger.m, which names all 32 channels in order, gives the 12 sites the same numbers.
 - Epoch -3000 to 4000 ms around reward; trials whose mean over time and the 32 channels lies more than 4
   SD from the mean over the session's trials are dropped; the median over the 32 channels is subtracted
   at each time point (N3; Methods, "Artifact removal", "Median reference").
@@ -38,6 +39,10 @@ commit 23d24b8d4815e89127f8871bc466223c48b9b0f6):
 - Frozen signal: epochs in which the median channel does not change for 100 samples or more in total are
   dropped, as the recording dropped out there (own check).
 - Sessions with 10 epochs or fewer are left out (N7, ERSP_DD2.m).
+- Trial numbers (own check). The average over trials has less noise in its baseline when it holds more trials,
+  so the z-score of N5 grows with their number. `matched_table` gives the power with the same number of trials for
+  both choices of a session ("matched"), and with 10 trials of each choice in every session ("ten"). Each value is
+  the mean over 20 random subsets, a standard choice.
 - wPLI: 0 to 1000 ms, three dpss tapers for 2 Hz smoothing, debiased estimator over trials (N8).
 """
 
@@ -434,8 +439,42 @@ def wpli(im):
         return (total ** 2 - square) / (size ** 2 - square), np.abs(total) / size
 
 
-def _measures(raw, rewards, use):
-    """The measures of lfp_measures from epochs `raw` at the event times `rewards`."""
+SEEDS = (0, 1000, 2000, 3000, 4000)
+SCHEMES, SUBSETS, TEN = ("matched", "ten"), 20, 10
+BASE_ENDS = (-1500, -2000)  # the second for the 2 s sessions (N5)
+
+
+def subset_weights(choice, base_seed):
+    """Weights that average random subsets of the trials: (scheme, seed, subset, choice 2 or 4, trial).
+
+    "matched" takes as many trials of each choice as the rarer one has, "ten" takes 10 of each. All weights are 0 where a
+    choice has too few trials."""
+    where = [np.flatnonzero(choice == c) for c in (2, 4)]
+    W = np.zeros((len(SCHEMES), len(SEEDS), SUBSETS, 2, len(choice)), np.float32)
+    for j, extra in enumerate(SEEDS):
+        rng = np.random.default_rng(base_seed + extra)
+        for i, m in enumerate((min(map(len, where)), TEN)):
+            for c, index in enumerate(where):
+                if 0 < m <= len(index):
+                    for k in range(SUBSETS):
+                        W[i, j, k, c, rng.choice(index, m, replace=False)] = 1 / m
+    return W
+
+
+def subset_z(total):
+    """z-score per frequency of averaged amplitude (scheme, seed, subset, choice, f, 200) over the first second of
+    reward, averaged over subsets: (scheme, seed, choice, baseline, f)."""
+    out = []
+    for end in BASE_ENDS:
+        base = total[..., (TIMES >= -2500) & (TIMES <= end)]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out.append(((total[..., REWARD].mean(-1) - base.mean(-1)) / base.std(-1, ddof=1)).mean(2))
+    return np.stack(out, axis=3)
+
+
+def _measures(raw, rewards, use, base_seed=None):
+    """The measures of lfp_measures from epochs `raw` at the event times `rewards`. With `base_seed`, also the power of
+    random subsets of trials (see matched_table)."""
     out = {"n_epochs": len(raw), "sets": {}}
     if len(raw) <= MIN_EPOCHS:
         return out
@@ -457,17 +496,25 @@ def _measures(raw, rewards, use):
         if m.sum():
             for key in ("amp", "db"):
                 out["sets"][g][key] = np.empty((12, len(BETA_WIDE), 200), np.float32)
+    if base_seed is not None:
+        W = subset_weights(np.array([use[r].get("a", 0) for r in rewards]), base_seed)
+        out["subsets"] = {}
     for e in range(12):
         index = np.arange(139) if e == LOFC else BETA_WIDE
         total = {g: 0.0 for g in groups}
         log = {g: 0.0 for g in groups}
+        subsets = 0.0
         for a in range(0, len(sites), 64):
             amp = amplitude(sites[a:a + 64, e], index)
             with np.errstate(divide="ignore"):
                 db = 20 * np.log10(amp)
+            if base_seed is not None:
+                subsets = subsets + np.tensordot(W[..., a:a + 64], amp, 1)
             for g, m in groups.items():
                 total[g] = total[g] + amp[m[a:a + 64]].sum(0, dtype=np.float64)
                 log[g] = log[g] + db[m[a:a + 64]].sum(0, dtype=np.float64)
+        if base_seed is not None:
+            out["subsets"][SITES[e]] = subset_z(subsets).astype(np.float32)
         for g, m in groups.items():
             if not m.sum():
                 continue
@@ -481,13 +528,38 @@ def _measures(raw, rewards, use):
     return out
 
 
-def lfp_measures(session):
+def after_entry(act, at):
+    """Mean activity 0.1 to 0.3 s after the LFP times `at` over that 0.5 to 2 s away (own check of the clock)."""
+    k = np.round(at[np.isfinite(at)] * 100).astype(int)
+    k = k[(k > 250) & (k < len(act) - 250)]
+    if len(k) < MIN_ENTRIES:
+        return np.nan
+    near = np.mean([act[k + j, 0].mean() for j in range(10, 30)])
+    away = np.mean([act[k + j, 0].mean() for j in [*range(-200, -50), *range(50, 200)]])
+    return near / away
+
+
+def clock_check(session, act, clock):
+    """after_entry for the port entries on the file's clock and on the tracked one, and, as a reference, the mean and SD
+    over 20 false clocks, the tracked one moved by 10 to 100 s either way. The same entries are used throughout, those `place` can
+    place."""
+    t = session["t"][np.isin(session["code"], [102, 103, 104])]
+    at = place(session, clock, t)
+    known = np.isfinite(at)
+    false = [after_entry(act, at[known] + sign * m) for m in range(10, 101, 10) for sign in (-1, 1)]
+    return {"entries": int(known.sum()), "file": after_entry(act, (t - session["lfp"]["start"])[known]),
+            "tracked": after_entry(act, at[known]), "false_mean": float(np.nanmean(false)) if known.any() else np.nan,
+            "false_sd": float(np.nanstd(false, ddof=1)) if known.any() else np.nan}
+
+
+def lfp_measures(session, base_seed=None):
     """Everything the LFP claims use, for one session, from one pass over its LFP.
 
     Under "aligned" (events placed by track_clock) and "file" (the file's start time and rate), and for each
     reading of the trials and each choice: the trial-averaged amplitude and log power, (139, 200) at lOFC
     and (12, BETA_WIDE, 200) at all electrodes, and the wPLI of 0 to 1000 ms, after the artifact rule and
-    the median reference. Where the clock has no shift the two are the same.
+    the median reference. Where the clock has no shift the two are the same. `base_seed` seeds the random subsets of trials,
+    which are drawn on the aligned clock only.
     """
     use = {}
     for reading in ("a", "b"):
@@ -502,7 +574,7 @@ def lfp_measures(session):
     act = activity(x)
     clock = track_clock(session, act)
     out = {"path": session["path"], "rat": session["rat"], "n_reward": len(rewards), "clock": clock,
-           "frozen": float(act[:, 3].sum() / (10 * len(act))),
+           "check": clock_check(session, act, clock), "frozen": float(act[:, 3].sum() / (10 * len(act))),
            "sd": np.median(x[::1000, :32].std(0)), "aux_range": [float(x[::1000, 32:].min()), float(x[::1000, 32:].max())]}
     at_file = rewards - session["lfp"]["start"]
     at = place(session, clock, rewards)
@@ -511,18 +583,20 @@ def lfp_measures(session):
             out["file"] = out["aligned"]
             continue
         raw, status = cut(x, act, where)
-        out[name] = _measures(raw, rewards[status == "ok"], use)
+        out[name] = _measures(raw, rewards[status == "ok"], use, base_seed if name == "aligned" else None)
         out[name]["status"] = {k: int((status == k).sum()) for k in ("ok", "unplaced", "outside", "frozen")}
         del raw
     return out
 
 
-def all_lfp(sessions, workers=4, report=40):
-    """lfp_measures for many sessions, longest recordings first, in `workers` processes."""
+def all_lfp(sessions, base_seed, workers=4, report=40):
+    """lfp_measures for many sessions, longest recordings first, in `workers` processes. The subsets of the i-th session
+    given are drawn from base_seed + i."""
+    seeds = {s["path"]: base_seed + i for i, s in enumerate(sessions)}
     sessions = sorted(sessions, key=lambda s: -s["lfp"]["n"])
     done, began = {}, time.time()
     with ProcessPoolExecutor(workers) as pool:
-        for future in as_completed([pool.submit(lfp_measures, s) for s in sessions]):
+        for future in as_completed([pool.submit(lfp_measures, s, seeds[s["path"]]) for s in sessions]):
             r = future.result()
             done[r["path"]] = r
             if len(done) % report == 0 or len(done) == len(sessions):
@@ -583,6 +657,24 @@ def power_table(use, lfp, clock="aligned", reading="a", kind="main", bands=None,
                     v = normalized_power(r[clock]["sets"], (reading, choice), site, band, b.delay, kind)
                     if np.isfinite(v):
                         rows.append((b.path, b.rat, b.delay, site, name, choice, v))
+    return pd.DataFrame(rows, columns=["path", "rat", "delay", "site", "band", "choice", "z"])
+
+
+def matched_table(use, lfp, scheme, seed_index=0, bands=None, sites=("lOFC",)):
+    """power_table with equal trial numbers (see the module's docstring): `scheme` is "matched" or "ten"."""
+    rows = []
+    for b in use.itertuples():
+        r = lfp.get(b.path)
+        if r is None or not r["aligned"]["sets"]:
+            continue
+        for site in sites:
+            z = r["aligned"]["subsets"][site][SCHEMES.index(scheme), seed_index, :, int(b.delay == 2)]
+            freqs = FREQS if site == "lOFC" else FREQS[BETA_WIDE]
+            for name, band in (bands or {"beta": (15, 30)}).items():
+                for c, choice in enumerate((2, 4)):
+                    v = z[c, (freqs >= band[0]) & (freqs <= band[1])].mean()
+                    if np.isfinite(v):
+                        rows.append((b.path, b.rat, b.delay, site, name, choice, float(v)))
     return pd.DataFrame(rows, columns=["path", "rat", "delay", "site", "band", "choice", "z"])
 
 

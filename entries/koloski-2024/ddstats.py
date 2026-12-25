@@ -236,12 +236,12 @@ def model_1(table, bands, subject_intercept=False):
     return out
 
 
-def model_2(table, delays, sites):
-    """Model 2 of N7: delay x trial type x electrode on beta power, with subject and session effects. The
-    pairwise comparisons are those of lOFC. `lofc` holds the F tests of a model of lOFC alone."""
+def model_2(table, delays, sites, session=True):
+    """Model 2 of N7: delay x trial type x electrode on beta power, with subject and session effects (without the
+    latter when `session` is false, a variant). The pairwise comparisons are those of lOFC. `lofc` holds the F tests of a model of lOFC alone."""
     factors = {"delay": list(delays), "choice": [2, 4], "site": list(sites)}
     X, terms = factorial(table, factors)
-    m = VarianceModel(table.z, X, [table.rat, table.path])
+    m = VarianceModel(table.z, X, [table.rat, table.path] if session else [table.rat])
     out = {t: m.f_test(c) for t, c in terms.items() if t != "Intercept"}
     out["pairs"] = {d: m.t_test(_row(factors, delay=d, choice=4, site="lOFC")
                                 - _row(factors, delay=d, choice=2, site="lOFC")) for d in delays}
@@ -308,11 +308,11 @@ def nll(params, model, D, large, small):
 
 def fit_subject(model, D, large, small, rng, starts=20, k_max=None):
     """Best of `starts` truncated-Newton fits, k and beta at or above 0 (a standard choice). Starting
-    points are uniform over 0 to 1 for both, a standard choice as the paper gives none. `k_max` is an upper
-    bound on k, used for a variant only."""
+    points are uniform over 0 to 1 for both (over 0 to `k_max` for k where that is lower), a standard choice as the paper
+    gives none. `k_max` is an upper bound on k, used for variants only."""
     D = np.asarray(D, float)
     best, values = None, []
-    for k0, b0 in rng.uniform(0, 1, (starts, 2)):
+    for k0, b0 in rng.uniform(0, 1, (starts, 2)) * [min(1, k_max or 1), 1]:
         r = optimize.minimize(nll, [k0, b0], args=(model, D, large, small), method="TNC", jac=True,
                               bounds=[(0, k_max), (0, None)], options={"maxfun": 2000})
         values.append(r.fun)
@@ -333,11 +333,12 @@ def choice_probability(k, beta, D):
 
 
 def recover(task):
-    """Parameter recovery: task is (list of (k, beta, delays, trials), seed). Simulates and refits each."""
-    sets, seed, starts = task
+    """Parameter recovery: task is (list of (k, beta, delays, trials), seed, starts, upper bound on k). Simulates and
+    refits each."""
+    sets, seed, starts, k_max = task
     rng, out = np.random.default_rng(seed), []
     for k, beta, D, n in sets:
         large = rng.binomial(n.astype(int), choice_probability(k, beta, D))
-        f = fit_subject("exponential", D, large, n - large, rng, starts=starts)
+        f = fit_subject("exponential", D, large, n - large, rng, starts=starts, k_max=k_max)
         out.append((k, f["k"], beta, f["beta"]))
     return np.array(out)
