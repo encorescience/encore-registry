@@ -20,7 +20,9 @@ the paper names as the code for its stimulus metrics.
   the most spikes, blank sweeps left out (Methods, AllenSDK). The AllenSDK uses 1 ms bins and
   segments of 1,024 samples; that is `mi_sdk`.
 - Time to first spike: first spike from 30 ms, trials without one within 250 ms left out, median over
-  trials (Methods, Response latency). The ends 200 and 500 ms are those of the paper's code.
+  trials (Methods, Response latency). The ends 200 and 500 ms are those of the paper's code. The
+  preferred flash colour (`tfs_pref`, `tfs_pref_200`), the one with more spikes in the 250 ms of the
+  flash, is a variant found by comparison with data/time_to_first_spike.csv; no source states it.
 - Response decay timescale: counts in 10 ms bins, 0 to 250 ms (Methods) or 40 to 290 ms (code);
   autocorrelation and fit as Figure3/timescale_calculation.py does them.
 - Intrinsic timescale: the 1 s before each flash (Methods) or 1 to 2 s after it (code).
@@ -48,9 +50,11 @@ from scipy import fft, signal
 from scipy.optimize import curve_fit
 
 VERSIONS = {"000021": "0.251116.2246", "000022": "0.251116.2247", "000253": "0.240923.1441"}
+OTHER_VERSIONS = {"000713": "0.240702.1725"}     # opened only to see whether it holds the behaviour sessions
 API = "https://api.dandiarchive.org/api"
 CODE = ("https://raw.githubusercontent.com/AllenInstitute/neuropixels_platform_paper/"
         "4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d/")
+CCG_CODE = "https://raw.githubusercontent.com/jiaxx/ccg_jitter/6559a4dfbc13f8e2ac8441a881bc8768bd6363a1/"
 CORTEX = ["VISp", "VISl", "VISrl", "VISal", "VISpm", "VISam"]
 AREAS = ["LGd", "VISp", "VISl", "VISrl", "LP", "VISal", "VISpm", "VISam"]
 NAMES = {"LGd": "LGN", "VISp": "V1", "VISl": "LM", "VISrl": "RL", "LP": "LP", "VISal": "AL",
@@ -82,7 +86,7 @@ def _get_json(url):
 
 
 def list_assets(dandiset):
-    url = f"{API}/dandisets/{dandiset}/versions/{VERSIONS[dandiset]}/assets/?page_size=1000"
+    url = f"{API}/dandisets/{dandiset}/versions/{(VERSIONS | OTHER_VERSIONS)[dandiset]}/assets/?page_size=1000"
     out = []
     while url:
         page = _get_json(url)
@@ -117,6 +121,21 @@ def read_code_csv(name):
     """A table of the paper's repository, at the pinned commit."""
     with urllib.request.urlopen(CODE + "data/" + name, timeout=120) as r:
         return pd.read_csv(io.BytesIO(r.read()), low_memory=False)
+
+
+def code_lines(path, words, base=CODE, only=None):
+    """Print the lines of a file of the authors' code that hold any of the words, with their place; `only`
+    names the cells of a notebook to look in."""
+    with urllib.request.urlopen(base + path, timeout=120) as r:
+        src = r.read().decode()
+    cells = ([(f"cell {i} ", "".join(c["source"])) for i, c in enumerate(json.loads(src)["cells"])
+              if only is None or i in only]
+             if path.endswith(".ipynb") else [("", src)])
+    print(path)
+    for where, body in cells:
+        for n, line in enumerate(body.splitlines(), 1):
+            if any(w in line for w in words):
+                print(f"  {where}line {n}: {line.strip()}")
 
 
 def text(x):
@@ -429,6 +448,10 @@ def session_metrics(sess, rf_claim="fig1g-receptive-fields", areas=tuple(AREAS +
     for k, a in lat.items():
         units[k] = [1000 * first_spike(st, *a) if v else np.nan for st, v in zip(spikes, vis)]
     units["tfs_grey_code"] = [1000 * first_spike(st, t0 + 1.5, .03, .2) if v else np.nan for st, v in zip(spikes, vis)]
+    n_dark, n_light = (np.array([count_matrix(st, t0[k], np.array([0, .25])).mean() for st in spikes]) for k in (dark, ~dark))
+    for c, hi in (("tfs_pref", .25), ("tfs_pref_200", .2)):
+        units[c] = [1000 * first_spike(st, t0[dark if d > w else ~dark], .03, hi) if v else np.nan
+                    for st, v, d, w in zip(spikes, vis, n_dark, n_light)]
     units["fr_grey"] = [count_matrix(st, t0 - 1, np.array([0, 1.0])).mean() if v else np.nan for st, v in zip(spikes, vis)]
 
     # timescales, for the units of Figure3/timescale_calculation.py under any seed or variant
@@ -469,6 +492,7 @@ def session_survey(sess):
                stimulus_set="Functional Connectivity" if "drifting_gratings_75_repeats_presentations" in f["intervals"]
                else "Brain Observatory 1.1")
     if "raw_gaze_mapping" in f["processing"]:
+        valid = {}
         for k in ("raw", "filtered"):
             d = f[f"processing/{k}_gaze_mapping/screen_coordinates_spherical/data"]
             x = d[:]
@@ -478,6 +502,11 @@ def session_survey(sess):
             row[f"gaze_{k}_axis"] = np.percentile(np.abs(x), 95, axis=0).max()
             row[f"gaze_{k}_valid"] = m.mean()
             row["gaze_unit"] = text(d.attrs["unit"])
+            valid[k] = m
+        fits = np.all([np.isfinite(f[f"processing/eye_tracking/{e}_ellipse_fits/center_x"][:]) for e in ("eye", "pupil", "cr")], axis=0)
+        row["gaze_frames"] = len(fits)
+        row["gaze_raw_is_fitted"] = (valid["raw"] == fits).mean()          # frames where raw gaze and all three fits agree
+        row["gaze_filtered_in_raw"] = bool((valid["filtered"] <= valid["raw"]).all())
     u["session"] = row["session"]
     return u.drop(columns=["i0", "i1"]), row
 
@@ -731,12 +760,13 @@ NB_ORDER = ["VISp", "VISrl", "VISl", "VISal", "VISpm", "VISam"]
 PAIRS21 = [(NB_ORDER[i], NB_ORDER[j]) for i in range(6) for j in range(i, 6)]
 
 
-def hierarchy_corr(value):
+def hierarchy_corr(value, diagonal=True):
     """Pearson and Spearman of value(source, target) with the target minus source hierarchy score over the
-    21 pairs; pairs without a value are left out."""
+    21 pairs, or the 15 without the diagonal; pairs without a value are left out."""
     from scipy.stats import pearsonr, spearmanr
-    y = np.array([value(a, b) for a, b in PAIRS21], float)
-    x = np.array([SCORE[b] - SCORE[a] for a, b in PAIRS21])
+    pairs = [(a, b) for a, b in PAIRS21 if diagonal or a != b]
+    y = np.array([value(a, b) for a, b in pairs], float)
+    x = np.array([SCORE[b] - SCORE[a] for a, b in pairs])
     k = np.isfinite(y)
     r, q = pearsonr(x[k], y[k]), spearmanr(x[k], y[k])
     return dict(r=r[0], p=r[1], rho=q[0], p_rho=q[1], n=int(k.sum()))
