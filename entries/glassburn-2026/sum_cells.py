@@ -22,8 +22,11 @@ Taken from the data, and checked in the notebook:
   at which the light command repeats at the same place.
 Assumptions, as neither the paper nor the claims file gives them (the notebook varies those that matter):
 - an action potential is a peak above -20 mV that stands at least 20 mV above the trace within 5 ms.
-- "around -60 mV" is a baseline within 4 mV of -60 mV.
-- the first current-clamp recording of a cell is the one from its resting potential.
+- the first current-clamp recording of a cell is the one from its resting potential, and the one from "around
+  -60 mV" is a later one, with a baseline within 4 mV of -60 mV: the recordings were done "both at the cell's
+  resting potential and then with baseline current injected" (Slice electrophysiology recordings, paragraph 4).
+- a rebound spike is any spike from the end of a hyperpolarizing step to the end of the sweep: the paper gives no
+  time limit (Results, burst-wave section, paragraph 4).
 - the amplitude window, the detection threshold and the onset rule in the functions below.
 """
 import http.client
@@ -374,11 +377,25 @@ def at(ms):
     return PRE + int(round(ms * RATE / 1e3))
 
 
-def response(lt, cell, smooth_ms=0.5, onset_sweeps="exc"):
+def back(z, pk, th):
+    """Going back from sample pk, when (ms after the light command) the trace falls to th or below."""
+    j = pk
+    while j > PRE - 100 and z[j] > th:
+        j -= 1
+    return (j + 1 - PRE) / RATE * 1e3
+
+
+def onset(z, share=0.1):
+    """Onset at a share of the peak of an averaged, smoothed trace whose response is upwards."""
+    pk = at(2) + z[at(2):at(16)].argmax()
+    return back(z, pk, share * z[pk])
+
+
+def response(lt, cell, smooth_ms=0.5, onset_sweeps="exc", sign=None):
     """Amplitudes (pA), paired pulse ratios and onset latencies (ms) of a responding cell, on the authors' sweeps.
 
     Sign: the authors' LightResponseType; "inward and outward" is given the sign of the larger deflection of
-    the averaged trace. Amplitude: the largest deflection of that sign in the averaged trace, 2 to 25 ms after
+    the averaged trace, unless sign (1 outward, -1 inward) is given. Amplitude: the largest deflection of that sign in the averaged trace, 2 to 25 ms after
     the light command and before the second pulse, from the 20 ms before the light; the second amplitude is read
     over a window of the same length after the second pulse. Onset: going back from the
     peak (searched up to 16 ms), where the averaged trace of the sweeps with a current (or of all, onset_sweeps="inc") falls below a fraction of
@@ -391,6 +408,7 @@ def response(lt, cell, smooth_ms=0.5, onset_sweeps="exc"):
     kind = str(lt.type[cell])
     w = ye[at(2):at(26)]
     s = (1 if w.max() > -w.min() else -1) if kind == "inward and outward" else 1 if kind.startswith("outward") else -1
+    s = sign or s
     ttl = lt.x[cell, exc[0][0]]["ttl_ms"]
     paired = len(ttl) >= 4
     end = min(at(25), at(ttl[2])) if paired else at(25)
@@ -408,15 +426,10 @@ def response(lt, cell, smooth_ms=0.5, onset_sweeps="exc"):
         out["amp2"] = w2.max()
     z = s * (ye if onset_sweeps == "exc" else yi)
     pk = at(2) + z[at(2):at(16)].argmax()
-
-    def back(th):
-        j = pk
-        while j > PRE - 100 and z[j] > th:
-            j -= 1
-        return (j + 1 - PRE) / RATE * 1e3
     sd = z[600:PRE].std()
-    t2, t8 = back(0.2 * z[pk]), back(0.8 * z[pk])
-    out.update(on_10=back(0.1 * z[pk]), on_5=back(0.05 * z[pk]), on_20=t2, on_2sd=back(2 * sd), on_3sd=back(3 * sd),
+    t2, t8 = back(z, pk, 0.2 * z[pk]), back(z, pk, 0.8 * z[pk])
+    out.update(on_10=back(z, pk, 0.1 * z[pk]), on_5=back(z, pk, 0.05 * z[pk]), on_20=t2,
+               on_2sd=back(z, pk, 2 * sd), on_3sd=back(z, pk, 3 * sd),
                on_line=t2 - (t8 - t2) / 3, noise_sd=sd)
     return out
 
@@ -450,22 +463,28 @@ def responds(y, shift_ms=0, thr=4.0, share=0.25):
 # ---------------------------------------------------------------- firing
 
 class Firing:
-    """Sweeps of the current-clamp recordings, with a cell's recording from rest and the one near -60 mV."""
+    """Sweeps of the current-clamp recordings, with a cell's recording from rest (the first) and the one from -60 mV:
+    the recording with a baseline nearest -60 mV, within tol. It is a later one than the first, or, with
+    held_from="any", may be the first one too, or, with "current", is one with more than 5 pA of measured baseline
+    current."""
 
-    def __init__(self, sweeps, tol=4.0):
+    def __init__(self, sweeps, tol=4.0, held_from="later"):
         self.s = sweeps[sweeps.usable.astype(bool)].copy()
         self.g = {k: g for k, g in self.s.groupby(["cell", "file"], sort=False)}
         self.files = self.s.groupby("cell").file.unique().map(sorted).to_dict()
         self.rest = {c: f[0] for c, f in self.files.items()}
-        self.held = self.near60(tol)
+        self.held = self.near60(tol, held_from)
 
-    def near60(self, tol):
+    def near60(self, tol, held_from):
         out = {}
         for c, fs in self.files.items():
+            if held_from == "later":
+                fs = fs[1:]
+            elif held_from == "current":
+                fs = [f for f in fs if abs(self.g[c, f].ibase.median()) > 5]
             d = {f: abs(self.g[c, f].vbase.median() + 60) for f in fs}
-            f = min(d, key=d.get)
-            if d[f] <= tol:
-                out[c] = f
+            if d and min(d.values()) <= tol:
+                out[c] = min(d, key=d.get)
         return out
 
     def get(self, cell, which):
@@ -488,13 +507,20 @@ class Firing:
         quiet = isi[n] if n < len(isi) else (0.5 - r.st[-1]) * 1e3
         return dict(cell=cell, isi=isi[0], step_pA=r.step_pA, spikes=len(r.st), b2=bool(n and quiet >= quiet_ms))
 
-    def rebound(self, cell, which, steps="any"):
-        """Any spike after the end of a hyperpolarizing step (any, or the -100 pA one). nan without such a step."""
+    def rebound(self, cell, which, steps="any", limit=np.inf, quiet=False, more=False):
+        """Any spike after the end of a hyperpolarizing step (any, or the -100 pA one), up to limit seconds after
+        it or to the end of the sweep. nan without such a step. quiet: only sweeps without a spike before the step.
+        more: the rate in the 0.23 s after the step must also exceed the rate before it."""
         g = self.get(cell, which)
         if g is None:
             return np.nan
         q = g[g.step_pA < 0] if steps == "any" else g[g.step_pA == -100]
-        return float((q.post.map(len) > 0).any()) if len(q) else np.nan
+        if quiet:
+            q = q[q.pre.map(len) == 0]
+        if more:
+            on = protocol(int(q.file.iloc[0][:4]))[1] if len(q) else 1
+            return float(any((b < 0.23).sum() / 0.23 > len(a) / on for a, b in zip(q.pre, q.post))) if len(q) else np.nan
+        return float(any((t <= limit).any() for t in q.post)) if len(q) else np.nan
 
     def max_rate(self, cell, which):
         gs = [self.g[cell, f] for f in self.files.get(cell, [])] if which == "all" else [self.get(cell, which)]

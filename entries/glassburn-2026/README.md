@@ -25,7 +25,7 @@ and A3 are not in it.
 | SST and NOS overlap in the projecting cells | Blocked: data missing |
 | Rebound firing more common in Tac1- cells | Partially reproduced (assumption) |
 | Tac1+ and Tac1- cells have similar resting potentials | Reproduced |
-| Tac1+ and Tac1- cells have similar evoked rates | Reproduced |
+| Tac1+ and Tac1- cells have similar evoked rates | Reproduced (assumption) |
 | Tac1+, Tac1- and PV+ cells receive inhibition, about 20% each | Reproduced (assumption) |
 | No preference for Tac1+ or Tac1- cells | Reproduced |
 | Similar amplitudes in Tac1+ and Tac1- cells | Reproduced |
@@ -39,20 +39,20 @@ and A3 are not in it.
 | The bias is present in every scheme | Reproduced |
 | Similar amplitudes in labelled and non-fluorescent cells | Reproduced |
 | Labelled cells typically show paired pulse depression | Reproduced |
-| Responses in anterior and posterior SuM | Blocked: data missing |
+| Responses in anterior and posterior SuM | Blocked: metadata insufficient |
 | Inward and outward currents have similar onset latencies | Not reproduced (assumption) |
 | Gabazine abolishes every response | Reproduced (assumption) |
 | Similar resting potentials for inward and outward responses | Reproduced |
 | Latency not correlated with amplitude | Reproduced |
 | A small subset of cells fires in a burst-wave pattern | Reproduced (assumption) |
-| No marker predicts burst-wave firing | Blocked: data missing |
+| No marker predicts burst-wave firing | Blocked: data missing (NOS+ cells; the other three groups agree) |
 | Burst-wave cells more common among cells projecting to vHi | Reproduced (assumption) |
 | No burst-wave firing in septum-projecting cells | Blocked: data missing |
 | Burst-wave cells are preferred targets | Reproduced (assumption) |
-| Rebound firing does not predict input | Reproduced |
+| Rebound firing does not predict input | Reproduced (assumption) |
 | Rebound firing does not predict input, Tac1 cells | Reproduced |
 | Similar resting potentials by projection | Reproduced |
-| Similar evoked rates by projection | Reproduced |
+| Similar evoked rates by projection | Reproduced (assumption) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
