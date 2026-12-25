@@ -9,11 +9,19 @@ Where the parameters come from:
 - onset frame 45 (from 1), the frame that holds 10 s at 4.53 frames per second; background frames 1 to 44;
   window (b) of the claims file, 12 frames from the onset frame (the code, simGetTrialDataStats), (a) 10
   frames (Methods, Fig 1), (c) 4.53 s, 21 frames (10 frames at the 0.453 s per frame the Methods state).
-- trace "criterion": F - 0.7 x neuropil, as the criterion of mouse-fig1f-per-trial fixes it.
-- trace "published": percent dF/F0 of the same signal. It is not described in the paper. It was recovered
-  from the single-trial sizes in S12 Data (link claim mouse-odor-name-link): the signal of a cell over the
-  session is smoothed with a Gaussian of SD 1 frame, and F0 is its running minimum followed by a running
-  maximum over 271 frames (60 s), the "maximin" baseline of Suite2p.
+- trace. The criterion of mouse-fig1f-per-trial judges on dF/F, in percent, of F - 0.7 x neuropil (Methods, Imaging
+  data processing; the axes of Fig A in S1 Text) and leaves the baseline F0 and any smoothing to the author, as neither
+  the paper nor its code states them. Three readings of dF/F are run:
+  - "dff", which decides. ASSUMPTION: the signal of a cell over the session is smoothed with a Gaussian of SD 1 frame, and
+    F0 is the running minimum followed by the running maximum of the smoothed signal over 271 frames (60 s). Why: with it
+    the single-trial sizes agree with those the paper publishes in S12 Data, sheet figs6b (link claim
+    mouse-odor-name-link, which also shows other smoothing widths and baselines). The baseline is the "maximin" one of
+    Suite2p, which the Methods cite, over its default 60 s; the SD of 1 frame is not Suite2p's default.
+  - "suite2p": F0 with the defaults of Suite2p (v0.10.3, preprocess in extraction/dcnv.py and default_ops in run_s2p.py:
+    baseline "maximin", win_baseline 60 s, sig_baseline 10, applied in frames), and the signal itself not smoothed.
+  - "trial": F0 is the mean of the trial's own background frames, the background of the Methods' significance rule, without
+    smoothing. The calls are then those of the undivided signal.
+  "undivided" is F - 0.7 x neuropil itself, the variant the criterion names, which does not decide.
 """
 from __future__ import annotations
 
@@ -35,6 +43,8 @@ NEWEST_VERSION = "0.230720.2001"            # used only to see which problems it
 API = "https://api.dandiarchive.org/api"
 FRAMES, TRIALS, RATE = 136, 80, 4.53
 ONSET = 45                                  # floor(10 s x 4.53) = 45, counted from 1
+BASE_FRAMES = int(60 * RATE)                  # 271, the 60 s of Suite2p's running baseline
+TRACES = ("dff", "suite2p", "trial", "undivided")
 WINDOWS = {"b": 12, "a": 10, "c": 21}
 MICE = ["164", "163", "7", "8", "9"]
 SUPPLEMENT = "https://journals.plos.org/plosbiology/article/file?type=supplementary&id=10.1371/journal.pbio.3002206.s{:03d}"
@@ -94,25 +104,36 @@ def load_all(version=DANDISET_VERSION) -> dict:
         return dict(zip(MICE, pool.map(lambda m: load(a[m]), MICE)))
 
 
-def trace(s, kind="criterion") -> np.ndarray:
-    """Cells x trials x frames."""
+def percent_dff(x, smooth=1.0, base_smooth=None) -> np.ndarray:
+    """Percent dF/F0 of a signal (cells x frames of the session). F0 is the running minimum, then maximum, over
+    BASE_FRAMES of the signal smoothed with a Gaussian of SD base_smooth frames, or smooth when that is None."""
+    y = gaussian_filter1d(x, smooth, axis=1) if smooth else x
+    low = gaussian_filter1d(x, base_smooth, axis=1) if base_smooth else y
+    base = maximum_filter1d(minimum_filter1d(low, BASE_FRAMES, axis=1), BASE_FRAMES, axis=1)
+    return 100 * (y - base) / base
+
+
+def trace(s, kind="dff") -> np.ndarray:
+    """Cells x trials x frames, for the kinds of TRACES (module docstring)."""
     x = s["F"] - 0.7 * s["N"]
-    if kind == "published":
-        x = gaussian_filter1d(x, 1.0, axis=1)
-        base = maximum_filter1d(minimum_filter1d(x, 271, axis=1), 271, axis=1)
-        x = 100 * (x - base) / base
-    return x.reshape(len(x), TRIALS, FRAMES)
+    if kind == "dff":
+        x = percent_dff(x)
+    elif kind == "suite2p":
+        x = percent_dff(x, smooth=0, base_smooth=10)
+    x = x.reshape(len(x), TRIALS, FRAMES)
+    if kind == "trial":
+        back = x[:, :, :ONSET - 1].mean(2, keepdims=True)
+        x = 100 * (x - back) / back
+    return x
 
 
 def sizes(x, window="b", z=stoch.Z01, size="threshold"):
     """Calls and sizes of every cell and trial. size: "threshold" is the window mean minus the threshold (the
-    code), "mean" the window mean, "background" the window mean minus the background mean, "dff" the latter
-    over the background mean."""
+    code), "mean" the window mean, "background" the window mean minus the background mean."""
     back = x[:, :, :ONSET - 1]
     mean, sd = back.mean(2), back.std(2, ddof=1)
     resp, level = x[:, :, ONSET - 1:ONSET - 1 + WINDOWS[window]].mean(2), mean + z * sd
-    value = {"threshold": resp - level, "mean": resp, "background": resp - mean,
-             "dff": (resp - mean) / np.where(mean == 0, np.nan, mean)}[size]
+    value = {"threshold": resp - level, "mean": resp, "background": resp - mean}[size]
     return resp > level, value
 
 

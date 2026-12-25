@@ -9,18 +9,18 @@ cortex in five mice, 80 trials of 10 odors each. The fly claims use the recordin
 | Claim | Where | Outcome |
 |---|---|---|
 | mouse-odor-name-link | S1 Data, sheet fig1f (names), and S12 Data, sheet figs6b (response sizes of single trials) | Reproduced |
-| mouse-fig1f-per-trial | Results, Mouse, paragraph 2 | Partially reproduced |
-| mouse-fig1g-across-trials | Results, Mouse, paragraph 2 | Partially reproduced |
+| mouse-fig1f-per-trial | Results, Mouse, paragraph 2 | Reproduced, on an assumption |
+| mouse-fig1g-across-trials | Results, Mouse, paragraph 2 | Reproduced, on an assumption |
 | mouse-fig1h-size-reliability | Figure 1H | Reproduced |
-| mouse-table-e-fractions | Results, Mouse, paragraph 2 | Partially reproduced |
-| mouse-table-e-exponents | Table E in S1 Text, columns exp. fit, a and b, rows 163, 7, 8 and 9 | Partially reproduced |
-| mouse-fig2e-reliability-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 2 | Not reproduced |
-| mouse-fig2f-size-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 3 | Partially reproduced |
-| mouse-fig2g-overlap-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 4 | Partially reproduced |
-| mouse-fig2g-overlap-low | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 4 | Reproduced |
-| mouse-fige-overlap-similar-vs-dissimilar | Fig E in S1 Text, panels D and E, legend | Partially reproduced |
-| mouse-fige-similarity-uniform | Fig E in S1 Text, panel F, legend | Not reproduced |
-| mouse-figf-mixed-reliability | Fig F in S1 Text, panels B and E | Partially reproduced |
+| mouse-table-e-fractions | Results, Mouse, paragraph 2 | Reproduced, on an assumption |
+| mouse-table-e-exponents | Table E in S1 Text, columns exp. fit, a and b, rows 163, 7, 8 and 9 | Reproduced, on an assumption |
+| mouse-fig2e-reliability-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 2 | Reproduced, on an assumption |
+| mouse-fig2f-size-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 3 | Reproduced, on an assumption |
+| mouse-fig2g-overlap-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 4 | Reproduced, on an assumption |
+| mouse-fig2g-overlap-low | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 4 | Reproduced, on an assumption |
+| mouse-fige-overlap-similar-vs-dissimilar | Fig E in S1 Text, panels D and E, legend | Reproduced, on an assumption |
+| mouse-fige-similarity-uniform | Fig E in S1 Text, panel F, legend | Reproduced |
+| mouse-figf-mixed-reliability | Fig F in S1 Text, panels B and E | Not reproduced, on an assumption |
 | mouse-figb-variability | Methods, Fig B in S1 Text, paragraph 2 | Reproduced |
 | mouse-figb-sd-signal | Fig B in S1 Text, panel D | Reproduced |
 | figb-mouse-more-variable-than-fly | Fig B in S1 Text, legend title and panel B | Reproduced |
@@ -28,16 +28,16 @@ cortex in five mice, 80 trials of 10 odors each. The fly claims use the recordin
 | mouse-fig4e-overlap-similar | Results, Reliable and unreliable cells encode different amounts of odor information, paragraph 6 | Reproduced |
 | mouse-fig4g-overlap-dissimilar | Results, Reliable and unreliable cells encode different amounts of odor information, paragraph 6 | Partially reproduced |
 | mouse-figd-class-sizes | Fig D in S1 Text, panel E, legend | Reproduced |
-| mouse-figd-bias | Fig D in S1 Text, panel G, legend | Partially reproduced |
+| mouse-figd-bias | Fig D in S1 Text, panel G, legend | Reproduced, on an assumption |
 | mouse-fig5c-sparsening | Results, Reliable cells cannot by themselves distinguish similar odors, paragraph 3 | Reproduced |
 | mouse-fig5d-top-bottom-cells | Figure 5B and 5D legend | Reproduced |
 | mouse-figh-top-quartile | Methods, Fig 5 and panels A and B in Fig H in S1 Text, last paragraph | Reproduced |
-| mouse-fig5e-lda-accuracy | Figure 5E | Partially reproduced |
-| mouse-fig5f-lda-auc | Figure 5F | Reproduced |
+| mouse-fig5e-lda-accuracy | Figure 5E | Reproduced, on an assumption |
+| mouse-fig5f-lda-auc | Figure 5F | Partially reproduced, on an assumption |
 | mouse-figc-knn-svm | Fig C in S1 Text, panels G and H | Partially reproduced |
-| mouse-figc-auc-similar-dissimilar | Results, Discriminating odors using reliable and unreliable cells, paragraph 4 | Reproduced |
+| mouse-figc-auc-similar-dissimilar | Results, Discriminating odors using reliable and unreliable cells, paragraph 4 | Partially reproduced |
 | mouse-fig6cd-unreliable-gain | Results, The role of unreliable cells towards discriminating similar odors, paragraph 7 | Reproduced |
-| mouse-fig6-similar-odors-harder | Results, The role of unreliable cells towards discriminating similar odors, paragraph 8 | Reproduced |
+| mouse-fig6-similar-odors-harder | Results, The role of unreliable cells towards discriminating similar odors, paragraph 8 | Reproduced, on an assumption |
 | mouse-fig6f-low-reliability-gain | Figure 6F legend | Reproduced |
 | mouse-figi-cell-numbers | Fig I in S1 Text, panel D | Reproduced |
 | mouse-figi-discrimination-robust | Fig I in S1 Text, panels E and F | Reproduced |
@@ -61,10 +61,12 @@ cortex in five mice, 80 trials of 10 odors each. The fly claims use the recordin
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Most mouse outcomes turn on one step. The claims file, following the Methods, takes the trace as fluorescence minus
-0.7 times neuropil. The paper's numbers come from that signal after a light smoothing and a division by a running
-baseline, which the paper does not describe and which was recovered here from its S12 Data. With that trace nearly all
-printed values are met. The outcomes are those of the claims file's trace, and every table shows both.
+Most mouse outcomes turn on one step. The claims file judges on dF/F of the fluorescence minus 0.7 times neuropil, and
+neither the paper nor its code states the baseline or any smoothing. The entry smooths the signal with a Gaussian of SD 1
+frame and divides by a running baseline over 60 s. This is an assumption, chosen because it gives the paper's single-trial
+sizes in S12 Data. With it nearly all printed values are met. Without the smoothing most of them are not, whichever baseline
+is used. Every claim is shown with two other readings of dF/F and with the undivided signal, and the outcomes that would
+change are marked "on an assumption".
 
 Checks made on the data: counts of cells, trials and odors against the paper, frame rate and clocks of the planes, the
 odor's onset against the mean response, and the alignment of odor codes and frames, from the correlation of trials of the
@@ -75,7 +77,7 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/srinivasan-2023-01.yaml`](../../attempts/srinivasan-2023-01.yaml).
 
 - `reproduce_mouse.ipynb`, `reproduce_fly.ipynb`, `reproduce_model.ipynb`: the analysis.
-- `pcx.py`: loads the dandiset, with both traces and the response rule. `fly.py`: loads the fly recordings and the
+- `pcx.py`: loads the dandiset, with the traces and the response rule. `fly.py`: loads the fly recordings and the
   receptor table.
 - `stoch.py`: the measures of the paper (reliability classes, overlap, similarity, decoders, the learning model).
   `circuit.py`: the circuit model. `web.py`: requests that are tried again when a server is briefly down.

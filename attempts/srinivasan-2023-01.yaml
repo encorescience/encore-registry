@@ -42,12 +42,15 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-odor-name-link
-  notes: The ten odor codes map one to one onto the ten names of S1 and S12 Data. With the published trace
-    the correlation with the paper's own table is 0.999 or 1.000 for the matched code and at most 0.42
-    for the next best, and 0.9998 of 4,520 cell trials have the same call. With the criterion's trace
-    the matched code has r of 0.616 to 0.847, the next best at most 0.551, the same calls in 0.894, and
-    the names are the same. 565 of the 566 rows fall on a cell of the cited version. Sizes agree to a
-    median relative difference of 1.1e-05, and 0.79 of them within 1%. The author wrote this link claim
+  notes: The ten odor codes map one to one onto the ten names of S1 and S12 Data. With the trace dff,
+    the one that the paper's numbers come from, the correlation with the paper's own table is 0.999 or
+    1.000 for the matched code and at most 0.42 for the next best, and 0.9998 of 4,520 cell trials have
+    the same call. Sizes agree to a median relative difference of 1.1e-05, and 0.79 of them within 1%.
+    The other three traces give the same names, with correlations of 0.928 to 0.980 (suite2p), 0.834 to
+    0.981 (trial) and 0.616 to 0.847 (undivided), and the same calls in 0.894 to 0.895. 565 of the 566
+    rows fall on a cell of the cited version. No other smoothing or baseline tried agrees with the calls
+    of S12 Data in more than 0.974 of cell trials. The reader's answer did not change this claim. It is
+    now stated first for dF/F, which the answer makes the main trace. The author wrote this link claim
     after the match had been seen, while the trace of the paper was being worked out, so its criterion
     is not blind to the result.
   deviations:
@@ -55,508 +58,779 @@ outcomes:
     the high correlations confirm it.
   - The paper's 285 cells are the ROIs flagged in version 0.230720.2001, used here only to number the
     rows.
+  - The smoothing and the baseline of the trace were chosen by their agreement with S12 Data, the table
+    this claim matches. Other choices give the same names.
 - claim: mouse-fig1f-per-trial
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig1f-per-trial
-  measured:
-  - 2.61
-  - 4.79
-  notes: With the criterion's trace and the main window (b), 2.61% of cells are reliable and respond and
-    4.79% are unreliable and respond, below the printed 3.3 and 8.7. Windows a (1.99 and 4.52) and c (3.62
-    and 6.43) do not meet both values. Unreliable cells outnumber reliable ones in every reading. With
-    the published trace window b gives 3.41 and 8.70, which meets both. Smoothing alone brings the values
-    to 3.54 and 8.26. The same rule applied before the odor calls 0.041 of cell trials, against 0.074
-    after it (0.067 and 0.121 with the published trace). Cells of the first plane (56) are almost never
-    reliable. The trace is asked about in questions/srinivasan-2023.yaml, and the paper's authors are
-    asked to confirm the smoothing and the baseline (findings).
+  notes: With dF/F (trace dff) and the main window (b), 3.41% of cells are reliable and respond and 8.70%
+    are unreliable and respond, within 3.3 +/- 0.2 and 8.7 +/- 0.4. Windows a (2.61 and 8.15) and c (5.16
+    and 10.08) do not meet both values. The result rests on the smoothing. Without it dF/F gives 2.21
+    and 4.74 (suite2p) or 2.61 and 4.79 (trial), and only the order holds. The undivided signal gives
+    2.61 and 4.79, and 3.54 and 8.26 once smoothed, so the division by the baseline changes little. The
+    same rule applied before the odor calls 0.067 of cell trials, against 0.121 after it. Cells of the
+    first plane (56) are almost never reliable. Without the two cells whose baseline reaches zero the
+    values are 3.435 and 8.639. The reader's answer moved the claim from F minus 0.7 times neuropil to
+    dF/F, and the outcome changes from partially reproduced to reproduced. The paper's authors are asked
+    to confirm the smoothing and the baseline (findings).
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - Odor onset is not in the files. It is taken as frame 45 of each trial's 136, 10 s after the trial
     starts (Methods, mouse odor delivery; the authors' code), which the rise of the mean response supports.
-  - The criterion's trace, F minus 0.7 times neuropil, differs from the one behind the paper's figures,
-    which was recovered here by matching S12 Data (Gaussian smoothing with an SD of 1 frame, a baseline
-    from a running minimum and maximum over 271 frames, percent dF/F). The outcome is the criterion's;
-    every mouse claim is also shown with the published trace. A reader is asked about it in questions/srinivasan-2023.yaml.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured:
+  - 3.41
+  - 8.7
+  assumed: true
 - claim: mouse-fig1g-across-trials
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig1g-across-trials
-  measured:
-  - 3.38
-  - 25.92
-  notes: Per odor, 3.38% of cells are reliable and 25.9% unreliable with the criterion's trace (window
-    b), against 4.4 and 43.1. Window a gives 2.61 and 24.9, window c 4.51 and 31.5. Unreliable cells are
-    7.0 to 9.5 times more numerous, so the second part of the criterion holds. The published trace gives
-    4.44 and 43.20 and meets both values, and its values per odor lie within 0.6 points of S1 Data for
-    every odor.
+  notes: Per odor, 4.44% of cells are reliable and 43.20% unreliable with dF/F (trace dff, window b),
+    within 4.4 +/- 0.7 and 43.1 +/- 1.8, and the values per odor lie within 0.6 points of S1 Data for
+    every odor. Windows a (3.42 and 41.7) and c (6.55 and 47.8) do not meet both. Unreliable cells are
+    7.3 to 12.2 times more numerous. Without smoothing the values are 2.89 and 25.5 (suite2p) and 3.38
+    and 25.9 (trial and undivided), where only the second part of the criterion holds. The reader's answer
+    moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome changes from partially reproduced
+    to reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured:
+  - 4.44
+  - 43.2
+  assumed: true
 - claim: mouse-fig1h-size-reliability
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig1h-size-reliability
-  measured:
-  - 0.927
-  - 0.487
-  notes: The mean size over all trials (reading a) rises exponentially with reliability, R2 0.927 and
-    b 0.487 with the criterion's trace, and 0.982 and 0.490 with the published one, against 0.98 and 0.49.
-    The size here is the window mean minus the threshold, as in the code. With other definitions of size
-    b is 0.344 to 0.394, and with means over significant trials only (reading b) at most 0.215, outside
-    the tolerance. The rise is therefore partly the rise in the number of trials that count as zero. The
-    highest levels rest on few pairs (13 at reliability 8 with the criterion's trace).
+  notes: The mean size over all trials (reading a) rises exponentially with reliability, R2 0.982 and
+    b 0.490 with dF/F (trace dff), against 0.98 and 0.49, and the constant a is 1.10, as in Table E. The
+    other traces meet both values too (b 0.461 for suite2p, 0.462 for trial and 0.487 for undivided).
+    The size here is the window mean minus the threshold, as in the code. With the window mean or the
+    window mean minus background b is 0.356 and 0.387, and with means over significant trials only (reading
+    b) at most 0.215, outside the tolerance. The rise is therefore partly the rise in the number of trials
+    that count as zero. The highest level rests on 17 pairs. The reader's answer made the size in dF/F
+    the main one and the undivided signal a variant, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
+  measured:
+  - 0.982
+  - 0.49
 - claim: mouse-table-e-fractions
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-table-e-fractions
-  measured:
-  - 0.82
-  - 4.02
-  - 0.98
-  - 24.09
-  - 0.72
-  - 6.27
-  - 0.97
-  - 34.0
-  - 1.74
-  - 3.67
-  - 2.31
-  - 20.91
-  - 1.47
-  - 6.29
-  - 1.92
-  - 32.5
-  notes: With the criterion's trace none of the 16 values is within 10% in window b, none in window a
-    and 4 in window c, and the values lie below the printed ones in window b. In all four mice unreliable
-    cells outnumber reliable ones per trial and per odor. With the published trace all 16 values are within
-    10% in window b.
+  notes: With dF/F (trace dff) all 16 values are within 10% of Table E in window b, 8 in window a and
+    2 in window c. In all four mice unreliable cells outnumber reliable ones per trial and per odor. These
+    mice had no part in the choice of the smoothing and the baseline, which was made on mouse 164. Without
+    smoothing none of the 16 values is within 10% in window b (suite2p, trial and undivided), and only
+    the order holds. The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F, and
+    the outcome changes from partially reproduced to reproduced.
   deviations:
   - Mice 7 and 9 have 145 and 208 cells in the cited version, where the paper has 147 and 209.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured:
+  - 1.321
+  - 7.079
+  - 1.698
+  - 38.742
+  - 1.638
+  - 9.707
+  - 2.345
+  - 49.241
+  - 2.438
+  - 6.674
+  - 3.14
+  - 35.868
+  - 2.404
+  - 10.403
+  - 3.173
+  - 51.442
+  assumed: true
 - claim: mouse-table-e-exponents
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-table-e-exponents
-  measured:
-  - 0.945
-  - 0.312
-  - 0.927
-  - 0.372
-  - 0.82
-  - 0.211
-  - 0.724
-  - 0.233
-  notes: With the criterion's trace and the code's size, r is 0.945, 0.927, 0.820 and 0.724 and b 0.312,
-    0.372, 0.211 and 0.233 for mice 163, 7, 8 and 9; only mouse 7 meets both values. With size as dF/F
-    every mouse has r of at least 0.976, inside the tolerance, and b of 0.253 to 0.317, below the printed
-    0.36 to 0.42, which is the partial case of the criterion. With the published trace all four mice meet
-    r and b (r at least 0.962, b 0.362 to 0.418).
+  notes: With dF/F (trace dff) and the code's size, r is 0.981, 0.984, 0.962 and 0.975 and b 0.415, 0.362,
+    0.418 and 0.402 for mice 163, 7, 8 and 9, and all eight values are met. With other definitions of
+    size b is 0.270 to 0.337 over all trials, below the printed 0.36 to 0.42. Without smoothing every
+    r is within the tolerance and b is 0.317 to 0.359 (suite2p, no mouse meets it) and 0.345 to 0.370
+    (trial, mouse 7 only), the partial case. With the undivided signal r falls to 0.724. The reader's
+    answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome changes from partially
+    reproduced to reproduced.
   deviations:
-  - The measured values are those of the code's size; the partial outcome rests on the reading with size
-    as dF/F.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured:
+  - 0.981
+  - 0.415
+  - 0.984
+  - 0.362
+  - 0.962
+  - 0.418
+  - 0.975
+  - 0.402
+  assumed: true
 - claim: mouse-fig2e-reliability-gamma
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig2e-reliability-gamma
-  measured:
-  - 0.446
-  - 0.403
-  notes: The fitted Gamma has shape 0.446 and scale 0.403 with the criterion's trace (window b), against
-    0.64 and 0.28; windows a and c give 0.412 and 0.390, and 0.573 and 0.370, and none meets both values.
-    The curve itself follows a Gamma closely (largest gap 0.022). The criterion has no partial case. The
-    published trace gives 0.643 and 0.284 and meets both. With the criterion's trace 0.61 of the 832 responsive
-    pairs respond in a single trial, against 0.56 of 1,353 with the published trace. The outcome would
-    be reproduced with the published trace.
+  notes: The fitted Gamma has shape 0.643 and scale 0.284 with dF/F (trace dff, window b), within 0.64
+    +/- 0.064 and 0.28 +/- 0.028, and follows the curve closely (largest gap 0.012). Window a meets both
+    values as well (0.600 and 0.273) and window c does not (0.711 and 0.299). 0.56 of the 1,353 responsive
+    pairs respond in a single trial. Without smoothing the shape is 0.451 (suite2p) and 0.446 (trial and
+    undivided) and the scale 0.379 and 0.403, outside in every window, and the criterion has no partial
+    case. Maximum likelihood gives 2.40 and 0.106, far from the printed values. The reader's answer moved
+    the claim from F minus 0.7 times neuropil to dF/F, and the outcome changes from not reproduced to
+    reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured:
+  - 0.643
+  - 0.284
+  assumed: true
 - claim: mouse-fig2f-size-gamma
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig2f-size-gamma
-  measured:
-  - 0.602
-  - 0.817
-  notes: The 1,682 significant responses fit a Gamma with shape 0.602 and scale 0.817 (criterion's trace,
-    window b), against 0.70 and 0.24, with a largest gap of 0.055, below the limit of 0.1. The scale depends
-    on the unit of the trace, which here is raw fluorescence. The published trace, in percent dF/F, gives
-    2,752 responses up to 2.91, shape 0.701 and scale 0.248, and meets both. With other definitions of
-    size the shape is 1.27 to 3.16 with the criterion's trace.
+  notes: The 2,752 significant responses, up to 2.91 as a fraction, fit a Gamma with shape 0.701 and scale
+    0.248 (dF/F, trace dff, window b), within 0.70 +/- 0.07 and 0.24 +/- 0.024, with a largest gap of
+    0.027. Windows a and c miss the scale (0.211 and 0.293). Maximum likelihood gives 0.690 and 0.281.
+    With other definitions of size the shape is 2.23 and 1.90. Without smoothing the shape is 0.856 (suite2p)
+    and 0.870 (trial), outside the tolerance, with gaps of 0.031, the partial case. The undivided signal
+    gives 0.602 and 0.817. The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F
+    and removed the sentence that could leave the scale unjudged, and the outcome changes from partially
+    reproduced to reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
-  - Sizes are in units of raw fluorescence divided by 100, as the criterion's trace has them; the paper's
-    are in dF/F.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured:
+  - 0.701
+  - 0.248
+  assumed: true
 - claim: mouse-fig2g-overlap-gamma
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig2g-overlap-gamma
-  measured:
-  - 0.122
-  - 0.604
-  notes: With the criterion's trace no pair set gives the printed shape 0.18 and scale 0.35. All 45 pairs
-    give 0.122 and 0.604, the 19 pairs correlated above 0.5 give 0.148 and 0.645, and with self pairs
-    0.151 and 0.656. The fitted curve stays within 0.021 of the observed one above zero, so the partial
-    case holds. With the published trace all 45 pairs give 0.186 and 0.339, which meets both values.
+  notes: With dF/F (trace dff) all 45 pairs (reading a) give shape 0.186 and scale 0.339, within 0.18
+    +/- 0.018 and 0.35 +/- 0.035. The 3 pairs correlated above 0.5 give 0.207 and 0.527, and with self
+    pairs 0.221 and 0.454. The fitted curve stays within 0.053 of the observed one above zero. Without
+    smoothing no pair set meets both values (all pairs give 0.126 and 0.511 for suite2p, 0.122 and 0.604
+    for trial and undivided), and the partial case holds. The reader's answer moved the claim from F minus
+    0.7 times neuropil to dF/F, and the outcome changes from partially reproduced to reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  - The outcome is that of all 45 pairs (reading a). The points the paper plots are those of reading c,
+    which gives other values.
+  measured:
+  - 0.186
+  - 0.339
+  assumed: true
 - claim: mouse-fig2g-overlap-low
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig2g-overlap-low
-  measured:
-  - 85.9
-  - 37.2
-  notes: With the pairs correlated above 0.5 and each odor paired with itself (reading c), 85.9% of cells
-    have an overlap below 0.2 and 37.2% have none, inside 80 +/- 8 and 40 +/- 4 (criterion's trace, window
-    b). Without self pairs 89.2% (all pairs) and 86.2% (similar pairs) lie below 0.2, and 51.8% and 46.7%
-    are at zero, outside the second tolerance. With the published trace reading c gives 85.0%, and 39.8%
-    at 1/64. The result therefore depends on including self pairs, for which overlap measures reliability.
+  notes: With dF/F (trace dff), the 3 pairs correlated above 0.5 and each odor paired with itself (reading
+    c), 85.0% of cells have an overlap below 0.2 and 39.8% have the lowest value above zero, 1/64 (reading
+    ii), inside 80 +/- 8 and 40 +/- 4. 13.2% have none. Without self pairs 90.2% (all pairs) and 84.2%
+    (similar pairs) lie below 0.2, and no reading of the lowest value is met with the first. The result
+    therefore depends on including self pairs, for which overlap measures reliability. Without smoothing
+    47.8% (suite2p) and 52.3% (trial) are at 1/64 and only the first percentage is met. The undivided
+    signal meets both with zero as the lowest value (37.2%). The reader's answer moved the claim from
+    F minus 0.7 times neuropil to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The outcome rests on the pair set of the plotted points (reading c), which includes self pairs.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured:
+  - 85.0
+  - 39.8
+  assumed: true
 - claim: mouse-fige-overlap-similar-vs-dissimilar
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fige-overlap-similar-vs-dissimilar
-  measured:
-  - 0.147
-  - 0.05
-  - 0.148
-  - 0.645
-  notes: With the criterion's trace no reading meets the four parameters. For pairs above 0.5 and below
-    0.15 the dissimilar pairs give shape 0.147 and scale 0.050, the similar ones 0.148 and 0.645. The
-    share of cells with overlap above 0.2 is higher for similar pairs in every reading (0.138 against
-    0.003 with these sets). With the published trace, the same sets and self pairs added, the fit is 0.247
-    and 0.098, and 0.221 and 0.454, which meets all four.
+  notes: With dF/F (trace dff), the cut-offs of 0.5 and 0.15 and self pairs added to the similar ones,
+    the dissimilar pairs give shape 0.247 and scale 0.098 and the similar ones 0.221 and 0.454, which
+    meets all four values. Without self pairs the similar pairs give 0.207 and 0.527, and the scale is
+    outside. The printed values therefore include each odor paired with itself. The share of cells with
+    overlap above 0.2 is higher for similar pairs in every reading (0.158 against 0.030 without self pairs).
+    Without smoothing, and with the undivided signal, no reading meets the four values, and the partial
+    case holds. The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome
+    changes from partially reproduced to reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The controls and odorants are named through mouse-odor-name-link.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  - The four values are met only when each odor is also paired with itself, as in the points of S11 Data.
+  measured:
+  - 0.247
+  - 0.098
+  - 0.221
+  - 0.454
+  assumed: true
 - claim: mouse-fige-similarity-uniform
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fige-similarity-uniform
-  notes: With the criterion's trace the distance between the 45 correlations and the uniform distribution
-    on -0.01 to 0.52 is 0.390, above the critical 0.198, and 19 pairs exceed 0.5, where the paper counts
-    3. The other windows and averages give 0.239 to 0.800. With the published trace (window b, average
-    of the significant trials) the distance is 0.089 and 3 pairs exceed 0.5, as the paper has it. The
-    outcome would be reproduced with the published trace.
+  notes: With dF/F (trace dff, window b, average of the significant trials) the distance between the 45
+    correlations and the uniform distribution on -0.01 to 0.52 is 0.089, below the critical 0.198, and
+    3 pairs exceed 0.5, as the paper has it. The other two readings of dF/F give 0.121 and 0.117, also
+    below. With the average over all trials the distance is 0.655 to 0.726, and windows a and c give 0.253
+    and 0.277 with dff, or more, all above the critical value. With the undivided signal it is 0.390 and
+    19 pairs exceed 0.5. The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F,
+    and the outcome changes from not reproduced to reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-figf-mixed-reliability
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figf-mixed-reliability
-  measured: 346
-  notes: 346 cell and odor pairs respond in exactly one of the first three trials with the criterion's
-    trace, below the 544 +/- 54 expected (327 and 430 in windows a and c). The shape holds. 206 have no
-    later response, where a fixed probability of 1/3 predicts 45.6; 18 have four or five, where it predicts
-    15.6; and every count from 0 to 5 occurs. With the published trace the count is 568 and met, with
-    315, 143, 66, 24, 13 and 7 pairs, almost those of S12 Data, but 20 pairs with four or five fall short
-    of the 25.7 predicted, so S12 Data itself does not meet that part of the criterion.
+  notes: With dF/F (trace dff) 568 cell and odor pairs respond in exactly one of the first three trials,
+    within 544 +/- 54, and 315, 143, 66, 24, 13 and 7 of them respond 0 to 5 times later, almost the counts
+    of S12 Data. 315 have no later response, where a fixed probability of 1/3 predicts 74.8, and every
+    count from 0 to 5 occurs. But 20 pairs respond four or five times, fewer than the 25.7 predicted,
+    so one part of the criterion fails, in every window, and with it the partial case, which needs the
+    whole shape. The paper's own row in S12 Data (13 and 7 of 566) fails that part too. The counts differ
+    from those of a fixed probability, which is what the claim's statement says. With trial and with the
+    undivided signal the shape holds (18 pairs against 15.6 predicted) and the count, 346, is too low,
+    the partial case. With suite2p both fail (353 pairs, 13 against 16.0). The reader's answer moved the
+    claim from F minus 0.7 times neuropil to dF/F, and the outcome changes from partially reproduced to
+    not reproduced. A reader is asked in questions/srinivasan-2023.yaml whether the part on four or five
+    responses belongs in the criterion, as the paper does not state it. Without it the outcome would be
+    reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured: 568
+  assumed: true
 - claim: mouse-figb-variability
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figb-variability
-  notes: With the squared CV, which the code plots as the Fano factor, both measures are lowest at reliability
-    8 and fall with reliability (rank correlation -0.71 for CV and -0.89 for its square, criterion's trace,
-    significant trials). The published trace gives -0.96 for both. The Fano factor of the Methods, variance
-    over mean, is also lowest at 8 but does not fall over the levels for the code's size over significant
-    trials (rank correlation 0.18). Over all 8 trials, with size as the window mean, minus background
-    or dF/F, CV and that Fano factor both hold. Mean CV falls from 0.77 to 0.49, against 0.79 to 0.41
-    in S8 Data.
+  notes: With dF/F (trace dff), the code's size and the significant trials, mean CV and the squared CV,
+    which the code plots as the Fano factor, are both lowest at reliability 8 and fall with reliability
+    (rank correlation -0.96 for both). The Fano factor of the Methods, variance over mean, does not with
+    that size (lowest at 4), but with size as the window mean it is lowest at 8 and falls (-0.61), and
+    so does CV (-0.36). Over all 8 trials CV and variance over mean both hold with the code's size (-1.00
+    and -0.64). Mean CV falls from 0.78 to 0.41, against 0.79 to 0.41 in S8 Data. With each of the other
+    traces some reading holds for both measures too. The reader's answer moved the claim from F minus
+    0.7 times neuropil to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The Fano factor of the code (squared CV) and that of the Methods differ; the claim holds under both
     only for some definitions of size.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-figb-sd-signal
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figb-sd-signal
-  measured: 0.54
-  notes: The slope of the SD on the mean response is 0.540 with the criterion's trace (323 pairs, r 0.830)
-    and 0.522 with the published one (601 pairs, r 0.739), within 0.50 +/- 0.05. Taken over all 8 trials
-    the slope is 0.736 and 0.427, outside the tolerance.
+  notes: The slope of the SD on the mean response is 0.522 with dF/F (trace dff, 601 pairs, r 0.739),
+    within 0.50 +/- 0.05, and 0.477 (suite2p), 0.496 (trial) and 0.540 (undivided) with the others. Taken
+    over all 8 trials it is 0.427, outside the tolerance. Through the origin it is 0.603, as the criterion
+    expects. The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome
+    stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
+  measured: 0.522
 - claim: figb-mouse-more-variable-than-fly
   outcome: reproduced
   notebook: reproduce_fly.ipynb
   output: claim:figb-mouse-more-variable-than-fly
-  notes: The mean CV over cell and odor pairs is 0.725 in mouse 164 (323 pairs, criterion's trace) and
-    0.396 in the fly (142 pairs), and the squared CV 0.648 and 0.209; with the published trace the mouse
-    has 0.757. The code measures size above the threshold in the mouse and as the plain window mean in
-    the fly, which raises the mouse's CV. With size as the window mean minus background the mouse has
-    0.395 (0.435 with the published trace), about that of the fly. The Fano factor is 29.1 in fluorescence
-    units and 0.071 in dF/F and cannot be compared.
+  notes: The mean CV over cell and odor pairs is 0.757 in mouse 164 (601 pairs, dF/F, trace dff) and 0.396
+    in the fly (142 pairs), and the squared CV 0.711 and 0.209. The other traces give the mouse 0.710
+    to 0.725. The code measures size above the threshold in the mouse and as the plain window mean in
+    the fly, which raises the mouse's CV. With size as the window mean, as in the fly, the mouse has 0.426,
+    and minus background 0.435, close to the fly. The Fano factor is 10.9 in percent dF/F in the mouse
+    and 0.071 in dF/F in the fly, and is not compared. The reader's answer moved the claim from F minus
+    0.7 times neuropil to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The two species are compared with the sizes the paper's code gives each; with a like measure the difference
     disappears.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-figc-unreliable-decorrelated
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figc-unreliable-decorrelated
-  notes: On the similarity of all cells, the similarity of reliable cells has a slope of 1.171 and that
-    of unreliable cells 0.162, with a mean correlation of 0.120 from unreliable cells (criterion's trace,
-    trial pairs), inside all limits. The published trace gives 1.286, 0.141 and 0.064. With averaged vectors
-    the slope for unreliable cells is 0.310 with the criterion's trace, above the limit of 0.25, and still
-    below that of reliable cells (0.814). 11 of the 90 ordered pairs have no value for reliable cells.
+  notes: On the similarity of all cells, the similarity of reliable cells has a slope of 1.286 and that
+    of unreliable cells 0.141, with a mean correlation of 0.064 from unreliable cells (dF/F, trace dff,
+    trial pairs), inside all limits. The other three traces are inside them too. With averaged vectors
+    the slope for unreliable cells is 0.454, above the limit of 0.25, and still below that of reliable
+    cells (1.118). With the code's choice of cells and averaged vectors reliable cells have no slope (0.032).
+    9 of the 90 ordered pairs have no value for reliable cells. The reader's answer moved the claim from
+    F minus 0.7 times neuropil to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-fig4e-overlap-similar
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig4e-overlap-similar
-  measured:
-  - 0.863
-  - 0.095
-  notes: For the 13 pairs with a trial correlation above 0.5, r is 0.863 and the slope 0.095 over cells
-    (criterion's trace, window b), within 0.91 +/- 0.091 and 0.10 +/- 0.01. The published trace gives
-    0.864 and 0.093 over 14 pairs. The other pair sets give r of 0.826 to 0.845 and slopes of 0.084 to
-    0.089 over cells, slightly outside, and several meet both values over the level means.
+  notes: For the 14 pairs with a trial correlation above 0.5, r is 0.864 and the slope 0.093 over cells
+    (dF/F, trace dff, window b), within 0.91 +/- 0.091 and 0.10 +/- 0.01, and for the 3 pairs with averaged
+    vectors above 0.5 they are 0.885 and 0.097. The other traces meet both values with the first set.
+    The wider pair sets give r of 0.837 to 0.847 and slopes of 0.085 to 0.088 over cells, slightly outside.
+    The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome stays
+    reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The controls and odorants are named through mouse-odor-name-link.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
+  measured:
+  - 0.864
+  - 0.093
 - claim: mouse-fig4g-overlap-dissimilar
   outcome: partially_reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig4g-overlap-dissimilar
-  measured:
-  - 0.106
-  - 0.0017
-  notes: For the 9 pairs with a trial correlation below 0.15, r is 0.106 and the slope 0.0017 (criterion's
-    trace), below the printed 0.33 and 0.009. The slope is 0.018 of that for similar pairs, far below
-    half. No reading of window b meets both values. With the published trace r is 0.398, the slope 0.0149
-    and the ratio 0.16. With the pair sets of S5 Data the ratio is 0.44.
+  notes: For the 10 pairs with a trial correlation below 0.15, r is 0.398 and the slope 0.0149 (dF/F,
+    trace dff, window b), above the printed 0.33 and 0.009. The slope is 0.16 of that for similar pairs,
+    below half. No reading of window b meets both values with any trace. In window c, where the responses
+    miss the values of Figure 1F, one reading of dff does, printed under the table. With the pair sets
+    of S5 Data the ratio is 0.49. The reader's answer moved the claim from F minus 0.7 times neuropil
+    to dF/F, and the outcome stays partially reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The controls and odorants are named through mouse-odor-name-link.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
+  measured:
+  - 0.398
+  - 0.0149
 - claim: mouse-figd-class-sizes
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figd-class-sizes
-  notes: The mean share of cells falls at every step from reliability 1 to 8, from 17.92% to 0.46% with
-    the criterion's trace and from 26.48% to 0.60% with the published one (S10 Data has 26.4 to 0.6).
-    In window c with the criterion's trace one step rises (0.99 to 1.51% from 5 to 6; rank correlation
-    -0.929).
+  notes: The mean share of cells falls at every step from reliability 1 to 8, from 26.48% to 0.60% with
+    dF/F (trace dff; S10 Data has 26.4 to 0.6), in all three windows. The other traces fall at every step
+    in window b. In window c each of them has one step that rises. The reader's answer moved the claim
+    from F minus 0.7 times neuropil to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-figd-bias
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figd-bias
-  measured: 1.27
-  notes: Observed over expected overlap rises with reliability (rank correlation 1.000) but is 1.27 at
-    reliability 1 with the criterion's trace and the main measure, above 1.1 +/- 0.11. The mean of ratios
-    gives 1.28, and the share of cells that respond to B 1.19. With the published trace the main measure
-    gives 1.07 at reliability 1 and is met (S10 Data has 1.08).
+  notes: Observed over expected overlap is 1.07 at reliability 1 with dF/F (trace dff) and the main measure,
+    within 1.1 +/- 0.11, and rises with reliability (rank correlation 0.976) to 70.4 at 8. S10 Data has
+    1.08 and 70.7. The mean of ratios gives 1.08 at reliability 1, and the share of cells that respond
+    to B 1.01. Without smoothing the main measure gives 1.28 (suite2p) and 1.27 (trial and undivided),
+    outside the tolerance, and only the rise holds. The reader's answer moved the claim from F minus 0.7
+    times neuropil to dF/F, and the outcome changes from partially reproduced to reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured: 1.07
+  assumed: true
 - claim: mouse-fig5c-sparsening
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig5c-sparsening
-  notes: For similar pairs the cosine similarity is 0.645 at the top 50% and 0.675 at the top 25% with
-    the cut-offs, and 0.646 and 0.680 for the three pairs S4 Data names; dissimilar pairs stay at 0.139
-    to 0.141 and 0.302 to 0.312 (criterion's trace, window b). The published trace gives 0.611 and 0.647,
-    and 0.227 to 0.231 for the pairs named dissimilar. The paper's word is increase, and the rise is small.
+  notes: For similar pairs the cosine similarity is 0.611 at the top 50% and 0.647 at the top 25% (dF/F,
+    trace dff, window b), and dissimilar pairs stay at 0.193 to 0.197 with the cut-offs and 0.227 to 0.231
+    for the pairs S4 Data names. The three similar pairs are the same under both. The other traces show
+    the same. The rise is small, and in window a, where no pair passes the cut-off with dff, it holds
+    for one of the two ways of comparing the named pairs. The reader's answer moved the claim from F minus
+    0.7 times neuropil to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The pairs S4 Data names are found through mouse-odor-name-link.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-fig5d-top-bottom-cells
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig5d-top-bottom-cells
-  notes: At 10%, 0.625 of the 88 strongest cells are reliable and 0.966 of the 88 weakest have reliability
-    1 (criterion's trace; 0.600 and 0.964 with the published one, 0.60 and 0.98 in S4 Data). At 25%, as
-    the legend prints, the shares are 0.396 and 0.934, so most of the top cells are no longer reliable.
+  notes: At 10%, 0.600 of the 140 strongest cells are reliable and 0.964 of the 140 weakest have reliability
+    1 (dF/F, trace dff; 0.60 and 0.98 in S4 Data). The other traces give 0.576 to 0.625 and 0.966 to 0.989.
+    At 25%, as the legend prints, the shares are 0.350 and 0.918, so most of the top cells are no longer
+    reliable. The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome
+    stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - 10% as in the Methods and S4 Data; the legend says 25%, which is shown.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-figh-top-quartile
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figh-top-quartile
   notes: The similarity of the strongest quartile of cells follows the odor correlation with a slope of
-    0.987, against 0.233, 0.044 and 0.020 for the other quartiles (criterion's trace). The published trace
-    gives 0.971, 0.093, 0.183 and 0.152, and the order holds in all windows.
+    0.971, against 0.093, 0.183 and 0.152 for the other quartiles (dF/F, trace dff). The order holds in
+    all windows and with all traces. The reader's answer moved the claim from F minus 0.7 times neuropil
+    to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-fig5e-lda-accuracy
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig5e-lda-accuracy
-  measured:
-  - 0.35
-  - 0.15
-  - 0.3
-  notes: With the code's single split LDA identifies 0.350 of test trials from reliable cells, 0.150 from
-    unreliable and 0.300 from all (criterion's trace, chance 0.10), and with 5 folds 0.588, 0.138 and
-    0.225, so the order holds and not all values are met. Over the five seeds of the folds reliable cells
-    give 0.588 to 0.675, unreliable 0.138 to 0.225 and all 0.162 to 0.225; under one seed all cells fall
-    below unreliable ones. The published trace and the code's split give 0.600, 0.200 and 0.450, which
-    meets all three. The code selects cells by their reliability over all trials, test trials included.
-    When only training trials count, reliable cells give 0.250 with the code's split and 0.262 to 0.338
-    with folds, close to the other classes, so much of their advantage comes from that selection.
+  notes: With the code's single split LDA identifies 0.600 of test trials from reliable cells, 0.200 from
+    unreliable and 0.450 from all (dF/F, trace dff, chance 0.10), which meets the three values, the last
+    at the edge of its tolerance. With 5 folds all cells reach only 0.175 to 0.250 over five seeds, and
+    the values are not met. Without smoothing no reading meets them (0.350, 0.150 and 0.250 for suite2p
+    and 0.250, 0.150 and 0.350 for trial with the code's split). The code selects cells by their reliability
+    over all trials, test trials included. When only training trials count, reliable cells give 0.200
+    with the code's split, below unreliable (0.350) and all cells (0.450), and 0.250 to 0.338 with folds,
+    so the advantage of reliable cells comes largely from that selection. The reader's answer moved the
+    claim from F minus 0.7 times neuropil to dF/F, and the outcome changes from partially reproduced to
+    reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - LDA is a port of R's MASS::lda, which the code uses.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  measured:
+  - 0.6
+  - 0.2
+  - 0.45
+  assumed: true
 - claim: mouse-fig5f-lda-auc
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig5f-lda-auc
-  measured:
-  - 0.856
-  - 0.568
-  - 0.617
-  notes: With the code's split the mean AUC over 45 odor pairs is 0.856 for reliable, 0.568 for unreliable
-    and 0.617 for all cells (criterion's trace), within 10% of 0.80, 0.59 and 0.64. With 5 folds it is
-    0.889 to 0.922, 0.513 to 0.622 and 0.554 to 0.641 over five seeds, with the reliable value above the
-    tolerance. The published trace gives 0.867, 0.628 and 0.706. With cells selected on training trials
-    only, reliable cells give 0.653 with the code's split.
+  notes: With the code's split the mean AUC over 45 odor pairs is 0.867 for reliable, 0.628 for unreliable
+    and 0.706 for all cells (dF/F, trace dff). The first two are within 10% of 0.80 and 0.59, and the
+    third is just above 0.64 +/- 0.064. Reliable cells score highest and unreliable cells above 0.5, the
+    partial case. With 5 folds the values are 0.871 to 0.916, 0.498 to 0.574 and 0.528 to 0.594 over five
+    seeds and are not met either. The other traces meet the three values with the code's split (0.601,
+    0.672 and 0.617 for all cells). With cells selected on training trials only, reliable cells give 0.708,
+    no more than all cells. The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F,
+    and the outcome changes from reproduced to partially reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
-  - The outcome is that of the code's split, which has no random draw; the Methods' 5 folds do not meet
-    the value for reliable cells.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  - The measured values are those of the code's split, which has no random draw. The Methods' 5 folds
+    do not meet all three values either.
+  measured:
+  - 0.867
+  - 0.628
+  - 0.706
+  assumed: true
 - claim: mouse-figc-knn-svm
   outcome: partially_reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figc-knn-svm
-  measured:
-  - 0.45
-  - 0.15
-  - 0.3
-  - 0.25
-  - 0.05
-  - 0.1
-  - 0.861
-  - 0.625
-  - 0.692
-  - 0.757
-  - 0.604
-  - 0.596
   notes: Reliable cells give higher accuracy and AUC than unreliable cells for both decoders, both readings
-    of the folds and all five seeds. The values are not all met. With the claim's seed the SVM gives accuracies
-    of 0.450, 0.150 and 0.300 with the code's split (reliable, unreliable, all) and the kNN 0.250, 0.050
-    and 0.100. With the published trace and the code's split the SVM meets all six values under two of
-    five seeds; the kNN meets at most one value there. The printed kNN accuracies for unreliable and all
-    cells are exchanged in Table C with respect to S9 Data; the criterion uses S9 Data's order.
+    of the folds, all five seeds and all four traces. The values are not all met. With dF/F (trace dff),
+    the claim's seed and the code's split the SVM gives accuracies of 0.550, 0.200 and 0.350 (reliable,
+    unreliable, all), within the tolerance, and AUCs of 0.942, 0.472 and 0.789, the second outside. Under
+    two of five seeds it meets all six values, as its probabilities depend on the seed (AUC for unreliable
+    cells 0.472 to 0.647). The kNN meets one value with the code's split and at most one with folds. When
+    cells are selected on training trials only, the kNN separates pairs no better with reliable cells
+    (AUC 0.707) than with unreliable ones (0.761). The printed kNN accuracies for unreliable and all cells
+    are exchanged in Table C with respect to S9 Data, and the criterion uses S9 Data's order. The reader's
+    answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome stays partially reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The SVM is scikit-learn's, with libsvm's probability estimates, in place of R's e1071; both wrap libsvm.
     Its internal folds are drawn from the seed.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
+  measured:
+  - 0.55
+  - 0.2
+  - 0.35
+  - 0.3
+  - 0.1
+  - 0.35
+  - 0.942
+  - 0.472
+  - 0.789
+  - 0.826
+  - 0.589
+  - 0.725
 - claim: mouse-figc-auc-similar-dissimilar
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figc-auc-similar-dissimilar
-  measured:
-  - 0.503
-  - 0.252
-  notes: With the criterion's trace, the code's split and trial correlations, the 5 odor pairs with an
-    AUC below 0.25 have a mean correlation of 0.503 and the 11 pairs above 0.75 one of 0.252, within 0.5
-    +/- 0.05 and 0.24 +/- 0.024. The match rests on few pairs. With 5 folds 0 to 2 pairs fall below 0.25
-    and it is not met under any seed; with the published trace no pair does. AUC and correlation are negatively
-    related (rank correlation -0.39, p 0.008 with the code's split, and -0.25 to -0.38 over five seeds
-    of the folds). In S9 Data 10 of the 14 pairs with a low AUC match the correlation between trials of
-    one odor (cell finding-self-pairs), so an odor paired with itself carries much of the printed contrast.
+  notes: With dF/F (trace dff) no odor pair has an AUC below 0.25, with the code's split or with 5 folds,
+    so the contrast of the paper's groups cannot be formed under (a), and under (b) the 14 pairs correlated
+    above 0.5 have a mean AUC of 0.679, not 0.026. AUC and correlation are negatively related with 5 folds
+    under all five seeds (rank correlation -0.42 to -0.53, p at most 0.004), the partial case, and not
+    significantly with the code's split (-0.20, p 0.195). The other readings of dF/F are partial too.
+    The undivided signal meets (a) with the code's split, on 5 and 11 pairs. In S9 Data 10 of the 14 pairs
+    with a low AUC match the correlation between trials of one odor (cell finding-self-pairs), so an odor
+    paired with itself, left out here, carries much of the printed contrast. The reader's answer moved
+    the claim from F minus 0.7 times neuropil to dF/F, and the outcome changes from reproduced to partially
+    reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
-  - The outcome is that of the code's split, which has no random draw, and of reading (a).
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
+  - The partial outcome is that of the Methods' 5 folds and holds under all five seeds. With the code's
+    single split AUC and correlation are not significantly related.
 - claim: mouse-fig6cd-unreliable-gain
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig6cd-unreliable-gain
   notes: Under the main model (a) with the pair sets of S5 Data, the contribution of unreliable cells
-    rises from -0.72 to 7.60 for dissimilar and from -1.45 to 6.09 for similar pairs with extended training,
-    and that of reliable cells falls from 3.84 to 2.17 and from 3.70 to 0.56 (criterion's trace). It holds
-    for all three pair sets. Under the code's form (b) it holds with the sets of S5 Data (1.53 to 6.84
-    and 0.95 to 5.46, and 2.51 to 2.20 and 1.74 to 0.68), and with the cut-offs the reliable part of dissimilar
-    pairs rises slightly (4.12 to 4.52). Under Eq 3 simulated (c) unreliable cells gain and the reliable
-    part rises too. With the published trace all three models and pair sets hold.
+    rises from -0.99 to 10.20 for dissimilar and from -2.24 to 8.64 for similar pairs with extended training,
+    and that of reliable cells falls from 5.03 to 1.93 and from 4.86 to 0.44 (dF/F, trace dff). Under
+    the code's form (b) the values are 2.55 to 9.36, 1.79 to 7.90, 3.18 to 2.10 and 2.03 to 0.59, close
+    to the means of S5 Data. All three models and all pair sets hold with dff. With the other traces the
+    main model holds for all pair sets, and the reliable part rises in some readings of (b) and (c). The
+    reader's answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The controls and odorants are named through mouse-odor-name-link.
   - The Methods give no learning rate or initial weight; the three readings of the criterion are shown,
     and (a) decides, as it says.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-fig6-similar-odors-harder
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig6-similar-odors-harder
-  notes: After normal training D is 2.25 for similar and 3.12 for dissimilar pairs, the reliable part
-    3.70 and 3.84, and D for similar pairs rises to 6.65 with extended training (criterion's trace, model
-    a, sets of S5 Data). The three parts hold for all models and pair sets in window b, with both traces.
-    The difference in the reliable part is small under (a) with these sets and larger under (b), 1.74
-    against 2.51. The unreliable part after normal training is 0.95 for similar and 1.53 for dissimilar
-    pairs under (b), lower for similar pairs, where the Results call it about the same.
+  notes: After normal training D is 2.62 for similar and 4.04 for dissimilar pairs, the reliable part
+    4.86 and 5.03, and D for similar pairs rises to 9.09 with extended training (dF/F, trace dff, model
+    a, sets of S5 Data). The three parts hold for all models and pair sets in window b. The difference
+    in the reliable part is small under (a) with these sets and larger under (b), 2.03 against 3.18. Without
+    smoothing it reverses under (a) for some pair sets (3.68 against 3.30 with suite2p and the sets of
+    S5 Data, 5.12 against 4.32 with trial and the cut-offs), which would be the partial case. The unreliable
+    part after normal training is 1.79 for similar and 2.55 for dissimilar pairs under (b), lower for
+    similar pairs, where the Results call it about the same. The reader's answer moved the claim from
+    F minus 0.7 times neuropil to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The controls and odorants are named through mouse-odor-name-link.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome rests on it, as the table at the end of the notebook shows for two other readings of dF/F.
+  assumed: true
 - claim: mouse-fig6f-low-reliability-gain
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig6f-low-reliability-gain
-  notes: Under the main model (a) the gain from extended training is 4.69 for cells of reliability 1,
-    then 2.61, 2.26 and 1.58, and 0 for reliable cells by construction (rank correlation -0.939). Under
-    the code's form (b) it falls at every level, from 3.46 to -0.02 (criterion's trace, sets of S5 Data).
-    Under Eq 3 simulated (c) the gain is largest at reliability 3 (1.40, against 1.35 at 1). With the
-    published trace, (b) and pairs above 0.45 the gains are 4.75, 3.81, 2.69, 1.76, 0.97, 0.60, 0.21 and
-    -0.02, those of S5 Data to 0.03; (c) is largest at 2 there.
+  notes: Under the main model (a) the gain from extended training is 6.45 for cells of reliability 1,
+    then 5.46, 4.36 and 3.61, and 0 for reliable cells by construction (rank correlation -0.939, dF/F,
+    trace dff, sets of S5 Data). Under the code's form (b) and pairs above 0.45 the gains are 4.75, 3.81,
+    2.69, 1.76, 0.97, 0.60, 0.21 and -0.02, those of S5 Data to 0.03. Under Eq 3 simulated (c) the gain
+    is largest at reliability 2 (2.99, against 2.33 at 1). The main model and (b) hold with all traces.
+    The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome stays
+    reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The controls and odorants are named through mouse-odor-name-link.
   - Under Eq 3 simulated with the learning rate the criterion sets, the gain is not largest at reliability
     1; the main model decides.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-figi-cell-numbers
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figi-cell-numbers
   notes: Both counts rise at every step from p = 0.0005 to 0.1. The ratio of unreliable to reliable cells
-    is 9.53, 8.20, 7.81, 7.67, 8.21 and 7.54, within 25% of its value at 0.01 up to 0.05 and lowest at
-    0.1 (criterion's trace). The three parts hold in all windows and with both traces.
+    is 10.13, 9.84, 10.00, 9.74, 8.15 and 7.03, within 17% of its value at 0.01 up to 0.05 and lowest
+    at 0.1 (dF/F, trace dff). The three parts hold in window b with all traces, and in all windows with
+    dff. The reader's answer moved the claim from F minus 0.7 times neuropil to dF/F, and the outcome
+    stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-figi-discrimination-robust
   outcome: reproduced
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-figi-discrimination-robust
-  notes: For all three models, pair sets and both traces in window b, D of similar pairs is higher after
-    extended training at all six levels (1.87 to 4.88 times with the criterion's trace), and after normal
-    training D is lower for similar than for dissimilar pairs up to p = 0.01 (ratios 0.28 to 0.72).
+  notes: For all three models and pair sets in window b, D of similar pairs is higher after extended training
+    at all six levels (1.28 to 4.38 times with dF/F, trace dff), and after normal training D is lower
+    for similar than for dissimilar pairs up to p = 0.01 (ratios 0.40 to 0.73). The other traces show
+    the same wherever there are pairs. With suite2p and trial no pair has averaged vectors correlated
+    above 0.5 at p = 0.05 and 0.1. The reader's answer moved the claim from F minus 0.7 times neuropil
+    to dF/F, and the outcome stays reproduced.
   deviations:
   - 284 cells, where the paper has 285. The cited version leaves out ROI 363, which the newest version
     flags as a cell.
   - The controls and odorants are named through mouse-odor-name-link.
+  - The smoothing and the baseline of dF/F are an assumption, as neither the paper nor its code states
+    them. The signal is smoothed over the session with a Gaussian of SD 1 frame, and F0 is its running
+    minimum, then maximum, over 271 frames (60 s). The choice rests on the paper's single-trial sizes
+    in S12 Data, sheet figs6b, which it gives to a median relative difference of 1.1e-05. The running
+    baseline is also the default of Suite2p, which the Methods cite, and the SD of 1 frame is not. The
+    outcome is the same with two other readings of dF/F.
 - claim: mouse-fig8-motion-negligible
   outcome: partially_reproduced
   notebook: reproduce_mouse.ipynb
@@ -931,11 +1205,13 @@ findings:
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-fig8-motion-negligible
 - kind: methods_unavailable
-  statement: The paper's mouse numbers do not come from the trace the Methods describe, fluorescence minus
-    0.7 times neuropil. They are met when that signal is smoothed over the session with a Gaussian of
-    SD 1 frame, a baseline F0 is taken as a running minimum followed by a running maximum over 271 frames
-    (60 s), and percent dF/F0 is used; the sizes then agree with S12 Data to a median relative difference
-    of 1.1e-05. Question for the authors. Were these the steps, with these parameters, and in this order?
+  statement: The paper gives mouse response sizes in dF/F and states neither the baseline nor any smoothing,
+    and its code reads prepared traces. Its numbers are met when fluorescence minus 0.7 times neuropil
+    is smoothed over the session with a Gaussian of SD 1 frame, F0 is a running minimum followed by a
+    running maximum over 271 frames (60 s), and percent dF/F0 is used. The sizes then agree with S12 Data
+    to a median relative difference of 1.1e-05. Without the smoothing most printed mouse values are not
+    met, whichever baseline is used. Question for the authors. Were these the steps, with these parameters,
+    and in this order?
   notebook: reproduce_mouse.ipynb
   output: claim:mouse-odor-name-link
 - kind: methods_unavailable
