@@ -11,18 +11,21 @@ labels of sessions and animals are not in it.
 | THC does not change the excitatory index of the feedforward filters | Reproduced |
 | Shapes of the three feedforward gPDMs | Reproduced, on an assumption |
 | Third feedback gPDM blocks theta, first promotes it | Reproduced, on an assumption |
-| Average filter spectra have theta peaks | Partially reproduced, on an assumption |
-| THC lowers the theta power of the feedback filters by 20.8% | Partially reproduced, on an assumption (13.1%) |
-| THC raises the excitatory index of the feedback filters by 3.5% | Partially reproduced (0.41 points) |
+| Average filter spectra have theta peaks | Partially reproduced, on an assumption (feedback only, 4 to 9 Hz) |
+| THC lowers the theta power of the feedback filters by 20.8% | Partially reproduced, on an assumption (13.1%; the size depends on how the spectrum is computed) |
+| THC raises the excitatory index of the feedback filters by 3.5% | Partially reproduced (0.41 points, P = 0.043) |
 | Three gPDMs are sufficient | Blocked: methods underspecified |
 | Example system of Figure 2 | Blocked: metadata insufficient |
-| The other 22 claims | Blocked: data missing |
+| First and third feedforward gPDMs not related to behaviour | Blocked: data missing (their strengths do not differ between conditions) |
+| The other 21 claims | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
 paper's method.
 
 Checks made on the files: the MD5 of each file; the filter counts, which equal the paper's (2139 feedforward, 707 feedback); no empty, repeated
-or non-finite filters; and the Laguerre functions, which agree with the stated alpha of 0.6 and show that six were used.
+or non-finite filters; and the Laguerre functions, which agree with the stated alpha of 0.6 and show that six were used. The order of the columns was
+checked too. Neighbouring feedforward filters are more alike than chance, so the filters are not independent and the P values, which follow the
+paper's test, are probably too small.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/sandler-2017-01.yaml`](../../attempts/sandler-2017-01.yaml).

@@ -11,12 +11,14 @@ Where each parameter comes from ("claims file" is claims/sandler-2017.yaml; SM i
 - N_FFT, 1024 (zero-padded): ASSUMPTION. The paper does not say how a filter's spectrum was computed. The 75 bin
   filter alone gives a grid of 3.33 Hz, which cannot show the frequencies the paper reads from its filter spectra
   (a resonance of 3.5 Hz and peaks at 8 to 9 Hz, Results, Systems analysis, paragraph 3; a trough at 8 Hz,
-  Results, PDM analysis, paragraph 3), so its spectra had a finer grid. The notebook runs other lengths, tapers
-  and estimators.
+  Results, PDM analysis, paragraph 3), so its spectra had a finer grid. The notebook runs every length
+  from 75 to 256, longer ones, and other tapers and estimators.
 - Excitatory index: positive filter area over total filter area, Results, Systems analysis, paragraph 5.
 - Mann-Whitney U test, Hodges-Lehmann shift, and the scale estimate as the antilog of the shift of the logs:
   SM, Statistical Analysis. The interval of the shift uses the usual normal approximation to the order statistics of the
   pairwise differences (a standard choice).
+- dependent_p: a check that is not in the paper, whose test takes the filters as independent. It assumes that related
+  filters are stored near each other (notebook, data check). It decides no outcome.
 - gPDMs: singular vectors of the matrix of all filters, Methods, Principal dynamic modes.
 """
 
@@ -29,7 +31,7 @@ from scipy import io, signal, stats
 
 DATASET_ID = "n410t"
 VERSION = "21633"
-FOLDER = Path("/tmp/dryad") / DATASET_ID / VERSION
+FOLDER = Path("/tmp") / "dryad" / DATASET_ID / VERSION  # where the workflow stages the files (docs/archives/dryad.md)
 MD5 = {"THC_Data.mat": "72e35463ee02a9da0eeda7c097fc78ed",
        "README_for_THC_Data.txt": "7d5e2ba3c45a4f515a245bde489c9a84"}
 
@@ -114,6 +116,18 @@ def compare(control, thc, ratio=True):
         out["ratio_%"], out["ratio_lo"], out["ratio_hi"] = (
             100 * (np.exp(v) - 1) for v in shift(np.log(control), np.log(thc)))
     return out
+
+
+def dependent_p(control, thc, reach):
+    """Two-sided normal P for the difference of mean ranks when filters up to `reach` columns apart, within a condition,
+    may be correlated (Bartlett weights, Newey and West). Reach 0 takes them as independent."""
+    ranks = stats.rankdata(np.r_[control, thc])
+    parts = ranks[:len(control)], ranks[len(control):]
+    var = 0
+    for r in parts:
+        d = r - r.mean()
+        var += (d @ d + 2 * sum((1 - lag / (reach + 1)) * (d[lag:] @ d[:-lag]) for lag in range(1, reach + 1))) / len(d) ** 2
+    return 2 * stats.norm.sf(abs(parts[1].mean() - parts[0].mean()) / np.sqrt(var))
 
 
 def modes(x, unit=False):
