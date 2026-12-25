@@ -1,0 +1,132 @@
+"""Loading of DANDI:000167 (two-photon imaging of mouse piriform cortex) and its odor responses.
+
+The files are streamed; F and neuropil are kept for the cells only. Reusable by other notebooks:
+load_all() returns one dict per mouse, responses() the calls and sizes used by stoch.Responses.
+
+Where the parameters come from:
+- cells: Suite2p's `iscell` flag, as in the file (the paper's 285 cells of mouse 164 are 284 here).
+- neuropil coefficient 0.7 (Methods, Imaging data processing).
+- onset frame 45 (from 1), the frame that holds 10 s at 4.53 frames per second; background frames 1 to 44;
+  window (b) of the claims file, 12 frames from the onset frame (the code, simGetTrialDataStats), (a) 10
+  frames (Methods, Fig 1), (c) 4.53 s, 21 frames (10 frames at the 0.453 s per frame the Methods state).
+- trace "criterion": F - 0.7 x neuropil, as the criterion of mouse-fig1f-per-trial fixes it.
+- trace "published": percent dF/F0 of the same signal. It is not described in the paper. It was recovered
+  from the single-trial sizes in S12 Data (link claim mouse-odor-name-link): the signal of a cell over the
+  session is smoothed with a Gaussian of SD 1 frame, and F0 is its running minimum followed by a running
+  maximum over 271 frames (60 s), the "maximin" baseline of Suite2p.
+"""
+from __future__ import annotations
+
+import functools
+import io
+from concurrent.futures import ThreadPoolExecutor
+
+import h5py
+import numpy as np
+import remfile
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d, minimum_filter1d
+
+import stoch
+from web import get
+
+DANDISET_ID = "000167"
+DANDISET_VERSION = "0.220928.1306"          # the version the paper cites
+NEWEST_VERSION = "0.230720.2001"            # used only to see which problems it still has
+API = "https://api.dandiarchive.org/api"
+FRAMES, TRIALS, RATE = 136, 80, 4.53
+ONSET = 45                                  # floor(10 s x 4.53) = 45, counted from 1
+WINDOWS = {"b": 12, "a": 10, "c": 21}
+MICE = ["164", "163", "7", "8", "9"]
+SUPPLEMENT = "https://journals.plos.org/plosbiology/article/file?type=supplementary&id=10.1371/journal.pbio.3002206.s{:03d}"
+
+
+def assets(version=DANDISET_VERSION) -> dict:
+    """NWB assets of a version, by subject."""
+    r = get(f"{API}/dandisets/{DANDISET_ID}/versions/{version}/assets/", params={"page_size": 100})
+    return {a["path"].split("/")[0].removeprefix("sub-"): a for a in r.json()["results"] if a["path"].endswith(".nwb")}
+
+
+def open_file(asset) -> h5py.File:
+    return h5py.File(remfile.File(f"{API}/assets/{asset['asset_id']}/download/"), "r")
+
+
+def text(v):
+    v = v[()] if isinstance(v, h5py.Dataset) else v
+    return v.decode() if isinstance(v, bytes) else v
+
+
+def load(asset) -> dict:
+    """One session: F and neuropil of the cells (cells x frames), planes, odor per trial, and the metadata."""
+    with open_file(asset) as f:
+        ophys, trials = f["processing/ophys"], f["intervals/trials"]
+        seg = ophys["ImageSegmentation/PlaneSegmentation"]
+        flag = seg["iscell"][:, 0] > 0
+        index = seg["voxel_mask_index"][:].astype(np.int64)
+        planes = sorted(ophys["Fluorescence"])
+        n_rois = [ophys[f"Fluorescence/{p}/data"].shape[0] for p in planes]
+        plane = np.repeat(np.arange(len(planes)), n_rois)
+        out = dict(
+            subject=text(f["general/subject/subject_id"]), path=asset["path"], planes=planes, n_rois=n_rois,
+            shapes=[ophys[f"Fluorescence/{p}/data"].shape for p in planes],
+            iscell=flag, plane=plane[flag], pixels=np.diff(np.r_[0, index])[flag],
+            F=np.concatenate([ophys[f"Fluorescence/{p}/data"][:] for p in planes])[flag].astype(float),
+            N=np.concatenate([ophys[f"Neuropil/{p}/data"][:] for p in planes])[flag].astype(float),
+            t=np.stack([ophys[f"Fluorescence/{p}/timestamps"][:] for p in planes]),
+            start=trials["start_time"][:], stop=trials["stop_time"][:], trial_columns=[text(c) for c in trials.attrs["colnames"]],
+            meta={k: text(f[k]) for k in ("general/optophysiology/ImagingPlane/location",
+                                          "general/optophysiology/ImagingPlane/indicator",
+                                          "general/optophysiology/ImagingPlane/excitation_lambda",
+                                          "general/optophysiology/ImagingPlane/imaging_rate",
+                                          "general/subject/age", "general/subject/date_of_birth", "session_start_time")},
+            unit=text(ophys[f"Fluorescence/{planes[0]}/data"].attrs["unit"]))
+        odor, ts = f["stimulus/presentation/odor/data"][:], f["stimulus/presentation/odor/timestamps"][:]
+        out["odor_attrs"] = {k: text(v) for k, v in f["stimulus/presentation/odor"].attrs.items() if k in ("description", "comments")}
+        where = np.searchsorted(ts, out["start"] + 1e-6)
+        ends = np.searchsorted(ts, out["stop"])
+        out["odor"] = np.array([int(odor[a]) for a in where])
+        out["odor_constant"] = all(len(np.unique(odor[a:b])) == 1 for a, b in zip(where, ends))
+    return out
+
+
+def load_all(version=DANDISET_VERSION) -> dict:
+    a = assets(version)
+    with ThreadPoolExecutor(len(MICE)) as pool:
+        return dict(zip(MICE, pool.map(lambda m: load(a[m]), MICE)))
+
+
+def trace(s, kind="criterion") -> np.ndarray:
+    """Cells x trials x frames."""
+    x = s["F"] - 0.7 * s["N"]
+    if kind == "published":
+        x = gaussian_filter1d(x, 1.0, axis=1)
+        base = maximum_filter1d(minimum_filter1d(x, 271, axis=1), 271, axis=1)
+        x = 100 * (x - base) / base
+    return x.reshape(len(x), TRIALS, FRAMES)
+
+
+def sizes(x, window="b", z=stoch.Z01, size="threshold"):
+    """Calls and sizes of every cell and trial. size: "threshold" is the window mean minus the threshold (the
+    code), "mean" the window mean, "background" the window mean minus the background mean, "dff" the latter
+    over the background mean."""
+    back = x[:, :, :ONSET - 1]
+    mean, sd = back.mean(2), back.std(2, ddof=1)
+    resp, level = x[:, :, ONSET - 1:ONSET - 1 + WINDOWS[window]].mean(2), mean + z * sd
+    value = {"threshold": resp - level, "mean": resp, "background": resp - mean,
+             "dff": (resp - mean) / np.where(mean == 0, np.nan, mean)}[size]
+    return resp > level, value
+
+
+def responses(s, x, window="b", z=stoch.Z01, size="threshold") -> stoch.Responses:
+    sig, value = sizes(x, window, z, size)
+    return stoch.Responses(sig, value, s["odor"] - 1, [f"odor {k}" for k in range(1, 11)])
+
+
+@functools.lru_cache(maxsize=None)
+def _supplement(number: int) -> bytes:
+    return get(SUPPLEMENT.format(number + 1)).content
+
+
+def supplement_rows(number: int, sheet: str) -> list:
+    """Rows of a sheet of the paper's S<n> Data (file s<n + 1> of the article), read in memory."""
+    import openpyxl
+    return list(openpyxl.load_workbook(io.BytesIO(_supplement(number)), read_only=True)[sheet].iter_rows(values_only=True))
