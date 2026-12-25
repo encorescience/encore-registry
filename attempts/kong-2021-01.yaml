@@ -1,0 +1,930 @@
+schema_version: 3
+id: kong-2021-01
+datasets:
+- archive: dryad
+  id: 2z34tmpn0
+  version: '142139'
+  doi: 10.5061/dryad.2z34tmpn0
+  relation: primary
+paper: doi:10.7554/elife.72040
+date: 2026-12-25
+entry: kong-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51844827568
+inputs:
+- what: The paper's program for selecting synchronous pairs (program.py), read to settle which Z-score,
+    peak position and firing rates the selection uses. No data or values were taken from it.
+  source: https://github.com/KimLab-UW/Crosscorrelation at commit f016d43afc82c855ecf0603ca52a881b9895689e
+outcomes:
+- claim: fig1b-success-rate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Success rates, attempts and event times are not in the deposit. The two code repositories the
+    paper names hold programs only, and its data statement names no other archive.
+- claim: fig1b-foraging-latency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No foraging times, gate times or tracking are in the deposit.
+- claim: fig1-pair-counts
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig1-pair-counts
+  measured:
+  - 1987
+  - 644
+  - 207
+  notes: With pyramidal BA cells, 1987 pairs, 644 eligible in the pre-surge epoch, and 75 + 132 = 207
+    synchronous pairs (200 distinct). With interneurons, 2101 pairs, exactly 714 eligible in the pre-surge
+    epoch, and 88 + 142 = 230. Both sets are within tolerance. In the post-surge epoch 944 pairs are eligible
+    (1031 with interneurons), so the paper's 714 is the pre-surge count alone. With Z from all 100 bins
+    the sum is 252, outside tolerance.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Pairs with one of the eight BA interneurons are left out, from "only pyramidal neurons were included
+    in the further analyses" (Methods, Classification of BA units). Counts with them are shown.
+  - The 714 is read as the pairs eligible in the pre-surge epoch (O4a).
+  - The 100 trial shuffles cannot be repeated without spike times. The deposited CCs are already corrected.
+  assumed: true
+- claim: fig1e-presurge-synchrony
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig1e-presurge-synchrony
+  measured:
+  - 75
+  - 11.6
+  notes: 75 of 644 eligible pairs (11.6%). Of these, 7 (9.3%, bound 9.6%) are also synchronous after the
+    surge and 5 (6.7%, bound 40%) before the pellet. The deposit lists 80 pairs. The first bound is close,
+    as 8 pairs in place of 7 would exceed it. With Z from all bins, 107 pairs (16.6%), outside tolerance.
+    Part of the contrast follows from selecting the pairs on the pre-surge epoch.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Pairs with one of the eight BA interneurons are left out, from "only pyramidal neurons were included
+    in the further analyses" (Methods, Classification of BA units). Counts with them are shown.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  - The 100 trial shuffles cannot be repeated without spike times. The deposited CCs are already corrected.
+  assumed: true
+- claim: fig1g-postsurge-synchrony
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig1g-postsurge-synchrony
+  measured:
+  - 132
+  - 14.0
+  notes: 132 pairs, within tolerance. They are 14.0% of the 944 pairs eligible in the post-surge epoch,
+    outside 16.2 to 19.8%. The printed 18% is 130 of 714, and 714 is the number of pairs eligible before
+    the surge. Both bounds hold, since 7 (5.3%) are also synchronous before the surge and 9 (6.8%) after
+    the pellet. No combination of readings puts both the count and the share within tolerance. With Z
+    from all bins the count (145) and the pre-surge bound (11.0%) both fail.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Pairs with one of the eight BA interneurons are left out, from "only pyramidal neurons were included
+    in the further analyses" (Methods, Classification of BA units). Counts with them are shown.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  - The 100 trial shuffles cannot be repeated without spike times. The deposited CCs are already corrected.
+  assumed: true
+- claim: figs1c-few-pairs-in-both-epochs
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs1c-few-pairs-in-both-epochs
+  measured: 3.4
+  notes: 7 pairs in both epochs, 3.4% of the sum of 207 and 3.5% of the 200 distinct pairs. The deposited
+    lists also have 7. With Z from all bins, 16 pairs (6.3%), which would be a partial reproduction.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Pairs with one of the eight BA interneurons are left out, from "only pyramidal neurons were included
+    in the further analyses" (Methods, Classification of BA units). Counts with them are shown.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  - The 100 trial shuffles cannot be repeated without spike times. The deposited CCs are already corrected.
+  assumed: true
+- claim: figs1def-pellet-pairs
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs1def-pellet-pairs
+  measured:
+  - 98
+  - 82
+  - 176
+  - 31
+  notes: 98 pre-pellet, 82 post-pellet, 176 in either, and 31 also synchronous in a surge epoch, all within
+    tolerance under O4a. The deposited lists give 99, 80, 175 and 32, the last just outside 26.1 to 31.9.
+    With Z from all bins, 127, 109, 229 and 40.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Pairs with one of the eight BA interneurons are left out, from "only pyramidal neurons were included
+    in the further analyses" (Methods, Classification of BA units). Counts with them are shown.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  - The 100 trial shuffles cannot be repeated without spike times. The deposited CCs are already corrected.
+  assumed: true
+- claim: fig1eg-directionality
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig1eg-directionality
+  measured:
+  - 37
+  - 38
+  - 58
+  - 74
+  notes: 37 dHPC-led and 38 BA-led pairs before the surge, 58 and 74 after it, all within tolerance. The
+    CCs have no bin centred on zero lag, so the two readings of a zero-lag peak are the same. With Z from
+    all bins, 55, 52, 67 and 78, where both pre-surge counts and one more fall outside tolerance.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Pairs with one of the eight BA interneurons are left out, from "only pyramidal neurons were included
+    in the further analyses" (Methods, Classification of BA units). Counts with them are shown.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  - The 100 trial shuffles cannot be repeated without spike times. The deposited CCs are already corrected.
+  assumed: true
+- claim: figs1gh-synchrony-epoch-specific
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs1gh-synchrony-epoch-specific
+  notes: In all four groups the selected epoch is higher than each of the other two at p < 0.001 with
+    either value per pair, either test and either Z. The peak Z averages 6.74 to 7.38 in the selected
+    epoch and 0.82 to 1.57 in the others. The pairs were selected for a high peak in that epoch, which
+    favours this result.
+  deviations:
+  - Z-scores use the export's Background Mean and Stdev. All 100 bins is a variant with the same result.
+  - A CC without variance has no coincident spikes and is set to 0 (up to 27 of 74 pairs in an epoch).
+  - Pairs with one of the eight BA interneurons are left out, from "only pyramidal neurons were included
+    in the further analyses" (Methods, Classification of BA units). Counts with them are shown.
+  - Which test the paper used is not stated. Repeated measures ANOVA with Bonferroni and Friedman with
+    Dunn (T1) agree.
+- claim: figs1i-direction-proportions
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs1i-direction-proportions
+  notes: dHPC-led pairs are 49.3% before and 43.9% after the surge, chi-square p = 0.454 (0.546 with Yates'
+    correction). Every selection gives p >= 0.41.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Pairs with one of the eight BA interneurons are left out, from "only pyramidal neurons were included
+    in the further analyses" (Methods, Classification of BA units). Counts with them are shown.
+- claim: fig2b-ba-cell-types
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2b-ba-cell-types
+  measured:
+  - 250
+  - 44
+  - 52
+  - 51
+  - 103
+  notes: The deposit's labels give the paper's counts exactly (250 pyramidal cells; 47, 37, 25, 141; 45
+    Robot cells excited and 2 inhibited). Applying M4 to the deposited rates, with pellet responses in
+    either pellet session (O5b), gives 44 Robot cells, within tolerance and 43 of them excited, but 52
+    Pellet, 51 Robot + Pellet and 103 non-responsive, outside it. 164 of 250 cells get the class of their
+    label. With pellet responses in the pre-robot session only (O5a) the Robot count is 57, outside tolerance.
+    The values in the deposit's class sheets, many of them rates in Hz, give 45, 39, 30 and 136, closer
+    to the labels. The labels could not be derived from the rates by the published rule.
+  deviations:
+  - The deposited rates start at -4.5 s, so the baseline is six bins from -4.5 to -1.5 s in place of -5
+    to -1.5 s.
+  - Attempts within 10 s of the last activation cannot be left out, as the rates are averages over trials.
+  - A baseline without variance (42 to 69 pyramidal cells per session) gives no Z-score, and the cell
+    is taken as not responsive there. Other treatments are shown and leave the outcome unchanged.
+  - The pyramidal cells are the deposit's (O7). Spike widths are not deposited.
+- claim: figs2-1c-robot-cells-sustained
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposited BA rates end 6 s after the robot activation (last bin starts at 5.5 s). The criterion
+    needs 9 to 10 s, and there are no spike times to extend them.
+- claim: fig2d-place-cell-types
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2d-place-cell-types
+  measured:
+  - 319
+  - 213
+  - 25
+  - 81
+  notes: 319 cells, 213, 25 and 81 by pre-robot peak position, exactly the paper's counts. The cells are
+    the deposit's own selection. All have a peak rate above 2 Hz and spatial information above 1 in some
+    session. Moving the cut-offs by one pixel gives 205, 31, 83 or 218, 21, 80.
+  deviations:
+  - Assumption. The cut-offs in map pixels (nest up to 10, proximal 11 to 20) are read from the deposit's
+    fill colours, since no pixel size is stated to convert the paper's 25 cm.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+  assumed: true
+- claim: fig2d-distal-correlation-lower
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2d-distal-correlation-lower
+  notes: Mean Z' 0.505 nest, 0.682 proximal, 0.330 distal. Dunn after Kruskal-Wallis, distal against nest
+    p = 0.0062 and against proximal p = 0.0003, the paper's two values. Bonferroni after ANOVA gives 0.0009
+    and 0.0001. The nest and distal medians are in the same order in the two rats with most distal cells
+    (HAB20, HAB1), and not in HAB21 (0.436 nest, 0.450 distal, 6 distal cells).
+  deviations:
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: fig2d-distal-peak-distance-higher
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2d-distal-peak-distance-higher
+  notes: Median distance along x 3 pixels nest, 6 proximal, 13 distal. Dunn, distal against nest p < 0.0001
+    and against proximal p = 0.0092. The deposit's two-dimensional distance gives p < 0.0001 and 0.0047,
+    the paper's values.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: fig2d-nest-proximal-similar
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2d-nest-proximal-similar
+  notes: Nest against proximal, p = 0.057 (Dunn) and 0.066 (Bonferroni). Proximal cells have the higher
+    mean Z' (0.682 against 0.505). With 25 proximal cells and p close to 0.05 this is weak evidence of
+    no difference.
+  deviations:
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: fig2e-stability-falls-with-distance
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2e-stability-falls-with-distance
+  measured:
+  - -0.2203
+  - 0.2808
+  notes: Z' against position r = -0.2203 (p = 7e-05), and distance along x r = 0.2808 (p = 3e-07), both
+    within tolerance. The deposit's two-dimensional distance gives r = 0.2594, the paper's value.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: figs2-2b-robot-post-gradient
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-2b-robot-post-gradient
+  measured:
+  - -0.1771
+  - 0.1274
+  notes: Z' r = -0.1771 (p = 0.0015), within tolerance. Distance along x r = 0.1274 (p = 0.023), the reported
+    sign and significance, outside 0.099 to 0.121. The deposit's two-dimensional distance gives r = 0.1109
+    (p = 0.048), within tolerance, so the difference comes from the definition of the distance.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: figs2-2c-pre-post-gradient
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-2c-pre-post-gradient
+  measured: 0.2764
+  notes: Z' r = 0.0582 (p = 0.30), no relation, as reported. Distance along x r = 0.2764 (p = 5e-07),
+    positive but above the tolerance (0.202 to 0.246). The deposit's two-dimensional distance gives r
+    = 0.2240, the paper's value, so the difference comes from the definition of the distance.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: figs2-2d-theta-distal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No field potentials, spike trains or theta values are in the deposit.
+- claim: fig2f-gradient-only-with-robot-cells
+  outcome: not_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2f-gradient-only-with-robot-cells
+  measured: -0.2532
+  notes: Question for the paper's authors, given in the findings. 49 Robot-paired cells, r = -0.2532,
+    within tolerance, p = 0.079. 85 nonRobot-paired cells, r = -0.057, p = 0.60. The Robot relation has
+    the reported size and does not reach p < 0.05, so the criterion's first condition fails. The slopes
+    of the two groups do not differ (p = 0.25). With the deposited lists of pairs, r = -0.274, p = 0.059
+    (n 48). With BA classes computed from the rates, r = -0.300, p = 0.034 (n 50), which would be a partial
+    reproduction. The place cells in the Robot blocks of BA-dHPC_firing_rates.xlsx give r = -0.302, p
+    = 0.027 (n 54). Those blocks include cells the paper's definition leaves out. The paper has n = 62
+    and 112. The selection here gives 60 and 108 when each pair counts, with r = -0.167.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. A place cell counts once per group over the epochs tested, from "the cell was counted
+    only once" (Results, BA and dHPC cell heterogeneity), and in both groups when paired with both (O6a).
+    The other readings are shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+  assumed: true
+- claim: fig2gh-distal-robot-paired-remap
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2gh-distal-robot-paired-remap
+  notes: Question for the paper's authors, given in the findings. Pre-surge pairs, 5 Robot-paired distal
+    cells against 12, mean Z' 0.150 against 0.470, t-test p = 0.036 (Mann-Whitney 0.037). Post-surge pairs,
+    12 against 17, 0.251 against 0.411, p = 0.073 (0.126). The direction is as reported in both epochs
+    and in every selection. No selection of pairs gives p < 0.05 in both epochs. By two-way ANOVA with
+    Bonferroni (T3c), p = 0.19 and 0.38, which would not reproduce the claim. All five Robot-paired cells
+    of the pre-surge epoch come from one rat (HAB20).
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. The unpaired t-test is taken, the only two-group test the Methods list and the one the
+    KS test picks. The Mann-Whitney test and two-way ANOVA are shown.
+  - A place cell counts once per group over the epochs tested, from "the cell was counted only once" (Results,
+    BA and dHPC cell heterogeneity), and in both groups when paired with both (O6a). The other readings
+    are shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+  assumed: true
+- claim: fig2gh-nest-proximal-unaffected
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2gh-nest-proximal-unaffected
+  notes: Question for the paper's authors, given in the findings. Pre-surge 16 against 21 cells, mean
+    Z' 0.441 and 0.485, p = 0.73. Post-surge 22 against 43, 0.402 and 0.499, p = 0.30. With the rate rule
+    O4b the post-surge comparison gives p = 0.011 (0.258 against 0.542), which would not reproduce the
+    claim. No other selection finds a difference.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. Rate rule O4a is taken, as the Results ("the average firing rate during each epoch") and
+    the paper's program have it. O4b and O4c are shown.
+  - A place cell counts once per group over the epochs tested, from "the cell was counted only once" (Results,
+    BA and dHPC cell heterogeneity), and in both groups when paired with both (O6a). The other readings
+    are shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+  assumed: true
+- claim: figs2-3c-residual-remapping
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-3c-residual-remapping
+  notes: Question for the paper's authors, given in the findings. Pre- against post-robot Z', distal cells
+    of post-surge pairs, 12 Robot-paired against 17, 0.509 against 0.844, t-test p = 0.0100 (Mann-Whitney
+    0.0139, two-way ANOVA with Bonferroni 0.025). Pre-surge pairs, 0.589 against 0.731, p = 0.42. The
+    deposited lists agree (p = 0.019 and 0.55). The post-surge effect is not significant with Z from all
+    bins (p = 0.058), with rate rule O4b (0.072) or O4c (0.20), or with BA classes from the rates (0.93).
+    The other reading of the legend, distal against nest + proximal cells, gives p = 0.55 and 0.79.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and
+    O4c are shown.
+  - A place cell counts once per group over the epochs tested, from "the cell was counted only once" (Results,
+    BA and dHPC cell heterogeneity), and in both groups when paired with both (O6a). The other readings
+    are shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+  assumed: true
+- claim: figs2-3d-both-directions-remap
+  outcome: not_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-3d-both-directions-remap
+  notes: Question for the paper's authors, given in the findings. Robot-paired against nonRobot-paired
+    distal cells, leading 0.219 against 0.384 (10 and 17 cells, p = 0.066), led 0.224 against 0.455 (7
+    and 14 cells, p = 0.053). Both differences have the reported direction and neither reaches p < 0.05.
+    Counting a cell once per epoch, the led group gives p = 0.037. With Z from all bins it gives p = 0.022,
+    and with rate rule O4b p = 0.037. Each would be a partial reproduction. No reading makes both directions
+    significant.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. A place cell counts once per group over the epochs tested, from "the cell was counted
+    only once" (Results, BA and dHPC cell heterogeneity), and in both groups when paired with both (O6a).
+    The other readings are shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+  assumed: true
+- claim: figs2-3e-more-pairs-after-surge
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-3e-more-pairs-after-surge
+  notes: Question for the paper's authors, given in the findings. Goodness of fit, all dHPC-led pairs
+    37 to 58 (chi-square 4.64, p = 0.031) and all BA-led pairs 38 to 74 (11.57, p < 0.001), so the all-pair
+    results hold. Distal-led Robot pairs 5 to 6 (p = 0.76), as reported. Robot-led distal pairs 1 to 6
+    (3.57, p = 0.059), not significant. The 2 x 2 reading finds none of the four significant (p >= 0.10),
+    since the eligible pairs also rise from 644 to 944. With Z from all bins, or with the deposited lists,
+    the dHPC-led increase is not significant (p = 0.28 and 0.069).
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Goodness of fit to equal numbers is the criterion's best supported reading. The 2 x 2 table is shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+  - Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and O4c are shown.
+  assumed: true
+- claim: figs2-4ab-peak-times-differ
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-4ab-peak-times-differ
+  notes: 3 of 18 synchronous Robot-distal pairs (16.7%) peak in the same 500 ms bin in the 3.5 s after
+    the activation, below the bound of 50% and close to the 14.3% expected for unrelated peaks. Over all
+    selections the share is 12.5 to 26.3%, and over all synchronous pairs 13.8%. The mean rate of the
+    Robot cells rises from about 1.4 Hz to 5.4 Hz after the activation, so "no time-locked response" does
+    not describe their mean over 500 ms bins. That part does not enter the outcome.
+  deviations:
+  - Peaks are from the deposit's 500 ms rate histograms, BA cells from the robot session of "Three sessions-Firing
+    rates" and dHPC cells from BA-dHPC_firing_rates.xlsx, whose bins carry no times. The alignment used
+    is the one at which the histograms agree with the rates of the CC export.
+  - The first of two equal maxima is taken (a standard choice).
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+- claim: fig2i-place-cell-rates-similar
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2i-place-cell-rates-similar
+  notes: Pre-surge, 5 distal cells at 1.89 Hz against 16 others at 1.33 Hz, p = 0.51. Post-surge, 12 at
+    0.64 Hz against 22 at 1.26 Hz, p = 0.24. All tests and selections give p >= 0.13. The groups are small.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. The Methods name a Kolmogorov-Smirnov test to choose between parametric and nonparametric
+    tests and not whether it is corrected for the estimated mean and SD. The uncorrected test is taken,
+    as named. Lilliefors' correction is shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+- claim: fig2j-robot-cell-rates-similar
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2j-robot-cell-rates-similar
+  notes: Pre-surge, 5 Robot cells paired with distal cells at 1.44 Hz against 11 at 2.03 Hz, p = 0.58.
+    Post-surge, 8 at 3.61 Hz against 16 at 3.82 Hz, p = 0.91. A Robot cell with both kinds of partner
+    counts in each group (O6a). Leaving those out (O6b) gives p = 0.97 post-surge, and leaves one distal-paired
+    cell pre-surge, too few to test.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. The Methods name a Kolmogorov-Smirnov test to choose between parametric and nonparametric
+    tests and not whether it is corrected for the estimated mean and SD. The uncorrected test is taken,
+    as named. Lilliefors' correction is shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+- claim: figs2-4c-robot-cells-fire-more
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-4c-robot-cells-fire-more
+  notes: (a) BA minus dHPC rate in the synchronous epoch, median 0.93 Hz in 61 Robot pairs against -0.13
+    Hz in 108 nonRobot pairs, Mann-Whitney p = 0.00006. (b) BA rate in the surge epoch minus the pellet
+    epoch, 1.18 against 0.20 Hz, p < 0.00001. With one value per BA cell (22 and 39 cells), p = 0.0009
+    and p < 0.00001. Under the strictest rate rule (O4c, 11 and 41 pairs) reading (b) gives p = 0.084
+    and reading (a) 0.026. Robot cells are defined by a rate change around the robot, which favours reading
+    (b).
+  deviations:
+  - The measure is not defined in the paper. Both readings of the criterion are run.
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+- claim: figs2-4d-only-distal-reduced
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-4d-only-distal-reduced
+  notes: Question for the paper's authors, given in the findings. Pre-robot against robot, 17 distal cells
+    0.221 against 32 nest + proximal cells 0.454, t-test p = 0.022 (Mann-Whitney 0.045). Pre- against
+    post-robot, the legend's sessions, p = 0.96. With rate rule O4b p = 0.29 and with O4c p = 0.35, which
+    would not reproduce the claim. The other selections give p = 0.019 to 0.034.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and
+    O4c are shown.
+  - A place cell counts once per group over the epochs tested, from "the cell was counted only once" (Results,
+    BA and dHPC cell heterogeneity), and in both groups when paired with both (O6a). The other readings
+    are shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+  assumed: true
+- claim: figs2-4eh-synchrony-without-rate-change
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs2-4eh-synchrony-without-rate-change
+  notes: Pre-surge pairs (n 13), peak Z 5.91 in the surge epoch against 2.23 before the pellet, p = 0.0016
+    (t-test), 0.0068 (repeated measures) and 0.013 (Friedman). Post-surge pairs (n 25), 5.03 against 1.18,
+    p < 0.0001 in all three. BA rates 2.39 against 2.76 Hz (8 cells, p >= 0.48) and 8.41 against 3.98
+    Hz (12 cells, p >= 0.11), so the post-surge rates are twice as high in the mean without a significant
+    difference. With rate rule O4c (8 and 7 pairs) the peak Z does not differ in either comparison (p
+    >= 0.059 with the export's Z), which would not reproduce the claim. The pairs were selected on the
+    surge epoch, which favours the result.
+  deviations:
+  - Assumption. The Methods (Cross-correlation) say "Z-scores were calculated by the mean and standard
+    deviation of the corrected CC" and not over which bins. The Peak Z-score exported by NeuroExplorer
+    (from its Background Mean and Stdev) is taken, because the paper's program (KimLab-UW/Crosscorrelation,
+    commit f016d43, program.py) selects pairs on that column. The mean and SD of all 100 bins is shown
+    as the other reading.
+  - Assumption. Rate rule O4a (both cells above 0.1 Hz in the epoch tested) is the main reading. O4b and
+    O4c are shown.
+  - BA classes are the deposit's labels. Classes computed from the deposited rates by M4 are shown as
+    a variant.
+  - The pairs of the second comparison are those synchronous in the post-surge epoch, as the Results say.
+  assumed: true
+- claim: fig3b-photostimulation-responses
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The optrode recordings of Figure 3 are not in the deposit.
+- claim: fig3j-ba-stimulation-delays-foraging
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behaviour of the ChR2 and EYFP rats of Figure 3 is not in the deposit.
+- claim: fig3j-no-difference-without-light
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behaviour of the ChR2 and EYFP rats of Figure 3 is not in the deposit.
+- claim: figs3-1-distance-and-stimulations
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behaviour of the ChR2 and EYFP rats of Figure 3 is not in the deposit.
+- claim: figs3-1dh-pause-and-retract
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behaviour of the ChR2 and EYFP rats of Figure 3 is not in the deposit.
+- claim: fig3k-both-groups-fear-robot
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behaviour of the ChR2 and EYFP rats of Figure 3 is not in the deposit.
+- claim: fig4a-stimulation-lowers-success
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No success rates or trial events of the stimulation experiment are in the deposit, only its place
+    cell table.
+- claim: fig4f-no-effect-success-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No success rates or trial events of the stimulation experiment are in the deposit, only its place
+    cell table.
+- claim: fig4c-stimulation-remaps-distal
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig4c-stimulation-remaps-distal
+  notes: Question for the paper's authors, given in the findings. Z', distal 0.420 against nest 0.529,
+    p = 0.0395 (Bonferroni after ANOVA), the paper's 0.039. Dunn after Kruskal-Wallis gives p = 0.22.
+    Distance along x, medians 15 and 4 pixels, Dunn p < 0.0001 (Bonferroni 0.0044). The deposit's two-dimensional
+    distance gives Dunn p = 0.0192, the paper's 0.019. For Z' the KS test picks ANOVA (smallest p = 0.30)
+    and with Lilliefors' correction picks Kruskal-Wallis (p = 0.036 in nest cells), under which the outcome
+    would be partial.
+  deviations:
+  - Assumption. The Methods name a Kolmogorov-Smirnov test to choose between parametric and nonparametric
+    tests and not whether it is corrected for the estimated mean and SD. The uncorrected test is taken,
+    as named. Lilliefors' correction is shown. It gives the printed p-value here and picks the tests that
+    give the printed ones in Figure 2D.
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+  assumed: true
+- claim: fig4d-stimulation-gradient
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig4d-stimulation-gradient
+  measured:
+  - -0.132
+  - 0.2196
+  notes: Z' r = -0.1320 (p = 0.036), the paper's value. Distance along x r = 0.2196 (p = 0.0004), the
+    reported sign, above the tolerance (0.147 to 0.179). The deposit's two-dimensional distance gives
+    r = 0.1625 (p = 0.0096), the paper's value, so the difference comes from the definition of the distance.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: fig4h-no-effect-distal-stable
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig4h-no-effect-distal-stable
+  notes: Z' 0.522 nest, 0.663 proximal, 0.584 distal; distal against either p = 1.00. Distance along x,
+    p >= 0.84. Distal minus nest Z' is 0.06, against -0.11 in the rats that fled. The sample is 64 cells,
+    60 of them from one rat.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: fig4i-no-effect-no-gradient
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig4i-no-effect-no-gradient
+  notes: Z' r = 0.0976, p = 0.443, the paper's value. Distance along x r = 0.0552, p = 0.67. The two-dimensional
+    distance gives r = 0.0069, p = 0.957, the paper's value.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: fig4e-stimulation-theta-distal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No field potentials, spike trains or theta values are in the deposit.
+- claim: fig4j-no-effect-theta-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No field potentials, spike trains or theta values are in the deposit.
+- claim: figs4-1d-stimulation-against-post
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs4-1d-stimulation-against-post
+  notes: Z' differs among types (ANOVA p = 0.0325; nest against proximal 0.031) and does not depend on
+    position (r = -0.0598, p = 0.34), as reported. Distance along x differs among types (Kruskal-Wallis
+    p = 0.030, though no pair of types does; ANOVA p = 0.093) and rises with position (r = 0.1297, p =
+    0.039), against the claim. The deposit's two-dimensional distance gives ANOVA p = 0.163 and r = 0.1153,
+    p = 0.067, as printed, with which all parts hold. In the data r = 0.1153 belongs to the distance and
+    -0.0598 to Z', so the legend has the two r values swapped.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The KS test, uncorrected, chooses between ANOVA and Kruskal-Wallis. Both are shown.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: figs4-1e-pre-against-post
+  outcome: partially_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs4-1e-pre-against-post
+  measured: 0.2266
+  notes: Three of the five parts hold. Proximal and distal cells differ in distance along x (medians 5
+    and 15 pixels, Dunn p = 0.028), the distance rises with position (r = 0.2266, p = 0.0003, above the
+    tolerance of 0.164 to 0.200) and Z' does not (r = -0.0171, p = 0.787). The two reported differences
+    in Z' are absent, with p = 1.00 for nest against proximal and proximal against distal (means 0.440,
+    0.459, 0.427). The two-dimensional distance gives p = 0.0110 and r = 0.1812, the paper's values, and
+    does not change the count of parts. In the simultaneous recording the same comparison of nest and
+    proximal cells gives p = 0.023 (Dunn), close to the 0.021 printed here.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: figs4-1gh-direct-modulation-not-the-cause
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No firing rates around the stimulation, and no labels of responsive cells, are in the deposit.
+- claim: figs4-1kl-no-effect-other-sessions
+  outcome: not_reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs4-1kl-no-effect-other-sessions
+  notes: Three of the four regressions have p >= 0.05 (Z' p = 0.527 and 0.997, distance along x stimulation
+    against post-stimulation p = 0.67). Between the pre- and post-stimulation sessions the distance along
+    x rises with position (r = 0.2726, p = 0.029), so the claim of absence fails with the distance as
+    the Methods define it. The deposit's two-dimensional distance gives r = 0.2326, p = 0.0644, and all
+    four printed values. The outcome therefore depends on the definition of the distance.
+  deviations:
+  - The peak distance is |x2 - x1| from the deposited peak positions, as M3 and the Methods (Place cell
+    analysis) define it, in map pixels, since the deposit states no pixel size. The deposit's own peakdistance
+    columns are two-dimensional and are shown as a variant.
+  - The place maps and tracking are not deposited, so Z' and the peak positions are the deposited values.
+    The readings O1 to O3 of map making (pixel size, smoothing, bits per second or per spike, pixels left
+    out) could not be run.
+- claim: app1a-stationary-robot-no-remapping
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The stationary robot recordings (59 cells, six rats) are not in the deposit.
+- claim: app1bc-few-fast-responses
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dHPC rates are in 500 ms bins, for 145 of the 319 cells, and there are no spike times.
+- claim: app1d-residual-remapping
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Spatial correlations by number of post-robot trials are not in the deposit, nor the maps to compute
+    them.
+- claim: app1e-residual-foraging-time
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No foraging times are in the deposit.
+- claim: app1f-speed-not-correlated
+  outcome: reproduced
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:app1f-speed-not-correlated
+  notes: Nest + proximal cells (n 237), outward r = 0.030, p = 0.64, and inward r = -0.010, p = 0.88.
+    Distal cells (n 80), outward r = -0.035, p = 0.76, and inward r = 0.038, p = 0.74. With one value
+    per day (30 and 20 days), p >= 0.54.
+  deviations:
+  - The relative speeds are the deposit's. The speeds and tracking they come from are not deposited, so
+    their formula was not checked.
+  - The deposit's speed sheet has 317 of the 319 cells.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The deposit holds processed tables of the simultaneous recording and the place cell tables
+    of the stimulation experiment. It has no spike times, tracking, place maps, field potentials, trial
+    events or behaviour, nothing of Figure 3, and of Appendix 1 only the relative speeds. Nineteen of
+    the 55 claims cannot be tested, and no published step before the tables can be repeated.
+  notebook: reproduce_kong_2021.ipynb
+  output: finding-data-missing
+- kind: metadata_insufficient
+  severity: major
+  statement: The five class sheets of BA_simultaneous_results.xlsx (Robot+pellet, Robot, Pellet, Nestin,
+    No response) mix two scales with nothing marking which is which. Of 774 cell-sessions, 471 are Z-scores
+    against the baseline, 287 are firing rates in Hz and 16 are neither. In 124 of the 287 the baseline
+    varies, so a Z-score could have been given.
+  notebook: reproduce_kong_2021.ipynb
+  output: finding-normalised-mixed
+- kind: metadata_insufficient
+  severity: major
+  statement: The peakdistance columns are two-dimensional distances in map pixels. The README gives no
+    unit or definition and the paper describes a distance in cm along the x-axis. No pixel size is stated
+    for these or the peak positions. The distance along x computed from the deposited positions gives
+    other results in five of the paper's claims. In 27 of 319, 50 of 253 and 11 of 64 cells the distance
+    is up to one pixel shorter than the difference of the two x positions, so the positions and distances
+    do not fully agree.
+  notebook: reproduce_kong_2021.ipynb
+  output: finding-peak-distance
+- kind: metadata_insufficient
+  severity: major
+  statement: Peak Z-score is blank for 27 to 43 eligible pairs per epoch whose peak is within 100 ms,
+    and 23 to 36 of these reach Z > 3 from the Background Mean and Stdev in the same column. None is on
+    the final lists. Nothing says why they were left blank, and selecting on the export's other columns
+    gives 111 pre-surge pairs in place of 75.
+  notebook: reproduce_kong_2021.ipynb
+  output: finding-blank-peak-z
+- kind: metadata_insufficient
+  severity: major
+  statement: The Robot and nonRobot blocks of BA-dHPC_firing_rates.xlsx do not follow the paper's definition
+    or the class labels in BA_simultaneous_results.xlsx. In the post-surge sheet the Robot blocks hold
+    five pairs of Robot+Pellet cells (code RTI), one of an NR cell and two of interneurons, and the nonRobot
+    blocks hold seven pairs of Robot+Pellet cells and three of interneurons.
+  notebook: reproduce_kong_2021.ipynb
+  output: finding-group-labels
+- kind: metadata_error
+  severity: minor
+  statement: The README says the sheets Pre-Surge_peak, Post-surge_peak, Pre-pellet_CC and Post-pellet_CC
+    hold the significant pairs. They hold all 2101 pairs (the paper has 1999), of which 114 have an interneuron
+    and 10 a dHPC cell absent from the place cell table. The significant pairs are those on the final
+    lists.
+  notebook: reproduce_kong_2021.ipynb
+  output: finding-pair-tables
+- kind: other
+  about: data
+  severity: minor
+  statement: Six pairs on the deposit's final lists do not meet the paper's rules by the values in the
+    same workbook. Four pre-surge pairs have Peak Z-scores of 2.48 to 2.98, one has a BA rate of exactly
+    0.1 Hz, and one post-surge pair peaks at a lag of -165 ms.
+  notebook: reproduce_kong_2021.ipynb
+  output: finding-final-lists
+- kind: other
+  about: data
+  severity: minor
+  statement: For 17 of 145 dHPC cells the histograms in BA-dHPC_firing_rates.xlsx disagree by more than
+    0.01 Hz with the rate of the same cell and epoch in the cross-correlogram export, by up to 2.2 Hz
+    (HAB1_081415_TT4_1_tt_17, 1.13 against 3.32 Hz). The histograms' bins carry no times.
+  notebook: reproduce_kong_2021.ipynb
+  output: finding-hpc-histograms
+- kind: metadata_error
+  severity: minor
+  statement: Trials implied by the cross-correlograms' time (time / 2.5 s) sum to 338 robot activations
+    over 30 days, against 331 over 32 days in the paper, and to 302 pellets, against 309.
+  notebook: reproduce_kong_2021.ipynb
+  output: sanity
+- kind: paper_inconsistency
+  statement: The Methods define the peak distance along the x-axis alone, in cm. The printed regressions
+    and p-values of Figures 2D, 2E, 4C, 4D and 4I and of Figure 2-figure supplement 2 and Figure 4-figure
+    supplement 1 are reproduced by the deposit's two-dimensional distance and not by the distance along
+    x. Question for the authors. Which distance was meant, and what is the size of a map pixel?
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2e-stability-falls-with-distance
+- kind: paper_inconsistency
+  statement: The share of synchronous pairs after the surge (130, 18%) uses 714 eligible pairs as denominator.
+    In the data 714 is the number of pairs, with interneurons, above 0.1 Hz in the pre-surge epoch. In
+    the post-surge epoch it is 1031 (944 without interneurons), which makes the share about 14%.
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig1g-postsurge-synchrony
+- kind: paper_inconsistency
+  statement: In the legend of Figure 4-figure supplement 1D the two r values are swapped. The data give
+    r = -0.0598 (p = 0.343) for spatial correlation and r = 0.1153 (p = 0.067) for peak distance. In panel
+    E the spatial correlation has r = -0.0171, which fits the printed p = 0.7867, and not the printed
+    -0.001710. The differences in spatial correlation printed for panel E (nest against proximal p = 0.021,
+    proximal against distal p = 0.026) are not in the deposited data (p = 1.00).
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:figs4-1e-pre-against-post
+- kind: methods_unavailable
+  statement: Question for the authors. Over which bins were the mean and SD taken for the Z-score of a
+    cross-correlogram's peak, and why is the exported Peak Z-score blank for some pairs? The Methods say
+    "the mean and standard deviation of the corrected CC". Assumed here, the exported Peak Z-score, as
+    the paper's program uses. The counts of synchronous pairs and most results on Robot-paired cells depend
+    on it.
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig1-pair-counts
+- kind: methods_unavailable
+  statement: Question for the authors. How were place cells grouped in Figures 2F to 2H and their supplements?
+    Open are whether both cells had to fire above 0.1 Hz in the epoch tested or in both surge epochs,
+    whether a place cell in several pairs or in both epochs counts once (the printed n of 62 and 112 are
+    close to the number of pairs, 60 and 108 here), and whether Robot+Pellet cells inhibited by the pellet
+    (RTI) counted as Robot cells, as in the blocks of BA-dHPC_firing_rates.xlsx. Assumed here, the epoch
+    tested, once per cell and group, and the class labels. Figures 2F to 2H and supplements 3C, 3D and
+    4D depend on these choices.
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2f-gradient-only-with-robot-cells
+- kind: methods_unavailable
+  statement: Question for the authors. Which test gave each p-value, and was the Kolmogorov-Smirnov test
+    corrected for estimated parameters? Supplementary file 1F, which is said to list the tests, was not
+    available to this attempt. Assumed here, the uncorrected test. Figure 4C depends on it for spatial
+    correlation (Bonferroni p = 0.0395, Dunn p = 0.22), and Figures 2G and 2H on the choice between a
+    t-test and a two-way ANOVA.
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig4c-stimulation-remaps-distal
+- kind: methods_unavailable
+  statement: Question for the authors. How were the BA cells classified? The published rule (Z > 3 in
+    the stated windows against -5 to -1.5 s) applied to the deposited rates gives the deposited class
+    for 164 of 250 cells. Open are the bins, the treatment of cells silent in the baseline, inhibited
+    cells, and which pellet session counts.
+  notebook: reproduce_kong_2021.ipynb
+  output: claim:fig2b-ba-cell-types
