@@ -33,6 +33,7 @@ import numpy as np
 import remfile
 import requests
 from scipy.ndimage import gaussian_filter1d
+from scipy.special import gammaln
 from scipy.stats import rankdata
 
 DANDISET, VERSION = "001958", "0.260829.0404"
@@ -215,6 +216,15 @@ class Epoch:
         """Movement firing rate of every unit over the whole epoch (Claims, header)."""
         on = inside(self.st, self.moving) >= 0
         return np.bincount(self.su[on], minlength=self.n_units) / np.diff(self.moving, axis=1).sum()
+
+    def path_rates(self):
+        """Movement firing rate of every unit on each of the four paths, units x 4."""
+        out = []
+        for k in range(4):
+            iv = self.runs(k)
+            on = inside(self.st, iv) >= 0
+            out.append(np.bincount(self.su[on], minlength=self.n_units) / np.diff(iv, axis=1).sum())
+        return np.stack(out, 1)
 
     def counts(self, iv, width):
         """Spike counts in bins of `width` s from the start of each interval: centres, interval, counts."""
@@ -488,9 +498,10 @@ def decode(curves, centres, ep, iv, units, dt=0.02, window=4):
 
 def scored(ep, iv, t):
     """Decode times between the first and the last position sample of their movement interval, where the
-    true position can be interpolated. The Methods interpolate it "at each decoding timestamp" and use "all
-    finite sample-level errors"; pynapple's interpolate gives no value outside the samples of an interval,
-    and the number of finite samples in the authors' deposited decoding is met only this way."""
+    true position can be interpolated. The Methods (Decoding) interpolate it "at each decoding timestamp" and
+    use "all finite sample-level errors", and interpolation in pynapple, the package they name, gives no
+    value outside the samples of an interval. The variant that scores every decode time is `every_sample` of
+    cross_path and place_decoding."""
     w = inside(ep.t, iv)
     s = np.flatnonzero(w >= 0)
     lo, hi = np.full(len(iv), np.inf), np.full(len(iv), -np.inf)
@@ -530,7 +541,7 @@ def cross_path(rat, ep, units, transfers=TRANSFERS, every_sample=False):
     return out
 
 
-def place_decoding(rat, ep, units, lap_fold, n_folds=5):
+def place_decoding(rat, ep, units, lap_fold, n_folds=5, every_sample=False):
     """Path-specific place decoding: four paths laid end to end, both directions of an arm measured from
     the centre, error over path length (Methods, Path-specific place decoding; code)."""
     L = rat.L
@@ -550,8 +561,9 @@ def place_decoding(rat, ep, units, lap_fold, n_folds=5):
             t, d = decode(cur, cen, ep, iv, units)
             on = ep.path == k
             e = np.abs(d - np.interp(t, ep.t[on], pos[on])) / L
-            ok = scored(ep, iv, t)
-            t, e = t[ok], e[ok]
+            if not every_sample:
+                ok = scored(ep, iv, t)
+                t, e = t[ok], e[ok]
             err.append(e)
             laps[k].append(lap_errors(ep, k, t, e))
     return np.concatenate(err), {k: np.concatenate(v) for k, v in laps.items()}
@@ -893,16 +905,21 @@ def _info(b, tr, te, K, units, ridges, null, Y):
 
 
 def motor_comparison(rat, rng, n_outer=5, n_inner=3, log=None):
-    """Nested cross-validation of Methods, Comparison with motor coding. Returns per unit the summed
-    held-out log likelihood of both models and the spikes, over the folds where the unit passed the
-    selection in the training laps."""
+    """Nested cross-validation of Methods, Comparison with motor coding. Returns, for each reading of the
+    selection, the summed held-out log likelihood of both models and the spikes per unit, over the folds
+    where the unit passed. The Methods ask for an odd-even correlation above 0.5 on one path or more and say
+    that "the >0.5-Hz movement-rate criterion was applied to the outer training laps". Both readings take
+    the rate from the training laps. "whole epoch" takes the correlation from all laps, since the Methods name
+    the training laps for the rate alone; "training laps" takes it from them too. The ridge and the spatial bin are medians over the units of a reading, so each
+    reading chooses its own. The folds are the same."""
     ep, b = rat.ep["dark"], motor_bins(rat)
     edges, dt = rat.edges(), b["dt"]
     bins_cm = (2, 4, 8)
     n_lap = [len(l) for l in ep.laps]
     outer = [folds_of(n, n_outer, rng) for n in n_lap]
-    ll0, ll1, spk, used = (np.zeros(ep.n_units) for _ in range(4))
-    chosen = []
+    whole = np.nan_to_num(odd_even(ep, edges)[2], nan=-1).max(1)
+    out = {q: dict(ll_motor=np.zeros(ep.n_units), ll_full=np.zeros(ep.n_units), spikes=np.zeros(ep.n_units),
+                   folds=np.zeros(ep.n_units), chosen=[]) for q in ("whole epoch", "training laps")}
     lap_id = b["lap"] + 1000 * b["path"]
     for f in range(n_outer):
         of = np.concatenate([[outer[k][l] for l in range(n_lap[k])] for k in range(4)])
@@ -918,7 +935,9 @@ def motor_comparison(rat, rng, n_outer=5, n_inner=3, log=None):
             c = [fill(ep.tuning(ep.runs(k, laps[i::2]), ep.prog, edges)) for i in (0, 1)]
             cor.append(row_corr(*c))
         cor = np.array(cor)
-        units = np.flatnonzero(rat.v1 & (rate >= 0.5) & (np.nan_to_num(cor, nan=-1).max(0) >= 0.5))
+        best = {"training laps": np.nan_to_num(cor, nan=-1).max(0), "whole epoch": whole}
+        passed = {q: rat.v1 & (rate >= 0.5) & (best[q] >= 0.5) for q in out}
+        units = np.flatnonzero(np.any(list(passed.values()), 0))
         Y = b["y"][:, units].astype(float)
         inner = {}
         for k in range(4):
@@ -938,19 +957,22 @@ def motor_comparison(rat, rng, n_outer=5, n_inner=3, log=None):
                 n = n + Y[c].sum(0)
             for r in RIDGES:
                 with np.errstate(divide="ignore", invalid="ignore"):
-                    score[K_cm, r] = np.nanmedian((tot[r] - null) / n / np.log(2))
-        best0 = max((k for k in score if k[0] == 0), key=lambda k: score[k])
-        best1 = max((k for k in score if k[0] != 0), key=lambda k: score[k])
-        chosen.append((best0[1], best1))
+                    score[K_cm, r] = (tot[r] - null) / n / np.log(2)
         trn = np.flatnonzero(tr)
-        for (cm, r), acc in ((best0, ll0), (best1, ll1)):
-            K = 0 if cm == 0 else int(np.ceil(rat.L / cm))
-            s, B, D, P = _motor_design(b, trn, K)
-            W = SplineGLM.fit(s[trn], B[trn], D[trn], Y[trn], P, r)
-            acc[units] += poisson_ll(Y[te], np.exp(np.minimum(SplineGLM.eta(s[te], B[te], D[te], W, P), 20)))
-        spk[units] += Y[te].sum(0)
-        used[units] += 1
-    return dict(ll_motor=ll0, ll_full=ll1, spikes=spk, folds=used, chosen=chosen)
+        for q, o in out.items():
+            on = passed[q][units]
+            med = {k: np.nanmedian(x[on]) for k, x in score.items()}
+            best0 = max((k for k in med if k[0] == 0), key=med.get)
+            best1 = max((k for k in med if k[0] != 0), key=med.get)
+            o["chosen"].append((best0[1], best1))
+            for (cm, r), name in ((best0, "ll_motor"), (best1, "ll_full")):
+                K = 0 if cm == 0 else int(np.ceil(rat.L / cm))
+                s, B, D, P = _motor_design(b, trn, K)
+                W = SplineGLM.fit(s[trn], B[trn], D[trn], Y[trn][:, on], P, r)
+                o[name][units[on]] += poisson_ll(Y[te][:, on], np.exp(np.minimum(SplineGLM.eta(s[te], B[te], D[te], W, P), 20)))
+            o["spikes"][units[on]] += Y[te][:, on].sum(0)
+            o["folds"][units[on]] += 1
+    return out
 
 
 # ------------------------------------------------------------------ Fig. 3: gain models across the stimulus swap
@@ -1084,6 +1106,17 @@ def empirical_additive(rat, units, dt=0.05):
     return out
 
 
+def log_factorials(rat, units, dt=0.05):
+    """Sum of log(count!) on the exchanged segment of the BA epoch, units x 4: the constant that the authors'
+    deposited log likelihoods contain and poisson_ll leaves out."""
+    out = np.zeros((len(units), 4))
+    for k in range(4):
+        d = _swap_bins(rat.ep["swap"], k, dt)
+        on = _segment(d["p"], rat.segments) == SWAP_FROM[k][1]
+        out[:, k] = gammaln(d["y"][on][:, units] + 1).sum(0)
+    return out
+
+
 # ------------------------------------------------------------------ ripples
 
 def isolated(starts, window=0.2):
@@ -1182,6 +1215,33 @@ def ripple_glm(C, V, rng, n_shuffles=100, n_folds=5, ridge=0.1, mean_only=False)
         obs.append(d[0]); sh.append(d[1:])
     # a unit with no spikes in a test fold has no deviance there and is averaged over the others
     return np.nanmean(obs, 0), (np.nanmean(sh, 0) if n_shuffles else None), worst
+
+
+def ripple_orders(T, kind, rng, n=100, block=10, least=5):
+    """Orders of T ripples, for controls of the shuffle test that the paper does not have. "shuffled": any
+    order. "blocks": shuffled within runs of `block` consecutive ripples, so that changes slower than a run
+    stay. "circular": the series moved along by at least `least` ripples either way, up to n different moves,
+    so that the whole time course of a unit stays. The sizes are choices, and other blocks are shown."""
+    if kind == "circular":
+        moves = np.arange(least, T - least + 1)
+        moves = rng.permutation(moves)[:n]
+        return [(np.arange(T) + m) % T for m in moves]
+    size = T if kind == "shuffled" else block
+    run = np.arange(T) // size
+    return [np.lexsort((rng.random(T), run)) for _ in range(n)]
+
+
+def ripple_reordered(C, V, orders, n_folds=5, ridge=0.1):
+    """Deviance explained of V1 responses put in each of `orders`, orders x units. One order holds for all
+    folds and for the held-out ripples too, where the paper's test draws a new one in every fold and leaves
+    the held-out responses as they were. The rest is as in ripple_glm."""
+    Y = np.stack([V[o] for o in orders], 2).reshape(len(V), -1)
+    d = ripple_glm(C, Y, None, 0, n_folds, ridge)[0]
+    return d.reshape(V.shape[1], len(orders)).T
+
+
+def upper_p(obs, null):
+    return ((null >= obs).sum(0) + 1) / (len(null) + 1)
 
 
 # ------------------------------------------------------------------ mixed models with a random animal intercept
@@ -1291,6 +1351,25 @@ def ripple_xcorr(ep, iv, ref, tgt, width=0.005, reach=0.5):
     return lags, out / rate[None, :, None]
 
 
+def moved_between_ripples(ep, iv, units, rng):
+    """The epoch with the spikes of every unit of `units` in ripples dealt to other ripples, by a random order of
+    the ripples drawn for each unit, at the same fraction of the ripple. Each unit keeps its spike count
+    in ripples and loses its relation to any other unit. Spikes outside ripples are left out."""
+    w = inside(ep.st, iv)
+    on = w >= 0
+    t, u, w = ep.st[on].copy(), ep.su[on], w[on]
+    dur = iv[:, 1] - iv[:, 0]
+    for i in units:
+        k = np.flatnonzero(u == i)
+        to = rng.permutation(len(iv))[w[k]]
+        t[k] = iv[to, 0] + (t[k] - iv[w[k], 0]) / dur[w[k]] * dur[to]
+    e = Epoch.__new__(Epoch)
+    e.__dict__.update(ep.__dict__)
+    o = np.argsort(t, kind="stable")
+    e.st, e.su = t[o], u[o]
+    return e
+
+
 def three_bin_peaks(lags, X, reach=None):
     """Peaks of cross-correlograms: with `reach` None, the mean of the highest bin and its two neighbours
     over all lags (the code's ranking of CA1 units); else the largest three-bin mean within `reach` s."""
@@ -1320,6 +1399,24 @@ def shifted_place_error(ep, shift, full_length):
         on = e.path == k
         err.append(np.abs(d - np.interp(t, e.t[on], e.fullw[on])))
     return np.median(np.concatenate(err))
+
+
+def mains_locking(ep, units, window=4.0, hz=60.0):
+    """Power of each unit's spike train at `hz` over the median power 1 to 4 Hz away on either side, from
+    windows of `window` s. Without locking to the mains it is near 1."""
+    f = np.r_[hz - np.arange(4, 0.9, -0.5), hz - 0.25, hz, hz + 0.25, hz + np.arange(1, 4.1, 0.5)]
+    w = ((ep.st - ep.span[0, 0]) // window).astype(int)
+    n = w.max() + 1
+    cell = ep.su * n + w
+    count = np.bincount(cell, minlength=ep.n_units * n)
+    power = []
+    for q in f:
+        a = 2 * np.pi * q * (ep.st - ep.span[0, 0])
+        z = np.bincount(cell, np.cos(a), ep.n_units * n) ** 2 + np.bincount(cell, np.sin(a), ep.n_units * n) ** 2
+        power.append(z.reshape(ep.n_units, n).sum(1) / np.maximum(count.reshape(ep.n_units, n).sum(1), 1))
+    power = np.array(power)[:, units]
+    at = np.abs(f - hz) < 0.5
+    return power[at].max(0) / np.median(power[~at], 0)
 
 
 def shared_spikes(a, b, tol=1e-4):

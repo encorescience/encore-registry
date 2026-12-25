@@ -73,25 +73,31 @@ outcomes:
   notes: Exactly 800 V1 units pass the selection. For each of the four ordering paths the correlation
     is highest on the path itself (0.65 to 0.76) and next on its same-turn partner (0.36 to 0.42), above
     both different-turn paths, pooled and averaged over rats. In single rats the full pattern holds only
-    in L15.
+    in L15. The pattern also holds pooled and averaged without L19.
 - claim: fig1e-beyond-motor
   outcome: reproduced
   notebook: 2_motor_model.ipynb
   output: claim:fig1e-beyond-motor
-  measured: [0.983, 0.0766]
-  notes: The full model predicts held-out activity better for 98.3% of 833 units, with a median gain of
-    0.077 bits/spike, both within tolerance. Over the five seeds the fraction is 0.965 to 0.983 and the
-    median 0.0715 to 0.0770. Under one seed the median falls just below the lower bound of 0.072. Counting
-    only units that also pass the selection on the whole epoch gives 98.7% of 784 and 0.083. The gain
-    is present in every rat and smallest in L19 (0.028). Per seed (+0 to +4000) the fraction is 0.983,
-    0.973, 0.969, 0.965 and 0.969, and the median 0.0766, 0.0745, 0.0770, 0.0752 and 0.0715.
+  measured: [0.985, 0.0794]
+  notes: With the odd-even correlation from the whole epoch and the rate from the outer training laps,
+    the full model predicts held-out activity better for 98.5% of 799 units (the paper has 796), with
+    a median gain of 0.079 bits/spike, both within tolerance. Per seed (+0 to +4000) the fraction is 0.985,
+    0.988, 0.991, 0.989 and 0.991, and the median 0.0794, 0.0793, 0.0820, 0.0807 and 0.0790, all within
+    tolerance. With the correlation from the training laps too (the reading of the first version of this
+    attempt) 98.3% of 833 units gain and the median is 0.077. Over the seeds that median is 0.0715 to
+    0.0770, and one seed is just below the lower bound of 0.072. Units that pass both, as the code asks,
+    number 784 to 790 and are within tolerance under every seed. The gain is present in every rat and
+    smallest in L19 (0.026).
   deviations:
   - The GLMs use the objective of the paper's package, nemos, but are solved with Newton's method to convergence,
     where the code uses the package's default solver.
   - Cross-validation folds follow the registry's seeds, not the paper's.
-  - The unit selection, repeated in each training fold, and the acceleration measures (gradients of the
-    smoothed traces) follow the paper's code, as the claims file gives them.
-  seed_sensitive: true
+  - The Methods (Comparison with motor coding) ask for an odd-even correlation above 0.5 on one path or
+    more and say that "The >0.5-Hz movement-rate criterion was applied to the outer training laps in Fig.
+    1E". They do not say from which laps the correlation comes. It is taken from the whole epoch, since
+    only the rate is tied to the training laps. The two other readings are shown and give the same outcome.
+  - The acceleration measures (gradients of the smoothed traces) follow the paper's code, as the claims
+    file gives them.
 - claim: fig1f-beyond-allocentric-place
   outcome: reproduced
   notebook: 1_tuning_and_decoding.ipynb
@@ -131,15 +137,24 @@ outcomes:
   output: claim:fig2a-gain-examples
   notes: In 7 of the 8 example cells the dark and light curves overlap more at zero shift than on average
     over shifts. The exception is L15 unit 70 (0.675 against 0.677). The ratio of light to dark rate runs
-    from 0.23 to 4.11 and differs between the two paths of most cells.
+    from 0.23 to 4.11 and differs between the two paths of most cells. The legend of Figure 2 calls cells
+    1 to 4 the right-turn pair, while the panel and the code show them on the pair that the Methods call
+    left turns. On the other pair of each cell the count is also 7 of 8.
 - claim: fig2b-tuning-location-preserved
   outcome: reproduced
   notebook: 1_tuning_and_decoding.ipynb
   output: claim:fig2b-tuning-location-preserved
-  measured: [0.46, 0.329, 0.651]
-  notes: The median rescaled overlap peaks at zero shift, where the median is 0.460 and the quartiles
-    are 0.329 and 0.651, all within tolerance. The peak is at zero in every rat. The selection gives 2224
-    profiles from 745 neurons, where the paper has 2212 from 766.
+  measured: [0.466, 0.325, 0.658]
+  notes: The median rescaled overlap peaks at zero shift, where the median is 0.466 and the quartiles
+    are 0.325 and 0.658, all within tolerance. The peak is at zero in every rat. The selection gives 2213
+    profiles from 767 neurons, where the paper has 2212 from 766. With the firing rate of the neuron over
+    the whole epoch, which the first version of this attempt used, there are 2224 profiles from 745 neurons,
+    and the values are also within tolerance (0.460, 0.329 and 0.651).
+  deviations:
+  - The 0.5 Hz threshold is applied to the rate of each neuron on each path. The Methods (Shift in tuning
+    across dark and light conditions) include a neuron and path pair "only when its movement-period firing
+    rate exceeded 0.5 Hz and its odd-versus-even-lap tuning correlation exceeded 0.5 for that same path
+    in both conditions".
 - claim: fig2c-pii-correlated
   outcome: reproduced
   notebook: 1_tuning_and_decoding.ipynb
@@ -162,10 +177,11 @@ outcomes:
     In three rats p is 1e-5. In L19 the difference is small (0.024) and p is 0.006 under all five seeds,
     above the bound of 1e-4. This uses the dark-active units in both epochs, as the Methods say. The authors'
     deposited light decoding uses the units active in light instead, and with those units p is at most
-    3e-5 in every rat.
+    3e-5 in every rat. So the partial outcome may come from a mismatch between the paper's Methods and
+    its analysis. L19 alone decides it. Its dark epoch has 60 Hz noise, as its file says.
   deviations:
   - Decoded samples are scored between the first and last position sample of a bout (Methods, Decoding,
-    all finite sample-level errors). Scoring every sample gives the same outcome.
+    all finite sample-level errors). Scoring every sample gives the same outcome (p of 0.01 in L19).
   - Both epochs use the units above 0.5 Hz in dark movement, as the Methods state (Decoding). The authors'
     deposited light decoding uses the units active in light; that variant is shown and would meet the
     bound in every rat.
@@ -195,8 +211,10 @@ outcomes:
   output: claim:figs5b-motor-similar
   notes: The median correlation of the light and dark profiles is 0.76 to 0.99 for the five variables
     and 0.48 for head angular acceleration. The bar of 0.5 for "similar" is an assumption of the criterion.
-    Profiles are similar in shape; median speed is lower in the dark in three of the four rats. Open for
-    the authors is what measure or test stands behind similar (Figure S5B).
+    The result holds for the shape of the profiles and not for their size. Median speed is 1.13, 0.97,
+    1.28 and 1.40 times as high in light as in the dark (L12, L14, L15, L19), acceleration 1.22 to 1.35
+    times as large, and head angular acceleration 1.09 to 2.17 times. Open for the authors is what measure
+    or test stands behind similar (Figure S5B).
   deviations:
   - The paper gives no measure for similar. The bar, a median correlation of at least 0.5 between the
     light and dark profiles, is assumed by the claims file's criterion; the correlations are shown so
@@ -211,10 +229,15 @@ outcomes:
     gain is 0.082 bits/spike, above the tolerance of 0.063 to 0.077. Over the five seeds the fraction
     is 0.698 to 0.766 and the median 0.061 to 0.112, never within tolerance. The median depends on the
     ridge of the independent model, where 1e-3 and 1e-4 are nearly tied in cross-validation: 0.033 with
-    the first in every rat and 0.103 with the second. The authors'' own scores of the same units, with
-    the gain moved without delta, give 73.8% and 0.068, the printed values. Per seed the fraction is 0.742,
-    0.766, 0.755, 0.698 and 0.749, and the median 0.082, 0.112, 0.090, 0.061 and 0.089. Open for the authors
-    is how the ridge was chosen near a tie, and how far the solver converged.'
+    the first in every rat and 0.103 with the second. The two differ by at most 0.0105 bits/spike of cross-validated
+    information, and which is better changes with the seed in three rats, so the missed median reflects
+    an unstable hyperparameter and is not clear evidence against the paper. At the claim seed only L15
+    has another ridge than in the authors'' file (1e-4 against 1e-3). With theirs the median is 0.047,
+    and 0.058 without delta, below the tolerance, so that choice does not account for the whole gap. The
+    authors'' own scores of the same units, with the gain moved without delta, give 73.8% and 0.068, the
+    printed values. Per seed the fraction is 0.742, 0.766, 0.755, 0.698 and 0.749, and the median 0.082,
+    0.112, 0.090, 0.061 and 0.089. Open for the authors is how the ridge was chosen near a tie, and how
+    far the solver converged.'
   deviations:
   - The GLMs use the objective of the paper's package, nemos, but are solved with Newton's method to convergence,
     where the code uses the package's default solver.
@@ -231,9 +254,10 @@ outcomes:
   notes: 'The multiplicative model is better for 91.9% of 766 neurons, within tolerance, but the median
     gain is 1.21 bits/spike against the paper''s 0.90. Over the five seeds the median is 0.82 to 1.76,
     and one seed is within tolerance. The size of the gain comes from the floor: 77% of neurons have an
-    additive prediction that reaches it, and the neurons that never do have a median gain of 0.037. The
-    authors'' own scores give 90.1% and 0.914. Per seed the fraction is 0.919, 0.943, 0.926, 0.916 and
-    0.926, and the median 1.212, 1.761, 1.344, 0.823 and 1.342.'
+    additive prediction that reaches it, and the neurons that never do have a median gain of 0.037. It
+    also follows the ridge of the independent model, 0.52 with 1e-3 in every rat and 1.68 with 1e-4, and
+    0.73 with the authors'' ridges. The authors'' own scores give 90.1% and 0.914. Per seed the fraction
+    is 0.919, 0.943, 0.926, 0.916 and 0.926, and the median 1.212, 1.761, 1.344, 0.823 and 1.342.'
   deviations:
   - The four path fits of a neuron are shared with the other claims of Figures 3 and S6, with the seeds
     of fig3c-multiplicative-vs-independent.
@@ -252,6 +276,11 @@ outcomes:
     path, rat and alternative. The exception is right to center in L19 against the independent model,
     at exactly 0.500 of its neurons. After averaging over paths the advantage holds in every rat (at least
     0.667 against the independent and 0.825 against the additive model). All five seeds give 31 of 32.
+    The outcome rests on the criterion's gain with delta, as the Methods have it. With the gain of the
+    code, without delta, all 32 combinations exceed one half under all five seeds, and the claim would
+    be reproduced. The fractions here are closer to those of the authors' deposited scores without delta
+    (mean distance 0.025 to 0.052 over the seeds) than with it (0.052 to 0.061). Those scores give the
+    percentages printed in fig. S6A.
   deviations:
   - The four path fits of a neuron are shared with the other claims of Figures 3 and S6, with the seeds
     of fig3c-multiplicative-vs-independent.
@@ -267,13 +296,14 @@ outcomes:
   output: claim:figs6c-three-way
   measured: [0.562, 0.25, 0.188]
   notes: Counting neuron and path pairs as the code does (reading c), the multiplicative model wins 56.2%,
-    the independent 25.0% and the additive 18.8%, all within tolerance. Two of the five seeds are within
-    tolerance; in the other three the independent share is 0.217 to 0.238, below 0.243. Counting neurons
-    (reading a) gives 71%, 24% and 5%, and pairs with the additive model of the Methods (reading b) 58%,
-    31% and 11%. The multiplicative model is the most frequent winner in every case. The text speaks of
-    neurons, but the numbers are those of pairs. Per seed the shares under reading c are 0.562, 0.250
-    and 0.188; 0.585, 0.217 and 0.197; 0.569, 0.237 and 0.194; 0.548, 0.266 and 0.186; 0.568, 0.238 and
-    0.194.
+    the independent 25.0% and the additive 18.8%, all within tolerance. The outcome is the one under the
+    claim's own seed, as the protocol asks. Only two of the five seeds are within tolerance. In the other
+    three the independent share is 0.217 to 0.238, below 0.243, and the outcome would be partially reproduced.
+    Counting neurons (reading a) gives 71%, 24% and 5%, and pairs with the additive model of the Methods
+    (reading b) 58%, 31% and 11%. The multiplicative model is the most frequent winner in every case.
+    The text speaks of neurons, but the numbers are those of pairs. Per seed the shares under reading
+    c are 0.562, 0.250 and 0.188; 0.585, 0.217 and 0.197; 0.569, 0.237 and 0.194; 0.548, 0.266 and 0.186;
+    0.568, 0.238 and 0.194.
   deviations:
   - The four path fits of a neuron are shared with the other claims of Figures 3 and S6, with the seeds
     of fig3c-multiplicative-vs-independent.
@@ -300,16 +330,19 @@ outcomes:
   notebook: 4_ripples.ipynb
   output: claim:fig4a-distinct-coactive-subsets
   notes: Each of the three groups holds V1 units with a peak above 1 (105 to 125 per group), and each
-    CA1 unit has its highest median peak in its own group. This follows largely from how the groups are
-    made. When the groups are made on odd ripples and compared on even ripples, the pattern is gone, and
-    only 34% of V1 units stay in their group, the chance level. The three CA1 units have 33 to 87 spikes
-    in ripples. The outcome is descriptive and rests on the criterion's reading of the panel. Open for
-    the authors is what supports distinct beyond the grouping itself (Figure 4A).
+    CA1 unit has its highest median peak in its own group. The rule cannot fail, so the outcome must not
+    be read as evidence for distinct subsets. With the spikes of every V1 unit dealt to other ripples,
+    so that no relation to CA1 is left, the rule is met in 20 of 20 runs, with a lead of the own group
+    at least as large as in the data in 19. When the groups are made on odd ripples and compared on even
+    ripples, the pattern is gone, and only 34% of V1 units stay in their group, the chance level. The
+    three CA1 units have 33 to 87 spikes in ripples. The outcome is descriptive and rests on the criterion's
+    reading of the panel. Open for the authors is what supports distinct beyond the grouping itself (Figure
+    4A).
   deviations:
   - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
   - The paper gives no measure for distinct subsets. It is assumed, with the claims file's criterion,
     that the groups drawn in the panel are the measure, since the panel is the only evidence the paper
-    gives. A split-half check was added.
+    gives. A split-half check and a control without any relation between V1 and CA1 were added.
   assumed: true
 - claim: fig4d-ca1-predicts-v1
   outcome: reproduced
@@ -318,7 +351,12 @@ outcomes:
   measured: [0.544]
   notes: CA1 activity predicts 54.4% of 992 V1 units at p < 0.05, and 54.4% to 55.5% over the five seeds.
     The deviance explained agrees with the authors' values at a correlation of 1.0 in every rat. The fraction
-    differs widely between rats (0.30 to 0.83).
+    differs widely between rats (0.30 to 0.83). The chance level of the paper's test is not 5%. It draws
+    a new permutation in every fold, and it calls 9.5% of units predicted when the responses have no relation
+    to CA1. With one order of the ripples for all folds the chance level is 4.2% and 48.0% of the units
+    are predicted, below the tolerance of 49.5% to 60.5%. Slow changes do not explain the result. Responses
+    moved along the series are called predicted at 10.4%, and controls that keep slow changes find 45.9%
+    to 49.0% of units.
   deviations:
   - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
   - Cross-validation folds follow the registry's seeds, not the paper's.
@@ -348,7 +386,9 @@ outcomes:
     the units that entered the model, and under it this claim was not reproduced. This attempt asked about
     that group (questions/lee-2026.yaml), and the reader amended the criterion to all V1 units with a
     finite dark rate, as the paper's code has it, which changed the outcome to reproduced. The numbers
-    did not change. The p-values of both groups were known when the criterion was amended.
+    did not change. The p-values of both groups were known when the criterion was amended. With the units
+    that a test with a chance level near 5% calls predictable, p is 1e-5 against all others and 0.25 among
+    modelled units. The enrichment follows largely from the threshold on ripple activity.
   deviations:
   - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
   - Cross-validation folds follow the registry's seeds, not the paper's.
@@ -359,7 +399,8 @@ outcomes:
   notes: The deviance explained is higher for dark-active units (median 0.042 against 0.025), with a coefficient
     of 0.019 and p of 0.017, above the bound of 0.01. Over the five seeds p is 0.0093 to 0.022, below
     0.01 under one. The set of predictable units depends on 100 shuffles, and p follows it. The authors'
-    own deviances and p-values give 0.0067. Per seed p is 0.017, 0.0093, 0.022, 0.011 and 0.020.
+    own deviances and p-values give 0.0067. Per seed p is 0.017, 0.0093, 0.022, 0.011 and 0.020. Without
+    L19 the coefficient is 0.013 and p is 0.13.
   deviations:
   - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
   - Cross-validation folds follow the registry's seeds, not the paper's.
@@ -371,10 +412,267 @@ outcomes:
   notes: Against all other dark-active units the predictable ones have a higher dark index (median 0.660
     against 0.621), with a coefficient of 0.206 and p of 0.0004 (0.00009 to 0.0004 over the seeds). Against
     only the dark-active units that entered the ripple model the difference is smaller and p is 0.10 (0.045
-    to 0.12), so the result depends in part on units that were never tested.
+    to 0.12), above the paper's bound under every seed. The outcome depends on counting units with fewer
+    than 0.1 spikes per ripple, which were never tested, as not predictable, as the paper's code does,
+    and the difference comes in large part from that threshold. Without L19 p is 0.0024 against all others.
   deviations:
   - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
   - Cross-validation folds follow the registry's seeds, not the paper's.
+verifications:
+- date: 2026-12-25
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The handover of the executed notebooks with the conclusions and summaries removed,
+    the helper module and the claims file, with the paper under paper/. Report in transcripts/lee-2026/verifier-1-report.md.
+    Problem 11, not tied to one claim, asked about the 60 Hz noise in L19's dark epoch. The notebooks
+    now repeat the pooled results without L19 and test the units for locking to 60 Hz, and it was added
+    as a finding. The verifier could not see the protocol, the archive notes or the questions file. The
+    seed rule and the amendment of fig4e it asked about are answered under figs6c-three-way and fig4e-dark-active-enriched.
+  results:
+  - claim: recorded-neurons
+    agrees: true
+    outcome: reproduced
+    reason: '1.17: V1 total 1262, mean 315.5, SD 156.4; CA1 total 429, mean 107.25, SD 50.5. The SDs match
+      only in the sample form (population form 135.4 and 43.7).'
+    response: No change of outcome.
+  - claim: figs1b-dark-active-fraction
+    agrees: true
+    outcome: reproduced
+    reason: '1.19: 0.734 above and 0.266 below 0.5 Hz.'
+    response: No change of outcome.
+  - claim: fig1b-visual-example
+    agrees: true
+    outcome: reproduced
+    reason: '1.21: the outer-arm peak is higher where B is shown on all four paths (78 to 92 against 17
+      to 20 Hz). Dark rate is 0.106 Hz.'
+    response: No change of outcome.
+  - claim: figs1c-tuning-stability
+    agrees: true
+    outcome: reproduced
+    reason: '1.23: reading (a) gives V1 0.583 and CA1 0.679, both in tolerance. Readings (b) and (d) match
+      neither region, and (c) matches CA1 only.'
+    response: No change of outcome.
+  - claim: fig1c-path-invariant-examples
+    agrees: true
+    outcome: reproduced
+    reason: '1.25: best same-turn overlap 0.631 against at most 0.527 (L14 34), and 0.736 against at most
+      0.371 (L15 473).'
+    response: No change of outcome.
+  - claim: fig1d-same-turn-sequences
+    agrees: true
+    outcome: reproduced
+    reason: '1.27: 800 units, and the criterion is met pooled and averaged over rats. Taken alone, L12,
+      L14 and L19 fail it.'
+    response: No change of outcome.
+  - claim: fig1e-beyond-motor
+    agrees: true
+    outcome: reproduced
+    reason: '2.5: claim seed 0.983 positive, median 0.0766. Seed +4000 gives a median of 0.0715, just
+      under the 0.072 bound. Problem 9 (does not affect a conclusion). The Methods apply only the rate
+      threshold to the outer training laps. The helper applies the odd-even correlation there too, giving
+      n 833 where the panel has 796. The Methods'' exact combination was not run.'
+    response: No change of outcome. The Methods' combination was run under all five seeds and is now the
+      main result, with 799 units against the paper's 796 and every seed within tolerance. The measured
+      values were updated and `seed_sensitive` was removed, since it applied to the earlier reading, which
+      is still shown.
+  - claim: fig1f-beyond-allocentric-place
+    agrees: true
+    outcome: reproduced
+    reason: '1.30: 0.927 positive, median 0.0503, n 800. All five seeds are in tolerance.'
+    response: No change of outcome.
+  - claim: fig1f-beyond-distance
+    agrees: true
+    outcome: reproduced
+    reason: '1.32: 0.948 positive, median 0.0325. All five seeds are in tolerance. L19 is weak (0.696,
+      0.003).'
+    response: No change of outcome.
+  - claim: fig1g-cross-path-decoding
+    agrees: true
+    outcome: reproduced
+    reason: '1.34: medians 0.052, 0.223 and 0.119 (uniform-guess chance 0.293). All p are 1e-5 except
+      L19 against same type, 0.0091 to 0.0099, which only just clears 1e-2. Problem 12 (does not affect
+      a conclusion). The docstring of `scored` justifies the rule partly by matching the authors'' deposited
+      sample counts. The every-sample variant gives the same result.'
+    response: No change of outcome. The docstring now rests on the Methods and on the interpolation of
+      the package they name.
+  - claim: fig2a-gain-examples
+    agrees: true
+    outcome: reproduced
+    reason: '1.37: 7 of 8 cells have higher overlap at zero shift (5 needed). Problem 13 (does not affect
+      a conclusion). The claims file lists the first four cells as center-to-left with right-to-center,
+      which agrees with the panel icons and the Methods'' left-turn definition. The figure legend calls
+      cells 1 to 4 the right-turn pair.'
+    response: No change of outcome. The mismatch was checked in the figure and added as a finding about
+      the paper. The other pair of each cell is shown as a variant (also 7 of 8). The claims file agrees
+      with the panel, so no question was asked.
+  - claim: fig2b-tuning-location-preserved
+    agrees: true
+    outcome: reproduced
+    reason: '1.39: peak at zero shift, median 0.460, quartiles 0.329 and 0.651. Problem 10 (does not affect
+      a conclusion). The notebook finds 2,224 profiles from 745 neurons, against 2,212 from 766 in the
+      paper. More profiles from fewer neurons is printed but not explained.'
+    response: No change of outcome, but a mistake was found. The Methods apply the 0.5 Hz threshold to
+      each neuron and path pair, and the notebook had applied it to the neuron over the whole epoch. Corrected,
+      the selection gives 2213 profiles from 767 neurons and the values 0.466, 0.325 and 0.658. The earlier
+      selection is shown as a variant.
+  - claim: fig2c-pii-correlated
+    agrees: true
+    outcome: reproduced
+    reason: '1.41: slope 0.686, R² 0.368, n 764.'
+    response: No change of outcome.
+  - claim: fig2c-pii-lower-in-light
+    agrees: true
+    outcome: reproduced
+    reason: '1.43: 88% below unity, medians 0.651 dark and 0.402 light. The variant with the turn direction
+      chosen in light still gives 78%.'
+    response: No change of outcome.
+  - claim: figs4a-cross-path-worse-in-light
+    agrees: true
+    outcome: partially_reproduced
+    reason: '1.45: error is higher in light in every rat, but with the dark-selected units L19 has p 0.0055
+      to 0.0058, not below 1e-4. Problem 7. The authors'' deposited light decoding has unit counts equal
+      to a light-rate selection. With that selection all rats reach p of at most 3e-5. The partial outcome
+      probably reflects a mismatch between the paper''s Methods and its analysis.'
+    response: No change of outcome. The conclusion and the notes now say that the partial outcome may
+      come from a mismatch between the Methods and the analysis. The variant that scores every decode
+      time, which the record named without an output, is now printed.
+  - claim: figs4a-place-decoding-better-in-light
+    agrees: true
+    outcome: reproduced
+    reason: '1.47: lower in light in all rats, p 1e-5, all seeds. L19 decoding in the dark nearly fails
+      (median error 0.87 to 1.0 path lengths).'
+    response: No change of outcome. The variant that scores every decode time is now printed for this
+      claim too.
+  - claim: figs4b-dimensionality-higher-in-light
+    agrees: true
+    outcome: reproduced
+    reason: '1.49: higher in light in 4 of 4 rats under all seeds. L19''s margin is small (12.02 against
+      11.43).'
+    response: No change of outcome.
+  - claim: figs5b-motor-similar
+    agrees: true
+    outcome: reproduced
+    reason: '1.51: the five medians are 0.76 to 0.99, and angular acceleration is 0.484. This shows similar
+      profile shape, not similar magnitude (B8). Problem 8 (does not affect a conclusion). Correlating
+      profiles ignores magnitude. Median movement speed differs between light and dark in L15 and L19.
+      "Similar" holds for shape only.'
+    response: No change of outcome. The size of each variable in light and dark is now printed per rat,
+      and the conclusion, the notes and the summary limit the result to the shape of the profiles.
+  - claim: fig3c-multiplicative-vs-independent
+    agrees: true
+    outcome: partially_reproduced
+    reason: '3.7: the positive fraction is in tolerance (0.742). The median (0.082) is outside 0.063 to
+      0.077 under all five seeds (0.061 to 0.112). Problems 5 and 6. The criterion follows the Methods
+      (with delta), so my outcomes do too. The medians depend on the independent model''s ridge. For L15
+      the notebook picks 1e-4 on a small margin, while the authors'' file has 1e-3. The missed medians
+      therefore reflect an unstable hyperparameter, not a clear contradiction. A run with L15''s independent
+      ridge at 1e-3 would show whether this accounts for the whole gap.'
+    response: No change of outcome. The run asked for was added. With L15 at 1e-3 the median is 0.047,
+      or 0.058 without delta, so the ridge moves the median from above the tolerance to below it and does
+      not account for the whole gap. The conclusion now says that the missed median reflects an unstable
+      hyperparameter, and the margins between the two ridges are printed for every seed.
+  - claim: fig3c-multiplicative-vs-additive
+    agrees: true
+    outcome: partially_reproduced
+    reason: '3.10: fraction 0.919 is in tolerance. Median 1.212 is outside 0.81 to 0.99, and only seed
+      +3000 (0.823) falls inside. Problem 6. The medians depend on the independent model''s ridge (0.52
+      to 1.68 for 1e-3 and 1e-4). The additive median is also set by the numerical floor: 77% of neurons
+      reach it, and the rest have a median of 0.037.'
+    response: No change of outcome. The conclusion now names both the floor and the ridge as what sets
+      the median, and gives the median with the authors' ridges (0.73).
+  - claim: figs6ab-consistent-across-animals
+    agrees: true
+    outcome: partially_reproduced
+    reason: '3.12: 31 of 32 combinations exceed one half. L19 R>C against independent is exactly 0.500
+      (0.481 at seed +3000). Every rat passes after averaging over paths. Problem 5. The published fig.
+      S6A percentages look closer to the no-delta variant. Without delta, all 32 combinations exceed one
+      half at the claim seed, so figs6ab would be reproduced. 3.12 prints this but does not count it,
+      and gives no other seeds.'
+    response: No change of outcome, since the criterion takes the models of fig3c, with delta. The count
+      without delta is now given for all five seeds (32 of 32 each time) and stands in the conclusion.
+      The fractions were compared with those of the authors' deposited scores, and the verifier is right
+      that they are closer without delta. The percentages of fig. S6B turned out to come from another
+      additive model, which was added to finding 10.
+  - claim: figs6c-three-way
+    agrees: false
+    outcome: partially_reproduced
+    reason: '3.14: multiplicative wins most often under every reading. Only reading (c) matches the numbers,
+      and only for the claim seed and +3000. See B4. Problem 4. Reading (c) passes for the claim seed
+      (0.562, 0.250, 0.188) but fails for three of five seeds. By the claim seed alone the outcome is
+      "reproduced". I chose partial because most seeds fail. The author should state which rule applies.'
+    response: Disagreement recorded, outcome kept. The protocol says that the outcome is the one under
+      the claim's own seed, with the criterion applied as written, and that an outcome which differs between
+      the seeds is marked `seed_sensitive`, as this one is. The conclusion and the notes now state the
+      rule and that three of the five seeds would give partially reproduced.
+  - claim: figs7ab-ripple-modulation
+    agrees: true
+    outcome: reproduced
+    reason: '4.5: median index 0.400 (CA1) and −0.007 (V1); median absolute index 0.459 and 0.058. Section
+      C. Ripple times are the deposited ones. 4.3 prints the threshold and channel count but not the band,
+      minimum duration or detector version.'
+    response: No change of outcome. The stored settings do not hold the band, the least duration or the
+      detector's version, and the file says so. A cell now shows this, and it was added as a finding.
+      The shortest ripples last 24 to 28 ms, consistent with the 15 ms of the Methods.
+  - claim: fig4a-distinct-coactive-subsets
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (criterion only). 4.7: the stated rule is met, but it cannot fail. The notebook''s
+      split-half check finds no stable subsets. See B1. Problem 1. V1 units are grouped by their best
+      CA1 partner and then tested for being highest with that partner. On fully independent synthetic
+      spikes the criterion was met in 12 of 12 runs. The non-circular check in 4.7 fails. "Reproduced"
+      here must not be read as evidence for distinct subsets.'
+    response: No change of outcome, since the criterion decides it and it is met. A control was added
+      in which the V1 spikes are dealt to other ripples. The rule is met in 20 of 20 such runs, so it
+      cannot fail. The conclusion, the notes, the summary and the README now say that the outcome is no
+      evidence for distinct subsets.
+  - claim: fig4d-ca1-predicts-v1
+    agrees: true
+    outcome: reproduced
+    reason: '4.9: 0.544 of 992 units, 0.544 to 0.555 over seeds. See B3 on chance. Problem 3. 4.9 prints
+      "fraction expected by chance: 0.05". The Methods'' shuffle draws a new permutation in each fold,
+      and in independent synthetic data it called about 10% of units significant. Permuting each response
+      once for all folds gave about 4%. With only a shared slow drift it called 32 to 58% significant.
+      The implementation follows the paper. However, the 5% chance level is wrong, and slow co-fluctuation
+      is not excluded as a source of the 55%.'
+    response: No change of outcome. The line with 0.05 is gone and the chance level is measured. The paper's
+      test calls 9.5% of unrelated responses predicted, and one permutation for all folds 4.2%, close
+      to the verifier's numbers. Controls that keep slow changes (shuffles within runs of 5, 10 and 20
+      ripples, and series moved along) find 45.9% to 49.0% of units predicted, against 48.0% with a full
+      shuffle, so slow changes do not explain the result in these data. The lenient test is a new finding
+      about the paper.
+  - claim: figs7c-vector-beats-mean
+    agrees: true
+    outcome: reproduced
+    reason: '4.11: intercept 0.0292, p 1e-5. Predictable units only: 0.0709, p 1e-5.'
+    response: No change of outcome.
+  - claim: fig4e-dark-active-enriched
+    agrees: true
+    outcome: reproduced
+    reason: '4.13: 0.876 dark-active, coefficient 0.26, p 1e-5 with the deciding comparison group. The
+      modelled-only variant gives p 0.20 to 0.38. See B2. Problem 2. The result depends on counting 270
+      never-modelled V1 units as "not predictable". Among modelled units, dark-active fractions are 0.876
+      against 0.841 (p 0.28). The effect is therefore largely explained by the ripple-activity threshold.
+      The criterion was amended with the p-values of both groups known, and the claims file''s checks
+      list does not record that amendment. Both facts belong beside the outcome.'
+    response: No change of outcome. The dependence on the untested units and the amendment made with the
+      p-values known stay beside the outcome, in the conclusion and the notes, which now also say that
+      the enrichment follows largely from the ripple threshold. The claims file is the readers', so its
+      checks list was not edited. The amendment is recorded in the reader's answer in questions/lee-2026.yaml.
+  - claim: fig4e-dark-active-better-predicted
+    agrees: true
+    outcome: partially_reproduced
+    reason: '4.15: positive coefficient, claim seed p 0.0172. Only seed +1000 (0.0093) is below 0.01.'
+    response: No change of outcome.
+  - claim: fig4f-predictable-more-path-invariant
+    agrees: true
+    outcome: reproduced
+    reason: '4.17: coefficient 0.206, p 9e-5 to 3.8e-4. The modelled-only variant gives p 0.045 to 0.12.
+      See B2. Problem 2. The result depends on counting 270 never-modelled V1 units as "not predictable".
+      For fig4f the variant p is 0.10 at the claim seed. The effect is therefore largely explained by
+      the ripple-activity threshold.'
+    response: No change of outcome, as the criterion names the comparison group. The conclusion, the notes,
+      the summary and the README now give the p of 0.10 among modelled units and say that the difference
+      comes in large part from the ripple threshold.
 findings:
 - kind: metadata_error
   severity: critical
@@ -437,7 +735,8 @@ findings:
 - kind: code_mismatch
   statement: The text on Figure S6C gives fractions of neurons (54%, 27% and 19%), but the code counts
     neuron and path pairs, with an additive model built from the empirical rates, not the one of the Methods.
-    Counting neurons gives 71%, 24% and 5% here.
+    Counting neurons gives 71%, 24% and 5% here. The percentages printed in Figure S6B come from that
+    same empirical additive model, while Figure 3C uses the one of the Methods.
 - kind: selection_undocumented
   about: paper
   statement: The comparison groups of Figures 4E and 4F include V1 units that were never entered into
@@ -461,3 +760,29 @@ findings:
     subsets of V1 units (Figure 4A)? This attempt takes the groups drawn in the panel as the measure.
     Groups made on odd ripples do not hold on even ripples (34% of V1 units stay in their group, where
     chance is one third).
+- kind: metadata_insufficient
+  severity: minor
+  notebook: 1_tuning_and_decoding.ipynb
+  output: finding-l19-noise
+  statement: The task table of L19 says that its dark epoch (08_r4) was affected by 60 Hz noise when the
+    animal was near the monitor, but no channels, units or times are named, and the paper does not mention
+    it. The sorted units show little of it. One V1 unit of 93 has 1.72 times the power at 60 Hz of the
+    neighbouring frequencies, and the median is 1.05.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: 4_ripples.ipynb
+  output: finding-ripple-settings
+  statement: The settings stored with the ripple times give the threshold and the channels but not the
+    frequency band, the least duration or the version of the detector. The file says itself that settings
+    missing from the log are not filled in. The Methods give them (150 to 250 Hz, 15 ms, ripple_detection
+    1.7.1).
+- kind: paper_inconsistency
+  statement: The legend of Figure 2A calls cells 1 to 4 the right-turn pair and cells 5 to 8 the left-turn
+    pair. The panel draws cells 1 to 4 on center to left and right to center, which the Methods define
+    as left turns, and cells 5 to 8 on the other pair.
+- kind: other
+  about: paper
+  statement: The shuffle test of Figure 4D (Methods, Predicting V1 from CA1 activity during ripples) permutes
+    the training responses anew in every fold and leaves the held-out ones as they are. At p < 0.05 it
+    calls 9.5% of V1 units predicted when their responses have no relation to CA1. One permutation for
+    all folds and the held-out ripples gives 4.2%, and 48.0% of units predicted in place of 54.4%.
