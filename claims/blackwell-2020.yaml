@@ -1,0 +1,1539 @@
+# Claims for Blackwell, Lesicko, Rao, De Biasi & Geffen (2020), eLife, "Auditory cortex shapes
+# sound responses in the inferior colliculus", on Dryad doi:10.5061/dryad.1t61c80.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, from PubMed Central (PMC7062464, JATS XML flattened to text),
+# with the Results, figure legends, Discussion, Methods and Table 1. The figure supplements (Figure
+# 3, figure supplements 1 and 2; Figure 8, figure supplement 1) are in the text as legends; the
+# text names no other supplement. No PDF was supplied, so no figure image was seen: anything drawn
+# only in a figure (group sizes, non-significant p-values) is not recorded here. The sparseness
+# equation is garbled in the text and is read as given under SPARSENESS below.
+#
+# Code: the Methods and Data availability say the spike data and code are both in the Dryad record.
+# The paper links no other repository. Readers may not open the dataset's files, so the code was
+# NOT read. Of the record, only the title, abstract, version number and date were seen. Where a
+# detail below is called open, it is open in the paper's text; the deposited code may settle it. If
+# it does, the author follows the code (docs/protocol.md, Reader, step 2) and shows the other
+# readings as variants.
+#
+# Data the paper used. Extracellular spikes, single and multi-units pooled, on 32-channel silicon
+# probes in the inferior colliculus (IC) or auditory cortex (AC) of head-fixed, passively listening
+# mice, with laser over AC through bilateral cannulas (473 nm for ChR2, 532 nm for ArchT, 3 mW).
+# Table 1, tone-responsive units (single, multi; awake, anesthetized):
+#   Cdh23-ChR2 (direct feedback)   IC 191 (4, 187; 191 awake, 5 mice)
+#   Cdh23-ArchT (direct feedback)  IC 205 (24, 181; 205 awake, 4 mice)
+#   PV-ChR2    IC 223 (25, 198; 85 awake, 4 mice; 138 anesthetized, 12 mice)  AC 67 (3, 64; 14, 53)
+#   PV-ArchT   IC 46 (6, 40; 46 awake, 4 mice)                                AC 59 (3, 56; 59 awake)
+#   SST-ChR2   IC 105 (15, 90; 76 awake, 7 mice; 29 anesthetized, 8 mice)     AC 99 (9, 90; 49, 50)
+#   SST-ArchT  IC 177 (16, 161; 140 awake, 4 mice; 37 anesthetized, 6 mice)   AC 159 (4, 155; 123, 36)
+# Stimuli (Methods):
+#   Laser alone, pulses of 1, 5, 25 and 250 ms (Results; not described in the Methods).
+#   Clicks: trains of six 50 ms clicks, 50 ms apart, 70 dB SPL, 120 repeats, 450 ms between trains;
+#     alternate trains with a 1 s laser starting 250 ms before the train.
+#   Tones, feedback cohorts: 50 log-spaced frequencies, 3 to 70 kHz, 70 dB SPL, 50 ms, 450 ms
+#     apart, 20 repeats; alternate tones with a 250 ms laser starting 100 ms before, 20 ms before or
+#     8 ms after tone onset (laser onsets -100, -20, +8 ms).
+#   Tones, PV and SST cohorts: 35 frequencies, 3 to 70 kHz, 8 intensities from 0 to 70 dB SPL, 10
+#     repeats; alternate tones with a 250 ms laser at -100 ms.
+#   Dynamic random chords (DRC): 20 ms chords, 50 frequencies, 5 to 40 kHz, 40 min in total.
+#
+# SHARED METHODS, cited by name in the criteria. All are from the Methods unless marked open.
+#
+# UNITS. For each unit, the 7 frequencies with the highest response (and the 3 highest amplitudes in
+#   the PV and SST cohorts). Units whose evoked rate there (75 ms after tone onset) is less than 2
+#   standard deviations above the spontaneous rate (50 ms before tone onset) without laser are
+#   excluded. Single units and multi-units with < 1% of spikes at < 1 ms intervals are pooled, and
+#   awake and anesthetized recordings are pooled. (Unit selection; Electrophysiological recordings)
+#   Open: what the standard deviation is over. Readings (a) the spontaneous rate over those trials;
+#   (b) the spontaneous rate over time bins of the trial-averaged response. The counts of Table 1
+#   show which one the authors used.
+# TOP7. Open: which trials rank the frequencies. Readings (a) laser OFF trials, the same 7 then used
+#   for ON and OFF; (b) all trials, the same 7 used for both; (c) each condition's own 7.
+#   "3 highest amplitudes" is read as the three loudest (50, 60, 70 dB SPL).
+# SPONT. Mean rate before tone onset over the TOP7 trials, in a 20 ms window for the feedback
+#   cohorts and a 50 ms window for the PV and SST cohorts.
+# MAGNITUDE. Mean rate in the 75 ms after tone onset over the TOP7 trials, minus SPONT of the same
+#   laser condition.
+# OFF. Each laser onset is compared with the OFF trials interleaved with it (Methods, alternating
+#   tones; the paper prints a different OFF mean for each onset).
+# SPARSENESS. 1 - (sum(FR_i)/n)^2 / (sum(FR_i^2)/n), over the n frequencies, FR_i the tone-evoked
+#   rate at frequency i (75 ms after onset). Open: readings (a) FR_i is the rate itself; (b) FR_i is
+#   the rate minus the spontaneous rate. For the PV and SST cohorts the amplitudes are also open:
+#   (i) the 3 highest, as for the other measures; (ii) all 8.
+# SUBSETS. Units with a change of more than 1 standard deviation in MAGNITUDE or SPONT in the -100 ms
+#   laser onset trials: magnitude decrease, magnitude increase, spontaneous increase, spontaneous
+#   decrease. The -100 ms trials define the subsets for every onset. Open: what the standard
+#   deviation is over. Readings (a) the unit's own OFF trials; (b) the ON minus OFF change over
+#   all units of the cohort.
+# TEST. Paired Wilcoxon signed-rank test over units, two-sided (the default of the standard MATLAB
+#   routine the Methods name), laser ON against OFF, p < 0.05, no correction stated. Values are mean
+#   +/- standard error over units.
+#
+# OUTCOMES, for every claim unless its criterion says otherwise.
+# EFFECT. Reproduced when, under one reading, each comparison listed in the claim's statistics has
+#   p < 0.05 in the stated direction and every expected value is within tolerance. Partially
+#   reproduced when the tests and directions hold but a value is out of tolerance, or when they hold
+#   for some of the comparisons only. Not reproduced otherwise.
+# ABSENCE. Judged on the paper's TEST alone, with reading (a), and (i), of every shared method:
+#   reproduced when no listed comparison has p < 0.05, not reproduced when any has. Mean changes are
+#   given either way, and the other readings are shown as variants.
+# Tolerances are the paper's standard errors where it prints them, otherwise 10% of the value.
+schema_version: 2
+paper: doi:10.7554/elife.51890
+claims:
+- id: fig1d-opsin-expression-ic
+  statement: Opsin-labelled cortico-collicular fibers and terminals are found across the IC, with
+    the strongest fluorescence in medial portions of the central nucleus and lateral portions of the
+    external nucleus.
+  source: Figure 1D legend; Results, Activating direct cortico-collicular feedback modulates activity
+    in the inferior colliculus, paragraph 1
+  quote: Expression, as measured by fluorescence intensity (bottom), is strongest in medial portions
+    of the central nucleus of the IC and lateral portions of the external nucleus of the IC.
+  criterion: Judged on histology, the fluorescence intensity of the FLEX-opsin-tdTomato label across
+    IC sections. The paper gives no number, no test and no method for the intensity profile. Spike
+    data cannot test it. The Results later say the density of AC projections is higher in dorsal cortex
+    (DCIC) than in central nucleus (CNIC), citing this panel; the legend does not say that.
+- id: fig2c-chr2-laser-alone-increase
+  statement: Without sound, activating cortico-collicular neurons with ChR2 raises the mean firing
+    rate of IC units, by a small amount, for laser pulses of 1, 5, 25 and 250 ms.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 2; Figure 2C, bottom panels
+  quote: activation of cortico-collicular neurons resulted, on average, in an increase in firing rate
+    of IC neurons. This effect persisted at the 5 ms, 25 ms, and 250 ms laser duration
+  statistics:
+  - about: 1 ms pulse
+    test: paired Wilcoxon signed-rank test
+    p: 0.00053
+  - about: 5 ms pulse
+    test: paired Wilcoxon signed-rank test
+    p: 0.0027
+  - about: 250 ms pulse
+    test: paired Wilcoxon signed-rank test
+    p: 0.005
+  expected:
+  - quantity: mean rate, 1 ms pulse, laser ON
+    value: 5.6
+    tolerance: 0.6
+    unit: Hz
+  - quantity: mean rate, 1 ms pulse, laser OFF
+    value: 4.9
+    tolerance: 0.5
+    unit: Hz
+  - quantity: mean rate, 5 ms pulse, laser ON
+    value: 6.9
+    tolerance: 0.7
+    unit: Hz
+  - quantity: mean rate, 5 ms pulse, laser OFF
+    value: 4.8
+    tolerance: 0.5
+    unit: Hz
+  - quantity: mean rate, 250 ms pulse, laser ON
+    value: 5.6
+    tolerance: 0.6
+    unit: Hz
+  - quantity: mean rate, 250 ms pulse, laser OFF
+    value: 4.8
+    tolerance: 0.5
+    unit: Hz
+  criterion: Units as in UNITS. The Methods do not describe the laser-alone recordings, so the windows
+    are open. ON readings (a) the rate during the pulse; (b) the rate in one fixed window from laser
+    onset for all durations, which must be stated. OFF readings (i) an equal window just before laser
+    onset; (ii) an equal window in trials without laser. TEST at each duration, judged as EFFECT.
+    The paper prints no p-value or means for 25 ms although it says the effect persisted there; 25
+    ms is tested in the same way, and if it alone fails the claim is partially reproduced. The printed
+    1 ms and 250 ms values are nearly identical, which may be a printing error; it is not corrected
+    here.
+- id: fig2c-chr2-change-not-normal
+  statement: With ChR2 the distribution over IC units of the normalized change in firing (laser ON
+    against OFF, no sound) is not normal at any pulse duration, and its mean lies well above its median.
+  source: Figure 2C legend, top panels
+  quote: >-
+    These distributions are not normally distributed (Kolmogorov-Smirnov test; 1 ms : p=3.07e-15,
+    mean = 1.1 stdevs, median = 0.21 stdevs; 5 ms : p=4.4e-20
+  statistics:
+  - about: 1 ms pulse
+    test: Kolmogorov-Smirnov test
+    p: 3.07e-15
+  - about: 5 ms pulse
+    test: Kolmogorov-Smirnov test
+    p: 4.4e-20
+  - about: 25 ms pulse
+    test: Kolmogorov-Smirnov test
+    p: 5.5e-17
+  - about: 250 ms pulse
+    test: Kolmogorov-Smirnov test
+    p: 3.4e-12
+  expected:
+  - quantity: mean normalized change, 1 ms pulse
+    value: 1.1
+    tolerance: 0.11
+    unit: standard deviations
+  - quantity: median normalized change, 1 ms pulse
+    value: 0.21
+    tolerance: 0.021
+    unit: standard deviations
+  - quantity: mean normalized change, 5 ms pulse
+    value: 1.7
+    tolerance: 0.17
+    unit: standard deviations
+  - quantity: median normalized change, 5 ms pulse
+    value: 0.19
+    tolerance: 0.019
+    unit: standard deviations
+  - quantity: mean normalized change, 25 ms pulse
+    value: 1.6
+    tolerance: 0.16
+    unit: standard deviations
+  - quantity: median normalized change, 25 ms pulse
+    value: -0.021
+    tolerance: 0.0021
+    unit: standard deviations
+  - quantity: mean normalized change, 250 ms pulse
+    value: 0.58
+    tolerance: 0.058
+    unit: standard deviations
+  - quantity: median normalized change, 250 ms pulse
+    value: 0.101
+    tolerance: 0.0101
+    unit: standard deviations
+  criterion: Methods, Statistical analyses, say the laser-alone data were normalized by mean and standard
+    deviation and compared with the standard normal distribution by a Kolmogorov-Smirnov test. Which
+    mean and standard deviation is open. Readings (a) those of the changes over units, the literal
+    sense of the Methods; (b) each unit's own laser OFF mean and standard deviation over trials; (c)
+    those of the OFF rates over units. Under (a) the mean would be 0, so the non-zero means and medians
+    in the Figure 2C legend can only be compared under (b) or (c), while the test may have used any
+    of the three. Windows as in fig2c-chr2-laser-alone-increase. Judged as EFFECT, the direction being
+    mean above median at each duration, with the test under any one reading and the means and medians
+    under (b) or (c).
+- id: fig2d-archt-laser-alone-little-change
+  statement: Without sound, suppressing cortico-collicular neurons with ArchT changes IC firing very
+    little. The paired tests are significant at 25 and 250 ms, but the mean rates with and without
+    laser are the same to 0.1 Hz.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 3; Figure 2D, bottom panels
+  quote: We tested the effect of suppressing AC-IC neurons on firing responses in IC and, surprisingly,
+    we detected little difference in firing in IC neurons
+  statistics:
+  - about: 25 ms pulse
+    test: paired Wilcoxon signed-rank test
+    p: 0.039
+  - about: 250 ms pulse
+    test: paired Wilcoxon signed-rank test
+    p: 0.02
+  expected:
+  - quantity: mean rate, 25 ms pulse, laser ON
+    value: 9.5
+    tolerance: 0.7
+    unit: Hz
+  - quantity: mean rate, 25 ms pulse, laser OFF
+    value: 9.5
+    tolerance: 0.7
+    unit: Hz
+  - quantity: mean rate, 250 ms pulse, laser ON
+    value: 9.5
+    tolerance: 0.8
+    unit: Hz
+  - quantity: mean rate, 250 ms pulse, laser OFF
+    value: 9.5
+    tolerance: 0.8
+    unit: Hz
+  criterion: Units as in UNITS. The Methods do not describe the laser-alone recordings, so the windows
+    are open. ON readings (a) the rate during the pulse; (b) the rate in one fixed window from laser
+    onset for all durations, which must be stated. OFF readings (i) an equal window just before laser
+    onset; (ii) an equal window in trials without laser. The Figure 2D legend says ChR2; the Results
+    say this is ArchT, which is followed. The claim is of a small change, not of a non-significant
+    one, since the paper prints p < 0.05 at two durations. "Little" is not given a bound. It is read
+    from the paper's own numbers as a mean ON minus OFF difference smaller in size than 0.7 Hz, the
+    smallest laser-alone change the paper reports as an effect of ChR2 (Figure 2C, 1 ms). Reproduced
+    when this holds at all four durations and the expected means are within tolerance under one reading;
+    partially reproduced when it holds but a mean is out of tolerance; not reproduced otherwise. TEST
+    results are shown for all four durations and do not decide the outcome.
+- id: fig2d-archt-change-normal
+  statement: With ArchT the distributions over IC units of the normalized change in firing (laser
+    ON against OFF, no sound) are normal at all four pulse durations.
+  source: Figure 2D legend, top panels
+  quote: These distributions are normally distributed (Kolmogorov-Smirnov test).
+  criterion: Methods, Statistical analyses, say the laser-alone data were normalized by mean and standard
+    deviation and compared with the standard normal distribution by a Kolmogorov-Smirnov test. Which
+    mean and standard deviation is open. Readings (a) those of the changes over units, the literal
+    sense of the Methods; (b) each unit's own laser OFF mean and standard deviation over trials; (c)
+    those of the OFF rates over units. Under (a) the mean would be 0, so the non-zero means and medians
+    in the Figure 2C legend can only be compared under (b) or (c), while the test may have used any
+    of the three. Windows as in fig2c-chr2-laser-alone-increase. A claim of absence. Reproduced when
+    the test gives p >= 0.05 at 1, 5, 25 and 250 ms under reading (a), not reproduced when any p <
+    0.05. The paper prints no p-value.
+- id: fig2e-chr2-click-response-decrease
+  statement: Activating cortico-collicular feedback with ChR2 slightly decreases the click-evoked
+    firing rate of IC units.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 4; Figure 2E, left
+  quote: Activating feedback caused a small decrease in click-evoked response
+  statistics:
+  - test: paired Wilcoxon signed-rank test
+    p: 0.001
+  expected:
+  - quantity: click-evoked rate, laser ON
+    value: 10.4
+    tolerance: 1.2
+    unit: Hz
+  - quantity: click-evoked rate, laser OFF
+    value: 10.7
+    tolerance: 1.1
+    unit: Hz
+  criterion: Units as in UNITS. Trains with laser against the alternating trains without (Methods,
+    Clicks). The click window is open in the paper. Readings (a) from the first click's onset to the
+    last click's end (0 to 550 ms); (b) the 50 ms of each click, averaged over the six; (c) the 75
+    ms after each click's onset, the window the Methods use for tones. Each is taken as (i) the rate
+    itself, as the legend's "click-evoked firing rate" says, or (ii) minus the spontaneous rate. TEST,
+    judged as EFFECT.
+- id: fig2e-chr2-click-spontaneous-increase
+  statement: In the click recordings, activating feedback with ChR2 increases the spontaneous firing
+    rate of IC units.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 4; Figure 2E, bottom
+  quote: we observed an overall increase in spontaneous activity ( Figure 2E , bottom; p=0.0031, spont
+    ON = 5 ± 0.87 Hz, spont OFF = 4.3 ± 0.92 Hz)
+  statistics:
+  - test: paired Wilcoxon signed-rank test
+    p: 0.0031
+  expected:
+  - quantity: spontaneous rate, laser ON
+    value: 5
+    tolerance: 0.87
+    unit: Hz
+  - quantity: spontaneous rate, laser OFF
+    value: 4.3
+    tolerance: 0.92
+    unit: Hz
+  criterion: Units as in UNITS. Trains with laser against the alternating trains without (Methods,
+    Clicks). The window for spontaneous activity in click trials is open. It must lie between laser
+    onset and the first click. Readings (a) all 250 ms of it; (b) the last 50 ms; (c) the last 20
+    ms, the last two being the Methods' windows for tones. TEST, judged as EFFECT.
+- id: fig2f-archt-clicks-no-effect
+  statement: Suppressing cortico-collicular feedback with ArchT does not change IC responses to clicks
+    or spontaneous activity in the click recordings.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 5; Figure 2F
+  quote: By contrast, suppressing cortico-collicular feedback using ArchT had no effect on IC click
+    responses
+  criterion: Units as in UNITS. Trains with laser against the alternating trains without (Methods,
+    Clicks). The click window is open in the paper. Readings (a) from the first click's onset to the
+    last click's end (0 to 550 ms); (b) the 50 ms of each click, averaged over the six; (c) the 75
+    ms after each click's onset, the window the Methods use for tones. Each is taken as (i) the rate
+    itself, as the legend's "click-evoked firing rate" says, or (ii) minus the spontaneous rate. The
+    window for spontaneous activity in click trials is open. It must lie between laser onset and the
+    first click. Readings (a) all 250 ms of it; (b) the last 50 ms; (c) the last 20 ms, the last two
+    being the Methods' windows for tones. TEST on the click-evoked rate and on the spontaneous rate,
+    judged as ABSENCE with readings (a) and (i). The legend says no change in activity, with axes
+    as in panel E, which include spontaneous activity. The paper prints no p-values.
+- id: fig3a-chr2-spontaneous-increase
+  statement: Activating cortico-collicular feedback with ChR2 increases spontaneous activity of IC
+    units in the tone recordings, for laser onsets 100 ms and 20 ms before the tone.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 7; Figure 3A, left
+  quote: We found that activating cortico-collicular feedback using ChR2 increased spontaneous activity
+    of IC neurons
+  statistics:
+  - about: laser onset -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.022
+    n: 191 units, 5 mice (Table 1, Cdh23-ChR2, IC)
+  - about: laser onset -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 8.6e-06
+    n: 191 units, 5 mice (Table 1, Cdh23-ChR2, IC)
+  expected:
+  - quantity: spontaneous rate, -100 ms, laser ON
+    value: 4.3
+    tolerance: 0.47
+    unit: Hz
+  - quantity: spontaneous rate, -100 ms, laser OFF
+    value: 3.6
+    tolerance: 0.38
+    unit: Hz
+  - quantity: spontaneous rate, -20 ms, laser ON
+    value: 5.6
+    tolerance: 0.63
+    unit: Hz
+  - quantity: spontaneous rate, -20 ms, laser OFF
+    value: 3.7
+    tolerance: 0.47
+    unit: Hz
+  criterion: UNITS, TOP7, OFF and TEST as in the opening comment. SPONT with the 20 ms window. Judged
+    as EFFECT at -100 and -20 ms. At +8 ms the laser starts after the window, and the paper reports
+    nothing; it is shown only.
+- id: fig3a-chr2-magnitude-decrease
+  statement: Activating feedback with ChR2 decreases the tone-evoked response magnitude of IC units
+    (evoked minus spontaneous rate) at all three laser onsets.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 7; Figure 3A, right
+  quote: overall the feedback decreased tone-evoked response magnitude in IC, which we defined as
+    the difference between spontaneous and tone-evoked response, at all laser onsets
+  statistics:
+  - about: laser onset -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 3.2e-05
+    n: 191 units, 5 mice (Table 1, Cdh23-ChR2, IC)
+  - about: laser onset -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 1.4e-06
+    n: 191 units, 5 mice (Table 1, Cdh23-ChR2, IC)
+  - about: laser onset +8 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.0034
+    n: 191 units, 5 mice (Table 1, Cdh23-ChR2, IC)
+  expected:
+  - quantity: response magnitude, -100 ms, laser ON
+    value: 14.2
+    tolerance: 0.98
+    unit: Hz
+  - quantity: response magnitude, -100 ms, laser OFF
+    value: 15.5
+    tolerance: 1.04
+    unit: Hz
+  - quantity: response magnitude, -20 ms, laser ON
+    value: 11.8
+    tolerance: 1.08
+    unit: Hz
+  - quantity: response magnitude, -20 ms, laser OFF
+    value: 13.9
+    tolerance: 1.0
+    unit: Hz
+  - quantity: response magnitude, +8 ms, laser ON
+    value: 13.03
+    tolerance: 1.03
+    unit: Hz
+  - quantity: response magnitude, +8 ms, laser OFF
+    value: 13.7
+    tolerance: 1.03
+    unit: Hz
+  criterion: UNITS, TOP7, OFF and TEST as in the opening comment. MAGNITUDE. Judged as EFFECT at the
+    three onsets.
+- id: fig3b-archt-tones-no-effect
+  statement: Suppressing feedback with ArchT changes neither spontaneous activity nor tone-evoked
+    response magnitude in IC.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 7; Figure 3B
+  quote: suppressing the feedback using ArchT had no effect on either spontaneous activity or tone-evoked
+    response magnitude
+  criterion: UNITS, TOP7, OFF and TEST as in the opening comment. SPONT (20 ms window) and MAGNITUDE
+    in the Cdh23-ArchT cohort (205 units, Table 1) at the three laser onsets, judged as ABSENCE. The
+    Figure 3B legend says ChR2; the Results say ArchT, which is followed. The paper prints no p-values.
+- id: fig3s1-chr2-noise-correlations
+  statement: Activating feedback with ChR2 has no effect on noise correlations between simultaneously
+    recorded IC units, during tone responses or spontaneous activity.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 11; Figure 3, figure supplement 1
+  quote: We found that activating cortico-collicular feedback using ChR2 had no effect on noise correlations
+    during spontaneous activity or tone response
+  expected:
+  - quantity: mean noise correlation, tone response, laser OFF
+    value: 0.069
+    tolerance: 0.0069
+  - quantity: mean noise correlation, tone response, laser ON
+    value: 0.057
+    tolerance: 0.0057
+  - quantity: mean change, tone response
+    value: -0.017
+    tolerance: 0.0017
+  - quantity: mean noise correlation, spontaneous, laser OFF
+    value: 0.021
+    tolerance: 0.0021
+  - quantity: mean noise correlation, spontaneous, laser ON
+    value: 0.012
+    tolerance: 0.0012
+  - quantity: mean change, spontaneous
+    value: -0.008
+    tolerance: 0.0008
+  criterion: Pairwise Pearson correlation of the spike counts of units recorded together, in the 20
+    ms before tone onset (spontaneous) and the 75 ms after it (tone response) (Methods, Noise correlation).
+    The paper prints means and no test. TEST over pairs, the paper's test unless noted otherwise (Methods,
+    Statistical analyses), is applied, and the claim is judged as ABSENCE on both measures. The size
+    is part of the result, so the means are compared with those expected; when the tests find nothing
+    but a mean is out of tolerance the claim is partially reproduced. Open are (1) how the tone's
+    own effect is removed, with readings (a) counts correlated over all trials as the Methods literally
+    say, (b) after subtracting each frequency's mean, (c) within frequency, then averaged; and (2)
+    the laser onset, with readings each onset alone or the three pooled. The main reading for the
+    test is (a) at -100 ms, the onset the paper uses to define unit changes; the means may match under
+    any reading. The printed mean change for tones (-0.017) is not the difference of the printed means
+    (-0.012).
+- id: fig3s2-ac-example-units
+  statement: Recordings in AC show the laser acting on the cortex. An example AC unit has raised spontaneous
+    and tone-evoked activity with ChR2 in the feedback neurons, and another has lowered activity with
+    ArchT.
+  source: Figure 3, figure supplement 2; Methods, Electrophysiological recordings
+  quote: Example unit with increased spontaneous and tone-evoked activity in AC with activation of
+    cortico-collicular feedback using ChR2 in AC averaged across all frequencies. ( B ) Example unit
+    with decreased spontaneous and tone-evoked activity in AC with suppression of cortico-collicular
+    feedback using ArchT in AC averaged across all frequencies.
+  criterion: Two example units, with no number or test. For the AC units of the Cdh23-ChR2 and Cdh23-ArchT
+    mice, rates averaged over all frequencies, before the tone and in the 75 ms after it, laser ON
+    against OFF. Reproduced when the two example units can be identified and change in the stated
+    directions. If they cannot be identified, the finding is not testable as printed, and the number
+    of AC units of each cohort changing in each direction is reported. The paper does not name the
+    units or give their laser onset.
+- id: fig4a-chr2-sparseness-decrease
+  statement: Activating feedback with ChR2 decreases frequency selectivity (sparseness) in IC units
+    whose response magnitude falls (laser onsets -20 and +8 ms) or whose spontaneous activity rises
+    (all three onsets).
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 8; Figure 4A
+  quote: Activation of feedback using ChR2 decreased frequency selectivity in the subsets of IC units
+    that exhibited a decrease in tone-evoked response magnitude or increase in spontaneous activity
+  statistics:
+  - about: magnitude decrease, -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.00031
+  - about: magnitude decrease, +8 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.00029
+  - about: spontaneous increase, -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.011
+  - about: spontaneous increase, -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.00018
+  - about: spontaneous increase, +8 ms
+    test: paired Wilcoxon signed-rank test
+    p: 2.2e-06
+  expected:
+  - quantity: sparseness, magnitude decrease, -20 ms, laser ON
+    value: 0.49
+    tolerance: 0.027
+  - quantity: sparseness, magnitude decrease, -20 ms, laser OFF
+    value: 0.55
+    tolerance: 0.025
+  - quantity: sparseness, magnitude decrease, +8 ms, laser ON
+    value: 0.46
+    tolerance: 0.027
+  - quantity: sparseness, magnitude decrease, +8 ms, laser OFF
+    value: 0.55
+    tolerance: 0.024
+  - quantity: sparseness, spontaneous increase, -100 ms, laser ON
+    value: 0.49
+    tolerance: 0.032
+  - quantity: sparseness, spontaneous increase, -100 ms, laser OFF
+    value: 0.56
+    tolerance: 0.031
+  - quantity: sparseness, spontaneous increase, -20 ms, laser ON
+    value: 0.46
+    tolerance: 0.034
+  - quantity: sparseness, spontaneous increase, -20 ms, laser OFF
+    value: 0.56
+    tolerance: 0.029
+  - quantity: sparseness, spontaneous increase, +8 ms, laser ON
+    value: 0.41
+    tolerance: 0.032
+  - quantity: sparseness, spontaneous increase, +8 ms, laser OFF
+    value: 0.55
+    tolerance: 0.029
+  criterion: SPARSENESS, SUBSETS, OFF and TEST as in the opening comment. Judged as EFFECT on the
+    five comparisons printed. The paper prints nothing for magnitude decrease at -100 ms; it is shown
+    only.
+- id: fig4a-chr2-sparseness-other-units
+  statement: Activating feedback with ChR2 does not decrease frequency selectivity in IC units whose
+    response magnitude rises or whose spontaneous activity falls.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 8
+  quote: but not in units that exhibited an increase in tone-evoked response magnitude or decrease
+    in spontaneous activity
+  criterion: SPARSENESS, SUBSETS, OFF and TEST as in the opening comment. Magnitude increase and spontaneous
+    decrease subsets, each at the three laser onsets. Judged as ABSENCE of a decrease. Not reproduced
+    when any comparison has p < 0.05 with lower sparseness under laser; a significant increase is
+    reported and does not decide. The sentence cites Figure 4B, whose legend is about ArchT; the sentence
+    itself is about ChR2, which is followed. No p-values are printed.
+- id: fig4b-archt-sparseness-little-effect
+  statement: Suppressing feedback with ArchT has little effect on frequency selectivity in IC. Three
+    subsets change significantly at -100 ms, by 0.01 to 0.02 in sparseness.
+  source: Figure 4B legend; Results, Activating direct cortico-collicular feedback modulates activity
+    in the inferior colliculus, paragraph 10
+  quote: Suppressing feedback using ArchT has little effect on frequency selectivity in IC
+  statistics:
+  - about: magnitude decrease, -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.011
+  - about: magnitude increase, -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.019
+  - about: spontaneous increase, -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.043
+  expected:
+  - quantity: sparseness, magnitude decrease, -100 ms, laser ON
+    value: 0.53
+    tolerance: 0.021
+  - quantity: sparseness, magnitude decrease, -100 ms, laser OFF
+    value: 0.51
+    tolerance: 0.021
+  - quantity: sparseness, magnitude increase, -100 ms, laser ON
+    value: 0.48
+    tolerance: 0.021
+  - quantity: sparseness, magnitude increase, -100 ms, laser OFF
+    value: 0.49
+    tolerance: 0.021
+  - quantity: sparseness, spontaneous increase, -100 ms, laser ON
+    value: 0.46
+    tolerance: 0.029
+  - quantity: sparseness, spontaneous increase, -100 ms, laser OFF
+    value: 0.45
+    tolerance: 0.029
+  criterion: SPARSENESS, SUBSETS, OFF and TEST as in the opening comment. The claim is of a small
+    change, since the paper prints p < 0.05 for three subsets. The bound is the paper's own, "very
+    small (<0.04%) change in sparseness" (Results, paragraph 10). Taken literally as a percentage
+    it contradicts the printed means (0.51 to 0.53 is 3.9%), so it is read as a proportion, 0.04 of
+    the OFF value, which fits all three printed pairs. Reproduced when the mean sparseness of each
+    of the three listed subsets at -100 ms changes by less than 0.04 of its OFF value and the expected
+    means are within tolerance, under one reading; partially reproduced when the changes are that
+    small but a mean is out of tolerance; not reproduced otherwise. All subsets, onsets and TEST results
+    are shown.
+- id: fig5a-dcic-spontaneous-increase
+  statement: In DCIC, activating feedback with ChR2 increases spontaneous activity at laser onsets
+    -100 and -20 ms.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 9; Figure 5A, left
+  quote: >-
+    activation of feedback increased spontaneous activity ( Figure 5A , left; −100 ms : p=0.0204,
+    ON = 3.5 ± 0.5 Hz, OFF = 2.5 ± 0.3 Hz
+  statistics:
+  - about: laser onset -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.0204
+  - about: laser onset -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 2.8e-07
+  expected:
+  - quantity: DCIC spontaneous rate, -100 ms, laser ON
+    value: 3.5
+    tolerance: 0.5
+    unit: Hz
+  - quantity: DCIC spontaneous rate, -100 ms, laser OFF
+    value: 2.5
+    tolerance: 0.3
+    unit: Hz
+  - quantity: DCIC spontaneous rate, -20 ms, laser ON
+    value: 5.2
+    tolerance: 0.7
+    unit: Hz
+  - quantity: DCIC spontaneous rate, -20 ms, laser OFF
+    value: 2.3
+    tolerance: 0.3
+    unit: Hz
+  criterion: Recording sites are split by location, dorsal cortex (DCIC) at < 0.5 mm from the midline
+    and central nucleus (CNIC) at about 1 mm lateral (Methods, Electrophysiological recordings); the
+    authors' own label of each site is used where there is one. The number of units in each is not
+    in the text. The title of the Figure 5 legend swaps the panels; the panel descriptions and the
+    Results agree and are followed. UNITS, TOP7, OFF and TEST as in the opening comment. SPONT with
+    the 20 ms window. Judged as EFFECT.
+- id: fig5a-dcic-magnitude-decrease
+  statement: In DCIC, activating feedback with ChR2 decreases tone-evoked response magnitude at laser
+    onsets -100 and -20 ms.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 9; Figure 5A, right
+  quote: >-
+    decreased tone-evoked response magnitude ( Figure 5A , right, −100 ms : p=3.3e-6, ON = 14.8 ±
+    1.4 Hz, OFF = 16.5 ± 1.5 Hz
+  statistics:
+  - about: laser onset -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 3.3e-06
+  - about: laser onset -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 6.3e-07
+  expected:
+  - quantity: DCIC response magnitude, -100 ms, laser ON
+    value: 14.8
+    tolerance: 1.4
+    unit: Hz
+  - quantity: DCIC response magnitude, -100 ms, laser OFF
+    value: 16.5
+    tolerance: 1.5
+    unit: Hz
+  - quantity: DCIC response magnitude, -20 ms, laser ON
+    value: 11.8
+    tolerance: 1.6
+    unit: Hz
+  - quantity: DCIC response magnitude, -20 ms, laser OFF
+    value: 14.7
+    tolerance: 1.4
+    unit: Hz
+  criterion: Recording sites are split by location, dorsal cortex (DCIC) at < 0.5 mm from the midline
+    and central nucleus (CNIC) at about 1 mm lateral (Methods, Electrophysiological recordings); the
+    authors' own label of each site is used where there is one. The number of units in each is not
+    in the text. The title of the Figure 5 legend swaps the panels; the panel descriptions and the
+    Results agree and are followed. UNITS, TOP7, OFF and TEST as in the opening comment. MAGNITUDE.
+    Judged as EFFECT. The paper prints nothing for +8 ms; it is shown only.
+- id: fig5b-cnic-little-change
+  statement: In CNIC, activating feedback with ChR2 leaves spontaneous activity and tone-evoked response
+    magnitude nearly unchanged. The one change reported is a small fall in magnitude at +8 ms.
+  source: Figure 5B legend; Results, Activating direct cortico-collicular feedback modulates activity
+    in the inferior colliculus, paragraph 9
+  quote: >-
+    Little change in spontaneous activity or tone-evoked response magnitude (right; +8 ms: p=0.0027,
+    ON = 13 ± 1.2 Hz, OFF = 13.6 ± 1.2 Hz) for cells in CNIC with activation of cortico-collicular
+    feedback using ChR2.
+  statistics:
+  - about: response magnitude, laser onset +8 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.0027
+  expected:
+  - quantity: CNIC response magnitude, +8 ms, laser ON
+    value: 13
+    tolerance: 1.2
+    unit: Hz
+  - quantity: CNIC response magnitude, +8 ms, laser OFF
+    value: 13.6
+    tolerance: 1.2
+    unit: Hz
+  criterion: Recording sites are split by location, dorsal cortex (DCIC) at < 0.5 mm from the midline
+    and central nucleus (CNIC) at about 1 mm lateral (Methods, Electrophysiological recordings); the
+    authors' own label of each site is used where there is one. The number of units in each is not
+    in the text. The title of the Figure 5 legend swaps the panels; the panel descriptions and the
+    Results agree and are followed. UNITS, TOP7, OFF and TEST as in the opening comment. SPONT and
+    MAGNITUDE. Two parts. Absence, judged as ABSENCE, of a change in SPONT at -100 and -20 ms and
+    in MAGNITUDE at -100 and -20 ms. Presence, judged as EFFECT, of the decrease in MAGNITUDE at +8
+    ms. Reproduced when both hold, partially reproduced when the absence part alone holds or a mean
+    is out of tolerance, not reproduced when the absence part fails.
+- id: fig5c-dcic-sparseness-decrease
+  statement: In DCIC, activating feedback with ChR2 decreases sparseness in units with a magnitude
+    decrease (-20 and +8 ms) and in units with a spontaneous increase (all three onsets).
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 9; Figure 5C
+  quote: >-
+    activation of feedback decreased frequency selectivity ( Figure 5C ; mag decrease: −20 ms, p=6.3e-4,
+    sparse ON = 0.46 ± 0.03, sparse OFF = 0.53 ± 0.03
+  statistics:
+  - about: magnitude decrease, -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.00063
+  - about: magnitude decrease, +8 ms
+    test: paired Wilcoxon signed-rank test
+    p: 4.7e-05
+  - about: spontaneous increase, -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.0044
+  - about: spontaneous increase, -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.00013
+  - about: spontaneous increase, +8 ms
+    test: paired Wilcoxon signed-rank test
+    p: 5.2e-06
+  expected:
+  - quantity: DCIC sparseness, magnitude decrease, -20 ms, laser ON
+    value: 0.46
+    tolerance: 0.03
+  - quantity: DCIC sparseness, magnitude decrease, -20 ms, laser OFF
+    value: 0.53
+    tolerance: 0.03
+  - quantity: DCIC sparseness, magnitude decrease, +8 ms, laser ON
+    value: 0.41
+    tolerance: 0.03
+  - quantity: DCIC sparseness, magnitude decrease, +8 ms, laser OFF
+    value: 0.53
+    tolerance: 0.03
+  - quantity: DCIC sparseness, spontaneous increase, -100 ms, laser ON
+    value: 0.43
+    tolerance: 0.04
+  - quantity: DCIC sparseness, spontaneous increase, -100 ms, laser OFF
+    value: 0.52
+    tolerance: 0.04
+  - quantity: DCIC sparseness, spontaneous increase, -20 ms, laser ON
+    value: 0.39
+    tolerance: 0.04
+  - quantity: DCIC sparseness, spontaneous increase, -20 ms, laser OFF
+    value: 0.53
+    tolerance: 0.04
+  - quantity: DCIC sparseness, spontaneous increase, +8 ms, laser ON
+    value: 0.33
+    tolerance: 0.03
+  - quantity: DCIC sparseness, spontaneous increase, +8 ms, laser OFF
+    value: 0.53
+    tolerance: 0.04
+  criterion: Recording sites are split by location, dorsal cortex (DCIC) at < 0.5 mm from the midline
+    and central nucleus (CNIC) at about 1 mm lateral (Methods, Electrophysiological recordings); the
+    authors' own label of each site is used where there is one. The number of units in each is not
+    in the text. The title of the Figure 5 legend swaps the panels; the panel descriptions and the
+    Results agree and are followed. SPARSENESS, SUBSETS, OFF and TEST as in the opening comment. Judged
+    as EFFECT on the five comparisons printed; magnitude decrease at -100 ms is shown only.
+- id: fig5d-cnic-sparseness-no-effect
+  statement: In CNIC, activating feedback with ChR2 has no effect on frequency selectivity.
+  source: Figure 5D legend; Results, Activating direct cortico-collicular feedback modulates activity
+    in the inferior colliculus, paragraph 9
+  quote: Activating feedback has no effect on frequency selectivity of cells in CNIC.
+  criterion: Recording sites are split by location, dorsal cortex (DCIC) at < 0.5 mm from the midline
+    and central nucleus (CNIC) at about 1 mm lateral (Methods, Electrophysiological recordings); the
+    authors' own label of each site is used where there is one. The number of units in each is not
+    in the text. The title of the Figure 5 legend swaps the panels; the panel descriptions and the
+    Results agree and are followed. SPARSENESS, SUBSETS, OFF and TEST as in the opening comment. Magnitude
+    decrease and spontaneous increase subsets, those of panel C, at the three laser onsets. Judged
+    as ABSENCE. No p-values are printed.
+- id: fig5-matched-rates-below-40hz
+  statement: The DCIC changes in response magnitude and spontaneous activity, and the CNIC decrease
+    in magnitude at +8 ms, remain significant when only units with a spontaneous rate below 40 Hz
+    without laser are used.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 9
+  quote: we repeated the analysis comparing only units with spontaneous activity in the laser OFF
+    condition less than 40 Hz. With these matched firing rates we still observed the same statistically
+    significant effects
+  statistics:
+  - about: DCIC magnitude, -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 3.3e-06
+  - about: DCIC magnitude, -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 6.3e-07
+  - about: DCIC spontaneous rate, -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.02
+  - about: DCIC spontaneous rate, -20 ms
+    test: paired Wilcoxon signed-rank test
+    p: 2.8e-07
+  - about: CNIC magnitude, +8 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.0039
+  expected:
+  - quantity: DCIC response magnitude, -100 ms, laser ON
+    value: 14.8
+    tolerance: 1.48
+    unit: Hz
+  - quantity: DCIC response magnitude, -100 ms, laser OFF
+    value: 16.6
+    tolerance: 1.66
+    unit: Hz
+  - quantity: DCIC response magnitude, -20 ms, laser ON
+    value: 12.1
+    tolerance: 1.21
+    unit: Hz
+  - quantity: DCIC response magnitude, -20 ms, laser OFF
+    value: 12.6
+    tolerance: 1.26
+    unit: Hz
+  - quantity: DCIC spontaneous rate, -100 ms, laser ON
+    value: 3.5
+    tolerance: 0.35
+    unit: Hz
+  - quantity: DCIC spontaneous rate, -100 ms, laser OFF
+    value: 2.5
+    tolerance: 0.25
+    unit: Hz
+  - quantity: DCIC spontaneous rate, -20 ms, laser ON
+    value: 5.1
+    tolerance: 0.51
+    unit: Hz
+  - quantity: DCIC spontaneous rate, -20 ms, laser OFF
+    value: 4.9
+    tolerance: 0.49
+    unit: Hz
+  - quantity: CNIC response magnitude, +8 ms, laser ON
+    value: 11.7
+    tolerance: 1.17
+    unit: Hz
+  - quantity: CNIC response magnitude, +8 ms, laser OFF
+    value: 12.6
+    tolerance: 1.26
+    unit: Hz
+  criterion: Recording sites are split by location, dorsal cortex (DCIC) at < 0.5 mm from the midline
+    and central nucleus (CNIC) at about 1 mm lateral (Methods, Electrophysiological recordings); the
+    authors' own label of each site is used where there is one. The number of units in each is not
+    in the text. The title of the Figure 5 legend swaps the panels; the panel descriptions and the
+    Results agree and are followed. UNITS, TOP7, OFF and TEST as in the opening comment. SPONT and
+    MAGNITUDE, units with laser OFF SPONT < 40 Hz. In this sentence "mag decrease" and "spont increase"
+    are read as the two effects of Figure 5A, not as the subsets, because the p-values are those of
+    Figure 5A. Judged on the tests alone. Reproduced when all five have p < 0.05 in the stated direction,
+    partially reproduced when some do. The means are recorded under expected but do not decide the
+    outcome, since several cannot be squared with Figure 5A (DCIC spontaneous OFF at -20 ms is 4.9
+    Hz here and 2.3 Hz there, with the same p); which match is reported.
+  depends_on:
+  - fig5a-dcic-spontaneous-increase
+  - fig5a-dcic-magnitude-decrease
+  - fig5b-cnic-little-change
+- id: fig6b-linear-fits
+  statement: In IC units with a magnitude decrease or a spontaneous increase, linear fits of the frequency
+    response with ChR2 activation against that without have median slopes at or below 1 and median
+    y-intercepts above 0.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 10; Figure 6B
+  quote: Over the population of IC neurons with decreased tone-evoked response magnitude and/or increased
+    spontaneous activity, the median slopes and y-intercepts of ranked linear fits to frequency responses
+    are less than 1 and above zero, respectively
+  expected:
+  - quantity: median slope, magnitude decrease, -100 ms
+    value: 0.88
+    tolerance: 0.088
+  - quantity: median slope, magnitude decrease, -20 ms
+    value: 0.92
+    tolerance: 0.092
+  - quantity: median slope, magnitude decrease, +8 ms
+    value: 0.903
+    tolerance: 0.0903
+  - quantity: median slope, spontaneous increase, -100 ms
+    value: 0.99
+    tolerance: 0.099
+  - quantity: median slope, spontaneous increase, -20 ms
+    value: 1.0
+    tolerance: 0.1
+  - quantity: median slope, spontaneous increase, +8 ms
+    value: 0.94
+    tolerance: 0.094
+  - quantity: median y-intercept, magnitude decrease, -100 ms
+    value: 0.0086
+    tolerance: 0.00086
+  - quantity: median y-intercept, magnitude decrease, -20 ms
+    value: 0.014
+    tolerance: 0.0014
+  - quantity: median y-intercept, magnitude decrease, +8 ms
+    value: 0.022
+    tolerance: 0.0022
+  - quantity: median y-intercept, spontaneous increase, -100 ms
+    value: 0.014
+    tolerance: 0.0014
+  - quantity: median y-intercept, spontaneous increase, -20 ms
+    value: 0.025
+    tolerance: 0.0025
+  - quantity: median y-intercept, spontaneous increase, +8 ms
+    value: 0.037
+    tolerance: 0.0037
+  criterion: SUBSETS as in the opening comment. For each unit and laser onset, a linear regression
+    over 50 points, one per frequency, each the mean rate over all repeats (Methods, Linear fits across
+    frequencies), laser OFF on the x axis and ON on the y axis, so that a slope of 1 with a positive
+    intercept is an equal added response (Results, paragraph 10). Open are (1) what "ranked" means,
+    with readings (a) ON and OFF paired by frequency, the ranking only ordering the points, (b) ON
+    and OFF each sorted by rate before pairing; and (2) the scale of the rates, since intercepts of
+    0.009 to 0.037 suggest normalized rates, with readings (i) both divided by the unit's maximum
+    OFF rate, (ii) each divided by its own maximum, (iii) rates in Hz as the Methods say; and (3)
+    the response window, read as the 75 ms after tone onset used elsewhere. The paper reports medians
+    and no test. The text says slopes are less than 1, but one printed median is 1. Reproduced when,
+    under one reading, all six median slopes are at most 1 (to two decimals), all six median intercepts
+    are above 0 and all medians are within tolerance; partially reproduced when the signs hold but
+    a value is out of tolerance; not reproduced otherwise.
+- id: fig6c-top7-tone-evoked-response
+  statement: Averaged over the 7 most preferred frequencies, activating feedback with ChR2 changes
+    the tone-evoked response of IC units slightly at laser onsets -100 and +8 ms. The paper calls
+    this a decrease, but its printed means are higher with laser.
+  source: Figure 6C legend; Results, Activating direct cortico-collicular feedback modulates activity
+    in the inferior colliculus, paragraphs 7 and 10
+  quote: >-
+    Activating feedback slightly decreased tone-evoked response, averaged across 7 most preferred
+    frequencies ( −100 ms: p=0.018, ON = 19.01 ± 1.2 Hz, OFF = 18.5 ± 1.2 Hz; +8 ms: p=0.007, ON =
+    17.3 ± 1.2 Hz; OFF = 16.9 ± 1.2 Hz)
+  statistics:
+  - about: laser onset -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.018
+  - about: laser onset +8 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.007
+  expected:
+  - quantity: tone-evoked rate as printed, -100 ms, laser ON
+    value: 19.01
+    tolerance: 1.2
+    unit: Hz
+  - quantity: tone-evoked rate as printed, -100 ms, laser OFF
+    value: 18.5
+    tolerance: 1.2
+    unit: Hz
+  - quantity: tone-evoked rate as printed, +8 ms, laser ON
+    value: 17.3
+    tolerance: 1.2
+    unit: Hz
+  - quantity: tone-evoked rate as printed, +8 ms, laser OFF
+    value: 16.9
+    tolerance: 1.2
+    unit: Hz
+  criterion: UNITS, TOP7, OFF and TEST as in the opening comment. The rate in the 75 ms after tone
+    onset over the TOP7 trials, without subtracting spontaneous activity. The direction is contradictory
+    in the paper, words against numbers. Readings (a) the words are right and the printed ON and OFF
+    values are exchanged; (b) the numbers are right and the response increases. Figure 3A supports
+    (a), as its magnitude plus spontaneous rate at -100 ms gives 18.5 Hz ON and 19.1 Hz OFF. The units
+    are also open. Readings (i) all units, which those sums fit; (ii) the magnitude decrease and spontaneous
+    increase subsets of panel B. Judged as EFFECT at both onsets, in one direction, with the means
+    compared as that reading assigns them. The outcome says which direction was found; a result under
+    (b) contradicts the paper's stated conclusion and the notes must say so.
+- id: fig6d-best-frequency-little-effect
+  statement: Activating feedback with ChR2 has little effect on the best frequency of IC units. The
+    one significant change is in the spontaneous increase subset at -100 ms.
+  source: Figure 6D legend; Discussion, paragraph 2
+  quote: >-
+    Activating feedback had little effect on best frequency (spont increase: −100 ms , p=0.022).
+  statistics:
+  - about: spontaneous increase, -100 ms
+    test: paired Wilcoxon signed-rank test
+    p: 0.022
+  criterion: Best frequency is the frequency with the maximum response (Methods), taken from the 75
+    ms after tone onset, for laser ON and OFF. SUBSETS and TEST as in the opening comment. The subsets
+    are those of panel B, magnitude decrease and spontaneous increase, as the legend's "spont increase"
+    implies, at the three onsets. The paper reports one of the six comparisons as significant and
+    still concludes little effect. Reproduced when the other five have p >= 0.05, not reproduced when
+    any of them has p < 0.05; the sixth, and the size and direction of the shifts in octaves, are
+    reported and do not decide. All units together are a variant.
+- id: fig7-drc-rate-subsets
+  statement: During dynamic random chords, activating feedback with ChR2 lowers the mean firing rate
+    of one subset of IC units (N = 56) and raises that of another (N = 47).
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 12
+  quote: We found that a subset of IC units reduced their mean DRC-evoked firing rates (N = 56), whereas
+    another subset of IC units increased their mean DRC-evoked firing rate when we activated cortico-collicular
+    feedback (N = 47).
+  expected:
+  - quantity: units with decreased DRC rate
+    value: 56
+    tolerance: 5.6
+    unit: units
+  - quantity: units with increased DRC rate
+    value: 47
+    tolerance: 4.7
+    unit: units
+  criterion: Mean rate in the 250 ms laser ON chunks against the 250 ms OFF chunks just before laser
+    onset (Methods, STRF Analysis). The rule for calling a unit increased or decreased is open. Readings
+    (a) the sign of the change in mean rate; (b) a significant change by the paper's paired Wilcoxon
+    signed-rank test over chunks, p < 0.05. Whether UNITS applies to the DRC recordings is also open;
+    with and without it are both shown. The Results say the laser came every other second and the
+    Methods every 1 s; the recorded laser times are used. Reproduced when both counts are within tolerance
+    under one reading; partially reproduced when one of the two is; not reproduced otherwise.
+- id: fig7b-lobe-persistence
+  statement: With feedback activation fewer STRF lobes persist in units whose DRC rate increases (42%
+    of positive and 63% of negative lobes) than in units whose rate decreases (78% and 79%).
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 12; Figure 7B
+  quote: only 42% of positive lobes, and 63% of negative lobes persisted with the laser ( Figure 7B
+    , left). ... with 78% and 79% of positive and negative lobes persisting, respectively
+  expected:
+  - quantity: positive lobes persisting, rate increased
+    value: 42
+    tolerance: 4.2
+    unit: '%'
+  - quantity: negative lobes persisting, rate increased
+    value: 63
+    tolerance: 6.3
+    unit: '%'
+  - quantity: positive lobes persisting, rate decreased
+    value: 78
+    tolerance: 7.8
+    unit: '%'
+  - quantity: negative lobes persisting, rate decreased
+    value: 79
+    tolerance: 7.9
+    unit: '%'
+  criterion: STRFs as in the Methods, STRF Analysis. The 250 ms laser ON chunks and the 250 ms laser
+    OFF chunks just before laser onset are each concatenated, the DRC spectrogram is upsampled by
+    nearest neighbor, the spike-triggered average is taken and averaged over the eight stimulus files.
+    Pixels are z-scored against STRFs from scrambled spike trains (Stat4Ci toolbox) and kept when
+    significant in more than 90 of 100 runs. Lobes in ON and OFF match when they overlap by 50% of
+    the smaller lobe. Open, with no reading the text favors, are the upsampling factor, the length
+    of the average before a spike and the Stat4Ci significance level; these must come from the code
+    or be stated as assumptions. The denominator is open. Readings (a) lobes present with laser OFF,
+    the plain sense of "persisted"; (b) all lobes present in either condition. Reproduced when all
+    four percentages are within tolerance under one reading; partially reproduced when both percentages
+    are lower in the increased subset but a value is out of tolerance; not reproduced otherwise. The
+    paper reports no test.
+  depends_on:
+  - fig7-drc-rate-subsets
+- id: fig7c-increased-units-positive-lobes-shrink
+  statement: In units whose DRC rate increases with feedback activation, the positive STRF lobes that
+    persist become narrower in time and frequency and smaller overall; negative lobes do not change.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 12; Figure 7C, left
+  quote: for positive lobes, there was on average a decrease in temporal width (p=0.00098, ON = 0.0303
+    ± 0.0018 s, OFF = 0.037 ± 0.0023 s), frequency selectivity (p=0.00042, ON = 6.7 ± 1.1 Hz, OFF
+    = 9.6 ± 1.8 Hz) and STRF size (p=0.00036, ON = 46.05 ± 6.9 pixels, OFF = 77.5 ± 12.04 pixels),
+    whereas for negative lobes, we did not detect any changes
+  statistics:
+  - about: positive lobes, temporal width
+    test: paired Wilcoxon signed-rank test
+    p: 0.00098
+  - about: positive lobes, frequency width
+    test: paired Wilcoxon signed-rank test
+    p: 0.00042
+  - about: positive lobes, size
+    test: paired Wilcoxon signed-rank test
+    p: 0.00036
+  expected:
+  - quantity: temporal width, positive lobes, laser ON
+    value: 0.0303
+    tolerance: 0.0018
+    unit: s
+  - quantity: temporal width, positive lobes, laser OFF
+    value: 0.037
+    tolerance: 0.0023
+    unit: s
+  - quantity: frequency width, positive lobes, laser ON
+    value: 6.7
+    tolerance: 1.1
+    unit: Hz as printed
+  - quantity: frequency width, positive lobes, laser OFF
+    value: 9.6
+    tolerance: 1.8
+    unit: Hz as printed
+  - quantity: STRF size, positive lobes, laser ON
+    value: 46.05
+    tolerance: 6.9
+    unit: pixels
+  - quantity: STRF size, positive lobes, laser OFF
+    value: 77.5
+    tolerance: 12.04
+    unit: pixels
+  criterion: STRFs as in the Methods, STRF Analysis. The 250 ms laser ON chunks and the 250 ms laser
+    OFF chunks just before laser onset are each concatenated, the DRC spectrogram is upsampled by
+    nearest neighbor, the spike-triggered average is taken and averaged over the eight stimulus files.
+    Pixels are z-scored against STRFs from scrambled spike trains (Stat4Ci toolbox) and kept when
+    significant in more than 90 of 100 runs. Lobes in ON and OFF match when they overlap by 50% of
+    the smaller lobe. Open, with no reading the text favors, are the upsampling factor, the length
+    of the average before a spike and the Stat4Ci significance level; these must come from the code
+    or be stated as assumptions. Temporal width, frequency width and size (pixels) of matched lobes,
+    paired by lobe, ON against OFF, with TEST over lobes. How widths are measured is given only by
+    citation (Schneider and Woolley 2010; Shechter and Depireux 2007; Woolley et al. 2006). The Results
+    call the second measure frequency selectivity and the legend frequency width; it is the width.
+    Its unit is printed as Hz, which cannot fit chords spaced from 5 to 40 kHz, so the unit is open.
+    Readings (a) frequency bins of the spectrogram; (b) as printed. Size in pixels depends on the
+    upsampling. Two parts. The three decreases in positive lobes, judged as EFFECT, and the lack of
+    change in the same three measures of negative lobes, judged as ABSENCE. Reproduced when both hold;
+    partially reproduced when the three decreases are significant but a mean is out of tolerance or
+    the negative lobes change, or when only some decreases hold; not reproduced otherwise.
+  depends_on:
+  - fig7-drc-rate-subsets
+  - fig7b-lobe-persistence
+- id: fig7c-decreased-units-temporal-width
+  statement: In units whose DRC rate decreases with feedback activation, the only change in persisting
+    STRF lobes is a small increase in temporal width, for positive and negative lobes.
+  source: Results, Activating direct cortico-collicular feedback modulates activity in the inferior
+    colliculus, paragraph 12; Figure 7C, right
+  quote: For both positive lobes and negative lobes, the only difference was an increase in the temporal
+    width when laser activated cortico-collicular feedback
+  statistics:
+  - about: positive lobes, temporal width
+    test: paired Wilcoxon signed-rank test
+    p: 0.026
+  - about: negative lobes, temporal width
+    test: paired Wilcoxon signed-rank test
+    p: 0.02
+  expected:
+  - quantity: temporal width, positive lobes, laser ON
+    value: 0.034
+    tolerance: 0.0025
+    unit: s
+  - quantity: temporal width, positive lobes, laser OFF
+    value: 0.032
+    tolerance: 0.0025
+    unit: s
+  - quantity: temporal width, negative lobes, laser ON
+    value: 0.037
+    tolerance: 0.0028
+    unit: s
+  - quantity: temporal width, negative lobes, laser OFF
+    value: 0.032
+    tolerance: 0.0024
+    unit: s
+  criterion: STRFs as in the Methods, STRF Analysis. The 250 ms laser ON chunks and the 250 ms laser
+    OFF chunks just before laser onset are each concatenated, the DRC spectrogram is upsampled by
+    nearest neighbor, the spike-triggered average is taken and averaged over the eight stimulus files.
+    Pixels are z-scored against STRFs from scrambled spike trains (Stat4Ci toolbox) and kept when
+    significant in more than 90 of 100 runs. Lobes in ON and OFF match when they overlap by 50% of
+    the smaller lobe. Open, with no reading the text favors, are the upsampling factor, the length
+    of the average before a spike and the Stat4Ci significance level; these must come from the code
+    or be stated as assumptions. Temporal width, frequency width and size (pixels) of matched lobes,
+    paired by lobe, ON against OFF, with TEST over lobes. How widths are measured is given only by
+    citation (Schneider and Woolley 2010; Shechter and Depireux 2007; Woolley et al. 2006). Two parts.
+    The increase in temporal width for both kinds of lobe, judged as EFFECT, and no change in frequency
+    width or size for either, judged as ABSENCE. Reproduced when both hold; partially reproduced when
+    at least one temporal width increase is significant but the rest does not all hold; not reproduced
+    otherwise.
+  depends_on:
+  - fig7-drc-rate-subsets
+  - fig7b-lobe-persistence
+- id: fig8b-pv-activation-ic-no-effect
+  statement: Activating PV interneurons in AC has no effect on spontaneous activity or tone-evoked
+    response magnitude in IC.
+  source: Figure 8B legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 1
+  quote: Activating PVs had no effect on spontaneous activity or tone-evoked response magnitude in
+    IC.
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. PV-ChR2, IC (223 units, Table 1). SPONT (50 ms window) and MAGNITUDE, judged
+    as ABSENCE. The paper prints no p-values.
+- id: fig8c-pv-activation-ic-sparseness
+  statement: Activating PV interneurons in AC has no effect on frequency selectivity in IC.
+  source: Figure 8C legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 1
+  quote: Activating PVs had no effect on frequency selectivity in IC.
+  criterion: PV-ChR2, IC. SPARSENESS and TEST as in the opening comment, laser at -100 ms. The units
+    tested are open in the text. The legend of Figure 8E names a magnitude decrease subset, so the
+    paper's test is read as run on each of the four SUBSETS; all units together are a variant. Judged
+    as ABSENCE. No p-values are printed.
+- id: fig8d-pv-suppression-ic-no-effect
+  statement: Suppressing PV interneurons in AC has no effect on spontaneous activity or tone-evoked
+    response magnitude in IC.
+  source: Figure 8D legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 1
+  quote: Suppressing PVs had no effect on spontaneous activity or tone-evoked response magnitude in
+    IC.
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. PV-ArchT, IC (46 units, Table 1). SPONT (50 ms window) and MAGNITUDE, judged
+    as ABSENCE. The paper prints no p-values.
+- id: fig8e-pv-suppression-ic-sparseness
+  statement: Suppressing PV interneurons in AC has only weak effects on frequency selectivity in IC,
+    an increase in sparseness in the units with a magnitude decrease.
+  source: Figure 8E legend
+  quote: >-
+    Suppressing PVs had weak effects on frequency selectivity in IC (mag decrease: p=0.0068, ON =
+    0.57 ± 0.092, OFF = 0.5 ± 0.087).
+  statistics:
+  - about: magnitude decrease subset
+    test: paired Wilcoxon signed-rank test
+    p: 0.0068
+  expected:
+  - quantity: sparseness, magnitude decrease, laser ON
+    value: 0.57
+    tolerance: 0.092
+  - quantity: sparseness, magnitude decrease, laser OFF
+    value: 0.5
+    tolerance: 0.087
+  criterion: PV-ArchT, IC. SPARSENESS and TEST as in the opening comment, laser at -100 ms. SUBSETS,
+    of which the magnitude decrease subset is judged as EFFECT, an increase in sparseness. The other
+    subsets, for which the legend prints nothing, are shown. The Results summarize the PV panels as
+    no significant effect on frequency selectivity in IC; the legend, which gives the number, is followed.
+- id: fig8f-pv-activation-ac-suppression
+  statement: Activating PV interneurons decreases spontaneous activity and tone-evoked response magnitude
+    in AC.
+  source: Results, Modulating inhibitory neuronal activity in AC does not affect collicular sound
+    responses, paragraph 1; Figure 8F
+  quote: in AC, activating PVs decreased spontaneous activity and tone-evoked response magnitude
+  statistics:
+  - about: spontaneous activity
+    test: paired Wilcoxon signed-rank test
+    p: 2.2e-09
+    n: 67 units (Table 1, PV-ChR2, AC)
+  - about: response magnitude
+    test: paired Wilcoxon signed-rank test
+    p: 8.02e-07
+    n: 67 units (Table 1, PV-ChR2, AC)
+  expected:
+  - quantity: spontaneous rate, laser ON
+    value: 0.88
+    tolerance: 0.16
+    unit: Hz
+  - quantity: spontaneous rate, laser OFF
+    value: 2.7
+    tolerance: 0.34
+    unit: Hz
+  - quantity: response magnitude, laser ON
+    value: 6.9
+    tolerance: 1.06
+    unit: Hz
+  - quantity: response magnitude, laser OFF
+    value: 11.5
+    tolerance: 1.3
+    unit: Hz
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. PV-ChR2, AC. SPONT (50 ms window) and MAGNITUDE, judged as EFFECT.
+- id: fig8g-pv-activation-ac-sparseness
+  statement: Activating PV interneurons increases frequency selectivity in AC units.
+  source: Figure 8G legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 1
+  quote: Activating PVs increased frequency selectivity in putative excitatory units in AC (p=3.3e-12,
+    ON = 0.59 ± 0.022, OFF = 0.42 ± 0.02).
+  statistics:
+  - test: paired Wilcoxon signed-rank test
+    p: 3.3e-12
+  expected:
+  - quantity: sparseness, laser ON
+    value: 0.59
+    tolerance: 0.022
+  - quantity: sparseness, laser OFF
+    value: 0.42
+    tolerance: 0.02
+  criterion: PV-ChR2, AC. SPARSENESS and TEST as in the opening comment, laser at -100 ms. The paper
+    calls these putative excitatory units but gives no rule for finding them. All tone-responsive
+    AC units of the cohort are used, as Table 1 counts them; if the deposit labels putative excitatory
+    units, that label is the second reading. Judged as EFFECT.
+- id: fig8hk-pv-all-layers
+  statement: Activating and suppressing PV interneurons changes the spontaneous activity of putative
+    excitatory units across all layers of AC.
+  source: Figure 8H and 8K, legend; Results, Modulating inhibitory neuronal activity in AC does not
+    affect collicular sound responses, paragraph 2
+  quote: Activating PVs affected putative excitatory units across all layers of AC. ... Suppressing
+    PVs affected putative excitatory units across all layers of AC.
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. The paper calls these putative excitatory units but gives no rule for finding
+    them. All tone-responsive AC units of the cohort are used, as Table 1 counts them; if the deposit
+    labels putative excitatory units, that label is the second reading. SPONT (50 ms window), laser
+    ON minus OFF, per tetrode and in the legend's three groups, supragranular (tetrodes 1 to 3), granular
+    (5 and 6) and infragranular (7 to 10), for PV-ChR2 and PV-ArchT. The paper reports no number and
+    no test, so what counts as affected is open. Readings (a) the mean change in a group has the direction
+    of the whole population (a decrease with ChR2, an increase with ArchT); (b) the change in a group
+    is also significant by TEST. Reproduced when all six groups pass under (a), partially reproduced
+    when all three groups pass for one opsin only, not reproduced otherwise; (b) is shown beside it.
+    The legend counts 10 tetrodes while the Methods give 32 channels; the site numbering of the recordings
+    is used.
+  depends_on:
+  - fig8f-pv-activation-ac-suppression
+  - fig8i-pv-suppression-ac-spontaneous
+- id: fig8i-pv-suppression-ac-spontaneous
+  statement: Suppressing PV interneurons increases spontaneous activity in AC but does not affect
+    tone-evoked response magnitude.
+  source: Figure 8I legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 1
+  quote: Suppressing PVs increased spontaneous activity (p=5.2e-5, ON = 4.08 ± 0.54 Hz, OFF = 3.06
+    ± 0.55 Hz) but did not affect tone-evoked response magnitude in AC.
+  statistics:
+  - about: spontaneous activity
+    test: paired Wilcoxon signed-rank test
+    p: 5.2e-05
+    n: 59 units (Table 1, PV-ArchT, AC)
+  expected:
+  - quantity: spontaneous rate, laser ON
+    value: 4.08
+    tolerance: 0.54
+    unit: Hz
+  - quantity: spontaneous rate, laser OFF
+    value: 3.06
+    tolerance: 0.55
+    unit: Hz
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. PV-ArchT, AC. Two parts. SPONT (50 ms window) judged as EFFECT and MAGNITUDE
+    judged as ABSENCE. Reproduced when both hold, partially reproduced when one does.
+- id: fig8j-pv-suppression-ac-sparseness
+  statement: Suppressing PV interneurons decreases frequency selectivity in AC.
+  source: Figure 8J legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 1
+  quote: Suppressing PVs decreased frequency selectivity in AC (p=3.8e-5, ON = 0.34 ± 0.027, OFF =
+    0.41 ± 0.031).
+  statistics:
+  - test: paired Wilcoxon signed-rank test
+    p: 3.8e-05
+  expected:
+  - quantity: sparseness, laser ON
+    value: 0.34
+    tolerance: 0.027
+  - quantity: sparseness, laser OFF
+    value: 0.41
+    tolerance: 0.031
+  criterion: PV-ArchT, AC, all tone-responsive units. SPARSENESS and TEST as in the opening comment,
+    laser at -100 ms. Judged as EFFECT.
+- id: fig8s1-pv-activation-ic-by-state
+  statement: Activating PV interneurons in AC has no effect on spontaneous activity in IC in either
+    awake or anesthetized recordings.
+  source: Figure 8, figure supplement 1, top
+  quote: Activation of PV interneurons in AC had no effect on spontaneous activity in IC for either
+    awake (N = 57 units, ON = 7.4 ± 1.4 Hz, OFF = 7.2 ± 1.3 Hz) or anesthetized (N = 138, ON = 10.5
+    ± 0.92 Hz, OFF = 10.6 ± 0.9 Hz) recordings.
+  expected:
+  - quantity: IC spontaneous rate, awake, laser ON
+    value: 7.4
+    tolerance: 1.4
+    unit: Hz
+  - quantity: IC spontaneous rate, awake, laser OFF
+    value: 7.2
+    tolerance: 1.3
+    unit: Hz
+  - quantity: IC spontaneous rate, anesthetized, laser ON
+    value: 10.5
+    tolerance: 0.92
+    unit: Hz
+  - quantity: IC spontaneous rate, anesthetized, laser OFF
+    value: 10.6
+    tolerance: 0.9
+    unit: Hz
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. PV-ChR2, IC, SPONT (50 ms window), awake and anesthetized units apart. Judged
+    as ABSENCE. When neither test is significant but a mean is out of tolerance the claim is partially
+    reproduced. The legend has 57 awake units and Table 1 has 85, with no reason given; all awake
+    units passing UNITS are used, and if the deposit marks a set of 57 it is shown as the second reading.
+- id: fig8s1-pv-activation-ac-by-state
+  statement: Activating PV interneurons decreases spontaneous activity in AC in both awake and anesthetized
+    recordings.
+  source: Figure 8, figure supplement 1, bottom
+  quote: Activation of PV interneurons in AC decreased spontaneous activity in AC for both awake (N
+    = 14, p=8.5e-4, ON = 0.93 ± 0.24 Hz, OFF = 3.3 ± 0.87 Hz) and anesthetized (N = 53, p=2.2e-7,
+    ON = 0.87 ± 0.19, OFF = 2.6 ± 0.36) recordings.
+  statistics:
+  - about: awake
+    test: paired Wilcoxon signed-rank test
+    p: 0.00085
+    n: 14 units
+  - about: anesthetized
+    test: paired Wilcoxon signed-rank test
+    p: 2.2e-07
+    n: 53 units
+  expected:
+  - quantity: AC spontaneous rate, awake, laser ON
+    value: 0.93
+    tolerance: 0.24
+    unit: Hz
+  - quantity: AC spontaneous rate, awake, laser OFF
+    value: 3.3
+    tolerance: 0.87
+    unit: Hz
+  - quantity: AC spontaneous rate, anesthetized, laser ON
+    value: 0.87
+    tolerance: 0.19
+    unit: Hz
+  - quantity: AC spontaneous rate, anesthetized, laser OFF
+    value: 2.6
+    tolerance: 0.36
+    unit: Hz
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. PV-ChR2, AC, SPONT (50 ms window), awake and anesthetized units apart. Judged
+    as EFFECT.
+- id: fig9b-sst-activation-ic-no-effect
+  statement: Activating SST interneurons in AC has no effect on spontaneous activity or tone-evoked
+    response magnitude in IC.
+  source: Figure 9B legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 2
+  quote: Activating SSTs had no effect on spontaneous activity or tone-evoked response magnitude in
+    IC.
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. SST-ChR2, IC (105 units, Table 1). SPONT (50 ms window) and MAGNITUDE, judged
+    as ABSENCE. The paper prints no p-values.
+- id: fig9c-sst-activation-ic-sparseness
+  statement: Activating SST interneurons in AC has no effect on frequency selectivity in IC.
+  source: Figure 9C legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 2
+  quote: Activating SSTs had no effect on frequency selectivity in IC.
+  criterion: SST-ChR2, IC. SPARSENESS and TEST as in the opening comment, laser at -100 ms. The units
+    tested are open in the text. The legend of Figure 8E names a magnitude decrease subset, so the
+    paper's test is read as run on each of the four SUBSETS; all units together are a variant. Judged
+    as ABSENCE. No p-values are printed.
+- id: fig9d-sst-suppression-ic-spontaneous
+  statement: Suppressing SST interneurons in AC slightly increases spontaneous activity in IC but
+    does not affect tone-evoked response magnitude.
+  source: Figure 9D legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 2
+  quote: Suppressing SSTs increased spontaneous activity (p=0.029, ON = 6.9 ± 0.66 Hz, OFF = 6.7 ±
+    0.63 Hz) but did not affect tone-evoked response magnitude in IC.
+  statistics:
+  - about: spontaneous activity
+    test: paired Wilcoxon signed-rank test
+    p: 0.029
+    n: 177 units (Table 1, SST-ArchT, IC)
+  expected:
+  - quantity: spontaneous rate, laser ON
+    value: 6.9
+    tolerance: 0.66
+    unit: Hz
+  - quantity: spontaneous rate, laser OFF
+    value: 6.7
+    tolerance: 0.63
+    unit: Hz
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. SST-ArchT, IC. Two parts. SPONT (50 ms window) judged as EFFECT and MAGNITUDE
+    judged as ABSENCE. Reproduced when both hold, partially reproduced when one does.
+- id: fig9e-sst-suppression-ic-sparseness
+  statement: Suppressing SST interneurons in AC has no effect on frequency selectivity in IC.
+  source: Figure 9E legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 2
+  quote: Suppressing SSTs had no effect on frequency selectivity in IC.
+  criterion: SST-ArchT, IC. SPARSENESS and TEST as in the opening comment, laser at -100 ms. The units
+    tested are open in the text. The legend of Figure 8E names a magnitude decrease subset, so the
+    paper's test is read as run on each of the four SUBSETS; all units together are a variant. Judged
+    as ABSENCE. No p-values are printed.
+- id: fig9f-sst-activation-ac-suppression
+  statement: Activating SST interneurons decreases spontaneous activity and tone-evoked response magnitude
+    in AC.
+  source: Results, Modulating inhibitory neuronal activity in AC does not affect collicular sound
+    responses, paragraph 2; Figure 9F
+  quote: activating SST interneurons decreased spontaneous activity and tone-evoked response magnitude
+    in AC
+  statistics:
+  - about: spontaneous activity
+    test: paired Wilcoxon signed-rank test
+    p: 1.4e-12
+    n: 99 units (Table 1, SST-ChR2, AC)
+  - about: response magnitude
+    test: paired Wilcoxon signed-rank test
+    p: 1.3e-15
+    n: 99 units (Table 1, SST-ChR2, AC)
+  expected:
+  - quantity: spontaneous rate, laser ON
+    value: 0.97
+    tolerance: 0.25
+    unit: Hz
+  - quantity: spontaneous rate, laser OFF
+    value: 2.9
+    tolerance: 0.37
+    unit: Hz
+  - quantity: response magnitude, laser ON
+    value: 3.3
+    tolerance: 0.59
+    unit: Hz
+  - quantity: response magnitude, laser OFF
+    value: 11.4
+    tolerance: 1.2
+    unit: Hz
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. SST-ChR2, AC. SPONT (50 ms window) and MAGNITUDE, judged as EFFECT.
+- id: fig9g-sst-activation-ac-sparseness
+  statement: Activating SST interneurons increases frequency selectivity in AC units.
+  source: Figure 9G legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 2
+  quote: Activating SSTs increased frequency selectivity in putative excitatory units in AC (p=1.6e-13,
+    ON = 0.69 ± 0.024, OFF = 0.47 ± 0.019).
+  statistics:
+  - test: paired Wilcoxon signed-rank test
+    p: 1.6e-13
+  expected:
+  - quantity: sparseness, laser ON
+    value: 0.69
+    tolerance: 0.024
+  - quantity: sparseness, laser OFF
+    value: 0.47
+    tolerance: 0.019
+  criterion: SST-ChR2, AC. SPARSENESS and TEST as in the opening comment, laser at -100 ms. The paper
+    calls these putative excitatory units but gives no rule for finding them. All tone-responsive
+    AC units of the cohort are used, as Table 1 counts them; if the deposit labels putative excitatory
+    units, that label is the second reading. Judged as EFFECT.
+- id: fig9hk-sst-all-layers
+  statement: Activating and suppressing SST interneurons changes the spontaneous activity of putative
+    excitatory units across all layers of AC.
+  source: Figure 9H and 9K, legend; Results, Modulating inhibitory neuronal activity in AC does not
+    affect collicular sound responses, paragraph 2
+  quote: Activating SSTs affected putative excitatory units across all layers of AC. ... Suppressing
+    SSTs affected putative excitatory units across all layers of AC.
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. The paper calls these putative excitatory units but gives no rule for finding
+    them. All tone-responsive AC units of the cohort are used, as Table 1 counts them; if the deposit
+    labels putative excitatory units, that label is the second reading. SPONT (50 ms window), laser
+    ON minus OFF, per tetrode and in the legend's three groups, supragranular (tetrodes 1 to 3), granular
+    (5 and 6) and infragranular (7 to 10), for SST-ChR2 and SST-ArchT. The paper reports no number
+    and no test, so what counts as affected is open. Readings (a) the mean change in a group has the
+    direction of the whole population (a decrease with ChR2, an increase with ArchT); (b) the change
+    in a group is also significant by TEST. Reproduced when all six groups pass under (a), partially
+    reproduced when all three groups pass for one opsin only, not reproduced otherwise; (b) is shown
+    beside it. The legend counts 10 tetrodes while the Methods give 32 channels; the site numbering
+    of the recordings is used.
+  depends_on:
+  - fig9f-sst-activation-ac-suppression
+  - fig9i-sst-suppression-ac-spontaneous
+- id: fig9i-sst-suppression-ac-spontaneous
+  statement: Suppressing SST interneurons increases spontaneous activity in AC but does not affect
+    tone-evoked response magnitude.
+  source: Figure 9I legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 2
+  quote: Suppressing SSTs increased spontaneous activity (p=8.1e-4, ON = 3.6 ± 0.41 Hz, OFF = 2.2
+    ± 0.38 Hz) but did not affect tone-evoked response magnitude in AC.
+  statistics:
+  - about: spontaneous activity
+    test: paired Wilcoxon signed-rank test
+    p: 0.00081
+    n: 159 units (Table 1, SST-ArchT, AC)
+  expected:
+  - quantity: spontaneous rate, laser ON
+    value: 3.6
+    tolerance: 0.41
+    unit: Hz
+  - quantity: spontaneous rate, laser OFF
+    value: 2.2
+    tolerance: 0.38
+    unit: Hz
+  criterion: UNITS, TOP7 and TEST as in the opening comment, for the PV and SST tone stimulus with
+    the laser at -100 ms. SST-ArchT, AC. Two parts. SPONT (50 ms window) judged as EFFECT and MAGNITUDE
+    judged as ABSENCE. Reproduced when both hold, partially reproduced when one does. The Results
+    say suppressing SSTs "reduced" spontaneous activity, but print the same means, which rise; the
+    legend and the numbers agree and are followed.
+- id: fig9j-sst-suppression-ac-sparseness
+  statement: Suppressing SST interneurons has no effect on frequency selectivity in AC.
+  source: Figure 9J legend; Results, Modulating inhibitory neuronal activity in AC does not affect
+    collicular sound responses, paragraph 2
+  quote: Suppressing SSTs had no effect on frequency selectivity in AC.
+  criterion: SST-ArchT, AC, all tone-responsive units, as in fig8j-pv-suppression-ac-sparseness. SPARSENESS
+    and TEST as in the opening comment, laser at -100 ms. Judged as ABSENCE. No p-value is printed.
