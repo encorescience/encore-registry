@@ -26,13 +26,13 @@ and [DANDI:000486](https://dandiarchive.org/dandiset/000486/0.241014.2127) are t
 | Predicted probabilities closer to the true ones in Plaid (S1D Fig) | Partially reproduced |
 | Temperature field with positive and negative coefficients (Figure 3C) | Reproduced |
 | Larger temperature coefficients in Plaid (Figure 3C) | Partially reproduced |
-| More negative coefficients at 600 ms in Plaid (Figure 3C) | Not reproduced |
+| More negative coefficients at 600 ms in Plaid (Figure 3C) | Not reproduced under the edge rule of the Methods |
 | Sharper transition out of the refractory period in Plaid (Figure 3D) | Partially reproduced |
 | Differences in the bout history field (Figure 3D) | Partially reproduced |
 | Wider modulation of bout frequency with the Plaid field (Figure 3E) | Reproduced |
 | Larger SD for every stimulus with the Plaid field (Figure 3F) | Reproduced |
 | Choice of the weight decay (S1B Fig) | Reproduced |
-| Choice of the training epochs (S1C Fig) | Reproduced |
+| Choice of the training epochs (S1C Fig) | Partially reproduced, depends on the fits |
 | Link between the deposited classifier inputs and the files | Partially reproduced |
 | Ten components explain 91% of the variance (Figure 4) | Reproduced |
 | Neurons separate Plaid from Replay (Figure 4D) | Reproduced |
@@ -42,7 +42,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The Methods exclude bouts within 4 mm of the arena's edge, and the published code does not. The main
 results follow the Methods. With the settings of the code (no exclusion, 10 training epochs) all ten
-network claims are reproduced, as `network_readings.ipynb` shows.
+network claims are reproduced, as `network_readings.ipynb` shows. The published KS statistics match the
+files without the exclusion. The wider modulation with the Plaid field (Figure 3E and 3F) reverses after
+100 epochs when the frames of excluded bouts are removed from the data, a detail the paper leaves open.
 
 Checks made on the data: the files are distinct recordings, the five series of a file share one clock,
 swimming speed is higher in the recorded bouts than 1 s later in every fish, and each Replay fish
@@ -52,10 +54,10 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/anderson-2025-01.yaml`](../../attempts/anderson-2025-01.yaml).
 
 - `behavior.ipynb`: Figures 1 and 2 and S1A Fig, 6 minutes.
-- `classifier.ipynb`: Figure 4, with the responses the authors deposited on Zenodo, 18 minutes.
-- `networks.ipynb`: Figure 3 and S1D Fig, 46 minutes.
-- `network_readings.ipynb`: the same claims under the other readings of the method, 17 minutes.
-- `hyperparameters.ipynb`: S1B and S1C Figs, 55 minutes.
+- `classifier.ipynb`: Figure 4, with the responses the authors deposited on Zenodo, 37 minutes.
+- `networks.ipynb`: Figure 3 and S1D Fig, 63 minutes.
+- `network_readings.ipynb`: the same claims under the other readings of the method, 57 minutes.
+- `hyperparameters.ipynb`: S1B and S1C Figs, 53 minutes.
 - `plaid.py`: loading the files, selecting bouts, and the bootstrapped KS test by fish.
 - `networks.py`: the networks, their training and the measures on their receptive fields.
 - `classifier.py`: reading the Zenodo deposit and the Plaid against Replay classifier.

@@ -346,3 +346,45 @@ def ks_by_fish(sample1, sample2, rng, n_boot=10_000, max_grid=None):
     exceed = np.mean(null >= observed)
     p = exceed if exceed > 0 else norm.sf((observed - null.mean()) / null.std())
     return float(observed), float(p), bool(exceed == 0), float(np.quantile(null, 0.95))
+
+
+def ks_many(sample1, sample2, rng, n_boot=1_000_000, batch=10_000, coarse=4_000, margin=0.002):
+    """The test of `ks_by_fish` with many more resamples, to settle a p close to a threshold.
+
+    The statistic of a resample is first taken on `coarse` quantiles of the pooled values, where it can only be too
+    small. The resamples that miss the observed statistic by less than `margin` are computed again on every distinct
+    value. With one batch the draws are those of `ks_by_fish`, so the two can be compared. Returns the statistic, p and
+    the standard error of p from the number of resamples."""
+    fish = [np.sort(v[np.isfinite(v)]) for v in list(sample1) + list(sample2)]
+    pooled = np.concatenate(fish)
+    grid = np.unique(pooled)
+    n1, n = len(sample1), len(fish)
+    size = np.array([v.size for v in fish], float)
+
+    def counts(points):
+        return np.stack([np.searchsorted(v, points, side="right") for v in fish]).astype(np.float32)
+
+    def difference(first, second):
+        w = []
+        for draws in (first, second):
+            w.append(np.zeros((len(draws), n)))
+            np.add.at(w[-1], (np.arange(len(draws))[:, None], draws), 1)
+        return (w[0] / (w[0] @ size)[:, None] - w[1] / (w[1] @ size)[:, None]).astype(np.float32)
+
+    def exact(d):
+        stat = np.zeros(len(d))
+        for part in blocks:
+            stat = np.maximum(stat, np.abs(d @ part).max(1))
+        return stat
+
+    blocks = [counts(grid[first:first + 8192]) for first in range(0, grid.size, 8192)]
+    rough = counts(np.unique(np.quantile(pooled, np.linspace(0, 1, coarse), method="nearest")))
+    observed = exact(difference(np.arange(n1)[None], np.arange(n1, n)[None]))[0]
+    exceed = 0
+    for _ in range(n_boot // batch):
+        d = difference(rng.integers(0, n, (batch, n1)), rng.integers(0, n, (batch, n - n1)))
+        stat = np.abs(d @ rough).max(1)
+        close = (stat < observed) & (stat >= observed - margin)
+        exceed += (stat >= observed).sum() + (exact(d[close]) >= observed).sum()
+    p = exceed / (n_boot // batch * batch)
+    return float(observed), float(p), float(np.sqrt(p * (1 - p) / (n_boot // batch * batch)))

@@ -11,7 +11,9 @@ The paper used TensorFlow. The training step is written out here in numba, as 15
 on the runner with TensorFlow. A convolution as long as its input is a matrix product, so the network is a perceptron
 on the flattened input. `gradient_check` compares the written-out gradients with finite differences.
 
-Set OPENBLAS_NUM_THREADS=1 before importing numpy: the fits run in parallel processes.
+Set OPENBLAS_NUM_THREADS=1 before importing numpy: the fits run in parallel processes. The notebooks also fix the
+instruction set of OpenBLAS and numba (Haswell, AVX2). Rounding differs between instruction sets, and over 100 epochs
+that changes the third digit of some coefficients, so without this the numbers would depend on the machine.
 """
 
 import os
@@ -500,14 +502,18 @@ def calibration(f):
 
 
 def measure_calibration(f):
+    """The two readings of the criterion, and beside them (a) over the bins with at least 100 frames in both, which
+    does not decide the outcome: a bin with a few frames counts as much as any other in (a)."""
     centers, curve, frames, shared = calibration(f)
     gap = {c: np.abs(curve[c] - centers)[shared] for c in curve}
+    enough = np.minimum(frames["plaid"], frames["replay"])[shared] >= 100
     a = {c: g.mean() for c, g in gap.items()}
     b = {c: np.average(g, weights=frames[c][shared]) for c, g in gap.items()}
     closer = [r["plaid"] < r["replay"] for r in (a, b)]
     return grade(all(closer), any(closer)), (
         f"{shared.sum()} shared bins up to {centers[shared].max():.3f}; distance from identity (a) Plaid {a['plaid']:.4f}, "
-        f"Replay {a['replay']:.4f}; (b) Plaid {b['plaid']:.5f}, Replay {b['replay']:.5f}")
+        f"Replay {a['replay']:.4f}; (b) Plaid {b['plaid']:.5f}, Replay {b['replay']:.5f}; (a) without bins of fewer than "
+        f"100 frames Plaid {gap['plaid'][enough].mean():.4f}, Replay {gap['replay'][enough].mean():.4f}")
 
 
 def bootstrap_se(field, rng, n=1000):
@@ -618,3 +624,22 @@ def measure_all(f, std, stimuli, seed_of):
             "fig3d-refractory-transition": measure_refractory(f, std), "fig3d-history-differences": measure_history(f),
             "fig3e-wider-modulation": measure_wider(f, std, stimuli, rng("fig3e-wider-modulation")),
             "fig3f-sd-per-experiment": measure_sd(f, std, stimuli)}
+
+
+def outcomes_of_subsets(f, std, size, rng, n=1000):
+    """How often each outcome comes out when `size` of the fits of each condition are drawn without replacement.
+
+    Every fit has its own generator, so a subset is what a run with other seeds and `size` fits would give. Returns the
+    share of the `n` draws per claim and outcome, for the claims whose outcome moves with the fits."""
+    measures = {"figs1d-calibration": measure_calibration, "fig3c-larger-magnitude": measure_magnitude,
+                "fig3c-600ms-negative": measure_600, "fig3d-refractory-transition": lambda g: measure_refractory(g, std),
+                "fig3d-history-differences": measure_history}
+    count = {claim: dict.fromkeys(("reproduced", "partially_reproduced", "not_reproduced"), 0) for claim in measures}
+    for _ in range(n):
+        part = {}
+        for c in ("plaid", "replay"):
+            chosen = rng.permutation(len(f[c]["auc"]))[:size]
+            part[c] = {k: f[c][k][chosen] for k in ("auc", "temperature", "history", "n_bin", "bout_bin")}
+        for claim, measure in measures.items():
+            count[claim][measure(part)[0]] += 1
+    return {claim: {k: v / n for k, v in c.items()} for claim, c in count.items()}
