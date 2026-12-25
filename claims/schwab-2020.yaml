@@ -67,7 +67,8 @@
 #   paragraph 2). The scripts take the units of Gaia_Analy.mat and Isis_Analy.mat, leaving out unit
 #   type VLp and records with a missing SDF. For R, the units are those of that list found in 000947
 #   by file name, channel and sort code (unit-link). As a variant, every pre-MPTP unit of 000947 in
-#   GPi or VLa that meets the Methods' two minima.
+#   GPi or VLa that meets the Methods' two minima. If unit-link fails, R takes that variant's units,
+#   which the Methods define without the list, so claims do not name unit-link under depends_on.
 # - A unit is one record of the paper's list. The paper does not say whether one neuron can be in
 #   more than one file.
 # - Valid trials: no error, and reaction time and movement duration not more than 6 times the median
@@ -105,7 +106,12 @@
 #   4.9e-4, F[3,112] = 4.3 with p = 1e-7). They are recorded as printed; no outcome rests on them.
 #
 # Not written as claims: the exemplar units and pairs (Fig 2A, S4, S10D-F, S13, S14), which the text
-# does not identify by file, and the comparisons with other studies in the Discussion.
+# does not identify by file; the comparisons with other studies in the Discussion; and secondary
+# statements that repeat a claim or come without a number of their own: the four response forms
+# distributed alike in the two areas (S6E Fig), more polyphasic responses in GPi on the diagonals of
+# S6B Fig (p = 2.9e-6, the finding of monophasic-more-in-vla), upper bounds of the correlations
+# distributed like c0 (S11D-F Fig), low noise correlations between GPi units (S12 Fig), and the
+# early reduction of triceps EMG (S3 Fig legend).
 schema_version: 2
 paper: doi:10.1371/journal.pbio.3000829
 claims:
@@ -272,7 +278,9 @@ claims:
     deposited. Open, the period fitted, (a) the 700 ms control period, whose trend the Methods subtract, or
     (b) from -1500 ms to the median cue, nearer the "approximately 1.2-s hold period" of the Results; and
     whether the rank sum test takes (i) all unit-direction slopes or (ii) only significant ones, the only
-    ones Fig2_3_S8_S9.m keeps. The regression is on the mean SDF at 1 ms steps, as in that script's own trend
+    ones Fig2_3_S8_S9.m keeps. Also open, whether the positive share is over (x) significant unit-direction
+    slopes or (y) units, as that script counts them (units with slopes of one sign only, those with both signs
+    counted apart); either counts. The regression is on the mean SDF at 1 ms steps, as in that script's own trend
     fit for S8D-F Fig. Each pairing is run for R, and (i) and (ii) for D.
 - id: behavior-rt-mt
   statement: Reaction times do not differ between the animals or reach directions; movement
@@ -335,7 +343,8 @@ claims:
     tolerance: 0.7
     unit: percent of trials
   criterion: Per session, the fraction of trials that are errors or outliers by the 6 times median absolute
-    difference rule (Methods, Behavior), averaged over sessions per animal. The tolerances are the paper's
+    difference rule (Methods, Behavior), averaged over sessions per animal. The paper does not say over what
+    its mean and SEM are taken; sessions are the reading used, since an SEM needs repeated values. The tolerances are the paper's
     SEMs. Reproduced when both means are within them; partially reproduced when one is.
 - id: figs3-emg-onset
   statement: Agonist EMG activity begins well before movement onset, at similar times in both
@@ -803,7 +812,9 @@ claims:
   criterion: Directional units only. The preferred direction is the one whose rate in the 300 ms window differs more from
     baseline (Methods, Spike sorting and detection, paragraph 8). One latency per unit in that direction; for a
     biphasic response, the onset of the change with the sign of the rate difference in the window (FigS6_S8.m, whose
-    baseline is the rate from the start of the raster to the window). Leads are differences of medians. Reproduced
+    baseline is the rate from the start of the raster to the window). For the second and third comparisons that script
+    calls a unit increasing or decreasing by the sign of this rate difference, also when its one detected change has the
+    other sign; this is followed, and grouping by the sign of the detected change is a variant. Leads are differences of medians. Reproduced
     when the three leads are within tolerance and the first and third tests, not the second, give p < 0.05; partially
     reproduced when VLa leads in all three medians and the first test gives p < 0.05.
 - id: figs8df-ten-percent-latencies
@@ -849,7 +860,8 @@ claims:
     tolerance: 1.4
     unit: ms
   criterion: For each detected change, the SDF minus a line fitted to its first 1000 ms (for decreases too, sign
-    inverted), the first local maximum after the standard onset (find_local_nmax, 141 samples), and the last time
+    inverted; where the line is below zero at movement onset the script resets its slope to the intercept divided by
+    1500, and the number of such cases is reported), the first local maximum after the standard onset (find_local_nmax, 141 samples), and the last time
     before it at which the trace is below 10% of that peak, kept only when later than -310 ms (Fig2_3_S8_S9.m,
     "FIGURE S8D-F"; Methods, Spike sorting and detection, paragraph 6, which takes 10% of the maximum change from
     the control rate). Reproduced when the four values are within tolerance and the first two tests, not the
@@ -912,9 +924,10 @@ claims:
   datasets:
   - dryad-0cfxpnvxm
   criterion: The simulation of FigS5.m on the units' control means and SDs (Data_S5.mat), with normal values every 25 ms,
-    spline interpolation, a step to (1 + x) times baseline for x from 0 in steps of 0.05, 100 runs per unit and size,
+    spline interpolation, a step to (1 + x) times baseline (of the SDF for increases, of the ISI function for decreases) for x from 0 in steps of 0.05, 100 runs per unit and size,
     and the detection function (alpha 0.001, 70 ms, control samples 500 to 1199, test from 1500). The script and the
-    Methods differ in length (response part 1000 against 500 ms), and the script is run, as it made the figure.
+    Methods differ in length (response part 1000 against 500 ms). The script is run, as the 500 ms of the Methods are
+    shorter than the 700 ms test window of the detection function, which cannot be applied to them as it stands.
     The curves are the mean fraction detected over units. The paper gives no test. Reproduced when, averaged over sizes
     above 0 and below 100%, decreases exceed increases in VLa; that difference is smaller for sizes above 100%; and
     the GPi curves differ by less than the SD bands of the figure at every size. Partially reproduced when the VLa
@@ -933,6 +946,10 @@ claims:
     p_relation: ">"
   criterion: A claim of absence, judged on the paper's test, a rank sum test of the simulated onsets. Per detected change the
     onset is the first ms at which a ramp of its maximum slope exceeds 3.7 baseline SDs (FigS7.m on Data_S7.mat).
+    The Methods (Spike sorting and detection, paragraph 7) describe more, a trapezoidal change of the measured size and
+    slope on the unit's baseline (+/- SD), passed through the detection algorithm. They do not say how the SD enters or how
+    long the change lasts, so the script, which made the figure, is judged, and the Methods' version is a variant where
+    the deposit holds what it needs.
     Compared are GPi decreases with VLa increases and GPi increases with VLa decreases, the panels of FigS7.m.
     Reproduced when both give p >= 0.05; not reproduced when either gives p < 0.05. The script starts its loop at the
     8th change and stops before the last, leaving zeros in the plotted vectors. All changes with an onset are used,
@@ -1194,7 +1211,8 @@ claims:
     unit: percent
   criterion: Noise correlations as fig4-noise-corr-rare. One is significant outside the 2.5th and 97.5th percentiles of the
     surrogates of all pairs pooled, per period (Fig4_S10to13.m; Table 2 footnote). The tolerances are one binomial standard
-    error of the printed counts, as in table2-ccf-fraction. Reproduced when both fractions are within tolerance. The unit
+    error of the printed counts, as in table2-ccf-fraction. Reproduced when both fractions are within tolerance; partially
+    reproduced when one is. The unit
     counted has two readings, (a) a pair and target, since the Methods compute correlations "separately for each pair and
     each of the two targets", and (b) a pair, as the text words it, significant for either target; either counts.
 - id: noise-corr-sign-balance
@@ -1279,8 +1297,10 @@ claims:
     and the starts are within tolerance; partially reproduced when it does so after one, two or all three without that.
     The deposit stores averages and surrogates, so D follows the script whole. Open for R, how the surrogates were made
     (the Methods say only "as described above", where jitter and trial shuffles are described). The readings are (a)
-    events placed at random times in the same recording's rest periods, (b) VLa spikes jittered within 20 ms, as for the
-    CCFs. Also open, the logarithm in S = -log(P), read as (i) natural or (ii) base 10; the baseline rate of a unit
+    trials shuffled within a recording, the GPi events of one trial's rest period set against the VLa train of another, as
+    for the noise correlations, and (b) spikes jittered within 20 ms, as for the CCFs. (b) leaves rate changes slower than
+    20 ms in the surrogates (Methods, Spike and rate correlations, paragraph 2), so its band would follow a slow decrease,
+    and (a) is the better supported. How trials of unequal length are aligned in (a) is open too. Also open, the logarithm in S = -log(P), read as (i) natural or (ii) base 10; the baseline rate of a unit
     (its mean rate over the periods searched is used); and the search for bursts, which follows reference 54. If the
     readings differ, the author chooses as the protocol says.
 - id: fig5-pairs-mostly-decreases
@@ -1362,7 +1382,7 @@ claims:
     partially reproduced when one is. Open, whether the mean is over (a) all events or (b) units' means; either counts.
 - id: fig1-vla-localization
   statement: Thalamic neurons inhibited by GPi stimulation lie dorsal and anterior to neurons
-    excited by SCP stimulation, with a narrow border between VLa and VLp.
+    excited by SCP stimulation, in most cases with a narrow border (<0.5 mm) between them.
   source: Results, Basic approach, database, and activity at rest, paragraph 2; Fig 1A-B; S1 Fig
   quote: thalamic neurons inhibited by GPi stimulation ... were always encountered at locations that
     were dorsal and anterior to neurons excited by SCP stimulation ... In most cases a narrow border
@@ -1391,3 +1411,25 @@ claims:
     the 15 means (R2 above 0.5). Partially reproduced when both trends hold from the first to the last value but not at every
     step, or the fit fails. The paper gives no measure for "approximately proportional"; R2 and k are reported. The simulation
     itself (Methods, Simulations; a published cell model run in XPPAUT) is not deposited as code and is not re-run.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Basis of this check. The full text, the response to the reviewers, and the deposited scripts (Zenodo record 4000719, .m files only) were read; no data file was opened. No figure image was available.
+  - fig5-vla-decrease-after-gpi-bursts, criterion. Surrogate reading (a), events placed at random times, is nowhere in the paper. Replaced by the trial shuffle, which with the 20 ms jitter is what "as described above" (Statistical testing) can refer to, and noted why the jitter fits a slow decrease poorly.
+  - figs8ac-preferred-direction-latencies, criterion. Added that FigS6_S8.m sorts units into increases and decreases by the sign of the rate difference in the window, not by the detected change; it can alter panels B and C.
+  - figs8df-ten-percent-latencies, criterion. Added the script's reset of the fitted slope where the line is below zero at movement onset, which was left out.
+  - figs7-no-latency-bias, criterion. The Methods describe a trapezoid with baseline SD passed through the detection algorithm, FigS7.m a noise-free ramp; the difference was not named. The script stays the judged version, with the reason, and the Methods' version is a variant.
+  - figs5-detection-bias, criterion. The reason for running the script and not the Methods is now that the Methods' 500 ms response is shorter than the 700 ms test window. Also said that the step is in the SDF for increases and in the ISI function for decreases.
+  - hold-period-ramps, criterion. The share of positive slopes can be over unit-directions or over units (the script counts units); both readings are named.
+  - behavior-error-rates, criterion. The paper does not say over what the mean and SEM are taken; sessions are now marked as a reading.
+  - table2-noise-corr-fraction, criterion. Partial reproduction was undefined; now one fraction of two within tolerance.
+  - fig1-vla-localization, statement. The paper gives the narrow border "in most cases" and as below 0.5 mm; both added.
+  - Header, UNITS. Said which units R takes if unit-link fails, and why claims do not list it under depends_on.
+  - Header, not written as claims. The list left out secondary statements without a claim (S6E, the S6B diagonal test, S11D-F upper bounds, GPi-GPi noise correlations, triceps EMG); added.
+  - Open. The surrogates of Fig 5, the EMG onset rule, the action potential width measure, the period of the hold-period fit and the time course of the imposed correlations for c0 are given in neither the paper nor the scripts; the criteria name readings or say that R rests on an assumption.
+  - Open. The paper disagrees with itself on VLa counts, responsive fractions and median onsets (header); the claims accept either printed value, and the text cannot say which is right.
+  - Open. fig2c-population-increase, figs5-detection-bias, fig5d-pauses-follow-bursts and fig6-simulation have no test in the paper; the rules that decide them (such as R2 above 0.5) are this file's, and each criterion says the paper gives none.
+  - Open. unit-link is a check of the registry whose thresholds were set by an author who had seen the data check; it is kept, as its id may not change, and is no finding of the paper.
