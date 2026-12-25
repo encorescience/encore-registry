@@ -66,30 +66,42 @@ ranked on its own trials, which the Methods do not say. Claims of absence are ju
 ranking too, following the claims file's rule that the code settles open readings. Its rule for
 absence names reading (a); under (a) the absence would fail in fig3b, fig5b, fig8b, fig8d, fig9b,
 fig9d and fig9i, and these sections say so.
-Sparseness uses the 75 ms window of the Methods, and the code's 50 ms window, which gives the
-printed values, is a variant. In IC the PV and SST subsets are computed here, on the units with
-raw spikes. How spike trains were scrambled for the STRFs is an assumption.
+Sparseness uses the 75 ms window of the claims file, and the code's 50 ms window, which gives the
+printed values, is a variant. With 50 ms fig4a (decrease), fig5c, fig8g and fig9g would be
+reproduced. In IC the PV and SST subsets are computed here from the authors' PSTHs, and their
+sparseness from the units with raw spikes. Over what the standard deviation of the subsets is
+taken, and how spike trains were scrambled for the STRFs, are assumptions, and other choices are
+shown.
+
+Two results need care. The subsets of fig4b, fig8c and fig9e are chosen on the trials that are
+then tested. This gives p < 0.05 without any effect of the laser, in 90 to 100% of random swaps of
+the laser labels for fig8c and 55 to 80% for fig9e. So "not reproduced" for these two means that
+the criterion's test failed, and not that the laser had an effect. All units together show none.
 
 What was found about the dataset:
 
 - In the ArchT subset lists the labels are swapped. The list called "mag increase" holds units
   whose magnitude falls, and the reverse, and so for spontaneous activity.
 - The PV and SST subset lists for IC name the wrong units. Their lengths match the numbers of
-  units above 1 SD, but the named units do not show the listed change.
+  units above 1 SD, but the named units do not show the listed change. The lists look like row numbers
+  looked up in a longer list of names.
 - In `cellTTall2`, units of tetrode 10, the deepest, are labelled 1, the shallowest.
-- Raw spikes are missing for part of the IC units of the PV and SST cohorts (209 of 223, 21 of 46,
-  64 of 105 and 92 of 177 units are there).
+- Raw spikes are missing for part of the IC units of the PV and SST cohorts (196 of 223, 20 of 46,
+  58 of 105 and 88 of 177 units are there).
 - Five pairs of units on neighbouring tetrodes share 20 to 48% of their spike times.
 - Tuning files for two of three laser onsets that `Figure6.m` reads are missing.
 - `CellInfo` of the 136 units of M3230 gives mouse 230 and tetrode 0.
+- 24 raw files in the IC folders of the PV and SST cohorts belong to units that are not in the
+  authors' arrays, and nothing marks them.
 
 Checks made: unit counts per cohort and mouse against Table 1, trials per frequency, laser onsets
-against the response before the tone, the laser times of the chord recordings, the subset lists
-and tetrode labels against the raw spikes, and units that share spikes.
+against the response before the tone, the laser times of the chord recordings and of every
+laser-alone file, the tones in each repeat, the raw spikes against the authors' PSTHs, the subset
+lists and tetrode labels against the raw spikes, and units that share spikes.
 
 The attempt record, with the reasons, is
 [`attempts/blackwell-2020-01.yaml`](../../attempts/blackwell-2020-01.yaml).
 
-- `reproduce_blackwell_2020.ipynb`: the analysis, about six minutes.
+- `reproduce_blackwell_2020.ipynb`: the analysis, about seven minutes.
 - `icfeedback.py`: loading, rates, sparseness, subsets and STRF lobes. Other notebooks on this
   deposit can import it.

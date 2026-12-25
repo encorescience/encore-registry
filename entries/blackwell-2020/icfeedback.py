@@ -12,19 +12,29 @@ Where each parameter comes from
   -100 ms recording, over an 84 ms window (the window of the deposited TCmat). This is `how="code"`.
 - Sparseness: Code/Sparseness.m. Window 75 ms (claims file) or 50 ms (code, bins 241:290).
 - SUBSETS: Methods, "Sparseness" ("> 1 standard deviation change ... based on the -100 ms laser onset
-  trials"). The standard deviation is taken over the 1 ms bins 185:235 of the unit's smoothed laser OFF
-  PSTH, the rule that best rebuilds the deposited lists of the feedback cohorts.
+  trials"). ASSUMPTION: the standard deviation is taken over the 1 ms bins 185:235 of the unit's smoothed
+  laser OFF PSTH. The paper does not say. This rule rebuilds the deposited lists of the feedback cohorts, and
+  those of the PV and SST cohorts once their shifted row numbers are allowed for (`lists_check`).
+  `Trials.sets` also gives the claims file's readings, over the unit's OFF trials and over units.
+- `match_rows` finds which deposited PSTH is a sum of 7 of a unit's 50 single-frequency PSTHs. Its limit of
+  0.03 on the relative residual lies in the gap between matches and other units (printed in the notebook).
 - STRF: Methods, "STRF Analysis". The 5 ms bins, 21 lags, smoothing of 1.5 pixels, cluster threshold
   2.3, minimum cluster 17.94 pixels and p = 0.05 are the values stored with the deposited STRFs.
+  The spectrogram before a spike is the one that was played, also where it reaches back before the 250 ms
+  chunk. With history taken from the concatenated chunks (`history="concat"`) the STRFs are further from the
+  deposited ones, so the main reading is the stimulus played.
   ASSUMPTION: a scrambled spike train is the same number of spikes at random times within the chunks of
   the same laser condition, and the z-score uses the mean and standard deviation over the pixels of the
-  smoothed scrambled STRF. The paper does not say how trains were scrambled.
+  smoothed scrambled STRF. The paper does not say how trains were scrambled. `strfs` also shuffles the
+  intervals between spikes, or shifts the train in a circle, and also gives the mean and standard deviation
+  of each pixel over the runs.
 - signrank follows MATLAB's routine (exact up to 15 pairs, otherwise the normal approximation with a
   tie correction and no continuity correction), which the Methods name.
 """
 import io
 import re
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -158,6 +168,7 @@ class Feedback:
         self.counts = np.zeros((3, n, 50, 2, 480), np.uint8)
         self.trial_spont = np.zeros((3, n, 1000), np.uint8)
         self.trial_tone = np.zeros((3, n, 1000), np.uint8)
+        self.trial_spont50 = np.zeros((n, 1000), np.uint8)
         self.nrep = set()
         for k in range(3):
             for i, u in enumerate(self.units):
@@ -167,6 +178,8 @@ class Feedback:
                 np.add.at(self.counts[k, i], (self.fr, self.las), h)
                 self.trial_spont[k, i] = h[:, 220:240].sum(1)
                 self.trial_tone[k, i] = h[:, 240:315].sum(1)
+                if k == 0:
+                    self.trial_spont50[i] = h[:, 190:240].sum(1)
         self.ntr = np.full(n, 10)
 
     def for_top7(self, k):
@@ -182,7 +195,10 @@ class Interneuron:
         self.amps, ai = np.unique(p["ampOrder"], return_inverse=True)
         self.band = (self.freqs >= 3000) & (self.freqs <= 70000)
         las = np.arange(800) % 2
-        where = {u: f for f in folders for u in units(f, "R407F")}   # a unit in two folders is counted once
+        self.design = np.zeros((50, 8, 2), int)
+        np.add.at(self.design, (fi, ai, las), 1)    # tones per frequency, amplitude and laser state in a repeat
+        self.cells = fi, ai, las
+        where = self.where = {u: f for f in folders for u in units(f, "R407F")}   # a unit in two folders is counted once
         self.units = list(where)
         self.mouse = np.array([mouse(u) for u in self.units])
         self.counts = np.zeros((len(self.units), 50, 8, 2, 480), np.uint8)
@@ -197,6 +213,28 @@ class Interneuron:
 
     def for_top7(self, k=0):
         return self.top3
+
+    def keep(self, mask):
+        """Drop the units outside the mask, in place."""
+        self.units = [u for u, m in zip(self.units, mask) if m]
+        for a in ("mouse", "counts", "nrep", "ntr", "top3"):
+            setattr(self, a, getattr(self, a)[mask])
+        return self
+
+
+def match_rows(D, on, off, limit=.03):
+    """For each unit of D the row of the deposited PSTHs (on, off) that is a sum of its single-frequency PSTHs at
+    the 3 highest levels, in both laser conditions, or -1; and the larger of the two relative residuals."""
+    A, worst = D.for_top7(0), 0
+    for y, L in ((off, 0), (on, 1)):
+        size, res = np.maximum(np.linalg.norm(y, axis=1), 1e-12), np.zeros((len(A), len(y)))
+        for i in range(len(A)):
+            u, s, _ = np.linalg.svd(smooth_gaus(A[i, :, L], 5).T, full_matrices=False)
+            q = u[:, s > 1e-9 * s[0]]
+            res[i] = np.linalg.norm(y.T - q @ (q.T @ y.T), axis=0) / size
+        worst = np.maximum(worst, res)
+    best = worst.min(1)
+    return np.where(best < limit, worst.argmin(1), -1), best
 
 
 def top7(tc):
@@ -247,6 +285,104 @@ def tuning(counts, ntr, window="75"):
     return smooth_gaus(counts[..., 200:330], 5)[..., 40:90].mean(-1) / ntr * 1000
 
 
+class Trials:
+    """Single trials of tone recordings with the laser at -100 ms: T[unit, frequency, laser, trial, bin].
+
+    For the PV and SST cohorts the trials are the 3 highest levels by 5 repeats; `blocks` numbers them so that the
+    two halves of a split hold every frequency and a mix of levels and repeats."""
+
+    def __init__(self, D, opsin=None):
+        n = len(D.units)
+        self.band = getattr(D, "band", np.ones(50, bool))
+        if opsin:
+            self.T, self.ok = np.zeros((n, 50, 2, 10, 480), np.uint8), np.ones((n, 10), bool)
+            order = np.lexsort((D.las, D.fr))      # stable: 10 OFF then 10 ON trials of each frequency
+            for i, u in enumerate(D.units):
+                h = tone_trials(*spikes(f"Figure3/{opsin}/TC003_LEFT-01-{u}.mat"), 500)
+                self.T[i] = h[order].reshape(50, 2, 10, 480)
+            self.blocks = np.arange(10) % 2
+        else:
+            f, a, las = D.cells
+            use = a >= 5
+            self.T, self.ok = np.zeros((n, 50, 2, 15, 480), np.uint8), np.zeros((n, 15), bool)
+            for i, u in enumerate(D.units):
+                sd, nr = spikes(f"{D.where[u]}/R407F{u}.mat")
+                h = tone_trials(sd, nr, 800).reshape(nr, 800, 480)
+                for r in range(nr):
+                    self.T[i, f[use], las[use], (a[use] - 5) * 5 + r] = h[r, use]
+                self.ok[i, [5 * x + r for x in range(3) for r in range(nr)]] = True
+            self.blocks = (np.arange(3)[:, None] + np.arange(5)).ravel() % 2
+
+    def counts(self, trials=slice(None)):
+        """Summed counts [unit, frequency, laser, bin] of some trials, and the number of trials per unit."""
+        return self.T[:, :, :, trials].sum(3, dtype=np.uint16), self.ok[:, trials].sum(1)
+
+    def psth(self, c, n, band=None):
+        """ON and OFF PSTHs over each condition's own TOP7, ranked over all 50 frequencies or those of `band`."""
+        out, sel = [], []
+        for L in (0, 1):
+            t = c[:, :, L, 240:324].sum(-1).astype(float)
+            t = np.round(smooth_gaus(t, 3), 9)
+            if band is not None:
+                t = np.where(band, t, -1)
+            s = np.argsort(-t, axis=1, kind="stable")[:, :7]
+            h = np.take_along_axis(c[:, :, L], s[:, :, None], 1).sum(1, dtype=float) / (7 * n[:, None]) * 1000
+            out.append(smooth_gaus(h, 5))
+            sel.append(s)
+        return out[1], out[0], sel[0]
+
+    def sets(self, rule, band=None):
+        """SUBSETS from raw spikes. rule: psth (SD over PSTH bins), a (over the unit's OFF trials), b (over units)."""
+        on, off, sel = self.psth(*self.counts(), band)
+        if rule == "psth":
+            return subsets(on, off)
+        r = rates(on, off, 50)
+        d = [r["mag"][0] - r["mag"][1], r["spont"][0] - r["spont"][1]]
+        if rule == "b":
+            sd = [x.std(ddof=1) for x in d]
+        else:
+            sd = [np.zeros(len(on)), np.zeros(len(on))]
+            for i in range(len(on)):
+                x = self.T[i, sel[i], 0][:, self.ok[i]].reshape(-1, 480).astype(float)
+                s = x[:, 190:240].sum(1) / .05
+                sd[0][i], sd[1][i] = (x[:, 240:315].sum(1) / .075 - s).std(ddof=1), s.std(ddof=1)
+        return [-d[0] > sd[0], d[0] > sd[0], -d[1] > sd[1], d[1] > sd[1]]
+
+    def sparse(self, c, window="75"):
+        r = tuning(c[:, self.band], 1, window)
+        return sparseness(r[:, :, 1]), sparseness(r[:, :, 0])
+
+    def split(self):
+        """Subsets from one half of the trials, sparseness from the other: [(sets, (ON, OFF)), ...], both ways."""
+        h = [np.where(self.blocks == b)[0] for b in (0, 1)]
+        out = []
+        for a, b in (h, h[::-1]):
+            on, off, _ = self.psth(*self.counts(a))
+            out.append((subsets(on, off), self.sparse(self.counts(b)[0])))
+        return out
+
+    def swapped(self, rng, runs, window="75"):
+        """p and mean change [run, subset] of the subset test after swapping the laser labels of random pairs of
+        trials, which removes any effect of the laser and keeps everything else."""
+        p, d = np.ones((runs, 4)), np.full((runs, 4), np.nan)
+        bins = slice(170, 335)      # all that the windows and their smoothing use
+        x0 = self.T[:, :, 0, :, bins].astype(np.float32)
+        change = self.T[:, :, 1, :, bins].astype(np.float32) - x0
+        x0, total = x0.sum(2), self.T[..., bins].sum((2, 3), dtype=np.uint16)
+        c, n = np.zeros(self.T.shape[:3] + (480,), np.uint16), self.ok.sum(1)
+        for k in range(runs):
+            m = (rng.random(self.T.shape[:2] + (1, self.T.shape[3])) < .5).astype(np.float32)
+            x = np.rint(x0 + np.matmul(m, change)[:, :, 0]).astype(np.uint16)
+            c[:, :, 0, bins], c[:, :, 1, bins] = x, total - x
+            on, off, _ = self.psth(c, n)
+            a, b = self.sparse(c, window)
+            for j, s in enumerate(subsets(on, off)):
+                s = s & np.isfinite(a - b)
+                if s.any():
+                    p[k, j], d[k, j] = signrank(a[s], b[s]), (a - b)[s].mean()
+        return p, d
+
+
 # ---------------------------------------------------------------- STRF
 LAGS = 21
 TC, KMIN = 2.3, 17.943508456051568
@@ -256,9 +392,12 @@ def drc_stimulus(f):
     return np.repeat(load(f"Figure7/DRC001-0{f + 1}.mat", ["dbs"])["dbs"].astype(np.float32), 4, axis=1)
 
 
-def drc_design(X, start):
-    """Spectrogram before each 5 ms bin of the 250 ms chunks starting at `start` s: [bins, 50 * 21]."""
+def drc_design(X, start, history="played"):
+    """Spectrogram before each 5 ms bin of the 250 ms chunks starting at `start` s: [bins, 50 * 21].
+    history: the stimulus played, or "concat", the concatenated chunks (the first bins then wrap to the end)."""
     b = (np.arange(300)[:, None] * 200 + int(round(start / .005)) + np.arange(50)).ravel()
+    if history == "concat":
+        X, b = X[:, b], np.arange(len(b))
     return np.stack([X[:, b - (LAGS - 1) + l] for l in range(LAGS)], -1).transpose(1, 0, 2).reshape(len(b), -1)
 
 
@@ -268,14 +407,25 @@ def drc_bins(t, start):
     return np.floor(t).astype(int) * 50 + np.minimum(np.floor((t % 1 - start) / .005 + 1e-9).astype(int), 49)
 
 
-def strfs(trains, start, rng, runs=100, batch=20):
-    """STRFs averaged over the 8 files, and the mean and SD of each smoothed scrambled STRF."""
+def scramble_bins(b, runs, rng, how):
+    """Bins of `runs` scrambled trains: random times, shuffled intervals, or a circular shift."""
+    if how == "random":
+        return rng.integers(0, 15000, (runs, len(b)))
+    b = np.sort(b)
+    if how == "shift":
+        return (b + rng.integers(1, 15000, (runs, 1))) % 15000
+    return np.cumsum(rng.permuted(np.tile(np.diff(b, prepend=0), (runs, 1)), axis=1), axis=1)
+
+
+def strfs(trains, start, rng, runs=100, batch=20, how="random", history="played", pixel=False):
+    """STRFs averaged over the 8 files, and the mean and SD of each smoothed scrambled STRF over its pixels
+    (with `pixel`, the mean and SD of each pixel over the scrambled STRFs instead)."""
     n = len(trains)
     sta = np.zeros((n, 1050))
     scr = np.zeros((n, runs, 1050), np.float32)
     nf = np.zeros(n)
     for f in range(8):
-        D = drc_design(drc_stimulus(f), start)
+        D = drc_design(drc_stimulus(f), start, history)
         for lo in range(0, n, batch):
             idx = range(lo, min(n, lo + batch))
             C = np.zeros((len(idx), runs + 1, 15000), np.float32)
@@ -284,7 +434,7 @@ def strfs(trains, start, rng, runs=100, batch=20):
                 if len(b) == 0:
                     continue
                 C[j, 0] = np.bincount(b, minlength=15000)
-                r = rng.integers(0, 15000, (runs, len(b)))
+                r = scramble_bins(b, runs, rng, how)
                 np.add.at(C[j, 1:], (np.repeat(np.arange(runs), len(b)), r.ravel()), 1)
                 C[j] /= len(b)
                 nf[i] += 1
@@ -294,6 +444,8 @@ def strfs(trains, start, rng, runs=100, batch=20):
     sta = (sta / nf[:, None]).reshape(n, 50, LAGS)
     scr = scr.reshape(n, runs, 50, LAGS) / nf[:, None, None, None].astype(np.float32)
     scr = ndimage.gaussian_filter(scr, (0, 0, 1.5, 1.5))
+    if pixel:
+        return sta, scr.mean(1)[:, None], scr.std(1)[:, None]
     return sta, scr.mean((2, 3)), scr.std((2, 3))
 
 
@@ -333,20 +485,40 @@ def match_lobes(Loff, Lon, freqs_khz):
     return out, Lon.max() - len(used)
 
 
-def lists_check():
-    """Print, per deposited subset list of the PV and SST cohorts in IC, the changes of the listed units."""
+def shifted(named, members, most=40):
+    """Largest number of listed units explained by one shift per row that never falls down the rows: the unit
+    named at row q is explained when row q + shift belongs to the subset of its list. named: [(row, list)]."""
+    best = np.zeros(most + 1, int)
+    for q in sorted({x for x, _ in named}):
+        hit = sum(np.array([q + s in members[j] for s in range(most + 1)], int) for x, j in named if x == q)
+        best = np.maximum.accumulate(best) + hit
+    return best.max()
+
+
+def lists_check(runs=200):
+    """Print, per deposited subset list of the PV and SST cohorts in IC, the changes of the listed units, and how many
+    of them sit a slowly growing number of rows above a unit that has the listed change."""
+    rng = np.random.default_rng(zlib.crc32(b"blackwell-2020/finding-ic-subset-lists"))
     for f, op in ((8, "chr2"), (8, "archt"), (9, "chr2"), (9, "archt")):
         folder = f"Figure{f}/ic/{op}"
         P = load(f"{folder}/Figure{f}_data_ic_{op}.mat")
-        n = [int(m.sum()) for m in subsets(P["FR_LASER_all"], P["FR_NOLASER_all"])]
+        on, off = P["FR_LASER_all"], P["FR_NOLASER_all"]
         D = Interneuron(folder)
-        on, off = psths(D)
+        row, _ = match_rows(D, on, off)
         r = rates(on, off, 50)
-        mine = subsets(on, off)
+        member = subsets(on, off)
         c = load(f"{folder}/cellidx_ic_{op}.mat")
+        named, unmatched = [], 0
         for j, (nm, lab) in enumerate(zip(namelists(c["cellidx"]), c["cellidxlabels"])):
             q = r["mag" if j < 2 else "spont"]
-            ix = [D.units.index(u) for u in nm]
+            ix = np.array([row[D.units.index(u)] for u in nm], int)
+            unmatched += (ix < 0).sum()
+            ix = ix[ix >= 0]
+            named += [(x, j) for x in ix]
             d = (q[0] - q[1])[ix]
-            print(f"{folder} list {j + 1} (label '{lab}') n={len(ix):<3}; all PSTHs above 1 SD, '{SUB[j]}': {n[j]:<3};"
-                  f" listed units with change > 0: {(d > 0).sum()}, < 0: {(d < 0).sum()}, above 1 SD: {mine[j][ix].sum()}")
+            print(f"{folder} list {j + 1} (label '{lab}') names {len(nm)} units; all PSTHs above 1 SD, '{SUB[j]}': {member[j].sum()};"
+                  f" named units in the PSTHs: {len(ix)}, change > 0 in {(d > 0).sum()}, < 0 in {(d < 0).sum()}, above 1 SD {member[j][ix].sum()}")
+        sets = [set(np.where(m)[0]) for m in member]
+        null = [shifted(named, [set(rng.choice(len(on), len(s), replace=False)) for s in sets]) for _ in range(runs)]
+        print(f"   named units that are in no row of the PSTHs: {unmatched}; explained by a shift that grows down the rows:"
+              f" {shifted(named, sets)} of {len(named)} (random subsets of the same size: at most {max(null)} in {runs} draws)")
