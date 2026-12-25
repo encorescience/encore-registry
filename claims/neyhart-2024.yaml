@@ -14,7 +14,8 @@
 #
 # Code read. Zenodo 10.5281/zenodo.13362427, the same files as github.com/reimerlab/wiener_deconv
 # (read at commit 1408ad40f30a3045edb5739d994796ed4d5c2c76). It holds only the Wiener deconvolution
-# (deconv.py, causal_deconv.py, a test notebook and one example trace). There is no code for the
+# (deconv.py, causal_deconv.py, a test notebook and one example trace), with a default 1 Hz lowpass
+# helper in deconv.py (Butterworth, order 3, run forward and backward). There is no code for the
 # event detection, the peri-event measures, the statistics, the coherence, the axon-to-ACh model
 # (MATLAB) or the LSTM, so what the Methods leave open there stays open.
 #
@@ -34,12 +35,14 @@
 # Shared methods, cited by label in the criteria. All from the STAR Methods unless said.
 # M1 Running (Locomotion and pupillometry). Treadmill speed with a 0.5 s median filter; running is
 #    a speed of at least 1 cm/s for at least 1 s; periods less than 3 s apart are joined.
-#    Quiescence is the recording without the running periods and 3 s around them.
+#    Quiescence is printed as "removing all running periods - 3 s"; it is read as the recording
+#    without the running periods and 3 s on each side of them, with 3 s before onset only as a variant.
 # M2 Pupil (same section). Radius lowpass filtered at 1 Hz, in mm. A dilation is a period of
 #    increasing radius longer than 1 s with an average speed above 0.02 mm/s; events with more than
 #    15% NaNs are dropped, and peri-dilation events with NaNs in the radius trace are excluded.
 # M3 Fluorescence (Peri-dilation, peri-run, and peri-spike traces). First 20 s dropped; 4th-order
-#    polynomial subtracted; 1 Hz lowpass (2 Hz for Figure 5B); dF/F with F the 20 min non-causal
+#    polynomial subtracted; 1 Hz lowpass (2 Hz for Figure 5B; the filter type is not in the Methods,
+#    so that of deconv.py is used, Butterworth of order 3, zero phase); dF/F with F the 20 min non-causal
 #    rolling 5th percentile. Traces with negative baseline, or with a range over 5 times their 5th
 #    percentile, are discarded. VIS GRAB-ACh scans at 100 um depth or deeper are excluded
 #    (Characterization of and control for hemodynamic artifact).
@@ -94,6 +97,10 @@
 #   Figure 3D prints the smallest median in VIS (2.16, 2.46 and 3.56). The claim follows the figure.
 # - Results, 1.03 s and 4.4 times (Figure 4B); the printed medians give 1.01 s and 4.9 times. Results,
 #   "about 200 ms" (Figure 4F); the printed medians give 150 ms.
+# - The Discussion puts the ACh rise "around a half second" before dilation onset; Figures 3C, 3D and
+#   4F print medians of 0.20 to 0.35 s before it. The claims follow the figures.
+# - Results, axon activity peaks "in about the first 4%" of the run; the Figure 4E legend and panel say
+#   4.8%. The claim follows the legend.
 # - Results, "tau_r ~ 12 s" for the decay is a misprint for tau_d (Figure 5F prints tau_d = 12).
 #
 # Not written as claims: the remark that males and females did not differ in the size of
@@ -112,7 +119,7 @@ claims:
     concentrations ... Puffs of ACh-free cortex buffer and 100 μM norepinephrine resulted in mild
     decreases in GRAB-ACh fluorescence ... puffs of 1 μM ACh also resulted in a decrease in fluorescence
   criterion: The mean fluorescence in the circular mask of 50 um radius over the pipette tip (Motion
-    correction and selection of ROIs; the text prints mm), as dF/F aligned to puff onset and offset
+    correction and selection of ROIs prints mm; the Figure S5D legend prints um), as dF/F aligned to puff onset and offset
     with the pre-puff mean subtracted (M4). Puffs per group in the figure are 10 (1 mM), 11 (100 uM), 5
     (10 uM), 18 (1 uM), 15 (buffer) and 5 (norepinephrine). The paper reports no test. Reproduced when
     the mean at puff offset is above zero by more than its SEM for 10 uM, 100 uM and 1 mM and below
@@ -760,7 +767,9 @@ claims:
     tolerance: 1.04
     unit: "%"
   criterion: As fig4c-peaks-by-run-speed, with quartiles of run duration. The other printed medians are
-    41.33 and 60.08 (axons) and 5.41 and 9.60 (ACh). Edges in Figure S1 are 2.90, 6.00 and 11.04 s.
+    41.33 and 60.08 (axons) and 5.41 and 9.60 (ACh). The figure prints, for the ACh pairs, 3 against 4
+    not significant, 2 against 3 p < 0.05 and all others p < 0.001; pairwise results are shown next to
+    these and do not decide the outcome. Edges in Figure S1 are 2.90, 6.00 and 11.04 s.
 - id: fig4e-ach-peak-lags-with-duration
   statement: The longer the run, the later the ACh peak comes after the axon peak of the same run.
   source: Results, Temporal relationship between ACh and cholinergic axon activity, paragraph 2; Figure 4E,
@@ -796,7 +805,8 @@ claims:
     run; the readings are (a) 5 s before to 20 s after onset, the window of Figure 4D, and (b) 5 s
     before onset to 15 s after offset, the windows of Figure 4B. Reproduced when p < 0.05, the medians
     rise from quartile 1 to 4 and are within tolerance; partially reproduced when p < 0.05 and quartile
-    4 exceeds quartile 1 but another part fails.
+    4 exceeds quartile 1 but another part fails. The figure prints 2 against 3 not significant and all
+    other pairs p < 0.001; pairwise results are shown next to these and do not decide the outcome.
   depends_on:
   - fig4d-peaks-by-run-duration
 - id: fig4e-peak-location-in-run
@@ -888,7 +898,9 @@ claims:
     per dilation and signal (O2); Kruskal-Wallis per signal (M5). Reproduced when both tests have p <
     0.05, quartile 4 exceeds quartile 1 in both and the values are within tolerance; partially
     reproduced when that holds without the values, or for one signal. The other printed medians are
-    34.24 and 37.74 (axons) and 0.89 and 1.23 (ACh).
+    34.24 and 37.74 (axons) and 0.89 and 1.23 (ACh). The figure prints, for axons, 1 against 2 not
+    significant, 2 against 3 p < 0.05 and all others p < 0.001, and for ACh, 1 against 2 p < 0.05 and
+    all others p < 0.001; pairwise results are shown and do not decide the outcome.
 - id: figs3d-ach-pupil-crosscorrelation
   statement: Outside running, ACh has a higher cross-correlation with pupil size than axon activity has.
   source: Results, Temporal relationship between ACh and cholinergic axon activity, paragraph 3; Figure S3D
@@ -933,8 +945,11 @@ claims:
     Figure S4 used is not given; (a) the 1 min window of the Methods, (b) a 10 s window, as the
     frequency bins of about 0.1 Hz in Figure S4 suggest. The band for "~0.5 Hz" is not given; it is read
     as 0.3 to 0.6 Hz, the bright band of the figure. Reproduced when the mean coherence in that band is higher 30 to 15 s
-    before run onset than 0 to 15 s after it, and the share of ACh and pupil coherence below 0.1 Hz is
-    larger in full scans than in quiescence; partially reproduced when one of the two holds.
+    before run onset than 0 to 15 s after it, and the mean coherence below 0.1 Hz is larger in full scans
+    than in quiescence; partially reproduced when one of the two holds. The sentence does not say whose
+    coherence the lower frequencies are; the readings are (i) axons and pupil, the subject of the
+    sentence, and (ii) ACh and pupil, as it names the elevations in ACh. The windows of 15 s are set
+    here from the panel, as the paper gives no measure.
 - id: fig5b-ach-falls-with-distance
   statement: Spike-triggered rACh responses are weaker the farther the pixels are from the nearest axon.
   source: Results, Spatial relationship between ACh and cholinergic axons and temporal modeling, paragraph 1;
@@ -1091,8 +1106,11 @@ claims:
     0.245 s as the code's variant) and axon GCaMP deconvolved. How the GCaMP trace was deconvolved here is
     not said; the readings are (a) the non-negative factorization of the spike analysis (Methods,
     reference 55) and (b) the Wiener method of M6 with a GCaMP8s decay the paper does not state, which
-    is run only if a decay time is sourced and named as an assumption. Reproduced when the minimum before
-    the rise comes earlier in the mean deconvolved axon trace than in the mean deconvolved ACh trace.
+    is run only if a decay time is sourced and named as an assumption. The legend does not say by what
+    the order is measured; the readings are (i) the minimum before the rise, as in O1 (a), and (ii) the
+    maximum after it. In Figure 6G the two minima nearly coincide by eye and the maxima are clearly
+    ordered. Reproduced when the mean deconvolved axon trace comes earlier than the mean deconvolved ACh
+    trace under one of the two, with both shown.
     The lag before and after deconvolution is reported for the "similar" lag of the Results.
 - id: fig6h-spike-sooner
   statement: Around spikes in the axon trace, deconvolved ACh rises and peaks sooner than the sensor
@@ -1140,7 +1158,8 @@ claims:
     value: 0.57
     tolerance: 0.057
   criterion: Methods, Behavioral to ACh predictive modeling. An input layer, an LSTM layer with a memory of
-    about 8.5 s, a fully connected 256-node layer, 10% dropout and a fully connected output; about 2 min
+    about 8.5 s, a "fully connected 256-node recurrent neural network" (read as a dense layer of 256
+    nodes, with an LSTM of 256 units as a variant), 10% dropout and a fully connected output; about 2 min
     epochs; Adam, 150 iterations, minimizing the RMSE; correlation of predicted and observed GRAB-ACh per
     epoch. The recordings are all GRAB-ACh ones (104 from 24 mice). The 10% tolerance is used because
     0.01 fits an SEM over 834 epochs, not the spread between model fits. Open, with readings, are (1) the
@@ -1277,3 +1296,22 @@ claims:
     readings, reproduced when none has p < 0.05, partially reproduced when one does, not reproduced
     otherwise. Printed medians, sensor and corrected, are 25.68 and 25.37%, -1.77 and -1.80 s, 6.86
     and 6.86 s (rACh), and 5.10 and 5.28%, -0.12 and -0.89 s, 6.69 and 6.06 s (GRAB-ACh).
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, code read, and M3. The file said the code holds only the deconvolution; deconv.py also has a 1 Hz lowpass helper (Butterworth, order 3, zero phase). The Methods do not give the filter type, which can move the rise times, so M3 now names the code's filter.
+  - Header M1. Quiescence was stated as 3 s removed around runs as if printed; the Methods print "removing all running periods - 3 s". The wording is now quoted, the reading named, and a variant added.
+  - Header, disagreements. Added two that were missing, the Discussion's half second lead before dilation against printed medians of 0.20 to 0.35 s, and the Results' first 4% of the run against 4.8% in the Figure 4E legend.
+  - fig1c-ach-puffs. The 50 um radius now cites the Figure S5D legend, which prints um where the Methods print mm.
+  - fig4d-peaks-by-run-duration, fig4e-ach-peak-lags-with-duration, fig4g-peaks-by-dilation-size. Added the pairwise results printed in Figure 4, to which the legend refers; they are shown and do not decide the outcome.
+  - figs4-coherence-around-running. The low-frequency part was tested on ACh and pupil only, while the sentence is about axons and pupil and is ambiguous; both readings are now named. The measure is now the mean coherence below 0.1 Hz, as "share" was not defined. The 15 s windows are now said to be set here.
+  - fig6g-order-preserved. The order was judged by the minima alone, a choice the paper does not state, and in Figure 6G the minima nearly coincide while the maxima are ordered; both readings are now named.
+  - fig7b-lstm-training-accuracy. The Methods' words "fully connected 256-node recurrent neural network" had been restated as a layer; they are now quoted, with the two readings.
+  - Open. Time of rise (O1), peak window (O2), decay fit (O3), matching (O4), run selection for the quartiles (O5) and dilation magnitude (O6) are defined nowhere in the text, supplement or code; the claims on timing and size rest on the readings named.
+  - Open. figs2b-dilation-durations. The histogram in Figure S2B holds about 17,000 dilations by eye, more than the 13,658 of Figure 3A or the 15,183 with Figure 4F, so neither pooling reading accounts for all of them.
+  - Open. fig5d-example-prediction. The example recording is not identified; taking the best recording favors a match.
+  - Open. The LSTM's units, learning rate, batch size and sampling rate are not given, so the fig7 claims rest on assumptions.
+  - Open. Bounds and grading rules for claims the paper shows without a measure (fig1ef, fig2a, figs6, figs7b, fig7e) are this file's own, as each criterion or the header says.
