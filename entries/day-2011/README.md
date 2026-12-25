@@ -37,6 +37,7 @@ equal the raw trace at the stored event times; each stimulus time falls on an ar
 deposited twice; the authors' cluster quality is measured again. The problems found are in the attempt record,
 [`attempts/day-2011-01.yaml`](../../attempts/day-2011-01.yaml), with the reasons and the differences from the paper's method.
 
-- `reproduce_day_2011.ipynb`: the analysis. It takes four to nine minutes, most of which can go to streaming 13 raw recordings, depending on the network.
+- `reproduce_day_2011.ipynb`: the analysis. Its last cell prints the run time, which depends mostly on the network, as
+  it streams 13 raw recordings.
 - `hvc.py`: loading of the sessions, a reader for the raw MATLAB acquisition files, cluster quality, antidromic latencies and
   conditional probabilities. Other notebooks on this data set can import it.

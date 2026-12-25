@@ -33,7 +33,8 @@ Where the parameters come from:
 - `LAT_HALF_MS`: antidromic spikes are looked for within +/- 1.6 ms, half the shaded band of
   Fig. 5 (claims file, fig5b-collision), of the unit's main latency.
 - `listed`, `three_sd`: which driven spikes a latency is taken over. The paper does not say; the
-  notebook runs four readings and adopts the authors' own lists of trials (an assumption).
+  notebook runs four readings and adopts the authors' own lists of trials, and `three_sd` for the
+  one unit of the sample without a list, 6741 T4C4 (an assumption).
 - `MERGE_S`: stimulus times found on several tetrodes within 5 ms are one stimulus (made here).
 """
 
