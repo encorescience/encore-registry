@@ -10,7 +10,8 @@ Where each parameter comes from
 - TOP7: Methods, "Unit selection". Which trials rank the frequencies is settled by the deposited PSTHs
   (Figure3_data_*.mat), which are rebuilt only when each laser condition is ranked on its own trials of the
   -100 ms recording, over an 84 ms window (the window of the deposited TCmat). This is `how="code"`.
-- Sparseness: Code/Sparseness.m. Window 75 ms (claims file) or 50 ms (code, bins 241:290).
+- Sparseness: Code/Sparseness.m. Window 75 ms (claims file; the Methods give it for unit selection and response
+  magnitude, and no window for sparseness) or 50 ms (code, bins 241:290).
 - SUBSETS: Methods, "Sparseness" ("> 1 standard deviation change ... based on the -100 ms laser onset
   trials"). ASSUMPTION: the standard deviation is taken over the 1 ms bins 185:235 of the unit's smoothed
   laser OFF PSTH. The paper does not say. This rule rebuilds the deposited lists of the feedback cohorts, and
@@ -32,9 +33,13 @@ Where each parameter comes from
   tie correction and no continuity correction), which the Methods name.
 """
 import io
+import itertools
+import multiprocessing
+import os
 import re
 import zipfile
 import zlib
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -361,6 +366,14 @@ class Trials:
             out.append((subsets(on, off), self.sparse(self.counts(b)[0])))
         return out
 
+    def observed(self, window="75"):
+        """Mean change of sparseness per subset with the laser labels as they are, computed as `swapped` does."""
+        c, n = self.counts()
+        on, off, _ = self.psth(c, n)
+        a, b = self.sparse(c, window)
+        keep = [s & np.isfinite(a - b) for s in subsets(on, off)]
+        return [(a - b)[s].mean() if s.any() else np.nan for s in keep], [int(s.sum()) for s in keep]
+
     def swapped(self, rng, runs, window="75"):
         """p and mean change [run, subset] of the subset test after swapping the laser labels of random pairs of
         trials, which removes any effect of the laser and keeps everything else."""
@@ -447,6 +460,26 @@ def strfs(trains, start, rng, runs=100, batch=20, how="random", history="played"
     if pixel:
         return sta, scr.mean(1)[:, None], scr.std(1)[:, None]
     return sta, scr.mean((2, 3)), scr.std((2, 3))
+
+
+def strf_pair(trains, seed, kw):
+    """STRFs for the laser ON and then the laser OFF chunks, with one generator."""
+    rng = np.random.default_rng(seed)
+    return strfs(trains, .5, rng, **kw), strfs(trains, .25, rng, **kw)
+
+
+def strf_pairs(trains, jobs, workers=4):
+    """`strf_pair` for each (seed, options) of jobs, in processes of one linear-algebra thread that open the
+    deposit themselves. Each job has its own generator, so the numbers do not depend on the number of workers."""
+    old = os.environ.get("OPENBLAS_NUM_THREADS")
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    try:
+        with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
+            return list(pool.map(strf_pair, itertools.repeat(trains), [s for s, _ in jobs], [k for _, k in jobs]))
+    finally:
+        os.environ.pop("OPENBLAS_NUM_THREADS")
+        if old is not None:
+            os.environ["OPENBLAS_NUM_THREADS"] = old
 
 
 def lobes(sta, mu, sd, sign, need=90):
