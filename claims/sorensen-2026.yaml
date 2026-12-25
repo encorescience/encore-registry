@@ -1,0 +1,1529 @@
+# Claims for Sorensen, Gouwens, Wang et al. (2026), "Connecting single-cell transcriptomes to
+# projectomes in the mouse visual cortex", Nature, doi:10.1038/s41586-026-10424-8.
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4). The reader did not open the
+# dataset's files. It saw the archive's version listing for the dandiset (title, versions, number of
+# assets).
+#
+# Text read: the version of record, full text from PubMed Central (PMC13877491): main text, figure
+# legends, Methods and Extended Data legends. The supplement supplied is the Reporting Summary
+# (three pages, read as images). Supplementary Tables 1 to 5, the Supplementary Data gallery and the
+# Source Data files were not supplied. The text describes them, and no finding here is taken from
+# them. Table 1 holds the per-cell T-type and MET-type labels, Table 4 the projection
+# statistics and Table 5 the classifier hyperparameters. The figures themselves were not seen.
+# The text's citations of Extended Data Figs. 2 and 3 are swapped against the legends (the
+# classifier workflow is the legend of Fig. 3).
+#
+# Code read: github.com/AllenInstitute/exc_vis_manuscript at commit
+# 7f187ac1efdc0d81b18b5d539fa602b3bae1a550 (2025-11-25), scripts/ and figures/. It also holds
+# processed per-cell tables (data/, derived_data/), of which only column names were looked at, and
+# exc_patchseq_file_manifest.csv, which ties each specimen ID to its NWB file on DANDI. The features
+# come from github.com/AllenInstitute/ipfx; the README pins version 1.0.2, read at that tag and at
+# commit 9f76cda0913a5dc207dd51e2527f6897fd0f8657 (later than the paper). Input resistance,
+# sag and the time constant are computed a little differently in later versions, so 1.0.2 is the one
+# to follow.
+#
+# The data the paper used. Patch-seq recordings of 1,528 excitatory neurons in slices of visual
+# cortex from adult mice of both sexes (P45 to P70, several transgenic lines), 75 of them L2/3 neurons
+# published before. Whole-cell current clamp at 34 C with synaptic blockers, digitized at 50 kHz, a bias
+# current holding the initial resting potential, not corrected for a -14 mV junction potential. Stimuli
+# are 3 ms pulses and 1 s current steps (-90 pA upwards). Each cell also has a transcriptome; 689 have an
+# image-based dendritic reconstruction, and 389 are used with all three modalities. 384 cells were
+# assigned to 17 MET-types by clustering, and 1,053 more were given an inferred MET-type. Separately,
+# 341 whole-neuron morphologies from fMOST imaging.
+#
+# Where the data are (Data availability). Electrophysiology, DANDI 001455. Transcriptomes, the
+# NeMO archive. Reconstructions and fMOST images, BIL doi:10.35077/g.1177. So the electrophysiology
+# claims rest on the dandiset. Those that group cells by type need the published T-type or MET-type labels
+# (with_labels). Those that relate electrophysiology to gene expression or morphology are with_inputs.
+# Claims on expression, morphology or whole neurons alone are elsewhere.
+#
+# Common electrophysiology method, cited by the criteria.
+#   Features are those of ipfx 1.0.2 (bin/run_feature_collection.py), whose column names the paper's
+#   feature table uses, on current-clamp 1 s steps ("long squares"). Rheobase is the
+#   smallest depolarizing step with a spike (stimulus_amplitude_0_long_square); input resistance is the
+#   slope of peak voltage against current for steps between -100 and 0 pA (both excluded); the time
+#   constant is the mean of single-exponential fits on the same steps, from 10% of the deflection to its
+#   peak or the steps' median peak time if earlier, leaving out signal-to-noise ratios below 20; sag is (peak - steady state) / (peak - baseline) on the sweep whose
+#   peak is nearest -100 mV; resting potential is the mean baseline voltage. Spikes need a peak
+#   above -25 mV.
+#   Sweep quality is open. The Methods keep sweeps with bridge balance under 20 MOhm and 15% of input
+#   resistance, bias current within 100 pA, and RMS noise under 0.07 mV (1.5 ms window) and 0.5 mV (500
+#   ms). The code asks an internal database for sweeps that passed, or failed only for a shift in Vm,
+#   and drops those listed in data/patchseq/manually_failing_sweeps.csv; the command that made the feature
+#   table is not in the repository. Readings, (a) the Methods' criteria, from what the files
+#   record, less the listed sweeps; (b) all long-square sweeps less the listed ones. An outcome should
+#   be the one both give.
+#   Multiple comparisons. The Methods adjust by Benjamini-Hochberg; the code for the Dunn tests of
+#   Figure 2i and Extended Data Fig. 5 uses Holm. The Methods come first; Holm is a variant.
+#   The labels of some L5 ET cells (T-types Krt80 and Lgr5) and L6 IT cells were inferred by a classifier
+#   that used electrophysiology (infer_met_types.py), so comparisons among those types are not fully
+#   independent of the labels. Results on the 384 cells assigned by clustering use it too.
+#
+# Expected values carry a tolerance of 10% unless the criterion gives another reason. Limits that a
+# criterion says are "fixed here" are the reader's, set before any analysis because the paper gives none.
+schema_version: 2
+paper: doi:10.1038/s41586-026-10424-8
+claims:
+- id: patchseq-cell-count
+  statement: The Patch-seq dataset holds 1,528 excitatory neurons of the mouse visual cortex
+    with electrophysiological recordings.
+  source: Results, Integrated taxonomy of MET excitatory neuron types, paragraph 1; Methods,
+    Assessing mapping quality
+  quote: Patch-seq recordings of excitatory neurons ( n = 1,528) were included in this study
+  expected:
+  - quantity: Patch-seq neurons with electrophysiology
+    value: 1528
+    tolerance: 152.8
+  criterion: Count of distinct cells (not files) with intracellular recordings. Reproduced
+    when it is within tolerance. Any difference from 1,528 is reported.
+- id: fig2g-3g-met-type-counts
+  statement: The Patch-seq cells with electrophysiology fall into 17 MET-types, whose sizes
+    the legends of Figures 2g and 3g give (from 10 L6 IT-3 cells to 311 L5 ET-3 cells).
+  source: Figure 2g and 3g legends; Results, Integrated taxonomy of MET excitatory neuron
+    types, paragraph 3
+  quote: n = 42 L5 ET-1 Chrna6 cells, 83 L5 ET-2 cells, 311 L5 ET-3 cells, 35 L5 NP cells,
+    102 L6b cells, 255 L6 CT-1 cells and 53 L6 CT-2 cells
+  data: with_labels
+  expected:
+  - quantity: MET-types
+    value: 17
+    tolerance: 0
+  - quantity: L2/3 IT cells
+    value: 105
+    tolerance: 10.5
+  - quantity: L4 IT cells
+    value: 100
+    tolerance: 10.0
+  - quantity: L4/L5 IT cells
+    value: 146
+    tolerance: 14.6
+  - quantity: L5 IT-1 cells
+    value: 61
+    tolerance: 6.1
+  - quantity: L5 IT-2 cells
+    value: 16
+    tolerance: 1.6
+  - quantity: L5 IT-3 cells
+    value: 12
+    tolerance: 1.2
+  - quantity: L6 IT-1 cells
+    value: 29
+    tolerance: 2.9
+  - quantity: L6 IT-2 cells
+    value: 53
+    tolerance: 5.3
+  - quantity: L6 IT-3 cells
+    value: 10
+    tolerance: 1.0
+  - quantity: L5/L6 IT Car3 cells
+    value: 24
+    tolerance: 2.4
+  - quantity: L5 ET-1 Chrna6 cells
+    value: 42
+    tolerance: 4.2
+  - quantity: L5 ET-2 cells
+    value: 83
+    tolerance: 8.3
+  - quantity: L5 ET-3 cells
+    value: 311
+    tolerance: 31.1
+  - quantity: L5 NP cells
+    value: 35
+    tolerance: 3.5
+  - quantity: L6b cells
+    value: 102
+    tolerance: 10.2
+  - quantity: L6 CT-1 cells
+    value: 255
+    tolerance: 25.5
+  - quantity: L6 CT-2 cells
+    value: 53
+    tolerance: 5.3
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Counted among the dataset's cells. The number of types is a count of categories, so its
+    tolerance is zero. Reproduced when there are 17 types and every count is within 10%; partially
+    reproduced when the 17 types are present and at least 12 counts are. The legends' counts
+    sum to 1,437, which agrees with 384 assigned and 1,053 inferred labels (Results); the
+    Methods give 1,090 inferred labels, which does not.
+- id: l23-it-higher-rheobase
+  statement: L2/3 IT neurons have a significantly higher rheobase than every other IT MET-type
+    except L5/L6 IT Car3.
+  source: Results, IT MET-types, paragraph 4; Figure 2g; Extended Data Fig. 5a
+  quote: the f–I curves of L2/3 IT neurons had significantly higher rheobases than other MET-types
+    (Kruskal–Wallis test P = 8.65 × 10 −47 , post-hoc Dunn tests P = 0.00182 or less) apart
+    from L5/L6 IT Car3 neurons
+  statistics:
+  - about: rheobase across IT MET-types
+    test: Kruskal-Wallis test
+    p: 8.65e-47
+  - about: L2/3 IT against each other IT MET-type apart from L5/L6 IT Car3, largest P (printed
+      "or less")
+    test: post-hoc Dunn's test
+    p: 0.00182
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. A Kruskal-Wallis test across the ten IT MET-types, then post-hoc Dunn tests
+    (Methods, Statistics and research design), with P values adjusted by Benjamini-Hochberg
+    (same section). The code adjusts by Holm (stats_prop_for_mets in figures/fig_ephys_supplement_it.py);
+    that is shown as a variant. Rheobase is the amplitude of the smallest depolarizing 1 s
+    step with a spike. Reproduced when the Kruskal-Wallis test has p < 0.05 and L2/3 IT is
+    higher, with adjusted Dunn p < 0.05, than all eight types other than L5/L6 IT Car3; partially
+    reproduced for five to seven of the eight. "Higher" is judged on group means, which the
+    figure shows.
+- id: l23-it-car3-rheobase-similar
+  statement: The rheobase of L2/3 IT neurons does not differ significantly from that of L5/L6
+    IT Car3 neurons.
+  source: Results, IT MET-types, paragraph 4; Extended Data Fig. 5a
+  quote: apart from L5/L6 IT Car3 neurons (post-hoc Dunn P = 0.607)
+  statistics:
+  - about: L2/3 IT against L5/L6 IT Car3
+    test: post-hoc Dunn's test
+    p: 0.607
+    n: 105 L2/3 IT and 24 L5/L6 IT Car3 cells
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. A Kruskal-Wallis test across the ten IT MET-types, then post-hoc Dunn tests
+    (Methods, Statistics and research design), with P values adjusted by Benjamini-Hochberg
+    (same section). The code adjusts by Holm (stats_prop_for_mets in figures/fig_ephys_supplement_it.py);
+    that is shown as a variant. A claim of absence, judged on the Dunn test of L2/3 IT against
+    L5/L6 IT Car3 for rheobase. Reproduced when its adjusted p is 0.05 or more; not reproduced
+    when it is below. The difference of the group means is reported either way.
+- id: ed5b-it-subthreshold-depth-gradient
+  statement: From L2/3 to L5, IT MET-types show increasing membrane time constant and hyperpolarization-induced
+    sag with cortical depth.
+  source: Results, IT MET-types, paragraph 4; Extended Data Fig. 5b
+  quote: IT MET-types from L2/3 to L5 showed a consistent increase in several subthreshold
+    properties (for example, membrane time constant and hyperpolarization-induced sag) with
+    depth in the cortex
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. The paper names no test of the trend, so two readings are named, for the time
+    constant and the sag, over L2/3 IT, L4 IT, L4/L5 IT, and L5 IT-1 and L5 IT-2 (taken together
+    as L5); L5 IT-3 Pld5 is the exception the sentence itself makes. (a) The group means,
+    as Extended Data Fig. 5b plots them, rise at each of the three steps; (b) the Spearman
+    correlation (the Methods' default) of the cells' values with the order of the four groups
+    is positive with p < 0.05. Reproduced when both properties hold under one reading; partially
+    reproduced when one property does.
+- id: ed5b-l5it3-like-l6it
+  statement: L5 IT-3 Pld5 is the exception to the depth trend, with input resistance, membrane
+    time constant and sag closer to those of L6 IT MET-types.
+  source: Results, IT MET-types, paragraph 4; Extended Data Fig. 5b
+  quote: except for L5 IT-3 Pld5, which had input resistance, membrane time constant and sag
+    values closer to L6 IT MET-types
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. No test is given, so the comparison is of the group means that Extended Data
+    Fig. 5b plots. For each property, the distance of the L5 IT-3 Pld5 mean from the mean
+    of the L6 IT-1, L6 IT-2 and L6 IT-3 group means, against its distance from the mean of
+    the L5 IT-1 and L5 IT-2 group means. Reproduced when the first is smaller for all three
+    properties; partially reproduced for one or two. The group has 12 cells, so a bootstrap
+    interval is reported with it.
+- id: fig2i-car3-faster-rise
+  statement: L5/L6 IT Car3 neurons have faster rise times during depolarizing current steps
+    than L6 IT-1 and L6 IT-2 neurons.
+  source: Results, IT MET-types, paragraph 5; Figure 2i, left
+  quote: They exhibited faster rise times during depolarizing current steps
+  statistics:
+  - about: rise times across the four L6 IT MET-types
+    test: Kruskal-Wallis test
+    p: 5.529e-06
+    n: 29 L6 IT-1, 51 L6 IT-2, 9 L6 IT-3 and 23 L5/L6 IT Car3 cells
+  - about: L6 IT-1 against L5/L6 IT Car3
+    test: post-hoc Dunn's test
+    p: 1.446e-05
+    corrected: adjusted for multiple comparisons
+  - about: L6 IT-2 against L5/L6 IT Car3
+    test: post-hoc Dunn's test
+    p: 1.632e-05
+    corrected: adjusted for multiple comparisons
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. L6 IT cells are L6 IT-1, L6 IT-2, L6 IT-3 and L5/L6 IT Car3. The sweep is the
+    cell's subthreshold long-square sweep of largest positive amplitude (find_subthresh_depol_rise_time.py
+    and fit_subthresh_hump.py, both reading the table of fit_subthresh_time_constants.py).
+    The steady state is the mean voltage of the last 100 ms of the step. The rise time is
+    the interval between the first crossings of 10% and 90% of the change from baseline (mean
+    of the 100 ms before the step) to steady state (Fig. 2h legend and the first script).
+    A Kruskal-Wallis test across the four types, then Dunn tests adjusted by Benjamini-Hochberg
+    (Methods, Statistics and research design); the code's Holm adjustment (plot_l6it_ephys_property
+    in figures/fig_met_it.py) is a variant. Reproduced when the Kruskal-Wallis p < 0.05 and
+    Car3 has a shorter mean rise time than both L6 IT-1 and L6 IT-2 with adjusted p < 0.05;
+    partially reproduced for one of the two.
+- id: fig2i-car3-larger-hump
+  statement: L5/L6 IT Car3 neurons have larger depolarizing humps just below spike threshold
+    than L6 IT-1 and L6 IT-2 neurons.
+  source: Results, IT MET-types, paragraph 5; Figure 2i, right
+  quote: a number of these neurons also exhibited large depolarizing ‘humps’ at potentials
+    just below the action potential firing threshold
+  statistics:
+  - about: hump amplitudes across the four L6 IT MET-types
+    test: Kruskal-Wallis test
+    p: 0.000572
+    n: 29 L6 IT-1, 51 L6 IT-2, 9 L6 IT-3 and 23 L5/L6 IT Car3 cells
+  - about: L6 IT-1 against L5/L6 IT Car3
+    test: post-hoc Dunn's test
+    p: 0.00355
+    corrected: adjusted for multiple comparisons
+  - about: L6 IT-2 against L5/L6 IT Car3
+    test: post-hoc Dunn's test
+    p: 0.000457
+    corrected: adjusted for multiple comparisons
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. L6 IT cells are L6 IT-1, L6 IT-2, L6 IT-3 and L5/L6 IT Car3. The sweep is the
+    cell's subthreshold long-square sweep of largest positive amplitude (find_subthresh_depol_rise_time.py
+    and fit_subthresh_hump.py, both reading the table of fit_subthresh_time_constants.py).
+    The steady state is the mean voltage of the last 100 ms of the step. The hump amplitude
+    is the largest voltage during the step minus the steady state (fit_subthresh_hump.py).
+    A Kruskal-Wallis test across the four types, then Dunn tests adjusted by Benjamini-Hochberg
+    (Methods, Statistics and research design); the code's Holm adjustment (plot_l6it_ephys_property
+    in figures/fig_met_it.py) is a variant. Reproduced when the Kruskal-Wallis p < 0.05 and
+    Car3 has a larger mean amplitude than both L6 IT-1 and L6 IT-2 with adjusted p < 0.05;
+    partially reproduced for one of the two.
+- id: car3-hump-timing
+  statement: In L5/L6 IT Car3 neurons the time of the hump often corresponds to the time of
+    the first action potential at rheobase.
+  source: Results, IT MET-types, paragraph 5; Figure 2h
+  quote: The timing of this hump frequently corresponded to the timing of the first action
+    potential at rheobase
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. L6 IT cells are L6 IT-1, L6 IT-2, L6 IT-3 and L5/L6 IT Car3. The sweep is the
+    cell's subthreshold long-square sweep of largest positive amplitude (find_subthresh_depol_rise_time.py
+    and fit_subthresh_hump.py, both reading the table of fit_subthresh_time_constants.py).
+    The steady state is the mean voltage of the last 100 ms of the step. The hump latency
+    is the time from step onset to the largest voltage; the rheobase latency is that of the
+    first spike in the rheobase sweep (fit_subthresh_hump.py). The paper gives neither a test
+    nor a limit for "corresponded", and does not say which cells count as having a hump. Readings
+    over Car3 cells, (a) the Spearman correlation (the Methods' default) of the two latencies
+    is positive with p < 0.05; (b) the same among the Car3 cells whose hump amplitude is above
+    the Car3 median. Reproduced when one holds. The median absolute difference of the latencies
+    is reported.
+- id: fig2b-it-ephys-umap-overlap
+  statement: In the electrophysiology UMAP, IT T-types are biased towards different but overlapping
+    regions of one large island.
+  source: Results, IT MET-types, paragraph 1; Figure 2b
+  quote: T-types appear biased towards different but overlapping regions of a single, large
+    island
+  data: with_labels
+  criterion: Cells are labelled with their T-type (Supplementary Table 1). The features are
+    the z-scored sparse principal components (Methods, Electrophysiology feature analysis).
+    The code embeds them with UMAP, min_dist 0.1 and 15 neighbours, started at the transcriptomic
+    UMAP's median position of each cell's T-type (figures/Makefile.example; me_umap_embedding.py).
+    Readings, (a) that embedding, and (b) the default start, since the start in (a) brings
+    in the T-types. The paper judges the figure by eye, so a measure is fixed here. For each
+    IT cell, the share of its 15 nearest IT neighbours in the embedding with its own T-type,
+    against the mean of 1,000 shuffles of the labels. Reproduced when the mean share is above
+    the shuffles' 95th percentile (biased) and below 0.5 (overlapping) under both readings.
+- id: fig3b-ephys-umap-np-l6b
+  statement: In the electrophysiology UMAP, L5 NP neurons form a separate island, while L6b
+    neurons lie in the region occupied mostly by IT neurons.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 1; Figure 3b
+  quote: L6b neurons were found among the region of the UMAP occupied mostly by IT neurons,
+    whereas L5 NPs were located on a separate island
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    The features are the z-scored sparse principal components (Methods, Electrophysiology
+    feature analysis). The code embeds them with UMAP, min_dist 0.1 and 15 neighbours, started
+    at the transcriptomic UMAP's median position of each cell's T-type (figures/Makefile.example;
+    me_umap_embedding.py). Readings, (a) that embedding, and (b) the default start, since
+    the start in (a) brings in the T-types. The paper judges the figure by eye, so a measure
+    is fixed here, on each cell's 15 nearest neighbours in the embedding. Reproduced when,
+    under both readings, the median L5 NP cell has mostly L5 NP neighbours, and the median
+    L6b cell has more IT neighbours than ET, NP and CT neighbours together; partially reproduced
+    when one part holds.
+- id: ephys-62-spcs
+  statement: Sparse principal component analysis of the electrophysiology yields 62 components
+    from 12 data categories.
+  source: Methods, Electrophysiology feature analysis
+  quote: This yielded 62 sPCs in total from 12 data categories
+  expected:
+  - quantity: sparse principal components kept
+    value: 62
+    tolerance: 6.2
+  criterion: All 1,528 cells. The categories and their windows follow the Methods (spike shapes
+    and their derivatives for short pulses and steps, interspike interval, spike features
+    in time bins across steps at 10 pA intervals from rheobase, subthreshold responses from
+    -90 to -10 pA in 10 ms bins), as the linked IPFX feature-vector and DRCME sparse PCA code
+    implement them; components above 1% adjusted explained variance are kept. The number of
+    components fitted and the sparsity penalty for each category are not in the text or in
+    the paper's repository; the defaults of DRCME are used and said to be so. Reproduced when
+    the total is within tolerance.
+- id: fig3f-ap-width
+  statement: L5 ET MET-types have somewhat narrower, and L6b neurons somewhat broader, action
+    potentials than the other ET, NP, CT and L6b MET-types.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 2; Figure 3f; Extended Data Fig.
+    5d
+  quote: with the L5 ET MET-types having somewhat narrower and L6b having somewhat broader
+    action potentials
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. A Kruskal-Wallis test across the seven ET, NP, CT and L6b MET-types, then post-hoc
+    Dunn tests (Methods, Statistics and research design), with P values adjusted by Benjamini-Hochberg
+    (same section). The code adjusts by Holm (stats_prop_for_mets in figures/fig_ephys_supplement_it.py);
+    that is shown as a variant. The width is that of the first spike at rheobase, at half
+    height (Methods; ap_1_width_0_long_square in the code). The paper gives no P value for
+    it. Reproduced when the mean width of each L5 ET type is below that of L5 NP, L6 CT-1,
+    L6 CT-2 and L6b, and L6b has the largest mean of the seven; partially reproduced when
+    one part holds. The tests are reported.
+- id: np-lowest-rheobase
+  statement: L5 NP neurons are more excitable, with a significantly lower rheobase than the
+    other ET, CT and L6b MET-types.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 2; Figure 3g; Extended Data Fig.
+    5d
+  quote: Cells in the L5 NP MET-type were more excitable with a significantly lower rheobase
+    than the other MET-types
+  statistics:
+  - about: rheobase across the seven MET-types
+    test: Kruskal-Wallis test
+    p: 5.39e-56
+  - about: L5 NP against the other types, largest P (printed "≤")
+    test: post-hoc Dunn's test
+    p: 0.00158
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. A Kruskal-Wallis test across the seven ET, NP, CT and L6b MET-types, then post-hoc
+    Dunn tests (Methods, Statistics and research design), with P values adjusted by Benjamini-Hochberg
+    (same section). The code adjusts by Holm (stats_prop_for_mets in figures/fig_ephys_supplement_it.py);
+    that is shown as a variant. Reproduced when the Kruskal-Wallis p < 0.05 and L5 NP has
+    a lower mean rheobase than all six other types with adjusted Dunn p < 0.05; partially
+    reproduced for three to five.
+- id: np-higher-input-resistance
+  statement: L5 NP neurons have a higher input resistance than the other ET, CT and L6b MET-types.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 2; Extended Data Fig. 5e
+  quote: L5 NP neurons also had a higher input resistance (Kruskal–Wallis P = 1.22 × 10 −92
+    , post-hoc Dunn P ≤ 3.35 × 10 −4 )
+  statistics:
+  - about: input resistance across the seven MET-types
+    test: Kruskal-Wallis test
+    p: 1.22e-92
+  - about: L5 NP against the other types, largest P (printed "≤")
+    test: post-hoc Dunn's test
+    p: 0.000335
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. A Kruskal-Wallis test across the seven ET, NP, CT and L6b MET-types, then post-hoc
+    Dunn tests (Methods, Statistics and research design), with P values adjusted by Benjamini-Hochberg
+    (same section). The code adjusts by Holm (stats_prop_for_mets in figures/fig_ephys_supplement_it.py);
+    that is shown as a variant. Reproduced when the Kruskal-Wallis p < 0.05 and L5 NP has
+    a higher mean input resistance than all six other types with adjusted Dunn p < 0.05; partially
+    reproduced for three to five.
+- id: np-longer-time-constant
+  statement: L5 NP neurons have a longer membrane time constant than the other ET, CT and
+    L6b MET-types.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 2; Extended Data Fig. 5e
+  quote: longer membrane time constant (Kruskal–Wallis P = 3.65 × 10 −25 , post-hoc Dunn P
+    ≤ 0.000281) than the other MET-types
+  statistics:
+  - about: membrane time constant across the seven MET-types
+    test: Kruskal-Wallis test
+    p: 3.65e-25
+  - about: L5 NP against the other types, largest P (printed "≤")
+    test: post-hoc Dunn's test
+    p: 0.000281
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. A Kruskal-Wallis test across the seven ET, NP, CT and L6b MET-types, then post-hoc
+    Dunn tests (Methods, Statistics and research design), with P values adjusted by Benjamini-Hochberg
+    (same section). The code adjusts by Holm (stats_prop_for_mets in figures/fig_ephys_supplement_it.py);
+    that is shown as a variant. Reproduced when the Kruskal-Wallis p < 0.05 and L5 NP has
+    a longer mean time constant than all six other types with adjusted Dunn p < 0.05; partially
+    reproduced for three to five. Cells without a valid fit are left out and counted.
+- id: et-lower-input-resistance
+  statement: L5 ET MET-types have lower average input resistances than the L5 NP, L6 CT and
+    L6b MET-types.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 2; Extended Data Fig. 5e
+  quote: whereas L5 ETs had lower average input resistances
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. The sentence is about averages and names no test. Reproduced when the mean input
+    resistance of each of the three L5 ET types is below the mean of each of L5 NP, L6 CT-1,
+    L6 CT-2 and L6b; partially reproduced when the mean of all L5 ET cells is below each of
+    them but not every ET type is.
+- id: l6b-less-sag
+  statement: Hyperpolarization-induced sag is significantly less pronounced in L6b neurons
+    than in the L5 ET, L5 NP and L6 CT MET-types.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 2; Extended Data Fig. 5e,f
+  quote: All these MET-types exhibited hyperpolarization-induced sag, but it was significantly
+    less pronounced in L6b neurons than in the others
+  statistics:
+  - about: sag across the seven MET-types
+    test: Kruskal-Wallis test
+    p: 3.18e-74
+  - about: L6b against the other types, largest P (printed "≤")
+    test: post-hoc Dunn's test
+    p: 7.59e-11
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. A Kruskal-Wallis test across the seven ET, NP, CT and L6b MET-types, then post-hoc
+    Dunn tests (Methods, Statistics and research design), with P values adjusted by Benjamini-Hochberg
+    (same section). The code adjusts by Holm (stats_prop_for_mets in figures/fig_ephys_supplement_it.py);
+    that is shown as a variant. Reproduced when the Kruskal-Wallis p < 0.05, L6b has a lower
+    mean sag than all six other types with adjusted Dunn p < 0.05, and every type's mean sag
+    is above zero; partially reproduced for three to five types.
+- id: l6ct1-vs-ct2-properties
+  statement: L6 CT-1 neurons have lower resting potentials, lower input resistances and higher
+    rheobase than L6 CT-2 neurons.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 2; Figure 3g; Extended Data Fig.
+    5d,e
+  quote: L6 CT-1 neurons could be distinguished from L6 CT-2 neurons by their lower resting
+    potentials (post-hoc Dunn P = 0.0116) and input resistances (post-hoc Dunn P = 7.38 ×
+    10 −5 ) and correspondingly higher rheobase (post-hoc Dunn P = 1.14 × 10 −12
+  statistics:
+  - about: resting potential, L6 CT-1 against L6 CT-2
+    test: post-hoc Dunn's test
+    p: 0.0116
+    n: 255 L6 CT-1 and 53 L6 CT-2 cells
+  - about: input resistance, L6 CT-1 against L6 CT-2
+    test: post-hoc Dunn's test
+    p: 7.38e-05
+  - about: rheobase, L6 CT-1 against L6 CT-2
+    test: post-hoc Dunn's test
+    p: 1.14e-12
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. A Kruskal-Wallis test across the seven ET, NP, CT and L6b MET-types, then post-hoc
+    Dunn tests (Methods, Statistics and research design), with P values adjusted by Benjamini-Hochberg
+    (same section). The code adjusts by Holm (stats_prop_for_mets in figures/fig_ephys_supplement_it.py);
+    that is shown as a variant. The resting potential is the code's v_baseline, the mean pre-step
+    voltage of the long-square sweeps, uncorrected for the liquid junction potential. The
+    Methods say a bias current holds the cell at the resting potential recorded after break-in;
+    that recorded value, if the files hold it, is shown as a variant. Reproduced when all
+    three differences have the stated direction (group means) with adjusted Dunn p < 0.05;
+    partially reproduced for one or two.
+- id: fig3i-et-bursting
+  statement: L5 ET-1 Chrna6 neurons rarely fire bursts of action potentials, like L5 ET-2
+    cells and unlike most L5 ET-3 cells.
+  source: Discussion, paragraph 3; Figure 3h,i
+  quote: L5 ET-1 Chrna6 neurons rarely fired bursts of action potentials, unlike most of the
+    L5 ET-3 cells (but like L5 ET-2 cells)
+  data: with_labels
+  criterion: Cells are grouped by MET-type label (assigned or inferred; Supplementary Table
+    1, or derived_data/inferred_met_types.csv, column inferred_met_type, in the paper's code).
+    Sweeps and features as in the header (Common electrophysiology method), under both sweep-quality
+    readings. The measure of Fig. 3i, from measure_inst_avg_rates.py and fig_met_non_it.py.
+    Among the rheobase, +30 or +40 pA and +50 or +60 pA sweeps, the one with the fewest spikes,
+    of those with at least two; its maximum instantaneous rate is the inverse of its shortest
+    interval between spike thresholds. The paper gives no limit for a burst. Readings, (a)
+    the maximum instantaneous rate is higher in L5 ET-3 than in L5 ET-1 and in L5 ET-2 by
+    Kruskal-Wallis and Dunn tests (Benjamini-Hochberg, p < 0.05), the test of the Methods;
+    (b) with a burst taken as a rate above 100 spikes/s (a common convention, not the paper's),
+    more than half of L5 ET-3 cells and fewer than half of L5 ET-1 and of L5 ET-2 cells burst.
+    Reproduced when both hold; partially reproduced when one does. The fractions at 50, 150
+    and 200 spikes/s are reported.
+- id: fig4i-l23-ap-width-elf1
+  statement: In L2/3 IT neurons, the first electrophysiology latent factor calculated from
+    gene expression explains action potential width, higher values going with narrower action
+    potentials.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 5; Figure
+    4i,j
+  quote: variation in the action potential width of L2/3 IT neurons could be explained well
+    by the first electrophysiology latent factor (L2/3 IT E-LF-1; Fig. 4i ), with higher latent
+    factors predicting narrower action potentials
+  data: with_inputs
+  criterion: Sparse reduced-rank regression per subclass (Methods, Sparse RRR), on log-transformed
+    expression of the subclass's highly variable genes and the z-scored features kept by single-feature
+    elastic net fits with cross-validated R2 > 0.1; rank, alpha and lambda are chosen by 10-fold
+    cross-validation, with 15% of cells, stratified by MET-type, held out (subclass_sparse_rrr_cv_holdout.R).
+    The sign of a latent factor is arbitrary (Extended Data Fig. 12 legend), so directions
+    are given relative to the paper's bi-plots. The latent factor is computed from expression,
+    and the width is the mean over the spikes of the rheobase sweep (ap_mean_width_0_long_square
+    in fig_sparse_rrr.py). Readings, (a) the published weights (derived_data/sparse_rrr_fits_with_selected_hyperparams_holdout.h5);
+    (b) a refit. No statistic is given, so reproduced when the Spearman correlation (the Methods'
+    default) of factor and width is negative with p < 0.05 over all L2/3 IT cells under one
+    reading, with the sign in (b) set so that E-LF-1 matches (a). The correlation in held-out
+    cells is reported.
+- id: fig4k-l23-elf1-projection-signature
+  statement: In L2/3 IT neurons, the first electrophysiology latent factor is associated with
+    a gene signature that separates VISal-projecting from VISpm-projecting cells.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 5; Figure
+    4k
+  quote: this latent factor was associated with a projection-related gene signature of L2/3
+    IT neurons observed in a previous study
+  data: elsewhere
+  where: NeMO archive, https://data.nemoarchive.org/other/grant/aibs_internal/zeng/transcriptome/scell/PATCHseq/mouse/raw/
+    (Patch-seq transcriptomes, as the Data availability section gives it); derived tables
+    in GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data; expression and gene lists of reference 47 (Kim et al. 2020) in data/kim_et_al_2020
+    there
+  criterion: Sparse reduced-rank regression per subclass (Methods, Sparse RRR), on log-transformed
+    expression of the subclass's highly variable genes and the z-scored features kept by single-feature
+    elastic net fits with cross-validated R2 > 0.1; rank, alpha and lambda are chosen by 10-fold
+    cross-validation, with 15% of cells, stratified by MET-type, held out (subclass_sparse_rrr_cv_holdout.R).
+    The signature is the first of 20 principal components of 838 genes (log fold change >
+    1, adjusted p < 0.05, from either of two analyses) in 345 cells of reference 47, onto
+    which the L2/3 IT Patch-seq cells are projected (Methods, Calculation of VISpm-projecting
+    versus VISal-projecting transcriptomic signature; callaway_ps_pcs.py). No statistic is
+    given. Reproduced when the Spearman correlation of E-LF-1 with that component has p <
+    0.05.
+- id: fig4l-l6b-input-resistance-elf1
+  statement: In L6b neurons, input resistance is closely related to the first electrophysiology
+    latent factor calculated from gene expression.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 6; Figure
+    4l,m
+  quote: Other electrophysiological properties of certain subclasses had close relationships
+    with specific latent factors, such as L6b E-LF-1 and input resistance
+  data: with_inputs
+  criterion: Sparse reduced-rank regression per subclass (Methods, Sparse RRR), on log-transformed
+    expression of the subclass's highly variable genes and the z-scored features kept by single-feature
+    elastic net fits with cross-validated R2 > 0.1; rank, alpha and lambda are chosen by 10-fold
+    cross-validation, with 15% of cells, stratified by MET-type, held out (subclass_sparse_rrr_cv_holdout.R).
+    The sign of a latent factor is arbitrary (Extended Data Fig. 12 legend), so directions
+    are given relative to the paper's bi-plots. Readings, (a) the published weights (derived_data/sparse_rrr_fits_with_selected_hyperparams_holdout.h5);
+    (b) a refit. The text states no direction or statistic. Reproduced when the Spearman correlation
+    (the Methods' default) of the factor and input resistance over L6b cells has p < 0.05
+    under one reading. As in Fig. 4m, the mean responses to -90 pA steps in bins of E-LF-1
+    with edges -2.5, -1, 0.5 and 2 are shown.
+- id: fig4h-srrr-similar-performance
+  statement: Within a subclass, sparse RRR predicts electrophysiological and morphological
+    features about equally well, and performance on held-out cells is similar to the cross-validated
+    estimates.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 3; Figure
+    4h
+  quote: the sparse RRR procedure had similar performance for electrophysiological and morphological
+    features within a subclass; we also observed that performance on the held-out test datasets
+    were generally similar to the cross-validated estimates
+  data: with_inputs
+  criterion: Sparse reduced-rank regression per subclass (Methods, Sparse RRR), on log-transformed
+    expression of the subclass's highly variable genes and the z-scored features kept by single-feature
+    elastic net fits with cross-validated R2 > 0.1; rank, alpha and lambda are chosen by 10-fold
+    cross-validation, with 15% of cells, stratified by MET-type, held out (subclass_sparse_rrr_cv_holdout.R).
+    R2 is the total over features; the held-out value is as in holdout_r2 of fig_sparse_rrr.py,
+    for the six subclasses of Fig. 4b-g. The paper defines no limit for "similar" and prints
+    no values, so a measure is fixed here. Reproduced when, in at least four of the six subclasses,
+    the two modalities' cross-validated R2 differ by no more than 0.05, and at least eight
+    of the twelve held-out values lie within 0.05 of their cross-validated value; partially
+    reproduced when one part holds. All values are reported.
+- id: fig4h-srrr-poor-car3-np
+  statement: Sparse RRR performs poorly for the L5/L6 IT Car3 and L5 NP subclasses.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 3; Figure
+    4h
+  quote: the performance of sparse RRR was poor for the L5/L6 IT Car3 and L5 NP subclasses
+  data: with_inputs
+  criterion: Sparse reduced-rank regression per subclass (Methods, Sparse RRR), on log-transformed
+    expression of the subclass's highly variable genes and the z-scored features kept by single-feature
+    elastic net fits with cross-validated R2 > 0.1; rank, alpha and lambda are chosen by 10-fold
+    cross-validation, with 15% of cells, stratified by MET-type, held out (subclass_sparse_rrr_cv_holdout.R).
+    Cross-validated R2 for the eight subclasses, as in Fig. 4h. Reproduced when, for both
+    modalities, Car3 and L5 NP have the two lowest values; partially reproduced when that
+    holds for one modality.
+- id: ed12d-latent-factors-correlated
+  statement: Within a subclass, latent factors found separately for electrophysiology and
+    morphology are often correlated with each other.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 3; Extended
+    Data Fig. 12d
+  quote: within a subclass, the latent factors identified for each modality often were correlated
+    with each other
+  data: with_inputs
+  criterion: Sparse reduced-rank regression per subclass (Methods, Sparse RRR), on log-transformed
+    expression of the subclass's highly variable genes and the z-scored features kept by single-feature
+    elastic net fits with cross-validated R2 > 0.1; rank, alpha and lambda are chosen by 10-fold
+    cross-validation, with 15% of cells, stratified by MET-type, held out (subclass_sparse_rrr_cv_holdout.R).
+    Spearman correlations between the electrophysiology and morphology latent factors, both
+    calculated from gene expression (Extended Data Fig. 12d legend; fig_srrr_methods.py).
+    "Often" is not defined. Reproduced when, in at least half of the subclasses shown, at
+    least one pair of factors correlates with Benjamini-Hochberg p < 0.05.
+- id: ed14c-latent-factors-tx-pcs
+  statement: Sparse RRR latent factors are often correlated with the transcriptomic principal
+    components of the reference taxonomy.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 4; Extended
+    Data Fig. 14c
+  quote: Sparse RRR latent factors often were correlated with Tx PCs
+  data: with_inputs
+  criterion: Sparse reduced-rank regression per subclass (Methods, Sparse RRR), on log-transformed
+    expression of the subclass's highly variable genes and the z-scored features kept by single-feature
+    elastic net fits with cross-validated R2 > 0.1; rank, alpha and lambda are chosen by 10-fold
+    cross-validation, with 15% of cells, stratified by MET-type, held out (subclass_sparse_rrr_cv_holdout.R).
+    The components come from PCA of the reference dissociated cells of each subclass, onto
+    which Patch-seq cells are projected (Methods, Dimensionality reduction for continuous
+    transcriptomic variation). Spearman correlations as in fig_srrr_lf_vs_tx_pc.py. "Often"
+    is not defined. Reproduced when more than half of the latent factors correlate with at
+    least one component with Benjamini-Hochberg p < 0.05.
+- id: met-types-17-clusters
+  statement: Community detection on 389 cells with all three data modalities gives 17 MET-types;
+    384 cells are assigned and five are not.
+  source: Results, Integrated taxonomy of MET excitatory neuron types, paragraph 3; Methods,
+    MET-type definition
+  quote: This procedure resulted in 384 cells being assigned to 17 MET-types
+  data: with_inputs
+  expected:
+  - quantity: MET-types
+    value: 17
+    tolerance: 1.7
+  - quantity: cells assigned
+    value: 384
+    tolerance: 38.4
+  criterion: As the Methods, MET-type definition. Consensus electrophysiology and morphology
+    clusters; a graph of cells and T-type by ME-type nodes, with cells joined by the top 1%,
+    1.5% or 2% of average correlations; Leiden community detection with 20 seeds per cut-off;
+    consensus over the 60 runs; cells with an average co-clustering rate of 50% or less left
+    out. The code adds a resolution of 1.0, a minimum edge weight of 0.05, a cell weight factor
+    of 2 and the seeds (met_types_by_graph.py). Reproduced when both numbers are within tolerance.
+- id: t-types-map-to-single-met-type
+  statement: Nearly all T-types are strongly associated with a single MET-type; L4 IT Rspo1,
+    L6 IT Car3 and L5 ET Chrna6 correspond nearly one to one, and only four L6 IT and two
+    L5 ET T-types split.
+  source: Methods, MET-type definition, paragraph 2; Figures 2d and 3d
+  quote: We observed that nearly all T-types were strongly associated with a single MET-type
+  data: elsewhere
+  where: GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data/inferred_met_types.csv (also the paper's Supplementary Table 1)
+  criterion: On the 384 cells whose MET-type was assigned by clustering (column met_type),
+    not inferred, since inferred labels follow the T-type. For each T-type, the share of its
+    cells in its commonest MET-type. Reproduced when that share is at least 0.9 for at least
+    80% of the T-types other than the six the Methods list as split, and L4 IT VISp Rspo1,
+    L6 IT VISp Car3 and L5 ET VISp Chrna6 each have a share of at least 0.9 in L4 IT, L5/L6
+    IT Car3 and L5 ET-1 Chrna6. The paper gives no limit for "strongly"; 0.9 is fixed here,
+    and other values are shown.
+- id: high-consistency-mapping
+  statement: Of the 1,528 Patch-seq cells, 1,277 map to T-types with high consistency.
+  source: Methods, Assessing mapping quality
+  quote: Of these cells ( n = 1,277) mapped to T-types with ‘high consistency’
+  data: elsewhere
+  where: NeMO archive, https://data.nemoarchive.org/other/grant/aibs_internal/zeng/transcriptome/scell/PATCHseq/mouse/raw/
+    (Patch-seq transcriptomes, as the Data availability section gives it); derived tables
+    in GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data
+  expected:
+  - quantity: cells mapped with high consistency
+    value: 1277
+    tolerance: 127.7
+  criterion: Mapping and quality classes as in the Methods (Mapping to the VISp reference
+    taxonomy; Assessing mapping quality), which take the limits on correlation and Kullback-Leibler
+    divergence from reference 4 (Gouwens et al.). Reproduced when the count is within tolerance.
+- id: ed1-chrna6-line-patchseq
+  statement: In the Patch-seq dataset, 22 of 24 neurons from Chrna6-IRES2-FlpO mice map to
+    the L5 ET VISp Chrna6 T-type.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 2; Extended Data
+    Fig. 1
+  quote: in the Patch-seq dataset, 22 out of 24 neurons from the Chrna6 -IRES2-FlpO mice mapped
+    to the L5 ET VISp Chrna6 T-type
+  data: with_labels
+  expected:
+  - quantity: Chrna6 T-type cells from the Chrna6 line
+    value: 22
+    tolerance: 2.2
+  - quantity: cells from the Chrna6 line
+    value: 24
+    tolerance: 2.4
+  criterion: Cells whose donor genotype contains Chrna6-IRES2-FlpO (from the dataset if it
+    gives genotypes, otherwise Supplementary Table 1), by T-type label. Reproduced when both
+    counts are within tolerance.
+- id: ed4-car3-lateral
+  statement: Only the L5/L6 IT Car3 MET-type is distributed over visual cortex differently
+    from the sampled cells as a whole; it is found more often laterally.
+  source: Results, Integrated taxonomy of MET excitatory neuron types, paragraph 7; Extended
+    Data Fig. 4c
+  quote: This MET-type was more frequently found in the lateral VISp and lateral higher visual
+    areas (HVAs) such as the lateral VIS
+  data: elsewhere
+  where: GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data/exc_met_flatmap_coords.csv (CCFv3 flat map positions of the Patch-seq cells)
+    and inferred_met_types.csv
+  criterion: As Extended Data Fig. 4 and flatmap_dist_test.py. A Gaussian kernel density of
+    all pinned cells (n = 1,510 in the legend); for each MET-type, the summed log likelihood
+    of its cells against 20,000 random draws of as many cells, one-sided; Benjamini-Hochberg
+    over the 17 types. Reproduced when Car3 alone has adjusted p < 0.05 and its mean position
+    is lateral to that of all cells; partially reproduced when Car3 is significant but not
+    alone.
+- id: fig2j-car3-ion-channels
+  statement: L5/L6 IT Car3 cells express Trpc3, Trpc5 and Trpc6, unlike L6 IT-1 cells, and
+    lack Cacna1a, Kcnc4 and Kcnf1, which the L6 IT MET-types express.
+  source: Results, IT MET-types, paragraph 5; Figure 2j
+  quote: L5/L6 IT Car3 cells expressed different ion channels compared with L6 IT-1 cells,
+    including several Trpc channels ( Trpc3 , Trpc5 and Trpc6 ; Fig. 2j ). L5/L6 IT Car3 cells
+    did not express genes for P/Q-type calcium channels ( Cacna1a ), Kv3.4 channels ( Kcnc4
+    ) or Kv5.1 channels ( Kcnf1 ) unlike the L6 IT MET-types
+  data: elsewhere
+  where: NeMO archive, https://data.nemoarchive.org/other/grant/aibs_internal/zeng/transcriptome/scell/PATCHseq/mouse/raw/
+    (Patch-seq transcriptomes, as the Data availability section gives it); derived tables
+    in GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data; reference cells of Tasic et al. (reference 16)
+  criterion: scrattch.hicat differential expression with q.diff.th = 0, keeping genes found
+    in both the reference and the Patch-seq data (Methods, Differential gene expression analysis;
+    ref_de_ion_channels.R). The legend compares Car3 with L6 IT-1, while the code's Patch-seq
+    pair is L6 IT-2 against Car3. Readings, (a) L6 IT-1; (b) L6 IT-2. Reproduced when, under
+    one reading, all six genes are differentially expressed in the stated direction; partially
+    reproduced for three to five.
+- id: ed15-l23-pc1-activity-genes
+  statement: The first transcriptomic principal component of L2/3 IT neurons is highly correlated
+    with activity-dependent gene expression.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 4; Extended
+    Data Fig. 15b
+  quote: the first Tx PC of L2/3 IT neurons did not have a latent factor counterpart but was
+    highly correlated with activity-dependent gene expression
+  data: elsewhere
+  where: GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data/exc_response_gene_pcs.csv and derived_data/ref_tx_pca_results (computed on
+    the reference cells of Tasic et al., reference 16)
+  criterion: Spearman correlation (fig_resp_gene.py) over the reference L2/3 IT cells of transcriptomic
+    PC-1 with the first component of the 108 visual-response genes (Extended Data Fig. 15a
+    legend). Reproduced when its absolute value is above 0.7, the legend's limit for a high
+    correlation in panel d.
+- id: ed15e-activity-genes-higher-patchseq
+  statement: Several activity-dependent genes, such as Fos, Fosb and Npas4, are expressed
+    more in Patch-seq cells than in the reference dissociated cells.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 4; Extended
+    Data Fig. 15e,f
+  quote: Several activity-dependent genes (for example, Fos , Fosb and Npas4 ) exhibited increased
+    expression in Patch-seq cells compared with the reference dissociated dataset
+  data: elsewhere
+  where: NeMO archive, https://data.nemoarchive.org/other/grant/aibs_internal/zeng/transcriptome/scell/PATCHseq/mouse/raw/
+    (Patch-seq transcriptomes, as the Data availability section gives it); derived tables
+    in GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data; reference cells of Tasic et al. (reference 16)
+  criterion: Mean log expression per subclass in the two datasets (Extended Data Fig. 15e
+    legend). Reproduced when Fos, Fosb and Npas4 are each higher in the Patch-seq data in
+    at least six of the eight subclasses; partially reproduced for one or two genes. The legend's
+    "consistently across subclasses" gives no number; six is fixed here.
+- id: met-type-morphology-classifier
+  statement: A random forest trained on dendritic and soma features predicts the MET-type
+    of held-out Patch-seq cells with more than 90% accuracy.
+  source: Results, Integrated taxonomy of MET excitatory neuron types, paragraph 4; Extended
+    Data Fig. 3c (cited in the text as Extended Data Fig. 2)
+  quote: Application of this classifier to the data excluded from training showed that MET-types
+    could be predicted with more than 90% accuracy
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (Patch-seq dendritic reconstructions); the
+    morphological features computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/patchseq
+  criterion: Classifiers per projection class with the aggregate classes and second-stage
+    classifiers of the Methods (Training MET-type classifiers), cross-validated. The hyperparameters
+    are in Supplementary Table 5 (not supplied here), and the code of this classifier is not
+    in the repository. Open points and readings. The accuracy, (a) over all held-out cells,
+    (b) the mean over MET-types; the classifier, (c) the class-specific set above, (d) one
+    classifier over all types, as the sentence reads. Reproduced when (a) or (b) exceeds 0.90
+    with (c) or (d); all four are shown. MET-types with three or fewer cells are left out
+    (Results, WNMs of predicted IT MET-types).
+- id: fig2k-car3-apical
+  statement: L5/L6 IT Car3 neurons have smaller apical dendrites than other L6 IT cells, with
+    a vertical bias towards the white-matter side of the soma.
+  source: Results, IT MET-types, paragraph 5; Figure 2k
+  quote: could also be distinguished morphologically from other L6 IT cells by their smaller
+    apical dendrites with a vertical bias towards the white-matter side of the soma
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (Patch-seq dendritic reconstructions); the
+    morphological features computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/patchseq
+  criterion: Unnormalized features apical_dendrite_max_path_distance and apical_dendrite_bias_y
+    (plot_l6it_morph_scatter in fig_met_it.py). No test is given; Kruskal-Wallis and Dunn
+    tests (Methods) are used. Reproduced when Car3 has a shorter maximum path distance and
+    a lower vertical bias (towards white matter) than L6 IT-1, L6 IT-2 and L6 IT-3, with Benjamini-Hochberg
+    p < 0.05 against at least L6 IT-1 and L6 IT-2, and its median bias is towards white matter;
+    partially reproduced for one of the two features.
+- id: fig4n-o-l6ct-morphology-latent-factors
+  statement: In L6 CT neurons, the first morphology latent factor calculated from gene expression
+    predicts the maximum apical path distance, and the second predicts cortical depth.
+  source: Results, Transcriptomic variation and cross-modal correspondence, paragraph 6; Figure
+    4n,o
+  quote: the maximum path distance in the apical dendrite could be predicted well by L6 CT
+    M-LF-1 (Fig. 4n ), whereas L6 CT M-LF-2 was predictive of cortical cell depth
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (Patch-seq dendritic reconstructions); the
+    morphological features computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/patchseq; NeMO archive, https://data.nemoarchive.org/other/grant/aibs_internal/zeng/transcriptome/scell/PATCHseq/mouse/raw/
+    (Patch-seq transcriptomes, as the Data availability section gives it); derived tables
+    in GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data
+  criterion: Sparse reduced-rank regression per subclass (Methods, Sparse RRR), on log-transformed
+    expression of the subclass's highly variable genes and the z-scored features kept by single-feature
+    elastic net fits with cross-validated R2 > 0.1; rank, alpha and lambda are chosen by 10-fold
+    cross-validation, with 15% of cells, stratified by MET-type, held out (subclass_sparse_rrr_cv_holdout.R).
+    Latent factors from expression, with the published weights. No statistic is given. Reproduced
+    when M-LF-1 correlates with maximum apical path distance, and M-LF-2 with soma depth,
+    each with Spearman p < 0.05; partially reproduced for one.
+- id: wnm-cell-count
+  statement: The whole-neuron morphology dataset holds 341 excitatory neurons, 140 of them
+    IT neurons (58 in VISp and 82 in higher visual areas).
+  source: Results, Integrated taxonomy of MET excitatory neuron types, paragraph 2; Results,
+    WNMs of predicted IT MET-types, paragraph 1
+  quote: the complete dendritic and axonal morphology of 341 neurons was reconstructed
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: whole-neuron morphologies
+    value: 341
+    tolerance: 34.1
+  - quantity: IT neurons
+    value: 140
+    tolerance: 14.0
+  - quantity: IT neurons in VISp
+    value: 58
+    tolerance: 5.8
+  - quantity: IT neurons in higher visual areas
+    value: 82
+    tolerance: 8.2
+  criterion: Reproduced when all four counts are within tolerance. The text also gives 202
+    ET, NP, CT and L6b neurons, which with 140 makes 342, one more than 341.
+- id: wnm-it-met-types-visp
+  statement: Eight of the ten Patch-seq IT MET-types are found in the whole-neuron dataset,
+    L6 IT-3 only in VISli; L5 IT-1 and L5 IT-3 Pld5 are missing.
+  source: Results, WNMs of predicted IT MET-types, paragraph 3
+  quote: we identified eight of the ten Patch-seq-defined IT MET-types in the VISp WNM dataset,
+    although L6 IT-3 was only found in VISli
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: IT MET-types predicted
+    value: 8
+    tolerance: 0
+  criterion: Count of distinct IT labels among predicted MET-types over all areas (a count
+    of categories, so no tolerance), with the soma area of L6 IT-3 cells. Reproduced when
+    there are eight and L6 IT-3 occurs only in VISli.
+- id: wnm-chrna6-line-validation
+  statement: Of 14 whole neurons from Chrna6-IRES2-FlpO mice, 11 are predicted to be L5 ET-1
+    Chrna6, although the mouse line was not used in the prediction.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 2; Extended Data
+    Fig. 1
+  quote: 11 out of 14 neurons reconstructed in the T-type-specific Chrna6 -IRES2-FlpO mice
+    mapped to the L5 ET-1 Chrna6 MET-type
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: Chrna6-line neurons predicted L5 ET-1 Chrna6
+    value: 11
+    tolerance: 1.1
+  - quantity: Chrna6-line neurons
+    value: 14
+    tolerance: 1.4
+- id: ed8d-local-axon-classifier
+  statement: Local axon morphology alone predicts the predicted MET-type of whole neurons
+    with 70% accuracy.
+  source: Results, WNMs of predicted IT MET-types, paragraph 5; Extended Data Fig. 8d
+  quote: We tested how well local axon alone could predict predicted MET-types in the WNM
+    data; the classifier achieved 70% accuracy
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: classifier accuracy
+    value: 0.7
+    tolerance: 0.07
+  criterion: Random forest with 25 trees, minimum split 5, minimum leaf 5, maximum depth 30
+    and balanced weights; five stratified folds, repeated 100 times; types with more than
+    four cells (local_axon_predicts_predicted_met_type_confmat.py). Readings, (a) local axon
+    features only, as the text and the Extended Data Fig. 8d legend say; (b) local and ten
+    complete-axon features, as the code has it. Accuracy is the mean over folds.
+- id: l23-l4-it-few-targets
+  statement: In VISp, predicted L2/3 IT neurons target three higher visual areas on average,
+    and most predicted L4 IT neurons project outside VISp, to one or two.
+  source: Results, WNMs of predicted IT MET-types, paragraph 6; Figure 2r
+  quote: Predicted L2/3 IT MET-types sparsely targeted three HVAs on average ... most predicted
+    L4 IT neurons projected outside VISp 16 , 43 , contacting 1–2 HVAs
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: mean higher visual areas targeted, L2/3 IT
+    value: 3
+    tolerance: 0.5
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). The tolerance
+    is 0.5 because the text rounds to a whole number. Areas counted are the VIS areas other
+    than VISp, (a) ipsilateral, (b) in both hemispheres. Reproduced when, under one reading,
+    the L2/3 IT mean is within tolerance, more than half of L4 IT neurons project outside
+    VISp, and the median number of areas for those is one or two.
+- id: l23-l4-it-rarely-contralateral
+  statement: Predicted L2/3 IT and L4 IT neurons in VISp rarely project contralaterally, and
+    L4 IT neurons that do contact only VISp there.
+  source: Results, WNMs of predicted IT MET-types, paragraph 6; Figure 2r
+  quote: Like L2/3 ITs, predicted L4 IT neurons rarely projected contralaterally; when they
+    did, they exclusively contacted VISp
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). "Rarely"
+    is not defined. Reproduced when fewer than a quarter of the VISp neurons of each type
+    have a contralateral cortical target (a limit fixed here, against "over 50%" for L4/L5
+    IT), and contralateral targets of L4 IT neurons are VISp only; partially reproduced when
+    one part holds.
+- id: l4l5-it-broad-projections
+  statement: Predicted L4/L5 IT neurons in VISp project broadly, to 9.33 structures on average,
+    and over half of them project contralaterally.
+  source: Results, WNMs of predicted IT MET-types, paragraph 7; Figure 2r; Extended Data Fig.
+    9
+  quote: targeting 9.33 structures on average ... Over 50% of predicted L4/L5 IT neurons projected
+    contralaterally, most consistently targeting VISp
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: mean number of targets, L4/L5 IT
+    value: 9.33
+    tolerance: 0.933
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). Readings
+    of the set, (a) VISp neurons, (b) all visual areas. Reproduced when, under one reading,
+    the mean is within tolerance and more than half of the neurons have a contralateral target,
+    contralateral VISp being the commonest.
+- id: l5it2-no-contralateral
+  statement: Predicted L5 IT-2 neurons in VISp mainly target ipsilateral higher visual areas,
+    always including VISl, and do not project contralaterally.
+  source: Results, WNMs of predicted IT MET-types, paragraph 7; Figure 2r
+  quote: They targeted VISl regardless of their visuotopic location. Unlike L4/L5 IT predicted
+    MET-types, VISp L5 IT-2 neurons did not project contralaterally
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). Reproduced
+    when every VISp L5 IT-2 neuron targets ipsilateral VISl and none has a contralateral target;
+    partially reproduced when one part holds. The paper gives no test.
+- id: it-axon-fraction-in-visp
+  statement: Most IT MET-types in VISp keep 80 to 90% of their axon in ipsilateral VISp, while
+    L4/L5 IT and L5/L6 IT Car3 neurons have more than 50% outside it.
+  source: Results, WNMs of predicted IT MET-types, paragraph 10; Supplementary Table 4
+  quote: the bulk of their axons remained in the ipsilateral VISp (80–90%; Supplementary Table
+    4 ). By contrast, the predicted VISp L4/L5 IT and L5/L6 IT Car3 types had the opposite
+    pattern; more than 50% of their axon projected outside the ipsilateral VISp
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: Per VISp neuron, the fraction of complete axon in the soma's structure (fraction_of_complete_axon_in_soma_structure
+    in the code's table), averaged by type. The denominator is, (a) total axon length, or
+    (b) total projection length in the matrix. Reproduced when, under one reading, L2/3 IT,
+    L4 IT, L5 IT-2, L6 IT and L6b means lie in 0.72 to 0.99 (the range widened by 10% of each
+    bound) and the L4/L5 IT and Car3 means are below 0.5; partially reproduced when the second
+    part holds with at least three types of the first.
+- id: ed10-car3-more-contralateral-axon
+  statement: Among contralaterally projecting neurons, L5/L6 IT Car3 neurons have a larger
+    share and length of axon in contralateral cortex than L4/L5 IT neurons.
+  source: Extended Data Fig. 10d,e legend; Discussion, paragraph 2
+  quote: Compared with other contralaterally projecting types, such as L4/L5 IT, they had
+    significantly more of their total axon in the contralateral cortex
+  statistics:
+  - about: fraction of axon in contralateral cortex, four groups of type by area
+    test: Kruskal-Wallis test
+    p: 0.02
+    n: L4/L5 IT, 8 VISp and 17 HVA cells; L5/L6 IT Car3, 2 VISp and 4 HVA cells
+  - about: contralateral axon length, same groups
+    test: Kruskal-Wallis test
+    p: 0.0162
+  - about: fraction, Car3 (HVA) against L4/L5 IT (HVA)
+    test: post-hoc Dunn's test
+    p: 0.0359
+  - about: length, Car3 (HVA) against L4/L5 IT (HVA)
+    test: post-hoc Dunn's test
+    p: 0.0465
+  - about: length, Car3 (HVA) against L4/L5 IT (VISp)
+    test: post-hoc Dunn's test
+    p: 0.0105
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: Cells with axon in contralateral cortex, in four groups (type by VISp or HVA),
+    Kruskal-Wallis then unadjusted Dunn tests at 0.05 (plot_SuppFig_ContraCellTypes.py calls
+    posthoc_dunn without an adjustment; the legend gives none). Reproduced when both Kruskal-Wallis
+    tests have p < 0.05 and the three reported pairs have p < 0.05 with Car3 higher; partially
+    reproduced for one measure. The Methods' Benjamini-Hochberg adjustment is shown as a variant.
+- id: ed10-contralateral-layers
+  statement: In contralateral cortex, L4/L5 IT neurons innervate mostly L1 and the L4 and
+    L5 border, and L5/L6 IT Car3 neurons mostly L2/3 and upper L4.
+  source: Results, WNMs of predicted IT MET-types, paragraph 10; Extended Data Fig. 10f,g
+  quote: predicted L4/L5 IT neurons strongly innervated L1 and the border region of L4 and
+    L5, whereas predicted L5/L6 IT Car3 neurons more strongly innervated L2/3 and upper L4
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: Mean laminar profile of contralateral cortical axon by type, aligned to average
+    layers (Extended Data Fig. 10 legend). No test is given, so a comparison is fixed here.
+    Reproduced when the share of contralateral axon in L1 is higher for L4/L5 IT, the share
+    in L2/3 is higher for Car3, and the L4/L5 IT profile has a local peak within 100 um of
+    the L4 and L5 border; partially reproduced when the first two hold.
+- id: ed6e-hva-local-axon-targets
+  statement: IT neurons in higher visual areas have less local axon and more projection targets
+    than their VISp counterparts.
+  source: Results, WNMs of predicted IT MET-types, paragraph 11; Extended Data Fig. 6e
+  quote: there was an inverse relationship between the amount of local axon and the number
+    of projection targets across the VISp and HVAs
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: Per IT MET-type, the Spearman correlation of local axon length with the number
+    of targets, and two-sided Mann-Whitney tests of VISp against HVA for each (Extended Data
+    Fig. 6e legend; plot_SuppFig_ITLocalLongRangeScatter.py). The text does not say in how
+    many types it holds. Reproduced when, in at least two of the types with enough cells for
+    the plot, the correlation is negative with p < 0.05 or both Mann-Whitney tests have p
+    < 0.05 in the stated direction; partially reproduced for one.
+- id: et1-fewer-targets-than-et2
+  statement: Predicted L5 ET-1 Chrna6 neurons have significantly fewer projection targets
+    per neuron than predicted L5 ET-2 neurons, largely because of fewer cortical targets.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 4; Extended Data
+    Fig. 6
+  quote: predicted L5 ET-1 Chrna6 neurons had significantly fewer projection targets per neuron
+    on average than predicted L5 ET-2
+  statistics:
+  - about: printed after the sentence on cortical targets
+    test: Kruskal-Wallis test
+    p: 3.54e-08
+  - about: L5 ET-1 Chrna6 against L5 ET-2
+    test: post-hoc Dunn's test
+    p: 0.0125
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). Kruskal-Wallis
+    and post-hoc Dunn tests with Benjamini-Hochberg adjustment over the VISp neurons' predicted
+    MET-types (Methods; Supplementary Table 4 description). The code of these tests is not
+    in the repository and the table was not supplied, so the set of types tested is open.
+    Readings, (a) all predicted types with more than two VISp cells; (b) all types. The P
+    values can be read as tests of (c) all targets or (d) cortical targets. Reproduced when
+    L5 ET-1 has fewer than L5 ET-2, with adjusted p < 0.05, for (c) or (d), and the mean difference
+    in cortical targets is more than half of the difference in all targets.
+- id: et2-hypothalamus
+  statement: Among L5 ET types, predicted L5 ET-2 neurons more often target the hypothalamus,
+    caudoputamen and pons.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 4; Figure 3q
+  quote: predicted L5 ET-2 neurons tended to have a higher proportion of hypothalamus-targeting,
+    caudoputamen-targeting and pons-targeting neurons
+  statistics:
+  - about: proportion of hypothalamus-targeting neurons
+    test: Monte-Carlo permutation test
+    p: 0.00585
+    corrected: Benjamini-Hochberg
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). Fractions
+    of VISp neurons of each ET type with a target in each division, compared by Monte-Carlo
+    permutation of labels, 10,000 iterations, Benjamini-Hochberg (Supplementary Table 4 description;
+    Extended Data Fig. 10c legend for the iterations). The pair behind the P value is not
+    named; (a) L5 ET-2 against L5 ET-3, (b) against L5 ET-1. Reproduced when L5 ET-2 has the
+    highest fraction for all three and the hypothalamus test has p < 0.05 under (a) or (b);
+    partially reproduced for the fractions alone.
+- id: l6ct-fewer-targets-than-et
+  statement: Predicted L6 CT-1 and L6 CT-2 neurons have significantly fewer targets than all
+    L5 ET types.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 6; Supplementary
+    Table 4
+  quote: The L6 CT-1-predicted and CT-2-predicted MET-types had significantly fewer targets
+    than all L5 ET-types
+  statistics:
+  - about: number of targets across MET-types
+    test: Kruskal-Wallis test
+    p: 8.49e-13
+  - about: L6 CT types against L5 ET types, largest P (printed "≤")
+    test: post-hoc Dunn's test
+    p: 0.000816
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). Kruskal-Wallis
+    and post-hoc Dunn tests with Benjamini-Hochberg adjustment over the VISp neurons' predicted
+    MET-types (Methods; Supplementary Table 4 description). The code of these tests is not
+    in the repository and the table was not supplied, so the set of types tested is open.
+    Readings, (a) all predicted types with more than two VISp cells; (b) all types. Reproduced
+    when all six pairs of an L6 CT with an L5 ET type have fewer targets in the CT type with
+    adjusted p < 0.05; partially reproduced for three to five.
+- id: l6ct2-more-lp
+  statement: Predicted L6 CT-2 neurons tend to target the lateral posterior nucleus of the
+    thalamus more often than L6 CT-1 neurons.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 6; Figure 3q
+  quote: The predicted L6 CT-2 neurons tended to target the lateral posterior nucleus of the
+    thalamus (LP) more frequently than the predicted L6 CT-1 neurons
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). The sentence
+    states a tendency and no test. Reproduced when the fraction of VISp neurons targeting
+    ipsilateral LP is higher in L6 CT-2. A Monte-Carlo permutation p, as the Supplementary
+    Table 4 description has it for binary targeting, is reported.
+- id: np-few-targets
+  statement: Predicted L5 NP neurons, found only in higher visual areas, contact VISp and
+    two to five other visual areas.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 5
+  quote: predicted L5 NP neurons contacted the VISp and 2–5 other VIS regions
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). Areas
+    other than VISp are counted, (a) ipsilateral, (b) in both hemispheres, and with or without
+    the soma's own area. Reproduced when, under one reading, no L5 NP soma is in VISp, every
+    L5 NP neuron targets VISp, and each has two to five other visual areas (counts, so the
+    range is not widened).
+- id: l6b-local-axon-visp-vs-hva
+  statement: Predicted L6b neurons in VISp have significantly more local axon than those in
+    higher visual areas.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 7; Extended Data
+    Fig. 6e
+  quote: VISp-predicted L6b neurons had significantly more local axon than predicted L6b neurons
+    in HVAs
+  statistics:
+  - about: local axon length, VISp against HVA L6b neurons
+    test: Mann-Whitney test
+    p: 0.00487
+    corrected: Benjamini-Hochberg false discovery rate
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: Local axon is that within 500 um of the soma (Methods, Generating local morphology).
+    Two-sided Mann-Whitney test. The family of the adjustment is not given; (a) VISp against
+    HVA for all types, on local axon length, (b) the same over all morphometric features.
+    Reproduced when VISp is higher with adjusted p < 0.05 under both; partially reproduced
+    when only the unadjusted p is below 0.05.
+- id: l6b-target-number-no-difference
+  statement: The number of projection targets does not differ significantly between L6b neurons
+    in VISp and in higher visual areas.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 7; Extended Data
+    Fig. 6e
+  quote: There were no significant differences in the number of targets for the VISp-predicted
+    and HVA-predicted L6b neurons
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A claim of absence, judged on the two-sided Mann-Whitney test of Extended Data
+    Fig. 6e at 0.05, unadjusted as the code has it. Reproduced when p is 0.05 or more; not
+    reproduced when it is below. The difference of medians is reported.
+- id: car3-contralateral-over-ipsilateral
+  statement: Predicted L5/L6 IT Car3 neurons project more strongly to contralateral than to
+    ipsilateral targets, in axon length and in number of targets.
+  source: Results, WNMs of predicted IT MET-types, paragraph 9; Figure 2r; Extended Data Figs.
+    6a,b and 10d,e
+  quote: These neurons had stronger contralateral than ipsilateral projections based on total
+    axon length and number of targets
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). All six
+    Car3 neurons (two in VISp, four in higher visual areas). The text does not say whether
+    the soma's own area counts as an ipsilateral target. Readings, (a) left out, (b) included.
+    Reproduced when, under one reading, the mean contralateral length and the mean number
+    of contralateral targets both exceed the ipsilateral ones; partially reproduced for one
+    of the two. No test is given.
+- id: et3-thalamus-apical
+  statement: Predicted L5 ET-3 neurons have the largest apical dendrites of the L5 ET types
+    and target thalamic structures more reliably than L5 ET-2 neurons.
+  source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 4; Figure 3q;
+    Extended Data Fig. 11
+  quote: Predicted L5 ET-3 neurons had the largest apical dendrites and more reliably targeted
+    thalamic structures than predicted L5 ET-2
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: A target is a CCF leaf structure holding both a branch node and a tip, with cortical
+    layers summed into their area (Methods, Calculating the WNM projection matrix). No test
+    is given. "Largest" can be read as (a) apical total length or (b) apical extent. "Reliably"
+    is read as the fraction of VISp neurons of the type targeting a structure, averaged over
+    the thalamic structures that at least one L5 ET neuron targets. Reproduced when L5 ET-3
+    has the largest mean apical dendrite of the three types under (a) or (b), and the higher
+    fraction; partially reproduced for one.
+- id: fig2m-3l-local-axon-layers
+  statement: Local axons differ by predicted MET-type; L4 IT axons lie mainly in L2/3 and
+    L4, L5 IT-2 axons in L2/3 and deep L5, L5 NP axons are abundant in L6, L6 CT axons stay
+    in L4 to L6, and L6b axons most strongly innervate L1.
+  source: Results, WNMs of predicted IT MET-types, paragraph 4; Figure 2m; Results, WNMs of
+    predicted ET, NP, CT and L6b MET-types, paragraph 3; Figure 3l
+  quote: L4 IT neurons had notably dense and highly columnar local axons, predominantly in
+    L2/3 and L4 ... predicted L5 IT-2 neurons densely innervated L2/3 and deep L5 ... Predicted
+    L5 NP neurons had abundant local axon in L6. Predicted L6 CT neurons had wedge-shaped
+    or very narrow local axons restricted to L4–L6 ... Predicted L6b neurons most strongly
+    innervated L1
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  criterion: Local axon within 500 um of the soma (Methods, Generating local morphology),
+    layer-aligned and averaged by type, as share of length per layer. No test is given, so
+    comparisons are fixed here. (a) L2/3 and L4 hold more than half of the L4 IT axon; (b)
+    L2/3 and L5 are the two largest shares in L5 IT-2; (c) L6 is the largest or second largest
+    share in L5 NP; (d) L4 to L6 hold more than 80% in L6 CT; (e) L1 has the highest axon
+    density per um of depth in L6b. Reproduced when all five hold; partially reproduced for
+    two to four.
+- id: fig5c-l23-local-axon-depth
+  statement: In L2/3 IT neurons, the first morphology latent factor correlates negatively
+    with the second principal component of the local axon's depth profile.
+  source: Results, Linking multimodal properties across datasets, paragraph 2; Figure 5c legend
+  quote: Correlation between M-LF-1 and depth PC-2 for L2/3 IT WNM neurons (Spearman r = −0.52;
+    adjusted P = 0.000392)
+  statistics:
+  - test: two-sided Spearman correlation
+    statistic: r = -0.52
+    p: 0.000392
+    corrected: adjusted for multiple comparisons
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: Spearman r
+    value: -0.52
+    tolerance: 0.052
+  criterion: Latent factors of whole neurons from the sparse RRR weights applied to the matched
+    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv), for all
+    whole neurons of the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman
+    test; Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses
+    with at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the
+    adjusted p < 0.05; partially reproduced when the sign and significance hold and r is outside
+    it.
+- id: fig5e-l4l5-local-axon-depth
+  statement: In L4 and L5 IT neurons, the second morphology latent factor correlates negatively
+    with the third principal component of the local axon's depth profile.
+  source: Results, Linking multimodal properties across datasets, paragraph 2; Figure 5e legend
+  quote: Correlation between M-LF-2 and depth PC-3 for L4 and L5 IT WNM neurons (Spearman
+    r = −0.67; adjusted P = 2.94 × 10 −8 )
+  statistics:
+  - test: two-sided Spearman correlation
+    statistic: r = -0.67
+    p: 2.94e-08
+    corrected: adjusted for multiple comparisons
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: Spearman r
+    value: -0.67
+    tolerance: 0.067
+  criterion: Latent factors of whole neurons from the sparse RRR weights applied to the matched
+    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv), for all
+    whole neurons of the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman
+    test; Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses
+    with at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the
+    adjusted p < 0.05; partially reproduced when the sign and significance hold and r is outside
+    it.
+- id: fig5g-l23-visual-axon-length
+  statement: In L2/3 IT neurons, the first morphology latent factor correlates with the length
+    of axon in visual areas.
+  source: Results, Linking multimodal properties across datasets, paragraph 3; Figure 5g legend
+  quote: Correlation between M-LF-1 and length of axon in visual areas for L2/3 IT WNMs (Spearman
+    r = 0.60; adjusted P = 0.000027)
+  statistics:
+  - test: two-sided Spearman correlation
+    statistic: r = 0.60
+    p: 2.7e-05
+    corrected: adjusted for multiple comparisons
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: Spearman r
+    value: 0.6
+    tolerance: 0.06
+  criterion: Latent factors of whole neurons from the sparse RRR weights applied to the matched
+    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv), for all
+    whole neurons of the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman
+    test; Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses
+    with at least 10 cells (fig_wnm_lf.py). The feature is complete_axon_VIS_length; its ipsilateral
+    version is shown as a variant. Reproduced when r is within tolerance and the adjusted
+    p < 0.05; partially reproduced when the sign and significance hold and r is outside it.
+- id: fig5i-l4l5-axon-length
+  statement: In L4 and L5 IT neurons, the first morphology latent factor correlates with the
+    total length of the axonal arbor.
+  source: Results, Linking multimodal properties across datasets, paragraph 3; Figure 5i legend
+  quote: Correlation between M-LF-1 and length of complete axonal arbor for L4 and L5 IT WNMs
+    (Spearman r = 0.70; adjusted P = 2.55 × 10 − 9 )
+  statistics:
+  - test: two-sided Spearman correlation
+    statistic: r = 0.70
+    p: 2.55e-09
+    corrected: adjusted for multiple comparisons
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
+  expected:
+  - quantity: Spearman r
+    value: 0.7
+    tolerance: 0.07
+  criterion: Latent factors of whole neurons from the sparse RRR weights applied to the matched
+    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv), for all
+    whole neurons of the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman
+    test; Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses
+    with at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the
+    adjusted p < 0.05; partially reproduced when the sign and significance hold and r is outside
+    it.
+- id: ed16a-latent-factor-models
+  statement: Models of projection probability based on latent factors do better for L4 and
+    L5 IT and L5 ET neurons than for L2/3 IT and L6 CT neurons.
+  source: Results, Predicting projection probabilities from individual cell characteristics,
+    paragraph 2; Extended Data Fig. 16a
+  quote: Models based on latent factors generally performed better for the L4 and L5 IT and
+    L5 ET subclasses than for the L2/3 IT and L6 CT subclasses
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
+  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
+    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
+    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
+    logistic regression for a single latent factor); AICc against an intercept-only model.
+    The Methods say "binomial generalized linear models" and do not mention the penalty; the
+    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
+    as a variant. The change in AICc of the latent factor model by subclass. Reproduced when
+    the share of regions with a change below zero, and the median change, both favour L4 and
+    L5 IT and L5 ET over each of L2/3 IT and L6 CT; partially reproduced when one of the two
+    measures does.
+- id: ed16c-location-models
+  statement: The surface location of a cell in VISp often predicts its projections to cortical
+    regions, especially for L4 and L5 IT and L5 ET neurons.
+  source: Results, Predicting projection probabilities from individual cell characteristics,
+    paragraph 3; Extended Data Fig. 16c
+  quote: Projections to cortical regions could frequently be predicted by the projected surface
+    location in VISp, especially for the L4 and L5 IT and L5 ET subclasses
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
+  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
+    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
+    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
+    logistic regression for a single latent factor); AICc against an intercept-only model.
+    The Methods say "binomial generalized linear models" and do not mention the penalty; the
+    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
+    as a variant. The predictors are the three CCF coordinates of the cell's surface position.
+    "Frequently" is not defined. Reproduced when the location model has a lower AICc than
+    the null model for more than half of the cortical regions in both L4 and L5 IT and L5
+    ET, and for a larger share there than in L2/3 IT and L6 CT; partially reproduced when
+    the first part holds.
+- id: ed16d-nearer-regions
+  statement: Cells are more likely to project to the cortical regions they lie nearer to,
+    for example medial VISp cells to VISpm.
+  source: Results, Predicting projection probabilities from individual cell characteristics,
+    paragraph 3; Extended Data Fig. 16d,g
+  quote: 'we generally observed higher probabilities of projection for locations nearer the
+    target region (Extended Data Fig. 16d,g ): for example, cells in medial VISp were more
+    likely to project to VISpm'
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
+  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
+    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
+    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
+    logistic regression for a single latent factor); AICc against an intercept-only model.
+    The Methods say "binomial generalized linear models" and do not mention the penalty; the
+    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
+    as a variant. For each subclass and higher visual area whose location model beats the
+    null model, the Spearman correlation across cells of the predicted probability with the
+    distance from the cell's surface position to the area's centre (a measure fixed here;
+    the paper shows maps). Reproduced when it is negative for at least three quarters of them,
+    and for VISpm the probability rises towards medial VISp.
+- id: ed16f-cortical-best-predicted
+  statement: Projections to cortical regions are predicted best, and models of midbrain targets
+    rarely beat the null model by much.
+  source: Extended Data Fig. 16f legend
+  quote: Projections to cortical regions could be predicted the best, followed by CP, zona
+    incerta (ZI), and PG, then thalamus. Models projecting to midbrain structures rarely outperformed
+    the null models by much
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
+  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
+    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
+    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
+    logistic regression for a single latent factor); AICc against an intercept-only model.
+    The Methods say "binomial generalized linear models" and do not mention the penalty; the
+    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
+    as a variant. The best model by AICc for each region, and its pseudo R2 by leave-one-out
+    cross-validation (Methods; glm_lf_subclass_loo.R). Reproduced when the median pseudo R2
+    of cortical regions is above that of thalamic and of midbrain regions, and the midbrain
+    median is the lowest of the three; partially reproduced when cortex is highest only.
+- id: fig6a-l4l5-latent-factor-predictions
+  statement: Among L4 and L5 IT neurons, latent factor values typical of L4 IT cells predict
+    lower projection probabilities than values typical of L4/L5 IT cells.
+  source: Results, Predicting projection probabilities from individual cell characteristics,
+    paragraph 4; Figure 6a
+  quote: latent factor values similar to L4 IT cells (lower left subpanel) predicted lower
+    projection probabilities in the target regions, whereas latent factors similar to L4/L5
+    IT (upper right subpanel) neurons predicted higher projection probabilities
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
+  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
+    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
+    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
+    logistic regression for a single latent factor); AICc against an intercept-only model.
+    The Methods say "binomial generalized linear models" and do not mention the penalty; the
+    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
+    as a variant. Best model per region, at the subclass's average cortical location (Methods).
+    The latent factor points of the figure are markers without printed values; the median
+    latent factors of the L4 IT and of the L4/L5 IT neurons are used in their place. Reproduced
+    when the probability is higher at the L4/L5 IT point for at least three quarters of the
+    regions whose best model uses latent factors.
+- id: fig6c-l5et-lgd-lp-latent-factors
+  statement: For L5 ET neurons, the probability of projecting to LGd-co depends most on the
+    second morphology latent factor, and that of projecting to LP on the first and second.
+  source: Results, Predicting projection probabilities from individual cell characteristics,
+    paragraph 6; Figure 6c; Extended Data Fig. 16g
+  quote: the probability of projecting to LGd-co depended most on M-LF-2, whereas the probability
+    of projecting to the LP varied with both M-LF-1 and M-LF-2
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
+  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
+    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
+    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
+    logistic regression for a single latent factor); AICc against an intercept-only model.
+    The Methods say "binomial generalized linear models" and do not mention the penalty; the
+    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
+    as a variant. Coefficients of the best model for ipsilateral LGd-co and LP, as odds per
+    unit of latent factor (Extended Data Fig. 16g legend). Reproduced when M-LF-2 has the
+    largest absolute log odds for LGd-co, and M-LF-1 and M-LF-2 each have a larger absolute
+    log odds than M-LF-3 for LP; partially reproduced for one region.
