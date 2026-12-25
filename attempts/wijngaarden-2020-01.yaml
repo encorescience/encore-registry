@@ -1,0 +1,804 @@
+schema_version: 3
+id: wijngaarden-2020-01
+datasets:
+  - archive: dryad
+    id: 8cz8w9gnj
+    version: '89894'
+    doi: 10.5061/dryad.8cz8w9gnj
+    relation: primary
+paper: doi:10.7554/elife.59816
+date: 2026-12-25
+entry: wijngaarden-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51859704050
+outcomes:
+  - claim: fig1e-null-cutoff
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-emd-scale
+    notes: The null needs spike trains and trajectories to shift, and neither is deposited nor named elsewhere
+      (Data availability names this deposit only). What the file does show is the scale of the score.
+      On 120 maps the deposited scores follow the Euclidean Earth Mover's Distance to the smoothed template
+      divided by 18.5 bins (r = 0.997). Reading (a), 33.9 bins, and reading (b), 25 bins, give scores
+      of about half and three quarters of the deposited ones. Question for the authors. Which ground distance
+      and which scaling to 0 to 1 were used?
+  - claim: fig1e-border-cell-fraction
+    outcome: not_reproduced
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig1e-border-cell-fraction
+    measured:
+      - 7.95
+      - 6827
+      - 543
+    notes: 543 of 6827 neurons (7.95%) are border cells with the rate over the day (a), and 508 (7.44%)
+      with the rate in each regular recording (b). The criterion needs 8.1 to 9.9%, so (a) misses by 0.15
+      points. The count of 508 is within its tolerance (436.5 to 533.5), that of 543 is not, and 6827
+      cells are 26% more than the paper's 5415. No reading reaches 8.1%; requiring every recording of
+      the day gives 5.8 to 6.2%, and the cut-off 0.1906 gives 7.2 to 7.7%. Of the 6630 neurons at 0.5
+      Hz or more, 8.19% are border cells. The number of border cells is close to the paper's, and the
+      difference in percentage comes with the larger number of neurons in the file.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - The file holds 6827 neurons where the paper reports 5415, and nothing marks the 5415.
+  - claim: figs1-2d-emd-independent-of-rate
+    outcome: reproduced
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:figs1-2d-emd-independent-of-rate
+    notes: r = 0.028, p = 0.51 over 543 border cells (paper r = 0.037, p = 0.42). The score of the first
+      or the last regular recording alone gives p = 0.78 and 0.34, border cells by the rate in each recording
+      p = 0.49, and no rat has p < 0.05. Over all 6802 cells with both scores r = -0.017, p = 0.16; with
+      the last recording's score alone r = -0.033, p = 0.006.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - The paper does not say which recording's score is used; the mean of the two regular recordings
+        is the main analysis and each alone is shown, with the same outcome.
+  - claim: figs1-2e-emd-against-distance
+    outcome: partially_reproduced
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:figs1-2e-emd-against-distance
+    measured: 0.265
+    notes: The correlation is positive in every reading but stronger than printed. With the mean of the
+      two regular maps (a) Pearson r = 0.265 (p = 3.5e-10) and (b) Spearman r = 0.223 (p = 1.4e-7), n
+      = 543, against 0.17 +/- 0.017. The first and last maps give 0.220 to 0.297. Among the 469 cells
+      that prefer 20 cm or less r = 0.112 (p = 0.015), so part of the correlation comes from cells whose
+      maximal bin is far from the wall.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - The recording the preferred bin is taken from is not stated; the mean map, the first and the last
+        are run and give the same outcome.
+  - claim: figs1-2c-border-score-misses-cells
+    outcome: reproduced
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:figs1-2c-border-score-misses-cells
+    notes: 244 of 543 border cells (44.9%) have a border score above 0.5 in either regular recording and
+      137 (25.2%) in both. 736 and 255 cells of the whole sample pass. With distances weighted by rate
+      the shares are 45.9 and 26.5%, with 4-connected fields 45.1 and 25.2%, and with the distance left
+      in cm no cell can pass. All are below half, the bound of the criterion, though 45% is more than
+      the words "a small fraction" suggest. 57% of the maps of border cells have no field of the required
+      size.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - The mean distance to the wall is divided by half the side of the arena, as in Solstad et al. (2008),
+        which the Methods cite; the paper gives no unit.
+      - Fields are 8-connected, a standard choice; 4-connected fields give the same outcome.
+  - claim: fig1g-rate-not-different
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig1g-rate-not-different
+    notes: Two-sided rank-sum test on the rate over the day, z = 0.89, p = 0.37 (543 border cells, 6284
+      others). Medians 1.61 +/- 0.17 and 1.58 +/- 0.06 Hz against 2.97 and 3.25 in the paper; the means
+      are 2.68 and 2.91 Hz. Against other cells at 0.5 Hz or more p = 0.74. When border cells must reach
+      0.5 Hz in each regular recording, the other reading of fig1e-border-cell-fraction, border cells
+      fire slightly more (medians 1.69 and 1.58 Hz, p = 0.032), so the outcome rests on the reading of
+      the rate criterion. Within rats the direction varies; border cells fire less in rat 293 and more
+      in rat 294 (both p < 0.001). Question for the authors. Is the 0.5 Hz criterion applied to the rate
+      over the day or in each regular session?
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - The file holds 6827 neurons where the paper reports 5415, and nothing marks the 5415.
+      - Assumed that the 0.5 Hz criterion is applied to the rate over the recording day, the measure the
+        Figure 1G legend names ("average FR over the entire recording day"); the other reading gives p
+        = 0.032.
+      - The rate over the day is the mean of the rates of the day's recordings, as their durations are
+        not deposited.
+  - claim: fig1h-spatial-correlation-higher
+    outcome: partially_reproduced
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig1h-spatial-correlation-higher
+    measured:
+      - 0.519
+      - 0.192
+    notes: Medians 0.519 +/- 0.008 for 479 border cells (within 0.512 to 0.528) and 0.192 +/- 0.003 for
+      5891 others (just below 0.197 to 0.203); rank-sum z = 26.1, p = 3.5e-150. Border cells are higher
+      in every rat. The other readings of a border cell give 0.522 and 0.192, and 0.532 and 0.196. 457
+      neurons have no value.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - The file holds 6827 neurons where the paper reports 5415, and nothing marks the 5415.
+      - The deposited spatialCorr is used. It equals Pearson's correlation of the deposited maps of the
+        two regular recordings.
+  - claim: figs1-3ab-waveforms-and-layers
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: No waveforms, tetrode numbers or recording depths are deposited.
+  - claim: figs1-3c-independent-features
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The linear-nonlinear models need spike times, position, speed and head direction, which are
+      not deposited.
+  - claim: figs1-3de-cluster-quality
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: No isolation distance, L-ratio or Kilosort factor loadings are deposited.
+  - claim: figs1-3g-low-speed-rate
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: Running speed is not deposited, nor the positions to compute it.
+  - claim: figs1-3fh-speed-uniform
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: Running speed is not deposited, nor the positions to compute it.
+  - claim: figs1-4g-novel-arena
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: Needs rates in the halves of a session, and only one rate per recording is deposited. No recording
+      is labelled as novel either.
+  - claim: figs1-4ac-arena-shapes
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: No recording is labelled as a hexagonal, circular or triangular arena, and every deposited
+      map is a full 25 x 25 square. The shuffled null needs spike trains as well.
+  - claim: fig2c-new-field-at-wall
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The added wall sessions are not identified, nor the wall the added one was attached to. The
+      file has recordings between or after the regular ones on 48 of 82 days, so the data may be there,
+      but no field says which manipulation, if any, a recording belongs to. Choosing the recordings by
+      the change of the maps would select them by the effect under test.
+  - claim: fig2d-correlation-drops-with-wall
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The added wall sessions are not identified, nor the wall the added one was attached to. The
+      file has recordings between or after the regular ones on 48 of 82 days, so the data may be there,
+      but no field says which manipulation, if any, a recording belongs to. Choosing the recordings by
+      the change of the maps would select them by the effect under test.
+  - claim: fig2e-boundary-emd-rises-with-wall
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The added wall sessions are not identified, nor the wall the added one was attached to. The
+      file has recordings between or after the regular ones on 48 of 82 days, so the data may be there,
+      but no field says which manipulation, if any, a recording belongs to. Choosing the recordings by
+      the change of the maps would select them by the effect under test.
+  - claim: fig2e-wall-emd-falls-with-wall
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The added wall sessions are not identified, nor the wall the added one was attached to. The
+      file has recordings between or after the regular ones on 48 of 82 days, so the data may be there,
+      but no field says which manipulation, if any, a recording belongs to. Choosing the recordings by
+      the change of the maps would select them by the effect under test.
+  - claim: fig2h-no-field-at-object
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The added object sessions are not identified, nor the place of the object (centre or off-centre).
+      The file has recordings between or after the regular ones on 48 of 82 days, so the data may be there,
+      but no field says which manipulation, if any, a recording belongs to. Choosing the recordings by
+      the change of the maps would select them by the effect under test.
+  - claim: fig2j-boundary-emd-rises-with-object
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The added object sessions are not identified, nor the place of the object (centre or off-centre).
+      The file has recordings between or after the regular ones on 48 of 82 days, so the data may be there,
+      but no field says which manipulation, if any, a recording belongs to. Choosing the recordings by
+      the change of the maps would select them by the effect under test.
+  - claim: fig2j-object-emd-unchanged
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The added object sessions are not identified, nor the place of the object (centre or off-centre).
+      The file has recordings between or after the regular ones on 48 of 82 days, so the data may be there,
+      but no field says which manipulation, if any, a recording belongs to. Choosing the recordings by
+      the change of the maps would select them by the effect under test.
+  - claim: fig2i-correlation-kept-with-object
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The added object sessions are not identified, nor the place of the object (centre or off-centre).
+      The file has recordings between or after the regular ones on 48 of 82 days, so the data may be there,
+      but no field says which manipulation, if any, a recording belongs to. Choosing the recordings by
+      the change of the maps would select them by the effect under test.
+  - claim: fig3d-emd-unchanged-in-dark
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The darkness sessions are not identified. The file has recordings between or after the regular
+      ones on 48 of 82 days, so the data may be there, but no field says which manipulation, if any, a
+      recording belongs to. Choosing the recordings by the change of the maps would select them by the
+      effect under test.
+  - claim: fig3c-correlation-kept-in-dark
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The darkness sessions are not identified. The file has recordings between or after the regular
+      ones on 48 of 82 days, so the data may be there, but no field says which manipulation, if any, a
+      recording belongs to. Choosing the recordings by the change of the maps would select them by the
+      effect under test.
+  - claim: fig3g-majority-unaffected-by-drop-edge
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The drop-edge sessions are not identified. The A-B-A' design fits the days with three recordings
+      of rats 224, 293 and 294, but not only the drop edge can explain these. The file has recordings
+      between or after the regular ones on 48 of 82 days, so the data may be there, but no field says
+      which manipulation, if any, a recording belongs to. Choosing the recordings by the change of the
+      maps would select them by the effect under test.
+  - claim: fig3g-subset-affected-by-drop-edge
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The drop-edge sessions are not identified. The A-B-A' design fits the days with three recordings
+      of rats 224, 293 and 294, but not only the drop edge can explain these. The file has recordings
+      between or after the regular ones on 48 of 82 days, so the data may be there, but no field says
+      which manipulation, if any, a recording belongs to. Choosing the recordings by the change of the
+      maps would select them by the effect under test.
+  - claim: fig3h-correlations-drop-edge
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The drop-edge sessions are not identified. The A-B-A' design fits the days with three recordings
+      of rats 224, 293 and 294, but not only the drop edge can explain these. The file has recordings
+      between or after the regular ones on 48 of 82 days, so the data may be there, but no field says
+      which manipulation, if any, a recording belongs to. Choosing the recordings by the change of the
+      maps would select them by the effect under test.
+  - claim: figs3-1b-whisker-trimming-proportion
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The sessions before and after trimming are not identified. The Methods and legend place them
+      on the final recording day of each animal, without naming the animals. The file has recordings between
+      or after the regular ones on 48 of 82 days, so the data may be there, but no field says which manipulation,
+      if any, a recording belongs to. Choosing the recordings by the change of the maps would select them
+      by the effect under test.
+  - claim: figs3-1c-whisker-trimming-rate
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The sessions before and after trimming are not identified. The Methods and legend place them
+      on the final recording day of each animal, without naming the animals. The file has recordings between
+      or after the regular ones on 48 of 82 days, so the data may be there, but no field says which manipulation,
+      if any, a recording belongs to. Choosing the recordings by the change of the maps would select them
+      by the effect under test.
+  - claim: figs3-1g-s1-border-cells
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The barrel field recordings are not deposited; the file holds the eight RSC rats only.
+  - claim: figs3-1h-s1-fires-at-objects
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The barrel field recordings are not deposited; the file holds the eight RSC rats only.
+  - claim: figs3-1i-s1-correlation-drops-with-object
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The barrel field recordings are not deposited; the file holds the eight RSC rats only.
+  - claim: figs4-1a-egocentric-fraction
+    outcome: reproduced
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:figs4-1a-egocentric-fraction
+    measured: 37.9
+    notes: 206 of 543 border cells (37.9%) are tuned in both regular recordings (paper 190 of 485, 39.2%).
+      Border cells by the rate in each recording give 38.4% and days with a spatialCorr 39.5%. Requiring
+      every recording of the day, manipulated ones probably included, gives 131 of 422 (31.0%), outside
+      the tolerance. The share is 18 to 63% by rat.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - Uses the deposited percentile of the MVL among 1000 shuffles (egocentricMVLstat); the shuffles
+        cannot be repeated without spike trains.
+  - claim: figs4-1a-tuned-cells-with-distance
+    outcome: not_reproduced
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:figs4-1a-tuned-cells-with-distance
+    measured:
+      - 22.2
+      - 927
+    notes: (a) 206 of 927 tuned cells (22.2%) are border cells, and (b) 206 of 912 (22.6%) with the 0.5
+      Hz criterion. The criterion needs 25.65 to 31.35% and 599.4 to 732.6 tuned cells. Every recording
+      of the day gives 19.0% and days with a spatialCorr 21.7%. The file has 26% more neurons than the
+      paper and a slightly higher share of tuned ones (13.6 against 12.3%), so the difference may come
+      from which neurons the paper counted. The paper's qualitative point, that most tuned cells are not
+      border cells by the EMD, holds.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - The file holds 6827 neurons where the paper reports 5415, and nothing marks the 5415.
+      - Uses the deposited percentile of the MVL among 1000 shuffles (egocentricMVLstat).
+  - claim: fig4g-head-direction-cells-rotate
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The file gives the length of the allocentric mean vector and its percentile but not its direction,
+      and no spike times or head directions.
+  - claim: fig4g-border-cells-keep-direction
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig4g-border-cells-keep-direction
+    notes: In 27 tuned border cells of rat 167 the shift from A to B1 has a median of -22.5 degrees, one
+      angle row (z = -1.77, p = 0.077, alpha 0.013). A to A' 0 degrees (p = 0.44), B1 to B2 22.5 (p =
+      0.17). After turning B1 back the shift is -90 degrees (p = 0.0008; paper -68), and after a turn
+      the other way 67.5 (p = 0.0057). On the eight days whose maps fit best after 90 degrees, p = 0.083
+      (n = 25). The preferred direction is noisy; only 37% of cells keep it within one row even between
+      A and A'. The rotation sessions are not labelled. They are inferred from the maps of the rat's 252
+      other cells, whose median correlation with A is 0.13 as recorded and 0.26 after a 90 degree turn,
+      a pattern no other rat shows. Question for the authors. Which recordings of which rats are the rotation
+      sessions?
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - Assumed that the rotation sessions are recordings 1 and 2 of rat 167 (B1 and B2), with 0 and 3
+        as A and A', because the maps of its other cells turn by 90 degrees there. The paper has 31 cells
+        from 384 recorded, and this rat has 315 neurons, so the samples differ.
+      - Angle rows are 22.5 degrees apart in the file, where the Methods give 20 degree bins.
+      - The preferred direction is taken from the map of each recording.
+  - claim: fig4h-spatial-cells-rotate
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-rotation-sessions
+    notes: Spatially stable cells are selected with a null of time-shifted spikes, which needs spike trains.
+      The rotation sessions are not labelled either. In the likely ones (rat 167) all 252 non-border cells
+      at 0.5 Hz or more, unselected, have median correlations of 0.19 for A with A', 0.13 for A with B1
+      and 0.26 once B1 is turned back. This order agrees with the paper's, but the sessions were identified
+      by the same turn, so it is not a test.
+  - claim: fig4j-distance-tuning
+    outcome: reproduced
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig4j-distance-tuning
+    measured: 2
+    notes: The distribution peaks in the first distance column, at 2 cm if columns are 2 cm apart, and
+      79% of 543 border cells prefer 10 cm or less and 7% 10 to 20 cm. With a step of 4 cm the peak is
+      at 4 cm, 58% prefer 10 cm or less and 22% 10 to 20 cm. The first and the last map give the same
+      outcome with both steps (51 to 72% at 10 cm or less). 14% of the cells have their maximal bin beyond
+      20 cm, 70 of them in the last three columns near the centre of the arena, which the paper does not
+      mention.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - The distance of a column of the boundary map is not documented. A step of 2 cm is taken, as it
+        fits the spatial maps best; 4 cm, the bin width of the Methods, gives the same outcome.
+      - The recording the preferred bin is taken from is not stated; the mean map, the first and the last
+        are run and give the same outcome.
+  - claim: figs4-1c-template-range
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The simulation places spikes on the recorded trajectories, which are not deposited.
+  - claim: figs4-1d-far-templates
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: far-templates
+    notes: Reading (b) needs a shuffled null for each template, and there are no spike trains. Reading
+      (a), 0.191 for every template, was run on 80 neurons and cannot be what the paper did, as 62 to
+      77 of the 80 pass each template 1 to 4 bins from the wall (6 pass the original), because these rings
+      lie closer to an even map. The legend reports only "several additional cells". With (a) excluded,
+      the outcome would depend on the null.
+  - claim: fig4i-hemispheric-bias
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig4i-hemispheric-bias
+    measured:
+      - -127
+      - 40
+    notes: On the mean of the two regular maps, left hemisphere mean -127 degrees (z = 6.63, p = 0.0011,
+      n = 42, 62% contralateral) and right 40 degrees (z = 36.7, p = 1e-17, n = 164, 62% contralateral);
+      Kuiper test k = 3896, p = 1e-8. The paper has -114 (n = 41), 41 (n = 149) and k = 3.1 x 10^3. The
+      first map gives the same outcome (-134 and 40). The last map does not; the left mean is -134 with
+      Rayleigh p = 0.059 and only 50% of left cells are contralateral, though the Kuiper test holds (p
+      = 7.7e-5). Which angle a row stands for is not documented. The separation of the hemispheres (167
+      degrees, paper 155), the Rayleigh tests and the Kuiper test do not depend on it, but the two means
+      and the contralateral side do, and the row taken as straight ahead was chosen partly because it
+      gives the printed means. Of eight readings of the rows only this one puts both means within tolerance.
+      The bias differs between rats of one hemisphere (means 61 and 83 degrees in rats 50 and 167, 5 in
+      rat 224, none in rat 97). Question for the authors. From which recording, or average of recordings,
+      is the preferred bin of a cell taken? Methods, Border rate maps, says only that it is the bin with
+      maximal firing rate.
+    deviations:
+      - The null distribution of fig1e-null-cutoff cannot be rebuilt, so the cut-off is the printed 0.191
+        that the criterion of fig1e-border-cell-fraction gives.
+      - The files do not label the regular recordings. They are taken as the first and last regular recordings,
+        identified by the deposited spatialCorr (archive description, "the first and last regular recording
+        session on a given day"); on the seven days without one, the two recordings of the day. Recordings
+        in between are not used.
+      - Assumed that the 17 angle rows of the boundary map run from -180 to 180 degrees with 0 straight
+        ahead and positive angles to the left, the convention of the criterion. The Methods say the front
+        was aligned with north for display, and the files say nothing.
+      - Assumed that the preferred bin is taken from the mean of the two regular maps, which uses all
+        the regular data; the first map gives the same outcome and the last does not.
+  - claim: figs3-1-trimming-direction-tuning
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The sessions before and after trimming are not identified. The Methods and legend place them
+      on the final recording day of each animal, without naming the animals. The file has recordings between
+      or after the regular ones on 48 of 82 days, so the data may be there, but no field says which manipulation,
+      if any, a recording belongs to. Choosing the recordings by the change of the maps would select them
+      by the effect under test.
+  - claim: fig3-darkness-direction-tuning
+    outcome: blocked
+    blocked_by: metadata_insufficient
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+    notes: The darkness sessions are not identified. The file has recordings between or after the regular
+      ones on 48 of 82 days, so the data may be there, but no field says which manipulation, if any, a
+      recording belongs to. Choosing the recordings by the change of the maps would select them by the
+      effect under test.
+  - claim: fig5b-dreadds-effective
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: figs5-1-dreadds-speed-unchanged
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: fig5d-mec-inhibition-raises-emd
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: fig5e-mec-inhibition-lowers-rate
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: fig5i-rsc-inhibition-spares-mec-tuning
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: fig5j-rsc-inhibition-spares-mec-rate
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: fig5o-axon-terminal-inhibition
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: fig5o-cell-body-inhibition
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: fig5o-not-from-low-rates
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: figs5-3a-opto-rate-unchanged
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: figs5-3df-opto-behaviour-unchanged
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: figs5-4d-laser-control-emd
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: figs5-4c-laser-control-rate
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: figs5-3gi-head-direction-spared
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: figs5-3c-spatial-cells-disrupted
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: The inactivation experiments are not deposited. The file holds the eight RSC rats only, without
+      the DREADDs rats (169, 170, 171, 217), the optogenetic rats (300 to 303) or the laser controls.
+  - claim: figs6-1c-walls-uniform-in-rsc
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: rsc-halves
+    notes: No MEC cells are deposited, so the comparison cannot be made. For the 543 RSC border cells
+      the median coefficient of variation over walls is 0.105 in the outer ring of bins and 0.085 within
+      20 cm (paper 0.103).
+  - claim: figs6-1d-peak-rate
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: rsc-halves
+    notes: No MEC cells are deposited, so the comparison cannot be made. For the RSC border cells the
+      median peak of the spatial map is 4.05 Hz (paper 4.02).
+  - claim: figs6-1e-distance-tuning-similar
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig4j-distance-tuning
+    notes: No MEC cells are deposited, so the comparison cannot be made. The RSC distribution is under
+      fig4j-distance-tuning.
+  - claim: fig6b-directional-tuning-types
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: rsc-halves
+    notes: No MEC cells are deposited, so the comparison cannot be made. The RSC part agrees with the
+      claim; 206 of the 226 border cells with either tuning (91%) have the egocentric one, and 7.2% of
+      border cells have allocentric tuning.
+  - claim: fig6c-rsc-decodes-near-distances
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: Needs spike times with position and head direction over time, which are not deposited.
+  - claim: fig6c-mec-decodes-far-distances
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: No MEC cells are deposited, nor any spike times or positions.
+  - claim: fig6c-speed-control
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: Running speed is not deposited, nor the positions to compute it.
+  - claim: figs6-1ab-population-vectors
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: 'No MEC cells are deposited, so the comparison cannot be made. '
+  - claim: fig6f-rsc-prospective-motion
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: Needs spike times with position and head direction over time, which are not deposited.
+  - claim: fig6g-mec-not-prospective
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: No MEC cells are deposited, nor any spike times or positions.
+  - claim: fig6h-rsc-precedes-ipsilateral-turns
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: Needs spike times with position and head direction over time, which are not deposited.
+  - claim: fig6i-mec-not-locked-to-turns
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: No MEC cells are deposited, nor any spike times or positions.
+  - claim: figs6-1g-simulated-cells-not-prospective
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+    notes: Needs spike times with position and head direction over time, which are not deposited.
+findings:
+  - kind: data_missing
+    statement: The paper says raw data are deposited here, but the file holds only summary measures per
+      neuron. There are no spike times, positions, head directions, waveforms or cluster quality, and
+      no preferred head direction. Only the eight RSC rats are included; the MEC, barrel field, DREADDs,
+      optogenetic and laser control recordings are absent. Most of the findings of Figures 5 and 6 and
+      all shuffled null distributions cannot be tested.
+    severity: major
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-contents
+  - kind: metadata_insufficient
+    statement: Recordings are not labelled with their condition. 48 of 82 days have recordings beyond
+      the first and last regular ones, and nothing says which are the added wall, object, darkness, drop
+      edge, rotation, whisker trimming or novel room sessions, or even which are regular. The regular
+      pair can be recovered from spatialCorr on 75 days. The effects of the manipulations (Figures 2 and
+      3) cannot be tested.
+    severity: major
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-session-labels
+  - kind: metadata_insufficient
+    statement: The file holds 6827 neurons where the paper reports 5415 from the same number of rats and
+      recording days (8 and 82). Nothing marks the 5415, and neither the 0.5 Hz criterion (6630) nor having
+      a spatialCorr (6370) gives that count.
+    severity: major
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-cell-count
+  - kind: metadata_insufficient
+    statement: The axes of borderMap are undocumented and differ from the Methods. It has 17 angle rows,
+      the last a copy of the first, so 16 directions 22.5 degrees apart where the paper has 20 degree
+      bins, and 26 distance columns, the first constant over angle and the last two empty. Its rate by
+      distance fits the spatial maps with a step of about 2 cm, where the paper has 4 cm bins. Which row
+      is straight ahead, and which way angles increase, is not stated.
+    severity: major
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-border-map-axes
+  - kind: metadata_insufficient
+    statement: Recordings that a day does not have are filled with zeros in every field, and 18 neurons
+      silent in a real recording also have a scoreEMD of 0, where others have NaN. A score of 0 means
+      a perfect border cell, so an analysis that does not first drop entries with a rate of 0 counts them
+      as passing the cut-off.
+    severity: minor
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-zero-padding
+  - kind: data_missing
+    statement: spatialCorr is missing for every neuron of rat 224 on day 11 and of rats 293 and 294 on
+      days 5 to 7. These days have two recordings where the other days of the same rats have three.
+    severity: minor
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-cell-count
+  - kind: methods_unavailable
+    statement: Which ground distance and scaling give the EMD scores? The paper and the linked wrapper
+      give neither. The deposited scores follow the Euclidean distance between bins divided by about 18.5
+      bins with the smoothed template, not the largest distance (33.9 bins) or the side of the map (25
+      bins).
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-emd-scale
+  - kind: methods_unavailable
+    statement: Is the 0.5 Hz criterion for border cells applied to the rate over the recording day or
+      in each regular session? The comparison of rates in Figure 1G gives p = 0.37 with the first and
+      0.032 with the second on the deposited data.
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig1g-rate-not-different
+  - kind: methods_unavailable
+    statement: From which recording, or average of recordings, is a cell's preferred direction and distance
+      taken (Figure 4I and 4J)? The hemispheric bias is found on the first regular map and on the mean
+      of the two, but not in full on the last.
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig4i-hemispheric-bias
+  - kind: methods_unavailable
+    statement: Which rats and recordings are the rotation sessions of Figure 4D to 4H? In the file only
+      rat 167 has maps that turn by 90 degrees in the middle sessions.
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: finding-rotation-sessions
+  - kind: paper_inconsistency
+    statement: The Methods say all values in the text are medians, but the printed rates of border and
+      other cells (2.97 and 3.25 Hz) are near the means of the deposited rates (2.68 and 2.91 Hz) and
+      far from their medians (1.61 and 1.58 Hz). They may be means.
+    notebook: reproduce_wijngaarden_2020.ipynb
+    output: claim:fig1g-rate-not-different
