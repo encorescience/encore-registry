@@ -12,14 +12,17 @@ Where the parameters come from:
 - Models: models.R (glmmTMB and emmeans, the paper's software), simulate.R and power.R, whose headers cite the
   passages. They run in an R environment built from r-environment.txt, which pins every package by its MD5.
 - `HOURS` and `hour_rule`: the hours each claim names and the 90% and 50% limits of the claims file's hour pattern rule.
-- `MAIN`: the readings adopted where the paper leaves a method open (an assumption). K2 (bs() with df = 3 or 5), N2
-  (glmmTMB's nbinom1), minutes summed from the deposited whole minutes, and A1 (each sex contrast adjusted within its own
-  day and hour). They are the ones whose sex by day p-values agree with the paper's Table 1; the notebook shows this
-  before any claim, and every claim is shown under every reading.
+- `MAIN`: the readings adopted where the paper leaves a method open (an assumption). K2 (bs() with df = 3 or 5) and N2
+  (glmmTMB's nbinom1) are the ones whose sex by day p-values are closest to the paper's Table 1; the notebook shows this
+  before any claim. Table 1 cannot separate the other choices: minutes summed from the deposited whole minutes (the
+  column made for a count model), A1 (each sex contrast adjusted within its own day and hour, nearer to the p-values
+  printed for daily REM-like sleep) and E1 (d by emmeans' eff_size, the package the paper names). Every claim is shown
+  under every reading.
 - Percentages: the deposited decimal columns, in which the authors had already moved 0 and 1 inside the interval
   (an assumption; Z1 and Z2 on the raw percentages are the claims file's readings, and are shown).
-- `PRINTED`: the model whose results are those the paper prints (no cohort intercept, bout lengths of 0 kept). It is
-  not the model of the Methods, decides no outcome, and is shown beside the readings.
+- `NO_COHORT`: the model that gives the twelve p-values of the paper's Table 1 (no cohort intercept, bout lengths of 0
+  kept). It matches the paper's sex contrasts only in part. It is not the model of the Methods, decides no outcome, and
+  is shown beside the readings.
 """
 
 from __future__ import annotations
@@ -59,7 +62,7 @@ MINUTES = {s: p + "total_min" for s, p in PREFIX.items()}
 MAIN = {"percent": dict(K="K2", N="", zeros="Zdep", re="nested"), "bout": dict(K="K2", N="N2", zeros="drop0", re="nested"),
         "minutes": dict(K="", N="N2", zeros="sumround", re="nested")}
 
-PRINTED = {"percent": dict(K="K2", N="", zeros="Zdep", re="animal"), "bout": dict(K="K2", N="N2", zeros="bouts0", re="animal"),
+NO_COHORT = {"percent": dict(K="K2", N="", zeros="Zdep", re="animal"), "bout": dict(K="K2", N="N2", zeros="bouts0", re="animal"),
            "minutes": dict(K="", N="N2", zeros="sumround", re="animal")}
 VARIANTS = ("bouts0", "no4", "no123", "aligned")
 
@@ -202,11 +205,12 @@ def hour_rule(h: pd.DataFrame, claim: str, p: str) -> dict:
     _, _, sign, differ, similar = HOURS[claim]
     d, s = h[h.ZT.isin(differ)], h[h.ZT.isin(similar)]
     hit = (d[p] < .05) & (np.sign(d.est) == sign)
+    against = (d[p] < .05) & (np.sign(d.est) == -sign)
     ok = s[p] >= .05
     a, b = hit.mean(), (ok.mean() if len(s) else 1.0)
     out = "reproduced" if a >= .9 and b >= .9 else "partially_reproduced" if a >= .5 else "not_reproduced"
     return dict(differ=f"{hit.sum()}/{len(d)}", similar=f"{ok.sum()}/{len(s)}", sign_right=f"{(np.sign(d.est) == sign).sum()}/{len(d)}",
-                outcome=out)
+                opposite=f"{against.sum()}/{len(d)}", outcome=out)
 
 
 def hour_table(m: dict, claim: str) -> pd.DataFrame:
@@ -229,6 +233,15 @@ def hour_line(m: dict, measure: str, state: str, reading: dict, p: str = "pA1") 
     h = rows(m["sex"], measure, state, **reading)
     f = {d: g.astype({"ZT": int}).set_index("ZT").sort_index() for d, g in h.groupby("day")}
     return pd.DataFrame({f"{d} {n}": g[c].round(3 if n == "F-M" else 4) for d, g in f.items() for n, c in (("F-M", "est"), ("p", p))})
+
+
+def significant(m: dict, measure: str, state: str, reading: dict, p: str = "pA1") -> pd.DataFrame:
+    """The hours with p < 0.05, by day and by the sex that has more."""
+    h = rows(m["sex"], measure, state, **reading)
+    h = h[h[p] < .05].astype({"ZT": int}).sort_values("ZT")
+    zt = lambda q: ", ".join(map(str, q.ZT)) or "none"
+    return pd.DataFrame([{"day": d, "females higher at ZT": zt(q[q.est > 0]), "females lower at ZT": zt(q[q.est < 0])}
+                         for d in ("A", "B") for q in [h[h.day == d]]])
 
 
 def cohen(d: pd.DataFrame, column: str, by: list[str]) -> pd.DataFrame:
