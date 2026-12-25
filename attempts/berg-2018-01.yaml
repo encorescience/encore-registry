@@ -47,13 +47,14 @@ outcomes:
   output: claim:fig2bc-e5-errors-widen
   notes: Mean circular variance 0.048 at set size 1 and 0.553 at 8; mean resource per item 22.99 and 3.51.
     Both hold in 13 of 13 subjects. Variance rises at 6 of 7 steps (0.557 to 0.553 from 7 to 8) and resource
-    falls at all 7.
+    falls at all 7, also with the floor.
   deviations:
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
-  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
+  - The fits are made in Python in place of Bayesian optimisation in Matlab; the non-parametric model
+    is searched over 26 values of tau and refined, and a grid of 101 values finds no better fit in any
+    of the 74 subjects.
 - claim: fig3b-model-accounts-for-set-size
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -64,37 +65,46 @@ outcomes:
     and the unnormalised kurtosis in E3 and E4 only (1 of 4 set sizes for variance in E1, 5 of 8 in E6).
     The floor and the fine integral change no verdict. So the outcome rests on the lenient reading; reading
     (a) alone would give less than partially reproduced, as only two experiments meet it. Reading (b)
-    is also met by the fixed-resource and the equal-precision models (smallest r 0.936 to 0.968 for variance,
-    0.889 to 0.920 for the mean of cos(2 error)), so it does not tell the models apart. The rational model
-    overlaps at 28 of 36 set sizes for each statistic, the fixed-resource model at 22 and 18.
+    is also met by the fixed-resource and the three equal-precision models (smallest r 0.936 to 0.968
+    for variance, 0.887 to 0.920 for the mean of cos(2 error)), so it does not tell the models apart.
+    The rational model overlaps at 28 of 36 set sizes for each statistic, the fixed-resource model at
+    22 (variance) and 18 (kurtosis). The equal-precision rational and power-law models overlap at 28 and
+    27 for variance and at 7 each for kurtosis, so overlap tells them from the rational model on kurtosis
+    only.
   deviations:
   - The paper gives no threshold for a good account; the outcome rests on the criterion's reading (b),
     and reading (a) alone would not give it.
   - The kurtosis formula is not in the paper; both standard forms are shown.
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor (rational model).
 - claim: fig3a-best-and-worst-fits
   outcome: partially_reproduced
   notebook: reproduce_berg_2018.ipynb
   output: claim:fig3a-best-and-worst-fits
   notes: S10 of E6 ranks lowest with 25, 30, 40 and 50 bins under both definitions of R2 (0.814 at 25
     bins), and 2nd to 5th lowest with 10 to 20 bins. S4 of E4 ranks 4th to 20th from the highest, never
-    first; the best-fitting subject is one of E3 in every case.
+    first; the best-fitting subject is one of E3 in every case. With the floor and with the fine integral
+    S10 of E6 has the same ranks and S4 of E4 again ranks 4th to 20th.
   deviations:
   - The number of bins is not in the paper; 10 to 50 are shown. The deposited code plots data in 25 bins
     (fit_model.m, plot_data_and_fit).
   - The fitted density is averaged over each bin.
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor.
 - claim: table2-parameters-e1-e7
   outcome: partially_reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -123,25 +133,27 @@ outcomes:
   - 5.733
   notes: 16 of 21 means are within the paper's s.e.m., under each of the three arms (no floor, floor,
     fine integral). Outside are lambda E1 (0.156 against 0.048), lambda E7 (0.169 against 0.095), and
-    beta, lambda and tau of E2 (0.0301, 0.00126, 12.35 against 0.0133, 0.000427, 14.8). S12 of E1 and
-    S6 of E7 have lambda at the code's upper bound of 1; the medians are 0.022 and 0.014. In E2 beta is
-    near 0 and trades off with lambda; holding beta at 0.0133 costs 0.13 to 2.88 log likelihood units
-    in seven subjects and 8.64 in one. Log likelihoods per subject are printed. With the cost on the undoubled
+    beta, lambda and tau of E2 (0.0301, 0.00126, 12.35 against 0.0133, 0.000427, 14.8). One subject in
+    each of E1 and E7 has a lambda far above the others, S6 of E7 effectively at the code's upper bound
+    of 1 (0.998) and S12 of E1 near it (0.964); the medians are 0.022 and 0.014. In E2 beta is near 0
+    and trades off with lambda; holding beta at 0.0133 costs 0.13 to 2.88 log likelihood units in seven
+    subjects and 8.64 in one. Log likelihoods per subject are printed. With the cost on the undoubled
     orientation error lambda is 0.0031 in E4 (within) and 0.018 in E7 (outside), so the count is unchanged.
-    Without the subject at the bound lambda is 0.0311 in E7, within tolerance, and 0.0986 in E1, still
-    outside. The difference in E2 is unexplained.
+    Without that subject lambda is 0.0311 in E7, within tolerance, and 0.0986 in E1, still outside. The
+    difference in E2 is unexplained.
   deviations:
   - Search bounds are the code's (get_initpars), with beta from 0.0001.
   - The scaling of the cost for orientation errors is open; the code takes it on the errors as deposited,
     which are already doubled, and the undoubled reading is shown.
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.06 log likelihood units in every subject of E1 to E7, with and without
+    the floor.
 - claim: table2-parameters-e8-e9
   outcome: blocked
   blocked_by: other
@@ -160,13 +172,14 @@ outcomes:
     with the fine integral 5.46.
   deviations:
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor for both models.
 - claim: aic-fixed-resource
   outcome: partially_reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -179,13 +192,14 @@ outcomes:
     was not found.'
   deviations:
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor for both models.
 - claim: aic-equal-precision-variants
   outcome: partially_reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -210,8 +224,8 @@ outcomes:
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.01 log likelihood units in every subject of E1 to E6, with and without
+    the floor for the three models.
 - claim: aic-variable-precision-needed
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -232,8 +246,8 @@ outcomes:
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor for the six models.
 - claim: aic-nonparametric
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -243,13 +257,15 @@ outcomes:
     With the floor 3.22, with the fine integral 3.36.
   deviations:
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor (rational model); the non-parametric model is searched over 26 values of tau and refined,
+    and a grid of 101 values finds no better fit in any of the 74 subjects.
 - claim: fig3c-resource-estimates-match
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -259,13 +275,15 @@ outcomes:
     0.997 and the median ratio 0.951 to 1.032.
   deviations:
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor (rational model); the non-parametric model is searched over 26 values of tau and refined,
+    and a grid of 101 values finds no better fit in any of the 74 subjects.
 - claim: aic-parameter-free-cost
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -278,18 +296,19 @@ outcomes:
     24.45 to 24.77 and 19.60 to 19.95. In E1 the differences are 1.4, 0.9 and 0.4.
   deviations:
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.08 log likelihood units in every subject of E1 to E6, with and without
+    the floor for the four models.
 - claim: aic-sims-cost
   outcome: blocked
   blocked_by: methods_underspecified
   notes: 'The cost function is Equation 5 of Sims (2015, doi:10.1167/15.3.2). The paper cites it without
-    printing it, none of the five Matlab files in the deposit names Sims or holds the function, the preprint
+    printing it, none of the six Matlab files in the deposit names Sims or holds the function, the preprint
     (bioRxiv 151365) does not print it, and the publisher''s page refused automated access. A stand-in
     saturating cost, 1 - exp(-(|e|/s)^beta), gives an AIC difference of -0.78 ± 0.45 and is not claimed
     to be Sims''s function. A cost with the power law as a limit can lose at most 2 points, so the paper''s
@@ -315,33 +334,37 @@ outcomes:
     Rademaker et al. data, with two set sizes, r can only be 1 or -1; there every statistic also meets
     reading (a). The other three do not meet reading (a) (4 to 5 of 6 set sizes for variance). The outcome
     therefore rests on the lenient reading for three of the four, a reading that worse-fitting models
-    also met in E1 to E6.
+    also met in E1 to E6. With the floor and with the fine integral every verdict is the same; the smallest
+    r for the normalised kurtosis is then 0.946 and 0.979.
   deviations:
   - The data are the public benchmark set of van den Berg et al. (2014) on GitHub, at a pinned commit;
     the paper names no archive for them.
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
-  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; in these
+    97 subjects the two best starts agree to within 0.10 log likelihood units without the floor and differ
+    by up to 0.63 with it, and the best is kept.
 - claim: fig3d-resource-per-item-decreases
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
   output: claim:fig3d-resource-per-item-decreases
   notes: The mean falls at every step of set size in all six experiments, in the rational and in the non-parametric
-    fits.
+    fits, and also with the floor and with the fine integral (largest change of a mean 0.49).
   deviations:
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor (rational model); the non-parametric model is searched over 26 values of tau and refined,
+    and a grid of 101 values finds no better fit in any of the 74 subjects.
 - claim: fig3d-total-resource-non-monotonic
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -354,10 +377,11 @@ outcomes:
   - Bayes factors by numerical integration of the default prior (Cauchy scale 0.707), not JASP; a second
     formula for the same prior agrees.
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
-  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
+  - The fits are made in Python in place of Bayesian optimisation in Matlab; the non-parametric model
+    is searched over 26 values of tau and refined, and a grid of 101 values finds no better fit in any
+    of the 74 subjects.
 - claim: fig3d-model-total-resource-non-monotonic
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -367,13 +391,15 @@ outcomes:
     before its peak, and in E6 it falls only from 25.9 to 25.6 after its peak.
   deviations:
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor (rational model); the non-parametric model is searched over 26 values of tau and refined,
+    and a grid of 101 values finds no better fit in any of the 74 subjects.
 - claim: n-peak
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -381,46 +407,55 @@ outcomes:
   measured: 3.52
   notes: Reading (a), 67 subjects and the non-parametric fit, gives 3.52 ± 0.18. Reading (b), 40 subjects,
     gives 3.45 ± 0.24. The rational fit, reading (c), gives 4.13 and 3.77, outside. With the floor (a)
-    gives 3.42 and (b) 3.30, outside.
+    gives 3.42, inside, and (b) 3.30, outside, while the rational fit gives 4.01 and, over the 40 subjects,
+    3.67, inside.
   deviations:
-  - The subjects and the fit are not stated in the paper; readings (a) and (b) match and (c) does not.
+  - The subjects and the fit are not stated in the paper. Without the floor readings (a) and (b) match
+    and (c) does not. With the floor (a) matches, (b) does not, and (c) matches over the 40 subjects only.
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor (rational model); the non-parametric model is searched over 26 values of tau and refined,
+    and a grid of 101 values finds no better fit in any of the 74 subjects.
 - claim: p-peak-predicted
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
   output: claim:p-peak-predicted
   measured: 0.358
   notes: With the non-parametric fit 0.358 ± 0.026 over the 67 subjects and 0.364 over the 40; with the
-    rational fit 0.393 and 0.458, outside. With the floor 0.379 over the 67.
+    rational fit 0.393 and 0.458, outside. With the floor 0.379 over the 67, inside, and 0.385 over the
+    40, outside.
   deviations:
-  - The fit is not stated in the paper; the non-parametric readings match and the rational ones do not.
+  - The fit is not stated in the paper. Without the floor the non-parametric readings match and the rational
+    ones do not. With the floor only the non-parametric fit over the 67 subjects matches.
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.03 log likelihood units in every subject of E1 to E6, with and without
+    the floor (rational model); the non-parametric model is searched over 26 values of tau and refined,
+    and a grid of 101 values finds no better fit in any of the 74 subjects.
 - claim: fig4a-e7-precision-rises-with-probability
   outcome: partially_reproduced
   notebook: reproduce_berg_2018.ipynb
   output: claim:fig4a-e7-precision-rises-with-probability
-  notes: The fitted resource rises at every step (1.31, 2.71, 4.13, 4.87, 7.50, 10.44). Circular variance
-    at p = 1/10, 1/6, 1/4, 3/10, 1/2 and 3/4 is 0.690, 0.425, 0.190, 0.287, 0.224 and 0.131, so the step
-    from 1/4 (uncued, N = 2) to 3/10 (cued, N = 8) fails. Cued items have lower variance than uncued at
-    N = 2, 4 and 8 (in 5, 6 and 7 of 7 subjects).
+  notes: The fitted resource rises at every step (1.31, 2.71, 4.13, 4.87, 7.50, 10.44), and also with
+    the floor and with the fine integral. Circular variance at p = 1/10, 1/6, 1/4, 3/10, 1/2 and 3/4 is
+    0.690, 0.425, 0.190, 0.287, 0.224 and 0.131, so the step from 1/4 (uncued, N = 2) to 3/10 (cued, N
+    = 8) fails. Cued items have lower variance than uncued at N = 2, 4 and 8 (in 5, 6 and 7 of 7 subjects).
   deviations:
   - Figure 4 does not name its statistic; circular variance is used, as the criterion says.
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.06 log likelihood units in every subject of E7, with and without
+    the floor.
 - claim: fig4a-e7-model-fit
   outcome: reproduced
   notebook: reproduce_berg_2018.ipynb
@@ -432,13 +467,14 @@ outcomes:
   deviations:
   - The paper gives no threshold for a good account; the outcome rests on reading (b).
   - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
-    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant and gives the
+    same outcome.
   - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
     code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
     the same outcome.
   - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
-    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
-    stand-in saturating cost (up to 1.4).
+    two best starts agree to within 0.06 log likelihood units in every subject of E7, with and without
+    the floor.
 - claim: fig4a-e8-e9-precision-and-fit
   outcome: blocked
   blocked_by: other
@@ -551,9 +587,10 @@ findings:
   output: finding-copied-subjects
   statement: The files of E2 to E6 each hold 15 entries, where the experiments have 8, 12, 6, 13 and 13
     subjects. The 23 entries beyond those counts (7, 3, 9, 2 and 2) are exact copies of subjects of E1
-    or E3, and nothing in the files says so. A user who takes every entry as a subject mixes experiments;
-    the first entries, up to the counts of Table 1, are the right ones and match the public benchmark
-    set trial by trial. The paper's averages did not include the copies.
+    or E3, and nothing in the files says so (each holds only the entries, with fields N, error and p_i,
+    and one citation). A user who takes every entry as a subject mixes experiments; the first entries,
+    up to the counts of Table 1, are the right ones and match the public benchmark set trial by trial.
+    The paper's averages did not include the copies.
 - kind: data_missing
   severity: major
   notebook: reproduce_berg_2018.ipynb
@@ -581,13 +618,15 @@ findings:
   notebook: reproduce_berg_2018.ipynb
   output: finding-code-mismatches
   statement: create_fig_3A_bottom.m says it plots the best-fitting subject, subject 4 of experiment 4,
-    but calls fit_model(6,10), the worst-fitting one, as create_fig_3A_top.m does.
+    but calls fit_model(6,10), the worst-fitting one. create_fig_3A_top.m, which plots the worst-fitting
+    subject, makes the same call.
 - kind: code_mismatch
   about: paper
   notebook: reproduce_berg_2018.ipynb
-  output: finding-code-mismatches
+  output: finding-likelihood-floor
   statement: fit_model.m floors the likelihood of each trial at 0.001, which the Methods do not say. For
-    the equal-precision models it changes the mean AIC differences by about 6 to 15 points.
+    the equal-precision models it changes four of the five mean AIC differences by 6.4 to 15.2 points;
+    the difference between the rational and the power-law model moves by 0.02 only.
 - kind: code_mismatch
   about: paper
   notebook: reproduce_berg_2018.ipynb
@@ -899,3 +938,385 @@ verifications:
       and the two points that create_fig_6.m types into the figure, 1.025 and 0.96, close to the 1.015
       and 0.949 found at 0.0082. The conclusion, summary and README report the variant beside the outcome.
       Outcome unchanged.
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook of the first revision, the helper module, the claims
+    file and the attempt record, with the paper''s full text. The verifier read the printed outputs and
+    did not re-run anything. Its report is transcripts/berg-2018/verifier-2-report.md. Cell numbers in
+    its reasons count from 0 in the notebook it was given; this revision adds one cell, so those from
+    63 on are now one higher. It found no misreading in the claims file that changes an outcome. Points
+    of the report not tied to a claim and what was done: finding 6 overstated the effect of the likelihood
+    floor and now names four of the five differences, shown in a cell of its own; the call in create_fig_3A_top.m,
+    named in finding 5, is now printed; the summary counted three disagreements between code and paper
+    and now counts four; the README and entry.yaml gave a run time of seven minutes and now give five.
+    The verifier could not check the statements that rest on work outside the notebook: the web and OSF
+    searches, the preprint, the publisher''s refusal and the order in which readings were run. The data
+    were not re-run by the verifier, and the published figures were not seen.'
+  results:
+  - claim: theory-resource-falls-with-set-size
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1 (cell
+      15).
+    response: No change.
+  - claim: fig2de-example-set-size-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1 (cell
+      18).
+    response: No change.
+  - claim: fig2bc-e5-errors-widen
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 38). The record says the floor was run as a variant, but the cell prints the main arm only.
+      On the deviations: "the two best starts agree to within 0.08 log likelihood units in every subject
+      and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main arm. It leaves out E7,
+      the non-parametric model and the Bays model.'
+    response: The cell now prints the resource per item with the floor. It falls at all 7 steps, as without
+      it. The deviation on the starts now gives the figure for the models and subjects this claim uses.
+      Cell 10 prints it for every model, with and without the floor, in E1 to E6 and in E7, with a finer
+      search for the non-parametric model.
+  - claim: fig3b-model-accounts-for-set-size
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 41). Holds only on the lenient reading (b), which the record now says. On cell 43: the numbers
+      of the overlap comparison are right, but the equal-precision rational model also overlaps at 28
+      of 36 for variance (cell 41). It falls behind only on kurtosis (7 of 36). Only two of the three
+      equal-precision models were tested here. On the deviations: "the two best starts agree to within
+      0.08 log likelihood units in every subject and model". Cell 10 prints this for the 67 subjects of
+      E1 to E6 in the main arm. It leaves out E7, the non-parametric model and the Bays model.'
+    response: The equal-precision power law is added to the test (27 and 7 of 36). The conclusion and
+      the notes now say that overlap separates the equal-precision rational and power-law models from
+      the rational model on kurtosis only. The deviation on the starts now gives the figure for the models
+      and subjects this claim uses. Cell 10 prints it for every model, with and without the floor, in
+      E1 to E6 and in E7, with a finer search for the non-parametric model.
+  - claim: fig3a-best-and-worst-fits
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 45). The record says the floor was run as a variant, but the cell prints the main arm only.
+      On the deviations: "the two best starts agree to within 0.08 log likelihood units in every subject
+      and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main arm. It leaves out E7,
+      the non-parametric model and the Bays model.'
+    response: The cell now prints the ranks with the floor and with the fine integral. S10 of E6 has the
+      same ranks, and S4 of E4 is again never the best. The deviation on the starts now gives the figure
+      for the models and subjects this claim uses. Cell 10 prints it for every model, with and without
+      the floor, in E1 to E6 and in E7, with a finer search for the non-parametric model.
+  - claim: table2-parameters-e1-e7
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 48). The text puts both S12 of E1 and S6 of E7 at the code''s upper bound of lambda. Cell
+      48 prints largest values of 0.9636 (E1) and 0.9983 (E7), and its test is lam > .9. S6 is effectively
+      at the bound. S12 is near it, not at it. My round-1 report made the same mistake. The E2 parameters
+      and lambda in E1 are unexplained. On the deviations: "the two best starts agree to within 0.08 log
+      likelihood units in every subject and model". Cell 10 prints this for the 67 subjects of E1 to E6
+      in the main arm. It leaves out E7, the non-parametric model and the Bays model.'
+    response: The conclusion, the notes and the printed labels now say that S6 is effectively at the bound
+      (0.998) and S12 near it (0.964). The differences in E2 and in lambda of E1 remain unexplained. The
+      deviation on the starts now gives the figure for the models and subjects this claim uses. Cell 10
+      prints it for every model, with and without the floor, in E1 to E6 and in E7, with a finer search
+      for the non-parametric model.
+  - claim: table2-parameters-e8-e9
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9. It carries blocked_by other, where the claims file expected data_missing. The record
+      explains this, and I accept it.
+    response: No change.
+  - claim: aic-power-law
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 53). On the deviations: "the two best starts agree to within 0.08 log likelihood units in
+      every subject and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main arm. It
+      leaves out E7, the non-parametric model and the Bays model.'
+    response: The deviation on the starts now gives the figure for the models and subjects this claim
+      uses. Cell 10 prints it for every model, with and without the floor, in E1 to E6 and in E7, with
+      a finer search for the non-parametric model.
+  - claim: aic-fixed-resource
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 55). No single subject drives the miss (cell 55). The larger fixed-resource difference (16.85
+      against 13.9) is unexplained. On the deviations: "the two best starts agree to within 0.08 log likelihood
+      units in every subject and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main
+      arm. It leaves out E7, the non-parametric model and the Bays model.'
+    response: The cause is still not known, as the conclusion says. The deviation on the starts now gives
+      the figure for the models and subjects this claim uses. Cell 10 prints it for every model, with
+      and without the floor, in E1 to E6 and in E7, with a finer search for the non-parametric model.
+  - claim: aic-equal-precision-variants
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 58). The assumption is that the trial likelihood has no floor. It is stated, and I still find
+      it reasonable: the Methods formula has no floor, the equal-precision cross-validation matches the
+      paper only without it (55.84 against 47.86, paper 56 ± 4.7, cell 73), and the record says that both
+      readings were run before one was chosen, and gives the outcomes under the floor. Both equal-precision
+      outcomes depend on the floor. Only the paper''s authors can settle it. The opposite sign against
+      the equal-precision power law (-4.09 against +2.0) is unexplained under either reading. On the deviations:
+      "the two best starts agree to within 0.08 log likelihood units in every subject and model". Cell
+      10 prints this for the 67 subjects of E1 to E6 in the main arm. It leaves out E7, the non-parametric
+      model and the Bays model.'
+    response: Still marked as assumed; the question to the paper's authors stays in the notes and the
+      findings. A new cell prints the five equal-precision differences with and without the floor. The
+      deviation on the starts now gives the figure for the models and subjects this claim uses. Cell 10
+      prints it for every model, with and without the floor, in E1 to E6 and in E7, with a finer search
+      for the non-parametric model.
+  - claim: aic-variable-precision-needed
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 61). The assumption is that the trial likelihood has no floor. It is stated, and I still find
+      it reasonable: the Methods formula has no floor, the equal-precision cross-validation matches the
+      paper only without it (55.84 against 47.86, paper 56 ± 4.7, cell 73), and the record says that both
+      readings were run before one was chosen, and gives the outcomes under the floor. Both equal-precision
+      outcomes depend on the floor. Only the paper''s authors can settle it. On the deviations: "the two
+      best starts agree to within 0.08 log likelihood units in every subject and model". Cell 10 prints
+      this for the 67 subjects of E1 to E6 in the main arm. It leaves out E7, the non-parametric model
+      and the Bays model.'
+    response: Still marked as assumed; the question to the paper's authors stays in the notes and the
+      findings. A new cell prints the five equal-precision differences with and without the floor. The
+      deviation on the starts now gives the figure for the models and subjects this claim uses. Cell 10
+      prints it for every model, with and without the floor, in E1 to E6 and in E7, with a finer search
+      for the non-parametric model.
+  - claim: aic-nonparametric
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 64). On the deviations: "the two best starts agree to within 0.08 log likelihood units in
+      every subject and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main arm. It
+      leaves out E7, the non-parametric model and the Bays model.'
+    response: The deviation on the starts now gives the figure for the models and subjects this claim
+      uses. Cell 10 prints it for every model, with and without the floor, in E1 to E6 and in E7, with
+      a finer search for the non-parametric model.
+  - claim: fig3c-resource-estimates-match
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 67). On the deviations: "the two best starts agree to within 0.08 log likelihood units in
+      every subject and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main arm. It
+      leaves out E7, the non-parametric model and the Bays model.'
+    response: The deviation on the starts now gives the figure for the models and subjects this claim
+      uses. Cell 10 prints it for every model, with and without the floor, in E1 to E6 and in E7, with
+      a finer search for the non-parametric model.
+  - claim: aic-parameter-free-cost
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 70). On the deviations: "the two best starts agree to within 0.08 log likelihood units in
+      every subject and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main arm. It
+      leaves out E7, the non-parametric model and the Bays model.'
+    response: The deviation on the starts now gives the figure for the models and subjects this claim
+      uses. Cell 10 prints it for every model, with and without the floor, in E1 to E6 and in E7, with
+      a finer search for the non-parametric model.
+  - claim: aic-sims-cost
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Blocked because the Sims equation is not available. "none of the five Matlab files in the deposit
+      names Sims": cell 7 lists six. The conclusion holds for all six.'
+    response: Corrected to six, and the cell prints the count.
+  - claim: table3-cross-validation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Blocked because the Sims equation is not available.
+    response: No change.
+  - claim: fig2s1-excluded-data-sets
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1 (cell
+      77). Holds only on the lenient reading (b), which the record now says. The Rademaker data also meet
+      reading (a). The record says the floor and the finely integrated cost are run as variants, but cell
+      77 fits these four data sets once only, with no floor and the 50-bin cost. The statement about the
+      two best starts agreeing to 0.08 is also not shown for these 97 subjects. It affects how robust
+      that outcome is said to be, not the outcome.
+    response: The statement was wrong for this claim. Both variants are now run on the four data sets,
+      and every verdict is the same (smallest r of the normalised kurtosis 0.946 with the floor, 0.979
+      with the fine integral). The gap between the two best starts is printed for these subjects, at most
+      0.10 without the floor and 0.63 with it, and the deviation says so.
+  - claim: fig3d-resource-per-item-decreases
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 81). The record says that the floor and the fine cost were run, but the cell prints the main
+      arm only. "Gives the same outcome" is therefore not printed. On the deviations: "the two best starts
+      agree to within 0.08 log likelihood units in every subject and model". Cell 10 prints this for the
+      67 subjects of E1 to E6 in the main arm. It leaves out E7, the non-parametric model and the Bays
+      model.'
+    response: The cell now prints both arms. The mean falls at every step in all six experiments in each.
+      The deviation on the starts now gives the figure for the models and subjects this claim uses. Cell
+      10 prints it for every model, with and without the floor, in E1 to E6 and in E7, with a finer search
+      for the non-parametric model.
+  - claim: fig3d-total-resource-non-monotonic
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 88). On the deviations: "the two best starts agree to within 0.08 log likelihood units in
+      every subject and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main arm. It
+      leaves out E7, the non-parametric model and the Bays model.'
+    response: The deviation on the starts now gives the figure for the models and subjects this claim
+      uses. Cell 10 prints it for every model, with and without the floor, in E1 to E6 and in E7, with
+      a finer search for the non-parametric model.
+  - claim: fig3d-model-total-resource-non-monotonic
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 84). On the deviations: "the two best starts agree to within 0.08 log likelihood units in
+      every subject and model". Cell 10 prints this for the 67 subjects of E1 to E6 in the main arm. It
+      leaves out E7, the non-parametric model and the Bays model.'
+    response: The deviation on the starts now gives the figure for the models and subjects this claim
+      uses. Cell 10 prints it for every model, with and without the floor, in E1 to E6 and in E7, with
+      a finer search for the non-parametric model.
+  - claim: n-peak
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 91). "readings (a) and (b) match and (c) does not" is true in the main arm only. With the
+      floor, (b) misses at 3.30 and the rational fit over 40 subjects is inside at 3.67 (cell 91). The
+      outcome stays in tolerance with the floor under reading (a). On the deviations: "the two best starts
+      agree to within 0.08 log likelihood units in every subject and model". Cell 10 prints this for the
+      67 subjects of E1 to E6 in the main arm. It leaves out E7, the non-parametric model and the Bays
+      model.'
+    response: The deviation, the notes and the conclusion now give the result of each reading with and
+      without the floor. The deviation on the starts now gives the figure for the models and subjects
+      this claim uses. Cell 10 prints it for every model, with and without the floor, in E1 to E6 and
+      in E7, with a finer search for the non-parametric model.
+  - claim: p-peak-predicted
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 92). Stays in tolerance with the floor under reading (a). On the deviations: "the two best
+      starts agree to within 0.08 log likelihood units in every subject and model". Cell 10 prints this
+      for the 67 subjects of E1 to E6 in the main arm. It leaves out E7, the non-parametric model and
+      the Bays model.'
+    response: The deviation, the notes and the conclusion now also give the readings with the floor. The
+      deviation on the starts now gives the figure for the models and subjects this claim uses. Cell 10
+      prints it for every model, with and without the floor, in E1 to E6 and in E7, with a finer search
+      for the non-parametric model.
+  - claim: fig4a-e7-precision-rises-with-probability
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 97). The record says that the floor and the fine cost were run, but the cell prints the main
+      arm only. "Gives the same outcome" is therefore not printed. On the deviations: "the two best starts
+      agree to within 0.08 log likelihood units in every subject and model". Cell 10 prints this for the
+      67 subjects of E1 to E6 in the main arm. It leaves out E7, the non-parametric model and the Bays
+      model.'
+    response: The cell now prints the fitted resource in both arms. It rises at every step in each, and
+      the variance is of the data and does not depend on the fit. The deviation on the starts now gives
+      the figure for the models and subjects this claim uses. Cell 10 prints it for every model, with
+      and without the floor, in E1 to E6 and in E7, with a finer search for the non-parametric model.
+  - claim: fig4a-e7-model-fit
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 37 outcomes. No value that decides an outcome has changed since round 1
+      (cell 100). Holds only on the lenient reading (b), which the record now says. On cell 101: "the
+      s.e.m. ranges overlap at five of six for each" is true for variance and E[cos 2e]. The normalised
+      kurtosis overlaps at 6 of 6 (cell 100), as the record says. On the deviations: "the two best starts
+      agree to within 0.08 log likelihood units in every subject and model". Cell 10 prints this for the
+      67 subjects of E1 to E6 in the main arm. It leaves out E7, the non-parametric model and the Bays
+      model.'
+    response: The conclusion now gives six of six for the normalised kurtosis. The deviation on the starts
+      now gives the figure for the models and subjects this claim uses. Cell 10 prints it for every model,
+      with and without the floor, in E1 to E6 and in E7, with a finer search for the non-parametric model.
+  - claim: fig4a-e8-e9-precision-and-fit
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9. It carries blocked_by other, where the claims file expected data_missing. The record
+      explains this, and I accept it.
+    response: No change.
+  - claim: aic-proportional-allocation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9.
+    response: No change.
+  - claim: aic-bays-allocation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9.
+    response: No change.
+  - claim: fig4b-p-peak-observed
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9.
+    response: No change.
+  - claim: fig4b-total-resource-non-monotonic
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9.
+    response: No change.
+  - claim: p0-zero-for-fixed-precision
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1 (cell
+      21).
+    response: No change.
+  - claim: p0-estimates
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9.
+    response: No change.
+  - claim: guessing-below-p0
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9.
+    response: No change.
+  - claim: fig4c-example-guessing-subject
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1.
+      Needs E8 or E9. It carries blocked_by other, where the claims file expected data_missing. The record
+      explains this, and I accept it.
+    response: No change.
+  - claim: tau-optimum-near-zero
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1 (cell
+      24).
+    response: No change.
+  - claim: fig5b-change-detection-regimes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1 (cell
+      27).
+    response: No change.
+  - claim: fig5d-change-detection-set-size
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1 (cell
+      30).
+    response: No change.
+  - claim: fig6-binary-feedback
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 37 outcomes. No value that decides an outcome has changed since round 1 (cell
+      33). It must be read with the variant at lambda = 0.0082, which meets the whole criterion. Whether
+      0.08 in the Figure 6 legend is a misprint needs the authors, though the evidence for it is strong.
+    response: No change; the question to the authors stays in the notes.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Cell 4 shows 15 entries in each of E2 to E6, against 8, 12, 6, 13 and 13 subjects. There are
+      7, 3, 9, 2 and 2 exact copies, 23 in all, and every one is a copy of an E1 or E3 entry. The first
+      entries are the right ones and match the public benchmark trial by trial (cell 5), and the paper's
+      averages did not include the copies (cell 49). "nothing in the files says so" is not printed; no
+      cell lists all the variables in the .mat files. I agree with critical. Data are filed under the
+      wrong experiment, and an analysis that takes every entry comes out badly wrong. The entry counts
+      differ from the paper's Table 1, and some copies have other set sizes, so a careful user could notice.
+      The files themselves give no warning. The finding gives no versions or fixed_in; the notebook says
+      that Dryad lists only one version.
+    response: Severity kept. The finding's cell now lists every variable, field and text of the seven
+      files, which are the entries with N, error and p_i and one citation each, and the statement says
+      so. versions is left out, as the finding was seen only in the version the attempt read.

@@ -57,7 +57,7 @@ probability against set size, copies between experiments, and E1 to E6 trial by 
 benchmark set. The files of E2 to E6 end with 23 copies of subjects of E1 and E3. Use only the first 8, 12,
 6, 13 and 13 entries, as `load_experiment` does.
 
-- `reproduce_berg_2018.ipynb`: the analysis, about seven minutes.
+- `reproduce_berg_2018.ipynb`: the analysis, about five minutes.
 - `resource_rational.py`: loading, the models, their fits, the simulations and the Bayes factors.
 
 The reasons and the differences from the paper's method are in
