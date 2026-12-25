@@ -1,0 +1,1042 @@
+schema_version: 3
+id: neyhart-2024-01
+datasets:
+- archive: dandi
+  id: '001176'
+  version: 0.260610.2204
+  doi: 10.48324/dandi.001176/0.260610.2204
+  relation: primary
+paper: doi:10.1016/j.celrep.2024.114808
+date: 2026-12-25
+entry: neyhart-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51764869511
+inputs:
+- what: The paper's deconvolution code (deconv.py), read for the filter's form, the grid of its regularization,
+    the rACh decay of 245 ms and the 1 Hz Butterworth filter. No data or code is loaded from it.
+  source: https://github.com/reimerlab/wiener_deconv at commit 1408ad40f30a3045edb5739d994796ed4d5c2c76
+- what: Code of a later paper by the same first author, not linked by this one, read to support assumptions
+    (absolute velocity, ends of the rolling percentile, Hamming filter, learning rate and batch size
+    of the LSTM). No data or code is loaded from it.
+  source: https://github.com/reimerlab/NE_paper_LSTM_models at commit 8980d8790d9ce7388435e964ece663d17e75cc20
+- what: The laboratory's processing pipeline, not linked by the paper, read to support the assumed pupil
+    filter. No data or code is loaded from it.
+  source: https://github.com/cajal/pipeline at commit b072470b2dafce0fdb36279305bc184446e2b420
+- what: The paper's figures and supplement, read for the values and windows shown in them. They are
+    not under paper/.
+  source: https://doi.org/10.1016/j.celrep.2024.114808 (PMC11755675)
+outcomes:
+- claim: fig1c-ach-puffs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The puff recordings under anesthesia are not in the dataset. The dataset holds only awake recordings
+    with one trace per channel and field of view, and no other dandiset of this paper was found on DANDI.
+- claim: fig1ef-ach-tracks-pupil-and-running
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig1ef-ach-tracks-pupil-and-running
+  notes: Over 45 VIS recordings the median peak correlation of fluorescence and pupil radius is 0.52
+    in full scans (positive in 96%) and 0.32 in quiescence joined end to end (89%), or 0.42 averaged
+    over quiet stretches (93%). It also holds with the files at 100 um or deeper. By mouse the quiescent
+    value runs from -0.18 to 0.58, with one of 14 mice below zero.
+  deviations:
+  - The paper shows one example that is not identified; the claim is judged over all VIS recordings,
+    as the criterion says.
+  - The bounds and measures of the criterion that the paper does not give are the claims file's own.
+- claim: fig1h-axons-more-phasic
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig1h-axons-more-phasic
+  notes: The mean traces rise by far more than their SEM at run onset (axons 56.7%, ACh 6.7%) and at
+    dilations (axons 43.1%, ACh 1.1% with the adopted dilation setting), under all six dilation settings,
+    and axons decay faster after running (2.51 s against 6.98 s).
+  deviations:
+  - The bounds and measures of the criterion that the paper does not give are the claims file's own.
+- claim: fig2a-run-onset-offset
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2a-run-onset-offset
+  assumed: true
+  notes: In VIS, SS and MO the mean trace at onset is above its value 5 s before by 2.7, 8.4 and 8.3%
+    (SEM 0.16, 0.75 and 0.54), rises further after onset and falls after offset. The fall to half is
+    slower than the rise to half in VIS (3.90 against 3.20 s) and SS (2.40 against 2.10 s) and not in
+    MO (3.35 against 4.60 s), which the criterion allows. With the 1 s rule applied before joining,
+    the fall is slower in MO only, and the claim would be partially reproduced. Question for the paper's
+    authors. In which order were the 1 s and the 3 s rules for running applied?
+  deviations:
+  - Assumption. The Methods give two running rules (at least 1 cm/s for at least 1 s, and periods less
+    than 3 s apart joined) and not their order. Periods are joined first, because that order gives quartile
+    edges close to those of Figure S1 (VIS speed 2.20, 5.27 and 12.73 cm/s against 2.37, 5.39 and 12.94;
+    the other order gives 3.64, 6.22 and 15.80). The other order is shown.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig2b-rise-time-similar
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2b-rise-time-similar
+  measured: -3.42
+  notes: Areas do not differ in the time of rise (O1 a, O4 a, p = 0.95, 83 runs per area), as the paper
+    found, and no reading finds a difference (smallest p 0.18). The time itself does not match. The
+    mean of the area medians is -3.42 s with the minimum of the trace, -1.25 s with the crossing of
+    the baseline and -0.38 s with the steepest rise, against -0.96 +/- 0.1 s. Under O4 (b), five seeds
+    give -3.35 to -3.41 s and p from 0.66 to 0.76 for O1 (a). Question for the paper's authors. How
+    was the time of rise computed for each event?
+  deviations:
+  - The value is the first reading of the number, the mean of the area medians; the pooled median is
+    -3.35 s.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig2b-offset-decay-by-area
+  outcome: not_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2b-offset-decay-by-area
+  measured:
+  - 4.56
+  - 5.23
+  - 5.32
+  - 3.13
+  notes: The overall test is significant (p = 0.019, 58 runs per area, O3 a, O4 a), but VIS does not
+    have the longest decay. The medians are 5.23 s in VIS, 5.32 in SS and 3.13 in MO, and VIS does not
+    differ from SS (p = 0.59). The mean of the medians, 4.56 s, is within the paper's 5.8 +/- 2.3 s.
+    No other reading is significant with VIS longest in the main analysis; matching by bins gives VIS
+    longest (5.78, 4.78 and 3.93 s) with p = 0.11, and 0.055 to 0.11 over five seeds. Without matching,
+    349, 207 and 167 runs give 5.73, 4.82 and 3.93 s (p = 0.0004), so the direction in the paper is
+    present in the data and is lost in the matched subsets. 201 of 723 fits failed or had no positive
+    tau and were dropped. Question for the paper's authors. How were runs matched across areas, and
+    how were failed or negative decay fits treated?
+  deviations:
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig2c-rise-time-not-speed-dependent
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2c-rise-time-not-speed-dependent
+  assumed: true
+  notes: With the minimum of the trace (O1 a) and the selection whose count is nearest the paper's 322
+    (O5 c, 277 runs), p = 0.44, with medians of -3.25, -3.80, -3.80 and -3.15 s. The other two selections
+    agree (p = 0.78 and 0.59). The medians are far from the printed -0.89 to -0.53 s. With the other
+    two definitions of the rise time, faster runs have a later rise (p = 0.0091 and 0.00056), so the
+    absence rests on the definition. With the 1 s rule applied before joining, p = 0.012. Question for
+    the paper's authors. How was the time of rise computed for each event? Which runs entered the speed
+    quartiles?
+  deviations:
+  - Assumption. The Methods give two running rules (at least 1 cm/s for at least 1 s, and periods less
+    than 3 s apart joined) and not their order. Periods are joined first, because that order gives quartile
+    edges close to those of Figure S1 (VIS speed 2.20, 5.27 and 12.73 cm/s against 2.37, 5.39 and 12.94;
+    the other order gives 3.64, 6.22 and 15.80). The other order is shown.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig2d-peak-by-run-speed
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2d-peak-by-run-speed
+  measured:
+  - 9.34
+  - 12.23
+  - 15.37
+  - 24.45
+  notes: Every pair of speed quartiles differs (largest p 0.00099) and the medians rise, 9.34, 12.23,
+    15.37 and 24.45% (346 runs, O5 c, O2 a), as in the paper. Each median is outside its tolerance,
+    by 0.6 points at most (printed 8.34, 14.27, 17.24 and 27.22%). All 18 readings give the same grade.
+    The edges, 2.31, 5.24 and 12.32 cm/s, are close to Figure S1's 2.37, 5.39 and 12.94. The correlation
+    of peak and speed is positive in all 8 mice with 10 runs or more (0.36 to 0.85). Question for the
+    paper's authors. Which runs entered the quartiles of Figure 2D, and in which window was the peak
+    taken?
+  deviations:
+  - The measured values are for the runs nearest the paper's count (O5 c) and the peak during running
+    (O2 a); every reading gives the same outcome.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig2d-peak-by-run-duration
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2d-peak-by-run-duration
+  measured:
+  - 8.29
+  - 15.65
+  - 17.63
+  - 14.04
+  notes: Quartile 1 is lower than each other quartile (largest p 7.9e-07), with medians of 8.29, 15.65,
+    17.63 and 14.04% (346 runs, O5 c, O2 a). The first three are within tolerance and the fourth is
+    not (printed 16.18%), and quartiles 3 and 4 differ (p = 0.015), which the paper does not find. With
+    all runs (O5 a) no pair among the longer three differs, but the values are lower (4.67 to 14.63%).
+    All 18 readings give the same grade. Question for the paper's authors. Which runs entered the quartiles
+    of Figure 2D, and in which window was the peak taken?
+  deviations:
+  - The measured values are for O5 (c) and O2 (a), as in fig2d-peak-by-run-speed.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig2e-decay-not-modulated
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2e-decay-not-modulated
+  notes: With a free offset (O3 a) and runs with 15 s of quiet after offset (278, the count nearest
+    the paper's 202 among the claims file's readings), p = 0.64 for speed, 0.38 for duration and 0.19
+    for the ACh level. Asking also for 15 s of quiet before onset (187 runs) gives 0.73, 0.66 and 0.14.
+    With all 447 runs the level has p = 0.044, and with a decay to zero (O3 b) the level has an effect
+    (p below 1e-5), so the absence rests on the free offset, which the criterion sets. 82 of the 278
+    fits were dropped.
+  deviations:
+  - O5 (b) and (c) of the claims file select the same runs here, since the plotted window after offset
+    is 15 s; a stricter selection is added.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig2f-area-peak-matched-speed
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2f-area-peak-matched-speed
+  measured:
+  - 7.52
+  - 11.51
+  - 12.85
+  assumed: true
+  notes: VIS is lower than SS (p = 1.7e-07) and MO (p = 1.8e-09), and SS and MO do not differ (p = 0.90),
+    as in the paper (150 runs per area, peak during running, O4 a). The medians, 7.52, 11.51 and 12.85%,
+    are below the printed 9.62, 13.32 and 14.73% by more than the tolerance. With the peak in the 20
+    s after onset (O2 b) they are 9.39, 12.72 and 13.83% and all are within tolerance. The significance
+    pattern is the same in every reading, and the grade under each does not change over five seeds.
+    Question for the paper's authors. Was the peak taken within the run or in the 20 s after its onset,
+    and were the matched runs isolated?
+  deviations:
+  - Assumption. The peak is taken from run onset to run offset (O2 a), since the figure legend says
+    the peak during running; the 20 s window (O2 b), under which the claim would be reproduced, is shown.
+  - Whether only isolated runs were matched is not said; all runs are used and isolated runs are shown.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig2f-area-peak-matched-duration
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig2f-area-peak-matched-duration
+  measured:
+  - 6.67
+  - 9.79
+  - 13.0
+  notes: MO is highest and differs from VIS (p = 1.7e-07), but MO does not differ from SS (p = 0.15)
+    and VIS differs from SS (p = 3.2e-05), against the paper's 0.012 and 0.110. The medians are 6.67,
+    9.79 and 13.00% (printed 10.04, 10.47 and 14.84%). All eight readings of the main analysis, and
+    all five seeds, give the same grade. Question for the paper's authors. How were runs matched across
+    areas by duration?
+  deviations:
+  - The measured values are for the peak during running (O2 a), all runs and O4 (a); every main reading
+    gives the same outcome.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: figs2b-dilation-durations
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:figs2b-dilation-durations
+  measured:
+  - 1.6
+  - 1.75
+  - 73.5
+  assumed: true
+  notes: The median dilation lasts 1.60 s and the median constriction 1.75 s, and 73.5% of dilations
+    last 2 s or less (13,051 dilations, all recordings, each two-area scan counted once). All three
+    are within tolerance at each of the three minimum speeds and in both pools with the Hamming filter
+    (70.7 to 77.4% last 2 s or less). With the Butterworth filter the medians are 1.30 to 1.35 and 1.45
+    to 1.50 s and 89 to 90% last 2 s or less, and the claim would not be reproduced. Question for the
+    paper's authors. Which lowpass filter was applied to the pupil radius?
+  deviations:
+  - Assumption. The pupil's 1 Hz lowpass is a Hamming window filter, which the laboratory's pipeline
+    and a later code release of the same first author use; the Methods do not name one. The Butterworth
+    filter of the paper's deconv.py is shown.
+  - Assumption. The files give the pupil radius in pixels and no scale, so the stated 0.02 mm/s cannot
+    be applied as it is. The largest radius of each camera group is taken as 1.1 mm, a dilated mouse
+    pupil, and dilations are kept above 0.01 mm/s of radius, half the stated value. Of six settings
+    (two pupil filters, three speeds) this one gives the event counts nearest the paper's in all four
+    groups together (4654, 4294, 3173 and 1570 against 6254, 4335, 3069 and 1525). The choice was made
+    on the counts, after the results of every setting had been seen.
+- claim: fig3a-ach-tracks-dilations
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig3a-ach-tracks-dilations
+  notes: In every area the mean trace has its minimum before dilation onset (at -0.40 s in VIS, -0.45
+    in SS and -0.40 in MO) and then rises to a maximum after it, by 2.1, 4.1 and 3.1% against SEMs of
+    0.04, 0.11 and 0.12%. All six dilation settings agree. In 20 of the 21 mice with 30 dilations or
+    more the minimum comes before onset.
+  deviations:
+  - Dilations are shown for two pupil filters and three minimum speeds, since the files give no pupil
+    scale; the outcome is the same under all.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig3b-coherence-quiescence
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig3b-coherence-quiescence
+  notes: In quiescence the mean coherence peaks at 0.033 to 0.067 Hz in all three areas, at 0.39 to
+    0.53, and its mean below 0.1 Hz (0.38 to 0.51) exceeds that from 0.1 to 1 Hz (0.14 to 0.24), under
+    both readings of quiescence. By eye the figure's peaks are higher, 0.55 to 0.63. Two of 14 VIS mice
+    do not show the excess.
+  deviations:
+  - Quiescent windows wholly inside quiescence, and quiescent samples joined, are both run.
+- claim: figs3a-coherence-full-scans
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:figs3a-coherence-full-scans
+  notes: The mean coherence below 0.1 Hz is 0.46 in VIS, 0.52 in SS and 0.53 in MO, against 0.01 to
+    0.03 with the pupil shifted in time and 0.15 to 0.16 between 0.1 and 1 Hz. The five seeds of the
+    shift give the same outcome.
+- claim: fig3c-peak-by-dilation-size
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig3c-peak-by-dilation-size
+  measured:
+  - 1.52
+  - 1.85
+  - 2.53
+  - 3.57
+  assumed: true
+  notes: The medians rise with dilation size, 1.52, 1.85, 2.53 and 3.57% (4,654 VIS dilations), each
+    within tolerance of the printed 1.48, 1.80, 2.37 and 3.42%, and every pair differs (largest p 4.6e-06).
+    The four readings of magnitude and peak agree. At the stated 0.02 mm/s with the assumed scale (1,865
+    dilations) the order and all pairs hold, but the medians are higher (2.07 to 4.79%) and the claim
+    would be partially reproduced, as it would with the other four settings. Question for the paper's
+    authors. What was the scale of the pupil video, and is 0.02 mm/s a speed of the radius or of the
+    diameter?
+  deviations:
+  - Assumption. The files give the pupil radius in pixels and no scale, so the stated 0.02 mm/s cannot
+    be applied as it is. The largest radius of each camera group is taken as 1.1 mm, a dilated mouse
+    pupil, and dilations are kept above 0.01 mm/s of radius, half the stated value. Of six settings
+    (two pupil filters, three speeds) this one gives the event counts nearest the paper's in all four
+    groups together (4654, 4294, 3173 and 1570 against 6254, 4335, 3069 and 1525). The choice was made
+    on the counts, after the results of every setting had been seen.
+  - Assumption. The pupil's 1 Hz lowpass is a Hamming window filter, which the laboratory's pipeline
+    and a later code release of the same first author use; the Methods do not name one. The Butterworth
+    filter of the paper's deconv.py is shown.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig3c-lag-by-dilation-size
+  outcome: not_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig3c-lag-by-dilation-size
+  measured:
+  - -0.3
+  - -0.3
+  - -0.35
+  - -0.35
+  assumed: true
+  notes: The rise times differ with dilation size (p = 1.6e-11), but in the other direction. The medians
+    are -0.30, -0.30, -0.35 and -0.35 s, against the printed -0.35, -0.30, -0.25 and -0.20 s. The largest
+    difference is one sample of the 20 Hz clock. With the crossing of the baseline (O1 b) or the steepest
+    rise (O1 c) the medians move toward onset with size, -0.15 to 0.10 s and 0.05 to 0.40 s, which is
+    the paper's direction, and the claim would be partially reproduced. Question for the paper's authors.
+    How was the time of rise computed for each event?
+  deviations:
+  - Assumption. The time of rise is the time of the minimum of the peri-event trace, reading (a) of
+    O1, which the claims file says the figures favor. The upward crossing of the baseline (b) and the
+    steepest rise (c) are shown.
+  - Assumption. The files give the pupil radius in pixels and no scale, so the stated 0.02 mm/s cannot
+    be applied as it is. The largest radius of each camera group is taken as 1.1 mm, a dilated mouse
+    pupil, and dilations are kept above 0.01 mm/s of radius, half the stated value. Of six settings
+    (two pupil filters, three speeds) this one gives the event counts nearest the paper's in all four
+    groups together (4654, 4294, 3173 and 1570 against 6254, 4335, 3069 and 1525). The choice was made
+    on the counts, after the results of every setting had been seen.
+  - Assumption. The pupil's 1 Hz lowpass is a Hamming window filter, which the laboratory's pipeline
+    and a later code release of the same first author use; the Methods do not name one. The Butterworth
+    filter of the paper's deconv.py is shown.
+- claim: fig3d-lag-by-area
+  outcome: not_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig3d-lag-by-area
+  measured:
+  - -0.35
+  - -0.35
+  - -0.35
+  assumed: true
+  notes: With the minimum of the trace, dilations matched by size give a median rise time of -0.35 s
+    in each area (3,069 per area, p = 0.82), against the printed -0.25 s in VIS and -0.35 s in SS and
+    MO. With the crossing of the baseline (O1 b) VIS is closest to onset (0.00, -0.05 and -0.15 s, VIS
+    against SS p = 0.00013, against MO 2.4e-08), the paper's direction, and the claim would be partially
+    reproduced. The five seeds of the matching by bins agree. Question for the paper's authors. How
+    was the time of rise computed for each event?
+  deviations:
+  - Assumption. The time of rise is the time of the minimum of the peri-event trace, reading (a) of
+    O1, which the claims file says the figures favor. The upward crossing of the baseline (b) and the
+    steepest rise (c) are shown.
+  - Assumption. The files give the pupil radius in pixels and no scale, so the stated 0.02 mm/s cannot
+    be applied as it is. The largest radius of each camera group is taken as 1.1 mm, a dilated mouse
+    pupil, and dilations are kept above 0.01 mm/s of radius, half the stated value. Of six settings
+    (two pupil filters, three speeds) this one gives the event counts nearest the paper's in all four
+    groups together (4654, 4294, 3173 and 1570 against 6254, 4335, 3069 and 1525). The choice was made
+    on the counts, after the results of every setting had been seen.
+  - Assumption. The pupil's 1 Hz lowpass is a Hamming window filter, which the laboratory's pipeline
+    and a later code release of the same first author use; the Methods do not name one. The Butterworth
+    filter of the paper's deconv.py is shown.
+- claim: fig3d-peak-by-area
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig3d-peak-by-area
+  measured:
+  - 2.24
+  - 2.51
+  - 3.79
+  assumed: true
+  notes: With dilations matched by size (3,069 per area) the medians are 2.24% in VIS, 2.51 in SS and
+    3.79 in MO, each within tolerance of the printed 2.16, 2.46 and 3.56%, and every pair differs (largest
+    p 5.9e-14). This is the order of Figure 3D and the opposite of the Discussion, which says the increases
+    were larger in VIS. Matching by bins gives 3.96% for MO where the limit is 3.92, so that reading,
+    under all five seeds, would be partial. So would the stated 0.02 mm/s with the assumed scale (2.95,
+    2.86 and 5.40%), where VIS and SS do not differ. Question for the paper's authors. What was the
+    scale of the pupil video, and is 0.02 mm/s a speed of the radius or of the diameter? How were dilations
+    matched across areas?
+  deviations:
+  - Assumption. The files give the pupil radius in pixels and no scale, so the stated 0.02 mm/s cannot
+    be applied as it is. The largest radius of each camera group is taken as 1.1 mm, a dilated mouse
+    pupil, and dilations are kept above 0.01 mm/s of radius, half the stated value. Of six settings
+    (two pupil filters, three speeds) this one gives the event counts nearest the paper's in all four
+    groups together (4654, 4294, 3173 and 1570 against 6254, 4335, 3069 and 1525). The choice was made
+    on the counts, after the results of every setting had been seen.
+  - Assumption. The pupil's 1 Hz lowpass is a Hamming window filter, which the laboratory's pipeline
+    and a later code release of the same first author use; the Methods do not name one. The Butterworth
+    filter of the paper's deconv.py is shown.
+  - Matching by nearest event (O4 a) and the peak from 0 to 2 s (O2 a) are adopted, the readings the
+    claims file lists first; six of the eight readings at the adopted setting agree.
+  - 46 VIS files from 14 mice are usable after the Methods' exclusions, where the paper has 53 ROIs
+    from 14 mice; the files give 579 VIS, 302 SS and 204 MO runs where the paper has 751, 289 and 206.
+- claim: fig4a-axons-precede-ach
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4a-axons-precede-ach
+  notes: The mean axon trace reaches half of its rise 0.80 s before run onset and the ACh trace 0.95
+    s after it. After offset the axon trace falls half way in 2.00 s and the ACh trace in 6.00 s (198
+    runs from 21 files). The order holds in each of the five mice, and in the variants shown.
+  deviations:
+  - 21 axon files remain after the Methods' exclusions (20 ROIs in Figure 4A), with 198 runs where the
+    paper has 194.
+  - The bounds and measures of the criterion that the paper does not give are the claims file's own.
+- claim: fig4b-axon-rises-earlier
+  outcome: not_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4b-axon-rises-earlier
+  measured:
+  - -0.4
+  - -3.45
+  - -3.05
+  assumed: true
+  notes: With the minimum of the trace the axons do not lead. The medians are -3.05 s for axons and
+    -3.45 s for ACh (153 runs, p = 0.039). With the crossing of the baseline axons lead by 0.15 s (-1.30
+    against -1.15 s, p = 0.053), and with the steepest rise by 3.10 s (p = 7.5e-22), which would be
+    partially reproduced. The printed values are -1.44 and -0.43 s. In the mean traces axons do rise
+    first (fig4a-axons-precede-ach), so the result depends on how the start of a rise is found in single
+    runs. One mouse, 27221, has a median lead of -2.38 s, and the others lie between 0 and 0.40 s. Question
+    for the paper's authors. How was the time of rise computed for each event? Which 78 runs were used?
+  deviations:
+  - Assumption. The time of rise is the time of the minimum of the peri-event trace, reading (a) of
+    O1, which the claims file says the figures favor. The upward crossing of the baseline (b) and the
+    steepest rise (c) are shown.
+  - Assumption. The three axon scans that the Methods discard for having no spikes during running are
+    not named. The three files with the lowest spike rates during running are taken (0.00, 0.04 and
+    0.13 per second, the next is 0.58). Results with them kept are shown.
+  - The lead is the difference of the medians, the criterion's first reading; the median and mean of
+    the differences per run are 0.00 and -0.94 s.
+  - 153 isolated runs from 21 files, where the paper has 78 from 19 ROIs.
+- claim: fig4b-axon-decays-faster
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4b-axon-decays-faster
+  measured:
+  - 2.78
+  - 6.98
+  - 2.51
+  notes: After isolated runs ACh decays more slowly than axon activity, 6.98 against 2.51 s (151 runs,
+    p = 4.3e-07). The ratio is 2.78 for the medians, 3.51 for the median per run and 3.25 for the means,
+    below the paper's 4.4, and neither median is within tolerance (printed 8.81 and 1.81 s). With a
+    decay to zero the median ratio per run is 4.17, within tolerance, and the ACh median, 9.64 s, is
+    within it too, but the axon median, 2.68 s, is not. 68 ACh and 16 axon fits were dropped. ACh decays
+    more slowly in each of the five mice. Question for the paper's authors. How was the decay fitted,
+    and which 38 runs were used?
+  deviations:
+  - 21 axon files remain after the Methods' exclusions (20 ROIs in Figure 4A), with 198 runs where the
+    paper has 194.
+  - The measured values are for the free offset (O3 a) and the ratio of the medians; every reading gives
+    the same outcome.
+  - 151 isolated runs, where the paper has 38.
+- claim: fig4c-peaks-by-run-speed
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4c-peaks-by-run-speed
+  measured:
+  - 29.04
+  - 88.28
+  - 4.47
+  - 20.51
+  assumed: true
+  notes: Both signals rise with run speed (axons p = 3.1e-06, ACh p = 1e-14). The outer medians are
+    29.04 and 88.28% for axons and 4.47 and 20.51% for ACh, all within tolerance (printed 26.45, 91.05,
+    4.47 and 20.58%), from 153 runs with edges of 1.12, 1.53 and 2.26 cm/s (1.15, 1.57 and 2.31). With
+    other selections of runs or the longer peak window the tests hold and a value fails. All 25 runs
+    of mouse 26536 are in the fastest quartile, so speed and mouse are partly confounded. Question for
+    the paper's authors. Which runs entered the quartiles of Figures 4C and 4D?
+  deviations:
+  - Assumption. The runs in the quartiles are those with 15 s without running before onset (O5 c), the
+    reading whose count is nearest the paper's. The other two are shown.
+  - Assumption. The peak is taken during the run (O2 a), as the legends say.
+  - Assumption. The three axon scans that the Methods discard for having no spikes during running are
+    not named. The three files with the lowest spike rates during running are taken (0.00, 0.04 and
+    0.13 per second, the next is 0.58). Results with them kept are shown.
+  - 21 axon files remain after the Methods' exclusions (20 ROIs in Figure 4A), with 198 runs where the
+    paper has 194.
+- claim: fig4d-peaks-by-run-duration
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4d-peaks-by-run-duration
+  measured:
+  - 20.29
+  - 82.43
+  - 3.24
+  - 10.81
+  notes: Both signals rise with run duration (axons p = 0.00026, ACh p = 6.6e-13). For the 153 runs
+    nearest the paper's count the outer medians are 20.29 and 82.43% for axons and 3.24 and 10.81% for
+    ACh; three are within tolerance and the first is not (printed 18.31 +/- 1.83%). All readings give
+    the same grade. By mouse the correlation with duration is clear for ACh (0.41 to 0.84) and weak
+    for axons (0.00 to 0.39).
+  deviations:
+  - The measured values are for O5 (c) and O2 (a), as in fig4c-peaks-by-run-speed; every reading gives
+    the same outcome.
+  - 21 axon files remain after the Methods' exclusions (20 ROIs in Figure 4A), with 198 runs where the
+    paper has 194.
+- claim: fig4e-ach-peak-lags-with-duration
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4e-ach-peak-lags-with-duration
+  measured:
+  - 3.88
+  - 6.0
+  - 6.85
+  - 11.95
+  notes: The lag of the ACh peak rises with run duration, 3.88, 6.00, 6.85 and 11.95 s (153 runs, p
+    = 5.9e-07), and only quartiles 2 and 3 do not differ (p = 0.63), as in the paper. The first three
+    medians are longer than the printed 1.09, 2.76 and 3.64 s, and the fourth (printed 10.39 s) is outside
+    its tolerance too. All readings give the same grade. The correlation is positive in each mouse (0.16
+    to 0.60). Question for the paper's authors. In which window were the peak times taken?
+  deviations:
+  - The measured values are for window (a), 5 s before to 20 s after onset, and O5 (c); every reading
+    gives the same outcome.
+  - 21 axon files remain after the Methods' exclusions (20 ROIs in Figure 4A), with 198 runs where the
+    paper has 194.
+- claim: fig4e-peak-location-in-run
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4e-peak-location-in-run
+  measured:
+  - 4.4
+  - 116.2
+  assumed: true
+  notes: Over 152 runs (O5 c), with peaks searched from 5 s before onset to 15 s after offset, axons
+    peak at 4.4% of the run and ACh at 116.2%, both within tolerance, which is what the criterion asks
+    of one reading. The match is narrow. It is the only one of 12 main readings with both values within
+    tolerance. Over runs the others give 4.2 to 6.1% and 110.4 to 112.3%, and medians per ROI give 2.5
+    to 3.8% and 124 to 133%. All 12 have the axon peak early and the ACh peak after the end of the run.
+    Single mice vary widely (axons -16 to 27%, ACh 105 to 150%). Question for the paper's authors. In
+    which window were the peak times taken, and was the median over runs or over ROIs?
+  deviations:
+  - Assumption. The runs in the quartiles are those with 15 s without running before onset (O5 c), the
+    reading whose count is nearest the paper's. The other two are shown.
+  - Assumption. The three axon scans that the Methods discard for having no spikes during running are
+    not named. The three files with the lowest spike rates during running are taken (0.00, 0.04 and
+    0.13 per second, the next is 0.58). Results with them kept are shown.
+  - The window (b, 5 s before onset to 15 s after offset) and the median over runs are the readings
+    under which both values match.
+  - 21 axon files remain after the Methods' exclusions (20 ROIs in Figure 4A), with 198 runs where the
+    paper has 194.
+- claim: fig4f-axon-rise-leads-at-dilation
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4f-axon-rise-leads-at-dilation
+  measured:
+  - 0.15
+  - -0.35
+  - -0.5
+  assumed: true
+  notes: Axons start to rise at -0.50 s and ACh at -0.35 s (medians, 1,570 dilations from 21 files,
+    p = 0.0019), a lead of 0.15 s, all within one sample of the paper's -0.45, -0.30 and 0.2 s. The
+    median and mean of the leads per dilation are smaller, 0.10 and 0.05 s. The stated 0.02 mm/s with
+    the assumed scale gives the same outcome from 235 dilations. With the Butterworth pupil filter the
+    minima do not differ (p 0.10 to 0.82), and with the other definitions of the rise time axons lead
+    and a value fails. By mouse the median lead is 0 to 0.15 s. Question for the paper's authors. How
+    was the time of rise computed for each event? What was the scale of the pupil video, and is 0.02
+    mm/s a speed of the radius or of the diameter?
+  deviations:
+  - Assumption. The time of rise is the time of the minimum of the peri-event trace, reading (a) of
+    O1, which the claims file says the figures favor. The upward crossing of the baseline (b) and the
+    steepest rise (c) are shown.
+  - Assumption. The files give the pupil radius in pixels and no scale, so the stated 0.02 mm/s cannot
+    be applied as it is. The largest radius of each camera group is taken as 1.1 mm, a dilated mouse
+    pupil, and dilations are kept above 0.01 mm/s of radius, half the stated value. Of six settings
+    (two pupil filters, three speeds) this one gives the event counts nearest the paper's in all four
+    groups together (4654, 4294, 3173 and 1570 against 6254, 4335, 3069 and 1525). The choice was made
+    on the counts, after the results of every setting had been seen.
+  - Assumption. The pupil's 1 Hz lowpass is a Hamming window filter, which the laboratory's pipeline
+    and a later code release of the same first author use; the Methods do not name one. The Butterworth
+    filter of the paper's deconv.py is shown.
+  - Assumption. The three axon scans that the Methods discard for having no spikes during running are
+    not named. The three files with the lowest spike rates during running are taken (0.00, 0.04 and
+    0.13 per second, the next is 0.58). Results with them kept are shown.
+- claim: fig4g-peaks-by-dilation-size
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig4g-peaks-by-dilation-size
+  measured:
+  - 32.61
+  - 42.97
+  - 0.7
+  - 1.72
+  assumed: true
+  notes: Both signals rise with dilation size (axons p = 2.9e-16, ACh p = 1.1e-34, 1,570 dilations).
+    The medians are 32.61, 35.68, 38.09 and 42.97% for axons and 0.70, 0.99, 1.30 and 1.72% for ACh,
+    and the outer ones are within tolerance (printed 32.43, 43.58, 0.70 and 1.57%). With magnitude as
+    the largest rise within 2 s the last ACh median is 1.78%, just outside. At the stated 0.02 mm/s
+    with the assumed scale only 235 dilations remain, the axon test does not reach significance (p =
+    0.053) and the claim would be partially reproduced. Question for the paper's authors. What was the
+    scale of the pupil video, and is 0.02 mm/s a speed of the radius or of the diameter? How was dilation
+    magnitude defined?
+  deviations:
+  - Assumption. The files give the pupil radius in pixels and no scale, so the stated 0.02 mm/s cannot
+    be applied as it is. The largest radius of each camera group is taken as 1.1 mm, a dilated mouse
+    pupil, and dilations are kept above 0.01 mm/s of radius, half the stated value. Of six settings
+    (two pupil filters, three speeds) this one gives the event counts nearest the paper's in all four
+    groups together (4654, 4294, 3173 and 1570 against 6254, 4335, 3069 and 1525). The choice was made
+    on the counts, after the results of every setting had been seen.
+  - Assumption. The pupil's 1 Hz lowpass is a Hamming window filter, which the laboratory's pipeline
+    and a later code release of the same first author use; the Methods do not name one. The Butterworth
+    filter of the paper's deconv.py is shown.
+  - Assumption. Magnitude is the change of radius from start to end of the dilation (O6 a), the claims
+    file's first reading; the largest rise within 2 s (O6 b) is shown.
+  - Assumption. The three axon scans that the Methods discard for having no spikes during running are
+    not named. The three files with the lowest spike rates during running are taken (0.00, 0.04 and
+    0.13 per second, the next is 0.58). Results with them kept are shown.
+- claim: figs3d-ach-pupil-crosscorrelation
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:figs3d-ach-pupil-crosscorrelation
+  measured:
+  - 0.193
+  - 0.09
+  notes: In quiescence ACh has the higher median peak correlation with pupil size, 0.193 against 0.090
+    (joined, 16 of 21 scans) or 0.215 against 0.133 (stretches, 15 of 21). Both are below the printed
+    0.379 and 0.145. Over full scans the values are 0.335 and 0.148 (printed 0.469 and 0.210). The median
+    lags are -0.30 s for ACh and -0.80 s for axons (printed -0.150 and -0.850 s).
+  deviations:
+  - Measured with quiescence joined end to end; the average over quiet stretches gives the same outcome.
+  - 21 axon files remain after the Methods' exclusions (20 ROIs in Figure 4A), with 198 runs where the
+    paper has 194.
+- claim: figs3bc-coherence-axons-and-ach
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:figs3bc-coherence-axons-and-ach
+  notes: The mean coherence with the pupil peaks below 0.1 Hz for rACh (0.017 Hz over full scans, 0.050
+    or 0.067 Hz in quiescence) and between 0.1 and 1 Hz for axons (0.367 Hz over full scans, 0.417 Hz
+    in quiescence). All four peaks hold under both readings of quiescence and with the three discarded
+    scans kept.
+  deviations:
+  - 21 axon files remain after the Methods' exclusions (20 ROIs in Figure 4A), with 198 runs where the
+    paper has 194.
+- claim: figs4-coherence-around-running
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:figs4-coherence-around-running
+  assumed: true
+  notes: Between 0.3 and 0.6 Hz axons and pupil are more coherent 30 to 15 s before run onset than 0
+    to 15 s after it (0.313 against 0.256 with 1 min windows, 19 of 21 scans, and 0.345 against 0.322
+    with 10 s windows, 15 of 21). The second part is not settled. For axons with windows wholly inside
+    quiescence the coherence below 0.1 Hz is not larger in full scans (0.295 against 0.319), while joined
+    quiescence gives 0.248. For ACh it is the other way round (0.304 in full scans, 0.291 inside, 0.315
+    joined). The differences are small and four of the eight readings hold in full. Question for the
+    paper's authors. Whose coherence do the lower frequencies refer to, and how were quiescent stretches
+    windowed?
+  deviations:
+  - Assumption. The lower frequencies are read as those of axons and pupil, the subject of the sentence,
+    with windows wholly inside quiescence, the first reading of the claims file in both cases. Two of
+    the four combinations would make the claim reproduced.
+- claim: fig5b-ach-falls-with-distance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The movies and the traces per distance bin are not in the dataset. The dataset holds only awake
+    recordings with one trace per channel and field of view, and no other dandiset of this paper was
+    found on DANDI.
+- claim: fig5b-rise-time-same-across-distance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on fig5b-ach-falls-with-distance, which is blocked. The traces per distance bin are not
+    in the dataset.
+- claim: fig5d-example-prediction
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig5d-example-prediction
+  measured: 0.934
+  notes: The best recording, 26536_1_2, has r = 0.934, within tolerance of 0.97. Three of 21 recordings
+    are within it. Taking the best recording favors a match.
+  deviations:
+  - The example recording is not identified, so the best one is taken, as the criterion says.
+- claim: fig5g-axon-model-accuracy
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig5g-axon-model-accuracy
+  measured:
+  - 0.676
+  - 0.484
+  notes: The mean correlation of modeled and recorded rACh is 0.68 (SD 0.17) and its mean square 0.48,
+    over 21 recordings, both within the paper's spread (0.8 +/- 0.2 and 0.6 +/- 0.2) and below its means.
+    Both scalings give the same, and with the three discarded scans kept the values are 0.62 and 0.44.
+    Without the model the mean correlation of the two signals is 0.35. In 7 of 21 fits a parameter is
+    at a bound.
+  deviations:
+  - Fitted by a bounded quasi-Newton search from 12 fixed starts with up to 150 iterations at 10 Hz,
+    in place of MATLAB's interior-point search; the paper does not give its starting values or bounds.
+  - 21 recordings, where the paper has 25.
+- claim: fig5ef-axon-model-parameters
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig5ef-axon-model-parameters
+  measured:
+  - 7.45
+  - 0.594
+  - 0.076
+  assumed: true
+  notes: The mean parameters are a decay of 7.45 s, a shift of 0.594, a slope of 0.076 and a rise of
+    0.007 s (printed 12 +/- 5, 0.6 +/- 0.1, 0.13 +/- 0.09 and 0.002), all within the paper's spread,
+    the decay near its lower limit of 7. The other scaling agrees (7.46 s, 0.507 and 0.094). With the
+    three discarded scans kept the claim would not be reproduced (6.81 s). In 7 of 21 fits a parameter
+    is at a bound. Question for the paper's authors. Which three axon scans were discarded, and what
+    were the starting values and bounds of the fit?
+  deviations:
+  - Assumption. The three axon scans that the Methods discard for having no spikes during running are
+    not named. The three files with the lowest spike rates during running are taken (0.00, 0.04 and
+    0.13 per second, the next is 0.58). Results with them kept are shown.
+  - The fits are those of fig5g-axon-model-accuracy, with bounds set here.
+- claim: fig6b-puff-deconvolved
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The puff recordings under anesthesia are not in the dataset. The dataset holds only awake recordings
+    with one trace per channel and field of view, and no other dandiset of this paper was found on DANDI.
+- claim: fig6d-running-little-changed
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig6d-running-little-changed
+  assumed: true
+  notes: The time of rise does not differ after deconvolution (-2.50 against -2.75 s, p = 0.49, 578
+    VIS runs). The decay does, from 4.55 to 3.89 s (p = 0.016), a change of 0.66 s, about the sensor's
+    off time of 0.58 s. With a decay to zero it goes from 5.41 to 4.86 s (p = 0.15) and the claim would
+    be reproduced. With the other definitions of the rise time the rise differs too (p = 2.1e-05 and
+    0.002), by 0.15 to 0.20 s. The code's form of the filter gives the same grades. Question for the
+    paper's authors. How was the time of rise computed for each event?
+  deviations:
+  - Assumption. The time of rise is the time of the minimum of the peri-event trace, reading (a) of
+    O1, which the claims file says the figures favor. The upward crossing of the baseline (b) and the
+    steepest rise (c) are shown.
+  - Assumption. Tau is fitted with a free offset (O3 a), as the traces fall below zero.
+  - The paper reports no test here; the test is the criterion's.
+- claim: fig6f-dilation-sooner
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig6f-dilation-sooner
+  notes: Around VIS dilations the mean deconvolved trace has its minimum at -0.65 s and its maximum
+    at 0.40 s, against -0.40 and 1.10 s for the sensor. Both are earlier under all six dilation settings
+    and both forms of the filter, and in all ten mice shown.
+  deviations:
+  - Dilations are shown for two pupil filters and three minimum speeds; the outcome is the same under
+    all.
+- claim: fig6g-order-preserved
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig6g-order-preserved
+  notes: After deconvolution the mean axon trace has its minimum at -0.85 s and its maximum at 0.15
+    s, and ACh at -0.65 and 0.45 s, so axons come first by both measures. The lag of the minima is 0.20
+    s before and after deconvolution, and that of the maxima goes from 0.80 to 0.30 s. All six dilation
+    settings, and the code's 0.245 s kernel, agree.
+  deviations:
+  - The axon trace is deconvolved with the non-negative method of the spike analysis (reading a). The
+    Wiener method with a GCaMP8s decay (reading b) is not run, as neither the paper nor its code gives
+    a decay time.
+- claim: fig6h-spike-sooner
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig6h-spike-sooner
+  notes: In the paper's window of 0.5 s each side of 33,676 spikes, the mean deconvolved trace peaks
+    at 0.15 s and the sensor trace not before the end of the window (0.5 s), so the peak is sooner.
+    The minimum of both is at the start of the window (-0.5 s), so an earlier rise cannot be shown there.
+    In a window of 1 s each side the deconvolved minimum (-0.80 against -0.65 s) and maximum (0.15 against
+    0.65 s) are both earlier, as the claim states. The kernel of 0.245 s agrees. Question for the paper's
+    authors. Which implementation and parameters were used to find the spikes?
+  deviations:
+  - Spikes come from OASIS with an AR(1) decay, noise and baseline estimated from the trace and an L1
+    penalty, a common implementation of non-negative deconvolution; the paper gives no parameters.
+  - 33,676 spikes from 21 files, where the paper has 45,669.
+- claim: methods-lambda-by-state
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:methods-lambda-by-state
+  measured: 11.7
+  notes: Lambda is larger over entire scans than in quiescence by 11.7% on average (0.184 against 0.166,
+    larger in 111 of 113 scans, Wilcoxon p = 5.1e-19), within tolerance of 11.3%. For lambda squared
+    the difference is 25.7%. In the code's form, whose grid has steps of 0.1, W is larger in 11 scans
+    only, and the mean difference is 8.3% (p = 0.0022).
+  deviations:
+  - The difference is read for lambda in the form the Methods print (reading a); reading (b) and the
+    code's form are shown.
+- claim: fig7b-lstm-training-accuracy
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig7b-lstm-training-accuracy
+  measured:
+  - 0.716
+  - 0.559
+  assumed: true
+  notes: On the training epochs the mean correlation is 0.716 and its mean square 0.559 (split by recording,
+    scaled to the maximum), within tolerance of 0.73 and 0.57. All eight readings of split, scaling
+    and iteration agree under the claim's seed. Over five seeds the adopted reading gives 0.698 to 0.716
+    and 0.534 to 0.559, all within tolerance. With one gradient step per iteration three of five seeds
+    have a mean square of 0.495 to 0.504, just below the limit of 0.513, and a second LSTM of 256 units
+    in place of the dense layer gives 0.669 and 0.503, outside. Question for the paper's authors. What
+    were the LSTM's number of units, learning rate, batch size and sampling rate, and what was an iteration?
+  deviations:
+  - Assumption. The paper does not give the LSTM's units, learning rate, batch size or sampling rate.
+    The rate of 0.001 and batches of 32 follow a later model by the same authors, and 64 units and 2
+    Hz sampling are set here. An iteration is read as one pass through the training epochs, since the
+    paper uses "epoch" for its 2 min segments; one gradient step per iteration is shown.
+  - 86 of 104 GRAB-ACh files are used, those that pass the Methods' exclusions and have a pupil trace;
+    they give 927 epochs, the paper's 834 + 93.
+  - A state memory of about 8.5 s is made by starting the network's state 8.5 to 17 s before each output.
+- claim: fig7c-model-beats-behavior
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig7c-model-beats-behavior
+  measured:
+  - 74.0
+  - 96.8
+  assumed: true
+  notes: The model correlates with GRAB-ACh better than pupil size alone in 74.0% of training epochs
+    and better than speed alone in 96.8%, within tolerance of 81.4 and 97.8%. Over five seeds the adopted
+    reading gives 74.0 to 76.7% and 95.1 to 97.0%, all within tolerance. With one gradient step per
+    iteration and signals scaled to the maximum the first share is 66 to 71%, below the limit of 73.3%,
+    and the claim would be partially reproduced. Question for the paper's authors. What were the LSTM's
+    number of units, learning rate, batch size and sampling rate, and what was an iteration?
+  deviations:
+  - Assumption. The paper does not give the LSTM's units, learning rate, batch size or sampling rate.
+    The rate of 0.001 and batches of 32 follow a later model by the same authors, and 64 units and 2
+    Hz sampling are set here. An iteration is read as one pass through the training epochs, since the
+    paper uses "epoch" for its 2 min segments; one gradient step per iteration is shown.
+  - All Figure 7 claims use the models and splits seeded by fig7b-lstm-training-accuracy, since they
+    share the fitted models.
+- claim: fig7d-held-out-accuracy
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig7d-held-out-accuracy
+  measured: 0.457
+  assumed: true
+  notes: On 116 held-out epochs the mean squared correlation is 0.457 (SD 0.24), within the paper's
+    0.57 +/- 0.23, and 0.10 below the training value of 0.559, less than the paper's spread. Every reading
+    and seed gives the same outcome; the adopted reading gives 0.457 to 0.628 over five seeds.
+  deviations:
+  - Assumption. The paper does not give the LSTM's units, learning rate, batch size or sampling rate.
+    The rate of 0.001 and batches of 32 follow a later model by the same authors, and 64 units and 2
+    Hz sampling are set here. An iteration is read as one pass through the training epochs, since the
+    paper uses "epoch" for its 2 min segments; one gradient step per iteration is shown.
+  - All Figure 7 claims use the models and splits seeded by fig7b-lstm-training-accuracy, since they
+    share the fitted models.
+  - The two files of a two-area scan share their behavior and are kept on the same side of the split.
+- claim: fig7d-both-variables-best
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig7d-both-variables-best
+  assumed: true
+  notes: On 116 held-out epochs the full model has a mean correlation of 0.645, against 0.59 with pupil
+    alone (paired t test, p = 5e-11), 0.56 with speed alone (2e-11), -0.08 with shifted behavior (5e-47)
+    and 0.56 outside running (5e-11). Both readings of the null and of the still case, and the five
+    seeds (the four further ones with one gradient step per iteration), give the same outcome.
+  deviations:
+  - Assumption. The paper does not give the LSTM's units, learning rate, batch size or sampling rate.
+    The rate of 0.001 and batches of 32 follow a later model by the same authors, and 64 units and 2
+    Hz sampling are set here. An iteration is read as one pass through the training epochs, since the
+    paper uses "epoch" for its 2 min segments; one gradient step per iteration is shown.
+  - All Figure 7 claims use the models and splits seeded by fig7b-lstm-training-accuracy, since they
+    share the fitted models.
+  - The four further seeds were run with one gradient step per iteration, to keep the notebook under
+    its time limit.
+- claim: fig7e-generalizes-across-areas
+  outcome: reproduced
+  notebook: reproduce_neyhart_2024.ipynb
+  output: claim:fig7e-generalizes-across-areas
+  assumed: true
+  seed_sensitive: true
+  notes: For models trained on each area, the mean explained variance ranges over 0.08 (VIS), 0.04 (SS)
+    and 0.20 (MO) between test areas, less than the smallest SD over epochs within an area (0.26, 0.21
+    and 0.23). Reading the panels the other way gives the same. This depends on the split. Of the five
+    seeds, two (0 and 2000) give this outcome and three would be partially reproduced, since only 13
+    epochs or none of MO are held out and score 0.75 to 0.77, or have no value. Question for the paper's
+    authors. How were recordings held out for the models of single areas?
+  deviations:
+  - Assumption. The paper does not give the LSTM's units, learning rate, batch size or sampling rate.
+    The rate of 0.001 and batches of 32 follow a later model by the same authors, and 64 units and 2
+    Hz sampling are set here. An iteration is read as one pass through the training epochs, since the
+    paper uses "epoch" for its 2 min segments; one gradient step per iteration is shown.
+  - All Figure 7 claims use the models and splits seeded by fig7b-lstm-training-accuracy, since they
+    share the fitted models.
+  - One split of all recordings is used for the three areas, so the number of held-out epochs differs
+    between them (28, 46 and 42 under the claim's seed).
+- claim: figs6-axon-segments-homogeneous
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The axon movies and the traces per segment are not in the dataset. The dataset holds only awake
+    recordings with one trace per channel and field of view, and no other dandiset of this paper was
+    found on DANDI.
+- claim: figs7b-artifact-with-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The scans with five simultaneous planes are not in the dataset; every file has a single plane
+    per channel. The dataset holds only awake recordings with one trace per channel and field of view,
+    and no other dandiset of this paper was found on DANDI.
+- claim: figs7df-correction-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The recordings with the mutant sensor are not in the dataset. The dataset holds only awake
+    recordings with one trace per channel and field of view, and no other dandiset of this paper was
+    found on DANDI.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The dataset holds 104 GRAB-ACh files (VIS 59, SS 26, MO 19) and 28 files of axons with
+    rACh, each with one trace per channel for the whole field of view. It does not hold the ACh puffs
+    under anesthesia (Figures 1C and 6B), the recordings with the mutant sensor and with five planes
+    (Figure S7), or the movies or traces per distance bin and per axon segment (Figures 5B and S6).
+    Seven of the paper's 51 claims cannot be tested, and 29 of the paper's 34 mice are present.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-missing-experiments
+- kind: metadata_insufficient
+  severity: major
+  statement: The pupil radius is in pixels, and no file gives the eyelid distance or another scale with
+    which the paper turns it into mm. The largest radius per recording goes from 19 to 80 px between
+    groups of recordings, and one mouse (24741) has 30 to 40 px in one set and 53 to 58 in another,
+    so one scale does not fit all files. The paper's rule for a dilation (0.02 mm/s) cannot be applied
+    without an assumption.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-pupil-scale
+- kind: metadata_error
+  severity: major
+  statement: session_start_time does not hold the time of recording. 17 scans start before the mouse's
+    previous scan could have ended, some seconds apart for scans of half an hour, and 39 scans of 8
+    mice start on 2022-05-17 between 00:01 and 16:57. The ages in the files reach 1,085 days and exceed
+    365 days in 19 mice, where the paper has mice of 1.5 to 12 months, so ages taken from these dates
+    are wrong too.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-start-times
+- kind: metadata_error
+  severity: major
+  statement: The z value of origin_coords, stated in meters, is the only record of imaging depth. It
+    is zero, negative or more than 1 mm in 30 of 132 files, among them values near -0.118 (118 mm) in
+    files of 2024, so the depth of these files cannot be read, and the paper excludes VIS scans at 100
+    um or deeper by depth.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-depth
+- kind: metadata_insufficient
+  severity: major
+  statement: The sign of treadmill_velocity has no stated meaning and differs between files. More than
+    half of the movement above 1 cm/s is negative in 26 of 132 files, and more than 10% in 91. A threshold
+    on the velocity as stored misses these runs; the absolute value is needed.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-velocity-sign
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: Files that the paper's own rules exclude are deposited with nothing that marks them. Ten
+    have a negative dF/F baseline or a range over five times the 5th percentile, seven VIS files are
+    at 100 um or deeper, and the three axon scans discarded for having no spikes during running are
+    not named. In 27222_1_2 axon and ACh activity are correlated at -0.86.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-excluded-files
+- kind: data_missing
+  severity: minor
+  statement: Three files have no pupil series (24_3_1, 24741_16_1 and 24786_7_1), and in two more the
+    radius is missing for 80 and 97% of the recording (16_1_2 and 16_3_1).
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-pupil-missing
+- kind: other
+  about: data
+  severity: minor
+  statement: Ten scans of two areas are deposited as two files each, one per area, with the same treadmill
+    trace, and no field links the two. Pooled over files, their behavior counts twice.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-shared-behavior
+- kind: metadata_error
+  severity: minor
+  statement: The excitation wavelength is 1000 nm in all 132 files. The Methods give 920 nm for the
+    GRAB-ACh scans, which are 104 of them.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-depth
+- kind: metadata_insufficient
+  severity: minor
+  statement: imaging_rate is NaN in every imaging plane (the timestamps give the rate), strain and genotype
+    are missing in 25 files, and the red sensor is named rACh1.4 in the files and rACh1.0 in the paper.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: finding-metadata-gaps
+- kind: other
+  about: data
+  severity: minor
+  statement: After the paper's exclusions 46 VIS recordings from 14 mice are usable, where the paper
+    has 53 ROIs from 14 mice. The SS (26 from 6 mice) and MO (19 from 5) counts match. By the paper's
+    rules the VIS files give 579 runs where the paper has 751.
+  notebook: reproduce_neyhart_2024.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: How the time of rise was computed is not said in the text, legends, supplement or code.
+    For the authors. Was it the minimum of each peri-event trace, a threshold crossing, or something
+    else? Three definitions were run. fig3c-lag-by-dilation-size, fig3d-lag-by-area and fig4b-axon-rises-earlier
+    are not reproduced with the minimum and partially reproduced with another definition, and fig2c-rise-time-not-speed-dependent
+    holds only with the minimum.
+- kind: methods_unavailable
+  statement: The size and speed of dilations rest on a conversion of pixels to mm that is not deposited,
+    and the definition of magnitude and the pupil's lowpass filter are not given. For the authors. What
+    were the scale factors, is 0.02 mm/s a speed of the radius or of the diameter, which filter was
+    used, and is magnitude the change from start to end of a dilation? An effective 0.01 mm/s of radius
+    with an assumed scale gives event counts near the paper's (fig3c, fig3d, fig4f and fig4g claims,
+    figs2b-dilation-durations).
+- kind: methods_unavailable
+  statement: The rules that select runs are incomplete. For the authors. Were periods less than 3 s
+    apart joined before or after the 1 s rule, and which runs entered the quartiles of Figures 2C, 2D,
+    2E, 4C and 4D, which hold fewer runs than Figures 2A and 4A? The run order changes fig2a-run-onset-offset
+    and fig2c-rise-time-not-speed-dependent, and the selection changes fig4c-peaks-by-run-speed.
+- kind: methods_unavailable
+  statement: The window for the peak dF/F and for peak times is not given. For the authors. Was the
+    peak taken within the run or in the 20 s after its onset, and in which window were the peak times
+    of Figure 4E searched? The first changes fig2f-area-peak-matched-speed, the second fig4e-peak-location-in-run.
+- kind: methods_unavailable
+  statement: How events were matched across areas by speed, duration or dilation size is not described.
+    For the authors. Were events paired with their nearest neighbour or drawn per bin, and from isolated
+    runs only? fig2b-offset-decay-by-area and the fig2f and fig3d claims rest on it.
+- kind: methods_unavailable
+  statement: The fit of the decay tau is not specified. For the authors. Did the exponential have a
+    free offset, and how were failed fits treated? The choice changes fig6d-running-little-changed and
+    fig2e-decay-not-modulated.
+- kind: methods_unavailable
+  statement: The models of Figures 5 and 7 are not reported in full and their code is not public. For
+    the authors. What were the scaling, starting values and bounds of the axon model, which three axon
+    scans were discarded for having no spikes during running, which implementation found the spikes,
+    and what were the LSTM's units, learning rate, batch size, sampling rate and meaning of an iteration?
+- kind: methods_unavailable
+  statement: Figure S4 is described with a sentence that does not say whose coherence rises at lower
+    frequencies when running is included, axons or ACh, nor how quiescent stretches were windowed. For
+    the authors. Which was meant? The combinations give different outcomes for figs4-coherence-around-running.
+- kind: paper_inconsistency
+  statement: The Methods define a dilation as more than 1 s long with a mean speed above 0.02 mm/s,
+    so its radius rises by more than 20 um. The smallest quartile in Figure 3C rises by about 15 um
+    on average (read by eye), so the threshold applied was lower than the one stated, or was in another
+    unit.
+- kind: paper_inconsistency
+  statement: The Discussion says that dilation-linked ACh increases were larger in VIS than in anterior
+    areas, and Figure 3D prints the smallest median in VIS. The data agree with the figure. The text
+    also gives leads of 1.03 s and 200 ms and a decay ratio of 4.4 where the medians printed in Figure
+    4 give 1.01 s, 150 ms and 4.9.
+- kind: code_mismatch
+  statement: The Methods print the deconvolution filter as F(F)/(F(k) + lambda^2), and the paper's deconv.py
+    computes conj(K)/(K conj(K) + W), with W on a grid of 0 to 20 in 200 steps. The code also has a
+    decay of 245 ms for rACh where the Methods use 580 ms. The timing claims come out the same with
+    both, and the 11.3% difference in lambda is found with the printed form only.
