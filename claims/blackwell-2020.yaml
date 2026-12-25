@@ -47,7 +47,9 @@
 #   awake and anesthetized recordings are pooled. (Unit selection; Electrophysiological recordings)
 #   Open: what the standard deviation is over. Readings (a) the spontaneous rate over those trials;
 #   (b) the spontaneous rate over time bins of the trial-averaged response. The counts of Table 1
-#   show which one the authors used.
+#   show which one the authors used. The selection applies to every claim on the tone recordings,
+#   whether or not its criterion names UNITS, since the Methods exclude the other units "from the
+#   analysis".
 # TOP7. Open: which trials rank the frequencies. Readings (a) laser OFF trials, the same 7 then used
 #   for ON and OFF; (b) all trials, the same 7 used for both; (c) each condition's own 7.
 #   "3 highest amplitudes" is read as the three loudest (50, 60, 70 dB SPL).
@@ -75,7 +77,8 @@
 #   p < 0.05 in the stated direction and every expected value is within tolerance. Partially
 #   reproduced when the tests and directions hold but a value is out of tolerance, or when they hold
 #   for some of the comparisons only. Not reproduced otherwise.
-# ABSENCE. Judged on the paper's TEST alone, with reading (a), and (i), of every shared method:
+# ABSENCE. Judged on the paper's TEST alone, with reading (a), and (i), of every shared method,
+#   except UNITS, where the reading that comes closer to the counts of Table 1 is used:
 #   reproduced when no listed comparison has p < 0.05, not reproduced when any has. Mean changes are
 #   given either way, and the other readings are shown as variants.
 # Tolerances are the paper's standard errors where it prints them, otherwise 10% of the value.
@@ -417,9 +420,10 @@ claims:
     colliculus, paragraph 7; Figure 3B
   quote: suppressing the feedback using ArchT had no effect on either spontaneous activity or tone-evoked
     response magnitude
-  criterion: UNITS, TOP7, OFF and TEST as in the opening comment. SPONT (20 ms window) and MAGNITUDE
-    in the Cdh23-ArchT cohort (205 units, Table 1) at the three laser onsets, judged as ABSENCE. The
-    Figure 3B legend says ChR2; the Results say ArchT, which is followed. The paper prints no p-values.
+  criterion: UNITS, TOP7, OFF and TEST as in the opening comment. SPONT (20 ms window) at
+    -100 and -20 ms and MAGNITUDE at the three laser onsets, in the Cdh23-ArchT cohort (205 units,
+    Table 1), judged as ABSENCE. At +8 ms the laser starts after the SPONT window, so SPONT there is
+    shown only, as in fig3a-chr2-spontaneous-increase. The Figure 3B legend says ChR2; the Results say ArchT, which is followed. The paper prints no p-values.
 - id: fig3s1-chr2-noise-correlations
   statement: Activating feedback with ChR2 has no effect on noise correlations between simultaneously
     recorded IC units, during tone responses or spontaneous activity.
@@ -468,8 +472,9 @@ claims:
     with decreased spontaneous and tone-evoked activity in AC with suppression of cortico-collicular
     feedback using ArchT in AC averaged across all frequencies.
   criterion: Two example units, with no number or test. For the AC units of the Cdh23-ChR2 and Cdh23-ArchT
-    mice, rates averaged over all frequencies, before the tone and in the 75 ms after it, laser ON
-    against OFF. Reproduced when the two example units can be identified and change in the stated
+    mice, rates averaged over all frequencies, in the 20 ms before the tone and the 75 ms after it,
+    laser ON against OFF. The legend names no windows; these are the Methods' windows for the feedback
+    cohorts. Reproduced when the two example units can be identified and change in the stated
     directions. If they cannot be identified, the finding is not testable as printed, and the number
     of AC units of each cohort changing in each direction is reported. The paper does not name the
     units or give their laser onset.
@@ -948,7 +953,8 @@ claims:
     (a), as its magnitude plus spontaneous rate at -100 ms gives 18.5 Hz ON and 19.1 Hz OFF. The units
     are also open. Readings (i) all units, which those sums fit; (ii) the magnitude decrease and spontaneous
     increase subsets of panel B. Judged as EFFECT at both onsets, in one direction, with the means
-    compared as that reading assigns them. The outcome says which direction was found; a result under
+    compared as that reading assigns them. The paper prints nothing for -20 ms; it is shown only.
+    The outcome says which direction was found; a result under
     (b) contradicts the paper's stated conclusion and the notes must say so.
 - id: fig6d-best-frequency-little-effect
   statement: Activating feedback with ChR2 has little effect on the best frequency of IC units. The
@@ -1537,3 +1543,18 @@ claims:
   quote: Suppressing SSTs had no effect on frequency selectivity in AC.
   criterion: SST-ArchT, AC, all tone-responsive units, as in fig8j-pv-suppression-ac-sparseness. SPARSENESS
     and TEST as in the opening comment, laser at -100 ms. Judged as ABSENCE. No p-value is printed.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, UNITS. Now says the selection applies to every claim on the tone recordings. The sparseness, linear fit and best frequency criteria did not name it, while Methods, Unit selection, exclude the other units from the analysis.
+  - Header, ABSENCE. It fixed reading (a) of every shared method, while UNITS says the counts of Table 1 decide between its readings. UNITS is now excepted and follows Table 1.
+  - fig3b-archt-tones-no-effect. SPONT was to be tested at all three onsets. At +8 ms the laser starts after the 20 ms window before the tone, so a test there cannot bear on the claim. It is now judged at -100 and -20 ms, the onsets the Methods name for that window, and +8 ms is shown only.
+  - fig3s2-ac-example-units. The window before the tone was not given. It is now the Methods' 20 ms for the feedback cohorts, and the criterion says the legend names no windows.
+  - fig6c-top7-tone-evoked-response. Now says that the paper prints nothing for -20 ms, which is shown only.
+  - Open. The deposited code was not read, as readers may not open the dataset. It may settle the readings left open (the standard deviation in UNITS and SUBSETS, the ranking of TOP7, the rate and amplitudes in SPARSENESS, the laser-alone and click windows, the STRF settings).
+  - Open. No PDF was available, so values drawn only in figures (group sizes, p-values that are not significant) could not be checked.
+  - Open. The paper contradicts itself on the direction in Figure 6C, on the means of the matched-rate analysis (Results, paragraph 9, against Figure 5A), on the mean change in noise correlation for tones, and on the number of awake PV-ChR2 units in IC (57 or 85). The criteria name each and the text does not settle them.
+  - Open. The bounds for "little" in fig2d-archt-laser-alone-little-change (0.7 Hz) and fig4b-archt-sparseness-little-effect (0.04 of the OFF value) are readings of the paper's own numbers, not criteria the paper states.
