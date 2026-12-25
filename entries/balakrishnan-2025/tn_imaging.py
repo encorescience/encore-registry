@@ -67,6 +67,7 @@ def load_plane(args):
         s = series[list(series)[0]]
         temp, stim_rate = s["data"][()].astype(float), float(s["starting_time"].attrs["rate"])
         rate = float(o["Fluorescence/plane0/starting_time"].attrs["rate"])
+        starts = [float(x["starting_time"][()]) for x in (s, o["Fluorescence/plane0"], o["Deconvolved/plane0"])]
         med = None
         if centers:
             pm, end = seg["pixel_mask"][()], seg["pixel_mask_index"][()].astype(np.int64)
@@ -74,6 +75,7 @@ def load_plane(args):
             med = np.array([[np.median(pm["y"][beg[c]:end[c]]), np.median(pm["x"][beg[c]:end[c]])] for c in cols])
         F = _columns(f, url, "processing/ophys/Fluorescence/plane0/data", cols)
         S = _columns(f, url, "processing/ophys/Deconvolved/plane0/data", cols)
+    n_frames = F.shape[1]
     subject = asset["path"].split("/")[-1].split("_ses-")[0]
     m = re.match(r"sub-(\d+)-Fish(\d+)", subject)
     t = np.arange(F.shape[1]) / rate
@@ -81,6 +83,7 @@ def load_plane(args):
     smooth = gaussian_filter1d(temp, 2)
     return {"file": asset["path"].split("/")[-1], "fish": f"{m[1]}_Fish{m[2]}",
             "z": int(re.search(r"-Z-(\d+)", subject)[1]), "ids": cols, "n_roi": len(prob), "rate": rate,
+            "prob": prob[cols, 1], "stim_rate": stim_rate, "starts": starts, "n_frames": n_frames,
             "flag": int(prob[:, 0].sum()), "above_half": int((prob[:, 1] > 0.5).sum()), "med": med, "temp_raw": temp,
             "stim": np.interp(ti, np.arange(temp.size) / stim_rate, smooth), "m": smooth.mean(), "s": smooth.std(),
             "F": resample(F, t, ti), "S": resample(S, t, ti)}
@@ -187,12 +190,11 @@ def _greedy(G, stop):
         best[a], arg[a] = scan(a)
         for j in nb.prange(n):
             if alive[j] and j != a:
-                if arg[j] == a or arg[j] == b:
+                c = G[j, a] * norm[a] * norm[j]
+                if c >= best[j]:
+                    best[j], arg[j] = c, a
+                elif arg[j] == a or arg[j] == b:         # its best partner changed for the worse
                     best[j], arg[j] = scan(j)
-                else:
-                    c = G[j, a] * norm[a] * norm[j]
-                    if c > best[j]:
-                        best[j], arg[j] = c, a
     return label
 
 
@@ -209,6 +211,24 @@ def cluster(Z, stop, size=25, planes=None, min_planes=0):
             out[m] = k
             k += 1
     return out
+
+
+def ganglion_fits(planes, seed, least=0.35):
+    """MINE with 150 epochs on the units of the ganglion planes whose screening score is above `least`; the others
+    get a test correlation of zero (a unit scored that low does not reach the cutoffs of 0.5 and 0.6; the choice
+    saves half of the time). Returns standardised traces, plane number, fish, iscell probability, test correlation
+    and the mean stimulus at 5 Hz."""
+    from tn_mine import fit_many
+    n = min(p["F"].shape[1] for p in planes) - 1
+    plane = np.repeat(np.arange(len(planes)), [len(p["ids"]) for p in planes])
+    z = zscore(np.concatenate([p["F"][:, :n] for p in planes]))
+    stim = np.stack([(p["stim"][:n] - p["m"]) / p["s"] for p in planes]).astype(np.float32)
+    score = np.concatenate([screen(stim[k], z[plane == k]) for k in range(len(planes)) if np.any(plane == k)])
+    go, r = np.where(score > least)[0], np.zeros(len(z))
+    seeds = np.random.default_rng(seed).integers(1, 2 ** 31, len(z))
+    r[go] = fit_many(stim, plane[go], z[go], epochs=150, seed=seeds[go])[3]
+    return {"z": z, "plane": plane, "fish": np.array([p["fish"] for p in planes])[plane], "fitted": len(go), "r": r,
+            "prob": np.concatenate([p["prob"] for p in planes]), "T": mean_stimulus(planes)[1][:n]}
 
 
 # ----------------------------------------------------------------------------------- types of response

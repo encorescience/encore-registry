@@ -32,46 +32,52 @@ def _offsets(sz):
     return w, b, p
 
 
-@nb.njit(cache=False, fastmath=True)
-def _swish(z, out, der):
-    """out = z sigmoid(z) and its derivative, with a rational approximation of tanh (float32 accuracy)."""
-    zf, of, df = z.ravel(), out.ravel(), der.ravel()
+@nb.njit(cache=False, fastmath=True, error_model="numpy")
+def _swish_flat(zf, of, df):
+    f = np.float32
     for i in range(zf.size):
         x = zf[i]
-        t = min(max(x * np.float32(0.5), np.float32(-7.9)), np.float32(7.9))
+        t = x * f(0.5)
+        t = f(7.9) if t > f(7.9) else t
+        t = f(-7.9) if t < f(-7.9) else t
         u = t * t
-        p = t * (np.float32(4.89352455891786e-03) + u * (np.float32(6.37261928875436e-04) + u * (
-            np.float32(1.48572235717979e-05) + u * (np.float32(5.12229709037114e-08) + u * (
-                np.float32(-8.60467152213735e-11) + u * (np.float32(2.00018790482477e-13)
-                                                         + u * np.float32(-2.76076847742355e-16)))))))
-        q = np.float32(4.89352518554385e-03) + u * (np.float32(2.26843463243900e-03) + u * (
-            np.float32(1.18534705686654e-04) + u * np.float32(1.19825839466702e-06)))
-        s = np.float32(0.5) + np.float32(0.5) * p / q
+        p = t * (f(4.89352455891786e-03) + u * (f(6.37261928875436e-04) + u * (
+            f(1.48572235717979e-05) + u * (f(5.12229709037114e-08) + u * (
+                f(-8.60467152213735e-11) + u * (f(2.00018790482477e-13) + u * f(-2.76076847742355e-16)))))))
+        q = f(4.89352518554385e-03) + u * (f(2.26843463243900e-03) + u * (
+            f(1.18534705686654e-04) + u * f(1.19825839466702e-06)))
+        s = f(0.5) + f(0.5) * p / q
         of[i] = x * s
-        df[i] = s + x * s * (np.float32(1) - s)
+        df[i] = s + x * s * (f(1) - s)
 
 
 @nb.njit(cache=False)
-def _next(state):
-    s = state[0]
-    s ^= s << np.uint64(13)
-    s ^= s >> np.uint64(7)
-    s ^= s << np.uint64(17)
+def _swish(z, out, der):
+    """out = z sigmoid(z) and its derivative, with a rational approximation of tanh (float32 accuracy)."""
+    _swish_flat(z.ravel(), out.ravel(), der.ravel())
+
+
+@nb.njit(cache=False, fastmath=True, error_model="numpy")
+def _dropout_flat(af, df, state, bits):
+    s, n = state[0], af.size // 32               # layers hold a multiple of 32 values
+    for i in range(n):
+        s ^= s << np.uint64(13)
+        s ^= s >> np.uint64(7)
+        s ^= s << np.uint64(17)
+        bits[i] = np.uint32(s >> np.uint64(32))
     state[0] = s
-    return s
+    for i in range(n):
+        r = bits[i]
+        for j in range(32):
+            m = np.float32(2) * np.float32(np.int32((r >> np.uint32(j)) & np.uint32(1)))
+            af[i * 32 + j] *= m
+            df[i * 32 + j] *= m
 
 
-@nb.njit(cache=False, fastmath=True)
+@nb.njit(cache=False)
 def _dropout(a, d, state):
     """Zero half of the units at random and double the others, in the activations and derivatives."""
-    af, df = a.ravel(), d.ravel()
-    n = af.size
-    for i in range(0, n, 16):                    # layers hold a multiple of 16 values
-        r = np.uint32(_next(state) >> np.uint64(40))
-        for j in range(16):
-            m = np.float32(2 * ((r >> np.uint32(j)) & np.uint32(1)))
-            af[i + j] *= m
-            df[i + j] *= m
+    _dropout_flat(a.ravel(), d.ravel(), state, np.empty(a.size // 32, np.uint32))
 
 
 @nb.njit(cache=False)
@@ -122,13 +128,13 @@ def loss_grad(p, x, y, sz, state, drop, grad):
     return np.mean(e ** 2)
 
 
-@nb.njit(cache=False, fastmath=True)
-def _adam(p, g, m, v, t):
-    c = np.float32(LR * np.sqrt(1 - 0.999 ** t) / (1 - 0.9 ** t))
+@nb.njit(cache=False, fastmath=True, error_model="numpy")
+def _adam(p, g, m, v, c):
+    f = np.float32
     for i in range(p.size):
-        m[i] += np.float32(0.1) * (g[i] - m[i])
-        v[i] += np.float32(0.001) * (g[i] * g[i] - v[i])
-        p[i] -= c * m[i] / (np.sqrt(v[i]) + np.float32(1e-7))
+        m[i] = m[i] + f(0.1) * (g[i] - m[i])
+        v[i] = v[i] + f(0.001) * (g[i] * g[i] - v[i])
+        p[i] = p[i] - c * m[i] / (np.sqrt(v[i]) + f(1e-7))
 
 
 @nb.njit(cache=False)
@@ -158,7 +164,7 @@ def train(x, y, sz, epochs, seed):
             i = order[s:s + BATCH]
             t += 1
             loss_grad(p, x[i], y[i], sz, state, True, g)
-            _adam(p, g, m, v, t)
+            _adam(p, g, m, v, np.float32(LR * np.sqrt(1 - 0.999 ** t) / (1 - 0.9 ** t)))
     return p
 
 

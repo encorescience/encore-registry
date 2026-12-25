@@ -5,22 +5,32 @@ swim tracking of larval zebrafish at ten uniform temperatures (000697 to 000706)
 gradients (000707, 000708), and calcium imaging of the medulla (001337) and the trigeminal ganglion
 (001339).
 
-Of 78 claims, 60 are reproduced, 13 partially reproduced, 4 not reproduced and 1 blocked.
+Of 78 claims, 59 are reproduced, 14 partially reproduced, 4 not reproduced and 1 blocked.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 - `01_behavior.ipynb`: bouts, swim modes, Figures 1 and 2 and Table S1.
 - `02_model.ipynb`: the Navigation model and simulated fish, Figures 5 and 6.
-- `03_imaging.ipynb`: response types, their decoding and the link to the model, Figures 3, 4 and 7.
-  It takes most of an hour, nearly all of it fitting networks.
+- `03_imaging.ipynb`: response types of the medulla, their decoding and the link to the model, Figures 3, 4
+  and 7. It takes most of an hour, nearly all of it fitting networks.
+- `04_ganglion.ipynb`: response types of the trigeminal ganglion, Figures 3H and 3I.
 - `tn_behavior.py`, `tn_simulate.py`, `tn_model.py`, `tn_mine.py`, `tn_imaging.py`: loading and
   measures, which other notebooks on these datasets can import.
 
 Checks of the data against its description, all in the notebooks: counts of files, fish and planes,
 sampling rates, the shared clock of position, heading and temperature, the slope and direction of the
 gradient, the unit of heading, repeated recordings, missing frames, and the timing and range of the
-imaging stimulus. The problems found are in the attempt record,
+imaging stimulus. The set of medulla response types is
+not stable: redrawing the borderline neurons changes how many clusters pass the paper's rule and which types
+they are, so the outcomes that rest on the types are weaker evidence than the others.
+
+The numbers of `01_behavior.ipynb` and `02_model.ipynb` can differ slightly between processors. Many
+positions tie with the limit of the edge zone, and rounding in the smoothing decides which bouts count.
+The simulated fish amplify this, so the outcomes marked as depending on the seed, and
+fig2g-reversal-trends, which lies on its limit, can change on another machine.
+
+The problems found are in the attempt record,
 [`attempts/balakrishnan-2025-01.yaml`](../../attempts/balakrishnan-2025-01.yaml). The most important
 one is a 28 C recording in DANDI:000703 that is deposited twice.
 
@@ -54,7 +64,7 @@ one is a 28 C recording in DANDI:000703 that is deposited twice.
 | figs2c-reversal-length | Reproduced |
 | figs2d-reversal-handedness | Reproduced |
 | reversals-within-ten-bouts | Reproduced |
-| fig2g-reversal-trends | Reproduced |
+| fig2g-reversal-trends | Partially reproduced |
 | fig2g-context-flips | Reproduced |
 | fig2h-reversal-preference-cold | Reproduced |
 | fig2i-cold-trajectories | Reproduced |
@@ -64,20 +74,20 @@ one is a 28 C recording in DANDI:000703 that is deposited twice.
 | figs2f-uniform-trajectories | Reproduced |
 | fig3-segmented-neurons | Partially reproduced |
 | fig3bc-seven-medulla-types | Reproduced |
-| fig3def-types-tile-stimulus | Partially reproduced |
-| fig3-more-cold-neurons | Reproduced |
+| fig3def-types-tile-stimulus | Reproduced |
+| fig3-more-cold-neurons | Partially reproduced |
 | figs3e-types-in-most-fish | Reproduced |
 | figs3c-unclustered-low-correlation | Reproduced |
 | figs3dj-decorrelated-in-medulla | Reproduced |
-| figs3f-mostly-nonlinear | Reproduced |
+| figs3f-mostly-nonlinear | Not reproduced |
 | figs3g-higher-order | Reproduced |
 | fig3g-trigeminal-projection | Blocked: data missing |
 | fig3hi-three-trigeminal-types | Reproduced |
 | fig3h-hot-type-in-one-fish | Not reproduced |
 | fig4a-cold-hot-clustered | Reproduced |
-| fig4b-tg-novel-clustered | Reproduced |
-| figs4b-prediction-of-types | Partially reproduced |
-| fig4c-decode-temperature | Reproduced |
+| fig4b-tg-novel-clustered | Partially reproduced |
+| figs4b-prediction-of-types | Not reproduced |
+| fig4c-decode-temperature | Partially reproduced |
 | fig4c-decode-temperature-change | Reproduced |
 | fig4c-decode-context | Reproduced |
 | figs4f-sensitivity-cooling-heating | Partially reproduced |
@@ -92,15 +102,15 @@ one is a 28 C recording in DANDI:000703 that is deposited twice.
 | fig5g-general-mode | Reproduced |
 | fig5hi-turn-emissions | Reproduced |
 | fig5jk-displacement-emissions | Reproduced |
-| fig6bd-hot-avoidance | Partially reproduced |
+| fig6bd-hot-avoidance | Reproduced |
 | fig6c-constant-fails-cold | Reproduced |
 | fig6c-stimulus-gives-cold-avoidance | Partially reproduced |
 | figs6a-d-simulated-kinematics | Reproduced |
-| figs6e-simulated-turn-correlation | Not reproduced |
+| figs6e-simulated-turn-correlation | Reproduced |
 | figs6f-simulated-preference | Reproduced |
-| fig7a-persistence-best-predicted | Partially reproduced |
+| fig7a-persistence-best-predicted | Reproduced |
 | fig7a-general-least-predicted | Reproduced |
 | fig7b-types-beat-stimulus | Reproduced |
-| fig7c-reversal-weights | Not reproduced |
+| fig7c-reversal-weights | Partially reproduced |
 | fig7c-persistence-weights | Partially reproduced |
 | fig7c-general-weights | Reproduced |
