@@ -136,6 +136,8 @@ outcomes:
     save time.
   - The control rotates the bout starts within each fish by 400 s, a third of the 20 min period, and has 5 fits in
     place of 50.
+  - The fits after 100 epochs differ slightly between runners, most likely because the compiled code uses approximate
+    instructions that manufacturers implement differently (networks.py). The numbers are from a run on an AMD EPYC 7763.
 - claim: fig3b-plaid-better-than-replay
   outcome: reproduced
   notebook: networks.ipynb
@@ -153,19 +155,26 @@ outcomes:
   notes: The distance from identity is (a) 0.0115 for Plaid and 0.0069 for Replay, (b) weighted by frames, 0.00121 and
     0.00285. The failure of (a) is not evidence of a worse calibration in Plaid. One of the 20 bins holds a single
     Plaid frame over the 50 fits and adds 0.0049 to the Plaid mean. Over bins with at least 100 frames in both, (a)
-    gives 0.0069 for each, and over those with at least 10,000, 0.0031 and 0.0069. After 100 epochs, limiting bouts by
-    start and end gives reproduced and removing the excluded frames partially reproduced. The four further seeds give
-    reproduced, partially reproduced, reproduced and reproduced, with (a) 0.0039 to 0.0099 for Plaid and 0.0064 to
-    0.0141 for Replay. Random halves of the 50 fits give partially reproduced in 72% of 500 draws and reproduced in
-    28%. Question for the paper's authors, whether the edge exclusion of the Methods was applied to the network data,
-    and how.
+    gives 0.0069 for each, and over those with at least 10,000, 0.0031 and 0.0069. In the run reviewed in round 2, on
+    another runner, the outcome was the same, two sparse bins held 1 and 40 Plaid frames, and Plaid was closer over bins
+    with at least 100 frames (0.0049 against 0.0065). After 100 epochs, limiting bouts by start and end gives
+    reproduced, and removing the excluded frames partially reproduced here and reproduced in the run of round 2, with 15
+    fits each. The first reading decides, as an assumption. The main reading gives reproduced in 45% of draws of 15 of
+    its fits, so the edge rule and the number of fits cannot be told apart. The four further seeds give reproduced,
+    partially reproduced, reproduced and reproduced, with (a) 0.0039 to 0.0099 for Plaid and 0.0064 to 0.0141 for
+    Replay. Random halves of the 50 fits give partially reproduced in 72% of 500 draws and reproduced in 28%. Question
+    for the paper's authors, whether the edge exclusion of the Methods was applied to the network data, and how.
   deviations: &assumed
   - Assumed that a bout counts as near the edge by its start position, that the frames of excluded bouts stay in the
     data as frames without a bout, and that the final networks had 100 epochs. The Methods limit the analysis to bouts
-    at least 4 mm from the edge and do not say which position counts; S1C Fig states 100 epochs. Not every reading
-    gives the same outcome; network_readings.ipynb shows them.
+    at least 4 mm from the edge and do not say which position counts; S1C Fig states 100 epochs. The claims file takes
+    the outcome all readings give. These readings give different ones, so the first decides (the start position, with
+    the frames kept). network_readings.ipynb shows them all. The first has 50 fits and the others 15, and the number of
+    fits alone can change an outcome.
   - The networks are written out in numba in place of TensorFlow; the gradients agree with finite differences to
     5.7e-07. No fit was compared with one made in TensorFlow.
+  - The fits after 100 epochs differ slightly between runners, most likely because the compiled code uses approximate
+    instructions that manufacturers implement differently (networks.py). The numbers are from a run on an AMD EPYC 7763.
   - The two other readings of the edge rule were run with 100 epochs and 15 fits per condition, no edge exclusion with
     100 epochs and 8 fits and with 10 epochs and 30 fits, and the four further seeds with 10 epochs and 10 fits, to
     save time.
@@ -185,7 +194,8 @@ outcomes:
   notes: 23 of 25 points differ at p < 0.002, and the magnitude is larger in Plaid at 11 of them, so (a) fails. The
     root mean square is 0.0335 against 0.0300, so (b) holds. The mean fields correlate at 0.262. After 100 epochs,
     limiting bouts by start and end also gives partially reproduced (8 of 20 points), and removing the excluded frames
-    gives reproduced (12 of 19). After 10 epochs both parts hold (9 of 11 points, 0.0218 against 0.0165, correlation
+    gives reproduced (12 of 19). Both have 15 fits, and the main reading gives reproduced in 77% of draws of 15 of its
+    fits, so the edge rule and the number of fits cannot be told apart. The first reading decides, as an assumption. After 10 epochs both parts hold (9 of 11 points, 0.0218 against 0.0165, correlation
     0.675), and without the edge exclusion they hold after 10 and 100 epochs. The four further seeds (10 epochs, 10
     fits) give reproduced, partially reproduced, reproduced and partially reproduced. Random halves of the 50 fits
     give partially reproduced in 67% of 500 draws and reproduced in 33%. Question for the paper's authors, whether the
@@ -214,7 +224,7 @@ outcomes:
   measured: [319, 303]
   notes: Both sign changes are within tolerance. The steepest slope (a) is 27.45 per s in Plaid and 30.44 in Replay,
     and the step (b) 7.349 and 5.831. After 100 epochs both other edge readings give reproduced (31.44 against 29.86
-    per s, and 29.56 against 27.99), as does no edge exclusion. The four further seeds give reproduced and three times
+    per s, and 29.56 against 27.99), as does no edge exclusion. The first reading decides, as an assumption. The four further seeds give reproduced and three times
     partially reproduced; (b) holds in all. Random halves of the 50 fits give partially reproduced in 99% of 500
     draws.
   deviations: *assumed
@@ -225,11 +235,17 @@ outcomes:
   notebook: networks.ipynb
   output: claim:fig3d-history-differences
   notes: Below 100 ms Plaid is lower at all three points (p below 1e-12). From 400 to 600 ms it is higher at -0.56,
-    -0.52 and -0.48 s (p below 1e-14), and at -0.44 s by 0.0303 with p = 0.008 against a threshold of 0.002. After 100
-    epochs the two other edge readings also give partially reproduced, for the same point (p = 0.003 and 0.7). After
-    10 epochs every required point passes in the main reading, and also without the edge exclusion with 30 fits. The
-    four further seeds (10 epochs, 10 fits) give partially reproduced, reproduced, reproduced and not reproduced; the
-    signs are the same in all. Random halves of the 50 fits give partially reproduced in 96% of 500 draws.
+    -0.52 and -0.48 s (p below 1e-14), and at -0.44 s by 0.0303 with p = 0.008 against a threshold of 0.002. The outcome
+    depends on the run. The run reviewed in round 2, with the same code and seeds on another runner, gave 0.0355 with p =
+    0.0012 at that point, which is reproduced, and the verifier would give that outcome. The run of round 1 gave p =
+    0.0033. Draws of 50 of the fits with replacement give partially reproduced in 67% and reproduced in 33%, with a
+    median p of 0.007 at that point, and lean towards the run they are drawn from. Random halves give partially
+    reproduced in 96% of 500 draws. After 100 epochs the two other edge readings also give partially reproduced, for the
+    same point (p = 0.003 and 0.7); in the run of round 2 the start and end reading gave reproduced (p = 0.002, below the
+    threshold). Without the edge exclusion, 100 epochs and 8 fits give partially reproduced here and not reproduced in
+    the run of round 2, with points just above the threshold. After 10 epochs every required point passes in the main
+    reading, and also without the edge exclusion with 30 fits. The four further seeds (10 epochs, 10 fits) give partially
+    reproduced, reproduced, reproduced and not reproduced; the signs are the same in all.
   deviations: *assumed
 - claim: fig3e-wider-modulation
   outcome: reproduced
@@ -241,7 +257,7 @@ outcomes:
     edge exclusion (10 epochs, 30 fits) it is 0.1128 here. Limiting bouts by start and end, no edge exclusion and the
     four further seeds of the fits agree. After 100 epochs with the excluded frames removed the result reverses (15
     fits, SD 0.0336 with the Plaid and 0.0613 with the Replay field), and after 10 epochs of the same fits it does not
-    (0.0853 and 0.0389).
+    (0.0853 and 0.0389). The first reading decides, as an assumption.
   deviations: *assumed
 - claim: fig3f-sd-per-experiment
   outcome: reproduced
@@ -250,7 +266,7 @@ outcomes:
   output: claim:fig3f-sd-per-experiment
   notes: Larger with the Plaid field for 52 of 52 stimuli, W = 0, p = 3.5e-10, median ratio 4.78 (2.25 to 5.45). After
     100 epochs with the excluded frames removed the result reverses (15 fits, larger with the Plaid field for 0 of
-    52). All other readings and seeds agree.
+    52). All other readings and seeds agree. The first reading decides, as an assumption.
   deviations: *assumed
 - claim: figs1b-weight-decay
   outcome: reproduced
@@ -264,18 +280,18 @@ outcomes:
 - claim: figs1c-epochs
   outcome: partially_reproduced
   seed_sensitive: true
-  notebook: hyperparameters.ipynb
+  notebook: epochs.ipynb
   output: claim:figs1c-epochs
-  notes: With new networks for each number of epochs, as the code trains them, and the edge rule, the median AUC after
-    1, 100 and 500 epochs is 0.6773, 0.6779 and 0.6797, so the first part holds and the second fails. Following the
-    same five networks through training gives 0.6772, 0.6799 and 0.6797 with the edge rule and 0.6712, 0.6730 and
-    0.6727 without it, where both parts hold. The differences between 100 and 500 epochs are of the size of the SD
-    between fits (0.0011 to 0.0016). In 10,000 draws of five fits from those made, the claim is reproduced in 23%,
-    partially in 68% and not in 9%.
+  notes: With new networks for each number of epochs, as the code trains them, the first part holds and the second fails
+    under both edge rules. The median AUC after 1, 100 and 500 epochs is 0.6773, 0.6779 and 0.6797 with the edge rule,
+    and 0.6711, 0.6723 and 0.6727 without it. Following the same five networks through training gives 0.6772, 0.6799 and
+    0.6797 with the edge rule and 0.6712, 0.6730 and 0.6727 without it, where both parts hold. The differences between
+    100 and 500 epochs are of the size of the spread between fits or smaller. In 10,000 draws of five fits from those
+    made, the claim is reproduced in 23%, partially in 68% and not in 9% with the edge rule, and in 51%, 48% and 1%
+    without it. The outcome has low confidence.
   deviations:
   - The networks are written out in numba in place of TensorFlow.
-  - Separate networks for each number of epochs were trained only with the edge rule. Without it, five networks were
-    each trained once for 500 epochs and tested on the way.
+  - The networks of 500 epochs serve both comparisons.
   - One seed in place of the five the protocol asks for, to save time. The outcome is marked as seed sensitive from
     the draws among the fits made.
 - claim: classifier-inputs-link
@@ -357,7 +373,8 @@ findings:
 - kind: code_mismatch
   statement: The Methods limit the analysis to bouts at least 4 mm from the arena's edge. The published code has no such step, the
     deposited classifier inputs contain those bouts, and the published KS statistics of Figure 2 match the files to within 0.0007
-    when no bout is excluded.
+    when no bout is excluded. The nine comparisons are in the six claim cells of Figure 2 in behavior.ipynb, and the evidence on the
+    deposit is in classifier.ipynb (claim:classifier-inputs-link).
   notebook: behavior.ipynb
   output: claim:fig2a-ibi-vs-baseline
 - kind: other
@@ -368,15 +385,16 @@ findings:
   output: claim:classifier-inputs-link
 - kind: methods_unavailable
   statement: Was the 4 mm edge exclusion applied to the network data, and if so by the position at a bout's start or at both ends, and
-    were the frames of excluded bouts removed or kept as frames without a bout? After 100 epochs the outcomes of five claims
-    of Figure 3 and S1D Fig change with the answer. The claim on the coefficient at -0.60 s
+    were the frames of excluded bouts removed or kept as frames without a bout? After 100 epochs the results of five claims
+    of Figure 3 and S1D Fig differ between these forms (six in the run reviewed in round 2), although the forms were run with
+    different numbers of fits. The claim on the coefficient at -0.60 s
     holds without the exclusion and fails with it in all three forms.
   notebook: network_readings.ipynb
   output: table
 - kind: methods_unavailable
-  statement: Were the published networks trained for 100 epochs, as S1C Fig states, or for 10, as fit_models.py sets? The claims on the
-    larger coefficients and on the bout history differences are reproduced after 10 epochs and only in part after 100, under the
-    edge rule of the Methods.
+  statement: Were the published networks trained for 100 epochs, as S1C Fig states, or for 10, as fit_models.py sets? The claim on the
+    larger coefficients is reproduced after 10 epochs and only in part after 100, under the edge rule of the Methods. The claim on the
+    bout history differences is reproduced after 10 epochs, and after 100 in one run and only in part in another.
   notebook: networks.ipynb
   output: claim:fig3c-larger-magnitude
 - kind: paper_inconsistency
@@ -391,8 +409,9 @@ verifications:
   reviewed: Round 1. The executed notebooks with the conclusion cells and the summaries removed, the helper modules
     and the claims file, with the paper's full text. The verifier compared the port with the authors' code, tested
     parts of it on synthetic data and checked the archive's file lists. Its report is transcripts/anderson-2025/verifier-1-report.md,
-    and B and C in the reasons are its lists of problems and of what it could not check. It found no misreading of
-    the paper in the claims file.
+    and B and C in the reasons are its lists of problems and of what it could not check. It found no misreading of the paper
+    in the claims file. It could not check a full numba fit against TensorFlow, for which it asked for a few TensorFlow fits at
+    10 epochs, nor the neuron models, for which it asked for predictions rerun from the weights for a subset of neurons.
   results:
   - claim: fig1c-temperature-position
     agrees: true
@@ -475,8 +494,8 @@ verifications:
     outcome: reproduced
     reason: Medians are 0.703 and 0.691, against 0.504 naive and 0.512 control (networks [6]). (B11) The control has
       5 fits, not 50. This is disclosed, and its range (0.508 to 0.513) is far below 0.69.
-    response: No change to the control, for time. The fits are now held to one instruction set, so that they come
-      out the same on any machine; this moved the numbers in the fourth digit.
+    response: No change to the control, for time. The fits are now held to one instruction set. Round 2 showed that this does not
+      make them the same on every runner.
   - claim: fig3b-plaid-better-than-replay
     agrees: true
     outcome: reproduced
@@ -489,7 +508,8 @@ verifications:
     outcome: partially_reproduced
     reason: (a) fails, 0.0111 against 0.0105. (b) holds, 0.00148 against 0.00283 ([10]). The failure of (a) rests
       on one sparse bin (B4). (B4) Reading (a) fails because of a bin with 4 Plaid frames in total over 50 fits, which
-      adds about 0.005 to the Plaid mean. Partial stands, but it is not evidence of worse calibration in Plaid. (B3)
+      adds about 0.005 to the Plaid mean. With at least 100 frames per bin, Plaid is closer (0.0065 against 0.0079). Partial
+      stands, but it is not evidence of worse calibration in Plaid. (B3)
       The other edge readings were run only at 10 epochs with 30 fits.
     response: The conclusion and notes now say that the failure of (a) is not evidence of worse calibration in Plaid.
       In the new run the sparse bin holds one Plaid frame, and over bins with at least 100 frames the two conditions
@@ -606,9 +626,230 @@ verifications:
     reason: Outcome given as "not_reproduced, low confidence". At the claim's seed the inputs do not match at 10 s
       under (a) or (b), with any edge rule. The result depends on the seed (B2; [11]). (B2) Over the 500 pooled splits,
       the 10 s inputs (0.5664) fall 0.0087 below the neurons (0.5751), so (a) fails. Test (b) is not reported for
-      the pool. The two edge readings were run at one seed only, and both fail. In every run, inputs shorter than
+      the pool. Without edge exclusion, seeds 0 and 1 give not reproduced, seeds 2 and 3 give partial,
+      and seed 4 gives reproduced. The two edge readings were run at one seed only, and both fail. In every run, inputs shorter than
       10 s fall below the neurons.
     response: Added the outcome over the 500 splits under both readings, all five seeds for both edge rules, and the
       neurons scored on the splits of the inputs. Over the 500 splits neither reading holds, and with the edge exclusion
       every seed fails. On the same splits the inputs without the exclusion are lower than the neurons in 73% at 5
       s and 44% at 10 s, so the evidence against the claim is weak, and the notes say so. Outcome unchanged.
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks with the conclusions and summaries, the entry's README and the attempt
+    record. Its report is transcripts/anderson-2025/verifier-2-report.md. It agreed with 28 of the 29 outcomes, found
+    no misreading of the paper in the claims file, and found that the text of networks.ipynb, network_readings.ipynb
+    and part of hyperparameters.ipynb came from a different run than the printed outputs. No finding is rated critical,
+    and it would raise none. It agreed with minor for findings 1 to 4 and asked for corrections to findings 7 and
+    8, which are made.
+  results:
+  - claim: fig1c-temperature-position
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig1c-temperature-range
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig1e-plaid-bout-vs-random
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig1e-plaid-vs-replay
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig1e-replay-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig2a-ibi-plaid-replay
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig2a-short-ibi-replay
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig2a-ibi-vs-baseline
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig2b-displacement-plaid-replay
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig2b-displacement-vs-baseline
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig2c-turn-plaid-replay
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig2c-turn-vs-baseline
+    agrees: true
+    outcome: reproduced
+    reason: With 1,000,000 resamples p is 0.0518 and 0.0504, standard error 0.0002 (behavior [47]). Reproduced holds,
+      only just.
+    response: No change.
+  - claim: figs1a-autocorrelation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig3b-auc-68
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. Stale numbers leave the conclusion unchanged (Replay 0.6913 and control
+      0.5120, printed 0.6912 and 0.5130; gradients agree to 5.7e-07, printed 5.1e-07). The re-executed 100-epoch results
+      differ from the text, so fits that come out the same on another machine are not achieved. Remove the claim of
+      identical results across machines, or find why the fits still differ. I did not determine the cause.
+    response: The two sets of numbers come from two runs. The verifier's copies were made on another runner than the
+      author's, and the fits after 100 epochs differ slightly between them. The run made for this revision, on an
+      AMD EPYC 7763, printed the numbers of the text again, so these are kept. The claim of identical results is removed,
+      and the processor of the run is named. The likely cause is that with fastmath the compiler uses the processor's
+      approximate reciprocal and square root instructions, which manufacturers implement differently (networks.ipynb,
+      cell arithmetic). This was not tested on two processors side by side. The approximations were left in, as taking
+      them out would change every number after the verification.
+  - claim: fig3b-plaid-better-than-replay
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. Stale numbers leave the conclusion unchanged (0.0116, z = 8.34, p = 7.3e-17,
+      printed 0.0117, 8.28, 1.2e-16).
+    response: The numbers of the text are those of the run made for this revision, as explained under fig3b-auc-68.
+  - claim: figs1d-calibration
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial in the main reading. Both other edge readings are printed as reproduced, where the text says partially
+      for the removed frames. [12] prints 0.0049 for Plaid and 0.0065 for Replay over the bins with at least 100 frames,
+      so Plaid is closer and not equal. There are 21 bins, and a second sparse bin (40 Plaid frames, distance 0.085)
+      adds about 0.004 and is not mentioned. Going from 50 to 15 fits gives reproduced in 52% of draws, so the edge
+      rule and the number of fits cannot be separated. The assumption (start position, frames kept, 100 epochs) is
+      stated and reasonable. Shared method E says that an outcome is the one the readings all give, and here the readings
+      disagree. The record should say that the first reading decides instead.
+    response: The numbers of the text are those of the run made for this revision, as explained under fig3b-auc-68.
+      In that run the last of 20 bins is the only sparse one, the distances over bins with at least 100 frames are
+      equal, and the removed frames give partial. The conclusion, the readings and the notes now also give the results
+      of the run the verifier read, where they differ. The round 1 reason now includes the verifier's sentence on
+      the bins with at least 100 frames. The deviations and notes now say that the first reading decides where the
+      readings disagree, as an assumption, and that it has 50 fits and the others 15.
+  - claim: fig3c-mixed-sign
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome.
+    response: No change.
+  - claim: fig3c-larger-magnitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial in the main and start-and-end readings, reproduced with frames removed. Going from 50 to 15 fits
+      gives reproduced in 74% of draws, so the edge rule and the number of fits cannot be separated. Some numbers
+      are stale and leave the conclusion unchanged. The assumption (start position, frames kept, 100 epochs) is stated
+      and reasonable. Shared method E says that an outcome is the one the readings all give, and here the readings
+      disagree. The record should say that the first reading decides instead.
+    response: The numbers of the text are those of the run made for this revision, as explained under fig3b-auc-68.
+      The deviations and notes now say that the first reading decides where the readings disagree, as an assumption,
+      and that it has 50 fits and the others 15.
+  - claim: fig3c-600ms-negative
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with the stated outcome. Stale numbers leave the conclusion unchanged (Plaid -0.0404, p = 0.087,
+      printed -0.0402, 0.17).
+    response: The numbers of the text are those of the run made for this revision, as explained under fig3b-auc-68.
+  - claim: fig3d-refractory-transition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial in the main reading only; both other edge readings give reproduced. Some numbers are stale and
+      leave the conclusion unchanged. The assumption (start position, frames kept, 100 epochs) is stated and reasonable.
+      Shared method E says that an outcome is the one the readings all give, and here the readings disagree. The record
+      should say that the first reading decides instead.
+    response: The numbers of the text are those of the run made for this revision, as explained under fig3b-auc-68.
+      The deviations and notes now say that the first reading decides where the readings disagree, as an assumption,
+      and that it has 50 fits and the others 15.
+  - claim: fig3d-history-differences
+    agrees: false
+    outcome: reproduced
+    reason: networks [29] prints reproduced after 100 epochs. At -0.44 s the difference is +0.0355, with p = 0.0012,
+      below 0.002. The start-and-end reading is also printed as reproduced; only the frames-removed reading is partial.
+      The main-reading p at this point has been 0.0033 in round 1, 0.008 in the author's text and 0.0012 now. Draws
+      of 25 fits give partial in 89.4%. On these outputs the outcome under the stated assumption is reproduced, and
+      it is strongly run-dependent. The note also omits that the claim fails without exclusion at 100 epochs.
+    response: The outcome is kept and the disagreement recorded. The run made for this revision, with the same code
+      and seeds, printed partially reproduced, with p = 0.008 at -0.44 s, as the author's earlier run did. The verifier's
+      copies, made on another runner, gave 0.0012. No change is proposed, as neither outcome is firm. Draws of 50
+      fits with replacement were added (networks.ipynb, fit-subsets) and give partially reproduced in 67% and reproduced
+      in 33%. The conclusion, summaries, README and notes now say that the outcome depends on the run and give both
+      results, with those of the other readings and without the exclusion at 100 epochs. The deviations and notes
+      now say that the first reading decides where the readings disagree, as an assumption, and that it has 50 fits
+      and the others 15.
+  - claim: fig3e-wider-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced in the main reading, reversed with frames removed at 100 epochs. Some numbers are stale and
+      leave the conclusion unchanged. The assumption (start position, frames kept, 100 epochs) is stated and reasonable.
+      Shared method E says that an outcome is the one the readings all give, and here the readings disagree. The record
+      should say that the first reading decides instead.
+    response: The numbers of the text are those of the run made for this revision, as explained under fig3b-auc-68.
+      The deviations and notes now say that the first reading decides where the readings disagree, as an assumption,
+      and that it has 50 fits and the others 15.
+  - claim: fig3f-sd-per-experiment
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced in the main reading, reversed with frames removed at 100 epochs. The ratio is stale (4.78,
+      printed 4.93). The assumption (start position, frames kept, 100 epochs) is stated and reasonable. Shared method
+      E says that an outcome is the one the readings all give, and here the readings disagree. The record should say
+      that the first reading decides instead.
+    response: The numbers of the text are those of the run made for this revision, as explained under fig3b-auc-68.
+      The deviations and notes now say that the first reading decides where the readings disagree, as an assumption,
+      and that it has 50 fits and the others 15.
+  - claim: figs1b-weight-decay
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome.
+    response: No change.
+  - claim: figs1c-epochs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial rests on using separate networks, which is what the paper's code does. They were not trained without
+      the edge rule, although the criterion asks for both. The checkpointed fits give reproduced under both rules.
+      Low confidence. Separate networks without the edge rule and more fits are needed for a firm outcome.
+    response: Separate networks without the edge rule are added, five each for 1 and 100 epochs. They give partially
+      reproduced too (0.6711, 0.6723 and 0.6727 after 1, 100 and 500 epochs), so the outcome holds under both rules.
+      More fits per number were not run, for time, and the notes give the outcome low confidence. The claim moved
+      to a notebook of its own, epochs.ipynb, to stay within the time limit. The two sets of numbers come from two
+      runs. The verifier's copies were made on another runner than the author's, and the fits after 100 epochs differ
+      slightly between them. The run made for this revision, on an AMD EPYC 7763, printed the numbers of the text
+      again, so these are kept.
+  - claim: classifier-inputs-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig4-pca-variance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig4d-neurons-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The notebook agrees with its outputs.
+    response: No change.
+  - claim: fig4d-inputs-need-10s
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced at the claim's seed, over the pooled 500 splits, and at every seed with an edge rule. Low
+      confidence, as the record says.
+    response: No change to the outcome. The verifier's seed-by-seed outcomes of round 1, which it noted were dropped,
+      are now in the round 1 reason.

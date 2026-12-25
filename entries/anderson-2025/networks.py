@@ -12,8 +12,12 @@ on the runner with TensorFlow. A convolution as long as its input is a matrix pr
 on the flattened input. `gradient_check` compares the written-out gradients with finite differences.
 
 Set OPENBLAS_NUM_THREADS=1 before importing numpy: the fits run in parallel processes. The notebooks also fix the
-instruction set of OpenBLAS and numba (Haswell, AVX2). Rounding differs between instruction sets, and over 100 epochs
-that changes the third digit of some coefficients, so without this the numbers would depend on the machine.
+instruction set of OpenBLAS and numba (Haswell, AVX2). That is not enough to give the same fits on every machine. With
+fastmath the compiler replaces divisions and square roots by the processor's approximate instructions (vrcpps, vrsqrtps)
+and one correction step, and manufacturers implement those differently. That is the likely reason why two runs of the
+same code on different runners agree to every printed digit after 10 epochs and differ in the second or third digit of
+some coefficients after 100. It was not tested on two processors side by side. `approximate_instructions` shows them. Leaving `arcp` and `afn` out of the fastmath flags would remove them at no cost in
+time. It would also change every number, so it was not done after the verification rounds and is left to a new attempt.
 """
 
 import os
@@ -266,6 +270,20 @@ def train(weights, x, y, history, batch, epochs, l2, rng, checkpoints=()):
         if epoch in checkpoints:
             kept[epoch] = [w.copy() for w in weights]
     return kept
+
+
+def approximate_instructions(flags):
+    """How many approximate reciprocals and reciprocal square roots the compiled Adam step holds under fastmath `flags`."""
+    step = numba.njit(fastmath=flags, error_model="numpy")(_adam.py_func)
+    w = np.ones((8, 8), np.float32)
+    step(w, w.copy(), w.copy(), w.copy(), F(1e-3), F(0))
+    code = "".join(step.inspect_asm(s) for s in step.signatures)
+    return {name: code.count(name) for name in ("vrcpps", "vrsqrtps", "vdivps", "vsqrtps")}
+
+
+def processor():
+    with open("/proc/cpuinfo") as f:
+        return next(line.split(":")[1].strip() for line in f if line.startswith("model name"))
 
 
 def _swish(z):
@@ -626,8 +644,9 @@ def measure_all(f, std, stimuli, seed_of):
             "fig3f-sd-per-experiment": measure_sd(f, std, stimuli)}
 
 
-def outcomes_of_subsets(f, std, size, rng, n=1000):
-    """How often each outcome comes out when `size` of the fits of each condition are drawn without replacement.
+def outcomes_of_subsets(f, std, size, rng, n=1000, replace=False):
+    """How often each outcome comes out when `size` of the fits of each condition are drawn, without replacement unless
+    `replace` is set.
 
     Every fit has its own generator, so a subset is what a run with other seeds and `size` fits would give. Returns the
     share of the `n` draws per claim and outcome, for the claims whose outcome moves with the fits."""
@@ -638,7 +657,8 @@ def outcomes_of_subsets(f, std, size, rng, n=1000):
     for _ in range(n):
         part = {}
         for c in ("plaid", "replay"):
-            chosen = rng.permutation(len(f[c]["auc"]))[:size]
+            total = len(f[c]["auc"])
+            chosen = rng.integers(0, total, size) if replace else rng.permutation(total)[:size]
             part[c] = {k: f[c][k][chosen] for k in ("auc", "temperature", "history", "n_bin", "bout_bin")}
         for claim, measure in measures.items():
             count[claim][measure(part)[0]] += 1

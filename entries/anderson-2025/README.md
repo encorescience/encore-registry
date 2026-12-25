@@ -28,7 +28,7 @@ and [DANDI:000486](https://dandiarchive.org/dandiset/000486/0.241014.2127) are t
 | Larger temperature coefficients in Plaid (Figure 3C) | Partially reproduced |
 | More negative coefficients at 600 ms in Plaid (Figure 3C) | Not reproduced under the edge rule of the Methods |
 | Sharper transition out of the refractory period in Plaid (Figure 3D) | Partially reproduced |
-| Differences in the bout history field (Figure 3D) | Partially reproduced |
+| Differences in the bout history field (Figure 3D) | Partially reproduced, depends on the run |
 | Wider modulation of bout frequency with the Plaid field (Figure 3E) | Reproduced |
 | Larger SD for every stimulus with the Plaid field (Figure 3F) | Reproduced |
 | Choice of the weight decay (S1B Fig) | Reproduced |
@@ -42,9 +42,16 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The Methods exclude bouts within 4 mm of the arena's edge, and the published code does not. The main
 results follow the Methods. With the settings of the code (no exclusion, 10 training epochs) all ten
-network claims are reproduced, as `network_readings.ipynb` shows. The published KS statistics match the
+network claims are reproduced with 30 fits per condition, as `network_readings.ipynb` shows. The published KS statistics match the
 files without the exclusion. The wider modulation with the Plaid field (Figure 3E and 3F) reverses after
-100 epochs when the frames of excluded bouts are removed from the data, a detail the paper leaves open.
+100 epochs when the frames of excluded bouts are removed from the data, a detail the paper leaves open. On five of the
+ten claims the readings of the edge rule disagree, and the outcome is that of the first (the bout's start position
+counts, and the frames of excluded bouts stay in the data), as an assumption.
+
+The network fits after 100 epochs differ slightly between runners, most likely because of approximate instructions of
+the processor (`networks.py`). The numbers here are from a run on an AMD EPYC 7763. The run reviewed in the second
+verification round gave reproduced for the bout history claim, and the verifier would record that. Partially reproduced
+is kept, as the run here gives it. Neither is firm, as draws among the fits give both (`networks.ipynb`, `fit-subsets`).
 
 Checks made on the data: the files are distinct recordings, the five series of a file share one clock,
 swimming speed is higher in the recorded bouts than 1 s later in every fish, and each Replay fish
@@ -55,9 +62,10 @@ The attempt record, with the reasons and the differences from the paper's method
 
 - `behavior.ipynb`: Figures 1 and 2 and S1A Fig, 6 minutes.
 - `classifier.ipynb`: Figure 4, with the responses the authors deposited on Zenodo, 37 minutes.
-- `networks.ipynb`: Figure 3 and S1D Fig, 63 minutes.
-- `network_readings.ipynb`: the same claims under the other readings of the method, 57 minutes.
-- `hyperparameters.ipynb`: S1B and S1C Figs, 53 minutes.
+- `networks.ipynb`: Figure 3 and S1D Fig, 64 minutes.
+- `network_readings.ipynb`: the same claims under the other readings of the method, 59 minutes.
+- `hyperparameters.ipynb`: S1B Fig, 15 minutes.
+- `epochs.ipynb`: S1C Fig, 50 minutes.
 - `plaid.py`: loading the files, selecting bouts, and the bootstrapped KS test by fish.
 - `networks.py`: the networks, their training and the measures on their receptive fields.
 - `classifier.py`: reading the Zenodo deposit and the Plaid against Replay classifier.
