@@ -1,0 +1,701 @@
+# Claims for Baratham et al. (2022), "Columnar Localization and Laminar Origin of Cortical Surface
+# Electrical Potentials", J Neurosci.
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub
+# Actions"), 2026-12-25, protocol as stated in docs/protocol.md. The dataset's data and files
+# were not looked at; only its published description (CRCNS ac-7, version 0.6) was read.
+#
+# Text read: the version of record, as the PubMed Central web page flattened to text, main text
+# with Materials and Methods, legends and Table 1. The paper cites no supplement. No PDF was
+# supplied, so figures and their axes were not seen; every value used here is printed in the text
+# or a legend. The text prints the sample size at -40 dB in Figure 5c as an ellipsis.
+#
+# Code read: https://github.com/BouchardLab/OriginsOfECoG at commit
+# 199ab7cc7d6fa1c8cf899868572d031a83a05d55. It holds the column model (cortical-column/), the
+# spectral preprocessing (analysis/io_tools/) and the spectrum and simulation figures
+# (analysis/simulation_analysis/). It does NOT hold code for the frequency response areas, their
+# boundaries, best frequency by Eq. 6, bandwidth, the tuning permutation test, the UoI Lasso fits,
+# the statistical tests, the L2 regressions of Figures 6 and 7, or the thresholding of multiunit
+# activity (it calls mua_signal and mua_rate, which are not in the repository).
+#
+# Data the paper used.
+# - Experiment: four anesthetized (ketamine and xylazine) female Sprague Dawley rats, five
+#   placements of a 128-channel (8 x 16) uECoG grid on right primary auditory cortex, contact
+#   diameter 40 um, pitch 200 um, sampled at 12 kHz. Tone pips of 50 ms, 30 frequencies from 500 Hz
+#   to 32 kHz, eight attenuations from 0 to -70 dB (0 dB is 80 dB SPL), 25 presentations of each
+#   pair in pseudorandom order, 250 ms of silence between stimuli. The dataset's description lists
+#   four recordings from three animals (R6_B10, R6_B16, R18_B12, R32_B7), fewer than the paper.
+# - Simulation: the surface potential of one simulated column (a Blue Brain Project column with 80%
+#   of its cells), 50 ms of thalamic input per 1000 ms (35 Hz during the stimulus, 1 Hz otherwise),
+#   60 stimuli in Figure 4; runs with other thalamic rates (Figure 5); the same potential split by
+#   the layer of the neurons (Figure 6) and by 200 um depth slices of the segments (Figure 7).
+#
+# SHARED METHODS. The criteria refer to these by letter.
+# [S] Spectral amplitude. Methods, Spectral analysis of CSEPs: a constant-Q wavelet transform, 54
+#   bins, 4 to 1200 Hz. The code settles the bins (io_tools/utils/bands.py): Gaussian filters in
+#   the frequency domain with centres 2.6308 * 2^(k/6) Hz, k = 0 to 53, and SD centre/8, the
+#   magnitude of the analytic signal, input resampled to 3200 Hz and output to 400 Hz. The "band
+#   centered at 94 Hz" of the Results is k = 31 of this set. The Methods describe no re-referencing
+#   and say 60 Hz noise was not significant, so neither is applied in the main result. The code's
+#   preprocess.py by default subtracts a common average (the middle 95% of channels) and notches
+#   60 Hz and its harmonics; for experimental data that is a variant. Its scripts for simulated
+#   data turn both off.
+# [Z] Normalization. Per electrode and bin, z-score against the baseline, which is the silence
+#   between stimuli without the first 50 ms after each stimulus (Methods, same section): with the
+#   stated timing, 100 to 300 ms after tone onset (100 to 1000 ms for the simulated stimuli).
+# [B] Components (Methods, same section): beta 10 to 27, gamma 30 to 57, high gamma 65 to 170,
+#   ultra-high gamma 180 to 450 and multiunit range 500 to 1100 Hz; each is the mean z-score over
+#   bins whose centre is in the range. The code's bands.py has other limits; the Methods are followed.
+# [M] tMuA. Results, Robust frequency tuning, paragraph 1: tMuA is multiunit activity "after
+#   application of a threshold to the MuA band for event detection; see above, Materials and
+#   Methods", but the Methods give no threshold. OPEN. Readings: (a) the multiunit range component of
+#   [B], without a threshold; (b) threshold crossings of the band-passed signal, counted as a rate
+#   and z-scored as in [Z]. For (b) the band is 500 to 1100 Hz (Methods) or 500 to 5000 Hz
+#   (preprocess.py, Butterworth of order 8); no source gives the threshold, so any value is an
+#   assumption to be stated, with its effect shown.
+# [P] Response spectrum. The peak time is the maximum of the trial-averaged high gamma within the
+#   50 ms stimulus (code, power_spectrum.py and tone_power_spectrum.py); the response is the
+#   mean over +/-5 ms around it (Methods; Results, first section, paragraph 2). power_spectrum.py
+#   uses +/-2.5 ms by default, a variant for the simulated data.
+# [F] Frequency response area (FRA). Eq. 1: for each stimulus the maximum of the component between
+#   10 and 20 ms after onset, averaged over the presentations of each frequency and amplitude.
+# [T] Tuned electrode. Eq. 5 and the text above it: the SD over frequency of the FRA averaged over
+#   amplitudes exceeds the 95th percentile of the same SD in 100 random shuffles of the FRA. (Eq. 5
+#   as printed multiplies by 0.95; the text's 95th percentile is followed.) "Along both the
+#   frequency and amplitude axes" is OPEN: (a) all entries shuffled together; (b) entries shuffled
+#   along frequency within each amplitude, then along amplitude within each frequency. Moving whole
+#   rows and columns would leave the SD unchanged, so it is not a reading. Tuning is assessed per
+#   component; all tone analyses use tuned electrodes only.
+# [A] FRA boundary. Eqs. 2 to 4 (after Guo et al., 2012): the FRA averaged over amplitudes, negated,
+#   height-normalized with its minimum at 0, shifted so the minimum sits at a_b, the inflection
+#   point (zero second derivative) of the FRA averaged over frequencies; parts outside the FRA
+#   removed. OPEN: how the normalized height is scaled to attenuation steps ("used to scale and
+#   shift"). Readings: (a) to the distance from a_b to the loudest amplitude; (b) to the full range
+#   of eight amplitudes, clipped at the FRA's edge. How the inflection is found on eight points, and
+#   which is taken if there are several, is also not given.
+# [Q] Best frequency and bandwidth. Eq. 6: BF is the average of frequency weighted by the boundary
+#   B(f); BW is the full width of the boundary at half maximum. OPEN: (a) B(f) as the height of
+#   the responsive region above the boundary, or (b) B(f) exactly as in Eq. 4; and frequency
+#   averaged (i) in Hz or (ii) in octaves. The Results also define BF as the frequency that
+#   "maximally drives activity on that electrode"; the code (tone_power_spectrum.py, bf_tone) takes
+#   that one from high gamma, as the maximum over frequency of the per-trial maximum during the
+#   stimulus, averaged over all trials of the frequency at every amplitude. This is [Q-max].
+# [G] Linear model. Eqs. 7 and 8; Results, CSEPs are anisotropically localized, paragraph 2: for
+#   each tuned target electrode and each component, single-trial responses standardized to mean 0
+#   and variance 1 and fitted with UoI Lasso (Bouchard et al., 2017), no intercept, as a linear
+#   function of the other electrodes' responses; 80-10-10 train, validate and test split; weights
+#   placed by position relative to the target. The weights of each target are "normalized to their
+#   maximum value across frequency", read as its largest weight over the five components. OPEN:
+#   the regressors, (a) "all other active electrodes" (Methods) as those tuned in the component or
+#   (b) "all other electrodes" (Results); and the single-trial response, (a) the mean +/-5 ms around
+#   the peak response time or (b) the 10 to 20 ms maximum of Eq. 1. UoI settings (numbers of
+#   bootstraps, the penalty path) are not given.
+# [C] Laminar and slice contributions. Eqs. 13, 16 and 17: the contribution's amplitude per bin
+#   during the stimulus divided by the baseline mean amplitude of the full simulated signal in
+#   that bin (PowerSpectrumRatio in the code). A layer's signal is the sum of its excitatory and
+#   inhibitory parts before the transform (layer_reader.py). OPEN: the 10 ms window "surrounding
+#   the response peak" is centred on (a) the high-gamma peak of the full signal, or (b) each
+#   contribution's own peak, as the code does.
+#
+# Inconsistencies in the paper, noted for the author: Methods give six simulated input rates (5,
+# 10, 15, 26, 35, 44 Hz) and the Figure 5 legend eight simulations (the code has eight, 20, 23, 26,
+# 29, 32, 35, 38, 44 Hz); the Results give the last 14% of high gamma to "layers I and IV", which
+# reads as I to IV; the simulated tokenizer in the code spaces onsets by 0.3 s while the Methods
+# say 1000 ms. The onsets to use are those stored with the data.
+schema_version: 2
+paper: doi:10.1523/jneurosci.1787-21.2022
+claims:
+- id: tuned-electrode-counts
+  statement: Across five grid placements in four rats, 333 electrodes were tuned to tone frequency
+    in high gamma, 260 in beta, 292 in gamma, 302 in ultra-high gamma and 113 in tMuA.
+  source: Results, Robust frequency tuning, paragraph 3; also Results, Stimulus-evoked cortical
+    surface electrical potentials, paragraph 2
+  quote: The average FRA boundaries for different frequency components across all tuned channels (β =
+    260, γ = 292, Hγ = 333, uHγ = 302, tMuA = 113)
+  expected:
+  - quantity: electrodes tuned in high gamma
+    value: 333
+    tolerance: 33
+    unit: electrodes
+  - quantity: electrodes tuned in beta
+    value: 260
+    tolerance: 26
+    unit: electrodes
+  - quantity: electrodes tuned in gamma
+    value: 292
+    tolerance: 29
+    unit: electrodes
+  - quantity: electrodes tuned in ultra-high gamma
+    value: 302
+    tolerance: 30
+    unit: electrodes
+  - quantity: electrodes tuned in tMuA
+    value: 113
+    tolerance: 11
+    unit: electrodes
+  criterion: Electrodes tuned by [T] on the FRA of [F], components of [B], tMuA as in [M], after [S]
+    and [Z]. Readings are those of [T] and [M]. The counts are totals over all five placements, so
+    they can only be compared when all five are available. With fewer, the counts per recording
+    are reported and the totals are not rescaled into a match. Reproduced when all five counts
+    are within tolerance under one combination of readings, partially reproduced when the high
+    gamma count and at least two others are.
+- id: hg-most-tuned
+  statement: High gamma is the component with the largest number of tuned electrodes.
+  source: Results, Robust frequency tuning, paragraph 2
+  quote: As Hγ activity had the largest number of tuned channels
+  criterion: Counts of electrodes tuned by [T] per component of [B] and tMuA as in [M], pooled over
+    recordings, with [F], [S] and [Z]. Reproduced when the high gamma count is the largest of the five
+    under every reading of [T] and [M]. The paper gives no test. Counts per recording are reported.
+- id: fig1e-hg-peak
+  statement: The grand-average evoked spectrum of tuned electrodes, in z-scores, has a single
+    dominant peak in the high gamma band.
+  source: Figure 1e; Results, Stimulus-evoked cortical surface electrical potentials, paragraph 2
+  quote: On average, we found that evoked responses were unimodally peaked around the Hγ band
+  criterion: Per electrode tuned in high gamma [T], the response spectrum [P] for presentations of
+    its best frequency at one amplitude, z-scored [Z], then the mean over electrodes, from 10 to 1100
+    Hz (Results, first section, paragraph 1). The best frequency is [Q-max], as in this figure's code.
+    The amplitude is "a single amplitude" in the text and amplitude code 7 in
+    tone_power_spectrum.py, which tone_figure.py draws as the tallest of 0 to 7; that this is the
+    loudest (0 dB) is read from the code. Reproduced when the maximum of the grand average is at
+    a bin centred between 65 and 170 Hz and the mean over each other component of [B] is lower than
+    over high gamma. The paper gives no test of unimodality, so any other local maximum is
+    reported with its height. The code averages electrodes whose spectrum exceeds 3 at any
+    bin, instead of tuned ones; that is a variant.
+- id: fig1e-multiunit-response
+  statement: Evoked responses are also notable in the multiunit activity range, above 500 Hz.
+  source: Figure 1e; Results, Stimulus-evoked cortical surface electrical potentials, paragraph 2
+  quote: with notable responses in the multiunit activity range (MuA; >500 Hz)
+  criterion: The grand average of fig1e-hg-peak (mean and SE over electrodes, as in the figure) over
+    the bins from 500 to 1100 Hz [B]. The paper sets no size for "notable". The least it can mean is a
+    response above baseline, so the claim is reproduced when the mean exceeds 0 by more than two SE at
+    every bin in the range, and partially reproduced when it does at some. The size in z-scores and as
+    a fraction of the high gamma peak is reported.
+- id: fig1-hg-exceeds-5sd
+  statement: The high gamma component is the most robust part of the evoked response, often
+    exceeding 5 SD of the baseline in response to an electrode's best frequency.
+  source: Results, Stimulus-evoked cortical surface electrical potentials, paragraph 1; Figure 1b and
+    1d
+  quote: The Hγ (65–170 Hz) component of the evoked response was observed to be the most robust, often
+    exceeding 5 SDs of the baseline in response to the best frequency
+  criterion: Per electrode tuned in high gamma [T], the peak of the high gamma z-score ([S], [Z],
+    [B]) during each single presentation of its best frequency [Q-max] at one amplitude, as in
+    fig1e-hg-peak. How often is "often" is open, and the paper shows one electrode. Readings are
+    (a) more than half of these presentations, pooled over tuned electrodes, exceed 5, or (b) more
+    than half do on at least one electrode, as in the paper's example. Reproduced when
+    high gamma has the largest mean response of the components of [B] and the readings agree
+    that 5 is often exceeded. The fraction of presentations over 5 is reported per recording.
+- id: fig1-low-frequencies-unmodulated
+  statement: Frequencies below 10 Hz show little to no modulation by the tones.
+  source: Results, Stimulus-evoked cortical surface electrical potentials, paragraph 1; Figure 1b and
+    1d
+  quote: Frequencies below 10 Hz exhibited little to no response modulation
+  criterion: The grand average of fig1e-hg-peak at the bins of [S] centred below 10 Hz. The paper
+    names no test or threshold and reads this from an example electrode. Readings of "little to no"
+    are (a) every such bin is lower than the mean of every component of [B], and (b) every such bin
+    is below 1 baseline SD in absolute value, 1 SD being a standard choice and not the paper's.
+    Reproduced when both hold.
+- id: fig2-v-shaped-tuning
+  statement: High gamma and multiunit frequency response areas show clear frequency tuning with the
+    V-shaped profile expected of auditory cortical neurons.
+  source: Figure 2a and 2b; Results, Robust frequency tuning, paragraph 1
+  quote: We found that the response profiles exhibited clear frequency tuning and the canonical
+    V-shaped profiles expected of auditory cortical neurons
+  criterion: The paper shows FRAs by eye. The FRA [F] of tuned electrodes [T], for high gamma and
+    tMuA [M], each normalized and averaged over electrodes as in Figure 2e and 2f, with the
+    boundary [A]. The normalization of the average FRA is not described; division by each FRA's
+    maximum is taken as standard. Reproduced when, for both components, the range of frequencies
+    inside the average boundary narrows at every step from the loudest to the softest
+    responsive amplitude, or stays equal, with the lowest threshold away from the edges of the
+    frequency range. Partially reproduced when it holds for one component. FRAs of single
+    electrodes are shown.
+- id: fig2g-boundaries-overlap
+  statement: The average FRA boundaries of the beta, gamma, high gamma, ultra-high gamma and tMuA
+    components are highly overlapping.
+  source: Figure 2g; Results, Robust frequency tuning, paragraph 3
+  quote: The average FRA boundaries for different frequency components across all tuned channels ...
+    are displayed in Figure 2 g (mean ± SE) and were highly overlapping
+  criterion: The boundary [A] of each electrode tuned [T] in a component, mean and SE over electrodes
+    at each of the 30 tone frequencies, under each reading of [A] and [M]. The paper names no test or
+    measure of overlap. Readings are (a) the ranges mean +/- SE of two components overlap at more
+    than half of the frequencies, for every pair, and (b) the mean boundaries of every pair differ by
+    less than one attenuation step (10 dB) at every frequency. The cut-offs are standard choices, not
+    the paper's. Reproduced when both hold, partially reproduced when one does.
+- id: fig2c-tonotopy
+  statement: Within an auditory field, best frequency from high gamma changes smoothly along the
+    anteroposterior axis, low posterior and high anterior, and is largely similar along the
+    dorsoventral axis.
+  source: Figure 2c; Results, Robust frequency tuning, paragraph 2
+  quote: Within a given auditory cortical field, there was a smooth gradation of best frequencies,
+    with low frequencies posterior and high frequencies anterior. Tuning across the dorsoventral
+    direction was largely similar within an auditory field.
+  criterion: Best frequency [Q] of electrodes tuned in high gamma [T], mapped on the 8 x 16 grid with
+    its anteroposterior and dorsoventral orientation, which must be known for the recording. The paper
+    shows one map and judges by eye, with field boundaries drawn functionally (after Polley et al.,
+    2007) by a rule it does not give, and names no statistic. Any statistic is therefore an
+    assumption. The readings of the region are (a) one contiguous field delimited on the map and
+    stated before testing, and (b) the whole grid. In each, the rank correlation of best frequency with
+    posterior to anterior position, and the median absolute difference in octaves between
+    neighbours 200 um apart along each axis. Reproduced when, in at least one recording, the
+    correlation is positive (p < 0.05) and dorsoventral neighbours differ less than anteroposterior
+    ones under reading (a). Every recording is reported, and so is the result with [Q-max].
+- id: fig2d-neighbours-differ
+  statement: Neighbouring electrodes, 200 um apart and located in different auditory fields, can have
+    very different frequency tuning.
+  source: Figure 2d; Results, Robust frequency tuning, paragraph 2
+  quote: neighboring electrodes (1 vs 2, 3 vs 4) can have different response properties, with 3 versus
+    4 being a particularly stark contrast
+  criterion: A claim that such pairs exist, shown by the paper with two pairs and no measure. Pairs
+    of adjacent electrodes both tuned in high gamma [T], with their FRAs [F] and best frequencies
+    [Q]. The size of a difference that counts is open; a difference in best frequency larger
+    than 1.5 octaves, the paper's median bandwidth, is used as an assumption. Reproduced when at least
+    two pairs exceed it, with their FRAs shown. Whether the pair crosses a field border is reported
+    where the map allows it.
+- id: fig2h-median-bf
+  statement: The median best frequency of tuned electrodes is about 8.5 kHz.
+  source: Figure 2h; Results, Robust frequency tuning, paragraph 3
+  quote: We found that median BFs (auditory, extracted from FRA) were ∼8.5 kHz
+  expected:
+    quantity: median best frequency
+    value: 8.5
+    tolerance: 0.85
+    unit: kHz
+  criterion: Best frequency from the FRA boundary, by each reading of [Q] and [A], for electrodes tuned
+    in each component [T]. The one value for five components can be read as (a) the median of each
+    component, all within tolerance, (b) the median over all electrodes and components pooled, or
+    (c) the median of the five medians. Reproduced when one reading is within tolerance.
+- id: fig2h-bf-by-component
+  statement: Best frequency depends mildly on the CSEP component.
+  source: Figure 2h; Results, Robust frequency tuning, paragraph 3
+  quote: there was a mild effect of CSEP component on BF (Kruskal–Wallis, df = 4, χ 2 = 28, p < 0.001)
+  statistics:
+  - test: Kruskal-Wallis
+    statistic: chi2 = 28, df = 4
+    p: 0.001
+    p_relation: "<"
+    n: tuned electrodes, 260 beta, 292 gamma, 333 high gamma, 302 ultra-high gamma, 113 tMuA
+  criterion: Kruskal-Wallis test of best frequency ([Q], [A], [T]) across the five components, tMuA as
+    in [M]. Reproduced when p < 0.05; the paper states no alpha, so 0.05 is the standard choice, and
+    whether p < 0.001 also holds is reported. Chi-squared, the medians and the interquartile
+    ranges are reported, since the paper calls the effect marginal against the spread.
+- id: bf-correlated-across-components
+  statement: The best frequencies extracted from different components at the same electrode are
+    highly correlated (median R 0.89, range 0.80 to 0.93).
+  source: Results, Robust frequency tuning, paragraph 3
+  quote: the best frequencies extracted from different components at an electrode were highly
+    correlated (R, median = 0.89; range = [0.8, 0.93], p < 10 −5 for all)
+  statistics:
+  - test: correlation (R), each pair of components
+    statistic: median R = 0.89, range 0.8 to 0.93
+    p: 0.00001
+    p_relation: "<"
+  expected:
+    quantity: median correlation of best frequency between components
+    value: 0.89
+    tolerance: 0.089
+  criterion: For each of the ten pairs of the five components, the correlation over electrodes tuned
+    in both [T] of their best frequencies ([Q], [A], [M]), and the median and range of the ten. That
+    the ten pairs are the samples is read from "different components" and "for all". The paper writes
+    R without naming it; Pearson's is taken, as it is the coefficient named elsewhere in the Methods.
+    Readings are best frequency (a) in Hz and (b) in octaves. The tolerance is 10%. Reproduced when the
+    median is within tolerance under one reading and every pair has p < 0.00001; partially reproduced
+    when only the median matches.
+- id: fig2i-median-bandwidth
+  statement: The median auditory bandwidth of tuned electrodes, full width at half maximum of the FRA,
+    is about 1.5 octaves.
+  source: Figure 2i; Results, Robust frequency tuning, paragraph 3
+  quote: the median (auditory) BWs (extracted from FRA as full-width at half-maximum) were ∼1.5
+    octaves
+  expected:
+    quantity: median bandwidth
+    value: 1.5
+    tolerance: 0.15
+    unit: octaves
+  criterion: Full width at half maximum of the FRA boundary ([Q], under each reading of [A]) for
+    electrodes tuned in each component [T]. The one value can be read as (a) the median of each
+    component, all within tolerance, (b) the median over all electrodes and components pooled, or
+    (c) the median of the five medians. Reproduced when one reading is within tolerance.
+- id: fig2i-bandwidth-decreases
+  statement: Bandwidth depends on the CSEP component and decreases systematically from lower to higher
+    frequency components.
+  source: Figure 2i; Results, Robust frequency tuning, paragraph 3
+  quote: there was a robust effect of CSEP component on BW (Kruskal–Wallis, df = 4, χ 2 = 116, p < 10
+    −22 ). Thus, there was a systematic decrease in bandwidth with increasing CSEP component
+  statistics:
+  - test: Kruskal-Wallis
+    statistic: chi2 = 116, df = 4
+    p: 1.0e-22
+    p_relation: "<"
+    n: tuned electrodes, 260 beta, 292 gamma, 333 high gamma, 302 ultra-high gamma, 113 tMuA
+  criterion: Kruskal-Wallis test of bandwidth ([Q], [A], [T]) across the five components, tMuA as in
+    [M]. The paper states no alpha; 0.05 is the standard choice. Reproduced when p < 0.05 and the
+    median bandwidth does not rise at any step from beta through gamma, high gamma and ultra-high gamma
+    to tMuA, with tMuA below beta. Partially reproduced when p < 0.05 and tMuA is below beta but some
+    step rises.
+- id: fig3-model-fit-quality
+  statement: The sparse linear models of single-trial responses at one electrode from the other
+    electrodes fit well, with R2 above 0.9 for every fit.
+  source: Results, CSEPs are anisotropically localized to a cortical column, paragraph 2
+  quote: which provides accurate estimates of parameter values ( R 2 > 0.9 for all fits)
+  criterion: Models of [G], R2 on the held-out test part of the 80-10-10 split (Methods, The UoI Lasso
+    algorithm), for every tuned target electrode and component, under each reading of [G] and [M].
+    Reproduced when every R2 exceeds 0.9, partially reproduced when the median does for every
+    component. The distribution of R2 per component is reported.
+- id: fig3-weights-localized
+  statement: About 70% of the model weight magnitude lies at electrodes within 200 um of the target,
+    four of 143 relative positions, so evoked signals are localized to about one cortical column.
+  source: Figure 3a to 3c; Results, CSEPs are anisotropically localized to a cortical column, paragraph
+    3
+  quote: Across frequency components, we found that ∼70% of the parameter magnitudes were concentrated
+    at ±200 μm (4/143 grid locations with nonzero values, ∼3%)
+  expected:
+    quantity: share of weight magnitude at the four positions 200 um from the target
+    value: 70
+    tolerance: 7
+    unit: percent
+  criterion: Weights of [G]. The four positions are the nearest neighbours along the anteroposterior
+    and dorsoventral axes. The share is the sum of absolute weight at the four over the sum at all
+    positions. The paper does not say how it is pooled. Readings are (a) from the map of median
+    weights over target electrodes, as in Figure 3a and 3b, for each component; (b) from the median
+    weights along the two axes only, as in Figure 3c; (c) per target electrode, then the median. "Across
+    frequency components" is read as every component, and the mean over components is also given.
+    Targets at the grid's edge lack some neighbours; the paper does not say they were left out, so
+    they are kept. Reproduced when the share is within tolerance under one reading.
+- id: fig3c-dv-exceeds-ap
+  statement: Weights are larger in the dorsoventral than in the anteroposterior direction for every
+    CSEP component.
+  source: Figure 3c; Results, CSEPs are anisotropically localized to a cortical column, paragraph 3
+  quote: the parameter values were significantly greater in the dorsoventral than the anteroposterior
+    direction for all CSEP components (Wilcoxon signed-rank test, p < 10 −4-10−28 )
+  statistics:
+  - about: DV against AP weights, largest p over components
+    test: Wilcoxon signed-rank test
+    p: 0.0001
+    p_relation: "<"
+  - about: DV against AP weights, smallest p over components
+    test: Wilcoxon signed-rank test
+    p: 1.0e-28
+    p_relation: "<"
+  criterion: Weights of [G] at 200 um, paired by target electrode, dorsoventral against
+    anteroposterior, by a two-sided Wilcoxon signed-rank test per component. The paper does not say
+    which weights are paired. Readings are (a) the mean of the two neighbours on each axis at 200 um,
+    the distance its next test uses, and (b) the mean over all distances on each axis. No alpha or
+    sidedness is stated; 0.05, two-sided, is the standard choice. The orientation of the grid must be
+    known. Reproduced when dorsoventral is larger with p < 0.05 for all five components, partially
+    reproduced for three or four.
+- id: fig3c-lower-frequencies-spread
+  statement: At 200 um, weights depend on the CSEP component in both directions, with lower frequency
+    components having larger weights, so lower frequencies spread farther.
+  source: Figure 3c; Results, CSEPs are anisotropically localized to a cortical column, paragraph 3
+  quote: a significant effect of CSEP frequency component on parameter magnitude at 200 μm was
+    observed, with lower frequencies having larger values (Kruskal–Wallis; df = 4; DV, χ 2 = 35, p <
+    10 −6 ; AP, χ 2 = 51, p < 10 −12 )
+  statistics:
+  - about: component, dorsoventral weights at 200 um
+    test: Kruskal-Wallis
+    statistic: chi2 = 35, df = 4
+    p: 0.000001
+    p_relation: "<"
+  - about: component, anteroposterior weights at 200 um
+    test: Kruskal-Wallis
+    statistic: chi2 = 51, df = 4
+    p: 1.0e-12
+    p_relation: "<"
+  criterion: Weights of [G] at 200 um, one Kruskal-Wallis test over the five components per direction.
+    Readings of the sample are (a) the mean of the two neighbours per target electrode and (b) each
+    neighbour as a sample. No alpha is stated; 0.05 is the standard choice. Reproduced when both tests
+    have p < 0.05 and, in both directions, the median weight falls from beta to tMuA with a negative
+    rank correlation between component order and the five medians. Partially reproduced when this holds
+    in one direction.
+- id: fig3ab-tmua-weights-smaller
+  statement: Weights are larger for high gamma than for tMuA, so the multiunit signal is explained
+    less by surrounding electrodes and is more localized.
+  source: Figure 3a and 3b; Results, CSEPs are anisotropically localized to a cortical column,
+    paragraph 2
+  quote: parameters were larger for Hγ than for tMuA (grayscale), indicating that less tMuA variance
+    could be explained by surrounding electrodes
+  criterion: The maps of median normalized weights [G] over electrodes tuned in high gamma and in tMuA
+    [M]. The paper compares the grayscale maps and gives no test of the pair. Reproduced when the
+    median weight for high gamma exceeds that for tMuA at all four positions 200 um from the target,
+    partially reproduced for two or three. The held-out R2 of the two components is reported.
+- id: fig4f-peak-near-100hz
+  statement: The mean-normalized evoked spectra of the recorded and the simulated surface potentials
+    both peak at about 100 Hz.
+  source: Figure 4f, top; Results, Biophysical in silico cortical column, paragraph 3
+  quote: Both experimental and simulated CSEPs exhibit a peak frequency of ∼100 Hz, and the spread of
+    the signal around the peaks are highly overlapping
+  expected:
+  - quantity: peak frequency, experimental grand average
+    value: 100
+    tolerance: 10
+    unit: Hz
+  - quantity: peak frequency, simulated average
+    value: 100
+    tolerance: 10
+    unit: Hz
+  criterion: Response spectra [P] of [S]. Mean normalization is the ratio of the response to the mean
+    baseline amplitude in each bin, as Eq. 17 and the last sentence of "Normalization of
+    simulated CSEP components" apply it to Figure 4. Experimental grand average over electrodes tuned
+    in high gamma [T], best stimulus at one amplitude as in fig1e-hg-peak; simulated average over all
+    stimuli of the 35 Hz run (N = 60, Figure 4d). The baseline is that of [Z] in both. Reproduced when
+    both peaks are within tolerance; the bins of [S] at 94.5 and 106 Hz qualify. "Highly overlapping"
+    has no measure and is reported as the frequencies at which each spectrum falls to half its peak.
+- id: fig4g-correlation-mean-normalized
+  statement: The simulated mean-normalized spectrum correlates strongly with those of individual
+    electrodes (median R 0.91, interquartile range 0.85 to 0.93).
+  source: Figure 4g; Results, Biophysical in silico cortical column, paragraph 3
+  quote: mean normalization, median R = 0.91, (IQR) = [0.85, 0.93]
+  expected:
+    quantity: median correlation, mean normalization
+    value: 0.91
+    tolerance: 0.04
+  criterion: The correlation coefficient between the average simulated spectrum and each tuned
+    electrode's average spectrum, both as in fig4f-peak-near-100hz, over frequency bins, and its
+    median over electrodes. The tolerance is half the reported interquartile range. Pearson's
+    coefficient is taken, as in the Methods. The range of bins is not stated. Readings are (a) 10 to
+    1100 Hz, the range the Results say is analysed, and (b) all 54 bins. Reproduced when the median is
+    within tolerance under one reading. A median above 0.95 would be a closer agreement than the
+    paper's and is described as such.
+- id: fig4g-correlation-zscored
+  statement: With z-score normalization the correlation of simulated and recorded spectra is lower
+    (median R 0.70, interquartile range 0.60 to 0.83).
+  source: Figure 4g; Results, Biophysical in silico cortical column, paragraph 3
+  quote: z -score normalization, median R = 0.70, IQR = [0.60, 0.83]
+  expected:
+    quantity: median correlation, z-score normalization
+    value: 0.7
+    tolerance: 0.115
+  criterion: As fig4g-correlation-mean-normalized, with both spectra z-scored [Z], and the same two
+    readings of the frequency range. The tolerance is half the reported interquartile range. Whether
+    this median is below that of mean normalization is reported.
+- id: fig4f-simulation-lacks-low-frequency-zscore
+  statement: In z-scores the simulation has reduced responses at the lower frequencies compared with
+    the recordings.
+  source: Figure 4e and 4f, bottom; Results, Biophysical in silico cortical column, paragraph 3
+  quote: although the high-frequency structure was well preserved, the simulation had reduced z -scored
+    responses in the lower frequency ranges compared with the experimental data
+  criterion: The z-scored average spectra of fig4g-correlation-zscored, each divided by its maximum
+    (Figure 4 legend). "Lower frequency ranges" is not defined. Readings are (a) beta, 10 to 27 Hz,
+    and (b) beta and gamma, 10 to 57 Hz [B]. Reproduced when the mean of the simulated spectrum is below
+    the experimental grand average under both readings, partially reproduced under one.
+- id: fig4c-layer-time-to-peak
+  statement: In the simulated column, spiking in most layers peaks 15 to 20 ms after stimulus onset
+    and stays slightly elevated until stimulus offset.
+  source: Figure 4c, iv; Results, Biophysical in silico cortical column, paragraph 2
+  quote: For most cortical layers, the time to peak of 15–20 ms ( Fig. 4 civ ), as well as the
+    following period of slightly elevated activity until stimulus offset, are both consistent with
+    the in vivo recordings
+  criterion: Needs the spike times of the simulated neurons by layer. The cell-averaged spike rate per
+    layer (Figure 4 legend), and its time to peak after stimulus onset. The rate's bin and smoothing,
+    and whether one stimulus (as the figure shows) or the average is used, are not given.
+    Reproduced when at least four of the six layers peak between 13.5 and 22 ms (the range widened by
+    10%) and their rate stays above baseline until 50 ms.
+- id: fig5a-simulation-magnitude-and-frequency
+  statement: In the simulations the magnitude of the evoked response rises monotonically with the
+    thalamic input rate, and the frequency at which the response peaks rises with it.
+  source: Figure 5a and 5c; Results, In silico cortical column predicts, paragraph 2
+  quote: We observed that the magnitude of CSEP response depended monotonically on input magnitude.
+    More interestingly, we found that as the magnitude of the response increased, so did the
+    frequency content of that response.
+  criterion: Per input rate, the response spectrum [P] z-scored [Z] and averaged over stimuli; its
+    maximum between 10 and 200 Hz and the frequency of that maximum (Methods, Dependence of response
+    magnitude and frequency). The rates are six in the Methods (5, 10, 15, 26, 35, 44 Hz) and eight in
+    the legend and code (20 to 44 Hz); all the runs available are used, and the Methods' six alone when
+    all are there. The averages are over 20 stimuli in the Methods; readings are (a) all stimuli of a
+    run and (b) the first 20. Reproduced when the magnitude rises at every step of input and the peak
+    frequency never falls (it moves in whole bins) and is higher at the strongest than at the
+    weakest input. Partially reproduced when the rank correlations with input are positive at p <
+    0.05 but some step fails.
+- id: fig5c-experiment-magnitude-and-frequency
+  statement: In the recordings, increasing the sound amplitude at an electrode's best frequency
+    increases both the magnitude of the peak response and the frequency at which it peaks.
+  source: Figure 5b and 5c; Results, In silico cortical column predicts, paragraph 3
+  quote: As in the simulations, we observed that increasing the input magnitude resulted in an increase
+    in both the magnitude of the peak response and frequency at the peak response
+  criterion: Per tuned electrode [T] and attenuation, the mean z-scored spectrum ([P], [Z]) over
+    presentations of its best frequency, its maximum between 10 and 200 Hz and the frequency of that
+    maximum, both scaled to 0 to 1 within the electrode. Only attenuations inside the FRA [A], and
+    electrodes whose maximum response exceeds 3 and whose boundary spans more than two attenuations
+    (Methods, Dependence of response magnitude and frequency). Mean over electrodes for each of the six
+    attenuations from -50 to 0 dB (Figure 5c). Best frequency is open here, (a) [Q-max] or (b) Eq. 6
+    moved to the nearest tone. The time of the peak is open too, (a) found per attenuation or (b)
+    once per electrode. The paper gives no test. Reproduced when both means rise at every step from
+    -50 to 0 dB, partially reproduced when both are higher at 0 than at -50 dB but some step falls. The
+    numbers of electrodes are reported against the paper's (206 at -50, 289 at -30, 299 at -20, -10
+    and 0 dB, from five placements; the -40 dB number is not legible in the text) and are not judged.
+- id: fig5c-curves-correspond
+  statement: The concave relation of normalized response frequency to normalized response magnitude is
+    closely similar in simulations and recordings.
+  source: Figure 5c; Results, In silico cortical column predicts, paragraph 3; Discussion, paragraph 6
+  quote: there is a striking correspondence in the curvature of response frequency versus response
+    magnitude plots derived from experimental and simulation data
+  depends_on:
+  - fig5a-simulation-magnitude-and-frequency
+  - fig5c-experiment-magnitude-and-frequency
+  criterion: The points of the two claims it depends on, with the simulated magnitudes and frequencies
+    scaled to 0 to 1 across the simulations (Methods). The paper compares by eye, against the unity line
+    and the experimental mean and SD drawn in the figure, and names no measure; those are used. Magnitude
+    is on the horizontal axis and frequency on the vertical, as in the code (ampl_vary.py).
+    Reproduced when (a) the intermediate points of both curves lie on the same side of unity on
+    average, and (b) each simulated point lies within the experimental mean +/- SD of frequency,
+    interpolated linearly between the experimental points at its magnitude. Partially reproduced when
+    only one of these holds.
+- id: fig6a-infragranular-largest-raw
+  statement: Neurons of layers V and VI produce the largest evoked potentials at the simulated surface,
+    although they are farthest from it, and superficial layers contribute very little.
+  source: Figure 6a; Results, Evoked uECoG responses originate in infragranular layers, paragraph 2
+  quote: we found that layers V and VI produce the largest evoked potentials, despite being the farthest
+    away, whereas neurons in superficial layers contribute very little to the total CSEP
+  criterion: The signal of each layer (Eq. 13, excitatory plus inhibitory neurons) averaged over
+    stimuli in the 35 Hz run, and its evoked amplitude. The paper reads this from the traces and does
+    not define the amplitude. Readings are (a) the largest absolute deviation from the pre-stimulus
+    mean during the 50 ms stimulus and (b) the peak-to-peak range in that window. Reproduced when
+    layers V and VI have the two largest amplitudes under both readings. The amplitudes of layers I to
+    III as fractions of the largest are reported, as "very little" has no stated size.
+- id: fig6b-layer-shares-high-gamma
+  statement: At the 94 Hz apex of the simulated high gamma peak, layer V contributes 51%, layer VI 35%
+    and the other layers 14%, so infragranular layers contribute about 86%.
+  source: Figure 6b, inset; Results, Evoked uECoG responses originate in infragranular layers,
+    paragraph 2
+  quote: infragranular layers also contribute most to the high-gamma component of ECoG responses, 51%
+    from layer V, 35% from layer VI, and the remaining 14% coming from layers I and IV
+  expected:
+  - quantity: share of layer V
+    value: 51
+    tolerance: 5.1
+    unit: percent
+  - quantity: share of layer VI
+    value: 35
+    tolerance: 3.5
+    unit: percent
+  - quantity: share of the remaining layers
+    value: 14
+    tolerance: 1.4
+    unit: percent
+  criterion: Contributions [C] of the six layers in the 35 Hz run, in the bin centred at 94 Hz, in a 10 ms
+    window around the response peak, averaged over stimuli. A share is a layer's contribution over the
+    sum of the six, since the shares add to 100%. The remaining 14% is taken over layers I to IV. The
+    readings are the window's centre in [C]. The code's narrower window (+/-2.5 ms) is a variant.
+    Reproduced when all three shares are within tolerance under one reading. Partially reproduced
+    when layer V is largest, VI second and the two sum to within 10% of 86%.
+- id: fig6-layer5-lesion
+  statement: Removing layer V from the simulated signal causes the largest reduction in high gamma of
+    any single-layer lesion.
+  source: Results, Evoked uECoG responses originate in infragranular layers, paragraph 2 (data not shown)
+  quote: lesion studies examining the CSEP produced when activity in one cortical layer is excluded,
+    which confirmed that layer V lesions caused the largest reduction in high-gamma (data not shown)
+  criterion: For each layer, the full simulated signal minus that layer's signal (Eq. 15;
+    layer_reader.py, raw_lesion), its amplitude [S] over the full signal's baseline mean (as in
+    [C]), in the 10 ms response window. High gamma is read as (a) the bin at 94 Hz and (b) the mean over
+    65 to 170 Hz. Reproduced when the drop from the full signal is largest for layer V under both.
+- id: fig6d-contribution-grows-with-depth
+  statement: Across layers of the simulated column, the peak high gamma contribution increases with
+    distance from the electrode.
+  source: Figure 6d; Results, Evoked uECoG responses originate in infragranular layers, paragraph 3
+  quote: in Figure 6 d the peak high-gamma response versus depth shows a positive slope, contrary to the
+    physical principle that individual neurons farther from the electrode will contribute less to the
+    signal
+  criterion: The maximum over frequency bins of each layer's contribution [C] (Methods, Dependence of
+    simulated CSEP contributions) against the average depth of the layer's cell bodies. The averages are
+    not printed; the code's layers.py gives the middle of each layer (82.5, 239.5, 490.5, 762, 1119.5
+    and 1732 um), used in their place. Reproduced when the least-squares slope over the six layers is
+    positive under both readings of the window in [C].
+- id: fig6f-layer-regression
+  statement: Across layers, the number of neurons and their synchrony are the dominant factors that
+    determine the simulated high gamma contribution, and depth is a minor one, in a linear model with R2
+    of 0.98.
+  source: Figure 6c to 6f; Results, Evoked uECoG responses originate in infragranular layers, paragraph 3
+  quote: which fit the data well ( R 2 = 0.98). The relative magnitudes of the fit coefficients are
+    plotted in Figure 6 f , which shows that the number of segments and between-cell synchrony are the
+    dominant factors that determine source contributions to CSEPs, whereas depth was a minor factor
+  expected:
+    quantity: R2 of the regression over layers
+    value: 0.98
+    tolerance: 0.098
+  criterion: L2-regularized regression (alpha 0.01) of each layer's peak high gamma contribution (as in
+    fig6d-contribution-grows-with-depth) on the number of simulated neurons in the layer, the average
+    depth of its segments and the synchrony of somatic membrane potentials (mean Pearson correlation
+    over all pairs of somas), each divided by its maximum over layers (Methods, Dependence of simulated
+    CSEP contributions). Whether an intercept is fitted is not stated; readings are (a) with and (b)
+    without. The number of neurons and the membrane potentials come from the simulation itself, and the
+    paper prints neither. Reproduced when R2 is within tolerance and the coefficients of number and
+    synchrony both exceed that of depth in magnitude, under one reading.
+- id: fig7ab-segments-by-depth
+  statement: The slices between 800 and 1200 um below the surface hold the most neuronal segments, and
+    the top slice is dominated by segments of layer V neurons.
+  source: Figure 7a and 7b; Results, Evoked uECoG responses originate in sources 800-1400 um below the
+    surface, paragraph 2
+  quote: the top slice is dominated by segments from layer V neurons ... The total number of neuronal
+    segments in each slice is shown in Figure 7 b , which makes clear that the slices between 800 and
+    1200 μm have the most segments
+  criterion: Needs the depth and layer of every segment of the simulated column, which the paper's code
+    writes to a file (count_layer_segments.py, layer_slice_counts.json) that is not in its repository.
+    Counts of segments by the depth of their midpoint in 200 um slices (Eq. 16). Reproduced when the
+    slices 800 to 1000 and 1000 to 1200 um have the two largest counts and layer V has the largest
+    count of any layer in the slice 0 to 200 um.
+- id: fig7c-slices-largest-raw
+  statement: The largest contributors to the simulated evoked potential are the slices 800 to 1400 um
+    below the surface.
+  source: Figure 7c; Results, Evoked uECoG responses originate in sources 800-1400 um below the surface,
+    paragraph 2
+  quote: The largest contributors to the evoked responses are the slices located from 800 to 1400 μm below
+    the surface
+  criterion: The signal of each 200 um slice (Eq. 16) averaged over stimuli in the 35 Hz run, with evoked
+    amplitude by the two readings of fig6a-infragranular-largest-raw. Reproduced when the three slices
+    800 to 1000, 1000 to 1200 and 1200 to 1400 um have the three largest amplitudes under both readings,
+    partially reproduced when they do under one, or when two of them are among the three largest.
+- id: fig7d-slices-share-high-gamma
+  statement: The slices from 800 to 1400 um below the surface contribute most to the simulated high gamma
+    peak, 56% in total.
+  source: Figure 7d, inset; Results, Evoked uECoG responses originate in sources 800-1400 um below the
+    surface, paragraph 2
+  quote: the slices spanning 800–1400 μm are also the ones contributing most to the high-gamma peak (56%
+    total), which is where layer V somas are located
+  expected:
+    quantity: summed share of the three slices from 800 to 1400 um
+    value: 56
+    tolerance: 5.6
+    unit: percent
+  criterion: Contributions [C] of the 200 um slices in the 35 Hz run in the bin centred at 94 Hz, in a 10 ms
+    window around the response peak. The share is the sum for the three slices over the sum for all
+    slices. The readings are the window's centre in [C]. Reproduced when the share is within tolerance
+    under one reading and the three slices are the three largest, partially reproduced when only one of
+    the two holds.
+- id: fig7h-slice-regression
+  statement: Across 200 um slices, the number of segments and their synchrony are the most important
+    factors for the simulated high gamma contribution, more than depth, in a linear model with R2 of
+    0.91.
+  source: Figure 7e to 7h; Results, Evoked uECoG responses originate in sources 800-1400 um below the
+    surface, paragraph 3
+  quote: The results of a regularized linear regression predicting high-gamma peak from those parameters (
+    R 2 = 0.91) are shown in Figure 7 h ... we find that the number of segments and the synchrony are the
+    most important factors determining the magnitude of the contribution of a slice to the CSEP
+  expected:
+    quantity: R2 of the regression over slices
+    value: 0.91
+    tolerance: 0.091
+  criterion: As fig6f-layer-regression, over the 200 um slices, with the number of neuronal segments in
+    each slice, the average depth of the segments and the synchrony within the slice. Synchrony is of
+    somatic membrane potentials in the Methods and "of segments within the slice" in the Results; these
+    are readings (a) and (b), and the intercept is open as there. Segment counts and membrane
+    potentials come from the simulation and the paper prints neither. Reproduced when R2 is within
+    tolerance and the coefficients of number and synchrony both exceed that of depth in magnitude, under
+    one reading.
+- id: secondary-peak-375hz
+  statement: Some recorded responses have a pronounced secondary peak at about 375 Hz, which the
+    simulation does not reproduce.
+  source: Discussion, paragraph 10; Figure 5b
+  quote: in some cases we observed a pronounced secondary peak at ∼375 Hz in the experimental data ( Fig.
+    5 b ); this novel spectral component has not been previously characterized and was not reproduced by
+    the simulation
+  expected:
+    quantity: frequency of the secondary peak
+    value: 375
+    tolerance: 37.5
+    unit: Hz
+  criterion: The z-scored response spectrum ([P], [Z]) of each electrode tuned in high gamma [T] at its
+    best frequency, as in fig1e-hg-peak, and of the simulated runs. The paper shows an example electrode
+    and does not define a peak or "pronounced". A local maximum over the bins of [S], separate from the
+    high gamma one and centred within tolerance of 375 Hz, is taken as a peak. Reproduced when at least
+    one electrode has one in the trial average and no simulated run does. The number of electrodes
+    and the height of each peak above the trough before it, against its SE over trials, are
+    reported, since a small bump also counts under this rule.
