@@ -55,10 +55,10 @@ def rng(claim, extra=0):
 SEEDS = (0, 1000, 2000, 3000, 4000)      # added to the claim's seed (docs/protocol.md, author, step 3)
 
 
-def short(s):
-    """Chains of the four further seeds are shorter (150 + 150 steps against 300 + 500), to save time. The
-    spread over seeds is then, if anything, larger than that of the main fits."""
-    return {} if s == 0 else dict(n_keep=150, n_burn=150)
+#: Chains of 150 + 150 steps in place of 300 + 500. Until verifier round 2 the four further seeds used them.
+#: They call slightly more neurons encoding than full chains do (cells `chain-length`), so every seed now has
+#: full chains, and these are kept for that comparison only.
+SHORT = dict(n_keep=150, n_burn=150)
 
 
 # ---------------------------------------------------------------- loading
@@ -70,6 +70,8 @@ def _get(url, tries=6, **kw):
             if r.ok:
                 return r
             err = f"HTTP {r.status_code}"
+            if r.status_code == 429:                 # too many requests: wait as long as the archive asks
+                w = r.headers.get("Retry-After", ""); time.sleep(min(int(w), 90) if w.isdigit() else 60)
         except requests.RequestException as e:
             err = repr(e)
         time.sleep(2 * (k + 1))
@@ -81,7 +83,7 @@ def zenodo_files():
     return {f["key"]: (f["size"], f["checksum"]) for f in r["files"]}
 
 
-def zenodo_h5(key, chunk=8 << 20):
+def zenodo_h5(key, chunk=16 << 20):
     """One bzip2-compressed JLD2 (HDF5) file of the deposit, opened from memory."""
     size = zenodo_files()[key][0]
     url = f"https://zenodo.org/api/records/{ZENODO}/files/{key}/content"

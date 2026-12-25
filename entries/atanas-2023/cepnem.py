@@ -113,9 +113,14 @@ def _gram(ZX, zy, lam, XX, Xy, yy, a, b, sse2, sn2, T, w, buf, G, g):
     ld = (T - (b - a)) * np.log(sn2)
     n = b - a
     for k in range(n):
-        d = sse2 * lam[a + k] + sn2
+        w[k] = sse2 * lam[a + k] + sn2
+    for k in range(0, n, 16):                     # one logarithm for a product of 16 variances
+        d = 1.0
+        for i in range(k, min(k + 16, n)):
+            d *= w[i]
         ld += np.log(d)
-        w[k] = 1.0 / d - winf
+    for k in range(n):
+        w[k] = 1.0 / w[k] - winf
     q = buf[:n]
     for i in range(8):
         zi = ZX[i, a:b]

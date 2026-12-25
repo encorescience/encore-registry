@@ -113,13 +113,16 @@ reasoning and the differences from the paper's method.
 
 Checks made on the data: activity, velocity and head curvature in the files equal the authors'
 deposit; activity and behavior share a clock; no recording is deposited twice; the neuron labels
-name the same classes as the deposit. Pumping is truncated to integers in five files, the heat
+name the same class as the deposit in 3,318 of 3,321 neurons. Pumping is truncated to integers in five files, the heat
 stimulus is on another clock than the series, and forwardness, dorsalness and feedingness hold
 integers in many files.
 
-The model is the paper's, but the sampler is not. Each outcome that depends on the fits is tested
-under five seeds, and the outcome is the one under the claim's own seed. Nine outcomes are not the
-same under all five seeds; the notebooks and the attempt record name them. The attempt record, with
+The model is the paper's, but the sampler is not. The fits behind each outcome are repeated under five
+seeds with chains of the same length, and the outcome is the one under the claim's own seed. The
+cross-validation in NeuroPAL animals is run under one seed, because its outcome rests on measures that
+do not depend on the fits. Nine outcomes are not the same under all five seeds; the notebooks and the
+attempt record name them. UMAP and a few hierarchical fits that do not converge fully give slightly
+different numbers on different machines. The attempt record, with
 the reasons and the differences from the paper's method, is [`attempts/atanas-2023-01.yaml`](../../attempts/atanas-2023-01.yaml).
 
 - `reproduce_atanas_2023_swf415.ipynb`: the claims on SWF415 and GFP recordings.
