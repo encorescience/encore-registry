@@ -535,6 +535,27 @@ def mixture(t2p, state):
     return out
 
 
+def judge_mixture(t2p, extra=0):
+    """Figure 1C: boundary within 0.072 of 0.72 ms and overlap within 2.5 points of 10%, both under one reading of the
+    curves (unit area, weighted), or one of the two [criterion]."""
+    m = mixture(t2p, seed("fig1c-rs-fs-boundary", extra))
+    near = [(abs(m[k][0] - .72) <= .072, abs(m[k][1] - 10) <= 2.5) for k in ("unit area", "weighted")]
+    return R if any(a and b for a, b in near) else P_ if any(a or b for a, b in near) else N_, m
+
+
+OVERLAP_CLAIMS = ("fig3d-wt-recruitment-p16", "fig3h-ko-recruitment-p16", "fig5d-wt-recruitment-p21", "fig5h-ko-recruitment-p21")
+
+
+def judge_overlap(units):
+    """The four comparisons of shares with RS units above 0.72 and above 0.80 ms. (outcome under reading (a), the same
+    side of p = 0.05, which decides; outcome under (b), the same direction; the tests)."""
+    d = {c: [judge_share(Judge(units, rs_from=x), c)[1] for x in (RS_MS, .80)] for c in OVERLAP_CLAIMS}
+    side = sum((x["p"] < ALPHA) == (y["p"] < ALPHA) for x, y in d.values())
+    way = sum(np.sign(x["z"]) == np.sign(y["z"]) for x, y in d.values())
+    verdict = lambda k: R if k == 4 else P_ if k else N_
+    return verdict(side), verdict(way), dict(tests=d, side=side, way=int(way))
+
+
 # --- variants and printing ------------------------------------------------------------------------------
 
 def variants(U, sorts, layers):
@@ -569,6 +590,13 @@ def _others(table, claim):
     row = table.loc[claim]
     print("Outcome:", row["main"])
     print(f"Variants with another outcome (of {len(row) - 1}):", "; ".join(f"{k}: {v}" for k, v in row.items() if v != row["main"]) or "none")
+    if "rounding" in table.attrs:
+        show_rounding(row["main"], table.attrs["rounding"][claim])
+
+
+def show_rounding(main, others):
+    """Outcome of the sort of wd.ROUNDING, which differs from the main sort only by noise of the size of rounding."""
+    print("The same sort with rounding noise added gives:", ", ".join(others), "(the same)" if set(others) == {main} else "(ANOTHER OUTCOME)")
 
 
 def power(p1, p2, n1, n2):

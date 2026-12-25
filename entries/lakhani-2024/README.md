@@ -2,6 +2,8 @@
 
 Tests the findings of [Lakhani et al. (2024)](https://doi.org/10.1101/2024.09.23.614487) on [DANDI:001171](https://dandiarchive.org/dandiset/001171/0.240917.1434), the raw 64-channel recordings of 62 mice during whisker stimulation.
 
+Each outcome is the one recorded. Where the final run gives another by the criterion, the change is proposed and named in brackets, for a further verification round to settle.
+
 | Claim | Finding | Outcome |
 |---|---|---|
 | session-label-link | The per-day table of the paper's code describes the recordings of the dandiset, so that its genotype, deprivation and columnar whisker can be given to the dandiset's mice. | Reproduced |
@@ -17,7 +19,7 @@ Tests the findings of [Lakhani et al. (2024)](https://doi.org/10.1101/2024.09.23
 | fig3b-wt-overall-vrc-increase-p16 | In WT, 2 days of whisker deprivation raise the overall CW velocity response curve of L5/6 RS neurons, at every velocity. | Not reproduced |
 | fig3c-wt-responsive-vrc-increase-p16 | In WT, 2 days of whisker deprivation slightly raise the velocity response curve of CW-responsive L5/6 RS neurons. | Not reproduced |
 | fig3d-wt-recruitment-p16 | In WT, 2 days of whisker deprivation raise the proportion of CW-responsive L5/6 RS neurons from about 45% to 80%. | Not reproduced |
-| fig3e-ko-spontaneous-decrease-p16 | In KO, 2 days of whisker deprivation lower the spontaneous firing rate of L5/6 RS neurons at P16. | Reproduced |
+| fig3e-ko-spontaneous-decrease-p16 | In KO, 2 days of whisker deprivation lower the spontaneous firing rate of L5/6 RS neurons at P16. | Reproduced (not reproduced proposed) |
 | fig3f-ko-overall-vrc-increase-p16 | In KO, 2 days of whisker deprivation raise the overall CW velocity response curve of L5/6 RS neurons. | Reproduced |
 | fig3g-ko-responsive-vrc-increase-p16 | In KO, 2 days of whisker deprivation raise the velocity response curve of CW-responsive L5/6 RS neurons. | Reproduced |
 | fig3h-ko-recruitment-p16 | In KO, 2 days of whisker deprivation do not significantly raise the proportion of CW-responsive L5/6 RS neurons (34% to 49%). | Partially reproduced |
@@ -25,23 +27,23 @@ Tests the findings of [Lakhani et al. (2024)](https://doi.org/10.1101/2024.09.23
 | fig3bf-ko-increase-smaller-p16 | At P16 the overall velocity response curve increases with deprivation in KO, but to a lesser extent than in WT. | Not reproduced |
 | fig4a-spontaneous-same-p21 | At P21, without deprivation, the spontaneous firing rate of L5/6 RS neurons does not differ between WT and KO. | Reproduced |
 | fig4b-overall-vrc-shape-p21 | At P21 the overall CW velocity response curve of KO L5/6 RS neurons has a different shape from that of WT, lower at the slow velocities. | Not reproduced |
-| fig4c-responsive-vrc-low-velocities-p21 | At P21 CW-responsive L5/6 RS neurons respond less in KO than in WT, only in the lower half of the velocities; at the three fastest velocities they respond alike. | Reproduced |
+| fig4c-responsive-vrc-low-velocities-p21 | At P21 CW-responsive L5/6 RS neurons respond less in KO than in WT, only in the lower half of the velocities; at the three fastest velocities they respond alike. | Reproduced (partially reproduced proposed) |
 | table1-threshold-higher-ko-p21 | At P21 the minimum velocity that evokes a significant response is higher in KO than in WT L5/6 RS neurons (452.2 against 302.6 degrees/s). | Not reproduced |
-| table1-threshold-same-p16 | At P16 the velocity threshold does not differ between WT and KO, so the decreased sensitivity of KO neurons is specific to P21. | Not reproduced |
+| table1-threshold-same-p16 | At P16 the velocity threshold does not differ between WT and KO, so the decreased sensitivity of KO neurons is specific to P21. | Not reproduced (partially reproduced proposed) |
 | table1-threshold-lower-wt-wd-p16 | At P16 the velocity threshold of WT L5/6 RS neurons is lower after 2 days of whisker deprivation (232.4 against 332.2 degrees/s). | Not reproduced |
-| table1-threshold-lower-ko-wd-p21 | At P21 the velocity threshold of KO L5/6 RS neurons is lower after 7 days of whisker deprivation (351.5 against 452.2 degrees/s). | Not reproduced |
+| table1-threshold-lower-ko-wd-p21 | At P21 the velocity threshold of KO L5/6 RS neurons is lower after 7 days of whisker deprivation (351.5 against 452.2 degrees/s). | Not reproduced (reproduced proposed) |
 | fig4d-proportion-same-p21 | At P21 the proportion of CW-responsive L5/6 RS neurons does not differ between WT and KO. | Reproduced |
 | fig5a-wt-spontaneous-decrease-p21 | In WT, 7 days of whisker deprivation lower the spontaneous firing rate of L5/6 RS neurons at P21. | Not reproduced |
 | fig5b-wt-overall-vrc-increase-p21 | In WT, 7 days of whisker deprivation slightly raise the overall CW velocity response curve of L5/6 RS neurons. | Not reproduced |
 | fig5c-wt-responsive-vrc-same-p21 | In WT, 7 days of whisker deprivation do not change the velocity response curve of CW-responsive L5/6 RS neurons. | Partially reproduced |
-| fig5d-wt-recruitment-p21 | In WT, 7 days of whisker deprivation raise the proportion of CW-responsive L5/6 RS neurons from 30% to 57%, about twofold. | Not reproduced |
+| fig5d-wt-recruitment-p21 | In WT, 7 days of whisker deprivation raise the proportion of CW-responsive L5/6 RS neurons from 30% to 57%, about twofold. | Not reproduced (partially reproduced proposed) |
 | fig5e-ko-spontaneous-same-p21 | In KO, 7 days of whisker deprivation do not change the spontaneous firing rate of L5/6 RS neurons at P21. | Reproduced |
 | fig5f-ko-overall-vrc-increase-p21 | In KO, 7 days of whisker deprivation raise the overall CW velocity response curve of L5/6 RS neurons. | Reproduced |
-| fig5g-ko-responsive-vrc-increase-p21 | In KO, 7 days of whisker deprivation raise the velocity response curve of CW-responsive L5/6 RS neurons. | Not reproduced |
+| fig5g-ko-responsive-vrc-increase-p21 | In KO, 7 days of whisker deprivation raise the velocity response curve of CW-responsive L5/6 RS neurons. | Not reproduced (partially reproduced proposed) |
 | fig5h-ko-recruitment-p21 | In KO, 7 days of whisker deprivation do not significantly change the proportion of CW-responsive L5/6 RS neurons. | Reproduced |
-| fig5-ko-wd-weaker-low-velocities-p21 | After 7 days of whisker deprivation KO L5/6 RS neurons still respond less than WT neurons at the low velocities, but not at the high ones. | Partially reproduced |
+| fig5-ko-wd-weaker-low-velocities-p21 | After 7 days of whisker deprivation KO L5/6 RS neurons still respond less than WT neurons at the low velocities, but not at the high ones. | Partially reproduced (not reproduced proposed) |
 | fig5bf-ko-increase-smaller-p21 | At P21 the overall velocity response curve increases with deprivation in KO, but less effectively than in WT. | Not reproduced |
-| fig6a-fs-overall-vrc-ko-p16 | At P16 the overall CW velocity response curve of L5/6 FS neurons is weaker in KO than in WT, but not significantly. | Reproduced |
+| fig6a-fs-overall-vrc-ko-p16 | At P16 the overall CW velocity response curve of L5/6 FS neurons is weaker in KO than in WT, but not significantly. | Reproduced (not reproduced proposed) |
 | fig6b-fs-proportion-ko-p16 | At P16 a slightly smaller proportion of L5/6 FS neurons is CW-responsive in KO than in WT. | Reproduced |
 | fig6c-fs-wt-overall-vrc-increase-p16 | In WT, 2 days of whisker deprivation raise the overall CW velocity response curve of L5/6 FS neurons. | Not reproduced |
 | fig6d-fs-wt-recruitment-p16 | In WT, 2 days of whisker deprivation raise the proportion of CW-responsive L5/6 FS neurons. | Not reproduced |
@@ -52,22 +54,24 @@ Tests the findings of [Lakhani et al. (2024)](https://doi.org/10.1101/2024.09.23
 | figs1d-any-whisker-same-p21 | At P21 the proportion of L5/6 RS neurons responsive to any whisker does not differ significantly between WT and KO. | Reproduced |
 | figs1e-wt-any-whisker-increase-p21 | At P21 deprivation raises the proportion of L5/6 RS neurons responsive to any whisker in WT. | Reproduced |
 | figs2b-wt-bw-vrc-increase-p16 | At P16 deprivation raises the best-whisker velocity response curve of L5/6 RS neurons in WT. | Not reproduced |
-| figs2c-ko-bw-vrc-same-p16 | At P16 deprivation does not significantly change the best-whisker velocity response curve of L5/6 RS neurons in KO. | Partially reproduced |
+| figs2c-ko-bw-vrc-same-p16 | At P16 deprivation does not significantly change the best-whisker velocity response curve of L5/6 RS neurons in KO. | Partially reproduced (reproduced proposed) |
 | figs2d-bw-vrc-low-velocities-p21 | At P21 the best-whisker velocity response curve of L5/6 RS neurons is lower in KO than in WT at the slow velocities only. | Not reproduced |
-| figs2e-wt-bw-vrc-same-p21 | At P21 deprivation does not change the best-whisker velocity response curve of L5/6 RS neurons in WT. | Reproduced |
+| figs2e-wt-bw-vrc-same-p21 | At P21 deprivation does not change the best-whisker velocity response curve of L5/6 RS neurons in WT. | Reproduced (partially reproduced proposed) |
 | figs2f-ko-bw-vrc-increase-p21 | At P21 deprivation raises the best-whisker velocity response curve of L5/6 RS neurons in KO. | Partially reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 ### How the analysis differs from the paper's
 
-Spikes were sorted by an automatic CPU method and not by Kilosort 2.5 with curation in Phy. It keeps 15 P16 WT L5/6 RS units where the paper has 71, and 55 P21 WT units where it has 88. FS units make up 52% of the L5/6 units at P16. L5/6 limits come from a rule and not from the authors' reading. The trial times of three mice were corrected. Tukey's comparisons use each condition's own variance within each velocity, the form that gives 70 of the 72 marks printed in the paper's figures from its own curves.
+Spikes were sorted by an automatic CPU method and not by Kilosort 2.5 with curation in Phy. It keeps 14 P16 WT L5/6 RS units where the paper has 71, and 52 P21 WT units where it has 88. FS units make up 56% of the L5/6 units at P16. L5/6 limits come from a rule and not from the authors' reading. The trial times of three mice were corrected. Tukey's comparisons use each condition's own variance within each velocity, the form that gives 70 of the 72 marks printed in the paper's figures from its own curves.
 
 ### How far to trust the outcomes
 
 An outcome of not reproduced here does not show that a finding of the paper fails. The units come from another sort, are fewer, and at P16 are a different mix of RS and FS, so a difference the paper found can be missed. A finding of no difference is weaker evidence than in the paper. The power printed with each comparison of shares says how much.
 
-20 of 49 claims judged on units keep their outcome under all 20 variants. Among the choices that select units, the code's version of the missed-spike criterion changes 13 outcomes. The settings of the sort matter as much; one of the five others changes 3 and another 15. Few mice carry some comparisons. 10 of the 11 P16 KO WD RS units in a barrel come from one mouse, 230823. The 44 of P21 WT WD come from 3 mice. Units are treated as independent, as in the paper.
+The sort is sensitive to rounding. Earlier versions of this notebook gave other units on other processors, and the outcomes recorded were verified on such a version. The sort now gives the same units on every processor. That does not make them the right units. Noise of one part in a million, added to what is clustered, changes the outcome of 12 of the 49 claims judged on units.
+
+15 of those 49 claims keep their outcome under all 20 variants, and 15 under the variants and the noise. Among the choices that select units, the code's version of the missed-spike criterion changes 16 outcomes. The settings of the sort matter as much; the five others change 3, 8, 12, 15 and 19. Few mice carry some comparisons. 12 of the 13 P16 KO WD RS units in a barrel come from one mouse, 230823. The 41 of P21 WT WD come from 3 mice. Units are treated as independent, as in the paper.
 
 ### What was found about the dataset
 
@@ -81,6 +85,6 @@ Checks that passed: the stimulus design (nine whiskers, seven velocities, 25 rep
 
 The attempt record, with the reasons and the differences from the paper's method, is [`attempts/lakhani-2024-01.yaml`](../../attempts/lakhani-2024-01.yaml).
 
-- `reproduce_lakhani_2024.ipynb`: the analysis. It streams about 480 GB of the 911 GB and takes about 50 minutes.
+- `reproduce_lakhani_2024.ipynb`: the analysis. It streams about 480 GB of the 911 GB and takes about 55 minutes.
 - `wd.py`: reading the files, the clock check, layers and spike sorting. Other notebooks on this dandiset can import it.
 - `stats_wd.py`: the paper's measures and tests, and the rule that judges each claim.

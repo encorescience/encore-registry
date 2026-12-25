@@ -17,6 +17,7 @@ import os
 import resource
 import time
 import warnings
+import zlib
 from collections import deque
 from concurrent.futures import BrokenExecutor, ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
@@ -126,7 +127,7 @@ _SOS = butter(5, 437., "highpass", fs=FS, output="sos").astype("f4")      # -1 d
 THRESHOLD = 5.0            # x the noise s.d., negative peaks [assumption]; Kilosort's was "spike threshold = -5"
 
 
-@numba.njit(nogil=True, fastmath=True, cache=False)
+@numba.njit(nogil=True, cache=False)
 def _biquads(x, sos):
     n, c = x.shape
     for direction in range(2):
@@ -150,7 +151,7 @@ def highpass(seg):
     return _biquads(x, _SOS)
 
 
-@numba.njit(nogil=True, fastmath=True, cache=False)
+@numba.njit(nogil=True, cache=False)
 def _reference(x, good, clip):
     """Subtract the mean over good channels, each clipped so that spikes do not leak (a fast common reference)."""
     n, c = x.shape
@@ -207,22 +208,37 @@ SORTS = {
     "merging above cosine 0.90": (THRESHOLD, DIMS, RADIUS, .90),
     "merging above cosine 0.98": (THRESHOLD, DIMS, RADIUS, .98),
 }
+# The main sort again, with every principal component score changed by about one part in a million at random. It
+# changes no choice, so what differs between it and the main sort is what rounding alone can do. One draw, as each
+# adds about ten minutes.
+ROUNDING = ["rounding 1"]
+RUNS = {**{k: (*v, 0) for k, v in SORTS.items()}, **{k: (*SORTS["main"], i) for i, k in enumerate(ROUNDING, 1)}}
 LOWEST = min(v[0] for v in SORTS.values())
 
 
 def _pca(X, n):
-    X = X - X.mean(0)
-    _, V = np.linalg.eigh(X.T @ X / len(X))
-    return X @ V[:, ::-1][:, :n]
+    """Scores of the whole numbers X on their first n principal components, the same on every processor. Products of
+    whole numbers are exact in double precision whatever the order of the sums. Only the eigenvectors are rounded
+    differently by different linear algebra kernels, so their sign is fixed (largest entry positive) and they are
+    rounded to 1/4096, which leaves nothing of that [standard]."""
+    m = X.sum(0) / len(X)
+    _, V = np.linalg.eigh(X.T @ X / len(X) - m[:, None] * m)
+    V = V[:, ::-1][:, :n]
+    V = np.round(V * np.sign(V[np.abs(V).argmax(0), np.arange(V.shape[1])]) * 4096)
+    P = X @ V
+    return (P - np.round(P.sum(0) / len(P))) / 40960         # X is in 0.1 uV, the scores in uV
 
 
-def _split(X, depth=0, dims=DIMS, least=40):
+def _split(X, depth=0, dims=DIMS, least=40, draw=None):
     """isosplit6 on the first principal components, tried with each number in DIMS until one splits the cluster,
-    and applied again inside each part until nothing splits [assumption]."""
+    and applied again inside each part until nothing splits [assumption]. `draw`: a generator that changes every
+    score by about one part in a million, the size of a rounding error in single precision."""
     lab = np.zeros(len(X), int)
     if len(X) < 2 * least or depth > 8:
         return lab
     P = _pca(X, max(dims))
+    if draw is not None:
+        P = P * (1 + 1e-6 * draw.standard_normal(P.shape))
     for d in dims:
         l = isosplit6(P[:, :d].astype("f4"))
         ids = np.unique(l)
@@ -233,29 +249,31 @@ def _split(X, depth=0, dims=DIMS, least=40):
     c = 0
     for k in ids:
         m = l == k
-        s = _split(X[m], depth + 1, dims, least)
+        s = _split(X[m], depth + 1, dims, least, draw)
         lab[m] = s + c
         c += s.max() + 1
     return lab
 
 
-def _split_all(send, sn, size, keys):
-    """_split for each (detection threshold, dims, radius) in `keys`, sent back through a pipe."""
+def _split_all(send, sn, size, keys, name):
+    """_split for each (detection threshold, dims, radius, draw) in `keys`, sent back through a pipe. The seed is the
+    CRC-32 of the paper's key and `name` (session and channel), plus 1000 for the first draw."""
     out = []
-    for level, dims, radius in keys:
-        X = sn[size >= level][:, :, RADIUS - radius:RADIUS + radius + 1].astype("f4") / 10
-        out.append(_split(X.reshape(len(X), -1), dims=dims).astype("i4"))
+    for level, dims, radius, k in keys:
+        draw = np.random.default_rng(zlib.crc32(f"lakhani-2024/sort/{name}".encode()) + 1000 * k) if k else None
+        X = sn[size >= level][:, :, RADIUS - radius:RADIUS + radius + 1].astype(float)       # whole numbers, 0.1 uV
+        out.append(_split(X.reshape(len(X), -1), dims=dims, draw=draw).astype("i4"))
     send.send(out)
     send.close()
 
 
-def _split_apart(sn, size, keys):
+def _split_apart(sn, size, keys, name):
     """_split_all in a process of its own, which then ends: isosplit6 0.1.4 keeps several MB of memory at every
     call. The processes come from a fork server, which has no threads."""
     ctx = multiprocessing.get_context("forkserver")
     ctx.set_forkserver_preload(["wd"])
     receive, send = ctx.Pipe(False)
-    p = ctx.Process(target=_split_all, args=(send, sn, size, keys))
+    p = ctx.Process(target=_split_all, args=(send, sn, size, keys, name))
     p.start()
     send.close()
     try:
@@ -356,10 +374,11 @@ def coincidences(units, reach=6, window=5e-4, least=.2):
 
 def sort_session(job):
     """Stream every deflection of every stimulation block of one session, detect and cluster its spikes, and return
-    each cluster's measures and its spike counts per trial, for each entry of SORTS. `job` holds the header, the
+    each cluster's measures and its spike counts per trial, for each entry of RUNS (or those named in job["runs"]). `job` holds the header, the
     trial onsets on the recording's clock, which of them are step 3 trials, and the channels to leave out."""
     t0 = time.time()
     h, onsets, step3, bad = job["header"], np.asarray(job["onsets"], float), job["step3"], job["bad"]
+    runs = {k: RUNS[k] for k in job.get("runs", RUNS)}
     good = np.ones(NCH, bool)
     good[bad] = False
     n = int(round(SEG * FS))
@@ -396,11 +415,11 @@ def sort_session(job):
     t_read = time.time() - t0
     spikes = int(sum((p[1] >= THRESHOLD).sum() for p in parts))
 
-    split = {v[:3]: [] for v in SORTS.values()}
+    split = {(*v[:3], v[4]): [] for v in runs.values()}
     for c in np.flatnonzero(good):
         t, size, sn = (np.concatenate([p[j][p[3][c]:p[3][c + 1]] for p in parts]) for j in range(3))
         keys = [k for k in split if (size >= k[0]).sum() >= 60]
-        labels = _split_apart(sn[:, BEFORE - 12:BEFORE + 24], size, keys) if keys else []
+        labels = _split_apart(sn[:, BEFORE - 12:BEFORE + 24], size, keys, f"{job['id']}/{c}") if keys else []
         for key, lab in zip(keys, labels):
             m, U = np.flatnonzero(size >= key[0]), split[key]
             for u in range(lab.max() + 1):
@@ -417,8 +436,8 @@ def sort_session(job):
     edges = np.arange(onsets.min() - 1, onsets.max() + 1, 100.)                           # 100 s bins [criterion]
     read = np.histogram(onsets, edges)[0] * SEG
     out, raw = {}, {}
-    for name, (level, dims, radius, cosine) in SORTS.items():
-        U = split[level, dims, radius]
+    for name, (level, dims, radius, cosine, draw) in runs.items():
+        U = split[level, dims, radius, draw]
         raw[name], U, rows = len(U), _merge(U, cosine), []
         for u in U:
             ts = np.sort(u["t"])
@@ -461,8 +480,8 @@ def _report_faults():
 
 def sort_all(jobs, workers=5, rounds=3):
     """Sort the sessions a few at a time, each in a fresh process, and print one line for each. When a worker
-    process dies, the sessions not yet done are run again in a new pool, and the retry is printed; the sort has no
-    random step, so a session gives the same units whichever round it finishes in."""
+    process dies, the sessions not yet done are run again in a new pool, and the retry is printed; the sort of record
+    has no random step and gives the same units on every processor (`sort_as_on`), so the round does not matter."""
     done, t0 = {}, time.time()
     for k in range(rounds):
         todo = [j for j in jobs if j["id"] not in done]
@@ -487,6 +506,22 @@ def sort_all(jobs, workers=5, rounds=3):
     if missing:
         raise RuntimeError(f"sessions not sorted after {rounds} rounds: {missing}")
     return {j["id"]: done[j["id"]] for j in jobs}
+
+
+OLD_PROCESSOR = dict(NUMBA_CPU_NAME="nehalem", NUMBA_CPU_FEATURES="", OPENBLAS_CORETYPE="Nehalem")
+
+
+def sort_as_on(job, processor=OLD_PROCESSOR):
+    """sort_session in a new process whose compiled code and linear algebra are those of another processor (by
+    default one of 2008, without the wide and fused instructions that round differently)."""
+    before = {k: os.environ.get(k) for k in processor}
+    os.environ.update(processor)
+    try:
+        with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as pool:
+            return pool.submit(sort_session, job).result()
+    finally:
+        for k, v in before.items():
+            os.environ.pop(k) if v is None else os.environ.update({k: v})
 
 
 # --- clock of the trial table ----------------------------------------------------------------------------
