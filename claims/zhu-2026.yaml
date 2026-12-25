@@ -54,7 +54,10 @@
 # ANOVA (same section; Figure 2E legend; Results, Nonclassical RF stimulation, paragraph 2). Per
 # neuron, a two-factor ANOVA (MATLAB anovan) with object side and local contrast, and their
 # interaction; ownership is significant when the main effect of side has p < 0.05
-# (bo_modulation_index.m uses the first column of the stored p-values).
+# (bo_modulation_index.m uses the first column of the stored p-values). It is run on the four basic
+# conditions at the population's optimal orientation, as the index is. The Methods state that
+# selection for the index and do not repeat it for the ANOVA, which they describe in the same
+# paragraph on the same rates, so O1 bears on the ANOVA too when it is computed from spikes.
 #   Open, O2, the observations. The text says "average spike rates for each condition" and "mean
 #   spike counts for each condition"; four condition means leave no error term beside an
 #   interaction, so the one workable reading is one value per trial (rate in 0.05 to 0.5 s; count
@@ -180,8 +183,9 @@ claims:
     the 621 neurons. Reproduced when four different neurons can be found with the printed side
     effects (p < 1e-14, p < 1e-10 and p < 1e-3 with a positive index, p = 0.014 to the printed
     digits with a negative one), the third of them responding more to Side 1 at both LC1 and LC2, and
-    each with a main effect of local contrast at p < 0.05, two preferring LC1 and two LC2 (Results,
-    same paragraph). A match found this way shows that such neurons exist, not that they are the ones
+    two of the four preferring LC1 and two LC2 (Results, same paragraph). The paper names no test for
+    the contrast preference of these neurons; the main effect of the Local Contrast factor of the same
+    ANOVA at p < 0.05 is used, the Methods' rule for dependence on local contrast. A match found this way shows that such neurons exist, not that they are the ones
     drawn, and is to be marked so.
 - id: fig2e-bown-fraction
   statement: Of 621 V1 neurons, 133 (21.4%) respond differently to identical borders that belong to
@@ -261,9 +265,10 @@ claims:
   - fig2e-bown-fraction
   criterion: Significant neurons (ANOVA in the header) counted by compartment and compared with a
     chi-square test of homogeneity on the 4 by 2 table (Methods, Statistical tests). The absence of a
-    dependence is judged on that test at 0.05 alone, and it is reproduced when p is 0.05 or more and
-    every compartment holds significant neurons; not reproduced when p < 0.05. If the test agrees but
-    a fraction is outside its tolerance, partially reproduced. The printed counts
+    dependence is judged on that test at 0.05 alone. Reproduced when p is 0.05 or more and the four
+    fractions are within tolerance; partially reproduced when p is 0.05 or more but a fraction is
+    outside its tolerance; not reproduced when p < 0.05. The chi-square statistic is reported beside
+    the printed one and does not decide the outcome. The printed counts
     sum to 569 neurons and 123 significant ones, not 621 and 133, so 52 neurons are in none of the
     four compartments. The paper does not say where they lie; the code has a fifth label, WM.
 - id: bown-local-contrast-dependence
@@ -556,7 +561,7 @@ claims:
     Wilcoxon rank-sum test of CRF against nCRF asymmetries for each combination, as in
     CCG_CRF_vs_nCRF.m. Reproduced when every test has p < 0.05 with a lower nCRF median and the
     medians are within tolerance; partially reproduced when the four shifts hold but a median is
-    outside tolerance, or when fewer than four hold.
+    outside tolerance, or when one to three of them hold.
 - id: fig4-interlaminar-pair-counts
   statement: Over all recordings the four interlaminar combinations hold 2573 significant pairs during
     CRF stimulation and 2118 during nCRF stimulation.
@@ -684,7 +689,8 @@ claims:
     Figure 4—figure supplement 1A )
   criterion: Significant CCGs (7 SD) of all recordings pooled (CCG in the header), peak lag, two-sided
     Wilcoxon rank-sum test of CRF against nCRF for each of the four combinations (Methods, Statistical
-    tests). The shifts and p-values are printed in the figure only and were not read. Reproduced when
+    tests). The text gives no values; the legend says the figure shows the shift in median, which was
+    not read. Reproduced when
     all four tests have p < 0.05 with nCRF lags lower; partially reproduced when some do. Lower is
     judged by the medians, as the legend does; lags are whole milliseconds, so if two medians tie, by
     the mean rank that the test itself compares, which is not the paper's wording.
@@ -705,8 +711,8 @@ claims:
     tolerance: 1126.3
     unit: pairs
   criterion: CCG in the header without the significance step, asymmetry, two-sided Wilcoxon rank-sum
-    test for each of the four combinations. The medians and p-values are printed in the figure only and
-    were not read. Reproduced when both counts are within tolerance and all four tests have p < 0.05
+    test for each of the four combinations. The text gives no medians or p-values, and the figure was
+    not read. Reproduced when both counts are within tolerance and all four tests have p < 0.05
     with a lower nCRF median; partially reproduced when the shift holds in some combinations or
     the counts do not agree. It needs the CCGs of pairs that are not significant, or the spike trains,
     in which case the readings of O3 and O4 are run.
@@ -719,7 +725,7 @@ claims:
     dataset ( Figure 4—figure supplement 1C–D )
   criterion: CCG in the header with 10 SD in place of 7, all recordings pooled; peak lag (C) and asymmetry
     (D), two-sided Wilcoxon rank-sum test of CRF against nCRF for each of the four combinations. The
-    medians and p-values are printed in the figure only and were not read. Reproduced when all eight
+    text gives no medians, shifts or p-values, and the figure was not read. Reproduced when all eight
     tests have p < 0.05 with nCRF lower (ties of median peak lag as in fig4s1a-peak-lag-shift);
     partially reproduced when some do.
 - id: fig5a-bown-vs-asymmetry
@@ -890,5 +896,24 @@ claims:
     tolerance: 0.027
   criterion: The model of glm-bown-asymmetry with the pair's LC index (fig5b-lc-vs-asymmetry). The
     absence of an effect is judged on the model's test of the asymmetry coefficient at 0.05.
-    Reproduced when p is 0.05 or more, and not reproduced when p < 0.05; if the test agrees but the
-    coefficient or R2 (ordinary or adjusted) is outside tolerance, partially reproduced.
+    Reproduced when p is 0.05 or more and the coefficient and R2 (ordinary or adjusted) are within
+    tolerance; partially reproduced when p is 0.05 or more but the coefficient or R2 is outside
+    tolerance; not reproduced when p < 0.05.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, ANOVA. It did not say at which orientation the ANOVA is run, which can change which neurons are significant. Now the population's optimal orientation, as for the index, with a note that the Methods state this selection for the index only and that O1 applies.
+  - fig2cd-example-neurons. The criterion gave a main effect of local contrast at p < 0.05 as if the Results stated it; they say only that each neuron preferred one contrast. The test is now named as taken from the Methods' rule for local contrast.
+  - bown-all-compartments. The criterion called the claim reproduced on the test alone and then partially reproduced for the same result with a fraction outside tolerance. The outcomes no longer overlap, and the chi-square statistic is reported without deciding.
+  - glm-lc-asymmetry. Same overlap between reproduced and partially reproduced, removed.
+  - fig3d-asymmetry-pen1. "Fewer than four hold" made a result with no shift at all partially reproduced; now one to three.
+  - fig4s1a-peak-lag-shift, fig4s1b-all-pairs-shift, fig4s1cd-stricter-criterion. The criteria said p-values are printed in the figure, which neither the text nor the legend says and no figure was available to show. Now they say what the text and legend give.
+  - Confirmed, no change. The checker does not find p = 1.1e-6 (glm-bown-asymmetry) because the paper prints it as 1.1*10-6; read in Results, Comparison of cross-correlations, paragraph 6.
+  - Confirmed, no change. The code was read at the cited commit and the header's account of it holds, including the sign of the lag. The printed compartment counts give a chi-square of 4.78.
+  - Open. Supplementary files 1 to 3 and the figure images were not available, so the values per recording (asymmetry-shift-each-recording) and those of Figure 4-figure supplement 1 could not be checked or given as expected values.
+  - Open. The paper's numbers disagree with each other for the pen4 fraction (8.4% fits no whole number of 148 neurons) and for the CRF pairs in the four combinations (2573 against a sum of 2323). The text does not settle either; both readings are in the criteria.
+  - Open. The counts by compartment cover 569 of 621 neurons and 123 of 133 selective ones; the paper does not say where the others lie.
+  - Open. The population's optimal orientation (O1), the trials that enter a CCG (O3), the PSTH kept by the jitter (O4), the bin of the orientation mode, and the measures of CRF overlap, unimodality and lag against distance are not fixed by the paper or its code. The readings are named in the file.
