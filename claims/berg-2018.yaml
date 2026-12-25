@@ -54,6 +54,11 @@
 #   at the middle of the bin's probability; the paper reports that more bins changed little). Any
 #   optimizer that reaches the maximum likelihood gives the paper's estimate; the best likelihood
 #   over several starts is kept.
+#   OPEN: how the expected behavioral cost in Equation 11 (the integral of Equation 12 over J and the
+#   error) is computed while Jbar_optimal is searched. The Methods describe the 50 bins only for the
+#   step after it ("Thereafter"). The readings are (a) the integral evaluated finely and (b) the same
+#   50 bins. It can matter near Jbar = 0, and so for p0, since the central values of 50 bins all go to
+#   0 much faster than the mean there. Derivatives at 0 are taken with (a), the cost as defined.
 #   OPEN: how orientation errors (E4, E7), which repeat every 180 degrees, are put on the circle of
 #   the Von Mises. The model needs errors on the full circle, so the reading taken is that they are
 #   doubled to -pi to pi, unless the deposited data or code show them already so scaled. Whether the
@@ -61,8 +66,10 @@
 #   by 2^beta and changes no likelihood; it matters only for lambda in Table 2.
 # [A] Model comparison. AIC (Akaike 1974) = 2k - 2 log L per subject, k the number of free
 #   parameters; the difference is averaged over subjects, and "X ± Y indicates mean ±s.e.m. across
-#   subjects" (Results, equal probing probabilities, paragraph 2). Below, a positive difference
-#   favors the main resource-rational model (Table 3 prints the opposite sign). The section reports
+#   subjects" (Results, equal probing probabilities, paragraph 2). Below, each difference is signed
+#   as its `quantity` says, so that the printed value is positive. It favors the main model except
+#   in aic-nonparametric and the power-law comparison of aic-equal-precision-variants. Table 3 prints
+#   main model minus alternative. The section reports
 #   on E1-E6, so the subjects are the 67 of E1-E6. Tolerances are the paper's s.e.m.
 #   Descriptive variants on E1-E6 keep all else the same and replace Jbar_optimal: power law, Jbar =
 #   J1 * N^a (k = 3 with tau); fixed resource, Jbar = Jtotal/N (k = 2); non-parametric, one free Jbar
@@ -112,9 +119,8 @@ claims:
     (the summary statistic of Figure 3B); the resource per item is the subject-averaged Jbar of the
     non-parametric fit ([F], [A]; the Figure 2 legend says the same model as Figure 3C). The paper gives no
     test, so the direction alone is judged. Reproduced when circular variance is higher and resource
-    lower at set size 8 than at 1 and both have a Spearman correlation with set size of the stated
-    sign over the eight means; whether every single step has that sign is reported. The rank
-    correlation is a summary of direction that the paper does not name.
+    lower at set size 8 than at 1; whether every single step has that sign is reported, as the legend
+    says "typically widens" and does not claim it of each step.
 - id: fig3b-model-accounts-for-set-size
   statement: The resource-rational model accounts well for the circular variance and circular kurtosis
     of the estimation errors as a function of set size in E1-E6.
@@ -127,8 +133,8 @@ claims:
     kurtosis of the data (mean and s.e.m.) with those of the fitted distributions (mean and s.e.m.), as
     in Figure 3B. OPEN, the threshold for "well", as the paper gives none for this panel. The readings
     are (a) the two s.e.m. ranges the figure draws overlap at every set size, and (b) the fitted means
-    follow the data's trend, with a positive correlation across set sizes within each experiment that
-    has them. OPEN, the formula of circular kurtosis, which the text does not give; the standard
+    follow the data's trend, with a positive correlation between fitted and observed means across the
+    set sizes of each experiment. OPEN, the formula of circular kurtosis, which the text does not give; the standard
     choices are the mean of cos(2 * error) and the version normalized by the resultant length, used
     alike for data and model. Reproduced when circular variance and kurtosis meet a reading in all six
     experiments, partially reproduced when they do so in at least four.
@@ -147,7 +153,7 @@ claims:
     one reading, partially reproduced when one of the two holds.
 - id: table2-parameters-e1-e7
   statement: Subject-averaged maximum-likelihood estimates of beta, lambda and tau in E1-E7 are those of
-    Table 2, and differ widely between experiments.
+    Table 2.
   source: Table 2, rows E1 to E7
   inferred: The numbers are in Table 2; the text only points to the table and states none of them.
   expected:
@@ -382,6 +388,20 @@ claims:
     changes by orders of magnitude with small changes in the estimates, so the printed values are
     compared and not held to a tolerance. Reproduced when both BF+0 exceed 10, the usual bound for
     "strong evidence", the paper's words (it states no bound itself); partially reproduced when one does.
+- id: fig3d-model-total-resource-non-monotonic
+  statement: In the fits of the resource-rational model to several of the experiments E1-E6, total
+    resource varies non-monotonically with set size, and the non-parametric estimates show similar
+    non-monotonic relations in some of the experiments.
+  source: Results, Non-monotonic relation between total resource and set size; Figure 3D (gray curves
+    and black circles)
+  quote: we find that in the fits to several of the experiments, J ¯ total varies non-monotonically with
+    set size
+  criterion: For each of E1-E6, the subject-averaged total resource per set size, as N * Jbar_optimal of
+    the rational fit and as Jtotal of [N] from the non-parametric fit ([F], [A]). The paper gives no
+    test per experiment and does not name the experiments, so the shape of the means is judged. A curve
+    is non-monotonic when it both rises and falls over the tested set sizes. "Several" and "some" are
+    read as at least two. Reproduced when at least two experiments are non-monotonic in the rational fit
+    and at least two in the non-parametric fit, partially reproduced when only one of the two holds.
 - id: n-peak
   statement: The set size at which a subject's total resource is largest averages 3.52 ± 0.18.
   source: Results, Non-monotonic relation between total resource and set size
@@ -430,8 +450,10 @@ claims:
     probabilities, paragraph 2; Figure 4A top row
   quote: We find that the resource-rational model, Equation (11) , accounts well for this effect
   criterion: As fig3b-model-accounts-for-set-size with probing probability in place of set size, on the
-    subjects of E7, with the same readings of "well". Reproduced when circular variance and
-    kurtosis both meet a reading, partially reproduced when one does.
+    subjects of E7, with the same readings of "well". OPEN, the statistic, as neither the text nor the
+    Figure 4 legend names what Figure 4A draws. The readings are (a) circular variance alone, as the
+    text speaks of how precise the responses are, and (b) circular variance and kurtosis, as in Figure
+    3B. Reproduced when the fit meets a reading of "well" under (a) or (b); both are shown.
 - id: fig4a-e8-e9-precision-and-fit
   statement: In E8 and E9 responses also become more precise with probing probability, and the model
     accounts well for this by giving an item more resource.
@@ -507,6 +529,22 @@ claims:
     p-peak-predicted with a two-sided Bayesian independent-samples t-test [B]. The test needs E8 and E9
     (Emrich et al. 2017). Reproduced when the mean is within the paper's s.e.m. and BF01 is within 10%;
     partially reproduced when the mean is within tolerance and BF01 is above 1 but misses.
+- id: fig4b-total-resource-non-monotonic
+  statement: In E7-E9 the non-parametric estimates of total resource show signs of a non-monotonic
+    dependence on probing probability, which the resource-rational model captures reasonably well.
+  source: Results, Model fits to data from delayed-estimation experiments with unequal probing
+    probabilities, paragraph 5; Figure 4B (black points and curves)
+  quote: We find that these estimates show signs of a non-monotonicity as a function of p i ( Figure 4B ,
+    black points), which are captured reasonably well by the resource-rational model
+  data: with_inputs
+  criterion: For each of E7-E9, the subject-averaged Jtotal(p) of [N] and Jbar_optimal(p)/p of the
+    rational fit [F], at the nonzero probing probabilities. The paper gives no test, so the shape of the
+    means is judged; a curve is non-monotonic when it both rises and falls. OPEN, in how many
+    experiments the signs are seen, and the measure of "reasonably well". The readings of the latter are
+    those of "well" in fig3b-model-accounts-for-set-size, applied to total resource over probability.
+    Reproduced when the estimates are non-monotonic in at least one experiment and the model meets a
+    reading in all three, partially reproduced when only one of the two holds. The test needs E8 and E9
+    (Emrich et al. 2017); the result for E7 alone is reported.
 - id: p0-zero-for-fixed-precision
   statement: In a model of fixed precision it is never optimal to give no resource to an item that may
     be probed (p0 = 0).
@@ -610,7 +648,10 @@ claims:
     rule of Appendix 1 and the error probability by Monte Carlo. The rule as printed repeats the squared
     concentration of the first display inside the square root, where the rule needs the second display's
     as well; this is read as a misprint. OPEN, how reward enters, as Equation 14 has no reward term; it
-    is read as multiplying the error probability ("units per correct trial"). OPEN, the distribution of
+    is read as multiplying the error probability ("units per correct trial"). OPEN, the concentration
+    in the second display, which Appendix 1 writes as its own symbol without a value; it is read as
+    equal to that of the same item in the first display, since both displays are called noisy and an
+    item has one amount of resource. OPEN, the distribution of
     change sizes, read as uniform on the circle (the paper takes items as uniformly distributed).
     Reproduced when the minimum lies at zero resource for both, at one item only, and at equal nonzero
     resource, for rewards 0.05, 0.20 and 0.35; partially reproduced when the three regimes appear in
@@ -640,3 +681,23 @@ claims:
     expected absolute error pi/2, at very small and very large thresholds, the error between them first
     falls and then rises, and the errors at pi/8 and pi/3 differ by less than 10% (the protocol's
     default tolerance, as the paper gives no number); partially reproduced when only the shape holds.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header [F]. Added as OPEN how the expected cost of Equation 11 is integrated; Methods, Model fitting, gives the 50 bins only for the later step that predicts the error distribution, and the choice can change p0.
+  - Header [A]. It said a positive difference always favors the main model, which is false for aic-nonparametric and for the power-law part of aic-equal-precision-variants; the sign now follows each quantity.
+  - fig2bc-e5-errors-widen. Removed the Spearman correlation from the criterion; the paper names no such statistic. The comparison of set sizes 8 and 1 stays, and single steps are reported.
+  - fig3b-model-accounts-for-set-size. Reading (b) did not say what is correlated; it now says fitted against observed means across set sizes.
+  - table2-parameters-e1-e7. Removed "and differ widely between experiments" from the statement; the paper does not say it of these estimates and the criterion did not test it.
+  - fig4a-e7-model-fit (and fig4a-e8-e9-precision-and-fit, which refers to it). The criterion required circular kurtosis, but the text and the Figure 4 legend do not name the statistic drawn; it is now OPEN, with circular variance alone or with kurtosis as readings.
+  - fig5b-change-detection-regimes (and fig5d-change-detection-set-size, which refers to it). Added as OPEN the concentration in the second display, which Appendix 1 leaves without a value, with the reading taken.
+  - fig3d-model-total-resource-non-monotonic. Added; the non-monotonic total resource in the model fits (Results, Non-monotonic relation) is a main finding and had no claim.
+  - fig4b-total-resource-non-monotonic. Added; the non-monotonic total resource over probing probability in E7-E9 and its capture by the model (Results, unequal probing probabilities, paragraph 5) had no claim.
+  - Open. The deposited Matlab code was not read by either reader, because it shares the deposit with the data; it may settle details marked OPEN.
+  - Open. No PDF was supplied, so what is drawn in Figures 2 to 6 was not checked, including which statistic Figure 4A shows and which experiments are non-monotonic in Figure 3D.
+  - Open. The paper gives no thresholds for "accounts well", "closely match", "several" or "very similar"; the bounds in those criteria, and most rules for partial reproduction, are operational choices of this file.
+  - Open. E8 and E9 are marked elsewhere or with_inputs although the paper names no archive for them; whether they are public is for the author to find, and if they are not the claims are blocked as data_missing.
+  - Open. The cost function of Sims (2015), Equation 5, is cited and not printed, so aic-sims-cost needs that paper or the deposited code.
