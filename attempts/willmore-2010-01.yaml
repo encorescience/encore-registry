@@ -1,0 +1,686 @@
+schema_version: 3
+id: willmore-2010-01
+datasets:
+- archive: crcns
+  id: v2-1
+  version: unversioned
+  relation: primary
+paper: doi:10.1523/jneurosci.4099-09.2010
+date: 2026-12-25
+entry: willmore-2010
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51802481003
+inputs:
+- what: The nine 3 x 3 mother wavelets of the Berkeley wavelet transform, which the paper cites as Willmore
+    et al. (2008), copied from makebw.m of the first author's code.
+  source: https://www.mathworks.com/matlabcentral/fileexchange/19860-berkeley-wavelet-transform version
+    1.1.0
+- what: Metadata of the natural image runs of CRCNS pvc-4 (area, rate, number of frames), read only to
+    show that it does not hold the paper's V1 neurons.
+  source: CRCNS pvc-4, crcns-pvc4-data.zip, unversioned
+outcomes:
+- claim: strf-prediction-accuracy
+  outcome: partially_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:strf-prediction-accuracy
+  assumed: true
+  notes: V2 only, so at most one area can match. The median correlation in V2 is 0.324 against 0.30 (0.27
+    to 0.33), under the readings (b) median and (b) correlation. Under the five draws it is 0.324, 0.319,
+    0.324, 0.319 and 0.324. The mean correlation is 0.338 (0.335 to 0.338 over the draws), just outside.
+    Squared correlation over the explainable fraction, which is how Table 1 is headed, gives a mean of
+    0.164 and a median of 0.122, far below 0.30, so the match rests on reading the paper's proportion
+    as a correlation, as its text does for the logistic model. Over all 73 neurons with a validation run
+    the median correlation is 0.325.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
+    Cross-validation of STRFs); 23 of the 96 have no 60 Hz validation run.
+  - Explainable variance is the covariance between repeats over the variance of the mean response. The
+    paper cites David and Gallant (2005) for the formula, which could not be obtained; a second form (Spearman-Brown)
+    gives the same to within 0.01.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - The quantity and the summary are ambiguous in the paper. All readings are shown and only one of them
+    matches.
+- claim: prediction-correlation
+  outcome: reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:prediction-correlation
+  measured: 0.324
+  assumed: true
+  notes: The median over 50 V2 neurons is 0.324, and between 0.319 and 0.324 over the five draws. The
+    mean is 0.338, just outside the tolerance. On the second reserved tenth the median is 0.168 (96 neurons).
+    A correlation of 0.3 over the 590 scored frames has p = 9.8e-14, so the part of the statement on p
+    < 1e-7 holds; 36 of 50 neurons reach it on their own.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
+    Cross-validation of STRFs); 23 of the 96 have no 60 Hz validation run.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Typical is read as the median on the validation set, reading (a); the first ten validation frames
+    are not scored, as they lack some lags.
+- claim: prediction-no-cluster-difference
+  outcome: not_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:prediction-no-cluster-difference
+  assumed: true
+  seed_sensitive: true
+  notes: Kruskal-Wallis of explained variance by cluster gives p = 0.005 (medians 0.04 in A and 0.15 in
+    B), with 6 scored neurons in A and 44 in B. Under the four other draws p is 0.808, 0.341, 0.585 and
+    0.193, with 10 to 26 scored neurons in A. Over all 73 neurons with a validation run p = 0.001. The
+    four subclusters give p = 0.017. The outcome depends on which few neurons fall in A.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
+    Cross-validation of STRFs); 23 of the 96 have no 60 Hz validation run.
+  - Explainable variance is the covariance between repeats over the variance of the mean response. The
+    paper cites David and Gallant (2005) for the formula, which could not be obtained; a second form (Spearman-Brown)
+    gives the same to within 0.01.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+- claim: table1-bwt-predicts-best
+  outcome: partially_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:table1-bwt-predicts-best
+  assumed: true
+  notes: The criterion holds in V2, the one area that can be tested. The largest ratio of an alternative
+    to the rectified BWT is 1.025 for the mean correlation, 1.018 for its median, 1.048 for the mean explained
+    variance and 1.069 for its median. Over all 73 neurons with a validation run one reading of the threshold
+    model reaches 1.13 in the median explained variance and the other summaries reach 1.05 at most. Of
+    nine V2 values of Table 1, three are within 10% taking the median correlation, one taking either mean
+    and none taking the median explained variance.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
+    Cross-validation of STRFs); 23 of the 96 have no 60 Hz validation run.
+  - Explainable variance is the covariance between repeats over the variance of the mean response. The
+    paper cites David and Gallant (2005) for the formula, which could not be obtained; a second form (Spearman-Brown)
+    gives the same to within 0.01.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - The alternative models were fitted under the adopted draw only, as five draws of every model would
+    not fit the time limit, so the effect of the draw is not known.
+  - Assumed, the center-surround filters are the difference-of-Gaussians of the Methods (two pixel center,
+    eight pixel surround) scaled to the three wavelet scales, as the paper gives no sizes for them.
+  - The threshold, half-squaring and logistic models have several readings; all are fitted, and none changes
+    the outcome.
+- claim: table1-linear-model
+  outcome: partially_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:table1-linear-model
+  assumed: true
+  notes: In V2 the linear model explains less than the rectified BWT and every other model under all four
+    summaries (mean explained variance 0.063 against 0.164, paper 0.09 against 0.30; mean correlation
+    0.187 against 0.338), and 48 of 50 neurons are better predicted by the rectified BWT. The next lowest
+    are the logistic models without rectification (0.068 and 0.072). The median E in V2 is -0.07 (paper
+    0.01, tolerance 0.064). The V1 half and the test of E between areas cannot be done.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
+    Cross-validation of STRFs); 23 of the 96 have no 60 Hz validation run.
+  - Explainable variance is the covariance between repeats over the variance of the mean response. The
+    paper cites David and Gallant (2005) for the formula, which could not be obtained; a second form (Spearman-Brown)
+    gives the same to within 0.01.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - The alternative models were fitted under the adopted draw only, as five draws of every model would
+    not fit the time limit, so the effect of the draw is not known.
+  - The criterion asks for the prediction part in both areas; the outcome is partial because it holds
+    in the one that can be tested.
+- claim: fig4-two-clusters
+  outcome: reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig4-two-clusters
+  assumed: true
+  notes: The top separation is 3.84 against a 95th percentile of 3.09 over 1000 reshuffles of each dimension
+    over neurons, and none of the reshuffles is as large. The same holds under all five draws and all
+    eight readings of the classes. The 25 values permuted within neurons give 0 of 1000 for the adopted
+    draw and p = 0.023 at most over the draws. Sizes are 13 in A and 83 in B. The test shows that the
+    classes are not independent over neurons; it does not by itself show two separate groups. The neurons
+    of A have small STRFs (summed excitation of 0.012 in A1 and 0.134 in A2, from the means under claim:fig7-excitation-similar,
+    against 0.754 in B1 and 0.590 in B2), so A is largely the neurons in which the fit found little, and
+    may not be the cluster A of the paper.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, the reshuffle permutes each of the 25 dimensions over neurons, reading (a); the vectors are
+    scaled to length 1 again afterwards.
+- claim: fig4-subclusters
+  outcome: reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig4-subclusters
+  assumed: true
+  notes: Within the cluster being divided and with each dimension reshuffled, p = 0.001 for A and 0 of
+    1000 for B. Over the five draws p is at most 0.03 for A and 0.007 for B, and over the eight readings
+    of the classes at most 0.029 and 0.001. The readings disagree. Against the same level of the reshuffled
+    complete sample p is 0.294 for A and 0 of 1000 for B, and values permuted within neurons give 0.998
+    for A and 0.001 for B.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, the vectors of the cluster being divided are reshuffled, reading (a), each dimension over
+    neurons. This is the closest to the same procedure applied to the cluster. The question of which vectors
+    were reshuffled is for the authors.
+- claim: fig7-suppression-by-subcluster
+  outcome: reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig7-suppression-by-subcluster
+  assumed: true
+  seed_sensitive: true
+  notes: Mean summed suppression, raw weights, is 0.000 in A1, 0.020 in A2, 0.419 in B1 and 0.427 in B2;
+    with vectors of length 1 it is 0.000, 0.199, 0.944 and 1.117. B1 and B2 differ from A (p of 3e-06
+    or less) and hardly from each other. Over the five draws the criterion gives reproduced, reproduced,
+    partial, partial, reproduced. At the peak latency alone B1 (0.090) exceeds B2 (0.066), which would
+    be partial. As A is named by its higher E, that B exceeds A follows in part from the naming.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, raw weights summed over all lags; both normalizations are shown and agree.
+- claim: fig7-excitation-similar
+  outcome: partially_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig7-excitation-similar
+  assumed: true
+  seed_sensitive: true
+  notes: Mean excitation at 0, 45 and 90 degrees is 0.009, 0.002, 0.001 in A1; 0.084, 0.037, 0.013 in
+    A2; 0.453, 0.210, 0.091 in B1; 0.211, 0.260, 0.119 in B2, so three of four subclusters peak at 0 degrees.
+    The share at 0 degrees is 0.86, 0.69, 0.65 and 0.33 (SEM 0.09, 0.07, 0.03, 0.02). Over the five draws
+    the criterion gives partial, not, not, partial, not. With 45 degrees as the mean of its two orientations,
+    all four peak at 0 under every draw. Which of these Figure 7 shows is a question for the authors.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, the 45 degree sum takes both oblique orientations relative to the primary (45 and 135 degrees),
+    as the class off/45 of the cluster analysis does.
+- claim: fig4-a2-broad-orientation
+  outcome: not_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig4-a2-broad-orientation
+  assumed: true
+  seed_sensitive: true
+  notes: The median share of excitation at 0 degrees is 1.00 in A1 (7 neurons) and 0.68 in A2 (6 neurons),
+    p = 0.33; the second index gives 1.00 and 0.59, p = 0.18. Over the draws, p of the two indices is
+    0.0013 and 0.0013, 0.027 and 0.054, 0.24 and 0.061, 0.022 and 0.11, so both differ in draw 1 only.
+    Across the eight readings of the classes the first index has p from 0.00035 to 0.57.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, both indices of tuning strength must differ by the Kruskal-Wallis test, as the paper names
+    no index and no test.
+- claim: fig6bc-bimodal
+  outcome: partially_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig6bc-bimodal
+  assumed: true
+  seed_sensitive: true
+  notes: In V2 the dip is 0.0625, p = 0.003 (paper 0.002). The combined sample cannot be tested. Over
+    the five draws p is 0.003, 0 of 1000, 0.054, 0.005 and 0 of 1000. In the adopted draw 12 neurons have
+    E of exactly 1, no suppressive weight at all; without them p = 0.907, and at least 0.209 in every
+    draw. What the test finds here is a pile-up at the limit of E, not two separate groups.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - The null of the test is the uniform distribution, the standard choice, with 1000 samples.
+- claim: fig6c-cluster-b-more-suppressed
+  outcome: reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig6c-cluster-b-more-suppressed
+  assumed: true
+  seed_sensitive: true
+  notes: Median E is 1.00 in A (13 neurons) and 0.31 in B (83); Welch t = 9.45, df = 21, p = 4.5e-09.
+    Over the draws p is 4.5e-09, 1.6e-05, 4.3e-05, 0.035 and 1.2e-06, the fourth being partial. Over the
+    eight readings of the classes p is at most 1.5e-07. The direction is given by the naming of A; the
+    smallest p of 1000 random divisions is 5.9e-05.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+- claim: fig6de-no-animal-difference
+  outcome: partially_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig6de-no-animal-difference
+  assumed: true
+  notes: In V2 the medians are 0.39, 0.20 and 0.32 in the three animals (65, 16 and 15 neurons), Kruskal-Wallis
+    p = 0.299, and p is 0.188 or more under every draw. V1 cannot be tested.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, the Kruskal-Wallis test, as the claims file has it; the paper names none.
+- claim: fig6f-suppression-in-crf
+  outcome: not_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig6f-suppression-in-crf
+  assumed: true
+  notes: C is above 0 in 18 of 74 V2 neurons with suppressive weights at scale level 2 (median C -0.53),
+    and in 15 to 22 of 70 to 78 under the other draws. Readings (b) and (c) of the scales give 7 of 80
+    and 11 of 83. At the peak latency alone they are 21 of 47, 12 of 73 and 19 of 78. No reading of the
+    criterion reaches half. Comparing the central square with the mean of the eight around it, the center
+    is stronger in 44 of 74, so a figure drawn per position would look like the paper's; this measure
+    is not the paper's formula.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+- claim: cluster-a-single-channel
+  outcome: partially_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:cluster-a-single-channel
+  assumed: true
+  seed_sensitive: true
+  notes: The two readings of dominated disagree. The strongest channel holds more than half of the excitatory
+    weight in 6 of 13 neurons of A, and more than twice the next in 8 of 13. The second part fails. A1
+    has a median E of 1.00 and a mean suppression of 0.000 at every orientation, so there is none to be
+    strongest at 90 degrees. Under the draws the counts are 6 and 8 of 13, 6 and 12 of 23, 5 and 14 of
+    39, 4 and 13 of 38, 3 and 13 of 47, so the first part holds in the first two only.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, the first part holds when either reading of dominated gives more than half of the neurons.
+- claim: fig5b-v2-example
+  outcome: reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig5b-v2-example
+  assumed: true
+  seed_sensitive: true
+  notes: Judged as existence, since the text does not name the cell. One neuron of the 49 in B2, z0109,
+    meets every part of the rule. Draws 1 and 3 find one neuron each (e0022, e0080) and draws 2 and 4
+    find none. z0109 has 4768 training images, and its validation set is hardly repeated. Suppression
+    at two or more orientations is common (36 of 49); a strongest wavelet that is vertical, of middle
+    scale and central is not (1 of 49).
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+- claim: cluster-b-few-excitatory-many-suppressive
+  outcome: not_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:cluster-b-few-excitatory-many-suppressive
+  assumed: true
+  notes: The two readings disagree. Counting channels with any weight, suppressive ones outnumber excitatory
+    ones in 26 of 83 neurons (medians of 51 excitatory and 40 suppressive channels). Counting the smallest
+    number that holds half of the weight, they do in 52 of 83, which would be reproduced. Over the draws
+    reading (a) gives 26 of 83, 19 of 72, 15 of 56, 16 of 57 and 11 of 49, always below half. Whether
+    small and large numbers of channels were counted or judged by eye is a question for the authors.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, every channel with a weight of that sign is counted, reading (a), as the paper speaks of
+    a number of channels and gives no threshold.
+- claim: suppression-diverse
+  outcome: not_reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:suppression-diverse
+  assumed: true
+  notes: Both readings fail. One of the six classes, 45 degrees outside the CRF, is the strongest in 61
+    of 80 neurons (0.76; 0.70 to 0.83 over the draws). The mean distance between suppressive vectors is
+    0.597 against 0.673 between excitatory ones, and smaller under every draw. The class 45 degrees outside
+    the CRF covers 44% of the wavelets, so reading (a) is hard to meet whatever the tuning. The paper
+    gives no measure.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - The measures of diversity are the assumptions of the claims file.
+- claim: fig8b-no-fit-quality-bias
+  outcome: reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig8b-no-fit-quality-bias
+  assumed: true
+  notes: Over 50 V2 neurons E and the validation correlation have r = -0.28, r2 = 0.08, p = 0.049. Over
+    the draws r2 is 0.08, 0.13, 0.11, 0.06 and 0.03, and p is 0.049, 0.01, 0.021, 0.1 and 0.21. With all
+    73 neurons r = -0.38 (p = 0.00099), and on the second reserved tenth r = -0.30 (p = 0.0031, 96 neurons).
+    The relationship is weak and real, better predicted neurons having lower E, so reading (a), no significant
+    correlation, fails while reading (b), no strong one, holds.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
+    Cross-validation of STRFs); 23 of the 96 have no 60 Hz validation run.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, no strong relationship means r2 below 0.5, reading (b), as these are the words of the statement
+    and of the Figure 8 legend.
+- claim: fig10-frequency-pooling
+  outcome: reproduced
+  notebook: reproduce_willmore_2010.ipynb
+  output: claim:fig10-frequency-pooling
+  assumed: true
+  notes: By the rule of the criterion 65 of 83 neurons of B pool over two or more scales at one orientation,
+    16 over all three, and 20 for horizontal. Under the other draws 41 of 72, 31 of 56, 35 of 57 and 31
+    of 49 pool over two or more, and 12, 6, 5 and 5 over three. The rule asks for no minimum weight and
+    is easy to meet, so the counts say little about how common pooling is.
+  deviations:
+  - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
+  - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
+    the paper's.
+  - Assumed, cluster A is the one with the higher median E, following Figure 6c, as the paper's A is the
+    cluster with most V1 neurons and there are none here.
+  - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
+    are the central 3 x 3 CRF diameters, ten lags, two contiguous reserved tenths, the stop at the best
+    correlation on the first, one fit per neuron, and all lags summed. The notebook shows the others.
+  - Assumed, the 25 classes take the strongest excitatory wavelet as primary (Figure 3 legend), one rectified
+    channel, with the coarsest wavelets in the CRF. All eight combinations of the readings are shown.
+  - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
+    as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
+    draw after results had been seen; the last tenths are shown as a variant.
+  - The rule of the criterion is an assumption of the claims file.
+- claim: prediction-no-area-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. In V2 the median explained variance is 0.122.
+- claim: jackknife-excitation-index
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. In V2, with 93 neurons, the jackknife mean and SEM of E are 0.41 and
+    0.060 for the mean over neurons and 0.35 and 0.071 for the median over neurons (paper 0.25 and 0.064).
+- claim: fig4-area-distribution
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. Without V1 the clusters cannot be named by the area they hold.
+- claim: fig6ab-excitation-index
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. The median E in V2 is 0.35 (0.29 to 0.39 over the draws), against the
+    paper's 0.28 with a tolerance of 0.064.
+- claim: fig6a-v1-unimodal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample.
+- claim: fig5a-v1-example
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample.
+- claim: table1-spatial-structure
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. The median E in V2 is 0.34 with center-surround filters added, 0.31 for
+    difference-of-Gaussians and 0.24 for pixels (paper 0.32, 0.18 and 0.07).
+- claim: table1-output-nonlinearity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. The median E in V2 is 0.30 to 0.35 with a positive threshold and 0.48
+    to 0.54 with half-squaring, over the readings (paper 0.30 and 0.47).
+- claim: table1-logistic-threshold
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. The median E in V2 is 0.37 to 0.47 with rectified wavelets and -0.07
+    to -0.06 without (paper 0.15).
+- claim: table1-contrast-normalization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. The median E in V2 is 0.35 with the contrast filter and 0.32 with normalized
+    contrast (paper 0.28 and 0.38).
+- claim: fig8a-no-strength-bias
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample.
+- claim: fig9-suppression-increases-selectivity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample.
+- claim: fig9b-suppressive-channel-twice
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+    set, not the paper's sample. The text also does not say which two cells were used.
+findings:
+- kind: data_missing
+  statement: The paper's 46 V1 neurons are not in the data set; all 326 natural image runs are from V2.
+    The description points to CRCNS pvc-4 for V1 cells, but its natural image runs are of 23 V1 cells
+    at 72 Hz with 3465 to 10741 frames and no repeated 600 image set, so they are not the paper's V1 sample.
+    Thirteen of the paper's claims compare V1 with V2 or need V1 neurons and cannot be tested.
+  severity: major
+  notebook: reproduce_willmore_2010.ipynb
+  output: finding-no-v1
+- kind: selection_undocumented
+  about: data
+  statement: Nothing marks which of the 129 cells with natural image runs are the paper's 96 V2 neurons.
+    Movies with a new image in every 16.7 ms frame and patches of 2 to 4 CRF diameters, both from the
+    Methods, leave exactly 96 neurons from three animals. Nine cells have movies at 60 Hz that hold each
+    image for several frames (indexfast), which the stated image rate does not show.
+  severity: minor
+  notebook: reproduce_willmore_2010.ipynb
+  output: finding-sample-not-marked
+- kind: data_missing
+  statement: Of the 96 neurons, 23 have no 60 Hz validation run and 23 more have some validation images
+    shown fewer than 10 times; e0083 has responses to 77 of the 600 images. The paper says the 600 images
+    were shown at least 10 times to each neuron, so its prediction scores can be computed for 50 V2 neurons
+    at most.
+  severity: major
+  notebook: reproduce_willmore_2010.ipynb
+  output: finding-validation-missing
+- kind: other
+  about: data
+  statement: The files hold responses to fewer than 8000 training images for 73 of the 96 neurons, down
+    to 1693 for e0101, where the paper gives 8000 as the minimum. The movies have at least 8000 images,
+    so the paper may count images shown before trials were excluded.
+  severity: minor
+  notebook: reproduce_willmore_2010.ipynb
+  output: finding-training-short
+- kind: format_error
+  statement: The 30 Hz movie natrev-apr-256.index30.1.pixel.imsm of r0336 (V2Data17) stops at 2147483647
+    bytes, the 2 GB limit, 32 frames and part of one short of the 32800 its header states. In the same
+    listing the run of e0119 has a CRF ratio (stimfilecrf) of 0. Neither run is used here.
+  severity: minor
+  notebook: reproduce_willmore_2010.ipynb
+  output: finding-truncated-movie
+- kind: other
+  about: data
+  statement: For 10 of the 73 neurons with a validation run, one of the 600 validation images also occurs
+    in the training movie. The paper says that none does. It is one frame in 600 and does not matter to
+    the scores.
+  severity: minor
+  notebook: reproduce_willmore_2010.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Questions for the authors on the fits. Which two 10% subsets were reserved, contiguous or
+    at random? Did fitting stop at the best prediction of the first subset or at its first fall, and was
+    prediction the correlation or the mean-square error? Is the STRF of each figure one fit or the mean
+    of the ten jackknives? Were ten lags used (0 to 150 ms) or eleven (the text ends at 167.8 ms)? How
+    were images resampled to the 729 coefficients? The choice of reserved tenths alone changes eight outcomes
+    here.
+- kind: methods_unavailable
+  statement: Questions for the authors on prediction. Are the 40% and 30% of explainable variance squared
+    correlations over the explainable fraction, or correlations, and are they means or medians over neurons?
+    Here the median correlation in V2 is 0.324 and the mean proportion of explainable variance is 0.164.
+- kind: methods_unavailable
+  statement: Questions for the authors on the clusters. Was each of the 25 classes reshuffled over neurons,
+    or the values within neurons? For the subclusters, were the vectors of the cluster or of the complete
+    sample reshuffled? Is the primary wavelet one rectified channel or its four phases, and are the coarsest
+    wavelets in the CRF? Cluster A divides significantly (p = 0.001) or not (p = 0.294 and 0.998) depending
+    on the answer.
+- kind: methods_unavailable
+  statement: Questions for the authors on the measures. Does the 45 degree bar of Figure 7 sum or average
+    the two oblique orientations? Which scales and lags enter C in Figure 6f, and is the surround summed
+    or averaged over its eight squares? How were the numbers of channels in clusters A and B, and the
+    diversity of suppression, judged? What are the sizes of the center-surround filters, and how was the
+    logistic model boosted? Which cells are shown in Figures 5, 9 and 10?
+- kind: paper_inconsistency
+  statement: The paper disagrees with itself in small ways. The chi-square of Figure 4 has n = 139 for
+    a sample of 142 neurons. The text gives p < 0.01 for models of which Table 1 prints one at p = 0.014.
+    The Table 1 legend says seven other models and the rows give nine. The text writes r = 0.39 for what
+    Table 1 calls a proportion of explainable variance. Ten lags from 0 in steps of 16.7 ms end at 150
+    ms, not at 167.8 ms.
