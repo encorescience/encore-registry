@@ -77,9 +77,10 @@
 #   - Methods give 0.4 ms between synchronous pulses at adjacent spots; a code variable has 0.8 ms.
 #   - Earlier commits print other p-values in the panels of Figs. 3 and 6. The appendix is followed.
 #
-# Not made into claims. The abstract says asynchronous SAI activation "rarely produced sustained
-# responses", but the Results give no count or test of it; fig6b covers what they report. The
-# sentence on 5 of 834 units is a result of Emanuel et al. 2021.
+# Not made into claims. The sentence on 5 of 834 units is a result of Emanuel et al. 2021. The
+# abstract's "both synchronous and asynchronous activation of multiple Aβ RAI-LTMRs resulted in
+# robust S1 responses" has no count or test of its own; fig3c, fig6b and rai-stronger-especially-async
+# cover what the Results report on it.
 schema_version: 2
 paper: doi:10.1113/jp290937
 claims:
@@ -106,7 +107,9 @@ claims:
     From the receptive field mapping of the Figure 1B unit, an Aβ RAI-LTMR of the hindpaw (animal
     BPV4 in the code), with 10 pulses in 0.25 s at each grid spot. The measure is spikes in the train
     window divided by 10 pulses, averaged over the trials at a spot, as in
-    plot_Fig1_DRG_example.ipynb (window 0 to 500 ms after the first pulse). The code draws three
+    plot_Fig1_DRG_example.ipynb (window 0 to 500 ms after the first pulse). The deleted receptive
+    field notebook gives this map 600 trials on a 30 by 20 grid, one trial per spot, and detects its
+    spikes with a negative threshold of 10 SD after a 300 Hz high-pass. The code draws three
     terminal spots (grid indices 15,10; 16,10; 15,11) and three nerve spots (4,18; 5,18; 5,17). The
     paper gives no numbers. Reproduced when, at the three terminal spots, the measure is at least 0.9
     (the paper's "reliably" has no number; 0.9 is this file's rule, near the 92.5% the example
@@ -184,7 +187,9 @@ claims:
     the mean and SD over the 4 L4 and the 5 C7 units. The latency is from pulse onset to the first
     spike, kept when between 0 and 15 ms (the code's receptive field notebook). Which pulses enter is
     not stated. The readings are (a) all pulses of the frequency series, (b) the pulses of the
-    irregular train, (c) the first pulse of the receptive field trains, as in that notebook.
+    irregular train, (c) every light pulse of a receptive field map, as in that notebook (it uses a
+    map recorded separately from the 40 Hz one, takes each light pulse on its own, and keeps the
+    pulses followed by a spike within 15 ms).
     Reproduced when both means are within tolerance under one reading.
 - id: fig2-centre-stimulation-drives-s1
   statement: Stimulating Aβ SAI-LTMRs at the centre of the forepaw drives forepaw S1 units (273
@@ -342,15 +347,17 @@ claims:
   - fig3c-forepaw-responsive-rai-similar
   criterion: >-
     Per responsive unit and pattern, the number of the five pads that evoked a response (0 to 5). The
-    paper does not say what makes a pad responsive. The reading its Methods support is a ZETA test
-    with p < 0.05 on the 30 trials of that pad and pattern, with the window readings of
-    fig3b-forepaw-responsive-sai. A header comment in the code's plot_Fig3D4D_npads.ipynb names
-    another, a paired t-test of stimulus against baseline rate per pad and pattern, which is run as a
-    variant at p < 0.05. The model is the appendix's, npads ~ cond + geno + sex + cond:geno +
+    paper does not say what makes a pad responsive. The readings are (a) a ZETA test with p < 0.05 on
+    the 30 trials of that pad and pattern, the Methods' only test of a response, with the window
+    readings of fig3b-forepaw-responsive-sai, and (b) a paired t-test over those trials of the rate
+    in the stimulus (0 to 500 ms) against the 0.8 s baseline, at p < 0.05, from the header comment of
+    the code's plot_Fig3D4D_npads.ipynb ("compare stim vs base fr for each padxsync - paired t"). The
+    comment gives no cutoff; 0.05 is the paper's for the ZETA test. The notebook only loads the
+    counts, so the code does not settle which was used. The model is the appendix's, npads ~ cond + geno + sex + cond:geno +
     cond:sex + (cond|animalID) + (1|animalID:unitID), fitted with lme4 and lmerTest at their
     defaults, p-values by Satterthwaite's method. From the term names the reference levels are async,
-    TrkB and female, so condsync is the effect in TrkB females. Reproduced when condsync is positive
-    with p < 0.05 and the estimate is within tolerance (half the width of the paper's 95% interval); partially
+    TrkB and female, so condsync is the effect in TrkB females. Reproduced when,
+    under one reading, condsync is positive with p < 0.05 and the estimate is within tolerance (half the width of the paper's 95% interval); partially
     reproduced when it is positive with p < 0.05 and outside the tolerance.
 - id: fig3d-sai-recruits-fewer-pads-forepaw
   statement: In forepaw S1, stimulation of Aβ SAI-LTMRs recruits responses from fewer pads per unit than
@@ -399,8 +406,9 @@ claims:
   - fig3d-sync-recruits-more-pads-forepaw
   criterion: >-
     A claim of absence, judged on row condsync:genoTrkC of the model of
-    fig3d-sync-recruits-more-pads-forepaw, with pads counted by the ZETA test. Reproduced when p >=
-    0.05, not reproduced when p < 0.05. The estimate is given either way.
+    fig3d-sync-recruits-more-pads-forepaw, with pads counted by the ZETA test, the only test of a
+    response in the Methods. Reproduced when p >= 0.05, not reproduced when p < 0.05. The estimate is
+    given either way, and the result with pads counted by the paired t-test is shown beside it.
 - id: fig3e-recording-sites-forepaw
   statement: Forepaw S1 recording locations were tightly clustered near the targeted coordinates (2.10
     mm lateral, 0.00 mm posterior to bregma).
@@ -1021,6 +1029,64 @@ claims:
     As rai-larger-variability-forepaw, with its readings, on the 174 TrkC and 284 TrkB responsive
     hindpaw units. Reproduced when, under one reading, all four tests have p < 0.05 with the larger
     variance in TrkB; partially reproduced when two or three do.
+- id: async-sai-rarely-sustained
+  statement: Asynchronous activation of Aβ SAI-LTMRs rarely produces sustained responses in S1 single
+    units.
+  source: Abstract
+  quote: Asynchronous activation of the same Aβ SAI-LTMRs rarely produced sustained responses in S1
+    measured at the level of single unit spiking as well as local field potentials
+  depends_on:
+  - fig3b-forepaw-responsive-sai
+  - fig6a-onset-interaction
+  criterion: >-
+    The paper gives no count or test for this sentence. The measure is its own for a sustained
+    response, a ZETA test with p < 0.05 on the sustained window, 200 to 500 ms after the first pulse
+    (Methods, Analysis of optically evoked spiking activity). It is applied to each responsive TrkC
+    forepaw unit on the 30 asynchronous trials of the pad of its largest response (Results,
+    Synchronous activation of Aβ LTMRs generates sustained S1 activity, paragraph 6; readings of
+    "largest" in fig6a-onset-interaction), and to the 30 synchronous trials of that pad for
+    comparison. Percentages are means over sessions weighted by units (Methods, Statistics). "Rarely"
+    has no number; below 10% of units, twice the 5% the cutoff passes by chance, is this file's rule.
+    Reproduced when, under one reading, the asynchronous percentage is below 10% and lower than the
+    synchronous one; partially reproduced when it is lower than the synchronous one but 10% or more.
+    The hindpaw percentages are reported. The sentence also names LFPs, for which the paper has no
+    measure of whether a response is present; fig7b-sync-larger-sustained-lfp-forepaw tests the
+    comparison it does report.
+- id: rai-stronger-especially-async
+  statement: Aβ RAI-LTMRs drive stronger S1 responses than Aβ SAI-LTMRs, especially with asynchronous
+    activation.
+  source: Key Points, point 3; appendix, Fig. 6A table, rows genoTrkC and condsync:genoTrkC
+  quote: Aβ rapidly adapting type I (RAI-) LTMRs drive stronger cortical responses than Aβ slowly
+    adapting type I (SAI-) LTMRs, especially when considering asynchronous activation of Aβ LTMRs
+    within each subtype
+  statistics:
+  - about: genotype (TrkC against TrkB) at the reference level, asynchronous, onset, forepaw
+    test: linear mixed effects model, Satterthwaite's method
+    statistic: estimate = -0.295, t(11.216) = -2.347
+    p: 0.03828
+    ci:
+      level: 0.95
+      low: -0.534
+      high: -0.061
+    n: 695 TrkC units from 8 mice and 773 TrkB units from 7 mice
+  expected:
+  - quantity: LME estimate for genoTrkC, onset
+    value: -0.295
+    tolerance: 0.237
+    unit: z-score
+  depends_on:
+  - fig6a-onset-interaction
+  criterion: >-
+    The paper names no test for this Key Point. The part of its results that shows a genotype
+    difference larger with asynchronous stimulation is the forepaw onset model of Figure 6A, so the
+    claim is judged on the model and readings of fig6a-onset-interaction; this mapping is this file's.
+    With async as the reference level, genoTrkC is the genotype difference under asynchronous
+    stimulation, and a positive condsync:genoTrkC means the difference is smaller under synchronous
+    stimulation. Reproduced when, under one combination, genoTrkC is negative with p < 0.05 and within
+    tolerance (half the width of the paper's 95% interval) and condsync:genoTrkC is positive;
+    partially reproduced when genoTrkC is negative with p < 0.05 and one of the other two conditions
+    fails. The sustained difference is tested by fig6b-rai-larger-sustained-forepaw; there the paper's
+    interaction has the other sign (-0.098, p = 0.1637), so "especially" does not rest on it.
 - id: fig7a-lfp-largest-in-layer-iv
   statement: Trial-averaged LFP responses to optical activation of either LTMR subtype are largest in
     layer IV.
@@ -1151,3 +1217,20 @@ claims:
     comparisons, the panels of Figure 7B), without a test. Reproduced when, under one reading, the
     hindpaw mean is smaller in all eight; partially reproduced when it is smaller for both windows
     after averaging over genotypes and patterns, but not in all eight.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - async-sai-rarely-sustained. Added. The abstract's headline finding on asynchronous Aβ SAI-LTMR activation had no claim; the header had left it out because the Results give no count, which is a reason for a stated criterion and not for omission.
+  - rai-stronger-especially-async. Added. Key Point 3 had no claim, and the significant genotype effect on the forepaw onset response (Fig. 6A table, genoTrkC, p = 0.03828) was in none.
+  - Header, "Not made into claims". Updated to match the two added claims, and the abstract's sentence on robust Aβ RAI-LTMR responses is now named as covered by other claims.
+  - drg-response-latency, criterion. Reading (c) said the code's notebook uses the first pulse of the receptive field trains. It takes every light pulse on its own, from a map recorded separately from the 40 Hz one; corrected.
+  - fig1b-terminal-follows-nerve-does-not, criterion. Added from the deleted receptive field notebook that the 40 Hz map has one trial per spot (600 trials, 30 by 20 grid) and a 10 SD spike threshold, which differs from the 6 and 7 SD of the trains.
+  - fig3d-sync-recruits-more-pads-forepaw, criterion. The paired t-test named in the code's notebook for Figs. 3D and 4D was only a variant. The Methods leave the definition of a responsive pad open, so it is now a second reading; the claims that use these pad counts inherit it.
+  - fig3d-no-interaction-forepaw, criterion. Says why the ZETA test decides this claim of absence, and that the paired t-test result is shown beside it.
+  - Open. The paper does not define a responsive pad, how the ZETA test combines conditions, its window, how the largest response is measured, how the z-score baseline is pooled, or the LFP magnitude. The criteria name readings; the authors could settle each.
+  - Open. The t-test of Fig. 3C prints 13 degrees of freedom (animals) and a p-value that fits 21 (sessions). The criterion follows the printed degrees of freedom and shows both.
+  - Open. The numeric rules for "reliably" (0.9, fig1b), for a response to each 5 Hz pulse (fig2-centre) and for "rarely" (10%, async-sai-rarely-sustained) are this file's, as the paper gives none; each criterion says so.
+  - Open. No PDF was available, so the figures were not seen. The code was read at commit 441def4 and in the two deleted DRG notebooks, source cells only; the files under its data/ folder and the saved outputs were not opened.
