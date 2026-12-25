@@ -73,6 +73,6 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 Checks made on the data: subjects, sessions, trials and units against the paper; the lever trace against the tone events and the rewards; block length and the delay of the exit tone; repeated recordings; corrupt samples; the genotype field against the groups of the paper; and the clock of the spikes against the tones, by firing and by the tones' electrical artifact in the raw voltage.
 
 - `behavior.ipynb`: behavior and laser silencing, about one minute.
-- `neurons.ipynb`: the clock of the spikes, and single neurons in A1 and M2, about 31 minutes.
-- `population.ipynb`: population dynamics, about 21 minutes.
+- `neurons.ipynb`: the clock of the spikes, and single neurons in A1 and M2, about 30 to 45 minutes.
+- `population.ipynb`: population dynamics, about 20 to 30 minutes.
 - `skilled.py`: loading, the clock, and the measures. Other notebooks on this dandiset can import it.

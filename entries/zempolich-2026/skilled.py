@@ -134,6 +134,7 @@ def load_session(row: dict) -> dict:
                             "lick outside 0-3": int((lick > 3).sum())}
         s["dt_ms"], s["max_gap_s"] = 1000 * float(np.median(np.diff(t))), float(np.diff(t).max())
         s["tags"] = [v.decode() for v in f["intervals/epochs/tags"][:]]
+        s["epoch_stop"] = f["intervals/epochs/stop_time"][:]
         if "valued_events_table" in b:
             v = b["valued_events_table"]
             when = v["event_times"][:]
