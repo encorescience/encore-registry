@@ -21,7 +21,7 @@ sleep of 140 male and 127 female C57BL/6J mice over two days.
 | Shorter total sleep and NREM bouts (Figure 5A, B) | Partially reproduced (assumed) |
 | Longer REM-like bouts early in the dark (Figure 5C) | Not reproduced |
 | Longer WAKE bouts in the dark (Figure 5D) | Not reproduced (assumed) |
-| Effect sizes of the bout lengths | Partially reproduced (assumed) |
+| Effect sizes of the bout lengths | Not reproduced |
 | Differences greatest in the dark | Partially reproduced (assumed) |
 | Power analysis (Figure S1.1) | Reproduced |
 | Simulation, interaction model, equal and unequal groups (Figures 7A, 8A) | Partially reproduced (assumed) |
@@ -34,11 +34,17 @@ reasoning and the differences from the paper's method.
 
 The Methods describe random intercepts for animals nested in cohorts, and the claims are judged on that
 model. The p-values and effect sizes the paper prints are matched almost exactly by a model without
-cohort intercepts, which the notebook shows beside it. Cohorts of the same sex differ in REM-like sleep
-by a factor of 2.6 to 2.9, so the differences in REM-like sleep are significant only without the cohort term.
+cohort intercepts that keeps hours without a bout as bout lengths of 0, which the notebook shows beside it.
+Writing the nesting the wrong way round gives such a model. Under it nine of the 17 rows of tests on sex
+differences that the notebook compares are reproduced, against four under the model of the Methods, so the
+failures on hourly patterns, REM-like sleep and bout lengths reflect the cohort term and the zeros, not
+different data. Cohorts of the same sex differ in REM-like sleep by a factor of 2.6 to 2.9, so the differences
+in REM-like sleep are significant only without the cohort term.
 
 Users of the data should know that in cohorts 1 to 3 the total sleep columns and the NREM, REM and WAKE
-columns of the same row are one day apart, and that the total sleep bout lengths of cohort 4 are out of scale.
+columns of the same row are a day apart and share only 24 to 30 of the 48 hours, and that the total sleep bout
+lengths of cohort 4 are out of scale. The hourly pattern of total sleep (Figure 1A) leans on cohorts 1 to 3.
+Without them 5 of 28 tests are significant, against 14 with them.
 
 Checks made on the data: counts of mice, cohorts, days and hours; ranges and units; the three states add to
 100%; minutes and rounded columns follow from the others; no day of recording is deposited twice; the two-state
@@ -47,8 +53,8 @@ and three-state columns agree (they do not in five cohorts).
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/mannino-2024-01.yaml`](../../attempts/mannino-2024-01.yaml).
 
-- `reproduce_mannino_2024.ipynb`: the analysis. It takes about 14 minutes, most of it fitting 75 mixed models
-  and the power analysis on four cores.
+- `reproduce_mannino_2024.ipynb`: the analysis. It takes about 25 minutes, most of it fitting 156 mixed
+  models (64 of them for the choice of spline knots) and the power analysis on four cores.
 - `sleepsex.py`: loading, the R environment, and the rules the claims are judged by.
 - `models.R`, `simulate.R`, `power.R`: the mixed models, the simulation exercise and the power analysis.
 - `r-environment.txt`: the R packages, from conda-forge, each pinned by its MD5.

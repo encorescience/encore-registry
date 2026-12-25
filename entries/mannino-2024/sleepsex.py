@@ -16,7 +16,10 @@ Where the parameters come from:
   (glmmTMB's nbinom1), minutes summed from the deposited whole minutes, and A1 (each sex contrast adjusted within its own
   day and hour). They are the ones whose sex by day p-values agree with the paper's Table 1; the notebook shows this
   before any claim, and every claim is shown under every reading.
-- Percentages: the deposited decimal columns, in which the authors had already moved 0 and 1 inside the interval.
+- Percentages: the deposited decimal columns, in which the authors had already moved 0 and 1 inside the interval
+  (an assumption; Z1 and Z2 on the raw percentages are the claims file's readings, and are shown).
+- `PRINTED`: the model whose results are those the paper prints (no cohort intercept, bout lengths of 0 kept). It is
+  not the model of the Methods, decides no outcome, and is shown beside the readings.
 """
 
 from __future__ import annotations
@@ -36,6 +39,7 @@ import pandas as pd
 DATASET, VERSION = "76hdr7t39", "349471"
 DATA_FILE = "Sex_Differences_Sleep_Data.csv"
 SHA256 = "2ef6fbbf0f9f9fb8c2a846a479deaa704c81e6fd9400c07f88740ace856c2292"
+README_SHA256 = "24ea9ebb7e6dd220f80ec757faf4ab2b0207047791ef7dd1ac1f87a1b6f2f903"
 DATA_PATH = Path("/", "tmp", "dryad", DATASET, VERSION, DATA_FILE)      # where the registry stages Dryad's files
 
 MICROMAMBA = ("https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64",
@@ -54,6 +58,10 @@ MINUTES = {s: p + "total_min" for s, p in PREFIX.items()}
 
 MAIN = {"percent": dict(K="K2", N="", zeros="Zdep", re="nested"), "bout": dict(K="K2", N="N2", zeros="drop0", re="nested"),
         "minutes": dict(K="", N="N2", zeros="sumround", re="nested")}
+
+PRINTED = {"percent": dict(K="K2", N="", zeros="Zdep", re="animal"), "bout": dict(K="K2", N="N2", zeros="bouts0", re="animal"),
+           "minutes": dict(K="", N="N2", zeros="sumround", re="animal")}
+VARIANTS = ("bouts0", "no4", "no123", "aligned")
 
 _h = lambda a, b: list(range(a, b + 1))
 # claim: measure, state, sign of female minus male, the hours that differ, the hours that are similar
@@ -83,6 +91,20 @@ def load() -> pd.DataFrame:
     d = pd.read_csv(io.BytesIO(raw))
     d["period"] = np.where(d.ZT < 12, "light", "dark")       # from ZT; `LD Cycle` is wrong in three rows
     return d
+
+
+def readme() -> str:
+    raw = DATA_PATH.with_name("README.md").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != README_SHA256:
+        raise ValueError("the README differs from the one read for this version")
+    return raw.decode()
+
+
+def modelled(d: pd.DataFrame, measure: str, state: str, zeros: str) -> pd.DataFrame:
+    """The rows of the table that a fit used."""
+    if measure == "bout" and zeros != "bouts0":
+        d = d[d[BOUT[state]] > 0]
+    return d[~d.Cohort.isin({"no4": [4], "no123": [1, 2, 3]}.get(zeros, []))]
 
 
 # --- R ---------------------------------------------------------------------------------------------------------------
@@ -139,9 +161,16 @@ def fit_models(r: REnvironment) -> dict[str, pd.DataFrame]:
     """Every reading of the hourly and the daily models: frames `fit`, `sex`, `days`, `means` and `cohorts`."""
     a, b = (r.tables("models.R", kind, "{data}", "{out}", "{cores}") for kind in ("daily", "hourly"))
     m = {}
-    for t in ("fit", "sex", "days", "means", "cohorts"):
+    for t in ("fit", "sex", "days", "means", "cohorts", "animals"):
         m[t] = pd.concat([a[f"daily_{t}"], b[f"hourly_{t}"]], ignore_index=True)
         m[t][["K", "N"]] = m[t][["K", "N"]].fillna("")
+    # Bout lengths without overdispersion drive the dispersion to its limit (0 for nbinom1, infinity for nbinom2).
+    # The fit is then a Poisson model, and d, a difference divided by that dispersion, is not defined.
+    f = m["fit"]
+    f["at_limit"] = (f.measure == "bout") & np.where(f.N == "N2", f.sigma < 1e-4, f.sigma > 1e5)
+    key = ["measure", "state"] + READING
+    lim = m["sex"][key].merge(f[key + ["at_limit"]], on=key, how="left").at_limit.to_numpy()
+    m["sex"]["dE1"] = m["sex"].dE1.where(~lim)
     return m
 
 
@@ -165,7 +194,7 @@ def label(reading) -> str:
 
 def is_criterion(measure: str, zeros: str, re: str) -> bool:
     """Whether a fit is one of the claims file's readings; the others are variants."""
-    return re == "nested" and zeros not in ("bouts0", "no4")
+    return re == "nested" and zeros not in VARIANTS
 
 
 def hour_rule(h: pd.DataFrame, claim: str, p: str) -> dict:
@@ -189,9 +218,9 @@ def hour_table(m: dict, claim: str) -> pd.DataFrame:
             main = dict(zip(READING, r)) == MAIN[measure] and a == "A1"
             kind = "adopted" if main else "reading" if is_criterion(measure, r[2], r[3]) else "variant"
             if measure == "percent" and r[2] in ("Z1", "Z2"):
-                kind = "raw column"
+                kind = "reading, raw %"
             out.append(dict(kind=kind, fit=label(r), tukey=a, **hour_rule(h, claim, "p" + a)))
-    order = {"adopted": 0, "reading": 1, "raw column": 2, "variant": 3}
+    order = {"adopted": 0, "reading": 1, "reading, raw %": 2, "variant": 3}
     return pd.DataFrame(out).sort_values("kind", key=lambda k: k.map(order), kind="stable").reset_index(drop=True)
 
 
@@ -227,3 +256,61 @@ def cohort_table(m: dict, measure: str) -> pd.DataFrame:
                         below=", ".join(f"{int(x.cohort)}" for x in s.itertuples() if x.z < 0),
                         largest=f"cohort {int(h.loc[h.z.idxmax(), 'cohort'])}, z = {h.z.max():.1f}"))
     return pd.DataFrame(out)
+
+
+# --- the rules of the other model claims, so that every claim can be judged under any model -----------------------------
+
+D_HOURLY = {"total": (.11, .011), "NREM": (.10, .01), "REM": (.01, .005), "WAKE": (.10, .01)}
+D_BOUT = {"total": (.01, .005), "NREM": (.02, .005), "REM low": (.15, .015), "REM": (.28, .028), "WAKE": (.01, .005)}
+D_DAILY = {"REM low": (1.72, .172), "REM": (2.23, .223), "sleep": (.06, .006), "WAKE": (.07, .007)}
+
+
+def effect_rule(claim: str, v: dict) -> str:
+    """The criteria of the three effect size claims, on the measured |d| (NaN where there is none)."""
+    tol = {"hourly": D_HOURLY, "bout": D_BOUT, "daily": D_DAILY}[claim]
+    if all(abs(v[k] - x) <= t for k, (x, t) in tol.items()):
+        return "reproduced"
+    if claim == "hourly":                 # a state without a significant hour has no d, so none above 0.20
+        part = not any(v[k] > .2 for k in tol)
+    elif claim == "bout":                 # an undefined d for REM-like sleep does not exceed the others
+        part = max(v["total"], v["NREM"], v["WAKE"]) <= .2 and v["REM"] > max(v["total"], v["NREM"], v["WAKE"])
+    else:
+        part = v["REM low"] > .8 and v["sleep"] <= .2 and v["WAKE"] <= .2
+    return "partially_reproduced" if part else "not_reproduced"
+
+
+def dark_rule(part1: bool, larger: int) -> str:
+    return ["not_reproduced", "partially_reproduced", "reproduced"][int(part1) + int(larger >= 3)]
+
+
+def judge(m: dict, percent: dict, bout: dict, minutes: dict, p: str) -> dict[str, str]:
+    """The outcome of every claim about the sex contrasts if these fits decided it (d by E1; dark period by G3)."""
+    out = {}
+    def fit(measure, state):
+        read = {"percent": percent, "bout": bout, "minutes": minutes}[measure]
+        if measure == "bout" and state == "WAKE":       # no hour without a bout, so the zeros do not matter
+            read = {**read, "zeros": "drop0"}
+        return rows(m["sex"], measure, state, **read)
+    for claim, (measure, state, *_) in HOURS.items():
+        out[claim] = hour_rule(fit(measure, state), claim, p)["outcome"]
+    for claim, state, sign in (("fig3a-total-sleep-minutes", "total", -1), ("fig3b-nrem-minutes", "NREM", -1),
+                               ("fig3c-rem-minutes", "REM", 1), ("fig3d-wake-minutes", "WAKE", 1)):
+        q = fit("minutes", state)
+        out[claim] = ["not_reproduced", "partially_reproduced", "reproduced"][int(((q[p] < .05) & (np.sign(q.est) == sign)).sum())]
+    for claim, measure in (("hourly", "percent"), ("bout", "bout")):
+        v = {}
+        for s in STATES:
+            q = fit(measure, s); e = q[q[p] < .05].dE1.abs(); v[s], v[f"{s} low"] = e.max(), e.min()
+        out[{"hourly": "hourly-percent-effect-sizes", "bout": "fig5-bout-effect-sizes"}[claim]] = effect_rule(claim, v)
+    e = {s: fit("minutes", s).dE1.abs() for s in STATES}
+    out["fig3-daily-effect-sizes"] = effect_rule("daily", {"REM low": e["REM"].min(), "REM": e["REM"].max(),
+                                                          "sleep": max(e["total"].max(), e["NREM"].max()), "WAKE": e["WAKE"].max()})
+    counts = {s: g3(fit("bout", s), p) for s in STATES}
+    light, dark = g3(fit("percent", "total"), p)
+    out["dark-period-largest-differences (G3)"] = dark_rule(dark > light, sum(b > a for a, b in counts.values()))
+    return out
+
+
+def g3(h: pd.DataFrame, p: str) -> tuple[int, int]:
+    """Tests with p < 0.05 in the light and in the dark."""
+    return int((h[h.ZT < 12][p] < .05).sum()), int((h[h.ZT >= 12][p] < .05).sum())
