@@ -324,3 +324,36 @@ def saccade_match(a: np.ndarray, b: np.ndarray, length: int = 340) -> tuple[floa
     w = w - w.mean(1, keepdims=True)
     c = w @ a / np.sqrt((w ** 2).sum(1) * (a @ a) + 1e-12)
     return float(c.max()), int(c.argmax())
+
+
+def grating_fit(name: str) -> tuple[float, float]:
+    """Median R2 of one sinusoidal grating fitted to the patch of a grating movie, and to compound frames.
+
+    Uses every 29th of the first 600 frames and the inner 80% of the patch, away from its blended edge.
+    The compound frames, a control, put the centre of one frame inside the annulus of the one before.
+    """
+    with archive().open(name) as f:
+        _, _, frames, pixels = np.frombuffer(f.read(16), "<u4").astype(int)
+        n, side = min(600, frames), int(round(pixels ** 0.5))
+        block = np.frombuffer(f.read(n * pixels), np.uint8).reshape(-1, side, side)[20::29].astype(float)
+    c = (np.arange(side) + 0.5) / side * 2 - 1
+    y, x = np.meshgrid(c, c, indexing="ij")
+    disc, centre = np.hypot(x, y) < 0.8, np.hypot(x, y) < 0.8 / 2 ** 0.5
+    freqs = np.arange(-side / 2, side / 2 + 0.01, 0.25) / 2
+    wave = np.exp(-2j * np.pi * np.outer(freqs, c))
+
+    def r2(frame):
+        q = frame[disc] - frame[disc].mean()
+        if q.std() < 1:
+            return np.nan
+        z = np.zeros((side, side))
+        z[disc] = q
+        power, best = np.abs(wave @ z @ wave.T), 0.0
+        for i, j in zip(*np.unravel_index(power.argsort(None)[::-1][:12], power.shape)):
+            phase = 2 * np.pi * (freqs[i] * y[disc] + freqs[j] * x[disc])
+            design = np.c_[np.ones(len(q)), np.cos(phase), np.sin(phase)]
+            best = max(best, 1 - np.sum((q - design @ np.linalg.lstsq(design, q, rcond=None)[0]) ** 2) / np.sum(q ** 2))
+        return best
+
+    compound = np.where(centre, block, np.roll(block, 1, 0))
+    return tuple(float(np.nanmedian([r2(f) for f in frames_])) for frames_ in (block, compound))
