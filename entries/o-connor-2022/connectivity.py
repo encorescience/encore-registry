@@ -9,11 +9,14 @@ defaults are the readings the claims file marks (a), or the nearest that can be 
   minus the two smallest areas of each hemisphere (VISpl and AUDv), both hemispheres kept apart.
   `lr="mean"` averages each region over the hemispheres (O2 b).
 - Graphs need the same nodes in every graph. The nodes are the regions with enough tissue in every
-  session (an assumption: the paper had all 56 in view); `nodes="own"` uses each run's own regions.
+  session (an assumption: the paper had all 56 in view). `nodes="pair"` takes, for each test, the
+  regions on tissue in every session of the two groups compared, so that both have the same nodes;
+  `nodes="own"` uses each run's own regions, whose number then differs between groups.
 - Welch's t-test with Bonferroni correction (Figure 6 legend, M7).
 """
 from dataclasses import dataclass, replace
 from functools import lru_cache
+from multiprocessing import Pool
 
 import networkx as nx
 import numpy as np
@@ -33,10 +36,10 @@ FAMILY = {"panel": {"wake": 6, "type": 20}, "band": {"wake": 3, "type": 10},
 
 @dataclass(frozen=True)
 class Reading:
-    signal: str = "main"         # O3, O4, O5 and the mask: a key of mesoscale.VARIANTS
+    signal: str = "main"         # O3, O4, O5, the mask and the registration: a key of mesoscale.VARIANTS
     lr: str = "apart"            # O2
-    nodes: str = "common"
-    runs: str = "main"           # O16 and the SLC mice: main, all_slc, low_motion
+    nodes: str = "common"        # common, pair or own
+    runs: str = "main"           # O16 and the SLC mice: a key of Study.sets
     unit: str = "run"            # O6: run or mouse
     family: str = "panel"        # O7
     threshold: str = "own"       # O8: own or pooled
@@ -51,15 +54,22 @@ class Reading:
 BASE = Reading()
 SIGNAL = {"dF/F (O3 b)": dict(signal="dff"), "order 2 zero-phase filter (O4 b)": dict(signal="filter_b"),
           "global signal after the filter (O5)": dict(signal="gsr_after"),
-          "every pixel in the frame (mask)": dict(signal="frame")}
+          "stricter mask": dict(signal="strict"),
+          "atlas 5% larger": dict(signal="larger"), "atlas 5% smaller": dict(signal="smaller"),
+          "atlas 0.24 mm further back": dict(signal="back")}
 RUNS = {"SLC03 and SLC08 included": dict(runs="all_slc"),
-        "without the 4 runs of most motion (O16 b)": dict(runs="low_motion")}
+        "without the 4 runs of most motion (O16 b)": dict(runs="low_motion"),
+        "without the 4 largest single movements (O16 b)": dict(runs="low_peak"),
+        "without runs with unequal channels": dict(runs="equal")}
+PV_MICE = ("PV02", "PV03", "PV04", "PV05")
+WITHOUT = {f"without {m}": dict(runs=f"no_{m}") for m in PV_MICE}      # how far PV rests on one mouse
 MAP_READINGS = {"main": {}, **SIGNAL, **RUNS, "region-mean seed (O12 b)": dict(seed="region"),
                 "halves at the midpoint (O13 b)": dict(places="midpoint"),
                 "maps averaged as z (O14 b)": dict(average="z")}
 NET_READINGS = {"main": {}, **SIGNAL, **RUNS, "hemispheres averaged (O2 b)": dict(lr="mean")}
 GRAPH_READINGS = {
     "main": {}, **SIGNAL, **RUNS, "hemispheres averaged (O2 b)": dict(lr="mean"),
+    "regions shared by the two groups tested": dict(nodes="pair"),
     "each run's own regions": dict(nodes="own"), "one graph per mouse (O6 b)": dict(unit="mouse"),
     "Bonferroni within a band (O7 b)": dict(family="band"),
     "Bonferroni over the figure (O7 c)": dict(family="figure"),
@@ -113,13 +123,23 @@ class Study:
         have = {}
         for o in self.runs:
             have.setdefault(o["session"][:5], set()).add(o["session"][6:])
-        self.unpaired = {m for m, v in have.items() if m.startswith("SLC") and len(v) < 2}
+        states = {o["session"][6:] for o in self.runs if o["session"].startswith("SLC")}
+        # where both states were loaded, the SLC groups are the mice imaged in both
+        self.unpaired = {m for m, v in have.items() if m.startswith("SLC") and v < states}
         paired = [o for o in self.runs if o["session"][:5] not in self.unpaired]
         self.most_motion = {(o["session"], o["run"])
                             for o in sorted(paired, key=lambda o: -o["fd_mean"])[:4]}
-        self.sets = {"all_slc": self.runs, "main": paired,
-                     "low_motion": [o for o in paired
-                                    if (o["session"], o["run"]) not in self.most_motion]}
+        self.largest = {(o["session"], o["run"])
+                        for o in sorted(paired, key=lambda o: -o["fd_max"])[:4]}
+        self.unequal = {(o["session"], o["run"]) for o in paired
+                        if abs(o["frames"]["cyan"] - o["frames"]["uv"]) > 2}
+
+        def drop(bad):
+            return [o for o in paired if (o["session"], o["run"]) not in bad]
+        self.sets = {"all_slc": self.runs, "main": paired, "low_motion": drop(self.most_motion),
+                     "low_peak": drop(self.largest), "equal": drop(self.unequal),
+                     **{f"no_{m}": [o for o in paired if o["session"][:4] != m] for m in PV_MICE}}
+        self.tables = {}
 
     def select(self, R, group=None):
         return [o for o in self.sets[R.runs] if group is None or group_of(o["session"]) == group]
@@ -149,23 +169,24 @@ class Study:
         return nanmean(self.networks(R, band, group))
 
     @lru_cache(None)
-    def nodes(self, R):
-        """Regions present in every session (tissue mask, or the frame mask for that variant)."""
-        mask = "frame" if R.signal == "frame" else "tissue"
-        ok = np.all([o["has_region"][mask] for o in self.select(R)], 0)
+    def nodes(self, R, groups=None):
+        """Regions present in every session, or in every session of the groups named."""
+        have = [o["has_region"][R.signal] for o in self.select(R)
+                if groups is None or group_of(o["session"]) in groups]
         if R.lr == "mean":
-            ok = np.all([o["has_region"][mask][:self.half] | o["has_region"][mask][self.half:]
-                         for o in self.select(R)], 0)
-        return ok & self._keep(R)
+            have = [h[:self.half] | h[self.half:] for h in have]
+        return np.all(have, 0) & self._keep(R)
 
     # ---------------------------------------------------------- graphs
     @lru_cache(None)
-    def matrices(self, R, band):
-        """[(group, mouse, connectome)]: one per run, or per mouse and state from the mean z."""
-        ok, out = self.nodes(R), []
+    def matrices(self, R, band, groups=None):
+        """[(group, session, connectome, nodes)]: one per run, or per mouse and state from the mean z."""
+        ok, out = self.nodes(R, groups), []
         for o in self.select(R):
+            if groups is not None and group_of(o["session"]) not in groups:
+                continue
             C = self._conn(o, R, band)
-            k = ok if R.nodes == "common" else self._keep(R) & np.isfinite(C).any(0)
+            k = self._keep(R) & np.isfinite(C).any(0) if R.nodes == "own" else ok
             out.append((group_of(o["session"]), o["session"], C[np.ix_(k, k)].astype(float), k))
         if R.unit == "mouse":
             by = {}
@@ -174,23 +195,43 @@ class Study:
             out = [(g, s, np.tanh(np.mean([c for c, _ in v], 0)), v[0][1]) for (g, s), v in by.items()]
         return out
 
-    @lru_cache(None)
-    def graphs(self, R, band, pct=60):
-        """Graph measures of every connectome (M6), as a table."""
-        R = replace(R, family="panel")
+    def _graph_job(self, R, band, pct, groups):
+        R = replace(R, family="panel")                         # the correction does not change a graph
         mats = self.matrices(replace(R, threshold="own", strength="abs", community="greedy",
-                                     path="mean_lcc"), band)
+                                     path="mean_lcc"), band, groups)
         value = np.abs if R.strength == "abs" else np.asarray
         cut = None
         if R.threshold == "pooled":
             cut = np.percentile(np.concatenate([value(C[np.triu_indices(len(C), 1)])
                                                 for _, _, C, _ in mats]), pct)
         net = self.net if R.lr == "apart" else self.net[:self.half]
-        rows = []
-        for i, (g, s, C, k) in enumerate(mats):
-            rows.append(dict(group=g, session=s, **measures(
-                value(C), pct, cut, R.community, R.path, net[k], seed=i)))
-        return pd.DataFrame(rows)
+        return (R, band, pct, groups), [(g, s, value(C), pct, cut, R.community, R.path, net[k], i)
+                                        for i, (g, s, C, k) in enumerate(mats)]
+
+    def prepare(self, wanted):
+        """Compute graph tables in parallel. `wanted` holds (reading, band, percentile, groups)."""
+        jobs = dict(self._graph_job(*w) for w in wanted)
+        jobs = {k: v for k, v in jobs.items() if k not in self.tables}
+        flat = [x for v in jobs.values() for x in v]
+        if not flat:
+            return
+        if len(flat) < 200:
+            rows = [_measure_job(x) for x in flat]
+        else:
+            with Pool(4) as pool:
+                rows = pool.map(_measure_job, flat, chunksize=20)
+        rows = iter(rows)
+        for k, v in jobs.items():
+            self.tables[k] = pd.DataFrame([next(rows) for _ in v])
+
+    def graphs(self, R, band, pct=60, groups=None):
+        """Graph measures of every connectome (M6), as a table."""
+        if R.nodes != "pair":
+            groups = None
+        key = (replace(R, family="panel"), band, pct, groups)
+        if key not in self.tables:
+            self.prepare([key])
+        return self.tables[key]
 
     # ---------------------------------------------------------- seed maps
     @lru_cache(None)
@@ -281,15 +322,23 @@ class Study:
     @lru_cache(None)
     def spectra(self, R, group, signal="main", norm="low"):
         """Runs x frequency: power averaged over regions, divided by the group's mean low-frequency
-        power (M9). O15: `low` is the lowest bin at or above 0.008 Hz, `band` the infra-slow mean."""
+        power (M9). O15: `low` is the lowest bin at or above 0.008 Hz, `band` the infra-slow mean. With
+        `run` each run is divided by its own infra-slow mean, so that no run weighs more than another."""
         f = self.runs[0]["freq"]
         keep = self._keep(BASE)
         P = np.array([nanmean(o["power"][signal][:, keep], 1) for o in self.select(R, group)])
         mean = P.mean(0)
         lo, hi = BANDS["infraslow"]
+        if norm == "run":
+            return P / P[:, (f >= lo) & (f <= hi)].mean(1, keepdims=True)
         if norm == "low":
             return P / mean[np.flatnonzero(f >= lo)[0]]
         return P / mean[(f >= lo) & (f <= hi)].mean()
+
+
+def _measure_job(x):
+    g, s, C, pct, cut, community, path, nets, seed = x
+    return dict(group=g, session=s, **measures(C, pct, cut, community, path, nets, seed))
 
 
 def measures(C, pct, cut=None, community="greedy", path="mean_lcc", nets=None, seed=0):

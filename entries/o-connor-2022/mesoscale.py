@@ -25,6 +25,8 @@ Choices made here, because the paper's own inputs are not public or its method i
   frames, in place of normalized mutual information on 16-pixel median filtered frames.
 - Smoothing: OpenCV's 5-pixel median filter in place of the 4-pixel one (it has odd sizes only).
 - Pixel size of the common space: 0.08 mm, about 4 raw pixels, where the paper keeps 2.
+- Brain mask: the paper's were drawn by hand (Methods 5.4, Table 1) and are not public. `masks` cuts
+  the violet reference image at the bright bone and cement; its bounds are an assumption.
 """
 import gzip
 import re
@@ -372,27 +374,63 @@ def reference(url, f, run, ex, need, tables=None):
     return out
 
 
-def tissue_masks(violet, M, atlas):
-    """Two masks over the atlas pixels, from the violet reference image of the session's first run.
-
-    The paper's masks were drawn by hand (Methods 5.4, Table 1) and are not deposited. "tissue"
-    stands in for them: pixels inside the image whose violet brightness, above the camera's dark
-    level, is 0.25 to 2.5 times the median over five central areas. This leaves out bone, cement
-    and skin, which are bright, and the dark surround. The bounds are an assumption. "frame" is
-    every pixel inside the image that is not saturated, as a variant."""
+def relative_brightness(violet, M, atlas):
+    """Violet brightness above the camera's dark level at each atlas pixel, over its median in five
+    central areas, and the pixels inside the image, and those of them that are not saturated."""
     r, c = np.nonzero(atlas["mask"])
     x, y = M @ np.stack([c, r, np.ones(len(r))])
     inside = (x > 4) & (x < 495) & (y > 4) & (y < 507)
     v = cv2.warpAffine(cv2.blur(violet, (4, 4)), M, atlas["mask"].shape[::-1],
                        flags=cv2.WARP_INVERSE_MAP)[atlas["mask"]]
     centre = np.isin(atlas["pix_area"], ["MOp", "MOs", "SSp-ll", "RSPagl", "VISp"])
-    rel = (v - DARK) / np.median(v[inside & centre] - DARK)
-    frame = inside & (v < 60000)
-    return frame & (rel > 0.25) & (rel < 2.5), frame
+    return (v - DARK) / np.median(v[inside & centre] - DARK), inside, inside & (v < 60000)
 
 
-def load_run(url, run, first_run, atlas, landmarks, parts=(1, 2, 3), threads=12):
-    """One run in the common space: {wavelength: time x pixel}, and its motion."""
+def masks(violet, M, atlas):
+    """Masks over the atlas pixels, from the violet reference image of the session's first run.
+
+    The paper's masks were drawn by hand (Methods 5.4, Table 1) and are not deposited. "tissue"
+    stands in for them. Bone, cement and skin are bright, and the surround is dark, so it takes the
+    pixels from 0.25 to 1.8 times the median brightness of five central areas, opens them with a
+    7-pixel disc, keeps the largest connected piece, which leaves out whatever lies beyond the bone,
+    and fills its holes, which are vessels and specks. The bounds are an assumption, set by eye on
+    the reference images. "strict" has an upper bound of 1.5."""
+    rel, inside, unsaturated = relative_brightness(violet, M, atlas)
+    out = {}
+    for name, top in (("tissue", 1.8), ("strict", 1.5)):
+        im = np.zeros(atlas["mask"].shape, "u1")
+        im[atlas["mask"]] = inside & (rel > 0.25) & (rel < top)
+        im = cv2.morphologyEx(im, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+        _, lab, st, _ = cv2.connectedComponentsWithStats(im, connectivity=4)
+        im = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype("u1")
+        edges, _ = cv2.findContours(im, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(im, edges, -1, 1, -1)
+        out[name] = (im[atlas["mask"]] > 0) & unsaturated
+    return out
+
+
+def moved(atlas, scale=1.0, back=0.0):
+    """Another registration: for each atlas pixel, the atlas pixel whose signal it takes when the
+    atlas is laid on the brain `scale` times larger about its centre and `back` mm further back.
+    -1 where that is off the atlas."""
+    mid = (atlas["front"] + atlas["back"]) / 2
+    row = np.round((mid + (atlas["pix_ap"] - mid) * scale + back - atlas["ap"][0]) / PX).astype(int)
+    col = np.round((atlas["pix_ml"] * scale - atlas["ml"][0]) / PX).astype(int)
+    where = np.full(atlas["mask"].shape, -1)
+    where[atlas["mask"]] = np.arange(atlas["mask"].sum())
+    ok = (row >= 0) & (row < where.shape[0]) & (col >= 0) & (col < where.shape[1])
+    out = np.full(len(row), -1)
+    out[ok] = where[row[ok], col[ok]]
+    return out
+
+
+def pixels_used(masks, variants):
+    """The atlas pixels whose series are kept: the mask, and the stricter one where it is a variant."""
+    return masks["tissue"] | masks["strict"] if "strict" in variants else masks["tissue"]
+
+
+def load_run(url, run, first_run, atlas, landmarks, variants, parts=(1, 2, 3), threads=12):
+    """One run in the common space: {wavelength: time x pixel used}, and its motion."""
     f = h5py.File(remfile.File(url), "r")
     M = to_image(atlas, landmarks)
     need = needed(atlas, M)
@@ -418,11 +456,12 @@ def load_run(url, run, first_run, atlas, landmarks, parts=(1, 2, 3), threads=12)
         M3 = S @ np.vstack([M, [0, 0, 1]])                   # common space -> binned, first run
         T0 = np.vstack([R.matrix(shift), [0, 0, 1]])
         size = atlas["mask"].shape[::-1]
-        tissue, frame = tissue_masks(base["uv"], M, atlas)
+        mask = masks(base["uv"], M, atlas)
+        used, aligned = pixels_used(mask, variants), []
         for ch in ("cyan", "uv"):
             est = Rigid(small[ch], m4)
             T = sum(_series(f, run, part, ch).shape[0] for part in parts)
-            X, P, p, i = np.empty((T, int(frame.sum())), "f4"), np.empty((T, 3)), np.zeros(3), 0
+            X, P, p, i = np.empty((T, int(used.sum())), "f4"), np.empty((T, 3)), np.zeros(3), 0
             for part in parts:
                 for _, fr in blocks(url, _series(f, run, part, ch), need, ex,
                                     table=tables[part, ch]):
@@ -432,9 +471,15 @@ def load_run(url, run, first_run, atlas, landmarks, parts=(1, 2, 3), threads=12)
                         A = np.vstack([est.matrix(p), [0, 0, 1]]) @ T0 @ M3
                         w = cv2.warpAffine(s, A[:2], size, flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
                                            borderMode=cv2.BORDER_REPLICATE)[atlas["mask"]]
-                        X[i], P[i], i = w[frame], p, i + 1
+                        X[i], P[i], i = w[used], p, i + 1
+                        if ch == "cyan" and i % 20 == 0:
+                            # likeness to the reference before and after, both smoothed as in Rigid
+                            v = cv2.GaussianBlur(s, (0, 0), 1.5)
+                            back = cv2.warpAffine(v, est.matrix(p), est.size, borderMode=cv2.BORDER_REPLICATE,
+                                                  flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+                            aligned.append([np.corrcoef(z[m4], est.ref[m4])[0, 1] for z in (v, back)])
             out[ch], motion[ch] = X, P
-    return out, dict(motion=motion, shift=shift, reference=ref, tissue=tissue, frame=frame)
+    return out, dict(motion=motion, shift=shift, reference=ref, masks=mask, aligned=np.array(aligned))
 
 
 # ---------------------------------------------------------------- temporal steps
@@ -453,18 +498,20 @@ def bleach_fit(mean):
     return y / y.min()
 
 
-def regress(blue, uv):
-    """Photobleach correction, then violet regression (twoWavelengthRegression). Time x pixel.
-    Overwrites its inputs."""
+def regress(blue, uv, mask):
+    """Photobleach correction, then violet regression (twoWavelengthRegression). Time x pixel. The
+    bleach curve is fitted to the mean over the pixels of `mask`, the brain mask, as in the code.
+    Overwrites its inputs. Also returned: each pixel's variance before and after the regression."""
     n = len(blue)
     if len(uv) >= n:
         uv = uv[:n]
     else:
         uv = np.concatenate([uv, np.repeat(uv[-1:], n - len(uv), 0)])
-    fb, fu = (bleach_fit(a.mean(1, dtype="f8")).astype("f4") for a in (blue, uv))
+    fb, fu = (bleach_fit(a[:, mask].mean(1, dtype="f8")).astype("f4") for a in (blue, uv))
     mb, mu = blue.mean(0, dtype="f8"), uv.mean(0, dtype="f8")
     blue /= fb[:, None]
     uv /= fu[:, None]
+    before = blue.var(0, dtype="f8")
     # the mean of the removed trend is added back before the slope, without intercept, is fitted
     cb, cu = mb - blue.mean(0, dtype="f8"), mu - uv.mean(0, dtype="f8")
     sbu = np.einsum("tp,tp->p", uv, blue, dtype="f8") + n * (cu * (mb - cb) + cb * (mu - cu) + cu * cb)
@@ -472,7 +519,7 @@ def regress(blue, uv):
     beta = (sbu / suu).astype("f4")
     uv *= beta
     blue -= uv
-    return blue, beta, (fb.max(), fu.max())
+    return blue, beta, (fb.max(), fu.max()), np.stack([before, blue.var(0, dtype="f8")])
 
 
 def bandpass(x, band, kind):
@@ -498,11 +545,12 @@ def _corr(a, X, sx=None):
     return cov, cov / a.std(0)[:, None] / sx
 
 
-VARIANTS = ("main", "dff", "filter_b", "gsr_after", "frame")
+VARIANTS = ("main", "dff", "filter_b", "gsr_after", "strict", "larger", "smaller", "back")
+MOVES = {"larger": dict(scale=1.05), "smaller": dict(scale=0.95), "back": dict(back=0.24)}
 
 
 def region_weights(atlas, mask, frame):
-    """Region x frame-pixel weights that average each region's mask pixels; NaN rows where a region
+    """Region x pixel weights that average each region's mask pixels; NaN rows where a region
     has fewer than MIN_PIXELS."""
     w = (atlas["member"] & mask)[:, frame].astype("f4")
     n = w.sum(1, keepdims=True)
@@ -511,78 +559,98 @@ def region_weights(atlas, mask, frame):
 
 def seed_pixel(atlas, seed, tissue):
     """The seed region's centroid, or its nearest tissue pixel in the region where the centroid is
-    not on tissue."""
+    not on tissue; -1 where the whole region is off it."""
     s = atlas["seeds"][seed]
     k = np.flatnonzero(s["region"] & tissue)
+    if not len(k):
+        return -1
     d = np.hypot(atlas["pix_ap"][k] - atlas["pix_ap"][s["pixel"]],
                  atlas["pix_ml"][k] - atlas["pix_ml"][s["pixel"]])
     return int(k[np.argmin(d)])
 
 
-def summarise(x, f0, atlas, tissue, frame):
-    """Connectomes, seed maps and spectra of one run, for each reading of O3, O4 and O5 and for
-    both masks. x is time x frame pixel. Maps are on all atlas pixels, NaN outside the mask."""
-    half = len(atlas["regions"]) // 2
-    tis = tissue[frame]
-    W = {"tissue": region_weights(atlas, tissue, frame), "frame": region_weights(atlas, frame, frame)}
-    pos = np.cumsum(frame) - 1
-    at = [seed_pixel(atlas, s, tissue) for s in SEEDS]
-    pix = [int(pos[a]) for a in at]
-    reg = np.stack([(atlas["seeds"][s]["region"] & tissue)[frame] for s in SEEDS]).astype("f4")
-    out = {k: {} for k in ("conn", "conn_lr", "seed_r", "seed_cov", "seed_r_region", "power")}
-    out["seed_offset_mm"] = [float(np.hypot(*(atlas[k][a] - atlas[k][atlas["seeds"][s]["pixel"]]
-                                            for k in ("pix_ap", "pix_ml")))) for a, s in zip(at, SEEDS)]
-    out["has_region"] = {k: v[1] for k, v in W.items()}
+def summarise(x, f0, atlas, masks, variants=VARIANTS):
+    """Connectomes, seed maps and spectra of one run, for each reading of O3, O4 and O5, each mask and
+    each shift of the atlas. x is time x pixel used. Maps are on all atlas pixels, NaN off the mask."""
+    half, used = len(atlas["regions"]) // 2, pixels_used(masks, variants)
+    column = np.where(used, np.cumsum(used) - 1, -1)         # atlas pixel -> column of x
+    out = {k: {} for k in ("conn", "conn_lr", "seed_r", "seed_cov", "seed_r_region", "power",
+                           "has_region", "seed_offset_mm")}
+    views = {}
+
+    def view(name):
+        """What a variant needs: its columns of x, its mask, region weights and seed pixels."""
+        if name not in views:
+            to = moved(atlas, **MOVES[name]) if name in MOVES else np.arange(len(used))
+            m = masks[name if name in masks else "tissue"]
+            m = (to >= 0) & m[to]
+            w, ok = region_weights(atlas, m, m)
+            views[name] = dict(cols=column[to[m]], mask=m, w=w, ok=ok, n=(atlas["member"] & m).sum(1),
+                               at=[seed_pixel(atlas, s, m) for s in SEEDS])
+        return views[name]
 
     def corr(ts):
         with np.errstate(all="ignore"):
             return np.corrcoef(ts.T).astype("f4")
 
-    def to_map(v, mask=tissue):
-        m = np.full((len(v), len(frame)), np.nan, "f4")
-        m[:, mask] = v[:, mask[frame]]
+    def to_map(v, mask):
+        m = np.full((len(v), len(used)), np.nan, "f4")
+        m[:, mask] = v
         return m
 
-    def keep(name, band, y, g, beta, which="tissue"):
-        y = y - np.outer(g, beta).astype("f4")
-        w, ok = W[which]
-        ts = y @ w.T
+    def keep(name, band, y, g, beta):
+        v = view(name)
+        y = y[:, v["cols"]] - np.outer(g, beta[v["cols"]]).astype("f4")
+        ok, half_n = v["ok"], np.where(v["ok"], v["n"], 0)
+        ts = y @ v["w"].T
         ts[:, ~ok] = np.nan
-        out["conn"][name, band] = corr(ts)
+        out["conn"][name, band], out["has_region"][name] = corr(ts), ok
         # O2 b: each region averaged over the hemispheres, by pixel count
-        n = np.where(ok, (atlas["member"] & (tissue if which == "tissue" else frame)).sum(1), 0)
-        both = np.nan_to_num(ts) * n
+        both = np.nan_to_num(ts) * half_n
         with np.errstate(all="ignore"):
-            out["conn_lr"][name, band] = corr((both[:, :half] + both[:, half:]) / (n[:half] + n[half:]))
-        cov, r = _corr(y[:, pix], y)
-        mask = tissue if which == "tissue" else frame
-        out["seed_cov"][name, band], out["seed_r"][name, band] = to_map(cov, mask), to_map(r, mask)
+            out["conn_lr"][name, band] = corr((both[:, :half] + both[:, half:]) / (half_n[:half] + half_n[half:]))
+        place = np.cumsum(v["mask"]) - 1
+        cov, r = _corr(y[:, place[v["at"]]], y)
+        off = np.array(v["at"]) < 0                            # the seed's region is off the mask: no map
+        cov[off], r[off] = np.nan, np.nan
+        out["seed_cov"][name, band], out["seed_r"][name, band] = (to_map(z, v["mask"]) for z in (cov, r))
         if name == "main":
-            out["seed_r_region"][name, band] = to_map(_corr(y @ reg.T, y)[1])
+            reg = np.stack([atlas["seeds"][s]["region"][v["mask"]] for s in SEEDS]).astype("f4")
+            out["seed_r_region"][name, band] = to_map(_corr(y @ reg.T, y)[1], v["mask"])
 
     def gsr(y, m):
         g = y[:, m].mean(1)
         g = g - g.mean()
         return g, (g @ y) / (g @ g)
     x -= x.mean(0)
-    every = np.ones(len(tis), bool)
-    g, beta = gsr(x, tis)
-    ga, beta_a = gsr(x, every)
+    tis = masks["tissue"][used]
+    whole = {k: gsr(x, masks[k][used]) for k in {"tissue", *(set(masks) & set(variants))}}
+    g, beta = whole["tissue"]
     gd = (x[:, tis] / f0[tis]).mean(1)
     beta_d = (gd @ x) / (gd @ gd) / f0
+    out["seed_offset_mm"] = [float(np.hypot(*(atlas[k][a] - atlas[k][atlas["seeds"][s]["pixel"]]
+                                            for k in ("pix_ap", "pix_ml")))) for a, s in zip(view("main")["at"], SEEDS)]
     for band in BANDS:
         y = _filtered(x, band, "a")
         filt = lambda v, k="a": bandpass(v.astype("f8"), band, k).astype("f4")
-        keep("main", band, y, filt(g), beta)
-        keep("frame", band, y, filt(ga), beta_a, "frame")
-        keep("gsr_after", band, y, *gsr(y - y.mean(0), tis))
-        y /= f0
-        keep("dff", band, y, filt(gd), beta_d)
-        y = _filtered(x, band, "b")
-        keep("filter_b", band, y, filt(g, "b"), beta)
+        for name in variants:
+            if name in ("main", *MOVES):
+                keep(name, band, y, filt(g), beta)
+            elif name in masks:                                # its own global signal too
+                keep(name, band, y, filt(whole[name][0]), whole[name][1])
+        if "gsr_after" in variants:
+            keep("gsr_after", band, y, *gsr(y - y.mean(0), tis))
+        if "dff" in variants:
+            y /= f0
+            keep("dff", band, y, filt(gd), beta_d)
+        if "filter_b" in variants:
+            y = _filtered(x, band, "b")
+            keep("filter_b", band, y, filt(g, "b"), beta)
     # M9: spectra of each region, after a high-pass at 0.008 Hz (5 Hz is the Nyquist frequency)
     sos = butter(10, 0.008 / (FS / 2), "highpass", output="sos")
-    w, ok = W["tissue"]
+    v = view("main")
+    ok, w = v["ok"], np.zeros((len(v["w"]), x.shape[1]), "f4")
+    w[:, v["cols"]] = v["w"]
     wd = w / f0
     for name, ts in (("main", x @ w.T - np.outer(g, w @ beta)),
                      ("dff", x @ wd.T - np.outer(gd, w @ beta_d)), ("no_gsr", x @ w.T)):
@@ -600,21 +668,24 @@ def displacement(p):
 
 
 def process(job):
-    """Stream, preprocess and summarise one run. job = (session, url, run, first run, atlas)."""
+    """Stream, preprocess and summarise one run. job = (session, url, run, first run, atlas, variants)."""
     cv2.setNumThreads(1)
-    session, url, run, first, atlas = job
+    session, url, run, first, atlas, variants = job
     t = time.time()
-    raw, info = load_run(url, run, first, atlas, LANDMARKS[session])
+    raw, info = load_run(url, run, first, atlas, LANDMARKS[session], variants)
     t_load = time.time() - t
     frames, f0, uv0 = {c: len(raw[c]) for c in raw}, raw["cyan"].mean(0), raw["uv"].mean(0)
-    glob = {c: raw[c][:, info["tissue"][info["frame"]]].mean(1) for c in raw}
-    x, beta, bleach = regress(raw.pop("cyan"), raw.pop("uv"))
-    out = summarise(x, f0, atlas, info["tissue"], info["frame"])
+    mask = info["masks"]
+    tis = mask["tissue"][pixels_used(mask, variants)]
+    glob = {c: raw[c][:, tis].mean(1) for c in raw}
+    x, beta, bleach, var = regress(raw.pop("cyan"), raw.pop("uv"), tis)
+    removed = float(np.median(1 - var[1, tis] / var[0, tis]))
+    out = summarise(x, f0, atlas, mask, variants)
     fd = {c: displacement(info["motion"][c]) for c in ("cyan", "uv")}
     out.update(session=session, run=run, frames=frames, bleach=bleach, shift=info["shift"],
                fd_mean=float(fd["cyan"].mean()), fd_max=float(fd["cyan"].max()),
                motion=info["motion"]["cyan"], f0=f0, uv0=uv0, beta=beta, glob=glob,
-               tissue=info["tissue"], frame=info["frame"],
+               masks=mask, tissue=mask["tissue"], removed=removed, aligned=info["aligned"],
                reference=info["reference"]["uv"] if run == first else None,
                seconds=(t_load, time.time() - t))
     return out
