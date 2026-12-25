@@ -63,7 +63,9 @@ ventral striatum (VS) lesions on four token bandit tasks. The analysis uses 528 
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The overall group effects of tasks 3 and 4 are not found when the animal is the unit of the test, as it is for a random Monkey factor. The attempt record, with the
+The overall group effects of tasks 3 and 4 are not found when the animal is the unit of the test, as it is for a random Monkey factor.
+The degrees of freedom the paper prints for these effects do not fit that test, nor any of the other sets of random terms tried. The learning rates of the fitted models are a quarter
+to a half of those in Figure 6C for the gain cues, so the claims on learning rates that fail here are weak evidence against the paper. The attempt record, with the
 reasons, the differences from the paper's method and the questions for its authors, is
 [`attempts/taswell-2018-01.yaml`](../../attempts/taswell-2018-01.yaml).
 
@@ -71,10 +73,12 @@ reasons, the differences from the paper's method and the questions for its autho
 
 - Data: groups, animals and tasks against the paper; duplicate files and sessions (none); token bookkeeping on every completed trial; the omission rate of task 3 and the
   four starting tokens of task 4; block lengths; the order of gaze and event markers, which is less clear in 50 sessions named in the notebook.
-- Methods: the ANOVA against hand calculation on balanced synthetic data; the model fits on simulated sessions with known parameters and against a heavier search.
+- Methods: the ANOVA against hand calculation on balanced synthetic data, and on an unbalanced design against explicit model comparisons and simulated data; it was not compared with
+  output of MATLAB. The model fits on simulated sessions with known parameters, where recovery is only fair, and against a heavier search.
+- Sensitivity: reaction times, aborted trials and accuracy without the sessions of one animal with short hold times; learning rates without fits at a bound, on medians and with other bounds.
 
 ## Files
 
-- `reproduce_taswell_2018.ipynb`: the analysis. It takes about 17 minutes, most of it model fits, which are repeated under five seeds.
+- `reproduce_taswell_2018.ipynb`: the analysis. It takes about 15 minutes, most of it model fits, which are repeated under five seeds.
 - `tokenbandit.py`: loading the sessions, the accuracy measures, the ANOVA with random effects, the reinforcement learning models, and the abort and reaction time
   measures. Other notebooks on this dandiset can import it.

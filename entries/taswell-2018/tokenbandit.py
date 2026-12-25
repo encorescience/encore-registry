@@ -274,28 +274,46 @@ def anova(d: pd.DataFrame, y: str, fixed: list[str], random: list[str], nested: 
     nf, nr = len(fixed), len(random)
     M = np.array(ems[nf:] + [[0.0] * nr + [1.0]])             # rows: random MS and the error MS
     rms, rdf = np.array(ms[nf:] + [mse]), np.array(df[nf:] + [dfe])
-    rows = []
+    rows, weights = [], {}
     for i, term in enumerate(terms):
         target = np.array(ems[i])
         if i >= nf:
             target[i - nf] = 0.0
         w = np.linalg.lstsq(M.T, target, rcond=None)[0]
         w[np.abs(w) < 1e-9] = 0
+        weights[term] = pd.Series(w, index=random + ["error"])
         den = w @ rms
         ddf = den ** 2 / ((w * rms) ** 2 / rdf).sum()
         F = ms[i] / den if den > 0 else np.nan
         rows.append(dict(term=term, df=df[i], ddf=ddf, MS=ms[i], F=F,
                          p=stats.f.sf(F, df[i], ddf) if den > 0 else np.nan))
-    return pd.DataFrame(rows).set_index("term")
+    out = pd.DataFrame(rows).set_index("term")
+    out.attrs = {"weights": pd.DataFrame(weights).to_dict(), "ems": pd.DataFrame(ems, index=terms, columns=random + ["error"]).T.to_dict(),
+                 "random": {k: {"MS": m, "df": f} for k, m, f in zip(random + ["error"], rms, rdf)}}      # plain dictionaries: see `parts`
+    return out
+
+
+def parts(a, name):
+    """What `anova` kept of an analysis: "weights" of the random mean squares in each denominator, "ems"
+    (coefficients of the variance components, one row per term), or "random" (their MS and df)."""
+    return pd.DataFrame(a.attrs[name]).T
 
 
 NEST = {"sub": ["group"], "session": ["group", "sub"]}
 
 
+# Random terms of the accuracy ANOVA: the readings (a) and (b) of the criteria, and other sets that are not
+# readings, run only to see whether one of them gives the printed degrees of freedom of Group.
+RANDOM = {"a": ["sub", "session", "sub:pair", "sub:pos", "sub:pair:pos"], "b": ["sub", "session"],
+          "no 3-way": ["sub", "session", "sub:pair", "sub:pos"], "+ session x condition": ["sub", "session", "sub:pair", "sub:pos", "sub:pair:pos", "session:pair"],
+          "no monkey": ["session", "sub:pair", "sub:pos", "sub:pair:pos"], "no monkey, no 3-way": ["session", "sub:pair", "sub:pos"],
+          "session only": ["session"]}
+
+
 def accuracy_anova(c, reading="a"):
-    """Readings (a) and (b) of the criteria."""
+    """Readings (a) and (b) of the criteria, or another set of random terms in `RANDOM`."""
     fixed = ["group", "pair", "pos", "group:pair", "group:pos", "pair:pos", "group:pair:pos"]
-    rnd = ["sub", "session"] + (["sub:pair", "sub:pos", "sub:pair:pos"] if reading == "a" else [])
+    rnd = RANDOM[reading]
     return anova(c, "y", fixed, rnd, NEST)
 
 
@@ -547,7 +565,7 @@ class Fits:
     def fit(self, model, sd, starts=(80, 10, 3), B=BOUNDS):
         if starts == "simplex":                    # no random numbers in this variant
             sd = 0
-        key = (model, sd, starts, B["alpha"])
+        key = (model, sd, starts, tuple(sorted(B.items())))
         if key not in self.cache:
             items = list(enumerate(self.arrays[model]))
             jobs = [(items[k::16], model, sd, starts, B) for k in range(16)]
@@ -568,10 +586,10 @@ class Fits:
 
 
 @nb.njit(cache=False)
-def _simulate(p, na, L, R, vals, omit, cash, start, new, amap, uni):
+def _simulate(p, na, L, R, vals, omit, cash, start, new, amap, uni, ch, change):
     """One simulated session: the recorded pairs, sides, omissions and cash-out times, with choices
     drawn from the model and tokens kept as in the task (never below zero). Returns 1 where the
-    better cue is chosen."""
+    better cue is chosen, and writes the side chosen and the change in tokens to `ch` and `change`."""
     n = len(L); v = np.zeros(5); last = np.full((5, 2), -1); tb = 0; tok = start[0]
     b, kap, lam = p[na], p[na + 1], p[na + 2]
     out = np.zeros(n)
@@ -589,31 +607,51 @@ def _simulate(p, na, L, R, vals, omit, cash, start, new, amap, uni):
         gain = 0.0 if omit[t] else vals[cue]
         rew = max(tok + gain, 0.0) - tok
         tok += rew
+        ch[t], change[t] = c, rew
         last[cue, c] = tb
         if amap[cue] >= 0: v[cue] += p[amap[cue]] * (rew - v[cue])
     return out
 
 
+def parameter_names(f):
+    return [c for c in f.columns if c.startswith("a") and c != "agree"] + ["beta", "kappa", "lam"]
+
+
+def simulate_session(fits: Fits, model: str, i: int, p, rng, n_sim=1):
+    """Session `i` simulated with parameters `p`: the mean over runs of better-cue choices, and the
+    side chosen and change in tokens of the last run."""
+    d = fits.data[i]
+    L, R, _, _, new, amap, _ = fits.arrays[model][i]
+    big = -4.0 if d.task.iloc[0] == "TkL" else -2.0
+    vals = np.array([2.0, 1.0, 0.0, -1.0, big])
+    omit = (d.draw <= 5).values if d.task.iloc[0] == "TkS" else np.zeros(len(d), bool)
+    cash = np.r_[True, (d.cashout.values[1:] != d.cashout.values[:-1])]
+    s, ch, change = np.zeros(len(d)), np.zeros(len(d), np.int64), np.zeros(len(d))
+    for _ in range(n_sim):
+        s += _simulate(np.asarray(p, float), MODELS[model]["n_alpha"], L, R, vals, omit, cash,
+                       d.tokens.values.astype(float), new, amap, rng.random(len(d)), ch, change)
+    return s / n_sim, ch, change
+
+
 def simulate(fits: Fits, model: str, sd: int, n_sim=20):
     """Mean over `n_sim` simulated runs of each session, one value per novel trial."""
     f, _ = fits.fit(model, sd)
-    na = MODELS[model]["n_alpha"]
-    names = [c for c in f.columns if c.startswith("a") and c != "agree"] + ["beta", "kappa", "lam"]
-    out = []
-    for i, d in enumerate(fits.data):
-        L, R, _, _, new, amap, _ = fits.arrays[model][i]
-        big = -4.0 if d.task.iloc[0] == "TkL" else -2.0
-        vals = np.array([2.0, 1.0, 0.0, -1.0, big])
-        omit = (d.draw <= 5).values if d.task.iloc[0] == "TkS" else np.zeros(len(d), bool)
-        cash = np.r_[True, (d.cashout.values[1:] != d.cashout.values[:-1])]
-        rng = np.random.default_rng([sd, i, 7])
-        p = f.loc[i, names].values.astype(float)
-        s = np.zeros(len(d))
-        for _ in range(n_sim):
-            s += _simulate(p, na, L, R, vals, omit, cash, d.tokens.values.astype(float), new, amap,
-                           rng.random(len(d)))
-        out.append(s / n_sim)
-    return np.concatenate(out)
+    P = f[parameter_names(f)].values.astype(float)
+    return np.concatenate([simulate_session(fits, model, i, P[i], np.random.default_rng([sd, i, 7]), n_sim)[0]
+                           for i in range(len(P))])
+
+
+def recover(fits: Fits, model: str, params: np.ndarray, sd: int, sessions=None) -> pd.DataFrame:
+    """Parameter recovery: simulate one run of each session with the given parameters (token floor,
+    omissions and cash-outs as in the task) and fit it again. Returns the fitted parameters."""
+    items = []
+    for k, i in enumerate(range(len(fits.data)) if sessions is None else sessions):
+        L, R, _, _, new, amap, bidx = fits.arrays[model][i]
+        _, ch, change = simulate_session(fits, model, i, params[k], np.random.default_rng([sd, i, 11]))
+        items.append((k, (L, R, ch, change, new, amap, bidx)))
+    res = sorted((r for part in fits.pool.map(_fit_chunk, [(items[k::16], model, sd, (80, 10, 3), BOUNDS) for k in range(16)])
+                  for r in part), key=lambda r: r[0])
+    return pd.DataFrame([r[1] for r in res], columns=CUES + ["beta", "kappa", "lam"])
 
 
 CUES = ["a+2", "a+1", "a-1", "a-2"]
@@ -706,7 +744,10 @@ def loss_loss_pairs(s, y, familiar, group, task=None):
     """MATLAB's multcompare (Bonferroni) after an ANOVA of one group's session values with Condition
     and Session (which holds Monkey and Task): the loss-loss condition against each other one.
     As multcompare does, it uses the ANOVA's residual error; p is multiplied by the number of all
-    pairs of conditions. `task` None uses the six conditions of Fig. 7 over all tasks."""
+    pairs of conditions. `task` None uses the six conditions of Fig. 7 over all tasks. That error does
+    not hold the animals' own differences between conditions, so its p values are too small for a
+    statement about animals. `p_monkey` is the variant with the Monkey by Condition error of the
+    animals' means, multiplied by the same number."""
     d = s[(s.familiar == familiar) & (s.group == group) & np.isfinite(s[y])]
     d = d[d.fig7.notna()] if task is None else d[d.task == task]
     lab = "fig7" if task is None else "pair"
@@ -715,15 +756,21 @@ def loss_loss_pairs(s, y, familiar, group, task=None):
     C = np.column_stack([(d[lab] == c).values.astype(float) for c in names])
     demean = lambda x: x - (np.array([np.bincount(S, w) for w in np.atleast_2d(x.T)]) / np.bincount(S))[:, S].T.reshape(x.shape)
     X, yy = demean(C), demean(d[y].values.astype(float))
-    G = np.linalg.pinv(X.T @ X)
+    G = np.linalg.pinv(X.T @ X, rcond=1e-9, hermitian=True)   # rank k - 1: the default cutoff can keep the null direction
     b = G @ X.T @ yy
     dfe = len(d) - S.max() - len(names)
     mse = ((yy - X @ b) ** 2).sum() / dfe
     ll = names.index("-1v-2" if task is None else LOSS_LOSS[task])
+    M = d.groupby(["sub", "task", lab])[y].mean().groupby(["sub", lab]).mean().unstack()[names].values
+    res = M - M.mean(axis=0) - M.mean(axis=1, keepdims=True) + M.mean()
+    mdf = (M.shape[0] - 1) * (M.shape[1] - 1)
+    mse_m = (res ** 2).sum() / mdf
     out, m = {}, len(names) * (len(names) - 1) / 2
     for j, c in enumerate(names):
         if j != ll:
             w = np.zeros(len(names)); w[ll], w[j] = 1, -1
             tt = w @ b / np.sqrt(mse * (w @ G @ w))
-            out[c] = (w @ b, tt, min(1.0, m * 2 * stats.t.sf(abs(tt), dfe)))
-    return pd.DataFrame(out, index=["difference", "t", "p_bonf"]).T
+            tm = M @ w
+            pm = 2 * stats.t.sf(abs(tm.mean()) / np.sqrt(2 * mse_m / len(M)), mdf)
+            out[c] = (w @ b, tt, min(1.0, m * 2 * stats.t.sf(abs(tt), dfe)), min(1.0, m * pm))
+    return pd.DataFrame(out, index=["difference", "t", "p_bonf", "p_monkey"]).T
