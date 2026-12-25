@@ -51,6 +51,8 @@
 # - Response window in mice. Methods give both 2.5 s from odor onset and 10 frames from odor onset, and
 #   state a frame as 0.453 s although the rate is 4.53 frames per second (0.221 s). The code takes 2.5 s, as
 #   12 frames starting at the onset frame.
+# - Trace in mice. Fig A in S1 Text gives the sizes in dF/F and S12 Data has them in percent. The baseline and
+#   any smoothing are not stated, and the code reads prepared traces from a file.
 # - Response size in mice. The code takes the window mean minus the threshold (background mean plus 2.33
 #   SDs), and zero in trials without a significant response. In flies it takes the window mean of dF/F.
 # - Two averages. The "expected value" is the sum of significant sizes over all trials. For correlations of
@@ -79,6 +81,19 @@
 schema_version: 2
 paper: doi:10.1371/journal.pbio.3002206
 claims:
+- id: mouse-odor-name-link
+  statement: The odor codes 1 to 10 of mouse 164 in the dandiset are, one to one, the ten named odors of
+    the paper's data files.
+  source: S1 Data, sheet fig1f (names), and S12 Data, sheet figs6b (response sizes of single trials)
+  kind: link
+  data: with_labels
+  criterion: S12 Data gives, for 566 cell and odor pairs of mouse 164, the response size in each of the 8
+    trials. Its row number is taken as 285 times the place of the odor in the order of S1 Data plus the
+    number of the cell. The sizes computed from the dandiset as in mouse-fig1f-per-trial, window (b), are
+    correlated with this table for every name and code. Reproduced when each name has its highest correlation with a
+    different code, above 0.9 with the trace that the paper's numbers come from, the next best is below 0.6, and
+    the single trials agree on response or no response in at least 95%; partially reproduced when the match is
+    one to one but the agreement is lower. The share of rows that fall on a cell of the cited version is given.
 - id: mouse-fig1f-per-trial
   statement: In an average odor trial, 3.3% of the 285 PCx cells of mouse 164 respond and are reliable
     for that odor, and a larger 8.7% respond and are unreliable.
@@ -105,9 +120,13 @@ claims:
     odor onset, as the general Methods say, (c) 4.53 s, which is 10 frames at the 0.453 s the Methods state
     per frame. The code uses (b), as 12 frames starting with the onset frame, with all frames before the
     onset frame as background, so (b) is the main reading here and for every claim that uses these
-    responses. The trace is the neuropil-corrected fluorescence, F minus 0.7 times neuropil (Methods,
-    Imaging data processing); dF/F with the trial's own background as baseline gives the same calls. If the
-    dataset holds other traces only, that is a deviation. The tolerances are the printed SEMs; Table E
+    responses. The trace is dF/F, in percent, of the neuropil-corrected fluorescence, F minus 0.7 times
+    neuropil. The correction is in the Methods (Imaging data processing); the unit is on the axes of Fig A in
+    S1 Text, where mouse response sizes are "mean response (dF/F)" on a scale of 0 to 160. Neither the text nor
+    the code, which reads prepared traces from a file, states the baseline or any smoothing. That is a detail
+    for the author to take, and S12 Data, sheet figs6b, gives the paper's single-trial sizes to compare it
+    with. The outcome is judged on dF/F; F minus 0.7 times neuropil without the division is shown as a
+    variant and does not decide. The tolerances are the printed SEMs; Table E
     prints 3.40 and 8.66 for the same quantities, inside them. Reproduced when under one reading both values
     are within tolerance; partially reproduced when only the order (unreliable above reliable) holds. The
     other readings are shown.
@@ -157,8 +176,9 @@ claims:
     significant response counted as zero, and (b) the mean over significant trials only, as the response
     letter says. The code uses (a) for this figure, so it is the main one. The Methods do not say how the
     size in a trial is measured. The code takes the window mean minus the threshold (background mean plus
-    2.33 SDs), so that is the main size; (i) the window mean, (ii) the window mean minus the background mean
-    and (iii) dF/F are shown as variants. The constant a depends on the unit and is reported only.
+    2.33 SDs), so that is the main size, in percent dF/F (Fig A in S1 Text); (i) the window mean, (ii) the
+    window mean minus the background mean and (iii) the main size taken from F minus 0.7 times neuropil
+    without the division by a baseline are shown as variants. The constant a depends on the unit and is reported only.
     Reproduced when both expected values are met under one reading; partially reproduced when the mean size
     rises with reliability and r is met but b is not.
   depends_on:
@@ -254,9 +274,8 @@ claims:
     of significant cell trials), their cumulative frequency, and a Gamma fit by least squares on the
     cumulative curve as in mouse-fig2e-reliability-gamma, with maximum likelihood as a variant. The size in
     a trial is the window mean minus the threshold, as in mouse-fig1h-size-reliability, with (i) to (iii)
-    there as variants. The code divides the sizes by 100, which gives the range of 0 to 2.9 in S2 Data; the
-    same fit to those points gives 0.70 and 0.25. If the dataset holds no trace in the unit of Suite2p
-    fluorescence, the scale is reported and not judged. Reproduced when both values are within tolerance;
+    there as variants. The code divides the sizes by 100, which turns percent dF/F into a fraction and gives
+    the range of 0 to 2.9 in S2 Data; the same fit to those points gives 0.70 and 0.25. Reproduced when both values are within tolerance;
     partially reproduced when the largest distance between the fitted and the observed cumulative curve is
     below 0.1 (a limit set here) but a parameter is outside.
   depends_on:
@@ -340,6 +359,7 @@ claims:
     reading; partially reproduced when the share of cells with overlap above 0.2 is higher for similar pairs
     but a parameter is outside.
   depends_on:
+  - mouse-odor-name-link
   - mouse-fig2g-overlap-gamma
 - id: mouse-fige-similarity-uniform
   statement: The similarity of odor pairs is evenly spread in the mouse dataset, close to a uniform distribution on
@@ -472,6 +492,7 @@ claims:
     and 0.118 over means. Reproduced when both values are met under one reading; partially reproduced when r
     is above 0.5 and the slope positive.
   depends_on:
+  - mouse-odor-name-link
   - mouse-fig1f-per-trial
 - id: mouse-fig4g-overlap-dissimilar
   statement: For dissimilar odors in mice, overlap rises with reliability much more gradually than for similar odors (r =
@@ -494,6 +515,7 @@ claims:
     met under one reading; partially reproduced when the slope is less than half of the slope for similar
     pairs under the same reading but a value is outside.
   depends_on:
+  - mouse-odor-name-link
   - mouse-fig4e-overlap-similar
 - id: mouse-figd-class-sizes
   statement: The number of PCx cells in a reliability class falls as reliability increases.
@@ -549,6 +571,7 @@ claims:
     over dissimilar pairs at all four levels. S4 Data gives 0.61 at 50% and 0.64 at 25% for similar pairs,
     and 0.23 for dissimilar pairs.
   depends_on:
+  - mouse-odor-name-link
   - mouse-fig1f-per-trial
 - id: mouse-fig5d-top-bottom-cells
   statement: In mice, most of the most strongly responding cells are reliable, while nearly all of the weakest responding cells
@@ -704,6 +727,7 @@ claims:
     (dissimilar) and 1.8 to 7.9 (similar) for unreliable cells and 3.2 to 2.1 and 2.0 to 0.6 for reliable
     cells.
   depends_on:
+  - mouse-odor-name-link
   - mouse-fig1f-per-trial
 - id: mouse-fig6-similar-odors-harder
   statement: In the learning model on mouse responses, with normal training the whole population discriminates similar odor pairs
@@ -721,6 +745,7 @@ claims:
     Results call about the same for all pairs, is reported (S5 Data has means of 1.8 for similar and 2.5 for
     dissimilar pairs).
   depends_on:
+  - mouse-odor-name-link
   - mouse-fig6cd-unreliable-gain
 - id: mouse-fig6f-low-reliability-gain
   statement: In mice, the gain in discrimination of similar odors from normal to extended training is largest for cells with
@@ -736,6 +761,7 @@ claims:
     reliability (rank correlation below -0.8); partially reproduced when only one of the two holds. S5 Data
     gives 4.75, 3.83, 2.68, 1.73, 0.97, 0.60, 0.21 and -0.02.
   depends_on:
+  - mouse-odor-name-link
   - mouse-fig6cd-unreliable-gain
 - id: mouse-figi-cell-numbers
   statement: In mice, raising the significance level from 0.0005 to 0.05 increases the numbers of reliable and unreliable cells
@@ -765,6 +791,7 @@ claims:
     second, because the code divides dissimilar pairs after normal training by similar pairs after extended
     training there, against the legend; the means in S5 Data give 0.67 for the legend's ratio.
   depends_on:
+  - mouse-odor-name-link
   - mouse-fig6cd-unreliable-gain
 - id: mouse-fig8-motion-negligible
   statement: Brain movement is negligible compared with the size of the mouse cells, whose ROIs range from 200 to 600 pixels, so it is
