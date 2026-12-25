@@ -45,8 +45,10 @@
 #   smallest depolarizing step with a spike (stimulus_amplitude_0_long_square); input resistance is the
 #   slope of peak voltage against current for steps between -100 and 0 pA (both excluded); the time
 #   constant is the mean of single-exponential fits on the same steps, from 10% of the deflection to its
-#   peak or the steps' median peak time if earlier, leaving out signal-to-noise ratios below 20; sag is (peak - steady state) / (peak - baseline) on the sweep whose
-#   peak is nearest -100 mV; resting potential is the mean baseline voltage. Spikes need a peak
+#   peak or the steps' median peak time if earlier, leaving out signal-to-noise ratios below 20 and fits with a
+#   root mean square error above 1 mV; sag is (peak - steady state) / (peak - baseline) on the sweep whose
+#   peak is nearest -100 mV, with the peak averaged over 5 ms, and the baseline and steady state over the
+#   30 ms before the step and before its end; resting potential is the mean baseline voltage. Spikes need a peak
 #   above -25 mV.
 #   Sweep quality is open. The Methods keep sweeps with bridge balance under 20 MOhm and 15% of input
 #   resistance, bias current within 100 pA, and RMS noise under 0.07 mV (1.5 ms window) and 0.5 mV (500
@@ -360,13 +362,17 @@ claims:
     value: 62
     tolerance: 6.2
   criterion: All 1,528 cells. The categories and their windows follow the Methods (spike shapes
-    and their derivatives for short pulses and steps, interspike interval, spike features
-    in time bins across steps at 10 pA intervals from rheobase, subthreshold responses from
-    -90 to -10 pA in 10 ms bins), as the linked IPFX feature-vector and DRCME sparse PCA code
+    and their derivatives for short pulses and steps, interspike interval, spike features in
+    time bins across steps at 10 pA intervals from rheobase, subthreshold responses from -90 to
+    -10 pA in 10 ms bins), as the linked IPFX feature-vector and DRCME sparse PCA code
     implement them; components above 1% adjusted explained variance are kept. The number of
-    components fitted and the sparsity penalty for each category are not in the text or in
-    the paper's repository; the defaults of DRCME are used and said to be so. Reproduced when
-    the total is within tolerance.
+    components fitted and the sparsity penalty for each category are not in the text or in the
+    paper's repository; the defaults of DRCME are used and said to be so. The repository does
+    list the kept components (data/patchseq/spca_components_used_mMET_exc_visp.json), 7
+    first_ap_v, 7 first_ap_dv, 3 isi_shape, 2 step_subthresh, 3 subthresh_norm, 11 inst_freq, 7
+    inst_freq_norm, 4 spiking_upstroke_downstroke_ratio, 3 spiking_peak_v, 4
+    spiking_fast_trough_v, 3 spiking_threshold_v and 8 spiking_width; the counts per category
+    are shown against these. Reproduced when the total is within tolerance.
 - id: fig3f-ap-width
   statement: L5 ET MET-types have somewhat narrower, and L6b neurons somewhat broader, action
     potentials than the other ET, NP, CT and L6b MET-types.
@@ -543,6 +549,27 @@ claims:
     more than half of L5 ET-3 cells and fewer than half of L5 ET-1 and of L5 ET-2 cells burst.
     Reproduced when both hold; partially reproduced when one does. The fractions at 50, 150
     and 200 spikes/s are reported.
+- id: fig3j-et1-et3-ion-channels
+  statement: Several voltage-gated ion channel genes are differentially expressed between L5 ET-1
+    Chrna6 and L5 ET-3 neurons, including Cacna1h, which L5 ET-3 cells express and L5 ET-1 Chrna6
+    cells do not.
+  source: Results, ET, NP, CT and L6b MET-types, paragraph 3; Figure 3j
+  quote: several voltage-gated ion channels were differentially expressed between L5 ET-1 Chrna6
+    and L5 ET-3 (Fig. 3j ), including a T-type calcium channel ( Cacna1h ) that was expressed in
+    L5 ET-3 but not in L5 ET-1 Chrna6 cells
+  data: elsewhere
+  where: NeMO archive, https://data.nemoarchive.org/other/grant/aibs_internal/zeng/transcriptome/scell/PATCHseq/mouse/raw/
+    (Patch-seq transcriptomes, as the Data availability section gives it); derived tables
+    in GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
+    derived_data; reference cells of Tasic et al. (reference 16)
+  criterion: scrattch.hicat differential expression with q.diff.th = 0 over the genes of data/gene_lists/voltage_gated_ion_channel_genes.txt,
+    keeping genes found in both the reference and the Patch-seq data (Methods, Differential gene
+    expression analysis; ref_de_ion_channels.R). The Patch-seq pair is L5 ET-1 Chrna6 against
+    L5 ET-3; the reference pair is the Chrna6 T-type against the T-types of L5 ET-2 and L5
+    ET-3 pooled (the script). "Several" is not defined; three is fixed here. Reproduced when at
+    least three genes are differentially expressed and Cacna1h is one of them, higher in L5 ET-3;
+    partially reproduced when one part holds. The share of cells of each type that express
+    Cacna1h is reported.
 - id: fig4i-l23-ap-width-elf1
   statement: In L2/3 IT neurons, the first electrophysiology latent factor calculated from
     gene expression explains action potential width, higher values going with narrower action
@@ -692,21 +719,22 @@ claims:
     out. The code adds a resolution of 1.0, a minimum edge weight of 0.05, a cell weight factor
     of 2 and the seeds (met_types_by_graph.py). Reproduced when both numbers are within tolerance.
 - id: t-types-map-to-single-met-type
-  statement: Nearly all T-types are strongly associated with a single MET-type; L4 IT Rspo1,
-    L6 IT Car3 and L5 ET Chrna6 correspond nearly one to one, and only four L6 IT and two
-    L5 ET T-types split.
-  source: Methods, MET-type definition, paragraph 2; Figures 2d and 3d
+  statement: Nearly all T-types are strongly associated with a single MET-type; L4 IT Rspo1 and
+    L6 IT Car3 correspond nearly one to one with MET-types, L5 ET-1 Chrna6 is made up of a
+    single T-type, and four L6 IT and two L5 ET T-types split across two MET-types.
+  source: Methods, MET-type definition, paragraph 2; Results, IT MET-types, paragraph 2 and
+    Figure 2d; Results, ET, NP, CT and L6b MET-types, paragraph 1 and Figure 3d
   quote: We observed that nearly all T-types were strongly associated with a single MET-type
   data: elsewhere
   where: GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
     derived_data/inferred_met_types.csv (also the paper's Supplementary Table 1)
-  criterion: On the 384 cells whose MET-type was assigned by clustering (column met_type),
-    not inferred, since inferred labels follow the T-type. For each T-type, the share of its
-    cells in its commonest MET-type. Reproduced when that share is at least 0.9 for at least
-    80% of the T-types other than the six the Methods list as split, and L4 IT VISp Rspo1,
-    L6 IT VISp Car3 and L5 ET VISp Chrna6 each have a share of at least 0.9 in L4 IT, L5/L6
-    IT Car3 and L5 ET-1 Chrna6. The paper gives no limit for "strongly"; 0.9 is fixed here,
-    and other values are shown.
+  criterion: On the 384 cells whose MET-type was assigned by clustering (column met_type), not
+    inferred, since inferred labels follow the T-type. For each T-type, the share of its cells
+    in its commonest MET-type. Reproduced when that share is at least 0.9 for at least 80% of
+    the T-types other than the six the Methods list as split, L4 IT VISp Rspo1 and L6 IT VISp
+    Car3 each have a share of at least 0.9 in L4 IT and L5/L6 IT Car3 and make up at least 0.9
+    of the cells of those types, and L5 ET VISp Chrna6 makes up at least 0.9 of L5 ET-1 Chrna6.
+    The paper gives no limit for "strongly"; 0.9 is fixed here, and other values are shown.
 - id: high-consistency-mapping
   statement: Of the 1,528 Patch-seq cells, 1,277 map to T-types with high consistency.
   source: Methods, Assessing mapping quality
@@ -771,12 +799,14 @@ claims:
     (Patch-seq transcriptomes, as the Data availability section gives it); derived tables
     in GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
     derived_data; reference cells of Tasic et al. (reference 16)
-  criterion: scrattch.hicat differential expression with q.diff.th = 0, keeping genes found
-    in both the reference and the Patch-seq data (Methods, Differential gene expression analysis;
-    ref_de_ion_channels.R). The legend compares Car3 with L6 IT-1, while the code's Patch-seq
-    pair is L6 IT-2 against Car3. Readings, (a) L6 IT-1; (b) L6 IT-2. Reproduced when, under
-    one reading, all six genes are differentially expressed in the stated direction; partially
-    reproduced for three to five.
+  criterion: scrattch.hicat differential expression with q.diff.th = 0, keeping genes found in
+    both the reference and the Patch-seq data (Methods, Differential gene expression analysis).
+    The script (ref_de_ion_channels.R) writes the genes found in either dataset, with a flag
+    for each; the Methods come first. In the reference it compares Car3 with the T-types of L6
+    IT-1, L6 IT-2 and L6 IT-3 pooled. The legend compares Car3 with L6 IT-1, while the code's
+    Patch-seq pair is L6 IT-2 against Car3. Readings of the Patch-seq pair, (a) L6 IT-1; (b) L6
+    IT-2. Reproduced when, under one reading, all six genes are differentially expressed in the
+    stated direction; partially reproduced for three to five.
 - id: ed15-l23-pc1-activity-genes
   statement: The first transcriptomic principal component of L2/3 IT neurons is highly correlated
     with activity-dependent gene expression.
@@ -804,10 +834,13 @@ claims:
     (Patch-seq transcriptomes, as the Data availability section gives it); derived tables
     in GitHub AllenInstitute/exc_vis_manuscript, commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550,
     derived_data; reference cells of Tasic et al. (reference 16)
-  criterion: Mean log expression per subclass in the two datasets (Extended Data Fig. 15e
-    legend). Reproduced when Fos, Fosb and Npas4 are each higher in the Patch-seq data in
-    at least six of the eight subclasses; partially reproduced for one or two genes. The legend's
-    "consistently across subclasses" gives no number; six is fixed here.
+  criterion: As ps_ref_resp_de.R. log2(CPM + 1) expression, Patch-seq against reference cells
+    within each of the eight subclasses, scrattch.hicat differential expression with q.diff.th
+    = 0; a gene counts as consistently changed when it is differentially expressed in the same
+    direction in at least seven of the eight (min_group in the script; the Extended Data Fig.
+    15e legend says "consistently across subclasses"). Reproduced when Fos, Fosb and Npas4 are
+    each higher in the Patch-seq data by that rule; partially reproduced for one or two genes.
+    The mean log expression per subclass (Extended Data Fig. 15e) is reported.
 - id: met-type-morphology-classifier
   statement: A random forest trained on dendritic and soma features predicts the MET-type
     of held-out Patch-seq cells with more than 90% accuracy.
@@ -938,8 +971,9 @@ claims:
   - quantity: classifier accuracy
     value: 0.7
     tolerance: 0.07
-  criterion: Random forest with 25 trees, minimum split 5, minimum leaf 5, maximum depth 30
-    and balanced weights; five stratified folds, repeated 100 times; types with more than
+  criterion: Random forest with 25 trees, minimum split 5, minimum leaf 5, maximum depth 30,
+    square-root feature sampling and balanced weights; five stratified folds, repeated 100
+    times, with 32% of the L6 CT-2 cells dropped at random in each repeat; types with more than
     four cells (local_axon_predicts_predicted_met_type_confmat.py). Readings, (a) local axon
     features only, as the text and the Extended Data Fig. 8d legend say; (b) local and ten
     complete-axon features, as the code has it. Accuracy is the mean over folds.
@@ -1024,12 +1058,15 @@ claims:
   where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
     matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
     commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
-  criterion: Per VISp neuron, the fraction of complete axon in the soma's structure (fraction_of_complete_axon_in_soma_structure
-    in the code's table), averaged by type. The denominator is, (a) total axon length, or
-    (b) total projection length in the matrix. Reproduced when, under one reading, L2/3 IT,
-    L4 IT, L5 IT-2, L6 IT and L6b means lie in 0.72 to 0.99 (the range widened by 10% of each
-    bound) and the L4/L5 IT and Car3 means are below 0.5; partially reproduced when the second
-    part holds with at least three types of the first.
+  criterion: Per VISp neuron, the fraction of complete axon in the soma's structure
+    (fraction_of_complete_axon_in_soma_structure in the code's table), averaged by type. The
+    denominator is, (a) total axon length, or (b) total projection length in the matrix.
+    Reproduced when, under one reading, L2/3 IT, L4 IT, L5 IT-2, L6 IT and L6b means lie in
+    0.72 to 0.99 (the range widened by 10% of each bound) and the L4/L5 IT and Car3 means are
+    below 0.5; partially reproduced when the second part holds with at least three types of the
+    first. The sentence names L6 IT-1 to L6 IT-3, but the paper finds L6 IT-3 only in VISli and
+    one cell of each L6 IT type (Results, WNMs of predicted IT MET-types, paragraphs 3 and 8),
+    so "L6 IT" here is the VISp L6 IT cells there are.
 - id: ed10-car3-more-contralateral-axon
   statement: Among contralaterally projecting neurons, L5/L6 IT Car3 neurons have a larger
     share and length of axon in contralateral cortex than L4/L5 IT neurons.
@@ -1057,11 +1094,13 @@ claims:
   where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
     matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
     commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm
-  criterion: Cells with axon in contralateral cortex, in four groups (type by VISp or HVA),
-    Kruskal-Wallis then unadjusted Dunn tests at 0.05 (plot_SuppFig_ContraCellTypes.py calls
-    posthoc_dunn without an adjustment; the legend gives none). Reproduced when both Kruskal-Wallis
-    tests have p < 0.05 and the three reported pairs have p < 0.05 with Car3 higher; partially
-    reproduced for one measure. The Methods' Benjamini-Hochberg adjustment is shown as a variant.
+  criterion: Cells with axon in contralateral cortex, in four groups (type by VISp or HVA). The
+    fraction is the projection matrix length in contralateral cortex over its total length
+    without fiber tracts (plot_SuppFig_ContraCellTypes.py). The tests are Kruskal-Wallis, then
+    unadjusted Dunn tests at 0.05 (plot_SuppFig_ContraCellTypes.py calls posthoc_dunn without
+    an adjustment; the legend gives none). Reproduced when both Kruskal-Wallis tests have p <
+    0.05 and the three reported pairs have p < 0.05 with Car3 higher; partially reproduced for
+    one measure. The Methods' Benjamini-Hochberg adjustment is shown as a variant.
 - id: ed10-contralateral-layers
   statement: In contralateral cortex, L4/L5 IT neurons innervate mostly L1 and the L4 and
     L5 border, and L5/L6 IT Car3 neurons mostly L2/3 and upper L4.
@@ -1121,8 +1160,8 @@ claims:
     L5 ET-1 has fewer than L5 ET-2, with adjusted p < 0.05, for (c) or (d), and the mean difference
     in cortical targets is more than half of the difference in all targets.
 - id: et2-hypothalamus
-  statement: Among L5 ET types, predicted L5 ET-2 neurons more often target the hypothalamus,
-    caudoputamen and pons.
+  statement: Among L5 ET types, predicted L5 ET-2 neurons tend to have a higher proportion of
+    neurons targeting the hypothalamus, caudoputamen and pons.
   source: Results, WNMs of predicted ET, NP, CT and L6b MET-types, paragraph 4; Figure 3q
   quote: predicted L5 ET-2 neurons tended to have a higher proportion of hypothalamus-targeting,
     caudoputamen-targeting and pons-targeting neurons
@@ -1312,12 +1351,13 @@ claims:
     value: -0.52
     tolerance: 0.052
   criterion: Latent factors of whole neurons from the sparse RRR weights applied to the matched
-    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv), for all
-    whole neurons of the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman
-    test; Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses
-    with at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the
-    adjusted p < 0.05; partially reproduced when the sign and significance hold and r is outside
-    it.
+    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv). The code
+    takes them from fits without the dendrite diameter and surface area features, which fMOST
+    does not capture (full_morph_latent_factors.py). They are taken for all whole neurons of
+    the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman test;
+    Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses with
+    at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the adjusted p
+    < 0.05; partially reproduced when the sign and significance hold and r is outside it.
 - id: fig5e-l4l5-local-axon-depth
   statement: In L4 and L5 IT neurons, the second morphology latent factor correlates negatively
     with the third principal component of the local axon's depth profile.
@@ -1338,12 +1378,13 @@ claims:
     value: -0.67
     tolerance: 0.067
   criterion: Latent factors of whole neurons from the sparse RRR weights applied to the matched
-    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv), for all
-    whole neurons of the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman
-    test; Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses
-    with at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the
-    adjusted p < 0.05; partially reproduced when the sign and significance hold and r is outside
-    it.
+    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv). The code
+    takes them from fits without the dendrite diameter and surface area features, which fMOST
+    does not capture (full_morph_latent_factors.py). They are taken for all whole neurons of
+    the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman test;
+    Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses with
+    at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the adjusted p
+    < 0.05; partially reproduced when the sign and significance hold and r is outside it.
 - id: fig5g-l23-visual-axon-length
   statement: In L2/3 IT neurons, the first morphology latent factor correlates with the length
     of axon in visual areas.
@@ -1364,12 +1405,14 @@ claims:
     value: 0.6
     tolerance: 0.06
   criterion: Latent factors of whole neurons from the sparse RRR weights applied to the matched
-    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv), for all
-    whole neurons of the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman
-    test; Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses
-    with at least 10 cells (fig_wnm_lf.py). The feature is complete_axon_VIS_length; its ipsilateral
-    version is shown as a variant. Reproduced when r is within tolerance and the adjusted
-    p < 0.05; partially reproduced when the sign and significance hold and r is outside it.
+    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv). The code
+    takes them from fits without the dendrite diameter and surface area features, which fMOST
+    does not capture (full_morph_latent_factors.py). They are taken for all whole neurons of
+    the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman test;
+    Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses with
+    at least 10 cells (fig_wnm_lf.py). The feature is complete_axon_VIS_length; its ipsilateral
+    version is shown as a variant. Reproduced when r is within tolerance and the adjusted p <
+    0.05; partially reproduced when the sign and significance hold and r is outside it.
 - id: fig5i-l4l5-axon-length
   statement: In L4 and L5 IT neurons, the first morphology latent factor correlates with the
     total length of the axonal arbor.
@@ -1390,12 +1433,13 @@ claims:
     value: 0.7
     tolerance: 0.07
   criterion: Latent factors of whole neurons from the sparse RRR weights applied to the matched
-    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv), for all
-    whole neurons of the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman
-    test; Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses
-    with at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the
-    adjusted p < 0.05; partially reproduced when the sign and significance hold and r is outside
-    it.
+    dendritic features (Methods, Sparse RRR; sp_rrr_full_morph_latent_factors.csv). The code
+    takes them from fits without the dendrite diameter and surface area features, which fMOST
+    does not capture (full_morph_latent_factors.py). They are taken for all whole neurons of
+    the subclass (VISp and HVA, as fig_wnm_lf.py selects). Two-sided Spearman test;
+    Benjamini-Hochberg over all pairs of latent factor and axon feature in all subclasses with
+    at least 10 cells (fig_wnm_lf.py). Reproduced when r is within tolerance and the adjusted p
+    < 0.05; partially reproduced when the sign and significance hold and r is outside it.
 - id: ed16a-latent-factor-models
   statement: Models of projection probability based on latent factors do better for L4 and
     L5 IT and L5 ET neurons than for L2/3 IT and L6 CT neurons.
@@ -1407,16 +1451,17 @@ claims:
   where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
     matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
     commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
-  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
-    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
-    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
-    logistic regression for a single latent factor); AICc against an intercept-only model.
-    The Methods say "binomial generalized linear models" and do not mention the penalty; the
-    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
-    as a variant. The change in AICc of the latent factor model by subclass. Reproduced when
-    the share of regions with a change below zero, and the median change, both favour L4 and
-    L5 IT and L5 ET over each of L2/3 IT and L6 CT; partially reproduced when one of the two
-    measures does.
+  criterion: Models as in the Methods (Logistic regression models) and
+    glmnet_lf_fitting_subclass.R. VISp neurons, regions targeted by at least four cells of a
+    subclass with at least 10 cells (the code leaves out ipsilateral VISp, the fiber tracts,
+    and the ipsilateral TH, MB and P labels that name no nucleus); ridge logistic regression
+    with the penalty at the minimum of 5-fold cross-validation (plain logistic regression for a
+    single latent factor); AICc against an intercept-only model. The Methods say "binomial
+    generalized linear models" and do not mention the penalty; the code's ridge is followed,
+    since the Methods leave it open, and an unpenalized fit is shown as a variant. The change
+    in AICc of the latent factor model by subclass. Reproduced when the share of regions with a
+    change below zero, and the median change, both favour L4 and L5 IT and L5 ET over each of
+    L2/3 IT and L6 CT; partially reproduced when one of the two measures does.
 - id: ed16c-location-models
   statement: The surface location of a cell in VISp often predicts its projections to cortical
     regions, especially for L4 and L5 IT and L5 ET neurons.
@@ -1428,17 +1473,18 @@ claims:
   where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
     matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
     commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
-  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
-    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
-    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
-    logistic regression for a single latent factor); AICc against an intercept-only model.
-    The Methods say "binomial generalized linear models" and do not mention the penalty; the
-    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
-    as a variant. The predictors are the three CCF coordinates of the cell's surface position.
-    "Frequently" is not defined. Reproduced when the location model has a lower AICc than
-    the null model for more than half of the cortical regions in both L4 and L5 IT and L5
-    ET, and for a larger share there than in L2/3 IT and L6 CT; partially reproduced when
-    the first part holds.
+  criterion: Models as in the Methods (Logistic regression models) and
+    glmnet_lf_fitting_subclass.R. VISp neurons, regions targeted by at least four cells of a
+    subclass with at least 10 cells (the code leaves out ipsilateral VISp, the fiber tracts,
+    and the ipsilateral TH, MB and P labels that name no nucleus); ridge logistic regression
+    with the penalty at the minimum of 5-fold cross-validation (plain logistic regression for a
+    single latent factor); AICc against an intercept-only model. The Methods say "binomial
+    generalized linear models" and do not mention the penalty; the code's ridge is followed,
+    since the Methods leave it open, and an unpenalized fit is shown as a variant. The
+    predictors are the three CCF coordinates of the cell's surface position. "Frequently" is
+    not defined. Reproduced when the location model has a lower AICc than the null model for
+    more than half of the cortical regions in both L4 and L5 IT and L5 ET, and for a larger
+    share there than in L2/3 IT and L6 CT; partially reproduced when the first part holds.
 - id: ed16d-nearer-regions
   statement: Cells are more likely to project to the cortical regions they lie nearer to,
     for example medial VISp cells to VISpm.
@@ -1451,17 +1497,19 @@ claims:
   where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
     matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
     commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
-  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
-    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
-    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
-    logistic regression for a single latent factor); AICc against an intercept-only model.
-    The Methods say "binomial generalized linear models" and do not mention the penalty; the
-    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
-    as a variant. For each subclass and higher visual area whose location model beats the
-    null model, the Spearman correlation across cells of the predicted probability with the
-    distance from the cell's surface position to the area's centre (a measure fixed here;
-    the paper shows maps). Reproduced when it is negative for at least three quarters of them,
-    and for VISpm the probability rises towards medial VISp.
+  criterion: Models as in the Methods (Logistic regression models) and
+    glmnet_lf_fitting_subclass.R. VISp neurons, regions targeted by at least four cells of a
+    subclass with at least 10 cells (the code leaves out ipsilateral VISp, the fiber tracts,
+    and the ipsilateral TH, MB and P labels that name no nucleus); ridge logistic regression
+    with the penalty at the minimum of 5-fold cross-validation (plain logistic regression for a
+    single latent factor); AICc against an intercept-only model. The Methods say "binomial
+    generalized linear models" and do not mention the penalty; the code's ridge is followed,
+    since the Methods leave it open, and an unpenalized fit is shown as a variant. For each
+    subclass and higher visual area whose location model beats the null model, the Spearman
+    correlation across cells of the predicted probability with the distance from the cell's
+    surface position to the area's centre (a measure fixed here; the paper shows maps).
+    Reproduced when it is negative for at least three quarters of them, and for VISpm the
+    probability rises towards medial VISp.
 - id: ed16f-cortical-best-predicted
   statement: Projections to cortical regions are predicted best, and models of midbrain targets
     rarely beat the null model by much.
@@ -1473,16 +1521,18 @@ claims:
   where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
     matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
     commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
-  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
-    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
-    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
-    logistic regression for a single latent factor); AICc against an intercept-only model.
-    The Methods say "binomial generalized linear models" and do not mention the penalty; the
-    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
-    as a variant. The best model by AICc for each region, and its pseudo R2 by leave-one-out
-    cross-validation (Methods; glm_lf_subclass_loo.R). Reproduced when the median pseudo R2
-    of cortical regions is above that of thalamic and of midbrain regions, and the midbrain
-    median is the lowest of the three; partially reproduced when cortex is highest only.
+  criterion: Models as in the Methods (Logistic regression models) and
+    glmnet_lf_fitting_subclass.R. VISp neurons, regions targeted by at least four cells of a
+    subclass with at least 10 cells (the code leaves out ipsilateral VISp, the fiber tracts,
+    and the ipsilateral TH, MB and P labels that name no nucleus); ridge logistic regression
+    with the penalty at the minimum of 5-fold cross-validation (plain logistic regression for a
+    single latent factor); AICc against an intercept-only model. The Methods say "binomial
+    generalized linear models" and do not mention the penalty; the code's ridge is followed,
+    since the Methods leave it open, and an unpenalized fit is shown as a variant. The best
+    model by AICc for each region, and its pseudo R2 by leave-one-out cross-validation
+    (Methods; glm_lf_subclass_loo.R). Reproduced when the median pseudo R2 of cortical regions
+    is above that of thalamic and of midbrain regions, and the midbrain median is the lowest of
+    the three; partially reproduced when cortex is highest only.
 - id: fig6a-l4l5-latent-factor-predictions
   statement: Among L4 and L5 IT neurons, latent factor values typical of L4 IT cells predict
     lower projection probabilities than values typical of L4/L5 IT cells.
@@ -1495,17 +1545,19 @@ claims:
   where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
     matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
     commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
-  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
-    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
-    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
-    logistic regression for a single latent factor); AICc against an intercept-only model.
-    The Methods say "binomial generalized linear models" and do not mention the penalty; the
-    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
-    as a variant. Best model per region, at the subclass's average cortical location (Methods).
-    The latent factor points of the figure are markers without printed values; the median
-    latent factors of the L4 IT and of the L4/L5 IT neurons are used in their place. Reproduced
-    when the probability is higher at the L4/L5 IT point for at least three quarters of the
-    regions whose best model uses latent factors.
+  criterion: Models as in the Methods (Logistic regression models) and
+    glmnet_lf_fitting_subclass.R. VISp neurons, regions targeted by at least four cells of a
+    subclass with at least 10 cells (the code leaves out ipsilateral VISp, the fiber tracts,
+    and the ipsilateral TH, MB and P labels that name no nucleus); ridge logistic regression
+    with the penalty at the minimum of 5-fold cross-validation (plain logistic regression for a
+    single latent factor); AICc against an intercept-only model. The Methods say "binomial
+    generalized linear models" and do not mention the penalty; the code's ridge is followed,
+    since the Methods leave it open, and an unpenalized fit is shown as a variant. Best model
+    per region, at the subclass's average cortical location (Methods). The latent factor points
+    of the figure are markers without printed values; the median latent factors of the L4 IT
+    and of the L4/L5 IT neurons are used in their place. Reproduced when the probability is
+    higher at the L4/L5 IT point for at least three quarters of the regions whose best model
+    uses latent factors.
 - id: fig6c-l5et-lgd-lp-latent-factors
   statement: For L5 ET neurons, the probability of projecting to LGd-co depends most on the
     second morphology latent factor, and that of projecting to LP on the first and second.
@@ -1517,13 +1569,100 @@ claims:
   where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
     matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
     commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
-  criterion: Models as in the Methods (Logistic regression models) and glmnet_lf_fitting_subclass.R.
-    VISp neurons, regions targeted by at least four cells of a subclass with at least 10 cells;
-    ridge logistic regression with the penalty at the minimum of 5-fold cross-validation (plain
-    logistic regression for a single latent factor); AICc against an intercept-only model.
-    The Methods say "binomial generalized linear models" and do not mention the penalty; the
-    code's ridge is followed, since the Methods leave it open, and an unpenalized fit is shown
-    as a variant. Coefficients of the best model for ipsilateral LGd-co and LP, as odds per
-    unit of latent factor (Extended Data Fig. 16g legend). Reproduced when M-LF-2 has the
-    largest absolute log odds for LGd-co, and M-LF-1 and M-LF-2 each have a larger absolute
-    log odds than M-LF-3 for LP; partially reproduced for one region.
+  criterion: Models as in the Methods (Logistic regression models) and
+    glmnet_lf_fitting_subclass.R. VISp neurons, regions targeted by at least four cells of a
+    subclass with at least 10 cells (the code leaves out ipsilateral VISp, the fiber tracts,
+    and the ipsilateral TH, MB and P labels that name no nucleus); ridge logistic regression
+    with the penalty at the minimum of 5-fold cross-validation (plain logistic regression for a
+    single latent factor); AICc against an intercept-only model. The Methods say "binomial
+    generalized linear models" and do not mention the penalty; the code's ridge is followed,
+    since the Methods leave it open, and an unpenalized fit is shown as a variant. Coefficients
+    of the best model for ipsilateral LGd-co and LP, as odds per unit of latent factor
+    (Extended Data Fig. 16g legend). Reproduced when M-LF-2 has the largest absolute log odds
+    for LGd-co, and M-LF-1 and M-LF-2 each have a larger absolute log odds than M-LF-3 for LP;
+    partially reproduced for one region.
+- id: fig6c-l5et-subcortical-latent-factors
+  statement: For L5 ET neurons, the probability of projecting to subcortical targets is affected
+    more by variation in latent factor values than the probability of projecting to cortical
+    targets.
+  source: Results, Predicting projection probabilities from individual cell characteristics,
+    paragraph 6; Figure 6c
+  quote: the probability of projecting to a subcortical target was more affected by variation in
+    latent factor values than projections to cortical targets
+  data: elsewhere
+  where: Brain Image Library doi:10.35077/g.1177 (whole-neuron reconstructions); the projection
+    matrix, axon features and predicted MET-types computed from them in GitHub AllenInstitute/exc_vis_manuscript,
+    commit 7f187ac1efdc0d81b18b5d539fa602b3bae1a550, data/wnm; derived_data/data_for_glm_lf.csv
+  criterion: Models as in the Methods (Logistic regression models) and
+    glmnet_lf_fitting_subclass.R. VISp neurons, regions targeted by at least four cells of a
+    subclass with at least 10 cells (the code leaves out ipsilateral VISp, the fiber tracts,
+    and the ipsilateral TH, MB and P labels that name no nucleus); ridge logistic regression
+    with the penalty at the minimum of 5-fold cross-validation (plain logistic regression for a
+    single latent factor); AICc against an intercept-only model. The Methods say "binomial
+    generalized linear models" and do not mention the penalty; the code's ridge is followed,
+    since the Methods leave it open, and an unpenalized fit is shown as a variant. Best model
+    by AICc for each region whose model beats the null, with probabilities at the average
+    cortical location of the L5 ET neurons (Methods). The paper shows maps and gives no
+    measure, so one is fixed here, the range of the predicted probability over the latent
+    factor values of the L5 ET neurons (zero for a best model without latent factors).
+    Reproduced when the median range is larger for subcortical than for ipsilateral cortical
+    regions.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read for this check, the full text, and the scripts of exc_vis_manuscript at the cited
+    commit and of ipfx 1.0.2. Of the repository's data files only gene lists and the list of
+    kept sparse components were opened. The dataset was not looked at.
+  - Header. The time constant and sag were not fully described. Added the 1 mV limit on the fit
+    error and the averaging windows of sag, from ipfx 1.0.2 (subthresh_features.py).
+  - ed15e-activity-genes-higher-patchseq. The criterion said that no number is given for a
+    consistent change and fixed six of eight subclasses. The paper's code fixes it
+    (ps_ref_resp_de.R, differential expression in at least seven of eight), so the criterion
+    now follows the code.
+  - ed8d-local-axon-classifier. Added two settings of the cited script that were left out, the
+    random removal of 32% of L6 CT-2 cells in each repeat and square-root feature sampling.
+  - ed16a, ed16c, ed16d, ed16f, fig6a and fig6c (LGd-co and LP). Added the regions that
+    glmnet_lf_fitting_subclass.R leaves out, since they change which regions are counted.
+  - fig5c, fig5e, fig5g and fig5i. Added that the whole-neuron latent factors come from fits
+    without diameter and surface area features (full_morph_latent_factors.py).
+  - fig2j-car3-ion-channels. Added that the reference comparison pools the three L6 IT types,
+    and that the script writes genes found in either dataset while the Methods require both.
+  - t-types-map-to-single-met-type. The statement gave L5 ET Chrna6 as nearly one to one; the
+    paper says that of L4 IT Rspo1 and L6 IT Car3, and says that L5 ET-1 Chrna6 is composed of
+    a single T-type. Statement, source and criterion now say so, and the criterion also tests
+    the make-up of the MET-types.
+  - et2-hypothalamus. The statement now says "tend to", as the paper does; only the
+    hypothalamus has a P value.
+  - it-axon-fraction-in-visp. Noted that the paper names L6 IT-3 among the VISp types here but
+    elsewhere finds it only in VISli.
+  - ed10-car3-more-contralateral-axon. Added the denominator of the fraction, from the cited
+    script.
+  - ephys-62-spcs. Added the components kept per category, which the repository lists and which
+    sum to 62.
+  - New claim fig3j-et1-et3-ion-channels. The ion channel differences between L5 ET types
+    (Figure 3j) had no claim, while the matching Car3 result had one.
+  - New claim fig6c-l5et-subcortical-latent-factors. The finding that latent factors matter
+    more for subcortical than for cortical targets of L5 ET neurons, which the Discussion takes
+    up, had no claim.
+  - Open. Several criteria use limits or measures the paper does not give, each labelled in its
+    criterion as fixed here or as not the paper's (UMAP neighbours, 100 spikes/s for a burst,
+    0.05 for similar R2, 0.9 for a strong T-type association, the shares of local axon by
+    layer, a quarter for rarely, the projection model measures). Outcomes that turn on them
+    rest on an assumption.
+  - Open. Where the paper names no test, some criteria accept a result under one of the
+    readings and others ask for all. Where readings disagree, the outcome should be marked as
+    resting on an assumption (protocol, Reader, step 3).
+  - Open. Which sweeps entered the paper's feature table cannot be settled from the text or the
+    code; the two readings in the header stand.
+  - Open. The set of types behind the Dunn tests of et1-fewer-targets-than-et2 and
+    l6ct-fewer-targets-than-et, and the pair behind the hypothalamus P value, are in
+    Supplementary Table 4, which was not supplied.
+  - Open. The paper's own counts disagree, 1,053 against 1,090 inferred labels, and 140 with
+    202 whole neurons against 341. The claims name both.
+  - Open. Smaller findings have no claim, among them the morphology UMAPs, the location models
+    for caudoputamen and pontine grey, the models with both predictors (Extended Data Fig.
+    16e), Figure 6b and 6d, and the missing latent factor counterpart of the first L2/3 IT
+    component.
