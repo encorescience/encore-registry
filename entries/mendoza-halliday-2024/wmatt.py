@@ -7,7 +7,8 @@ behaviour. Where a parameter comes from:
 - Conditions, areas: the deposit's README.md. Condition 8 + 4 * laser + direction, laser 0 control,
   1 delay-opto, 2 test-opto; direction 0 to 3 is 45, 135, 225, 315 degrees.
 - Task periods: `task_periods` in the file. Cue 1001 to 1800 ms, delay 2101 to 4100 ms, test 5001 to 5900 ms
-  (the windows of STAR Methods, "Electrophysiological data analysis", paragraph 1).
+  (the windows of STAR Methods, "Electrophysiological data analysis", paragraph 1). `test_all`, 5001 to 7700 ms, is
+  read too, as the nearest the file has to the 2 s of laser light in the test period.
 - auROC, its P value, the choice of the direction pair, the ANOVA: MendozaHalliday_analysis1.m, which settles
   what the Methods leave open (claims file, M3 and M4). The P value is that of a two-sided Wilcoxon
   rank sum test (lines 268 and 296), alpha 0.05.
@@ -29,8 +30,8 @@ VERSION = "275629"
 DATA = Path("/", "tmp", "dryad", "547d7wmfr", VERSION)
 AREAS = {"MT": (5,), "MST": (3,), "LIP": (4,), "LPFC-p": (1, 2)}    # README.md: 1 left and 2 right LPFC
 MONKEY = {1: "Sh", 2: "St"}          # an inference, checked in the notebook; the README does not name them
-FIX, CUE, DELAY, TEST, POST = range(5)
-PERIODS = {FIX: 1, CUE: 2, DELAY: 6, TEST: 4, POST: 7}     # index here: number in the file
+FIX, CUE, DELAY, TEST, POST, TEST_ALL = range(6)
+PERIODS = {FIX: 1, CUE: 2, DELAY: 6, TEST: 4, POST: 7, TEST_ALL: 5}     # index here: number in the file
 CTRL, DOPTO, TOPTO = range(3)
 ALPHA = 0.05
 warnings.filterwarnings("ignore", message="All-NaN|Mean of empty")
@@ -58,7 +59,7 @@ def extract(ps):
         for number in numbers:
             for n in areas[number - 1]["neurons"]:
                 cond = n["conditions"]
-                rates = np.empty((3, 4, 5), object)
+                rates = np.empty((3, 4, 6), object)
                 for laser in range(3):
                     for d in range(4):
                         periods = cond[7 + 4 * laser + d]["task_periods"]
@@ -134,13 +135,13 @@ def anova42(cells):
 
 
 def _neuron(rates):
-    st = np.full((5, 3, 2, 2), np.nan)       # period, laser, pair, (auROC, P)
-    n = np.array([[[len(rates[l, d, p]) for d in range(4)] for l in range(3)] for p in range(5)])
+    st = np.full((6, 3, 2, 2), np.nan)       # period, laser, pair, (auROC, P)
+    n = np.array([[[len(rates[l, d, p]) for d in range(4)] for l in range(3)] for p in range(6)])
     m = np.array([[[rates[l, d, p].mean() if len(rates[l, d, p]) else np.nan for d in range(4)]
-                   for l in range(3)] for p in range(5)])
+                   for l in range(3)] for p in range(6)])
     pooled = np.array([[np.concatenate(rates[l, :, p]).mean() if n[p, l].sum() else np.nan for l in range(3)]
-                       for p in range(5)])
-    an2, an4, tt = np.full((5, 3, 2, 3), np.nan), np.full((5, 3, 2), np.nan), np.full((5, 3), np.nan)
+                       for p in range(6)])
+    an2, an4, tt = np.full((6, 3, 2, 3), np.nan), np.full((6, 3, 2), np.nan), np.full((6, 3), np.nan)
     for p in (FIX, CUE, DELAY, TEST):
         for l in range(3):
             for q in range(2):
@@ -160,7 +161,7 @@ def _shuffled(job):
     """P and mean of the rectified auROC after shuffling direction labels between trials (reading b of M4)."""
     rates, seed, draws = job
     rng = np.random.default_rng(seed)
-    out = np.full((5, 3, 2, 2), np.nan)
+    out = np.full((6, 3, 2, 2), np.nan)
     for p in (CUE, DELAY, TEST):
         for l in range(3):
             for q in range(2):
@@ -184,7 +185,7 @@ def compute(neurons, workers=4):
         for a, cells in neurons.items():
             r = pool.map(_neuron, [c["rates"] for c in cells], chunksize=100)
             out[a] = dict(zip(("st", "n", "m", "pooled", "an2", "an4", "tt"), (np.array(x) for x in zip(*r))))
-            for k in ("monkey", "session", "position", "width", "channel"):
+            for k in ("monkey", "session", "position", "width", "channel", "file"):
                 out[a][k] = np.array([c[k] for c in cells])
     return out
 
@@ -197,6 +198,11 @@ def shuffle_p(neurons, seed, draws=1000, workers=4):
             out[a] = np.array(pool.map(_shuffled, [(c["rates"], [seed, i, j], draws) for j, c in enumerate(cells)],
                                        chunksize=100))
     return out
+
+
+def without(data, files):
+    """`compute`'s arrays without the neurons whose file name is in `files`."""
+    return {a: {k: v[~np.isin(d["file"], files)] for k, v in d.items()} for a, d in data.items()}
 
 
 class Measures:
@@ -236,7 +242,7 @@ class Measures:
 
     def keep(self, period, laser, rule):
         """Exclusions. "none"; "methods", under 2 spikes/s on average or under 10 trials per condition (STAR
-        Methods), on the pair used; "code", analysis3.m lines 13, 14, 30 to 33: under 9 trials in any of four
+        Methods), on the pair used; "code", analysis3.m lines 10, 11 and 26 to 29: under 9 trials in any of four
         directions (monkey 1) or of 45 and 225 degrees (monkey 2), or no direction with a mean of 2 spikes/s."""
         d = self.d
         if rule == "none":
@@ -292,7 +298,24 @@ def two_proportions(k1, n1, k2, n2):
     return 2 * ndtr(-abs(z)), ndtr(-z)
 
 
-def decode(neurons, idx, period, directions, rng, laser=CTRL, trials=15, resamples=30):
+def performance(X, center=True):
+    """ROC area over the decision values of all leave-one-per-direction-out splits, maximum correlation coefficient
+    classifier on z-scored rates. X: neuron, direction (2), trial. center=False leaves the mean over neurons in, which
+    makes the correlation a cosine (a diagnostic, not the paper's classifier)."""
+    n = X.shape[2]
+    total, squares = X.sum(2, keepdims=True), (X ** 2).sum((1, 2))[:, None]
+    M = (total - X) / (n - 1)                                              # template of each split: neuron, dir, split
+    mu = M.mean(1)
+    sd = np.sqrt(np.maximum((squares - (X ** 2).sum(1) - 2 * (n - 1) * mu ** 2) / (2 * n - 3), 0))
+    sd[sd < 1e-9] = 1
+    T, Y = (M - mu[:, None]) / sd[:, None], (X - mu[:, None]) / sd[:, None]
+    if center:
+        T, Y = T - T.mean(0), Y - Y.mean(0)
+    dec = np.einsum("nck,ndk->cdk", T, Y) / (np.linalg.norm(T, axis=0)[:, None] * np.linalg.norm(Y, axis=0)[None] + 1e-12)
+    return np.mean([(dec[c, c][:, None] > dec[c, 1 - c]).mean() + (dec[c, c][:, None] == dec[c, 1 - c]).mean() / 2 for c in range(2)])
+
+
+def decode(neurons, idx, period, directions, rng, laser=CTRL, trials=15, resamples=30, center=True):
     """Direction decoding from a pseudo-population: maximum correlation coefficient classifier, z-scored rates,
     15 leave-one-per-direction-out splits, 30 resamples, ROC area over the decision values of all splits
     (STAR Methods, "Population decoding"). One rate per trial and period in place of 400 ms bins, which the
@@ -302,20 +325,85 @@ def decode(neurons, idx, period, directions, rng, laser=CTRL, trials=15, resampl
     pools = [p for p in pools if min(map(len, p)) >= trials]
     if len(pools) < 2:
         return np.array([np.nan]), len(pools)
-    out = []
-    for _ in range(resamples):
-        X = np.array([[rng.choice(v, trials, replace=False) for v in p] for p in pools])   # neuron, dir, trial
-        dec = np.empty((2, 2, trials))                                                      # template, class, trial
-        for k in range(trials):
-            tr = np.delete(X, k, 2)
-            mu, sd = tr.mean((1, 2)), tr.std((1, 2), ddof=1)
-            sd[sd == 0] = 1
-            T, Y = (tr.mean(2) - mu[:, None]) / sd[:, None], (X[:, :, k] - mu[:, None]) / sd[:, None]
-            T, Y = T - T.mean(0), Y - Y.mean(0)
-            dec[:, :, k] = T.T @ Y / np.outer(np.linalg.norm(T, axis=0), np.linalg.norm(Y, axis=0) + 1e-12)
-        out.append(np.mean([(dec[c, c][:, None] > dec[c, 1 - c]).mean() + (dec[c, c][:, None] == dec[c, 1 - c]).mean() / 2
-                            for c in range(2)]))
-    return np.array(out), len(pools)
+    draw = lambda: np.array([[rng.choice(v, trials, replace=False) for v in p] for p in pools])
+    return np.array([performance(draw(), center) for _ in range(resamples)]), len(pools)
+
+
+def _select_and_decode(job):
+    """One repeat of the S4 decoding with the selection of the classes inside it, for the neurons of one area with
+    pair 45 and 225 degrees, control trials. mode "null": the direction labels of each neuron are shuffled between
+    trials (the same shuffle in both periods), neurons are classed on the shuffled data and the same trials decoded,
+    as in the adopted analysis. mode "heldout": 15 trials per direction are set aside for decoding and the neuron is
+    classed on its other trials. A neuron is significant in a period when either pair of directions is, as in
+    `Measures`; the 135 and 315 degree trials are never decoded. Returns per class the performance in the delay, in the test period, and the number of neurons."""
+    rates, mode, seed, trials = job
+    rng = np.random.default_rng(seed)
+    keep = {"WM-only": [], "attention-only": [], "combined": []}
+    for r in rates:                                                        # r[direction][period], periods delay, test
+        n = [len(r[d][0]) for d in range(4)]
+        if min(n[0], n[2]) < trials or any(len(r[d][0]) != len(r[d][1]) for d in range(4)):
+            continue
+        sig, part = [False, False], {}
+        for q in (0, 1):
+            a, b = r[q], r[q + 2]
+            if not n[q] or not n[q + 2]:
+                continue
+            if mode == "null":
+                order = rng.permutation(n[q] + n[q + 2])
+                both = [np.concatenate([a[p], b[p]])[order] for p in (0, 1)]
+                a, b = [v[:n[q]] for v in both], [v[n[q]:] for v in both]
+            if q == 0:
+                ia, ib = rng.permutation(n[0]), rng.permutation(n[2])
+                part = [np.array([a[p][ia[:trials]], b[p][ib[:trials]]]) for p in (0, 1)]
+                if mode == "heldout":
+                    a, b = [v[ia[trials:]] for v in a], [v[ib[trials:]] for v in b]
+            if len(a[0]) and len(b[0]):
+                for p in (0, 1):
+                    sig[p] |= bool(rank_sum(a[p], b[p])[1] < ALPHA)
+        if any(sig):
+            keep["combined"].append(part)
+        if sig[0] != sig[1]:
+            keep["WM-only" if sig[0] else "attention-only"].append(part)
+    return {k: [performance(np.array([x[p] for x in v])) if len(v) > 1 else np.nan for p in (0, 1)] + [len(v)] for k, v in keep.items()}
+
+
+def select_and_decode(cells, mode, seed, repeats, trials=15, workers=4):
+    rates = [[[c["rates"][CTRL, d, p] for p in (DELAY, TEST)] for d in range(4)] for c in cells]
+    with get_context("fork").Pool(workers) as pool:
+        return pool.map(_select_and_decode, [(rates, mode, [seed, k], trials) for k in range(repeats)], chunksize=1)
+
+
+def _permuted(job):
+    """Decoding in control and in opto trials (mean over resamples) for one split of the trials; k = 0 is the real
+    split. V[direction] holds each neuron's control trials, then its opto trials, then NaN; n[direction] the counts."""
+    V, n, seed, k, resamples, trials = job
+    rng = np.random.default_rng([seed, k])
+    where, X = np.arange(V[0].shape[1])[None], {}
+    for d in (0, 1):
+        v = V[d]
+        if k:                                                              # shuffle the trials, NaN stays at the end
+            v = np.take_along_axis(v, np.where(np.isnan(v), np.inf, rng.random(v.shape)).argsort(1), 1)
+        first = n[d][:, :1]
+        for c, inside in enumerate((where < first, (where >= first) & (where < n[d].sum(1, keepdims=True)))):
+            draw = np.where(inside, rng.random((resamples,) + v.shape), np.inf).argpartition(trials - 1, -1)[..., :trials]
+            X[c, d] = np.take_along_axis(np.broadcast_to(v, draw.shape[:1] + v.shape), draw, -1)
+    return [np.mean([performance(np.stack([X[c, 0][r], X[c, 1][r]], 1)) for r in range(resamples)]) for c in (0, 1)]
+
+
+def permutation_decode(cells, idx, period, laser, seed, permutations=500, resamples=30, trials=15, workers=4):
+    """Figure S6J as STAR Methods, "Population decoding", describe it, on one rate per trial of the whole period:
+    decoding of 45 against 225 degrees in control and opto trials, and P, the share of permutations (control and opto
+    trials combined and split again) with a larger control minus opto difference than the data."""
+    pools = [[cells[i]["rates"][l, d, period] for l in (CTRL, laser) for d in (0, 2)] for i in idx]
+    pools = [p for p in pools if min(map(len, p)) >= trials]
+    V, n, wide = [], [], max(len(p[d]) + len(p[d + 2]) for p in pools for d in (0, 1))
+    for d in (0, 1):
+        V.append(np.array([np.pad(np.concatenate([p[d], p[d + 2]]), (0, wide - len(p[d]) - len(p[d + 2])), constant_values=np.nan) for p in pools]))
+        n.append(np.array([[len(p[d]), len(p[d + 2])] for p in pools]))
+    with get_context("fork").Pool(workers) as pool:
+        r = np.array(pool.map(_permuted, [(V, n, seed, k, resamples, trials) for k in range(permutations + 1)], chunksize=4))
+    diff = r[:, 0] - r[:, 1]
+    return dict(neurons=len(pools), control=r[0, 0], opto=r[0, 1], P=(diff[1:] > diff[0]).mean())
 
 
 def compare(x, period, laser, rule="none", control="pooled", subset=None, other=None):

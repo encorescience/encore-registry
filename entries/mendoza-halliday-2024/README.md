@@ -5,9 +5,10 @@ Tests the findings of [Mendoza-Halliday et al. (2024)](https://doi.org/10.1016/j
 rate per trial for 18,074 neurons in MT, MST, LIP and LPFC of two monkeys, in each of nine task periods. It has no spike
 times, rates over time or behaviour, so Figure 3 and the time courses cannot be tested.
 
-Of 56 claims, 20 are reproduced, 7 partially reproduced, 8 not reproduced and 21 blocked. The contrasts between
+Of 56 claims, 21 are reproduced, 7 partially reproduced, 8 not reproduced and 20 blocked. The contrasts between
 areas in control trials (Figure 2) are reproduced. The effects of the laser mostly are not: in the file, LPFC-p
-rates are higher in laser trials, where the paper reports suppression.
+rates are higher in laser trials, where the paper reports suppression. The three decoding claims of Figure S4 meet their
+criteria, but so do shuffled data, because neurons are chosen on the trials that are decoded.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
@@ -68,15 +69,15 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 | In LPFC-p and LIP, delay period inactivation does not change WM discriminability in "WM-only" or in "WM & attention" neurons (`fig6j-lpfc-lip-no-effect`) | Partially reproduced |
 | Delay period inactivation does not significantly lower the strength of attentional effects in any area (`fig6k-delay-opto-attention-strength`) | Partially reproduced |
 | Delay period inactivation does not significantly lower the percentage of neurons with significant attentional effects in any area (`fig6l-delay-opto-attention-percentage`) | Reproduced |
-| In LPFC-p, the dissociation (test period inactivation lowers attentional modulation, delay period inactivation affects neither WM coding nor attentional modulation) also holds among neurons with a cue response and among neurons with delay activity (`figs6hi-lpfc-response-subsets`) | Blocked. Data missing |
+| In LPFC-p, the dissociation (test period inactivation lowers attentional modulation, delay period inactivation affects neither WM coding nor attentional modulation) also holds among neurons with a cue response and among neurons with delay activity (`figs6hi-lpfc-response-subsets`) | Reproduced |
 
 Checks made on the data: the paper's sample sizes against the file (most are reproduced to within one
 neuron, without the exclusions the Methods state; those for significant neurons in delay-opto trials are not), direction and laser effects before either could act (a common clock), pooled against
-single-direction conditions, sessions and directions per monkey, and units with the same rates.
+single-direction conditions, the laser effect, sessions and directions per monkey and per session, and units with the same rates.
 
 The attempt record, with the reasons, the assumptions and the questions for the paper's authors, is
 [`attempts/mendoza-halliday-2024-01.yaml`](../../attempts/mendoza-halliday-2024-01.yaml).
 
-- `reproduce_mendoza_halliday_2024.ipynb`: the analysis. It takes about six minutes and 5 GB of memory.
+- `reproduce_mendoza_halliday_2024.ipynb`: the analysis. It takes about nine minutes and 5 GB of memory.
 - `wmatt.py`: loading the file, the auROC, ANOVA, decoding and the comparisons, with the readings of each. Other
   notebooks on this dataset can import it.
