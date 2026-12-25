@@ -7,8 +7,9 @@
 # doi:10.1523/jneurosci.1198-25.2025) from the PubMed Central web page, with Introduction,
 # Materials and Methods, all figure legends, Results and Discussion. The text cites no supplement.
 # No PDF was supplied, so the figures themselves were not seen; values shown only as bars or
-# points in a figure are not given here. Two results are described as data not shown or without a
-# figure. The dataset's data and files were not looked at, only its title and description, which
+# points in a figure are not given here. The 5 ms step result is "data not shown"; several others
+# are given in the Results with no panel of their own (GC resting potential, preladenant, PSB-603,
+# spontaneous EPSP amplitude, GCL-evoked latency, tufted share of spikes). The dataset's data and files were not looked at, only its title and description, which
 # say it is the dataset of this paper and do not list the experiments it holds.
 #
 # Code. The only code the paper links is the two-photon imaging control software
@@ -51,7 +52,9 @@
 # - Summary values are mean +/- SEM over cells. t tests for normally distributed data,
 #   Mann-Whitney U otherwise, SciPy 1.4.1. All tests are taken as two-sided, the SciPy default for
 #   t tests. Recomputed from the printed T and df, the printed p-values are the two-sided ones,
-#   except in fig1b-adenosine-peak (see there).
+#   except in fig1b-adenosine-peak (see there). The paper does not say whether its Mann-Whitney
+#   tests are two-sided or exact; the printed p of Figure 3E is the exact two-sided value for U = 78
+#   with 13 and 6 values, so the exact two-sided test is used for all of them.
 #
 # Details the paper leaves open, with the readings used wherever a criterion names them.
 # - SWEEPS. Which sweeps form each cell's control and drug averages. Readings (a) all sweeps the
@@ -78,8 +81,9 @@ schema_version: 2
 paper: doi:10.1523/jneurosci.1198-25.2025
 claims:
 - id: fig1a-gc-epsp-latency
-  statement: Glomerular layer stimulation evokes depolarizations in granule cells with a long
-    latency (3.49 ms on average), which the paper takes as a sign that they are disynaptic.
+  statement: Glomerular layer stimulation evokes depolarizations (or inward currents under voltage
+    clamp) in granule cells with a long latency (3.49 ms on average), which the paper takes as a
+    sign that they are disynaptic.
   source: Results, Adenosine modulation of granule cell excitation, paragraph 1; Figure 1A
   quote: we routinely observe rapid onset synaptic depolarizations (or inward currents under
     voltage-clamp conditions) in GCs that appear to be disynaptic because of their long latency
@@ -254,8 +258,10 @@ claims:
     p_relation: ">"
     n: 6 MCs
   criterion: A claim of absence. IPSC integral after a 10 ms depolarizing step in MCs (CsCl
-    internal), control against CCPA. The test of CCPA against control is not named; the paper's
-    test for the same cells before and after a drug is the paired t test (TEST INPUT readings).
+    internal), control against CCPA. The test of CCPA against control is not named; readings are
+    (a) the paired t test, the paper's test elsewhere for the same cells before and after a drug
+    (TEST INPUT readings), (b) the unpaired t test on the integrals, the only test the Figure 2C
+    legend names. The paper best supports (a), since the same cells are compared.
     The integration window is not given; readings are (a) from the end of the step to the return
     to baseline, (b) from the end of the step to the end of the sweep. Reproduced when p >= 0.05;
     not reproduced otherwise. The percent change is reported.
@@ -264,14 +270,14 @@ claims:
   source: Figure 2A and 2C; Results, Adenosine modulation of granule cell excitation, paragraph 5
   quote: while blockade of NMDARs with APV strongly reduced the self-inhibition recorded in the MC
   statistics:
-  - about: CCPA against CCPA + APV
+  - about: comparison not stated in the legend; CCPA against CCPA + APV is one reading
     test: unpaired t test
     statistic: T = 3.53, df = 9
     p: 0.0064
     n: six MCs in the legend; df = 9 implies 11 values in the two groups
   criterion: IPSC integral as in fig2c-ccpa-mc-no-change. The legend does not say which groups the
-    test compares; the reading is percent of control in CCPA against percent of control in CCPA +
-    APV, the two groups plotted. Unpaired t test. Reproduced when CCPA + APV is lower with
+    test compares; readings are (a) CCPA against CCPA + APV, as percent of control, (b) control
+    against CCPA + APV, on the integrals. Unpaired t test. Reproduced when CCPA + APV is lower with
     p < 0.05.
 - id: fig2-short-step-no-change
   statement: CCPA also does not reduce mitral cell dendrodendritic inhibition evoked by a shorter,
@@ -303,8 +309,9 @@ claims:
   quote: The summary plot in Figure 2E shows that dendrodendritic inhibition was not reduced by CCPA
     in five middle tufted cells tested
   criterion: A claim of absence. IPSC integral as in fig2c-ccpa-mc-no-change, in mTCs. No p-value
-    or test is printed for CCPA against control; the reading is the paired t test, as for
-    MCs. Reproduced when CCPA does not lower the integral at p < 0.05. The percent change is
+    or test is printed for CCPA against control; readings are (a) the paired t test, as for MCs,
+    (b) the Mann-Whitney U test, the only test the Figure 2E legend names. The paper best
+    supports (a), since the same cells are compared. Reproduced when CCPA does not lower the integral at p < 0.05. The percent change is
     reported.
 - id: fig2e-apv-mtc-reduces
   statement: Adding APV to CCPA strongly reduces dendrodendritic inhibition in middle tufted cells.
@@ -312,11 +319,12 @@ claims:
   quote: dendrodendritic inhibition was not reduced by CCPA in five middle tufted cells tested but
     was dramatically reduced by APV
   statistics:
-  - about: CCPA against CCPA + APV
+  - about: comparison not stated in the legend; CCPA against CCPA + APV is one reading
     test: Mann–Whitney U test
     p: 0.016
-    n: 5 mTCs
-  criterion: As fig2c-apv-mc-reduces, in mTCs, with the Mann-Whitney U test the legend names.
+    n: 5 mTCs in the legend; the number of values per group is not given
+  criterion: As fig2c-apv-mc-reduces, with both of its readings, in mTCs, with the Mann-Whitney U
+    test the legend names.
     Reproduced when CCPA + APV is lower with p < 0.05.
 - id: fig3a-dendrodendritic-slopes
   statement: Dendrodendritic EPSPs evoked in granule cells by single mitral cell spikes have small
@@ -439,10 +447,10 @@ claims:
   expected:
     quantity: mean paired-pulse ratio of LANDD EPSPs
     value: 1.23
-    tolerance: 0.123
+    tolerance: 0.065
   criterion: Paired-pulse ratio as in fig3d-focal-example, averaged over the 13 experiments. The
-    tolerance is 10%, wider than the SEM of 0.065, since the way the second response is measured is
-    open. Reproduced when the mean is within tolerance under one reading.
+    tolerance is the paper's SEM; how the second response is measured is open and is covered by the
+    two readings. Reproduced when the mean is within tolerance under one reading.
 - id: fig4b-adenosine-spontaneous-rate
   statement: Adenosine (100 uM) reversibly reduces the frequency of spontaneous EPSPs in granule
     cells.
@@ -472,7 +480,7 @@ claims:
   expected:
   - quantity: mean spontaneous EPSP amplitude, control
     value: 1.2
-    tolerance: 0.12
+    tolerance: 0.09
     unit: mV
   - quantity: mean spontaneous EPSP amplitude, adenosine
     value: 1.0
@@ -480,7 +488,8 @@ claims:
     unit: mV
   criterion: A claim of absence. Mean peak amplitude of the EPSPs of fig4b-adenosine-spontaneous-rate
     per GC and condition, paired t test. Reproduced when p >= 0.05; not reproduced when p < 0.05.
-    The two means are compared with the expected values and reported either way.
+    The two means are compared with the expected values, with the paper's SEMs as tolerances, and
+    reported either way.
   depends_on:
   - fig4b-adenosine-spontaneous-rate
 - id: fig4c-dpcpx-occludes
@@ -557,7 +566,8 @@ claims:
     tolerance: 4.3
     unit: "%"
   criterion: Rate per GC as in fig4b-adenosine-spontaneous-rate, control against CCPA, paired t
-    test (TEST INPUT readings); percent under the PERCENT readings. Reproduced when the rate falls
+    test (TEST INPUT readings); percent under the PERCENT readings. The legend's 43% is used; the
+    Results round the same reduction to "∼50%". Reproduced when the rate falls
     with p < 0.05 and the percent is within tolerance under one reading; partially reproduced when
     only the fall holds.
 - id: fig4e-adenosine-prefers-landd
@@ -658,7 +668,7 @@ claims:
     tolerance: 2.5
     unit: "%"
   criterion: Intact GCs in which weak glomerular stimuli evoked both failures and EPSPs with initial
-    slopes > 750 mV/s and no dendrodendritic EPSPs (Results, paragraph 8). Probability as in
+    slopes > 750 mV/s and no dendrodendritic EPSPs (Results, paragraph 8; Figure 5E legend). Probability as in
     fig5a-example-probability; paired t test. Reproduced when it falls in every GC, p < 0.05 and
     both means are within tolerance; partially reproduced when it falls with p < 0.05 and a mean is
     outside tolerance.
@@ -748,7 +758,8 @@ claims:
   - quantity: ratio of total axon length, mTC over eTC
     value: 2
     tolerance: 0.5
-  criterion: Total length of primary axon and collaterals per cell. Mann-Whitney U tests of mTC
+  criterion: Total length of primary axon and collaterals within the GCL per cell (Results,
+    paragraph 3). Mann-Whitney U tests of mTC
     against MC and mTC against eTC. The tolerance is 0.5 because "approximately twice" is rounded
     to a whole number; ratios of means. Reproduced when mTCs are longer with p < 0.05 in both and
     both ratios are within tolerance; partially reproduced when only the tests hold. MC against
@@ -927,9 +938,10 @@ claims:
     recorded at +10 mV in a MC
   criterion: The paper shows one example MC with no number or test. IPSCs (DETECTION) from 4 to 200
     ms after the stimulus, the span of the paper's early and late windows, in control and
-    gabazine. "Abolishes" is given no threshold; the reading used here is that no IPSC is detected
-    in gabazine in more than 5% of the control number. Reproduced when this holds in every MC with
-    gabazine.
+    gabazine. "Abolishes all inhibitory responses" (Figure 8B legend) is read literally, as no IPSC
+    detected in gabazine. Reproduced when this holds in every MC with gabazine; partially
+    reproduced when the number falls in every such MC but some IPSCs remain. The percent of
+    control is reported.
 - id: fig8c-glutamate-block
   statement: Evoked inhibition in mitral cells is abolished or greatly reduced by blocking ionotropic
     glutamate receptors with DNQX and APV, while spontaneous IPSCs remain.
@@ -941,7 +953,7 @@ claims:
     IPSCs are still detected before the stimulus and the frequency after it does not exceed the
     frequency before it (no evoked response); partially reproduced when the evoked excess is
     reduced by more than half but remains, since the Results say "greatly reduced" where the legend
-    says "abolishes".
+    says "abolishes". The paper gives no threshold for "greatly"; one half is a choice made here.
 - id: fig8g-ccpa-initial-ipsc
   statement: CCPA greatly reduces the initial IPSC (integral from 4 to 24 ms) evoked in truncated
     mitral cells by glomerular stimulation.
@@ -1111,3 +1123,29 @@ claims:
     these IPSCs; 4 to 24 ms is used, as in Figure 8G, with which the Results compare it. Percent
     under the PERCENT readings. Reproduced when the integral falls with p < 0.05 and the percent
     is within tolerance; partially reproduced when only the fall holds.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, text read. It said two results lack a figure; more do (preladenant, PSB-603, spontaneous EPSP amplitude, GCL-evoked latency, tufted share of spikes, GC resting potential). Now listed.
+  - Header, tests. The side of the Mann-Whitney tests was covered only by the t test default. The Figure 3E p-value (7.37e-5) is the exact two-sided value for U = 78 with 13 and 6 values, so the exact two-sided test is now named.
+  - fig1a-gc-epsp-latency. The statement left out "or inward currents under voltage-clamp conditions" (Results, Adenosine modulation, paragraph 1); added.
+  - fig2c-ccpa-mc-no-change, fig2e-ccpa-mtc-no-change. The criteria used only the paired t test although the Figure 2C and 2E legends name an unpaired t test and a Mann-Whitney U test; these are added as second readings, with the paired test as the better supported.
+  - fig2c-apv-mc-reduces, fig2e-apv-mtc-reduces. The statistics stated the comparison as CCPA against CCPA + APV as if printed; the legends do not say. Marked as a reading, and control against CCPA + APV added as the other. For mTCs, n now says that the values per group are not given.
+  - fig3e-landd-ppr. Tolerance changed from 0.123 to the paper's SEM, 0.065. The reason for the wider one (an open measure) is already covered by running both readings.
+  - fig4-adenosine-amplitude-ns. Control tolerance changed from 0.12 to the paper's SEM, 0.09, as for the adenosine mean.
+  - fig4d-ccpa-spontaneous-rate. Added that the Results give "∼50%" where the legend gives 43%.
+  - fig5e-glomerular-probability. The selection of experiments with both failures and EPSPs is from the Figure 5E legend, now cited.
+  - fig6d-axon-length. Added that the length is measured within the GCL (Results, Which olfactory bulb principal cell axons, paragraph 3).
+  - fig8b-gabazine-block. The 5% threshold was not from the paper and its wording was unclear. "Abolishes" is now read literally as no IPSC detected, with a partial outcome when some remain.
+  - fig8c-glutamate-block. The one-half threshold for "greatly reduced" is now marked as a choice made here.
+  - Checked. All 24 t test p-values were recomputed from the printed T and df and agree two-sided, except fig1b-adenosine-peak, which is one-sided as its criterion says.
+  - Open. fig1e-ccpa-initial-integral. The checker does not find 0.00095 because the text prints "p = 00095"; T = 4.62 with df = 10 gives 0.00095, so the value stays.
+  - Open. fig6d-axon-length. Which comparison has U = 52 and which U = 21 cannot be told from the text, and the numbers of mTCs and eTCs are not given.
+  - Open. fig7c-etc-larger-than-mc-mtc, fig7g-osn-spike-count. The legends print paired t tests between different cells; the unpaired reading rests on the printed df, and Figure 7G does not name the two types compared.
+  - Open. fig8h-ccpa-late-frequency. The legend gives 4 to 24 ms and the Results 24 to 200 ms for the same plot; both are readings.
+  - Open. The detection settings, the sweeps averaged, the baseline period and the success rule are not in the paper. The header lists readings, some with values chosen there (10 ms baseline, last half of sweeps), so outcomes that depend on them rest on assumptions.
+  - Open. Some criteria use cutoffs chosen in this file and labelled so, because the paper gives none (fig6b-step-firing-patterns, fig7c-etc-hyperpolarized reading b, fig8c-glutamate-block, fig8d-ccpa-late-variable).
+  - Open. No PDF was supplied, so values shown only in figures could not be checked.
