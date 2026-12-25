@@ -72,6 +72,7 @@ that spikes and stimuli share a clock.
 - `cross_correlograms.ipynb`: Figure 2 and Extended Data Figures 7, 8 and 10.
 - `behaviour_tables.ipynb`: Figure 4 and Extended Data Figure 9, from the tables in the authors' repository, and a check of
   [DANDI:000713](https://dandiarchive.org/dandiset/000713/0.240702.1725), which does not hold the paper's behaviour sessions as far as its dates and trial tables show.
+- `earlier_findings.ipynb`: the findings of the earlier attempt siegle-2021-01 that this one did not report, checked again by the reconcile run.
 - `siegle.py`: loading, the unit metrics and the jitter-corrected cross-correlogram.
 
 The attempt record, with the reasons and the differences from the paper's method, is

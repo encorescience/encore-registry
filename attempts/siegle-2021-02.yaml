@@ -781,6 +781,40 @@ findings:
     of 72% and 85% fit 44 and 52 of 61 sessions, so at least 41 and 49 of these 58. In 20 of the 22 sessions
     without PM and 13 of the 16 without LM, the probe that mostly reached the area has units in another visual
     area or in VIS without a finer label; the other sessions have no such probe.
+- kind: other
+  about: data
+  severity: minor
+  datasets:
+  - '000021'
+  - '000022'
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-3
+  statement: The units tables of the 58 session files hold none of the stimulus metrics by which the paper's figure
+    code selects and compares units (p_value_rf, area_rf, mod_idx_dg, firing_rate_dg). The code reads them from
+    the AllenSDK's table of unit metrics. From the dandisets alone they must be recomputed from the spike times.
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - '000021'
+  - '000022'
+  - '000253'
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-4
+  statement: The recordings of the change detection task of Figure 4 (21 sessions, 12 mice) are in none of the three
+    dandisets, whose session files hold no table of trials, licks or rewards. The paper's Data availability names
+    a deposit for the 58 passive viewing experiments only, and for the behaviour experiments a metrics table in
+    its GitHub repository. That table and the decoding table beside it hold no hit or false alarm rates.
+- kind: metadata_insufficient
+  about: paper
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-7
+  statement: The layer codes (0 to 6) of data/layer_info.csv in the paper's repository are not described there.
+    The names L2/3, L4, L5 and L6 of codes 2, 4, 5 and 6 can be read only from the plotting script ExtDataFigure10.py.
+    Codes 1, 2 and 3 are also given to units of CA1, CA2 and CA3, with a cortical depth of zero.
 verifications:
 - date: '2026-12-25'
   kind: agent
@@ -1332,3 +1366,144 @@ verifications:
     response: The cell now prints the three descriptions, which do not mention the copy, and how each coordinate
       changes along the probes. The shared value falls by 0.68 to 0.99 micrometres per micrometre up the probe,
       as a dorso-ventral position does.
+reconciliation:
+  earlier: siegle-2021-01
+  date: '2026-12-25'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same IsSupplementTo relation and the same 14 oddball sessions in 000253 version
+      0.240923.1441. That 000021 and 000022 do not name the paper is in finding 5, which is new.
+  - finding: 2
+    status: still_present
+    now: 1
+    note: Finding 1 reports that z equals y at every electrode in all 58 session files of 000021 and 000022, so
+      the medio-lateral position is missing. The 325 probe files, which the earlier statement also counts, were
+      not checked again.
+  - finding: 3
+    status: still_present
+    now: 15
+    note: None of the 58 units tables has any of the four columns (earlier_findings.ipynb, finding-earlier-3); this
+      attempt recomputed the metrics too but did not report their absence. The mismatch in latency that the earlier
+      statement adds is settled, as this attempt matches 98.3% of the paper's latencies.
+  - finding: 4
+    status: still_present
+    now: 16
+    note: No session file of the three dandisets has a table of trials, licks or rewards (earlier_findings.ipynb,
+      finding-earlier-4). This attempt blocked fig4b-behaviour-performance for the same reason but did not list
+      it as a finding.
+  - finding: 5
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same windows, 200 against 250 ms for the first spike and 40 to 290 ms against the
+      250 ms presentation for the decay timescale, and their effect on the unit counts of Figure 3. It leaves out
+      the third difference, the intrinsic timescale (1.0 to 2.0 s after onset in the code, the 1 s before the flash
+      in the Methods).
+  - finding: 6
+    status: still_present
+    now: 8
+    note: Finding 8 also reports that the script that wrote data/time_to_first_spike.csv is not in the repository.
+      It finds a procedure the earlier attempt did not try, the flashes of each unit's preferred colour from 30
+      to 200 ms, which agrees within 1 ms for 98.3% of units, so the earlier statement that no procedure matches
+      no longer holds.
+  - finding: 7
+    status: still_present
+    now: 17
+    note: The README and the scripts still do not describe the codes, and in eight sessions codes 1, 2 and 3 are
+      also the codes of units in CA1, CA2 and CA3 (earlier_findings.ipynb, finding-earlier-7). This attempt mentions
+      the hippocampal codes only in the notes of link-unit-tables.
+  - finding: 8
+    status: still_present
+    now: 3
+    note: Finding 3 reports that the mouse IDs of the paper's code are not in the files, so the one of 26 mice left
+      out cannot be told. The unstated unit filter of the CCG analysis is in finding 9.
+  - finding: 9
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same windows and that only those of the code give the unit counts of Figure 3. The
+      question on how data/time_to_first_spike.csv was computed is asked in finding 8.
+  - finding: 10
+    status: still_present
+    now: 9
+    note: Finding 9 asks the same question on the units of the CCG analysis, and finding 10 the one on how the grey
+      period was cut into trials. The questions on the CCG window and the jitter function are settled in the claims
+      file of this attempt, from compute_ccg.ipynb and jitter.py of github.com/jiaxx/jitter.
+  - finding: 11
+    status: fixed
+    note: The question has an answer in public code. The AllenSDK (v1.8.0, stimulus_analysis.py, _get_preferred_condition)
+      takes the condition with the highest mean spike count without the blank presentations, and a condition includes
+      the contrast (earlier_findings.ipynb, finding-earlier-11). Nothing in the paper or the files changed.
+  outcomes:
+  - claim: link-unit-tables
+    earlier: partially_reproduced
+    cause: reading
+    note: The ids and the timescales agree in both attempts, and the difference is the latency table alone. The
+      earlier attempt took the first spike over all flashes, or over the dark or light ones for every unit, and
+      at most 16.1% of 62,483 units came within 1 ms. This attempt also took the flashes of each unit's preferred
+      colour, 30 to 200 ms after onset, which gives 98.3% of 37,782 units (25.9% with all flashes).
+    choice: From which flashes was the time to first spike in data/time_to_first_spike.csv taken? The earlier attempt
+      used the same flashes for every unit, and this one the flashes of the colour, dark or light, to which the
+      unit fired more.
+    supports: reproduced
+    confidence: high
+  - claim: methods-gaze-stability
+    earlier: reproduced
+    cause: reading
+    note: Both attempts have the same numbers for the 50 mice and judge different ones. The filtered gaze positions
+      give 6.59 degrees with a maximum of 14.29, within tolerance, and the raw ones give 6.99 and 15.96, whose maximum
+      is above the 14.96 allowed. The earlier attempt judged the filtered positions and this one the raw.
+    choice: Which frames count as having a valid ellipse fit? The earlier attempt took the filtered gaze positions
+      in the files, and this one every frame on which the eye, pupil and corneal reflection ellipses are fitted
+      (raw_gaze_mapping).
+    confidence: high
+  - claim: fig2-sharp-peak-pairs
+    earlier: not_reproduced
+    cause: error
+    error_in: earlier
+    note: The jitter correction of the earlier attempt (siegle.py line 454, ccg_group) spreads the spikes of each
+      25 ms window evenly over it, where the Methods say the jitter keeps the shape of the PSTH averaged across
+      trials, so part of the stimulus-locked correlation stays in. It gives 21,962 peaks and this attempt, which
+      keeps the PSTH, 17,326, of the same 2,116,259 pairs. With the even spread put into this attempt's code, a
+      check of the reconcile run finds 21,820.
+    supports: reproduced
+    confidence: high
+  - claim: fig2f-directionality-vs-anatomy
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The present criterion takes the 21 pairs with the areas in the order V1, RL, LM, AL, PM, AM, as the paper's
+      notebook does; the criterion of the earlier attempt did not state an order, and its code used V1, LM, RL,
+      AL, PM, AM, which turns the RL and LM point round. With the earlier attempt's own code and peaks, a check
+      of the reconcile run gives r = 0.827 in its order and 0.806 in the paper's, within the 0.814 allowed. This
+      attempt's peaks give 0.820 and 0.795, so the jitter correction does not decide this outcome.
+    supports: reproduced
+    confidence: high
+  - claim: ed7fg-absent-in-spontaneous
+    earlier: not_reproduced
+    cause: claims_changed
+    note: The order of RL and LM decides here too. The earlier attempt's own peaks give r = 0.497, p = 0.022 in
+      its order and r = 0.368, p = 0.10 in the order the present criterion states, in a check of the reconcile run.
+      The present criterion also takes the units above 2 Hz in the grey period where the earlier attempt used those
+      of the gratings, and this attempt has r = 0.27, p = 0.23. A result that turns on the direction of one pair
+      is weak evidence either way, and this attempt's own test had few peaks, so no outcome is given as supported.
+    confidence: high
+  - claim: ed8-total-hierarchy-score
+    earlier: reproduced
+    cause: error
+    error_in: earlier
+    note: Both compute the score in the same way from different sharp peaks, 0.8385 in the earlier attempt and 0.773
+      here, against a lower limit of 0.801. The even spread of the jitter correction (siegle.py line 454 of the
+      earlier attempt) accounts for most of it, as this attempt's code gives 0.813 with it in a check of the reconcile
+      run; the rest was not traced. The outcome is close to the limit, as one rate per unit, which the paper's code
+      uses, gives 0.868 here, so no outcome is given as supported.
+    confidence: medium
+  protocol: Five changes bear on this attempt. Papers first (pilot-14) made 000021 and 000022 datasets of the attempt
+    beside 000253, where the earlier attempt was filed on 000253 and listed them as inputs; both read the same versions.
+    The claims file was written again before this attempt, with 41 claims where the earlier attempt tested 36, and
+    it now states the jitter formula, the order of the areas for the 21 pairs and the units of the grey period,
+    which decides two of the six outcomes that differ (fig2f-directionality-vs-anatomy and ed7fg-absent-in-spontaneous).
+    A notebook may take an hour (pilot-13), which no outcome needed, as the longest takes 27 minutes. Findings about
+    the data are now rated and name the cell that shows them (pilot-18 and pilot-19), and a check that passed is
+    no longer a finding (pilot-20). docs/pilot-notes.md describes the changes up to pilot-14 only; those from pilot-18
+    on are taken from docs/protocol.md.
