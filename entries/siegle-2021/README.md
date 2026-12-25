@@ -52,22 +52,26 @@ experiment, and no claim rests on it.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Where the Methods and the published code disagree, the Methods decide the outcome and the code is shown as a variant. The unit counts, the
-pairs of areas and the layer differences of the paper follow its code. Seven outcomes depend on this choice (fig1g, fig3-unit-counts, ed9a, ed9d,
+Where the Methods and the published code disagree, the Methods decide the outcome and the code is shown as a variant. The unit counts and
+layer differences of the paper, and its pairs of areas but for one, follow its code with the authors' latency table. The pair left (LM-AL in receptive
+field size) agrees only with the code's definitions and a latency over all flashes, and no single set of definitions brings every claim to the paper's values. Seven outcomes depend on this choice (fig1g, fig3-unit-counts, ed9a, ed9d,
 ed9e, ed9h and ed10b-layers); they show a discrepancy between the paper's text and its code and are not evidence against its findings.
 
 The paper used 25 of the 26 mice with the Functional Connectivity set, and the files do not say which. The results of Figure 2 and of
 Extended Data Figures 7a, 7c, 7d and 8 that combine mice are shown with every mouse left out in turn: fig2-neighbour-offsets-across-mice,
 ed7c-v1-leads-am-follows and ed8-total-hierarchy-score change outcome with some of them.
 
+The absence of the hierarchy during the grey screen (ed7fg-absent-in-spontaneous) is a result of not detected: with as few peaks, the gratings
+give correlations as low as the one seen in 4.1 to 5.3% of draws.
+
 Checks made on the data: counts of sessions, mice, genotypes, probes and units; repeated sessions, unit ids and spike counts;
-sorted spike times; ranges of every metric; and the response to flashes and to gabor position in each session, which shows
+sorted spike times; ranges of every unit metric used; and the response to flashes and to gabor position in each session, which shows
 that spikes and stimuli share a clock.
 
 - `survey_and_hierarchy.ipynb`: the survey, Figures 1 and 3, Extended Data Figures 1, 9 and 10, and the problems found in the files.
 - `cross_correlograms.ipynb`: Figure 2 and Extended Data Figures 7, 8 and 10.
-- `behaviour_tables.ipynb`: Figure 4 and Extended Data Figure 9, from the tables in the authors' repository, and a check that
-  [DANDI:000713](https://dandiarchive.org/dandiset/000713/0.240702.1725) does not hold the paper's behaviour sessions.
+- `behaviour_tables.ipynb`: Figure 4 and Extended Data Figure 9, from the tables in the authors' repository, and a check of
+  [DANDI:000713](https://dandiarchive.org/dandiset/000713/0.240702.1725), which does not hold the paper's behaviour sessions as far as its dates and trial tables show.
 - `siegle.py`: loading, the unit metrics and the jitter-corrected cross-correlogram.
 
 The attempt record, with the reasons and the differences from the paper's method, is
