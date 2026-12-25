@@ -1,0 +1,1541 @@
+# Claims for Atanas, Kim et al. (2023), Cell, "Brain-wide representations of behavior
+# spanning multiple timescales and states in C. elegans", doi:10.1016/j.cell.2023.07.035, with
+# data in DANDI:000776.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the version of record as deposited in PubMed Central (PMC10836760, JATS XML
+# flattened to text), in paper/10.1016-j.cell.2023.07.035.txt: main text, STAR Methods, main
+# figure legends, and the legends of Supplemental Figures 1 to 7 and Movie S1. There was no PDF, so
+# no figure image was read: values and asterisks shown only in a figure are not recorded, and
+# where a legend gives only a key of asterisks the key's weakest level is recorded. Table S1
+# (encoding of every neuron class) is cited by the paper and is not in the text. Equation 1 and
+# the table of priors are lost in the text; both were read from the code.
+#
+# Code read: https://github.com/flavell-lab/AtanasKim-Cell2023 at commit
+# f08dbd2eb85fbb97b759aa900f2bfdb05e9f14d3 (notebooks and bundled Julia packages; deposited as
+# doi:10.5281/zenodo.8151918), with https://github.com/flavell-lab/CePNEM.jl at commit
+# e98e8a6df20eca6035aa1710504c9e5427adbda7 and
+# https://github.com/flavell-lab/CePNEMAnalysis.jl at commit
+# 69c54cdfbfb5c44793c2038e8b9288f4bb5fb8cc. It holds the model and its inference, the encoding and encoding-change tests, decoding, PCA, UMAP, connectome and heat
+# analyses. The notebooks keep printed outputs, and the reader read them; no criterion takes a
+# target from them, and where one is mentioned it is said to be the code's. The dataset's files
+# and data were not looked at, only its title and description on the archive.
+#
+# The archive describes DANDI:000776 as 38 worms from this paper, each with NIR images, GCaMP
+# images, NeuroPAL images, ROI locations and identities, labeled activity traces and behavior.
+# That points to the NeuroPAL strain below. Which recordings it holds is the author's to find.
+# The paper's processed recordings are also at doi:10.5281/zenodo.8150515 and www.wormwideweb.org.
+#
+# Data the paper used, as it reports them (recording names are from the code). One-day-old adult
+# hermaphrodites, freely moving on sparse food, about 1.7 volumes per second, 1600 time points
+# in 16 minutes. Some recordings have a gap after time point 800.
+# - SWF415 (pan-neuronal NLS-GCaMP7f and NLS-mNeptune2.5), baseline, 14 animals: 2021-05-26-07,
+#   2021-06-11-01, 2021-08-04-06, 2021-08-17-01, 2021-08-18-01, 2021-09-22-05, 2021-10-26-01,
+#   2021-11-12-01, 2021-11-12-05, 2022-01-09-01, 2022-01-17-01, 2022-04-05-01, 2022-04-12-04,
+#   2022-04-14-04 (the last four without a gap). Another 11 animals had the heat stimulus.
+# - SWF702 (the same GCaMP with NeuroPAL), 40 animals. Baseline, 21: 2022-06-14-01, -07, -13,
+#   2022-06-28-01, -07, 2022-07-15-06, -12, 2022-07-20-01, 2022-07-26-01, 2022-08-02-01,
+#   2023-01-09-28, 2023-01-17-01, 2023-01-19-01, -08, -15, -22, 2023-01-23-01, -08, -15, -21,
+#   2023-03-07-01. Heat, 19: 2022-12-21-06, 2023-01-05-01, -18, 2023-01-06-01, -08, -15,
+#   2023-01-09-08, -15, -22, 2023-01-10-07, -14, 2023-01-13-07, 2023-01-16-01, -08, -15, -22,
+#   2023-01-17-07, -14, 2023-01-18-01.
+# - GFP controls: SWF467 (pan-neuronal GFP, 3 animals) and SWF360 (eat-4::NLS-GFP).
+# - Heat stimulus: 1436 nm laser, 10 degrees C above ambient at the head for 1 s, once, about
+#   halfway through the recording.
+# - Variables: velocity v, head curvature (dorsal positive after a flip by the side the animal
+#   lies on), pumping rate P, angular velocity, body curvature; the ratiometric trace F (GCaMP
+#   over the red marker, divided by one bleaching curve per animal) and its z-score.
+# - Separate assays on other animals: chemotaxis (Fig. S1A), silencing, ablation and stimulation
+#   of single classes (Fig. S4I), and exploration and survival after heat (Fig. S7A, B).
+#
+# Shared methods, cited in the criteria by name.
+# - CePNEM fit (Methods, CePNEM; Fitting procedure; code CePNEM.jl, model nl10d): each neuron's
+#   z-scored trace is modeled as an exponentially weighted average of recent behavior plus a
+#   Gaussian process residual, n[t] = ((c_vT+1)/sqrt(c_vT^2+1) - 2 c_vT/sqrt(c_vT^2+1) [v<0])
+#   (c_v v + c_h h + c_P P)/(s+1) + (n[t-1]-b) s/(s+1) + b. The code divides v, h and P by fixed
+#   SDs (0.0603, 0.494, 1.277). Priors from the code: c_vT, c_v, c_h, c_P, n[0], b normal (0, 1);
+#   s = 10 exp(N(0,1)); residual length 20 exp(N(0,1)), SD 0.5 exp(N(0,1)); white noise
+#   0.125 exp(0.5 N(0,1)). The posterior has 10,001 samples. Baseline animals are fitted twice,
+#   on time points 1 to 800 and 801 to 1600; heat animals before the stimulus and from 10 points
+#   after it. Half-decay is ln(0.5)/ln(s/(s+1)) time steps.
+# - Encoding test (Methods, Deconvolved activity matrix; Statistical encoding tests): a sample
+#   counts for a feature when its deconvolved value is at least max(0.125/signal, 0.25 sD/sM),
+#   signal being std(F)/mean(F); p is the fraction of samples that fail; Bonferroni within
+#   opposed pairs, Benjamini-Hochberg over features and then over neurons, FDR 0.05. For whole
+#   recordings a further Benjamini-Hochberg step covers the two fits (Methods, Time ranges).
+# - Change test (Methods, Statistical tests to examine dynamic changes in neural encoding): the
+#   same test on differences between all pairs of samples of two fits, with the second threshold
+#   0 and feeding left out, for neurons encoding in at least one fit; or a change in s, for
+#   neurons encoding in both. The behavior values at which both fits are evaluated are not
+#   stated; the code uses the overlap of the two ranges.
+# - Class labels (Methods, Annotation of neural identities; Handling of left/right bilateral
+#   pairs): left and right pooled except ASE, SAAD, IL1 and IL2. The code keeps labels with
+#   confidence of at least 2.5 and an ROI match of at least 2, and uses, for class encodings,
+#   both fits of baseline animals and the pre-stimulus fit of heat animals.
+# - Class rule: the text names classes that encode a feature without a cutoff. Fig. 4A shows two
+#   measures, the class mean slope (Forwardness, Dorsalness, Feedingness, from the hierarchical
+#   model) and the fraction of fits significant for each tuning. The readings are (a) the class
+#   mean slope has the named sign; (b) more fits are significant for the named tuning than for
+#   its opposite. Both are run and shown for each class.
+#
+# Inconsistencies in the text, left as found: heat recordings number 30 in the Results (11
+# SWF415, 19 NeuroPAL) and 32 in the legend of Fig. 7B; that legend prints two asterisks for
+# p<0.05, elsewhere the mark for p<0.005; the test of the feeding decoder is a Wilcoxon rank-sum
+# test "on this paired data" in the Methods and a signed rank test in the legend of Fig. S7F;
+# Fig. 5H counts synapses in its legend and uses their fraction in the Methods; simulation-based
+# calibration used 1997 neurons in the legend of Fig. S2A and 4,000 traces in the Methods; the
+# Methods cite the trace clustering as Fig. S4A, and it is Fig. S3E.
+#
+# Not made into claims: single examples (Fig. 1E, H to M, 2F to H, 6D and E, 7C and H, S2B, S5D,
+# S6H), circuit drawings (Fig. 4B to D beyond the tunings named in the text), and the comparison
+# of SNR with other groups' recordings, for which no numbers are given.
+schema_version: 2
+paper: doi:10.1016/j.cell.2023.07.035
+claims:
+- id: figs1a-chemotaxis-normal
+  statement: The pan-neuronal GCaMP7f strain does not differ from wild type (N2) in salt chemotaxis,
+    either naive or after conditioning.
+  source: Results, Technologies to record brain-wide activity and behavior, paragraph 1; Figure S1A
+  quote: Transgenic animals’ behavior was normal, based on assays for chemotaxis and learning
+  criterion: A claim of absence, judged on the paper's test (legend of Fig. S1A), a Mann-Whitney
+    U test of chemotaxis indices per plate between N2 and the GCaMP7f strain, for naive (12 to 13
+    plates per group) and conditioned animals (4 to 6). The legend says only "n.s."; the threshold
+    is taken as 0.05, the level of its other keys. Reproduced when neither test is significant. The
+    group means are reported either way.
+- id: figs1b-tracking-error
+  statement: Neurons are followed correctly over time; the estimated error rate is 0.3% of frames,
+    so 99.7% are correct.
+  source: Results, Technologies to record brain-wide activity and behavior, paragraph 2; Figure S1B;
+    Methods, Controls to test whether neurons are correctly linked over time
+  quote: neural traces were correctly sampled from individual neurons in 99.7% of the frames
+  expected:
+  - quantity: mis-registration rate
+    value: 0.3
+    tolerance: 0.05
+    unit: '%'
+  criterion: From the Methods, on the SWF360 (eat-4::NLS-GFP) recording. A neuron is GFP-positive
+    when median(F) > 1.5; a time point is a mismatch when F differs from the neuron's median by more
+    than 1.5 and exactly one of the two exceeds 1.5; the error rate is mismatches / (time points
+    x 2 x f x (1 - f)), f being the GFP-positive fraction (0.27 in the paper). The tolerance is the
+    rounding of the printed value.
+- id: fig1f-gfp-narrower
+  statement: Fluorescence varies far less in pan-neuronal GFP animals than in GCaMP7f animals.
+  source: Results, Technologies to record brain-wide activity and behavior, paragraph 2; Figure 1F
+  quote: Fluorescent signals were far more narrowly distributed for GFP compared to GCaMP7f
+  criterion: Fig. 1F compares "signal variation in all neurons"; the measure is std(F)/mean(F) per
+    neuron (Methods, GFP Control). The paper gives no test and no size for "far more narrowly". Reproduced
+    when the median signal of GFP neurons (SWF467) is below that of GCaMP neurons (SWF415) and more
+    than half of the GCaMP neurons exceed the 99th percentile of GFP neurons, the paper's own bound
+    for activity. Both distributions are shown.
+- id: fig1-neurons-per-animal
+  statement: About 143 head neurons were recorded per SWF415 baseline animal.
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 1
+  quote: We obtained data from 143 ± 12 head neurons per animal
+  expected:
+  - quantity: mean number of neurons per animal
+    value: 143
+    tolerance: 12
+    unit: neurons
+  criterion: The number of extracted traces per animal, averaged over the 14 SWF415 baseline animals.
+    The tolerance is the paper's stated spread, which the text does not name (SD or SEM). The mean
+    for the NeuroPAL animals is a variant.
+- id: fig1-active-neurons
+  statement: Nearly all recorded neurons were active; 94.7% had clear dynamics and 5.3% did not.
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 1; Methods, GFP Control
+  quote: 94.7% of the recorded neurons exhibited clear dynamics and could be classified as active
+  expected:
+  - quantity: inactive neurons
+    value: 5.3
+    tolerance: 0.53
+    unit: '%'
+  - quantity: active neurons
+    value: 94.7
+    tolerance: 9.47
+    unit: '%'
+  criterion: From the Methods, a neuron is inactive when std(F)/mean(F) is below the 99th percentile
+    of the GFP neurons' values, with F corrected by a bleaching model fitted to each neuron. The
+    threshold needs the SWF467 recordings. Pooled over neurons of the 14 SWF415 animals. The percentage
+    active alone could hardly fail at 10%, so the inactive percentage decides.
+- id: fig1h-timescale-range
+  statement: Neurons weigh past behavior over a wide range of timescales, with half-decays from 0.9
+    to 31.7 s.
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 2; Figure 1H
+  quote: 'varied widely across neurons (range of half-decay: 0.9 – 31.7 sec'
+  expected:
+  - quantity: shortest half-decay
+    value: 0.9
+    tolerance: 0.09
+    unit: s
+  - quantity: longest half-decay
+    value: 31.7
+    tolerance: 3.17
+    unit: s
+  criterion: Half-decay from the median s of the CePNEM fit. The text does not say which neurons
+    or which limits the range covers. The readings are (a) the smallest and largest median half-decay
+    among velocity-encoding neurons of the 14 SWF415 animals; (b) the same over all encoding neurons;
+    (c) the three example neurons of Fig. 1H, whose half-decays the inset gives. Reproduced when
+    both ends match under one reading. Partially reproduced when no reading matches both ends and
+    the range still spans from about 1 s to more than 20 s (the paper's bound for long timescales).
+  depends_on:
+  - fig2b-encoding-fraction
+- id: figs1e-ewma-best
+  statement: An exponentially weighted average of recent velocity matches neural activity better
+    than a time shift, a Gaussian kernel or a low-pass filter.
+  source: Figure S1E; Methods, Comparing exponentially-weighted moving average (EWMA) to other filtering
+    methods
+  quote: EWMA performed the best
+  statistics:
+  - about: EWMA against each other filter
+    test: Wilcoxon signed rank test
+    p: 0.0005
+    p_relation: <
+    n: all recorded neurons
+  criterion: From the Methods, for every recorded neuron the filter parameter of each of the four
+    methods is fitted by gradient descent on the MSE between the trace and the filtered velocity
+    (the shift maximizes the absolute correlation), and the MSE is averaged over neurons. Reproduced
+    when the EWMA has the lowest mean error and the legend's Wilcoxon signed rank test, paired by
+    neuron, gives p < 0.0005 against each alternative. The notebook runs a Mann-Whitney U test, which
+    is shown as a variant.
+- id: figs1f-model-degradation
+  statement: Removing any component of the model (velocity, head curvature, feeding, the velocity
+    nonlinearity, the EWMA, or all nonlinearities) significantly increases its error.
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 5; Figure S1F
+  quote: deletion of any parameter significantly increased model error
+  statistics:
+  - about: full model against each reduced model
+    test: Wilcoxon signed rank test
+    p: 0.0005
+    p_relation: <
+  criterion: From the Methods (MSE model fits; Model degradation analysis), least-squares fits without
+    the residual term, n(0) = 0, the first 50 points after each recording start ignored, L2 regularization,
+    five equal segments for cross-validation. Of the 14 SWF415 animals 5 are left out for low pumping
+    variance, 3 set the regularization and 6 are scored, each reduced model on the neurons that encode
+    the removed feature. The animals chosen are not named in the text. Reproduced when the mean test
+    error rises for every removed component with p < 0.0005 (Wilcoxon signed rank, full against reduced
+    model, over neurons).
+  depends_on:
+  - fig2b-encoding-fraction
+- id: figs2a-calibration
+  statement: The inference is calibrated for 9 of the 10 model parameters; the timescale s has a
+    small bias, affecting at most 3.5% of encoding neurons.
+  source: Methods, Simulation-based calibration; Figure S2A
+  quote: found that 9 of the 10 model parameters passed the test at p=0.05
+  expected:
+  - quantity: parameters passing
+    value: 9
+    tolerance: 0.9
+    unit: parameters
+  - quantity: largest CDF deviation for s
+    value: 3.5
+    tolerance: 0.35
+    unit: '%'
+  criterion: A simulation that uses recorded behavior only. From the Methods, 500 traces are drawn
+    from the model's prior for each of eight 800-point behavior segments (two each from two SWF415
+    and two SWF702 animals), each is fitted, and the rank of the true parameter in the posterior
+    (128 bins) is tested against uniform with a chi-squared test at p = 0.05. The legend of Fig.
+    S2A gives 1997 neurons in place of 4,000 traces. Reproduced when only s fails, and the largest
+    deviation of its rank distribution from uniform is 3.5% within tolerance.
+- id: fig1-encoding-count
+  statement: About 83 of 143 neurons per animal encode at least one of velocity, head curvature and
+    feeding.
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 7
+  quote: found significant encoding of at least one behavioral feature in 83 ± 10 out of 143 neurons
+    per animal
+  expected:
+  - quantity: encoding neurons per animal
+    value: 83
+    tolerance: 10
+    unit: neurons
+  criterion: The number of neurons per SWF415 baseline animal that pass the encoding test for any
+    behavior in either half, averaged over the 14 animals. The tolerance is the paper's stated spread.
+    The NeuroPAL count is a variant.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: figs2d-gfp-control
+  statement: Almost no neurons of GFP control animals pass the encoding test (2.1%).
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 7; Figure S2D; Methods, GFP Control
+  quote: only 2.1% of GFP neurons significantly encoded behavior (versus 58.6% in GCaMP datasets
+  expected:
+  - quantity: GFP neurons encoding behavior
+    value: 2.1
+    tolerance: 0.21
+    unit: '%'
+  criterion: The encoding test applied to CePNEM fits of the three SWF467 animals, as a percentage
+    of all their neurons. The paper chose the 0.125 threshold on these animals (Methods, Statistical
+    encoding tests), so this is a check on the test and not an independent result.
+- id: figs2d-wrong-behavior
+  statement: Few neurons encode another animal's behavior (2.7%), so the model does not overfit.
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 7; Figure S2D; Methods, Scrambled Control
+  quote: only 2.7% of neurons encoded this incorrect behavior
+  expected:
+  - quantity: neurons encoding another animal's behavior
+    value: 2.7
+    tolerance: 0.27
+    unit: '%'
+  criterion: From the Methods, 11 SWF415 animals are refitted with the behavior of another animal,
+    paired so that the largest absolute cross-correlation (raised to the fourth power) is smallest,
+    and the encoding test is applied. The 11 animals and the pairs are not named in the text. The
+    0.25 threshold was chosen on this control. The same procedure on the NeuroPAL animals is a variant.
+- id: figs2e-cross-validation
+  statement: 96% of encoding neurons have a positive cross-validation score.
+  source: Figure S2E; Methods, Cross-validation (cv) score
+  quote: 96% of neurons had a positive cross-validation score
+  expected:
+  - quantity: neurons with cv > 0
+    value: 96
+    tolerance: 9.6
+    unit: '%'
+  criterion: From the Methods, cv is the mean over five splits of 1 - MSE(median fit)/MSE(training
+    mean), each split trained on 8 continuous minutes and tested on a separate 20% of the recording
+    next to it. Only neurons encoding in both 8-minute fits are scored, and splits with feeding in
+    the test part alone are dropped. The legend limits the figure to continuous SWF415 recordings
+    (four in the code). The code trains on points 1-800, 201-1000, 401-1200, 600-1400 and 801-1600.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: bgi-generalization
+  statement: CePNEM fits generalize to the other half of the recording; 91% of neurons have a positive
+    Bayesian Generalization Index and 48% have one above 0.9.
+  source: Methods, Bayesian Generalization Index (BGI)
+  quote: 91% of neurons had positive BGI values, and 48% of neurons had BGI values above 0.9
+  expected:
+  - quantity: BGI > 0
+    value: 91
+    tolerance: 9.1
+    unit: '%'
+  - quantity: BGI > 0.9
+    value: 48
+    tolerance: 4.8
+    unit: '%'
+  criterion: From the Methods, the model fitted on one half scores the other half with 500 posterior
+    samples, against 500 control parameter sets drawn one parameter at a time from all neurons' posteriors;
+    BGI = 2 P(train > control) - 1. All neurons of the 14 SWF415 animals. Whether the two halves
+    count separately is not stated; both ways are readings.
+- id: figs2f-nonencoding-active
+  statement: Neurons that encode none of the behaviors are still active, for the most part more variable
+    than GFP neurons.
+  source: Figure S2F
+  quote: non-encoding neurons still exhibited robust dynamics, for the most part exceeding the negative
+    control GFP neurons
+  criterion: Signal is std(F)/mean(F) (legend). "For the most part" is judged as more than half of
+    the non-encoding SWF415 neurons above a bound from the GFP neurons, either their 99th percentile
+    (Methods, GFP Control) or their 95th (code for this figure). Reproduced when both bounds give
+    more than half.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: figs2g-residual-decoding
+  statement: Behavior can be decoded from the full neural traces but hardly from the residuals of
+    the CePNEM fits.
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 8; Figure S2G
+  quote: Decoding from the full neural traces was successful, but decoding from the residuals was
+    close to chance
+  criterion: From the Methods, linear L1 decoders of the current velocity, head curvature, feeding,
+    angular velocity and body curvature from z-scored traces or z-scored residuals (trace minus median
+    fit), five 80/20 splits, accuracy 1 - MSE on z-scored behavior (chance is 0). Three animals with
+    feeding SD of at least 0.5 set the penalty and the other eleven are scored; the three are not
+    named. No bound for "close to chance" is given. Reproduced when for every behavior the mean accuracy
+    from traces is above 0 and the accuracy from residuals is nearer to 0 than to the accuracy from
+    traces. Partially reproduced when this holds for most behaviors.
+- id: figs2h-decoding-from-encoders
+  statement: Each behavioral feature is decoded better from the neurons that CePNEM says encode it
+    than from equal numbers of neurons that do not.
+  source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
+    paragraph 8; Figure S2H
+  quote: Decoding of specific behavior features was also most successful from neurons that CePNEM
+    suggested encode those features
+  statistics:
+  - about: weakest level in the legend's key; the asterisks per feature are only in the figure
+    test: empirical, rank among random subsets
+    p: 0.05
+    p_relation: <
+  criterion: From the legend, L1 linear decoders trained on the neurons encoding the feature, against
+    random subsets of equal size from neurons that do not; p is the rank of the real accuracy among
+    the subsets. The decoder settings are those of figs2g-residual-decoding. The number of subsets
+    is not in the text. Reproduced when the encoding neurons rank above the subsets at p < 0.05 for
+    every feature tested; partially when for most.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig2a-velocity-most-prevalent
+  statement: Velocity is encoded by more neurons than head curvature, and head curvature by more
+    than feeding.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 1;
+    Figure 2A
+  quote: encoding of velocity was most prevalent, followed by head curvature and feeding
+  criterion: From the Methods (Time ranges), the fraction of neurons per animal passing the encoding
+    test for each behavior, with a correction over the two halves. Halves whose 25th to 75th percentile
+    range of pumping is at most 0.5 are left out for feeding, and animals with no usable half are
+    left out. Reproduced when the means over animals fall in the order velocity, head curvature,
+    feeding.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig2b-encoding-fraction
+  statement: 58.6% of recorded neurons encode at least one behavior.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 1;
+    Figure 2B
+  quote: 58.6% of recorded neurons encoded at least one behavior
+  expected:
+  - quantity: neurons encoding at least one behavior
+    value: 58.6
+    tolerance: 5.86
+    unit: '%'
+  criterion: The percentage of neurons of the 14 SWF415 animals passing the encoding test for any
+    behavior, corrected over the three behaviors and the two halves (Methods, Time ranges). The readings
+    are (a) pooled over all neurons, as the code does; (b) the mean of the animals' fractions, as
+    in Fig. 2B.
+- id: fig2b-conjunctive
+  statement: About one third of the encoding neurons encode more than one behavior.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 1;
+    Figure 2B
+  quote: with approximately one third of these conjunctively encoding multiple behaviors
+  expected:
+  - quantity: encoding neurons with two or more behaviors
+    value: 33.3
+    tolerance: 3.3
+    unit: '%'
+  criterion: Among encoding neurons, the percentage encoding two or three of velocity, head curvature
+    and feeding, for the analysis of Fig. 2B (corrections as in fig2b-encoding-fraction). The value
+    is "one third" as printed in words.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig2c-current-behavior
+  statement: Most neurons encode mainly current behavior, and a sizeable minority weigh past behavior.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 1;
+    Figure 2C
+  quote: Most neurons primarily encoded current behavior, but a sizeable subset weighed past behavior
+  criterion: From the legend and Methods, the cumulative distribution of the median half-decay over
+    encoding neurons, both halves entered separately, averaged over animals. No bound separates current
+    from past behavior here. The one the paper uses elsewhere is 20 s (Fig. 3B-E, S2I); GCaMP7f's
+    own decay is under 1 s and the decoding window is 10 s. Reproduced when more than half of the
+    neurons fall below 10 s and some lie above 20 s; the fractions at 1, 10 and 20 s are reported.
+    The choice of 10 s is an open detail, since "sizeable" has no number.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: figs2i-forward-long-timescales
+  statement: Long timescales (half-decay over 20 s) are more common among forward than reversal neurons
+    (median fraction 0.12 against 0.03).
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 1;
+    Figure S2I
+  quote: The median fraction (across animals) of forward neurons with long timescales ... was 0.12,
+    compared with only 0.03 for reversal neurons; this difference was statistically significant (
+    p = 0.029) under a Mann-Whitney U-Test
+  statistics:
+  - test: Mann-Whitney U test
+    p: 0.029
+    n: 14 animals
+  expected:
+  - quantity: median fraction, forward neurons
+    value: 0.12
+    tolerance: 0.012
+  - quantity: median fraction, reversal neurons
+    value: 0.03
+    tolerance: 0.005
+  criterion: For each animal the fraction of forward-encoding and of reversal-encoding neurons (encoding
+    test) with a median half-decay above 20 s, both halves entered separately (Methods, Time ranges),
+    then a two-sided Mann-Whitney U test of 14 against 14 values. The tolerance on 0.03 is its rounding.
+    Reproduced when both medians match and p < 0.05 with forward higher; partially when only the
+    test holds.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig2d-past-velocity
+  statement: A linear decoder recovers past velocity from current neural activity up to at least
+    20 s back, beyond what current velocity predicts.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 1;
+    Figure 2D
+  quote: we were able to train a linear decoder to predict past velocity up to at least 20 sec prior
+    based on current neural activity
+  criterion: From the Methods, elastic-net decoders of velocity averaged over a 16-point window centered
+    on each lag, from z-scored traces of velocity-encoding neurons, five segments with 100-point
+    gaps, for each of 14 SWF415 animals. Performance is the mean root MSE of 50 decoders of circularly
+    shifted velocity (shift 125 to 600 points, correlation with the true velocity at most 0.2) minus
+    the decoder's root MSE. The control decodes from current velocity. The text gives no test or
+    bound for "able to". The readings are (a) mean performance minus one SD across animals (the shading)
+    above zero; (b) mean performance above zero and above the current-velocity control. Reproduced
+    when both hold at every lag from 0 to -20 s. Open in the text and set by the code are the elastic-net
+    mixing (0.5), the penalty (lowest AIC) and the use of neurons encoding velocity in both halves.
+    The Methods z-score velocity over the recording; the code does not, a variant.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig2d-no-future
+  statement: Future velocity and head bending cannot be predicted from current neural activity.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 1;
+    Figure 2D; Figure S2K
+  quote: we were not able to predict future velocity or head bending from current neural activity
+  criterion: A claim of absence without a stated test. The decoders and controls are those of fig2d-past-velocity,
+    at positive lags. The average window reaches 8 points past its center, so lags below about 5
+    s overlap the present. The readings of "not able" are (a) mean performance within one SD across
+    animals of zero; (b) performance no better than decoding from current velocity (or head curvature).
+    Both are shown for lags beyond 5 s. Performance per lag is reported either way.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: figs2k-past-head-curvature
+  statement: Past head bending can also be decoded from current activity, less well than past velocity.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 1;
+    Figure S2K
+  quote: A similar decoder could predict past head bending behavior, albeit less robustly
+  criterion: The method of fig2d-past-velocity with head curvature and the neurons encoding it (Methods,
+    Decoding past and future behavior). Reproduced when mean performance for some past lag beyond
+    the averaging window is above zero under the readings of that claim, and is lower than that for
+    velocity at the same lags. The past lag meant is not stated.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig2e-velocity-rectified
+  statement: Most velocity-tuned neurons (83%) are rectified, with different slopes in forward and
+    reverse movement.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 2;
+    Figure 2E
+  quote: Most neurons (83%) exhibited rectified tunings, in which the encoding of forward and reverse
+    speed differed
+  expected:
+  - quantity: rectified neurons
+    value: 83
+    tolerance: 8.3
+    unit: '%'
+  criterion: From the Methods (Neuron Subcategorization), each half of each SWF415 recording is sorted
+    into eight bins, with opposite signs first, then rectified, then analog, and neurons in none
+    are left out; the percentage is the four rectified bins over all eight. The Methods name no further
+    selection. The code counts only neurons whose relative encoding strength for velocity is at least
+    1/3. The readings are with and without that filter, and pooled or averaged over animals.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig2e-analog-slow-minority
+  statement: Smaller groups of neurons encode analog velocity or slow locomotion.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 2;
+    Figure 2E
+  quote: A smaller set of neurons represented analog velocity and others encoded slow locomotion
+  criterion: In the sorting of fig2e-velocity-rectified, reproduced when the analog bins (+,+) and
+    (-,-) and the slow bin (+ slope in reverse, - slope forward) are each occupied and each group
+    is smaller than the rectified group, under both readings of the filter.
+  depends_on:
+  - fig2e-velocity-rectified
+- id: fig2e-head-curvature-direction
+  statement: Most head-curvature neurons are tuned only during forward or only during reverse movement,
+    more of them during forward.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 3;
+    Figure 2E
+  quote: Most neurons only displayed head curvature-associated activity changes during forward or
+    reverse movement, with more neurons in the forward-rectified group
+  criterion: The sorting of fig2e-velocity-rectified for head curvature (Methods, Neuron Subcategorization),
+    with and without the code's 1/3 filter on encoding strength. Reproduced when the bins with tuning
+    in one direction only hold more than half of the sorted neurons and those with forward tuning
+    outnumber those with reverse tuning.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig2e-feeding-tunings
+  statement: Feeding is encoded both with analog tuning and in conjunction with movement direction,
+    with positive and negative signs.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 4;
+    Figure 2E
+  quote: Many neurons displayed analog tuning to feeding rates; others encoded feeding in conjunction
+    with movement direction. Neurons could be positively or negatively correlated with feeding
+  criterion: The sorting of fig2e-velocity-rectified for feeding, on halves with enough pumping variance
+    (Methods, Time ranges). "Many" has no number. Reproduced when the analog bins, the rectified
+    bins, and both signs are all occupied. The fraction in each bin is reported.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: figs2l-head-angle-range
+  statement: Head curvature is distributed similarly during forward and reverse movement.
+  source: Figure S2L
+  quote: Note that the distributions are similar
+  criterion: The text gives no test or bound for "similar". Head curvature pooled over the 14 SWF415
+    animals, split by the sign of velocity, dorsal positive (code). The medians, quartiles and SDs
+    of the two distributions are reported. Reproduced when the difference of medians is under 10%
+    of the pooled SD and the SDs agree within 10%, the registry's default tolerance; this bound is
+    not the paper's and the outcome rests on it.
+- id: figs2m-angular-velocity
+  statement: A smaller group of neurons encodes angular velocity, meaning head curvature over at
+    least 5 s.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 3;
+    Figure S2M
+  quote: a smaller group of neurons encoded angular velocity
+  criterion: The legend of Fig. S2M defines angular velocity encoding as head curvature encoding
+    with a half-decay of at least 5 s. Reproduced when such neurons exist and are fewer than the
+    head-curvature neurons with a shorter half-decay (encoding test, median half-decay, both halves).
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig3a-no-clusters
+  statement: In a UMAP space of encoding similarity, neurons form a continuum with no evident clusters.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 5;
+    Figure 3A
+  quote: the neurons were diffusely distributed, with no evident clustering
+  criterion: A visual claim without a test. From the Methods, median fits of 4,004 neurons of the
+    14 SWF415 animals are extrapolated over the joined behavior of 12 of them, UMAP is fitted to
+    the resulting 4004 x 19200 matrix, and all posterior samples are projected. The 12 animals are
+    not named in the text. The paper's only numerical test of clusters is figs3e-two-clusters. The
+    embedding is shown and judged by whether separate groups of points with empty space between them
+    appear; a result that rests on eye alone is recorded as such.
+- id: fig3b-graded-axes
+  statement: In that space the encoding of velocity is graded along one axis and the encoding of
+    feeding along the other.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 5;
+    Figure 3B-E
+  quote: encoding of velocity was graded along one axis, and encoding of feeding was graded along
+    the other
+  criterion: UMAP axes are arbitrary up to rotation, and no measure of the gradient is given in the
+    text. In the embedding of fig3a-no-clusters, the direction along which deconvolved forwardness
+    changes most and that for feedingness (linear fits of each on the two coordinates) are compared.
+    Reproduced when both gradients exist and their directions are nearer to a right angle than to
+    parallel. The measure is the registry's reading of a visual statement.
+  depends_on:
+  - fig3a-no-clusters
+- id: figs3e-two-clusters
+  statement: The best number of clusters of encoding neurons is 2, the smallest that can be tested,
+    so there is no larger set of discrete groups.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 5;
+    Figure S3E
+  quote: the optimal number of clusters in this analysis is 2, which is the minimum number that can
+    be assessed with this metric
+  criterion: From the Methods (Neural trace clustering analysis) and legend, k-means on mean-centered
+    traces of the encoding neurons of each SWF415 animal, k from 2 to 10 (2 to 30 in the code), scored
+    with the Calinski-Harabasz index and averaged over animals. Reproduced when the mean index is
+    highest at k = 2.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: figs3f-pca-variance
+  statement: The first three principal components explain 42% of the variance of neural activity
+    and 18 are needed for 75%.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 6;
+    Figure S3F
+  quote: the first three PCs explained 42% of the variance in neural activity, and 18 PCs were required
+    to explain 75% of the variance
+  expected:
+  - quantity: variance explained by the first 3 PCs
+    value: 42
+    tolerance: 4.2
+    unit: '%'
+  - quantity: PCs needed for 75% of variance
+    value: 18
+    tolerance: 1.8
+    unit: PCs
+  criterion: PCA of all neurons' traces per animal, cumulative variance averaged over the 14 SWF415
+    animals (legend of Fig. S3F). The text does not say how traces are scaled; the code z-scores
+    them. The number for 75% can be read off the averaged curve or as the mean of the animals' numbers;
+    both are readings. The same for NeuroPAL animals (Fig. S4D) is a variant.
+- id: fig3h-pc-mixtures
+  statement: Single neurons are mixtures of many principal components, almost never of one.
+  source: Results, Diverse representations of behavior across the C. elegans brain, paragraph 6;
+    Figure 3G-H
+  quote: Single neurons were almost exclusively described as complex mixtures of PCs
+  criterion: From the Methods (Neural trace reconstruction), per neuron the PCs are sorted by absolute
+    loading and added until 75% of its variance is explained, for neurons with a signal SD above
+    that of GFP divided by (1 - 0.75). The text's form of that formula is garbled, and the GFP value
+    needs SWF467. PCA is on F in the code. Reproduced when fewer than 5% of neurons need one PC.
+    The text gives no number for "almost exclusively", so the full histogram and the mean per animal
+    are reported and the 5% is an assumption.
+- id: fig4-neuropal-encoding-fraction
+  statement: A similar fraction of neurons encodes behavior in NeuroPAL animals (52.0%) as in SWF415
+    animals (58.6%).
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 2
+  quote: Compared to the above datasets, a similar number of neurons encoded behavior (52.0%, compared
+    to 58.6%)
+  expected:
+  - quantity: neurons encoding at least one behavior, NeuroPAL
+    value: 52.0
+    tolerance: 5.2
+    unit: '%'
+  criterion: The analysis of fig2b-encoding-fraction on the NeuroPAL animals. The readings are (a)
+    the 21 baseline animals, both halves; (b) all 40 animals, with the pre-stimulus fit of the 19
+    heat animals; each pooled over neurons or averaged over animals.
+- id: figs4b-neuropal-behavior
+  statement: NeuroPAL animals reverse more often than SWF415 animals and bend slightly more to the
+    ventral side; their behavior is otherwise mostly similar.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 2; Figure S4B
+  quote: though NeuroPAL animals reversed more frequently and had a slight ventral bias
+  statistics:
+  - about: weakest level in the legend's key; the asterisks per metric are only in the figure
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: <
+    n: 14 SWF415 and 21 SWF702 animals
+  criterion: Fig. S4B compares four metrics per animal with a Mann-Whitney U test, 14 SWF415 against
+    21 SWF702 animals. The text does not name the metrics; the code uses mean velocity, the fraction
+    of time in reverse (v < 0), mean head curvature and mean pumping, and takes 25 against 40 animals,
+    with heat animals cut at the stimulus. The readings are the legend's 14 and 21 and the code's
+    25 and 40. Reproduced when the reversal fraction is higher and head curvature more ventral in
+    NeuroPAL animals, both with p < 0.05. All four tests are reported.
+- id: figs4c-e-neuropal-activity
+  statement: Overall signal, principal component structure and cross-validation scores are mostly
+    similar in NeuroPAL and SWF415 animals.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 2; Figure S4C-E
+  quote: behavioral parameters and other metrics of neural activity were also mostly similar
+  criterion: No test or bound is given. The measures are std(F)/mean(F) per neuron, the variance
+    explained by the first 20 PCs, and the cv score (legend). Reproduced when for each measure the
+    NeuroPAL value (median signal; variance explained by 3 and by 18 PCs; percentage of cv > 0) is
+    within 10% of the SWF415 value, the registry's default tolerance; the bound is not the paper's.
+  depends_on:
+  - figs2e-cross-validation
+  - figs3f-pca-variance
+- id: fig4-classes-recorded
+  statement: 78 of the 80 neuron classes in the head were recorded and identified.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 2
+  quote: Across recordings, we obtained data from 78 of the 80 neuron classes in the head
+  expected:
+  - quantity: neuron classes recorded
+    value: 78
+    tolerance: 7.8
+    unit: classes
+  criterion: The number of distinct classes with at least one identified and recorded neuron over
+    the 40 NeuroPAL animals. Classes are the anatomical classes, so left and right, and the 2 to
+    3 pairs of the 13 symmetric classes, count once. Whether labels below the code's confidence bounds
+    (2.5 for the label, 2 for the match) count is not stated; both ways are readings.
+- id: fig4-left-right-asymmetry
+  statement: Only four neuron classes, ASE, IL1, IL2 and SAAD, have asymmetric left and right activity.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 2; Methods, Determination of left/right asymmetry
+  quote: This analysis resulted in the neurons ASE, IL1, IL2, and SAAD showing left/right asymmetry
+  criterion: From the Methods, a class is asymmetric when at least five animals have both neurons,
+    their correlation averaged over animals is below 0.2, and the mean signal, std(F)/mean(F), is
+    at least 0.25. Baseline animals use the whole recording and heat animals the part before the
+    stimulus. Reproduced when exactly these four classes (IL1 and IL2 in any of their dorsal, lateral
+    and ventral pairs) meet the rule; partially when at least three do and no more than one other
+    does. The correlation of every class is reported.
+- id: fig4a-velocity-classes
+  statement: AVB, RIB, AIY and RID encode forward movement, and AVA, RIM and AIB encode reverse movement.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 2; Figure 4A
+  quote: AVB, RIB, AIY, and RID encoded forward movement; AVA, RIM, and AIB encoded reverse movement
+  criterion: The class rule (opening comment) on Forwardness and on the fractions Fwd and Rev. Reproduced
+    when all seven classes have the stated direction under both readings; partially when at least
+    four do.
+- id: fig4a-smd-head-curvature
+  statement: SMDD encodes dorsal and SMDV ventral head curvature.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 2; Figure 4A
+  quote: SMDD and SMDV encoded dorsal and ventral head curvature, respectively
+  criterion: The class rule on Dorsalness and on the fractions Dorsal and Ventral. The sign of head
+    curvature is set by the side each animal lies on (Methods, Deconvolved activity matrix), which
+    the test needs per animal. Reproduced when both classes have the stated sign under both readings.
+- id: fig4a-new-forward-classes
+  statement: Forward-encoding neurons include classes not implicated before, among them AIM and AUA.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 3; Figure 4A
+  quote: those that encode forward movement displayed a wide range of tunings to velocity and included
+    many neurons not previously implicated (AIM, AUA, and others)
+  criterion: The class rule on Forwardness and on Fwd against Rev, for AIM and AUA. That the classes
+    were not implicated before is a statement about the literature and is not tested. Reproduced
+    when both have forward tuning under both readings.
+  depends_on:
+  - fig4a-velocity-classes
+- id: fig4a-reverse-uniform-head
+  statement: Reverse neurons are more uniform than forward neurons in their velocity tuning, and
+    several also encode head curvature.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 3; Figure 4A
+  quote: The reverse neurons were more uniform in their tunings to velocity, but several also represented
+    head curvature
+  criterion: No measure of uniformity is given. For forward and for reverse classes (class rule),
+    the spread over classes of the four slope fractions of Fig. 4A (Fwd slope and Rev slope, plus
+    and minus) is compared, as mean pairwise distance. Reproduced when reverse classes are closer
+    to each other and at least three of them have head curvature encoding in some fits. The measure
+    is the registry's reading of the figure.
+  depends_on:
+  - fig4a-velocity-classes
+- id: fig4a-long-timescale-classes
+  statement: RIC, ADA, AVK, AIM and AIY integrate velocity over tens of seconds.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 3; Figure 4A
+  quote: RIC, ADA, AVK, AIM, and AIY integrated the animal’s recent velocity over tens of seconds
+  criterion: Enc. timescale in Fig. 4A is the median half-decay of the class over its fits. "Tens
+    of seconds" has no number; the readings are a median half-decay of at least 10 s, and one above
+    20 s, the paper's bound for long timescales (Fig. S2I). Whether non-encoding fits are left out
+    is not stated; both ways are run. Reproduced when all five classes pass under one reading; partially
+    when at least three do.
+  depends_on:
+  - fig4a-velocity-classes
+- id: fig4bc-head-steering-antagonism
+  statement: Dorsal and ventral neurons of the head-steering circuit have opposite tunings to head
+    curvature.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 4; Figure 4A-C
+  quote: These opposing dorsal and ventral neurons were functionally antagonistic in our analysis
+  criterion: The text does not list the pairs. They are taken as the classes it names in this paragraph,
+    RMED/RMEV, SAAD/SAAV, SMDD/SMDV, SMBD/SMBV and RMDD/RMDV. Reproduced when Dorsalness during forward
+    movement has opposite signs within at least four of the five pairs. The code assigns SMB (and
+    SIA) cells to dorsal or ventral by their own tuning, so SMB cannot test the claim when labels
+    come from there, and is shown apart.
+- id: fig4bc-gain-by-direction
+  statement: RMED and RMEV are more active during forward movement and SAAV during reverse movement.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 4; Figure 4A-C
+  quote: Some neurons that encode head curvature are more active during forward (RMED/V) or reverse
+    (SAAV) movement
+  criterion: The class rule on Forwardness and on Fwd against Rev for RMED, RMEV and SAAV. Reproduced
+    when all three have the stated direction under both readings.
+  depends_on:
+  - fig4a-velocity-classes
+- id: fig4bc-smd-smb-forward-tuning
+  statement: SMDD, SMDV, SMBD and SMBV are more strongly tuned to head curvature during forward than
+    during reverse movement.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 4; Figure 4A-C
+  quote: Others have more robust tuning to head curvature during forward movement (SMDD/V, SMBD/V)
+  criterion: For each class the slope to head curvature during forward and during reverse movement
+    (Methods, Deconvolved activity matrix), and the fraction of fits significant for its tuning during
+    forward and during reverse (Fig. 4A columns Dorsal during F to Ventral during R). Reproduced
+    when the forward slope is larger in absolute value and the forward fraction higher in all four
+    classes.
+  depends_on:
+  - fig4a-smd-head-curvature
+- id: fig4bc-rmdd-switch
+  statement: RMDD prefers dorsal head bends during forward movement and ventral bends during reverse
+    movement.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 4; Figure 4A-C
+  quote: RMDD was more active during dorsal head bending during forwards motion, but preferred ventral
+    head bending during reverse movement
+  criterion: The class rule on the head-curvature slope of RMDD in each direction, with the fractions
+    Dorsal during F against Ventral during F, and Dorsal during R against Ventral during R. Reproduced
+    when the slope is dorsal forward and ventral in reverse under both readings.
+- id: fig4a-feeding-pharyngeal
+  statement: Most neurons that encode feeding are pharyngeal, and some others, including AIN, ASI
+    and AVK, encode it too.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 5; Figure 4A
+  quote: Most neurons that encoded feeding were in the pharyngeal nervous system, but several extrapharyngeal
+    neurons also encoded feeding, including AIN, ASI, and AVK
+  criterion: On fits with enough pumping variance (Methods, Time ranges). No cutoff is given for
+    a class to encode feeding. The readings are (a) at least half of the class's fits significant
+    for feeding; (b) more fits significant than the class average. Reproduced when under one reading
+    more than half of the feeding classes are pharyngeal (I1 to I6, M1 to M5, MC, MI, NSM) and AIN,
+    ASI and AVK are among the others.
+- id: fig4a-feeding-signs
+  statement: Pharyngeal neurons encode feeding with both signs; I6, M3 and M4 are positive, M1 and
+    MI negative.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 5; Figure 4A
+  quote: Neurons within the pharyngeal system encoded feeding with both positive (I6, M3, M4, etc)
+    and negative (M1, MI) relationships
+  criterion: The class rule on Feedingness and on Activated against Inhibited, on fits with enough
+    pumping variance. Reproduced when all five classes have the stated sign under both readings;
+    partially when at least one of each sign does and none is reversed.
+  depends_on:
+  - fig4a-feeding-pharyngeal
+- id: figs4g-event-averages
+  statement: A class's encoding predicts how its activity changes at transitions in behavior.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 2; Figure S4G
+  quote: The encoding properties of the neuron classes determined via CePNEM predicted their activity
+    changes in event-triggered averages aligned to key behaviors
+  criterion: 'Fig. S4G shows chosen classes, not named in the text, at forward and reverse, dorsal
+    and ventral, and feeding start and stop transitions, pooled over recordings. Event definitions
+    and windows are not in the text. The test is made on the classes the Results name for each behavior
+    (the claims this depends on): the mean activity after the transition minus before it should have
+    the sign of the class''s tuning. Reproduced when it does for at least 80% of the classes; windows
+    of 5 and 10 s on each side are both run. These choices are assumptions.'
+  depends_on:
+  - fig4a-velocity-classes
+  - fig4a-smd-head-curvature
+  - fig4a-feeding-signs
+- id: figs4i-silencing-velocity
+  statement: Silencing velocity-encoding neurons (AIM, RIC, AUA, AVL, RIF) changes the speed of animals.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 3; Figure S4I
+  quote: We silenced some neurons that encoded velocity (AIM, RIC, AUA, AVL, RIF) and found that
+    this specifically altered animals’ velocity
+  statistics:
+  - about: weakest level in the legend's key; the asterisks per measure are only in the figure
+    test: Mann-Whitney test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Separate behavioral assays (Methods, Behavioral analyses during cellular perturbations),
+    not brain-wide recordings. From the legend, forward and reverse speed, head curvature, head-bend
+    intervals and feeding of each line against its control, with Bonferroni-corrected Mann-Whitney
+    tests. Reproduced when each line differs from control in forward or reverse speed at corrected
+    p < 0.05. "Specifically" is read as no significant change in the other measures; it is reported
+    and decides between reproduced and partially reproduced.
+- id: figs4i-asg-reversals
+  statement: Optogenetic stimulation of ASG, which encodes reverse movement, triggers reversals.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 3; Figure S4I
+  quote: we optogenetically stimulated ASG sensory neurons, which encoded reverse movement, and found
+    that this triggered reversals
+  statistics:
+  - about: weakest level in the legend's key; the asterisks per measure are only in the figure
+    test: Mann-Whitney test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Separate assay with Chrimson in ASG (legend of Fig. S4I). Reproduced when reversal behavior
+    rises during light against control with corrected p < 0.05 (Bonferroni, Mann-Whitney). The measure
+    of reversals (speed or frequency) is not stated for this line.
+- id: figs4i-saa-smb-ablation
+  statement: Ablating SAA or SMB, which encode movement direction and head curvature together, changes
+    head bending and velocity.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 4; Figure S4I
+  quote: We ablated some neurons that jointly encoded movement direction and head curvature (SAA,
+    SMB) and found that this altered animal’s head bending and velocity
+  statistics:
+  - about: weakest level in the legend's key; the asterisks per measure are only in the figure
+    test: Mann-Whitney test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Separate assay with split caspase ablation (legend of Fig. S4I). Reproduced when each
+    line differs from control in a head bending measure (amplitude or interval) and in speed, at
+    corrected p < 0.05 (Bonferroni, Mann-Whitney).
+- id: figs4i-m4-mc-feeding
+  statement: Optogenetic silencing of M4 or MC, which encode feeding, reduces feeding and not other
+    behavior.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 5; Figure S4I
+  quote: Optogenetically silencing neurons that encoded feeding (M4, MC) specifically inhibited feeding
+    behavior
+  statistics:
+  - about: weakest level in the legend's key; the asterisks per measure are only in the figure
+    test: Mann-Whitney test
+    p: 0.05
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Separate assay with GtACR2 (legend of Fig. S4I). Reproduced when pumping falls in both
+    lines at corrected p < 0.05 (Bonferroni, Mann-Whitney) and the speed and head-bend measures do
+    not change at that level.
+- id: fig4a-variability-index
+  statement: Some neuron classes encode behavior the same way in every animal (AVA, AIM and many
+    others), and others are highly variable (OLL, OLQ, IL1, RIH, URB and others).
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 6; Figure 4A; Figure 4D; Figure S5A
+  quote: many neurons (OLL, OLQ, IL1, RIH, URB, others) had tunings to different motor programs that
+    were variable across animals ... While many neuron classes had invariant representations of behavior
+    across animals (AVA, AIM, many others), others had high variability
+  criterion: From the Methods (Hierarchical model; Variability index), the index is the SD of c_vT
+    plus the circular SD from the concentration kappa of the hierarchical model fitted to all CePNEM
+    fits of the class. No cutoff is given. Reproduced when AVA and AIM both rank below the median
+    of all classes and OLL, OLQ, IL1, RIH and URB all rank above it (OLQ and IL1 by the mean of their
+    pairs); partially when one class is misplaced. OLQD and URX (high) and RIM, RIB, MC and IL2D
+    (low), named in the legend of Fig. S5A, are reported as well.
+- id: figs5bc-labeling-confidence
+  statement: Encoding variability is not related to how confidently a class was labeled or matched
+    to its GCaMP ROI.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 6; Figure S5B-C
+  quote: There is no evident relationship between these values, suggesting that labeling error does
+    not introduce encoding variability
+  criterion: A claim of absence without a stated test. Per class, the variability index against mean
+    label confidence, and against mean ROI match score. The readings are Pearson and Spearman correlation
+    at p < 0.05. The size of each correlation is reported either way.
+  depends_on:
+  - fig4a-variability-index
+- id: figs5e-generalization
+  statement: Models fitted to one set of animals predict other animals' activity better for classes
+    with a low variability index.
+  source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
+    behavior, paragraph 6; Figure S5E
+  quote: The ability of models trained on one set of animals to generalize to other animals inversely
+    scaled with the neuron class’s variability index
+  criterion: From the legend, the Cartesian average of a hierarchical fit to 21 (baseline) animals
+    predicts each class in three other animals, for RIB, ASG, SMDV (low), AUA, CEPD, URYV (moderate),
+    URX, IL1D and OLQD (high). The three animals are not named; the code shows the pre-stimulus part
+    of 2023-01-16-15, leaves out the first 150 points and z-scores both traces. The figure gives
+    no score. The correlation of prediction and trace is used here. Reproduced when its mean falls
+    from the low to the moderate to the high group; partially when low exceeds high only. All heat
+    animals with the class are used, and the three-animal choice cannot be repeated.
+  depends_on:
+  - fig4a-variability-index
+- id: fig5a-connected-more-correlated
+  statement: Neuron classes joined by synapses, above all by electrical synapses, have more correlated
+    activity than unconnected classes.
+  source: Results, Different encoding features are localized to distinct regions of the connectome,
+    paragraph 1; Figure 5A
+  quote: connected neurons – especially those connected through electrical synapses – were more highly
+    correlated than neurons that were not synaptically connected
+  statistics:
+  - about: weakest level in the legend's key; the asterisks per pair of groups are only in the figure
+    test: Mann-Whitney U-test
+    p: 0.05
+    p_relation: <
+  criterion: From the Methods (Connectomes used; Handling of left/right bilateral pairs), the two
+    adult connectomes of Witvliet et al. 2021 averaged, without self-loops and single-synapse edges,
+    left and right merged. Pairs are grouped as unconnected, unidirectional chemical, bidirectional
+    chemical and electrical (Methods, Connectivity vs joint encoding change analysis; code). The
+    correlation of a pair of classes is the mean over animals. The text says correlation coefficients;
+    the code takes absolute values. Both are readings, on NeuroPAL animals, with heat animals cut
+    at the stimulus as in the code. Reproduced when each connected group exceeds the unconnected
+    one in median with p < 0.05 (Mann-Whitney U) and electrical pairs have the highest median.
+  data: with_inputs
+- id: fig5b-inputs-outputs
+  statement: Neurons are more strongly correlated, positively or negatively, with their synaptic
+    inputs and outputs than with random neurons.
+  source: Results, Different encoding features are localized to distinct regions of the connectome,
+    paragraph 1; Figure 5B
+  quote: neurons were more strongly correlated (either positively or negatively) to their synaptic
+    input and output neurons, compared to random controls
+  criterion: Connectome and correlations as in fig5a-connected-more-correlated, with absolute values.
+    For each class the median (legend; the code takes the mean, a variant) absolute correlation with
+    its inputs, and with its outputs, against random groups of equal size (1000 in the code). The
+    legend names no test; the code uses a Mann-Whitney U test. Reproduced when both inputs and outputs
+    exceed the random groups with p < 0.05.
+  data: with_inputs
+  depends_on:
+  - fig5a-connected-more-correlated
+- id: fig5cd-localization
+  statement: Velocity information is widespread in the connectome, while head curvature and feeding
+    are confined to smaller regions.
+  source: Results, Different encoding features are localized to distinct regions of the connectome,
+    paragraph 2; Figure 5C-D
+  quote: Velocity information was widespread, whereas head curvature and feeding were located in
+    more restricted connectomic regions
+  criterion: From the Methods, the connectome of White et al. 1986 is laid out by sensorimotor layer
+    and the second Laplacian eigenvector (Varshney et al., reference 61), and each class has an encoding
+    strength per behavior. No measure of spread is given. The spread of each behavior is taken as
+    the encoding-strength-weighted SD of position along each axis. Reproduced when velocity has a
+    larger spread than head curvature and than feeding on at least one axis and a smaller one on
+    none. The measure is the registry's reading of a map.
+  data: with_inputs
+- id: fig5e-lower-layers
+  statement: Neurons with strong behavioral encoding are most common in the lower sensorimotor layers,
+    close to motor output.
+  source: Results, Different encoding features are localized to distinct regions of the connectome,
+    paragraph 2; Figure 5E
+  quote: behavioral information was most prominent at lower sensorimotor layers, closer to motor
+    output
+  statistics:
+  - about: strong encoders against recorded neurons; weakest level in the legend's key, the asterisks
+      per segment are only in the figure
+    test: one sample Z-test for proportion
+    p: 0.05
+    p_relation: <
+  - about: whole distribution of the selected neurons against random controls, without segments (Methods)
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: <
+  criterion: The feature is encoding strength summed over behaviors. From the Methods (Connectome
+    localization analysis; 2D embedding of the connectome), the classes in the top 15th percentile
+    of the feature are placed on the sensorimotor layer axis, cut into three segments, and the proportion
+    in each is compared with that of all recorded neurons in a one-proportion z-test. The cut points
+    are only in the code, three segments of equal width from -1 to 1.9 on the layer axis and from
+    -0.017 to 0.025 on the region axis. The Methods add a Mann-Whitney U test of the whole distribution
+    against random controls, which is reported. Reproduced when the lowest segment is enriched with
+    p < 0.05.
+  data: with_inputs
+- id: fig5f-long-timescale-middle
+  statement: Neurons with long timescales sit in the middle sensorimotor layers.
+  source: Results, Different encoding features are localized to distinct regions of the connectome,
+    paragraph 2; Figure 5F
+  quote: Neurons with long timescale information were located at middle sensorimotor layers
+  statistics:
+  - about: long-decay neurons against recorded neurons; weakest level in the legend's key, the asterisks
+      per segment are only in the figure
+    test: one sample Z-test for proportion
+    p: 0.05
+    p_relation: <
+  - about: whole distribution of the selected neurons against random controls, without segments (Methods)
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: <
+  criterion: The feature is the median half-decay of the class. From the Methods (Connectome localization
+    analysis; 2D embedding of the connectome), the classes in the top 15th percentile of the feature
+    are placed on the sensorimotor layer axis, cut into three segments, and the proportion in each
+    is compared with that of all recorded neurons in a one-proportion z-test. The cut points are
+    only in the code, three segments of equal width from -1 to 1.9 on the layer axis and from -0.017
+    to 0.025 on the region axis. The Methods add a Mann-Whitney U test of the whole distribution
+    against random controls, which is reported. Reproduced when the middle segment is enriched with
+    p < 0.05.
+  data: with_inputs
+- id: fig5g-variable-community
+  statement: Neurons whose encoding varies across animals are concentrated in one synaptic community.
+  source: Results, Different encoding features are localized to distinct regions of the connectome,
+    paragraph 2; Figure 5G
+  quote: The neurons with variable encoding across animals were largely localized in one synaptic
+    community
+  statistics:
+  - about: variable neurons against recorded neurons; weakest level in the legend's key, the asterisks
+      per segment are only in the figure
+    test: one sample Z-test for proportion
+    p: 0.05
+    p_relation: <
+  - about: whole distribution of the selected neurons against random controls, without segments (Methods)
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: <
+  criterion: The feature is the variability index, on the connectome region axis (second Laplacian
+    eigenvector) in place of the layer axis. From the Methods (Connectome localization analysis;
+    2D embedding of the connectome), the classes in the top 15th percentile of the feature are placed
+    on that axis, cut into three segments, and the proportion in each is compared with that of all
+    recorded neurons in a one-proportion z-test. The cut points are only in the code, three segments
+    of equal width from -1 to 1.9 on the layer axis and from -0.017 to 0.025 on the region axis.
+    The Methods add a Mann-Whitney U test of the whole distribution against random controls, which
+    is reported. Reproduced when one segment is enriched with p < 0.05 and holds more than half of
+    the variable neurons.
+  data: with_inputs
+  depends_on:
+  - fig4a-variability-index
+- id: fig5h-variable-interconnected
+  statement: Neurons with high variability are connected to each other by more synapses than random
+    groups of neurons.
+  source: Methods, Connectome localization analysis; Figure 5H
+  quote: further testing was done to show that the high variability group of neurons were interconnected
+    above chance
+  criterion: From the Methods, the variability values are shuffled over recorded neurons 100,000
+    times (10,000 in the code) and the group's own synapses are compared with the shuffles, the group
+    being the top 15th percentile. The legend counts synapses; the Methods use the fraction of intra-group
+    synapses. Both are readings. The rank is printed only in the figure, so the level is not known;
+    "above chance" is taken as the 95th percentile. Reproduced when the group lies above it under
+    both readings.
+  data: with_inputs
+  depends_on:
+  - fig5g-variable-community
+- id: fig6-encoding-change-swf415
+  statement: About 31% of encoding neurons change how they encode behavior between the first and
+    second half of a recording.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 1
+  quote: ~31% of neurons that encoded behavior changed that encoding over the course of our continuous
+    recordings
+  expected:
+  - quantity: encoding neurons that change, SWF415
+    value: 31
+    tolerance: 3.1
+    unit: '%'
+  criterion: The change test between the two halves of each of the 14 SWF415 animals, as a percentage
+    of the neurons that encode behavior in at least one half. The text does not say how animals are
+    combined; the code pools neurons. The mean of the animals' fractions is the other reading.
+  depends_on:
+  - fig2b-encoding-fraction
+- id: fig6-encoding-change-neuropal
+  statement: A similar fraction, 24%, changes encoding in the NeuroPAL strain.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 1
+  quote: A similar fraction (24%) of neurons changed encoding in the NeuroPAL strain
+  expected:
+  - quantity: encoding neurons that change, NeuroPAL
+    value: 24
+    tolerance: 2.4
+    unit: '%'
+  criterion: As fig6-encoding-change-swf415, on the 21 baseline NeuroPAL animals, pooled over neurons
+    or averaged over animals.
+  depends_on:
+  - fig4-neuropal-encoding-fraction
+- id: figs6a-simulated-control
+  statement: Neurons simulated without any change of encoding are almost never detected as changing,
+    unlike recorded neurons.
+  source: Figure S6A
+  quote: Simulated datasets are labeled ‘SBC’ for simulation-based calibrations. These are neurons
+    simulated from the CePNEM model, where ground-truth parameters were set to not have any encoding
+    changes
+  criterion: The change test on simulated neurons (figs2a-calibration) with the same parameters in
+    both halves. The text gives no numbers. Reproduced when every simulated set has a lower fraction
+    of changing neurons than every recorded animal, or, as a weaker reading, than the mean of the
+    recorded animals, and the simulated fraction is below the test's level of 5%.
+  depends_on:
+  - fig6-encoding-change-swf415
+- id: figs6b-bleaching
+  statement: The fraction of neurons that change encoding is not related to photobleaching.
+  source: Figure S6B
+  quote: extent of photobleaching is not correlated with detection of encoding changes
+  criterion: A claim of absence without a stated test, over the 14 SWF415 animals. Bleaching is the
+    strength of the bleaching curve fitted to the mean trace (Methods, Bleach correction; the code's
+    value is above 1 and grows with bleaching). The readings are Pearson and Spearman correlation
+    at p < 0.05. The correlation is reported either way.
+  depends_on:
+  - fig6-encoding-change-swf415
+- id: fig6a-within-across-overlap
+  statement: Classes that change encoding within a recording are largely those that vary between
+    animals.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 1; Figure 6A; Figure
+    S6C
+  quote: These identified neurons substantially overlapped with those that variably encode behavior
+    between animals
+  statistics:
+  - about: change fraction against variability index over classes (Fig. S6C)
+    test: conditional independence test
+    p: 0.05
+    p_relation: <
+  criterion: From the legend of Fig. S6C, over neuron classes, the fraction of recordings in which
+    the class changes encoding against its variability index, with a "conditional independence test"
+    that the text does not define; the code runs a Pearson correlation test on classes with at least
+    five encoding detections. Fig. 6A plots intra- against inter-dataset variability (Methods, Variability
+    index). Baseline NeuroPAL animals. Reproduced when the correlation of Fig. S6C is positive with
+    p < 0.05 and that of Fig. 6A is positive. A partial correlation given the number of detections
+    is shown as another reading of the test's name.
+  depends_on:
+  - fig4a-variability-index
+  - fig6-encoding-change-neuropal
+- id: fig6b-changing-interconnected
+  statement: Neurons that often change encoding are densely connected with each other.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 1; Figure 6B
+  quote: and were densely interconnected
+  criterion: From the legend, the percentage of synapses onto the group that come from within it,
+    against random groups of similar size. The text does not define "frequently change encoding";
+    the code takes classes with at least five encoding detections, a change fraction of at least
+    0.25 and a variability index above 1, uses the White et al. 1986 connectome and 10,000 random
+    groups. The Methods say Witvliet et al. 2021 for all quantitative analysis, so both connectomes
+    are readings. The rank is printed only in the figure. Reproduced when the group lies above the
+    95th percentile of random groups under both.
+  data: with_inputs
+  depends_on:
+  - fig6a-within-across-overlap
+- id: figs6d-cell-types
+  statement: Sensory neurons, interneurons and motor neurons change encoding about equally often.
+  source: Figure S6D
+  quote: No major difference was observed between these three groups
+  criterion: A claim of absence without a test in the text. Fraction of changing over encoding detections
+    per group, baseline NeuroPAL animals. The code compares each group with 1000 random sets of non-pharyngeal
+    classes. Reproduced when no group falls outside the central 95% of its random sets. The three
+    fractions, and the same with the variability index, are reported.
+  data: with_labels
+  depends_on:
+  - fig6-encoding-change-neuropal
+- id: fig6c-change-types
+  statement: Neurons change encoding in several ways, by gaining or losing encodings, swapping behaviors,
+    or changing tuning to the same behavior.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 1; Figure 6C
+  quote: some changed which behaviors they encoded; others showed gains or losses of encoding; and
+    others showed subtle changes in tuning
+  criterion: Changing neurons of the 14 SWF415 animals are sorted into the legend's six types (lose
+    all, lose some, gain all, gain some, swap, modify) by the behaviors they encode in each half.
+    The percentages are only in the figure. Reproduced when gains, losses, swaps and modifications
+    each occur in at least 5% of changing neurons; the 5% is an assumption and all percentages are
+    reported.
+  depends_on:
+  - fig6-encoding-change-swf415
+- id: fig6fg-synchronous-changes
+  statement: In many recordings many neurons change encoding at the same moment.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 2; Figure 6F-G
+  quote: We observed sharp changes (yellow lines) where many neurons simultaneously changed encoding
+    in many datasets
+  criterion: From the legend of Fig. 6F, the error of the median fit of the first half minus that
+    of the second, smoothed over 200 points and averaged over changing neurons. The code sets pumping
+    to zero in both models and uses one initial condition. The text gives no rule for a sharp change,
+    and the code lists the yellow lines by hand (minutes from the start) for one SWF415 animal, 2022-04-05-01
+    (9.25), and seven NeuroPAL animals, 2022-06-14-07 (11), 2022-06-14-13 (8.3), 2022-06-28-01 (8.0),
+    2022-06-28-07 (5.3), 2022-07-15-12 (7.2), 2022-07-20-01 (5.2) and 2022-08-02-01 (3.89). Reproduced
+    when in most of these animals the largest 200-point rise of the curve falls within 200 points
+    of the listed time. Animals not listed, some of which change gradually (Fig. S6G), are shown
+    too.
+  depends_on:
+  - fig6-encoding-change-swf415
+  - fig6-encoding-change-neuropal
+- id: figs6e-static-control
+  statement: Neurons that do not change encoding show no such sudden change in relative model error.
+  source: Figure S6E-F
+  quote: Note that the black line does not show the sudden changes in value seen for the purple line
+  criterion: The curve of fig6fg-synchronous-changes for encoding neurons without a change, in the
+    animals of Fig. 6F and 6G, which the text does not name. In each listed animal, reproduced when
+    the largest 200-point rise for static neurons is smaller than for changing neurons. Selection
+    by a change between halves favors this result, which the notes should say.
+  depends_on:
+  - fig6fg-synchronous-changes
+- id: fig6h-co-change-clusters
+  statement: Neuron classes fall into groups that tend to change encoding in the same recordings.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 2; Figure 6H
+  quote: Certain neuron classes were more likely to change encoding at the same time as one another
+    such that they could be grouped into clusters
+  statistics:
+  - about: clustering of joint encoding changes
+    test: empirical, clustering of random shuffles
+    p: 0.005
+    p_relation: <
+  criterion: The legend gives an empirical p that shuffled data cluster as well; the measures are
+    only in the code. Classes with at least 11 detections, a change fraction of at least 0.1 and
+    variability above 1; joint change of two classes 2 sum(ab)/(sum(a^2) + sum(b^2)) over shared
+    recordings, a and b being the fraction of the class's neurons that change; Ward clustering cut
+    at three clusters; mean silhouette against 1000 shuffles of which detections change. The measure
+    counts a change in the same recording, not at the same moment. Reproduced when p < 0.005.
+  depends_on:
+  - fig6-encoding-change-neuropal
+  - fig4a-variability-index
+- id: fig6i-co-change-connected
+  statement: Classes that change encoding together are more likely to be connected, above all by
+    gap junctions.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 2; Figure 6I
+  quote: The neurons that remapped their encoding at the same time were more likely to be synaptically
+    connected, especially via gap junctions
+  statistics:
+  - about: joint change of pairs with unidirectional or electrical synapses; weakest level in the
+      legend's key
+    test: empirical, 1000 random shuffles
+    p: 0.05
+    p_relation: <
+  criterion: From the Methods (Connectivity vs joint encoding change analysis), all pairs of the
+    classes of Fig. 6H are grouped by connection (none, unidirectional chemical, bidirectional chemical,
+    electrical; Witvliet et al. 2021), and the mean joint change of each group is compared with 1000
+    shuffles of the class assignment. Reproduced when pairs with unidirectional and with electrical
+    synapses, the two the legend names, exceed the shuffles at p < 0.05.
+  data: with_inputs
+  depends_on:
+  - fig6h-co-change-clusters
+- id: figs6i-behavior-change
+  statement: Recordings with a larger change in behavior have more neurons that change encoding.
+  source: Results, The encoding of behavior is dynamic in many neurons, paragraph 2; Figure S6I
+  quote: the number of neurons that changed encoding was positively correlated with the degree of
+    behavioral change across the hypothesized moment of the change
+  criterion: From the legend, over the 14 SWF415 animals, the fraction of encoding neurons that change
+    against the sum of absolute differences between the halves in median reverse and median forward
+    velocity and in the 25th and 75th percentiles of head curvature and of pumping, each divided
+    by the behavior's SD across all datasets. The Results speak of the hypothesized moment of the
+    change; the legend and code split at the middle. No correlation type or p is given. The readings
+    are Pearson and Spearman. Reproduced when both are positive with p < 0.05; partially when positive
+    only.
+  depends_on:
+  - fig6-encoding-change-swf415
+- id: fig7b-immediate-avoidance
+  statement: A brief heat stimulus causes immediate reversal and a drop in feeding.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 1; Figure 7B
+  quote: This elicited an immediate avoidance (reversal) behavior and reduction in feeding
+  statistics:
+  - about: behavior before against after the stimulus
+    test: Wilcoxon signed rank test
+    p: 0.05
+    p_relation: <
+    n: 32 animals (legend)
+  criterion: Velocity and pumping aligned to the stimulus, tested before against after with a Wilcoxon
+    signed rank test over animals (legend). The windows are not stated. The readings for "immediate"
+    are the first 4 s and the first 30 s after the stimulus, the two spans used for neural responses
+    (Fig. 7G), against the whole pre-stimulus period and against an equal time just before. Reproduced
+    when under every reading velocity and pumping fall with p < 0.05. The legend has 32 animals and
+    the Results 30; the 19 NeuroPAL animals alone are a variant.
+- id: fig7b-persistent-state
+  statement: Feeding stays low and reversals stay frequent for minutes after the stimulus.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 1; Figure 7B
+  quote: Animals continued to exhibit reduced feeding and increased reversals for minutes after the
+    stimulus
+  statistics:
+  - about: behavior before against after the stimulus
+    test: Wilcoxon signed rank test
+    p: 0.05
+    p_relation: <
+    n: 32 animals (legend)
+  criterion: As fig7b-immediate-avoidance, with later windows. "For minutes" is not defined. The
+    readings are minutes 1 to 3, minutes 1 to 5, and the whole time from 1 minute after the stimulus,
+    each against the whole pre-stimulus period. The reversal measure is the fraction of time with
+    v < 0 (code for Fig. S4B). Reproduced when pumping is lower and the reversal fraction higher
+    with p < 0.05 (Wilcoxon signed rank) under every reading; partially when under some.
+- id: figs7a-recovery
+  statement: One hour after the heat stimulus animals explore as much as mock-stimulated animals.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 1; Figure S7A
+  quote: behavior reverted to normal within an hour and animal viability was not adversely impacted
+    by the stimulus
+  statistics:
+  - test: Mann-Whitney U-Test
+    p: 0.62
+    n: 10 animals
+  criterion: A separate assay. A claim of absence, judged on the paper's test, a Mann-Whitney U test
+    of the number of squares entered, heat against mock, 10 animals, at 0.05. Reproduced when it
+    is not significant. The group means are reported either way.
+- id: figs7b-survival
+  statement: No animal died within two days of the heat stimulus.
+  source: Figure S7B
+  quote: The heat stimulation did not kill any animals (all animals were alive 2 days after the stimulation)
+  criterion: A separate assay. Reproduced when every stimulated animal is recorded as alive two days
+    later. The number of animals is not in the text.
+- id: fig7de-transient-responses
+  statement: Several neurons, among them the thermosensory AFD, AWC and FLP, respond transiently
+    to the heat stimulus.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 2; Figure 7D-E; Figure 7G
+  quote: Several neurons displayed transient responses to the sensory stimulus, including thermosensory
+    neurons AFD, AWC, FLP, and others
+  criterion: The window is the first 4 s after the stimulus (legend of Fig. 7G). The response measure
+    is only in the code, the mean F in the window minus the mean over the recording, over that mean,
+    averaged over the class's detections in the 19 heat NeuroPAL animals, with a response called
+    at an absolute value above 0.05. The sign per class is not in the text. Reproduced when AFD,
+    AWC and FLP all respond by that rule and more than three classes in all do. The change from the
+    4 s before the stimulus is shown as a variant, and the number of detections per class is reported.
+- id: fig7g-sustained-responses
+  statement: Other neurons respond to the stimulus for much longer.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 2; Figure 7G; Figure S7D
+  quote: Other neurons displayed minutes-long responses to the stimulus
+  criterion: The text says minutes; the figure's sustained window is 15 to 30 s. The response measure
+    is only in the code, the mean F in the window minus the mean over the recording, over that mean,
+    averaged over the class's detections in the 19 heat NeuroPAL animals, with a response called
+    at an absolute value above 0.1. No classes are named. Reproduced when at least one class responds
+    by that rule and still differs from its pre-stimulus mean in the same direction during minutes
+    1 to 2; partially when only the 15 to 30 s response is found. The classes are listed.
+- id: figs7c-response-location
+  statement: Neurons excited transiently by the stimulus are unevenly placed in the connectome; inhibited
+    neurons are not.
+  source: Figure S7C
+  quote: Neurons in red generated transient (<4sec) excitatory responses to the heat stimulus and
+    neurons in blue generated transient inhibitory responses ... one sample Z-test for proportion
+    on the excitatory responses; the inhibitory responses were not significant
+  statistics:
+  - about: excitatory responses; weakest level in the legend's key
+    test: one sample Z-test for proportion
+    p: 0.05
+    p_relation: <
+  criterion: Classes from fig7de-transient-responses, split by sign, placed as in fig5e-lower-layers
+    and tested the same way on both axes. The enriched segment is shown only in the figure. Reproduced
+    when some segment is enriched for excited classes with p < 0.05 and none is for inhibited classes.
+  data: with_inputs
+  depends_on:
+  - fig7de-transient-responses
+- id: figs7d-sustained-location
+  statement: Neurons with long-lasting responses are not concentrated in any sensorimotor layer.
+  source: Figure S7D
+  quote: there was not a significant enrichment of these neurons in any sensorimotor layer
+  criterion: A claim of absence, judged on the test of Fig. S7C (one-sample z-test for proportion
+    per segment, p < 0.05) for the classes of fig7g-sustained-responses, by sign, on the sensorimotor
+    layer axis. Reproduced when no segment is significant. The proportions are reported either way.
+  data: with_inputs
+  depends_on:
+  - fig7g-sustained-responses
+- id: fig7f-persistent-activity
+  statement: Some neurons change their activity at the stimulus and keep the change to the end of
+    the recording.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 2; Figure 7F-G
+  quote: We also identified some neurons with persistent changes in activity that lasted for the
+    rest of the recordings
+  criterion: 'From the Methods (State neuron detection analysis), for each neuron a decoder of "before
+    or after t" from its activity is trained with t at the stimulus and at control times; the neuron
+    counts when the stimulus is decoded better than every control. Its change is the difference of
+    post and pre means of F/Fmean, 0 when it fails, averaged over the class. From the code: weighted
+    logistic decoder, balanced accuracy, control times 200 to 1400 in steps of 50 and at least 190
+    points from the stimulus, classes shown above an absolute change of 0.075. Reproduced when at
+    least one class passes; the classes, and I2, MI and M1, are listed. The same decoder with a pretended
+    stimulus time in baseline animals is reported to show the rate by chance.'
+- id: fig7-heat-encoding-change
+  statement: 35% of encoding neurons change encoding at the heat stimulus, against 24% in unstimulated
+    animals.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 2
+  quote: 35% of the neurons that encoded behavior changed encoding time-locked to the heat stimulus
+    (compared to 24% in animals without any stimulus; p<0.05, Mann-Whitney U-Test
+  statistics:
+  - test: Mann-Whitney U-Test
+    p: 0.05
+    p_relation: <
+    n: 19 heat and 21 baseline animals (from the code)
+  expected:
+  - quantity: encoding neurons that change, heat
+    value: 35
+    tolerance: 3.5
+    unit: '%'
+  - quantity: encoding neurons that change, no stimulus
+    value: 24
+    tolerance: 2.4
+    unit: '%'
+  criterion: The change test between the pre-stimulus fit and the fit from 10 to 809 points after
+    the stimulus in the 19 heat NeuroPAL animals, against the two halves of the 21 baseline NeuroPAL
+    animals (Methods; the text does not name the animals, the code does). The percentages can be
+    pooled over neurons (code) or averaged over animals; both are readings. The test is a two-sided
+    Mann-Whitney U on the animals' fractions. Reproduced when both percentages match and p < 0.05;
+    partially when only the test holds.
+  depends_on:
+  - fig6-encoding-change-neuropal
+- id: figs7e-sharp-at-stimulus
+  statement: Relative model error changes sharply at the heat stimulus and not at the corresponding
+    time in unstimulated animals.
+  source: Figure S7E
+  quote: the baseline animals do not have a sharp change in relative model performance at the train/test
+    split
+  criterion: The curve of fig6fg-synchronous-changes averaged over the 11 heat SWF415 animals and
+    over 4 unstimulated ones (the four recordings without a gap, from the code). No measure of sharpness
+    is given. Reproduced when the rise over the 200 points around the split is larger in heat animals
+    than in every baseline animal. The NeuroPAL animals are a variant.
+  depends_on:
+  - fig7-heat-encoding-change
+- id: figs7f-feeding-decoders
+  statement: For feeding neurons, decoders of feeding trained on baseline animals do worse after
+    the stimulus than before; this is reliable for MC, M3, M4 and AIN.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraphs 2 and 3; Figure S7F
+  quote: four feeding neurons showed a change in encoding after the heat stimulus. These neurons,
+    MC, M3, M4, and AIN
+  statistics:
+  - about: decoder performance before against after the stimulus; weakest level in the legend's key
+    test: Wilcoxon signed rank test
+    p: 0.05
+    p_relation: <
+    corrected: Benjamini-Hochberg
+  criterion: From the Methods (Feeding decoder analysis), per class a linear decoder of pumping from
+    F/F10 is trained on the 21 baseline NeuroPAL animals; classes are kept when it beats a constant
+    by at least 0.0075 in MSE and has at least 3 detections in both sets. Performance is the gain
+    over the constant, before and after the stimulus, in the 19 heat animals. The Methods name a
+    Wilcoxon rank-sum test "on this paired data"; the legend and code use the signed rank test, which
+    fits paired data. Both are run, the signed rank deciding as the legend's test, with Benjamini-Hochberg
+    correction over kept classes. The code trains only on animals whose 12.5th percentile of pumping
+    is 0. The Results name four classes. Reproduced when exactly these have corrected p < 0.05; partially
+    when at least three do or others join.
+- id: fig7-stereotyped-changes
+  statement: The same neurons change encoding in different heat-stimulated animals, above all those
+    related to feeding.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 2; Figure S7F-G
+  quote: The neurons that changed encoding were stereotyped across animals, especially the neurons
+    related to feeding
+  statistics:
+  - about: amount of change per class (Fig. S7G); the legend's key also marks p<0.1
+    test: empirical, rank among random draws
+    p: 0.05
+    p_relation: <
+    corrected: Benjamini-Hochberg
+  criterion: Two parts. For feeding classes, the fraction of detections whose decoder does better
+    before than after the stimulus (figs7f-feeding-decoders), chance being 50% (legend). For classes
+    encoding velocity or head curvature, the mean amount of change (Methods, Amount of encoding change)
+    against random assignment of changes over neurons, Benjamini-Hochberg corrected (legend of Fig.
+    S7G; 1,000,000 draws in the code). The significant classes of Fig. S7G are only in the figure.
+    Reproduced when at least one class of the second kind has corrected p < 0.05 and more than half
+    of the feeding classes kept in figs7f-feeding-decoders exceed 50%.
+  depends_on:
+  - fig7-heat-encoding-change
+  - figs7f-feeding-decoders
+- id: figs7h-heat-baseline-variability
+  statement: Classes that change encoding most within heat recordings are also those that change
+    most within baseline recordings.
+  source: Figure S7H
+  quote: A plot that relates each neuron class’s variability in encoding of behavior within heat
+    stimulation datasets (y-axis) to its variability within baseline spontaneous behavior datasets
+    (x-axis) ... Note the positive trend
+  criterion: Intra-dataset variability per class (Methods, Intra-dataset variability) in the 19 heat
+    against the 21 baseline NeuroPAL animals. No test is named. The readings are Pearson and Spearman
+    correlation. Reproduced when both are positive with p < 0.05; partially when positive only.
+  depends_on:
+  - fig4a-variability-index
+- id: fig7j-i2-mi-m1
+  statement: After the heat stimulus the activity of I2 falls and that of MI and M1 rises.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 3; Figure 7J
+  quote: I2 activity persistently decreased and MI and M1 activity increased
+  statistics:
+  - about: activity before against after, I2, MI and M1; weakest level in the legend's key
+    test: Wilcoxon signed rank test
+    p: 0.005
+    p_relation: <
+    n: 19 animals
+  criterion: From the legend, mean (F - Fmean)/Fmean before and after the stimulus, tested with a
+    Wilcoxon signed rank test, here over detections of the class in the 19 heat NeuroPAL animals
+    (code; left and right count apart). Averages per animal, which the error bars suggest, are the
+    other reading. Reproduced when all three have the stated direction with p < 0.005 under one reading;
+    partially when all have the direction and at least two have p < 0.05.
+- id: fig7j-uncoupled-from-feeding
+  statement: After the stimulus MC, M3, M4 and AIN still have bouts of activity, without feeding.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 3; Figure 7I-J
+  quote: After the stimulus, activity bouts still occurred in these neurons, but this was not accompanied
+    by feeding
+  criterion: 'Fig. 7J plots pumping against activity before and after the stimulus, pooled over 19
+    animals. The binning is only in the code: mean pumping per bin of F/F10 (0.6 to 3.0 in steps
+    of 0.4), bins with at least 200 points, animals whose 12.5th percentile of pumping is 0. The
+    text does not define a bout; it is taken as activity in the bins where pre-stimulus pumping is
+    highest. Reproduced when for each class such bins are still occupied after the stimulus and mean
+    pumping in every shared bin above the lowest is lower than before; partially for three classes.
+    The code adds baseline animals to the pre-stimulus curve, a variant.'
+  depends_on:
+  - figs7f-feeding-decoders
+- id: fig7j-mi-m1-pauses
+  statement: Before the stimulus MI and M1 are most active when the animal is not feeding.
+  source: Results, The encoding of behavior is influenced by the behavioral state of the animal,
+    paragraph 3; Figure 7I-J
+  quote: at baseline, MI and M1 activity were highest during pauses in feeding
+  criterion: No measure is given. A pause is taken as time points with pumping 0, against points
+    with pumping above 0, before the stimulus. "Baseline" can mean the pre-stimulus part of the 19
+    heat animals or also the 21 baseline NeuroPAL animals; both are readings. Reproduced when mean
+    F/Fmean is higher during pauses for both classes under both readings.
+  depends_on:
+  - fig4a-feeding-signs
