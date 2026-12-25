@@ -154,16 +154,13 @@ def load_fast(dandisets=SMALL, workers=12):
 
 
 # Sessions whose image shows another cell than the rest of their subject (shown in the notebook, cell
-# finding-neuron-labels): the later sessions of 13_1 and the first of 14_1 are one cell, and the
-# first session of 5_1 is a cell of its own.
+# finding-neuron-labels): the later sessions of 13_1 and the first of 14_1 are one cell.
 def true_cell(session):
     n, t = session["neuron"], session["start"][11:19]
     if session["ds"] in ("001032", "001034"):
         tail = n[-2:]
         if n[:-2] == "13" and t > "23:30" or n[:-2] == "14" and t < "23:40":
             return "13b" + tail
-        if n[:-2] == "5" and t < "21:33":
-            return "5b" + tail
     return n
 
 
@@ -407,7 +404,8 @@ def make_rois(control, polarized):
     The reference region stands for the paper's "debris ROI" ("away from the polarized cell
     (ideally, on cell debris stained with FluoVolt but not reacting to the electric field)", Methods).
     Assumption: of the 12 x 12 tiles over 24 pixels from the cell whose RATIO is within 1% of the
-    field's median, the ten brightest."""
+    field's median, the ten brightest. As this selection looks at the response, the notebook also checks
+    a region chosen on other recordings and the whole background, every tile over 24 pixels from the cell."""
     low = lambda a: ndimage.uniform_filter(a, FILTER)
     c = low(control)
     ratio = low(polarized) / c
@@ -432,7 +430,10 @@ def make_rois(control, polarized):
     reference = np.zeros(cell.shape, bool)
     for k in order[:10]:
         reference[tiles[k]] = True
-    return rois, cell, reference, ratio
+    background = np.zeros(cell.shape, bool)
+    for t in tiles:
+        background[t] = True
+    return rois, cell, reference, ratio, background
 
 
 DARK = 210              # counts of an image without a laser flash (shown in the notebook, cell finding-images-without-flash)
@@ -470,10 +471,13 @@ def _experiment(task):
     for m, k in zip(movies, first):
         m[2][k] = False
     part = lambda m, a, b: m[0][a:b][m[2][a:b]].mean(0)
-    control = np.mean([(part(m, 0, ON) + part(m, -20, None)) / 2 for m in movies], 0)
-    polarized = np.mean([part(m, OFF - 10, OFF) for m in movies], 0)                  # last 0.5 us of the pulse
-    rois, cell, reference, ratio = make_rois(control, polarized)
-    masks = {f"{s} {r}": rois[s, r] for s in ("dep", "hyp") for r in "ab"} | {"cell": cell, "reference": reference}
+    def images(movies):
+        control = np.mean([(part(m, 0, ON) + part(m, -20, None)) / 2 for m in movies], 0)
+        return control, np.mean([part(m, OFF - 10, OFF) for m in movies], 0)          # last 0.5 us of the pulse
+
+    control, polarized = images(movies)
+    rois, cell, reference, ratio, background = make_rois(control, polarized)
+    masks = {f"{s} {r}": rois[s, r] for s in ("dep", "hyp") for r in "ab"} | {"cell": cell, "reference": reference, "background": background}
     view = smooth(control)
 
     def take(m, k, move=(0, 0)):
@@ -484,6 +488,12 @@ def _experiment(task):
 
     look = lambda m: dict(same=float(np.corrcoef(m[3][::4, ::4].ravel(), view[::4, ::4].ravel())[0, 1]), shift=_shift(m[3], view), md5=m[4])
     traces, seen = [take(m, k) for m, k in zip(movies, first)], [look(m) for m in movies]
+    # A check of the reference region that is not circular: the region chosen on one half of the recordings,
+    # read in the other half.
+    if len(movies) >= 4:
+        halves = [make_rois(*images(movies[k::2]))[2] for k in (0, 1)]
+        for k, (m, t) in enumerate(zip(movies, traces)):
+            t["held out"] = m[0][:, halves[1 - k % 2]].mean(1).astype(float)
     del movies
     waves, moved = [], []
     for p in sines:

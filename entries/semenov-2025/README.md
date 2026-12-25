@@ -42,7 +42,7 @@ hold its data. Of 44 claims, 11 are reproduced, 10 partially reproduced, 15 not 
 | `fig4-no-pole-difference` | Not reproduced | yes |
 | `fig4-discharging-slower` | Partially reproduced | yes |
 | `fig4-pooled-time-constants` | Not reproduced | yes |
-| `fig4-full-charge-within-3us` | Not reproduced |  |
+| `fig4-full-charge-within-3us` | Not reproduced | yes |
 | `fig5-carrier-antiphasic` | Blocked (metadata_insufficient) |  |
 | `fig5-whole-cell-depolarization` | Blocked (metadata_insufficient) |  |
 | `fig5-sine-asymmetry-c7` | Blocked (metadata_insufficient) |  |
@@ -55,17 +55,22 @@ hold its data. Of 44 claims, 11 are reproduced, 10 partially reproduced, 15 not 
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Two unknowns bear on many of the numbers. The fields come from the volts the files state, while the files say that somewhat less
-was delivered. And the strobe recordings include the camera's level without light, which the paper does not say it subtracted;
-with it subtracted, the claims on Figures 6B and 6C would be reproduced. The notebook's summary lists each outcome that hangs on one choice.
+Two unknowns bear on many of the numbers. The fields come from the volts the files state, while the files of 001032 to 001035 say that
+somewhat less was delivered and those of 001271 and 001272 that it may have been less. And the strobe recordings include the camera's level without light, which the paper does not say it subtracted;
+with it subtracted, the claims on Figures 6B and 6C would be reproduced, but only with the adopted ROIs, scaling and regression
+(1 of 4 readings for 6B and 3 of 24 for 6C). The notebook's summary lists each outcome that hangs on one choice, 27 in all.
 
 Checks that passed. The stated onset and length of the 250-ms stimulus and of the 2-us pulse match the responses. The rule
 for action potentials finds none in recordings with tetrodotoxin or before the stimulus. Apart from 001034, no recording read
-is deposited twice. The reference region of the strobe recordings does not react to the pulse. The outcomes on Figures 1 and 2 are the
+is deposited twice. In the pulse recordings of 001273 the reference region of the strobe analysis does not react, also when it is
+chosen on half of the recordings and read in the others (-0.2 ± 0.5%), and neither does the whole background (+0.1 ± 0.5%).
+The outcomes on Figures 1 and 2 are the
 same with the neurons as the files name them.
 
-Checks that failed. 001034 is a copy of 001032, and some sessions of 001032 are filed under the wrong neuron. The files
-give no delivered amplitudes, no shape or cell labels for the strobe recordings, and do not mark images without a laser flash. The cells of Figures 5 and 6
+Checks that failed. During sine waves the reference region changes slightly (-1.5 ± 0.6% per kV/cm). In the ten pulse
+recordings of 001274 the background rises by 1.3 ± 0.5%. 001034 is a copy of 001032, and some sessions of 001032 are filed under
+the wrong neuron. Seven sessions of neuron 12_4 in 001035 show no cell; leaving them out changes no outcome. The files give no
+delivered amplitudes for the sine waves (the text of 001273 gives measured ones for its pulses, such as 25 V for 40 V), no shape or cell labels for the strobe recordings, and do not mark images without a laser flash. The cells of Figures 5 and 6
 have fewer recordings than the paper averages.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/semenov-2025-06.yaml`](../../attempts/semenov-2025-06.yaml).
