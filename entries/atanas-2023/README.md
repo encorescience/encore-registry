@@ -16,7 +16,7 @@ GFP recordings that the dandiset lacks.
 | Removing parts of the model | Partially reproduced |
 | Fraction of neurons that encode behavior | Reproduced |
 | Encoding neurons per animal | Reproduced |
-| GFP control | Reproduced |
+| GFP control | Partially reproduced |
 | Another animal's behavior | Not reproduced |
 | Cross-validation | Reproduced |
 | Generalization to the other half | Reproduced |
@@ -24,7 +24,7 @@ GFP recordings that the dandiset lacks.
 | Decoding from residuals | Partially reproduced |
 | Decoding from encoding neurons | Reproduced |
 | Velocity is encoded most | Reproduced |
-| Several behaviors in one neuron | Partially reproduced |
+| Several behaviors in one neuron | Reproduced |
 | Current and past behavior | Reproduced |
 | Long timescales in forward neurons | Not reproduced |
 | Decoding past velocity | Reproduced |
@@ -41,7 +41,7 @@ GFP recordings that the dandiset lacks.
 | Number of clusters of traces | Reproduced |
 | Variance explained by principal components | Reproduced |
 | Neurons as mixtures of components | Not reproduced |
-| Encoding changes in SWF415 | Not reproduced |
+| Encoding changes in SWF415 | Reproduced |
 | Simulated neurons without a change | Reproduced |
 | Bleaching | Reproduced |
 | Kinds of change | Reproduced |
@@ -56,8 +56,8 @@ GFP recordings that the dandiset lacks.
 | SMD and head curvature | Reproduced |
 | AIM and AUA | Reproduced |
 | Uniformity of reverse neurons | Not reproduced |
-| Classes that integrate velocity | Partially reproduced |
-| Dorsal and ventral antagonism | Reproduced |
+| Classes that integrate velocity | Reproduced |
+| Dorsal and ventral antagonism | Partially reproduced |
 | RME and SAAV | Reproduced |
 | SMD and SMB during forward movement | Reproduced |
 | RMDD | Partially reproduced |
@@ -76,9 +76,9 @@ GFP recordings that the dandiset lacks.
 | Variable classes in one community | Reproduced |
 | Variable classes are interconnected | Reproduced |
 | Encoding changes in NeuroPAL animals | Reproduced |
-| Variability within and across animals | Partially reproduced |
+| Variability within and across animals | Reproduced |
 | Connections among changing classes | Not reproduced |
-| Cell types | Not reproduced |
+| Cell types | Reproduced |
 | Synchronous changes | Reproduced |
 | Neurons without a change | Partially reproduced |
 | Clusters of classes that change together | Not reproduced |
@@ -113,12 +113,14 @@ reasoning and the differences from the paper's method.
 
 Checks made on the data: activity, velocity and head curvature in the files equal the authors'
 deposit; activity and behavior share a clock; no recording is deposited twice; the neuron labels
-name the same classes as the deposit. Pumping is truncated to integers in five files, and the heat
-stimulus is on another clock than the series.
+name the same classes as the deposit. Pumping is truncated to integers in five files, the heat
+stimulus is on another clock than the series, and forwardness, dorsalness and feedingness hold
+integers in many files.
 
-The model is the paper's, but the sampler is not, and each result is shown under three seeds, not
-the five that the protocol asks for. The attempt record, with the reasons and the differences from
-the paper's method, is [`attempts/atanas-2023-01.yaml`](../../attempts/atanas-2023-01.yaml).
+The model is the paper's, but the sampler is not. Each outcome that depends on the fits is tested
+under five seeds, and the outcome is the one under the claim's own seed. Nine outcomes are not the
+same under all five seeds; the notebooks and the attempt record name them. The attempt record, with
+the reasons and the differences from the paper's method, is [`attempts/atanas-2023-01.yaml`](../../attempts/atanas-2023-01.yaml).
 
 - `reproduce_atanas_2023_swf415.ipynb`: the claims on SWF415 and GFP recordings.
 - `reproduce_atanas_2023_neuropal.ipynb`: the claims on NeuroPAL recordings.

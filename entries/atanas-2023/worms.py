@@ -22,7 +22,7 @@ import rapidgzip
 import remfile
 import requests
 from numba import njit, prange
-from scipy.optimize import minimize
+from scipy.optimize import linear_sum_assignment, minimize
 from scipy.special import i0e, i1e
 
 import cepnem as C
@@ -52,11 +52,11 @@ def rng(claim, extra=0):
     return np.random.default_rng(zlib.crc32(b"atanas-2023/" + claim.encode()) + extra)
 
 
-SEEDS = (0, 1000, 2000)      # the claim's seed and two more (the protocol asks for four; run time did not allow them)
+SEEDS = (0, 1000, 2000, 3000, 4000)      # added to the claim's seed (docs/protocol.md, author, step 3)
 
 
 def short(s):
-    """Chains of the further seeds are shorter (150 + 150 steps against 300 + 500), to save time: the
+    """Chains of the four further seeds are shorter (150 + 150 steps against 300 + 500), to save time. The
     spread over seeds is then, if anything, larger than that of the main fits."""
     return {} if s == 0 else dict(n_keep=150, n_burn=150)
 
@@ -135,6 +135,9 @@ def jl_items(f):
     return out
 
 
+RECORDINGS = []                          # names of all recordings in the deposit's file of fits, set by load_zenodo
+
+
 def load_zenodo(names, tau=False):
     """Recordings of the deposit by name, head curvature made dorsal positive with the deposit's
     own flag. `tau` adds the authors' posterior median half-decays (s), used for comparison only.
@@ -146,6 +149,7 @@ def load_zenodo(names, tau=False):
     out = {}
     with zenodo_h5("fit_results_lite.jld2.bz2") as f:
         it = jl_items(f)
+        RECORDINGS[:] = sorted(it)
         for k in names:
             pairs = f[it[k]][()]
             pairs = f[pairs][()] if isinstance(pairs, h5py.Reference) else pairs
@@ -168,23 +172,48 @@ def load_zenodo(names, tau=False):
     return out, lab
 
 
+def hierarchical_all(jobs):
+    """hierarchical() for many (means, covs) pairs, on four processes."""
+    from joblib import Parallel, delayed
+    return Parallel(4)(delayed(hierarchical)(m, c) for m, c in jobs)
+
+
 def load_zenodo_labels():
-    """Label confidences: recording -> label string -> confidence (NeuroPAL label tables)."""
+    """Label confidences, recording -> label string -> confidence (NeuroPAL label tables), and the names
+    of all fields that the tables hold."""
     with zenodo_h5("dict_neuropal_label.jld2.bz2") as f:
         d = {k: jl(f, v) for k, v in jl_items(f).items()}
-    out = {}
+    out, fields = {}, set()
     for k, pair in d.items():
         t = out[k] = {}
         for ms in list(pair.values())[0].values():
             for m in ms:
+                fields |= set(m)
                 t.setdefault(str(m["label"]), []).append(float(m["confidence"]))
-    return out
+    return out, sorted(fields)
+
+
+def zenodo_analysis(*keys):
+    """Results that the authors deposited in analysis_dict.jld2.bz2, used for comparison only."""
+    with zenodo_h5("analysis_dict.jld2.bz2") as f:
+        it = jl_items(f)
+        return [jl(f, it[k]) for k in keys]
 
 
 def dandi_assets():
     r = _get(f"https://api.dandiarchive.org/api/dandisets/{DANDISET}/versions/{VERSION}/assets/?page_size=200").json()
     assert r["next"] is None
     return sorted(r["results"], key=lambda a: a["path"])
+
+
+def dandi_strains():
+    """Number of files per strain in the dandiset."""
+    def one(a):
+        with open_nwb(a) as f:
+            return f["general/subject/strain"][()].decode()
+    with ThreadPoolExecutor(8) as ex:
+        s = list(ex.map(one, dandi_assets()))
+    return {k: s.count(k) for k in sorted(set(s))}
 
 
 def open_nwb(asset):
@@ -292,12 +321,13 @@ def _sph(c):
     return np.log(r), c / r[..., None]
 
 
-def hierarchical(means, covs):
+def hierarchical(means, covs, maxiter=20000):
     """MAP fit of the hierarchical model (paper, Hierarchical model; code, HierarchicalPosteriorModel.jl).
 
     means, covs: posterior mean and covariance of (c_vT, c_v, c_h, c_P, log s) per fit. The density is
     the code's; the fits' parameters are optimized in Cartesian form, which leaves it unchanged, with
-    L-BFGS in place of Newton steps. Returns mu, sigma (exponentiated), x (Cartesian)."""
+    L-BFGS in place of Newton steps. With a limit of 1,000 iterations about half of the classes stopped
+    short of convergence (verifier, round 1). Returns mu, sigma (exponentiated), x (Cartesian)."""
     m = np.asarray(means, float); n = len(m)
     lr, u = _sph(m[:, 1:4])
     m0 = m.mean(0); r0, u0 = _sph(m0[1:4])
@@ -337,7 +367,7 @@ def hierarchical(means, covs):
         g[9:] = (np.einsum("nji,nj->ni", A, gx) + y).ravel()
         return val, g
 
-    r = minimize(f, p0, jac=True, method="L-BFGS-B", options=dict(maxiter=1000, maxfun=2000, maxcor=20, ftol=1e-9, gtol=1e-5))
+    r = minimize(f, p0, jac=True, method="L-BFGS-B", options=dict(maxiter=maxiter, maxfun=2 * maxiter, maxcor=20, ftol=1e-9, gtol=1e-5))
     mu, x = r.x[:5], m + np.einsum("nij,nj->ni", A, r.x[9:].reshape(n, 5))
     e = np.exp(r.x[5:9]) + 2e-4
     return dict(mu=mu, sigma=e, x=x, ok=r.success, nll=r.fun)
@@ -483,6 +513,47 @@ def error_curve(x, r, neurons, delta=200, pump=False):
         e = np.cumsum(np.vstack([np.zeros(len(neurons)), (M - Z[:, neurons]) ** 2]), 0)
         out.append((e[delta:] - e[:-delta]) / delta)
     return out[0] - out[1]            # index i covers samples i to i + delta
+
+
+def rise(rec, ks, fits, delta=200):
+    """Rise of the error curve, averaged over the changing neurons of the recordings ks, over the 200 points
+    around the split; its largest rise and where that lies; number of neurons; the curve."""
+    cur = []
+    for k in ks:
+        i = np.where(fits[k]["changed"])[0]
+        if len(i):
+            c = error_curve(rec[k], fits[k], i, delta); s0 = fits[k]["ranges"][0][1]; t = np.arange(len(c)) + delta // 2 - s0
+            m = np.full((1201, c.shape[1]), np.nan); ok = np.abs(t) <= 600; m[t[ok] + 600] = c[ok]; cur.append(m)
+    c = np.nanmean(np.hstack(cur), 1); g = 100; d = c[2 * g:] - c[:-2 * g]
+    return d[600 - g], np.nanmax(d), int(np.nanargmax(d) + g - 600), sum(q.shape[1] for q in cur), c
+
+
+# ---------------------------------------------------------------- another animal's behavior (Fig. S2D)
+
+def pairing(rec, ks, lag=200):
+    """Animals paired so that the largest cross-correlation of their behaviors, to the fourth power, is
+    smallest (Methods). `lag` limits the shifts, in points; None takes every shift."""
+    n = len(ks); M = np.zeros((n, n)); L = np.arange(-lag, lag + 1) if lag else np.arange(3200)
+    z = lambda q: (q - q.mean()) / q.std() if q.std() > 0 else np.zeros(1600)
+    F = {k: [np.fft.rfft(z(rec[k][b][:1600].astype(float)), 3200) for b in ("v", "h", "P")] for k in ks}
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                M[i, j] = max(np.abs(np.fft.irfft(p * np.conj(q), 3200)[L]).max() / 1600 for p in F[ks[i]] for q in F[ks[j]])
+    M = np.maximum(M, M.T) ** 4 + 10 * np.eye(n)
+    vals = np.unique(M); lo, hi = 0, len(vals) - 1       # smallest possible maximum, then smallest sum
+    while lo < hi:
+        mid = (lo + hi) // 2; c = (M > vals[mid]).astype(float); r, q = linear_sum_assignment(c)
+        lo, hi = (lo, mid) if c[r, q].sum() == 0 else (mid + 1, hi)
+    r, q = linear_sum_assignment(np.where(M > vals[lo], 1e3, M))
+    return {ks[i]: ks[j] for i, j in zip(r, q)}, vals[lo] ** .25
+
+
+def borrowed(rec, k, other):
+    """Recording k with the behavior of another animal."""
+    x = dict(rec[k], name=k + " with " + other)
+    x.update({b: rec[other][b] for b in ("v", "h", "P")})
+    return x
 
 
 # ---------------------------------------------------------------- least-squares fits (Fig. S1F)

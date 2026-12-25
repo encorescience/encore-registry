@@ -5,15 +5,18 @@ scale constants from FlavellConstants.jl), as the claims file records. The infer
 paper runs 11,000 steps of an adaptive MCMC in Gen for each neuron. Here five of the ten
 parameters (c_v, c_h, c_P, n0, b), in which the model is linear with normal priors, are integrated
 out exactly, and Metropolis sampling runs over the other five (c_vT, s, l, sigma_SE, sigma_noise).
-Both target the same posterior. log(s) is on a grid of step 0.1 and log(l) on a grid of step
+Both target the same posterior. log(s) is on a grid of step 0.025 and log(l) on a grid of step
 0.125; samples of log(s) are spread uniformly inside their grid cell. The grid is a numerical
-choice, far finer than the priors (SD 1).
+choice. The step of log(s) was 0.1 at first, which is fine against the prior (SD 1) but coarse
+against the posterior of neurons with little noise, and made c_v and c_h overconfident
+(verifier, round 1); the cell `calibration` of the SWF415 notebook shows the rank test.
 
 The tests follow Methods, "Statistical tests to determine encoding properties of neurons" and
 "Statistical tests to examine dynamic changes in neural encoding", in the form of
 CePNEMAnalysis.jl (src/encoding-categorization.jl, src/encoding-change.jl, commit 69c54cd).
 """
 import math
+from collections import OrderedDict
 
 import numpy as np
 from numba import njit, prange
@@ -23,7 +26,8 @@ from scipy.special import ndtr
 
 V_STD, H_STD, P_STD = 0.06030961137253011, 0.49429038957075727, 1.2772001409506841
 SCALE = np.array([V_STD, H_STD, P_STD])
-S0 = np.round(np.arange(-4, 4.001, 0.1), 3)        # log(s / 10)
+DS = 0.025                                         # step of the grid of log(s)
+S0 = np.round(np.arange(-4, 4.0001, DS), 4)        # log(s / 10)
 L0 = np.round(np.arange(-3, 3.001, 0.125), 3)      # log(l / 20)
 # order of a stored sample
 CVT, CV, CH, CP, N0, LOGS, B, ELL0, SSE0, SN0 = range(10)
@@ -62,7 +66,8 @@ def drives(v, h, P):
 class Design:
     """Everything the fits of one time range share: filtered behavior, projected on the kernels."""
 
-    def __init__(self, v, h, P):
+    def __init__(self, v, h, P, fits=True):
+        """With fits=False the large tables that only the sampler needs are dropped."""
         self.v, self.h, self.P = (np.asarray(x, float) for x in (v, h, P))
         self.T = T = len(v)
         self.U, self.lam, self.off = _eigs(T)
@@ -75,7 +80,10 @@ class Design:
             self.X[i, :, :6] = ewma(d, s)
             self.X[i, :, 6], self.X[i, :, 7] = r, 1 - r      # n0, b
         self.XX = np.einsum("sti,stj->sij", self.X, self.X, optimize=True)
-        self.ZX = np.stack([(x.T @ self.U) for x in self.X])   # s, 8, K
+        if fits:
+            self.ZX = np.stack([(x.T @ self.U).astype("f4") for x in self.X])   # s, 8, K
+        else:
+            self.X = self.U = None
         self._ratios(d)
 
     def _ratios(self, d):
@@ -167,6 +175,7 @@ def _chain(ZX, zy, lam, off, XX, Xy, yy, T, s0g, l0g, n_init, n_burn, n_keep, th
     M = np.zeros((5, 5)); m = np.empty(5); L = np.zeros((5, 5)); z = np.empty(5)
     best = -np.inf; cur = np.zeros(5)
     ds, dl = s0g[1] - s0g[0], l0g[1] - l0g[0]
+    jump = int(round(0.2 / ds))                   # largest short move of log(s), 0.2; the long one is 0.8
     for _ in range(n_init):                       # start: best of n_init draws from the prior
         i_s = min(nS - 1, max(0, int(round((np.random.normal() - s0g[0]) / ds))))
         i_l = min(nL - 1, max(0, int(round((np.random.normal() - l0g[0]) / dl))))
@@ -198,9 +207,9 @@ def _chain(ZX, zy, lam, off, XX, Xy, yy, T, s0g, l0g, n_init, n_burn, n_keep, th
                 k = 1 + np.random.randint(3); k = k if np.random.random() < .5 else -k
                 i_l2 = i_l + k; a2 = a + step[2] * np.random.normal()
             elif mv == 3:
-                k = 1 + np.random.randint(2); i_s2 = i_s + (k if np.random.random() < .5 else -k)
+                k = 1 + np.random.randint(jump); i_s2 = i_s + (k if np.random.random() < .5 else -k)
             elif mv == 4:
-                k = 1 + np.random.randint(8); i_s2 = i_s + (k if np.random.random() < .5 else -k)
+                k = 1 + np.random.randint(4 * jump); i_s2 = i_s + (k if np.random.random() < .5 else -k)
             elif mv == 5:                          # any s, new c_vT from the prior half of the time
                 i_s2 = np.random.randint(nS)
                 if np.random.random() < .5:
@@ -311,7 +320,7 @@ def tunings(p, ranges):
 
 
 def _s_index(p):
-    return np.clip(np.round((p[..., LOGS] - S0[0]) / 0.1).astype(int), 0, len(S0) - 1)
+    return np.clip(np.round((p[..., LOGS] - S0[0]) / DS).astype(int), 0, len(S0) - 1)
 
 
 def deconv_ratio(design, p):
@@ -395,7 +404,7 @@ def change_p(d1, p1, d2, p2, signal, n_use=200):
     vr = np.array([max(a[0][0], b[0][0]), max(a[0][1], b[0][1]), min(a[0][2], b[0][2]), min(a[0][3], b[0][3])])
     lap = lambda x, y: (lambda lo, hi: np.array([lo, hi]) if lo <= hi else np.array([(lo + hi) / 2] * 2))(max(x[0], y[0]), min(x[1], y[1]))
     rng = (vr, lap(a[1], b[1]), lap(a[2], b[2]))
-    N = len(p1); q = [p[:, ::max(1, p.shape[1] // n_use)] for p in (p1, p2)]
+    N = len(p1); q = [p[:, np.linspace(0, p.shape[1] - 1, min(n_use, p.shape[1])).astype(int)] for p in (p1, p2)]
     w = [_weights(x, rng) for x in q]
     m = [np.ascontiguousarray((u * x[..., 10:13, None]).reshape(N, -1, 12)) for u, x in zip(w, q)]
     s = [np.ascontiguousarray((np.abs(u) * x[..., 13:16, None]).reshape(N, -1, 12)) for u, x in zip(w, q)]
@@ -459,15 +468,19 @@ def zscore(F):
     return (F - F.mean(0)) / F.std(0, ddof=1)
 
 
-_DESIGNS = {}
+_DESIGNS = OrderedDict()
 
 
-def design(x, a, b):
-    """Design of points a to b, kept for the next seed. The arrays are kept too, so that their ids stay unique."""
+def design(x, a, b, keep=3):
+    """Design of points a to b. The last `keep` are kept for the next seed (each takes about 0.1 GB); the
+    arrays are kept with them, so that their ids stay unique."""
     B = x["v"], x["h"], x["P"]
     key = tuple(map(id, B)) + (a, b)
     if key not in _DESIGNS:
         _DESIGNS[key] = Design(*(q[a:b] for q in B)), B
+        while len(_DESIGNS) > keep:
+            _DESIGNS.popitem(last=False)
+    _DESIGNS.move_to_end(key)
     return _DESIGNS[key][0]
 
 
@@ -522,3 +535,24 @@ def whole(r, pump_iqr=-1.0):
         q[ok, :, 2] = bh(np.array([r["enc"][j]["P"] for j in ok]))
     return np.array([bh(q[j] if j in ok else q[j][:, :2], 1) < .05 if j in ok else
                      np.column_stack([bh(q[j][:, :2], 1) < .05, np.zeros(n, bool)]) for j in range(len(q))])
+
+
+def n_encoding(r):
+    """Neurons that encode behavior in at least one time range, corrected over ranges and behaviors: the
+    denominator of the percentages of changing neurons (code, CePNEM-plots.ipynb, cell 39, and
+    CePNEM-auxiliary.ipynb, cell 22, `enc_stat_dict`; Methods, Time ranges)."""
+    return int(whole(r).any(2).any(0).sum())
+
+
+def appended(p, segments):
+    """For one parameter set p (10,) and the behaviors (v, h, P) of all fits of a class appended together:
+    behavior ranges, and sigma_D / sigma_M per behavior (Methods, Forwardness; the model of one behavior
+    alone, as in strength.jl)."""
+    s = 10 * np.exp(p[LOGS]); f, r = gains(p[CVT]); D, M = [], []
+    for v, h, P in segments:
+        d = np.column_stack([np.where(v < 0, r, f) * v, h, P])
+        D.append(d); M.append(ewma(d, s, d.mean(0)))
+    sd, sm = np.concatenate(D).std(0), np.concatenate(M).std(0)
+    v, h, P = (np.concatenate(q) for q in zip(*segments))
+    a, b = np.median(v[v < 0]), np.median(v[v > 0])
+    return (np.array([a, a / 100, b / 100, b]), np.percentile(h, [25, 75]), np.percentile(P, [25, 75])), sd / np.maximum(sm, 1e-12)
