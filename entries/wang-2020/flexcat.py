@@ -168,6 +168,29 @@ def trials_to_reverse(t, reading, weighted=False):
     return -tau * np.log(q) if q > 0 else np.nan
 
 
+def crossing_range(t, reading):
+    """(1, last n) within which a crossing of the fitted curve is backed by data: n counts from 1, and
+    the last n is 60 for reading 'a' (blocks have at least 60 trials) and, for 'b', the number of SF4
+    trials that half of the blocks after a switch reach. trials_to_reverse extrapolates outside it."""
+    if reading == "a":
+        return 1, 60
+    use = (t["bidx"] > 0) & (t["stim"] == 4)
+    return 1, min(60, int(np.median(np.unique(t["blk"][use], return_counts=True)[1])))
+
+
+def without_history(t, rng):
+    """The same trials with every SF4 choice drawn anew from the mouse's own mean correct rate at that
+    position: by trials since the switch in the first 30 trials of a block that follows one, by trials
+    left in the last 30 of a block that ended in one, and one mean rate for all other trials. The rate
+    recovers after a switch as the mouse's does, and the previous trial has no influence. Used as a null
+    for the right choice bias (S8); not a method of the paper."""
+    rev = t["stim"] == 4
+    key = np.where((t["bidx"] > 0) & (t["pos"] < 30), 1 + t["pos"], np.where(t["closed"] & (t["left"] <= 30), 100 + t["left"], 0))
+    n = np.bincount(key[rev], minlength=200); k = np.bincount(key[rev], weights=t["ok"][rev], minlength=200)
+    ok = np.where(rev, rng.random(len(rev)) < (k / np.maximum(n, 1))[key], t["ok"])
+    return dict(t, ok=ok, right=np.where(rev, (t["block"] == 1) == ok, t["right"]))
+
+
 def right_counts(t, skip=30):
     """Right choices and trials per block type and SF, without the first `skip` trials after a
     switch (S4); shape (2 block types, 7 SFs)."""
@@ -477,8 +500,9 @@ def fit(D, blk, folds, model, warm=True):
         full = [_minimize(kind, s, lo, hi, D, np.ones(len(D))) for s in starts]
         starts = min(full, key=lambda r: r[1])[0][None]
     P, L, bad = _cv(kind, starts, lo, hi, D, blk, folds, 5)
+    at = (np.isclose(P, lo) | np.isclose(P, hi)) & (hi > lo)
     return dict(par=np.median(P, 0), cvll=L.mean(), cvlik=np.exp(L).mean(), bad=bad,
-                bound=int(((np.isclose(P, lo) | np.isclose(P, hi)) & (hi > lo)).any(1).sum()), fits=len(P))
+                bound=int(at.any(1).sum()), at_bound=at.sum(0), fits=len(P))
 
 
 def fit_many(jobs, runs=200):
@@ -816,28 +840,44 @@ def _decode(X, off, n0, n1, rng, nres, nrep):
     return acc
 
 
-def decode_all(units, kind, windows, seed, zscore="a", nres=1500, nrep=100, conds=range(4)):
-    """Accuracy per condition (S10): {condition: nres x windows}. zscore 'a': over the unit's trials
-    used in the four conditions; 'b': over those of the condition decoded. Each condition and chunk
-    of resamples has its own child of the seed, so the result does not depend on the threads."""
-    gs = [groups(u, kind) for u in units]
-    cs = [np.array([counts(u, lo, hi) for lo, hi in windows], float) for u in units]
-    chunk = max(1, nres // 8); jobs = []
-    seqs = np.random.SeedSequence(seed).spawn(4)
-    for c in conds:
-        X, off, n0, n1, o = [], [], [], [], 0
-        for g, x in zip(gs, cs):
+def decode_input(units, kind, windows, zscore="a", conds=range(4)):
+    """{condition: [(z-scored counts, windows x trials with group 0 first; number of group 0 trials)]},
+    one entry per unit. zscore 'a': over the unit's trials used in the four conditions; 'b': over those
+    of the condition decoded (S10)."""
+    out = {c: [] for c in conds}
+    for u in units:
+        g, x = groups(u, kind), np.array([counts(u, lo, hi) for lo, hi in windows], float)
+        for c in conds:
             tr = np.concatenate(g[c]); ref = tr if zscore == "b" else np.concatenate([np.concatenate(p) for p in g])
             sd = x[:, ref].std(1, ddof=1); sd[sd == 0] = 1
-            X.append((x[:, tr] - x[:, ref].mean(1)[:, None]) / sd[:, None])
-            off.append(o); n0.append(len(g[c][0])); n1.append(len(g[c][1])); o += len(tr)
-        X = np.ascontiguousarray(np.concatenate(X, 1))
+            out[c].append(((x[:, tr] - x[:, ref].mean(1)[:, None]) / sd[:, None], len(g[c][0])))
+    return out
+
+
+def decode_z(inputs, seed, nres=1500, nrep=100):
+    """Accuracy per condition (S10), {condition: nres x windows}, from decode_input. Each condition and
+    chunk of resamples has its own child of the seed, so the result does not depend on the threads."""
+    chunk = max(1, nres // 8); jobs = []
+    seqs = np.random.SeedSequence(seed).spawn(4)
+    for c, us in inputs.items():
+        n = np.array([x.shape[1] for x, _ in us]); n0 = np.array([a for _, a in us])
+        X = np.ascontiguousarray(np.concatenate([x for x, _ in us], 1)); off = np.r_[0, np.cumsum(n)[:-1]]
         sizes = [chunk] * (nres // chunk) + ([nres % chunk] if nres % chunk else [])
         for ss, k in zip(seqs[c].spawn(len(sizes)), sizes):
-            jobs.append((c, X, np.array(off), np.array(n0), np.array(n1), np.random.default_rng(ss), k, nrep))
+            jobs.append((c, X, off, n0, n - n0, np.random.default_rng(ss), k, nrep))
     with ThreadPoolExecutor(THREADS) as ex:
         res = list(ex.map(lambda j: _decode(*j[1:]), jobs))
-    return {c: np.concatenate([r for j, r in zip(jobs, res) if j[0] == c]) for c in conds}
+    return {c: np.concatenate([r for j, r in zip(jobs, res) if j[0] == c]) for c in inputs}
+
+
+def decode_all(units, kind, windows, seed, zscore="a", nres=1500, nrep=100, conds=range(4)):
+    """decode_z of decode_input."""
+    return decode_z(decode_input(units, kind, windows, zscore, conds), seed, nres, nrep)
+
+
+def shuffle_labels(inputs, rng):
+    """decode_input's result with the two groups' labels shuffled among each unit's trials of a condition."""
+    return {c: [(x[:, rng.permutation(x.shape[1])], a) for x, a in us] for c, us in inputs.items()}
 
 
 BIN_STARTS = np.arange(-700, 151, 25)                        # 50 ms bins, 25 ms steps, 0 to 900 ms after port entry

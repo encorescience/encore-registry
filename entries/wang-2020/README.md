@@ -80,6 +80,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 - All 2144 unit-sessions match a behaviour file of the same mouse by their trial sequence, and the
   choice signal in the spikes is strongest when spikes and trials are aligned.
 - The compiled fits reach the optimum that scipy's SLSQP finds, on a sample of mice and models.
+- Reversal fits that cross 50% outside the data are counted, and parameters at a bound are listed by
+  mouse and model.
+- Decoding is compared with shuffled labels and with neurons and mice drawn with replacement, and the
+  correlations of preferences with neurons that code only the choice.
 
 ## The dataset
 
@@ -87,8 +91,16 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 - The paper's rule selects 150 and 96 neurons where the paper has 113 and 72.
 - The files do not follow the stated switch criterion in every group. In the Figure 1 mice 28.7% of switches come with fewer than 7 of the last 10 reversing-stimulus trials correct.
 - Seven of the 13 EGFP mice were shown the wider stimulus set, and the two frequent stimuli make up 85 to 92% of trials, where the paper says 90%.
-- Seven pairs of units recorded together meet the paper's own rule for duplicates, which should have removed them. One pair has both units among the selected neurons.
+- Seven pairs of units recorded together meet the paper's own rule for duplicates, which should have removed them. One pair has both units among the selected neurons. Leaving the seven units out changes no outcome.
+- The first two trials after every boundary switch are the reversing stimulus, which the paper does not describe.
 - The unit of the response latencies is not stated. The values fit milliseconds.
+
+## Results that hold by the criterion and need care
+
+- Figure 3, figure supplement 7. Most of the right choice bias in the Figure 1 mice comes from the recovery of choices after a switch. At matched trial positions it is +0.020 and -0.029 (p = 0.0645). In the recorded mice it stays at matched positions (p = 0.001).
+- Figure 5L and its figure supplement 6A and 6B. In correct trials the task ties the previous stimulus to the choice, and neurons that code only the choice give the same correlation. The accuracy for the previous stimulus in Figure 6B (0.872 against 0.653 for such neurons) and the wrong trials of Figure 5M are not explained by the choice alone.
+- Figure 6A. The higher accuracy for choice in the switching period (0.701 against 0.673) could vanish with another draw of neurons (95% range -0.029 to +0.104).
+- Figure 4H. The outcome is partial because model 1 is read at trial 15. Between trials 2 and 14 its DC also moves more slowly with CNO.
 
 ## Differences from the paper's method
 
@@ -101,7 +113,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 The attempt record, with the reasons and the open questions, is
 [`attempts/wang-2020-01.yaml`](../../attempts/wang-2020-01.yaml).
 
-- `reproduce_wang_2020.ipynb`: the analysis. It takes about 22 minutes on 4 CPUs, most of it the
+- `reproduce_wang_2020.ipynb`: the analysis. It takes about 24 minutes on 4 CPUs, most of it the
   cross-validated fits under five seeds.
 - `flexcat.py`: loading the files, the behavioural measures, the dynamic decision criterion and RL
   models, simulation, neuronal preferences and decoding. Other notebooks on this dataset can import it.
