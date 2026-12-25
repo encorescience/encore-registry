@@ -32,15 +32,18 @@ read at the eye and at random locations. A score of 100% is chance and 0% is the
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Foveation improves the score in every trace, and shifting improves it further in 43 of 45. The scores do not match in size, and the human-derived map predicts
+Foveation improves the score in every one of the 45 traces, and so does shifting. The scores do not match in size, and the human-derived map predicts
 gaze less well than the paper reports. A control with gaze recorded on another clip shows that much of the improvement from
 foveation and shifting does not depend on where people looked in that clip.
 
 The model is written anew from the paper and the papers it cites. Details they leave open are assumptions, listed with their
-source in `salience.py`, and every open detail named by the claims file is run as a reading. The foveation constant is not given in the
-paper; the one used fits its Figures 3 and 4b. The paper does not list its 15 clips: 19 selections fit its counts. The outcomes are those of one of
-them, drawn with a seed, and the criteria are applied to all 19. Two outcomes depend on the clips: the score on raw clips, and the feature least affected
-by variant, which also depends on the foveation constant.
+source in `salience.py`, and the open details named by the claims file are run as readings. All 235 traces are run only on the raw clips,
+and some readings only on short runs. The paper has one foveation constant and does not give it. The one used puts the coarsest
+level at 530 pixels from the fovea in both variants, a compromise: Figure 4b fits 400 pixels best and Figure 3 fits 600 to 800. The first version
+of this entry used 400 pixels, and the second 400 on the foveated clips and 640 on the shifted ones. Both changes were made after scores were known. The paper does not list its 15 clips: 19 selections fit its counts. The outcomes are those of one of
+them, drawn with a seed, and the criteria are applied to all 19. Three outcomes depend on the clips: the scores on raw and on
+foveated clips, and the feature least affected by variant. The last also depends on the foveation constant: it is not reproduced with 400 pixels.
+The two claims on random scores depend on the random draw.
 
 Checks of the data against their description: file headers, sampling rate against clip length, status codes, ranges, frame counts,
 duplicate traces, and the start of the clip in a trace, which was compared with the eye positions shown in the paper's Figure 3.
@@ -49,8 +52,9 @@ The photograph that S.F needs is embedded in the author's copy of the paper, rea
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/itti-2006-01.yaml`](../../attempts/itti-2006-01.yaml).
 
-- `reproduce_itti_2006.ipynb`: the analysis. It takes about 52 minutes on four processors, nearly all of it running the model.
-- `readings_itti_2006.ipynb`: the same criteria with other choices for the foveation constant, the refresh, the onset and the
-  brightness of the photograph (about 55 minutes). It decides no outcome.
+- `reproduce_itti_2006.ipynb`: the analysis. It takes just under an hour on four processors, nearly all of it running the model.
+- `foveation_itti_2006.ipynb`: the same criteria on the same traces with other foveation constants. It decides no outcome.
+- `readings_itti_2006.ipynb`: the same criteria on short runs with other choices for the pyramid levels, the refresh, the onset and the
+  brightness of the photograph. It decides no outcome. Each notebook prints the time it took.
 - `salience.py`: loading the clips and traces, the salience model, the foveation, the three variants and the human-derived map.
 - `measures.py`: the statistics and the criteria of the claims.

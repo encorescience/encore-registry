@@ -32,13 +32,15 @@ what is taken from it is an ASSUMPTION for details that the paper and JEI leave 
   DirectionChannel.C, SingleChannel.C, fancynorm.C). ASSUMPTION.
 - Foveation: paper, eq. 1-2 (9 x 9 Gaussian pyramid, 3/4-chamfer distance to a 2 degree disc, linear
   interpolation between levels). `reach` is the distance at which the coarsest level is used, so K is
-  (levels - 1) / reach; the readings 400 and 530 pixels are the claims file's [K]. The view printed in
-  Figure 4b (640 pixels wide) fits 400, and those of Figure 3 (1024 wide) fit 600 to 800.
-  ASSUMPTION (main setting, reach=None): the coarsest level is reached at half the diagonal of the input,
-  400 pixels in NS.F and 640 in S.F, the one rule that fits both figures. For NS.F this is reading (a) of
-  the claims file, which gives its 400 pixels "of a frame 640 wide"; 400 pixels in S.F too is a reading.
+  (levels - 1) / reach. The paper gives no value and speaks of "a scaling constant". ASSUMPTION (main
+  setting, reach=530): one constant for both variants, reading (b) of the claims file's [K]. The view printed
+  in Figure 4b (640 pixels wide) fits 400 best and those of Figure 3 (1024 wide) fit 600 to 800; of the claims
+  file's two readings, 400 and 530, the second has the smaller misfit to the two figures together. 400 and 640
+  pixels in both variants, and 400 in NS.F with 640 in S.F (half the diagonal of each input), are readings.
 - S.F: paper, Figure 3 and Input shifting and embedding (photograph 2048 x 1400, field of view
-  1024 x 768 centred at the eye). ASSUMPTION: the photograph is used at its printed brightness (the paper
+  1024 x 768 centred at the eye). ASSUMPTION: the leaky integrators stay in the coordinates of the view, so
+  they move with the eye (the paper has "an eye-centred representation" and speaks of "smearing of the
+  saliency map during saccades"; it does not say in which frame the integrators are). ASSUMPTION: the photograph is used at its printed brightness (the paper
   says the one used was slightly darker, not by how much), the yellow rectangle drawn on it is filled in
   from its two sides, and where the view passes the edge of the photograph it is grey (level 64).
 - Sampling area: display minus 48 pixels (paper, Results, paragraph 3). Metric: paper, equation 3.
@@ -543,7 +545,7 @@ def n_samples(trace, onset, nframes):
     return min(len(trace) - onset, int(np.ceil(nframes * FRAME_MS * RATE / 1000)))
 
 
-def score_clip(clip, variant, traces, nframes, draws, onset=270, reach=None, levels=4, refresh="frame",
+def score_clip(clip, variant, traces, nframes, draws, onset=270, reach=530, levels=4, refresh="frame",
                photo=None, limit=None):
     """Scores of one clip under one model variant.
 
@@ -562,7 +564,6 @@ def score_clip(clip, variant, traces, nframes, draws, onset=270, reach=None, lev
     sf = variant == "S.F"
     W, H = (1024, 768) if sf else (640, 480)
     model, mw, mh = Model(W, H), W // 16, H // 16
-    reach = reach or np.hypot(W, H) / 2                          # half the diagonal: 400 (NS.F) and 640 (S.F)
     fov = None if variant == "NS.NF" else Foveator(W, H, reach, levels)
     if sf:                                     # the crop can pass the edge of the photograph: grey border
         pad = 520
@@ -806,7 +807,7 @@ def printed_map(image, w, h):
     return np.nanmean(np.nanmean(q.reshape(h, q.shape[0] // h, w, W // w), 3), 1)
 
 
-def model_maps(frames, eyes=None, photo=None, reach=400):
+def model_maps(frames, eyes=None, photo=None, reach=530):
     """Integrated salience maps M, R and T after `frames`: raw, or with the eye position of each frame
     foveated (NS.F) or, with the photograph too, shifted, embedded and foveated (S.F)."""
     w, h = (640, 480) if photo is None else (1024, 768)
