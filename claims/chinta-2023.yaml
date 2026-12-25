@@ -22,6 +22,7 @@
 # Archive. Only the title, description and version page of DANDI:000301 were read. The version page
 # also shows a summary (14 files, 14 subjects; Units, Position, SpatialSeries, ElectrodeGroup).
 # No file, file list or file header was opened, and no criterion uses that summary.
+# The version the paper cites is 0.230806.0034 (Data availability, printed there as the accession code).
 #
 # Data the paper describes. CD-1 mice of both sexes, 9 to 15 weeks old, head-fixed on a circular
 # treadmill, not seeking reward. Single units (Kilosort2, curated in Phy) from a 3-shank,
@@ -47,13 +48,21 @@
 # Inconsistencies in the paper that bear on the claims.
 #   - Fig. 2c: the Results say the transient response is larger than the self-generated activity;
 #     the legend prints the smaller mean (10.4) for the transient and the larger (17.7) for the
-#     self-generated, and "p = 526", which cannot be a p-value. See the two fig2c claims.
+#     self-generated, and "p = 526", which cannot be a p-value (it may be 5e-26
+#     with the exponent lost, which the paper does not confirm; the Results give p < 0.0001). See
+#     the two fig2c claims.
 #   - Fig. 6a, b: the Results give 76 neurons, 30 self-responsive and 46 transient; the legend gives
 #     75, 29 and 34.
 #   - Fig. 3f: p = 0.0351 in the legend, 0.04 in the Results. The legend's is recorded.
 #   - Neurons with both GoW and LoW responses: 251 of 529 (Results), 251 of 459 (peer review file).
 #   - Mice: Figs. 2c and 2d use 10 mice and 529 neurons, but Fig. 6d says 4 of 12 mice had no
 #     GoW or LoW movement, which leaves 8. The paper does not say which mice make up the 10.
+#   - Mice with movements of no contact change: Supplementary Fig. 2b and 2f use 8 mice and 385
+#     neurons, but Fig. 6d says 2 of the 8 mice with GoW/LoW had it in all movements, which leaves 6
+#     with both kinds. The groups of Fig. 6d may count only the three decoded locations.
+#   - Neurons of Supplementary Fig. 7a: the legend says "all recorded neurons", but 81, 262 and 149
+#     make 492, neither the 873 recorded nor the 578 responsive. Each count is the sum of the
+#     external selective (Fig. 6d) and self-responsive (Supplementary Fig. 7b) neurons.
 #
 # Details open in every claim of the main experiment.
 #   - Which movements were GoW or LoW in each mouse. The paper decided from whisker kinematics and
@@ -184,8 +193,25 @@ claims:
     transient for these movements while more than 5% are for GoW/LoW movements in the same mice.
     Partially reproduced when the share is above 5% but below that for GoW/LoW movements in every
     mouse. The population averaged z-scored rates in 50 ms bins (Supplementary Fig. 2a, f) are shown
-    for both. Supplementary Fig. 2f itself shows a small rise after such movements, so the size is to be
-    reported.
+    for both. Supplementary Fig. 2f itself shows a small rise after such movements, so the size is to
+    be reported.
+  depends_on:
+  - tactile-responsive-fraction
+- id: fig2-single-whisker-sufficient
+  statement: Gaining or losing contact with a single whisker is enough to evoke a transient increase in
+    firing rate.
+  source: Results, The transient response emerges during externally generated gains in whisker contact,
+    paragraph 1; Supplementary Figure 4A and 4C
+  quote: The addition or subtraction of a single whisker from the surface was sufficient for this effect
+  criterion: >-
+    The paper reports no test. For movements that gain, and for movements that lose, contact with
+    exactly one whisker (3 mice each, 94 and 33 neurons in Supplementary Fig. 4a and 4c), each neuron's
+    mean rate in the transient window is compared with its rate in the 300 ms before movement (both
+    windows from claim tactile-responsive-fraction), over neurons, with the two-sided paired t-test of
+    Fig. 2c, borrowed. Reproduced when the transient rate is higher at p < 0.05 for both gains and
+    losses; partially reproduced when for one. How the 94 and 33 neurons were selected is not stated;
+    use the tactile responsive ones (Methods, Transient and sustained neuron classification). The
+    number of whiskers engaged by each movement is needed and the paper lists it nowhere.
   depends_on:
   - tactile-responsive-fraction
 - id: figs2b-gow-preferred
@@ -205,10 +231,12 @@ claims:
     and no change that it prefers, and the percentage preferring GoW is averaged over mice
     (Supplementary Fig. 2b shows a point per mouse). The paper does not define preference. Readings are
     the stimulus with the largest (a) mean rate in the transient window minus baseline, (b) mean rate
-    in the transient window, or (c) modulation index, the rate in the 500 ms after movement
-    onset minus that in the 500 ms before, over their sum (Methods, Modulation indices). Reproduced
-    when the percentage is within tolerance under a reading and GoW is the most frequent
-    preference; partially reproduced when GoW is the most frequent preference only.
+    in the transient window, or (c) modulation index, the rate in the 500 ms after movement onset minus
+    that in the 500 ms before, over their sum (Methods, Modulation indices). Which 8 mice are meant is
+    open (opening comment). Readings are (i) the mice with GoW, LoW and no-change movements and (ii)
+    all mice with GoW and LoW movements. Reproduced when the percentage is within tolerance under a
+    reading and GoW is the most frequent preference; partially reproduced when GoW is the most frequent
+    preference only.
   depends_on:
   - tactile-responsive-fraction
 - id: fig2c-transient-larger-than-self
@@ -303,12 +331,11 @@ claims:
     difference over the sum of the mean rates in the 500 ms after and the 500 ms before the start of
     surface movement (Methods, Modulation indices); facilitated means an index above zero
     (Supplementary Fig. 2e groups neurons by sign). Reproduced when the share positive for both is
-    within tolerance and more of the remaining neurons have indices of opposite sign than of the
-    same sign. Partially reproduced when only one of these holds. Supplementary Fig. 2e prints 94
-    neurons suppressed by GoW and facilitated by LoW and 153 the other way, which with 251 make
-    498, so 31 neurons are in none of the paper's groups. Open is which movements enter when a mouse has
-    several GoW or LoW movements; readings are (a) all pooled and (b) the one with the largest
-    response.
+    within tolerance and more of the remaining neurons have indices of opposite sign than of the same
+    sign. Partially reproduced when only one of these holds. Supplementary Fig. 2e prints 94 neurons
+    suppressed by GoW and facilitated by LoW and 153 the other way, which with 251 make 498, so 31
+    neurons are in none of the paper's groups. Open is which movements enter when a mouse has several
+    GoW or LoW movements; readings are (a) all pooled and (b) the one with the largest response.
   depends_on:
   - tactile-responsive-fraction
 - id: fig2g-consecutive-gow
@@ -319,14 +346,14 @@ claims:
   quote: With each additional gain in whisker contact, the transient response re-emerged from an adapted
     state
   criterion: >-
-    The paper shows population averages in 50 ms bins for two mice and reports no test. In trials with two
-    consecutive GoW stimuli that engage different whiskers, each neuron's mean rate in the transient
-    window of the second GoW is compared with its rate in the 300 ms before that movement (the baseline
-    window of Methods, Transient and sustained neuron classification), with the paired two-sided t-test
-    of Fig. 2c, borrowed. Reproduced when the second response is above its baseline at p < 0.05 in both
-    mice; partially reproduced when in one. Open is which two mice and which trials, as the paper
-    names neither. They are to be found from the contact labels; without labels that say which whisker
-    was gained they cannot be selected.
+    The paper shows population averages in 50 ms bins for two mice and reports no test. In trials with
+    two consecutive GoW stimuli that engage different whiskers, each neuron's mean rate in the
+    transient window of the second GoW is compared with its rate in the 300 ms before that movement
+    (the baseline window of Methods, Transient and sustained neuron classification), with the paired
+    two-sided t-test of Fig. 2c, borrowed. Reproduced when the second response is above its baseline at
+    p < 0.05 in both mice; partially reproduced when in one. Open is which two mice and which trials,
+    as the paper names neither. They are to be found from the contact labels; without labels that say
+    which whisker was gained they cannot be selected.
   depends_on:
   - tactile-responsive-fraction
 - id: figs3-velocity-no-effect
@@ -341,9 +368,12 @@ claims:
     Supplementary Fig. 3) and reports no test. For each mouse and velocity, each neuron's peak z-scored
     rate during GoW stimulation, in 50 ms bins, compared between the two velocities with the two-sided
     paired Wilcoxon signed rank test that Supplementary Fig. 4 uses for the same kind of comparison,
-    borrowed. Reproduced when neither mouse has p < 0.05 and the peak of the population average comes
-    earlier at the faster velocity in both. Partially reproduced when this holds in one mouse. Open is
-    the reference for the z-score; use the neuron's rates over the trial and say so.
+    borrowed. Reproduced when neither mouse has p < 0.05 and the population average response starts
+    earlier at the faster velocity in both. The paper does not define response onset. Readings are (a)
+    the first bin after movement onset at which the population average passes half of its peak above
+    its pre-movement mean, a standard choice, and (b) the bin of the peak. Partially reproduced when
+    this holds in one mouse. Open is the reference for the z-score; use the neuron's rates over the
+    trial and say so.
 - id: figs4e-gow-whisker-number
   statement: The transient response to a gain in contact does not depend on the number of whiskers that gain
     contact.
@@ -362,12 +392,13 @@ claims:
     n: 58 neurons from 1 mouse
   criterion: >-
     A claim of absence, judged on the paper's test (Supplementary Fig. 4 legend), a two-sided paired
-    Wilcoxon signed rank test over neurons of the transient response to the two GoW stimuli, for each of
-    the two groups of mice. Reproduced when neither has p < 0.05; not reproduced when either does. The
-    median difference is given either way. The response is the rate in the transient window (claim
-    tactile-responsive-fraction); the figure's axes do not say whether baseline is subtracted, so
-    both are shown and the raw rate is the paper's label ("transient response"). The number of whiskers
-    engaged by each movement is needed and the paper lists it nowhere.
+    Wilcoxon signed rank test over neurons of the transient response to the two GoW stimuli, for each
+    of the two groups of mice. Reproduced when neither has p < 0.05; not reproduced when either does.
+    The median difference is given either way. The response is the rate in the transient window (claim
+    tactile-responsive-fraction); the axis labels do not say whether baseline is subtracted. The
+    outcome is that of the raw rate, as the plotted values are all zero or above, and the
+    baseline-subtracted rate is shown as a variant. The number of whiskers engaged by each movement is
+    needed and the paper lists it nowhere.
   depends_on:
   - tactile-responsive-fraction
 - id: figs4f-low-whisker-number
@@ -376,7 +407,8 @@ claims:
   source: Supplementary Figure 4F (p-values printed in the figure)
   inferred: The Results speak only of gains in contact. The direction and the p-values are read from
     the scatter plots of Supplementary Figure 4F, where most points lie above the diagonal; the peer
-    review file says the effect of adding whiskers was more notable for LoW.
+    review file says only that the response lasted longer in some neurons as whiskers were added, and
+    that this was more notable for LoW.
   statistics:
   - about: single against multi-whisker LoW
     test: two-sided paired Wilcoxon signed rank test
@@ -403,19 +435,35 @@ claims:
     p: 6.0e-13
     n: 139 neurons from 4 mice
   criterion: >-
-    For each neuron, the mean rate in the 50 ms after touch onset minus its baseline (Methods, Self-GoW and
-    external-GoW). For external touches the baseline is the pre-touch, free-whisking window; for self
-    touches it is the rate during self-motion, when the animal goes from rest to locomotion while
+    For each neuron, the mean rate in the 50 ms after touch onset minus its baseline (Methods, Self-GoW
+    and external-GoW). For external touches the baseline is the pre-touch, free-whisking window; for
+    self touches it is the rate during self-motion, when the animal goes from rest to locomotion while
     whisking in air. A two-sided Wilcoxon signed rank test over neurons (Fig. 3e legend). Reproduced
-    when external is greater at p < 0.05. External touches are those started during protraction, without
-    trials where the surface pushed against a protracted whisker (Results); self touches are the first
-    touch after quiescence. Touch onsets were taken from video by hand; deposited touch times are used if
-    there are any, and otherwise onsets from whisker curvature and position, for which the paper gives
-    no threshold. Open is the length of both baseline windows. Readings are (a) 50 ms, equal to the
-    touch window and as the Methods give for Fig. 4, and (b) for self touches, the whole period of
-    self-motion in air. Neurons are the tactile responsive ones (Reporting Summary, Data exclusions). The
-    paper does not say how they were classed in this experiment; readings are (i) the classes of claim
+    when external is greater at p < 0.05. External touches are those started during protraction,
+    without trials where the surface pushed against a protracted whisker (Results); self touches are
+    the first touch after quiescence. Touch onsets were taken from high-speed video (Results), by a
+    procedure the paper does not describe; deposited touch times are used if there are any, and
+    otherwise onsets from whisker curvature and position, for which the paper gives no threshold. Open
+    is the length of both baseline windows. Readings are (a) 50 ms, equal to the touch window and as
+    the Methods give for Fig. 4, and (b) for self touches, the whole period of self-motion in air.
+    Neurons are the tactile responsive ones (Reporting Summary, Data exclusions). The paper does not
+    say how they were classed in this experiment; readings are (i) the classes of claim
     tactile-responsive-fraction on the surface movement and (ii) all single units.
+- id: fig3b-almost-all-prefer-external
+  statement: Almost all neurons in the superior colliculus prefer externally generated over self-generated
+    gains in whisker contact.
+  source: Results, SC neurons prefer external over self-generated gains in whisker contact, paragraph 2;
+    Figure 3B and 3E
+  quote: Almost all SC neurons preferred external- over self-GoW stimulation
+  criterion: >-
+    The paper gives no number and no test for each neuron. The measure is the share of the neurons of
+    claim fig3e-external-over-self-gow whose baseline-subtracted external-GoW response is larger than
+    their self-GoW response, the two axes of Fig. 3e, under the readings of that claim. "Almost all" is
+    read as at least 90%, the registry's usual tolerance of 10% from all; this bound is not the
+    paper's. Reproduced when the share is at least 90%; partially reproduced when it is below 90% but
+    above half. The share by raw rates (Supplementary Fig. 5e) is shown as a variant.
+  depends_on:
+  - fig3e-external-over-self-gow
 - id: figs5d-pretouch-rates-equal
   statement: Firing rates before touch do not differ between externally and self-generated gains in contact.
   source: Supplementary Figure 5D; Results, SC neurons prefer external over self-generated gains in whisker
@@ -428,11 +476,11 @@ claims:
     p: 0.81
     n: 139 neurons from 4 mice
   criterion: >-
-    A claim of absence, judged on the paper's test, a two-sided Wilcoxon signed rank test over neurons of
-    the raw rate before touch, external against self. Reproduced when p is 0.05 or more; not reproduced
-    when below. The median difference is given either way. The pre-touch window is open, with the
-    readings of claim fig3e-external-over-self-gow; the outcome is that of the 50 ms window, the only
-    pre-touch length the Methods give, and the other is shown as a variant.
+    A claim of absence, judged on the paper's test, a two-sided Wilcoxon signed rank test over neurons
+    of the raw rate before touch, external against self. Reproduced when p is 0.05 or more; not
+    reproduced when below. The median difference is given either way. The pre-touch window is open,
+    with the readings of claim fig3e-external-over-self-gow; the outcome is that of the 50 ms window,
+    the only pre-touch length the Methods give, and the other is shown as a variant.
   depends_on:
   - fig3e-external-over-self-gow
 - id: figs5e-raw-touch-rates
@@ -447,9 +495,9 @@ claims:
     p: 2.0e-10
     n: 139 neurons from 4 mice
   criterion: >-
-    The rate in the 50 ms after touch onset (Methods, Self-GoW and external-GoW), not baseline subtracted,
-    for the touches and neurons of claim fig3e-external-over-self-gow. Reproduced when external is
-    greater by a two-sided Wilcoxon signed rank test over neurons at p < 0.05.
+    The rate in the 50 ms after touch onset (Methods, Self-GoW and external-GoW), not baseline
+    subtracted, for the touches and neurons of claim fig3e-external-over-self-gow. Reproduced when
+    external is greater by a two-sided Wilcoxon signed rank test over neurons at p < 0.05.
   depends_on:
   - fig3e-external-over-self-gow
 - id: fig3d-curvature-similar
@@ -460,14 +508,14 @@ claims:
   quote: Whisker curvature between both conditions was nearly identical, indicating that differences in
     stimulus strength did not cause this effect
   criterion: >-
-    A claim of absence for which the paper reports no test. The z-scored Menger curvature of the whisker
-    (Methods, Whisker tracking and kinematics) is aligned to touch onset for the touches of claim
-    fig3e-external-over-self-gow. The mean curvature in the 50 ms after onset, the window of the
-    neural response, is compared between external and self touches with the two-sided Mann-Whitney U-test
-    that Fig. 3f and 3g use for the same touches, borrowed. Reproduced when p is 0.05 or more over all
-    touches; not reproduced when below. Each mouse is shown apart, as in Supplementary Fig. 5a, with the
-    traces from 50 ms before to 100 ms after onset. Open is the reference for the z-score; use the
-    mouse's curvature over the recording and say so.
+    A claim of absence for which the paper reports no test. The z-scored Menger curvature of the
+    whisker (Methods, Whisker tracking and kinematics) is aligned to touch onset for the touches of
+    claim fig3e-external-over-self-gow. The mean curvature in the 50 ms after onset, the window of the
+    neural response, is compared between external and self touches with the two-sided Mann-Whitney
+    U-test that Fig. 3f and 3g use for the same touches, borrowed. Reproduced when p is 0.05 or more
+    over all touches; not reproduced when below. Each mouse is shown apart, as in Supplementary Fig.
+    5a, with the traces from 50 ms before to 100 ms after onset. Open is the reference for the z-score;
+    use the mouse's curvature over the recording and say so.
   depends_on:
   - fig3e-external-over-self-gow
 - id: figs5c-angle-no-correlation
@@ -478,12 +526,11 @@ claims:
   quote: The angle of the whisker at touch onset had no influence on the external-GoW response
   criterion: >-
     A claim of absence. The paper's measure is the Pearson correlation, for each mouse, over external
-    touches, of the whisker angle at touch onset with the population mean firing rate
-    (Supplementary Fig. 5c); it prints R and no p-value. The rate is that in the 50 ms after touch onset
-    (Methods, Self-GoW and external-GoW). Reproduced when the correlation has p of 0.05 or more (the
-    paper's alpha elsewhere) in all four mice; not reproduced when any is below. R is compared with the
-    printed values, which are not given as expected because the figure does not match them to named
-    mice.
+    touches, of the whisker angle at touch onset with the population mean firing rate (Supplementary
+    Fig. 5c); it prints R and no p-value. The rate is that in the 50 ms after touch onset (Methods,
+    Self-GoW and external-GoW). Reproduced when the correlation has p of 0.05 or more (the paper's
+    alpha elsewhere) in all four mice; not reproduced when any is below. R is compared with the printed
+    values, which are not given as expected because the figure does not match them to named mice.
   depends_on:
   - fig3e-external-over-self-gow
 - id: fig3f-external-faster-rate
@@ -497,9 +544,9 @@ claims:
     p: 0.0351
     n: 108 external touches and 38 self-touches from 4 mice
   criterion: >-
-    The time without touch before each touch of claim fig3e-external-over-self-gow, external against self,
-    by a two-sided Mann-Whitney U-test over touches pooled across mice (Fig. 3f legend). Reproduced when
-    the external median is lower at p < 0.05. The paper does not define the time
+    The time without touch before each touch of claim fig3e-external-over-self-gow, external against
+    self, by a two-sided Mann-Whitney U-test over touches pooled across mice (Fig. 3f legend).
+    Reproduced when the external median is lower at p < 0.05. The paper does not define the time
     further; the plain meaning is from the end of the last contact with the surface to the touch, and
     using it is an assumption. The four mice are shown apart (Supplementary Fig. 5b prints p of
     0.58963, 0.10321, 0.32831 and 0.030331).
@@ -537,14 +584,14 @@ claims:
     p: 2.0e-11
     n: 74 neurons from 2 mice
   criterion: >-
-    For each neuron, the post-touch minus the pre-touch firing rate in a 50 ms window (Methods, Expected and
-    unexpected touch), averaged over external touches (the first touch after the object enters) and over
-    self touches (the first touch of each later whisking bout, Results). A two-sided Wilcoxon signed
-    rank test over neurons. Reproduced when external is greater at p < 0.05. Touch onsets are deposited
-    times if there are any, and otherwise come from whisker curvature and position, for which the
-    paper gives no threshold. How the 74 neurons were selected is open; readings are (a) the tactile
-    responsive ones (Reporting Summary, Data exclusions), by an ANOVA as in claim
-    tactile-responsive-fraction with windows set from touch onset, and (b) all single units.
+    For each neuron, the post-touch minus the pre-touch firing rate in a 50 ms window (Methods,
+    Expected and unexpected touch), averaged over external touches (the first touch after the object
+    enters) and over self touches (the first touch of each later whisking bout, Results). A two-sided
+    Wilcoxon signed rank test over neurons. Reproduced when external is greater at p < 0.05. Touch
+    onsets are deposited times if there are any, and otherwise come from whisker curvature and
+    position, for which the paper gives no threshold. How the 74 neurons were selected is open;
+    readings are (a) the tactile responsive ones (Reporting Summary, Data exclusions), by an ANOVA as
+    in claim tactile-responsive-fraction with windows set from touch onset, and (b) all single units.
 - id: fig4c-kinematics-matched
   statement: Whisker position and curvature at touch are identical for external and self-generated touches in
     the matched experiment.
@@ -553,11 +600,11 @@ claims:
   quote: Touch kinematics (whisker position and curvature) were identical between the external- and self-GoW
     conditions
   criterion: >-
-    A claim of absence for which the paper reports no test. Mean whisker position and mean curvature in the
-    50 ms after onset of the touches of claim fig4d-external-over-self-matched are compared, external
-    against self, with the two-sided Mann-Whitney U-test that Fig. 4e uses for the same touches,
-    borrowed. Reproduced when both have p of 0.05 or more; partially reproduced when one does. The
-    aligned mean traces are shown.
+    A claim of absence for which the paper reports no test. Mean whisker position and mean curvature in
+    the 50 ms after onset of the touches of claim fig4d-external-over-self-matched are compared,
+    external against self, with the two-sided Mann-Whitney U-test that Fig. 4e uses for the same
+    touches, borrowed. Reproduced when both have p of 0.05 or more; partially reproduced when one does.
+    The aligned mean traces are shown.
   depends_on:
   - fig4d-external-over-self-matched
 - id: fig4d-self-response-scales
@@ -605,16 +652,16 @@ claims:
     p: 2.0e-12
     n: 223 neurons from 8 mice
   criterion: >-
-    For each transient neuron (claim tactile-responsive-fraction), a linear regression (MATLAB fitlm) of its
-    firing rate in the transient window on the repetition number of one GoW movement of the experiment
-    (Methods, Stimulus repetition; Results). Neurons that drift are left out, which are those whose
-    baseline rate differs between the first 10 and the last 10 trials by a Wilcoxon signed rank test. A
-    one-sided one-sample t-test of the slopes against zero, for slopes below zero. Reproduced when p <
-    0.05. The Methods give no alpha for drift; use the paper's 0.05. Open is which GoW movement is
-    used in a mouse that has several. Fig. 5a uses the return of the second stimulus. Readings are
-    (a) the GoW movement with the largest population response and (b) each GoW movement in turn. Open too
-    is whether the first and last 10 trials are of all trials or of the selected movement; both are
-    readings.
+    For each transient neuron (claim tactile-responsive-fraction), a linear regression (MATLAB fitlm)
+    of its firing rate in the transient window on the repetition number of one GoW movement of the
+    experiment (Methods, Stimulus repetition; Results). Neurons that drift are left out, which are
+    those whose baseline rate differs between the first 10 and the last 10 trials by a Wilcoxon signed
+    rank test. A one-sided one-sample t-test of the slopes against zero, for slopes below zero.
+    Reproduced when p < 0.05. The Methods give no alpha for drift; use the paper's 0.05. Open is which
+    GoW movement is used in a mouse that has several. Fig. 5a uses the return of the second stimulus.
+    Readings are (a) the GoW movement with the largest population response and (b) each GoW movement in
+    turn. Open too is whether the first and last 10 trials are of all trials or of the selected
+    movement; both are readings.
   depends_on:
   - tactile-responsive-fraction
 - id: fig5e-self-response-stable
@@ -648,10 +695,10 @@ claims:
     tolerance: 5
     unit: s
   criterion: >-
-    Tolerance is the paper's stated spread. For each mouse, the mean time between successive GoW stimuli,
-    then the mean over the 8 mice of claim fig5e-transient-habituation. "Each external-GoW stimulus" is
-    read as (a) the GoW movement selected for the regression or (b) any GoW movement. Reproduced when
-    the mean is within tolerance under a reading.
+    Tolerance is the paper's stated spread. For each mouse, the mean time between successive GoW
+    stimuli, then the mean over the 8 mice of claim fig5e-transient-habituation. "Each external-GoW
+    stimulus" is read as (a) the GoW movement selected for the regression or (b) any GoW movement.
+    Reproduced when the mean is within tolerance under a reading.
   depends_on:
   - fig5e-transient-habituation
 - id: fig5b-whisking-stable
@@ -659,12 +706,12 @@ claims:
   source: Results, External motion history controls transient response magnitude, paragraph 1; Figure 5B
   quote: Across the population (8 mice), there was no notable change in whisking
   criterion: >-
-    A claim of absence for which the paper reports no test. The measure is the paper's, the mean normalized
-    whisker position in the transient window at each repetition, scaled to its range as (X - Xmin) /
-    (Xmax - Xmin) (Methods, Stimulus repetition). The test is borrowed from Fig. 5e, a linear regression
-    on repetition for each mouse and a t-test of the slopes against zero over the 8 mice, made two-sided
-    because the paper names no direction. Reproduced when p is 0.05 or more; not reproduced when below.
-    The mean slope is given either way.
+    A claim of absence for which the paper reports no test. The measure is the paper's, the mean
+    normalized whisker position in the transient window at each repetition, scaled to its range as (X -
+    Xmin) / (Xmax - Xmin) (Methods, Stimulus repetition). The test is borrowed from Fig. 5e, a linear
+    regression on repetition for each mouse and a t-test of the slopes against zero over the 8 mice,
+    made two-sided because the paper names no direction. Reproduced when p is 0.05 or more; not
+    reproduced when below. The mean slope is given either way.
   depends_on:
   - fig5e-transient-habituation
 - id: fig5f-spike-amplitude-stable
@@ -692,13 +739,15 @@ claims:
     p: 0.0005
     n: 40 external responses from 2 mice
   criterion: >-
-    A linear regression of firing rate on repetition for each neuron and a one-sided t-test of the slopes for
-    a decrease (Supplementary Fig. 6b, c), with the drift exclusion of claim fig5e-transient-habituation.
-    Reproduced when p < 0.05. The response windows and the selection of the 40 neurons are not given for
-    this experiment. Readings of the window are (a) the 50 ms after touch onset (Methods, Expected and
-    unexpected touch) and (b) a transient window marked on the population average aligned to touch, as
-    in claim tactile-responsive-fraction. Neurons are those whose rate in the window is above their
-    baseline and sustained rates by the test of that claim.
+    A linear regression of firing rate on repetition for each neuron and a one-sided t-test of the
+    slopes for a decrease (Supplementary Fig. 6b, c), with the drift exclusion of claim
+    fig5e-transient-habituation. The paper does not say that the exclusion was applied here, where the
+    example neurons have about 16 repetitions, so that the first and last 10 overlap. Readings are with
+    it and without it. Reproduced when p < 0.05. The response windows and the selection of the 40
+    neurons are not given for this experiment. Readings of the window are (a) the 50 ms after touch
+    onset (Methods, Expected and unexpected touch) and (b) a transient window marked on the population
+    average aligned to touch, as in claim tactile-responsive-fraction. Neurons are those whose rate in
+    the window is above their baseline and sustained rates by the test of that claim.
   depends_on:
   - fig4d-external-over-self-matched
 - id: figs6c-self-stable
@@ -715,9 +764,10 @@ claims:
   criterion: >-
     A claim of absence, judged on the paper's test, the one-sided t-test of claim
     figs6c-external-habituation applied to the slopes of the persistent self-generated response
-    (Supplementary Fig. 6b). Reproduced when p is 0.05 or more; not reproduced when below. The mean slope
-    is given either way. The window is not given for this experiment; use 300 ms starting 1 s after
-    the transient window ends, as the Methods define the sustained response, and say so.
+    (Supplementary Fig. 6b). Reproduced when p is 0.05 or more; not reproduced when below. The mean
+    slope is given either way. The window is not given for this experiment; use 300 ms starting 1 s
+    after the transient window ends, as the Methods define the sustained response, and say so. The
+    outcome is that with the drift exclusion (Methods, Stimulus repetition); without it is a variant.
   depends_on:
   - figs6c-external-habituation
 - id: fig6a-decoding-accuracy
@@ -736,17 +786,21 @@ claims:
     The decoder, which the other decoding claims reuse, is from Methods, Surface movement statistical
     classifier. A support vector machine of the Neural Decoding Toolbox predicts rostral, caudal or
     center from the z-scored rates of the tactile responsive neurons of one mouse, in 150 ms bins every
-    20 ms, with 10-fold cross-validation, 50 resample runs and zero-one loss. The toolbox defaults settle
-    what the Methods leave out (repository and commit in the opening comment). They are a linear kernel,
-    C of 1 and all-pairs voting (libsvm_CL), z-scoring from the training folds
+    20 ms, with 10-fold cross-validation, 50 resample runs and zero-one loss. The toolbox defaults
+    settle what the Methods leave out (repository and commit in the opening comment). They are a linear
+    kernel, C of 1 and all-pairs voting (libsvm_CL), z-scoring from the training folds
     (zscore_normalize_FP), and one trial of each location per fold, drawn for each neuron independently
-    (basic_DS, pseudo-populations). Two of these could have been set otherwise without the
-    paper saying so, and are readings. They are (a) the defaults, and (b) trials kept simultaneous, with as many
+    (basic_DS, pseudo-populations). Two of these could have been set otherwise without the paper saying
+    so, and are readings. They are (a) the defaults, and (b) trials kept simultaneous, with as many
     trials per fold as the rarest location allows. The accuracy is read as the peak of the curve after
     movement onset. Reproduced when it is within tolerance and falls while the surface moves or in the
     mouse's transient window. The mouse is not named; it is the one with 76 (Results) or 75 (legend)
     tactile responsive neurons, or the closest count. In mice with a fourth location outside the
-    whisker field, only the three locations the paper names are classes.
+    whisker field, only the three locations the paper names are classes. The paper does not say how
+    trials in which the surface stays at the center are aligned; use the time at which it would have
+    moved, 1.4 s after whisker imaging began (Methods, Whisker-guided virtual navigation), and say so.
+    The Methods say that spike data were "first z-scored", which can also mean over all trials before
+    the folds are formed; show this as a variant.
   depends_on:
   - tactile-responsive-fraction
 - id: fig6a-chance-before-motion
@@ -756,11 +810,11 @@ claims:
   quote: Before the start of external motion, classification accuracy was at chance, indicating that neural
     activity could not predict the upcoming surface movement
   criterion: >-
-    The paper reports no test. The decoder of claim fig6a-decoding-accuracy, on 150 ms bins that end before
-    movement from the center starts. Chance is one third, for three locations. Reproduced when the mean
-    accuracy over these bins, from 500 ms before movement (the span plotted in Supplementary Fig. 7), is
-    within 10% of chance (30.0 to 36.7%), the registry's usual tolerance, in the example mouse; the
-    other mice are shown.
+    The paper reports no test. The decoder of claim fig6a-decoding-accuracy, on 150 ms bins that end
+    before movement from the center starts. Chance is one third, for three locations. Reproduced when
+    the mean accuracy over these bins, from 500 ms before movement (the span plotted in Supplementary
+    Fig. 7), is within 10% of chance (30.0 to 36.7%), the registry's usual tolerance, in the example
+    mouse; the other mice are shown.
   depends_on:
   - fig6a-decoding-accuracy
 - id: fig6b-self-persistent-external-transient
@@ -773,16 +827,19 @@ claims:
     high, but only during surface movement
   criterion: >-
     The paper reports no test. The decoder of claim fig6a-decoding-accuracy, in the same mouse, on
-    self-responsive (sustained) and external selective (transient) neurons apart. A neuron can meet both
-    definitions of the Methods. The counts of Fig. 6d and Supplementary Fig. 7 (59 and 22 make 81, 96
-    and 166 make 262, 33 and 116 make 149) show that the groups do not overlap and cover all
-    responsive neurons, so external selective means transient and not sustained. Reproduced when the
-    peak accuracy after movement onset of the external selective group is within 10% of that of the
-    self-responsive group (the registry's usual tolerance, for "equally high"), and in the sustained
-    window (300 ms starting 1 s after the transient window) the self-responsive group is the more
-    accurate and the external selective group is below its own peak by more than 10%. Partially
-    reproduced when only one of the two parts holds. The neuron counts differ between the Results (30
-    and 46) and the legend (29 and 34) and are not judged.
+    self-responsive (sustained) and external selective (transient) neurons apart. A neuron can meet
+    both definitions of the Methods. The counts of Fig. 6d and Supplementary Fig. 7 (59 and 22 make 81,
+    96 and 166 make 262, 33 and 116 make 149) show that the groups do not overlap and together make up
+    the neurons decoded in Supplementary Fig. 7a, so external selective is read as transient and not
+    sustained. The paper does not state this rule. The reading in which neurons that meet both
+    definitions count as external selective, and self-responsive means sustained and not transient,
+    fits the counts as well and is run too. Reproduced when the peak accuracy after movement onset of
+    the external selective group is within 10% of that of the self-responsive group (the registry's
+    usual tolerance, for "equally high"), and in the sustained window (300 ms starting 1 s after the
+    transient window) the self-responsive group is the more accurate and the external selective group
+    is below its own peak by more than 10%. Partially reproduced when only one of the two parts holds.
+    The neuron counts differ between the Results (30 and 46) and the legend (29 and 34) and are not
+    judged.
   depends_on:
   - fig6a-decoding-accuracy
 - id: fig6d-accuracy-follows-contact-change
@@ -809,16 +866,17 @@ claims:
     tolerance: 3
     unit: "%"
   criterion: >-
-    Tolerances are the paper's stated spreads. The decoder of claim fig6a-decoding-accuracy for each mouse
-    on its external selective neurons (claim fig6b-self-persistent-external-transient), averaged over
-    the mice of each group (2, 6 and 4 mice; 59, 96 and 33 neurons). How one accuracy is taken from
-    the curve is open. Readings are (a) the peak of the group's mean curve after movement from the
+    Tolerances are the paper's stated spreads. The decoder of claim fig6a-decoding-accuracy for each
+    mouse on its external selective neurons (claim fig6b-self-persistent-external-transient), averaged
+    over the mice of each group (2, 6 and 4 mice; 59, 96 and 33 neurons). How one accuracy is taken
+    from the curve is open. Readings are (a) the peak of the group's mean curve after movement from the
     center starts, (b) the mean of each mouse's own peak, and (c) the mean accuracy in the transient
-    window. Which neurons the numbers of the Results refer to is also open, since they cite both Fig. 6d
-    (external selective) and Supplementary Fig. 7a (all responsive neurons); both are readings.
-    Reproduced when all three values are within tolerance under one reading. Partially reproduced when
-    the order of the groups holds but a value is outside. Chance is 33.3%, so the paper's own 56% is
-    above it, and "almost no information" is not judged apart from the numbers.
+    window. Which neurons the numbers of the Results refer to is also open, since they cite both Fig.
+    6d (external selective) and Supplementary Fig. 7a (all neurons of the two classes, by its counts;
+    "all recorded neurons" in its legend); both are readings. Reproduced when all three values are
+    within tolerance under one reading. Partially reproduced when the order of the groups holds but a
+    value is outside. Chance is 33.3%, so the paper's own 56% is above it, and "almost no information"
+    is not judged apart from the numbers.
   depends_on:
   - fig6a-decoding-accuracy
   - fig6b-self-persistent-external-transient
@@ -847,10 +905,34 @@ claims:
     movements gained contact with different whiskers and preferentially activated their corresponding brain
     areas
   criterion: >-
-    The paper shows one mouse (30, 23 and 43 neurons on the anterior, middle and posterior shanks) and reports
-    no test. The population averaged z-scored rate of each shank's neurons for C1 GoW and C3 GoW
-    (Supplementary Fig. 8d). Reproduced when the peak response to C1 GoW is larger on the
-    posterior than the anterior shank and the peak response to C3 GoW is larger on the anterior than the
+    The paper shows one mouse (30, 23 and 43 neurons on the anterior, middle and posterior shanks) and
+    reports no test. The population averaged z-scored rate of each shank's neurons for C1 GoW and C3
+    GoW (Supplementary Fig. 8d). Reproduced when the peak response to C1 GoW is larger on the posterior
+    than the anterior shank and the peak response to C3 GoW is larger on the anterior than the
     posterior, the direction the figure shows. Partially reproduced when one of the two holds. Open is
     the reference for the z-score; use the period before movement onset and say so. The mouse is not
     named; it is to be found from its shank counts and whisker labels.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, archive. Added the version the paper cites, 0.230806.0034 (Data availability), which an attempt needs to pin the dataset.
+  - Header, inconsistencies. Added that the 8 mice of Supplementary Fig. 2b and 2f do not fit the 6 mice Fig. 6d leaves with both kinds of movement, that the counts of Supplementary Fig. 7a make 492 and not 873 or 578, and that "p = 526" may be 5e-26 with its exponent lost.
+  - fig2-single-whisker-sufficient. Added. The Results (paragraph 1 of the section on gains in contact) state that one whisker is enough, and no claim covered it.
+  - fig3b-almost-all-prefer-external. Added. The Results state that almost all neurons prefer external gains, and only the population test had a claim. The 90% bound is this file's reading, marked as such.
+  - figs2b-gow-preferred, criterion. Named as open which 8 mice enter, for the inconsistency above.
+  - figs3-velocity-no-effect, criterion. It judged the time of the peak, while the legend speaks of response onset, which the paper does not define. Onset is now judged, with two readings.
+  - figs4e-gow-whisker-number, criterion. It took the axis label "transient response" as evidence for raw rates, which it is not. The raw rate stays the outcome because no plotted value is below zero.
+  - figs4f-low-whisker-number, inferred. The peer review file says that the duration of the response grew in some neurons, more so for LoW, and not that the response was larger. Corrected.
+  - fig3e-external-over-self-gow, criterion. It said touch onsets were marked by hand; the Results say only that high-speed video was analyzed.
+  - figs6c-external-habituation and figs6c-self-stable, criterion. The drift exclusion was given as fixed; the paper does not say it was applied to this experiment. Named as open, with the outcome of the absence claim on the Methods' rule.
+  - fig6a-decoding-accuracy, criterion. Named as open how trials that stay at the center are aligned, and added z-scoring over all trials, which "first z-scored" allows, as a variant.
+  - fig6b-self-persistent-external-transient, criterion. It said the two groups cover all responsive neurons; they make 492 of 578, and 63 of 75 in the example mouse by the legend. The counts also do not say which group holds neurons that meet both definitions, so the second assignment is now a reading.
+  - fig6d-accuracy-follows-contact-change, criterion. Supplementary Fig. 7a was described as all responsive neurons; its legend says all recorded neurons and its counts are the sum of the two classes. Corrected.
+  - Confirmed by eye in the supplement PDF, no change. The four values the quote checker does not find (0.9 in Supplementary Fig. 1c, 0.13 in 4e, 3e-06 and 1.2e-06 in 4f) are printed in the figures. The toolbox defaults cited were read again at the commit given and are right.
+  - Open. Which movements were GoW or LoW in each mouse, and how many whiskers each engaged, is listed nowhere in the paper; claims that need it rest on labels in the dataset or on whisker kinematics without a stated threshold.
+  - Open. The labels of Fig. 2c (10.4 transient, 17.7 self-generated) contradict the Results, and the paper does not settle which is right.
+  - Open. The Results also say that some neurons responded only to external gains and most to both (Fig. 3b, c), and that the firing rate of most neurons rose transiently as the surface moved (Fig. 1c, two example units). No count or test is given for either, and neither has a claim of its own.
+  - Open. Main Figs. 1 to 6 and the Source Data file were not available, so what they alone show was not checked.
