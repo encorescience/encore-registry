@@ -1,0 +1,7 @@
+Both papers are `primary` for CRCNS:eye-1. `papers/match/crcns-eye-1.yaml` passes the validator, and I opened no data files.
+
+- **10.1080/13506280500195672 (Itti, Visual Cognition 2006): `primary`, by checks, left unchanged.** I checked the verdict against the Methods and it holds. The paper says its data are "a subset of the entire dataset collected (which was for 50 clips and eight subjects...; Itti, 2004)". That is the "Original" experiment the archive describes: eight subjects and 50 clips. The paper's own analysis uses 45 eye movement traces, from three observers on each of 15 clips.
+
+- **10.1016/j.visres.2006.08.019 (Carmi & Itti, Vision Research 2006): `primary`, by agent.** The abstract says the authors "strung together semantically unrelated dynamic scenes into MTV-style video clips" and tracked observers' eyes. The archive page describes the same data as its "MTV" experiment and cites "Carmi & Itti, 2006a; 2006b". Both authors are also the dataset's listed creators.
+
+**Full text not read:** I judged the second paper from its abstract and the archive page. There is no copy under `paper/`, and ScienceDirect, the lab's site and CiteSeerX all failed to serve it. Its Methods, including the subject count, are therefore unchecked, and the `reason` field says so. ScienceDirect lists the PDF as free to read, so a person could add it to the paper store before any claims are read from this paper.
