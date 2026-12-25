@@ -19,16 +19,16 @@ of the neural response with simple energy detectors.
 | Likelihood ratio has the flattest baseline | Reproduced |
 | Shapes of the averaged statistics after onset | Reproduced |
 | Likelihood ratio drops sharply at offset | Reproduced |
-| Model detector: 90% detection at PFA below 5E-6 | Not reproduced (assumption) |
+| Model detector: 90% detection at PFA below 5E-6 | Reproduced (assumption) |
 | Energy detector Ts/8: 90% detection at PFA 0.007 | Reproduced |
-| Ts/8 close to the model detector from PFA 0.01 | Reproduced |
+| Ts/8 close to the model detector from PFA 0.01 | Partially reproduced (assumption) |
 | Ts/2 lags and joins the others at PFA 0.2 | Reproduced |
 | An outlier saturates the model detector | Reproduced |
 | With outliers, energy detectors win at low PFA | Reproduced |
 | Energy detector less affected by outliers | Reproduced (assumption) |
-| After removal, model detector better at every PFA | Partially reproduced (assumption) |
-| At PFA 1.178E-4: 95.5% against 18.27% | Reproduced (assumption) |
-| Setting outliers to zero restores the ROC curves | Partially reproduced (assumption) |
+| After removal, model detector better at every PFA | Reproduced (assumption) |
+| At PFA 1.178E-4: 95.5% against 18.27% | Not reproduced (assumption) |
+| Setting outliers to zero restores the ROC curves | Not reproduced (assumption) |
 | Model detector better in 19 of 20 recordings | Partially reproduced (assumption) |
 | The gap is large only at very low PFA | Partially reproduced (assumption) |
 | Recording 1: curves cross at PFA 0.5 | Partially reproduced |
@@ -37,11 +37,14 @@ of the neural response with simple energy detectors.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-(assumption) marks an outcome that rests on a choice the paper leaves open. The main one is the
-set of Kalman gains of the model based detector, taken from the authors' code, which is
-distributed with the data. Gains that follow the paper's own covariance model give other outcomes
-for several claims, and the notebook shows both. The record, with the reasons and every difference
-from the paper, is [`attempts/nossenson-2016-01.yaml`](../../attempts/nossenson-2016-01.yaml).
+(assumption) marks an outcome that rests on a choice the paper leaves open, or on one where the
+paper and the authors' code differ. The main one is the set of Kalman gains of the model based
+detector. The analysis uses the gains of the paper's covariance model, for every claim. The
+authors' code, distributed with the data, drops one term of that model. With the code's gains, file
+15 would not reach 90% detection at the paper's false alarm probability, while two other claims
+would be reproduced: 95.5% against 18.27% in file 5, and Ts/8 close to the model detector. The gap at
+very low PFA would be too, if files 10 to 12, left out of that variant, agree with the rest. The notebook shows both. The record, with the reasons and every difference from the
+paper, is [`attempts/nossenson-2016-01.yaml`](../../attempts/nossenson-2016-01.yaml).
 
 Checks made on the data, and what they showed:
 
@@ -56,13 +59,15 @@ Checks made on the data, and what they showed:
 - Nothing links the recordings to the paper's eight rats.
 - File 20 is listed as a tetrode recording but has eight electrode channels. Its onset intervals
   vary between 2.45, 3.08 and 6.45 s; the table gives only their mean.
+- The spectra fit the paper's account of which recordings were already filtered: files 1 to 19 have at
+  most 5% of their power above 3500 Hz, file 20 has 28%.
 - Checks that passed: every MD5 matches the archive's list, no trace is deposited twice, stimulus
   counts agree with supplement Table 1, and the voltage responds within 2 to 15 ms of the listed
   onsets in every file.
 
 Files:
 
-- `reproduce_nossenson_2016.ipynb`: the analysis. It takes about 53 minutes on four cores, nearly all of it
+- `reproduce_nossenson_2016.ipynb`: the analysis. It takes about 47 minutes on four cores, nearly all of it
   in the model based detector.
 - `mua.py`: loading, preprocessing, the model fit, both detectors and the ROC curves, with the source
   of each choice. Other notebooks on this dataset can import it.

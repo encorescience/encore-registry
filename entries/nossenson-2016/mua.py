@@ -20,10 +20,26 @@ the shared methods at the head of claims/nossenson-2016.yaml):
 - Registers: 1.5 Ts of offsets, one filter per sample; "stimulus present" is offsets 60 to Ns + 64;
   prior of an onset per sample dt / (10 * mean silent interval): code,
   MUA_real_data_detection_carmen_test_bench.m and MUA_detector.m.
-- Kalman gains: code, MUA_parameter_estimation_carmen.m, which drops the covariance between the noise of
-  the state and of the sample (one noise drives both). `exact=True` keeps it, as a variant.
-- Maximum likelihood search: L-BFGS on the exact Gaussian likelihood of the first 10 responses,
-  stopping when the log likelihood gains less than 1e-2 (paper 2.2.1: "a gradient search method").
+- Kalman gains: those of the paper's covariance model (paper 2.2.1: the filters are "completely
+  determined" by the model parameters; M6). In that model one noise drives the state and the sample.
+  The code (MUA_parameter_estimation_carmen.m, lines 511 to 536) drops their covariance. Where the
+  Methods and the code disagree the Methods come first, so the code's gains are a variant (approx=True).
+- Maximum likelihood search: paper 2.2.1, "a gradient search method". Fisher scoring on the exact
+  Gaussian likelihood of the first 10 responses, until two steps in a row gain less than 0.01.
+  The likelihood keeps the noise shared by state and sample, whichever gains the detector then uses, so
+  in the variant with the code's gains the fit and the detector do not hold quite the same model.
+
+ASSUMPTIONS of the fit. Neither the paper nor, in this form, the code gives these; they are this entry's own:
+- Bounds of the first stage: ggain 1 to 2000, R0 0.05 to 200, R1 0.5 to 200 per second. toffset is
+  searched from 0 to 60 ms in steps of 4 ms, then every third sample.
+- Spectra: Hann windows, half overlapping; the lowest two bins are left out. The filters are fitted to
+  the log magnitude, with weight (power / peak) ** 0.25.
+- STARTS: the likelihood has local maxima, so every fit is made from two starts, with segments of 256 or 512 samples, with floors under the spike
+  spectrum (0.001 or 0.01 of its peak) and the background (0.05 or 0.2 of the measured one), and from
+  other rates, and twice from each (next item). The fit with the highest likelihood is kept, as the paper asks for the maximum. The code's
+  pipeline uses the first start only.
+- Second stage: within +-3 or +-5 of the first stage in the search's own units (log rates and gains, inverse
+  hyperbolic tangents of the pole and zero coefficients).
 """
 import csv
 import hashlib
@@ -34,7 +50,7 @@ import fsspec
 import numba as nb
 import numpy as np
 import scipy.io as sio
-from scipy.optimize import least_squares, minimize
+from scipy.optimize import least_squares
 from scipy.signal import butter, lfilter
 
 BASE = "https://crcnsarchive.s3-us-west-2.amazonaws.com/bst-1/live/"
@@ -46,6 +62,7 @@ MEM = {k: (1 / 32, 1 / 8, 1 / 2) for k in FILES}
 MEM.update({1: (1 / 16, 1 / 2, 2), 2: (1 / 16, 1 / 2, 2), 10: (1 / 8, 1 / 4, 1 / 2), 13: (1 / 128, 1 / 32, 1 / 8)})
 ND_REG = 60
 NAVG = 10
+BOXES = (3.0, 5.0)
 
 
 # ---------------------------------------------------------------- loading
@@ -123,6 +140,13 @@ def clean(r, thr):
     return np.where(np.abs(r) > thr, 0.0, r)
 
 
+def widen(hit, n):
+    """Mask of the samples within n of a marked one."""
+    c = np.cumsum(np.r_[0, hit])
+    i = np.arange(len(hit))
+    return c[np.minimum(i + n + 1, len(hit))] > c[np.maximum(i - n, 0)]
+
+
 def raster(r, on, pre, length):
     on = [o for o in on if o - pre >= 0 and o - pre + length <= len(r)]
     return np.stack([r[o - pre:o - pre + length] for o in on])
@@ -167,7 +191,7 @@ def variance_curve(p, k0, s2, dt, von, voff):
     return voff + (von - voff) * (rate - roff) / (ron - roff)
 
 
-def fit_variance(R, fs, Ns, pre):
+def fit_variance(R, fs, Ns, pre, starts=((30, 1, 10), (100, 5, 20))):
     """First stage of the fit: toffset, R0, R1, ggain by least squares to the smoothed variance."""
     dt, n = 1 / fs, R.shape[1]
     v = (R**2).mean(0)
@@ -186,7 +210,7 @@ def fit_variance(R, fs, Ns, pre):
     f = lambda p, k0: (smooth(variance_curve(p, k0, s2, dt, vfit, voff))[20:] - vs[20:]) / voff
     lo, hi = np.log([1, .05, .5]), np.log([2000, 200, 200])
     for k0 in range(0, int(.060 * fs), max(int(.004 * fs), 1)):
-        for p0 in ([30, 1, 10], [100, 5, 20]):
+        for p0 in starts:
             s = least_squares(f, np.log(p0), args=(k0,), bounds=(lo, hi), max_nfev=15)
             if best is None or s.cost < best[0]:
                 best = (s.cost, k0, s.x)
@@ -249,7 +273,7 @@ def system(ux, un):
     return ax[1:], bx[1:] - bx[0] * ax[1:], bx[0], an[1:], bn[1:] - bn[0] * an[1:], bn[0]
 
 
-@nb.njit(cache=True, fastmath=True)
+@nb.njit(cache=True)
 def _step(P, ax, Bx, dx, an, Bn, dn, q, sv2, K, x=1.0):
     """One covariance step at firing rate q. Fills K (gain of the prediction) and P; returns S.
     x = 1 keeps the term of the noise shared by state and sample (exact); x = 0 drops it, as the code does."""
@@ -279,7 +303,7 @@ def _step(P, ax, Bx, dx, an, Bn, dn, q, sv2, K, x=1.0):
     return S
 
 
-@nb.njit(cache=True, fastmath=True)
+@nb.njit(cache=True)
 def _norm2(an, Bn, dn):
     z = Bn.copy()
     s = dn * dn
@@ -294,8 +318,9 @@ def _norm2(an, Bn, dn):
     return s
 
 
-@nb.njit(cache=True, fastmath=True)
-def _loglik(R, rate, q0, ax, Bx, dx, an, Bn, dn):
+@nb.njit(cache=True)
+def _innovations(R, rate, q0, ax, Bx, dx, an, Bn, dn):
+    """One step prediction errors of the exact Kalman filter, (time, response), and their variances."""
     ntr, n = R.shape
     sv2 = 1e-4 * _norm2(an, Bn, dn)
     P = np.zeros((12, 12))
@@ -307,26 +332,22 @@ def _loglik(R, rate, q0, ax, Bx, dx, an, Bn, dn):
             break
         old = S
     z = np.zeros((12, ntr))
-    out = 0.0
+    E, V = np.empty((n, ntr)), np.empty(n)
     for t in range(n):
-        S = _step(P, ax, Bx, dx, an, Bn, dn, rate[t], sv2, K)
-        if not (S > 0):
-            return -1e18
-        ss = 0.0
+        V[t] = _step(P, ax, Bx, dx, an, Bn, dn, rate[t], sv2, K)
         for j in range(ntr):
             z0, z6 = z[0, j], z[6, j]
             e = R[j, t] - z0 - z6
-            ss += e * e
+            E[t, j] = e
             for i in range(5):
                 z[i, j] = -ax[i] * z0 + z[i + 1, j] + K[i] * e
                 z[i + 6, j] = -an[i] * z6 + z[i + 7, j] + K[i + 6] * e
             z[5, j] = -ax[5] * z0 + K[5] * e
             z[11, j] = -an[5] * z6 + K[11] * e
-        out -= .5 * (ntr * np.log(2 * np.pi * S) + ss / S)
-    return out
+    return E, V
 
 
-@nb.njit(cache=True, fastmath=True)
+@nb.njit(cache=True)
 def _gains(rate, q0, ax, Bx, dx, an, Bn, dn, x):
     """Gains, log variances and inverse variances for offsets 1..len(rate); last entry: no stimulus."""
     N = len(rate) + 1
@@ -442,47 +463,94 @@ def _sumexp(d, a, b, m):
 
 
 # ---------------------------------------------------------------- fit and detector together
-def fit_model(d, r=None, ml=True, maxiter=150):
-    """M5. r: the signal to fit on (cleaned or not). Returns the fitted model."""
+def innovations(u, R, s2, fs):
+    """Negative log likelihood of the responses R under parameters u, prediction errors and variances."""
+    p = u[26:]
+    E, V = _innovations(R, firing(*np.exp(p), s2, 1 / fs), np.exp(p[1] + p[2]) / (np.exp(p[1]) + np.exp(p[2])),
+                        *system(u[:13], u[13:26]))
+    if not (np.isfinite(V).all() and (V > 0).all() and np.isfinite(E).all()):
+        return np.inf, E, V
+    return .5 * (R.shape[0] * np.log(2 * np.pi * V).sum() + ((E**2).sum(1) / V).sum()), E, V
+
+
+def search(u0, R, s2, fs, box, maxiter=200, tol=1e-2):
+    """Second stage of the fit (M5): gradient search for the maximum likelihood, by Fisher scoring with
+    damped steps, within +-box of the start. It ends when two steps in a row, or none, gain `tol`."""
+    lo, hi = u0 - box, u0 + box
+    lo[26:], hi[26:] = np.maximum(lo[26:], np.log([.1, .01, .1])), np.minimum(hi[26:], np.log([5000, 1000, 1000]))
+    ntr, m, h = R.shape[0], len(u0), 1e-6
+    u = u0.copy()
+    f, E, V = innovations(u, R, s2, fs)
+    f0, lam, small, gains, g0 = f, 1e-3, 0, [], None
+    while len(gains) < maxiter and small < 2:
+        A, B = np.empty((m, E.size)), np.empty((m, len(V)))
+        for i in range(m):
+            d = np.zeros(m)
+            d[i] = h
+            _, E1, V1 = innovations(u + d, R, s2, fs)
+            A[i], B[i] = ((E1 - E) / h / np.sqrt(V)[:, None]).ravel(), (V1 - V) / h / V
+        g = A @ (E / np.sqrt(V)[:, None]).ravel() + .5 * B @ (ntr - (E**2).sum(1) / V)
+        H = A @ A.T + .5 * ntr * B @ B.T
+        g0 = np.linalg.norm(g) if g0 is None else g0
+        free = ~(((u <= lo) & (g > 0)) | ((u >= hi) & (g < 0)))
+        damp, gain = np.diag(np.maximum(np.diag(H), 1e-6 * np.diag(H).max())), 0.0
+        for _ in range(12):
+            step = np.zeros(m)
+            step[free] = np.linalg.solve((H + lam * damp)[np.ix_(free, free)], -g[free])
+            new = np.clip(u + step, lo, hi)
+            fn, En, Vn = innovations(new, R, s2, fs)
+            if fn < f:
+                gain, u, f, E, V, lam = f - fn, new, fn, En, Vn, max(lam / 5, 1e-9)
+                break
+            lam *= 5
+        gains.append(gain)
+        small = 2 if gain == 0 else small + 1 if gain < tol else 0
+    return dict(u=u, L0=-f0, L1=-f, nit=len(gains), converged=small >= 2, last=gains[-1], g0=g0,
+                g1=np.linalg.norm(g[free]), at_box=int(((u <= lo) | (u >= hi)).sum()))
+
+
+# segments, floors under the spike and background spectra, starting rates (ggain, R0, R1)
+STARTS = {"first": (256, 1e-3, .05, ((30, 1, 10), (100, 5, 20))), "second": (512, 1e-2, .2, ((60, 10, 5), (300, 20, 50)))}
+
+
+def first_stage(R, fs, Ns, pre, start):
+    """M5, first stage: least squares fit of the variance, spike spectrum by equation 9, order 6 filters."""
+    nseg, fx, fn, p0 = STARTS[start]
+    f = fit_variance(R, fs, Ns, pre, p0)
+    g, R0, R1 = np.exp(f["p"])
+    ron, roff = R1 * (R0 + g) / (g + R0 + R1), R1 * R0 / (R0 + R1)
+    fr, Pon = periodogram(R[:, f["on"]], fs, nseg)
+    _, Poff = periodogram(R[:, f["off"]], fs, nseg)
+    diff = Pon - Poff
+    # weak response: shape of the background (code, my_spectrum_estimation_real_data3.m, line 326)
+    if not f["usable"] or f["von"] / f["voff"] < 1.32:
+        diff = Poff * max(f["von"] / f["voff"] - 1, .02)
+    diff = np.maximum(diff, diff.max() * fx)
+    Gx = diff / (ron - roff)                                      # equation 9
+    Gn = np.maximum(Poff - roff * Gx, Poff * fn)
+    u0 = np.r_[fit_filter(fr, Gx, fs), fit_filter(fr, Gn, fs), f["p"]]
+    return dict(f, u0=u0, u=u0, toff=f["k0"], pre=pre, R=R, start=start, gR=np.exp(u0[26:]))
+
+
+def fit_model(d, r=None, ml=True, starts=("first", "second")):
+    """M5. r: the signal to fit on (cleaned or not). Returns the fit of highest likelihood; `all` holds the
+    log likelihood from each start and box, and `other` the best fit from the other start."""
     r = d["r"] if r is None else r
     fs, Ns = d["fs"], d["Ns"]
     pre, n = int(round(.1 * fs)), int(round(.1 * fs)) + Ns + int(round(.5 * fs))
     R = raster(r, d["on"][:NAVG], pre, n)
-    f = fit_variance(R, fs, Ns, pre)
-    g, R0, R1 = np.exp(f["p"])
-    ron, roff = R1 * (R0 + g) / (g + R0 + R1), R1 * R0 / (R0 + R1)
-    fr, Pon = periodogram(R[:, f["on"]], fs)
-    _, Poff = periodogram(R[:, f["off"]], fs)
-    diff = Pon - Poff
-    if not f["usable"] or f["von"] / f["voff"] < 1.32:           # code: weak response, same shape as the background
-        diff = Poff * max(f["von"] / f["voff"] - 1, .02)
-    diff = np.maximum(diff, diff.max() * 1e-3)
-    Gx = diff / (ron - roff)                                      # equation 9
-    Gn = np.maximum(Poff - roff * Gx, Poff * .05)
-    u0 = np.r_[fit_filter(fr, Gx, fs), fit_filter(fr, Gn, fs), f["p"]]
-    s2 = shift(f["s2"], f["k0"])
-
-    def nll(u):
-        p = np.clip(u[26:], np.log([.1, .01, .1]), np.log([5000, 1000, 1000]))
-        rate = firing(*np.exp(p), s2, 1 / fs)
-        L = _loglik(R, rate, np.exp(p[1] + p[2]) / (np.exp(p[1]) + np.exp(p[2])), *system(u[:13], u[13:26]))
-        return -L if np.isfinite(L) else 1e18
-
-    def grad(u):
-        G, f0 = np.empty(len(u)), nll(u)
-        for i in range(len(u)):
-            e = np.zeros(len(u))
-            e[i] = 1e-5
-            G[i] = (nll(u + e) - f0) / 1e-5
-        return G
-    L0 = nll(u0)
-    u, L1, nit = u0, L0, 0
+    fits = [first_stage(R, fs, Ns, pre, q) for q in starts]
     if ml:
-        s = minimize(nll, u0, jac=grad, method="L-BFGS-B", bounds=[(v - 3, v + 3) for v in u0],
-                     options=dict(maxiter=maxiter, ftol=1e-2 / max(abs(L0), 1)))
-        if s.fun < L0:
-            u, L1, nit = s.x, s.fun, s.nit
-    return dict(f, u0=u0, u=u, gR=np.exp(u[26:]), L0=-L0, L1=-L1, nit=nit, toff=f["k0"], pre=pre, R=R)
+        tried = {}
+        for f in fits:
+            runs = [search(f["u0"], R, shift(f["s2"], f["k0"]), fs, b) for b in BOXES]
+            tried.update({(f["start"], b): q["L1"] for b, q in zip(BOXES, runs)})
+            f.update(max(runs, key=lambda q: q["L1"]))
+            f["gR"] = np.exp(f["u"][26:])
+        fits.sort(key=lambda f: -f["L1"])
+        fits[0]["all"] = tried
+        fits[0]["other"] = fits[1] if len(fits) > 1 else None
+    return fits[0]
 
 
 def model_variance(d, m, u=None):
@@ -495,20 +563,20 @@ def model_variance(d, m, u=None):
     return lfilter(hx, 1, rate - q0) + q0 * hx.sum() + _norm2(an, Bn, dn) * (1 + 1e-4)
 
 
-def detector_setup(d, m, prior_scale=.1, exact=False):
+def detector_setup(d, m, prior_scale=.1, approx=False):
     fs, Ns = d["fs"], d["Ns"]
     N = int(round(1.5 * Ns)) + 1
     s2 = intensity(fs, Ns, 0, N)
     g, R0, R1 = m["gR"]
     rate = firing(g, R0, R1, s2, 1 / fs)
     sysm = system(m["u"][:13], m["u"][13:26])
-    Ks, lS, iS = _gains(rate, R0 * R1 / (R0 + R1), *sysm, float(exact))
+    Ks, lS, iS = _gains(rate, R0 * R1 / (R0 + R1), *sysm, float(not approx))
     isi = np.diff(d["on"]).mean() - (int(round(.5 * fs)) + Ns + int(round(.1 * fs)) - N)
     return sysm[0], sysm[3], Ks, lS, iS, np.log(prior_scale / isi)
 
 
-def model_statistic(d, m, r, regs=None, prior_scale=.1, exact=False):
-    ax, an, Ks, lS, iS, loga = detector_setup(d, m, prior_scale, exact)
+def model_statistic(d, m, r, regs=None, prior_scale=.1, approx=False):
+    ax, an, Ks, lS, iS, loga = detector_setup(d, m, prior_scale, approx)
     Ns = d["Ns"]
     regs = np.array([[ND_REG, Ns + 5 + ND_REG - 1]] if regs is None else regs)
     return _bank(np.ascontiguousarray(r), ax, an, Ks, lS, iS, loga, regs)
@@ -544,6 +612,20 @@ class Roc:
 
     def threshold(self, pfa):
         return self.fa[int(np.floor(pfa * self.M))]
+
+
+def false_alarms(stat, z, hit, fs, on, pd=.9):
+    """Stretches outside the zones above the threshold of detection pd, joined over gaps of 20 ms: times,
+    samples, time since the last onset and since the last sample marked in `hit` (a removed outlier)."""
+    thr = np.quantile(stat[z], 1 - pd)
+    over, marks, out = np.flatnonzero((stat > thr) & ~z), np.flatnonzero(hit), []
+    for e in np.split(over, np.flatnonzero(np.diff(over) > .02 * fs) + 1):
+        if len(e):
+            o, q = on[on <= e[0]], marks[marks <= e[0]]
+            out.append({"from s": e[0] / fs, "to s": e[-1] / fs, "samples": len(e), "highest": float(stat[e].max()),
+                        "ms after onset": 1e3 * (e[0] - o[-1]) / fs if len(o) else np.nan,
+                        "ms after outlier": 1e3 * (e[0] - q[-1]) / fs if len(q) else np.nan})
+    return thr, out
 
 
 def score_parts(d, m):
@@ -651,12 +733,14 @@ def stage1(a):
     pre, w = fits["clean"]["pre"], fits["clean"]["R"].shape[1]
     hit = zone(n, d["on"][:NAVG] - pre, w)
     out["fit_has_outliers"] = bool(hit[idx["all"]].any())
+    if k in (5, 15):
+        fits["other"] = fits["clean"]["other"]
     fits["raw"] = fit_model(d, r) if out["fit_has_outliers"] else fits["clean"]
     # the code's own pipeline: its filters, its list of durations, 5 SD of the steady response
     c = from_mat_code(k, channel, csv_ts)
-    f0 = fit_model(c, ml=False)
+    f0 = fit_model(c, ml=False, starts=("first",))
     out["code_thr"] = 5 * np.sqrt(f0["von"])
-    fits["code"] = fit_model(c, clean(c["r"], out["code_thr"]))
+    fits["code"] = fit_model(c, clean(c["r"], out["code_thr"]), starts=("first",)) if k in (1, 5, 15) else None
     out["code_outliers"] = int((np.abs(c["r"]) > out["code_thr"]).sum())
     out["sd"], out["bell"], out["mean"], out["levels"] = {}, {}, {}, {}
     toff = fits["clean"]["toff"]
@@ -681,12 +765,16 @@ def from_mat_code(k, channel, ts):
 
 
 def stage2(a):
-    """One pass of the detectors over one recording. run: clean, clean10, raw, exact, exact_raw or code."""
+    """One pass of the detectors over one recording. run: clean, clean10 or raw; approx and approx_raw, the
+    same with the code's gains; code, the authors' pipeline; wide also sets 5 ms on each side of an outlier
+    to zero; other and approx_other use the fit from the start with the lower likelihood."""
     k, channel, csv_ts, run, m, thr, keep = a
     d = from_mat_code(k, channel, csv_ts) if run == "code" else load(k, channel)[0]
-    r = clean(d["r"], thr)  # an infinite threshold removes nothing
+    r, hit = clean(d["r"], thr), np.abs(d["r"]) > thr  # an infinite threshold removes nothing
+    if run == "wide":
+        r = np.where(widen(hit, int(round(.005 * d["fs"]))), 0.0, r)
     Ns = d["Ns"]
-    L = model_statistic(d, m, r, [[ND_REG, Ns + 5 + ND_REG - 1], [1, Ns + 5]], exact=run.startswith("exact"))
+    L = model_statistic(d, m, r, [[ND_REG, Ns + 5 + ND_REG - 1], [1, Ns + 5]], approx=run.startswith(("approx", "code")))
     stats = {"model": L[0], "model_nd1": L[1]}
     names = []
     for f in MEM[k]:
@@ -708,6 +796,7 @@ def stage2(a):
             out["thresholds"] = {(q, v): roc[q].threshold(v) for q in stats for v in (.035, .0035)}
         if k == 15:
             out.setdefault("full", {})[p] = {q: roc[q].pd_k.astype(np.float32) for q in ["model", *names]}
+    out["alarms"] = false_alarms(L[0], z, hit, d["fs"], d["on"])
     if keep:
         out["stats"] = {q: v.astype(np.float32) for q, v in stats.items() if q != "model_nd1"}
         out["zone"], out["r"], out["on"], out["fs"], out["Ns"], out["toff"] = z, r, d["on"], d["fs"], Ns, m["toff"]
@@ -723,7 +812,8 @@ HEAVY = (10, 11, 12)  # 10 kHz and 16 to 19 minutes each: two thirds of the cost
 
 
 def plan(S, table, skip=()):
-    """Detector passes: the named readings for every recording, the variants without the HEAVY ones."""
+    """Detector passes: the named readings for every recording; the code's gains without the HEAVY ones; the
+    code's pipeline on the recordings of the paper's single cases (1, 5, 15); checks on files 5 and 15."""
     jobs = []
     for k, s in S.items():
         if k in skip:
@@ -734,11 +824,16 @@ def plan(S, table, skip=()):
         if len(s["outliers"]["all"]):
             runs.append(("raw", "raw", np.inf))                    # no removal anywhere, the fit included
         if k not in HEAVY:
+            runs.append(("approx", "clean", s["thr"]["all"]))
             if len(s["outliers"]["all"]):
-                runs.append(("exact_raw", "raw", np.inf))
-            runs += [("exact", "clean", s["thr"]["all"]), ("code", "code", s["code_thr"])]
+                runs.append(("approx_raw", "raw", np.inf))
+        if k in (1, 5, 15):
+            runs.append(("code", "code", s["code_thr"]))
+        if k in (5, 15):
+            runs += [("wide", "clean", s["thr"]["all"]), ("other", "other", s["thr"]["all"]),
+                     ("approx_other", "other", s["thr"]["all"])]
         for run, fit, thr in runs:
-            keep = k in (5, 15) and run in ("raw", "clean", "exact", "exact_raw")
+            keep = k in (5, 15) and run in ("raw", "clean", "approx", "approx_raw")
             jobs.append((k, *table[k], run, s["fits"][fit], thr, keep))
     return sorted(jobs, key=lambda j: -cost(j[0]))
 
