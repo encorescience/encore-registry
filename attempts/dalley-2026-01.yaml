@@ -2,7 +2,7 @@ schema_version: 3
 id: dalley-2026-01
 datasets:
 - archive: dandi
-  id: "002018"
+  id: 002018
   version: 0.261117.2218
   doi: 10.48324/dandi.002018/0.261117.2218
   relation: primary
@@ -53,26 +53,33 @@ outcomes:
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:fig1c-supertype-coverage
-  notes: The deposit holds 163 of 1044 cells and does not say how they were chosen, so its composition
-    cannot test the composition of the paper's sample. The paper's metadata table gives 726 cells with
-    transcriptome and electrophysiology only, 50 with transcriptome and morphology only, 318 with all
-    three, and 40 supertypes among cells with either modality. The deposit covers 33 supertypes.
+  notes: The criterion asks the deposit to show the electrophysiology side (1044 cells), and it holds
+    163 of them and 33 supertypes. In the paper's metadata table, without the five L5 ET(ME) cells, 726
+    cells have transcriptome and electrophysiology only, 45 transcriptome and morphology only, and 318
+    all three, within tolerance of the paper's 728, 45 and 316. The supertypes number 39 among cells with
+    electrophysiology, as stated, and 40 among cells with either modality.
 - claim: fig1d-lobes
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: reproduced
   notebook: recordings.ipynb
   output: claim:fig1d-lobes
-  notes: The deposit holds 163 of 1044 cells and does not say how they were chosen, so its composition
-    cannot test the composition of the paper's sample. The paper's metadata table gives 71.3% temporal
-    and 16.6% frontal, as stated. The deposit has 65.0% and 19.0%.
+  notes: Of the 1504 neurons with a transcriptome (reading a), 71.3% are temporal and 16.6% frontal. Of
+    the 1094 with electrophysiology or morphology (reading b) 75.3% and 15.0% are, and the frontal share
+    is outside the tolerance. The criterion is met under reading (a). This uses the paper's metadata table
+    alone and no recording. The 163 deposited cells are 65.0% temporal and 19.0% frontal.
+  deviations:
+  - The lobes are those of the paper's metadata table. The dataset holds 163 of the paper's 1044 cells
+    with electrophysiology and no lobe, so it does not test the claim.
 - claim: res-acute-culture
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: reproduced
   notebook: recordings.ipynb
   output: claim:res-acute-culture
-  notes: The deposit holds 163 of 1044 cells and does not say how they were chosen, so its composition
-    cannot test the composition of the paper's sample. The paper's metadata table gives 86.7% acute and
-    13.3% culture, as stated. The deposit has 65.0% and 35.0%.
+  notes: Of the 1504 neurons with a transcriptome (reading a), 86.7% come from acute slices and 13.3%
+    from cultures. Of the 1094 with electrophysiology or morphology (reading b) 84.6% and 15.4% do, and
+    the culture share is outside the tolerance. The criterion is met under reading (a). This uses the
+    paper's metadata table alone and no recording. The 163 deposited cells are 65.0% acute and 35.0% culture.
+  deviations:
+  - The slice paradigms are those of the paper's metadata table. The dataset holds 163 of the paper's
+    1044 cells with electrophysiology and no paradigm, so it does not test the claim.
 - claim: fig2c-ephys-classifier
   outcome: blocked
   blocked_by: data_missing
@@ -105,8 +112,10 @@ outcomes:
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:fig2e-rheobase-3-4-fold
-  notes: The dataset holds no L5 ET cell (0 of 15). One of the two high-rheobase subclasses is missing,
-    so the stated fold cannot be formed.
+  notes: The dataset holds no L5 ET cell (0 of 15), one of the two subclasses the fold is about. The rest
+    of the claim holds on the deposit. L4 IT and L5/6 NP have the two lowest rheobases (means 36.7 and
+    32.0 pA), and L2/3 IT needs 4.25 times the pooled low pair by means and 3.33 by medians, both within
+    2.7 to 4.4.
 - claim: fig2e-l5et-signature
   outcome: blocked
   blocked_by: data_missing
@@ -145,57 +154,128 @@ outcomes:
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:figs6c-l2-classifier-ephys
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. The Layer 2 types
-    have 3, 4, 4 and 0 cells, 11 in all, where the paper's classifier used 260.
+  notes: L2 IT_7 is not in the dataset, and the 11 cells of the three other types leave three test cells.
+    One of them is 0.333 of the accuracy, far more than the tolerance of 0.062.
 - claim: fig3m-l3-ephys-top-features
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: partially_reproduced
   notebook: recordings.ipynb
   output: claim:fig3m-l3-ephys-top-features
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. Three of the six
-    Layer 3 supertypes do (L3 IT_5, _13 and _3), and L3 IT_8, _10 and _12 have one or two cells.
+  notes: Three of the four features (sag 0.70, time constant 0.65 and up/down ratio 0.65) are among the
+    four largest eta squared across the Layer 3 supertypes. Input resistance is first (0.71) and rheobase
+    sixth (0.58). With action potential features averaged over stimuli two of the four are, which would
+    not reproduce the claim. The six types have 1 to 5 cells, 17 in all. Of 100 random draws from the
+    paper's own table with the deposit's number of cells per type, 1 reproduce the claim, 21 reproduce
+    it in part and 78 do not.
+  deviations:
+  - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
+    L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
+    24 L6 CT, 3 of 13 L6b).
+  - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
+    agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
+    and noise.
+  - The paper does not define the membrane time constant. It is assumed to be the IPFX value (mean of
+    single exponential fits to hyperpolarizing steps), because the paper names IPFX and the result follows
+    the paper's table with a Spearman correlation of 0.97.
+  - The action potential features come from the long square alone, which matches the paper's table. With
+    them averaged over stimuli the outcome changes.
+  - Missing values are filled in within the group that is ranked, as in the paper (STAR Methods, Effect
+    size).
+  - 17 Layer 3 cells, where the paper has 153.
+  assumed: true
 - claim: fig3m-l3-updown-ratio
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: partially_reproduced
   notebook: recordings.ipynb
   output: claim:fig3m-l3-updown-ratio
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. L3 IT_12 has two
-    cells and L3 IT_8 one, and both are named in the claim.
+  notes: The median up/down ratio is higher in L3 IT_3, _5 and _12 (4.18, 4.63 and 3.34) than in L3 IT_13
+    and _8 (2.70 and 2.74), but the feature does not differ significantly among the types (Kruskal-Wallis
+    q 0.16, eta squared 0.65). Of 100 random draws from the paper's own table with the deposit's number
+    of cells per type, 0 reproduce the claim, 71 reproduce it in part and 29 do not.
+  deviations:
+  - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
+    L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
+    24 L6 CT, 3 of 13 L6b).
+  - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
+    agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
+    and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
+  - L3 IT_12 has two cells and L3 IT_8 one.
 - claim: figs6d-l3-burst
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: reproduced
   notebook: recordings.ipynb
   output: claim:figs6d-l3-burst
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. L3 IT_12, one of
-    the two types named in the claim, has two cells.
+  notes: L3 IT_12 and _5 have the two highest median initial firing rates (83.9 and 60.2 Hz, next L3 IT_3
+    with 47.4), and no pair with either is significant (smallest Dunn q 0.57, Kruskal-Wallis q 0.58).
+    The 13 cells with a value could hardly show a difference, so the order is all this shows. Of 100 random
+    draws from the paper's own table with the deposit's number of cells per type, 26 reproduce the claim,
+    0 reproduce it in part and 74 do not.
+  deviations:
+  - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
+    L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
+    24 L6 CT, 3 of 13 L6b).
+  - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
+    agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
+    and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
+  - 13 cells have a value, two of them L3 IT_12 and three L3 IT_5.
 - claim: fig4e-l4it4-broad-ap
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: reproduced
   notebook: recordings.ipynb
   output: claim:fig4e-l4it4-broad-ap
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. L4 IT_4, the type
-    the claim is about, has two cells, and L4 IT_3 has one.
+  notes: The two L4 IT_4 cells have the widest action potentials by mean and median (1.01 ms for both,
+    against at most 0.88 and 0.82). The difference is not significant (Kruskal-Wallis q 0.82), which the
+    criterion does not ask for. The two cells have 1.20 and 0.82 ms, so the outcome rests on one of them.
+    Of 100 random draws from the paper's own table with the deposit's number of cells per type, 93 reproduce
+    the claim, 0 reproduce it in part and 7 do not.
+  deviations:
+  - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
+    L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
+    24 L6 CT, 3 of 13 L6b).
+  - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
+    agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
+    and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
+  - L4 IT_4 has two cells and L4 IT_3 one, where the paper has 67 and 19.
 - claim: fig4e-l4-ap-kinetics-top
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: not_reproduced
   notebook: recordings.ipynb
   output: claim:fig4e-l4-ap-kinetics-top
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. Two of the four
-    Layer 4 supertypes have one or two cells.
+  notes: The up/down ratio has the largest eta squared across the Layer 4 supertypes (0.26), but width
+    ranks ninth and downstroke seventeenth. 13 of the 19 cells are L4 IT_2, so this says little about
+    the paper, whose own table gives ranks 1 to 3 to the three features. Of 100 random draws from the
+    paper's own table with the deposit's number of cells per type, 6 reproduce the claim, 28 reproduce
+    it in part and 66 do not.
+  deviations:
+  - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
+    L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
+    24 L6 CT, 3 of 13 L6b).
+  - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
+    agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
+    and noise.
+  - Missing values are filled in within the group that is ranked, as in the paper (STAR Methods, Effect
+    size).
+  - The four supertypes have 13, 3, 2 and 1 cells, where the paper has 141, 40, 67 and 19.
 - claim: figs9d-l4-classifier-ephys
   outcome: blocked
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:figs9d-l4-classifier-ephys
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. Two of the four
-    Layer 4 supertypes have one or two cells.
+  notes: Two of the four Layer 4 supertypes have the three cells the method needs (L4 IT_2 with 13, L4
+    IT_1 with 3). Their 16 cells leave four test cells, and one of them is 0.25 of the accuracy, more
+    than the tolerance of 0.0833.
 - claim: figs10b-l5-supertypes-harder-ephys
   outcome: blocked
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:figs10b-l5-supertypes-harder-ephys
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. Three of the 13
-    Layer 5 supertypes are absent, both L5 ET types among them, and two have one or two cells.
+  notes: The claim compares supertypes with subclasses, and the subclass classifier it depends on (fig5d-l5-subclass-classifier-ephys)
+    is blocked. Eight of the 13 supertypes have three cells. On their 72 cells the accuracy is 0.400 at
+    seed 42, on 15 test cells, and 0.533, 0.400, 0.333, 0.400 and 0.200 under the claim's five seeds.
+    All are below the 0.933 of the two subclasses present, as the claim says, and seed 42 is below the
+    paper's 0.585 by more than the tolerance. The paper's table gives 0.467 for the same cells and 0.566
+    for all its cells.
 - claim: figs3-subclass-drives-ephys
   outcome: partially_reproduced
   notebook: recordings.ipynb
@@ -206,7 +286,9 @@ outcomes:
     paper's own table with all its cells gives 19, 22, 22 and 18 of 22 with type II, which reproduces
     the claim, and only two factors with type III. The random draws hold several laboratories, so all
     four factors can be tested in them. Of 100 random draws from the paper's own table with the deposit's
-    number of cells per type, 100 reproduce the claim, 0 reproduce it in part and 0 do not.
+    number of cells per type, 100 reproduce the claim, 0 reproduce it in part and 0 do not. With type
+    III the results for lobe and medical condition cannot be interpreted, since 10 of 32 subclass by lobe
+    combinations and 1 of 16 by medical condition have no cell.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -246,7 +328,8 @@ outcomes:
     in the averaged waveforms. One of three parts holds under both readings. In the paper's own table
     L6b ranks first in height and upstroke and second in width, so the full table supports two of the
     three parts by cell medians. Of 100 random draws from the paper's own table with the deposit's number
-    of cells per type, 25 reproduce the claim, 45 reproduce it in part and 30 do not.
+    of cells per type, 25 reproduce the claim, 45 reproduce it in part and 30 do not. This reflects the
+    sample size more than the paper.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -254,6 +337,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - Three L6b cells, where the paper has 13.
 - claim: fig2f-fastest-firing
   outcome: reproduced
@@ -270,6 +355,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
 - claim: figs5e-np-accommodation
   outcome: reproduced
   notebook: recordings.ipynb
@@ -285,6 +372,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - The F-I slope is fitted up to rheobase + 80 pA and the ISI adaptation ratio is the third over the
     first interval on the lowest sweep with at least four spikes, as the Methods say (STAR Methods, Electrophysiology
     feature generation and analysis). The paper's table holds other definitions (slope over all spiking
@@ -294,9 +383,12 @@ outcomes:
   notebook: recordings.ipynb
   output: claim:fig2f-l6it-slowest
   notes: L6 IT has the lowest median average rate (4 Hz) and the lowest mean rate in every current bin
-    from 0 to 120 pA above rheobase. In the paper's own F-I table L6 IT has the lowest mean over the shared
-    bins (4.86 Hz, L6 IT Car3 5.11). Of 100 random draws from the paper's own table with the deposit's
-    number of cells per type, 38 reproduce the claim, 0 reproduce it in part and 62 do not.
+    from 0 to 120 pA above rheobase. Binned by the current itself, as the published code does it, L6 IT
+    has the lowest mean over the bins that every subclass has (1.22 Hz, next L6 CT 2.83) and the lowest
+    rate in 9 of 12 bins. In the paper's own F-I table L6 IT has the lowest mean over the shared bins
+    under both (4.31 Hz against 4.51 in L6 IT Car3, and 0.90 against 1.39 in L2/3 IT and L6 CT). Of 100
+    random draws from the paper's own table with the deposit's number of cells per type, 38 reproduce
+    the claim, 0 reproduce it in part and 62 do not.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -304,9 +396,13 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - L5 ET is absent from the dataset. In the paper's own table L5 ET has a lower median average rate (2
     Hz) than L6 IT (3 Hz), so the outcome under the average rate rests on the missing subclass.
   - L6b has too few cells for the F-I curves by bin.
+  - The curves are binned by current above rheobase, as the legend of Figure 2F says. The published code
+    (electrophysiology_utils.py) bins the current itself, which is run beside it.
 - claim: fig2e-passive-subclass
   outcome: reproduced
   notebook: recordings.ipynb
@@ -322,6 +418,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - The paper does not define the membrane time constant. It is assumed to be the IPFX value (mean of
     single exponential fits to hyperpolarizing steps), because the paper names IPFX and the result follows
     the paper's table with a Spearman correlation of 0.97.
@@ -343,8 +441,11 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
-  - The criterion has no rule for a partial result. It is called partial because the order and two of
-    the three pairs hold.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
+  - The criterion has no rule for a partial result. The protocol's definition is used (the effect holds
+    only in part), because the order and two of the three pairs hold. Read strictly, the claim would be
+    not reproduced.
 - claim: figs5g-l23-widest-range
   outcome: not_reproduced
   notebook: recordings.ipynb
@@ -353,9 +454,10 @@ outcomes:
     Under the claim's five seeds L2/3 IT is the widest in three and L5 IT in two. With only the sweeps
     that pass the Methods' criteria, L2/3 IT is the widest at seed 42 (2.03 against 1.86). Ranges under
     the five claim seeds (L2/3 IT, L5 IT) are 2.33 and 2.12, 2.18 and 1.95, 2.18 and 2.14, 2.17 and 2.67,
-    2.18 and 2.57. The full table gives 3.14 against 2.00, as the paper says. Of 20 random draws from
-    the paper's own table with the deposit's number of cells per type, 6 reproduce the claim, 0 reproduce
-    it in part and 14 do not.
+    2.18 and 2.57. The full table gives 3.14 against 2.00, as the paper says. Of 40 random draws from
+    the paper's own table with the deposit's number of cells per type, 15 reproduce the claim, 0 reproduce
+    it in part and 25 do not. With the supertype labels shuffled within each subclass, L2/3 IT is the
+    widest in 14 of 20 shuffles, with a median range of 1.95. These numbers say little about the paper.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -378,9 +480,10 @@ outcomes:
   notes: The mean d' over all L2/3 IT pairs (1.03) exceeds the mean within L2 (0.27) but not within L3
     (1.45). The between-layer pairs alone give 1.15, with the same result. The all-pairs reading is partial
     under all five claim seeds (1.05, 1.05, 1.05, 1.05, 1.18). The between-layer reading is reproduced
-    under the first of them (1.19 against 0.59 and 1.13) and partial under the others. Of 20 random draws
-    from the paper's own table with the deposit's number of cells per type, 8 reproduce the claim, 11
-    reproduce it in part and 1 do not.
+    under the first of them (1.19 against 0.59 and 1.13) and partial under the others. Of 40 random draws
+    from the paper's own table with the deposit's number of cells per type, 20 reproduce the claim, 19
+    reproduce it in part and 1 do not. With the supertype labels shuffled, 18 of 20 shuffles give at least
+    this result. These numbers say little about the paper.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -391,23 +494,41 @@ outcomes:
   - Seed 42 decides, as the claims file fixes it from the paper's code. The protocol's five claim seeds
     are shown beside it.
   - Six L2/3 IT supertypes are eligible, so each within-layer mean rests on three pairs.
-  - The criterion has no rule for a partial result. It is called partial because the across value exceeds
-    one of the two within-layer means.
+  - The criterion has no rule for a partial result. The protocol's definition is used (the effect holds
+    only in part), because the across value exceeds one of the two within-layer means. Read strictly,
+    the claim would be not reproduced.
   seed_sensitive: true
 - claim: figs5g-l4-discriminability-ephys
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: not_reproduced
   notebook: recordings.ipynb
   output: claim:figs5g-l4-discriminability-ephys
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. Two of the four
-    L4 IT supertypes are eligible, which leaves one pair (d' 0.32) in place of six.
+  notes: The mean d' of L4 IT is 0.32, below L5 IT (1.27), L2/3 IT (1.03) and L6 IT (0.63), and it is
+    not the highest under any of the claim's five seeds (0.66, 0.56, 0.56, 0.41 and 0.46). It rests on
+    one pair in place of six, so it says little about the paper. With only the sweeps that pass the Methods'
+    criteria L4 IT is the highest (1.13 against 1.10 in L5 IT). With the supertype labels shuffled it
+    is the highest in 4 of 20 shuffles. Of 40 random draws from the paper's own table with the deposit's
+    number of cells per type, 15 reproduce the claim, 0 reproduce it in part and 25 do not.
+  deviations:
+  - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
+    L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
+    24 L6 CT, 3 of 13 L6b).
+  - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
+    agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
+    and noise.
+  - The outcome assumes that the paper's features were computed without the sweep criteria of STAR Methods,
+    Patch clamp recording, because the published table agrees with the recordings when they are not applied
+    (rheobase within 1% in 98.8% of cells). With the criteria the outcome changes.
+  - Seed 42 decides, as the claims file fixes it from the paper's code. The protocol's five claim seeds
+    are shown beside it.
+  - L4 IT_1 and L4 IT_2 have three cells or more, L4 IT_3 and L4 IT_4 do not.
+  assumed: true
 - claim: figs5g-car3-np-ct-discriminability
   outcome: blocked
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:figs5g-car3-np-ct-discriminability
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. One L6 IT Car3
-    supertype is eligible, so there is no pair and no d' for the subclass the claim is about.
+  notes: The method needs two supertypes with three cells in a subclass. L6 IT Car3 has one, so there
+    is no d' for the subclass the claim is about.
 - claim: fig3g-l2it1-2-excitability
   outcome: partially_reproduced
   notebook: recordings.ipynb
@@ -424,6 +545,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - The F-I slope is fitted up to rheobase + 80 pA and the ISI adaptation ratio is the third over the
     first interval on the lowest sweep with at least four spikes, as the Methods say (STAR Methods, Electrophysiology
     feature generation and analysis). The paper's table holds other definitions (slope over all spiking
@@ -437,7 +560,8 @@ outcomes:
     (1.61 against 3.15) differ between L2 and L3 types in the stated directions, but none of the Dunn
     comparisons is significant (q 0.18, 0.37, 0.11). The paper's full table gives q of 9.9e-05, 1.3e-05
     and 3.5e-19. Of 100 random draws from the paper's own table with the deposit's number of cells per
-    type, 0 reproduce the claim, 6 reproduce it in part and 94 do not.
+    type, 0 reproduce the claim, 6 reproduce it in part and 94 do not. This reflects the sample size more
+    than the paper.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -445,6 +569,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - The F-I slope is fitted up to rheobase + 80 pA and the ISI adaptation ratio is the third over the
     first interval on the lowest sweep with at least four spikes, as the Methods say (STAR Methods, Electrophysiology
     feature generation and analysis). The paper's table holds other definitions (slope over all spiking
@@ -456,25 +582,27 @@ outcomes:
   notebook: recordings.ipynb
   output: claim:figs8a-sag-depth
   notes: Of 100 random draws of the same number of cells from the paper's own full table, none meets the
-    full or the partial criterion, so the deposited cells cannot decide the claim. On the cells present
-    sag rises with depth in L3 (14 cells, r 0.63, q 0.047) and not in L2 (7 cells, r 0.17, q 0.98). The
-    full table reproduces the claim (r 0.26 and 0.42).
+    full or the partial criterion, so by the 5% rule the deposited cells cannot decide the claim. On the
+    cells present sag rises with depth in L3 (14 cells, r 0.63, q 0.047) and not in L2 (7 cells, r 0.17,
+    q 0.98). The full table reproduces the claim (r 0.26 and 0.42).
   deviations:
-  - The rule for this block (fewer than 5 of 100 same-size draws from the paper's own table meet at least
-    the partial criterion) was adopted after the check was seen, and applied to every claim tested.
+  - The part of the rule that blocks this claim (at least 5% of same-size draws from the paper's own table
+    meet at least the partial criterion) was adopted after the check was seen, and applied to every claim
+    tested.
 - claim: figs8a-rmp-interaction
   outcome: blocked
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:figs8a-rmp-interaction
   notes: Of 100 random draws of the same number of cells from the paper's own full table, none meets the
-    full or the partial criterion, so the deposited cells cannot decide the claim. On the cells present
-    the interaction has q 0.97. In the paper's full table the interaction has q 0.052 over the features
-    that the files give. The chirp features of the paper's set are not in this test, which changes the
-    FDR correction.
+    full or the partial criterion, so by the 5% rule the deposited cells cannot decide the claim. On the
+    cells present the interaction has q 0.97. In the paper's full table the interaction has q 0.052 over
+    the features that the files give. The chirp features of the paper's set are not in this test, which
+    changes the FDR correction.
   deviations:
-  - The rule for this block (fewer than 5 of 100 same-size draws from the paper's own table meet at least
-    the partial criterion) was adopted after the check was seen, and applied to every claim tested.
+  - The part of the rule that blocks this claim (at least 5% of same-size draws from the paper's own table
+    meet at least the partial criterion) was adopted after the check was seen, and applied to every claim
+    tested.
 - claim: fig5h-l5-firing-features
   outcome: not_reproduced
   notebook: recordings.ipynb
@@ -503,7 +631,7 @@ outcomes:
   output: claim:fig5h-np-excitability
   notes: L5/6 NP cells fire faster than L5 IT cells (15.5 against 6 Hz, Dunn q 2.3e-05) and have steeper
     F-I curves (0.271 against 0.107 Hz/pA, q 8.9e-05). Of 100 random draws from the paper's own table
-    with the deposit's number of cells per type, 100 reproduce the claim, 0 reproduce it in part and 0
+    with the deposit's number of cells per type, 94 reproduce the claim, 6 reproduce it in part and 0
     do not.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
@@ -512,6 +640,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - The F-I slope is fitted up to rheobase + 80 pA and the ISI adaptation ratio is the third over the
     first interval on the lowest sweep with at least four spikes, as the Methods say (STAR Methods, Electrophysiology
     feature generation and analysis). The paper's table holds other definitions (slope over all spiking
@@ -529,7 +659,7 @@ outcomes:
     the criterion asks for three significant regressions. The full table gives r of 0.55, 0.60 and 0.51
     with q below 0.001. The subclass by depth interaction has q 0.42, 0.28 and 0.048. Of 100 random draws
     from the paper's own table with the deposit's number of cells per type, 0 reproduce the claim, 29
-    reproduce it in part and 71 do not.
+    reproduce it in part and 71 do not. This reflects the sample size more than the paper.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -537,6 +667,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - 18 cells with a depth, where the paper's table has 42.
 - claim: figs10f-l5it-ephys-heterogeneity
   outcome: partially_reproduced
@@ -555,19 +687,37 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - The outcome assumes that the paper's features were computed without the sweep criteria of STAR Methods,
     Patch clamp recording, because the published table agrees with the recordings when they are not applied
     (rheobase within 1% in 98.8% of cells). With the criteria the outcome changes.
   - Three L5 IT_1 cells, two of them from one donor, where the paper has 12.
   assumed: true
 - claim: fig5h-l5it-fi-slope
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: reproduced
   notebook: recordings.ipynb
   output: claim:fig5h-l5it-fi-slope
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. L5 IT_3, named
-    in the claim, has two cells. If it were tested on them the result would be reproduced with the Methods'
-    slope (q 0.015) and partially reproduced with the slope of the paper's table.
+  notes: Each of L5 IT_1, _2 and _5 (median F-I slopes 0.294, 0.229 and 0.103 Hz/pA) is above each of
+    L5 IT_3, _6 and _7 (0.097, 0.057 and 0.067), and the feature differs among the supertypes (Kruskal-Wallis
+    q 0.015). The outcome is fragile. L5 IT_5 and L5 IT_3 almost tie, and with the slope of the paper's
+    table (over all spiking sweeps) that pair is reversed and the claim is partially reproduced. Of 100
+    random draws from the paper's own table with the deposit's number of cells per type, 57 reproduce
+    the claim, 43 reproduce it in part and 0 do not.
+  deviations:
+  - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
+    L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
+    24 L6 CT, 3 of 13 L6b).
+  - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
+    agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
+    and noise.
+  - The F-I slope is fitted up to rheobase + 80 pA and the ISI adaptation ratio is the third over the
+    first interval on the lowest sweep with at least four spikes, as the Methods say (STAR Methods, Electrophysiology
+    feature generation and analysis). The paper's table holds other definitions (slope over all spiking
+    sweeps, fourth over first interval on the lowest sweep with five spikes), run as a variant.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
+  - L5 IT_3 has two cells and L5 IT_1 three.
 - claim: figs10d-l5it-depth-ap
   outcome: not_reproduced
   notebook: recordings.ipynb
@@ -584,6 +734,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - 47 cells with a depth, where the paper's table has 170.
 - claim: fig6d-l6-classifier-ephys
   outcome: blocked
@@ -593,8 +745,8 @@ outcomes:
   notes: 41 layer 6 cells leave nine test cells, so one cell is 0.111 of the accuracy, more than the tolerance
     of 0.0895. At seed 42 the accuracy is 0.889 and F1 0.841, inside the tolerances. Under the claim's
     five seeds the accuracy is 0.667, 0.889, 0.556, 0.778 and 0.333, so the value cannot be told from
-    chance variation of the split. The rule for blocking (one test cell larger than the tolerance) does
-    not depend on the result, which at seed 42 would have been reproduced.
+    chance variation of the split. The part of the rule that blocks it (one test cell counts for more
+    than the tolerance) does not depend on the result, which at seed 42 would have been reproduced.
 - claim: fig6f-l6-passive-types
   outcome: not_reproduced
   notebook: recordings.ipynb
@@ -603,7 +755,7 @@ outcomes:
     the lowest time constant (22.1 ms). Car3 exceeds L6 IT (Dunn q 6.3e-04) and L6 CT (3.5e-04) in input
     resistance, but not the three L6b cells (q 0.12), which both the full and the partial criterion need.
     Of 100 random draws from the paper's own table with the deposit's number of cells per type, 14 reproduce
-    the claim, 16 reproduce it in part and 70 do not.
+    the claim, 16 reproduce it in part and 70 do not. This reflects the sample size more than the paper.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -611,6 +763,8 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - The paper does not define the membrane time constant. It is assumed to be the IPFX value (mean of
     single exponential fits to hyperpolarizing steps), because the paper names IPFX and the result follows
     the paper's table with a Spearman correlation of 0.97.
@@ -631,24 +785,18 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The two chirp features of the paper's table are not computed, so the FDR correction runs over 22 features
+    and not 24.
   - 12 L6 IT cells, where the paper has 30.
 - claim: fig6f-l6-passive-top
-  outcome: blocked
-  blocked_by: data_missing
-  notebook: recordings.ipynb
-  output: claim:fig6f-l6-passive-top
-  notes: Too few of the supertypes the claim compares have three cells in the dataset. Six of the 12 Layer
-    6 supertypes do. On the cells present the time constant (0.65) and input resistance (0.57) rank first
-    and second, as stated.
-- claim: fig7e-l5it-rin-sag
   outcome: reproduced
   notebook: recordings.ipynb
-  output: claim:fig7e-l5it-rin-sag
-  notes: Human L5 IT cells have higher input resistance (177 against 117 MOhm, Dunn q 0.0067) and lower
-    sag (0.104 against 0.256, q 7.8e-06) than macaque cells. The human values of the paper's table for
-    the same cells give the same result, so nothing depends on the side the data come from. Of 100 random
-    draws from the paper's own table with the deposit's number of cells per type, 97 reproduce the claim,
-    3 reproduce it in part and 0 do not.
+  output: claim:fig6f-l6-passive-top
+  notes: The time constant (eta squared 0.65) and input resistance (0.57) rank first and second across
+    the Layer 6 supertypes, ahead of action potential width (0.37). With only the six supertypes that
+    have at least three cells the order is the same (0.60 and 0.54). Of 100 random draws from the paper's
+    own table with the deposit's number of cells per type, 90 reproduce the claim, 8 reproduce it in part
+    and 2 do not.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -656,8 +804,36 @@ outcomes:
   - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
+  - The paper does not define the membrane time constant. It is assumed to be the IPFX value (mean of
+    single exponential fits to hyperpolarizing steps), because the paper names IPFX and the result follows
+    the paper's table with a Spearman correlation of 0.97.
+  - Missing values are filled in within the group that is ranked, as in the paper (STAR Methods, Effect
+    size).
+  - Ten of the 12 Layer 6 supertypes are present, six with at least three cells.
+  assumed: true
+- claim: fig7e-l5it-rin-sag
+  outcome: reproduced
+  notebook: recordings.ipynb
+  output: claim:fig7e-l5it-rin-sag
+  notes: Human L5 IT cells have higher input resistance (177 against 117 MOhm, Dunn q 0.0067) and lower
+    sag (0.104 against 0.256, q 7.8e-06) than macaque cells. The human values of the paper's table for
+    the same cells give the same result, so nothing depends on the side the data come from. Of 100 random
+    draws from the paper's own table with the deposit's number of cells per type, 93 reproduce the claim,
+    7 reproduce it in part and 0 do not. With only the sweeps that pass the Methods' criteria input resistance
+    no longer passes the omnibus test (Kruskal-Wallis q 0.051) and the claim is partially reproduced.
+  deviations:
+  - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
+    L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
+    24 L6 CT, 3 of 13 L6b).
+  - The sweep criteria of STAR Methods, Patch clamp recording, are not applied, because the paper's table
+    agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
+    and noise.
+  - The outcome assumes that the paper's features were computed without the sweep criteria of STAR Methods,
+    Patch clamp recording, because the published table agrees with the recordings when they are not applied
+    (rheobase within 1% in 98.8% of cells). With the criteria the outcome changes.
   - 43 human cells from the dataset, where the paper's table has 164. Macaque (39) and mouse (27) values
     are the repository tables.
+  assumed: true
 - claim: fig7f-rin-basal-length
   outcome: partially_reproduced
   notebook: recordings.ipynb
@@ -682,8 +858,11 @@ outcomes:
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
   - Seven human cells have both a recording in the dataset and a reconstruction, where the paper has 34.
-  - The criterion has no rule for a partial result. It is called partial because the main effect and the
-    absent interaction hold and the human correlation does not.
+  - The criterion has no rule for a partial result. The protocol's definition is used (the effect holds
+    only in part), because the main effect and the absent interaction hold and the human correlation does
+    not. Read strictly, the claim would be not reproduced.
+  - The macaque and mouse values are the repository tables. Only the human input resistances come from
+    the dataset.
 - claim: figs12-rin-apical-length
   outcome: partially_reproduced
   notebook: recordings.ipynb
@@ -702,8 +881,11 @@ outcomes:
     agrees with the recordings without them. A variant applies the limits on bridge balance, bias current
     and noise.
   - Seven human cells, where the paper has 34.
-  - The criterion has no rule for a partial result. It is called partial because the directions and the
-    absent interaction hold and the human correlation does not reach significance.
+  - The criterion has no rule for a partial result. The protocol's definition is used (the effect holds
+    only in part), because the directions and the absent interaction hold and the human correlation does
+    not reach significance. Read strictly, the claim would be not reproduced.
+  - The macaque and mouse values are the repository tables. Only the human input resistances come from
+    the dataset.
 - claim: fig2c-me-classifier
   outcome: blocked
   blocked_by: data_missing
@@ -733,20 +915,24 @@ outcomes:
   output: claim:figs5g-l4-discriminability-m-me
   notes: Combined features need cells with both a recording in the dataset and a dendrite reconstruction.
     There are 44, none of them L5 ET. One of them is an L4 IT cell, so no L4 IT supertype is eligible.
+    Morphology alone, on the published table, gives L4 IT a mean d' of 2.65, the highest of the subclasses
+    (notebook 2, reference section).
 - claim: figs6c-l2-classifier-m-me
   outcome: blocked
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:figs6c-l2-classifier-m-me
   notes: Combined features need cells with both a recording in the dataset and a dendrite reconstruction.
-    There are 44, none of them L5 ET. Two are of Layer 2 types.
+    There are 44, none of them L5 ET. Two are of Layer 2 types. Morphology alone, on the published table,
+    gives 0.579 where the paper has 0.79 (notebook 2, reference section).
 - claim: figs9d-l4-classifier-m-me
   outcome: blocked
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:figs9d-l4-classifier-m-me
   notes: Combined features need cells with both a recording in the dataset and a dendrite reconstruction.
-    There are 44, none of them L5 ET. One is of a Layer 4 type.
+    There are 44, none of them L5 ET. One is of a Layer 4 type. Morphology alone, on the published table,
+    gives 0.857, the paper's value (notebook 2, reference section).
 - claim: fig5d-l5-subclass-classifier-m-me
   outcome: blocked
   blocked_by: data_missing
@@ -754,14 +940,17 @@ outcomes:
   output: claim:fig5d-l5-subclass-classifier-m-me
   notes: Combined features need cells with both a recording in the dataset and a dendrite reconstruction.
     There are 44, none of them L5 ET. The layer 5 cells are 10 L5 IT and 8 L5/6 NP, so one of the three
-    classes is missing.
+    classes is missing. Morphology alone, on the published table, gives 0.800, within the tolerance of
+    0.857 (notebook 2, reference section).
 - claim: figs10b-l5-supertypes-harder-m-me
   outcome: blocked
   blocked_by: data_missing
   notebook: recordings.ipynb
   output: claim:figs10b-l5-supertypes-harder-m-me
   notes: Combined features need cells with both a recording in the dataset and a dendrite reconstruction.
-    There are 44, none of them L5 ET. Two of the 13 Layer 5 supertypes have at least three.
+    There are 44, none of them L5 ET. Two of the 13 Layer 5 supertypes have at least three. Morphology
+    alone, on the published table, gives 0.462 where the paper has 0.538, outside the tolerance (notebook
+    2, reference section).
 - claim: fig6d-l6-classifier-m-me
   outcome: blocked
   blocked_by: data_missing
@@ -769,7 +958,9 @@ outcomes:
   output: claim:fig6d-l6-classifier-m-me
   notes: Combined features need cells with both a recording in the dataset and a dendrite reconstruction.
     There are 44, none of them L5 ET. The layer 6 cells number 17, with two of L6b, below the paper's
-    minimum of three. It also depends on fig6d-l6-classifier-ephys, which is blocked.
+    minimum of three. It also depends on fig6d-l6-classifier-ephys, which is blocked. Morphology alone,
+    on the published table, gives 0.556 where the paper has 0.444, outside the tolerance (notebook 2,
+    reference section).
 - claim: figs5f-k-currents-subclass
   outcome: blocked
   blocked_by: data_missing
@@ -815,24 +1006,30 @@ outcomes:
   notebook: recordings.ipynb
   output: claim:figs10c-np-a-type
   notes: Seven files hold nucleated-patch voltage clamp, three of L6 IT_2 and one each of L4 IT_4, L5
-    IT_2, L6 CT_1 and L6 CT_2. There is no L5/6 NP cell among them.
+    IT_2, L6 CT_1 and L6 CT_2. There is no L5/6 NP cell among them. The ratio of A-type to delayed rectifier
+    current, which needs no patch area, is 0.29 to 1.03 at +70 mV in the four files where it can be read
+    there.
 - claim: res-morphology-no-covariate-effect
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: published_tables.ipynb
   output: claim:res-morphology-no-covariate-effect
-  notes: No dendrite feature differs by paradigm (406 tests, smallest q 0.061), medical condition (0.077)
-    or laboratory over every level (0.26). For lobe, the test over all lobes finds nothing (smallest q
-    0.29), but temporal cortex against the rest gives one of 353 tests, mean contraction of the apical
-    dendrite in L2/3 IT (q 0.023). Variants with other groupings find one or two features (temporal against
-    frontal 2 of 253, the four laboratories in L2/3 IT 1 of 51). Axon features, which the cited notebook
-    does not test, give one feature for paradigm (soma surface area in L5 IT, q 0.0029) and one for lobe.
+  notes: The criterion asks for no significant dendrite feature in any of the code's tests, and one is.
+    No dendrite feature differs by paradigm (406 tests, smallest q 0.061), medical condition (0.077) or
+    laboratory over every level (0.26). For lobe, the test over all lobes finds nothing (smallest q 0.29),
+    but temporal cortex against the rest gives one of 353 tests, mean contraction of the apical dendrite
+    in L2/3 IT (q 0.023). Variants with other groupings find one or two features (temporal against frontal
+    2 of 253, the four laboratories in L2/3 IT 1 of 51). Axon features, which the cited notebook does
+    not test, give one feature for paradigm (soma surface area in L5 IT, q 0.0029) and one for lobe. The
+    one feature is one of 2,325 tests the code makes on the dendrite features, so the paper's statement
+    holds for nearly all of them.
   deviations:
   - The features are those of the paper's repository, computed by its authors from the reconstructions.
     They were not computed again from the reconstructions.
   - The code tests lobe in two ways, Kruskal-Wallis over all lobes and Mann-Whitney of temporal against
     the rest. Both are shown and they disagree.
-  - The criterion has no rule for a partial result. It is called partial because three of the four variables
-    hold and one test for lobe finds one feature.
+  - Both of the code's tests for lobe are counted, an assumption, since the paper does not say which one
+    its statement rests on. Judged on the test over all lobes alone the claim would be reproduced.
+  assumed: true
 - claim: fig2a-laminar-distribution
   outcome: reproduced
   notebook: published_tables.ipynb
@@ -878,7 +1075,7 @@ outcomes:
     They were not computed again from the reconstructions.
   - Seed 42 decides, as the claims file fixes it from the paper's code. The protocol's five claim seeds
     are shown beside it.
-  - 326 cells, where the paper used 321.
+  - 326 cells, where the paper used 321. Nothing in the repository names the five.
   seed_sensitive: true
 - claim: fig2d-apical-reach
   outcome: reproduced
@@ -1209,8 +1406,8 @@ findings:
 - kind: data_missing
   severity: major
   statement: Seven of the 163 files hold nucleated-patch voltage clamp, one of them from an L4 IT cell,
-    where the paper's potassium current figures use 26 L4 IT cells and two L5/6 NP cells. The file opened
-    to look for one holds no patch surface area, by which the paper divides the currents.
+    where the paper's potassium current figures use 26 L4 IT cells and two L5/6 NP cells. None of the
+    seven holds a patch surface area, by which the paper divides the currents.
   notebook: recordings.ipynb
   output: finding-few-voltage-clamp-cells
 - kind: metadata_insufficient
@@ -1285,3 +1482,519 @@ findings:
     interneuron supertypes express more than L6b_6. What was the comparison?
   notebook: published_tables.ipynb
   output: claim:figs11d-l6b2-orexin
+- kind: code_mismatch
+  statement: The legend of Figure 2F and the axis label of the published code say that the F-I curves
+    show current above rheobase. The code that makes them (process_fi_curves in electrophysiology_utils.py)
+    bins the stimulus current itself, from -20 pA, and fills in 0 Hz below a cell's lowest bin. L6 IT
+    is the slowest subclass under both. Which one does Figure 2F show?
+  notebook: recordings.ipynb
+  output: claim:fig2f-l6it-slowest
+verifications:
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The two executed notebooks without their conclusions and summaries, the helper modules, the
+    claims file and the paper, not the attempt record. The report is transcripts/dalley-2026/verifier-1-report.md.
+    In the reasons, R and T are the cells of recordings.ipynb and published_tables.ipynb as handed over,
+    and B the numbered problems of the report.
+  results:
+  - claim: link-cells-to-labels
+    agrees: true
+    outcome: reproduced
+    reason: 'R5: 163 unique cells. Date, age and sex agree for 100%, and donors map one to one. Rheobase
+      is within 1% for 98.8% of cells against 4.3% when shuffled. All 30 files that name their cell match.'
+    response: Added a count of all stimulus codes, plots of example sweeps with the detected features,
+      and the two cells whose rheobase differs.
+  - claim: fig1c-supertype-coverage
+    agrees: true
+    outcome: blocked
+    reason: The deposit has 163 of 1044 cells and 33 supertypes. On the labels, counts are 726, 50 and
+      318. Five of the 50 are L5 ET(ME), leaving 45. Coverage is 39 for electrophysiology but 40 for E
+      or M.
+    response: The counts without the L5 ET(ME) cells are now printed and stated.
+  - claim: fig1d-lobes
+    agrees: false
+    outcome: reproduced
+    reason: 'R12 reading (a): 71.3% and 16.6%. Reading (b) misses on frontal (15.0%). B3: listed as blocked,
+      although the criteria need only metadata columns.'
+    response: Changed to reproduced, under reading (a) of the metadata table.
+  - claim: res-acute-culture
+    agrees: false
+    outcome: reproduced
+    reason: 'R12 reading (a): 86.7% and 13.3%. Reading (b) misses on culture (15.4%). B3: listed as blocked,
+      although the criteria need only metadata columns.'
+    response: Changed to reproduced, under reading (a) of the metadata table.
+  - claim: fig2c-ephys-classifier
+    agrees: true
+    outcome: blocked
+    reason: No L5 ET, and L6b is below 4 cells. The 7-class run gives 0.656.
+  - claim: figs5d-depth-removed-ephys
+    agrees: true
+    outcome: blocked
+    reason: Same gap.
+  - claim: fig5d-l5-subclass-classifier-ephys
+    agrees: true
+    outcome: blocked
+    reason: No L5 ET. The two-class run gives 0.933, with a majority share of 0.733.
+  - claim: fig2f-l5et-sag
+    agrees: true
+    outcome: blocked
+    reason: No L5 ET.
+  - claim: fig2e-rheobase-3-4-fold
+    agrees: true
+    outcome: blocked
+    reason: No L5 ET. The L4 IT, L5/6 NP and L2/3 IT part was testable and is not shown.
+    response: The fold for the subclasses present is now printed (4.25 by means, 3.33 by medians).
+  - claim: fig2e-l5et-signature
+    agrees: true
+    outcome: blocked
+    reason: No L5 ET.
+  - claim: res-l5et1-et2-no-difference
+    agrees: true
+    outcome: blocked
+    reason: No L5 ET.
+  - claim: fig7e-tau-conserved
+    agrees: true
+    outcome: blocked
+    reason: The L5 IT half is testable and holds (R65, q 0.23). The L5 ET half is not.
+  - claim: fig7e-l5et-rin-sag
+    agrees: true
+    outcome: blocked
+    reason: No human L5 ET.
+  - claim: figs12-l5et-rin-length
+    agrees: true
+    outcome: blocked
+    reason: No human L5 ET.
+  - claim: figs6c-l2-classifier-ephys
+    agrees: true
+    outcome: blocked
+    reason: 11 cells and no L2 IT_7.
+  - claim: fig3m-l3-ephys-top-features
+    agrees: true
+    outcome: blocked
+    reason: Three of six types have fewer than 3 cells.
+    response: Now tested, and partially reproduced. One rule for tested and blocked now stands in the
+      notebook header and is applied to every claim. The methods KW and ETA set no smallest group.
+  - claim: fig3m-l3-updown-ratio
+    agrees: true
+    outcome: blocked
+    reason: L3 IT_8 has 1 cell and L3 IT_12 has 2.
+    response: Now tested, and partially reproduced. One rule for tested and blocked now stands in the
+      notebook header and is applied to every claim. The methods KW and ETA set no smallest group.
+  - claim: figs6d-l3-burst
+    agrees: true
+    outcome: blocked
+    reason: L3 IT_12 has 2 cells.
+    response: Now tested, and reproduced. One rule for tested and blocked now stands in the notebook header
+      and is applied to every claim. The methods KW and ETA set no smallest group.
+  - claim: fig4e-l4it4-broad-ap
+    agrees: true
+    outcome: blocked
+    reason: L4 IT_4 has 2 cells and L4 IT_3 has 1.
+    response: Now tested, and reproduced. One rule for tested and blocked now stands in the notebook header
+      and is applied to every claim. The methods KW and ETA set no smallest group.
+  - claim: fig4e-l4-ap-kinetics-top
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: Now tested, and not reproduced. One rule for tested and blocked now stands in the notebook
+      header and is applied to every claim. The methods KW and ETA set no smallest group.
+  - claim: figs9d-l4-classifier-ephys
+    agrees: true
+    outcome: blocked
+    reason: Two of four types have fewer than 3 cells.
+  - claim: figs10b-l5-supertypes-harder-ephys
+    agrees: true
+    outcome: blocked
+    reason: 'An 8-class run is possible but was not done. See B4. B4: the layer 5 supertype classifier
+      was never run on the deposit. On the paper''s table for the same cells, accuracy is 0.467 at seed
+      42 and 0.400 at seed 7.'
+    response: The classifier is now run on the deposit (0.400 at seed 42, with the five claim seeds beside
+      it). The claim stays blocked because the subclass classifier it depends on is blocked.
+  - claim: figs3-subclass-drives-ephys
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R16, type II: subclass wins for paradigm (17/22), medical condition (22/22) and lobe (19/22).
+      Laboratory has one level, so 4 of 4 is impossible. B9: the type III results are not meaningful where
+      a subclass has no cells at a factor level.'
+    response: The empty combinations are counted in the output, and the conclusion says the type III results
+      for lobe and medical condition cannot be interpreted.
+  - claim: fig2e-ephys-top-features
+    agrees: true
+    outcome: reproduced
+    reason: 'R18: rheobase ranks first (eta2 0.38) in every version. Only 8 of 9 subclasses are present,
+      and just 49 of 100 draws pass.'
+  - claim: fig2f-l6b-ap
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R20: L6b is first only on width. It ranks 6 and 6 on medians, and 5 and 8 on averaged waveforms.
+      n = 3, so this is weak evidence. B6: reflects sample size, not disagreement.'
+    response: The conclusion now gives the share of same-size draws from the paper's table that fail.
+  - claim: fig2f-fastest-firing
+    agrees: true
+    outcome: reproduced
+    reason: 'R22: L4 IT 16 Hz and L5/6 NP 15.5 Hz are the top two. All four Dunn q ≤ 0.0034.'
+  - claim: figs5e-np-accommodation
+    agrees: true
+    outcome: reproduced
+    reason: 'R24: the adaptation index is above 0 in 20/20 cells. The ISI ratio is 1.08, below L2/3 IT
+      and L4 IT (q ≤ 0.00012).'
+  - claim: fig2f-l6it-slowest
+    agrees: true
+    outcome: reproduced
+    reason: 'R26: L6 IT is lowest in every F-I bin and in the median (4 Hz). L5 ET, which is lower in
+      the paper''s table, is absent. B7: the "paper''s F-I table" reference has the wrong current axis.
+      B8: the claims file misreads the code, which bins absolute stimulus amplitude.'
+    response: The table's own current steps are used. The code's binning is run too, with the same result.
+      The misreading is a question in questions/dalley-2026.yaml.
+  - claim: fig2e-passive-subclass
+    agrees: true
+    outcome: reproduced
+    reason: 'R28: q = 2e-8 and 3e-9; ETA ranks 4 and 3.'
+  - claim: figs10c-np-latency
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R30: highest median (351 ms). It exceeds L2/3 IT and L5 IT, but not L4 IT (q 0.072). See
+      B2. B2: the criterion defines no partial outcome. Read strictly it would be not_reproduced.'
+    response: Kept as partially reproduced under the protocol's definition (the effect holds only in part).
+      The strict reading is now printed and stated in the conclusion and the record.
+  - claim: figs5g-l23-widest-range
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R33: at the deciding seed, L5 IT 2.59 exceeds L2/3 IT 2.10. Three of five other seeds and
+      the "more than 3 cells" variant reverse this, so it is effectively undetermined. B5: d'' on this
+      deposit is mostly noise, and the outcome says little about the paper.'
+    response: Added d' with shuffled supertype labels. The conclusion now says the numbers say little
+      about the paper.
+  - claim: figs5h-across-l2-l3
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R34: across 1.03 (1.15 for between-layer pairs) exceeds within-L2 0.27 but not within-L3
+      1.45. See B2. B5: d'' on this deposit is mostly noise, and the outcome says little about the paper.
+      B2: read strictly it would be not_reproduced.'
+    response: Kept as partially reproduced under the protocol's definition (the effect holds only in part).
+      The strict reading is now printed and stated in the conclusion and the record. Added d' with shuffled
+      supertype labels, and the conclusion says the numbers say little about the paper.
+  - claim: figs5g-l4-discriminability-ephys
+    agrees: true
+    outcome: blocked
+    reason: Only one L4 pair (d' 0.32, against 1.27 for L5 IT). By the letter it is testable and fails.
+    response: Now tested, and not reproduced, as the verifier found by the letter. One rule for tested
+      and blocked now stands in the notebook header and is applied to every claim. The conclusion says
+      that one pair says little about the paper.
+  - claim: figs5g-car3-np-ct-discriminability
+    agrees: true
+    outcome: blocked
+    reason: Only one eligible Car3 supertype.
+  - claim: fig3g-l2it1-2-excitability
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R37: all three medians are ordered as stated. KW q is 0.72, with 3, 4 and 4 cells.'
+  - claim: figs8b-l2-l3-ephys
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R39: the medians go the stated way, but Dunn q is 0.18, 0.37 and 0.11. Underpowered: 94 of
+      100 draws also fail. B6: reflects sample size, not disagreement.'
+    response: The conclusion now gives the share of same-size draws from the paper's table that fail.
+  - claim: figs8a-sag-depth
+    agrees: true
+    outcome: blocked
+    reason: 'R41: n = 7 and 14. L2 r is 0.17, q 0.98. All 100 draws fail, so the sample cannot decide.'
+  - claim: figs8a-rmp-interaction
+    agrees: true
+    outcome: blocked
+    reason: 'R43: interaction q 0.97. All 100 draws fail.'
+  - claim: fig5h-l5-firing-features
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R45: F-I slope ranks 5th and rheobase 1st. The table''s F-I definition gives partial.'
+  - claim: fig5h-np-excitability
+    agrees: true
+    outcome: reproduced
+    reason: 'R47: L5/6 NP is highest on both features, q 2e-5 and 9e-5. L5 ET is absent.'
+  - claim: figs10d-np-ap-depth
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R49: r = 0.59, 0.57 and 0.53 are all within tolerance, but AP height has q 0.060. A near
+      miss at n = 18. B6: reflects sample size, not disagreement.'
+    response: The conclusion now gives the share of same-size draws from the paper's table that fail.
+  - claim: figs10f-l5it-ephys-heterogeneity
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R51: narrow APs and sustained rate hold. Initial frequency has the right order but q 0.43.'
+  - claim: fig5h-l5it-fi-slope
+    agrees: false
+    outcome: reproduced
+    reason: 'R53: every ordering holds and KW q is 0.015. L5 IT_5 0.103 against L5 IT_3 0.097 (n = 2)
+      is almost a tie. See B1. B1: `fig5h-l5it-fi-slope` is blocked, but `figs10f-l5it-ephys-heterogeneity`
+      is tested on exactly the same supertypes and cells.'
+    response: Changed to reproduced. One rule for tested and blocked now stands in the notebook header
+      and is applied to every claim. The conclusion says the outcome is fragile.
+  - claim: figs10d-l5it-depth-ap
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R55: smallest AP q is 0.43. The paper''s own full table (n = 170) also gives none (0.27).
+      B6: this one is different, because the paper''s full table fails too.'
+    response: The conclusion now says that the paper's full table fails too.
+  - claim: fig6d-l6-classifier-ephys
+    agrees: true
+    outcome: blocked
+    reason: 'R57: seed 42 passes (0.889, 0.841). Other seeds range from 0.33 to 0.89 on 9 test cells.'
+  - claim: fig6f-l6-passive-types
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R59: Car3 against L6b in input resistance has q 0.12 (3 L6b cells), so the Car3 part fails.
+      The other parts hold. B6: reflects sample size, not disagreement.'
+    response: The conclusion now gives the share of same-size draws from the paper's table that fail.
+  - claim: figs11f-l6it-adaptation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R61: L6 IT has the highest mean and median, but no Dunn pair is significant.'
+  - claim: fig6f-l6-passive-top
+    agrees: false
+    outcome: reproduced
+    reason: 'R63: tau 0.65 and input resistance 0.57 are the two largest eta2 values. 10 of 12 supertypes
+      are present, 6 with at least 3 cells. See B1. B1: `fig6f-l6-passive-top` is blocked, but `fig6f-l6-passive-types`
+      is tested on the same layer 6 cells.'
+    response: Changed to reproduced. One rule for tested and blocked now stands in the notebook header
+      and is applied to every claim.
+  - claim: fig7e-l5it-rin-sag
+    agrees: true
+    outcome: reproduced
+    reason: 'R65: input resistance 117 against 177 MOhm (q 0.0067). Sag 0.256 against 0.104 (q 8e-6).
+      B11: the judging function skips the omnibus gate. The "sweep QC" column says reproduced although
+      KW q for input resistance is 0.051.'
+    response: The omnibus test is now required in this and the other judging functions. No deciding outcome
+      changed. The variant with the sweep criteria is now partial, so the choice is recorded as an assumption.
+      The conclusion says which values come from the dataset.
+  - claim: fig7f-rin-basal-length
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R67: length p 2.7e-5, interaction p 0.98. Human r is −0.73 (n = 7, p 0.063), outside tolerance.
+      B2: the criterion defines no partial outcome. Read strictly it would be not_reproduced.'
+    response: Kept as partially reproduced under the protocol's definition (the effect holds only in part).
+      The strict reading is now printed and stated in the conclusion and the record. The conclusion says
+      that only the human values come from the dataset.
+  - claim: figs12-rin-apical-length
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R67: r is negative in all species and interaction p is 0.39. Human p is 0.063. B2: the criterion
+      defines no partial outcome. Read strictly it would be not_reproduced.'
+    response: Kept as partially reproduced under the protocol's definition (the effect holds only in part).
+      The strict reading is now printed and stated in the conclusion and the record. The conclusion says
+      that only the human values come from the dataset.
+  - claim: fig2c-me-classifier
+    agrees: true
+    outcome: blocked
+    reason: 44 cells with both modalities; no L5 ET.
+  - claim: figs5b-same-cells-classifier
+    agrees: true
+    outcome: blocked
+    reason: Same.
+  - claim: figs5d-depth-removed-morpho-me
+    agrees: true
+    outcome: blocked
+    reason: 'The morphology half is testable on tables (T55: 0.864, within tolerance).'
+  - claim: figs5g-l4-discriminability-m-me
+    agrees: true
+    outcome: blocked
+    reason: One L4 cell with both modalities. The morphology half was not run.
+    response: The morphology half is now run in the second notebook.
+  - claim: figs6c-l2-classifier-m-me
+    agrees: true
+    outcome: blocked
+    reason: Two cells with both. Morphology alone gives 0.579 against 0.79 (T55), which misses.
+    response: The conclusion now gives the result for morphology alone.
+  - claim: figs9d-l4-classifier-m-me
+    agrees: true
+    outcome: blocked
+    reason: One cell with both. Morphology alone gives 0.857, which matches.
+    response: The conclusion now gives the result for morphology alone.
+  - claim: fig5d-l5-subclass-classifier-m-me
+    agrees: true
+    outcome: blocked
+    reason: No L5 ET with both. Morphology alone gives 0.800, within tolerance.
+    response: The conclusion now gives the result for morphology alone.
+  - claim: figs10b-l5-supertypes-harder-m-me
+    agrees: true
+    outcome: blocked
+    reason: Two of 13 types have at least 3 cells with both. Morphology alone gives 0.462, which misses.
+    response: The conclusion now gives the result for morphology alone.
+  - claim: fig6d-l6-classifier-m-me
+    agrees: true
+    outcome: blocked
+    reason: 17 cells with both. Morphology alone gives 0.556 against 0.444, which misses.
+    response: The conclusion now gives the result for morphology alone.
+  - claim: figs5f-k-currents-subclass
+    agrees: true
+    outcome: blocked
+    reason: Seven nucleated-patch files, and no patch area.
+  - claim: fig4g-l4-k-current
+    agrees: true
+    outcome: blocked
+    reason: One L4 IT nucleated patch.
+  - claim: fig4g-ik-ia-l4it1-2
+    agrees: true
+    outcome: blocked
+    reason: No L4 IT_1 or L4 IT_2 patch.
+  - claim: fig4g4-ia-downstroke
+    agrees: true
+    outcome: blocked
+    reason: One L4 IT patch.
+  - claim: fig4g5-kcnd-downstroke
+    agrees: true
+    outcome: blocked
+    reason: The deposit has 19 of 267 L4 IT cells, and expression is held at NEMO.
+  - claim: figs10c-np-a-type
+    agrees: true
+    outcome: blocked
+    reason: No L5/6 NP patch.
+    response: The ratio is now computed for the seven files.
+  - claim: res-morphology-no-covariate-effect
+    agrees: false
+    outcome: not_reproduced
+    reason: 'T5: the code''s own lobe test (temporal against other) gives q 0.023. Axon paradigm gives
+      q 0.0029 and axon lobe 0.048. There are few hits, but the criterion requires none. B14: T5 prints
+      no outcome.'
+    response: Changed to not reproduced. The criterion asks for no significant feature in any of the code's
+      tests. That both lobe tests count is recorded as an assumption. The cell now prints an outcome.
+  - claim: fig2a-laminar-distribution
+    agrees: true
+    outcome: reproduced
+    reason: 'T7: the peak order holds. It fails only at half bandwidth.'
+  - claim: fig3a-l23-bimodal
+    agrees: true
+    outcome: reproduced
+    reason: 'T9: two modes at every bandwidth. Types 1, 6 and 7 sit at the superficial one.'
+  - claim: figs9a-l4-depth-order
+    agrees: true
+    outcome: reproduced
+    reason: 'T11: 1283 and 1311, against 1463 and 1533.'
+  - claim: fig2c-morpho-classifier
+    agrees: true
+    outcome: reproduced
+    reason: 'T13: 0.818 and 0.811 at seed 42. Four of five other seeds pass. B14: T13 uses 326 cells against
+      the paper''s 321 without comment.'
+    response: The conclusion now says so. Nothing in the repository names the five cells.
+  - claim: fig2d-apical-reach
+    agrees: true
+    outcome: reproduced
+    reason: 'T15: p 1e-44. L5 ET and L2/3 IT are the most superficial.'
+  - claim: figs5c-np-axon
+    agrees: true
+    outcome: reproduced
+    reason: 'T17: q 0.00036, 0.011 and 0.00026. The branch median is above L2/3 IT.'
+  - claim: fig2e-morpho-top-features
+    agrees: true
+    outcome: reproduced
+    reason: 'T19: soma depth is first, and all ten are apical or soma depth.'
+  - claim: fig3e-l2-top-morphology
+    agrees: true
+    outcome: reproduced
+    reason: 'T19: ranks 1 and 2.'
+  - claim: fig3k-l3-morphology
+    agrees: true
+    outcome: reproduced
+    reason: 'T19: ranks 1, 3 and 4.'
+  - claim: fig5f-l5-basal-dendrites
+    agrees: true
+    outcome: reproduced
+    reason: 'T19: ranks 1 and 2. Fails with 14 of 114 donors left out.'
+  - claim: fig6f-l6-morphology
+    agrees: true
+    outcome: reproduced
+    reason: 'T19: 9 of 10 are apical.'
+  - claim: fig3e-l2it6-dendrites
+    agrees: true
+    outcome: reproduced
+    reason: 'T21: all q ≤ 5e-6.'
+  - claim: fig3i-l3-gradient
+    agrees: true
+    outcome: reproduced
+    reason: 'T23: rho −0.94 to −1.00, p ≤ 0.005. Uses the published UMAP coordinates.'
+  - claim: figs8a-morpho-depth-interactions
+    agrees: true
+    outcome: reproduced
+    reason: 'T25: 22 of 52, including both named features.'
+  - claim: figs8b-l2-l3-morphology
+    agrees: true
+    outcome: reproduced
+    reason: 'T27: 7 of 7.'
+  - claim: fig4a-l4it2-abundance
+    agrees: true
+    outcome: reproduced
+    reason: 'T29: 75.5%.'
+  - claim: fig5b-l5-abundance
+    agrees: true
+    outcome: reproduced
+    reason: 'T29: 84.96, 13.43, 1.61 and 71.2%.'
+  - claim: fig6a-l6-abundance
+    agrees: true
+    outcome: reproduced
+    reason: 'T29: all four named types are the largest.'
+  - claim: figs9b-l4it2-axon
+    agrees: true
+    outcome: reproduced
+    reason: 'T31: q 0.00016 and 0.0051.'
+  - claim: fig4e-l4it4-apical
+    agrees: true
+    outcome: reproduced
+    reason: 'T33: highest medians; 17 of 19 cells reach L1.'
+  - claim: fig5f-np-sparse-dendrites
+    agrees: true
+    outcome: reproduced
+    reason: 'T35: lowest on both basal features.'
+  - claim: figs10e-ven
+    agrees: true
+    outcome: reproduced
+    reason: 'T37: path 75.8 um; one dendrite holds 90% of basal length; label L5 ET_2.'
+  - claim: fig6e-noncanonical-l6
+    agrees: true
+    outcome: reproduced
+    reason: 'T38: 3 of 13 cells exceed 1 mm. Car3 is lowest on both apical measures.'
+  - claim: figs10f-l5it-morphology
+    agrees: true
+    outcome: reproduced
+    reason: 'T40: complete separation on all four features, q ≤ 0.0039.'
+  - claim: figs10d-l5it-depth-morphology
+    agrees: true
+    outcome: reproduced
+    reason: 'T42: q 0.0008, 0.030 and 0.020, with the right signs.'
+  - claim: res-l6ct-morphology-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'T44: smallest q is 0.62. With 9 cells in 4 types, the test could hardly fail.'
+  - claim: figs11e-l6b-apical
+    agrees: true
+    outcome: reproduced
+    reason: 'T46: highest median.'
+  - claim: figs11d-l6b2-orexin
+    agrees: true
+    outcome: reproduced
+    reason: 'T48: L6b_2 is 2.63, others at least 5.94, other glutamatergic at most 3.58. This holds within
+      glutamatergic types, which is what the Figure S11D legend shows.'
+  - claim: fig7b-l5it-basal
+    agrees: true
+    outcome: reproduced
+    reason: 'T50: q 0.0022 and 0.0011.'
+  - claim: fig7b-l5it-tuft
+    agrees: true
+    outcome: reproduced
+    reason: 'T50: q 1e-7 and 0.012.'
+  - claim: fig7b-l5et-morphology
+    agrees: true
+    outcome: reproduced
+    reason: 'T50: all parts hold, with 3 mouse cells.'
+  - claim: fig7c-l5it-l1-reach
+    agrees: true
+    outcome: not_reproduced
+    reason: 'T52: with each species'' own layer 1, macaque is 50% and human against macaque has q 0.12.
+      The paper''s 60% appears only with the human border.'
+  - claim: fig7d-l5it-l1-length
+    agrees: true
+    outcome: reproduced
+    reason: 'T52: q 0.00015 and 0.027.'
+  - claim: fig7cd-l5et-l1
+    agrees: true
+    outcome: reproduced
+    reason: 'T52: 100% in all species; KW q 0.099.'

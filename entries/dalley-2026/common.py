@@ -9,6 +9,8 @@ import io
 import itertools
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 import warnings
 import zlib
@@ -57,8 +59,14 @@ def seeds(claim):
 @functools.lru_cache(maxsize=None)
 def fetch(path):
     url = path if path.startswith("http") else REPO + path
-    with urllib.request.urlopen(url) as r:
-        return r.read()
+    for wait in (5, 15, 30, 60, 120, 240, 0):  # GitHub answers 503 at times, for minutes
+        try:
+            with urllib.request.urlopen(url) as r:
+                return r.read()
+        except urllib.error.URLError:
+            if not wait:
+                raise
+            time.sleep(wait)
 
 
 def table(path, index=None):

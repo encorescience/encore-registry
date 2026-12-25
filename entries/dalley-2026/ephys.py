@@ -21,6 +21,7 @@ warnings.filterwarnings("ignore")
 logging.disable(logging.CRITICAL)
 from ipfx import qc_feature_extractor as qcx  # noqa: E402
 from ipfx import script_utils as su  # noqa: E402
+from ipfx import subthresh_features as subf  # noqa: E402
 from ipfx.sweep import Sweep, SweepSet  # noqa: E402
 
 DANDISET, VERSION = "002018", "0.261117.2218"
@@ -73,6 +74,7 @@ def read_meta(f):
         "session_description": text(f["session_description"][()]),
         "n_current_clamp": len(cc), "n_voltage_clamp": kinds.count("VoltageClampSeries"),
         "rate_khz": float(cc[0]["starting_time"].attrs["rate"]) / 1e3 if cc else np.nan,
+        "codes": pd.Series([text(g.attrs.get("stimulus_description", "")) for g in cc], dtype=str).value_counts().to_dict(),
         "nucleated": any("nuc" in text(g.attrs.get("stimulus_description", "")).lower() for g in ser),
     }
 
@@ -225,6 +227,78 @@ def one_cell(row):
     out["n_sweeps"], out["n_pass"] = len(sweeps), len(good)
     out["qc"] = {k: v for k, v in cell_features(good).items() if np.isscalar(v)}
     return out
+
+
+def open_file(asset_id):
+    return h5py.File(remfile.File(f"{API}/assets/{asset_id}/download/"), "r")
+
+
+def example(asset_id):
+    """The sweeps behind rheobase, sag and time constant of one file, with what IPFX detected on them."""
+    with open_file(asset_id) as f:
+        sweeps = {n: sw for n, kind, sw, *_ in read_sweeps(f) if kind == "long"}
+    sset, b, an, timing = su.preprocess_long_square_sweeps(_Set(sweeps), sorted(sweeps))
+    tab, rheo, j = b["sweeps"], b["rheobase_sweep"].name, 0
+    out = {"rheobase": (sset.sweeps[rheo].t, sset.sweeps[rheo].v, b["rheobase_i"]), "spikes": b["spikes_set"][rheo],
+           "start": timing[rheo].start, "end": timing[rheo].end, "sag": b["sag"], "tau": b["tau"], "fits": []}
+    sub = b["subthreshold_membrane_property_sweeps"]
+    j = (sub["peak_deflect"].apply(lambda x: x[0]) + 100).abs().idxmin()  # the sweep IPFX takes sag from
+    z = sset.sweeps[j]
+    v0, vmin, (t0, t1) = tab.v_baseline[j], sub.peak_deflect[j], (timing[j].start, timing[j].end)
+    late = (z.t > t1 - 0.03) & (z.t < t1)
+    out["sag_sweep"] = (z.t, z.v, tab.stim_amp[j], v0, vmin[0], z.t[vmin[1]], np.nanmean(z.v[late]))
+    for k in sub.index[np.isfinite(sub.tau.astype(float))]:
+        z, i0 = sset.sweeps[k], np.searchsorted(sset.sweeps[k].t, timing[k].start)
+        base, (pk, ip) = tab.v_baseline[k], sub.peak_deflect[k]
+        i1 = i0 + int(np.flatnonzero(z.v[i0:] <= base + 0.1 * (pk - base))[0])  # IPFX fits from a tenth of the deflection
+        a, inv, y0 = subf.fit_membrane_time_constant(z.t, z.v, z.t[i1], z.t[ip])
+        x = z.t[i1:ip]
+        out["fits"].append((x - timing[k].start, z.v[i1:ip], y0 + a * np.exp(-inv * (x - x[0])), 1 / inv, tab.stim_amp[k]))
+    return out
+
+
+def k_currents(asset_id):
+    """Potassium currents (pA) of a nucleated patch at the highest step that can be used, +70 mV where possible
+    (STAR Methods, Patch clamp recording).
+
+    Total current is the family of steps from -90 mV, the delayed rectifier current IK the same family after a
+    prepulse, and the A-type current IA their difference. Leak is the response to the -10 mV steps, scaled. The
+    paper does not say where on the trace the currents are read: here the largest value from 2 ms after the step
+    (IA within its first 200 ms), a standard choice that decides no outcome. Also lists fields for a patch size.
+    """
+    fam = {"total": {}, "prepulse": {}, "leak": []}
+    with open_file(asset_id) as f:
+        stim, size = {k.split("_")[1]: k for k in f["stimulus/presentation"]}, []
+        f.visit(lambda n: size.append(n) if any(w in n.lower() for w in ("area", "surface", "diameter")) else None)
+        for k in sorted(f["acquisition"]):
+            g = f["acquisition"][k]
+            m = re.match(r"Nuc_?VC_?(LS_DA|LS0|LS_Leak|LS1Leak|prepulse)", text(g.attrs.get("stimulus_description", "")))
+            if not m or k.split("_")[1] not in stim:
+                continue
+            s, fs = f["stimulus/presentation"][stim[k.split("_")[1]]], float(g["starting_time"].attrs["rate"])
+            cmd = s["data"][()].astype(float) * float(s["data"].attrs["conversion"]) * 1e3
+            cur = g["data"][()].astype(float) * float(g["data"].attrs["conversion"]) * 1e12
+            jump = np.flatnonzero(np.abs(np.diff(cmd)) > 1) + 1
+            if len(cmd) != len(cur) or not np.isfinite(cur).all() or len(jump) < 4:
+                continue
+            on = jump[-1] - int(round(fs))  # every test step lasts 1 s and ends with the last jump
+            pre = on - int(0.13 * fs)  # before the 100 to 125 ms prepulse
+            hold, step = cmd[pre], cmd[on + 5] - cmd[pre]
+            x = cur[on:on + int(fs * .99)] - np.median(cur[pre - int(0.05 * fs):pre])
+            kind = "leak" if "Leak" in m[1] else "prepulse" if "pre" in m[1] else "total"
+            if kind == "leak":
+                fam["leak"].append(np.median(x[len(x) // 2:]) / step)
+            else:
+                fam[kind][round(step)] = (x, fs)
+    leak = np.median(fam["leak"]) if fam["leak"] else np.nan
+    for top in sorted(set(fam["total"]) & set(fam["prepulse"]), reverse=True):
+        (a, fs), (b, _) = fam["total"][top], fam["prepulse"][top]
+        lo, hi, w = int(.002 * fs), int(.2 * fs), max(1, int(.001 * fs))
+        tot, ik, ia = (np.convolve(y, np.ones(w) / w, "same") for y in (a - leak * top, b - leak * top, a - b))
+        tot, ik, ia = tot[lo:-w].max(), ik[lo:-w].max(), ia[lo:hi].max()
+        if 0 < ik <= tot and ia > 0:  # after the seal is lost, the later family (prepulse) exceeds the total
+            return {"step to mV": top - 90, "I total": tot, "IK": ik, "IA": ia, "IA/IK": ia / ik, "leak nS": leak, "size fields": size}
+    return {"leak nS": leak, "size fields": size}
 
 
 def extract(files, workers=4):
