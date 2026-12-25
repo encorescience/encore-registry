@@ -51,7 +51,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 and the differences from the paper's method.
 
 The files do not say which movements gained or lost whisker contact, which most claims need. It is
-taken here from whisker curvature, an assumption on which 18 outcomes rest. Every other reading
+taken here from whisker curvature, an assumption on which 19 outcomes rest. Every other reading
 that was run is shown in the notebook, and a table before the summary repeats the main results over a
 range of contact thresholds. The claims on external against self-generated touch are blocked because
 the files hold no touch times, two of the paper's four mice are absent, and self touches cannot be
@@ -66,6 +66,6 @@ show it).
 The attempt record, with the reasons and the differences from the method of the paper, is
 [`attempts/chinta-2023-01.yaml`](../../attempts/chinta-2023-01.yaml).
 
-- `reproduce_chinta_2023.ipynb`: the analysis. It takes about 19 minutes, most of it decoding.
+- `reproduce_chinta_2023.ipynb`: the analysis. It takes 17 to 24 minutes, most of it decoding.
 - `sc_touch.py`: loading the files, whisker contact, response classes, touch onsets and the decoder,
   with the source of each parameter. Other notebooks on this dandiset can import it.

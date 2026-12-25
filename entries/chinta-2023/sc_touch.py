@@ -39,7 +39,7 @@ Assumptions, for details the paper leaves open:
   a range over 15 degrees in 100 ms. External touches start during protraction (phase from -180 to 0),
   "without trials where the surface pushed against a protracted whisker" (Results).
 - intact: M45 is trimmed from trial 175 (the files' control flag). M38 is taken as trimmed from trial 206,
-  where its video ends and a pause of 110 s follows. It has no flag; it leaves 51 trials, as in M45, and the two mice have the 156
+  where its video ends and a pause of 96 s follows. It has no flag; it leaves 51 trials, as in M45, and the two mice have the 156
   units of the paper's trimming experiment. Its responses persist until about trial 234, so the notebook
   repeats the claim with that start.
 
@@ -87,6 +87,12 @@ def asset_urls() -> dict[str, str]:
                 for a in ds.get_assets() if a.path.endswith(".nwb")}
 
 
+def versions() -> list[str]:
+    """Every published version of the dandiset in the archive."""
+    with DandiAPIClient() as client:
+        return [v.identifier for v in client.get_dandiset(DANDISET_ID).get_versions() if v.identifier != "draft"]
+
+
 def load_session(mouse: str, url: str, whiskers: bool = True) -> dict:
     """Spikes, trials and (optionally) whisker angle, phase and curvature of one mouse."""
     with h5py.File(remfile.File(url), "r") as f:
@@ -95,9 +101,13 @@ def load_session(mouse: str, url: str, whiskers: bool = True) -> dict:
         times = units["spike_times"][:]
         spikes = [times[a:b] for a, b in zip(index[:-1], index[1:])]
         electrodes = f["general/extracellular_ephys/electrodes"]
-        table = {k: electrodes[k][:] for k in ("channel_number", "group_name", "z", "y")}
+        table = {k: electrodes[k][:] for k in ("channel_number", "group_name", "x", "y", "z")}
         trials = {c: f["intervals/trials"][c][:] for c in f["intervals/trials"]}
+        core = f["specifications/core"]
+        schema = "".join(x[()].decode() if isinstance(x[()], bytes) else x[()] for v in core.values() for x in v.values())
         s = dict(mouse=mouse, spikes=spikes, trials=trials, electrodes=table,
+                 electrode_text={k: str(electrodes[k].attrs["description"]) for k in ("x", "y", "z")},
+                 schema_x=re.search(r"x coordinate of the channel location[^\"]*", schema)[0],
                  unit_channel=units["channel_number"][:],
                  session_start=f["session_start_time"][()].decode(),
                  description=f["general/experiment_description"][()].decode(),
