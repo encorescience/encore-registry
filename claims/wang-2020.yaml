@@ -1,0 +1,1128 @@
+# Claims for Wang, Liu & Yao (2020), "Control of adaptive action selection by secondary motor
+# cortex during flexible visual categorization", eLife, doi:10.7554/elife.54474, on
+# DRYAD:1c59zw3rs.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-25, protocol pilot-20 as stated in docs/protocol.md, reader role.
+#
+# Text read: the version of record in PubMed Central (PMC7343391, JATS XML flattened), with
+# Results, Methods, and the legends of all figures and figure supplements. No PDF was supplied,
+# so no figure was seen. The source data files (Figure 1 source data 1 to Figure 6 source data
+# 1), which hold the "complete statistics", are named in the text but not supplied. Claims rest
+# on the text and legends; a p-value printed only there or as an asterisk whose comparison the
+# text does not name is not recorded.
+#
+# Code: the paper links none. It names psignifit (Wichmann and Hill 2001), Matlab 2017b fmincon
+# with the sqp option, fitcsvm, and GraphPad Prism. Every method below is from the text.
+#
+# The archive's description (title, abstract, usage notes; no file opened) lists two parts.
+# "Behavior": one file per session, with outcome, block type and stimulus per trial, and response
+# latency per trial. "Recording": one file per mouse, tracked units after duplicate screening,
+# spikes aligned to the Go signal, with the trial information of each unit.
+#
+# Data the paper used. 68 male C57BL/6 mice, 11 of them for recordings. Freely moving
+# two-alternative choice: left port rewarded for a spatial frequency (SF) below the boundary,
+# right port for one above it. Sessions alternate low-boundary and high-boundary blocks of at
+# least 60 trials; the boundary switches, uncued, once performance for the reversing stimulus
+# (SF4) reaches a criterion over its last 10 trials (70% for the mice of Figures 1 to 3, 80% for
+# the others, Methods, Behavioral models). SF1 and SF4 make up 90% of trials in low-boundary
+# blocks, SF4 and SF7 in high-boundary blocks. For SF4 the right port is correct in low-boundary
+# blocks and the left port in high-boundary blocks.
+#   Figures 1 to 3: 10 mice, 11 sessions each; SFs 0.03, 0.044, 0.065, 0.095, 0.139, 0.204, 0.3.
+#   Figure 4: 10 mice with hM4D in M2, saline and CNO sessions (8.7 +- 0.95, SD, of each), same
+#     SFs. Controls with EGFP in M2 (13 mice), hM4D in mPFC (13 mice), hM4D in OFC (9 mice), with
+#     SFs 0.06, 0.073, 0.09, 0.11, 0.134, 0.164, 0.2. Two more mice for the test of CNO on firing.
+#   Figures 5 and 6: 11 mice, the second set of SFs, 16-site probe in left or right M2;
+#     113 neurons for choice, 72 for previous stimulus.
+# Trial timing: central port entry at 0 ms, stimulus at 200 ms, Go signal at 700 ms.
+# Example mice and neurons (Figures 1C, 1D, 1G, 1I, 5A to 5J) are given no claims of their own.
+# Figure 2D compares parameters between periods, but no sentence says which of them differ, so
+# it has no claim.
+#
+# SHARED METHODS. These are part of every criterion that names them. "Open" marks a detail that
+# neither the text nor any code fixes; the readings listed are to be run and shown.
+#
+# S1 Periods. Stable period: the last 15 trials before a boundary switch. Switching period: the
+#   first 15 trials after it (Results, Flexible visual categorization task, paragraph 2; Methods,
+#   Analysis of behavior). The 15 trials count trials of all stimuli, as the model fits need
+#   (the non-reversing stimuli drive gamma2); reversing-stimulus measures use the SF4 trials
+#   among them. The last block of a session has no stable period and the first no switching
+#   period. Trials are combined over all sessions of a mouse.
+# S2 Tests. Wilcoxon two-sided signed rank test for paired values and for a parameter against
+#   zero, two-sided rank sum test for unpaired, Pearson correlation, two-way or two-way repeated
+#   measures ANOVA with Sidak's test; significant at p < 0.05 (Methods, Statistical analysis).
+#   One value per mouse for behavior. The paper names no correction over parameters or models.
+# S3 Trials to reverse choice. Correct rate for SF4 after the switch, averaged over all blocks in
+#   all sessions of a mouse, fitted with f(n) = A(1 - exp(-n/tau)) + I; the value is the number of
+#   trials at which the fitted curve crosses 50% (Methods, Analysis of behavior). Open: what n
+#   counts. Reading (a), position among all trials after the switch, 1 to 60 ("the first 60 trials
+#   after boundary switch", Results); reading (b), position among SF4 trials ("the first 60
+#   reversing-stimulus trials", Methods), as far as the blocks reach. The fitting method is not
+#   given; least squares is a standard choice.
+# S4 Decision boundary. All trials except those within 30 trials after a switch, all sessions, per
+#   block type; the psychometric function gamma + (1 - gamma - lambda)/(1 + exp(-(x - alpha)/beta))
+#   fitted with psignifit to the seven SFs; the boundary is alpha (Methods, Analysis of behavior).
+#   The Methods say "correct rate"; the figures are psychometric curves of right choice, so the
+#   fitted quantity is the probability of a right choice. Open: whether x is SF or log SF. Reading
+#   (a), log SF, as the SFs are equally spaced in log; reading (b), SF in cycles per degree.
+# S5 Dynamic-DC model (Methods, Behavioral models). p(right) = 1/(1 + exp(-z)), z = gamma1*S - DC. S
+#   runs from -1 (SF1) to 1 (SF7) with 0 at SF4, which only equal steps in log SF give. After an
+#   SF4 trial, DC = (1 - beta)*DC + alpha1 (rewarded left), - alpha1 (rewarded right), - alpha2
+#   (unrewarded left), + alpha2 (unrewarded right). After another stimulus, DC = (1 - beta)*DC +
+#   gamma2*S(t-1). gamma1 >= 0, beta <= 1. Model 1 is full; model 2, alpha1 = 0; 3, alpha2 = 0;
+#   4, both 0; 5, beta = 0; 6, gamma1 = 1; 7, gamma2 = 0. Fitted per mouse to all sessions
+#   combined, separately to the stable and switching periods, or to all trials where a claim says
+#   so. DC at the first trial of each stable period gives a correct rate for SF4 of 70%; at the
+#   first of each switching period, 30% (mice of Figures 1 to 3) or 20% (other mice). Maximum
+#   likelihood (minimum mean negative log-likelihood, sequential quadratic programming); 200 runs
+#   of 5-fold cross-validation with balanced numbers of low- and high-boundary blocks; a parameter
+#   is the median of its distribution over the fits. Folds are read as made of whole blocks, since
+#   the text balances blocks. Starting points and seeds are not given; standard choices. Open, for
+#   fits to all trials: DC at the first trial of a session. Reading (a), 0; reading (b), the value
+#   for a 70% correct rate. Later blocks inherit DC, as in the paper's simulation.
+# S6 CV likelihood: the likelihood of the held-out trials under S5's folds, averaged over folds and
+#   runs, one value per mouse and model. Open: its scale. Reading (a), mean log-likelihood per
+#   trial; reading (b), its exponential, the likelihood per trial.
+# S7 RL model (Methods, Behavioral models). p(right) = exp(Qr)/(exp(Ql) + exp(Qr)), Ql =
+#   gamma*(1 - S)*Vl, Qr = gamma*S*Vr, S from 0 (SF1) to 1 (SF7); the chosen side's V is updated by
+#   alpha*(1 - Q) when rewarded and alpha*(0 - Q) when not, 0 < alpha < 1. Fitted as S5. S is taken in
+#   equal steps of log SF, as in S5. Open: Vl and Vr at the first trial of a period or session, on
+#   which the text is silent. Reading (a), both 0; reading (b), as for DC, values 0.5 - d and 0.5 + d
+#   with d set so that SF4 has the correct rate S5 gives (or d = 0 where S5 has DC = 0). A correct
+#   rate for SF4 fixes only Vr - Vl; the midpoint 0.5 is this file's choice, not the paper's.
+# S8 Right choice bias (Methods, Analysis of behavior). On SF4 trials of a period, the probability
+#   of a right choice after a lower-SF (higher-SF) trial minus that averaged over all SF4 trials in
+#   the low-boundary (high-boundary) block. Open: whether the average is over (a) the SF4 trials of
+#   the same period or (b) those of the whole blocks; and whether the trials after a low (high) SF are
+#   (c) those in low-boundary (high-boundary) blocks only or (d) those in both block types.
+# S9 Neurons (Methods, Analysis of neuronal responses). Units tracked for at least 2 sessions,
+#   duplicates removed. A unit's trials are pooled over the sessions it was tracked in, which the
+#   tracking implies and the text does not state. Spike count per SF4 trial within 0 to 700 ms after central port entry
+#   (-700 to 0 ms from the Go signal). Four conditions: correct and wrong trials in the stable and
+#   switching periods (S1). A neuron needs at least 10 trials of each type (left and right choice, or
+#   previous SF lower and higher than SF4) in each condition, and a rate above 0.5 spikes/s in at least
+#   one. Trials whose previous stimulus was SF4 are left out of the previous-stimulus groups.
+#   Preference = 2*(auROC - 0.5); positive for higher rates with a right choice, or with a previous
+#   high SF. The numbers of neurons found are reported beside the paper's 113 and 72.
+# S10 Decoding (Results, Information about choice and sensory history, paragraph 4; Methods, Analysis
+#   of neuronal responses). Neurons of S9, z-scored spike counts, linear SVM (fitcsvm). Per
+#   condition, 10 trials of each type drawn without replacement from each neuron form a
+#   pseudopopulation; trained on 75%, tested on 25%, repeated 100 times and averaged; 1500
+#   resampled datasets. Time courses use spikes within 0 to 900 ms of port entry, 50 ms bins in
+#   25 ms steps, 100 resampled datasets, and a two-way ANOVA with Sidak's test per bin (Figure 6
+#   legend). The factors are read as condition and time bin. Open: the trials over which counts are
+#   z-scored. Reading (a), all of the neuron's trials used in the four conditions; reading (b), the
+#   trials of the condition decoded. The SVM's box constraint is not given; the default is used.
+schema_version: 2
+paper: doi:10.7554/elife.54474
+claims:
+- id: fig1e-trials-per-block
+  statement: Across 10 mice with 11 sessions each, a block had 61.9 trials on average.
+  source: Results, Flexible visual categorization task for freely-moving mice, paragraph 1; Figure
+    1E
+  quote: Across all sessions from 10 mice (11 sessions/mouse), the number of trials in each block
+    was 61.9 ± 0.33 (mean ± SEM)
+  expected:
+  - quantity: mean trials per block
+    value: 61.9
+    tolerance: 0.33
+    unit: trials
+  criterion: Mean over mice of each mouse's mean block length (Figure 1E plots one value per mouse).
+    Tolerance is the paper's SEM. Open, whether the last block of a session, which ends with the session
+    and not with a switch, is counted. Readings are (a) blocks that ended in a switch, (b) all blocks.
+    Reproduced when the mean is within tolerance under a reading.
+- id: fig1f-switches-per-session
+  statement: The boundary switched 6.91 times per session on average.
+  source: Results, Flexible visual categorization task for freely-moving mice, paragraph 1; Figure
+    1F
+  quote: the number of switches in a session was 6.91 ± 0.29 (mean ± SEM)
+  expected:
+  - quantity: mean switches per session
+    value: 6.91
+    tolerance: 0.29
+    unit: switches
+  criterion: Mean over mice of each mouse's mean number of switches per session (Figure 1F plots one
+    value per mouse). Tolerance is the paper's SEM. Reproduced when within tolerance.
+- id: fig1g-both-stimuli-influenced
+  statement: The change of categorical boundary influenced performance for the non-reversing stimuli
+    as well as for the reversing stimulus.
+  source: Results, Flexible visual categorization task for freely-moving mice, paragraph 2; Figure
+    1G
+  quote: we found that the performance for both the reversing and the non-reversing stimuli was influenced
+    by the change of categorical boundary
+  criterion: The paper shows the psychometric curves of one example mouse and gives no test of this
+    sentence. Trials as in S4. Per mouse and block type, the probability of a right choice for SF4,
+    and the same probability averaged over the six non-reversing SFs. The paper's test for paired
+    values per mouse (S2) compares block types. The sentence gives no direction; more right choices
+    in low-boundary blocks is what the lower boundary there (Figure 1H) means. Reproduced when both probabilities are higher in low-boundary
+    blocks with p < 0.05; partially reproduced when only the reversing stimulus shows it. The difference
+    at each SF is reported.
+- id: fig1h-decision-boundary-shifts
+  statement: The subjective categorical boundary estimated from the psychometric curve was lower in
+    low-boundary than in high-boundary blocks.
+  source: Results, Flexible visual categorization task for freely-moving mice, paragraph 2; Figure
+    1H
+  quote: The subjective categorical boundary estimated from the psychometric curve was significantly
+    lower in the low-boundary than in the high-boundary block
+  statistics:
+  - test: Wilcoxon signed rank test
+    p: 0.002
+    n: 10 mice
+  criterion: Boundary per mouse and block type as in S4. Reproduced when it is lower in low-boundary
+    blocks with p < 0.05 by the signed rank test over the 10 mice.
+- id: fig1j-trials-to-reverse
+  statement: Mice took 6.41 trials on average to reverse their choice for the reversing stimulus after
+    the boundary switch.
+  source: Results, Flexible visual categorization task for freely-moving mice, paragraph 2; Figure
+    1J
+  quote: The number of trials to reverse choice, which was the number of trials needed to cross the
+    50% correct rate of the fitted curve, was 6.41 ± 0.42 (mean ± SEM, n = 10 mice
+  expected:
+  - quantity: mean trials to reverse choice
+    value: 6.41
+    tolerance: 0.42
+    unit: trials
+  criterion: Trials to reverse choice per mouse as in S3, averaged over mice. Tolerance is the paper's
+    SEM. Reproduced when the mean is within tolerance under a reading of S3.
+- id: fig2bc-gamma1-positive
+  statement: The weight of the current stimulus, gamma1, was larger than zero in both the stable and
+    the switching period.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 2; Figure 2B
+    and 2C
+  quote: For both the stable and switching periods, γ1 was significantly larger than zero (p=2 × 10
+    −3 , n = 10, Wilcoxon signed rank test)
+  statistics:
+  - about: each of the stable and switching periods
+    test: Wilcoxon signed rank test against zero
+    p: 0.002
+    n: 10 mice
+  criterion: Model 1 fitted to each period (S5), signed rank test of gamma1 against zero over 10 mice.
+    Reproduced when gamma1 is positive with p < 0.05 in both periods; partially reproduced when in
+    one. As gamma1 is constrained to be at least 0, its values are reported.
+- id: fig2bc-alpha1-not-different
+  statement: The reward history parameter alpha1 did not differ from zero in either period.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 2; Figure 2B
+    and 2C
+  quote: The reward history parameter α1 was not significantly different from zero in either the stable
+    (p=0.23) or the switching period (p=0.49, Wilcoxon signed rank test)
+  statistics:
+  - about: stable period
+    test: Wilcoxon signed rank test against zero
+    p: 0.23
+    n: 10 mice
+  - about: switching period
+    test: Wilcoxon signed rank test against zero
+    p: 0.49
+    n: 10 mice
+  criterion: A claim of absence. Model 1 fitted to each period (S5), signed rank test of alpha1 against
+    zero over 10 mice. Reproduced when p >= 0.05 in both periods, partially reproduced when in one,
+    not reproduced when in neither. The median alpha1 is given.
+- id: fig2bc-alpha2-stable-only
+  statement: The non-reward history parameter alpha2 was larger than zero in the stable period (a
+    lose-shift strategy) but did not differ from zero in the switching period.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 2; Figure 2B
+    and 2C
+  quote: The non-reward history parameter α2 was significantly larger than zero in the stable period
+    (p=9.8 × 10 −3 , Wilcoxon signed rank test), but not significantly different from zero in the
+    switching period (p=0.7, Wilcoxon signed rank test)
+  statistics:
+  - about: stable period
+    test: Wilcoxon signed rank test against zero
+    p: 0.0098
+    n: 10 mice
+  - about: switching period
+    test: Wilcoxon signed rank test against zero
+    p: 0.7
+    n: 10 mice
+  criterion: Model 1 fitted to each period (S5), signed rank test of alpha2 against zero over 10 mice.
+    Reproduced when alpha2 is positive with p < 0.05 in the stable period and p >= 0.05 in the switching
+    period; partially reproduced when only the stable result holds.
+- id: fig2bc-gamma2-positive
+  statement: The sensory history parameter gamma2 was larger than zero in both the stable and the
+    switching period.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 2; Figure 2B
+    and 2C
+  quote: The sensory history parameter γ2 was significantly larger than zero in both the stable and
+    the switching periods (p=0.037 and p=2 × 10 −3 , Wilcoxon signed rank test)
+  statistics:
+  - about: stable period
+    test: Wilcoxon signed rank test against zero
+    p: 0.037
+    n: 10 mice
+  - about: switching period
+    test: Wilcoxon signed rank test against zero
+    p: 0.002
+    n: 10 mice
+  criterion: Model 1 fitted to each period (S5), signed rank test of gamma2 against zero over 10 mice.
+    Reproduced when gamma2 is positive with p < 0.05 in both periods; partially reproduced when in
+    one.
+- id: fig2bc-beta-switching-only
+  statement: The drift parameter beta was larger than zero in the switching period, so that the decision
+    criterion tended to drift towards zero, but not in the stable period.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 2; Figure 2B
+    and 2C
+  quote: The DC-drift parameter β was significantly larger than zero in the switching period (p=2
+    × 10 −3 ) but not in the stable period (p=0.56, Wilcoxon signed rank test)
+  statistics:
+  - about: switching period
+    test: Wilcoxon signed rank test against zero
+    p: 0.002
+    n: 10 mice
+  - about: stable period
+    test: Wilcoxon signed rank test against zero
+    p: 0.56
+    n: 10 mice
+  criterion: Model 1 fitted to each period (S5), signed rank test of beta against zero over 10 mice.
+    Reproduced when beta is positive with p < 0.05 in the switching period and p >= 0.05 in the stable
+    period; partially reproduced when only the switching result holds.
+- id: fig3a-stable-only-gamma1-needed
+  statement: In the stable period, of the reduced models only the one with gamma1 fixed at 1 predicted
+    choices worse than the full model.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 3; Figure 3A
+  quote: For the stable period, only model 6 (γ1 = 1) showed a significantly lower cross-validated
+    (CV) likelihood as compared to that of the full model
+  statistics:
+  - about: model 6 against model 1
+    test: Wilcoxon signed rank test
+    p: 0.002
+    n: 10 mice
+  criterion: CV likelihood (S6) of models 1 to 7 fitted to the stable period (S5), each reduced model
+    against model 1 by signed rank test over 10 mice. Reproduced when model 6 is lower with p < 0.05
+    and no other model is; partially reproduced when model 6 is lower and another is too.
+- id: fig3b-switching-beta-gamma1-gamma2-needed
+  statement: In the switching period, removing the drift (beta = 0), fixing the stimulus weight (gamma1
+    = 1) or removing sensory history (gamma2 = 0) each lowered the cross-validated likelihood below
+    that of the full model.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 3; Figure 3B
+  quote: For the switching period, the CV likelihood for model 5 (β = 0), model 6 (γ1 = 1) and model
+    7 (γ2 = 0) was significantly reduced as compared to that of the full model
+  statistics:
+  - about: model 5 against model 1
+    test: Wilcoxon signed rank test
+    p: 0.0059
+    n: 10 mice
+  - about: model 6 against model 1
+    test: Wilcoxon signed rank test
+    p: 0.002
+    n: 10 mice
+  - about: model 7 against model 1
+    test: Wilcoxon signed rank test
+    p: 0.0059
+    n: 10 mice
+  criterion: As fig3a-stable-only-gamma1-needed, for the switching period. Reproduced when models
+    5, 6 and 7 are each lower than model 1 with p < 0.05; partially reproduced when one or two are.
+- id: fig3ab-model4-beats-full
+  statement: In both periods the model without choice outcome history (model 4, alpha1 = alpha2 =
+    0) had a higher cross-validated likelihood than the full model.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 3; Figure 3A
+    and 3B
+  quote: For both the stable and switching periods, the CV likelihood for model 4 (α1 = 0 and α2 =
+    0) was significantly higher than that of the full model (p=0.037 and 0.02, Wilcoxon signed rank
+    test
+  statistics:
+  - about: stable period
+    test: Wilcoxon signed rank test
+    p: 0.037
+    n: 10 mice
+  - about: switching period
+    test: Wilcoxon signed rank test
+    p: 0.02
+    n: 10 mice
+  criterion: CV likelihood (S6) of model 4 against model 1 in each period, signed rank test over 10
+    mice. Reproduced when model 4 is higher with p < 0.05 in both periods; partially reproduced when
+    in one.
+- id: fig3f-rl-worse-switching
+  statement: In the switching period a reinforcement learning model without an internal boundary predicted
+    choices worse than the best dynamic-DC model (model 4).
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 4; Figure 3F
+  quote: 'the CV likelihood of the RL model was significantly lower than that of the best dynamic-DC
+    model (model 4: α1 = 0 and α2 = 0) in the switching period'
+  statistics:
+  - test: Wilcoxon signed rank test
+    p: 0.002
+    n: 10 mice
+  criterion: CV likelihood (S6) of the RL model (S7) against model 4 (S5), switching period, signed
+    rank test over 10 mice. Reproduced when the RL model is lower with p < 0.05.
+- id: fig3e-rl-equal-stable
+  statement: In the stable period the cross-validated likelihood of the RL model did not differ from
+    that of model 4.
+  source: Figure 3E legend
+  quote: Comparison of CV likelihood between the RL model and model 4 of the dynamic-DC model for
+    the stable period. p=0.32, Wilcoxon signed rank test
+  statistics:
+  - test: Wilcoxon signed rank test
+    p: 0.32
+    n: 10 mice
+  criterion: A claim of absence. As fig3f-rl-worse-switching, for the stable period. Reproduced when
+    p >= 0.05, not reproduced otherwise. The mean difference is given.
+- id: fig3gh-model4-best-most-mice
+  statement: Model 4 was the best model for the largest number of mice in both the stable and the
+    switching period.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 5; Figure 3G
+    and 3H
+  quote: We found that model 4 of the dynamic-DC model (α1 = 0 and α2 = 0) was the best model for
+    the greatest number of mice in both the stable and the switching periods
+  criterion: For each mouse and period, the best of eight models (models 1 to 7 and the RL model)
+    is the one with the largest CV likelihood (S5 to S7). Reproduced when model 4 is best for more
+    mice than any other model in both periods; partially reproduced when in one period, or when it
+    ties for the most in both.
+- id: fig3s1ef-dc-models-beat-rl-all-trials
+  statement: When fitted to choices in all trials, model 1 and model 4 each had a higher cross-validated
+    likelihood than the RL model.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 6; Figure 3,
+    figure supplement 1E and 1F
+  quote: We found that the CV likelihood of model 1 or model four was both significantly higher than
+    that of the RL model
+  statistics:
+  - about: RL model against model 1
+    test: Wilcoxon signed rank test
+    p: 0.004
+    n: 10 mice
+  - about: RL model against model 4
+    test: Wilcoxon signed rank test
+    p: 0.002
+    n: 10 mice
+  criterion: Models 1 and 4 (S5) and the RL model (S7) fitted to all trials, CV likelihood (S6), signed
+    rank tests over 10 mice. Reproduced when both are higher than the RL model with p < 0.05; partially
+    reproduced when one is.
+- id: fig3s1g-model4-wins-all-trials
+  statement: When fitted to choices in all trials, model 4 remained the winning model.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 6; Figure 3,
+    figure supplement 1D and 1G
+  quote: Combining the result of model comparison and the histogram of the number of mice best fit
+    by each model, we found that model 4 of the dynamic-DC model (α1 = 0 and α2 = 0) remained the
+    winning model
+  criterion: All eight models fitted to all trials (S5 to S7). Reproduced when model 4 has the largest
+    CV likelihood for more mice than any other model. The signed rank test of each reduced model against
+    model 1 is reported, as the paper gives its result only in the figure.
+- id: fig3s2b-simulated-reversal
+  statement: In simulated behavior, model 4 matched the actual number of trials to reverse choice,
+    while model 1 tended to give a larger number.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 6; Figure 3,
+    figure supplement 2B
+  quote: We found that the number of trials to reverse choice estimated from model one simulation
+    tended to be larger than that estimated from the actual performance, whereas that estimated from
+    model four simulation matched well with the actual data
+  criterion: Trials to reverse choice (S3) in simulated and actual data, 10 mice, signed rank test
+    (legend). Simulation as in Methods, Behavioral models. 50 low- and 50 high-boundary blocks, parameters
+    of each mouse's fit to all trials (S5), a switch once a block has at least 60 trials and 70% correct
+    over the last 10 SF4 trials, DC carried over between blocks. Stimulus probabilities follow the
+    task (90% for the two frequent SFs, 10% for the others); an equal split within each group is assumed,
+    as the text gives none. Reproduced when the mean for model 1 is above the actual mean and model
+    4 does not differ from the actual data (p >= 0.05); partially reproduced when one of the two holds.
+- id: fig3s2d-simulated-boundary
+  statement: The simulated decision boundary was similar to the actual one in high-boundary blocks
+    and lower than the actual one in low-boundary blocks, for both model 1 and model 4.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 6; Figure 3,
+    figure supplement 2D
+  quote: the simulated decision boundary in the high-boundary block was similar to the actual data
+    (p=0.16 and 0.08 for model 1 and model 4, respectively, Wilcoxon signed rank test), whereas that
+    in the low-boundary block was significantly lower than the actual data (p=0.002 for both model
+    1 and model 4, Wilcoxon signed rank test
+  statistics:
+  - about: model 1 against actual, high-boundary block
+    test: Wilcoxon signed rank test
+    p: 0.16
+    n: 10 mice
+  - about: model 4 against actual, high-boundary block
+    test: Wilcoxon signed rank test
+    p: 0.08
+    n: 10 mice
+  - about: model 1 and model 4, each against actual, low-boundary block
+    test: Wilcoxon signed rank test
+    p: 0.002
+    n: 10 mice
+  criterion: Decision boundary (S4) in simulated and actual data, signed rank test over 10 mice. Simulation
+    as in Methods, Behavioral models. 50 low- and 50 high-boundary blocks, parameters of each mouse's
+    fit to all trials (S5), a switch once a block has at least 60 trials and 70% correct over the
+    last 10 SF4 trials, DC carried over between blocks. Stimulus probabilities follow the task (90%
+    for the two frequent SFs, 10% for the others); an equal split within each group is assumed, as
+    the text gives none. Reproduced when, for both models, p >= 0.05 in high-boundary blocks and the
+    simulated boundary is lower with p < 0.05 in low-boundary blocks; partially reproduced when at
+    least two of the four comparisons agree with the paper.
+- id: fig3s3-performance-asymmetry
+  statement: In the mice's actual behavior the difference in performance between low and high SFs
+    was more evident in high-boundary than in low-boundary blocks, whereas the models gave a difference
+    in both, with low SFs worse in low-boundary blocks and high SFs worse in high-boundary blocks.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 6; Figure 3,
+    figure supplement 3
+  quote: the performance for low SFs was lower than that for high SFs in the low-boundary block and
+    the performance for low SFs was higher than that for high SFs in the high-boundary block ... For
+    the mice’s actual behavior, however, the performance difference between low and high SFs was more
+    evident in the high-boundary block but less so in the low-boundary block
+  criterion: The paper gives no test. Correct rate per SF and block type, averaged over 10 mice, for
+    actual data and for data simulated with models 1 and 4. Low SFs are SF1 to SF3 and high SFs SF5
+    to SF7, averaged within each group (legend, SFs lower or higher than the reversing stimulus).
+    Open, the trials used; readings are (a) those of S4, (b) all trials. Simulation as in Methods,
+    Behavioral models. 50 low- and 50 high-boundary blocks, parameters of each mouse's fit to all
+    trials (S5), a switch once a block has at least 60 trials and 70% correct over the last 10 SF4
+    trials, DC carried over between blocks. Stimulus probabilities follow the task (90% for the two
+    frequent SFs, 10% for the others); an equal split within each group is assumed, as the text gives
+    none. Reproduced when both models have low SFs below high SFs in low-boundary blocks and above
+    them in high-boundary blocks, and the actual absolute difference is larger in high-boundary than
+    in low-boundary blocks; partially reproduced when only the models' or only the actual pattern
+    holds.
+- id: fig3s4to6-parameter-recovery
+  statement: Parameters recovered by fitting data simulated with model 1 and model 4 agreed with the
+    original parameters, for fits to all trials and for separate fits to the two periods.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 7; Figure 3,
+    figure supplements 4 to 6
+  quote: For both models, the recovered parameters matched the original parameters ... For both cases,
+    there was good agreement between the recovered and original parameters
+  criterion: The paper shows points along the identity line and gives no measure of agreement, so
+    one is fixed here with the paper's own tests (S2). Simulation as in Methods, Behavioral models.
+    50 low- and 50 high-boundary blocks, parameters of each mouse's fit to all trials (S5), a switch
+    once a block has at least 60 trials and 70% correct over the last 10 SF4 trials, DC carried over
+    between blocks. Stimulus probabilities follow the task (90% for the two frequent SFs, 10% for
+    the others); an equal split within each group is assumed, as the text gives none. For the separate
+    periods, the first DC of the stable (switching) period corresponds to 70% (30%) correct for SF4.
+    Simulated data are fitted as in S5. For each parameter of each model over the 10 mice, agreement
+    means a positive Pearson correlation of original and recovered values with p < 0.05 and no signed
+    rank difference between them (p >= 0.05). Reproduced when at least 75% of the parameters agree
+    in the fits to all trials and in those to the two periods; partially reproduced when more than
+    half do. The 75% and one-half cuts are this file's, not the paper's. The wide-range set (Methods gives ranges and fixed values, not the grid) is a variant.
+- id: fig3ij-model4-gamma2-positive
+  statement: In model 4 the sensory history parameter gamma2 was larger than zero in both the stable
+    and the switching period.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 8; Figure 3I
+    and 3J
+  quote: the sensory history parameter γ2 in model four was significantly larger than zero in both
+    the stable and switching periods (p=0.014 and 2 × 10 −3 , Wilcoxon signed rank test)
+  statistics:
+  - about: stable period
+    test: Wilcoxon signed rank test against zero
+    p: 0.014
+    n: 10 mice
+  - about: switching period
+    test: Wilcoxon signed rank test against zero
+    p: 0.002
+    n: 10 mice
+  criterion: Model 4 fitted to each period (S5), signed rank test of gamma2 against zero over 10 mice.
+    Reproduced when gamma2 is positive with p < 0.05 in both periods; partially reproduced when in
+    one.
+- id: fig3s7-history-bias-switching
+  statement: In the switching period the right choice bias for the reversing stimulus was larger after
+    a lower-SF than after a higher-SF stimulus.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 8; Figure 3,
+    figure supplement 7B
+  quote: during the switching period, the right choice bias was significantly larger when the previous
+    stimulus was at a lower than at a higher SF (p=2 × 10 −3 , Wilcoxon signed rank test)
+  statistics:
+  - test: Wilcoxon signed rank test
+    p: 0.002
+    n: 10 mice
+  criterion: Right choice bias (S8) after a low and after a high SF in the switching period, signed
+    rank test over 10 mice. Reproduced when the bias after a low SF is larger with p < 0.05. The stable
+    period is reported as a variant, as the text does not state its result.
+- id: fig3k-gamma2-predicts-reversal
+  statement: Mice with a larger sensory history parameter gamma2 (model 4, switching period) needed
+    fewer trials to reverse their choice.
+  source: Results, Behavioral strategies revealed by computational modeling, paragraph 8; Figure 3K
+  quote: larger value of γ2 in the switching period (model 4) was associated with fewer number of
+    trials to reverse choice (Pearson’s r = −0.71, p=0.02
+  statistics:
+  - test: Pearson correlation
+    statistic: r = -0.71
+    p: 0.02
+    n: 10 mice
+  expected:
+  - quantity: Pearson r, gamma2 against trials to reverse
+    value: -0.71
+    tolerance: 0.071
+  criterion: Pearson correlation over 10 mice of gamma2 (S5, model 4, switching period) with trials
+    to reverse choice (S3). Tolerance is 10% of r. Reproduced when r is within tolerance with p <
+    0.05; partially reproduced when r is negative with p < 0.05 but outside tolerance.
+  depends_on:
+  - fig3ij-model4-gamma2-positive
+  - fig1j-trials-to-reverse
+- id: fig4b-cno-reduces-firing
+  statement: Intraperitoneal CNO reduced the firing rates of M2 neurons in mice expressing hM4D in
+    M2.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    1; Figure 4B
+  quote: intraperitoneal injection of clozapine-N-oxide (CNO) could significantly reduce the firing
+    rates of M2 neurons (p<0.001, n = 24 and 14 cells from two mice, respectively, Wilcoxon signed
+    rank test
+  statistics:
+  - about: each of the two mice
+    test: Wilcoxon signed rank test
+    p: 0.001
+    p_relation: <
+    n: 24 cells from one mouse and 14 from another
+  criterion: Per neuron, mean firing rate 0 to 20 min before CNO against 40 to 120 min after it (first
+    mouse) or 40 to 100 min after it (second mouse), signed rank test per mouse (Figure 4 legend).
+    Reproduced when the rate falls with p < 0.05 in both mice; partially reproduced when in one.
+- id: fig4d-m2-switching-impaired
+  statement: Chemogenetic inactivation of M2 lowered the correct rate and the response latency for
+    the reversing stimulus in the switching period.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    1; Figure 4D
+  quote: chemogenetic inactivation of M2 significantly decreased the correct rate and response latency
+    for the reversing stimulus during the switching period (p=0.022 and 0.019, two-way repeated-measures
+    ANOVA followed by Sidak’s multiple comparisons test)
+  statistics:
+  - about: correct rate, switching period
+    test: two-way repeated measures ANOVA followed by Sidak's multiple comparisons test
+    p: 0.022
+    n: 10 mice
+  - about: response latency, switching period
+    test: two-way repeated measures ANOVA followed by Sidak's multiple comparisons test
+    p: 0.019
+    n: 10 mice
+  criterion: Correct rate and response latency (stimulus onset to side port entry, Methods) for SF4
+    per mouse, treatment and period (S1). Only sessions with at least 2 blocks (Results).  The factors
+    are not stated; they are read as treatment (saline, CNO) and period (stable, switching), both
+    within mouse, with Sidak's test of treatment in each period. Open, whether latency uses (a) all
+    SF4 trials or (b) correct ones, and whether it is averaged by (c) mean or (d) median. Reproduced
+    when both are lower with CNO in the switching period with p < 0.05; partially reproduced when
+    one is.
+- id: fig4c-m2-stable-unaffected
+  statement: M2 inactivation did not change the correct rate or the response latency for the reversing
+    stimulus in the stable period.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    1; Figure 4C
+  quote: while did not significantly affect those during the stable period (p=0.87 and 0.47, n = 10,
+    two-way repeated-measures ANOVA followed by Sidak’s multiple comparisons test
+  statistics:
+  - about: correct rate, stable period
+    test: two-way repeated measures ANOVA followed by Sidak's multiple comparisons test
+    p: 0.87
+    n: 10 mice
+  - about: response latency, stable period
+    test: two-way repeated measures ANOVA followed by Sidak's multiple comparisons test
+    p: 0.47
+    n: 10 mice
+  criterion: A claim of absence, judged on the tests of fig4d-m2-switching-impaired for the stable
+    period. Only sessions with at least 2 blocks (Results).  The factors are not stated; they are
+    read as treatment (saline, CNO) and period (stable, switching), both within mouse, with Sidak's
+    test of treatment in each period. Open, whether latency uses (a) all SF4 trials or (b) correct
+    ones, and whether it is averaged by (c) mean or (d) median. Reproduced when p >= 0.05 for both,
+    partially reproduced when for one. The mean differences are given.
+- id: fig4-m2-slower-reversal
+  statement: After the boundary switch, mice needed more trials to reverse their choice in CNO sessions
+    (7.48) than in saline sessions (5.45).
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    1
+  quote: the number of trials to reverse choice for the reversing stimulus was greater in the CNO
+    sessions (7.48 ± 1.19, mean ± SEM) than in the saline sessions (5.45 ± 0.40, mean ± SEM, p=0.049,
+    n = 10, Wilcoxon signed rank test)
+  statistics:
+  - test: Wilcoxon signed rank test
+    p: 0.049
+    n: 10 mice
+  expected:
+  - quantity: mean trials to reverse, CNO
+    value: 7.48
+    tolerance: 1.19
+    unit: trials
+  - quantity: mean trials to reverse, saline
+    value: 5.45
+    tolerance: 0.4
+    unit: trials
+  criterion: Trials to reverse choice (S3) per mouse and treatment. Only sessions with at least 2
+    blocks (Results). Tolerances are the paper's SEMs. Reproduced when both means are within tolerance
+    and CNO exceeds saline with p < 0.05 by the signed rank test; partially reproduced when only the
+    test or only the two means hold.
+- id: fig4s2b-egfp-performance-unaffected
+  statement: In control mice expressing EGFP in M2, CNO did not change the correct rate for the reversing
+    stimulus in either period.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    1; Figure 4, figure supplement 2B
+  quote: For control mice with EGFP expressed in M2, data from saline and CNO sessions did not differ
+    in the correct rate for reversing stimulus during either the stable or the switching period
+  criterion: A claim of absence. Correct rate for SF4 per mouse, treatment and period (S1), saline
+    against CNO by signed rank test in each period, 13 mice (legend). Only sessions with at least
+    2 blocks (Results). Reproduced when p >= 0.05 in both periods, partially reproduced when in one.
+    The mean differences are given.
+- id: fig4s3-m2-no-general-deficit
+  statement: M2 inactivation did not change the correct rate for the non-reversing stimuli, the number
+    of trials per block, the number of switches per session or the distance between the two subjective
+    boundaries.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    1; Figure 4, figure supplement 3
+  quote: M2 inactivation did not affect the correct rate for the non-reversing stimuli, the number
+    of trials within a block, the number of switches per session or the distance between the two subjective
+    categorical boundaries estimated from trials after the switching period
+  criterion: A claim of absence. Four measures per mouse, saline against CNO by signed rank test,
+    10 mice (legend). Trials per block with the readings of fig1e-trials-per-block for the last block.
+    Boundaries as in S4, with the 30 trials after a switch left out (Methods); leaving
+    out only the 15 of the switching period, as the Results sentence can be read, is a variant. Open,
+    the trials behind the non-reversing correct rate; readings are (a) all trials with the six other
+    SFs pooled, (b) those within the stable and the switching period, each tested. Reproduced when
+    p >= 0.05 for all four, partially reproduced when for two or three.
+- id: fig4eg-m2-stable-model-unchanged
+  statement: In the stable period, M2 inactivation did not change the dynamic-DC model parameters
+    or the DC curves.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    2; Figure 4E and 4G
+  quote: We found that M2 inactivation did not cause significant changes in the model parameters (p>0.05,
+    Wilcoxon signed rank test) or in the DC curves (p>0.05, two-way repeated measures ANOVA) during
+    the stable period
+  statistics:
+  - about: model parameters, saline against CNO, stable period
+    test: Wilcoxon signed rank test
+    p: 0.05
+    p_relation: '>'
+    n: 10 mice
+  - about: DC curves, saline against CNO, stable period
+    test: two-way repeated measures ANOVA
+    p: 0.05
+    p_relation: '>'
+    n: 10 mice
+  criterion: A claim of absence. Models 1 and 4 fitted to the stable period of saline and of CNO sessions
+    (S5). Each parameter, saline against CNO, by signed rank test; DC over the 15 trials, from those
+    parameters, by two-way repeated measures ANOVA with treatment and trial as factors (the factors
+    are read from the curves compared; treatment is the effect judged). Open, how DC is averaged over
+    block types; readings are (a) with the sign flipped in one so that the blocks align, (b) each
+    block type apart. Reproduced when no test has p < 0.05 for either model; partially reproduced
+    when only the parameters or only the curves are unchanged.
+- id: fig4ef-m2-gamma1-unchanged
+  statement: M2 inactivation did not change the weight of the current stimulus, gamma1, in either
+    period.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    2; Figure 4E and 4F
+  quote: did not significantly affect the value of γ1 (weight of current stimulus) in either the stable
+    or the switching period (p>0.05, Wilcoxon signed rank test)
+  statistics:
+  - about: gamma1, saline against CNO, each period
+    test: Wilcoxon signed rank test
+    p: 0.05
+    p_relation: '>'
+    n: 10 mice
+  criterion: A claim of absence. gamma1 of models 1 and 4 (S5), saline against CNO, signed rank test
+    in each period, 10 mice. Reproduced when p >= 0.05 for both models in both periods, partially
+    reproduced when in one period only.
+- id: fig4f-m2-gamma2-reduced
+  statement: In the switching period, M2 inactivation reduced the sensory history parameter gamma2
+    in both model 1 and model 4.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    2; Figure 4F
+  quote: M2 inactivation caused a significant decrease in γ2 in both model 1 and model four during
+    the switching period (p=0.02 and 0.014, Wilcoxon signed rank test
+  statistics:
+  - about: model 1
+    test: Wilcoxon signed rank test
+    p: 0.02
+    n: 10 mice
+  - about: model 4
+    test: Wilcoxon signed rank test
+    p: 0.014
+    n: 10 mice
+  criterion: Models 1 and 4 fitted to the switching period of saline and of CNO sessions (S5), gamma2
+    compared by signed rank test over 10 mice. Reproduced when gamma2 is lower with CNO with p < 0.05
+    in both models; partially reproduced when in one.
+- id: fig4s4-m2-history-bias-reduced
+  statement: In the switching period, M2 inactivation tended to reduce the difference in right choice
+    bias between previous low-SF and previous high-SF stimuli.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    2; Figure 4, figure supplement 4
+  quote: Analysis of choice bias during the switching period showed that M2 inactivation tended to
+    reduce the choice bias difference between different conditions of sensory history
+  criterion: Bias after a low SF minus bias after a high SF (S8, legend), switching period, per mouse
+    and treatment. A tendency, for which the text gives no p-value. Reproduced when the mean difference
+    over the 10 mice is smaller with CNO than with saline; the signed rank test of the legend is reported.
+- id: fig4h-m2-slows-dc
+  statement: M2 inactivation slowed the change of the decision criterion during the switching period.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    2; Figure 4H
+  quote: M2 inactivation also slowed down the change of DC during the switching period
+  criterion: DC over the 15 trials of the switching period, from the parameters of models 1 and 4
+    fitted to saline and to CNO sessions (S5), by two-way repeated measures ANOVA with treatment and
+    trial as factors (Figure 4 legend names the test). The text does not say which effect was judged;
+    readings are (a) the effect of treatment, (b) its interaction with trial. Open, how DC is averaged
+    over block types, with the readings of fig4eg-m2-stable-model-unchanged. Reproduced when, for
+    both models, the effect has p < 0.05 and DC with CNO moves less from its starting value by trial
+    15; partially reproduced when for one model.
+  depends_on:
+  - fig4f-m2-gamma2-reduced
+- id: fig4s5-gamma2-change-recovered
+  statement: In behavior simulated with model 1 or model 4, the recovered gamma2 in the switching
+    period was lower for CNO than for saline sessions.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    2; Figure 4, figure supplement 5
+  quote: By simulating behavior with model 1 or model 4, we found that the recovered parameter γ2
+    in the switching period showed a significant decrease in CNO sessions as compared to saline sessions
+  statistics:
+  - about: recovered gamma2, saline against CNO, switching period
+    test: Wilcoxon signed rank test
+    p: 0.05
+    p_relation: <
+    n: 10 mice
+  criterion: Data simulated with each mouse's saline and CNO parameters for the switching period (50
+    low- and 50 high-boundary blocks) and refitted as in S5 (Methods, Behavioral models). The simulation's
+    first DC is set to 30% correct for SF4, as the Methods say; 20%, the value used to fit these mice,
+    is a variant. Signed rank test of recovered gamma2 over 10 mice. Reproduced when it is lower for
+    CNO with p < 0.05 in both models; partially reproduced when in one.
+  depends_on:
+  - fig4f-m2-gamma2-reduced
+- id: fig4s2ef-egfp-model-unchanged
+  statement: In control mice expressing EGFP in M2, CNO did not change any model parameter in either
+    period.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    2; Figure 4, figure supplement 2E and 2F
+  quote: For control mice with EGFP expressed in M2, CNO injection did not cause a significant change
+    in any of the model parameters for the stable or the switching period
+  criterion: A claim of absence. Models 1 and 4 fitted to each period of saline and of CNO sessions
+    (S5), each parameter compared by signed rank test over 13 mice. Reproduced when no parameter has
+    p < 0.05; partially reproduced when gamma2 is unchanged in both periods but another parameter
+    changes.
+- id: fig4s6s7-mpfc-ofc-performance-unaffected
+  statement: Inactivation of mPFC or OFC did not change performance for the reversing stimulus, the
+    distance between the subjective boundaries or the number of switches per session.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    3; Figure 4, figure supplements 6B to 6D and 7B to 7D
+  quote: 'bilateral inactivation of mPFC or OFC did not cause significant change in the performance
+    for the reversing stimulus, the distance between internal categorical boundaries or number of
+    switches per session (p>0.05, Wilcoxon signed rank test, mPFC: n = 13 mice, OFC: n = 9 mice'
+  statistics:
+  - about: each measure, saline against CNO, mPFC
+    test: Wilcoxon signed rank test
+    p: 0.05
+    p_relation: '>'
+    n: 13 mice
+  - about: each measure, saline against CNO, OFC
+    test: Wilcoxon signed rank test
+    p: 0.05
+    p_relation: '>'
+    n: 9 mice
+  criterion: A claim of absence. Per region, saline against CNO by signed rank test for the correct
+    rate for SF4 in each period (S1), the distance between boundaries (S4) and the number of switches
+    per session. Only sessions with at least 2 blocks (Results). Reproduced when p >= 0.05 for all
+    measures in both regions, partially reproduced when for all in one region. The mean differences
+    are given.
+- id: fig4s7d-ofc-more-trials-per-block
+  statement: OFC inactivation tended to increase the number of trials per block.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    3; Figure 4, figure supplement 7D
+  quote: although OFC inactivation tended to increase the number of trials per block
+  criterion: Mean trials per block per mouse and treatment, 9 mice, with the readings of fig1e-trials-per-block
+    for the last block. A tendency, for which the text gives no p-value. Reproduced when the mean
+    over mice is higher with CNO; the signed rank test of the legend is reported.
+- id: fig4s6s7-mpfc-ofc-model-unchanged
+  statement: Inactivation of mPFC or OFC did not change the parameters of the dynamic-DC model.
+  source: Results, M2 inactivation impaired the reversing response after boundary switch, paragraph
+    3; Figure 4, figure supplements 6E, 6F, 7E and 7F
+  quote: Inactivation of mPFC or OFC did not affect the parameters in the dynamic-DC model
+  criterion: A claim of absence. Models 1 and 4 fitted to each period of saline and of CNO sessions
+    (S5), each parameter compared by signed rank test (legends; 13 mPFC and 9 OFC mice). Reproduced
+    when no parameter has p < 0.05 in either region; partially reproduced when that holds in one region.
+- id: fig5s2-recording-mice-strategy
+  statement: The mice used for recordings adopted behavioral strategies similar to those of the mice
+    of Figures 2 and 3.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 1;
+    Figure 5, figure supplement 2
+  quote: Mice used for electrophysiological recordings were also found to adopt behavioral strategies
+    ... similar to those mice in
+  criterion: The paper does not say what counts as similar. The findings it draws from Figures 2 and
+    3 are used. Models fitted to the 11 mice (S5 to S7). Reproduced when, in the switching period,
+    gamma1 and gamma2 of model 4 are positive with p < 0.05 (signed rank test) and model 4 has a higher
+    CV likelihood than the RL model with p < 0.05, and model 4 is best for more mice than any other
+    model in both periods; partially reproduced when gamma2 is positive with p < 0.05 but another
+    part fails.
+- id: discussion-win-shift-alpha1
+  statement: The mice of Figure 4 (saline sessions) and the mice used for recordings showed a win-shift
+    strategy (alpha1 below zero) in the switching period.
+  source: Discussion, paragraph 2; Figure 4F and Figure 5, figure supplement 2J
+  quote: exhibited a win-shift strategy (α1 < 0) in the switching period, suggesting that the effect
+    of choice-outcome history may depend on length of training or stimulus difficulty
+  criterion: alpha1 of model 1 fitted to the switching period (S5), signed rank test against zero
+    as for Figure 2, in the saline sessions of the 10 M2 mice and in the 11 recorded mice. Reproduced
+    when alpha1 is negative with p < 0.05 in both groups; partially reproduced when in one.
+- id: fig5s3-recording-mice-history-bias
+  statement: In the mice used for recordings, the right choice bias was larger after a lower-SF than
+    after a higher-SF stimulus.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 2;
+    Figure 5, figure supplement 3
+  quote: the right choice bias of the mice was significantly larger when the previous stimulus was
+    at a lower than at a higher frequency
+  statistics:
+  - test: Wilcoxon signed rank test
+    p: 0.01
+    p_relation: <
+    n: 11 mice
+  criterion: Right choice bias (S8) in each period, signed rank test over 11 mice. The sentence names
+    no period and the legend marks p < 0.01 without saying where. Reproduced when the bias after a
+    low SF is larger with p < 0.05 in both periods; partially reproduced when in one.
+- id: fig5s4-hemispheres-equal
+  statement: Neither choice preference nor previous-stimulus preference differed between neurons recorded
+    in the left and the right hemisphere.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 3;
+    Figure 5, figure supplement 4
+  quote: neither the choice preference nor the previous-stimulus preference was different between
+    neurons recorded from the left and right hemispheres
+  criterion: A claim of absence. Preferences as in S9 for the 72 neurons (44 left, 28 right), rank
+    sum test between hemispheres for each preference in each of the four conditions (legend). The
+    hemisphere of each recording is needed. Reproduced when all eight tests have p >= 0.05, partially
+    reproduced when all four for one preference do.
+- id: fig5k-choice-preference-correct-wrong
+  statement: The left-right choice preferences of M2 neurons in correct and in wrong trials were positively
+    correlated in both periods.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 3;
+    Figure 5K
+  quote: 'We found that the choice preferences in correct and wrong trials were positively correlated
+    (stable period: Pearson’s r = 0.36, p=1.0 × 10 −4 ; switching period: Pearson’s r = 0.24, p=9.3
+    × 10 −3 ; n = 113'
+  statistics:
+  - about: stable period
+    test: Pearson correlation
+    statistic: r = 0.36
+    p: 0.0001
+    n: 113 neurons
+  - about: switching period
+    test: Pearson correlation
+    statistic: r = 0.24
+    p: 0.0093
+    n: 113 neurons
+  expected:
+  - quantity: Pearson r, stable period
+    value: 0.36
+    tolerance: 0.036
+  - quantity: Pearson r, switching period
+    value: 0.24
+    tolerance: 0.024
+  criterion: Choice preference (S9) in correct against wrong trials over neurons, Pearson correlation
+    in each period. Tolerance is 10% of r. Reproduced when both r are within tolerance with p < 0.05;
+    partially reproduced when r is positive with p < 0.05 in at least one period.
+- id: fig5l-choice-history-correlated-correct
+  statement: In correct trials, preference for the left-right choice was strongly and negatively correlated
+    with preference for the previous stimulus in both periods.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 3;
+    Figure 5L
+  quote: 'For correct trials, the preference for left-right choice in current trial showed a significant
+    negative correlation with the preference for stimulus in the last trial (stable period: Pearson’s
+    r = −0.87, p=3.2 × 10 −23 ; switching period: Pearson’s r = −0.92, p=9.5 × 10 −31 ; n = 72'
+  statistics:
+  - about: stable period
+    test: Pearson correlation
+    statistic: r = -0.87
+    p: 3.2e-23
+    n: 72 neurons
+  - about: switching period
+    test: Pearson correlation
+    statistic: r = -0.92
+    p: 9.5e-31
+    n: 72 neurons
+  expected:
+  - quantity: Pearson r, stable period
+    value: -0.87
+    tolerance: 0.087
+  - quantity: Pearson r, switching period
+    value: -0.92
+    tolerance: 0.092
+  criterion: Choice preference against previous-stimulus preference (S9) in correct trials, over the
+    neurons that pass for previous stimulus, Pearson correlation in each period. Tolerance is 10%
+    of r. Reproduced when both r are within tolerance with p < 0.05; partially reproduced when r is
+    negative with p < 0.05 in both periods but a value is outside tolerance.
+- id: fig5s5-correlation-each-hemisphere
+  statement: The correlation of choice preference with previous-stimulus preference in correct trials
+    was present for neurons of each hemisphere.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 3;
+    Figure 5, figure supplement 5
+  quote: such effect could be observed for M2 neurons recorded in both hemispheres
+  criterion: As fig5l-choice-history-correlated-correct, for the 44 left and 28 right neurons apart.
+    The hemisphere of each recording is needed. Reproduced when r is negative with p < 0.05 in both
+    hemispheres and both periods; partially reproduced when in both periods of one hemisphere.
+  depends_on:
+  - fig5l-choice-history-correlated-correct
+- id: fig5s6ab-correlation-all-bins
+  statement: In a sliding window, the negative correlation between choice preference and previous-stimulus
+    preference was present in all time bins, including those before stimulus onset.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 3;
+    Figure 5, figure supplement 6A and 6B
+  quote: Using a sliding window of 50 ms, we found that the negative correlation was observed in all
+    time bins, including those time bins between central port entry and stimulus onset
+  criterion: Correct trials, spikes within 0 to 900 ms after port entry, 50 ms bins in 25 ms steps,
+    the 72 neurons (Methods, Analysis of neuronal responses; legend). Pearson correlation per bin
+    and period, p < 0.05 without correction, as the legend marks bins. Reproduced when r is negative
+    with p < 0.05 in every bin of both periods; partially reproduced when in more than half of the
+    bins of each.
+  depends_on:
+  - fig5l-choice-history-correlated-correct
+- id: fig5s6cd-earlier-trial-not-coupled
+  statement: Choice preference was not correlated in most time bins with preference for the stimulus
+    in the trial before last.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 3;
+    Figure 5, figure supplement 6C and 6D
+  quote: For the sliding window analysis of correlation between the preference for left-right choice
+    in current trial and the preference for stimulus in the trial before last ... the statistical
+    significance of the correlation diminished in most time bins
+  criterion: Correct trials, spikes within 0 to 900 ms after port entry, 50 ms bins in 25 ms steps,
+    the 72 neurons (Methods, Analysis of neuronal responses; legend). As fig5s6ab-correlation-all-bins,
+    with trials grouped by whether the stimulus two trials back was lower or higher than SF4. Reproduced
+    when p >= 0.05 in more than half of the bins in both periods ("most"); partially reproduced when
+    in one period.
+- id: fig5m-not-correlated-wrong
+  statement: In wrong trials, choice preference and previous-stimulus preference were not correlated
+    in either period.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 3;
+    Figure 5M
+  quote: 'For wrong trials, however, the correlation between choice preference and previous-stimulus
+    preference was not significant (stable period: Pearson’s r = −0.15, p=0.2; switching period: Pearson’s
+    r = 0.08, p=0.5; n = 72'
+  statistics:
+  - about: stable period
+    test: Pearson correlation
+    statistic: r = -0.15
+    p: 0.2
+    n: 72 neurons
+  - about: switching period
+    test: Pearson correlation
+    statistic: r = 0.08
+    p: 0.5
+    n: 72 neurons
+  criterion: A claim of absence. As fig5l-choice-history-correlated-correct, for wrong trials. Reproduced
+    when p >= 0.05 in both periods, partially reproduced when in one. The r values are given beside
+    the paper's.
+- id: fig5s7-ipsi-contra-not-correlated
+  statement: Preference for the ipsilateral or contralateral choice was not correlated with preference
+    for the previous stimulus, in correct or in wrong trials.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 3;
+    Figure 5, figure supplement 7
+  quote: the preference for ipsilateral-contralateral choice in current trial did not exhibit a significant
+    correlation with the preference for stimulus in last trial, for either correct or wrong trials
+  criterion: A claim of absence. Choice preference recomputed with choices labelled ipsilateral or
+    contralateral to the recorded hemisphere, against previous-stimulus preference (S9), Pearson correlation
+    in each of the four conditions, 72 neurons (legend). The hemisphere of each recording is needed.
+    Reproduced when p >= 0.05 in all four, partially reproduced when in both periods of correct or
+    of wrong trials.
+- id: fig6a-choice-switching-over-stable
+  statement: Upcoming choice was decoded from M2 activity more accurately in the switching than in
+    the stable period, in correct trials.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 4;
+    Figure 6A
+  quote: the accuracy of predicting choice was significantly higher in the switching than in the stable
+    period for correct trials (p<1.0 × 10 −4 , Wilcoxon rank sum test)
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.0001
+    p_relation: <
+    n: 1500 resampled datasets, 113 neurons
+  criterion: Decoding of choice (S10) in correct trials, switching against stable by rank sum test
+    over the 1500 resampled datasets. Reproduced when accuracy is higher in the switching period with
+    p < 0.05. The mean accuracies are given, as resamples of the same neurons make small differences
+    significant.
+- id: fig6a-choice-correct-over-wrong
+  statement: Upcoming choice was decoded more accurately in correct than in wrong trials, in both
+    periods.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 4;
+    Figure 6A
+  quote: For both the stable and switching periods, the accuracy of predicting choice was higher for
+    correct trials than for wrong trials (p<1.0 × 10 −4 , Wilcoxon rank sum test
+  statistics:
+  - about: each of the stable and switching periods
+    test: Wilcoxon rank sum test
+    p: 0.0001
+    p_relation: <
+    n: 1500 resampled datasets, 113 neurons
+  criterion: Decoding of choice (S10), correct against wrong trials in each period by rank sum test
+    over the 1500 resampled datasets. Reproduced when accuracy is higher in correct trials with p
+    < 0.05 in both periods; partially reproduced when in one. The mean accuracies are given.
+- id: fig6b-history-switching-over-stable
+  statement: Whether the previous stimulus was of lower or higher SF was decoded more accurately in
+    the switching than in the stable period, in correct trials.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 4;
+    Figure 6B
+  quote: When we examined the accuracy for classifying the previous stimulus as a lower or a higher
+    frequency, we also found that the accuracy was significantly higher in the switching than in the
+    stable period for correct trials (p<1.0 × 10 −4 , Wilcoxon rank sum test)
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.0001
+    p_relation: <
+    n: 1500 resampled datasets, 72 neurons
+  criterion: Decoding of the previous stimulus (S10) in correct trials, switching against stable by
+    rank sum test over the 1500 resampled datasets. Reproduced when accuracy is higher in the switching
+    period with p < 0.05. The mean accuracies are given.
+- id: fig6b-history-correct-over-wrong
+  statement: In the switching period, the previous stimulus was decoded more accurately in correct
+    than in wrong trials.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 4;
+    Figure 6B
+  quote: the accuracy for the switching period was higher in correct than in wrong trials (p<1.0 ×
+    10 −4 , Wilcoxon rank sum test
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.0001
+    p_relation: <
+    n: 1500 resampled datasets, 72 neurons
+  criterion: Decoding of the previous stimulus (S10) in the switching period, correct against wrong
+    trials by rank sum test over the 1500 resampled datasets. Reproduced when accuracy is higher in
+    correct trials with p < 0.05. The mean accuracies are given; the stable period is reported too.
+- id: fig6ce-choice-accuracy-rises
+  statement: Decoding accuracy for the upcoming choice tended to increase over time during the holding
+    period.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 5;
+    Figure 6C to 6E
+  quote: For decoding upcoming choice, we found that the prediction accuracy tended to increase over
+    time during the holding period
+  criterion: Time course of choice decoding (S10) in the four conditions, averaged over the 100 resampled
+    datasets, for bins from port entry (-700 ms) to the Go signal (0 ms). The paper gives no test,
+    so one it uses elsewhere is taken, the Pearson correlation of accuracy with bin time. Reproduced
+    when r is positive with p < 0.05 in all four conditions; partially reproduced when in two or three.
+    Times are from the Go signal, and a bin is placed by its center.
+- id: fig6c-choice-switching-around-onset
+  statement: In correct trials, the higher accuracy for upcoming choice in the switching than in the
+    stable period was mostly found within 200 ms of stimulus onset.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 5;
+    Figure 6C
+  quote: For decoding upcoming choice in correct trials, higher accuracy in the switching than in
+    the stable period was mostly observed within a ± 200 ms window around stimulus onset
+  criterion: Time course of choice decoding (S10), correct trials, switching against stable, Sidak's
+    test per bin. Stimulus onset is at -500 ms, so the window is -700 to -300 ms. Reproduced when
+    bins with higher accuracy in the switching period (p < 0.05) exist and more than half of them
+    ("mostly") lie in the window. Times are from the Go signal, and a bin is placed by its center.
+- id: fig6fh-history-peaks-at-entry
+  statement: Decoding accuracy for the previous stimulus was highest around the time of central port
+    entry.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 5;
+    Figure 6F to 6H
+  quote: For decoding previous stimulus, the prediction accuracy was highest around the time of central
+    port entry
+  criterion: Time course of previous-stimulus decoding (S10) in the four conditions, averaged over
+    resampled datasets. "Around" is not defined; the time from port entry to stimulus onset (-700
+    to -500 ms) is taken, as the bins start at port entry. Reproduced when the bin of highest accuracy
+    lies there in all four conditions; partially reproduced when in two or three. Times are from the
+    Go signal, and a bin is placed by its center.
+- id: fig6f-history-switching-entry-and-go
+  statement: In correct trials, the previous stimulus was decoded more accurately in the switching
+    than in the stable period both around central port entry and after the Go signal.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 5;
+    Figure 6F
+  quote: For decoding previous stimulus in correct trials, higher accuracy in the switching than in
+    the stable period was evident both around the time of central port entry and after the onset of
+    ‘Go’ signal
+  criterion: Time course of previous-stimulus decoding (S10), correct trials, switching against stable,
+    Sidak's test per bin. Reproduced when at least one bin between port entry and stimulus onset (-700
+    to -500 ms) and at least one after the Go signal (0 to 200 ms) has higher accuracy in the switching
+    period with p < 0.05; partially reproduced when only one of the two windows has. The number of
+    such bins is given. Times are from the Go signal, and a bin is placed by its center.
+- id: fig6gh-history-correct-over-wrong-late
+  statement: After stimulus onset, accuracy for the previous stimulus fell more in wrong than in correct
+    trials, so that it was higher in correct trials.
+  source: Results, Information about choice and sensory history encoded by M2 neurons, paragraph 5;
+    Figure 6G and 6H
+  quote: Although the prediction accuracy for previous stimulus was decreased after stimulus onset,
+    the decrease was more evident in wrong trials, resulting in higher accuracy in correct than in
+    wrong trials
+  criterion: Time course of previous-stimulus decoding (S10), correct against wrong trials in each
+    period, Sidak's test per bin. Per condition, the decrease is the mean accuracy before stimulus
+    onset (-700 to -500 ms) minus that after it; the end of the later window is not given, and readings
+    are (a) the Go signal (0 ms), (b) the end of the analysis (200 ms). Reproduced when, in both periods,
+    accuracy falls in both trial types, falls more in wrong trials, and is higher in correct trials
+    with p < 0.05 in at least one bin after onset; partially reproduced when in one period. Times
+    are from the Go signal, and a bin is placed by its center.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header S7. Reading (b) set the starting values around 0.5 as if this followed from the rule for DC. A correct rate for SF4 fixes only the difference Vr - Vl, so the midpoint is now marked as this file's choice.
+  - Header S9. Added that a unit's trials are pooled over its tracked sessions, marked as implied and not stated (Methods, Analysis of neuronal responses, paragraph 2).
+  - fig1g-both-stimuli-influenced. The statement said "choices"; the paper says "performance". The criterion now says that the paper's sentence gives no direction and that the one tested follows from Figure 1H.
+  - fig3s4to6-parameter-recovery. The 75% and one-half cuts are now marked as this file's, since the paper gives no measure of agreement.
+  - fig4s3-m2-no-general-deficit. Trials per block now takes the last-block readings of fig1e-trials-per-block, which the criterion left out.
+  - fig5s6ab-correlation-all-bins, fig6c-choice-switching-around-onset, fig6f-history-switching-entry-and-go, fig6gh-history-correct-over-wrong-late. Removed the statistics entries (p < 0.05). The legends give this only as the threshold for marking time bins, which is a method and not a reported result. The criteria keep it.
+  - Open. No figure and no source data file was supplied, so results shown only there (Figure 2D, the bins marked in Figure 6C to 6H, the p-values of several supplements) could not be checked.
+  - Open. The text does not fix what n counts in the reversal fit (S3), the x scale of the psychometric fit (S4), the scale of the CV likelihood (S6), the starting values of the RL model (S7), the trials behind the bias baseline (S8) or those used for z-scoring (S10). Readings are named for each.
+  - Open. The paper gives no test for some findings, and the measures or cuts in these criteria are this file's reading (fig3s3, fig3s4to6, fig4h, fig5s2, fig6ce, fig6fh, fig6gh). Outcomes on them rest on that choice.
+  - Open. fig3s1g-model4-wins-all-trials is judged on the count of mice alone, while the paper combines that count with the model comparison, whose result is only in the figure. The comparison is reported beside it.
