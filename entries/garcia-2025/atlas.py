@@ -36,9 +36,8 @@ def _nrrd(b):
     return np.frombuffer(gzip.decompress(b[i + 2:]), t).reshape([int(q) for q in h["sizes"].split()][::-1]).transpose(2, 1, 0)
 
 
-def load():
-    """Annotation and template at 25 um, from the Allen Institute into memory."""
-    V["label"], template = [_nrrd(garcia.fetch(u)) for u in FILES]
+def _tree():
+    """Function that gives the label numbers of the structures below any of the acronyms."""
     paths = {}
 
     def walk(n, path):
@@ -46,8 +45,36 @@ def load():
         for c in n["children"]:
             walk(c, paths[n["id"]])
     walk(json.loads(garcia.fetch(TREE))["msg"][0], [])
-    ids = lambda *names: [i for i, p in paths.items() if set(names) & set(p)]
-    V["ids"] = ids
+    return lambda *names: [i for i, p in paths.items() if set(names) & set(p)]
+
+
+def geniculate():
+    """MGv and MGd in the atlas per 0.1 mm from bregma: pixels of 25 um of MGv, MGd and MGm on one side, the height above
+    which MGd lies along the long axis of the two (0 dorsal, 1 ventral), and whether the optic tract is labelled lateral
+    to them."""
+    L, ids, out = _nrrd(garcia.fetch(FILES[0])), _tree(), {}
+    v, d, m, o = [np.isin(L, ids(a))[:, :, 228:] for a in ("MGv", "MGd", "MGm", "opt")]
+    for ap in np.round(np.arange(-2.4, -4.05, -.1), 1):
+        k = int(round((BREGMA - ap) / .025))
+        core = v[k] | d[k]
+        row = dict(MGv=int(v[k].sum()), MGd=int(d[k].sum()), MGm=int(m[k].sum()), border=np.nan, tract=False)
+        if core.sum() > 20:
+            r, c = np.where(core)
+            q = np.c_[c, r] - np.mean([c, r], 1)
+            e = np.linalg.eigh(np.cov(q.T))[1][:, 1]
+            u = q @ (e * np.sign(e[1]))
+            u, is_v = (u - u.min()) / np.ptp(u), v[k][r, c]
+            H = np.arange(0, 1.001, .02)
+            row["border"] = float(H[np.argmin([np.sum(is_v & (u < h)) + np.sum(~is_v & (u >= h)) for h in H])])
+            row["tract"] = bool(o[k].any() and np.where(o[k])[1].max() > c.max() - 3)
+        out[float(ap)] = row
+    return out
+
+
+def load():
+    """Annotation and template at 25 um, from the Allen Institute into memory."""
+    V["label"], template = [_nrrd(garcia.fetch(u)) for u in FILES]
+    ids = V["ids"] = _tree()
     t = template.astype(np.float32)
     t = t / np.percentile(t[380:440][t[380:440] > 60], 50)
     V["template"] = np.clip(t, 0, 1.6)
@@ -65,6 +92,21 @@ def plane(vol, ap, pitch, order=1):
     dv, ml = np.mgrid[0:260, 0:456]
     k = (BREGMA - ap) / .025 + np.tan(np.deg2rad(pitch)) * (100 - dv)
     return ndi.map_coordinates(np.asarray(vol, np.float32), [k, dv, ml], order=order, mode="nearest")
+
+
+def section_images(experiment, numbers, downsample=3):
+    """Images of an experiment of the Allen Mouse Brain Atlas, by their number from the rostral end: um per pixel and
+    pixels. They are the sections themselves, the data the claims file names, sent by the Allen API as JPEG only."""
+    from PIL import ImageFile
+    api = "https://api.brain-map.org/api/v2"
+    q = f"{api}/data/query.json?criteria=model::SectionImage,rma::criteria,%5Bdata_set_id%24eq{experiment}%5D,rma::options%5Bnum_rows%24eqall%5D"
+    S = sorted(json.loads(garcia.fetch(q))["msg"], key=lambda s: -s["section_number"])
+    out = {}
+    for i in numbers:
+        p = ImageFile.Parser()
+        p.feed(garcia.fetch(f"{api}/section_image_download/{S[i - 1]['id']}?downsample={downsample}&quality=80"))
+        out[i] = S[i - 1]["resolution"] * 2 ** downsample, np.asarray(p.close())
+    return out
 
 
 def _whole(n):

@@ -33,6 +33,7 @@ def _load(job):
              y=e["y"][:], waveform=u["waveforms"][:].T.astype(float), channel=u["electrodes"][:],
              quality=np.array([_text(v) for v in u["quality"][:]]),
              spikes=np.split(u["spike_times"][:], u["spike_times_index"][:][:-1]), trial=t["start_time"][:])
+    r["images"] = sorted(k for k in f["acquisition"] if "istolog" in k) if "acquisition" in f else []
     if "processing/CSDAnalysis" in f:
         c = f["processing/CSDAnalysis/CSDtrace"]
         r.update(csd=c["data"][:].astype(np.float32), rate=float(c["starting_time"].attrs["rate"]),
@@ -135,3 +136,11 @@ def channels(R):
                             amplitude=np.average(a, weights=n + 1) if len(u) else np.nan,
                             largest=a.max() if len(u) else np.nan))
     return out
+
+
+def csd_words(a):
+    """The words of a file that describe its CSD."""
+    import h5py
+    import remfile
+    c = h5py.File(remfile.File(garcia.asset_url(a)), "r")["processing/CSDAnalysis/CSDtrace"]
+    return {k: _text(c.attrs[k]) for k in ("description", "comments") if k in c.attrs}

@@ -12,8 +12,8 @@ probe recordings in DANDI:001419, 001420 and 001421.
 | The two parts of MGv meet at -3.30 mm | Reproduced |
 | L6 of A1 and A2 gets most input from MGm, SG and BIC | Reproduced |
 | The A1 L6 and A2 L6 inputs overlap, A2 slightly caudal | Reproduced |
-| A2 L4 gets five times more from caudal MGv than from MGd | Not reproduced |
-| Rostral MGv gets its midbrain input mainly from CIC | Not reproduced |
+| A2 L4 gets five times more from caudal MGv than from MGd | Blocked: methods underspecified |
+| Rostral MGv gets its midbrain input mainly from CIC | Blocked: methods underspecified |
 | MGd gets it from the shell of the inferior colliculus | Reproduced |
 | Caudal MGv resembles MGd | Reproduced |
 | MGd and caudal MGv: shell input mainly from DCIC | Partially reproduced |
@@ -44,7 +44,10 @@ reasoning and the differences from the paper's method.
 borders of the divisions, the positions of the sections and the layer injected in each mouse of
 001344 are not in them, and were made again here with a cell detector, hand-drawn landmarks and a
 match to the Allen atlas. All outcomes on them rest on these assumptions, and several margins are
-small. Each notebook shows how the result changes with the choices.
+small. A sample of the detected spots was judged by eye, blind to mouse and division, and a rule
+learned from it decides which spots of the retrograde tracers in the midbrain and brainstem count as
+cells. The judging was done by the agent that wrote the attempt. Each notebook shows how the result
+changes with the choices.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/garcia-2025-02.yaml`](../../attempts/garcia-2025-02.yaml).
@@ -55,4 +58,5 @@ The attempt record, with the reasons and the differences from the paper's method
 - `garcia.py`: streaming and reducing the images, finding cells, statistics.
 - `borders.py`: the landmarks and outlines drawn by hand, and their geometry.
 - `atlas.py`: placing sections of the inferior colliculus in the Allen CCF v3.
+- `handcheck.py`: the spots judged by eye, the rule learned from them, and the panels of counted cells.
 - `ephys.py`: reading the recordings, CSD sinks and spike waveforms.

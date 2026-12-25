@@ -2,8 +2,9 @@
 
 The dandisets hold images only: no counts, no division borders and no rostrocaudal positions. The paper drew the
 divisions by hand on DAPI ("Anatomical tracing"). What follows is the same step done again by the author of this
-attempt, on the DAPI and background channels of the images in DANDI, before the labelled cells were counted. It is
-annotation of the images, not a result. All positions are fractions of the width and height of the image.
+attempt, on the DAPI and background channels of the images in DANDI, before the labelled cells were counted. Two mice
+have no DAPI channel in the cochlear nucleus (HK210303 and HK210304B): their outlines were drawn on the tracer and
+background channels, so they were not blind to the labelling. All this is annotation of the images, not a result. All positions are fractions of the width and height of the image.
 """
 import numpy as np
 
@@ -515,5 +516,10 @@ SC_FIRST = {"HK220615": (2, 3), "MG220216": (2, 7), "MG220301B": (2, 9), "MG2204
             "MG220513": (1, 7), "MG220615": (2, 3), "MG240214": (2, 6), "MG240607": (4, 8), "MG240609": (2, 5)}
 # Hemisections imaged as mirror images of the others.
 MIRRORED = ("MG220615_sample-slide1section9", "MG220615_sample-slide2section3")
+# Allen Mouse Brain Atlas, experiment 100142355 (calbindin-1): the brachium of the IC on both sides in two of the images
+# that the paper names, counted from the rostral end. x,y in pixels of the image reduced eightfold, drawn on the green
+# channel after the images had been seen.
+CALBINDIN = {154: (((545, 600), (585, 580), (590, 700), (545, 705)), ((1305, 540), (1345, 570), (1362, 640), (1365, 700), (1310, 700), (1300, 600))),
+             162: (((522, 640), (545, 628), (548, 690), (530, 692)), ((1275, 612), (1292, 640), (1292, 665), (1280, 690), (1266, 680), (1262, 630)))}
 # Mice whose sections run from rostral to caudal.
 REVERSED = ("MG240607",)
