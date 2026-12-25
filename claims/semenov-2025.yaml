@@ -129,8 +129,8 @@
 # (O8) Debris scaling. The paper processed data "with and without scaling". (a) scaled, best
 #   supported (the main description); (b) unscaled. Unscaled only, as a deviation, without a debris ROI.
 # (O9) ROI size is not given. When the dataset holds no ROIs they are rebuilt from the RATIO image,
-#   recorded as a deviation, as (a) a 12 x 12 pixel square centred on the extreme pixel of each sign
-#   within the cell, (b) the pixels of the cell beyond half the extreme of each sign, best supported
+#   recorded as a deviation, as (a) a 12 x 12 pixel square (the size of the RATIO filter, borrowed as
+#   a standard choice) centred on the extreme pixel of each sign within the cell, (b) the pixels of the cell beyond half the extreme of each sign, best supported
 #   ("over the most polarized membrane regions").
 # (O10) Fits of F8. Weighting (a) none, best supported (none is mentioned), (b) 1/SEM^2 of the
 #   replicates. Discharge amplitude (a) free, best supported (the Methods describe two separate fits),
@@ -174,7 +174,8 @@ claims:
     unit: ms
   criterion: F1 to F3, under the readings O1 to O3, FluoVolt sessions in NaCl solution before any drug.
     Per neuron the mean peak dF and duration of its APs, then the mean over neurons. The paper does not
-    say which 22 neurons these are, so all neurons with APs are used and their number is given. Which
+    say which 22 neurons these are, so all neurons whose mean AP peak is above 5% dF, the paper's
+    selection, are used and their number is given ("about 10 ms" has no bounds and is not applied). Which
     APs are measured is not given; readings (a) every AP, (b) the first AP of each session, which is
     not merged with others. The duration measure is not given; readings (a) from the start of the rise
     to the first return to F0, best supported, as it leaves out the afterhyperpolarization as the text
@@ -238,6 +239,22 @@ claims:
     with three or more fields up to the ceiling, a straight line of rate on field has a positive slope.
     Linearity has no test in the paper; the r2 of the lines is reported, not judged. The 75% and the
     majority are standard choices.
+- id: fig1-more-and-longer-aps
+  statement: The number and the duration of APs evoked by unmodulated sine waves increased at higher
+    field strengths.
+  source: Results, Stimulation by 2- and 20-kHz unmodulated sine waves; Figures 1A to 1C
+  quote: The firing rate and the number and duration of APs increased at higher field strengths
+  datasets: ['001032', '001033', '001034', '001035']
+  depends_on:
+  - fig1-pure-sine-excites-all
+  criterion: F1 to F3, under the readings O1 to O3, unmodulated waves, per neuron and carrier, for those
+    with APs at three or more fields. The rate is judged in fig1-max-rate-ceiling. The paper gives no
+    measure or test for the other two. The duration is the mean over the APs of a session, by the
+    readings (a) and (b) of ap-amplitude-duration, (a) best supported. The fields run from the lowest
+    with APs up to that of the highest maximum firing rate (F5), as APs coalesce above it (Results).
+    Reproduced when the Spearman correlations of AP count and of AP duration with field are each
+    positive in more than half of the neurons. Partially reproduced when only one is. The correlation
+    and the majority are standard choices.
 - id: fig1-excitation-block
   statement: At the highest fields, APs coalesced into low-amplitude oscillations on a continuous
     depolarization, which could flatten and leave the membrane depolarized for the rest of the sine
@@ -330,9 +347,10 @@ claims:
     two ways, (a) 1 AP (the likelier, as the Figure 3B legend defines the threshold so), (b) 5 APs,
     it is reproduced when the mean over neurons is within the paper's SEM under either.
 - id: fig2-modulated-locks-to-beats
-  statement: With 20-Hz modulation, firing above threshold locked to the beats, with one AP near the
-    peak of each of the five beats and at most two per beat (ten in all), and modulated waves triggered
-    no sustained firing or sustained depolarization.
+  statement: With 20-Hz modulation, isolated APs came at seemingly random times just above threshold; as
+    the field rose, one AP came near the peak of each of the five beats, and at the highest fields up
+    to two per beat (ten in all). Modulated waves triggered no sustained firing or sustained
+    depolarization.
   source: Results, Stimulation by 2- and 20-kHz sinusoids modulated at 20 Hz; Figures 2A and 2B
   quote: single APs emerged near the peak of each beat, so the firing rate equaled the modulation rate
     ... each beat could elicit a pair of APs, so the maximum number of APs evoked by five beats was
@@ -345,10 +363,13 @@ claims:
     and 225 ms, best supported (five whole beats fit the 250 ms, and the single-beat waves start so in
     the Methods), (b) it starts at maximal amplitude, with peaks at 0, 50, 100, 150, 200 and 250 ms.
     Reproduced when (i) no session has more than ten APs, (ii) over sessions with 5 APs or more, most
-    APs fall within 12.5 ms of a beat peak, and (iii) no session shows sustained depolarization (O4).
+    APs fall within 12.5 ms of a beat peak (this window covers half of each beat, so chance gives 50%;
+    the share per neuron must have a mean above 50% at p < 0.05 in a two-sided one-sample t test, F6),
+    and (iii) no session shows sustained depolarization (O4).
     Partially reproduced when (ii) holds and (i) or (iii) fails in no more than 10% of sessions.
     Sustained firing by O5 is not used here, as one AP per beat would meet it; firing free of the
-    beats is what (i) and (ii) test. The 12.5 ms, the majority and the 10% are standard choices, as
+    beats is what (i) and (ii) test. The random timing just above threshold is
+    reported, not judged, from the sessions with 1 to 4 APs. The 12.5 ms, the majority and the 10% are standard choices, as
     "near the peak" has no number. The histogram of AP phase is given.
 - id: fig2c-pure-more-aps
   statement: In the same neuron, the threshold was typically lower for unmodulated sine waves, and at
@@ -558,8 +579,9 @@ claims:
     reported, not judged, as the paper does not make it and the Di-8-ANEPPS fields were no threshold
     search.
 - id: figs2-neurons-tested
-  statement: The tetrodotoxin experiment was replicated in several neurons, with vehicle controls;
-    representative traces come from at least 4 independent replications in different cells.
+  statement: Representative traces of the optical membrane potential, such as those of the tetrodotoxin
+    experiment, were selected from at least 4 and usually 8 to 15 independent replications in different
+    cells; the tetrodotoxin experiments had vehicle controls.
   source: Methods, Quantification and statistical analysis; Figure S2 legend
   quote: Representative traces of the optical membrane potentials were selected from at least 4 and
     usually 8-15 independent replications in different cells
@@ -880,11 +902,14 @@ claims:
 - id: fig5fg-no-migration
   statement: Over 16 further ROIs around the cell of Figure 5, strong oscillations were found on one side
     only, and the relatively large oscillations of ROIs 12 to 14 on the other side were not antiphasic
-    to them.
+    to them, so the small oscillations in ROI 2 probably did not result from a detectable migration of
+    the polarized area.
   source: Results, Asymmetric and less-efficient membrane charging by sine waves compared to pulses; Figures
     5E to 5G
   quote: strong oscillations were observed on one side only ( Figure 5F ), and the relatively large
     oscillations in ROIs 12-14 in Figure 5G were not antiphasic to those in Figure 5F
+    ... the small oscillations observed in ROI 2 ( Figures 5C and 5D ) probably did not result from
+    detectable migration of the polarized area
   datasets: ['001274']
   criterion: F7, under the readings O8, O11 and O12. Cell C7, the 154-Hz wave (the legend makes 5F and 5G
     "Same as (D)"). Needs the 16 ROIs of Figure 5E with their numbers, whose places are only in that
@@ -892,7 +917,8 @@ claims:
     the text; ROIs 1 to 8 are read as Figure 5F and 9 to 16 as 5G, as the text puts 10 to 14 in 5G and
     Figure S3 divides its 12 ROIs in this way. Reproduced when the signed sine sensitivity (F9) of ROIs
     12, 13 and 14 has the sign of the median of the 5F ROIs, and the largest sensitivity in size is
-    among the 5F ROIs.
+    among the 5F ROIs. The sensitivities of ROIs 10 and 11, whose antiphasic oscillations were "barely
+    above the noise level" (Results), are reported, not judged.
 - id: fig6b-pulse-sensitivity
   statement: Over nine cells, FluoVolt's sensitivity to 2-us pulses ranged from 15% to 47% per 1 kV/cm and
     averaged 28% (SEM 2.5%) over all ROIs.
@@ -979,3 +1005,21 @@ claims:
     about 10% per 100 mV, is a constant the paper takes from its reference 47 (Beier et al. 2019).
     Tolerances are the paper's 0.11% and its equivalent in mV. Reproduced when both are within
     tolerance. The range of 5 to 15 mV is the paper's allowance for the calibration and is not tested.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header O9. The 12 x 12 pixel ROI borrowed the size of the RATIO image filter without saying so; it is now named as a standard choice, as the Methods give no ROI size.
+  - ap-amplitude-duration. The criterion averaged all neurons with APs, while the Methods selected neurons whose APs peaked above 5% dF; that selection is now applied. "About 10 ms" has no bounds and is not applied.
+  - fig1-more-and-longer-aps. New claim. "The firing rate and the number and duration of APs increased at higher field strengths" (Results, first section) had a claim for the rate only.
+  - fig2-modulated-locks-to-beats, statement. It said all firing above threshold locked to the beats; the Results say that just above threshold isolated APs came at seemingly random times, and one AP per beat came as the field rose. Restated; the random timing is reported, not judged.
+  - fig2-modulated-locks-to-beats, criterion. The window of 12.5 ms on each side of a peak covers half of a 50-ms beat, so "most APs" could be met by chance. The share per neuron must now exceed 50% by the t test of the Methods (F6).
+  - figs2-neurons-tested. The statement said the tetrodotoxin experiment was replicated in several neurons, which the paper does not say of it; restated as the general sentence of the Methods that it quotes.
+  - fig5fg-no-migration. Statement and quote now include the paper's conclusion, that the small oscillations in ROI 2 probably did not result from detectable migration. ROIs 10 and 11, antiphasic but barely above noise (Results), are now mentioned and reported.
+  - Checked without change. The values read from Figures S1 to S4 (rendered from the supplement PDF) and the header's account of the datasets (titles and descriptions on DANDI only) are right.
+  - Open. The images of Figures 1 to 6 are not under paper/, so what rests on them could not be checked, above all the split of the 16 ROIs of Figure 5E into 1 to 8 (5F) and 9 to 16 (5G), which stays an inference.
+  - Open. The paper gives no measure for AP detection, sustained firing, sustained depolarization, ROI size and the LOESS fit; O1 to O12 are readings and standard choices, and outcomes that turn on them rest on assumptions.
+  - Open. The paper does not say which dataset holds which figure, nor whether 57.7 V/cm is the 1-AP or the 5-AP threshold; the file names both as open.
+  - Open. The paper adds that the block of Figure 3C had developed when the adiabatic rise was at most 1.2 C. This has no expected value, as it is a calculation for which neither the field nor the time is given.
