@@ -1,0 +1,1080 @@
+schema_version: 3
+id: o-connor-2022-01
+datasets:
+  - archive: dandi
+    id: '000244'
+    version: 0.260909.1523
+    doi: 10.48324/dandi.000244/0.260909.1523
+    relation: primary
+paper: doi:10.1016/j.neuroimage.2022.119735
+date: 2026-12-25
+entry: o-connor-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51696761067
+inputs:
+  - what: Area labels at 25 um, the Allen CCFv3 annotation volume (annotation_25.nrrd, ccf_2017), projected
+      to the dorsal surface to give regions and seeds.
+    source: https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd
+  - what: Names and hierarchy of the areas, the Allen structure graph 1.
+    source: https://api.brain-map.org/api/v2/structure_graph_download/1.json
+  - what: Two landmarks per session on the midline, at the front edge of the cortex and at the transverse
+      sinus, read by eye by this attempt from each session's violet reference image. They are in LANDMARKS
+      in mesoscale.py.
+    source: This attempt, from the dandiset's images
+  - what: The photobleach fit, the violet regression and the band-pass filter, read from calcium_analysis.py
+      and calciumPreprocess2.py and written again here.
+    source: https://github.com/bioimagesuiteweb/bisweb at commit b7b5c5a
+outcomes:
+  - claim: fig3-within-above-between
+    outcome: partially_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig3-within-above-between
+    measured: 13.08
+    notes: Within-network connectivity is above between-network connectivity, by 0.74 in Fisher z (95%
+      CI 0.63 to 0.85), at p = 1e-23 when group means are pooled (a) and at p < 0.05 in every group and
+      band taken alone (c). It holds in 31 of 31 sessions. T is 13.1 under (a), half the paper's 26.73,
+      and stays between 12.6 and 13.3 there over the other choices. Pooling every run (b) gives 41 to
+      51 and single groups (c) give 2.8 to 6.1, so no reading comes within 2.67 of the printed value.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - The temporal association network has no value in the SLC and SOM groups, whose sessions have no
+        tissue in both TEa regions, so these groups have 8 networks.
+      - The group means give 84 within and 360 between values, not the 90 and 360 of a full table. The
+        Bonferroni family of this test is not stated, so p is uncorrected, with p below 1e-22 in reading
+        (a).
+  - claim: fig3-connectomes-similar
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig3-connectomes-similar
+    notes: All 25 correlations between network connectomes are positive at p < 0.05, with Pearson's and
+      with Spearman's correlation and under every other choice. The median is 0.93 and the smallest 0.69,
+      between anesthetized SLC mice and PV mice in the delta band.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - The temporal association network has no value in the SLC and SOM groups, whose sessions have no
+        tissue in both TEa regions, so these groups have 8 networks.
+  - claim: fig3-somatosensory-visual-lower-within
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig3-somatosensory-visual-lower-within
+    notes: In all ten combinations of group and band the somatosensory and visual networks are each below
+      the mean of the others, by 0.52 (0.31 to 0.77) and 0.42 (0.15 to 0.61) in Fisher z on average. This
+      depends on two open choices. The order 2 zero-phase filter gives 9 of 10 and averaging each region
+      over the hemispheres gives 7 of 10, which would both be partial. Open for the authors, the filter's
+      order and phase, and whether regions are averaged over the hemispheres.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - The temporal association network has no value in the SLC and SOM groups, whose sessions have no
+        tissue in both TEa regions, so these groups have 8 networks.
+  - claim: suppfig1-within-higher-infraslow
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:suppfig1-within-higher-infraslow
+    notes: Under (a), the reading the sentence best supports, the mean within-network value is higher
+      in the infra-slow band in all five groups, by 0.16 to 0.45 in Fisher z, whatever the other choices.
+      Under (b) the differences between groups are larger in the infra-slow band in 5 of 7 comparisons
+      (4 with dF/F), which would be partial. Open for the authors, whether the sentence is about the values
+      in each group (assumed) or the differences between groups.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - The temporal association network has no value in the SLC and SOM groups, whose sessions have no
+        tissue in both TEa regions, so these groups have 8 networks.
+      - The supplementary figure the claim cites was not available, so its values were not compared.
+      - Assumed reading (a), which the claims file calls the one the sentence best supports.
+  - claim: fig4-range-greater-infraslow
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig4-range-greater-infraslow
+    notes: For all 15 maps the range is larger in the infra-slow band, both as maximum minus minimum and
+      as the 5th to 95th percentile, and under every other choice.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+  - claim: fig4-seed-maps-bilateral
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig4-seed-maps-bilateral
+    notes: All 12 state maps peak at the seed's region and its homologue, and left and right region values
+      correlate at 0.92 or more. The six difference maps are symmetric too (0.69 or more). With every
+      pixel in the frame, or with SLC03 and SLC08 included, one difference map loses its symmetry (17
+      of 18, partial). Open for the authors, the brain mask, and which SLC mice each state's maps use.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+  - claim: fig4-retrosplenial-anesthesia
+    outcome: partially_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig4-retrosplenial-anesthesia
+    notes: In the delta band the three signs hold under every choice. Awake minus anesthetized is -0.028
+      at the seed, -0.039 at the homologue and +0.063 in anterior regions, the last in 8 of 8 mice, while
+      the seed and homologue signs hold in 5 and 6 of 8. In the infra-slow band they do not. The differences
+      at the seed and homologue are near zero (+0.002 and -0.005) and the anterior one has the opposite
+      sign (-0.038).
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+  - claim: fig4-somatosensory-anesthesia-infraslow
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig4-somatosensory-anesthesia-infraslow
+    notes: All three differences have the opposite sign, in 7 of 8 mice each and under every choice. Awake
+      minus anesthetized is +0.165 at the seed, +0.164 at the homologue and -0.101 in anterior regions,
+      so here synchrony and anterior anticorrelation are both stronger awake.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+  - claim: fig4-somatosensory-anesthesia-delta
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig4-somatosensory-anesthesia-delta
+    notes: The three signs of the criterion hold in the main reading, but the evidence is very weak. The
+      differences are -0.003 in anterior regions and +0.001 in visual areas, against a spread over mice
+      of 0.085 and 0.079, and share their sign with 3 and 5 of 8 mice. The share of cortex with a negative
+      difference is larger in the delta band (0.49 against 0.32). Four of the nine other choices (dF/F,
+      every pixel in the frame, a region-mean seed, maps averaged as z) give not reproduced. The anesthetized
+      map is positive in visual areas (+0.066), so the "asynchrony" there is a smaller positive correlation.
+      Open for the authors, how places in the maps were compared, whether the signal was divided by its
+      mean, and the brain mask.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+  - claim: fig4-visual-anesthesia
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig4-visual-anesthesia
+    notes: In the delta band none of the three signs holds in the main reading. Awake minus anesthetized
+      is +0.009 at the seed, +0.011 at the homologue and -0.021 in anterior regions, all small against
+      a spread over mice of 0.07 to 0.09. No other choice gives all three signs. The difference maps of
+      the two bands correlate less for the visual seed (0.21) than for the retrosplenial seed (0.28),
+      as stated, but that alone does not meet the criterion.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+  - claim: suppfig2-covariance
+    outcome: partially_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:suppfig2-covariance
+    notes: The covariance and correlation difference maps are similar in all six cases (r from 0.46 to
+      0.96). The change of direction at the somatosensory seed is not found, because the correlation there
+      is already larger awake (+0.165). Covariance is larger awake as the paper says (+214 against 737
+      awake, in 6 of 8 mice). With the order 2 filter one map pair is no longer similar and the outcome
+      would be not reproduced. Open for the authors, the filter's order and phase, and the units of the
+      signal whose covariance was taken.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+      - The supplementary figure the claim cites was not available, so its values were not compared.
+  - claim: fig5-seed-maps-bilateral
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig5-seed-maps-bilateral
+    notes: All 24 awake maps peak at the seed's region and its homologue and are bilaterally symmetric,
+      with a smallest left to right correlation of 0.88, and 0.68 or more under every other choice.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+      - The supplementary figure the claim cites was not available, so its values were not compared.
+  - claim: fig5-interneurons-differ-alike-infraslow
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig5-interneurons-differ-alike-infraslow
+    notes: No cell type has the stated pattern in the main reading. The posterior difference from SLC
+      is negative or zero (PV -0.16, SOM -0.09, VIP -0.00). The anterior difference is negative as stated
+      for SOM (-0.109) and VIP (-0.141) and positive for PV (+0.177), where one mouse, PV02, stands out
+      (+0.46). Differences at the seed are small as stated for PV and SOM (+0.026 and +0.020). At most
+      one cell type meets the two signs under any choice.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+  - claim: fig5-interneurons-delta
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig5-interneurons-delta
+    notes: SOM repeats the pattern the paper describes for the infra-slow band (posterior +0.011, anterior
+      -0.105). PV and VIP are lower at the seed (-0.053 and -0.036) and less negative where the SLC map
+      is negative (+0.090 and +0.019). The SOM posterior and VIP differences are small. This rests on
+      reading "remote" as (a). With anterior regions (b), VIP fails (-0.009) and the outcome is partial.
+      The order 2 filter and the region-mean seed also give partial or less. Open for the authors, which
+      regions "remote" names, the filter, and whether the seed is a pixel or a region.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+      - Assumed that "remote regions" are those where the SLC map is negative (a), as the sentence speaks
+        of less asynchrony there.
+      - Not shown in the notebook, a run of the analysis without the 7 runs whose cyan and violet frame
+        counts differ by 3 or more over the run gave a partial outcome for this claim, as the small SOM
+        posterior difference changed sign.
+  - claim: fig5-som-distinct-from-pv-vip
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig5-som-distinct-from-pv-vip
+    notes: In the infra-slow band SOM and VIP are the closest pair, by root mean square difference (0.142
+      against 0.271 for PV and VIP) and by correlation (0.892 against 0.555). In the delta band PV and
+      VIP are closest by the first measure (0.102) and not by the second. Only the order 2 filter with
+      the first measure gives the ordering in both bands (partial). Open for the authors, how the maps
+      were compared, and the filter's order and phase.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+      - Assumed the main readings of the signal and maps. Neither measure of likeness gives the ordering
+        in both bands with them.
+  - claim: suppfig3-4-som-distinct
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:suppfig3-4-som-distinct
+    notes: PV and VIP are the closest pair in 1 of 4 cases by root mean square difference and in none
+      by correlation, where SOM and VIP are always closest. No other choice gives more than 1 of 4.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Assumed the seed is the pixel at the centroid (O12 a, "centroids" in Methods, Analysis methods),
+        places are network groups (O13 a) and maps are averaged as correlations (O14 a).
+      - The supplementary figure the claim cites was not available, so its values were not compared.
+  - claim: fig6-differ-from-random
+    outcome: partially_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig6-differ-from-random
+    notes: 38 of 40 comparisons with random connectomes are significant. The exceptions are efficiency
+      in PV mice in the infra-slow band (corrected p 0.22) and modularity in VIP mice in the delta band
+      (0.09). The same 38 are found under all five seeds and with 1000 random connectomes. Other choices
+      give 18 to 39 of 40. The lowest is one graph per mouse, which has 4 to 8 observations per group
+      and would be not reproduced. Open for the authors, the unit of observation and the number of random
+      connectomes.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+  - claim: fig6-wakefulness-infraslow-no-change
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig6-wakefulness-infraslow-no-change
+    notes: Two of the four measures differ. Awake, efficiency is lower by 0.041 (95% CI 0.022 to 0.060,
+      corrected p 0.0012) and transitivity higher by 0.063 (0.034 to 0.091, corrected p 0.0004), each
+      in 8 of 8 mice. Modularity and path length do not differ significantly. The one choice that agrees
+      with the paper is one graph per mouse, where no difference is significant. Open for the authors,
+      whether an observation is a run (assumed) or a mouse. The Figure 6 legend does not say.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+  - claim: fig6-wakefulness-delta
+    outcome: partially_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig6-wakefulness-delta
+    notes: Awake, efficiency is higher (+0.035, corrected p 0.0002, 8 of 8 mice), transitivity lower (-0.086,
+      p 7e-7, 7 of 8 mice) and path length shorter (-0.095, p 0.016, 6 of 8 mice), as stated. Modularity
+      does not differ (+0.009, corrected p 1). With one graph per mouse only transitivity is significant,
+      and a threshold pooled over connectomes reverses three measures, so both give not reproduced. Open
+      for the authors, the unit of observation, and whether the percentile is taken per connectome (assumed)
+      or over all of them.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+  - claim: fig6-som-distinct
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig6-som-distinct
+    notes: The direction is as stated in 17 of 18 comparisons and in all six against SLC, but only two
+      of those six are significant (delta efficiency, corrected p 0.0097, and delta transitivity, 0.010),
+      where the criterion asks for three. Delta path length just misses (0.051). Of the 12 comparisons
+      with PV and VIP, 4 are significant. Including SLC03 and SLC08, or correcting within a band, gives
+      three and so partially reproduced. This attempt has fewer runs than the paper, which lowers its
+      power. Open for the authors, the family of the Bonferroni correction, and which SLC mice are in
+      the test.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+  - claim: fig6-pv-vip-lower-modularity
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig6-pv-vip-lower-modularity
+    notes: Modularity is lower in 5 of 8 comparisons and significantly in 2, both VIP in the delta band.
+      PV is significantly higher than SLC (+0.048) and SOM (+0.078) in the infra-slow band. No partition
+      and no other choice gives all eight lower. Louvain partitions give 5 of 8 under all five seeds.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+  - claim: fig6-pv-vip-similar
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig6-pv-vip-similar
+    notes: Seven of eight comparisons show no significant difference. PV has the higher modularity in
+      the infra-slow band (+0.066, 95% CI 0.038 to 0.094, corrected p 0.0011). Four choices give no significant
+      difference at all - each run's own regions, one graph per mouse, a pooled threshold, and the Allen
+      networks as communities. Open for the authors, the unit of observation, the percentile's scope and
+      the partition behind modularity.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+  - claim: fig6-pv-vip-transitivity-trend
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig6-pv-vip-transitivity-trend
+    notes: Transitivity is lower in 3 of 6 comparisons, all with SOM, where the criterion asks for four.
+      In the delta band PV and VIP are above SLC, VIP significantly (+0.070, corrected p 9e-5), and VIP
+      is level with SOM (+0.002). Six other choices bring that last comparison below zero and give 4 of
+      6, which would be partial. Open for the authors, order of global signal regression and filtering,
+      dF/F, the mask, and the threshold.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+  - claim: fig6-pv-vip-band-dependent
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig6-pv-vip-band-dependent
+    notes: In the infra-slow band PV mice have a shorter path length than SOM mice (corrected p 0.037)
+      and a higher efficiency than SOM (0.014) and SLC mice (0.035). In the delta band no comparison is
+      significant. The evidence is modest. No comparison is significant in either band without the four
+      runs of most motion, with each run's own regions, with one graph per mouse, or with a correction
+      over the whole figure. Open for the authors, which four runs were left out for motion, the unit
+      of observation and the family of the correction.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+  - claim: suppfig6-7-threshold-trends
+    outcome: reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:suppfig6-7-threshold-trends
+    notes: All 13 differences that are significant at the 60th percentile keep their sign at the 50th
+      and 40th, and so do 25 of all 30. Only signed strength departs, with 5 of 6 (partial). Open for
+      the authors, whether strength is absolute (assumed, from "absolute connectivity strength") or signed.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - Assumed one graph per run (O6 a), Bonferroni correction over a panel (O7 a), each connectome's
+        own percentile (O8 a), absolute strength (O9 a), greedy communities (O10 a), and path length by
+        the formula on the largest component (O11 a, i). Each is the reading the claims file finds best
+        supported.
+      - The supplementary figure the claim cites was not available, so its values were not compared.
+  - claim: suppfig8-disjoint-above-60
+    outcome: partially_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:suppfig8-disjoint-above-60
+    notes: Under (a), group mean connectomes, all ten graphs are whole at the 40th and 50th percentiles
+      and all split at a higher one, but two are already in two pieces at the 60th (awake SLC infra-slow
+      and anesthetized SLC delta). Under (b) the median run graph is whole up to the 60th and splits from
+      the 70th, which meets the criterion, though 29% of run graphs are split at the 60th. Open for the
+      authors, whether the group mean connectomes (assumed, reading a) or the run connectomes are meant.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed a Butterworth filter of order 10 run forward (O4 a), the only band-pass in the code the
+        paper's pipeline uses. The paper gives no order or phase.
+      - Graphs have the 40 regions on tissue in every session, where the paper has 56. No node lies in
+        the temporal association or auditory networks. O2 (a) as written, 112 nodes, cannot be run, as
+        the atlas has 30 areas per hemisphere in the nine networks, 60 over both. The paper's 56 is read
+        as 60 less the 2 smallest of each hemisphere (VISpl, AUDv).
+      - The supplementary figure the claim cites was not available, so its values were not compared.
+      - Assumed reading (a), group mean connectomes, the first the criterion lists. The paper does not
+        say which graphs.
+  - claim: fig7a-wakefulness-infraslow
+    outcome: not_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig7a-wakefulness-infraslow
+    notes: Mean normalized power is slightly higher anesthetized (0.281 against 0.253), by 0.24 of the
+      standard deviation over runs, and is lower in only 3 of 8 mice. The difference is small, as the
+      paper says of its own. With SLC03 and SLC08 included the sign is as the paper has it (-0.41 standard
+      deviations). Every choice of the normalizing bins shown keeps the anesthetized value higher. Open
+      for the authors, which SLC mice are in each spectrum, and the bins used for normalization.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed normalization by the group's power in the lowest bin at or above 0.008 Hz (O15 a), from
+        the Figure 7 legend. The 0.008 to 5 Hz band-pass is run as a high-pass, as 5 Hz is the Nyquist
+        frequency.
+  - claim: fig7a-wakefulness-delta-biphasic
+    outcome: partially_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig7a-wakefulness-delta-biphasic
+    notes: Power is higher anesthetized across the whole of 0.4 to 4 Hz, by a factor of 3.4 at 0.8 Hz
+      and 1.2 at 4 Hz. The flip to more power under anesthesia is present and the return is not. With
+      the spectra normalized by the infra-slow band, or with SLC03 and SLC08 included and 0.05 Hz smoothing,
+      the sign returns only in stretches of 0.05 Hz or less, which the criterion's wording would count
+      as reproduced. Open for the authors, the normalization, any smoothing, and the frequencies of the
+      flip and the return.
+    assumed: true
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed normalization by the group's power in the lowest bin at or above 0.008 Hz (O15 a), from
+        the Figure 7 legend. The 0.008 to 5 Hz band-pass is run as a high-pass, as 5 Hz is the Nyquist
+        frequency.
+      - Assumed smoothing over 0.1 Hz, as the criterion sets. Widths of 0.05 and 0.2 Hz are shown.
+  - claim: fig7b-cell-types
+    outcome: partially_reproduced
+    notebook: reproduce_o_connor_2022.ipynb
+    output: claim:fig7b-cell-types
+    notes: In the delta band SOM (0.0051) and VIP (0.0047) are close to each other and below PV (0.0098)
+      and SLC (0.0124), as stated. In the infra-slow band SOM (0.470) and VIP (0.467) are more than one
+      standard deviation from SLC (0.253). The PV value rests on two of its four mice, PV02 and PV03 (0.013
+      and 0.025), while PV04 and PV05 are at or below 0.0004. PV is below SLC in delta. Without global
+      signal regression, which the paper applies, the outcome would be not reproduced.
+    deviations:
+      - 99 of the dandiset's 226 runs are used, the first three full 10-minute runs of each session, where
+        the paper averages all runs (Figure 3 legend). Reading all of them would exceed the notebook's
+        time limit.
+      - A dorsal projection of the Allen CCFv3 annotation is used (O1 b), registered to each session by
+        a similarity transform from two landmarks read by eye. The paper's 2D atlas, made through the
+        authors' MRI space (Methods 5.6), and its manual affine transforms (Methods 5.4, Phase 4) have
+        no stated location.
+      - Preprocessing follows Methods 5.4, Phase 2, with changes. Motion is estimated by least squares
+        and not by normalized mutual information, the reference is the mean of a block of frames around
+        the middle of the first file and not one frame, the median filter has 5 pixels and not 4, pixels
+        are 0.08 mm (about 4 raw pixels) and not 2 raw pixels, and the mask is a threshold on violet brightness,
+        as the paper's masks are not public. Cyan and violet frames are paired in order over a run, so
+        in 7 of the 99 runs, where a channel lacks frames, violet is off by 3 to 11 frames in part of
+        the run.
+      - The SLC groups are the 8 mice imaged in both states, following Results 2.2.1 (N = 8 mice). SLC03
+        (anesthetized only) and SLC08 (awake only) are left out, and a variant includes them.
+      - Assumed normalization by the group's power in the lowest bin at or above 0.008 Hz (O15 a), from
+        the Figure 7 legend. The 0.008 to 5 Hz band-pass is run as a high-pass, as 5 Hz is the Nyquist
+        frequency.
+findings:
+  - kind: other
+    about: data
+    severity: minor
+    statement: The dandiset holds 25 mice where the paper reports 23. There are 10 SLC mice and not 8.
+      SLC03 is present only anesthetized and SLC08 only awake, which leaves the 8 with both states. Nothing
+      in the files or metadata says whether these two were in the paper's analysis.
+    notebook: reproduce_o_connor_2022.ipynb
+    output: finding-extra-mice
+  - kind: data_missing
+    about: data
+    severity: minor
+    statement: 11 of 226 runs are incomplete or short. Eight lack one of their three files, and three
+      have all three with one short, in PV02, SOM10, SOM15, VIP09, VIP11, VIP13 and VIP14. PV03 has 50
+      minutes and VIP11 56.5 minutes, where the paper gives at least 60 per mouse and condition. The four
+      runs the paper left out for motion are not marked.
+    notebook: reproduce_o_connor_2022.ipynb
+    output: finding-incomplete-runs
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: The cyan and violet series of a file should have the same number of frames, give or take
+      one. In 13 of 670 pairs they differ by more than 2 and by up to 16. No timestamps are stored, so
+      the place of the missing frames is not known, and the violet correction can be off by up to 1.6
+      s after it.
+    notebook: reproduce_o_connor_2022.ipynb
+    output: finding-dropped-frames
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: All 1340 series have starting_time 0, though the three files of a run follow each other
+      and the runs of a session were recorded one after another. session_start_time equals the time the
+      NWB file was written, to the minute, in 33 of 33 files, so the recording dates are not given.
+    notebook: reproduce_o_connor_2022.ipynb
+    output: finding-times
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: The imaging plane's grid_spacing is 0.25 mm in every file, which would make the 500-pixel
+      image 125 mm wide. Two landmarks on the cortex give about 0.0192 mm per pixel, an image 9.6 mm wide.
+    notebook: reproduce_o_connor_2022.ipynb
+    output: finding-grid-spacing
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: Subjects have only a species and an id. Age, sex and genotype are missing in every file,
+      and the indicator is "GCamp6" for all lines, so the cell type can be read only from the subject
+      id and the paper.
+    notebook: reproduce_o_connor_2022.ipynb
+    output: finding-subject-metadata
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: The images of PV04 and PV05 are turned by about 90 degrees (-88 and -96) from those of
+      the other 31 sessions, and nothing in the files says so. It is plain in the images. An analysis
+      that lays all sessions on one template without looking would misplace two of the four PV mice.
+    notebook: reproduce_o_connor_2022.ipynb
+    output: finding-orientation
+  - kind: methods_unavailable
+    about: paper
+    statement: The 2D version of the Allen atlas, the brain masks and the manual transform of each dataset
+      have no stated location, and neither linked repository holds code for the atlas, connectomes, seed
+      maps, graphs, tests or spectra. Could the authors share them, and name the four excluded regions
+      (Methods 5.6)?
+  - kind: methods_unavailable
+    about: paper
+    statement: The order and phase of the Butterworth filter are not given. The linked code has an order
+      10 forward filter that its pipeline does not call. Which was used? An order 2 zero-phase filter
+      changes the outcome of fig3-somatosensory-visual-lower-within, suppfig2-covariance, fig5-interneurons-delta
+      and fig5-som-distinct-from-pv-vip.
+  - kind: methods_unavailable
+    about: paper
+    statement: The statistics behind Figure 6 leave open whether an observation is a run or a mouse, which
+      comparisons the Bonferroni correction covers, whether the 60th percentile is taken per connectome
+      or over all, and which partition modularity uses. With one graph per mouse, five outcomes on Figure
+      6 change. Runs of one mouse are not independent, so the choice matters for the p-values too.
+  - kind: methods_unavailable
+    about: paper
+    statement: The normalization of the spectra (Figure 7 legend, bins normalized by low frequency content
+      by group) does not name the bins, and no smoothing is stated. Which bins were used, and at which
+      frequencies does the difference of Figure 7A flip and revert?
+  - kind: methods_unavailable
+    about: paper
+    statement: The four runs left out for motion are not named, and no threshold is given. Which runs
+      were they, and are they in the dandiset? Without the four runs of most motion in the subset used
+      here, fig6-pv-vip-band-dependent is not reproduced.
+  - kind: paper_inconsistency
+    about: paper
+    statement: The Methods give 60 regions per hemisphere in 9 networks, with four excluded, giving 56
+      total. The Allen CCFv3 has 30 areas per hemisphere in these networks, 60 over both, so the 60 seems
+      to count both hemispheres.
+  - kind: paper_inconsistency
+    about: paper
+    statement: The same test, T = 26.73, is printed with p = 1.31e-58 in the Results and 1.35e-60 in the
+      Figure 3 legend, a factor of 97 that the paper does not explain.
