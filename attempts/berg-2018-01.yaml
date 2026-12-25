@@ -1,0 +1,596 @@
+schema_version: 3
+id: berg-2018-01
+datasets:
+- archive: dryad
+  id: nf5dr6c
+  version: '3987'
+  doi: 10.5061/dryad.nf5dr6c
+  relation: primary
+paper: doi:10.7554/elife.34963
+date: '2026-12-25'
+entry: berg-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51813792393
+inputs:
+- what: Trials of the four benchmark data sets left out of the main analyses (Anderson et al. 2011; Anderson
+    and Awh 2012, two experiments; Rademaker et al. 2012), used for fig2s1-excluded-data-sets, and of
+    the benchmark copies of E1 to E6, used only to check the deposit
+  source: https://github.com/WeiJiMaLab/delayed_estimation_benchmark at commit 2f7332282fd9e5fd66a15922a6c454d75bbea511
+outcomes:
+- claim: theory-resource-falls-with-set-size
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:theory-resource-falls-with-set-size
+  notes: For each of the nine parameter sets of Table 2 the optimal resource, found by exhaustive search,
+    is 0 at every tested probability up to p0 (0.033 to 0.162) and strictly increases above it up to p
+    = 1.
+  deviations:
+  - The expected cost is integrated finely, as the claims file asks for derivatives at 0.
+- claim: fig2de-example-set-size-effect
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig2de-example-set-size-effect
+  notes: One minimum at each set size; optimal resource 10.04, 7.14, 5.10 and 3.70 at N = 1, 2, 4 and
+    8. The same with 100 error bins, as in create_fig_2D.m, and with 720.
+- claim: fig2bc-e5-errors-widen
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig2bc-e5-errors-widen
+  notes: Mean circular variance 0.048 at set size 1 and 0.553 at 8; mean resource per item 22.99 and 3.51.
+    Both hold in 13 of 13 subjects. Variance rises at 6 of 7 steps (0.557 to 0.553 from 7 to 8) and resource
+    falls at all 7.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig3b-model-accounts-for-set-size
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig3b-model-accounts-for-set-size
+  notes: Reading (b) holds in all six experiments. r between fitted and observed means is 0.975 to 0.998
+    for circular variance, 0.962 to 1.000 for the mean of cos(2 error), and 0.253 (E6) to 0.994 for the
+    normalised kurtosis. Reading (a), overlap of the s.e.m. ranges at every set size, holds for variance
+    and the unnormalised kurtosis in E3 and E4 only (1 of 4 set sizes for variance in E1, 5 of 8 in E6).
+    The floor and the fine integral change no verdict.
+  deviations:
+  - The paper gives no threshold for a good account; the outcome rests on the criterion's reading (b),
+    and reading (a) alone would not give it.
+  - The kurtosis formula is not in the paper; both standard forms are shown.
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig3a-best-and-worst-fits
+  outcome: partially_reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig3a-best-and-worst-fits
+  notes: S10 of E6 ranks lowest with 25, 30, 40 and 50 bins under both definitions of R2 (0.814 at 25
+    bins), and 2nd to 5th lowest with 10 to 20 bins. S4 of E4 ranks 4th to 20th from the highest, never
+    first; the best-fitting subject is one of E3 in every case.
+  deviations:
+  - The number of bins is not in the paper; 10 to 50 are shown. The deposited code plots data in 25 bins
+    (fit_model.m, plot_data_and_fit).
+  - The fitted density is averaged over each bin.
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: table2-parameters-e1-e7
+  outcome: partially_reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:table2-parameters-e1-e7
+  measured:
+  - 2.089
+  - 0.1562
+  - 17.48
+  - 0.03006
+  - 0.001264
+  - 12.35
+  - 0.167
+  - 0.003326
+  - 18.03
+  - 0.1318
+  - 0.003552
+  - 7.464
+  - 0.3299
+  - 0.005483
+  - 17.72
+  - 0.6026
+  - 0.008767
+  - 7.568
+  - 1.294
+  - 0.1693
+  - 5.733
+  notes: 16 of 21 means are within the paper's s.e.m., under each of the three arms (no floor, floor,
+    fine integral). Outside are lambda E1 (0.156 against 0.048), lambda E7 (0.169 against 0.095), and
+    beta, lambda and tau of E2 (0.0301, 0.00126, 12.35 against 0.0133, 0.000427, 14.8). S12 of E1 and
+    S6 of E7 have lambda at the code's upper bound of 1; the medians are 0.022 and 0.014. In E2 beta is
+    near 0 and trades off with lambda; holding beta at 0.0133 costs 0.13 to 2.88 log likelihood units
+    in seven subjects and 8.64 in one. Log likelihoods per subject are printed. With the cost on the undoubled
+    orientation error lambda is 0.0031 in E4 (within) and 0.018 in E7 (outside), so the count is unchanged.
+  deviations:
+  - Search bounds are the code's (get_initpars), with beta from 0.0001.
+  - The scaling of the cost for orientation errors is open; the code takes it on the errors as deposited,
+    which are already doubled, and the undoubled reading is shown.
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: table2-parameters-e8-e9
+  outcome: blocked
+  blocked_by: other
+  notes: The paper names no archive for the data of Emrich et al. (2017); the message in the deposited
+    fit_model.m says they could not be published for legal reasons and can be requested from Stephen Emrich.
+    A web search and an OSF search by title found no public copy (an OSF search by author did not answer).
+  deviations:
+  - The claims file marks these data as elsewhere, and the record's check does not allow data_missing
+    for such a claim, so the block is given as other; the reason is that the data are not public.
+- claim: aic-power-law
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:aic-power-law
+  measured: 5.57
+  notes: Mean difference 5.57 ± 0.71 (median 4.94), positive in 58 of 67 subjects. With the floor 5.40,
+    with the fine integral 5.46.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: aic-fixed-resource
+  outcome: partially_reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:aic-fixed-resource
+  measured: 16.85
+  notes: Mean difference 16.85 ± 2.04 (median 10.73), positive in 61 of 67 subjects; outside 13.9 ± 1.4
+    and more than its own s.e.m. from 0. With the floor 16.17, with the fine integral 16.74, both outside.
+    By experiment 22.1, 10.2, 1.6, 42.3, 8.1 and 26.0. The cause of the larger value was not found.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: aic-equal-precision-variants
+  outcome: partially_reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:aic-equal-precision-variants
+  measured:
+  - 46.05
+  - -4.09
+  assumed: true
+  notes: 'Fixed resource minus rational is 46.05 ± 8.12, within tolerance. Rational minus power law is
+    -4.09 ± 0.52, so the rational model is favored where the paper favors the power law by 2.0 ± 1.7.
+    With the floor the values are 54.20 and -4.12, both outside, which would be not reproduced. Question
+    for the paper''s authors: were the equal-precision models fitted with the floor of 0.001 on the trial
+    likelihood that fit_model.m has?'
+  deviations:
+  - Assumed that the paper's likelihood has no floor. The Methods (Model fitting) give the log likelihood
+    as a plain sum of log p, the deposited code fits only the main model, and the paper's cross-validation
+    value for equal precision (56 ± 4.7) is matched without the floor (55.84) and not with it (47.86).
+    Both readings had been run before the main one was settled; the first draft of the analysis took the
+    floor as main.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: aic-variable-precision-needed
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:aic-variable-precision-needed
+  measured: 108.5
+  assumed: true
+  notes: 'Variable precision is favored by 108.50 ± 9.36 (rational), 107.02 ± 9.19 (power law) and 137.70
+    ± 14.30 (fixed resource), and in 67 of 67 subjects for each. With the floor the values are 93.28,
+    92.00 and 131.31, which would be partially reproduced. Question for the paper''s authors: were the
+    equal-precision models fitted with the floor of 0.001 on the trial likelihood that fit_model.m has?'
+  deviations:
+  - Assumed that the paper's likelihood has no floor. The Methods (Model fitting) give the log likelihood
+    as a plain sum of log p, the deposited code fits only the main model, and the paper's cross-validation
+    value for equal precision (56 ± 4.7) is matched without the floor (55.84) and not with it (47.86).
+    Both readings had been run before the main one was settled; the first draft of the analysis took the
+    floor as main.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: aic-nonparametric
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:aic-nonparametric
+  measured: 3.24
+  notes: Mean difference 3.24 ± 0.91 in favor of the non-parametric model (median 1.83, 41 of 67 subjects).
+    With the floor 3.22, with the fine integral 3.36.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig3c-resource-estimates-match
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig3c-resource-estimates-match
+  notes: (a) One value per subject and set size, n = 396, r = 0.974, median ratio 0.976 (quartiles 0.84
+    and 1.09). (b) One per subject, n = 67, r = 0.997, median ratio 0.982. Per experiment r is 0.924 to
+    0.997 and the median ratio 0.951 to 1.032.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: aic-parameter-free-cost
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:aic-parameter-free-cost
+  measured:
+  - 13.95
+  - 24.25
+  - 19.44
+  notes: Differences 13.95 ± 2.80, 24.25 ± 4.06 and 19.44 ± 3.52. The other arms give 14.06 to 14.42,
+    24.45 to 24.77 and 19.60 to 19.95. In E1 the differences are 1.4, 0.9 and 0.4.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: aic-sims-cost
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: 'The cost function is Equation 5 of Sims (2015, doi:10.1167/15.3.2). The paper cites it without
+    printing it, the deposited code covers the main model only, the preprint (bioRxiv 151365) does not
+    print it, and the publisher''s page refused automated access. A stand-in saturating cost, 1 - exp(-(|e|/s)^beta),
+    gives an AIC difference of -0.74 ± 0.45 and is not claimed to be Sims''s function. A cost with the
+    power law as a limit can lose at most 2 points, so the paper''s 5.3 needs another form or fits short
+    of the maximum. Question for the paper''s authors: which function and parameter ranges were fitted?'
+- claim: table3-cross-validation
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: Depends on aic-sims-cost, which is blocked. The other seven comparisons were run. Under reading
+    (a), the sum over folds, all seven are within the paper's s.e.m. and opposite in sign to the AIC differences.
+    They are 2.81 (power law), 8.68 (fixed resource), -1.07 (non-parametric), 55.84 (equal precision),
+    7.07 (absolute error), 12.25 (squared error) and 9.82 (minus cosine). With the code's floor equal
+    precision gives 47.86, outside. Reading (b), the mean over folds, gives values a fifth as large.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+- claim: fig2s1-excluded-data-sets
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig2s1-excluded-data-sets
+  notes: Reading (b) holds in all four data sets (45, 23, 23 and 6 subjects); r is at least 0.992 for
+    circular variance, 0.995 for the mean of cos(2 error) and 0.980 for the normalised kurtosis. In the
+    Rademaker et al. data, with two set sizes, r can only be 1 or -1; there every statistic also meets
+    reading (a). The other three do not meet reading (a) (4 to 5 of 6 set sizes for variance).
+  deviations:
+  - The data are the public benchmark set of van den Berg et al. (2014) on GitHub, at a pinned commit;
+    the paper names no archive for them.
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig3d-resource-per-item-decreases
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig3d-resource-per-item-decreases
+  notes: The mean falls at every step of set size in all six experiments, in the rational and in the non-parametric
+    fits.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig3d-total-resource-non-monotonic
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig3d-total-resource-non-monotonic
+  notes: Mean total resource at set sizes 1, 3 and 6 is 18.99, 29.17 and 20.60 (40 subjects). BF+0 is
+    7.38e+03 for 3 above 1 (t = 5.28, paper 1.05e7) and 701 for 3 above 6 (t = 4.46, paper 402). 34 of
+    40 subjects have a higher total at 3 in each comparison. The first Bayes factor is about 1400 times
+    smaller than the paper's. With the floor 3.35e+03 and 830.
+  deviations:
+  - Bayes factors by numerical integration of the default prior (Cauchy scale 0.707), not JASP; a second
+    formula for the same prior agrees.
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig3d-model-total-resource-non-monotonic
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig3d-model-total-resource-non-monotonic
+  notes: Non-monotonic in E3 to E6 in the rational fits and in all six experiments in the non-parametric
+    fits, under all arms. In E6 the rational curve falls only from 25.9 to 25.6 after its peak.
+  deviations:
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: n-peak
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:n-peak
+  measured: 3.52
+  notes: Reading (a), 67 subjects and the non-parametric fit, gives 3.52 ± 0.18. Reading (b), 40 subjects,
+    gives 3.45 ± 0.24. The rational fit, reading (c), gives 4.13 and 3.77, outside. With the floor (a)
+    gives 3.42 and (b) 3.30, outside.
+  deviations:
+  - The subjects and the fit are not stated in the paper; readings (a) and (b) match and (c) does not.
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: p-peak-predicted
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:p-peak-predicted
+  measured: 0.358
+  notes: With the non-parametric fit 0.358 ± 0.026 over the 67 subjects and 0.364 over the 40; with the
+    rational fit 0.393 and 0.458, outside. With the floor 0.379 over the 67.
+  deviations:
+  - The fit is not stated in the paper; the non-parametric readings match and the rational ones do not.
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig4a-e7-precision-rises-with-probability
+  outcome: partially_reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig4a-e7-precision-rises-with-probability
+  notes: The fitted resource rises at every step (1.31, 2.71, 4.13, 4.87, 7.50, 10.44). Circular variance
+    at p = 1/10, 1/6, 1/4, 3/10, 1/2 and 3/4 is 0.690, 0.425, 0.190, 0.287, 0.224 and 0.131, so the step
+    from 1/4 (uncued, N = 2) to 3/10 (cued, N = 8) fails. Cued items have lower variance than uncued at
+    N = 2, 4 and 8 (in 5, 6 and 7 of 7 subjects).
+  deviations:
+  - Figure 4 does not name its statistic; circular variance is used, as the criterion says.
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig4a-e7-model-fit
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig4a-e7-model-fit
+  notes: Reading (b) holds for circular variance (r = 0.951) and kurtosis (r = 0.930, normalised 0.881).
+    Under reading (a) five of six probabilities overlap for variance and for the mean of cos(2 error),
+    and all six for the normalised kurtosis.
+  deviations:
+  - The paper gives no threshold for a good account; the outcome rests on reading (b).
+  - The trial likelihood has no floor, as the Methods and the claims file's [F] write it. The deposited
+    code floors it at 0.001 (fit_model.m, LLH_function); that reading is run as a variant.
+  - The expected cost of Equation 11 uses the 50 gamma bins, which the Methods leave open and the deposited
+    code settles (fit_model.m, cost_function). The finely integrated cost is run as a variant and gives
+    the same outcome.
+  - Fits use a coarse grid and Nelder-Mead in Python in place of Bayesian optimisation in Matlab; the
+    two best starts agree to within 0.08 log likelihood units in every subject and model, apart from the
+    stand-in saturating cost (up to 4.0).
+- claim: fig4a-e8-e9-precision-and-fit
+  outcome: blocked
+  blocked_by: other
+  notes: The paper names no archive for the data of Emrich et al. (2017); the message in the deposited
+    fit_model.m says they could not be published for legal reasons and can be requested from Stephen Emrich.
+    A web search and an OSF search by title found no public copy (an OSF search by author did not answer).
+  deviations:
+  - The claims file marks these data as elsewhere, and the record's check does not allow data_missing
+    for such a claim, so the block is given as other; the reason is that the data are not public.
+- claim: aic-proportional-allocation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs E8 and E9 (Emrich et al. 2017), which are not in the deposit or public anywhere found (see
+    table2-parameters-e8-e9). E7 alone, 7 subjects, gives 16.97 ± 6.98.
+- claim: aic-bays-allocation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs E8 and E9 (Emrich et al. 2017), which are not in the deposit or public anywhere found (see
+    table2-parameters-e8-e9). E7 alone gives -1.76 ± 2.69, with the rational model preferred in 3 of 7
+    subjects.
+- claim: fig4b-p-peak-observed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs E8 and E9 (Emrich et al. 2017), which are not in the deposit or public anywhere found (see
+    table2-parameters-e8-e9). E7 alone gives 0.252 ± 0.017.
+- claim: fig4b-total-resource-non-monotonic
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs E8 and E9 (Emrich et al. 2017), which are not in the deposit or public anywhere found (see
+    table2-parameters-e8-e9). In E7 alone the mean total resource rises and falls over probability in
+    the non-parametric fit (peak 24.69 at p = 1/4) and in the rational fit (peak 16.51 at p = 1/4).
+- claim: p0-zero-for-fixed-precision
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:p0-zero-for-fixed-precision
+  notes: p0 falls in proportion to kappa for all nine sets, from at most 0.135 at kappa = 1 to at most
+    1.2e-05 at kappa = 0.0001.
+- claim: p0-estimates
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs E8 and E9 (Emrich et al. 2017), which are not in the deposit or public anywhere found (see
+    table2-parameters-e8-e9). In E7 alone p0 averages 5.61 ± 0.78% by the formula and 4.89 ± 0.67% by
+    the code's minimisation, and no subject's p0 exceeds the lowest probability, 1/10.
+- claim: guessing-below-p0
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs E8 and E9 (Emrich et al. 2017), which are not in the deposit or public anywhere found (see
+    table2-parameters-e8-e9). No subject of E7 has a p0 above the lowest probability, so E7 holds none
+    of the tests.
+- claim: fig4c-example-guessing-subject
+  outcome: blocked
+  blocked_by: other
+  notes: The paper names no archive for the data of Emrich et al. (2017); the message in the deposited
+    fit_model.m says they could not be published for legal reasons and can be requested from Stephen Emrich.
+    A web search and an OSF search by title found no public copy (an OSF search by author did not answer).
+  deviations:
+  - The claims file marks these data as elsewhere, and the record's check does not allow data_missing
+    for such a claim, so the block is given as other; the reason is that the data are not public.
+- claim: tau-optimum-near-zero
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:tau-optimum-near-zero
+  notes: The minimum over tau is at the lower bound of the search (0.0001) in 438 of 438 cases at the
+    fitted parameters of 74 subjects, reading (a), and in 55 of 55 at the averages of Table 2, reading
+    (b). The minimum cost rises at every step of tau in all 438.
+  deviations:
+  - Fitted parameters are those of E1 to E7, as E8 and E9 are not available; their Table 2 averages enter
+    reading (b).
+  - The search covers tau from 0.0001 to 200, the code's bounds.
+- claim: fig5b-change-detection-regimes
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig5b-change-detection-regimes
+  notes: Rewards of 0.05, 0.20 and 0.35 give no item, one item and both items with equal resource (2.0
+    each) under all five seeds. At 0.20 the one item gets 0.75, 1.0, 1.0, 0.75 and 1.0. One item is optimal
+    at rewards of 0.15 to 0.25 in the sweep.
+  deviations:
+  - The readings of reward, second display and change size are those the criterion fixes.
+  - Resource grid in steps of 0.25 and 60000 simulated trials per seed; the error surface is averaged
+    over exchange of the two items.
+- claim: fig5d-change-detection-set-size
+  outcome: reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig5d-change-detection-set-size
+  notes: The number encoded is 1 to 6 for N = 1 to 6, 5 (4 under one seed) at N = 7 and 3 at N = 8. The
+    resource per encoded item falls from 9.4 or 10.5 at N = 1 to 2.2 or 2.5 at N = 8. Neither is constant
+    under any of the five seeds.
+  deviations:
+  - Set sizes 1 to 8, as the criterion says; 20000 simulated trials per seed.
+- claim: fig6-binary-feedback
+  outcome: not_reproduced
+  notebook: reproduce_berg_2018.ipynb
+  output: claim:fig6-binary-feedback
+  notes: 'At lambda = 0.08 (legend) the optimal resource is 0 at all 50 thresholds and the expected absolute
+    error is pi/2 throughout, so there is no U shape. The deposited script of the figure, create_fig_6.m,
+    has lambda = 0.0082. With it the error is pi/2 at both ends, falls to 0.907 and rises again, and is
+    1.015 at pi/8 and 0.949 at pi/3, a difference of 7.0%, so the claim would be reproduced. Question
+    for the paper''s authors: is the legend''s 0.08 a misprint of 0.0082?'
+  deviations:
+  - The legend's lambda is used, as the criterion says and as the paper comes before its code; the code's
+    value is a variant.
+  - Expected errors are integrated numerically, where the code simulates them.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_berg_2018.ipynb
+  output: finding-copied-subjects
+  statement: The files of E2 to E6 each hold 15 entries, where the experiments have 8, 12, 6, 13 and 13
+    subjects. The 23 entries beyond those counts (7, 3, 9, 2 and 2) are exact copies of subjects of E1
+    or E3, and nothing in the files says so. A user who takes every entry as a subject mixes experiments;
+    the first entries, up to the counts of Table 1, are the right ones and match the public benchmark
+    set trial by trial. The paper's averages did not include the copies.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_berg_2018.ipynb
+  output: finding-e8-e9-absent
+  statement: The data of experiments E8 and E9 (Emrich et al. 2017), 40 of the paper's 114 subjects, are
+    not in the deposit. The paper says the deposit holds E1 to E7, and the code says E8 and E9 could not
+    be published for legal reasons. Nine of the paper's findings cannot be tested.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_berg_2018.ipynb
+  output: sanity
+  statement: The zip has no description of its variables (p_i, N, error). Nothing says that errors are
+    in radians, or that the errors of the orientation experiments E4 and E7, which repeat every 180 degrees,
+    are already doubled to -pi to pi; the values show both.
+- kind: code_mismatch
+  about: paper
+  notebook: reproduce_berg_2018.ipynb
+  output: finding-code-mismatches
+  statement: The legend of Figure 6 gives lambda = 0.08, and create_fig_6.m uses 0.0082. At 0.08 the model
+    gives no resource at any threshold and there is no U shape; at 0.0082 the described result appears.
+- kind: code_mismatch
+  about: paper
+  notebook: reproduce_berg_2018.ipynb
+  output: finding-code-mismatches
+  statement: create_fig_3A_bottom.m says it plots the best-fitting subject, subject 4 of experiment 4,
+    but calls fit_model(6,10), the worst-fitting one, as create_fig_3A_top.m does.
+- kind: code_mismatch
+  about: paper
+  notebook: reproduce_berg_2018.ipynb
+  output: finding-code-mismatches
+  statement: fit_model.m floors the likelihood of each trial at 0.001, which the Methods do not say. For
+    the equal-precision models it changes the mean AIC differences by about 6 to 15 points.
+- kind: code_mismatch
+  about: paper
+  notebook: reproduce_berg_2018.ipynb
+  output: finding-code-mismatches
+  statement: The Methods say starting points came from a coarse grid search. fit_model.m draws 25 random
+    points with a single random number for all three parameters, so they lie on one line through the parameter
+    space.
+- kind: methods_unavailable
+  statement: 'The two-parameter cost function of Sims (2015), Equation 5, is cited and not printed, and
+    the deposited code covers the main model only. Question for the paper''s authors: which function,
+    parameter ranges and code were used for this model and the other alternatives?'
+- kind: methods_unavailable
+  statement: 'Question for the paper''s authors: were the equal-precision models fitted with the floor
+    of 0.001 on the trial likelihood? Without it this attempt matches the paper''s AIC and cross-validation
+    values for equal precision, and with it does not.'
+- kind: paper_inconsistency
+  notebook: reproduce_berg_2018.ipynb
+  output: sanity
+  statement: Table 1 gives Bays et al. (2009) as the source of E7, while the data file names Bays (2014),
+    as does the paper's text on the proposal of Bays.
+- kind: paper_inconsistency
+  statement: The text calls tau the shape parameter of the gamma distribution and says that larger tau
+    means more variability. With the mean fixed that describes a scale parameter, which is how the deposited
+    code uses it.
