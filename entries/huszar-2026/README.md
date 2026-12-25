@@ -5,7 +5,7 @@ Tests the findings of [Huszar, Kirsanov et al. (2026)](https://doi.org/10.1016/j
 over 42 sessions, with some pyramidal cells labelled by their birthdate. Two claims on a spatial
 alternation task are tested on [DANDI:000552](https://dandiarchive.org/dandiset/000552/0.261113.1035).
 
-Of 57 claims, 27 are reproduced, 8 partially reproduced, 12 not reproduced and 10 blocked.
+Of 57 claims, 27 are reproduced, 7 partially reproduced, 13 not reproduced and 10 blocked.
 
 | Claim | Outcome |
 |---|---|
@@ -48,7 +48,7 @@ Of 57 claims, 27 are reproduced, 8 partially reproduced, 12 not reproduced and 1
 | figs6b-no-difference-old | reproduced |
 | figs6cd-similar-loadings | reproduced |
 | fig6b-coordination-expands | not reproduced |
-| fig6c-ca1-not-ca3 | partially reproduced |
+| fig6c-ca1-not-ca3 | not reproduced |
 | figs1l-short-latency-coordination | blocked: data missing |
 | fig6d-region-order | not reproduced |
 | figs6e-shuffle-error | reproduced |
@@ -74,8 +74,13 @@ position errors of the decoders come out as in the paper. The coordination of sa
 the decoders (Figure 6), the relation to memory retrieval (Figure 4F) and the relation of interneuron
 gain to same-birthdate input (Figure 7E) do not. The first of these depends on the baseline of the
 importance weights, and the last on a connection test that finds more connections than the paper
-implies. Seven outcomes change with the random seed (fig7b, fig6a, figs6b, fig6b, fig6c, fig6d and
-figs7d); the table gives those under the seed fixed in advance.
+implies. Six outcomes change with the random seed (fig7b, fig6a, figs6b, fig6b, fig6c and fig6d); the
+table gives those under the seed fixed in advance.
+
+With a baseline of numerical zero, the wording of the paper's Methods, in place of the cell's minimum its
+code uses, same-birthdate cells are more coordinated in the new decoder (fig6a) but also in the old one
+(figs6b), where the paper finds no difference. Effects on pairs of cells are pooled over sessions, as in the
+paper, and several are no longer seen with one value per session.
 
 What to know before using the dandiset:
 
@@ -84,6 +89,7 @@ What to know before using the dandiset:
 - 14 of the 35 sessions with light-response labels have no light pulses, so the labels and the latency classes cannot be checked there.
 - The labels mark 379 CA1 pyramidal cells where the paper counts 330, and also 798 interneurons. The flag for long latency is in 8 sessions.
 - There are no PV or SST labels, and no waveforms.
+- In 17 of the 21 sessions with light pulses, the names of the light sources leave out some or all of the shanks of the CA3 units.
 - The genotype is "Wild type" for every mouse, and session 6_230307 gives another strain (Long Evans) and
   sex than the other sessions of its mouse.
 - The 23 further sessions the paper used for consecutive days are not in the dandiset.
@@ -91,8 +97,10 @@ What to know before using the dandiset:
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/huszar-2026-01.yaml`](../../attempts/huszar-2026-01.yaml).
 
-- `subspaces_and_interneurons.ipynb`: Figures 1 to 4 and 7, about 42 minutes.
-- `decoders.ipynb`: Figures 5 and 6, about 46 minutes.
+- `subspaces_and_interneurons.ipynb`: Figures 1 to 4 and 7, about 38 minutes.
+- `decoders.ipynb`: Figures 5 and 6, about 44 minutes.
+- `speed.ipynb`: the decoders, rate maps and demixed PCA again, with running measured by speed from the
+  positions, about 18 minutes.
 - `alternation.ipynb`: the alternation task, about 11 minutes.
 - `cheeseboard.py`: loading the files, contrastive PCA, subspace expression, decoders with integrated
   gradients, monosynaptic connections, demixed PCA and rate maps. Other notebooks on this dandiset can

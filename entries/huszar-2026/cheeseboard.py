@@ -3,6 +3,16 @@
 Where the parameters come from. "M1" to "M16" are the method notes at the head of claims/huszar-2026.yaml, which cite
 the paper's STAR Methods and its code (github.com/rhuszar/optotag_ca1ca3 at 4417252). Details those notes lack are
 marked here with the passage they were taken from, as an assumption, or as a standard choice.
+
+Lines of the paper's code that decide a result, quoted from that commit (MATLAB/).
+  attributions/getAttribution_hpc.m, 11-12: "choice of reference baseline- zero was used in the  study", baseline = 'zero';
+    and 68-70: elseif strcmp( baseline, 'zero' ), x0_learn = min( Z_learn_rec_new ); x0_pre = min( Z_learn_rec_old );
+  cPCA/util/run_gcpca.m, 12: addParameter(p,'sigthresh',2,@isnumeric);   % number of sd above mean
+    63-64: sigA_gpc_select = sigA_gpc & S.a > S.b; sigA_gpc_select( nf_subset+1:end ) = false;
+  cPCA/gcPCA_hpc.m, 18: min_n_spk = 5; 117-118: every ripple with its peak in the rest, from its start - ripple_dt/2 to
+    its end + ripple_dt/2 in steps of ripple_dt; 145: run_gcpca( Z_rest2, Z_rest1, 'gcPCAversion', 4.1, 'nshuffle', nshuff )
+  cPCA/get_projDiff.m: rew1_bininds(~( bout_data.rewID == 1 )) = 0;  % remove data that are not behavior ending with reward1
+  cPCA_decoder/decodePos_gpr_hpc.m: gpr_rec_new_x = fitrgp( Z_learn_rec_new( train_ids,: ), xpos( train_ids ) ), no options
 """
 import json
 import os
@@ -17,6 +27,7 @@ import numpy as np
 import remfile
 import scipy.linalg as sla
 from scipy import stats
+from scipy.linalg import lapack
 from scipy.optimize import minimize
 
 DANDISET, VERSION = "001880", "0.261007.1849"
@@ -255,6 +266,7 @@ def subspaces(S, seed, n_perm=100):
     S2, S1, N = np.sqrt(v2), np.sqrt(v1), np.sqrt(null)
     m, sd, k, r = N.mean(0), N.std(0, ddof=1), int(np.ceil(0.2 * len(V))), np.arange(len(V))
     b = ((S2 > m[0] + 2 * sd[0]) & (S2 > S1) & (r < k), (S1 > m[1] + 2 * sd[1]) & (S1 > S2) & (r >= len(V) - k))
+    out["both_b"] = int(((S2 > m[0] + 2 * sd[0]) & (S1 > m[1] + 2 * sd[1])).sum())  # above 2 SD in both, before rule (b)
     out["ratio"] = max(S2.sum() / S1.sum(), S1.sum() / S2.sum())  # limit 1.03 in run_gcpca.m
     for nm, sig in (("a", a), ("b", b)):
         i, j, forced = choose(*sig, v2, v1, nm)
@@ -457,18 +469,25 @@ def centred_speed(S):
 
 # ---------------------------------------------------------------- position decoder and attributions (M8, M9)
 def _nll(p, D2, y):
+    """Negative log likelihood and its gradient for log length scale, signal SD and noise SD; the constant is profiled."""
     l2, sf, sn = np.exp(2 * p[0]), np.exp(2 * p[1]), np.exp(2 * p[2])
-    K = sf * np.exp(-D2 / (2 * l2))
-    C = K + (sn + 1e-8 * sf) * np.eye(len(y))
-    L = sla.cho_factor(C, lower=True, check_finite=False)
-    one = np.ones(len(y))
-    Ci = sla.cho_solve(L, np.eye(len(y)), check_finite=False)
-    beta = (one @ Ci @ y) / (one @ Ci @ one)
-    r = y - beta
-    a = Ci @ r
-    f = 0.5 * r @ a + np.log(np.diag(L[0])).sum()
-    W = Ci - np.outer(a, a)
-    return f, np.array([0.5 * (W * K * D2).sum() / l2, (W * K).sum(), sn * np.trace(W)])
+    K = np.exp(D2 * (-0.5 / l2))
+    K *= sf
+    C = K.copy(order="F")
+    C[np.diag_indices(len(y))] += sn + 1e-8 * sf
+    L, info = lapack.dpotrf(C, lower=1, overwrite_a=1, clean=1)
+    if info:
+        return 1e25, np.zeros(3)
+    logdet = np.log(np.diag(L)).sum()
+    Ci = np.tril(lapack.dpotri(L, lower=1, overwrite_c=1)[0])
+    Ci += np.tril(Ci, -1).T
+    s = Ci.sum(1)
+    a = Ci @ y
+    beta = a.sum() / s.sum()
+    a -= beta * s
+    KD = K * D2
+    return 0.5 * (y - beta) @ a + logdet, np.array([0.5 * ((Ci * KD).sum() - a @ (KD @ a)) / l2, (Ci * K).sum() - a @ (K @ a),
+                                                    sn * (np.trace(Ci) - a @ a)])
 
 
 def sqdist(A, B):
@@ -477,17 +496,29 @@ def sqdist(A, B):
 
 
 class GP:
-    """Gaussian process regression as MATLAB's fitrgp runs it by default for 2000 to 10000 points: constant basis,
-    squared exponential kernel with one length scale, hyperparameters from a random subset of 1000 points (the size of
-    the active set), prediction from all training points."""
+    """Gaussian process regression as MATLAB's fitrgp runs it by default for 2000 to 10000 points (the paper's code gives
+    no options): constant basis, squared exponential kernel with one length scale, hyperparameters from a random active
+    set of min(2000, n) points (FitMethod "sd"; mathworks.com/help/stats/fitrgp.html, ActiveSetSize), prediction from all
+    training points (PredictMethod "exact"), no standardization. d2 holds the squared distances of the training points."""
 
-    def __init__(self, U, y, rng):
-        s = rng.choice(len(U), min(1000, len(U)), replace=False)
+    def __init__(self, U, y, rng, d2, active=2000):
+        s = rng.choice(len(U), min(active, len(U)), replace=False)
         p0 = np.log([U.std(0).mean(), y.std() / np.sqrt(2), y.std() / np.sqrt(2)])
-        # D2 depends on the data only, so each evaluation is one Cholesky factorization
-        fit = minimize(_nll, p0, args=(sqdist(U[s], U[s]), y[s]), jac=True, method="L-BFGS-B", options=dict(maxiter=40))
+        # the distances depend on the data only, so each evaluation is one Cholesky factorization
+        # start from the optimum on a quarter of the active set, with the curvature there, which saves evaluations
+        D, h, e = d2[np.ix_(s, s)], len(s) // 4, 1e-3 * np.eye(3)
+        q = minimize(_nll, p0, args=(D[:h, :h], y[s[:h]]), jac=True, method="L-BFGS-B").x
+        H = np.array([_nll(q + v, D[:h, :h], y[s[:h]])[1] - _nll(q - v, D[:h, :h], y[s[:h]])[1] for v in e]) / 2e-3
+        w, B = np.linalg.eigh((H + H.T) / 2 * len(s) / h)
+        fit = minimize(_nll, q, args=(D, y[s]), jac=True, method="BFGS",
+                       options=dict(gtol=0.05, hess_inv0=(lambda M: (M + M.T) / 2)(B / np.maximum(w, 1) @ B.T)))
+        self.nfev = fit.nfev
         self.l, self.sf, self.sn = np.exp(fit.x)
-        K = self.sf ** 2 * np.exp(-sqdist(U, U) / (2 * self.l ** 2))
+        self.converged = bool(fit.success)
+        K = np.array(d2, order="F")
+        K *= -0.5 / self.l ** 2
+        np.exp(K, out=K)
+        K *= self.sf ** 2
         K[np.diag_indices(len(U))] += self.sn ** 2
         L = sla.cho_factor(K, lower=True, overwrite_a=True, check_finite=False)
         a, b = sla.cho_solve(L, y, check_finite=False), sla.cho_solve(L, np.ones(len(y)), check_finite=False)
@@ -555,10 +586,11 @@ class Decoder:
     """Position decoder on activity reconstructed from a subspace (M8). x and y are separate models. The kernel depends
     on distances only, so it is evaluated in the subspace's coordinates, which preserves them."""
 
-    def __init__(self, Z, V, pos, train, test, rng):
+    def __init__(self, Z, V, pos, train, test, rng, active=2000):
         self.V, self.U = V, Z @ V
         self.train, self.test, self.pos = train, test, pos
-        self.gps = [GP(self.U[train], pos[train, k], rng) for k in (0, 1)]
+        d2 = sqdist(self.U[train], self.U[train])
+        self.gps = [GP(self.U[train], pos[train, k], rng, d2, active) for k in (0, 1)]
 
     def error(self, block=2000):
         out = []
@@ -569,12 +601,14 @@ class Decoder:
             out.append(np.linalg.norm(p - self.pos[t], axis=1))
         return np.concatenate(out)
 
-    def attribute(self, zero="min"):
-        """Test error and importance weights |attribution x + attribution y|. The baseline of zero activity is each
-        cell's minimum reconstructed value (getAttribution_hpc.m); zero="mean" is the numerical zero (variant)."""
+    def attribute(self, zero="min", keep=slice(None)):
+        """Test error and importance weights |attribution x + attribution y| on the test bins in keep. The baseline of
+        zero activity is each cell's minimum reconstructed value, which the paper's code calls 'zero' and says was used
+        in the study (getAttribution_hpc.m, lines 11-12 and 68-70); zero="mean" is the numerical zero (variant)."""
         x0 = (self.U @ self.V.T).min(0) if zero == "min" else np.zeros(len(self.V))
-        a, p = attributions(self.gps, self.U[self.test], self.U[self.train], self.V, x0)
-        return np.linalg.norm(p.T - self.pos[self.test], axis=1), np.abs(a)
+        t = self.test[keep]
+        a, p = attributions(self.gps, self.U[t], self.U[self.train], self.V, x0)
+        return np.linalg.norm(p.T - self.pos[t], axis=1), np.abs(a)
 
     def shuffler(self, bins):
         """Function giving the mean error on some test bins when the activity of cells `src` is given to cells `dst`."""
@@ -831,15 +865,16 @@ def svm_accuracy(P, lab, rng, balanced=False, n_model=100):
     return 100 * np.mean(acc)
 
 
-def arousal(S, sp, seed, variants=True, n_model=100):
+def arousal(S, sp, seed, variants=True, n_model=100, sleep=True):
     """Accuracy for running against stationary (Probe 1) and NREM against awake (whole session), per projection."""
     out, spk = {}, [S.spk[c] for c in sp["cells"]]
     X, ts, _ = binned(spk, S.probe1, DT)
     pos, v = at(S, ts)
     data = [("run", X[np.isfinite(v)], v[np.isfinite(v)] > RUN)]
-    X, ts, _ = binned(spk, [(0, max(t[-1] for t in spk if len(t)))], 1.0)
-    nrem, wake = in_state(S, ts, "Non-REM"), in_state(S, ts, "Awake")
-    data.append(("sleep", X[nrem | wake], nrem[nrem | wake]))
+    if sleep:
+        X, ts, _ = binned(spk, [(0, max(t[-1] for t in spk if len(t)))], 1.0)
+        nrem, wake = in_state(S, ts, "Non-REM"), in_state(S, ts, "Awake")
+        data.append(("sleep", X[nrem | wake], nrem[nrem | wake]))
     rng = np.random.default_rng(seed)
     for nm, X, lab in data:
         sd = X.std(0)
@@ -855,7 +890,7 @@ def arousal(S, sp, seed, variants=True, n_model=100):
 
 
 # ---------------------------------------------------------------- rate maps (Place cell analysis)
-NB = 95
+NB = 95  # positions run from 0.2 to 93.1 cm in the 42 files, so no position is clipped (data check of the first notebook)
 
 
 def rate_maps(S, cells, iv):
@@ -901,6 +936,24 @@ def cross_corr(A, B):
     return a @ b.T
 
 
+def halves(iv, block=60.0):
+    """The intervals cut into blocks of one minute, dealt alternately to two halves (a standard split)."""
+    b = [(t, min(t + block, e)) for s, e in iv for t in np.arange(s, e, block)]
+    return b[::2], b[1::2]
+
+
+def split_half(S, cells):
+    """Control for remapping: the measures of figs3fh between halves of Probe 1 and between halves of the two probes,
+    all from half the data. Rows are cells; a field in each map, and the map correlation with its chance level."""
+    (a, b), (c, d) = halves(S.probe1[1:]), halves(S.probe2[1:])
+    M = {k: rate_maps(S, cells, iv) for k, iv in dict(p1a=a, p1b=b, p2a=c, p2b=d).items()}
+    out = {k: np.array([has_field(m) for m in x]) for k, x in M.items()}
+    for x, y in (("p1a", "p1b"), ("p2a", "p2b"), ("p1a", "p2a"), ("p1b", "p2b")):
+        C = cross_corr(M[x], M[y])
+        out[x, y] = np.diag(C).copy(), np.nanpercentile(C[~np.eye(len(C), dtype=bool)], 95)
+    return out
+
+
 def place(S, sp, Z_learn):
     """Remapping, similarity of the Learning map to the probes' maps, and tuning similarity of high-weight pairs."""
     cells = np.flatnonzero(S.pyr)
@@ -938,7 +991,12 @@ def place(S, sp, Z_learn):
 
 
 # ---------------------------------------------------------------- connectivity and modulation of one session
-def connectivity(S):
+def in_ripples(S, t):
+    k = np.clip(np.searchsorted(S.rip[:, 0], t, "right") - 1, 0, None)
+    return (t >= S.rip[k, 0]) & (t <= S.rip[k, 1])
+
+
+def connectivity(S, checks=False):
     """Connections under both readings of M12: (a) spikes before the end of Probe 2, without the light pulses that
     follow it; (b) the whole recording. Rows are pyramidal cells, columns interneurons; a pair is connected when the
     value, the larger p of the two tests, is below 0.01."""
@@ -947,7 +1005,16 @@ def connectivity(S):
     A = ccgs(S, p, i, -1, end)
     B = A + ccgs(S, p, i, end, np.inf)
     same = S.shank[p][:, None] == S.shank[i][None]
-    return dict(a=connected(A, same), b=connected(B, same))
+    out = dict(a=connected(A, same), b=connected(B, same))
+    if checks:
+        # the test on the mirrored correlograms (interneuron before pyramidal cell), and without the spikes in ripples
+        out["mirror"], out["same"] = connected(A[:, :, ::-1], same), same
+        keep = S.spk
+        S.spk = [t[~in_ripples(S, t)] for t in keep]
+        out["no_ripples"] = connected(ccgs(S, p, i, -1, end), same)
+        S.spk = keep
+        out["spikes"] = np.array([len(S.spk[c]) for c in i])
+    return out
 
 
 def modulation(S, sp):
@@ -961,24 +1028,65 @@ def modulation(S, sp):
     return dict(a=np.array([glm(y[L], v[L], z[L]) for y in Y.T]), b=np.array([glm(y, v, z) for y in Y.T]))
 
 
-def latencies(S):
-    """Median, SD and interquartile range (ms) of first spikes within 20 ms of light on the cell's own shank."""
+def salt(sp, on, window=0.010):
+    """SALT: first-spike latencies in the 10 ms after light against windows before it (Detecting light-responsive
+    neurons). 46 baseline windows from 100 to 10 ms before the pulse, 1 ms bins; P is the share of baseline pairs at
+    least as far apart (Jensen-Shannon) as the median distance of the light window from them. Windows and bins are
+    standard choices; the paper gives neither."""
+    off = np.r_[0.0, -0.1 + 0.002 * np.arange(46)]
+    H = np.zeros((len(off), 11))
+    for q, o in enumerate(off):
+        k = np.searchsorted(sp, on + o)
+        d = np.where(k < len(sp), sp[np.minimum(k, len(sp) - 1)] - on - o, np.inf)
+        H[q] = np.bincount(np.where(d < window, (d * 1000).clip(0, 9), 10).astype(int), minlength=11) / len(on)
+    ent = lambda x: -np.where(x > 0, x * np.log2(np.maximum(x, 1e-300)), 0).sum(-1)
+    e = ent(H)
+    J = ent((H[:, None] + H[None]) / 2) - (e[:, None] + e[None]) / 2
+    i, j = np.triu_indices(46, 1)
+    return (J[1:, 1:][i, j] >= np.median(J[0, 1:])).mean()
+
+
+def fidelity(sp, on):
+    """Largest of the two Poisson P values on the 1 ms histogram around light: the highest of the 10 bins after light
+    against a hollow Gaussian baseline (SD 15 ms), and against the highest of the 10 bins before it. The bin and the
+    hollow fraction are those of the connection test, a standard choice."""
+    lags = np.concatenate([sp[a:b] - t for a, b, t in zip(np.searchsorted(sp, on - 0.09), np.searchsorted(sp, on + 0.09), on)])
+    h = np.histogram(lags, np.arange(-90, 91) / 1000)[0].astype(float)
+    g = np.exp(-0.5 * (np.arange(-45, 46) / 15) ** 2)
+    g[45] *= 0.4
+    base = np.convolve(np.pad(h, 45, mode="symmetric"), g / g.sum(), "valid")
+    return max(_poisson_p(h[90:100], base[90:100]).min(), _poisson_p(h[90:100].max(), h[80:90].max()))
+
+
+def light(S):
+    """For each pyramidal cell and light source: whether it passes both tests of light responsiveness (P < 0.001; the
+    fidelity test Bonferroni corrected for 10 bins), whether the source's name holds the cell's shank, and the firing in
+    the 10 ms after light and the 50 ms before it (Hz). For the source that drives the cell most, the median, SD and
+    interquartile range (ms) of the first spikes within 20 ms of light, and their number."""
     if S.pulses is None or not S.tag.any() or S.pulses[2] is None:
         return None
     t, _, led = S.pulses
-    out = []
-    for c in np.flatnonzero(S.tag):
-        on = np.sort(t[[f"S{S.shank[c]}" in x.split("_") for x in led]])
-        if not len(on):
-            out.append((np.nan,) * 3 + (0,))
+    names = sorted(set(led))
+    p = np.flatnonzero(S.pyr)
+    out = dict(names=names, own=np.array([[f"S{S.shank[c]}" in n.split("_") for n in names] for c in p]),
+               ok=np.zeros((len(p), len(names)), bool), rate=np.zeros((len(p), len(names), 2)), lat=np.full((len(p), 4), np.nan))
+    for q, c in enumerate(p):
+        sp = S.spk[c]
+        if len(sp) < 2:
             continue
-        k = np.searchsorted(S.spk[c], on)
-        ok = k < len(S.spk[c])
-        d = 1000 * (S.spk[c][k[ok]] - on[ok])
+        for w, n in enumerate(names):
+            on = np.sort(t[led == n])
+            cnt = lambda a, b: (np.searchsorted(sp, on + b) - np.searchsorted(sp, on + a)).sum() / len(on) / (b - a)
+            out["rate"][q, w] = cnt(0, 0.01), cnt(-0.05, 0)
+            out["ok"][q, w] = salt(sp, on) < 0.001 and fidelity(sp, on) < 0.001 / 10
+        on = np.sort(t[led == names[np.argmax(out["rate"][q, :, 0] - out["rate"][q, :, 1])]])
+        k = np.searchsorted(sp, on)
+        d = 1000 * (sp[k[k < len(sp)]] - on[k < len(sp)])
         d = d[d < 20]
-        out.append((np.median(d), d.std(), np.subtract(*np.percentile(d, [75, 25])), len(d)) if len(d) > 1
-                   else (np.nan,) * 3 + (len(d),))
-    return np.array(out)
+        out["lat"][q, 3] = len(d)
+        if len(d) > 1:
+            out["lat"][q, :3] = np.median(d), d.std(), np.subtract(*np.percentile(d, [75, 25]))
+    return out
 
 
 def clock_check(S):
@@ -1065,12 +1173,12 @@ def session_one(asset, seeds):
     i, j, sbd, reg = pair_index(S, cells)
     rate = np.array([len(S.spk[c]) for c in cells]) / S.T[-1]
     lg = S.long[cells]
-    out["pairs"] = dict(sbd=sbd, reg=reg, gm=np.sqrt(rate[i] * rate[j]), long=lg[i] | lg[j],
+    out["pairs"] = dict(i=i.astype(np.int16), j=j.astype(np.int16), sbd=sbd, reg=reg, gm=np.sqrt(rate[i] * rate[j]), long=lg[i] | lg[j],
                         run=running_correlations(S, cells, i, j, np.r_[0.1, FWHMS]) if len(i) else np.zeros((0, 31)))
     out["pairs"]["rip"], out["n_rip"] = ripple_correlations(S, cells, i, j) if len(i) else (np.zeros((0, 4)), None)
     sps = [subspaces(S, s) for s in seeds["fig3a-new-old-subspaces"]]
     out["spaces"] = [{k: ({q: sp[k][q] for q in ("d", "forced", "n_new", "n_old")} if k in "ab" else sp[k])
-                   for k in ("a", "b", "n", "bins", "dropped", "ratio", "sig1", "sig2", "v1", "v2")} for sp in sps]
+                   for k in ("a", "b", "n", "bins", "dropped", "both_b", "ratio", "sig1", "sig2", "v1", "v2")} for sp in sps]
     out["tab"], ZL = tables(S, [(sp, "a") for sp in sps] + [(sps[0], "b")])
     out["time_a"] = time.time() - t0
     out["place"] = place(S, sps[0], ZL)
@@ -1078,8 +1186,10 @@ def session_one(asset, seeds):
     out["svm"] = [arousal(S, sp, s, variants=q == 0, n_model=100 if q == 0 else 25) for q, (sp, s) in
                   enumerate(zip(sps, seeds["figs3e-no-arousal-information"]))]
     out["clock"] = clock_check(S)
-    out["latency"] = latencies(S)
-    out["conn"] = connectivity(S)
+    out["light"] = light(S)
+    out["split"] = split_half(S, cells)
+    out["conn"] = connectivity(S, checks=True)
+    out["xy"] = np.r_[np.nanmin(S.P, 0), np.nanmax(S.P, 0)]
     out["glm"] = [modulation(S, sp) for sp in sps]
     dp, q = [], np.isin(cells, sps[0]["cells"])
     for e in (1, 0):
@@ -1112,13 +1222,36 @@ def session_one(asset, seeds):
 EPOCHS = ((0, 15), (14, 30))  # early trials 1-15 and late trials 15-30, as in Figure 4B
 
 
-def session_two(asset, seeds):
+def speed_variants(asset, seeds):
+    """The parts of both notebooks that rest on the running threshold and were run on the stored speed only, with speed
+    from the positions: rate maps, arousal classifiers for running, demixed PCA, decoders, weights and shuffles."""
+    S = load(asset)
+    S.V = np.nan_to_num(centred_speed(S))
+    sp = subspaces(S, seeds["fig3a-new-old-subspaces"][0])
+    ZL = tables(S, [(sp, "a")])[1]
+    out = session_two(asset, seeds, S, sp)
+    out["place"], cells = place(S, sp, ZL), np.flatnonzero(S.pyr)
+    out["svm"] = arousal(S, sp, seeds["figs3e-no-arousal-information"][0], variants=False, sleep=False)
+    out["dpca"] = []
+    q = np.isin(cells, sp["cells"])
+    for e in (1, 0):
+        res = demixed(S, cells, e, seeds["figs4ij-reward-component-probe2"][:1])
+        if res:
+            r, g = res[0], np.random.default_rng(seeds["figs4k-reward-component-overlap"][0])
+            u = r["reward"][q] / np.linalg.norm(r["reward"][q])
+            ov = lambda x: np.array([np.linalg.norm(sp["a"][k].T @ x) for k in ("new", "old")])
+            r["over_chance"] = ov(u) - np.mean([ov(g.permutation(u)) for _ in range(500)], 0)
+        out["dpca"].append(res[0] if res else None)
+    return out
+
+
+def session_two(asset, seeds, S=None, sp=None):
     """Decoders, importance weights and shuffles of one session (figures 5, 6, S5A, S6 and S7D). The subspaces are those
     of the first notebook's claim seed; the five seeds vary the decoder's random draws."""
     import time
     t0 = time.time()
-    S = load(asset)
-    sp = subspaces(S, seeds["fig3a-new-old-subspaces"][0])
+    S = S or load(asset)
+    sp = sp or subspaces(S, seeds["fig3a-new-old-subspaces"][0])
     tab, Z = tables(S, [(sp, "a")])
     z, tr, dist = tab["z"][tab["seg"] == 1, 0].astype(float), tab["trial"], tab["dist"]
     sd = Z.std(0, ddof=1)
@@ -1127,7 +1260,9 @@ def session_two(asset, seeds):
     cells = sp["cells"]
     i, j, sbd, reg = pair_index(S, cells)
     opto = S.sub != NO_OPSIN
-    out = dict(id=S.id, mouse=S.sub, d=sp["a"]["d"], n_bins=len(Z), sbd=sbd, reg=reg, long=S.long[cells][i] | S.long[cells][j],
+    among = np.flatnonzero(np.isin(np.flatnonzero(S.pyr), cells))   # the cells' places among all pyramidal cells
+    out = dict(id=S.id, mouse=S.sub, d=sp["a"]["d"], n_bins=len(Z), sbd=sbd, reg=reg, i=among[i].astype(np.int16),
+               j=among[j].astype(np.int16), light=light(S), tag=S.tag[S.pyr], long_cell=S.long[S.pyr], has_long=S.has_long, long=S.long[cells][i] | S.long[cells][j],
                load=[np.abs(sp["a"][k][S.tag[cells]]).ravel() if opto else np.zeros(0) for k in ("new", "old")],
                load_dbd=[np.abs(sp["a"][k][~S.tag[cells]]).ravel() if opto else np.zeros(0) for k in ("new", "old")],
                seeds=[])
@@ -1143,16 +1278,17 @@ def session_two(asset, seeds):
     t = S.tag[cells].astype(int) if opto else np.zeros(len(cells), int)
     r = (S.region[cells] == "CA3").astype(int)
     out["all"] = dict(jac=jac[0], jac_strict=jac[1],
-                      reg=(r[ii] + r[jj]).astype(np.int8), ntag=(t[ii] + t[jj]).astype(np.int8), cc=[])
+                      reg=(r[ii] + r[jj]).astype(np.int8), ntag=(t[ii] + t[jj]).astype(np.int8), cc=[], cc0=[])
     pca = np.linalg.eigh(np.cov(Z.T))[1][:, ::-1][:, :sp["a"]["d"]]
     for q, seed in enumerate(seeds["fig5c-new-decoder-near-reward"]):
         rng = np.random.default_rng(seed)
         p = rng.permutation(len(Z))
         n_tr = min(5000, len(Z) // 2)
         train, test = np.sort(p[:n_tr]), np.sort(p[n_tr:])
-        o = dict(n_test=len(test))
+        o = dict(n_test=len(test), n_train=len(train))
         D = {k: Decoder(Z, V, pos, train, test, rng) for k, V in (("new", sp["a"]["new"]), ("old", sp["a"]["old"]), ("pca", pca))}
         (e_new, A_new), (e_old, A_old), e_pca = D["new"].attribute(), D["old"].attribute(), D["pca"].error()
+        o["converged"] = [g.converged for k in D for g in D[k].gps]
         err = dict(new=e_new, old=e_old, pca=e_pca)
         o["err"] = {k: v.mean() for k, v in err.items()}
         o["chance"] = np.linalg.norm(pos[test] - pos[train].mean(0), axis=1).mean()
@@ -1168,16 +1304,23 @@ def session_two(asset, seeds):
         hi, lo = zt >= np.percentile(zt, 90), zt <= np.percentile(zt, 10)
         o["cc"] = np.c_[corr_pairs(A_new[hi], i, j), corr_pairs(A_new, i, j), corr_pairs(A_old[lo], i, j), corr_pairs(A_old, i, j)]
         out["all"]["cc"].append(corr_pairs(A_new[hi], ii, jj).astype(np.float32))
+        # variant, baseline of numerical zero, in the same deciles
+        A0, B0 = D["new"].attribute("mean", hi)[1], D["old"].attribute("mean", lo)[1]
+        o["cc0"] = np.c_[corr_pairs(A0, i, j), corr_pairs(B0, i, j)]
+        out["all"]["cc0"].append(corr_pairs(A0, ii, jj).astype(np.float32))
         # by distance and trial (fig6b): samples in the new-subspace decile (0) or all test bins (1)
-        G = np.full((len(i), 2, 2, 6, 2), np.nan, np.float32)
-        for si, mk in enumerate((hi, np.ones(len(zt), bool))):
+        G = np.full((len(i), 3, 2, 6, 2), np.nan, np.float32)   # third: the decile with a baseline of numerical zero
+        o["grid_bins"] = np.zeros((2, 2, 6, 2), int)
+        for si, (A, mk) in enumerate(((A_new, hi), (A_new, np.ones(len(zt), bool)), (A0, hi))):
             for ri, rd in enumerate("ab"):
                 bn = np.digitize(dist[rd][test], DIST_EDGES) - 1
                 for b in range(6):
                     for ei, (e0, e1) in enumerate(EPOCHS):
                         m = mk & (bn == b) & (tt >= e0) & (tt < e1)
+                        if si < 2:
+                            o["grid_bins"][si, ri, b, ei] = m.sum()
                         if m.sum() >= 20 and len(i):
-                            G[:, si, ri, b, ei] = corr_pairs(A_new[m], i, j)
+                            G[:, si, ri, b, ei] = corr_pairs(A[m] if si < 2 else A[m[hi]], i, j)
         o["grid"] = G
         if q == 0:
             bn = np.digitize(dist["b"][test], DIST_EDGES) - 1
@@ -1191,8 +1334,6 @@ def session_two(asset, seeds):
             out["slide"] = H
             Xn, Xo = D["new"].U[test] @ sp["a"]["new"].T, D["old"].U[test] @ sp["a"]["old"].T
             out["cc_rec"] = np.c_[corr_pairs(Xn[hi], i, j), corr_pairs(Xo[lo], i, j)]
-            _, A0 = D["new"].attribute("mean")
-            out["cc_mean0"] = corr_pairs(A0[hi], i, j)
         # identity shuffles (figs6e, figs6fg), on 500 random test bins to save time
         o["shuf"], o["grow"] = {}, {}
         if opto:
@@ -1276,7 +1417,7 @@ def alternation(asset, seeds):
     S.rip = np.c_[R["start_time"][:], R["stop_time"][:], R["peaks"][:]]
     n_rip = [int(((S.rip[:, 2] >= x) & (S.rip[:, 2] <= y)).sum()) for x, y in S.rest]
     out.update(cells=len(keep), listed=listed, ripples=n_rip, rest_min=[(y - x) / 60 for x, y in S.rest])
-    if min(n_rip) < 100:
+    if min(n_rip) < 100:   # the author's own floor for a stable correlation matrix; it leaves out one session
         return dict(out, why="fewer than 100 ripples in a rest")
     cat = lambda g: (lambda q: (np.concatenate([x["timestamps"][:] for x in q]), np.concatenate([x["data"][:] for x in q])))(
         [x for x in g.values() if x["timestamps"][0] < e1[k] and x["timestamps"][-1] > e0[k]])
