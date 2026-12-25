@@ -14,9 +14,10 @@ Where the parameters come from:
 - Stimulus timing. Methods, "Visual stimuli and DRN photostimulation": gratings of 200 ms every 3 s,
   200 ms pre-stimulus time, photostimulation from 2.5 s after recording onset for 16 s; in the
   contrast series, photostimulation starts 700 ms before the grating and lasts to the end. The
-  contrast tables do not follow that. The light's ripple is there from their first sample, which
-  in the Figure 9 tables is 0.98 s before the grating, so the grating's onset is taken from the traces
-  (notebook, "Data check").
+  file gives no times for the contrast tables, so the grating's onset is taken from the traces of the two
+  anesthetized tables (notebook, "Data check"). The light's ripple is there from their first sample, which
+  in Figure 9, figure supplement 1 is 0.98 s before the grating. The awake table is given the onset of that
+  table (an assumption), as the paper says the same paradigm was used; earlier onsets are shown.
 - Sampling. Imaging tables have 1500 samples for the 30 s of a condition, so 50 Hz (the Methods give
   a camera rate of 100 Hz). The contrast tables are at the same rate (an inference, see the
   notebook). MUA is in 200 ms bins (Methods, MUA).

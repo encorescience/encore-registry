@@ -46,9 +46,9 @@ Of 49 claims, 31 are reproduced, 10 partially reproduced, 5 not reproduced and 3
 | fig8s1-duration-shorter | partially reproduced, on an assumption |
 | fig8s1-latency-longer | reproduced |
 | fig9-awake-suppression-weaker | reproduced, on an assumption |
-| fig9bi-awake-component-equals-response | not reproduced |
+| fig9bi-awake-component-equals-response | not reproduced, on an assumption |
 | fig9c-awake-normalization-by-gain | reproduced |
-| fig9bii-spontaneous-suppressed-both-states | partially reproduced |
+| fig9bii-spontaneous-suppressed-both-states | partially reproduced, on an assumption |
 | fig9s2-baseline-weight-larger-anesthetized | reproduced, on an assumption |
 | fig9s2-low-contrast-weights-anesthetized | partially reproduced |
 | fig9s2-awake-biased-to-evoked | reproduced |
@@ -63,8 +63,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 "On an assumption" marks outcomes that rest on a method detail the paper leaves open. The attempt record,
 [`attempts/azimi-2020-01.yaml`](../../attempts/azimi-2020-01.yaml), gives each assumption, the numbers and the findings about the data.
 
-Checks made on the data: the file's SHA-256 against Dryad's, counts of mice and units, the sampling rate from the ripple of the 20 Hz light, the times
-of the gratings from the response latencies, the presence of the light from the first sample of the contrast tables, the evoked component against Vph minus Sph, and traces that appear in more than one table.
+Checks made on the data: counts of mice and units, the sampling rate from the ripple of the 20 Hz light, the times
+of the gratings from the response latencies (in the awake table these do not confirm the onset used, which is borrowed from its anesthetized counterpart), the presence of the light from the first sample of the two anesthetized imaging contrast tables, the evoked component against Vph minus Sph, and traces that appear in more than one table.
+The notebook prints the file's SHA-256. It does not compare it with the one Dryad lists; the registry does that when it downloads the file.
 
 - `reproduce_azimi_2020.ipynb`: the analysis. It takes about two minutes.
 - `azimi.py`: reads the MATLAB `table` objects without MATLAB, and holds the windows, tests and fits. Other notebooks on this dataset can import it.
