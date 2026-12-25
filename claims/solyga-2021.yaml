@@ -1,0 +1,1257 @@
+# Claims for Solyga & Barkat (2021), "Emergence and function of cortical offset responses in sound
+# termination detection", eLife, doi:10.7554/elife.72240, on DRYAD:41ns1rnfg.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md, Reader steps 1 to 4.
+#
+# Text read: paper/10.7554-elife.72240.txt, the version of record, flattened from the PubMed Central
+# JATS XML (PMC8673837): main text, Methods and the legends of all figure supplements. The paper has
+# no other supplement that a result rests on. No PDF was stored, so no figure was seen; values shown
+# only in a figure are not recorded. The fraction bar of the ODI formula is lost in the text; the
+# same JATS XML, read at NCBI, gives ODI = (Hit + Correct Rejection) / (Miss + False Alarm).
+#
+# Code read: the paper says "Original spike data and code are available on Dryad". The code part of
+# that deposit is a separate Zenodo record, doi:10.5281/zenodo.5773734 (Code.zip, md5
+# f07f8d831ceba293bf8e4c3899237fc9; no repository, no commit). It holds one MATLAB script per
+# figure, the decoder of Figure 3 (a notebook and its .py export) and README.txt. The scripts load
+# processed variables (PSTHs, spike rates, cluster indexes, moving-average ODI) and plot them. They
+# do not hold spike sorting, k-means itself, the ODI computation, or any statistical test except the
+# Spearman correlations of Figure 6g and 6h; the tests were run in GraphPad Prism 7.03 (Methods,
+# Statistical analysis). There is no code for the figure supplements.
+# What the reader saw of the dataset: its title and description on the archive, and README.txt of the
+# code record, which describes the variables of the data files. The Figure 3 notebook was not opened,
+# as it stores outputs computed from the data (its .py export was read). No data file was opened.
+# The decoder's origin, the Neuromatch Academy GLM tutorial 2 (course-content, main branch at
+# 3c4a24ce27e6badb32583f1ee103e8f0c2e3b859), was read too; it adds nothing the .py export lacks.
+#
+# The data the paper used (39 mice, 7 to 12 weeks, both sexes).
+# - Sound termination detection task, head-fixed mice, 9 kHz tones of 1, 1.5 or 2 s, fall-ramp 0.01 ms
+#   (fast) or 10 ms (slow), rise-ramp 10 ms, 1 s reward window; training at 80 dB SPL, test at 60 dB
+#   SPL with extracellular recording in the anterior auditory field (AAF). Groups: PV-ChR2 mice with
+#   laser for 200 ms from sound termination (28 sessions, 6 mice); wild-type mice with the same laser
+#   (14 sessions, 3 mice); PV-ChR2 mice with laser for 200 ms starting 200 ms after sound onset (20
+#   sessions, 4 mice); ramp comparison (28 sessions, 10 mice). Laser in half of the test trials.
+# - Decoding: 59 sessions, 12 mice, 5076 cells; 48 sessions kept.
+# - Passive awake recordings in AAF (6 mice, 346 units) and the medial geniculate body (MGB; 6 mice in
+#   the Results and legends, 5 in Methods, Recordings; 779 units): 50 ms tones of 4 to 48.5 kHz at 0
+#   to 80 dB SPL; tones and white noise (WN) of 50, 100, 150, 250, 350 and 500 ms with intervals (ISI)
+#   of 50, 100, 250, 500, 1000 and 2000 ms, 10 repetitions, 60 dB SPL; a sound of 20, 14 and 9 kHz
+#   components ending at 300, 400 and 500 ms, 60 repetitions; ramps of 0.01 to 200 ms, 50 repetitions.
+# - Antidromic stimulation of AAF with MGB recording (5 mice, 1548 units).
+#
+# Points shared by several criteria.
+# - Offset cells. Figures 6 to 8 use onset-offset cells, "clustering based on Figure 4". The paper's
+#   counts do not agree: 33.0% of 779 MGB units is 257 and 83.2% of 346 AAF units is 288, but Figures
+#   6 and 7 use 307 and 285, and Figure 8 uses 275 and 284. The paper does not explain this. The code
+#   takes, for each figure, the units whose cluster index is in that data set's own list of offset
+#   clusters (clusters.offset); that selection is followed.
+# - Offset rate is the spike rate 6 to 56 ms after sound termination (Methods, Tone duration
+#   responses; Spectral complexity). README.txt calls it a 50 ms window.
+# - Fast spiking (FS) is a spike peak-to-trough time under 0.55 ms (Results; code), else regular
+#   spiking (RS).
+# - Layers. The text puts L2/3 at 150 to 300 um and L4 at 300 to 500 um, within recordings of 150 to
+#   600 um. The code splits at 350 um. The two counts, 87 and 198, sum to all 285 cells, so no cell
+#   was dropped for being deeper than 500 um.
+# - End of session ODI is the last value of each condition's moving average (code, slowRamp(end) and
+#   fastRamp(end)). Figure 1 is the 10 ms ramp and Figure 2 the 0.01 ms ramp (code; the Figure 1
+#   legend does not name the ramp).
+# - "1 sample Wilcoxon test" is read as a signed-rank test of the per-session differences against zero;
+#   the paper does not state the reference value, and a difference allows no other.
+schema_version: 2
+dataset:
+  archive: dryad
+  id: 41ns1rnfg
+  doi: 10.5061/dryad.41ns1rnfg
+paper: doi:10.7554/elife.72240
+claims:
+- id: fig1s1-a1-no-offset
+  statement: >-
+    A 0.5 s, 9 kHz tone at 60 dB SPL evokes a transient offset response in the averaged population
+    activity of AAF neurons but not of A1 neurons in awake mice.
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 1; Figure 1 figure supplement 1
+  quote: >-
+    at the cortical level, transient offset responses cluster within AAF ... and are
+    absent in the averaged population activity of A1 neurons in response to 9 kHz PT in awake
+    preparations
+  criterion: >-
+    Population mean PSTH of AAF and of A1 neurons to the 0.5 s, 9 kHz, 60 dB SPL tone (legend).
+    The paper gives no test and no measure for this figure. The measure is taken from its Methods,
+    the offset rate 6 to 56 ms after sound termination against the spontaneous rate 150 to 50 ms
+    before onset (Tuning receptive fields), compared by the paired Wilcoxon test the Statistical
+    analysis section names for paired values. Reproduced when the offset rate exceeds spontaneous
+    at p < 0.05 in AAF and does not in A1. Which neurons enter the average is open; the readings are
+    all recorded neurons, or the sound-responsive ones.
+- id: fig1s2-hit-above-chance
+  statement: >-
+    After training, mice detect sound termination above chance, for both fall-ramps, in the last
+    training days and in the test sessions, with and without laser.
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 1; Figure 1 figure supplement 2e to 2m
+  quote: >-
+    a significant difference between hit rate and licks at the chance level ... reflected successful
+    learning after which animals were moved to the test phase
+  statistics:
+  - about: 0.01 ms ramp, three last training days
+    test: Wilcoxon test
+    p: 0.0001
+    p_relation: "<"
+  - about: 10 ms ramp, three last training days
+    test: Wilcoxon test
+    p: 0.0001
+  - about: 0.01 ms ramp, all test days
+    test: Wilcoxon test
+    p: 0.0001
+    p_relation: "<"
+  - about: 10 ms ramp, all test days
+    test: Wilcoxon test
+    p: 0.0001
+    p_relation: "<"
+  - about: laser-on trials
+    test: Wilcoxon test
+    p: 0.0001
+    p_relation: "<"
+  criterion: >-
+    Hit rate against the chance level, which is the hit rate in a late window after the end of the
+    reward window (Results; legend, panel e), by a paired Wilcoxon test, per ramp; trials with licks
+    before sound termination are discarded (Methods, Sound termination detection task). Reproduced
+    when hit rate is higher at p < 0.05 for both ramps in training, in laser-off test trials and in
+    laser-on test trials; partially reproduced when that holds for some of these. Two details are
+    open. The late window's position and length are not given; the reading the text allows is a window
+    as long as the reward window (1 s) that starts when it ends. The unit of the test is not given;
+    the readings are one value per session, or one per animal and day.
+- id: fig1s2-learning
+  statement: >-
+    Over the training days the hit rate for offset detection rises and the reaction time falls.
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 1; Figure 1 figure supplement 2b
+  quote: >-
+    An increase in correct offset detection (hit rate), a decrease in reaction time over the training
+    sessions
+  criterion: >-
+    Mean hit rate and mean reaction time of the 6 animals per training day (legend, panel b). The
+    paper gives no test. Reproduced when the hit rate is higher and the reaction time shorter on the
+    last training day than on the first, in the mean over animals; partially reproduced when one of
+    the two holds. Which days are plotted is open, because the reward window shrank from 3 s to 1 s;
+    the readings are all training days, or the days with the final 1 s window.
+- id: fig1f-laser-suppresses-offset
+  statement: >-
+    Laser light for 200 ms from sound termination in PV-ChR2 mice activates PV+ cells and
+    significantly reduces the offset responses of the other AAF cells.
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 2; Figure 1f; Figure 2g
+  quote: >-
+    a laser light (473 nm) was delivered above AAF for 200 ms starting at sound termination ... to
+    activate PV+ cells ... and to significantly reduce offset responses in non-PV+ cells
+  expected:
+  - quantity: number of PV+ cells
+    value: 336
+    tolerance: 34
+    unit: cells
+  - quantity: number of other cells
+    value: 2249
+    tolerance: 225
+    unit: cells
+  criterion: >-
+    Cells of the 28 sessions pooled. The text does not say how PV+ cells were identified; the code
+    calls a cell PV+ when its mean rate 0 to 200 ms after termination of the fast-ramp tone (PSTH bins
+    250 to 270 of 10 ms) is higher with laser than without. PV+ activation is therefore true by
+    construction and is only shown. The finding is the reduction in the other cells, laser-on against
+    laser-off, by the paired Wilcoxon test (Statistical analysis); the paper prints no p-value.
+    Reproduced when the reduction has p < 0.05 for both the 10 ms ramp (Figure 1f) and the 0.01 ms
+    ramp (Figure 2g) and both cell counts are within tolerance; partially reproduced when the
+    reduction holds and a count does not. The response window is open; the readings are 6 to 56 ms
+    (the paper's offset window) and 0 to 200 ms (the laser window). As non-PV+ cells are those not
+    raised by the laser with the fast ramp, the test on the fast ramp is biased towards a reduction;
+    the notebook says so.
+- id: fig1h-odi-laser-offset
+  statement: >-
+    Suppressing AAF offset responses with the laser lowers the offset detection index (ODI) at the end
+    of the session for tones with the 10 ms fall-ramp, by 0.23 on average.
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 2; Figure 1h
+  quote: >-
+    preventing AAF offset responses significantly decreased the performance to detect sound
+    termination
+  statistics:
+  - test: 1 sample Wilcoxon test
+    p: 0.0005
+    n: 28 sessions, 6 animals
+  expected:
+    quantity: mean ODI difference, laser-off minus laser-on, 10 ms ramp
+    value: 0.23
+    tolerance: 0.06
+    unit: ODI
+  criterion: >-
+    ODI = (Hit + Correct Rejection) / (Miss + False Alarm), where Hit and Miss are the percent of 1 s
+    trials with and without a lick between 1 and 2 s, and False Alarm and Correct Rejection the percent
+    of 2 s trials with and without a lick between 1 and 2 s. Trials with licks within 1 s of onset and
+    1.5 s tones are left out. Moving average over 10 adjacent trials, using only those of the condition
+    (Methods, Sound termination detection task). Per session, the last laser-off value minus the last
+    laser-on value for the 10 ms ramp (code). Tolerance is the paper's SEM. Reproduced when the
+    1 sample Wilcoxon test gives p < 0.05 with laser-off higher and the mean is within tolerance;
+    partially reproduced when only the test holds. How sessions with an infinite ODI (no Miss and no
+    False Alarm in the window) enter the test and mean is open; the readings are to drop them, or to
+    keep them in the rank test and drop them from the mean.
+- id: fig1l-odi-laser-control
+  statement: >-
+    In wild-type mice the laser after sound termination does not change the ODI (10 ms ramp; mean
+    difference 0.15, SEM 0.11).
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 2; Figure 1l
+  quote: >-
+    The laser alone had no effect, neither at the neural ... nor at the behavior level
+  statistics:
+  - test: 1 sample Wilcoxon test
+    p: 0.24
+    n: 14 sessions, 3 animals
+  criterion: >-
+    A claim of absence, judged on the paper's test alone. The ODI difference is computed as in
+    fig1h-odi-laser-offset. Reproduced when the 1 sample Wilcoxon test gives p of 0.05 or more, not
+    reproduced below. The mean and SEM are given either way beside the paper's 0.15 and 0.11.
+- id: fig1j-control-neural
+  statement: >-
+    In wild-type mice the laser does not change the activity of putative fast or regular spiking AAF
+    neurons after sound termination.
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 2; Figure 1j; Figure 2k
+  quote: >-
+    The laser alone had no effect, neither at the neural ... nor at the behavior level
+  expected:
+  - quantity: number of putative fast spiking cells
+    value: 103
+    tolerance: 10
+    unit: cells
+  - quantity: number of regular spiking cells
+    value: 930
+    tolerance: 93
+    unit: cells
+  criterion: >-
+    A claim of absence for which the paper names no test. The Statistical analysis section gives the
+    paired Wilcoxon test for paired values and the 0.05 threshold, and these are used, laser-on against
+    laser-off, for FS (peak-to-trough under 0.55 ms, code) and RS cells of the 14 sessions, at each
+    ramp. Reproduced when no comparison has p < 0.05 and the counts are within tolerance; not
+    reproduced when one does. The effect size is given either way. The response window is open;
+    the readings are 6 to 56 ms and 0 to 200 ms after termination. If they give different outcomes,
+    the 200 ms laser window is the better supported, as the panel is about the laser.
+- id: fig1n-sustained-laser-neural
+  statement: >-
+    Laser light for 200 ms during the tone in PV-ChR2 mice activates PV+ cells and suppresses the
+    activity of the other AAF cells.
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 2; Figure 1n; Figure 2o
+  quote: >-
+    The laser light activated PV+ cells in AAF, which in turn suppressed the activity of other AAF cells
+  expected:
+  - quantity: number of PV+ cells
+    value: 269
+    tolerance: 27
+    unit: cells
+  - quantity: number of other cells
+    value: 1414
+    tolerance: 141
+    unit: cells
+  criterion: >-
+    The laser starts 200 ms after sound onset and lasts 200 ms (Results; the legend says only "following
+    sound onset"). The code calls a cell PV+ when its mean rate 200 to 400 ms after onset of the
+    fast-ramp tone (bins 70 to 90 of 10 ms, PSTH from -0.5 s) is higher with laser than without, so
+    PV+ activation is true by construction. The finding is the lower rate of the other cells in the
+    same window, by the paired Wilcoxon test (Statistical analysis; the paper prints no p-value).
+    Reproduced when it has p < 0.05 for both ramps and the counts are within tolerance; partially
+    reproduced when the suppression holds and a count does not. The fast-ramp test is biased towards
+    suppression by the selection.
+- id: fig1p-odi-laser-sustained
+  statement: >-
+    Laser suppression of AAF during the ongoing tone does not change the ODI (10 ms ramp; mean
+    difference -0.02, SEM 0.12).
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 2; Figure 1p
+  quote: >-
+    The laser presentation during the ongoing sound did not result in any significant change in the
+    animals’ performance
+  statistics:
+  - test: 1 sample Wilcoxon test
+    p: 0.67
+    n: 20 sessions, 4 animals
+  criterion: >-
+    A claim of absence, judged on the paper's test alone. The ODI difference is computed as in
+    fig1h-odi-laser-offset. Reproduced when the 1 sample Wilcoxon test gives p of 0.05 or more, not
+    reproduced below. The mean and SEM are given either way beside the paper's -0.02 and 0.12.
+- id: fig1s3-hit-rate-laser-offset
+  statement: >-
+    Suppressing AAF offset responses also lowers the hit rate at the end of the session, for both
+    fall-ramps.
+  source: Figure 1 figure supplement 3c and 3e
+  quote: >-
+    The overall difference in correct hit rate for laser-off and laser-on trials at the end of the
+    training (mean ± standard error of mean [SEM]), *p = 0.0264 ... Difference in correct hit rate for
+    laser-off and laser-on trials at the end of the training (mean ± SEM), ***p = 0.0006
+  statistics:
+  - about: panel c
+    test: 1 sample Wilcoxon test
+    p: 0.0264
+    n: 28 sessions, 6 animals
+  - about: panel e
+    test: 1 sample Wilcoxon test
+    p: 0.0006
+    n: 28 sessions, 6 animals
+  criterion: >-
+    Hit rate per condition as a moving average over 10 adjacent trials, using only those of the
+    condition and discarding trials with licks before sound termination (Methods, Sound termination
+    detection task); per session, the last laser-off value minus the last laser-on value; 1 sample
+    Wilcoxon test. Reproduced when both ramps give p < 0.05 with laser-off higher, partially
+    reproduced when one does. Which panel is which ramp is not stated; the order of Figures 1 and 2
+    suggests c is 10 ms and e is 0.01 ms, and the outcome does not depend on it. The tone durations
+    used are open; the readings are all three durations, or the 1 s trials that define Hit in the ODI.
+- id: fig1s3-hit-rate-controls
+  statement: >-
+    The hit rate does not change significantly with the laser in wild-type mice, nor with the laser
+    during the tone in PV-ChR2 mice, for either fall-ramp.
+  source: Figure 1 figure supplement 3h, 3j, 3m and 3o
+  quote: >-
+    Difference in correct hit rate for control animals in laser-off and laser-on trials at the end of
+    the training (mean ± SEM), p = 0.058 ... p = 0.0906 ... p = 0.2611 ... p = 0.3683
+  statistics:
+  - about: wild-type, panel h
+    test: 1 sample Wilcoxon test
+    p: 0.058
+    n: 14 sessions, 3 animals
+  - about: wild-type, panel j
+    test: 1 sample Wilcoxon test
+    p: 0.0906
+    n: 14 sessions, 3 animals
+  - about: laser during the tone, panel m
+    test: 1 sample Wilcoxon test
+    p: 0.2611
+    n: 20 sessions, 4 animals
+  - about: laser during the tone, panel o
+    test: 1 sample Wilcoxon test
+    p: 0.3683
+    n: 20 sessions, 4 animals
+  criterion: >-
+    A claim of absence, judged on the paper's test. Hit rate differences are computed as in
+    fig1s3-hit-rate-laser-offset. Reproduced when all four 1 sample Wilcoxon tests give p of 0.05 or
+    more; partially reproduced when three do; not reproduced otherwise. The mean differences are given
+    either way.
+- id: fig1s4-reaction-time-laser
+  statement: >-
+    Reaction times to sound termination are longer in laser-on than in laser-off trials.
+  source: Results, Cortical offset responses improve sound termination detection, paragraph 2; Figure 1 figure supplement 4
+  quote: reaction times were significantly longer in laser-on compared to laser-off trials
+  statistics:
+  - test: Wilcoxon test
+    p: 0.0218
+  criterion: >-
+    Reaction time of hits, laser-on against laser-off, by a paired Wilcoxon test (legend).
+    The legend does not name the mice; the Results report it with the PV-ChR2 sessions with the laser at
+    sound termination (28 sessions, 6 mice), and these are used. Reproduced when p < 0.05 with laser-on
+    longer. The legend gives one p-value for a figure with two ramps, so the comparison it belongs to
+    is open; the readings are the 0.01 ms ramp, the 10 ms ramp, and both ramps pooled. The value per
+    session is also open; the readings are the mean and the median over the session's hits.
+- id: fig1s4-reaction-time-ramps
+  statement: Reaction times do not differ between the two fall-ramps.
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 2; Figure 1 figure supplement 4
+  quote: There was no significant difference in the reaction times for both tested ramps
+  criterion: >-
+    A claim of absence, judged on the figure's test, a paired Wilcoxon test at 0.05 (legend; no p-value
+    is printed). Reaction time of hits, 0.01 ms against 10 ms ramp, in laser-off trials. Reproduced
+    when p is 0.05 or more, not reproduced below; the mean difference is given either way. The value
+    per session (mean or median over hits) is open, as in fig1s4-reaction-time-laser; if the two
+    differ, the mean is taken, as the paper reports means throughout.
+- id: fig2ab-fast-ramp-larger-offset
+  statement: >-
+    A 0.01 ms fall-ramp evokes larger offset responses in AAF than a 10 ms fall-ramp, in passive
+    recordings and during the task.
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 1; Figure 2a and 2b
+  quote: >-
+    fast fall-ramps (0.01 ms) lead to significantly higher offset responses than longer ones (10.0 ms),
+    as tested during awake passive recordings ... or when animals were performing a behavioral task
+  criterion: >-
+    Offset response per neuron at the two ramps, compared by the paired Wilcoxon test (Statistical
+    analysis; no p-value is printed), in passive AAF recordings and in the neurons recorded during the
+    task (n = 169, 2 animals, legend). Reproduced when the fast ramp is higher at p < 0.05 in both
+    recordings; partially reproduced when in one. For passive recordings the measure is the peak
+    amplitude in the first 100 ms after offset (Methods, Sound rise- to fall-time study). For the task
+    it is open; the readings are that peak amplitude and the mean rate 6 to 56 ms after termination.
+- id: fig2s1-ramp-effect-in-mgb
+  statement: >-
+    The dependence of offset responses on the fall-ramp is already present in the MGB.
+  source: Figure 2 figure supplement 1
+  quote: >-
+    Offset responses evoked by sounds terminated with different fall-ramps emerge already in medial
+    geniculate body (MGB)
+  criterion: >-
+    MGB neurons, 500 ms tones at offset best frequency, 60 dB SPL, fall-ramps of 0.01, 1, 2, 4, 10, 50,
+    100 and 200 ms, 50 repetitions; peak amplitude in the first 100 ms after offset (Methods, Sound
+    rise- to fall-time study). The legend gives neither a test nor a direction. Reproduced when the
+    offset peak is larger for 0.01 ms than for 10 ms, the pair the paper compares in AAF, by the paired
+    Wilcoxon test (Statistical analysis) at p < 0.05. The cells are open; the readings are all MGB
+    neurons, or the onset-offset cells.
+- id: fig2s2e-splatter-best-frequency
+  statement: >-
+    Neurons whose best frequency lies in the range of the fast ramp's spectral splatter (6 to 30 kHz)
+    do not have larger offset responses than other neurons.
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 1; Figure 2 figure supplement 2e
+  quote: >-
+    We did not observe any increased offset response in those neurons compared to neurons with other BF
+  criterion: >-
+    Peak offset amplitude (first 100 ms after offset, Methods, Sound rise- to fall-time study) at the
+    0.01 ms ramp, in neurons with onset best frequency from 6 to 30 kHz against the others. The paper
+    names no test for it; its Statistical analysis gives the Mann-Whitney test for unpaired values.
+    Reproduced when neurons inside the range are not higher at p < 0.05, not reproduced when they are;
+    the difference is given either way.
+- id: fig2s2f-ramp-correlation
+  statement: >-
+    Across neurons, offset responses to the fast and the slower fall-ramp are highly correlated
+    (Spearman rho 0.71).
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 1; Figure 2 figure supplement 2f
+  quote: >-
+    We showed that the offset responses to fast and slow ramps correlated highly
+  statistics:
+  - test: Spearman correlation
+    statistic: rho = 0.71
+    p: 0.0001
+    p_relation: "<"
+  expected:
+    quantity: Spearman rho between offset peak amplitudes at the two ramps
+    value: 0.71
+    tolerance: 0.071
+  criterion: >-
+    Peak offset amplitude per neuron in the first 100 ms after offset (Methods, Sound rise- to fall-time
+    study). Reproduced when rho is within tolerance and p < 0.05. The slow ramp is given in two ways, and
+    both are readings; the legend says 1 ms, and the Results use "slow" for 10 ms. The legend's is the
+    better supported, as it describes the plot.
+- id: fig2s2g-onset-suppression
+  statement: >-
+    The onset response to a tone is suppressed by a preceding onset response but not by a preceding
+    offset response, even at a 50 ms interval.
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 1; Figure 2 figure supplement 2g
+  quote: >-
+    We found that onset responses were suppressed by preceding onset responses but not affected by
+    preceding offset responses ... even when the interval was as short as 50 ms
+  criterion: >-
+    The onset rate of a tone that follows another sound, against the interval between them. The paper gives
+    no test, no measure and no stimulus details for this panel, and there is no code for it. The measures
+    nearest to it are the onset window, 6 to 56 ms after onset (Methods, Tuning receptive fields), and the
+    paired Wilcoxon test for paired values (Statistical analysis). Reproduced when the onset response is lower
+    than without a preceding response at p < 0.05 after a preceding onset response, and not lower after a
+    preceding offset response at 50 ms; partially reproduced when one of the two holds. How the two kinds of
+    preceding response are told apart is open; the readings are short against long preceding tones at one
+    interval, so that the last response before the second tone is an onset or an offset, and cells grouped
+    by whether they have an offset response. If neither can be defended on the recordings, the claim is
+    blocked as methods_underspecified.
+- id: fig2e-odi-ramps-end
+  statement: >-
+    At the end of the test sessions the ODI does not differ between the 0.01 ms and the 10 ms ramps
+    (mean difference -0.01, SEM 0.05).
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 2; Figure 2e
+  quote: >-
+    no significant difference in ODI between the two ramps were observed at the end of the test sessions
+  statistics:
+  - test: 1 sample Wilcoxon test
+    p: 0.99
+    p_relation: ">"
+    n: 28 sessions, 10 animals
+  criterion: >-
+    A claim of absence, judged on the paper's test alone. Per session, the last value of the
+    moving-average ODI for the 0.01 ms ramp minus that for the 10 ms ramp (code, Fig2BehRamps.m), with
+    ODI as in fig1h-odi-laser-offset. Reproduced when the 1 sample Wilcoxon test gives p of 0.05 or
+    more, not reproduced below. The mean and SEM are given either way beside -0.01 and 0.05.
+- id: fig2d-odi-ramps-start
+  statement: >-
+    At the beginning of the test sessions mice detect sound offset better when the fall-ramp is fast.
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 2; Figure 2d
+  quote: >-
+    at the beginning of the test sessions, mice were better at detecting sound offset when the ramp was
+    fast
+  criterion: >-
+    Mean over the 28 sessions of the moving-average ODI at 0.01 ms minus that at 10 ms, every 10 trials
+    from trial 10 to 300, infinite differences dropped (code, Fig2BehRamps.m). The paper gives no test,
+    so the sign of the mean is judged. Reproduced when the mean difference is above zero at the
+    beginning and larger there than at the end of the session. "Beginning" is not defined; the readings
+    are trial 10, the first point the code computes, and trial 20, the first point inside its plotted
+    range (20 to 300). The SEM at each point is shown.
+- id: fig2i-odi-laser-offset-fast
+  statement: >-
+    Suppressing the larger offset responses evoked by the 0.01 ms ramp lowers the ODI at the end of the
+    session, by 0.25 on average.
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 3; Figure 2i
+  quote: >-
+    Minimizing high amplitude offset responses in AAF significantly decreased the performance to detect
+    sound termination
+  statistics:
+  - test: 1 sample Wilcoxon test
+    p: 0.0095
+    n: 28 sessions, 6 animals
+  expected:
+    quantity: mean ODI difference, laser-off minus laser-on, 0.01 ms ramp
+    value: 0.25
+    tolerance: 0.09
+    unit: ODI
+  criterion: >-
+    As fig1h-odi-laser-offset, for the 0.01 ms ramp (code, fastRamp and fastRampLaser), with the same
+    readings for infinite ODI values. Tolerance is the paper's SEM. Reproduced when the 1 sample Wilcoxon
+    test gives p < 0.05 with laser-off higher and the mean is within tolerance; partially reproduced
+    when only the test holds.
+- id: fig2m-odi-laser-control-fast
+  statement: >-
+    In wild-type mice the laser does not change the ODI for the 0.01 ms ramp (mean difference -0.04, SEM
+    0.09).
+  source: Results, Larger offset responses correlate with better detection of sound termination, paragraph 3; Figure 2m
+  quote: >-
+    The laser alone had no effect, neither at the neural ( Figure 2k ) nor at the behavior level
+  statistics:
+  - test: 1 sample Wilcoxon test
+    p: 0.41
+    n: 14 sessions, 3 animals
+  criterion: >-
+    A claim of absence, judged on the paper's test alone, computed as in fig2i-odi-laser-offset-fast.
+    Reproduced when the 1 sample Wilcoxon test gives p of 0.05 or more, not reproduced below. The mean
+    and SEM are given either way beside -0.04 and 0.09.
+- id: fig2r-odi-laser-sustained-fast
+  statement: >-
+    Laser suppression of AAF during the tone does not change the ODI for the 0.01 ms ramp (mean
+    difference 0.06, SEM 0.14).
+  source: >-
+    Results, Larger offset responses correlate with better detection of sound termination, paragraph 3;
+    Figure 2r (the Results cite it as 2q)
+  quote: >-
+    The laser presentation during the ongoing sound did not result in any significant change in the
+    animals’ performance ( Figure 2p, q
+  statistics:
+  - test: 1 sample Wilcoxon test
+    p: 0.74
+    n: 20 sessions, 4 animals
+  criterion: >-
+    A claim of absence, judged on the paper's test alone, computed as in fig2i-odi-laser-offset-fast.
+    Reproduced when the 1 sample Wilcoxon test gives p of 0.05 or more, not reproduced below. The mean
+    and SEM are given either way beside 0.06 and 0.14.
+- id: fig3b-decoding-above-shuffled
+  statement: >-
+    The mouse's action (hit or miss) can be decoded from single-trial AAF offset responses better than
+    from data with shuffled labels.
+  source: Figure 3b; Discussion, paragraph 2
+  quote: >-
+    Classification accuracy based on offset responses (mean ± SEM) for real and shuffled data ... We also
+    used logistic regression to show that AAF activity during a single trial could be predictive of the
+    animal’s performance
+  criterion: >-
+    Decoder and sessions as in fig3c-offset-late-decode-better, on the offset response, with trial labels
+    shuffled 10 times. The paper prints no test for this panel. Reproduced when, over the kept sessions,
+    accuracy is higher for real than for shuffled labels by the paired Wilcoxon test (Statistical
+    analysis) at p < 0.05.
+- id: fig3c-offset-late-decode-better
+  statement: >-
+    Offset and late responses of AAF neurons predict hit or miss better than spontaneous or sustained
+    activity (accuracy 59.8% spontaneous, 63.1% onset, 60.8% sustained, 66.4% offset, 76.7% late).
+  source: Results, The activity of AAF neurons in a sound termination detection task can be predictive of the animal's performance; Figure 3c
+  quote: >-
+    offset and late responses allowed for significantly better action decoding than spontaneous or
+    sustained responses ... Spont.: 59.8% ± 1.4%, Onset: 63.1% ± 1.5%, Sustained: 60.8% ± 1.5%, Offset:
+    66.4% ± 1.5%, Late: 76.7% ± 1.2%
+  statistics:
+  - about: spontaneous against offset
+    test: Friedman test with multiple comparisons
+    p: 0.027
+    n: 48 sessions, 12 animals
+  - about: offset against sustained
+    test: Friedman test with multiple comparisons
+    p: 0.037
+    n: 48 sessions, 12 animals
+  - about: spontaneous against late
+    test: Friedman test with multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 48 sessions, 12 animals
+  expected:
+  - quantity: accuracy, spontaneous
+    value: 59.8
+    tolerance: 1.4
+    unit: percent
+  - quantity: accuracy, onset
+    value: 63.1
+    tolerance: 1.5
+    unit: percent
+  - quantity: accuracy, sustained
+    value: 60.8
+    tolerance: 1.5
+    unit: percent
+  - quantity: accuracy, offset
+    value: 66.4
+    tolerance: 1.5
+    unit: percent
+  - quantity: accuracy, late
+    value: 76.7
+    tolerance: 1.2
+    unit: percent
+  criterion: >-
+    Fast-ramp sessions, equal numbers of hits and misses (Results). Logistic regression per session and
+    window, scikit-learn, lbfgs, L2, eightfold cross-validation, each neuron z-scored, C from 0.0001 to
+    10,000 (nine log-spaced values, code) chosen by best cross-validated accuracy, mean of 10 repetitions
+    (Methods, Decoding population activity). Windows are 50 to 100 ms before onset, 0 to 50 ms from
+    onset, 500 to 450 ms before offset, 0 to 50 ms from offset, and 500 to 550 ms after offset. Sessions
+    are kept when accuracy on the late response differs from shuffled (59 to 48 sessions). Friedman test
+    over the five windows with Dunn's comparisons (Statistical analysis). Tolerances are the paper's
+    SEMs. Reproduced when offset and late each exceed spontaneous and sustained at p < 0.05 and all five
+    means are within tolerance; partially reproduced when the four comparisons hold and a mean does not,
+    or when at least two of the four hold. Three details are open. What is repeated 10 times: the Methods
+    say trial subsampling, while the code reshuffles trial order over all the trials given; both are
+    readings. The session test: the code has a rank-sum test of the 10 real against 10 shuffled
+    accuracies at 0.05 with real higher, commented out in the deposited version; it is the only one the
+    sources offer. How C is chosen: the Methods say on the validation data, and the code uses the same
+    folds that give the accuracy, which is followed.
+- id: fig3c-offset-onset-similar
+  statement: Decoding accuracy does not differ between the offset and the onset window.
+  source: Results, The activity of AAF neurons in a sound termination detection task can be predictive of the animal's performance; Figure 3c
+  quote: >-
+    the classifier accuracy was not significantly different between the offset and onset windows
+  criterion: >-
+    A claim of absence, judged on the paper's test, the Friedman test over the five windows with Dunn's
+    multiple comparisons at 0.05, on the accuracies of fig3c-offset-late-decode-better. Reproduced when
+    offset against onset has p of 0.05 or more, not reproduced below. The difference is given either way.
+  depends_on:
+  - fig3c-offset-late-decode-better
+- id: fig4s1-nine-clusters
+  statement: >-
+    The Davies-Bouldin index of the k-means clustering of MGB and AAF responses is lowest for five and
+    nine clusters.
+  source: Figure 4 figure supplement 1; Results, AAF is highly specialized for processing information on sound termination, paragraph 2
+  quote: The minimum value is reached for five and nine clusters.
+  criterion: >-
+    K-means on the averaged PSTHs of the 779 MGB and 346 AAF units pooled, 25 to 75 ms from onset of the
+    50 ms tones, 5 ms bins (Results), scored by the Davies-Bouldin index per number of clusters.
+    Reproduced when the two lowest values are at five and nine; partially reproduced when one of them is
+    among the two lowest. The range of cluster numbers is not given in the text; the smallest that can
+    test the claim, 2 to 10, is used and stated as an assumption. The scaling of the PSTHs is open; the
+    readings are the spontaneous rate subtracted and divided by the maximum (as the code does for the
+    PSTHs of Figure 5, and as the "Normalized spike count" axis of its Figure 4 suggests), and unscaled
+    PSTHs. Distance and number of starts are not given; squared Euclidean distance, MATLAB's default, and
+    many starts are the standard choice.
+- id: fig4b-onset-offset-aaf-mgb
+  statement: >-
+    Onset-offset cells make up 83.2% of AAF units but 33.0% of MGB units.
+  source: Results, AAF is highly specialized for processing information on sound termination, paragraph 2; Figure 4b
+  quote: >-
+    In AAF, most cells were onset–offset responsive (83.2%) ... The overrepresentation of onset–offset
+    responses in AAF compared to the preceding nucleus of the auditory pathway indicates that AAF is
+    highly specialized in processing information on sound termination
+  expected:
+  - quantity: onset-offset share of AAF units
+    value: 83.2
+    tolerance: 8.3
+    unit: percent
+  - quantity: onset-offset share of MGB units
+    value: 33.0
+    tolerance: 3.3
+    unit: percent
+  criterion: >-
+    Nine clusters from k-means on the pooled units (n = 346 AAF, 779 MGB), 25 to 75 ms, 5 ms bins
+    (Results); clusters D to G are merged as onset-offset. The assignment of clusters to classes was made
+    by eye. The code fixes it for the authors' own indexes, onset-offset being 1, 3, 6 and 8, onset-only 7,
+    late-onset 5, sustained 4 and suppressed 2 and 9. Two readings are judged, the authors' cluster
+    indexes, and a new k-means run with the scalings of fig4s1-nine-clusters and classes assigned from
+    each cluster's mean PSTH as in Figure 4a. The first is the paper's own result and the better
+    supported. Reproduced when both shares are within tolerance; partially reproduced when AAF has the
+    larger share but a value is out of tolerance.
+- id: fig4b-other-classes
+  statement: >-
+    The other response classes are, in MGB, onset-only 40.1%, late-onset 10.2%, sustained 4.4% and
+    suppressed 12.3%, and in AAF, onset-only 3.2%, late-onset 6.1%, sustained 7.5% and no suppressed cells.
+  source: Results, AAF is highly specialized for processing information on sound termination, paragraph 2; Figure 4b
+  quote: >-
+    Suppressed responses were found in 12.3%, late-onset responses in 10.2%, and sustained in 4.4% of
+    cells ... Other categories were represented in much smaller proportions: onset-only (3.2%), late-onset
+    (6.1%), and sustained (7.5%). In contrast to MGB, no suppressed cells were recorded in AAF.
+  expected:
+  - quantity: onset-only share of MGB units
+    value: 40.1
+    tolerance: 4.0
+    unit: percent
+  - quantity: late-onset share of MGB units
+    value: 10.2
+    tolerance: 1.0
+    unit: percent
+  - quantity: sustained share of MGB units
+    value: 4.4
+    tolerance: 0.44
+    unit: percent
+  - quantity: suppressed share of MGB units
+    value: 12.3
+    tolerance: 1.2
+    unit: percent
+  - quantity: onset-only share of AAF units
+    value: 3.2
+    tolerance: 0.32
+    unit: percent
+  - quantity: late-onset share of AAF units
+    value: 6.1
+    tolerance: 0.61
+    unit: percent
+  - quantity: sustained share of AAF units
+    value: 7.5
+    tolerance: 0.75
+    unit: percent
+  - quantity: number of suppressed AAF units
+    value: 0
+    tolerance: 0
+    unit: cells
+  criterion: >-
+    Clusters, classes and readings as in fig4b-onset-offset-aaf-mgb. Reproduced when all eight values are
+    within tolerance, partially reproduced when at least five are. The suppressed count in AAF has no
+    tolerance because the paper says there were none.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig4s2-anatomical-clusters
+  statement: >-
+    Onset-only and onset-offset cells occupy separate places within the MGB.
+  source: Results, AAF is highly specialized for processing information on sound termination, paragraph 2; Figure 4 figure supplement 2
+  quote: >-
+    Cells with these two temporal response patterns also revealed separate anatomical clusters within MGB
+  criterion: >-
+    The paper shows maps of 4 experiments with a 64-channel electrode (16 x 4 sites) and gives no measure
+    or test, so this is judged by inspection only. Map each onset-only and onset-offset cell to its
+    electrode site per experiment. Reproduced when the two classes lie in visibly separate regions in most
+    of the 4 experiments. No quantitative method is in the paper or its code, and any added is marked as
+    an assumption.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig5e-aaf-projecting-mgb-cells
+  statement: >-
+    Of the MGB cells that project directly to AAF, identified by antidromic stimulation, 82% are
+    onset-offset cells, 9% sustained and 9% onset cells.
+  source: Results, Onset-offset-responsive cells are the main inputs from MGB to AAF; Figure 5d and 5e
+  quote: >-
+    These MGB cells were clustered mainly as onset–offset cells (82%). We also identified some sustained
+    (9%) and onset (9%) cells projecting from MGB to AAF
+  expected:
+  - quantity: onset-offset share of AAF-projecting MGB cells
+    value: 82
+    tolerance: 8.2
+    unit: percent
+  - quantity: sustained share
+    value: 9
+    tolerance: 0.9
+    unit: percent
+  - quantity: onset share
+    value: 9
+    tolerance: 0.9
+    unit: percent
+  criterion: >-
+    MGB cells that fire to the first AAF pulse in at least 50% of the 20 trials, with first-spike latency
+    of 1 to 3 ms and jitter under 0.3 ms (Results). The Figure 5d legend and the code leave the latency
+    limit out, and that is a variant. Clusters with electric artifacts are removed (Methods, Antidromic
+    stimulation); the code requires a waveform trough at sample 50 at least 20 below samples 40 and 60,
+    and values between -150 and 150 in samples 40 to 60, and counts a repeated cell once. Only auditory
+    responsive cells count (legend, d); in the code, the mean PSTH of 5 ms bins in bins 21 to 31 or 61 to
+    71 exceeds the mean of bins 1 to 11 by 2 SD. Classes come from k-means on the 1548 units' responses to
+    200 ms tones (Figure 5 figure supplement 1). Reproduced when the three shares are within tolerance;
+    partially reproduced when onset-offset cells are the majority. The paper does not give the number of
+    cells; it is reported. The window and number of clusters for this k-means are not given; the readings
+    are the authors' classes where they can be read from their own output, and a class assigned from each
+    cell's PSTH against the three patterns of Figure 5d.
+- id: fig6b-mgb-duration
+  statement: >-
+    In MGB onset-offset cells the offset spike rate depends only very weakly on tone duration between 50
+    and 500 ms (Spearman rho 0.05).
+  source: Results, Offset responses increase with sound duration mainly in AAF, paragraph 1; Figure 6b
+  quote: >-
+    The correlation between sound duration and offset spike rate evoked by tones in onset–offset cells was
+    very weak in MGB but much stonger in AAF
+  statistics:
+  - about: duration against offset rate
+    test: Spearman correlation
+    statistic: rho = 0.05
+    p: 0.019
+    n: 307 units, 6 animals
+  - about: 50 against 100 ms
+    test: Dunn's multiple comparisons test
+    p: 0.08
+  - about: 50 against 150 ms
+    test: Dunn's multiple comparisons test
+    p: 1
+  - about: 50 against 250 ms
+    test: Dunn's multiple comparisons test
+    p: 0.032
+  - about: 50 against 350 ms
+    test: Dunn's multiple comparisons test
+    p: 0.7
+  - about: 50 against 500 ms
+    test: Dunn's multiple comparisons test
+    p: 0.91
+  expected:
+    quantity: Spearman rho, MGB tones
+    value: 0.05
+    tolerance: 0.005
+  criterion: >-
+    Onset-offset cells (header, Offset cells); offset rate 6 to 56 ms after termination (Methods, Tone
+    duration responses); Spearman correlation over all cell by duration pairs, one mean rate per cell and
+    duration, as the code does for Figure 6g and 6h. Reproduced when rho is within tolerance; partially
+    reproduced when it is not but is below 0.1 and below the AAF value of fig6e-aaf-duration. The legend's
+    "across all ISI of 2000 ms" is ambiguous; the readings are the 2000 ms interval alone, and all six
+    intervals. The first is better supported, by the legends of Figure 6g and 6h, the code, and the printed
+    p-value, which fits 307 x 6 pairs and not 307 x 36. The Dunn comparisons, after a Friedman test over
+    the durations, are reported beside the paper's.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig6e-aaf-duration
+  statement: >-
+    In AAF onset-offset cells the offset spike rate increases with tone duration (Spearman rho 0.25), and
+    is higher after the longest tones than after 50 ms tones.
+  source: Results, Offset responses increase with sound duration mainly in AAF, paragraph 1; Figure 6e
+  quote: >-
+    In AAF, however, differences in tone duration were significantly reflected by increased offset spike
+    rates for the longest sounds
+  statistics:
+  - about: duration against offset rate
+    test: Spearman correlation
+    statistic: rho = 0.25
+    p: 0.0001
+    p_relation: "<"
+    n: 285 units, 6 animals
+  - about: 50 against 100 ms
+    test: Dunn's multiple comparisons test
+    p: 0.57
+  - about: 50 against 150 ms
+    test: Dunn's multiple comparisons test
+    p: 0.99
+    p_relation: ">"
+  - about: 50 against 250 ms
+    test: Dunn's multiple comparisons test
+    p: 0.082
+  - about: 50 against 350 ms
+    test: Dunn's multiple comparisons test
+    p: 0.041
+  - about: 50 against 500 ms
+    test: Dunn's multiple comparisons test
+    p: 0.0001
+    p_relation: "<"
+  expected:
+    quantity: Spearman rho, AAF tones
+    value: 0.25
+    tolerance: 0.025
+  criterion: >-
+    As fig6b-mgb-duration, for AAF and 9 kHz tones, with the same two readings of the interval. Reproduced
+    when rho is within tolerance with p < 0.05 and Dunn's test after a Friedman test gives a higher rate at
+    500 ms than at 50 ms at p < 0.05; partially reproduced when the correlation is positive at p < 0.05 but
+    one of the other parts fails.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig6cf-p2t-distributions
+  statement: >-
+    Spike peak-to-trough times are unimodal in the MGB, which lacks fast spiking units, and have two peaks
+    in AAF with the minimum between them at 0.55 ms.
+  source: Results, Offset responses increase with sound duration mainly in AAF, paragraph 3; Figure 6c and 6f
+  quote: >-
+    FS units were defined as having a p2t smaller than the minimum between the two peaks of the p2t
+    distribution (0.55 ms) ... The unimodal distribution of p2t in MGB confirmed the lack of FS in this
+    region
+  expected:
+    quantity: minimum between the two peaks of the AAF distribution
+    value: 0.55
+    tolerance: 0.055
+    unit: ms
+  criterion: >-
+    Histogram of peak-to-trough times of all recorded units of each region, 40 bins (code). The paper names
+    no test of modality; the shapes are read from the histogram. Reproduced when the AAF histogram has two
+    peaks with the minimum within tolerance and the MGB histogram has one peak; partially reproduced when
+    one region matches. Any smoothing used to find peaks is an assumption and is stated.
+- id: fig6g-duration-layers
+  statement: >-
+    The increase of the offset rate with tone duration is present in both L2/3 (rho 0.26) and L4 (rho 0.24)
+    of AAF.
+  source: Results, Offset responses increase with sound duration mainly in AAF, paragraph 2; Figure 6g
+  quote: >-
+    A significant correlation was present both in L2/3 and L4, suggesting that the increase in offset
+    response amplitude with sound duration is not unique to one layer
+  statistics:
+  - about: L2/3
+    test: Spearman correlation
+    statistic: rho = 0.26
+    p: 0.0001
+    p_relation: "<"
+    n: 87 units
+  - about: L4
+    test: Spearman correlation
+    statistic: rho = 0.24
+    p: 0.0001
+    p_relation: "<"
+    n: 198 units
+  expected:
+  - quantity: Spearman rho, L2/3
+    value: 0.26
+    tolerance: 0.026
+  - quantity: Spearman rho, L4
+    value: 0.24
+    tolerance: 0.024
+  criterion: >-
+    AAF onset-offset cells, offset rate 6 to 56 ms after 9 kHz tones, 2000 ms interval, Spearman over cell
+    by duration pairs per layer (legend; code). Reproduced when both correlations have p < 0.05 and are
+    within tolerance; partially reproduced when both are positive at p < 0.05. The layer border is given in
+    two ways, 300 um in the text and 350 um in the code, and both are readings, with every deeper cell
+    counted as L4 (header, Layers). The one that gives 87 and 198 cells is the one the paper used.
+  depends_on:
+  - fig6e-aaf-duration
+- id: fig6h-duration-fs-rs
+  statement: >-
+    The increase of the offset rate with tone duration is present in both fast spiking (rho 0.29) and
+    regular spiking (rho 0.24) AAF neurons.
+  source: Results, Offset responses increase with sound duration mainly in AAF, paragraph 3; Figure 6h
+  quote: >-
+    We found a significant correlation between offset spike rate and sound duration in FS and RS neurons
+  statistics:
+  - about: FS
+    test: Spearman correlation
+    statistic: rho = 0.29
+    p: 0.0001
+    n: 28 units
+  - about: RS
+    test: Spearman correlation
+    statistic: rho = 0.24
+    p: 0.0001
+    p_relation: "<"
+    n: 257 units
+  expected:
+  - quantity: Spearman rho, FS
+    value: 0.29
+    tolerance: 0.029
+  - quantity: Spearman rho, RS
+    value: 0.24
+    tolerance: 0.024
+  criterion: >-
+    As fig6g-duration-layers, with cells split at a peak-to-trough time of 0.55 ms (Results; code) in place
+    of layers. Reproduced when both correlations have p < 0.05 and are within tolerance; partially
+    reproduced when both are positive at p < 0.05.
+  depends_on:
+  - fig6e-aaf-duration
+- id: fig7c-mgb-tone-offset
+  statement: >-
+    In MGB onset-offset cells a 500 ms tone evokes an offset response above the spontaneous rate and above
+    the response to white noise.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 1; Figure 7c
+  quote: >-
+    In MGB, 500 ms WN evoked no offset responses above spontaneous activity, unlike PT of the same length
+  statistics:
+  - about: tone against spontaneous rate
+    test: Friedman test with multiple comparisons
+    p: 0.0079
+    n: 307 units
+  - about: tone against white noise
+    test: Friedman test with multiple comparisons
+    p: 0.0037
+    n: 307 units
+  criterion: >-
+    Per onset-offset cell, the spontaneous rate and the offset rates 6 to 56 ms after 500 ms tone and white
+    noise (Methods, Spectral complexity), at the 2000 ms interval (code). Friedman test over the three with
+    Dunn's comparisons (legend; Statistical analysis). Reproduced when tone exceeds spontaneous and tone
+    exceeds white noise, each at p < 0.05; partially reproduced when one does. The window of the spontaneous
+    rate is given only for the tuning recordings (150 to 50 ms before onset, Methods, Tuning receptive
+    fields) and is used here.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7c-mgb-no-noise-offset
+  statement: In MGB a 500 ms white noise burst evokes no offset response above spontaneous activity.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 1; Figure 7c
+  quote: >-
+    In MGB, 500 ms WN evoked no offset responses above spontaneous activity
+  statistics:
+  - test: Friedman test with multiple comparisons
+    p: 0.99
+    p_relation: ">"
+    n: 307 units
+  criterion: >-
+    A claim of absence, judged on the paper's test, the white noise against spontaneous comparison of the
+    Friedman test with Dunn's comparisons in fig7c-mgb-tone-offset. Reproduced when p is 0.05 or more, not
+    reproduced when white noise is higher at p < 0.05. A rate below spontaneous at p < 0.05 is still no
+    offset response above it, and is noted. The mean difference is given either way.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7d-aaf-tone-noise-offset
+  statement: >-
+    In AAF onset-offset cells both 500 ms tones and white noise evoke offset responses above spontaneous
+    activity, and the two differ.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 1; Figure 7d
+  quote: In AAF, however, both PT and WN did evoke offset responses
+  statistics:
+  - about: tone against spontaneous rate
+    test: Friedman test with multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 285 units
+  - about: white noise against spontaneous rate
+    test: Friedman test with multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 285 units
+  - about: tone against white noise
+    test: Friedman test with multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 285 units
+  criterion: >-
+    Measures and test as in fig7c-mgb-tone-offset, for AAF. Reproduced when tone and white noise each exceed
+    spontaneous and differ from each other, all at p < 0.05; partially reproduced when white noise exceeds
+    spontaneous but another comparison fails; not reproduced when white noise does not exceed spontaneous.
+    The text does not state which of tone and white noise is larger; the direction is reported.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7e-noise-sustained-l4
+  statement: >-
+    During white noise, sustained activity of AAF cells is higher in L4 than in L2/3.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 2; Figure 7e
+  quote: responses to WN were significantly more sustained in L4 than in L2/3
+  statistics:
+  - test: Mann-Whitney test
+    p: 0.0003
+    n: 87 L2/3 and 198 L4 units
+  criterion: >-
+    Response 100 to 500 ms after onset of the 500 ms white noise per onset-offset cell (Results; legend),
+    L4 against L2/3, Mann-Whitney test. Reproduced when L4 is higher at p < 0.05. Layer border readings as
+    in fig6g-duration-layers. The measure is open between the text, which gives only the window, and the
+    code, which averages the PSTH normalized to each cell's maximum (5 ms bins 60 to 140); the readings are
+    the normalized response and the spike rate. The code's is the better supported, as it draws the panel.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7f-noise-offset-layers
+  statement: Offset responses to white noise do not differ between L2/3 and L4 of AAF.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 2; Figure 7f
+  quote: despite having similar offset responses in both layers
+  statistics:
+  - test: Mann-Whitney test
+    p: 0.3
+    n: 87 L2/3 and 198 L4 units
+  criterion: >-
+    A claim of absence, judged on the paper's Mann-Whitney test at 0.05, L2/3 against L4. Reproduced when p
+    is 0.05 or more, not reproduced below; the difference is given either way. The code draws the panel from
+    the normalized PSTH 0 to 50 ms after termination (bins 140 to 150), and the Methods give the spike rate
+    6 to 56 ms after it. The Methods come first; the code's measure is the variant. The layer border is as in
+    fig6g-duration-layers, and the one that gives 87 and 198 cells is used.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7s1-fs-larger-faster-tone
+  statement: >-
+    After tone termination, offset responses of AAF fast spiking neurons are larger and faster than those of
+    regular spiking neurons.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 2; Figure 7 figure supplement 1b and 1c
+  quote: >-
+    offset responses were more prominent and faster in FS than RS neurons following PT termination
+  statistics:
+  - about: offset spike rate
+    test: Mann-Whitney test
+    p: 0.0001
+    p_relation: "<"
+  - about: offset latency
+    test: Mann-Whitney test
+    p: 0.0006
+  criterion: >-
+    FS against RS onset-offset cells of AAF (split at 0.55 ms) after 500 ms tones, Mann-Whitney test, for the
+    offset rate 6 to 56 ms after termination (Methods, Spectral complexity) and the offset latency.
+    Reproduced when FS has the higher rate and the shorter latency, each at p < 0.05; partially reproduced
+    when one does. Latency is defined only for the tuning recordings, as the time of the maximum of the PSTH
+    in 5 ms bins smoothed with a 9-point Hann kernel (Methods, Tuning receptive fields), and is taken from
+    there. The interval is open; the readings are 2000 ms, as in the code for the rest of Figure 7, and
+    500 to 2000 ms, as in the legend's panel a.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7s1-fs-rs-similar-noise
+  statement: >-
+    After white noise termination, offset spike rate and latency do not differ between fast and regular
+    spiking AAF neurons.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 2; Figure 7 figure supplement 1b and 1c
+  quote: >-
+    there was not a significant difference in spike rate and latency between FS and RS neurons following WN
+    termination
+  criterion: >-
+    A claim of absence, judged on the paper's Mann-Whitney test at 0.05 with the measures of
+    fig7s1-fs-larger-faster-tone, for 500 ms white noise. No p-value is printed. Reproduced when neither
+    rate nor latency differs at p < 0.05; partially reproduced when one does; not reproduced when both do.
+    The differences are given either way.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7i-offset-onset-ratio
+  statement: >-
+    With white noise, the ratio of offset to onset response is smaller in fast spiking than in regular
+    spiking AAF neurons.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 2; Figure 7i
+  quote: >-
+    the ratio for FS neurons was significantly smaller than the ratio for RS neurons with WN stimulation
+  statistics:
+  - test: Mann-Whitney test
+    p: 0.02
+    n: 28 FS and 246 RS units
+  criterion: >-
+    Per onset-offset cell, offset rate over onset rate for 500 ms white noise at the 2000 ms interval, with
+    infinite ratios dropped (code; undefined ratios cannot enter the test). Offset window 6 to 56 ms after
+    termination (Methods, Spectral complexity); onset window 6 to 56 ms after onset (Methods, Tuning receptive
+    fields; the code's README says 50 ms after onset). FS against RS, Mann-Whitney test. Reproduced when FS is
+    smaller at p < 0.05. The same comparison for tones is reported.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7j-rate-before-offset
+  statement: >-
+    In the 50 ms before sound termination, AAF neurons of both types fire more during white noise than during
+    tones.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 3; Figure 7j
+  quote: >-
+    Comparing the firing rate of FS and RS cells in AAF 50 ms before the sound termination revealed that they
+    were significantly stronger for WN than PT stimulation
+  statistics:
+  - about: RS
+    test: Wilcoxon test
+    p: 0.0001
+    p_relation: "<"
+    n: 257 units
+  - about: FS
+    test: Wilcoxon test
+    p: 0.0013
+    n: 28 units
+  criterion: >-
+    Spike rate 450 to 500 ms after onset of the 500 ms sounds at the 2000 ms interval (legend; code), white
+    noise against tone per onset-offset cell, paired Wilcoxon test, for FS and RS cells split at 0.55 ms.
+    Reproduced when white noise is higher at p < 0.05 in both types, partially reproduced when in one.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7-noise-rebound
+  statement: >-
+    White noise evokes in AAF a sharp onset response, a suppression, a rebound at around 200 ms, a second
+    suppression and another rebound.
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 3; Figure 7b
+  quote: >-
+    WN gave rise to sharp onset responses followed by suppression, and then an activity rebound at around 200
+    ms followed by a second suppression phase and another rebound
+  expected:
+    quantity: time of the first rebound peak after onset
+    value: 200
+    tolerance: 20
+    unit: ms
+  criterion: >-
+    Population mean PSTH of AAF onset-offset cells to 500 ms white noise, 5 ms bins (legend, 7b). The paper
+    describes the shape and gives no measure or test. Reproduced when, after the onset peak and before 500 ms,
+    the PSTH falls, has a local peak within tolerance, falls again and rises to another local peak; partially
+    reproduced when only the first rebound is found. The PSTH scaling is open; the readings are normalized to
+    each cell's maximum (as Figure 7b) and spike rate (as Figure 7g and 7h). Any smoothing is an assumption
+    and is stated.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig7s2-noise-no-duration-increase
+  statement: >-
+    Offset responses to white noise do not increase with sound duration in MGB (rho -0.08) or AAF (rho 0.01).
+  source: Results, Offset responses to WN stimulation are present in AAF but not in MGB, paragraph 3; Figure 7 figure supplement 2c and 2f
+  quote: >-
+    Offset responses evoked by WN were not increasing as a function of sound duration in neither MGB nor AAF
+  statistics:
+  - about: MGB
+    test: Spearman correlation
+    statistic: rho = -0.08
+    p: 0.0001
+    p_relation: "<"
+  - about: AAF
+    test: Spearman correlation
+    statistic: rho = 0.01
+    p: 0.0001
+    p_relation: "<"
+  expected:
+  - quantity: Spearman rho, MGB white noise
+    value: -0.08
+    tolerance: 0.008
+  - quantity: Spearman rho, AAF white noise
+    value: 0.01
+    tolerance: 0.005
+  criterion: >-
+    Offset rate 6 to 56 ms after white noise of 50 to 500 ms, onset-offset cells, Spearman correlation with
+    duration "across all ISI" (legend). Judged on the size of rho, because the paper calls the AAF value no
+    increase while printing p < 0.0001 for it; that p does not fit rho = 0.01 with 285 cells and 36 conditions,
+    and it is recorded as printed. The AAF tolerance is 0.005, the rounding of the printed value, as 10%
+    would be finer than its last digit. Reproduced when both are within tolerance; partially reproduced when
+    neither region has a positive correlation at p < 0.05 but a value is out of tolerance. The readings of
+    "across all ISI" are every cell by duration by interval value, and each cell's mean over intervals per
+    duration. The 2000 ms interval alone, as in Figure 6, is shown as a variant.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig8g-mgb-components
+  statement: >-
+    In the MGB population, removing each of the three frequency components of a sound evokes a response above
+    spontaneous activity.
+  source: Results, Offset responses encode more than just silence; Figure 8g
+  quote: >-
+    at the population level, the termination of all three components was significantly encoded in both MGB and
+    AAF activities
+  statistics:
+  - about: spontaneous against 20 kHz removal
+    test: Friedman test with multiple comparisons
+    p: 0.0011
+    n: 275 units, 6 animals
+  - about: spontaneous against 14 kHz removal
+    test: Friedman test with multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 275 units, 6 animals
+  - about: spontaneous against 9 kHz removal
+    test: Friedman test with multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 275 units, 6 animals
+  criterion: >-
+    Onset-offset cells (code); rates 306 to 356, 406 to 456 and 506 to 556 ms after onset (Methods, Offset
+    detection in ongoing sound) and the spontaneous rate (window as in fig7c-mgb-tone-offset). Friedman test
+    over the four with Dunn's comparisons (legend; Statistical analysis). Reproduced when all three exceed
+    spontaneous at p < 0.05; partially reproduced when one or two do.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig8h-aaf-components
+  statement: >-
+    In the AAF population, removing each of the three frequency components of a sound evokes a response above
+    spontaneous activity.
+  source: Results, Offset responses encode more than just silence; Figure 8h
+  quote: >-
+    at the population level, the termination of all three components was significantly encoded in both MGB and
+    AAF activities
+  statistics:
+  - test: Friedman test with multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 284 units, 6 animals
+  criterion: >-
+    As fig8g-mgb-components, for AAF. Reproduced when all three exceed spontaneous at p < 0.05; partially
+    reproduced when one or two do. The legend prints one p-value without saying which comparisons it covers.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig8gh-component-order
+  statement: >-
+    Removing the first component (20 kHz) evokes the smallest offset response; the largest follows removal of
+    the last component (9 kHz) in MGB and of the second (14 kHz) in AAF.
+  source: Results, Offset responses encode more than just silence; Figure 8g and 8h
+  quote: >-
+    removing the first frequency component (20 kHz) evoked the most negligible offset response ... Removal of
+    the last component (9 kHz), followed by silence, evoked the highest offset response within MGB neurons. In
+    contrast, the highest offset response was present in AAF after the removal of the second component (14 kHz).
+  criterion: >-
+    Mean rate over cells for each component removal, measured as in fig8g-mgb-components. The paper gives no
+    test between components, so the order of the means is judged. Reproduced when 20 kHz has the lowest mean in
+    both regions, 9 kHz the highest in MGB and 14 kHz the highest in AAF; partially reproduced when two or
+    three of these four orderings hold. Dunn's comparisons between components are shown.
+  depends_on:
+  - fig8g-mgb-components
+  - fig8h-aaf-components
+- id: fig8-single-neuron-components
+  statement: >-
+    Single MGB neurons usually encode the removal of one or two components, while most AAF neurons encode the
+    removal of all three.
+  source: Results, Offset responses encode more than just silence; Figure 8a to 8f
+  quote: >-
+    A single MGB neuron usually encoded the removal of one or two frequency components. In contrast, most AAF
+    neurons encoded the removal of all frequency components.
+  criterion: >-
+    Per onset-offset cell, the number of components whose removal evokes a response in the windows of
+    fig8g-mgb-components. Reproduced when more than half of the AAF cells respond to all three and, in MGB, cells
+    responding to one or two outnumber those responding to three; partially reproduced when one holds. Neither
+    the paper nor its code says when a single cell encodes a removal. The one single-cell rule the sources
+    offer is that of the code for Figure 5, a response above the spontaneous mean plus 2 SD. It is borrowed as
+    an assumption, with the SD taken either over the bins of the spontaneous window or over trials, and the
+    outcome rests on it.
+  depends_on:
+  - fig4b-onset-offset-aaf-mgb
+- id: fig8s1-offset-tuning-width
+  statement: >-
+    Offset tuning at 60 dB SPL is narrow in MGB neurons and wide in AAF neurons.
+  source: Results, Offset responses increase with sound duration mainly in AAF, paragraph 1; Figure 8 figure supplement 1d
+  quote: >-
+    because of narrow offset tuning of MGB neurons); for AAF, a fixed PT of 9 kHz was used (as most of the
+    widely tuned cells were responding to this frequency)
+  criterion: >-
+    Bandwidth at 60 dB SPL of the offset tuning receptive field, from 50 ms tones of 4 to 48.5 kHz, rate 56 to
+    106 ms after onset, smoothed with a 4 x 4 median filter and thresholded at 0.2 of the peak (Methods, Tuning
+    receptive fields), MGB against AAF neurons by the Mann-Whitney test, which the Statistical analysis section
+    names for comparing the two regions. Reproduced when AAF is wider at p < 0.05. The legend marks
+    significance only by stars whose comparison the text does not say. The cells are open; the readings are all
+    units and the onset-offset cells. How disjoint bands are counted is open; the readings are the full span
+    and the summed width above threshold.
