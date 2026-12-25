@@ -64,6 +64,8 @@
 #    pair is synchronous in an epoch when its peak has Z > 3 and lies within -100 to 100 ms, and both
 #    cells fire above 0.1 Hz. A dHPC peak at -100 to 0 ms makes the pair dHPC->BA, at 0 to 100 ms
 #    BA->dHPC. The code's -0.5 to 0.5 s is taken as the correlogram's lag range, which the Methods omit.
+#    Robot attempts within 10 s of the previous activation are left out, as in M4 ("excluded from the
+#    analysis").
 # M6 Threshold 0.05 (Methods, Statistical analyses). One-sided tests are never mentioned, so tests are
 #    taken as two-sided.
 #
@@ -77,7 +79,8 @@
 #    leaving out pixels with no firing in either session.
 # O4 Firing rate rule for pairs. Readings: (a) both cells above 0.1 Hz in the epoch tested (Results, "the
 #    average firing rate during each epoch", and the code); (b) above 0.1 Hz in both the pre- and the
-#    post-surge epoch (Methods, "during the pre- and post-surge periods").
+#    post-surge epoch (Methods, "during the pre- and post-surge periods"); (c) above 0.1 Hz in each of
+#    the four epochs (another sense of "during each epoch", and one that gives a single count of 714).
 # O5 Robot and Pellet cells. One 500 ms bin beyond the threshold is taken to be enough, as no number of
 #    bins is given. Pellet responses: (a) in the pre-robot session; (b) in the pre- or the post-robot
 #    session, as the Methods align units to pellet acquirement in both.
@@ -97,7 +100,8 @@
 # T1 One measure in three sessions of the same days. (a) one-way repeated measures ANOVA with
 #    Bonferroni; (b) Friedman with Dunn's.
 # T2 Three cell types. (a) one-way ANOVA with Bonferroni; (b) Kruskal-Wallis with Dunn's. For Z' the
-#    Methods speak of "parametric comparisons between cell types", which favours (a).
+#    Methods speak of "parametric comparisons between cell types", which favours (a). The Methods list
+#    one-way ANOVA only as repeated measures; the caption of Supplementary file 1B names it for cell types.
 # T3 Two groups. (a) unpaired t-test, the only two-group test in the Methods; (b) Mann-Whitney, which
 #    the legend of Figure 3-figure supplement 1 names. Where two factors are shown together (paired
 #    class by place cell type), (c) two-way ANOVA with Bonferroni comparisons.
@@ -114,7 +118,8 @@
 # - Figure 1-figure supplement 1I: the printed counts (40 and 40, 59 and 71) give a chi-square p of
 #   0.52, or 0.61 with continuity correction, not 0.787.
 # - Figure 2-figure supplement 3E: the printed counts give 3.65 and 8.66 (goodness of fit) or 3.92 and
-#   9.39 (2 x 2 over 714 pairs), not 5.042 and 8.828.
+#   9.39 (2 x 2 over 714 pairs), not 5.042 and 8.828. Goodness of fit gives the printed values for 37
+#   against 59 and 42 against 74 pairs, so the counts tested may differ from those printed.
 # - Figure 4-figure supplement 1E: r = -0.001710 has p = 0.98 for 253 cells, not 0.7867.
 # - Figure 2-figure supplement 4D: the legend says pre-robot against post-robot, the Results say pre-robot
 #   against robot.
@@ -204,14 +209,14 @@ claims:
     tolerance: 21
     unit: pairs
   criterion: Pairs, the rate rule and synchrony as M5, with readings O4. Which epochs the 714 pairs satisfy
-    is part of O4; under (a) a third reading, a pair above 0.1 Hz in either surge epoch, is also
+    is part of O4; under (a) a further reading, a pair above 0.1 Hz in either surge epoch, is also
     counted. The 210 can be read as (a) the sum of the pre- and post-surge counts or (b) the number
     of distinct pairs, which other counts in the paper put at 203. Reproduced when all three
     counts are within tolerance under one combination of readings, partially when the
     synchronous fraction is within 27 to 33% but a count is not.
 - id: fig1e-presurge-synchrony
-  statement: Eighty pairs (11.2%) were synchronous in the 2.5 s before the robot surge, and as a group these
-    pairs were not correlated after the surge or before the pellet was taken.
+  statement: Eighty pairs (11.2%) were synchronous in the 2.5 s before the robot surge, and the same
+    pairs did not show correlated firing after the surge or before the pellet was taken.
   source: Results, Spike synchrony between BA and dHPC units, paragraph 2; Figure 1E
   quote: During the pre-surge epoch, 80 pairs showed significant spike synchrony ... The same pairs,
     however, did not show correlated firing during post-surge and pre-pellet epochs
@@ -224,16 +229,18 @@ claims:
     value: 11.2
     tolerance: 1.1
     unit: "%"
-  criterion: Pairs as M5, readings O4. "Did not show correlated firing" is judged as M5 judges a pair, with
-    the mean Z-scored correlogram of the selected pairs (Figure 1-figure supplement 1G) in the
-    post-surge and pre-pellet epochs. It holds when that mean has no peak with Z > 3 within 100 ms.
-    The number of single pairs that are synchronous in those epochs is reported, as the paper itself
-    has seven in both surge epochs. Reproduced when the counts are within tolerance and this holds
-    for both epochs, partially when one of the two parts fails. As the pairs were selected on the
+  criterion: Pairs as M5, readings O4. "Did not show correlated firing" is judged by the share of the selected
+    pairs that are also synchronous (M5) in the post-surge and in the pre-pellet epoch. It cannot mean
+    none, as the paper has seven pairs in both surge epochs and 29 in a surge and a pellet epoch. The
+    bounds, set by this file from those counts, are 9.6% for the post-surge epoch (7 of 80, widened by
+    10%) and 40% for the pre-pellet epoch (29 of 80, the most the paper's counts allow, widened by
+    10%). Reproduced when the count and the share of eligible pairs are within tolerance and both
+    bounds hold, partially when one of the two parts fails. The mean Z-scored correlograms
+    (Figure 1-figure supplement 1G) are shown and do not enter the outcome. As the pairs were selected on the
     pre-surge epoch, the notebook says that part of the contrast follows from the selection.
 - id: fig1g-postsurge-synchrony
-  statement: Another 130 pairs (18%) were synchronous in the 2.5 s after the robot surge, and as a group were
-    not correlated before the surge or after the pellet was taken.
+  statement: Another 130 pairs (18%) were synchronous in the 2.5 s after the robot surge, but not before the
+    surge or after the pellet was taken.
   source: Results, Spike synchrony between BA and dHPC units, paragraph 2; Figure 1G
   quote: Another subset of BA-dHPC cell pairs (n = 130, 18%) showed significant spike synchrony during the
     post-surge epoch, but not during the pre-surge and post-pellet epochs
@@ -247,7 +254,8 @@ claims:
     tolerance: 1.8
     unit: "%"
   criterion: As fig1e-presurge-synchrony, with pairs selected on the post-surge epoch and compared with the
-    pre-surge and post-pellet epochs.
+    pre-surge and post-pellet epochs. The bounds are 5.9% for the pre-surge epoch (7 of 130, widened by
+    10%) and 24.5% for the post-pellet epoch (29 of 130, widened by 10%).
 - id: figs1c-few-pairs-in-both-epochs
   statement: Only seven pairs (3%) were synchronous both before and after the surge, so mostly different pairs
     are synchronous in the two epochs.
@@ -291,7 +299,7 @@ claims:
     tolerance: 2.9
     unit: pairs
   criterion: Pairs as M5 in each of the four epochs. The rate rule for the pellet epochs is open as in O4, (a)
-    the epoch tested or (b) both surge epochs. Reproduced when all four counts are within tolerance
+    the epoch tested, (b) both surge epochs or (c) all four epochs. Reproduced when all four counts are within tolerance
     under one reading; partially reproduced when the 29 or the 175 is within tolerance.
 - id: fig1eg-directionality
   statement: Pairs led by dHPC and pairs led by BA were about equally common, 40 and 40 before the surge and 59
@@ -410,7 +418,7 @@ claims:
     between robot and post-robot, as the legend's asterisks do. The test is not named; readings (a)
     two-way ANOVA, session by bin, with Bonferroni comparisons, (b) Friedman with Dunn's at each
     bin. "~10 s" is taken as a significant difference, robot higher, in at least one bin of the last
-    second before 10 s (9 to 10 s). Reproduced when it is found for both comparisons, partially for
+    second before 10 s (9 to 10 s), a reading this file sets. Reproduced when it is found for both comparisons, partially for
     one. The share of significant bins over 0 to 10 s is reported.
   depends_on:
   - fig2b-ba-cell-types
@@ -473,6 +481,18 @@ claims:
     p_relation: "<"
     n: 213 nest, 25 proximal and 81 distal cells
   criterion: As fig2d-distal-correlation-lower, with the peak distance of M3 and distal cells higher.
+  depends_on:
+  - fig2d-place-cell-types
+- id: fig2d-nest-proximal-similar
+  statement: Between the pre-robot and robot sessions, spatial correlation did not differ between nest and
+    proximal cells.
+  source: Results, BA and dHPC cell heterogeneity, paragraph 4; Figure 2D, middle
+  quote: Nest and proximal cells were combined in succeeding spike synchrony analyses because there was no
+    difference in spatial correlations between these two cell types
+  criterion: A claim of absence, from the comparison of nest and proximal cells in the test of
+    fig2d-distal-correlation-lower (Z' as M3, readings O1 to O3, T2). The text gives no p-value.
+    Reproduced when p >= 0.05 after correction, not reproduced when p < 0.05; the difference is given
+    either way, as there are only 25 proximal cells.
   depends_on:
   - fig2d-place-cell-types
 - id: fig2e-stability-falls-with-distance
@@ -674,7 +694,10 @@ claims:
     fig2f-gradient-only-with-robot-cells. Reproduced when the Robot group is lower at p < 0.05 in both
     directions, partially in one.
   depends_on:
-  - fig2gh-distal-robot-paired-remap
+  - fig2b-ba-cell-types
+  - fig2d-place-cell-types
+  - fig1e-presurge-synchrony
+  - fig1g-postsurge-synchrony
   - fig1eg-directionality
 - id: figs2-3e-more-pairs-after-surge
   statement: More pairs of both directions were synchronous after the surge than before it. Among Robot-distal pairs
@@ -701,8 +724,8 @@ claims:
     statistic: χ² = 4.5
     p: 0.034
   criterion: Chi-square tests (legend) on the four pairs of counts. What the counts are tested against is open;
-    readings (a) goodness of fit to equal numbers in the two epochs, which gives exactly 0.692 and
-    4.500 for some whole-number counts, (b) a 2 x 2 table of synchronous and other eligible
+    readings (a) goodness of fit to equal numbers in the two epochs, which gives each of the four
+    printed values for some whole-number counts and is best supported, (b) a 2 x 2 table of synchronous and other eligible
     pairs. Reproduced when under one reading the post-surge number is higher at p < 0.05 for all
     dHPC->BA, all BA->dHPC and Robot->distal pairs, and distal->Robot has p >= 0.05. Partially
     reproduced when the two Robot-distal results or the two all-pair results hold.
@@ -711,8 +734,8 @@ claims:
   - fig2b-ba-cell-types
   - fig2d-place-cell-types
 - id: figs2-4ab-peak-times-differ
-  statement: BA and dHPC cells had no time-locked response to the robot activation, and the peak response times of
-    synchronous Robot and distal cells mostly did not overlap.
+  statement: BA and dHPC cells had no time-locked response to the robot activation, and their peak response latencies
+    after the surge did not overlap, especially between Robot cells and distal cells.
   source: Results, BA and dHPC cell heterogeneity, paragraph 6; Figure 1F and 1H, Figure 2-figure supplement 4A
     and 4B
   quote: BA and dHPC cells did not display time-locked responses to robot activation, and the peak response
@@ -740,7 +763,10 @@ claims:
     the pre-surge and post-surge pairs. The text gives no p-value. Reproduced when p >= 0.05 in both
     epochs, not reproduced when p < 0.05 in either; the difference is given either way.
   depends_on:
-  - fig2gh-distal-robot-paired-remap
+  - fig2b-ba-cell-types
+  - fig2d-place-cell-types
+  - fig1e-presurge-synchrony
+  - fig1g-postsurge-synchrony
 - id: fig2j-robot-cell-rates-similar
   statement: Robot cells synchronous with distal cells and those synchronous with nest or proximal cells fired at
     similar rates.
@@ -749,7 +775,10 @@ claims:
   criterion: A claim of absence, tested as fig2i-place-cell-rates-similar on the mean rates of the Robot cells in
     each epoch. A Robot cell paired with both kinds of place cell is open as in O6.
   depends_on:
-  - fig2gh-distal-robot-paired-remap
+  - fig2b-ba-cell-types
+  - fig2d-place-cell-types
+  - fig1e-presurge-synchrony
+  - fig1g-postsurge-synchrony
 - id: figs2-4c-robot-cells-fire-more
   statement: Among BA cells synchronous with dHPC cells, Robot cells increased their firing compared with nonRobot
     cells.
@@ -761,11 +790,15 @@ claims:
     p_relation: "<"
   criterion: The measure, "firing rate differences", is not defined. Readings per pair (a) the BA cell's rate minus
     the dHPC cell's rate in the synchronous epoch, (b) the BA cell's rate in the surge epoch minus its
-    rate in the matching pellet epoch. Compared between Robot and nonRobot pairs by T3; the legend shows
+    rate in the matching pellet epoch. Compared between Robot and nonRobot pairs, pre- and post-surge pairs together (the legend shows one
+    comparison), by T3; the legend shows
     medians and interquartile ranges, which favours the nonparametric test. Reproduced when the
     Robot group is higher at p < 0.05.
   depends_on:
-  - fig2gh-distal-robot-paired-remap
+  - fig2b-ba-cell-types
+  - fig2d-place-cell-types
+  - fig1e-presurge-synchrony
+  - fig1g-postsurge-synchrony
 - id: figs2-4d-only-distal-reduced
   statement: Among place cells synchronous with Robot cells, distal cells had lower spatial correlation than nest and
     proximal cells.
@@ -780,10 +813,13 @@ claims:
     pre-robot and post-robot, as the legend says. Reproduced when distal cells are lower at p < 0.05
     under one of them.
   depends_on:
-  - fig2gh-distal-robot-paired-remap
+  - fig2b-ba-cell-types
+  - fig2d-place-cell-types
+  - fig1e-presurge-synchrony
+  - fig1g-postsurge-synchrony
 - id: figs2-4eh-synchrony-without-rate-change
-  statement: Pairs of a Robot + Pellet cell and a dHPC cell that were synchronous around the robot were less synchronous
-    around the pellet, although the Robot + Pellet cells fired at comparable rates in both.
+  statement: Pairs of a Robot + Pellet cell and a dHPC cell that were synchronous around the robot did not show
+    reliable synchrony around the pellet, although the Robot + Pellet cells fired at comparable rates in both.
   source: Results, BA and dHPC cell heterogeneity, paragraph 6; Figure 2-figure supplement 4E to 4H
   quote: cell pairs that showed significant synchrony during the robot session (pre- and post-surge epochs) did not
     show reliable synchrony during the pre-robot session (pre- and post-pellet epochs ... even though Robot +
@@ -794,15 +830,17 @@ claims:
   - about: peak Z of dHPC spikes, post-pellet against post-surge
     p: 0.0006
   criterion: Robot + Pellet cells as M4, their synchronous pairs as M5. Per pair the peak Z within 100 ms in the surge
-    epoch and in the matching pellet epoch, and per cell the mean rate in both. No paired two-group test
-    is named in the Methods; readings (a) unpaired t-test, as listed there, (b) paired t-test, (c)
-    Wilcoxon signed-rank test. The legend for panels G and H says the pairs were synchronous in the
+    epoch and in the matching pellet epoch, and per cell the mean rate in both. The test
+    is not named; readings, all from the Methods' list, (a) unpaired t-test, (b) one-way repeated
+    measures ANOVA, which for two epochs equals a paired t-test, (c) Friedman test. The legend for panels G and H says the pairs were synchronous in the
     post-pellet epoch and the Results say the post-surge epoch, which is taken. Reproduced when the
     peak Z is higher in the surge epoch at p < 0.05 for both comparisons and the Robot + Pellet rates
     have p >= 0.05 in both; partially when only the synchrony part holds. Pairs are selected on the surge
     epoch, and the notebook says so.
   depends_on:
   - fig2b-ba-cell-types
+  - fig1e-presurge-synchrony
+  - fig1g-postsurge-synchrony
 - id: fig3b-photostimulation-responses
   statement: Light excited 47, inhibited 5 and left unchanged 22 BA cells in rats expressing ChR2.
   source: Results, Optogenetic stimulation of the BA and defensive behaviors; Figure 3B to 3D
@@ -840,8 +878,8 @@ claims:
     n: 4 ChR2 and 4 EYFP rats
   criterion: Procurement latency per rat, compared between groups. The Mann-Whitney test is taken, as the legend of
     Figure 3-figure supplement 1 names it for the same rats and the p-values are its exact
-    minimum for 5 against 4 and 4 against 4; the unpaired t-test is a variant. A failed trial counts as
-    180 s, the time at which the gate closed (Methods). Reproduced when ChR2 is longer at p < 0.05
+    minimum for 5 against 4 and 4 against 4; the unpaired t-test is a variant. How a failed trial was
+    scored is not stated; 180 s is taken, as the gate closed after 3 min (Methods). Reproduced when ChR2 is longer at p < 0.05
     at both distances, partially at one.
 - id: fig3j-no-difference-without-light
   statement: Without photostimulation the two groups procured the pellet equally fast.
@@ -852,8 +890,10 @@ claims:
   - about: OFF, ChR2 against EYFP
     p: 0.7843
     n: 5 ChR2 and 4 EYFP rats
-  criterion: A claim of absence, tested as fig3j-ba-stimulation-delays-foraging on the trials without light (averaged
-    per rat; the averaging is not stated). Reproduced when p >= 0.05, not reproduced otherwise.
+  criterion: A claim of absence, tested as fig3j-ba-stimulation-delays-foraging on the trials without light. The
+    unit is not stated; readings (a) the mean per rat, (b) each trial. The exact Mann-Whitney test on five
+    against four untied values cannot give 0.7843 (the nearest values are 0.730 and 0.905), so the printed p
+    is not one to match. Reproduced when p >= 0.05, not reproduced otherwise.
 - id: figs3-1-distance-and-stimulations
   statement: ChR2 rats travelled more and received more photostimulations than EYFP rats, with the pellet at 75 cm and at
     25 cm.
@@ -1147,12 +1187,15 @@ claims:
   statement: Foraging took longer during the first two post-robot trials, and the difference disappeared as trials went on.
   source: Appendix 1, paragraph 1; Appendix 1-figure 1E
   quote: the mean foraging time was significantly longer during the first two trials of the post-robot session despite the
-    absence of robot-predator sensory cues
+    absence of robot-predator sensory cues ... As the post-robot trials proceeded, both remapping and foraging time
+    differences gradually disappeared (first three and five trials)
   criterion: Foraging time as in fig1b-foraging-latency, per recording day, in the first 2, 3, 5 and 10 trials (legend). It is compared
     with the pre-robot session, over (a) the same first trials or (b) the whole session; the text does
-    not say. No paired two-group test is named; readings (a) two-way ANOVA, session by number of
-    trials, with Bonferroni comparisons, (b) paired t-test. Reproduced when the post-robot time is longer
-    at p < 0.05 for the first two trials and not for the first ten; partially when it is longer for both.
+    not say. The test is not named; readings (a) two-way ANOVA, session by number of
+    trials, with Bonferroni comparisons, (b) one-way repeated measures ANOVA, which for two sessions equals a
+    paired t-test. Reproduced when the post-robot time is longer at p < 0.05 for the first two trials and
+    not for the first five, by which the text says the difference disappeared; partially when it is longer
+    for both. The first three and ten trials are shown.
 - id: app1f-speed-not-correlated
   statement: Changes in running speed between the pre-robot and robot sessions were not correlated with spatial correlation, in nest and
     proximal cells or in distal cells.
@@ -1166,3 +1209,29 @@ claims:
     p-value. Reproduced when all four have p >= 0.05, not reproduced when any has p < 0.05.
   depends_on:
   - fig2d-place-cell-types
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M5. Added that robot attempts within 10 s of the previous activation are left out, since the Methods (Behavioral procedure for the simultaneous recording) exclude them from the analysis and M5 did not say so.
+  - Header O4, fig1-pair-counts, figs1def-pellet-pairs. Added reading (c), above 0.1 Hz in all four epochs, which "the average firing rate during each epoch" (Results, Spike synchrony, paragraph 1) allows.
+  - Header T2. Said where one-way ANOVA between cell types comes from (caption of Supplementary file 1B), since the Methods list one-way ANOVA only as repeated measures.
+  - Header, inconsistencies, and figs2-3e-more-pairs-after-surge. Goodness of fit gives all four printed chi-square values for whole-number counts (5.042 for 37 and 59, 8.828 for 42 and 74), not only two of them, so reading (a) is named as best supported.
+  - fig1e-presurge-synchrony, fig1g-postsurge-synchrony. The statements said "as a group", which the paper does not; they now follow its sentences.
+  - fig1e-presurge-synchrony, fig1g-postsurge-synchrony. The criterion asked that the mean Z-scored correlogram have no peak above 3. Pairs peak at different lags, so such a mean can stay below 3 even in the selected epoch, and the test could hardly fail. It now uses the share of selected pairs synchronous in the other epochs, with bounds derived from the paper's counts (7 and 29 pairs) and said to be set by this file.
+  - figs2-1c-robot-cells-sustained. The 9 to 10 s window is now said to be set by this file, as the paper does not give it.
+  - fig2d-nest-proximal-similar. Added. The Results (BA and dHPC cell heterogeneity, paragraph 4) report no difference between nest and proximal cells and pool them on that ground, and no claim covered it.
+  - figs2-4ab-peak-times-differ. The statement said "mostly did not overlap" and only for Robot and distal cells; the paper says the latencies did not overlap between BA and dHPC cells, especially those. The criterion already notes the pairs the legend marks as sharing a bin.
+  - figs2-4c-robot-cells-fire-more. Said that pre- and post-surge pairs are taken together, as the legend shows one comparison.
+  - figs2-4eh-synchrony-without-rate-change. The statement said "less synchronous"; the paper says the pairs did not show reliable synchrony around the pellet.
+  - figs2-4eh-synchrony-without-rate-change, app1e-residual-foraging-time. The Wilcoxon signed-rank test and the paired t-test are nowhere in the paper. Replaced by tests the Methods list, repeated measures ANOVA (equal to a paired t-test for two conditions) and, for the first claim, Friedman.
+  - fig3j-ba-stimulation-delays-foraging. The 180 s score of a failed trial was given as if from the Methods, which give only the 3 min limit; now named as a detail left open.
+  - fig3j-no-difference-without-light. Added the reading with each trial as the unit, and that the printed p = 0.7843 cannot come from an exact Mann-Whitney test on nine untied rats.
+  - app1e-residual-foraging-time. The criterion required the difference to be gone by the first ten trials; Appendix 1 says it disappeared over the first three and five trials, so five is used, as in app1d-residual-remapping. The quote now includes that sentence.
+  - depends_on of figs2-3d, fig2i, fig2j, figs2-4c and figs2-4d named fig2gh-distal-robot-paired-remap, whose result they do not use; they now name the claims that select their cells and pairs. figs2-4eh now names the two synchrony claims it takes its pairs from.
+  - Not settled. Supplementary file 1 was not supplied. Its table 1F names the test behind each p-value, so readings T1 to T4 stay open.
+  - Not settled. Map making (O1) and part of the theta analysis (O8) are in neither the paper nor its code, and Kim et al. 2015 was not supplied.
+  - Not settled. The figures were not seen (no PDF). Values shown only in plots, and which comparison each p-value in Figure 2D and Figure 2-figure supplement 3C belongs to, could not be checked.
+  - Not claimed. The Discussion says Robot-paired and nonRobot-paired distal cells had comparable firing rates, citing Figure 2G and 2H, whose legends describe spatial correlations. No result in the text supports it, so no claim was written.
