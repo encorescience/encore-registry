@@ -38,10 +38,15 @@ reasoning and the differences from the paper's method.
 
 The one claim not reproduced depends on the variance used by Sidak's test. The criterion takes the pooled
 variance; the authors' stored test for that figure uses each bin's own, which finds no difference, as the
-paper says.
+paper says. With the treatment labels shuffled, the pooled test finds a bin in over 40% of shuffles, so its result
+is no evidence of an effect.
 
-Checks made on the data: the files match Dryad's digests and are the same in both public versions, the group
-sizes are those of the legends, no recording is repeated, the normalized spine densities follow from the raw
+The synapse and oxidation terms of Figures 4F and S1 are enriched with g:Profiler's default background only, not
+against the genes in the paper's DESeq2 tables. The endpoint findings of Figure 3C hold for normalized spine
+density only.
+
+Checks made on the data: the files match Dryad's digests and are the same in both public versions, the units
+are those of the README, the group sizes are those of the legends, no recording is repeated, the normalized spine densities follow from the raw
 ones, and the tests here match the results stored in the Prism files when run the same way.
 
 - `reproduce_lenz_2023.ipynb`: the analysis. It takes about three minutes, most of it waiting for g:Profiler.

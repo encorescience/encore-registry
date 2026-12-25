@@ -298,6 +298,33 @@ def rm_anova(groups):
                                                  p_pooled=sidak(p_pool), p_own=sidak(p_own)))
 
 
+def sidak_null(groups, seed, n=2000):
+    """How often Sidak's test finds a bin when the treatment labels of the cells are shuffled.
+
+    Returns one row per variance (pooled, own): the smallest Sidak p over the bins of the real data,
+    the share of shuffles with any bin below 0.05, and the share whose smallest p is no larger than
+    the real one. The tests are those of rm_anova; 2000 shuffles is a standard choice.
+    """
+    y, na = np.vstack([groups["control"], groups["CNO"]]), len(groups["control"])
+    N, k = y.shape
+    nb, rng = N - na, np.random.default_rng(seed)
+    smallest = np.empty((n + 1, 2))
+    for i in range(n + 1):
+        order = np.arange(N) if i == 0 else rng.permutation(N)  # the first pass is the real data
+        a, b = y[order[:na]], y[order[na:]]
+        d, va, vb = b.mean(0) - a.mean(0), a.var(0, ddof=1) / na, b.var(0, ddof=1) / nb
+        within = ((a - a.mean(0)) ** 2).sum() + ((b - b.mean(0)) ** 2).sum()  # cell + residual
+        t = d / np.sqrt(within / (k * (N - 2)) * (1 / na + 1 / nb))
+        ok = va + vb > 0
+        welch = d[ok] / np.sqrt((va + vb)[ok])
+        df = (va + vb)[ok] ** 2 / (va[ok] ** 2 / (na - 1) + vb[ok] ** 2 / (nb - 1))
+        smallest[i] = (2 * stats.t.sf(np.abs(t).max(), k * (N - 2)), (2 * stats.t.sf(np.abs(welch), df)).min())
+    smallest = -np.expm1(k * np.log1p(-np.minimum(smallest, 1 - 1e-16)))
+    real, null = smallest[0], smallest[1:]
+    return pd.DataFrame(dict(variance=["pooled", "own"], smallest_p=real, any_bin_in_shuffles=(null < ALPHA).mean(0),
+                             shuffles_as_small=(null <= real * (1 + 1e-9)).mean(0)))
+
+
 # ---------------------------------------------------------------- enrichment (outside input)
 
 # The archived release the Methods name (e107_eg54_p17). The archive answers with the build
@@ -335,7 +362,17 @@ def of_size(terms, low=50, high=500):
     return terms[terms.term_size.between(low, high)].sort_values("p_value")
 
 
-def top6(terms):
-    """The terms Figure 4E shows: six smallest p of each GO source and all of WikiPathways."""
-    return pd.concat([g if s == "WP" else g.nsmallest(6, "p_value")
-                      for s, g in terms.groupby("source")]) if len(terms) else terms
+def top6(terms, by="p_value"):
+    """The terms Figure 4E shows: the first six of each GO source and all of WikiPathways.
+
+    The legend says TOP-6 and not what it ranks by. The smallest adjusted p is the claims file's
+    standard choice. by="intersection_size" ranks by the number of regulated genes in the term
+    instead, a variant from the Results ("identifying relevant targets based on the number of
+    differentially expressed genes in distinct gene ontology terms"), with ties broken by p.
+    Terms are ranked after the size filter (of_size), a choice: the largest terms are the most
+    significant, so ranking first leaves hardly any term of 50 to 500 genes.
+    """
+    if not len(terms):
+        return terms
+    ranked = terms.sort_values([by, "p_value"], ascending=[by == "p_value", True])
+    return pd.concat([g if s == "WP" else g.head(6) for s, g in ranked.groupby("source")])
