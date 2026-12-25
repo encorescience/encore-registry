@@ -14,11 +14,14 @@ method notes at the top of claims/berg-2018.yaml.
 - Jbar_optimal: a port of Matlab's fminsearch from Jbar = 1 (Methods; code, LLH_function). Arm
   "fine" takes the minimum of a convex function by golden section, and 0 when p <= p0.
 - Trial likelihoods are floored at 1e-3 in the code (LLH_function), which the Methods do not say.
-  Main results use the floor and every AIC claim is repeated without it.
+  Main results have no floor, as the Methods (assumption), and every AIC claim is repeated with it.
 - Bounds of tau, lambda and beta: the code's lb and ub (get_initpars), beta from 1e-4 as a log scale
   is searched.
 - Optimiser: a coarse grid, then Nelder-Mead from the best grid points (Methods: starting points from
   a coarse grid; claims file [F]: any optimiser that reaches the maximum likelihood).
+- The saturating cost (a stand-in for that of Sims 2015, not claimed to be it) is divided by its value
+  at pi, so that it tends to (|e|/pi)^beta as s grows and holds the power cost as a limit. One of its
+  starts is the power-cost fit at that limit (nested_start).
 - Standard numerical choices without effect on results: J is tabulated on 1000 points and
   interpolated.
 """
@@ -113,7 +116,7 @@ def _quantile_table():
 LQ = _quantile_table()
 Z50 = sp.ndtri((np.arange(50) + 0.5) / 50)
 
-# cost kinds: 0 power |e|^beta; 1 minus cosine; 2 saturating 1-exp(-(|e|/s)^beta); 3 binary threshold
+# cost kinds: 0 power |e|^beta; 1 minus cosine; 2 saturating 1-exp(-(|e|/s)^beta), over its value at pi; 3 binary threshold
 
 
 @njit(nogil=True, cache=False)
@@ -127,7 +130,7 @@ def cost_table(kind, beta, s, vx, vy):
         elif kind == 1:
             c[i] = -math.cos(e)
         elif kind == 2:
-            c[i] = 1 - math.exp(-(e / s) ** beta)
+            c[i] = math.expm1(-(e / s) ** beta) / math.expm1(-(math.pi / s) ** beta)
         else:
             c[i] = 1.0 if e >= s else 0.0
     return vy @ c
@@ -325,7 +328,7 @@ def predict(model, kind, fixb, x, taufix, ps, arm, vx, vy, buf, LQ, Z50, out):
         elif kind == 2:
             beta, s = math.exp(x[0]), math.exp(x[1]); i = 2
         tau = taufix if taufix > 0 else math.exp(x[i + 1])
-        if not (1e-4 <= beta <= 10 and 1e-4 <= tau <= 200 and 1e-3 <= s <= 1e3):
+        if not (1e-4 <= beta <= 10 and 1e-4 <= tau <= 200 and 1e-3 <= s <= 1e290):
             return np.nan, beta, lam, s
         C = cost_table(kind, beta, s, vx, vy)
         if model == 0:
@@ -477,6 +480,12 @@ MODELS = {
 _LB = np.log([1e-3, 0.02, 0.1, 0.25, 0.5, 0.8, 1.2, 1.8, 2.5, 4.0, 7.0])
 _LR = np.linspace(math.log(1e-4), math.log(1.0), 13)
 _grids = {}
+
+
+def nested_start(res):
+    """A start for the saturating cost at a rational fit: s so large that the cost is the power cost."""
+    ls = min(math.log(math.pi) + 12 / res["beta"], 660.0)      # (pi/s)^beta = exp(-12)
+    return np.array([res["x"][0], ls, res["x"][1], res["x"][2]])
 
 
 def start_grid(name, ps):
