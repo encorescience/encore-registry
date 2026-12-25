@@ -18,8 +18,12 @@ Histology, where the parameters come from
 - The archive does not record the imaged region. `SECTIONS` was read by eye from the 12.5X overviews (shown in the
   notebook): every mouse has a pontine section, then a cortical section. It gives the run number of the first
   overview of the cortical section, and the 100X images of the cortex under it, the middle one second.
-- The middle 100X image is taken as primary auditory cortex (ACtx). The dashed borders in Figure 2A, for mice 1403 and
-  1484, fall within it (see the notebook). The 200X stacks of the pontine section are taken as PRNc. ASSUMPTIONS.
+- The middle 100X image is taken as primary auditory cortex (ACtx), and the 200X stacks of the pontine section as PRNc.
+  ASSUMPTIONS. The paper counted on 200X images (Methods, Imaging). `place_fields` finds those of the cortical section
+  in the 100X images, and the area they cover is run as a second reading of ACtx ("fields").
+- `PIA_LEFT`, the side of the pia in each mouse's cortical images, was read by eye. A first version took the largest dark
+  region as the outside of the brain. In the middle images of mice 2013 and 1983 that was dark tissue or a gap under the
+  white matter, and their layers were counted from the wrong side. The first verification round found this for 2013.
 - Layers 1, 2, 3, 4, 5a, 5b, 6a, 6b are each 12.5% of the thickness from the pia (Methods, Imaging).
 - `UM_200X`: Figure 2A's inset of mouse 1484 is the image run-28123, at 1.75 image pixels per figure pixel, and its
   100 um bar is 110 figure pixels long, so a pixel is 100 / (1.75 * 110) = 0.52 um. The sidecar says 0.3225. Images of
@@ -27,10 +31,12 @@ Histology, where the parameters come from
   change % coverage or any rank test or correlation.
 - Plaques were outlined by hand in the paper. Here they are pixels brighter than the local background (median filter,
   160 um) by a threshold. ASSUMPTION: the main threshold is 5 robust standard deviations (1.4826 MAD), a common choice in
-  fluorescence segmentation, fixed before any group comparison was looked at. `METHODS` lists the other thresholds run.
+  fluorescence segmentation, fixed by the author before any group comparison (the notebook cannot show this). `METHODS` lists the other thresholds run.
   Objects under 40 um2 (smaller than a nucleus) or over 5000 um2 (fibres, folds) are dropped, as are those that reach
   into the outer 20 um under the pia, where the tissue edge is bright. (A first version cut such objects at 20 um and
   kept the inner part. It was corrected after the results had been seen. It changes layer 1 only.)
+- `ROUND`: the main threshold without elongated objects (minor over major axis of the object's second moments under 0.5),
+  a variant that drops vessel-like shapes. The paper gives no shape criterion. 0.5 is a standard choice, not the paper's.
 """
 from __future__ import annotations
 
@@ -240,18 +246,21 @@ UM_200X = 100 / (1.75 * 110)
 UM_100X = 2 * UM_200X
 STATED_UM = {"200X": 0.3225, "100X": 0.645, "12.5X": 5.16}
 # mouse: (first overview of the cortical section, (100X images: one end, middle, other end)). Mouse 2013 has two,
-# and one of 1975 (run 31990) is left out: it does not match its overview at the ratio of the others.
+# and two are left out: run 31990 of 1975 does not match its overview at the ratio of the others, and run 27779 of 1471
+# shows the torn edge of the section, out of focus, with almost no pia.
 SECTIONS = {
     "1400": (26954, (26959, 26960, 26963)), "1402": (27076, (27081, 27082, 27085)), "1403": (27216, (27222, 27223, 27226)),
-    "1469": (27658, (27663, 27664, 27667)), "1471": (27770, (27775, 27776, 27779)), "1481": (27932, (27937, 27938, 27941)),
+    "1469": (27658, (27663, 27664, 27667)), "1471": (27770, (27775, 27776)), "1481": (27932, (27937, 27938, 27941)),
     "1484": (28099, (28104, 28105, 28110)), "1526": (28672, (28677, 28678, 28681)), "1527": (28771, (28776, 28777, 28780)),
     "1528": (28876, (28881, 28883, 28886)), "1530": (28991, (28996, 28997, 29000)), "1531": (29091, (29095, 29098, 29099)),
     "1574": (30474, (30479, 30480, 30483)), "1577": (30533, (30538, 30540, 30542)), "1975": (31985, (31994, 31993)),
     "1976": (32116, (32121, 32122, 32125)), "1983": (32261, (32266, 32267, 32270)), "2002": (31357, (31362, 31363, 31366)),
     "2007": (31497, (31502, 31503, 31506)), "2008": (32499, (32504, 32505, 32507)), "2013": (32653, (32659, 32658)),
     "2109": (33442, (33447, 33448, 33451)), "2112": (33743, (33748, 33749, 33752)), "2118": (34026, (34031, 34032, 34035))}
+PIA_LEFT = ("1400", "1402", "1469", "1471", "1530", "1531", "1577", "2007", "2109")   # the pia is right in the other mice
 HALF_SCALE = ("1975", "1976")   # pontine stacks labelled 200X that are at the 100X scale (finding-stack-magnification)
 METHODS = ["5 MAD", "3 MAD", "8 MAD", "12 MAD", "10% over bg", "20% over bg", "30% over bg", "half maximum"]
+ROUND, MIN_AXIS_RATIO = "5 MAD, round", 0.5
 LAYERS = ["1", "2", "3", "4", "5a", "5b", "6a", "6b"]
 MIN_AREA, MAX_AREA, PIA_RIM = 40.0, 5000.0, 20.0   # um2, um2, um
 
@@ -283,16 +292,18 @@ def _flat(x, s=6):
 
 def scale_ratio(fine, coarse, ratios):
     """How many times finer `fine` is than `coarse`, for two images of the same tissue: shrink `fine` by each ratio and
-    match it inside `coarse`. Returns (best ratio, its correlation, the best correlation at the other ratios)."""
-    scores = {}
+    match it inside `coarse`. Returns (best ratio, its correlation, the best correlation at the other ratios, the box of
+    `fine` in `coarse` as x, y, width, height)."""
+    scores, boxes, coarse = {}, {}, _flat(coarse)
     for r in ratios:
         t = cv2.resize(fine, None, fx=1 / r, fy=1 / r, interpolation=cv2.INTER_AREA)
         m = 12   # let the smaller image be cropped, so that a ratio of 1 can be tried
         t = t[m:-m, m:-m]
         if t.shape[0] < coarse.shape[0] and t.shape[1] < coarse.shape[1]:
-            scores[r] = float(cv2.matchTemplate(_flat(coarse), _flat(t), cv2.TM_CCOEFF_NORMED).max())
+            _, scores[r], _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(coarse, _flat(t), cv2.TM_CCOEFF_NORMED))
+            boxes[r] = (x - m, y - m, t.shape[1] + 2 * m, t.shape[0] + 2 * m)
     best = max(scores, key=scores.get)
-    return best, scores[best], max(v for k, v in scores.items() if k != best)
+    return best, scores[best], max(v for k, v in scores.items() if k != best), boxes[best]
 
 
 def _background(im, um, window=160.0):
@@ -313,26 +324,54 @@ def _objects(excess, bg, sigma, method):
     return excess > np.r_[np.inf, np.asarray(peak) / 2][lab]
 
 
-def cortex(im, um=UM_100X):
+def _pia(im, dark, side, pad=400):
+    """The region outside the pia, as a mask over the image widened by `pad` pixels on every side. In the image it is the
+    largest dark region that touches the pial side of the frame. Where the pia leaves the frame it is continued straight,
+    along the line fitted to its last 300 pixels."""
+    lab, n = ndi.label(dark)
+    touches = np.zeros(n + 1, bool)
+    touches[lab[:, 0 if side == "L" else -1]] = True
+    touches[0] = False
+    outside = ndi.binary_fill_holes(lab == np.where(touches, np.bincount(lab.ravel()), 0).argmax())
+    y, x = np.nonzero(outside & ndi.binary_dilation(~outside))
+    seen = (y > 2) & (y < im.shape[0] - 3) & (x > 2) & (x < im.shape[1] - 3)
+    edge = np.c_[x, y][seen].astype(float)
+    centre = edge.mean(0)
+    axes = np.linalg.svd(edge - centre, full_matrices=False)[2]          # along the pia, across it
+    along, across = ((edge - centre) @ axes.T).T
+    first, last = along.min(), along.max()
+    fits = [np.polyfit(along[k], across[k], n) for k, n in ((along < first + 300, 1), (along > -np.inf, 2), (along > last - 300, 1))]
+
+    def beyond(xy):
+        u, v = ((xy - centre) @ axes.T).T
+        return v - np.select([u < first, u > last], [np.polyval(fits[0], u), np.polyval(fits[2], u)], np.polyval(fits[1], u))
+
+    sign = np.sign(np.median(beyond(np.argwhere(outside)[:, ::-1])))
+    yy, xx = np.mgrid[-pad:im.shape[0] + pad, -pad:im.shape[1] + pad]
+    wide = (beyond(np.c_[xx.ravel(), yy.ravel()]) * sign > 0).reshape(xx.shape)
+    wide[pad:-pad, pad:-pad] = outside
+    return wide, pad
+
+
+def cortex(im, side, um=UM_100X):
     """Depth below the pia (pixels, -1 outside the tissue) and the depths of the lower edge of layer 6b and of the
-    white matter. Outside: the largest region darker than halfway between the dark and the median tissue level. The white
-    matter is the first dark band below 520 um in the median brightness against depth. Layer 6b ends where the brightness
-    has fallen halfway to it."""
+    white matter. `side` is the side of the image where the pia is. Dark: below halfway between the darkest and the median
+    tissue level. The white matter is the first dark band below 520 um in the median brightness of the tissue against
+    depth, gaps left out. Layer 6b ends where the brightness has fallen halfway to it."""
     g = ndi.gaussian_filter(im, 4)
     tissue = np.median(g[g > np.exp(threshold_otsu(np.log(g)))])
-    lab, _ = ndi.label(g < (np.percentile(g, .5) + tissue) / 2)
-    size = np.bincount(lab.ravel())
-    size[0] = 0
-    outside = lab == size.argmax()
-    d = ndi.distance_transform_edt(~outside)
-    d[outside] = -1
+    dark = g < (np.percentile(g, .5) + tissue) / 2
+    wide, pad = _pia(im, dark, side)
+    d = cv2.distanceTransform((~wide).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE)[pad:-pad, pad:-pad]
+    d[wide[pad:-pad, pad:-pad]] = -1
     x = np.arange(5, 1300, 10)
-    prof = np.array([np.median(g[m]) if (m := (d >= c - 5) & (d < c + 5)).sum() > 200 else np.nan for c in x])
-    prof = ndi.gaussian_filter1d(np.where(np.isnan(prof), np.nanmin(prof), prof), 2)
+    prof = np.array([np.median(g[m]) if (m := (d >= c - 5) & (d < c + 5) & ~dark).sum() > 200 else np.nan for c in x])
+    x, prof = x[~np.isnan(prof)], prof[~np.isnan(prof)]
+    prof = ndi.gaussian_filter1d(prof, 2)
     plateau = np.median(prof[(x > 200) & (x < 500)])
     low = len(x) - 1
     for k in range(np.searchsorted(x, 520 / um), len(x) - 1):
-        if prof[k] <= prof[max(0, k - 5):k + 6].min() and prof[k] < .92 * plateau:
+        if prof[k] <= prof[max(0, k - 10):k + 11].min() and prof[k] < .95 * plateau:
             low = k
             break
     m = low
@@ -341,42 +380,100 @@ def cortex(im, um=UM_100X):
     return d, x[m], x[low]
 
 
+def _areas(lab, n, um):
+    """Area (um2) and minor over major axis (from the second moments) of each labelled object."""
+    y, x = np.nonzero(lab)
+    k = lab[y, x]
+    mean = lambda v: np.bincount(k, v, minlength=n + 1)[1:] / size
+    size = np.bincount(k, minlength=n + 1)[1:]
+    mx, my = mean(x), mean(y)
+    xx, yy, xy = mean(x * x) - mx ** 2 + 1 / 12, mean(y * y) - my ** 2 + 1 / 12, mean(x * y) - mx * my
+    root = np.sqrt((xx - yy) ** 2 + 4 * xy ** 2)
+    return size * um ** 2, np.sqrt(np.maximum(xx + yy - root, 0) / (xx + yy + root))
+
+
+def _with_round(rows_of, ok, ratio, method):
+    """Rows for a threshold, and for the main one also those without elongated objects."""
+    rows = rows_of(method, ok)
+    return rows + rows_of(ROUND, ok & (ratio >= MIN_AXIS_RATIO)) if method == METHODS[0] else rows
+
+
 def _cortex_job(job):
-    mouse, position, asset_id = job
+    mouse, position, asset_id, boxes = job
     um, im = UM_100X, image(asset_id)
-    d, bottom, wm = cortex(im)
+    d, bottom, wm = cortex(im, "L" if mouse in PIA_LEFT else "R")
     inside = (d >= 0) & (d < bottom)
     bg = _background(np.where(d < 0, np.median(im[d >= 0]), im), um)
     excess = ndi.gaussian_filter(im, .8) - bg
     v = excess[inside]
     sigma = 1.4826 * np.median(np.abs(v - np.median(v)))
     layer = np.clip((d / bottom * 8).astype(int), 0, 7)
-    area = np.bincount(layer[inside], minlength=8) * um ** 2 / 1e6
+    regions = {"image": np.ones(im.shape, bool)}
+    if boxes:
+        regions["fields"] = np.zeros(im.shape, bool)
+        for x, y in boxes:
+            regions["fields"][max(y, 0):y + im.shape[0] // 2, max(x, 0):x + im.shape[1] // 2] = True
+    area = {k: np.bincount(layer[inside & r], minlength=8) * um ** 2 / 1e6 for k, r in regions.items()}
     rows, shown = [], None
     for method in METHODS:
         lab, n = ndi.label(ndi.binary_fill_holes(_objects(excess, bg, sigma, method)))
         at_edge = np.isin(np.arange(1, n + 1), lab[(d < PIA_RIM / um)])
-        a = np.bincount(lab.ravel(), minlength=n + 1)[1:] * um ** 2
+        a, ratio = _areas(lab, n, um)
         cy, cx = np.array(ndi.center_of_mass(lab > 0, lab, np.arange(1, n + 1))).reshape(-1, 2).astype(int).T
         ok = (a >= MIN_AREA) & (a <= MAX_AREA) & inside[cy, cx] & ~at_edge
-        for k in range(8):
-            q = ok & (layer[cy, cx] == k)
-            rows.append((mouse, position, method, LAYERS[k], area[k], int(q.sum()), a[q].sum()))
+
+        def rows_of(name, ok):
+            q = {(r, k): ok & mask[cy, cx] & (layer[cy, cx] == k) for r, mask in regions.items() for k in range(8)}
+            return [(mouse, position, r, name, LAYERS[k], area[r][k], int(v.sum()), a[v].sum()) for (r, k), v in q.items()]
+
+        rows += _with_round(rows_of, ok, ratio, method)
         if method == METHODS[0]:
-            shown = np.isin(lab, np.where(ok)[0] + 1)
+            shown = np.r_[0, np.where(ok, np.where(ratio >= MIN_AXIS_RATIO, 1, 2), 0)][lab]
     s = 3
-    return rows, {"mouse": mouse, "position": position, "thickness_um": bottom * um, "white_matter_um": wm * um,
+    y, x = (int(np.median(v)) for v in np.nonzero(inside & (layer >= 4)))      # a close-up of the deep layers
+    y, x = np.clip(y, 150, im.shape[0] - 150), np.clip(x, 200, im.shape[1] - 200)
+    close = np.s_[y - 150:y + 150, x - 200:x + 200]
+    return rows, {"mouse": mouse, "close_im": im[close], "close_plaques": shown[close], "position": position, "thickness_um": bottom * um, "white_matter_um": wm * um,
                   "sigma": sigma, "background": np.median(bg[inside]), "im": im[::s, ::s], "plaques": shown[::s, ::s],
                   "depth": d[::s, ::s] / bottom}
 
 
-def measure_cortex(images, workers=4):
-    """Plaques per layer in the 100X images of auditory cortex, for every threshold. `position` 1 is the middle image."""
+def _field_job(job):
+    mouse, fields, big = job
+    coarse = [np.pad(_flat(cv2.resize(image(a), None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), 4), 60) for a in big]
+    rows = []
+    for run, planes, asset_id in fields:
+        t = _flat(cv2.resize(image(asset_id), None, fx=.125, fy=.125, interpolation=cv2.INTER_AREA), 4)
+        found = [cv2.minMaxLoc(cv2.matchTemplate(c, t, cv2.TM_CCOEFF_NORMED)) for c in coarse]
+        k = int(np.argmax([f[1] for f in found]))
+        rows.append((mouse, run, planes, k, found[k][1], (found[k][3][0] - 60) * 4, (found[k][3][1] - 60) * 4))
+    return rows
+
+
+def place_fields(images, workers=4):
+    """Where the 200X Abeta42 stacks of the cortical section lie in the 100X images. A stack is a set of consecutive runs,
+    and its middle plane is matched. `position` is the 100X image it fits best, x and y its corner there (pixels)."""
     key = images.set_index(["mouse", "run"]).asset_id
-    jobs = [(m, i, key[m, r]) for m, (_, runs) in SECTIONS.items() for i, r in enumerate(runs)]
+    d, jobs = images[(images.stain == "Abeta42") & (images.magnification == "200X")], []
+    for m, (start, runs) in SECTIONS.items():
+        q = d[(d.mouse == m) & (d.run >= start)]
+        stacks = [s for _, s in q.groupby((q.run.diff() != 1).cumsum())]
+        jobs.append((m, [(s.run.iloc[len(s) // 2], len(s), s.asset_id.iloc[len(s) // 2]) for s in stacks], [key[m, r] for r in runs]))
+    with ProcessPoolExecutor(workers) as ex:
+        return pd.DataFrame([r for o in ex.map(_field_job, jobs) for r in o],
+                            columns=["mouse", "run", "planes", "position", "r", "x", "y"])
+
+
+def measure_cortex(images, fields, workers=4):
+    """Plaques per layer in the 100X images of auditory cortex, for every threshold. `position` 1 is the middle image.
+    `region` is the whole image, or the part of it that the 200X fields cover (those matched with r of 0.5 or more)."""
+    key = images.set_index(["mouse", "run"]).asset_id
+    f = fields[fields.r >= .5]
+    boxes = lambda m, i: f.loc[(f.mouse == m) & (f.position == i), ["x", "y"]].values.tolist()
+    jobs = [(m, i, key[m, r], boxes(m, i)) for m, (_, runs) in SECTIONS.items() for i, r in enumerate(runs)]
     with ProcessPoolExecutor(workers) as ex:
         out = list(ex.map(_cortex_job, jobs))
-    rows = pd.DataFrame([r for o in out for r in o[0]], columns=["mouse", "position", "method", "layer", "mm2", "n", "um2"])
+    rows = pd.DataFrame([r for o in out for r in o[0]], columns=["mouse", "position", "region", "method", "layer", "mm2", "n", "um2"])
     return rows, [o[1] for o in out]
 
 
@@ -416,11 +513,11 @@ def _stack_job(job):
         sigma = 1.4826 * np.median(np.abs(excess - np.median(excess)))
         for method in METHODS:
             lab, n = ndi.label(ndi.binary_fill_holes(_objects(excess, bg, sigma, method)))
-            a = np.bincount(lab.ravel(), minlength=n + 1)[1:] * um ** 2
+            a, ratio = _areas(lab, n, um)
             ok = (a >= MIN_AREA) & (a <= MAX_AREA)
-            rows.append((mouse, j, method, im.size * um ** 2 / 1e6, int(ok.sum()), a[ok].sum()))
+            rows += _with_round(lambda name, v: [(mouse, j, name, im.size * um ** 2 / 1e6, int(v.sum()), a[v].sum())], ok, ratio, method)
             if method == METHODS[0]:
-                shown = np.isin(lab, np.where(ok)[0] + 1)
+                shown = np.r_[0, np.where(ok, np.where(ratio >= MIN_AXIS_RATIO, 1, 2), 0)][lab]
         info.append({"mouse": mouse, "field": j, "planes": len(f["runs"]), "run": f["best"], "im": im[::6, ::6],
                      "plaques": shown[::6, ::6]})
     return rows, info
@@ -465,7 +562,11 @@ def _trace_job(job):
         rates.append(rate)
         energy = np.convolve(np.abs(trace), np.ones(300), "valid")
         best.append((energy.argmax() - 10500) / 30)
-    return {"mouse": mouse, "same_tables": same, "area_error": max(err), "raw_corr": min(corr), "rate": rates[0],
+    names = []
+    r.visit(names.append)
+    fields = {n for n in names if n.startswith("general/") and isinstance(r[n], h5py.Dataset)}
+    return {"mouse": mouse, "raw_general_fields": tuple(sorted(fields)),
+            "raw_names_with_weight": sum("weight" in n.lower() for n in names), "same_tables": same, "area_error": max(err), "raw_corr": min(corr), "rate": rates[0],
             "peak_ms": np.median(best)}
 
 
@@ -479,11 +580,15 @@ def check_traces(sessions, workers=8):
 
 
 def _scale_job(job):
+    """For each image of `fine`, the best match over the overviews in `coarse` (lists of run and asset id)."""
     mouse, pair, fine, coarse, ratios = job
-    out = [scale_ratio(image(a), image(b), ratios) + (ra, rb) for ra, a in fine for rb, b in coarse]
-    best = max(out, key=lambda o: o[1])
-    return {"mouse": mouse, "pair": pair, "fine_run": best[3], "coarse_run": best[4], "ratio": best[0],
-            "r": best[1], "r_next_best": best[2]}
+    coarse, rows = [(run, image(a)) for run, a in coarse], []
+    for run, a in fine:
+        im = image(a)
+        best, over = max(((scale_ratio(im, c, ratios), r) for r, c in coarse), key=lambda o: o[0][1])
+        rows.append({"mouse": mouse, "pair": pair, "fine_run": run, "coarse_run": over, "ratio": best[0], "r": best[1],
+                     "r_next_best": best[2], "box": best[3]})
+    return rows
 
 
 def check_scales(images, workers=4):
@@ -501,4 +606,19 @@ def check_scales(images, workers=4):
         jobs.append((m, "pons, 200X stack in 12.5X", pick(d[(d.magnification == "200X") & (d.run < start)].iloc[[3]]),
                      pick(over[over.run < start]), [2, 3, 4, 5, 6, 8, 10, 12, 16]))
     with ProcessPoolExecutor(workers) as ex:
-        return pd.DataFrame(ex.map(_scale_job, jobs))
+        return pd.DataFrame([r for rows in ex.map(_scale_job, jobs) for r in rows])
+
+
+def place_in_overviews(images, pons_info, workers=4):
+    """Ratio and position of every 100X image of the cortex and of every pontine field (its sharpest plane) in the 12.5X
+    overviews of its section."""
+    key = images.set_index(["mouse", "run"]).asset_id
+    over = images[(images.stain == "Abeta42") & (images.magnification == "12.5X")]
+    jobs = []
+    for m, (start, runs) in SECTIONS.items():
+        o = over[over.mouse == m]
+        cortical, pontine = (q[["run", "asset_id"]].values.tolist() for q in (o[o.run.between(start, min(runs))], o[o.run < start]))
+        jobs.append((m, "cortex", [(r, key[m, r]) for r in runs], cortical, [2, 3, 4, 6, 8]))
+        jobs.append((m, "pons", [(i["run"], key[m, i["run"]]) for i in pons_info if i["mouse"] == m], pontine, [3, 4, 6, 8, 12, 16]))
+    with ProcessPoolExecutor(workers) as ex:
+        return pd.DataFrame([r for rows in ex.map(_scale_job, jobs) for r in rows])

@@ -28,7 +28,7 @@ Tests the findings of [Wright et al. (2025)](https://doi.org/10.3389/fnagi.2025.
 | Acute, 4 ms detection improves after saline and ketamine | Reproduced, resting on an assumption |
 | Acute, body weight does not differ | Blocked (data missing) |
 | Acute ketamine does not change plaques in deep auditory cortex | Reproduced, resting on an assumption |
-| Acute, more plaques in females in deep auditory cortex | Not reproduced, resting on an assumption |
+| Acute, more plaques in females in deep auditory cortex | Partially reproduced, resting on an assumption |
 | Acute, no effect on plaques in PRNc | Reproduced, resting on an assumption |
 | Power analysis asks for about 62 mice | Blocked (methods underspecified) |
 | At p120 startle is larger with chronic ketamine (eta2 0.18), not with acute | Reproduced, resting on an assumption |
@@ -46,15 +46,18 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 The assumptions that matter most:
 
 - Plaques were outlined by hand in the paper. Here they are found by a brightness threshold, and seven other thresholds are shown.
-- The images carry no region labels. Auditory cortex and the pontine nucleus were chosen by eye.
+- The images carry no region labels. Auditory cortex and the pontine nucleus were chosen by eye. The area covered by the paper's own 200X images
+  of the cortex gives the same outcomes.
 - The files hold one more chronic 5XFAD-Ket mouse than the paper. Mouse 1465 is left out, and the results with it are shown. Four outcomes depend on this.
+- Nine mice are recorded as "Cdh23 hom", which may be a genotype the paper excluded. They are kept, and four outcomes would differ without them.
 
 Checks made on the data: counts of mice, sessions and trials; ages; repeated recordings; the stored startle areas and gap detection against the
-traces; raw against processed files; the clock of the pulse times; image counts; and pixel sizes, by registering images of the same tissue.
+traces; raw against processed files; the clock of the pulse times; image counts; and pixel sizes, by registering every image used on an
+overview of the same section.
 
 The attempt record, with the reasons, the differences from the paper's method and the findings about the data, is
 [`attempts/wright-2025-01.yaml`](../../attempts/wright-2025-01.yaml).
 
-- `reproduce_wright_2025.ipynb`: the analysis. It takes about five minutes, most of it streaming files and segmenting images.
+- `reproduce_wright_2025.ipynb`: the analysis. It takes about ten minutes, most of it streaming files and segmenting images.
 - `gapdet.py`: loading the sessions and images, the startle and gap detection measures, the plaque segmentation and the tests. Other notebooks
   on these dandisets can import it.
