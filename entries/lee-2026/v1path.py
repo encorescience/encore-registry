@@ -1405,16 +1405,20 @@ def mains_locking(ep, units, window=4.0, hz=60.0):
     """Power of each unit's spike train at `hz` over the median power 1 to 4 Hz away on either side, from
     windows of `window` s. Without locking to the mains it is near 1."""
     f = np.r_[hz - np.arange(4, 0.9, -0.5), hz - 0.25, hz, hz + 0.25, hz + np.arange(1, 4.1, 0.5)]
-    w = ((ep.st - ep.span[0, 0]) // window).astype(int)
+    col = np.full(ep.n_units, -1)
+    col[units] = np.arange(len(units))
+    on = col[ep.su] >= 0
+    t, m = ep.st[on] - ep.span[0, 0], len(units)
+    w = (t // window).astype(int)
     n = w.max() + 1
-    cell = ep.su * n + w
-    count = np.bincount(cell, minlength=ep.n_units * n)
+    cell = col[ep.su[on]] * n + w
+    count = np.bincount(col[ep.su[on]], minlength=m)
     power = []
     for q in f:
-        a = 2 * np.pi * q * (ep.st - ep.span[0, 0])
-        z = np.bincount(cell, np.cos(a), ep.n_units * n) ** 2 + np.bincount(cell, np.sin(a), ep.n_units * n) ** 2
-        power.append(z.reshape(ep.n_units, n).sum(1) / np.maximum(count.reshape(ep.n_units, n).sum(1), 1))
-    power = np.array(power)[:, units]
+        a = 2 * np.pi * q * t
+        z = np.bincount(cell, np.cos(a), m * n) ** 2 + np.bincount(cell, np.sin(a), m * n) ** 2
+        power.append(z.reshape(m, n).sum(1) / np.maximum(count, 1))
+    power = np.array(power)
     at = np.abs(f - hz) < 0.5
     return power[at].max(0) / np.median(power[~at], 0)
 

@@ -44,19 +44,22 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 - Unit counts, laps, video rate, position range and speed per rat and epoch. Spike trains are sorted. The epochs used here
   have no missing position samples after the ten dropped at the start of an epoch.
-- Position is in centimetres, as stated: the head stays within a few centimetres of the track graph stored in the file.
+- Position is in centimetres, as stated: during laps in the dark epoch the head is 0.6 to 1.6 cm from the track graph
+  stored in the file in the median, and 6.9 to 9.9 cm at the 95th percentile.
 - Spikes and video share a clock. Decoding position with one map for both running directions is best when the spikes are
-  moved by less than 0.25 s, in every rat and epoch used. CA1 fires more in the ripple intervals than one second later.
+  moved by 0.25 s or less, in every rat in the light, swap and dark epochs. CA1 fires more in the ripple intervals than one second later.
 - Every pair of units in a session was compared for shared spikes. This one did not pass: see the findings.
-- L19's dark epoch has 60 Hz noise, as its file says. One V1 unit of 93 is locked to the mains, and each notebook repeats its pooled results without L19.
+- L19's dark epoch has 60 Hz noise, as its file says. The V1 units show no clear locking to the mains: the highest
+  power at 60 Hz among 93 units, 1.72 times that of the neighbouring frequencies, is reached by some unit at 2 of 50 other frequencies.
+  Each notebook repeats its pooled results without L19.
 - The results for the same units in the authors' own analysis files, which are in the dandiset too. They agree closely for the
   decoder and the ripple model and are never used to decide an outcome.
 
 The findings about the dataset and the paper, the reasons for each outcome and the differences from the paper's method are in
-[`attempts/lee-2026-01.yaml`](../../attempts/lee-2026-01.yaml). One question about the claims file, on
-the comparison group of `fig4e-dark-active-enriched`, and the reader's answer are in
-[`questions/lee-2026.yaml`](../../questions/lee-2026.yaml). The answer amended the criterion, and the outcome of that claim changed from
-not reproduced to reproduced.
+[`attempts/lee-2026-01.yaml`](../../attempts/lee-2026-01.yaml). Three questions about the claims file are in
+[`questions/lee-2026.yaml`](../../questions/lee-2026.yaml). The first, on the comparison group of `fig4e-dark-active-enriched`, is
+answered. The answer amended the criterion, and the outcome of that claim changed from not reproduced to reproduced. The other two, on
+`figs6ab-consistent-across-animals` and `fig2a-gain-examples`, are open and would not change an outcome.
 
 ## Files
 
