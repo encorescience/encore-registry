@@ -34,12 +34,15 @@
 # [S] Spectral amplitude. Methods, Spectral analysis of CSEPs: a constant-Q wavelet transform, 54
 #   bins, 4 to 1200 Hz. The code settles the bins (io_tools/utils/bands.py): Gaussian filters in
 #   the frequency domain with centres 2.6308 * 2^(k/6) Hz, k = 0 to 53, and SD centre/8, the
-#   magnitude of the analytic signal, input resampled to 3200 Hz and output to 400 Hz. The "band
+#   magnitude of the analytic signal, output resampled to 400 Hz. The input is resampled to 3200 Hz
+#   in the scripts for simulated data (preprocess_layers.sh, preprocess_100um.sh); preprocess.py
+#   leaves that off by default and no script for the experimental data is given. The "band
 #   centered at 94 Hz" of the Results is k = 31 of this set. The Methods describe no re-referencing
 #   and say 60 Hz noise was not significant, so neither is applied in the main result. The code's
-#   preprocess.py by default subtracts a common average (the middle 95% of channels) and notches
-#   60 Hz and its harmonics; for experimental data that is a variant. Its scripts for simulated
-#   data turn both off.
+#   preprocess.py by default notches 60 Hz and its harmonics; for experimental data that is a
+#   variant. It also calls a common average subtraction (the middle 95% of channels) by default,
+#   but _subtract_CAR discards the result and returns the input, so as written no average is
+#   subtracted; subtracting it is a second variant. The scripts for simulated data turn both off.
 # [Z] Normalization. Per electrode and bin, z-score against the baseline, which is the silence
 #   between stimuli without the first 50 ms after each stimulus (Methods, same section): with the
 #   stated timing, 100 to 300 ms after tone onset (100 to 1000 ms for the simulated stimuli).
@@ -95,13 +98,18 @@
 #   that bin (PowerSpectrumRatio in the code). A layer's signal is the sum of its excitatory and
 #   inhibitory parts before the transform (layer_reader.py). OPEN: the 10 ms window "surrounding
 #   the response peak" is centred on (a) the high-gamma peak of the full signal, or (b) each
-#   contribution's own peak, as the code does.
+#   contribution's own peak, as the code does. For the slices the Results say "the peak of the CSEP
+#   response", which supports (a).
 #
 # Inconsistencies in the paper, noted for the author: Methods give six simulated input rates (5,
 # 10, 15, 26, 35, 44 Hz) and the Figure 5 legend eight simulations (the code has eight, 20, 23, 26,
 # 29, 32, 35, 38, 44 Hz); the Results give the last 14% of high gamma to "layers I and IV", which
 # reads as I to IV; the simulated tokenizer in the code spaces onsets by 0.3 s while the Methods
-# say 1000 ms. The onsets to use are those stored with the data.
+# say 1000 ms. The onsets to use are those stored with the data. For the anteroposterior weights at
+# 200 um the paper prints chi-squared 51 with df 4 and p < 10^-12, but that chi-squared gives
+# p = 2 x 10^-10. For the regression over layers the Methods and the Figure 6c legend use the number
+# of neurons, the Results text the "number of segments"; the Methods use the average depth of the
+# segments, the Results and the Figure 6d legend that of the somas.
 schema_version: 2
 paper: doi:10.1523/jneurosci.1787-21.2022
 claims:
@@ -167,8 +175,8 @@ claims:
   quote: with notable responses in the multiunit activity range (MuA; >500 Hz)
   criterion: The grand average of fig1e-hg-peak (mean and SE over electrodes, as in the figure) over
     the bins from 500 to 1100 Hz [B]. The paper sets no size for "notable". The least it can mean is a
-    response above baseline, so the claim is reproduced when the mean exceeds 0 by more than two SE at
-    every bin in the range, and partially reproduced when it does at some. The size in z-scores and as
+    response above baseline; two SE is a standard choice for that and not the paper's. Reproduced when
+    the mean exceeds 0 by more than two SE at every bin in the range, and partially reproduced when it does at some. The size in z-scores and as
     a fraction of the high gamma peak is reported.
 - id: fig1-hg-exceeds-5sd
   statement: The high gamma component is the most robust part of the evoked response, often
@@ -181,9 +189,10 @@ claims:
     [B]) during each single presentation of its best frequency [Q-max] at one amplitude, as in
     fig1e-hg-peak. How often is "often" is open, and the paper shows one electrode. Readings are
     (a) more than half of these presentations, pooled over tuned electrodes, exceed 5, or (b) more
-    than half do on at least one electrode, as in the paper's example. Reproduced when
-    high gamma has the largest mean response of the components of [B] and the readings agree
-    that 5 is often exceeded. The fraction of presentations over 5 is reported per recording.
+    than half do on at least one electrode, as in the paper's example. One half is an assumption, not
+    the paper's. Whenever (a) holds so does (b). Reproduced when high gamma has the largest mean
+    response of the components of [B] and (a) holds, partially reproduced when it has and only (b)
+    holds. The fraction of presentations over 5 is reported per recording.
 - id: fig1-low-frequencies-unmodulated
   statement: Frequencies below 10 Hz show little to no modulation by the tones.
   source: Results, Stimulus-evoked cortical surface electrical potentials, paragraph 1; Figure 1b and
@@ -201,13 +210,17 @@ claims:
   quote: We found that the response profiles exhibited clear frequency tuning and the canonical
     V-shaped profiles expected of auditory cortical neurons
   criterion: The paper shows FRAs by eye. The FRA [F] of tuned electrodes [T], for high gamma and
-    tMuA [M], each normalized and averaged over electrodes as in Figure 2e and 2f, with the
-    boundary [A]. The normalization of the average FRA is not described; division by each FRA's
-    maximum is taken as standard. Reproduced when, for both components, the range of frequencies
-    inside the average boundary narrows at every step from the loudest to the softest
-    responsive amplitude, or stays equal, with the lowest threshold away from the edges of the
-    frequency range. Partially reproduced when it holds for one component. FRAs of single
-    electrodes are shown.
+    tMuA [M], each normalized and averaged over electrodes as in Figure 2e and 2f. The
+    normalization of the average FRA is not described; division by each FRA's maximum is taken as
+    standard. The boundary [A] cannot test the shape, since it gives one threshold per frequency and
+    the range inside it narrows with softer tones for any FRA. The width is therefore taken from the
+    average FRA itself, as the number of tone frequencies at each amplitude whose response is at least
+    half the FRA's maximum; half maximum is the paper's level for bandwidth (Eq. 6), and its use
+    here is an assumption. Reproduced when, for both components, the width never grows from one
+    amplitude to the next softer one, is smaller at the softest amplitude that has any such frequency
+    than at 0 dB, and the frequencies at that softest amplitude exclude the lowest and highest tones.
+    Partially reproduced when it holds for one component. FRAs of single electrodes are shown with
+    the boundary [A].
 - id: fig2g-boundaries-overlap
   statement: The average FRA boundaries of the beta, gamma, high gamma, ultra-high gamma and tMuA
     components are highly overlapping.
@@ -239,9 +252,9 @@ claims:
     correlation is positive (p < 0.05) and dorsoventral neighbours differ less than anteroposterior
     ones under reading (a). Every recording is reported, and so is the result with [Q-max].
 - id: fig2d-neighbours-differ
-  statement: Neighbouring electrodes, 200 um apart and located in different auditory fields, can have
-    very different frequency tuning.
-  source: Figure 2d; Results, Robust frequency tuning, paragraph 2
+  statement: Neighbouring electrodes located in different auditory fields can have very different
+    frequency tuning.
+  source: Figure 2d; Results, Robust frequency tuning, paragraph 2; Discussion, paragraph 2
   quote: neighboring electrodes (1 vs 2, 3 vs 4) can have different response properties, with 3 versus
     4 being a particularly stark contrast
   criterion: A claim that such pairs exist, shown by the paper with two pairs and no measure. Pairs
@@ -291,12 +304,13 @@ claims:
   expected:
     quantity: median correlation of best frequency between components
     value: 0.89
-    tolerance: 0.089
+    tolerance: 0.065
   criterion: For each of the ten pairs of the five components, the correlation over electrodes tuned
     in both [T] of their best frequencies ([Q], [A], [M]), and the median and range of the ten. That
     the ten pairs are the samples is read from "different components" and "for all". The paper writes
     R without naming it; Pearson's is taken, as it is the coefficient named elsewhere in the Methods.
-    Readings are best frequency (a) in Hz and (b) in octaves. The tolerance is 10%. Reproduced when the
+    Readings are best frequency (a) in Hz and (b) in octaves. The tolerance is half the reported
+    range. Reproduced when the
     median is within tolerance under one reading and every pair has p < 0.00001; partially reproduced
     when only the median matches.
 - id: fig2i-median-bandwidth
@@ -342,7 +356,7 @@ claims:
     component. The distribution of R2 per component is reported.
 - id: fig3-weights-localized
   statement: About 70% of the model weight magnitude lies at electrodes within 200 um of the target,
-    four of 143 relative positions, so evoked signals are localized to about one cortical column.
+    four of the 143 relative positions with nonzero weights, so evoked signals are localized to about one cortical column.
   source: Figure 3a to 3c; Results, CSEPs are anisotropically localized to a cortical column, paragraph
     3
   quote: Across frequency components, we found that ∼70% of the parameter magnitudes were concentrated
@@ -615,10 +629,13 @@ claims:
     fig6d-contribution-grows-with-depth) on the number of simulated neurons in the layer, the average
     depth of its segments and the synchrony of somatic membrane potentials (mean Pearson correlation
     over all pairs of somas), each divided by its maximum over layers (Methods, Dependence of simulated
-    CSEP contributions). Whether an intercept is fitted is not stated; readings are (a) with and (b)
-    without. The number of neurons and the membrane potentials come from the simulation itself, and the
+    CSEP contributions). The synchrony is taken during the stimulus (Results, same paragraph). The
+    Results text says "number of segments" for the first factor, but the Methods and the Figure 6c
+    legend give neurons, which are followed. The depth is that of the segments in the Methods and of
+    the somas in the Results and the Figure 6d legend; these are readings (i) and (ii). Whether an
+    intercept is fitted is not stated; readings are (a) with and (b) without. The number of neurons and the membrane potentials come from the simulation itself, and the
     paper prints neither. Reproduced when R2 is within tolerance and the coefficients of number and
-    synchrony both exceed that of depth in magnitude, under one reading.
+    synchrony both exceed that of depth in magnitude, under one combination of readings.
 - id: fig7ab-segments-by-depth
   statement: The slices between 800 and 1200 um below the surface hold the most neuronal segments, and
     the top slice is dominated by segments of layer V neurons.
@@ -699,3 +716,24 @@ claims:
     one electrode has one in the trial average and no simulated run does. The number of electrodes
     and the height of each peak above the trough before it, against its SE over trials, are
     reported, since a small bump also counts under this rule.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header [S]. The resampling of the input to 3200 Hz is only in the code's scripts for simulated data, so it is no longer given as the setting for the recordings.
+  - Header [S]. The code's common average subtraction has no effect as written (_subtract_CAR in preprocess.py discards the result), so the header no longer says the code subtracts it. Subtracting it stays as a variant.
+  - Header [C]. Added that the Results place the slices' window at the peak of the CSEP response, which supports reading (a).
+  - Header, inconsistencies. Added the anteroposterior test at 200 um, where chi-squared 51 with df 4 gives p = 2e-10 and not the printed p < 1e-12, and the two descriptions of the layer regression's factors.
+  - fig1e-multiunit-response. The two SE cut-off is now named as a standard choice, since the paper gives none.
+  - fig1-hg-exceeds-5sd. Reading (a) implies reading (b), so asking that both agree was the same as (a) alone. It is now reproduced under (a) and partially under (b) only, and one half is named as an assumption.
+  - fig2-v-shaped-tuning. The criterion asked that the range inside the boundary narrow with softer tones, which holds for any FRA because Eq. 4 gives one threshold per frequency. It now measures the width on the average FRA at half maximum, named as an assumption.
+  - fig2d-neighbours-differ. Removed "200 um apart" from the statement, as the paper does not give the distance of the pairs, and added the Discussion to the source for "very different".
+  - bf-correlated-across-components. Tolerance changed from 0.089 (10%) to 0.065, half the reported range of 0.80 to 0.93, as the protocol uses the paper's own spread when it gives one.
+  - fig3-weights-localized. The statement now says the 143 positions are those with nonzero weights, as the paper does.
+  - fig6f-layer-regression. Added that synchrony is taken during the stimulus (Results), that the Results say segments where the Methods and Figure 6c say neurons, and the two readings of depth (segments or somas).
+  - Checked without change. The remaining statements, sources, statistics and expected values agree with the text, and the code details cited were read at the cited commit.
+  - Open. No PDF was supplied, so nothing that only a figure shows was checked, and the sample size at -40 dB in Figure 5c is missing from the text.
+  - Open. The tMuA threshold, the scaling of the FRA boundary, the shuffle of the tuning test and the UoI Lasso settings are in neither the paper nor its code. The header gives readings for the first three; the UoI settings have none and need a stated assumption.
+  - Open. The paper judges several findings by eye (V shape, boundary overlap, tonotopy, neighbouring electrodes, the curves of Figure 5c, modulation below 10 Hz). Their measures and cut-offs are the claims file's assumptions, and outcomes on them rest on those.
