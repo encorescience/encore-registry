@@ -1,0 +1,1366 @@
+schema_version: 3
+id: lakhani-2024-01
+datasets:
+- archive: dandi
+  id: '001171'
+  version: 0.240917.1434
+  doi: 10.48324/dandi.001171/0.240917.1434
+  relation: primary
+paper: doi:10.1101/2024.09.23.614487
+date: 2026-12-25
+entry: lakhani-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51719873730
+inputs:
+- what: Experimental condition, best whisker, probe position and columnar whisker of each recording day,
+    and the limits of each stimulation block, from Single Unit Analysis/stim_matrices_for_each_day.mat.
+    The channels left out on 240705 are from post_phy_example_script.m.
+  source: https://github.com/lakhanialishah/WhiskerAnalysis at commit c501fff08e8627cf5d6bcf09f6d238ece26852e4
+outcomes:
+- claim: session-label-link
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:session-label-link
+  notes: All 62 mice of the dandiset are in the table, with identical whisker, velocity and onset on every
+    trial, and every age agrees with the condition. The table has one more day, 230718 (P16 WT WD), which
+    is not in the dandiset.
+- claim: fig1c-rs-fs-boundary
+  outcome: partially_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig1c-rs-fs-boundary
+  measured:
+  - 0.719
+  - 25.6
+  assumed: true
+  notes: The mixture fitted to 1074 units has means 0.56 and 0.88 ms. The curves cross at 0.719 ms with
+    unit areas and 0.725 ms when weighted, against 0.72 in the paper, and overlap by 25.6% and 12.8%,
+    against about 10% (tolerance 2.5 points). Over five seeds the boundary is 0.719 to 0.734 and 0.725
+    to 0.751 ms and the overlap 25.4 to 25.6% and 12.6 to 12.8%. The boundary is found again and the overlap
+    is larger.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Trough to peak times are measured on the signal high-passed as in the code, after a common reference.
+    The curves' scaling is open; both readings are run.
+- claim: overlap-units-robust
+  outcome: partially_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:overlap-units-robust
+  assumed: true
+  notes: With RS units above 0.80 ms only, fig3d 75% of 16 against 86% of 22, p = 0.37 (was 0.3); fig3h
+    70% of 20 against 80% of 15, p = 0.5 (was 0.1); fig5d 26% of 46 against 40% of 43, p = 0.18 (was 0.15);
+    fig5h 21% of 34 against 49% of 49, p = 0.0085 (was 0.06). 3 of 4 comparisons keep their side of p
+    = 0.05 (reading a, which decides) and 4 of 4 keep their direction (reading b).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Similar is not defined. Assumed reading (a), the same side of p = 0.05.
+- claim: fig2a-spontaneous-same-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig2a-spontaneous-same-p16
+  assumed: true
+  notes: The median spontaneous rate is 0.68 Hz in P16 WT (22 units) and 0.45 Hz in P16 KO (43 units),
+    Mann-Whitney p = 0.082. A P16 KO unit exceeds a P16 WT unit with probability 0.37. The outcome changes
+    under these variants, each made alone, of 8 run; L5/6 40 um lower (not reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Spontaneous rates use the 1 s before each of the 1575 step 3 deflections (800 deflections of steps
+    1 and 2 for mouse 230301), not every deflection of the recording as in spont_firing_rate.m, to limit
+    what is streamed.
+- claim: fig2b-overall-vrc-lower-ko-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig2b-overall-vrc-lower-ko-p16
+  assumed: true
+  notes: With 17 P16 WT and 34 P16 KO units, the P16 KO curve is 7.3 Hz lower on average over the six
+    velocities above 0. Main effect of condition p = 0.0032, condition by velocity p = 5.9e-05. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 KO; 65 (lower), 195 (lower), 326 (lower), 456 (lower), 587 (lower), 797 (lower). Over all 14 cells;
+    326 (lower), 587 (lower). Every reading of the ANOVA term and Tukey family gives this outcome. The
+    outcome changes under these variants, each made alone, of 8 run; stricter isolation (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig2c-responsive-vrc-same-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig2c-responsive-vrc-same-p16
+  assumed: true
+  notes: With 12 P16 WT and 18 P16 KO units, the P16 KO curve is 6.9 Hz lower on average over the six
+    velocities above 0. Main effect of condition p = 0.02, condition by velocity p = 0.007. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 KO; 65 (lower), 195 (lower), 326 (lower), 587 (lower). Over all 14 cells; none. Every reading
+    of the ANOVA term and Tukey family gives this outcome. The outcome changes under these variants, each
+    made alone, of 8 run; stricter isolation (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig2d-proportion-lower-ko-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig2d-proportion-lower-ko-p16
+  assumed: true
+  notes: The share of L5/6 RS units responsive to the CW is 12 of 17 (71%) in P16 WT and 18 of 34 (53%)
+    in P16 KO, p = 0.23. With the paper's shares and these numbers of units the test would reach p < 0.05
+    with probability 0.16, so finding no difference is weak evidence of none. All 8 variants of the selection,
+    layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: figs1a-any-whisker-lower-ko-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs1a-any-whisker-lower-ko-p16
+  assumed: true
+  notes: The share of L5/6 RS units responsive to any whisker is 17 of 22 (77%) in P16 WT and 23 of 41
+    (56%) in P16 KO, p = 0.096. With the paper's shares and these numbers of units the test would reach
+    p < 0.05 with probability 0.50. All 8 variants of the selection, layers, baseline and error term give
+    the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: figs2a-bw-vrc-same-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs2a-bw-vrc-same-p16
+  assumed: true
+  notes: With 17 P16 WT and 23 P16 KO units, the P16 KO curve is 5.5 Hz lower on average over the six
+    velocities above 0. Main effect of condition p = 0.021, condition by velocity p = 0.22. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 KO; 195 (lower), 326 (lower), 456 (lower), 587 (lower), 797 (lower). Over all 14 cells; none.
+    Every reading of the ANOVA term and Tukey family gives this outcome. The outcome changes under these
+    variants, each made alone, of 8 run; stricter isolation (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig3a-wt-spontaneous-decrease-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3a-wt-spontaneous-decrease-p16
+  assumed: true
+  notes: The median spontaneous rate is 0.68 Hz in P16 WT (22 units) and 0.36 Hz in P16 WT WD (41 units),
+    Mann-Whitney p = 0.0082. A P16 WT WD unit exceeds a P16 WT unit with probability 0.30. All 8 variants
+    of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Spontaneous rates use the 1 s before each of the 1575 step 3 deflections (800 deflections of steps
+    1 and 2 for mouse 230301), not every deflection of the recording as in spont_firing_rate.m, to limit
+    what is streamed.
+- claim: fig3b-wt-overall-vrc-increase-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3b-wt-overall-vrc-increase-p16
+  assumed: true
+  notes: With 17 P16 WT and 30 P16 WT WD units, the P16 WT WD curve is 1.3 Hz lower on average over the
+    six velocities above 0. Main effect of condition p = 0.64, condition by velocity p = 0.2. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 WT WD; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. All 8 variants of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig3c-wt-responsive-vrc-increase-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3c-wt-responsive-vrc-increase-p16
+  assumed: true
+  notes: With 12 P16 WT and 25 P16 WT WD units, the P16 WT WD curve is 3.7 Hz lower on average over the
+    six velocities above 0. Main effect of condition p = 0.17, condition by velocity p = 0.0063. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 WT WD; 587 (lower), 797 (lower). Over all 14 cells; none. Every reading of the ANOVA term and
+    Tukey family gives this outcome. All 8 variants of the selection, layers, baseline and error term
+    give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig3d-wt-recruitment-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3d-wt-recruitment-p16
+  measured:
+  - 70.6
+  - 83.3
+  assumed: true
+  notes: The share of L5/6 RS units responsive to the CW is 12 of 17 (71%) in P16 WT and 25 of 30 (83%)
+    in P16 WT WD, p = 0.3. With the paper's shares and these numbers of units the test would reach p <
+    0.05 with probability 0.61. All 8 variants of the selection, layers, baseline and error term give
+    the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: fig3e-ko-spontaneous-decrease-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3e-ko-spontaneous-decrease-p16
+  assumed: true
+  notes: The median spontaneous rate is 0.45 Hz in P16 KO (43 units) and 0.24 Hz in P16 KO WD (19 units),
+    Mann-Whitney p = 0.16. A P16 KO WD unit exceeds a P16 KO unit with probability 0.39. All 8 variants
+    of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Spontaneous rates use the 1 s before each of the 1575 step 3 deflections (800 deflections of steps
+    1 and 2 for mouse 230301), not every deflection of the recording as in spont_firing_rate.m, to limit
+    what is streamed.
+- claim: fig3f-ko-overall-vrc-increase-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3f-ko-overall-vrc-increase-p16
+  assumed: true
+  notes: With 34 P16 KO and 17 P16 KO WD units, the P16 KO WD curve is 5.9 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.013, condition by velocity p = 0.0017. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 KO WD; 195 (higher), 326 (higher), 456 (higher), 587 (higher), 797 (higher). Over all 14 cells;
+    none. The readings of the ANOVA term and Tukey family give different outcomes; main effect, within
+    velocity = reproduced, main effect, all cells = partially reproduced, interaction, within velocity
+    = reproduced, interaction, all cells = partially reproduced. The outcome changes under these variants,
+    each made alone, of 8 run; stricter isolation (partially reproduced). Question for the authors; which
+    ANOVA term and which family of comparisons the figures use.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig3g-ko-responsive-vrc-increase-p16
+  outcome: partially_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3g-ko-responsive-vrc-increase-p16
+  assumed: true
+  notes: With 18 P16 KO and 13 P16 KO WD units, the P16 KO WD curve is 4.5 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.096, condition by velocity p = 0.051. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 KO WD; 195 (higher), 326 (higher). Over all 14 cells; none. The readings of the ANOVA term and
+    Tukey family give different outcomes; main effect, within velocity = partially reproduced, main effect,
+    all cells = not reproduced, interaction, within velocity = partially reproduced, interaction, all
+    cells = not reproduced. All 8 variants of the selection, layers, baseline and error term give the
+    same outcome. Question for the authors; which ANOVA term and which family of comparisons the figures
+    use.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig3h-ko-recruitment-p16
+  outcome: partially_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3h-ko-recruitment-p16
+  measured:
+  - 52.9
+  - 76.5
+  assumed: true
+  notes: The share of L5/6 RS units responsive to the CW is 18 of 34 (53%) in P16 KO and 13 of 17 (76%)
+    in P16 KO WD, p = 0.1. With the paper's shares and these numbers of units the test would reach p <
+    0.05 with probability 0.19, so finding no difference is weak evidence of none. The outcome changes
+    under these variants, each made alone, of 8 run; code's missed-spike rule (not reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: fig3dh-ko-wd-recruits-less-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3dh-ko-wd-recruits-less-p16
+  measured:
+  - 76.5
+  - 83.3
+  assumed: true
+  notes: The CW-responsive share is 13 of 17 (76%) in P16 KO WD and 25 of 30 (83%) in P16 WT WD, p = 0.57.
+    The WT WD share is close to the paper's 80%, the KO WD share is above its 49%. With the paper's shares
+    and these numbers the test would reach p < 0.05 with probability 0.56. All 8 variants of the selection,
+    layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: fig3bf-ko-increase-smaller-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig3bf-ko-increase-smaller-p16
+  assumed: true
+  notes: (a) The P16 KO WD curve lies -0.2 Hz from the WT WD curve on average (main effect p = 0.93, interaction
+    p = 0.74). (b) Deprivation changes the mean curve by -1.3 Hz in WT and +5.9 Hz in KO. Neither reading
+    has the KO behind the WT. All 8 variants of the selection, layers, baseline and error term give the
+    same outcome. Question for the authors; how the increases of WT and KO were compared.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+  - How the extent of an increase is compared is not stated; both readings of the criterion are run and
+    agree.
+- claim: fig4a-spontaneous-same-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig4a-spontaneous-same-p21
+  assumed: true
+  notes: The median spontaneous rate is 0.42 Hz in P21 WT (58 units) and 0.35 Hz in P21 KO (71 units),
+    Mann-Whitney p = 0.54. A P21 KO unit exceeds a P21 WT unit with probability 0.47. All 8 variants of
+    the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Spontaneous rates use the 1 s before each of the 1575 step 3 deflections (800 deflections of steps
+    1 and 2 for mouse 230301), not every deflection of the recording as in spont_firing_rate.m, to limit
+    what is streamed.
+- claim: fig4b-overall-vrc-shape-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig4b-overall-vrc-shape-p21
+  assumed: true
+  notes: With 56 P21 WT and 47 P21 KO units, the P21 KO curve is 1.4 Hz lower on average over the six
+    velocities above 0. Main effect of condition p = 0.36, condition by velocity p = 0.054. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 KO; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. The outcome changes under these variants, each made alone, of 8 run; code's missed-spike
+    rule (partially reproduced), L5/6 40 um lower (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the interaction and comparisons within each velocity, with the error pooled over velocities; the other
+    readings and each velocity's own error are shown.
+- claim: fig4c-responsive-vrc-low-velocities-p21
+  outcome: partially_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig4c-responsive-vrc-low-velocities-p21
+  assumed: true
+  notes: With 13 P21 WT and 13 P21 KO units, the P21 KO curve is 6.4 Hz lower on average over the six
+    velocities above 0. Main effect of condition p = 0.057, condition by velocity p = 7.3e-05. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 KO; 195 (lower), 326 (lower), 456 (lower). Over all 14 cells; none. The readings of the ANOVA
+    term and Tukey family give different outcomes; main effect, within velocity = partially reproduced,
+    main effect, all cells = not reproduced, interaction, within velocity = partially reproduced, interaction,
+    all cells = partially reproduced. The outcome changes under these variants, each made alone, of 8
+    run; stricter isolation (reproduced), each velocity's own error (reproduced). Question for the authors;
+    which ANOVA term and which family of comparisons the figures use.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the interaction and comparisons within each velocity, with the error pooled over velocities; the other
+    readings and each velocity's own error are shown.
+- claim: table1-threshold-higher-ko-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:table1-threshold-higher-ko-p21
+  measured:
+  - 307.9
+  - 408.2
+  assumed: true
+  notes: Mean thresholds, P21 WT against P21 KO. (a) CW-responsive units, 308 against 408 degrees/s (n
+    = 13 and 13), Mann-Whitney p = 0.17, t test p = 0.3, both means within 10%. (b) Units with a BW, 535
+    against 438 degrees/s (n = 21 and 25), Mann-Whitney p = 0.085, t test p = 0.13, not both means within
+    10%. The t test gives the same outcome. The outcome changes under these variants, each made alone,
+    of 8 run; code's missed-spike rule (partially reproduced). Measured values are reading (a). Question
+    for the authors; which units and which test are behind Table 1.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Table 1 names neither its units clearly nor its test. Both readings of the units and both tests are
+    run; assumed the Mann-Whitney test.
+- claim: table1-threshold-same-p16
+  outcome: partially_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:table1-threshold-same-p16
+  measured:
+  - 267.2
+  - 368.1
+  assumed: true
+  notes: Mean thresholds, P16 WT against P16 KO. (a) CW-responsive units, 267 against 368 degrees/s (n
+    = 12 and 18), Mann-Whitney p = 0.16, t test p = 0.25, not both means within 10%. (b) Units with a
+    BW, 231 against 383 degrees/s (n = 17 and 23), Mann-Whitney p = 0.022, t test p = 0.045, not both
+    means within 10%. The t test gives the same outcome. The outcome changes under these variants, each
+    made alone, of 8 run; code's missed-spike rule (not reproduced), stricter isolation (reproduced).
+    Measured values are reading (a). Question for the authors; which units and which test are behind Table
+    1.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Table 1 names neither its units clearly nor its test. Both readings of the units and both tests are
+    run; assumed the Mann-Whitney test.
+- claim: table1-threshold-lower-wt-wd-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:table1-threshold-lower-wt-wd-p16
+  measured:
+  - 267.2
+  - 198.5
+  assumed: true
+  notes: Mean thresholds, P16 WT against P16 WT WD. (a) CW-responsive units, 267 against 199 degrees/s
+    (n = 12 and 25), Mann-Whitney p = 0.43, t test p = 0.3, not both means within 10%. (b) Units with
+    a BW, 231 against 249 degrees/s (n = 17 and 34), Mann-Whitney p = 0.48, t test p = 0.73, not both
+    means within 10%. The t test gives the same outcome. All 8 variants of the selection, layers, baseline
+    and error term give the same outcome. Measured values are reading (a). Question for the authors; which
+    units and which test are behind Table 1.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Table 1 names neither its units clearly nor its test. Both readings of the units and both tests are
+    run; assumed the Mann-Whitney test.
+- claim: table1-threshold-lower-ko-wd-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:table1-threshold-lower-ko-wd-p21
+  measured:
+  - 408.2
+  - 357.1
+  assumed: true
+  notes: Mean thresholds, P21 KO against P21 KO WD. (a) CW-responsive units, 408 against 357 degrees/s
+    (n = 13 and 26), Mann-Whitney p = 0.52, t test p = 0.51, both means within 10%. (b) Units with a BW,
+    438 against 400 degrees/s (n = 25 and 40), Mann-Whitney p = 0.4, t test p = 0.49, not both means within
+    10%. The t test gives the same outcome. The outcome changes under these variants, each made alone,
+    of 8 run; code's missed-spike rule (reproduced). Measured values are reading (a). Question for the
+    authors; which units and which test are behind Table 1.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Table 1 names neither its units clearly nor its test. Both readings of the units and both tests are
+    run; assumed the Mann-Whitney test.
+- claim: fig4d-proportion-same-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig4d-proportion-same-p21
+  assumed: true
+  notes: The share of L5/6 RS units responsive to the CW is 13 of 56 (23%) in P21 WT and 13 of 47 (28%)
+    in P21 KO, p = 0.6. With the paper's shares and these numbers of units the test would reach p < 0.05
+    with probability 0.13, so finding no difference is weak evidence of none. All 8 variants of the selection,
+    layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: fig5a-wt-spontaneous-decrease-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5a-wt-spontaneous-decrease-p21
+  assumed: true
+  notes: The median spontaneous rate is 0.42 Hz in P21 WT (58 units) and 0.46 Hz in P21 WT WD (112 units),
+    Mann-Whitney p = 0.49. A P21 WT WD unit exceeds a P21 WT unit with probability 0.47. All 8 variants
+    of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Spontaneous rates use the 1 s before each of the 1575 step 3 deflections (800 deflections of steps
+    1 and 2 for mouse 230301), not every deflection of the recording as in spont_firing_rate.m, to limit
+    what is streamed.
+- claim: fig5b-wt-overall-vrc-increase-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5b-wt-overall-vrc-increase-p21
+  assumed: true
+  notes: With 56 P21 WT and 50 P21 WT WD units, the P21 WT WD curve is 2.0 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.18, condition by velocity p = 0.67. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 WT WD; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. The outcome changes under these variants, each made alone, of 8 run; stricter isolation (partially
+    reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig5c-wt-responsive-vrc-same-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5c-wt-responsive-vrc-same-p21
+  assumed: true
+  notes: With 13 P21 WT and 18 P21 WT WD units, the P21 WT WD curve is 1.8 Hz lower on average over the
+    six velocities above 0. Main effect of condition p = 0.64, condition by velocity p = 0.34. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 WT WD; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. The outcome changes under these variants, each made alone, of 8 run; code's missed-spike
+    rule (partially reproduced), each velocity's own error (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig5d-wt-recruitment-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5d-wt-recruitment-p21
+  measured:
+  - 23.2
+  - 36.0
+  assumed: true
+  notes: The share of L5/6 RS units responsive to the CW is 13 of 56 (23%) in P21 WT and 18 of 50 (36%)
+    in P21 WT WD, p = 0.15. With the paper's shares and these numbers of units the test would reach p
+    < 0.05 with probability 0.81. All 8 variants of the selection, layers, baseline and error term give
+    the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: fig5e-ko-spontaneous-same-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5e-ko-spontaneous-same-p21
+  assumed: true
+  notes: The median spontaneous rate is 0.35 Hz in P21 KO (71 units) and 0.58 Hz in P21 KO WD (76 units),
+    Mann-Whitney p = 0.12. A P21 KO WD unit exceeds a P21 KO unit with probability 0.57. The outcome changes
+    under these variants, each made alone, of 8 run; code's missed-spike rule (not reproduced), stricter
+    isolation (not reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - Spontaneous rates use the 1 s before each of the 1575 step 3 deflections (800 deflections of steps
+    1 and 2 for mouse 230301), not every deflection of the recording as in spont_firing_rate.m, to limit
+    what is streamed.
+- claim: fig5f-ko-overall-vrc-increase-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5f-ko-overall-vrc-increase-p21
+  assumed: true
+  notes: With 47 P21 KO and 57 P21 KO WD units, the P21 KO WD curve is 4.8 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.0018, condition by velocity p = 7.4e-07. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 KO WD; 195 (higher), 326 (higher), 456 (higher), 587 (higher), 797 (higher). Over all 14 cells;
+    326 (higher), 456 (higher), 587 (higher), 797 (higher). Every reading of the ANOVA term and Tukey
+    family gives this outcome. All 8 variants of the selection, layers, baseline and error term give the
+    same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig5g-ko-responsive-vrc-increase-p21
+  outcome: partially_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5g-ko-responsive-vrc-increase-p21
+  assumed: true
+  notes: With 13 P21 KO and 26 P21 KO WD units, the P21 KO WD curve is 4.8 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.1, condition by velocity p = 0.16. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 KO WD; 326 (higher). Over all 14 cells; none. The readings of the ANOVA term and Tukey family
+    give different outcomes; main effect, within velocity = partially reproduced, main effect, all cells
+    = not reproduced, interaction, within velocity = partially reproduced, interaction, all cells = not
+    reproduced. The outcome changes under these variants, each made alone, of 8 run; code's missed-spike
+    rule (reproduced), stricter isolation (not reproduced), L5/6 40 um higher (not reproduced), each velocity's
+    own error (not reproduced), without the 3 re-timed mice (not reproduced). Question for the authors;
+    which ANOVA term and which family of comparisons the figures use.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig5h-ko-recruitment-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5h-ko-recruitment-p21
+  assumed: true
+  notes: The share of L5/6 RS units responsive to the CW is 13 of 47 (28%) in P21 KO and 26 of 57 (46%)
+    in P21 KO WD, p = 0.06. With the paper's shares and these numbers of units the test would reach p
+    < 0.05 with probability 0.13, so finding no difference is weak evidence of none. The outcome changes
+    under these variants, each made alone, of 8 run; code's missed-spike rule (not reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: fig5-ko-wd-weaker-low-velocities-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5-ko-wd-weaker-low-velocities-p21
+  assumed: true
+  notes: Mean difference, P21 KO WD minus the reference, over 65 to 326 degrees/s and over 456 to 797.
+    Against P21 WT WD, all units, -0.1 and +2.9 Hz (not reproduced). Against P21 WT WD, CW-responsive
+    units, -2.7 and +3.0 Hz (partially reproduced). Against P21 WT, all units, +1.7 and +5.1 Hz (not reproduced).
+    Against P21 WT, CW-responsive units, -3.5 and +0.3 Hz (partially reproduced). The first reading is
+    the best supported and decides. The outcome changes under these variants, each made alone, of 8 run;
+    stricter isolation (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+  - The WT reference and the units are open; assumed P21 WT WD and all units, the best supported readings.
+    The others are shown.
+- claim: fig5bf-ko-increase-smaller-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig5bf-ko-increase-smaller-p21
+  assumed: true
+  notes: (a) The P21 KO WD curve lies +1.4 Hz from the WT WD curve on average (main effect p = 0.41, interaction
+    p = 0.0076). (b) Deprivation changes the mean curve by +2.0 Hz in WT and +4.8 Hz in KO. Neither reading
+    has the KO behind the WT. All 8 variants of the selection, layers, baseline and error term give the
+    same outcome. Question for the authors; how the increases of WT and KO were compared.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+  - How the extent of an increase is compared is not stated; both readings of the criterion are run and
+    agree.
+- claim: fig6a-fs-overall-vrc-ko-p16
+  outcome: partially_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig6a-fs-overall-vrc-ko-p16
+  assumed: true
+  notes: With 20 P16 WT and 50 P16 KO units, the P16 KO curve is 8.6 Hz lower on average over the six
+    velocities above 0. Main effect of condition p = 0.013, condition by velocity p = 1.4e-05. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 KO; 195 (lower), 326 (lower), 456 (lower), 587 (lower), 797 (lower). Over all 14 cells; none.
+    Every reading of the ANOVA term and Tukey family gives this outcome. All 8 variants of the selection,
+    layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig6b-fs-proportion-ko-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig6b-fs-proportion-ko-p16
+  assumed: true
+  notes: The share of L5/6 FS units responsive to the CW is 13 of 20 (65%) in P16 WT and 20 of 50 (40%)
+    in P16 KO, p = 0.058. With the paper's shares and these numbers of units the test would reach p <
+    0.05 with probability 0.43, so finding no difference is weak evidence of none. The outcome changes
+    under these variants, each made alone, of 8 run; code's missed-spike rule (not reproduced), L5/6 40
+    um higher (partially reproduced), without the 3 re-timed mice (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: fig6c-fs-wt-overall-vrc-increase-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig6c-fs-wt-overall-vrc-increase-p16
+  assumed: true
+  notes: With 20 P16 WT and 33 P16 WT WD units, the P16 WT WD curve is 6.8 Hz lower on average over the
+    six velocities above 0. Main effect of condition p = 0.067, condition by velocity p = 0.015. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 WT WD; 195 (lower), 326 (lower), 587 (lower), 797 (lower). Over all 14 cells; none. Every reading
+    of the ANOVA term and Tukey family gives this outcome. All 8 variants of the selection, layers, baseline
+    and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig6d-fs-wt-recruitment-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig6d-fs-wt-recruitment-p16
+  assumed: true
+  notes: The share of L5/6 FS units responsive to the CW is 13 of 20 (65%) in P16 WT and 19 of 33 (58%)
+    in P16 WT WD, p = 0.59. With the paper's shares and these numbers of units the test would reach p
+    < 0.05 with probability 0.47, so a miss carries little weight. The outcome changes under these variants,
+    each made alone, of 8 run; code's missed-spike rule (reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: fig6e-fs-ko-overall-vrc-increase-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig6e-fs-ko-overall-vrc-increase-p16
+  assumed: true
+  notes: With 50 P16 KO and 32 P16 KO WD units, the P16 KO WD curve is 2.6 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.29, condition by velocity p = 0.25. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 KO WD; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. The outcome changes under these variants, each made alone, of 8 run; code's missed-spike
+    rule (partially reproduced), without the 3 re-timed mice (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: fig6f-fs-ko-recruitment-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:fig6f-fs-ko-recruitment-p16
+  assumed: true
+  notes: The share of L5/6 FS units responsive to the CW is 20 of 50 (40%) in P16 KO and 17 of 32 (53%)
+    in P16 KO WD, p = 0.24. With the paper's shares and these numbers of units the test would reach p
+    < 0.05 with probability 0.15, so finding no difference is weak evidence of none. All 8 variants of
+    the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: figs1b-wt-any-whisker-same-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs1b-wt-any-whisker-same-p16
+  assumed: true
+  notes: The share of L5/6 RS units responsive to any whisker is 17 of 22 (77%) in P16 WT and 34 of 41
+    (83%) in P16 WT WD, p = 0.59. With the paper's shares and these numbers of units the test would reach
+    p < 0.05 with probability 0.09, so finding no difference is weak evidence of none. All 8 variants
+    of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: figs1cf-ko-any-whisker-same
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs1cf-ko-any-whisker-same
+  assumed: true
+  notes: At P16, 23 of 41 KO units (56%) and 17 of 19 KO WD units (89%) respond to any whisker, p = 0.011;
+    the test would reach p < 0.05 with probability 0.14 for the paper's shares. At P21, 25 of 71 KO units
+    (35%) and 40 of 76 KO WD units (53%) respond to any whisker, p = 0.034; the test would reach p < 0.05
+    with probability 0.10 for the paper's shares. The outcome changes under these variants, each made
+    alone, of 8 run; stricter isolation (partially reproduced), L5/6 40 um higher (partially reproduced),
+    without the 3 re-timed mice (partially reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: figs1d-any-whisker-same-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs1d-any-whisker-same-p21
+  assumed: true
+  notes: The share of L5/6 RS units responsive to any whisker is 21 of 58 (36%) in P21 WT and 25 of 71
+    (35%) in P21 KO, p = 0.91. With the paper's shares and these numbers of units the test would reach
+    p < 0.05 with probability 0.15, so finding no difference is weak evidence of none. All 8 variants
+    of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: figs1e-wt-any-whisker-increase-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs1e-wt-any-whisker-increase-p21
+  assumed: true
+  notes: The share of L5/6 RS units responsive to any whisker is 21 of 58 (36%) in P21 WT and 62 of 112
+    (55%) in P21 WT WD, p = 0.018. With the paper's shares and these numbers of units the test would reach
+    p < 0.05 with probability 0.97. All 8 variants of the selection, layers, baseline and error term give
+    the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+- claim: figs2b-wt-bw-vrc-increase-p16
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs2b-wt-bw-vrc-increase-p16
+  assumed: true
+  notes: With 17 P16 WT and 34 P16 WT WD units, the P16 WT WD curve is 3.2 Hz lower on average over the
+    six velocities above 0. Main effect of condition p = 0.17, condition by velocity p = 0.75. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 WT WD; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. All 8 variants of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: figs2c-ko-bw-vrc-same-p16
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs2c-ko-bw-vrc-same-p16
+  assumed: true
+  notes: With 23 P16 KO and 17 P16 KO WD units, the P16 KO WD curve is 1.1 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.6, condition by velocity p = 0.99. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P16 KO WD; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. All 8 variants of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: figs2d-bw-vrc-low-velocities-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs2d-bw-vrc-low-velocities-p21
+  assumed: true
+  notes: With 21 P21 WT and 25 P21 KO units, the P21 KO curve is 0.5 Hz higher on average over the six
+    velocities above 0. Main effect of condition p = 0.89, condition by velocity p = 0.92. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 KO; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. All 8 variants of the selection, layers, baseline and error term give the same outcome.
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the interaction and comparisons within each velocity, with the error pooled over velocities; the other
+    readings and each velocity's own error are shown.
+- claim: figs2e-wt-bw-vrc-same-p21
+  outcome: reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs2e-wt-bw-vrc-same-p21
+  assumed: true
+  notes: With 21 P21 WT and 62 P21 WT WD units, the P21 WT WD curve is 2.1 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.33, condition by velocity p = 0.43. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 WT WD; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. The outcome changes under these variants, each made alone, of 8 run; stricter isolation (partially
+    reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+- claim: figs2f-ko-bw-vrc-increase-p21
+  outcome: not_reproduced
+  notebook: reproduce_lakhani_2024.ipynb
+  output: claim:figs2f-ko-bw-vrc-increase-p21
+  assumed: true
+  notes: With 25 P21 KO and 40 P21 KO WD units, the P21 KO WD curve is 1.0 Hz higher on average over the
+    six velocities above 0. Main effect of condition p = 0.55, condition by velocity p = 0.71. Velocities
+    (degrees/s) where the two differ by Tukey's comparison within each velocity, with the direction of
+    P21 KO WD; none. Over all 14 cells; none. Every reading of the ANOVA term and Tukey family gives this
+    outcome. The outcome changes under these variants, each made alone, of 8 run; code's missed-spike
+    rule (reproduced).
+  deviations:
+  - Spikes were sorted by an automatic CPU method (wd.py; threshold 5 s.d., isosplit6 clustering per channel,
+    merging by waveform), not Kilosort 2.5 with curation in Phy (Methods, Spike sorting), which needs
+    MATLAB, a GPU and a person. The units are not deposited. Assumed to sample the same cells; the settings
+    were fixed on isolation and yield before conditions were compared.
+  - Assumed L5/6 limits. The paper read the L4 to L5a boundary from the CSD (Methods, Current source density)
+    and does not publish it. It is read here by rule from aligned CSD profiles, with a source radius of
+    500 um in place of the code's 21.65 um, and L5/6 is the 700 um below. Moving it by 40 um either way
+    is a variant.
+  - Genotype, deprivation and columnar whisker are from the label table of the paper's code.
+  - Step 3 trial times of 240131, 240209 and 240629 were corrected by an offset found from the neural
+    response. Leaving these mice out is a variant.
+  - The ANOVA term and the Tukey family are open (Methods, Statistical analysis, name neither). Assumed
+    the main effect of condition and comparisons within each velocity, with the error pooled over velocities;
+    the other readings and each velocity's own error are shown.
+findings:
+- kind: metadata_error
+  statement: The trial times of three mice do not match their recordings. In 240131 step 3 starts before
+    step 2 ends, in 240209 step 3 ends 591 s after the recording, and in 240629 steps 2 and 3 are 7.1
+    s early with nothing in the table to show it. No neural response follows the stated times. Adding
+    203.13, -599.46 and 7.06 s restores it (response 18 to 41 times baseline).
+  about: data
+  severity: critical
+  notebook: reproduce_lakhani_2024.ipynb
+  output: finding-trial-clock
+- kind: data_missing
+  statement: The sorted units behind every figure are not in the dandiset or anywhere public. The files
+    hold only the raw signal and trial table, so a user must repeat the spike sorting and the curation
+    by hand to test the paper.
+  about: data
+  severity: major
+  notebook: reproduce_lakhani_2024.ipynb
+  output: finding-no-units-or-conditions
+- kind: metadata_insufficient
+  statement: Nothing in the files says which mice are Fmr1 KO or were whisker deprived, which whisker
+    belongs to the recorded barrel, or which channels are in which layer. All but the layers are in stim_matrices_for_each_day.mat
+    of the paper's code repository, which matches the files trial by trial.
+  about: data
+  severity: major
+  notebook: reproduce_lakhani_2024.ipynb
+  output: finding-no-units-or-conditions
+- kind: other
+  statement: One recording is deposited as two files, sub-221005_ecephys.nwb and sub-221005_ses-20221005T010101_ecephys.nwb,
+    with the same checksum. Both carry the subject 221005, so the 63 files are 62 mice.
+  about: data
+  severity: major
+  notebook: reproduce_lakhani_2024.ipynb
+  output: finding-duplicate-file
+- kind: metadata_error
+  statement: The signal is labelled mV with conversion 1 but holds microvolts (noise about 5 units above
+    500 Hz). Files 230815 and 230816 have a timestamps_reference_time in 2024 for sessions of August 2023,
+    and every session start time is 01:01:01.
+  about: data
+  severity: minor
+  notebook: reproduce_lakhani_2024.ipynb
+  output: finding-units-and-dates
+- kind: data_missing
+  statement: The code's label table lists a recording of 2023-07-18 (230718, P16 WT WD, 1150 deflections,
+    no step 3) that is not in the dandiset. In the paper it could enter only the spontaneous rate.
+  about: data
+  severity: minor
+  notebook: reproduce_lakhani_2024.ipynb
+  output: finding-no-units-or-conditions
+- kind: methods_unavailable
+  statement: The channel limits of L5/6 per recording are read by the code from a spreadsheet (LayerChansFromCSD)
+    that is not published, and the paper does not say how the boundary was read beyond the change from
+    sink to source. Question for the authors; what were the limits for each recording?
+- kind: methods_unavailable
+  statement: The Methods do not say which term of the two-way ANOVA showed that two curves differ, over
+    which family Tukey's comparisons were corrected, or how the increases of WT and KO were compared (Discussion,
+    Figures 3B against 3F and 5B against 5F). Question for the authors; which were used?
+- kind: methods_unavailable
+  statement: The paper does not name the test behind Table 1, and its text and code differ on the units
+    used (CW-responsive units, or units with a best whisker). Question for the authors; which test and
+    which units?
+- kind: code_mismatch
+  statement: The code's label table holds the same wrong trial times as the dandiset for 240131, 240209
+    and 240629. If the published analysis used them, units of these mice (P21 KO WD, P16 KO, P21 WT WD)
+    would have been scored as unresponsive. Whether the authors' sorted files had another block order
+    cannot be told from what is public. Question for the authors; were the times right in the analysis?
+- kind: code_mismatch
+  statement: missed_spikes_based_on_amplitude.m returns the position of 10.6 on the plotted fit, not the
+    share of missed spikes that the Methods limit to 20%, and so passes most units. csd.m sets the source
+    radius to 21.65 um, one channel spacing, at which the inverse stays close to the potential itself.
