@@ -11,14 +11,23 @@ Where the methods come from:
   Later IPFX versions compute input resistance and sag differently, so the version matters.
 - The current floor for input resistance and the baseline interval are the claims file's readings
   F1 (-500 pA and 0.05 s for the recordings of the lab's earlier table, -100 pA and 0.0001 s for the
-  others), F2 (-100 pA for all) and F3 (-500 pA for all).
+  others), F2 (-100 pA for all) and F3 (-500 pA for all). The claims file sets no interval for F2 and
+  F3. They keep the interval of the recording's group; F2s and F3s use 0.0001 s for every recording,
+  F2l and F3l 0.05 s for every recording with that much time before the step. The interval enters the
+  input resistance only where a single sweep qualifies.
 - Stimulus onset and offset follow the paper's code (utils.py, get_stim_info): the first and last
   sample at which the current, rounded to 1 pA, equals its value at sample 5000, taken from the last
   sweep. `half_amplitude_window` is a check on it, not a choice of the paper: the crossing of half
   the largest step.
 - Values are taken as stored, in mV and pA. The conversion factors and units in the files are
   inconsistent (see the notebook) and are not applied.
-- `mains_peak` is a check of the sampling rates added here: 60 Hz is the mains frequency in Toronto.
+- `harmonics` is a check of the sampling rates added here: 60 Hz is the mains frequency in Toronto,
+  and mains interference has its odd harmonics at 180 and 300 Hz. With a rate stored at half its true
+  value these three would appear at 30, 90 and 150 Hz.
+- `unscale` corrects the four mouse recordings of 2018 whose voltage scale is wrong. The paper's
+  notebooks 02 and 04 choose the voltage gain of a recording by comparing its first sample, times each
+  gain of a list, plus the offset typed at the rig, with the typed resting potential. The correction
+  halves the gain and reverses the sign of the offset; the notebook tests it on the resting potential.
 """
 import hashlib
 import io
@@ -45,10 +54,13 @@ VERSION = "0.220708.1652"          # the version the paper cites, for both dandi
 API = "https://api.dandiarchive.org/api/dandisets/{}/versions/" + VERSION + "/"
 CODE_COMMIT = "4d96fd5fc31438c5110c0521b53012f1e7d6c6e6"
 CODE = "https://raw.githubusercontent.com/derekhoward/nwb_conversion/" + CODE_COMMIT + "/"
+SHEETS = "data/raw/Metadata/"                      # the rig sheets, in the paper's repository
+PATIENTS = "data/raw/Demographic_information/"      # the patient sheets, in the same place
 LAB_COMMIT = "aff2e23987bb657bae78d43fbc090c49b8ea3feb"
 LAB_TABLE = ("https://raw.githubusercontent.com/stripathy/valiante_lab_abf_process/" + LAB_COMMIT
              + "/output_files/cell_final_raw_meta_df.csv")
 FEATURES = ["rin", "sag", "width", "rate"]
+HARMONICS = [30, 60, 90, 120, 150, 180, 300]
 
 
 def get(url):
@@ -108,6 +120,8 @@ def code_window(rec):
         rounded = np.round(i)
         on = np.flatnonzero(rounded == rounded[5000])
         start, end = on[0] / rec["rate_hz"], on[-1] / rec["rate_hz"]
+    if len(on) == len(i):       # a last sweep without a step would give the whole sweep
+        raise ValueError(rec["id"] + ": the last sweep has no current step")
     return start, end
 
 
@@ -138,30 +152,36 @@ def analyze(rec, start, end, floor, baseline_interval):
             "peak": spike["peak_v"], "threshold": spike["threshold_v"], "v0": baseline.iloc[0],
             "drift": (baseline - baseline.iloc[0]).abs().max(),
             "n_rin": len(out["subthreshold_membrane_property_sweeps"]),
+            "rin_steps": out["subthreshold_membrane_property_sweeps"]["stim_amp"].round().astype(int).tolist(),
+            "sag_level": out["vm_for_sag"], "hero": out["hero_sweep"]["stim_amp"],
             "spikes": [len(s) for s in out["spikes_set"]]}
 
 
-def mains_peak(rec, start, end):
-    """The strongest spectral peak between 35 and 90 Hz (Hz, and its ratio to the median power)."""
+def harmonics(rec, start, end):
+    """Peak power within 1 Hz of each frequency in HARMONICS, over the median power 4 to 12 Hz away."""
     fs, n, power = rec["rate_hz"], 2 ** 19, 0
     freq = np.fft.rfftfreq(n, 1 / fs)
     for v in rec["v"]:
-        for seg in (v[int((end + 0.15) * fs):], v[int((start + 0.25) * fs):int(end * fs) - 5]):
+        for seg in (v[:int(start * fs) - 5], v[int((end + 0.15) * fs):], v[int((start + 0.25) * fs):int(end * fs) - 5]):
             if len(seg) < 4000 or np.ptp(seg) > 6:      # too short, or holds spikes
                 continue
             x = np.arange(len(seg))
             seg = seg - np.polyval(np.polyfit(x, seg, 2), x)
             power = power + np.abs(np.fft.rfft(seg * np.hanning(len(seg)), n)) ** 2
     if np.isscalar(power):
-        return np.nan, np.nan
-    band = (freq > 35) & (freq < 90)
-    k = np.argmax(power[band])
-    return freq[band][k], power[band][k] / np.median(power[band])
+        return {f"hz{h}": np.nan for h in HARMONICS}
+    away = lambda h: np.abs(freq - h)
+    return {f"hz{h}": power[away(h) <= 1].max() / np.median(power[(away(h) > 4) & (away(h) < 12)]) for h in HARMONICS}
+
+
+def unscale(v, offset):
+    """Undo a gain twice too high and an offset added with the wrong sign (mV)."""
+    return (v - offset) / 2 - offset
 
 
 def process(args):
     """Everything the notebook uses from one recording, without its traces."""
-    asset, lab_ids = args
+    asset, lab_ids, offsets = args
     logging.disable(logging.CRITICAL)
     warnings.simplefilter("ignore")
     rec = load(asset)
@@ -177,7 +197,9 @@ def process(args):
     f1 = -500.0 if out["lab_group"] else -100.0
     runs = {"F1": (s, e, f1, interval), "F2": (s, e, -100.0, interval), "F3": (s, e, -500.0, interval),
             "half": (hs, he, f1, interval), "qc": (s, e, -100.0, 0.0001)}
-    if s >= 0.05:                                       # else no 0.05 s of baseline before the step
+    long = 0.05 if s >= 0.05 else 0.0001                # some have no 0.05 s of baseline before the step
+    runs.update(F2s=(s, e, -100.0, 0.0001), F2l=(s, e, -100.0, long), F3s=(s, e, -500.0, 0.0001), F3l=(s, e, -500.0, long))
+    if s >= 0.05:
         runs["qc50"] = (s, e, -100.0, 0.05)
     done = {}                                           # several readings coincide for a recording
     for name, a in runs.items():
@@ -185,7 +207,10 @@ def process(args):
             done[a] = analyze(rec, *a)
         for k, v in done[a].items():
             out[name + "_" + k] = v
-    out["mains_hz"], out["mains_ratio"] = mains_peak(rec, s, e)
+    out.update(harmonics(rec, s, e))
+    if rec["id"] in offsets:
+        rec["v"] = [unscale(v, offsets[rec["id"]]) for v in rec["v"]]
+        out.update({"fixed_" + k: v for k, v in analyze(rec, s, e, f1, interval).items()})
     return out
 
 
@@ -195,11 +220,44 @@ def lab_table():
     return t
 
 
+def paper_csv(path):
+    """A table of the paper's repository."""
+    return pd.read_csv(io.StringIO(get(CODE + path).text))
+
+
+def rig_sheet_2018():
+    """Gain, offset (mV) and resting potential (mV) typed at the rig for the current steps of 2018."""
+    h, m = paper_csv(SHEETS + "Human18_Metadata.csv"), paper_csv(SHEETS + "Mouse18_Metadata.csv")
+    h = h[h["Stimulus type"] == "Long_Square"].rename(columns={"ABF File": "id"})
+    m = m[m.stimulus_type == "longsquare"].rename(columns={"Cell Name": "id"})
+    t = pd.concat([h, m], sort=False).drop_duplicates("id").set_index("id")[["Data Type", "Gain", "Offset", "RMP"]]
+    return t.rename(columns={"RMP": "typed_rmp"})
+
+
+def surgeries():
+    """The lab's lists of patients of 2018 and 2019, with the day of the resection."""
+    t = pd.concat([paper_csv(PATIENTS + f"Human_tissue-{y}-Demographic_information.csv") for y in (2018, 2019)], sort=False)
+    t = t[t.PatientId.notna()].copy()
+    t["day"] = pd.to_datetime(t["Resection Date"]).dt.strftime("%Y-%m-%d")
+    t["patient"] = t.PatientId.astype(float).astype(int).astype(str)
+    return t.rename(columns={"Age At OR ": "age", "Sex": "sex", "Years of Seizure history": "years"})
+
+
+def paper_source(name, cell=None):
+    """The text of one file of the paper's code, or of the notebook cell that holds a string."""
+    r = get(CODE + name)
+    if cell is None:
+        return r.text
+    return [s for s in ("".join(c["source"]) for c in r.json()["cells"]) if cell in s][0]
+
+
 def load_all(processes=4):
     lab = lab_table()
+    sheet = rig_sheet_2018()
+    offsets = sheet[sheet["Data Type"] == "Mouse"].Offset.to_dict()
     assets = list_assets(MOUSE) + list_assets(HUMAN)
     with Pool(processes) as pool:
-        rows = pool.map(process, [(a, set(lab.index)) for a in assets], chunksize=3)
+        rows = pool.map(process, [(a, set(lab.index), offsets) for a in assets], chunksize=3)
     return pd.DataFrame(rows).set_index("id"), lab, assets
 
 
