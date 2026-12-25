@@ -99,6 +99,10 @@ def _read(asset):
     if "PupilTracking" in acq:
         p = acq["PupilTracking/pupil_raw_radius"]
         d["r"], d["tr"] = p["data"][()], p["timestamps"][()]
+    d["eye"] = []
+    for g in ("EyeTracking", "PupilTracking"):
+        for n, x in (acq[g].items() if g in acq else ()):
+            d["eye"].append((g, n, x.attrs.get("description", ""), x["data"].attrs.get("unit", ""), x["data"].shape[1:]))
     d["axon"] = len(names) == 2
     loc = d["session"].rsplit("_", 1)[-1]
     d["area"] = "AX" if d["axon"] else {"V1": "VIS", "SS1": "SS", "M1": "MO"}[loc]
@@ -219,7 +223,7 @@ def preprocess(d, extra=True):
     t = t[keep]
     tg = np.arange(t[0], t[-1], 1 / FS)
     rec = {k: d[k] for k in ("path", "session", "subject", "area", "axon", "depth_um", "start", "age", "sex",
-                             "strain", "genotype", "experiment", "imaging_rate", "planes", "acquisition", "mask_type", "n_rois")}
+                             "strain", "genotype", "experiment", "imaging_rate", "planes", "acquisition", "mask_type", "n_rois", "eye")}
     rec.update(fs=fs, t=tg, minutes=(t[-1] - t[0]) / 60)
     # treadmill: speed is the magnitude of the velocity, then the 0.5 s median filter (M1; LATER takes the
     # magnitude first too). The velocity is negative while the mouse runs in some files.
@@ -256,6 +260,7 @@ def preprocess(d, extra=True):
             z, b = dff(y, fs)
             rec[c + "dff" + name] = np.interp(tg, t, z).astype(np.float32)
             if not name:
+                rec[c + "df"] = np.interp(tg, t, y - b).astype(np.float32)
                 p5 = np.percentile(y, 5)
                 rec[c + "base_min"], rec[c + "ratio"] = b.min(), np.ptp(y) / p5 if p5 > 0 else np.inf
         if c == "axon_" and extra:
@@ -277,10 +282,11 @@ def preprocess(d, extra=True):
                 rec["lam_" + name] = lam
                 if name == "dec":
                     rec[c + "dec_raw"] = np.interp(tg, t, dff(y, fs)[0]).astype(np.float32)
-            q = np.interp(t, tg, quiescent(rec).astype(float)) > 0.5
-            if q.sum() > 60 * fs:
-                rec["lam_q_dec"] = wiener(x[q], fs, "printed")[1]
-                rec["lam_q_dec_code"] = wiener(x[q], fs, "code")[1]
+            for lab, after in (("lam_q_", 3.0), ("lam_q0_", 0.0)):
+                q = np.interp(t, tg, quiescent(rec, after=after).astype(float)) > 0.5
+                if q.sum() > 60 * fs:
+                    rec[lab + "dec"] = wiener(x[q], fs, "printed")[1]
+                    rec[lab + "dec_code"] = wiener(x[q], fs, "code")[1]
     return rec
 
 
@@ -290,6 +296,14 @@ def quiescent(rec, before=3.0, after=3.0):
     for a, z in rec["runs"]:
         q[(rec["t"] >= a - before) & (rec["t"] <= z + after)] = False
     return q
+
+
+def model_trace(rec, c):
+    """The trace the models of Figures 5 and 7 take, for files that the dF/F rule would drop too. dF/F, or where the
+    baseline is negative (dF/F would divide by it) F less the baseline. Both models scale each recording to its own
+    range, so the two differ only by the slow change of the baseline. ASSUMPTION, as the paper does not say what it
+    did with these files: its recording counts for the two models (104 and 25) are met only when they are kept."""
+    return rec[c + "dff"] if rec[c + "base_min"] > 0 else rec[c + "df"]
 
 
 def _load_one(asset):
@@ -309,7 +323,7 @@ def load_all(workers=12, only=None, light=False):
 
 # ---------------------------------------------------------------- pupil events
 
-def pupil_events(rec, sign=1, min_speed=0.0, margin=2.0, clean=True, trace="pupil_lp"):
+def pupil_events(rec, sign=1, min_speed=0.0, margin=2.0, clean=True, trace="pupil_lp", after=3.0):
     """M2: stretches of rising (sign=1) or falling (sign=-1) lowpassed radius longer than 1 s, wholly in
     quiescence, with at most 15% NaNs, mean speed above min_speed (pixels/s). With clean, events with a NaN within
     margin s of onset are left out (Methods: "Peri-dilation events containing NaNs in the radius trace were
@@ -317,7 +331,7 @@ def pupil_events(rec, sign=1, min_speed=0.0, margin=2.0, clean=True, trace="pupi
     """
     if "pupil_lp" not in rec:
         return np.zeros((0, 5))
-    r, q, nan = rec[trace], quiescent(rec), np.isnan(rec["pupil_raw"])
+    r, q, nan = rec[trace], quiescent(rec, after=after), np.isnan(rec["pupil_raw"])
     out, m, n = [], int(margin * FS), len(rec["t"])
     for a, z in bouts(np.diff(r) * sign > 0):
         z = min(z, n - 1)
@@ -369,21 +383,28 @@ def rise_time(k, Y, how="a"):
 _TAUS = np.geomspace(0.05, 1000, 1200)
 
 
-def decay_tau(k, Y, offset=True):
+def decay_tau(k, Y, offset=True, rising="drop"):
     """O3. Least-squares exponential over the first 10 s after offset: A exp(-t/tau) + C, or without C.
 
     For each tau on a fine grid A and C have a closed form, so the grid gives the global optimum of the fit;
-    an optimum on an end of the grid (0.05 or 1000 s) counts as a fit that did not converge (NaN).
+    an optimum on an end of the grid (0.05 or 1000 s) counts as a fit that did not converge (NaN). A fit with a
+    negative A describes a trace that rises after offset, not a decay. ASSUMPTION: it is dropped too (the paper does
+    not say how such fits were treated); rising="keep" gives the other reading, and rising="only" marks these fits.
     """
     m = (k >= 0) & (k <= 10)
     t, y = k[m], Y[:, m]
     E = np.exp(-t[:, None] / _TAUS[None])
     if offset:
         E, y = E - E.mean(0), y - y.mean(1, keepdims=True)
-    gain = (y @ E) ** 2 / (E ** 2).sum(0)
-    j = np.argmax(gain, 1)
+    proj = y @ E
+    j = np.argmax(proj ** 2 / (E ** 2).sum(0), 1)
     tau = _TAUS[j]
     tau[(j == 0) | (j == len(_TAUS) - 1)] = np.nan
+    up = proj[np.arange(len(j)), j] < 0
+    if rising == "only":
+        return up & np.isfinite(tau)
+    if rising == "drop":
+        tau[up] = np.nan
     return tau
 
 
@@ -480,7 +501,7 @@ def run_table(recs, key="ach_dff", runs="runs", pre=5.0, post=20.0, off_post=15.
     return pd.DataFrame(rows), k, np.array(on), ko, np.array(off), np.array(absoff)
 
 
-def dilation_table(recs, thr, key="ach_dff", clean=True, keys=None, trace="pupil_lp"):
+def dilation_table(recs, thr, key="ach_dff", clean=True, keys=None, trace="pupil_lp", after=3.0):
     """One row per dilation in quiescence, with its 2 s traces (baseline-subtracted, M4) for each key.
 
     thr(rec) is (mm per pixel, minimum speed in mm/s)."""
@@ -488,7 +509,7 @@ def dilation_table(recs, thr, key="ach_dff", clean=True, keys=None, trace="pupil
     rows, Y = [], {q: [] for q in keys}
     for i, r in enumerate(recs):
         mm, vmin = thr(r)
-        e = pupil_events(r, 1, vmin / mm, clean=clean, trace=trace)
+        e = pupil_events(r, 1, vmin / mm, clean=clean, trace=trace, after=after)
         if not len(e):
             continue
         for q in keys:
@@ -524,6 +545,29 @@ def coherence(x, y, keep=None, n=1200, overlap=1100, nw=4, min_segments=1):
         return f, np.full(len(f), np.nan), len(starts)
     a, b, c = _segments(x, y, starts, n, signal.windows.dpss(n, nw)[None])
     return f, np.abs(c.mean((0, 1))) ** 2 / (a.mean((0, 1)) * b.mean((0, 1))), len(starts)
+
+
+def coherence_matched(x, y, keep, joined=False, n=1200, overlap=1100, nw=4, min_segments=1, shifts=40):
+    """Coherence of the full recording from as many windows as its quiescence gives. With few windows the estimate is
+    biased upwards (1 for a single window), so full scans and quiescence are compared at the same number of windows in
+    the same arrangement: the windows wholly inside keep (or, joined, as many consecutive windows as the joined
+    samples give) are moved round the recording in 40 even steps, and the coherences averaged."""
+    step = n - overlap
+    starts = np.arange(0, len(x) - n + 1, step)
+    if joined:
+        idx = np.arange(max((keep.sum() - n) // step + 1, 0))
+    else:
+        c = np.r_[0, np.cumsum(keep)]
+        idx = np.flatnonzero((c[starts + n] - c[starts]) == n)
+    f = np.fft.rfftfreq(n, 1 / FS)
+    if len(idx) < min_segments:
+        return f, np.full(len(f), np.nan), len(idx)
+    a, b, c = [z[:, 0] for z in _segments(x, y, starts, n, signal.windows.dpss(n, nw)[None])]
+    out = []
+    for s in np.unique(np.linspace(0, len(starts), shifts, endpoint=False).astype(int)):
+        i = (idx + s) % len(starts)
+        out.append(np.abs(c[i].mean(0)) ** 2 / (a[i].mean(0) * b[i].mean(0)))
+    return f, np.mean(out, 0), len(idx)
 
 
 def event_coherence(x, y, centres, n, nw=4):

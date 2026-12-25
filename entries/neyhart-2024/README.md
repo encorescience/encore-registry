@@ -69,10 +69,11 @@ each result under every reading. The attempt record, with the reasons and the di
 paper's method, is [`attempts/neyhart-2024-01.yaml`](../../attempts/neyhart-2024-01.yaml).
 
 Checks made on the data: counts of files, mice and areas, sampling rates, ranges of velocity and
-pupil size, repeated traces between files, the paper's exclusion rules, and whether fluorescence and
-pupil change at run onsets more than at shifted ones (a check of the shared clock).
+pupil size, repeated traces between files, the paper's exclusion rules, runs outside the imaging,
+the spike finder on a made-up trace, and whether fluorescence and pupil change at run onsets more
+than at shifted ones (a check of the shared clock).
 
-- `reproduce_neyhart_2024.ipynb`: the analysis. It takes about 38 minutes, most of it fitting the
+- `reproduce_neyhart_2024.ipynb`: the analysis. It takes about 51 minutes, most of it fitting the
   models of Figure 7.
 - `ach.py`: loading and preprocessing the files, and the measures around runs, dilations and spikes,
   coherence, deconvolution and the axon model. Other notebooks on this dandiset can import it.

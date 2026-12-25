@@ -12,25 +12,30 @@ os.environ.setdefault("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false intra_op_
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
 import numpy as np
 
+import ach
+
 FS_NET = 2.0
 MEM = 17                 # 8.5 s
 T_EPOCH = 238            # 119 s, 14 chunks of 17 samples
 UNITS, NODES, RATE, BATCH, DROP = 64, 256, 1e-3, 32, 0.10
+GROUPS = 8               # a batch's gradient is summed over 8 groups of 4 epochs, which is faster and the same sum
 
 
 def make_epochs(recs, quiescent, scale="max"):
     """2 min epochs of each recording, on 2 Hz. Inputs: pupil, its derivative, speed, its derivative. Epochs with
-    more than 15% missing pupil samples are left out (the limit the Methods set for pupil events)."""
-    out = dict(X=[], y=[], q=[], pupil=[], speed=[], rec=[], scan=[], area=[], subject=[])
+    more than 15% missing pupil samples are left out (the limit the Methods set for pupil events). q marks quiescence,
+    q0 its variant with 3 s removed before runs only. The target is ach.model_trace."""
+    out = dict(X=[], y=[], q=[], q0=[], pupil=[], speed=[], rec=[], scan=[], area=[], subject=[])
     for i, r in enumerate(recs):
         if "pupil_lp" not in r:
             continue
         s = int(20 / FS_NET)
         n = len(r["t"]) // s * s
         mean = lambda x: np.asarray(x[:n], float).reshape(-1, s).mean(1)
-        p, v, a = mean(r["pupil_lp"]), mean(r["speed"]), mean(r["ach_dff"])
+        p, v, a = mean(r["pupil_lp"]), mean(r["speed"]), mean(ach.model_trace(r, "ach_"))
         raw, rawv = mean(r["pupil"]), v
         nan, q = mean(np.isnan(r["pupil_raw"])), mean(quiescent(r)) > 0.999
+        q0 = mean(quiescent(r, after=0.0)) > 0.999
         if scale == "max":
             p, v, a = p / p.max(), v / max(v.max(), 1.0), a / a.max()
         else:
@@ -43,6 +48,7 @@ def make_epochs(recs, quiescent, scale="max"):
             out["X"].append(X[b - pad:b + T_EPOCH])
             out["y"].append(a[b:b + T_EPOCH])
             out["q"].append(q[b:b + T_EPOCH])
+            out["q0"].append(q0[b:b + T_EPOCH])
             out["pupil"].append(raw[b:b + T_EPOCH])
             out["speed"].append(rawv[b:b + T_EPOCH])
             for k, z in (("rec", i), ("scan", r["session"].split("_Ach")[0]), ("area", r["area"]), ("subject", r["subject"])):
@@ -94,15 +100,22 @@ def train_predict(job):
             h = h * jax.random.bernoulli(key, 1 - DROP, h.shape) / (1 - DROP)
         return (h @ p["o"] + p["ob"])[..., 0].reshape(e, c, MEM)
 
-    def loss(p, x, y, w, key):
-        return jnp.sqrt((w * (net(p, x, key) - y) ** 2).sum() / (w.sum() + 1e-6) + 1e-12)
+    def sse(p, x, y, w, key):
+        return (w * (net(p, x, key) - y) ** 2).sum()
 
     opt = optax.adam(RATE)
     state = opt.init(p)
 
     @jax.jit
     def update(p, state, x, y, w, key):
-        g = jax.grad(loss)(p, x, y, w, key)
+        # gradient of the RMSE, sqrt(sse / n), from that of the summed squares over groups of epochs
+        k = GROUPS if len(x) % GROUPS == 0 else 1
+        part = lambda a: a.reshape(k, -1, *a.shape[1:])
+        add = lambda c, q: (jax.tree.map(jnp.add, c, jax.value_and_grad(sse)(p, *q)), None)
+        zero = (jnp.zeros(()), jax.tree.map(jnp.zeros_like, p))
+        (s, g), _ = jax.lax.scan(add, zero, (part(x), part(y), part(w), jax.random.split(key, k)))
+        n = w.sum() + 1e-6
+        g = jax.tree.map(lambda v: v / (2 * n * jnp.sqrt(s / n + 1e-12)), g)
         u, state = opt.update(g, state)
         return optax.apply_updates(p, u), state
 
