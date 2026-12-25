@@ -1,7 +1,7 @@
 # Pressler and Strowbridge (2025) from dandiset 001789
 
 Tests the findings of [Pressler and Strowbridge (2025)](https://doi.org/10.1523/jneurosci.1198-25.2025) that can be tested on
-[DANDI:001789](https://dandiarchive.org/dandiset/001789/0.260423.1609), which holds recordings from 149 cells or pairs in slices of the rat olfactory bulb.
+[DANDI:001789](https://dandiarchive.org/dandiset/001789/0.260423.1609), which holds 149 files of recordings from single cells or pairs in slices of the rat olfactory bulb (at least one cell is in two files).
 
 | Claim | Outcome |
 |---|---|
@@ -41,7 +41,7 @@ Tests the findings of [Pressler and Strowbridge (2025)](https://doi.org/10.1523/
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Checks made on the data: units and ranges, sampling rates against the mains frequency, stimulus times from the artifacts, the length of the voltage step, the number of cells per figure,
-the noise of the granule cells against that of the cells the event threshold is set on, and sweeps stored more than once. The problems they found, the assumptions and the differences from the paper's method are in
+the noise of the granule cells against that of the cells the event threshold is set on, sweeps stored more than once, and cells stored in two files. The problems they found, the assumptions and the differences from the paper's method are in
 [`attempts/pressler-2025-01.yaml`](../../attempts/pressler-2025-01.yaml).
 
 - `reproduce_pressler_2025.ipynb`: the analysis. It takes under two minutes, a third of it streaming the files.

@@ -94,7 +94,8 @@ def load_cell(asset_id):
                 y=_to_10k(s["data"][()], rate).astype("f4"),
                 n_stored=s["data"].shape[0], steps=_segments(command) if sn in stim else None,
                 longest_pulse=_longest_pulse(command) if sn in stim else None, has_stimulus=sn in stim, series=s.attrs["neurodata_type"], unit=s["data"].attrs["unit"],
-                conversion=float(s["data"].attrs["conversion"]), rate=rate))
+                conversion=float(s["data"].attrs["conversion"]), rate=rate,
+                stimulus_description=str(s.attrs.get("stimulus_description", ""))))
         arrays = []                                      # every dataset in the file that has a shape: (path, shape)
         f.visititems(lambda path, o: arrays.append((path, o.shape)) if isinstance(o, h5py.Dataset) and o.shape else None)
     return dict(info=info, sweeps=sweeps, arrays=arrays)
