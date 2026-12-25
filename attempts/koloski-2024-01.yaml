@@ -1,0 +1,762 @@
+schema_version: 3
+id: koloski-2024-01
+datasets:
+  - archive: dandi
+    id: 000952
+    version: 0.240731.1609
+    doi: 10.48324/dandi.000952/0.240731.1609
+    relation: primary
+paper: doi:10.3758/s13415-024-01208-6
+date: '2026-12-25'
+entry: koloski-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51753174396
+inputs:
+  - what: The meanings of the event codes (getmarkers_DD2.m), the channel numbers of the 12 electrodes
+      (evec in DDrewL_ExcelExtraction_v2.m), and the settings of the epochs, baseline, wavelets and connectivity
+      that the Methods do not give. From the paper's analysis code.
+    source: https://github.com/mfrancoeur648/delay-discounting-with-LFP at commit 23d24b8d4815e89127f8871bc466223c48b9b0f6
+outcomes:
+  - claim: event-code-link
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:event-code-link
+    notes: In 200 of 205 sessions with a measurable delay (97.6%), at least 90% of the free choices of
+      each size are rewarded within 0.1 s of the time the code implies. The other five reach 67% to 90%
+      for the large reward. Four usable sessions have no rewarded large choice and could not be checked.
+  - claim: channel-site-link
+    outcome: partially_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:channel-site-link
+    notes: All 142 sessions hold the 12 channels, and no file describes a column. Neighboring frontal
+      sites correlate more within the two groups the code implies than between them (median 0.425 against
+      0.249, and in 83.8% of sessions). The order is reversed in R222 in two thirds of its sessions. This
+      supports the grouping of the frontal channels. It cannot confirm any one name, and says nothing
+      about the VMS, NAcC, NAcS and BLA channels. The claims that name an electrode rest on this map.
+  - claim: fig1b-delay-effect
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig1b-delay-effect
+    notes: Over 209 sessions the percent of large choices depends on delay (F(5,137) = 25.41, p = 4.5e-18,
+      partial eta2 0.48) and falls from 83.4% at 0.5 s to 23.7% at 20 s. All 12 rats go down. Reading
+      (b), leaving out the sessions whose delay was assumed, and keeping only the sessions with LFP all
+      agree.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - All 72 rat by delay cells are filled, where the paper's degrees of freedom imply 66.
+  - claim: fig1b-choice-percentages
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig1b-choice-percentages
+    notes: Over sessions, 83.37% at 0.5 s and 23.65% at 20 s, against 86.53% and 21.99%. Both are within
+      tolerance and on either side of 50%, over sessions and over rats. The SD at 0.5 s (19.69) is larger
+      than the printed 7.6, partly because R125 averages only 40.8% there.
+    measured:
+      - 83.37
+      - 23.65
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+  - claim: fig1b-subject-effect
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig1b-subject-effect
+    notes: Rats differ (F(11,137) = 10.80, p = 3.8e-14, partial eta2 0.46), from 21.0% in R125 to 88.0%
+      in R161 averaged over delays. Every variant agrees.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - All 72 rat by delay cells are filled, where the paper's degrees of freedom imply 66.
+  - claim: fig1b-no-delay-subject-interaction
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig1b-no-delay-subject-interaction
+    notes: The interaction has F(55,137) = 0.61, p = 0.98 (partial eta2 0.20), and p of 0.919 or more
+      in every variant.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - All 72 rat by delay cells are filled, where the paper's degrees of freedom imply 66.
+  - claim: fig2a-exemplar-beta-reward
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2a-exemplar-beta-reward
+    notes: In 8 of 20 sessions with both choices, lOFC beta is above baseline for both rewards and higher
+      for the large one; the variants give 5 to 9. The other 12 sessions do not show the pattern, so an
+      exemplar can be found and is not typical.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+  - claim: fig2b-trial-type-effect
+    outcome: not_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2b-trial-type-effect
+    notes: 'With the Methods'' gamma bands (b) and the first random-effect reading (a), the main effect
+      of trial type has p = 0.0534 (F(1,180.9) = 3.78), with the larger mean for large rewards (1.46 against
+      0.93). This sits on the threshold. The other three readings give p = 0.0243, 0.0193 and 0.0416,
+      which would reproduce the claim. The adopted reading follows the Methods, which describe the analysis,
+      where the Results give other gamma bands. The code''s chain gives p = 0.006, and the file clock
+      and the intact recordings p = 0.131 and 0.126. Question for the paper''s authors: which gamma bands
+      and which random effects did model 1 use? The Methods and the Results give different bands, and
+      the outcome turns on them.'
+    assumed: true
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - 'Assumption: the gamma bands are the Methods'' (Statistical Tests: "gamma (40-70 Hz) and high
+        gamma (70-150 Hz)"), as the Methods describe the analysis; the Results give 30 to 50 and 50 to
+        70 Hz. Both are shown.'
+      - 'Assumption: the random part is subject-by-band effects plus session, as "(Frequency |Subject),
+        Time" (Methods, Statistical Tests) reads in SPSS, which adds a subject intercept only when asked.
+        The model with it is shown.'
+  - claim: fig2b-frequency-effect
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2b-frequency-effect
+    notes: Power differs between bands (F(5,22.8) = 4.98, p = 0.003) and the band by trial type interaction
+      is not significant (p = 0.133). All four readings agree (interaction p 0.064 to 0.138). With the
+      whole-epoch z-score the interaction is significant (p = 0.014).
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+  - claim: fig2b-beta-large-greater
+    outcome: partially_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2b-beta-large-greater
+    notes: Beta is the only band that differs between large and small rewards under all four readings
+      and both Bonferroni families (p = 0.0034, or 0.0204 over six bands). The difference is 2.11 +/-
+      0.71, below the 5.19 +/- 1.78 of the paper. The size varies by rat, from 8.15 in R126 to -1.86 in
+      R220. The code's chain gives 2.32, with low gamma also significant uncorrected (p = 0.042). The
+      whole-epoch z-score shows no beta difference (-0.04) and an alpha one (0.38, p = 0.0014).
+    measured: 2.11
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+  - claim: fig2b-gamma-generic-increase
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2b-gamma-generic-increase
+    notes: 'With the Methods'' bands (b), low gamma (0.18 small, 0.21 large) and high gamma (1.46 and
+      1.88) are above baseline for both rewards and do not differ (p = 0.949 and 0.520). With the Results''
+      bands (a), high gamma is -0.10 for large rewards, so only low gamma holds. The low gamma means under
+      (b) are close to 0, and five of ten rats are below it. Question for the paper''s authors: which
+      gamma bands does Figure 2B show?'
+    assumed: true
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - 'Assumption: the gamma bands are the Methods'' (Statistical Tests: "gamma (40-70 Hz) and high
+        gamma (70-150 Hz)"), as the Methods describe the analysis; the Results give 30 to 50 and 50 to
+        70 Hz. Both are shown.'
+  - claim: fig2c-delay-by-trial-type
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2c-delay-by-trial-type
+    notes: The delay by trial type interaction is strong (F(5,3015.3) = 62.96, p = 1.2e-62) and the main
+      effect of delay just passes (F(5,127.8) = 2.30, p = 0.0488). The main effect is fragile, with p
+      = 0.060 to 0.241 on the file clock, in the intact recordings and with the other two ways of sorting
+      trials, all of which would make the claim partially reproduced. The two other normalizations give
+      p = 0.002 and 0.003. The interaction holds in every variant and in lOFC alone (p = 0.002).
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+  - claim: fig2c-lofc-large-decays
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2c-lofc-large-decays
+    notes: Large-reward beta falls with delay (Spearman -0.83 over the six means; 4.18 at short and 0.97
+      at long delays), in 8 of 10 rats with both. Every variant agrees.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+  - claim: fig2c-lofc-small-stable
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2c-lofc-small-stable
+    notes: Small-reward beta changes by 0.37 from short to long delays, against -3.21 for the large reward,
+      a ratio of 0.11. The variants give 0.07 to 0.28, well under the claims file's limit of one half.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+  - claim: fig2c-lofc-crossover
+    outcome: partially_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2c-lofc-crossover
+    notes: 'The difference is positive at 0.5 and 1 s and negative at 5, 10 and 20 s, as in the paper.
+      Without correction across delays (reading a), it is significant at 0.5 s (p = 0.034) and 10 s (p
+      = 0.0095) and not at 1, 5 and 20 s (p = 0.073, 0.077 and 0.34). Corrected over the six delays (reading
+      b), none is significant (smallest p 0.057), which would be not reproduced. Reading (a) is assumed,
+      as it is what SPSS does by default. Question for the paper''s authors: over which comparisons was
+      the Bonferroni correction taken?'
+    assumed: true
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - 'Assumption: the Bonferroni family is the single comparison within a delay and electrode, the
+        SPSS default, as the Methods say only "pairwise comparisons (Bonferroni corrected) in SPSS". Correction
+        over the six delays is shown.'
+  - claim: fig2d-no-electrode-difference
+    outcome: partially_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2d-no-electrode-difference
+    notes: The three-way interaction is absent (F(55,2984.7) = 0.40, p = 1), as in the paper. The main
+      effect of electrode is significant here (F(11,2984.7) = 2.76, p = 0.0014; the paper has p = 0.063).
+      Its means run from 1.78 (LFC) to 2.83 (VMS). It is not significant with the whole-epoch z-score
+      (p = 0.086) and is significant in the other variants.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+  - claim: fig2d-all-electrodes-crossover
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig2d-all-electrodes-crossover
+    notes: At all 12 electrodes beta is higher for the large reward at 0.5 and 1 s and for the small reward
+      at 5, 10 and 20 s, under both readings. With the whole-epoch z-score, 8 of 12 hold at every single
+      delay and 12 of 12 on the means.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+  - claim: fig3a-wpli-positive-short-delay
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig3a-wpli-positive-short-delay
+    notes: At 0.5 s all 66 pairs have a positive wPLI after correction, covering the three regions, and
+      at 20 s none does. The mean falls from 0.199 to 0.074. In rats it is uneven, with R161 at 0.002
+      at 0.5 s and 0.223 at 20 s. The plain wPLI, which cannot be negative, does not fall (0.390 and 0.458).
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - The debiased wPLI is computed by this attempt's own code with three dpss tapers, where the paper
+        used FieldTrip. Sessions need two large-reward trials; ten is a variant.
+  - claim: fig3b-wpli-choice-positive
+    outcome: not_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig3b-wpli-choice-positive
+    notes: Without the 2 s sessions, 3 pairs are significantly positive (A32V-LFC, lOFC-BLA, Ains-BLA)
+      and 3 significantly negative (M2 with A32D, A32V and ALM), after correction. No ventral striatal
+      site is in a positive pair. With all delays there are 0 positive and 3 negative pairs. With delay
+      as a covariate, 23 and 30 pairs are negative and none positive. No variant finds three positive
+      pairs without a negative one. The two session readings and the published code's alternative with
+      delay as a covariate agree on the outcome.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - The debiased wPLI is computed by this attempt's own code with three dpss tapers, where the paper
+        used FieldTrip. Sessions need two large-reward trials; ten is a variant.
+  - claim: table2-significant-pairs
+    outcome: not_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:table2-significant-pairs
+    notes: 6 of 66 pairs are significant after correction without the 2 s sessions and 3 with all delays;
+      uncorrected, 13 and 18. The paper's table has 25. Of its 25 slopes, 15 have the same sign here,
+      and their size order agrees moderately (Spearman 0.50).
+    measured: 6
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - The debiased wPLI is computed by this attempt's own code with three dpss tapers, where the paper
+        used FieldTrip. Sessions need two large-reward trials; ten is a variant.
+  - claim: fig3b-network-hubs
+    outcome: not_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig3b-network-hubs
+    notes: NAcS and NAcC are in no significant pair after correction, and M2 has the most (3, all negative).
+      Counting only positive pairs without the 2 s sessions, BLA has the most (2), which would be partial.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - The debiased wPLI is computed by this attempt's own code with three dpss tapers, where the paper
+        used FieldTrip. Sessions need two large-reward trials; ten is a variant.
+  - claim: exponential-model-best
+    outcome: not_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:exponential-model-best
+    notes: 'The linear model has the lowest AIC under both session readings, in total (26,597 against
+      28,530 for the exponential, sessions with LFP) and in mean (2417.9 against 2593.7), and is lowest
+      in 8 of 11 rats. The exponential is below the hyperbolic in both. The linear value has no floor
+      and is below 0 at 20 s in 8 of 11 rats. Held at 0 or above, the linear model is level with the exponential
+      (2592.7 against 2593.7). The mean AIC of the exponential (2593.7) and hyperbolic (2607.7) are within
+      tolerance of the paper''s 2387.06 and 2452.39, and that of the linear (2417.9) is not (2868.35).
+      All five seeds give the same fits. Question for the paper''s authors: how was the AIC combined over
+      subjects, was the linear value kept from going below 0, and was the discount rate bounded?'
+    measured:
+      - 28530
+      - 28685
+      - 26597
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+  - claim: fig4a-parameter-recovery
+    outcome: not_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig4a-parameter-recovery
+    notes: Beta is recovered well (R2 0.981, slope 1.070) and the discount rate less well (R2 0.667, slope
+      0.400), the reverse of the paper's order. This holds under both readings, both sets of sessions
+      and all five seeds (discount rate R2 0.038 to 0.830, beta 0.963 to 0.986). The cause is R125 and
+      R126, whose fitted rates (19.54 and 2.26) leave 0.0 and 3.1 of the value after 1 s, so choices barely
+      depend on the exact rate. In simulations with rates below 1, the rate is recovered as in the paper
+      (R2 0.996, slope 1.004).
+    measured:
+      - 0.667
+      - 0.4
+      - 0.981
+      - 1.07
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+      - Each of the 50 simulations is one set of parameters, taken in turn from the rats (reading a) or
+        drawn uniformly over their range (reading b), with the trials and delays of a rat.
+  - claim: fig4b-posterior-predictive
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig4b-posterior-predictive
+    notes: Simulated choices do not differ from the actual ones in the group effect (F(1,106) = 2.70,
+      p = 0.103; mean 60.0% against 56.3%). For the sessions with LFP all five seeds agree (p 0.075 to
+      0.144). For all sessions p is 0.059 under the claim's seed and 0.049 under one of the other four.
+      The simulation is high for R125 (20.7 points) and at 20 s (12.7 points), so the fit is not exact.
+    seed_sensitive: true
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+      - The sessions with LFP leave 64 rat by delay cells and 106 error degrees of freedom, against the
+        paper's 109.
+  - claim: fig4c-subjective-value-crossover
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig4c-subjective-value-crossover
+    notes: The mean value of the large reward is 30.0, 19.9 and 16.4 at 0.5, 1 and 2 s, 11.1 at 5 s, and
+      7.2 and 4.3 at 10 and 20 s, crossing the small reward's 10 between 5 and 10 s. All sessions give
+      the same. Rats vary, with 7 of 11 above 10 at 5 s.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+  - claim: fig4d-discount-rate-simulation
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig4d-discount-rate-simulation
+    notes: At every delay above 0 the value is lower for each larger discount rate, over the range of
+      the fitted rates (0.0027 to 19.54).
+    deviations:
+      - The range of discount rates is that of the rats' fitted values, as the paper does not give the
+        rates it simulated.
+  - claim: fig5a-beta-tracks-value
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig5a-beta-tracks-value
+    notes: For large rewards the mean beta and the mean value correlate over the six delays (r = 0.90)
+      and both fall from 0.5 to 20 s, while small-reward beta changes by 0.11 of the large-reward change.
+      Scaled to 0.5 s, beta falls faster at first (0.33 at 2 s, against 0.55 for value).
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+  - claim: fig5b-lofc-beta-subjective-value
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig5b-lofc-beta-subjective-value
+    notes: With one value per rat and delay (reading b) the slope is 0.106 +/- 0.031 (p = 0.0011), within
+      the paper's 0.11 +/- 0.024. With one value per session (reading a) it is 0.142 +/- 0.029 (p = 3.9e-06),
+      just above that range. The slope is positive and significant in every variant, and smaller in the
+      units of the whole-epoch z-score (0.013 to 0.017).
+    measured: 0.106
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+  - claim: fig5b-every-subject-positive
+    outcome: reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig5b-every-subject-positive
+    notes: 'With a random intercept only (reading a), every rat has the same positive slope (0.142) and
+      the intercepts differ (-3.32 to 1.81). With a random slope as well (reading b), 9 of 11 slopes are
+      positive, and fitted separately, 7 of 11 rats have a positive slope. Reading (a) is assumed, as
+      the paper names subject as the random factor and says that the intercepts differ. Under it the claim
+      says no more than that the common slope is positive, and the rats'' own data do not all show the
+      relationship. Question for the paper''s authors: did the slope vary by subject in the model behind
+      Figure 5B?'
+    assumed: true
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+      - 'Assumption: subject is a random intercept only, as the Results name "subject as a random factor"
+        and the Figure 5B legend says that "the intercept for each subject differed". A random slope is
+        shown.'
+  - claim: fig5c-all-electrodes-but-alm
+    outcome: partially_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:fig5c-all-electrodes-but-alm
+    notes: The slope is significant at 10 of the 11 other electrodes (all but VMS, p = 0.17), and at ALM
+      too (p = 1.7e-09). The marginal mean is significant at all 11 and at ALM (p = 0.034). No reading
+      singles out ALM. The slope is positive at all 12.
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+  - claim: subjective-value-model-beats-delay
+    outcome: partially_reproduced
+    notebook: reproduce_koloski_2024.ipynb
+    output: claim:subjective-value-model-beats-delay
+    notes: 'The model with value alone has the lowest AIC and BIC under both observation readings and
+      both likelihoods (759.5 against 770.8 and 763.0; 321.0 against 325.2 and 324.7). With one value
+      per rat and delay, the AIC of 321.0 is below the paper''s 391.3. It accounts for 15.5% to 16.6%
+      of the variance through its fixed effect and at most 39.3% with the rat, against the paper''s 93.69%.
+      In the model with both, delay is not significant (p = 0.59 and 0.99). With the whole-epoch z-score
+      and one value per rat and delay, delay alone is slightly better (106.7 against 107.8). Question
+      for the paper''s authors: what is the 93.69% of variance, and was an observation a session or a
+      subject and delay?'
+    measured:
+      - 759.5
+      - 765.4
+      - 16.6
+    deviations:
+      - All usable sessions are used (209, with LFP 155), where the paper has 148 and 124; it gives no
+        rule for its selection. Four sessions without a rewarded large choice take the delay of the other
+        rats that day.
+      - Rewards are placed on the LFP by this attempt's clock check (track_clock), as samples are missing
+        from some recordings; 13 sessions with LFP are left out for it. The file's own clock is shown
+        as a variant.
+      - Amplitude is z-scored per frequency against 2500 to 1500 ms before reward, the baseline of the
+        paper's code, as the Methods (LFP Time Frequency Analysis) name no period. The whole-epoch z-score
+        and the code's chain are variants.
+      - The mixed model is fitted by this attempt's own REML code with Satterthwaite degrees of freedom,
+        where the paper used SPSS.
+      - Sessions with 10 reward epochs or fewer are left out, as in ERSP_DD2.m.
+      - k and beta are bounded at 0 below, and the 20 starting points are uniform over 0 to 1; the paper
+        gives neither. k has no upper bound.
+  - claim: fig6a-stimulation-increases-large-choice
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The stimulation sessions of the six other rats are not in the dandiset, whose files and description
+      name only the 12 recording rats. They were not found in the paper's GitHub repository, nor by searching
+      DANDI and Zenodo for the first author; dandiset 000640 of the same lab holds a reversal learning
+      task. The paper offers additional data on request.
+  - claim: fig6b-stimulation-day-interaction
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The stimulation sessions of the six other rats are not in the dandiset, whose files and description
+      name only the 12 recording rats. They were not found in the paper's GitHub repository, nor by searching
+      DANDI and Zenodo for the first author; dandiset 000640 of the same lab holds a reversal learning
+      task. The paper offers additional data on request.
+  - claim: fig6a-stimulation-no-trial-number-effect
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The stimulation sessions of the six other rats are not in the dandiset, whose files and description
+      name only the 12 recording rats. They were not found in the paper's GitHub repository, nor by searching
+      DANDI and Zenodo for the first author; dandiset 000640 of the same lab holds a reversal learning
+      task. The paper offers additional data on request.
+  - claim: fig6-recovery-similar-to-baseline
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The stimulation sessions of the six other rats are not in the dandiset, whose files and description
+      name only the 12 recording rats. They were not found in the paper's GitHub repository, nor by searching
+      DANDI and Zenodo for the first author; dandiset 000640 of the same lab holds a reversal learning
+      task. The paper offers additional data on request.
+findings:
+  - kind: other
+    about: data
+    severity: critical
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-lfp-clock
+    statement: The LFP and the events do not share a clock in some recordings, and nothing in the files
+      shows it. The LFP is stored with a start time and a rate of 1000 Hz and no timestamps, and samples
+      were lost during recording. 48 of 157 recordings with LFP and events have a length that is not a
+      multiple of 300 samples; in 35 of these the events run more than 5 s past the end of the LFP. The
+      activity that follows a port entry gives a shift of 9 to 1418 s in 18 recordings, such as 126 s
+      in sub-125_ses-20201027. In 13 more the clock could not be established. An analysis that takes the
+      stored start time and rate reads the wrong samples in these sessions.
+  - kind: metadata_insufficient
+    severity: major
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-no-channel-names
+    statement: The LFP has 35 columns with no description, no electrodes table, and no channel names or
+      locations. The 12 sites of the paper can be named only from channel numbers in its published code,
+      and the files hold nothing to confirm them. The last three columns are not described either.
+  - kind: metadata_error
+    severity: major
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-other-task
+    statement: Two sessions filed with the others, sub-222_ses-20201203 and sub-226_ses-20201216, do not
+      look like the discounting task. They have event codes from 1499 up that no other file has, the reward
+      code 3 occurs once in each, and codes 2 and 4 follow the choices in 59 of 113 and 87 of 150 trials.
+      Nothing in the files sets them apart, as all 216 files have the same session description.
+  - kind: metadata_error
+    severity: minor
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-other-task
+    statement: The session description of all 216 files is "Probabilistic reversal learning task". The
+      dandiset and the event codes are of a temporal discounting task.
+  - kind: identifier_missing
+    severity: major
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-subject-ids
+    statement: subject_id often carries a session suffix (R125, R125_S5, R125_10S), so 12 rats have 61
+      different values, and the files' subject metadata do not identify the animal. The file names do.
+  - kind: data_missing
+    severity: major
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-missing-lfp
+    statement: R136 has no LFP in any of its 19 files and R142 has LFP in 6 of 20, where the paper reports
+      recordings from 12 rats.
+  - kind: selection_undocumented
+    about: data
+    severity: major
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-session-counts
+    statement: The dandiset holds 209 usable sessions, 155 with LFP, where the paper reports 148 and 124,
+      with more than the paper's number at every delay. Neither the files nor the paper say which sessions
+      were analyzed.
+  - kind: other
+    about: data
+    severity: major
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-frozen-signal
+    statement: Some recordings hold stretches in which the median channel repeats one value, 79% of sub-125_ses-20201016,
+      27% of sub-227_ses-20201218 and 12% of sub-125_ses-20201013. The files do not mark them.
+  - kind: metadata_insufficient
+    severity: minor
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-event-codes
+    statement: The event codes have no description. Their meanings come from getmarkers_DD2.m, and the
+      timing of the events agrees with them.
+  - kind: metadata_error
+    severity: minor
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-no-channel-names
+    statement: The unit of the LFP is given as Hz, with a conversion of 1. The values look like microvolts.
+  - kind: other
+    about: data
+    severity: minor
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-session-counts
+    statement: 'Four sessions are broken or incomplete: sub-125_ses-20201021 and sub-222_ses-20201110
+      hold one trial, sub-142_ses-20201007 no trial start, and sub-140_ses-20201007 LFP without events.
+      In sub-140_ses-20201110 the large-reward delay changes from 2 to 10 s part way.'
+  - kind: other
+    about: data
+    severity: minor
+    notebook: reproduce_koloski_2024.ipynb
+    output: finding-session-counts
+    statement: On forced trials the reward follows the response by a median of 0.044 s, where the free
+      small choices have 0.537 s. The Methods give 500 ms for the small reward and do not mention the
+      difference.
+  - kind: methods_unavailable
+    statement: 'Question for the authors: which gamma bands and which random effects were used in the
+      first mixed model? The Results give 30 to 50 and 50 to 70 Hz and the Methods 40 to 70 and 70 to
+      150 Hz. The outcome of fig2b-trial-type-effect (p = 0.0534 or 0.0193 to 0.0416) and of fig2b-gamma-generic-increase
+      turns on them.'
+  - kind: methods_unavailable
+    statement: 'Question for the authors: over which comparisons was the Bonferroni correction of the
+      post-hoc tests taken? Within a delay, two of five differences in lOFC are significant here; over
+      the six delays, none is (fig2c-lofc-crossover).'
+  - kind: methods_unavailable
+    statement: 'Question for the authors: did the slope of beta power on subjective value vary by subject
+      in the model of Figure 5B, and was an observation a session or a subject and delay? With a random
+      intercept every rat has the same positive slope; with a random slope 9 of 11 are positive (fig5b-every-subject-positive).'
+  - kind: methods_unavailable
+    statement: 'Question for the authors: how was the AIC combined over subjects, was the linear model''s
+      value kept from going below 0, was the discount rate bounded, and what parameter values were used
+      in the recovery? Without a floor the linear model fits best here, and with one it is level with
+      the exponential (exponential-model-best, fig4a-parameter-recovery). The code of the computational
+      model is not in the repository.'
+  - kind: methods_unavailable
+    statement: 'Question for the authors: over what period were the averaged amplitudes z-scored? The
+      Methods say "over time". The size and direction of the beta difference at 0.5 s depend on it (2.11
+      against the pre-reward baseline of the code, -0.04 against the whole epoch).'
+  - kind: paper_inconsistency
+    statement: The statistics of the beta difference at 0.5 s disagree. t(34) = 2.14 has a two-sided p
+      near 0.04, and the paper prints 0.006, which fits the printed difference and error (5.19 +/- 1.78).
+  - kind: code_mismatch
+    statement: rewLExtraction_DD_v3.m labels a trial as a small choice when port 2 was not entered, the
+      reverse of the Methods and of the other scripts. DD_FTgranger.m and outputExcel_DD_trial_by_trial.m
+      count a trial as small when port 2 was entered at any time, not first.
