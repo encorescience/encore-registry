@@ -13,11 +13,11 @@ size.
 | Axons are more phasic than ACh, both track behavior | Reproduced |
 | ACh rises before run onset and declines more slowly | Reproduced, on an assumption |
 | Rise about 0.96 s before runs, alike in all areas | Partially reproduced |
-| ACh decays more slowly in VIS than in SS or MO | Not reproduced |
+| ACh decays more slowly in VIS than in SS or MO | Not reproduced, on an assumption |
 | Rise time does not depend on run speed | Reproduced, on an assumption |
 | Faster runs, larger ACh increases | Partially reproduced |
 | Shortest runs, smallest ACh increases | Partially reproduced |
-| Decay does not depend on speed, duration or level | Reproduced |
+| Decay does not depend on speed, duration or level | Reproduced, on an assumption |
 | Peak higher in SS and MO, matched by speed | Partially reproduced, on an assumption |
 | Peak highest in MO, matched by duration | Partially reproduced |
 | Dilations last 1.55 s, constrictions 1.75 s, 73% up to 2 s | Reproduced, on an assumption |
@@ -50,7 +50,7 @@ size.
 | Deconvolved ACh rises and peaks sooner at dilations | Reproduced |
 | Axons still precede ACh after deconvolution | Reproduced |
 | Deconvolved ACh rises and peaks sooner at spikes | Partially reproduced |
-| Lambda 11.3% larger over entire scans | Reproduced |
+| Lambda 11.3% larger over entire scans | Reproduced, on an assumption |
 | LSTM reproduces training data, r 0.73 | Reproduced, on an assumption |
 | Model beats pupil size (81%) and speed (98%) | Reproduced, on an assumption |
 | Held-out data predicted as well as training data | Reproduced, on an assumption |
@@ -64,8 +64,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 and the differences from the paper's method.
 
 Many outcomes rest on an assumption because the paper does not define several measures, such as the
-time at which a signal starts to rise, and the files give no scale for the pupil. The notebook shows
-each result under every reading. The attempt record, with the reasons and the differences from the
+time at which a signal starts to rise, and the files give no scale for the pupil. Four outcomes would
+differ without five VIS files whose imaging depth is recorded as zero or negative; these are kept.
+The notebook shows each result under every reading. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/neyhart-2024-01.yaml`](../../attempts/neyhart-2024-01.yaml).
 
 Checks made on the data: counts of files, mice and areas, sampling rates, ranges of velocity and
@@ -73,7 +74,7 @@ pupil size, repeated traces between files, the paper's exclusion rules, runs out
 the spike finder on a made-up trace, and whether fluorescence and pupil change at run onsets more
 than at shifted ones (a check of the shared clock).
 
-- `reproduce_neyhart_2024.ipynb`: the analysis. It takes about 51 minutes, most of it fitting the
+- `reproduce_neyhart_2024.ipynb`: the analysis. It takes about 47 minutes, most of it fitting the
   models of Figure 7.
 - `ach.py`: loading and preprocessing the files, and the measures around runs, dilations and spikes,
   coherence, deconvolution and the axon model. Other notebooks on this dandiset can import it.
