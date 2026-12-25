@@ -69,9 +69,13 @@
 #   (Electrophysiology analysis, paragraph 1), identified by eye. OPEN: no interval or
 #   afterhyperpolarization threshold. Readings: (B1) the authors' call where the dataset records it,
 #   the reading the paper best supports; (B2) a call from the traces, its thresholds stated as
-#   assumptions.
+#   assumptions. OPEN: which recording is read, from rest or from about -60 mV (Slice
+#   electrophysiology recordings, paragraph 4, says both were made where possible). Both are readings,
+#   for the pattern and for the first interspike interval.
 # - Proportions. Electrophysiology analysis, paragraph 2: Fisher's exact test when the count of
-#   light-evoked PSCs is below 10, chi-square test when it is 10 or more. The printed counts give the
+#   light-evoked PSCs is below 10, chi-square test when it is 10 or more. The count is taken as the
+#   total over the two groups compared, the reading that fits the tests the paper reports (chi-square
+#   for 13 + 9 and 5 + 17 responding cells, Fisher for 6 + 2 and 5 + 2). The printed counts give the
 #   printed P values with a chi-square test without continuity correction (checked by the reader), so
 #   that form is used. Threshold P < 0.05 (figure legends), two-sided.
 # - MWU is the two-tailed Mann-Whitney U test (Electrophysiology analysis, paragraph 2).
@@ -133,7 +137,8 @@ claims:
     Counting hippocampal cells projecting to the SuM). Each point is the count in two sections at their
     average AP distance from bregma (Methods, same section, paragraph 2). The paper reports no test.
     Reproduced when the count, averaged over mice, is higher in the posterior half of the sampled range
-    than in the anterior half and rises with posterior distance (positive rank correlation).
+    than in the anterior half and rises with posterior distance (positive rank correlation). Both measures
+    are the reader's way of judging increasing numbers, not the paper's.
 - id: fig1d-sst-positive-fraction
   statement: A substantial percentage of the hippocampal cells projecting to the SuM are SST immunopositive
     in every subregion, from about 31% in CA3 to 57% in the dentate gyrus.
@@ -313,10 +318,12 @@ claims:
   - about: SST+, anterior against posterior
     test: Tukey-Kramer post hoc
     p: 0.68
+    corrected: Tukey-Kramer
     n: 8 mice
   - about: NOS+, anterior against posterior
     test: Tukey-Kramer post hoc
     p: 0.571
+    corrected: Tukey-Kramer
     n: 8 mice
   criterion: A claim of absence. Puncta summed over the five ROIs of the anterior and of the posterior
     section per mouse for Figure 2G and the post hoc tests, NOS-Cre counts manual (Figure 2 legend;
@@ -407,10 +414,12 @@ claims:
   - about: SST+ dHi, ipsilateral against contralateral
     test: Tukey-Kramer post hoc
     p: 0.574
+    corrected: Tukey-Kramer
     n: 4 mice
   - about: NOS+ dHi, ipsilateral against contralateral
     test: Tukey-Kramer post hoc
     p: 0.505
+    corrected: Tukey-Kramer
     n: 4 mice
   criterion: A claim of absence. Average puncta per ROI in the ipsilateral (1, 2, 6, 7), medial (3,
     8) and contralateral (4, 5, 9, 10) ROIs of each mouse, then over mice (Figure 2 legend; Table A2).
@@ -462,14 +471,17 @@ claims:
   - about: NOS+ vHi, ipsilateral against contralateral
     test: Tukey-Kramer post hoc
     p: 0.199
+    corrected: Tukey-Kramer
     n: 4 mice
   - about: NOS+ vHi, ipsilateral against medial
     test: Tukey-Kramer post hoc
     p: 0.151
+    corrected: Tukey-Kramer
     n: 4 mice
   - about: NOS+ vHi, medial against contralateral
     test: Tukey-Kramer post hoc
     p: 0.968
+    corrected: Tukey-Kramer
     n: 4 mice
   criterion: A claim of absence. Average puncta per ROI in the ipsilateral (1, 2, 6, 7), medial (3,
     8) and contralateral (4, 5, 9, 10) ROIs of each mouse, then over mice (Figure 2 legend; Table A2).
@@ -524,7 +536,9 @@ claims:
     unit: '%'
   criterion: Rebound firing under the readings of the header, then the chi-square test of the header.
     Reproduced when both percentages are within tolerance and P < 0.05. Partially reproduced when the
-    Tac1- share is higher but a percentage or the test fails.
+    Tac1- share is higher but a percentage or the test fails. On the paper's own counts Fisher's exact
+    test gives P = 0.099 and the chi-square test with continuity correction P = 0.100; both are shown
+    as variants.
 - id: figa2e-tac1-rmp-similar
   statement: Tac1+ and Tac1- SuM cells do not differ in resting membrane potential.
   source: Figure A2E legend; Results, Hippocampal inhibitory neurons target neurochemically diverse
@@ -641,7 +655,8 @@ claims:
   criterion: 'Maximum firing rate of each PV+ cell over its current steps (500 ms), then the mean over
     13 cells. The tolerance is the paper''s SEM. OPEN: how the maximum is computed. Readings: (a) the
     largest spike count in a step divided by 0.5 s; (b) the largest inverse interspike interval in any
-    step. The paper gives no rate above which a cell is fast-spiking, so the word majority is not judged;
+    step. OPEN: the baseline. Readings: recordings from rest; recordings from -60 mV, the baseline of
+    the evoked firing rates in Figure A2I, which shows 10 of the 13 cells. The paper gives no rate above which a cell is fast-spiking, so the word majority is not judged;
     the distribution over cells is reported.'
 - id: figa3-separate-dorsal-ventral-populations
   statement: SuM neurons projecting to the dorsal hippocampus are largely distinct from those projecting
@@ -804,6 +819,9 @@ claims:
     test: Mann-Whitney U test, two-tailed
     p: 0.224
     n: 23 inward and 9 outward responses
+  depends_on:
+  - fig3j-connectivity-neurochemical
+  - fig4h-bias-to-hippocampal-projecting
   criterion: A claim of absence for the latency. Responses of Figures 3 and 4 pooled (32 in all), classed
     by the sign of the current at -60 mV; onset latency read from the averaged trace (Electrophysiology
     analysis, paragraph 1). Reproduced when both signs occur and the MWU has P of 0.05 or more. Latency
@@ -876,7 +894,10 @@ claims:
     unit: ms
   criterion: Burst-wave cells (header, B1 and B2) over all patched SuM cells with current steps. The
     first interval is that between the first two action potentials at the first positive step evoking
-    two or more, averaged over burst-wave cells; its tolerance is the paper's SEM. Reproduced when both
+    two or more, averaged over burst-wave cells; the paper names that step for identifying the cells
+    (Electrophysiology analysis, paragraph 1) and does not say that the interval was measured there,
+    so this is an assumption. The interval's tolerance is the paper's SEM. The paper's denominator is
+    all 290 patched cells; cells without current steps cannot be classed and their number is reported. Reproduced when both
     values are within tolerance; partially reproduced when one is.
 - id: fig5-burst-wave-no-marker
   statement: Burst-wave firing is rare in Tac1+, Tac1- and NOS+ cells and absent in PV+ cells, so none
@@ -1050,3 +1071,22 @@ claims:
     positive steps only. Run on all cells and again without the SuM→dHi cell with the highest rate (Figure
     A4O legend). Reproduced when neither group effect has P < 0.05. The paper used a subset of 16 and
     20 cells and does not say how it was chosen; labelled cells with recordings from -60 mV are taken.'
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, burst-wave firing. Named the baseline (rest or about -60 mV) as open with both readings; the Methods say both recordings were made where possible and do not say which was used to identify the cells.
+  - Header, proportions. Said that the count deciding between Fisher and chi-square is the total over both groups; the Methods wording is ambiguous, and only the total fits the chi-square tests reported with 9 and 5 responding cells in one group.
+  - figa2c-tac1-negative-rebound. Added as variants that the paper's own counts give P = 0.099 by Fisher's exact test and 0.100 with continuity correction, as the other chi-square claims near 0.05 already do. The criterion still uses the paper's chi-square test.
+  - fig3e-pv-fast-spiking. Named the baseline of the current steps as open; the Results give 13 cells and Figure A2I shows 10 from -60 mV.
+  - fig5-burst-wave-subset. The criterion took the step at which the first interspike interval is measured as given; the paper names that step only for identifying the cells, so it is now marked as an assumption. Also said that the paper's denominator is all 290 patched cells.
+  - fig1c-fg-cells-increase-posterior. Said that the comparison of halves and the rank correlation are the reader's measures, as the paper reports none.
+  - figa5c-inward-outward-latency-similar. Added depends_on for the responding cells of Figures 3 and 4, which the criterion pools.
+  - fig2g-anterior-posterior-similar, fig2h-dorsal-ipsi-contra-similar, tablea2-ventral-nos-no-region-preference. Recorded Tukey-Kramer under corrected, as for the other post hoc tests of Table A2.
+  - Open. The figures were not seen, as no PDF of the article was supplied; claims on panels rest on the legends and the Results.
+  - Open. The paper gives no numeric rule for a light-evoked response, a failed release, rebound firing or burst-wave firing; the header's readings from the traces rest on thresholds the author must state as assumptions.
+  - Open. 27 of the 290 patched cells, 5 of the 65 mice and 2 of the 22 burst-wave cells belong to no group the paper describes.
+  - Open. The paper does not say whether the amplitudes of Figure A5D are signed or absolute; the preference for signed in figa5d-latency-amplitude-uncorrelated rests only on the words relative amplitude.
+  - Open. Table A1 also reports interactions of the mediolateral factor with cell type, hippocampal region and virus, and the Methods report no effect of virus; they have no claim of their own, as the paper does not present them as main findings.
