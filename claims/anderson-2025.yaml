@@ -15,7 +15,8 @@
 # the asset counts (52, 52, 37 and 36). No file name, file or data was opened.
 #
 # Datasets, from the Data Availability statement. Main Plaid experiments 000888, main Replay
-# experiments 000889, Plaid hyperparameter set 000485, Replay hyperparameter set 000486. The analysis
+# experiments 000889, Plaid hyperparameter set 000485, Replay hyperparameter set 000486. It cites version
+# 0.241014.2127 of each of the four. The analysis
 # code reads the lab's raw files and not the NWB files; the raw files are at Zenodo
 # doi:10.5281/zenodo.13930780 (Plaid) and doi:10.5281/zenodo.13935291 (Replay). The stimulus and
 # behavior inputs for the neuron models, with the predicted neural responses according to that
@@ -55,7 +56,9 @@
 #   pixels per mm; heading jumps above 1 radian are repaired over up to 10 frames (code).
 #   Displacement is the distance between the mean position in the 5 frames before the start and the 5
 #   frames after the end; turn angle is the signed smallest difference of the average headings in the
-#   same windows. The interbout interval is a bout's start minus the end of the previous kept bout.
+#   same windows. The code's window after the end holds 4 frames, not 5; the Methods are followed. The
+#   interbout interval is a bout's start minus the end of the previous bout of 20 to 75 frames, taken in
+#   the code before bouts with missing kinematics are dropped.
 #
 # (E) Edge exclusion. The Methods limit the analysis to bouts at least 4 mm from the arena's edge; the
 #   code read has no such step. The Methods are the main result and the code (no exclusion) is the
@@ -80,12 +83,18 @@
 #   after each, one linear output; binary cross-entropy on logits, L2 penalty 1e-5, Adam at 1e-3, batch
 #   256. Training frames are the first 80% of each quarter of each experiment's stimulus phase, test
 #   frames the rest. Networks are fit on all 52 Plaid or all 52 Replay experiments, 50 times each.
+#   How edge bouts (E) leave the network data is open, as the code has no such step. They are taken out of
+#   the bout list the code builds its inputs and outputs from, so their frames count as frames without a
+#   bout; removing those frames instead is the other reading, and no exclusion the code's variant.
+#   The naive networks are the Plaid networks before training, and the control is fit on Plaid data only
+#   (fit_models.py).
 #   The control rotates bout starts against the inputs by a third of the data (Methods, a third of the
 #   20 min period; code, a third of the concatenated data; the Methods are followed).
 #   Two details conflict within the paper. History length is 1 s in the Results, Figure 3A, 3C and 3D,
 #   the 25 time points of S2 Fig and the code (25 frames), and 10 s in the Figure 3A legend and in
-#   Methods, Receptive field extraction. 1 s is the main reading, as the published receptive fields are
-#   25 points long, and 10 s the variant. Training epochs are 100 in S1C Fig, the number the paper says
+#   Methods, Receptive field extraction. 1 s is the main reading, as the Results state it, Figure 3A
+#   draws it and fit_models.py sets it, and 10 s the variant. The 25 points of the published fields do not
+#   settle it, as rf_analysis.py keeps only the last 25 points of a field of any length. Training epochs are 100 in S1C Fig, the number the paper says
 #   it chose, and 10 in fit_models.py. 100 is the main reading and 10, the code's, the variant.
 #
 # (R) Receptive fields. Methods, Receptive field extraction and effects, with rf_analysis.py. For each
@@ -264,11 +273,13 @@ claims:
   - '000889'
   criterion: The paper reports no test of this difference and shows it in the densities of Figure 2A. The
     measure is the fraction of stimulus-phase interbout intervals (shared methods P, B, E) below 1 s. The
-    paper does not say how it is normalized. The readings are (a) all intervals pooled over the fish of a
-    condition; (b) the mean over fish of each fish's fraction; (c) as b, among intervals of 0 to 3 s
-    only, as the code's histograms are normalized. Reproduced when the fraction is lower in Replay under
-    all three, partially reproduced when under one or two, not reproduced when under none. A bootstrap
-    interval over fish of the difference is reported and does not decide the outcome.
+    text does not say how it is normalized, and the code of the panel does (overview_plots.py). Each
+    fish's histogram is normalized over intervals of 0 to 3 s and the histograms are averaged over fish,
+    so the measure is the mean over fish of each fish's fraction below 1 s among its intervals of 0 to
+    3 s. Reproduced when it is lower in Replay, not reproduced otherwise. Two variants are shown and do
+    not decide the outcome, the fraction among all intervals averaged over fish, and the fraction with all
+    intervals pooled over the fish of a condition. A bootstrap interval over fish of the difference is
+    reported and does not decide the outcome either.
 - id: fig2a-ibi-vs-baseline
   statement: Interbout intervals are shorter in both the Plaid and the Replay condition than at baseline.
   source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 1;
@@ -451,7 +462,9 @@ claims:
   - fig3b-auc-68
   criterion: As analysis.py. For each fit, test frames are binned by predicted probability (199 equal bins
     from 0 to 1) and the proportion of frames with a bout is taken per bin, then averaged over the 50
-    fits. The paper gives no measure of closeness to the identity line. The readings are the mean absolute
+    fits. The text cites S1D Fig only for the increased predictability in Plaid;
+    the closer match is read from the panel, whose legend says that overlap with the identity line would
+    be perfect prediction. The paper gives no measure of closeness to that line. The readings are the mean absolute
     distance from identity (a) over the bins that both conditions fill; (b) over the same bins, weighted
     by their number of frames. The outcome is the one they both give. Reproduced when the distance is
     smaller for Plaid under both, partially reproduced under one, not reproduced under neither. By eye,
@@ -674,7 +687,8 @@ claims:
   criterion: Needs, beside the behavior, the neuron models fit in Costabile et al. 2023 (weights in the
     paper's references 29 and 30) or the predicted responses deposited at Zenodo
     doi:10.5281/zenodo.13935648. Temperature (mean), bout starts, displacements and turn angles of the
-    stimulus phase in 5 Hz bins (Methods and save_virtres_input_data.py) go through the models of the
+    stimulus phase (shared methods P, T, B and E) in 5 Hz bins, displacement and turn angle in the bin of
+    the bout's start and 0 in bins without one (Methods and save_virtres_input_data.py), go through the models of the
     nonlinear mixed-selectivity neurons. The code read standardizes nothing itself and stores the inputs'
     means and SDs for that purpose; the script that ran the models is not in the repository. PCA is fit
     on the neurons by time matrix of all 104 experiments joined in time, with each neuron's mean removed
@@ -714,7 +728,8 @@ claims:
   depends_on:
   - fig4d-neurons-above-chance
   criterion: As fig4d-neurons-above-chance, with the inputs (temperature, bout starts, turn angles and
-    displacements at 5 Hz) at 1, 5, 10, 25 and 50 consecutive time points (0.2, 1, 2, 5 and 10 s; 5 to 201
+    displacements at 5 Hz, without each experiment's first 49 time points, as in the code, which aligns
+    them with the neurons' responses) at 1, 5, 10, 25 and 50 consecutive time points (0.2, 1, 2, 5 and 10 s; 5 to 201
     parameters), 100 random splits each (virtres_analysis.py). The paper compares the medians by eye
     against the dashed line of Figure 4D and reports no test. "Match" is open. The readings are (a) the
     input median reaches the neuron median within 0.005, about the difference visible in the panel; (b) a
@@ -722,3 +737,22 @@ claims:
     not find the neurons higher at p < 0.05. The outcome is the one they both give. Reproduced when, under
     both, the inputs match at 10 s and at no shorter time; partially reproduced when that holds under one
     reading. The medians at all integration times are reported.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, Datasets. Added the version the paper cites for all four Dandisets, 0.241014.2127 (Data Availability statement), which the author needs to choose the version to pin.
+  - Header B. The interbout interval was said to run from the previous kept bout; processing.py computes it after the length filter and before bouts with missing kinematics are dropped. Also named the code's 4-frame window after the bout end, where the Methods say five.
+  - Header N, history length. The reason given for 1 s (published fields of 25 points) does not hold, as rf_analysis.py crops any field to its last 25 points. Replaced by the Results text, Figure 3A and fit_models.py; the choice of 1 s stands.
+  - Header N, edge bouts. How excluded bouts leave the network data was not named as open; the two readings and the code's variant are now given.
+  - Header N, naive and control networks. Added that both are made from Plaid data only (fit_models.py).
+  - fig2a-short-ibi-replay. The normalization was called open with three readings, but overview_plots.py fixes it for Figure 2A (per-fish histograms over 0 to 3 s, averaged over fish). That measure now decides, and the other two are variants.
+  - figs1d-calibration. The criterion now says that the closer match in Plaid is read from the panel, as the text cites S1D Fig only for increased predictability.
+  - fig4-pca-variance. Added the shared methods for phases, temperature, bouts and edge, and the value of bins without a bout (save_virtres_input_data.py), which were not given.
+  - fig4d-inputs-need-10s. Added that the inputs drop each experiment's first 49 time points (virtres_analysis.py).
+  - Open. History length (1 s or 10 s) and training epochs (100 in S1C Fig, 10 in fit_models.py) conflict within the paper and its code; only the authors can say which made the published fits. Fifty fits at 100 epochs may also be costly for an attempt.
+  - Open. The 4 mm edge exclusion of the Methods is in none of the code read, so the published numbers may have been made without it.
+  - Open. S1B and S1C Figs disagree on the AUC at a penalty of 1e-5 and 10 epochs (about 0.688 and 0.674); the paper does not explain it.
+  - Open. The paper gives no measure or test for figs1a-autocorrelation, figs1b-weight-decay, figs1c-epochs, figs1d-calibration, fig3c-larger-magnitude (whole field), the sharpness in fig3d-refractory-transition and the match in fig4d-inputs-need-10s; the margins and measures there are this file's own, and each criterion says so or names the readings.
