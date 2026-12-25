@@ -19,11 +19,11 @@ compares connectomes, seed maps, graph measures and spectra between awake and an
 | fig4-somatosensory-anesthesia-delta | partially reproduced | yes | `wakefulness_all_runs.ipynb` |
 | fig4-visual-anesthesia | not reproduced | no | `wakefulness_all_runs.ipynb` |
 | suppfig2-covariance | not reproduced | yes | `wakefulness_all_runs.ipynb` |
-| fig5-seed-maps-bilateral | reproduced | no | `cell_types_all_runs.ipynb` |
+| fig5-seed-maps-bilateral | reproduced | yes | `cell_types_all_runs.ipynb` |
 | fig5-interneurons-differ-alike-infraslow | not reproduced | no | `cell_types_all_runs.ipynb` |
 | fig5-interneurons-delta | partially reproduced | yes | `cell_types_all_runs.ipynb` |
 | fig5-som-distinct-from-pv-vip | not reproduced | yes | `cell_types_all_runs.ipynb` |
-| suppfig3-4-som-distinct | not reproduced | no | `cell_types_all_runs.ipynb` |
+| suppfig3-4-som-distinct | not reproduced | yes | `cell_types_all_runs.ipynb` |
 | fig6-differ-from-random | partially reproduced | yes | `reproduce_o_connor_2022.ipynb` |
 | fig6-wakefulness-infraslow-no-change | not reproduced | yes | `wakefulness_all_runs.ipynb` |
 | fig6-wakefulness-delta | partially reproduced | yes | `wakefulness_all_runs.ipynb` |
@@ -36,9 +36,9 @@ compares connectomes, seed maps, graph measures and spectra between awake and an
 | suppfig8-disjoint-above-60 | partially reproduced | yes | `reproduce_o_connor_2022.ipynb` |
 | fig7a-wakefulness-infraslow | not reproduced | yes | `wakefulness_all_runs.ipynb` |
 | fig7a-wakefulness-delta-biphasic | reproduced | yes | `wakefulness_all_runs.ipynb` |
-| fig7b-cell-types | partially reproduced | no | `cell_types_all_runs.ipynb` |
+| fig7b-cell-types | partially reproduced | yes | `cell_types_all_runs.ipynb` |
 
-"Rests on a choice" marks an outcome that another reading of what the paper leaves open would change.
+"Rests on a choice" marks an outcome that another reading or variant, in any of the three notebooks, would change.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
@@ -54,13 +54,16 @@ whether the landmarks agree between a mouse's two sessions; motion and the viole
 the atlas and the brain mask to every session's image.
 
 - `reproduce_o_connor_2022.ipynb`: the first three full runs of all 33 sessions, 99 of 226. It decides the claims about all
-  five groups, shows the variants that need the pixels again for every claim, and shows the problems found in the files.
-  About 43 minutes on four CPUs.
-- `wakefulness_all_runs.ipynb`: the first six full runs of the 8 SLC mice imaged in both states, 96 runs. About 33 minutes.
-- `cell_types_all_runs.ipynb`: the first six full runs of the awake sessions, 135 runs. About 46 minutes.
+  five groups and shows the problems found in the files. For every claim it also shows dF/F, a stricter brain mask and three
+  changes of the registration, and for the claims on connectomes, maps and graphs a second filter and the order of global
+  signal regression.
+- `wakefulness_all_runs.ipynb`: the first six full runs of the 8 SLC mice imaged in both states, 96 runs, with the stricter mask and the changed registrations.
+- `cell_types_all_runs.ipynb`: the first six full runs of the awake sessions, 135 runs, with the stricter mask and the
+  changed registrations.
 - `mesoscale.py`: streaming, motion correction, bleaching and violet regression, atlas, mask and registration.
   Other notebooks on this dandiset can import it.
 - `connectivity.py`: networks, seed maps, graph measures and spectra from the run summaries.
 - `criteria.py`: the criterion of each claim, applied to any reading of the open details.
 
-Each notebook spends most of its time streaming. Six processes read at once, each with about 1.5 GB of memory.
+Each notebook takes under an hour on four CPUs, most of it streaming, and prints its time in the last cell. Six processes
+read at once. The loading cell prints the memory of the largest.

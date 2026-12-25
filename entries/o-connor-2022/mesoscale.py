@@ -648,15 +648,27 @@ def summarise(x, f0, atlas, masks, variants=VARIANTS):
             keep("filter_b", band, y, filt(g, "b"), beta)
     # M9: spectra of each region, after a high-pass at 0.008 Hz (5 Hz is the Nyquist frequency)
     sos = butter(10, 0.008 / (FS / 2), "highpass", output="sos")
-    v = view("main")
-    ok, w = v["ok"], np.zeros((len(v["w"]), x.shape[1]), "f4")
-    w[:, v["cols"]] = v["w"]
-    wd = w / f0
-    for name, ts in (("main", x @ w.T - np.outer(g, w @ beta)),
-                     ("dff", x @ wd.T - np.outer(gd, w @ beta_d)), ("no_gsr", x @ w.T)):
+
+    def power(name, ts, ok):
         ts = sosfilt(sos, ts.astype("f8"), axis=0)[:SPECTRUM]
         ts[:, ~ok] = np.nan
         out["power"][name] = (np.abs(np.fft.rfft(ts, SPECTRUM, axis=0)) ** 2).astype("f4")
+
+    def onto_columns(v):
+        w = np.zeros((len(v["w"]), x.shape[1]), "f4")
+        np.add.at(w, (slice(None), v["cols"]), v["w"])         # a moved atlas can take a pixel twice
+        return w
+    v = view("main")
+    ok, w = v["ok"], onto_columns(v)
+    wd = w / f0
+    power("main", x @ w.T - np.outer(g, w @ beta), ok)
+    power("dff", x @ wd.T - np.outer(gd, w @ beta_d), ok)
+    power("no_gsr", x @ w.T, ok)
+    for name in variants:
+        if name in masks or name in MOVES:
+            v, (h, b) = view(name), whole.get(name, whole["tissue"])
+            w = onto_columns(v)
+            power(name, x @ w.T - np.outer(h, w @ b), v["ok"])
     out["freq"] = np.fft.rfftfreq(SPECTRUM, 1 / FS)
     return out
 

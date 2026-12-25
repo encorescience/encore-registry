@@ -1,7 +1,7 @@
 """The criterion of each claim of claims/o-connor-2022.yaml, as code.
 
 Each function in CLAIMS takes a connectivity.Study and a connectivity.Reading and returns the outcome
-that the criterion gives, with the numbers behind it as a short text. Both notebooks use them, so that
+that the criterion gives, with the numbers behind it as a short text. All three notebooks use them, so that
 a claim is judged in one way on both sets of runs. "M" and "O" numbers are those of the claims file's
 header. The thresholds (how many maps, comparisons or groups) are the criteria's own.
 
@@ -537,13 +537,20 @@ def fig7a_delta(study, R, **k):
     return o, f"{[('+' if a > 0 else '-', b, c) for a, b, c in s]}; narrower stretches {n}"
 
 
-def cell_types(study, R, **k):
+SPREAD = {"smaller": min, "pooled": lambda a, b: np.sqrt((a ** 2 + b ** 2) / 2), "larger": max}
+
+
+def cell_types(study, R, sd="smaller", **k):
+    """`sd` names whose standard deviation over runs a pair's infra-slow means are held against, which the
+    criterion ("within one standard deviation across scans of each other") does not say. The smaller of the two
+    asks that each mean lie in the other's band, "of each other", and is the assumed reading. With the larger,
+    one mean in the other's band is enough."""
     d = {g: level(study, g, "delta", R, **k).mean() for g in AWAKE}
     low = max(d["SOM"], d["VIP"]) < min(d["PV"], d["SLC awake"])
     near = abs(d["SOM"] - d["VIP"]) < min(abs(d[a] - d[b]) for a in ("SOM", "VIP") for b in ("PV", "SLC awake"))
     i = {g: level(study, g, "infraslow", R, **{**k, "norm": "low"}) for g in AWAKE}   # O15 (b) sets these equal
     apart = [f"{a} {b}" for n, a in enumerate(AWAKE) for b in AWAKE[n + 1:]
-             if abs(i[a].mean() - i[b].mean()) > min(i[a].std(ddof=1), i[b].std(ddof=1))]
+             if abs(i[a].mean() - i[b].mean()) > SPREAD[sd](i[a].std(ddof=1), i[b].std(ddof=1))]
     return low, near, apart, d, i
 
 
