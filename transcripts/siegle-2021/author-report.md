@@ -1,60 +1,98 @@
-The attempt is recorded and handed over. Both notebooks pass `entry.py all` (11.5 and 18.9 min) and `check` reports 0 errors. Run time was 00:34 to 02:47 UTC, about 2 h 13 min, and nothing failed.
+The repeat attempt `siegle-2021-02` is finished through step 6. Of the 41 claims, 25 are reproduced, 10 partially reproduced, 4 not reproduced and 2 blocked. The final clean run passed for all three notebooks, `check` gives 0 errors, and the handover package is built. I did not verify my own work, and nothing was committed or pushed. I came across no earlier attempt's results.
 
-Dandiset 000253 holds none of the paper's recordings, so every claim marked `elsewhere` was tested on the paper's own deposits. Those are DANDI 000021 (0.251116.2246) and 000022 (0.251116.2247), the only published versions of each. 000253 is pinned at 0.240923.1441, its latest published version, because the paper cites no version.
+## 1. Outcome per claim
 
-**(1) Outcomes (36 claims, including one link claim I added)**
+| Claim | Outcome | Main numbers |
+|---|---|---|
+| methods-sessions-passing-qc | reproduced | 58 mice: 30 wild type, 8 Pvalb, 12 Sst, 8 Vip |
+| survey-total-units | reproduced | 99,844 units |
+| methods-probes-ccf | reproduced | 332 probes, 284 mapped, 5.72 per mouse |
+| methods-area-targeting | partially | 4 of 6 areas; PM 62.1% (paper 72%), LM 72.4% (85%) |
+| ed1jk-units-per-experiment | reproduced | 686 ± 145 per experiment |
+| fig1g-receptive-fields | partially | visual 60.9%; hippocampus 1.61% and 1.73%, limit 1.54% |
+| fig2-sharp-peak-pairs | reproduced (assumed) | 17,326 of 2,116,259 pairs, 0.92% |
+| fig2d-v1-leads-lm-example | reproduced | 3 mice match, median 4.0 ms |
+| fig2-neighbour-offsets-across-mice | partially | 4 of 5 pairs; AL-PM p = 0.022 |
+| ed7a-offset-spread | partially | mean 0.98 ms; SD 4.63 ms (paper 3.7) |
+| ed7c-v1-leads-am-follows | partially | 7 of 9 offsets positive |
+| ed7d-median-offset-vs-hierarchy | reproduced | r = 0.78 |
+| fig2f-directionality-vs-anatomy | reproduced | r = 0.795 (paper 0.74) |
+| ed7e-distance-does-not-explain | blocked | metadata insufficient: no medio-lateral coordinate |
+| ed7fg-absent-in-spontaneous | reproduced (assumed) | r = 0.27, p = 0.23 |
+| ed8-total-hierarchy-score | partially (assumed) | 0.773 (paper 0.89) |
+| fig3c-latency-hierarchy | reproduced | r = 0.958 |
+| ed9a-latency-pairs | partially | 27 of 28 pairs |
+| fig3f-rf-size-hierarchy | reproduced | r = 0.958 |
+| ed9d-rf-size-pairs | partially | 26 of 28 pairs |
+| fig3i-modulation-index-hierarchy | reproduced | r = -0.953 |
+| ed9e-modulation-index-pairs | not reproduced | 24 of 28 pairs |
+| ed9fg-intrinsic-timescale-not-correlated | reproduced | r = -0.147, p = 0.73 |
+| fig3l-response-decay-timescale-hierarchy | reproduced | r = 0.808 |
+| ed9h-response-decay-pairs | not reproduced | 23 of 28 pairs |
+| fig3-unit-counts | not reproduced | 13,333 and 5,871 (paper 15,713 and 7,837) |
+| ed9bc-spontaneous-latency | reproduced | hierarchy p = 0.50; firing rate r = -0.987 |
+| ed9ij-firing-rate-not-correlated | reproduced | r = -0.325, p = 0.43 |
+| ed10b-layerwise-hierarchy | reproduced | 16 of 16 signs |
+| ed10b-layers | not reproduced | all 4 directions hold; 1 of 4 sizes within tolerance |
+| ed10ce-superficial-lead-deep | reproduced | 0.33 mean over areas, 0.29 pooled |
+| anatomical-hierarchy-order | reproduced | order only; scores not recomputed |
+| fig4b-behaviour-performance | blocked | data missing |
+| fig4e-behaviour-latency-hierarchy | reproduced | r = 0.917 |
+| fig4f-change-modulation-hierarchy | reproduced | r = 0.828 |
+| ed9k-cmi-hit-not-miss | reproduced | hit r = 0.853; miss p = 0.20 |
+| ed9lmn-other-responses-not-correlated | reproduced | all p ≥ 0.13 |
+| fig4h-decoder-behaviour-hierarchy | reproduced | r = 0.881 |
+| ed9p-decoders-above-chance | reproduced | 8 of 8 areas |
+| link-unit-tables | partially | ids 100%, timescales 99.9%, latency 25.9% |
+| methods-gaze-stability | partially | 6.99 ± 2.31 deg; maximum 15.96, limit 14.96 |
 
-| Claim | Outcome |
-|---|---|
-| methods-sessions-passing-qc, methods-probes-ccf (284 of 332), ed1jk-units-per-experiment | reproduced |
-| fig1g-receptive-fields (60.8%; hippocampus 1.61%, outside 1.4 ± 0.14) | partially reproduced |
-| link-unit-tables (ids and timescales match; latencies do not) | partially reproduced |
-| fig3c (r 0.959), fig3f (0.958), fig3i (−0.954, assumed), fig3l (0.804) | reproduced |
-| ed9a (27 of 28 pairs), ed9d (26 of 28) | partially reproduced |
-| ed9e, ed9h (4 of 28 pairs disagree) | not reproduced (ed9e assumed) |
-| fig3-unit-counts (17,167 and 8,381 with the code's windows) | reproduced, assumed |
-| ed9fg, ed9bc, ed9ij | reproduced |
-| ed10b-layers (3 of 4 parts; MI difference 0.127 against 0.09) | partially reproduced, assumed |
-| anatomical-hierarchy-order (order only; bootstrap test not run) | reproduced |
-| fig4e, fig4f, ed9k, ed9lmn, fig4h, ed9p (from the paper's metric tables) | reproduced |
-| methods-gaze-stability (6.59 ± 2.18°, max 14.29°) | reproduced |
-| fig4b-behaviour-performance | blocked: data_missing |
-| fig2-sharp-peak-pairs (17,592 of 2,116,259 pairs; 0.94% per mouse), fig2d | reproduced |
-| fig2f (r 0.809), ed8 (THS 0.904) | reproduced, assumed |
-| ed10ce | reproduced |
-| fig2-neighbour (AL-PM also differs), ed7c (9 of 10) | partially reproduced, assumed |
-| ed7fg (spontaneous DS still correlates, r 0.54, p 0.012) | not reproduced |
-| ed7e | blocked: metadata_insufficient |
+- **Methods versus code:** the four claims not reproduced follow the paper's Methods. With the definitions in the paper's code, both pair claims match on all 28 pairs. The unit counts and layer differences are within tolerance if the authors' latency table is used too.
+- **Behaviour claims:** the Figure 4 and Extended Data 9k to 9p claims were tested on the authors' tables, not on spikes.
 
-**(2) What was found about the dataset**
-- **000253 is a different experiment.** It is the OpenScope Global/Local Oddball project, yet its metadata names this paper as `IsSupplementTo`.
-- **000021/000022 match the paper's counts** of sessions, genotypes and probes.
-- **The left-right CCF coordinate is missing.** In all 58 sessions the electrode `y` and `z` columns are identical, which is why ed7e is blocked.
-- **The paper's stimulus metrics are not in the files.** `p_value_rf`, `area_rf` and `mod_idx_dg` are absent, so I recomputed them from the spike times.
-- **The behaviour sessions of Figure 4 were never deposited.** Only the paper's metric tables are public.
-- **The paper's code and Methods use different windows.** The paper's timescale table matches the code's windows (99%+ of units); its latency table matches neither.
-- **Smaller gaps.** The layer codes in `layer_info.csv` are undocumented and are reused for CA1, CA2 and CA3. 000022 has 26 connectivity mice where the paper uses 25, and the one left out is not identified.
+## 2. Findings, assumptions and questions
 
-**Assumptions:**
-- **Figure 3 counts and ed10b** use the code's windows (200 ms latency, 40–290 ms decay), because Figure3.py and ExtDataFigure10.py read tables made with them. With the Methods' windows these fail.
-- **CCG claims** use all non-noise units and 2 s windows, the only reading that reproduces the paper's pair count.
-- **Modulation index:** the preferred condition is the one with the highest mean spike count.
+**Dataset**
+- Critical: the electrode `z` coordinate is a copy of `y` in all 58 files, so there is no medio-lateral position.
+- Major: 36,712 of the 136,556 units are noise units, although the paper says they are left out. Only the `quality` column marks them, and its description is "no description".
+- Minor: the mouse IDs used in the paper's code are not in the files.
+- Minor: 000253 says it is a supplement to this paper, but it holds a later oddball experiment.
+- Minor: 000021 and 000022 list no related resource.
 
-**Questions for the paper's authors** are recorded as three `methods_unavailable` findings:
-- Which latency and decay windows produced Figure 3 and Extended Data Figures 9 and 10?
-- Which units and which window went into the CCGs, and how was the spontaneous block cut into trials?
-- How is the preferred condition for the modulation index defined?
+**Paper**
+- The response windows, modulation index and receptive field test differ between the Methods and the code.
+- The Methods give an offset SD of 3.7 ms; the paper's own notebook prints 4.23 ms.
 
-No questions were put to a reader.
+**Assumptions**
+- **CCG normalisation:** I used the firing rate in each grating direction. One rate per unit would make fig2-sharp-peak-pairs partial and ed8 reproduced.
+- **Grey screen period:** I cut it into 2 s segments and used units above 2 Hz in that period. One variant does show a correlation: units with a receptive field, selected during gratings (r = 0.53, p = 0.013).
+- **CCG units (a choice the criterion allows):** all non-noise units decide the CCG claims, because their pair count is nearest the paper's.
 
-**(3) Where the protocol was unclear, wrong or missing something**
-1. **No way to record that the target has none of the data.** I kept `dataset` as 000253, listed 000021/000022 under `inputs`, and put the mismatch in the findings.
-2. **Readings for dependent claims.** The protocol does not say whether the reading that reproduces a parent claim also fixes it for the claims that depend on it. For the CCG claims I adopted the parent's reading as a stated assumption and showed every reading.
-3. **The claims file sets different main methods for related claims.** It makes the Methods' windows main for fig3c and fig3l, but says "as the code computes" for the counts and ed10b. I ran both and adopted the code for the latter two as assumptions.
-4. **Link claims fit loosely here.** I matched the paper's tables to the 000021/000022 units, not the target's, and added `link-unit-tables` to `depends_on` of ed10b and ed10ce. I did not change any claim's statement, expected values or criterion.
-5. **Some criteria have no partial rule.** fig1g holds only in part, so I recorded it as partially reproduced.
-6. **Conclusions require a second full run.** They must be in the notebook before the final run, which here meant a second 30-minute run. The two notebooks run one after the other (about 30 min in total); each is under the 30-minute limit, but both exceed the 10-minute aim.
-7. **The claims file says the code leaves the flashes open, but `get_flash_PSTH.py` uses all flashes.** I recorded this as a deviation citing the script and did not ask a reader.
-8. **The repo root has untracked device-node dotfiles.** `.bashrc`, `scripts`, `.idea` and others are sandbox device nodes created before this run; I left them alone.
+**Questions for the paper's authors**
+1. Which units entered the CCG analysis, and which rate normalises the CCG?
+2. How was the grey period cut into trials, and were its units selected on their rate in that period?
+3. How was `time_to_first_spike.csv` computed?
 
-**(4) Nothing failed.** I did not commit; the new files are `entries/000253-siegle-2021/`, `attempts/000253-siegle-2021-01.yaml` and the edited claims file, and the verifier package is in `executed/000253-siegle-2021/handover/`.
+I have no questions for a reader.
+
+## 3. Protocol points
+
+1. **Methods or code first:** some criteria name both the Methods' test and the AllenSDK's column (fig1g, fig3i). I let the Methods decide everywhere and showed the code as a variant.
+2. **When to fix the main reading:** the protocol does not say. I had seen several variants before settling the rule in point 1. Applying it moved the receptive field test back from the AllenSDK version, which made fig1g worse.
+3. **No rule for "partial":** this affects fig3-unit-counts, ed8, gaze stability and fig1g. I used the protocol's general definitions.
+4. **Noise units:** the claims file expects none in the files. I excluded them with the `quality` column.
+5. **Area targeting, reading (b):** it needs each probe's target, which the files do not give. I used reading (a) and showed an inferred version of (b).
+6. **Gaze, "valid fit":** this could mean the raw or the filtered data. I used raw; the filtered data would be within tolerance.
+7. **ed7e:** the missing coordinate may be available through the AllenSDK, which the claims file does not list as an input. I blocked the claim.
+8. **000253:** it is listed as a dataset, but no claim rests on it. I opened it only to check its contents.
+9. **Reading method:** `dandi.md` says to use pynwb. I streamed with h5py and ranged reads for speed; no NWB file was saved to disk.
+10. **Wording changes force a full rerun:** conclusions sit inside the notebooks, so correcting a number in the text cost another 35 minutes.
+
+## 4. Runtime and failures
+
+- **Final clean run:** 04:43 to 05:18 UTC. The survey notebook took 655 s, the cross-correlograms 1,410 s and the behaviour tables 4 s.
+- **Two clean runs:** in the first, a few supporting numbers in the text still came from development runs. I corrected them and ran again. Both runs printed identical results, and no outcome changed.
+- **Lost time:** an early metrics run hit my 50-minute limit with no output. I rewrote the slow shuffle test.
+- **Archive access:** a HEAD request to a DANDI file link returned 403, so I switched to GET.
+- **Denied command:** deleting my own cache files was refused. I used a new folder and deleted nothing.
+
+The entry is in `entries/siegle-2021`, the record is `attempts/siegle-2021-02.yaml`, and the verifier's package is in `executed/siegle-2021/handover`. That last folder is git-ignored, so the workflow has to pass it on separately.
