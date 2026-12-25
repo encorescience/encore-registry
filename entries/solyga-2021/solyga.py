@@ -175,16 +175,17 @@ def spike_counts(raster, conditions, t0, t1):
 HANN = np.hanning(9) / np.hanning(9).sum()  # hann(9), the kernel of the paper's PSTHs (Methods, Tuning receptive fields)
 
 
-def offset_latency(raster, conditions, end=0.5):
-    """Time (ms after sound end) of the PSTH maximum in the first 100 ms after termination, per cell.
+def offset_latency(raster, conditions, end=0.5, window=100):
+    """Time (ms after sound end) of the PSTH maximum in the first `window` ms after termination, per cell.
 
     5 ms bins smoothed with a 9-point Hann kernel (Methods, Tuning receptive fields). The 100 ms search
-    window is the one the Methods give for offset peaks (Sound rise- to fall-time study). NaN: no spike there."""
+    window is borrowed from the one the Methods give for offset peaks (Sound rise- to fall-time study); the notebook
+    shows other windows. NaN: no spike there."""
     out = []
     i0 = int(round((end + 0.2) / 0.005))
     for r in raster:
         t = np.concatenate([r[c, k].ravel() for c in conditions for k in range(r.shape[1])])
-        s = np.convolve(np.histogram(t, 200, (-0.2, 0.8))[0], HANN, "same")[i0:i0 + 20]
+        s = np.convolve(np.histogram(t, 200, (-0.2, 0.8))[0], HANN, "same")[i0:i0 + window // 5]
         out.append(np.nan if s.max() == 0 else s.argmax() * 5 + 2.5)
     return np.array(out)
 
@@ -265,6 +266,14 @@ def load_decoder():
     return out
 
 
+def load_trials():
+    """[{shortHit, shortMiss: trials x cells}] from peakAmp: the offset rates of every fast-ramp trial of a session.
+
+    That it holds offset rates, and that short means the fast ramp, is shown in the decoder notebook."""
+    m = load("Figure3/dataBehFastRampsOffset.mat", ["peakAmp"])["peakAmp"]
+    return [{k: a[k].T for k in ("shortHit", "shortMiss")} for a in m]
+
+
 def zscore(x):
     sd = x.std(0)
     return (x - x.mean(0)) / np.where(sd == 0, 1, sd)
@@ -332,4 +341,19 @@ def decode(x, y, rng, shuffled=False, repeats=10):
         order = rng.permutation(len(y))
         xx, yy = (x, y[order]) if shuffled else (x[order], y[order])
         out.append(cv_accuracy(xx, yy).max())
+    return np.array(out)
+
+
+def decode_subsampled(trials, rng, shuffled=False, repeats=10):
+    """As decode, but each repetition draws the trials again, equal numbers of hits and misses at random.
+
+    This is the Methods' "10 repetitions of trial subsampling" (Decoding population activity)."""
+    hit, miss = trials["shortHit"], trials["shortMiss"]
+    n = min(len(hit), len(miss))
+    y = np.repeat([1, 0], n)
+    out = []
+    for _ in range(repeats):
+        x = np.vstack([hit[rng.permutation(len(hit))[:n]], miss[rng.permutation(len(miss))[:n]]])
+        order = rng.permutation(2 * n)
+        out.append(cv_accuracy(zscore(x)[order], rng.permutation(y) if shuffled else y[order]).max())
     return np.array(out)

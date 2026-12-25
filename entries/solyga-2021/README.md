@@ -57,7 +57,7 @@ the end of a sound.
 | In MGB removing each component evokes a response | Reproduced |
 | In AAF removing each component evokes a response | Reproduced |
 | The first component evokes the smallest response; the largest is the last in MGB, the second in AAF | Reproduced |
-| Single MGB neurons encode one or two removals, most AAF neurons all three | Reproduced (assumption) |
+| Single MGB neurons encode one or two removals, most AAF neurons all three | Partially reproduced (assumption) |
 | Offset tuning is narrow in MGB and wide in AAF | Blocked: data missing |
 
 "Assumption" marks an outcome that rests on a choice the paper leaves open.
@@ -66,7 +66,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Checks made on the data: the file against Dryad's SHA-256; the counts of sessions and cells against the
 paper; the deposited offset rates against the spike times; the alignment of the task PSTHs to the sound
-and the laser; infinite values of the ODI; units that appear more than once.
+and the laser; infinite values of the ODI; units that appear more than once; which trials of a session the
+decoder's matrices hold.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/solyga-2021-01.yaml`](../../attempts/solyga-2021-01.yaml).
