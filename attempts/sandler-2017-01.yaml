@@ -1,0 +1,348 @@
+schema_version: 3
+id: sandler-2017-01
+datasets:
+- archive: dryad
+  id: n410t
+  version: '21633'
+  doi: 10.5061/dryad.n410t
+  relation: primary
+paper: doi:10.1371/journal.pcbi.1005624
+date: 2026-12-25
+entry: sandler-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51821972957
+outcomes:
+- claim: fig1a-thc-impairs-performance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the percentage of correct responses per session. The dataset holds no behaviour.
+- claim: fig1b-mfr-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains, which are not in the dataset.
+- claim: mfr-unchanged-by-epoch-and-cell-type
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains and sample presentation times, which are not in the dataset.
+- claim: fig1c-fewer-sample-cells
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains and sample presentation times, which are not in the dataset.
+- claim: fig1c-equal-in-ca3-and-ca1
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains and sample presentation times, which are not in the dataset.
+- claim: fig1d-cells-lose-sample-firing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains and sample presentation times, which are not in the dataset.
+- claim: figs3a-sample-cells-behavior-trend
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains, sample presentation times and behaviour per session, which are not in the
+    dataset.
+- claim: theta-rhythmic-cells
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains, which are not in the dataset.
+- claim: fig1e-ca1-theta-reduced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains, which are not in the dataset.
+- claim: figs2-ca3-theta-reduced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains, which are not in the dataset.
+- claim: fig1e-reduction-at-5-6-hz
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains, which are not in the dataset.
+- claim: figs3b-ca1-theta-not-related-to-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike trains and behaviour per session, which are not in the dataset.
+- claim: mvar-significant-models
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:mvar-significant-models
+  notes: The criterion needs the number of all models (1068) and the share that is significant (66%).
+    Only filters of significant models are deposited, and no spike trains from which to fit the others.
+    The two counts that can be checked match exactly, 2139 feedforward filters (1151 control, 988 THC)
+    and 707 feedback filters (389 and 318).
+- claim: thc-fewer-significant-models
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the significant and insignificant models of each session. The files give 389 control and
+    318 THC significant models, without the number of sessions or of models per condition.
+- claim: auc-unaltered
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the predictions of the models and the output spikes, or the AUC values. Neither is in the
+    dataset.
+- claim: fig2-example-system
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:mvar-significant-models
+  notes: The criterion looks for the example by the number of neurons of its session and the inputs of
+    its model. The filters have no session, neuron or model label, so feedforward filters cannot be put
+    together with a feedback filter. Of 318 THC feedback filters, 12 have their highest spectral peak
+    within 3.5 +/- 0.35 Hz, 4 first rise above zero at 40 +/- 4 ms, and 4 do both; which of them, if any,
+    is the example cannot be told.
+- claim: fig3ab-filter-theta-peaks
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:fig3ab-filter-theta-peaks
+  notes: Average normalised power spectra. Feedback peaks at 8.06 Hz (control, 1.64 times the trough before
+    it) and 8.54 Hz (THC, 1.69 times). Feedforward control has a weak peak at 6.59 Hz (1.017 times the
+    trough) and feedforward THC none. In 4 to 7 Hz only feedforward control has a peak, which would be
+    not reproduced. Unnormalised amplitude spectra have a peak in 4 to 9 Hz in all four averages (8.06
+    to 8.54 Hz), which would be reproduced; unnormalised power has the feedforward peaks at 9.28 and 9.52
+    Hz. With each filter's mean removed all four have a peak at 5.6 to 6.1 Hz, one of a series about 3.5
+    Hz apart that comes with the 300 ms window. With a Hamming taper there is none. Question for the authors,
+    how were the filter spectra of Figure 3 computed, normalised and averaged?
+  deviations:
+  - The filters are the authors' own estimates, as deposited, so their estimation from spikes (Block M)
+    is not tested. The claim depends on mvar-significant-models, which is blocked; it is tested because
+    the filters of the significant models, all it uses of that claim, are deposited in the numbers the
+    paper gives.
+  - Assumed, a zero-padded transform of 1024 points without a taper. The paper does not describe the spectrum
+    of a filter. The unpadded 75 points give a grid of 3.33 Hz, which cannot show the 3.5 Hz and 8 to
+    9 Hz peaks of Results, Systems analysis, paragraph 3, or the 8 Hz trough of Results, PDM analysis,
+    paragraph 3.
+  - Assumed, power divided by total power, from "Normalized filter spectra" (Figure 2C legend); the unnormalised
+    reading is shown.
+  - Assumed, theta as 4 to 9 Hz, since the paper calls 8 to 9 Hz "the high theta range" (Results, Systems
+    analysis, paragraph 3); 4 to 7 Hz is shown.
+  - No breakdown by animal or session, as the filters carry no labels. Filters are treated as independent,
+    as in the paper's test.
+- claim: fig3b-feedback-theta-reduced
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:fig3b-feedback-theta-reduced
+  measured: 13.1
+  notes: 389 control and 318 THC feedback filters. The 4 to 7 Hz share of total power is 13.1% lower under
+    THC (scale estimate, 95% interval 2.0 to 22.7% lower), P = 0.022; as a shift, 0.78 percentage points.
+    In 4 to 9 Hz, 13.4% lower, P = 0.0023. The size depends on the transform. 75 points without padding
+    give 19.8% (P = 0.00032) and 128 points 19.6% (P = 0.0027), both within tolerance, which would be
+    reproduced; 256, 512 and 2048 points give 15.9, 14.1 and 12.7%. Unnormalised power does not differ
+    (0.8% lower, P = 0.96), which would be not reproduced. The paper's P < .001 holds in 4 to 7 Hz only
+    for the unpadded transform. The ratio of about 10 to the CA1 spike train reduction cannot be tested
+    without spikes; the paper's own numbers give 8.3. Question for the authors, which spectral estimator,
+    transform length and normalisation gave the 20.8%?
+  deviations:
+  - The filters are the authors' own estimates, as deposited, so their estimation from spikes (Block M)
+    is not tested. The claim depends on mvar-significant-models, which is blocked; it is tested because
+    the filters of the significant models, all it uses of that claim, are deposited in the numbers the
+    paper gives.
+  - Assumed, a zero-padded transform of 1024 points without a taper. The paper does not describe the spectrum
+    of a filter. The unpadded 75 points give a grid of 3.33 Hz, which cannot show the 3.5 Hz and 8 to
+    9 Hz peaks of Results, Systems analysis, paragraph 3, or the 8 Hz trough of Results, PDM analysis,
+    paragraph 3.
+  - Assumed, power divided by total power, from "Normalized filter spectra" (Figure 2C legend); the unnormalised
+    reading is shown.
+  - No breakdown by animal or session, as the filters carry no labels. Filters are treated as independent,
+    as in the paper's test.
+- claim: fig3a-feedforward-theta-unchanged
+  outcome: reproduced
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:fig3a-feedforward-theta-unchanged
+  notes: 1151 control and 988 THC feedforward filters. The 4 to 7 Hz share of total power does not differ,
+    P = 0.34 (paper .61); 3.8% higher under THC, 95% interval 3.8% lower to 12.0% higher. No band, normalisation,
+    transform length or estimator that was run gives P below 0.05 (smallest 0.29).
+  deviations:
+  - The filters are the authors' own estimates, as deposited, so their estimation from spikes (Block M)
+    is not tested. The claim depends on mvar-significant-models, which is blocked; it is tested because
+    the filters of the significant models, all it uses of that claim, are deposited in the numbers the
+    paper gives.
+  - The paper does not describe the spectrum of a filter; a zero-padded transform of 1024 points is the
+    base, and the readings run all give the same outcome.
+  - No breakdown by animal or session, as the filters carry no labels. Filters are treated as independent,
+    as in the paper's test.
+- claim: feedforward-ei-unchanged
+  outcome: reproduced
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:feedforward-ei-unchanged
+  notes: 1151 control and 988 THC filters, P = 0.24 (paper .14). Shift 0.37 percentage points lower under
+    THC (95% interval 2.01 lower to 0.17 higher); medians 0.821 and 0.784, means 0.724 and 0.707. Areas
+    by the trapezoid rule give P = 0.25, and leaving out the first bin P = 0.24.
+  deviations:
+  - The filters are the authors' own estimates, as deposited, so their estimation from spikes (Block M)
+    is not tested. The claim depends on mvar-significant-models, which is blocked; it is tested because
+    the filters of the significant models, all it uses of that claim, are deposited in the numbers the
+    paper gives.
+  - No breakdown by animal or session, as the filters carry no labels. Filters are treated as independent,
+    as in the paper's test.
+- claim: fig3c-feedforward-ei-behavior-trend
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs behaviour per session, which is not in the dataset. The filters also carry no session or
+    animal label (metadata_insufficient), so a session's average cannot be formed.
+- claim: thc-fewer-connected-pairs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the recorded and the connected pairs of each session. The files give 1151 control and 988
+    THC feedforward filters, without the number of recorded pairs or of sessions.
+- claim: feedback-ei-increased
+  outcome: partially_reproduced
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:feedback-ei-increased
+  measured: 0.41
+  notes: 389 control and 318 THC filters. EI is higher under THC, P = 0.043 (paper .022), but the shift
+    is 0.41 percentage points (95% interval 0 to 1.34) and the relative change 0.43%, against 3.5%. The
+    means differ by 0.83 points (0.901 and 0.910) and the medians by 1.35 points (0.944 and 0.957). The
+    trapezoid rule gives 0.40 points (P = 0.032), and leaving out the first bin 0.07 points (P = 0.020).
+    EI is exactly 1 in 94 control and 112 THC filters, which draws the shift estimate towards zero. Question
+    for the authors, how was the 3.5% computed?
+  deviations:
+  - The filters are the authors' own estimates, as deposited, so their estimation from spikes (Block M)
+    is not tested. The claim depends on mvar-significant-models, which is blocked; it is tested because
+    the filters of the significant models, all it uses of that claim, are deposited in the numbers the
+    paper gives.
+  - No breakdown by animal or session, as the filters carry no labels. Filters are treated as independent,
+    as in the paper's test.
+- claim: fig3d-feedback-ei-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs behaviour per session, which is not in the dataset. The filters also carry no session or
+    animal label (metadata_insufficient), so a session's average cannot be formed.
+- claim: three-gpdms-sufficient
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:three-gpdms-sufficient
+  notes: The paper gives no rule for "sufficient". With filters as fitted, three modes hold 97.1% (feedforward)
+    and 91.9% (feedback) of the sum of squares and a fourth adds 1.3% and 4.3%. Keeping 80, 90 or 95%
+    of the sum of squares takes 1, 1 or 2 feedforward and 2, 3 or 4 feedback modes; singular values of
+    at least 10 or 20% of the first number 4 or 2 and 6 or 4. No rule is better supported than another.
+    The filters have six dimensions, so the statement does not hold by construction. Two earlier modelling
+    papers of the group were looked for as a source of a rule, and their full text could not be read from
+    here. Question for the authors, by what rule were three modes found sufficient?
+- claim: fig4a-feedforward-gpdm-shapes
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:fig4a-feedforward-gpdm-shapes
+  notes: (a) The first mode has 95.2% of its energy in the first 4 ms bin. (b) The highest peak of the
+    second mode's spectrum is at 7.81 Hz; the power at zero frequency is about three times higher. (c)
+    The third mode has a small positive first bin (+0.007), then a negative lobe over bins 2 to 8, then
+    a positive lobe. Judged on the first bin alone, part (c) fails and the claim would be partially reproduced;
+    so it would with theta as 4 to 7 Hz. With filters scaled to unit norm the first bin holds 21% of the
+    first mode's energy and part (a) fails. The THC filters alone and the deposited modes give the same
+    three answers as the base.
+  deviations:
+  - The filters are the authors' own estimates, as deposited, so their estimation from spikes (Block M)
+    is not tested. The claim depends on mvar-significant-models, which is blocked; it is tested because
+    the filters of the significant models, all it uses of that claim, are deposited in the numbers the
+    paper gives.
+  - Assumed, filters not scaled before the decomposition (G1). The paper does not say; the deposited modes
+    equal the singular vectors of unscaled filters to numerical precision. Unit norm is shown.
+  - Assumed, theta as 4 to 9 Hz, since the paper calls 8 to 9 Hz "the high theta range" (Results, Systems
+    analysis, paragraph 3); 4 to 7 Hz is shown.
+  - Assumed, a peak is a local maximum of the spectrum, as the second mode has its highest power at zero
+    frequency.
+  - Assumed, the start of the third mode is its first phase and not its first bin, from "an initial inhibitory
+    phase" (Results, PDM analysis, paragraph 2).
+  - The spectrum is a zero-padded transform of 1024 points, as the paper does not describe its own.
+- claim: fig4b-feedback-gpdm-shapes
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_sandler_2017.ipynb
+  output: claim:fig4b-feedback-gpdm-shapes
+  measured: 7.81
+  notes: The third mode's spectrum has a minimum at 7.81 Hz (within 8 +/- 0.8) and the first mode's a
+    maximum at 7.32 Hz. The deposited modes have both at 7.57 Hz. With 4 to 7 Hz as theta the first mode's
+    maximum falls just outside, which would be partially reproduced. With filters scaled to unit norm
+    the third mode's minimum is at 12.21 Hz. Without padding the 3.33 Hz grid puts it at 6.67 Hz; from
+    128 points up it is at 7.69 to 7.81 Hz.
+  deviations:
+  - The filters are the authors' own estimates, as deposited, so their estimation from spikes (Block M)
+    is not tested. The claim depends on mvar-significant-models, which is blocked; it is tested because
+    the filters of the significant models, all it uses of that claim, are deposited in the numbers the
+    paper gives.
+  - Assumed, filters not scaled before the decomposition (G1). The paper does not say; the deposited modes
+    equal the singular vectors of unscaled filters to numerical precision. Unit norm is shown.
+  - Assumed, theta as 4 to 9 Hz, since the paper calls 8 to 9 Hz "the high theta range" (Results, Systems
+    analysis, paragraph 3); 4 to 7 Hz is shown.
+  - Assumed, a zero-padded transform of 1024 points without a taper. The paper does not describe the spectrum
+    of a filter. The unpadded 75 points give a grid of 3.33 Hz, which cannot show the 3.5 Hz and 8 to
+    9 Hz peaks of Results, Systems analysis, paragraph 3, or the 8 Hz trough of Results, PDM analysis,
+    paragraph 3.
+- claim: fig4c-second-feedforward-gpdm-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs behaviour per session, which is not in the dataset. The filters also carry no session or
+    animal label (metadata_insufficient), so a session's average cannot be formed.
+- claim: fig4d-third-feedback-gpdm-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs behaviour per session, which is not in the dataset. The filters also carry no session or
+    animal label (metadata_insufficient), so a session's average cannot be formed.
+- claim: figs6-other-feedforward-gpdms
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs behaviour per session, which is not in the dataset. The filters also carry no session or
+    animal label (metadata_insufficient), so a session's average cannot be formed.
+- claim: figs6-other-feedback-gpdms
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs behaviour per session, which is not in the dataset. The filters also carry no session or
+    animal label (metadata_insufficient), so a session's average cannot be formed.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The dataset holds the estimated filters and modes only. The spike trains, the event times
+    and behaviour of the task, and the models that were not significant are absent, while the paper's
+    data statement says that all data are on Dryad. This blocks 22 of 31 claims.
+  notebook: reproduce_sandler_2017.ipynb
+  output: finding-no-recordings
+- kind: identifier_missing
+  severity: major
+  statement: No filter has a label for its animal, session, CA1 neuron, CA3 neuron or model. Session averages
+    cannot be formed, a model's feedforward and feedback filters cannot be put together, and filters of
+    one neuron from several sessions cannot be recognised.
+  notebook: reproduce_sandler_2017.ipynb
+  output: finding-no-identifiers
+- kind: metadata_insufficient
+  severity: minor
+  statement: The columns of feedforward_PDMs and feedback_PDMs are in reverse order (column 3 is the first
+    gPDM of Figure 4, column 1 the third), and the README does not say so. The shapes the paper describes
+    make the order clear.
+  notebook: reproduce_sandler_2017.ipynb
+  output: finding-mode-order
+- kind: other
+  about: data
+  severity: minor
+  statement: The deposited gPDMs equal the singular vectors of the THC filters alone, to numerical precision,
+    while the paper says that one set was estimated from all control and THC filters. The modes of all
+    filters differ little from them (cosines 0.979 to 1.000 feedforward, 0.997 to 0.998 feedback). Question
+    for the authors, were the gPDMs of Figure 4 and the strengths correlated with behaviour taken from
+    THC filters only?
+  notebook: reproduce_sandler_2017.ipynb
+  output: finding-modes-from-thc-only
+- kind: methods_unavailable
+  statement: The paper does not say how the spectrum of a filter was computed (transform length, taper,
+    normalisation). The size of the feedback theta reduction ranges from 12.7 to 19.8% with the transform
+    length alone, and disappears without normalisation. Question for the authors, which settings gave
+    the 20.8% of Figure 3B?
+- kind: methods_unavailable
+  statement: The paper does not say by what rule three gPDMs were found sufficient, or whether filters
+    were scaled before the decomposition. The deposited modes show that they were not scaled.
+- kind: methods_unavailable
+  statement: The number of Laguerre functions is not given. The deposited filters show that it was six.
+- kind: methods_unavailable
+  statement: The effect sizes of the excitatory index are not defined. The 3.5% increase of feedback EI
+    is about eight times the Hodges-Lehmann shift (0.41 percentage points) and the scale estimate (0.43%)
+    of the deposited filters. Question for the authors, how was the 3.5% computed?
