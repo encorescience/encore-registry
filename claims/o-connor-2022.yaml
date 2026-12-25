@@ -46,8 +46,8 @@
 #    middle frame of the first file); a 4-pixel median filter; the motion parameters applied;
 #    downsampling by 2 in each spatial dimension; the files of a run joined; photobleach
 #    correction; pixelwise regression of the violet from the cyan series. From the code
-#    (calcium_analysis.py): the photobleach fit is an exponential fitted to the mean series of the
-#    mask, and each pixel is divided by the fit scaled to a minimum of 1 (expRegression); the
+#    (calcium_analysis.py): the photobleach fit is a*exp(-b*x)+c fitted to the mean series of the
+#    mask, where x is not time but exp(u), u falling linearly from 1 to -1 over the run, and each pixel is divided by the fit scaled to a minimum of 1 (expRegression); the
 #    violet coefficient is a least-squares slope with no intercept, fitted on the corrected series
 #    with the mean of the removed trend added back, and applied to the corrected violet series
 #    (twoWavelengthRegression).
@@ -77,7 +77,10 @@
 #    distribution, binarized and measured as the data are (Methods, Generation of control).
 # M9 Spectra. FFT of each region's series after a wide band-pass, 0.008-5 Hz (Methods, Analysis
 #    methods), averaged over all spontaneous runs of a group, bins normalized by the group's low
-#    frequency content (Figure 7 legend).
+#    frequency content (Figure 7 legend). The spectra are a cortical average, as the Discussion says
+#    (differences between regions "are not captured by a cortical average"), so they are averaged
+#    over regions. At 10 Hz the upper edge, 5 Hz, is the Nyquist frequency, so the filter can only
+#    be run as a high-pass at 0.008 Hz.
 #
 # Details neither the paper nor its code fixes, with the readings the text allows. In each, (a)
 # is the reading the text best supports. The main analysis takes (a) throughout, and each other
@@ -138,7 +141,9 @@
 #    (b) divided by its mean power over the infra-slow band. Under (b) the mean over that band is 1
 #    in every group, so (b) cannot decide a comparison of that mean. Power is the squared FFT
 #    magnitude (standard choice).
-# O16 The four runs left out for motion. No threshold or list is given. Readings: (a) every
+# O16 The four runs left out for motion. No threshold or list is given. The sentence stands in the
+#    section on the different cell types (Results, Different cell types), so it may concern only
+#    those mice. Whether the four were deposited is not said. Readings: (a) every
 #    spontaneous run the dandiset holds; (b) without the four runs with the largest framewise
 #    displacement.
 schema_version: 2
@@ -267,7 +272,9 @@ claims:
   data: with_inputs
   criterion: As fig4-retrosplenial-anesthesia, for the somatosensory seed and the infra-slow band
     only (M5, O13). Awake minus anesthetized is negative in the seed's region, negative in its
-    homologue and positive in the anterior regions. Reproduced when all three hold, partially
+    homologue and positive in the anterior regions, where the anesthetized map is itself negative
+    (the paper calls these "similar results to those found in the retrosplenial seed", whose
+    asynchrony it describes as greater anticorrelation). Reproduced when all three hold, partially
     reproduced when two do, not reproduced otherwise.
 - id: fig4-somatosensory-anesthesia-delta
   statement: For the somatosensory seed in the delta band, anesthesia increases synchrony more
@@ -277,11 +284,13 @@ claims:
   quote: Here, we observe more widespread increases in synchrony, including with anterior regions, and an
     increase in asynchrony with visual areas with induced loss of wakefulness
   data: with_inputs
-  criterion: Awake minus anesthetized difference maps in the delta band (M5, O13). Four conditions
+  criterion: Awake minus anesthetized difference maps in the delta band (M5, O13). Three conditions
     are checked. The difference is negative in the anterior regions; it is positive in the visual
-    network; it is negative in the seed's region; and the share of cortical pixels with a negative
-    difference is larger in the delta than in the infra-slow band ("more widespread"). Reproduced
-    when all four hold, partially reproduced when the first two hold, not reproduced otherwise.
+    network; and the share of cortical pixels with a negative difference is larger in the delta than
+    in the infra-slow band (a reading of "more widespread", for which the paper gives no measure).
+    Reproduced when all three hold, partially reproduced when the first two hold, not reproduced
+    otherwise. The difference in the seed's region, which the sentence does not mention, and the sign
+    of the anesthetized map in the visual network are reported.
 - id: fig4-visual-anesthesia
   statement: For the visual seed, anesthesia increases local and contralateral synchrony and
     long-range asynchrony in the delta band, as for the retrosplenial seed, while the infra-slow
@@ -293,7 +302,8 @@ claims:
     long-range asynchrony with induced loss of wakefulness that we observed for the retrosplenial seed
   data: with_inputs
   criterion: Awake minus anesthetized difference maps (M5, O13). In the delta band, the difference is
-    negative in the visual seed's region and in its homologue, and positive in the anterior regions.
+    negative in the visual seed's region and in its homologue, and positive in the anterior regions,
+    where the anesthetized map is itself negative, as for the retrosplenial seed.
     "Not recapitulated" is judged by the correlation across regions of the infra-slow with the delta
     difference map, which is expected to be lower for the visual than for the retrosplenial seed, the
     seed whose pattern the paper says is replicated. Reproduced when the three delta signs and the
@@ -315,7 +325,24 @@ claims:
     awake minus anesthetized difference in the seed's region is negative for correlation and positive
     for covariance. In all six maps, region values of the two kinds of difference map correlate
     positively (Pearson, p < 0.05), the seed's region left out. Reproduced when both hold, partially
-    reproduced when only one does, not reproduced otherwise.
+    reproduced when only one does, not reproduced otherwise. The paragraph also says that the
+    patterns of the mean maps are preserved; the correlation over regions of the covariance with the
+    correlation map of each state is reported for this.
+- id: fig5-seed-maps-bilateral
+  statement: In all four neural populations, awake, seed maps have high correlations around the seed
+    and in the contralateral region, and are bilaterally symmetric.
+  source: Results, Seed-based connectivity differences between neural populations, paragraph 2;
+    Figure 5, blue background (retrosplenial seed), and Supplementary Figures 3 and 4 (somatosensory
+    and visual seeds)
+  quote: seed-based connectivity maps (blue background) for all neural subtypes show high correlations
+    around the seed and in contralateral regions, as well as bilateral symmetry
+  data: with_inputs
+  criterion: Judged by eye in the paper, with no measure. Supplementary Figures 3 and 4 were not
+    supplied. The two conditions of fig4-seed-maps-bilateral for state maps are checked on the 24
+    awake group maps (M5) of SLC, PV, SOM and VIP, three seeds and two bands; the six SLC maps are
+    shared with that claim. Reproduced when both conditions hold for all 24 maps, partially
+    reproduced when both hold for more than half, not reproduced otherwise. The measure of symmetry
+    is a choice the paper does not make.
 - id: fig5-interneurons-differ-alike-infraslow
   statement: For the retrosplenial seed in the infra-slow band, PV, SOM and VIP interneurons differ
     from excitatory neurons in a similar way, with more synchrony in posterior regions, more
@@ -328,7 +355,8 @@ claims:
     excitatory neurons, in posterior regions, with more asynchrony in anterior regions
   data: with_inputs
   criterion: Awake group maps and their differences from SLC (M5, O13), taken as interneuron minus
-    SLC. For each of PV, SOM and VIP, the difference is positive in the posterior regions and negative
+    SLC, the direction of the text (the Figure 5 legend gives "SLC - PV" as an example of what is
+    drawn, which has the opposite sign). For each of PV, SOM and VIP, the difference is positive in the posterior regions and negative
     in the anterior regions, and its absolute mean in the seed's region is smaller than in either.
     Reproduced when all three hold for all three cell types, partially reproduced when the posterior
     and anterior signs hold for at least two, not reproduced otherwise. The correlations between the
@@ -498,7 +526,9 @@ claims:
     from the graphs at the 60th percentile, as found in the data, and compared with those at the 40th
     and 50th (M6). Trends are read as the sign of the difference in group means. Reproduced when every
     difference that is significant (M7) at the 60th percentile keeps its sign at both lower
-    thresholds, partially reproduced when more than half do, not reproduced otherwise.
+    thresholds, partially reproduced when more than half do, not reproduced otherwise. If none is
+    significant at the 60th percentile, the same rule is applied to the signs of all 30 (a choice the
+    paper does not make).
 - id: suppfig8-disjoint-above-60
   statement: Graphs binarized above the 60th percentile become disjoint, while those at the 40th to
     60th percentiles do not.
@@ -534,7 +564,8 @@ claims:
   data: with_inputs
   criterion: Mean normalized spectra as fig7a-wakefulness-infraslow, anesthetized minus awake across
     0.4-4.0 Hz. The frequencies of the flip and the return are not given. Spectra are smoothed over
-    0.1 Hz before signs are read (a standard choice). Reproduced when the difference is positive over
+    0.1 Hz before signs are read. The paper gives no smoothing, and the width could change the
+    outcome, so it is an assumption, and the result with 0.05 Hz and 0.2 Hz is shown. Reproduced when the difference is positive over
     a continuous lower part of the band and negative over a continuous part above it, partially
     reproduced when it is positive in part of the band and does not return to negative, not
     reproduced otherwise. The crossing frequencies are reported.
@@ -558,3 +589,25 @@ claims:
     O15 sets the infra-slow means equal, so that condition is judged under (a). The Discussion says
     that all three interneuron groups differ from excitatory cells in the delta band; the Results
     sentence is followed, and PV against SLC is reported.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header M1. The photobleach fit was called an exponential fitted to the mean series. In expRegression (calcium_analysis.py at b7b5c5a) the regressor is exp(u), u falling linearly from 1 to -1, not time; now stated.
+  - Header M9. Added the source for averaging spectra over regions (Discussion, "a cortical average"), which the Figure 7 criteria used without citing, and that the 5 Hz filter edge equals the Nyquist frequency at the 10 Hz sampling rate.
+  - Header O16. Added that the exclusion of four runs is stated in the section on the different cell types, so it may not concern the anesthetized runs, and that the paper does not say whether the four were deposited.
+  - fig4-somatosensory-anesthesia-infraslow, fig4-visual-anesthesia. The anterior condition now also asks that the anesthetized map be negative, as in fig4-retrosplenial-anesthesia. The paper calls these the similar, or the same, results as for the retrosplenial seed, where it describes greater anticorrelation.
+  - fig4-somatosensory-anesthesia-delta. Removed the condition on the seed's own region, which neither the quoted sentence nor the statement mentions; it is now reported. The share of pixels is now named as a reading of "more widespread".
+  - fig5-seed-maps-bilateral. Added. Results, neural populations, paragraph 2 states the bilateral pattern for all neural subtypes, and only the SLC maps had a claim.
+  - fig5-interneurons-differ-alike-infraslow. Noted that the Figure 5 legend gives differences as SLC minus interneuron, opposite in sign to the criterion, which follows the text.
+  - suppfig2-covariance. The same paragraph says the patterns of the mean maps are preserved; the criterion now has this reported.
+  - suppfig6-7-threshold-trends. The rule had no outcome if no difference is significant at the 60th percentile; it now falls back on the signs of all 30.
+  - fig7a-wakefulness-delta-biphasic. Smoothing over 0.1 Hz was called a standard choice, but it can change where signs flip; now an assumption, with two other widths shown.
+  - Open. The supplement and a PDF were not supplied. Supplementary Table 1 holds the results of all tests, so the statistics behind Figure 6 are missing, and the claims on Supplementary Figures 1 to 4 and 6 to 8 rest on sentences of the main text. The figures could not be checked by eye.
+  - Open. The unit of observation (O6), the Bonferroni family (O7) and the partition for modularity (O10) are fixed by neither the paper nor its code, and could decide the Figure 6 claims.
+  - Open. The authors' 2D atlas has no stated location, and the four excluded regions are not named (O1, O2).
+  - Open. The two p-values printed for T = 26.73 (1.31e-58 corrected, 1.35e-60 in the Figure 3 legend) differ by a factor of 97, which matches no count of comparisons the paper gives.
+  - Open. The paper describes seed maps and spectra by eye. The region measures, the counts for partial reproduction and the symmetry test are this file's operational choices.
+  - Open. Three vague remarks have no claim, as the paper gives nothing to test them by. They are that between network differences were more complex, that interneurons differ from excitatory neurons in more heterogeneous ways for the somatosensory and visual seeds, and that the visual seed shows more heterogeneity.
