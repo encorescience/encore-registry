@@ -79,6 +79,46 @@ def read_meta(f):
     }
 
 
+SCAN = re.compile(r"depth|lobe|paradigm|cultur|acute|slice|subclass|supertype|cell.?type|layer|cluster|cortex|cortical", re.I)
+SAVED = re.compile(r"Saving experiment data in NWB format to [^\r\n]*?[\\/]([^\\/\r\n]+)\.nwb", re.I)
+
+
+def scan_metadata(f):
+    """The metadata fields of a file, the words in them that could name a cell's depth, lobe, slice paradigm or
+    type, the name of the last file that the acquisition log says the recording was saved to, and every number
+    of nine or ten digits in them (the length of the paper's cell_id).
+
+    Read is all of the file's top level and of `general`, but not the lab notebook, the stimulus sets and the
+    test pulses, which hold the settings of the amplifier, or the index of the sweep table."""
+    found = {}
+
+    def add(name, o):
+        found[re.sub(r"\d+", "#", name)] = "\n".join(text(v) for v in np.ravel(o[()])) if (
+            isinstance(o, h5py.Dataset) and o.dtype.kind in "OSU" and o.size <= 20000 and "sweep_table" not in name) else ""
+
+    for k in f:
+        if isinstance(f[k], h5py.Dataset):
+            add(k, f[k])
+    for k, o in f["general"].items():
+        if k not in ("labnotebook", "stimsets", "testpulse"):
+            add(k, o)
+            if isinstance(o, h5py.Group):
+                o.visititems(lambda n, q, k=k: add(f"{k}/{n}", q))
+    words = set()
+    for k, v in found.items():
+        for t in (k, v):
+            for m in SCAN.finditer(t):
+                a, b = m.span()
+                while a and (t[a - 1].isalnum() or t[a - 1] == "_"):
+                    a -= 1
+                while b < len(t) and (t[b].isalnum() or t[b] == "_"):
+                    b += 1
+                words.add((k, t[a:b]))
+    saved = SAVED.findall(found.get("data_collection", ""))
+    return {"fields": sorted(found), "words": sorted(words), "saved_name": saved[-1] if saved else "",
+            "numbers": sorted({int(n) for v in found.values() for n in re.findall(r"(?<!\d)\d{9,10}(?!\d)", v)})}
+
+
 def read_sweeps(f):
     """Current-clamp sweeps of the three stimulus shapes: number, kind, Sweep, bridge (MOhm), bias (pA)."""
     stim = {k.split("_")[1]: k for k in f["stimulus/presentation"]}
@@ -209,6 +249,7 @@ def one_cell(row):
             url = f"{API}/assets/{row['asset_id']}/download/"
             with h5py.File(remfile.File(url), "r") as f:
                 out.update(read_meta(f))
+                out.update(scan_metadata(f))
                 sweeps = read_sweeps(f)
             break
         except Exception as e:

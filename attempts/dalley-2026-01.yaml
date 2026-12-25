@@ -40,14 +40,18 @@ outcomes:
   notebook: recordings.ipynb
   output: claim:link-cells-to-labels
   notes: All 163 files match one cell of the paper's table each, and recording date, age, sex and donor
-    grouping agree for every one. The 30 files that name their cell name the matched one. Rheobase agrees
-    within 1% in 98.8% of cells, against 4.3% on average (9.8% at most) when cells are shuffled. AP width
-    agrees within 1% in 96.3% of cells, baseline in 99.4%, input resistance in 91.4%, average rate in
-    96.3%, sag in 78.4% and the time constant in 46.6% (Spearman 0.97). The difference between cell_id
-    and session id is 13 to 667.
+    grouping agree for every one. Every file also names its cell, and the name is that of the matched
+    one. 30 name it as the source file, 131 in the path the acquisition log (general/data_collection)
+    says the recording was last saved to, and two in that path with one zero more. Rheobase agrees within
+    1% in 98.8% of cells, against 4.3% on average (9.8% at most) when cells are shuffled. AP width agrees
+    within 1% in 96.3% of cells, baseline in 99.4%, input resistance in 91.4%, average rate in 96.3%,
+    sag in 78.4% and the time constant in 46.6% (Spearman 0.97). The difference between cell_id and session
+    id is 13 to 667. In the two cells whose rheobase differs from the table by more than 1%, the name
+    in the file is that of the matched cell.
   deviations:
-  - The files hold no cell identifier. A cell is the paper's cell_id that follows the file's session id,
-    a rule found here from the numbers and tested by the agreement above.
+  - No metadata field gives the paper's cell_id. A file is given the cell_id that follows its session
+    id, a rule found here from the numbers. The cell name in each file, found in the second revision,
+    leads to the same cell for all 163.
 - claim: fig1c-supertype-coverage
   outcome: blocked
   blocked_by: data_missing
@@ -57,7 +61,9 @@ outcomes:
     163 of them and 33 supertypes. In the paper's metadata table, without the five L5 ET(ME) cells, 726
     cells have transcriptome and electrophysiology only, 45 transcriptome and morphology only, and 318
     all three, within tolerance of the paper's 728, 45 and 316. The supertypes number 39 among cells with
-    electrophysiology, as stated, and 40 among cells with either modality.
+    electrophysiology, as stated, and 40 among cells with either modality. fig1d-lobes and res-acute-culture
+    ask only for shares of the metadata table and are tested on it. This claim is treated differently
+    because its criterion says that the deposit can show the electrophysiology side.
 - claim: fig1d-lobes
   outcome: reproduced
   notebook: recordings.ipynb
@@ -328,8 +334,8 @@ outcomes:
     in the averaged waveforms. One of three parts holds under both readings. In the paper's own table
     L6b ranks first in height and upstroke and second in width, so the full table supports two of the
     three parts by cell medians. Of 100 random draws from the paper's own table with the deposit's number
-    of cells per type, 25 reproduce the claim, 45 reproduce it in part and 30 do not. This reflects the
-    sample size more than the paper.
+    of cells per type, 25 reproduce the claim, 45 reproduce it in part and 30 do not. With three L6b cells
+    this is weak evidence against the paper.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -452,12 +458,15 @@ outcomes:
   output: claim:figs5g-l23-widest-range
   notes: At seed 42 the range of d' is 2.10 in L2/3 IT and 2.59 in L5 IT, so L2/3 IT is not the widest.
     Under the claim's five seeds L2/3 IT is the widest in three and L5 IT in two. With only the sweeps
-    that pass the Methods' criteria, L2/3 IT is the widest at seed 42 (2.03 against 1.86). Ranges under
-    the five claim seeds (L2/3 IT, L5 IT) are 2.33 and 2.12, 2.18 and 1.95, 2.18 and 2.14, 2.17 and 2.67,
-    2.18 and 2.57. The full table gives 3.14 against 2.00, as the paper says. Of 40 random draws from
-    the paper's own table with the deposit's number of cells per type, 15 reproduce the claim, 0 reproduce
-    it in part and 25 do not. With the supertype labels shuffled within each subclass, L2/3 IT is the
-    widest in 14 of 20 shuffles, with a median range of 1.95. These numbers say little about the paper.
+    that pass the Methods' criteria, L2/3 IT is the widest at seed 42 (2.03 against 1.86). With the F-I
+    slope and ISI adaptation ratio defined as in the paper's table it is the widest too (2.77 against
+    2.52), and so it is with the paper's own values for the same cells (1.96 against 1.95). The outcome
+    therefore depends on both choices. Ranges under the five claim seeds (L2/3 IT, L5 IT) are 2.33 and
+    2.12, 2.18 and 1.95, 2.18 and 2.14, 2.17 and 2.67, 2.18 and 2.57. The full table gives 3.14 against
+    2.00, as the paper says. Of 40 random draws from the paper's own table with the deposit's number of
+    cells per type, 15 reproduce the claim, 0 reproduce it in part and 25 do not. With the supertype labels
+    shuffled within each subclass, L2/3 IT is the widest in 14 of 20 shuffles, with a median range of
+    1.95. These numbers say little about the paper.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -471,6 +480,9 @@ outcomes:
   - Seed 42 decides, as the claims file fixes it from the paper's code. The protocol's five claim seeds
     are shown beside it.
   - Six of the ten L2/3 IT supertypes have at least three cells, each with three to five.
+  - The F-I slope and the ISI adaptation ratio follow the Methods (STAR Methods, Electrophysiology feature
+    generation and analysis). The paper's table holds other definitions, run as a variant. With them the
+    claim is reproduced.
   assumed: true
   seed_sensitive: true
 - claim: figs5h-across-l2-l3
@@ -507,7 +519,9 @@ outcomes:
     one pair in place of six, so it says little about the paper. With only the sweeps that pass the Methods'
     criteria L4 IT is the highest (1.13 against 1.10 in L5 IT). With the supertype labels shuffled it
     is the highest in 4 of 20 shuffles. Of 40 random draws from the paper's own table with the deposit's
-    number of cells per type, 15 reproduce the claim, 0 reproduce it in part and 25 do not.
+    number of cells per type, 15 reproduce the claim, 0 reproduce it in part and 25 do not. The paper's
+    full table also fails at the setting that decides (at least three cells, seed 42), with 1.88 in L6
+    IT Car3 and 1.87 in L4 IT. With more than three cells per supertype it passes (1.76 and 1.87).
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -552,6 +566,7 @@ outcomes:
     feature generation and analysis). The paper's table holds other definitions (slope over all spiking
     sweeps, fourth over first interval on the lowest sweep with five spikes), run as a variant.
   - Three, four and four cells per supertype, where the paper has 108, 48 and 98.
+  - L2 IT_7 is absent from the dataset. The criterion judges the comparisons with L2 IT_6.
 - claim: figs8b-l2-l3-ephys
   outcome: not_reproduced
   notebook: recordings.ipynb
@@ -612,7 +627,9 @@ outcomes:
     slope ranks second and the claim is partially reproduced. With all cells of that table the ranks are
     1, 2, 3 and 6, which is also partial, as average rate is outside the first five. Of 100 random draws
     from the paper's own table with the deposit's number of cells per type, 2 reproduce the claim, 35
-    reproduce it in part and 63 do not.
+    reproduce it in part and 63 do not. With only the sweeps that pass the Methods' criteria, F-I slope
+    and ISI adaptation ratio nearly tie, and that variant is not reproduced or partially reproduced depending
+    on the last bits of the features. The outcome above does not depend on them.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -646,6 +663,8 @@ outcomes:
     first interval on the lowest sweep with at least four spikes, as the Methods say (STAR Methods, Electrophysiology
     feature generation and analysis). The paper's table holds other definitions (slope over all spiking
     sweeps, fourth over first interval on the lowest sweep with five spikes), run as a variant.
+  - L5 ET is absent from the dataset, so two of the three layer 5 subclasses are compared. In the paper's
+    table L5 ET is the lowest in both features.
 - claim: figs10d-np-ap-depth
   outcome: not_reproduced
   notebook: recordings.ipynb
@@ -745,8 +764,9 @@ outcomes:
   notes: 41 layer 6 cells leave nine test cells, so one cell is 0.111 of the accuracy, more than the tolerance
     of 0.0895. At seed 42 the accuracy is 0.889 and F1 0.841, inside the tolerances. Under the claim's
     five seeds the accuracy is 0.667, 0.889, 0.556, 0.778 and 0.333, so the value cannot be told from
-    chance variation of the split. The part of the rule that blocks it (one test cell counts for more
-    than the tolerance) does not depend on the result, which at seed 42 would have been reproduced.
+    chance variation of the split. The limit that blocks it (one test cell counts for more than the tolerance)
+    was written down after the first verification round, when these values were known. By seed 42 alone
+    the claim would have been reproduced.
 - claim: fig6f-l6-passive-types
   outcome: not_reproduced
   notebook: recordings.ipynb
@@ -756,6 +776,8 @@ outcomes:
     resistance, but not the three L6b cells (q 0.12), which both the full and the partial criterion need.
     Of 100 random draws from the paper's own table with the deposit's number of cells per type, 14 reproduce
     the claim, 16 reproduce it in part and 70 do not. This reflects the sample size more than the paper.
+    The claim fails on input resistance, so the assumption about the time constant does not decide the
+    outcome.
   deviations:
   - The dataset holds 163 of the paper's 1044 cells with electrophysiology (28 of 413 L2/3 IT, 19 of 267
     L4 IT, 55 of 202 L5 IT, 20 of 52 L5/6 NP, 0 of 15 L5 ET, 15 of 28 L6 IT Car3, 12 of 30 L6 IT, 11 of
@@ -769,7 +791,6 @@ outcomes:
     single exponential fits to hyperpolarizing steps), because the paper names IPFX and the result follows
     the paper's table with a Spearman correlation of 0.97.
   - Three L6b cells, where the paper has 13.
-  assumed: true
 - claim: figs11f-l6it-adaptation
   outcome: partially_reproduced
   notebook: recordings.ipynb
@@ -998,8 +1019,9 @@ outcomes:
   notebook: recordings.ipynb
   output: claim:fig4g5-kcnd-downstroke
   notes: The expression of KCND2 and KCND3 per cell is not public. The page of the NEMO collection dat-ewxo56a,
-    read on 2026-12-25, lists no download, and the paper's repository holds no expression table. The recordings
-    of L4 IT cells are in the dataset only for 19 of 267 cells.
+    read on 2026-12-25, says that no download URLs are listed. No file name in the paper's repository
+    points to expression per cell, and the four tables named for counts or transcriptomics hold neither
+    gene. The recordings of L4 IT cells are in the dataset only for 19 of 267 cells.
 - claim: figs10c-np-a-type
   outcome: blocked
   blocked_by: data_missing
@@ -1397,10 +1419,12 @@ findings:
   output: finding-missing-cells
 - kind: identifier_missing
   severity: major
-  statement: No file gives the paper's cell identifier (cell_id, specimen_id) or its cell type, cortical
-    depth, lobe or slice paradigm. 30 of 163 files name the cell in the source script's file name, the
-    others a time stamp. The cells could be matched only by a rule found from the numbers (the paper's
-    cell_id that follows the session id), which the recordings then confirmed.
+  statement: No metadata field of any file gives the paper's cell_id or specimen_id, or a cell type, cortical
+    depth, lobe or slice paradigm. The paper's name of the cell (cell_specimen_name) is in the files,
+    but in no documented place. 30 files have it as the source script's file name. The other 133 have
+    it only in the path that the acquisition log (general/data_collection) says the recording was last
+    saved to, two of them with one zero more. A cell's type can be had only by matching that name to a
+    table in the paper's repository, which the dataset's description does not mention.
   notebook: recordings.ipynb
   output: finding-no-cell-identifier
 - kind: data_missing
@@ -1455,8 +1479,11 @@ findings:
   output: claim:figs10d-l5it-depth-ap
 - kind: paper_inconsistency
   statement: The Results give 86% for the layer 6 electrophysiology classifier and the legend of Figure
-    6D gives 0.895. They also say that input resistance of L5 ET neurons is greater in human and macaque
-    than in mouse, where Figure 7E shows it lower. Which is meant?
+    6D gives 0.895. The Results also say that input resistance of L5 ET neurons is greater in human and
+    macaque than in mouse, where Figure 7E shows it lower. In the paper's tables the medians are 26.4
+    MOhm in human, 42.1 in macaque and 124 in mouse. Which is meant?
+  notebook: published_tables.ipynb
+  output: finding-l5et-input-resistance
 - kind: methods_unavailable
   statement: The paper does not define the membrane time constant of its tables, nor what the features
     named combined_ combine. The attempt used the IPFX time constant (within 1% for 47% of cells, Spearman
@@ -1486,7 +1513,9 @@ findings:
   statement: The legend of Figure 2F and the axis label of the published code say that the F-I curves
     show current above rheobase. The code that makes them (process_fi_curves in electrophysiology_utils.py)
     bins the stimulus current itself, from -20 pA, and fills in 0 Hz below a cell's lowest bin. L6 IT
-    is the slowest subclass under both. Which one does Figure 2F show?
+    has the lowest mean rate over the bins that every subclass compared has, under both. In the paper's
+    table other subclasses are lowest in several bins, and L5 ET is in neither comparison. Which one does
+    Figure 2F show?
   notebook: recordings.ipynb
   output: claim:fig2f-l6it-slowest
 verifications:
@@ -1496,7 +1525,8 @@ verifications:
   reviewed: The two executed notebooks without their conclusions and summaries, the helper modules, the
     claims file and the paper, not the attempt record. The report is transcripts/dalley-2026/verifier-1-report.md.
     In the reasons, R and T are the cells of recordings.ipynb and published_tables.ipynb as handed over,
-    and B the numbered problems of the report.
+    and B the numbered problems of the report. For a claim that was blocked then and is tested now, `agrees`
+    is about the outcome of that round.
   results:
   - claim: link-cells-to-labels
     agrees: true
@@ -1608,7 +1638,8 @@ verifications:
     outcome: blocked
     reason: 'An 8-class run is possible but was not done. See B4. B4: the layer 5 supertype classifier
       was never run on the deposit. On the paper''s table for the same cells, accuracy is 0.467 at seed
-      42 and 0.400 at seed 7.'
+      42 and 0.400 at seed 7. Both are below the subclass accuracy of 0.933, which by the letter is "partially
+      reproduced".'
     response: The classifier is now run on the deposit (0.400 at seed 42, with the five claim seeds beside
       it). The claim stays blocked because the subclass classifier it depends on is blocked.
   - claim: figs3-subclass-drives-ephys
@@ -1763,7 +1794,8 @@ verifications:
     outcome: reproduced
     reason: 'R65: input resistance 117 against 177 MOhm (q 0.0067). Sag 0.256 against 0.104 (q 8e-6).
       B11: the judging function skips the omnibus gate. The "sweep QC" column says reproduced although
-      KW q for input resistance is 0.051.'
+      KW q for input resistance is 0.051. B12: the macaque and mouse values are the authors'' own tables.
+      Only the human values come from the dandiset, with 7 cells in the two length claims.'
     response: The omnibus test is now required in this and the other judging functions. No deciding outcome
       changed. The variant with the sweep criteria is now partial, so the choice is recorded as an assumption.
       The conclusion says which values come from the dataset.
@@ -1771,7 +1803,9 @@ verifications:
     agrees: true
     outcome: partially_reproduced
     reason: 'R67: length p 2.7e-5, interaction p 0.98. Human r is −0.73 (n = 7, p 0.063), outside tolerance.
-      B2: the criterion defines no partial outcome. Read strictly it would be not_reproduced.'
+      B2: the criterion defines no partial outcome. Read strictly it would be not_reproduced. B12: the
+      macaque and mouse values are the authors'' own tables. Only the human values come from the dandiset,
+      with 7 cells in the two length claims.'
     response: Kept as partially reproduced under the protocol's definition (the effect holds only in part).
       The strict reading is now printed and stated in the conclusion and the record. The conclusion says
       that only the human values come from the dataset.
@@ -1779,7 +1813,9 @@ verifications:
     agrees: true
     outcome: partially_reproduced
     reason: 'R67: r is negative in all species and interaction p is 0.39. Human p is 0.063. B2: the criterion
-      defines no partial outcome. Read strictly it would be not_reproduced.'
+      defines no partial outcome. Read strictly it would be not_reproduced. B12: the macaque and mouse
+      values are the authors'' own tables. Only the human values come from the dandiset, with 7 cells
+      in the two length claims.'
     response: Kept as partially reproduced under the protocol's definition (the effect holds only in part).
       The strict reading is now printed and stated in the conclusion and the record. The conclusion says
       that only the human values come from the dataset.
@@ -1849,7 +1885,8 @@ verifications:
     agrees: true
     outcome: blocked
     reason: No L5/6 NP patch.
-    response: The ratio is now computed for the seven files.
+    response: The ratio is now computed for the five of the seven files where it can be read, four of
+      them at +70 mV.
   - claim: res-morphology-no-covariate-effect
     agrees: false
     outcome: not_reproduced
@@ -1998,3 +2035,479 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: 'T52: 100% in all species; KW q 0.099.'
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The two executed notebooks in full, the entry's README, the claims file, the attempt record
+    and the paper. The report is transcripts/dalley-2026/verifier-2-report.md. R and T are the cells of
+    recordings.ipynb and published_tables.ipynb as handed over in this round, and B the numbered problems
+    of the first report. The verifier agreed with all 101 outcomes. No finding is rated critical, and
+    it would raise none to critical. The attempt changed afterwards. Texts were corrected and outputs
+    added, finding 2 was rewritten because every file was found to name its cell, and finding 10 was given
+    a cell. No outcome changed.
+  results:
+  - claim: link-cells-to-labels
+    agrees: true
+    outcome: reproduced
+    reason: The link itself is not in doubt, given the agreement of dates, sexes, donors and the other
+      features (R8, R9). R12 needs correcting. For 591455711 the table's input resistance is NaN, so nothing
+      can match, and its baseline is 1.3% apart (R10).
+    response: Corrected. The search for metadata fields that this round asked for also showed that every
+      file names its cell, most of them in the acquisition log. The name is now read and compared, and
+      it is that of the matched cell in all 163 files.
+  - claim: fig1c-supertype-coverage
+    agrees: true
+    outcome: blocked
+    reason: Blocked is defensible, because the criterion ties the electrophysiology side to the deposit.
+      But part 1 of the rule (R0) lets "a claim on the sample" use the metadata table, as its two siblings
+      do. On that table the counts are 726, 45 and 318, with 39 supertypes among E cells or 40 with E
+      or M (R15). The record should say why this claim is treated differently.
+    response: The header, the conclusion and the record now say why. The other two ask only for shares
+      of the metadata table, and this criterion asks the deposit to show the electrophysiology side.
+  - claim: fig1d-lobes
+    agrees: true
+    outcome: reproduced
+    reason: Agree, under reading (a) only (R18).
+  - claim: res-acute-culture
+    agrees: true
+    outcome: reproduced
+    reason: Agree, under reading (a) only (R18).
+  - claim: fig2c-ephys-classifier
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs5d-depth-removed-ephys
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig5d-l5-subclass-classifier-ephys
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2f-l5et-sag
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2e-rheobase-3-4-fold
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2e-l5et-signature
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: res-l5et1-et2-no-difference
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig7e-tau-conserved
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig7e-l5et-rin-sag
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs12-l5et-rin-length
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs6c-l2-classifier-ephys
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig3m-l3-ephys-top-features
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. I had blocked it. ETA sets no minimum group, and 3 of 4 features are in the top four
+      (R26). The assumption is stated and reasonable.
+  - claim: fig3m-l3-updown-ratio
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. The order holds, with q 0.16 (R27).
+  - claim: figs6d-l3-burst
+    agrees: true
+    outcome: reproduced
+    reason: Agree by the letter. It is weak, with 13 cells (R28).
+  - claim: fig4e-l4it4-broad-ap
+    agrees: true
+    outcome: reproduced
+    reason: Agree by the letter. It rests on two cells, 1.20 and 0.82 ms (R31).
+  - claim: fig4e-l4-ap-kinetics-top
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Ranks are 9, 1 and 17 (R32).
+  - claim: figs9d-l4-classifier-ephys
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs10b-l5-supertypes-harder-ephys
+    agrees: true
+    outcome: blocked
+    reason: B4 is resolved. The classifier was run, with 0.400 at seed 42 (R22). My B4 also said that
+      the result is "partially reproduced" by the letter, because the order holds. That sentence was dropped.
+    response: The sentence is back in the reason of round 1. The claim stays blocked because the claim
+      it depends on is blocked.
+  - claim: figs3-subclass-drives-ephys
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2e-ephys-top-features
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2f-l6b-ap
+    agrees: true
+    outcome: not_reproduced
+    reason: '"This reflects the sample size more than the paper" is not supported. Only 30 of 100 draws
+      fail, and 70 reach at least partial (R41). "Weak evidence", as R42 says, is supported. My own B6
+      grouped this claim with the others and was too strong.'
+    response: The sentence is replaced by the one on weak evidence.
+  - claim: fig2f-fastest-firing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs5e-np-accommodation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2f-l6it-slowest
+    agrees: true
+    outcome: reproduced
+    reason: B7 is resolved (R50). Finding 15 says that L6 IT is the slowest subclass under both. R50 supports
+      this for the mean over shared bins only. In the paper's table other subclasses are lowest in several
+      bins. L5 ET is absent from both F-I tables. The criterion still attributes binning above rheobase
+      to electrophysiology_utils.py. The record says a question was filed, which I cannot see.
+    response: Finding 15 is corrected. The question is in questions/dalley-2026.yaml and waits for a reader.
+  - claim: fig2e-passive-subclass
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable.
+  - claim: figs10c-np-latency
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial rests on the protocol's general definition, which I could not check. The strict reading,
+      not reproduced, is now disclosed.
+    response: Kept. The definition is in docs/protocol.md, step 5, where `partially_reproduced` means
+      that the effect is present but weaker, or holds only in part.
+  - claim: figs5g-l23-widest-range
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption is stated and reasonable. The claim also turns on the feature definitions.
+      It is reproduced with the table's F-I and ISI definitions, and with the paper's own values for the
+      same cells (R61). Neither its conclusion nor its record says so.
+    response: The conclusion, the record and the summary now say so.
+  - claim: figs5h-across-l2-l3
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial rests on the protocol's general definition, which I could not check. The strict reading,
+      not reproduced, is now disclosed.
+    response: Kept. The definition is in docs/protocol.md, step 5, where `partially_reproduced` means
+      that the effect is present but weaker, or holds only in part.
+  - claim: figs5g-l4-discriminability-ephys
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree by the letter. It rests on one pair (R65). The assumption is stated and reasonable.
+      Neither R66 nor the record says that the paper's full table also fails at the deciding setting,
+      with L6 IT Car3 1.88 against L4 IT 1.87.
+    response: The conclusion and the record now say so.
+  - claim: figs5g-car3-np-ct-discriminability
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig3g-l2it1-2-excitability
+    agrees: true
+    outcome: partially_reproduced
+    reason: L2 IT_7 is absent. I accept this as tested, but the rule should say that a missing comparison
+      group does not block.
+    response: The rule in the header now says so, and the record names the missing type.
+  - claim: figs8b-l2-l3-ephys
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs8a-sag-depth
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs8a-rmp-interaction
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig5h-l5-firing-features
+    agrees: true
+    outcome: not_reproduced
+    reason: R81 does not say that 63 of 100 draws fail, or that the paper's full table is only partial
+      (R80). The record does.
+    response: The conclusion now says both.
+  - claim: fig5h-np-excitability
+    agrees: true
+    outcome: reproduced
+    reason: R84 does not say that L5 ET, one of the three subclasses compared, is absent.
+    response: The conclusion and the record now say so.
+  - claim: figs10d-np-ap-depth
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs10f-l5it-ephys-heterogeneity
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumption is stated and reasonable.
+  - claim: fig5h-l5it-fi-slope
+    agrees: true
+    outcome: reproduced
+    reason: Agree. It is fragile, and the record says so (R92).
+    response: The summary now lists this claim among those that change with the feature definitions of
+      the paper's table.
+  - claim: figs10d-l5it-depth-ap
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig6d-l6-classifier-ephys
+    agrees: true
+    outcome: blocked
+    reason: Blocked is right, since five seeds span 0.33 to 0.89 on 9 test cells (R98). Part 2's limit
+      on one test cell was also written down after round 1, when the 0.889 was known. The record says
+      this part "does not depend on the result", but not that it came later.
+    response: The header, the conclusion and the record now say that the limit was written down after
+      the value was known.
+  - claim: fig6f-l6-passive-types
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption is stated and reasonable, but it does not decide the outcome. The claim fails
+      on input resistance (q 0.12), not on the time constant.
+    response: The outcome is no longer marked as resting on an assumption, and the conclusion and the
+      record say why.
+  - claim: figs11f-l6it-adaptation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig6f-l6-passive-top
+    agrees: true
+    outcome: reproduced
+    reason: Agree (R107). The assumption is stated and reasonable.
+  - claim: fig7e-l5it-rin-sag
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable. B11 is resolved in the code. The sweep-criteria variant
+      is now partial (R110).
+    response: The point B12, left out of the reasons of round 1, is added there.
+  - claim: fig7f-rin-basal-length
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial rests on the protocol's general definition, which I could not check. The strict reading,
+      not reproduced, is now disclosed.
+    response: Kept. The definition is in docs/protocol.md, step 5, where `partially_reproduced` means
+      that the effect is present but weaker, or holds only in part. The point B12, left out of the reasons
+      of round 1, is added there.
+  - claim: figs12-rin-apical-length
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial rests on the protocol's general definition, which I could not check. The strict reading,
+      not reproduced, is now disclosed.
+    response: Kept. The definition is in docs/protocol.md, step 5, where `partially_reproduced` means
+      that the effect is present but weaker, or holds only in part. The point B12, left out of the reasons
+      of round 1, is added there.
+  - claim: fig2c-me-classifier
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs5b-same-cells-classifier
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs5d-depth-removed-morpho-me
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs5g-l4-discriminability-m-me
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs6c-l2-classifier-m-me
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs9d-l4-classifier-m-me
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig5d-l5-subclass-classifier-m-me
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs10b-l5-supertypes-harder-m-me
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig6d-l6-classifier-m-me
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs5f-k-currents-subclass
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig4g-l4-k-current
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig4g-ik-ia-l4it1-2
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig4g4-ia-downstroke
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig4g5-kcnd-downstroke
+    agrees: true
+    outcome: blocked
+    reason: That the NEMO page lists no download (R121) is stated but not printed in either notebook.
+    response: A cell now prints what the page says about downloads, and the tables of the paper's repository
+      that could hold expression.
+  - claim: figs10c-np-a-type
+    agrees: true
+    outcome: blocked
+    reason: The response says that the ratio is now computed for the seven files. R120 gives it for five
+      files, four of them at +70 mV.
+    response: The response of round 1 is corrected.
+  - claim: res-morphology-no-covariate-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (T5). The assumption is stated and reasonable.
+  - claim: fig2a-laminar-distribution
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig3a-l23-bimodal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs9a-l4-depth-order
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2c-morpho-classifier
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2d-apical-reach
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs5c-np-axon
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig2e-morpho-top-features
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig3e-l2-top-morphology
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig3k-l3-morphology
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig5f-l5-basal-dendrites
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig6f-l6-morphology
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig3e-l2it6-dendrites
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig3i-l3-gradient
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs8a-morpho-depth-interactions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs8b-l2-l3-morphology
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig4a-l4it2-abundance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig5b-l5-abundance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig6a-l6-abundance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs9b-l4it2-axon
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig4e-l4it4-apical
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig5f-np-sparse-dendrites
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs10e-ven
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig6e-noncanonical-l6
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs10f-l5it-morphology
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs10d-l5it-depth-morphology
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: res-l6ct-morphology-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs11e-l6b-apical
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: figs11d-l6b2-orexin
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable.
+  - claim: fig7b-l5it-basal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig7b-l5it-tuft
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig7b-l5et-morphology
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig7c-l5it-l1-reach
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig7d-l5it-l1-length
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
+  - claim: fig7cd-l5et-l1
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 101 stated outcomes.
