@@ -86,8 +86,8 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/51747460330
 inputs:
-- what: Parameters and routines of the bout calling, the swim modes, the figures of behavior and the
-    nonparametric simulation, read from the paper's behavior code and written again.
+- what: Parameters and routines of the bout calling, the swim modes, the figures of behavior and the nonparametric
+    simulation, read from the paper's behavior code and written again.
   source: https://github.com/haesemeyer/thermonavi_behavior at commit c9aa629
 - what: The priors, fixed parameters and data selection of the Navigation model, read from its Stan code.
   source: https://github.com/haesemeyer/thermonavi_stan at commit 47c9ac0
@@ -134,8 +134,8 @@ outcomes:
   - Table S1 is counted with both copies of the repeated 28 C recording, as the paper did.
 - claim: tables1-bout-counts
   outcome: reproduced
-  notes: Counting passing fish with the code's bout rule (reading B-a), all 36 counts are within 10%
-    of Table S1, the largest deviation is 1.06%, and the 12 totals and 12 non-edge counts equal the printed
+  notes: Counting passing fish with the code's bout rule (reading B-a), all 36 counts are within 10% of
+    Table S1, the largest deviation is 1.06%, and the 12 totals and 12 non-edge counts equal the printed
     ones. With the printed threshold of 0.1 mm/s2 (reading B-b) all 36 are also within 10%, but the totals
     deviate by 0.149% on average. Counting all fish, 33 of 36 are within 10%. The better agreement of
     B-a decides that the code's bouts are used in every other claim.
@@ -180,9 +180,10 @@ outcomes:
   - 62511
   deviations:
   - Table S1 is counted with both copies of the repeated 28 C recording, as the paper did.
-  - Positions often tie with the limit of the edge zone, so the last digit of the smoothed position decides
-    whether a bout counts as near the edge. Counts of non-edge bouts can differ by about 0.1% between
-    processors, and later numbers with them.
+  - The smoothing weights use a correctly rounded exponential. 202 of 301,855 bouts of the gradient fish
+    start at the limit of the edge zone to within 1e-9 mm, so the last digit of a weight decides whether
+    they count. NumPy's own exponential differs in that digit on some processors and adds 148 non-edge
+    bouts in the gradients (cell rounding).
 - claim: fig1c-displacement-rises
   outcome: partially_reproduced
   notes: Displacement is largest at 34 C under both readings (mean 3.043 mm, median 3.085 mm). The mean
@@ -206,9 +207,9 @@ outcomes:
 - claim: fig1e-turns-increase
   outcome: reproduced
   notes: With the 5 degree cutoff the share of turns rises from 0.528 at 16 C to 0.591 at 26 C and 0.799
-    at 34 C, and their mean angle from 25.0 to 30.8 and 34.4 degrees. With 10 degrees the shares are
-    0.359, 0.467 and 0.711 and the angles 33.6, 37.2 and 37.8 degrees. The share at 18 C (0.459) is below
-    that at 16 C.
+    at 34 C, and their mean angle from 25.0 to 30.8 and 34.4 degrees. With 10 degrees the shares are 0.359,
+    0.467 and 0.711 and the angles 33.6, 37.2 and 37.8 degrees. The share at 18 C (0.459) is below that
+    at 16 C.
   notebook: 01_behavior.ipynb
   output: claim:fig1e-turns-increase
 - claim: fig1fg-occupancy
@@ -216,20 +217,20 @@ outcomes:
   notes: Occupancy peaks at 25.75 to 26 C in the cold regime and at 24 to 24.25 C in the hot one, and
     24 to 26 C holds more time than any other 2 C range (0.570 and 0.503). Below 22 C every bin is under
     a fifth of the peak (largest 0.141). Above 28 C the bins average 0.125 of the peak, but the largest,
-    next to 28 C, reaches 0.219. Without the 5 minute burn-in it is 0.260. The hot regime misses the
-    bound of a fifth only in the bins next to 28 C.
+    next to 28 C, reaches 0.219. Without the 5 minute burn-in it is 0.260. The hot regime misses the bound
+    of a fifth only in the bins next to 28 C.
   notebook: 01_behavior.ipynb
   output: claim:fig1fg-occupancy
 - claim: figs1a-thigmotaxis
   outcome: reproduced
   notes: The two end bins have relative occupancy 1.00 and 0.471, while no central bin is above 0.227.
-    Both exceed every central bin by more than the summed standard errors, under all five seeds. The
-    two end bins hold more than their even share of time in 80% of 315 fish.
+    Both exceed every central bin by more than the summed standard errors, under all five seeds. The two
+    end bins hold more than their even share of time in 80% of 315 fish.
   notebook: 01_behavior.ipynb
   output: claim:figs1a-thigmotaxis
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
 - claim: figs1b-ibi-shorter-in-gradient
   outcome: reproduced
   notes: At 20 C the median interval is 472 ms in the gradient and 586 ms at uniform temperature (corrected
@@ -238,18 +239,18 @@ outcomes:
   notebook: 01_behavior.ipynb
   output: claim:figs1b-ibi-shorter-in-gradient
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
 - claim: figs1c-displacement-longer-in-gradient
   outcome: reproduced
   notes: Displacement is larger in the gradient in the 20, 22, 24, 26 and 28 C bins (corrected p at most
-    0.0001 in each) and not significantly at 30 C (p = 0.19). The largest gap in medians is 0.63 mm,
-    at 26 C (2.34 against 1.71 mm).
+    0.0001 in each) and not significantly at 30 C (p = 0.19). The largest gap in medians is 0.63 mm, at
+    26 C (2.34 against 1.71 mm).
   notebook: 01_behavior.ipynb
   output: claim:figs1c-displacement-longer-in-gradient
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
 - claim: median-delta-t
   outcome: reproduced
   notes: The median absolute temperature change per bout is 0.0546 C, within 10% of 0.052 C. It is 0.0546
@@ -263,8 +264,8 @@ outcomes:
   notes: The 99th percentile is 0.270 C per bout and 1.320 C/s, both more than 25% above 0.2 C and 1.0
     C/s. The maxima are 3.761 C and 17.477 C/s. The 95th percentile, which is not a reading of the claims
     file, gives 0.169 C and 0.703 C/s, so 0.2 C and 1.0 C/s lie between the 95th and the 99th percentile.
-    The paper's values describe the bulk of the bouts at a percentile between 95 and 99. The outcome
-    depends on the percentile chosen. The criterion has no rule for a partial outcome.
+    The paper's values describe the bulk of the bouts at a percentile between 95 and 99. The outcome depends
+    on the percentile chosen. The criterion has no rule for a partial outcome.
   notebook: 01_behavior.ipynb
   output: claim:figs1de-temperature-change-range
   measured:
@@ -275,8 +276,8 @@ outcomes:
     the claims file.'
 - claim: fig1h-turns-larger-when-heating-in-hot
   outcome: reproduced
-  notes: At 30 C the median turn is 35.8 degrees after warming and 30.8 after cooling (corrected p =
-    0.0009, 33 fish). At 28 C the difference has the same sign (30.4 against 28.2 degrees) without significance
+  notes: At 30 C the median turn is 35.8 degrees after warming and 30.8 after cooling (corrected p = 0.0009,
+    33 fish). At 28 C the difference has the same sign (30.4 against 28.2 degrees) without significance
     (p = 0.17).
   notebook: 01_behavior.ipynb
   output: claim:fig1h-turns-larger-when-heating-in-hot
@@ -284,19 +285,19 @@ outcomes:
   - The main figure was not available, so its significance marks were not compared.
 - claim: fig1h-turns-larger-when-cooling-in-cold
   outcome: reproduced
-  notes: At 20 C the median turn is 32.2 degrees after cooling and 25.4 after warming (corrected p =
-    0.0002), and at 22 C 27.8 against 25.4 degrees (p = 0.017). With all 72 fish both bins stay significant
-    (p = 0.0002 and 0.016).
+  notes: At 20 C the median turn is 32.2 degrees after cooling and 25.4 after warming (corrected p = 0.0002),
+    and at 22 C 27.8 against 25.4 degrees (p = 0.017). With all 72 fish both bins stay significant (p
+    = 0.0002 and 0.016).
   notebook: 01_behavior.ipynb
   output: claim:fig1h-turns-larger-when-cooling-in-cold
   deviations:
   - The main figure was not available, so its significance marks were not compared.
 - claim: figs1g-nonparametric-hot
   outcome: reproduced
-  notes: The simulation has a KL divergence of 0.0086 from the pooled frames of the fish (five seeds
-    0.0086 to 0.0104), against 0.1280 for a uniform distribution. Averaging per-fish distributions gives
-    0.0102 (0.0102 to 0.0130) and 0.1296. The code's variant with three separate draws gives 0.0108.
-    All are within tolerance.
+  notes: The simulation has a KL divergence of 0.0086 from the pooled frames of the fish (five seeds 0.0086
+    to 0.0104), against 0.1280 for a uniform distribution. Averaging per-fish distributions gives 0.0102
+    (0.0102 to 0.0130) and 0.1296. The code's variant with three separate draws gives 0.0108. All are
+    within tolerance.
   notebook: 01_behavior.ipynb
   output: claim:figs1g-nonparametric-hot
   measured:
@@ -306,11 +307,11 @@ outcomes:
   outcome: reproduced
   notes: 'Against pooled frames the uniform distribution has a KL divergence of 0.2111, the value the
     paper prints, and the simulation 0.1737, within 10% of 0.174. The five seeds run from 0.1676 to 0.2189,
-    and the highest is outside the tolerance, so the outcome depends on the seed. Averaging per-fish
-    distributions gives 0.2517 and 0.2138, neither within tolerance. The code''s variant gives 0.1762
-    (0.1585 to 0.1924) on pooled frames. In every case the simulation stays above half the uniform value,
-    so cold avoidance is poorly captured. Open point for the authors: whether P averages fish or pools
-    frames. Averaged fish would give partially reproduced.'
+    and the highest is outside the tolerance, so the outcome depends on the seed. Averaging per-fish distributions
+    gives 0.2517 and 0.2138, neither within tolerance. The code''s variant gives 0.1762 (0.1585 to 0.1924)
+    on pooled frames. In every case the simulation stays above half the uniform value, so cold avoidance
+    is poorly captured. Open point for the authors: whether P averages fish or pools frames. Averaged
+    fish would give partially reproduced.'
   notebook: 01_behavior.ipynb
   output: claim:figs1h-nonparametric-cold
   measured:
@@ -330,8 +331,8 @@ outcomes:
   notebook: 01_behavior.ipynb
   output: claim:fig2a-displacement-autocorrelation
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
 - claim: fig2a-uniform-equals-gradient
   outcome: reproduced
   notes: No shared bin differs between uniform and gradient fish (smallest corrected p 0.34 with a factor
@@ -340,8 +341,8 @@ outcomes:
   notebook: 01_behavior.ipynb
   output: claim:fig2a-uniform-equals-gradient
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
   - The main figure was not available, so its significance marks were not compared.
 - claim: fig2b-turn-autocorrelation
   outcome: reproduced
@@ -357,22 +358,22 @@ outcomes:
 - claim: fig2e-alignment-by-temperature
   outcome: partially_reproduced
   notes: Above 30 C every bin is below chance (0.553 to 0.593 against 0.64). Below 22 C seven of eight
-    bins are above chance (0.706 to 0.781) and the mean is 0.743, but the coldest bin, 18 to 18.5 C,
-    is at 0.629 with a 95% interval of 0.567 to 0.686 over 30 fish. All 72 fish give the same picture.
-    Only the bin at the cold wall misses.
+    bins are above chance (0.706 to 0.781) and the mean is 0.743, but the coldest bin, 18 to 18.5 C, is
+    at 0.629 with a 95% interval of 0.567 to 0.686 over 30 fish. All 72 fish give the same picture. Only
+    the bin at the cold wall misses.
   notebook: 01_behavior.ipynb
   output: claim:fig2e-alignment-by-temperature
 - claim: figs2a-uniform-alignment
   outcome: reproduced
   notes: Median alignment is 0.727, 0.754, 0.771 and 0.754 in the four position bins, each above 0.64
-    by at least 0.0872, with standard errors of at most 0.0093. The range over positions, 0.0439, is
-    smaller than the smallest excess. A Kruskal-Wallis test, which the paper does not report, does find
-    a difference between positions (p = 4.2e-07), so the independence is one of size.
+    by at least 0.0872, with standard errors of at most 0.0093. The range over positions, 0.0439, is smaller
+    than the smallest excess. A Kruskal-Wallis test, which the paper does not report, does find a difference
+    between positions (p = 4.2e-07), so the independence is one of size.
   notebook: 01_behavior.ipynb
   output: claim:figs2a-uniform-alignment
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
 - claim: fig2f-persistence-highest-cold-improving
   outcome: reproduced
   notes: The longest mean persistent stretch is 7.34 bouts, at 19.05 C and toward increasing temperatures,
@@ -417,16 +418,16 @@ outcomes:
   notebook: 01_behavior.ipynb
   output: claim:figs2b-uniform-persistence
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
 - claim: figs2c-reversal-length
   outcome: reproduced
   notes: With at most 10 bouts, whose counts (3,111 and 2,678) are the nearer to the legend's 2,843 and
     2,426, reversals take 5.28 bouts toward decreasing and 5.23 toward increasing temperatures, and no
     bin differs between directions (smallest corrected p 1.22, capped at 1). Without a maximum the lengths
     are 6.12 and 5.97 and the smallest corrected p is 0.59. Four more seeds find no significant bin either.
-    The counts are above the legend's although the definition is the one of the code, and the excess
-    is unexplained.
+    The counts are above the legend's although the definition is the one of the code, and the excess is
+    unexplained.
   notebook: 01_behavior.ipynb
   output: claim:figs2c-reversal-length
   deviations:
@@ -452,11 +453,13 @@ outcomes:
   outcome: partially_reproduced
   notes: Taking the largest over the smallest bin (reading b), initiation falls 2.5003-fold toward decreasing
     and rises 7.25-fold toward increasing temperatures. The rise is within tolerance, and the fall is
-    over its limit of 2.5 by 0.0003. The first bin against the bin that ends nearest 30 C (reading a)
-    gives 2.18-fold and 3.36-fold. Both have the stated direction, and the rise is out of tolerance.
-    Reading a then gives the partial outcome. The fall is the ratio of 23 of 267 to 81 of 2,351 aligned
-    bouts. Round 1, probably run on another processor, had 2.48 and the outcome reproduced, so this outcome
-    turns on the rounding of a few bouts near the edges.
+    over its limit of 2.5 by 0.0003. It is the ratio of 23 of 267 to 81 of 2,351 aligned bouts. The first
+    bin against the bin that ends nearest 30 C (reading a) gives 2.18-fold and 3.36-fold. Both have the
+    stated direction, and the rise is out of tolerance, so reading a gives the partial outcome. The outcome
+    is borderline. Two variants put both values of reading b within tolerance, counting any following
+    reversal (2.47 and 6.71) and the other rounding of the smoothing weights (2.4767 and 7.25), which
+    NumPy gives on some processors. The first is not the rule of the criterion, and the second does not
+    give the bout counts of Table S1.
   notebook: 01_behavior.ipynb
   output: claim:fig2g-reversal-trends
   measured:
@@ -473,9 +476,9 @@ outcomes:
   - The main figure was not available, so its significance marks were not compared.
 - claim: fig2h-reversal-preference-cold
   outcome: reproduced
-  notes: The preference index is on average 0.2105 higher below 25 C than at the same distance above
-    it (one-sided p = 0.0001 under all five seeds). A bootstrap over fish gives a 95% interval of 0.107
-    to 0.310.
+  notes: The preference index is on average 0.2105 higher below 25 C than at the same distance above it
+    (one-sided p = 0.0001 under all five seeds). A bootstrap over fish gives a 95% interval of 0.107 to
+    0.310.
   notebook: 01_behavior.ipynb
   output: claim:fig2h-reversal-preference-cold
   deviations:
@@ -507,8 +510,8 @@ outcomes:
   notebook: 01_behavior.ipynb
   output: claim:figs2e-uniform-reversals
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
 - claim: figs2f-uniform-trajectories
   outcome: reproduced
   notes: The difference between directions is 3.40 bouts for starts at 25 to 100 mm and 0.88 at 100 to
@@ -518,16 +521,16 @@ outcomes:
   notebook: 01_behavior.ipynb
   output: claim:figs2f-uniform-trajectories
   deviations:
-  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts
-    it as two.
+  - The 28 C recording deposited twice in DANDI:000703 counts once (42 fish), where the paper counts it
+    as two.
 - claim: fig3-segmented-neurons
   outcome: partially_reproduced
   notes: The medulla has 5,297.9 neurons per fish, the paper's 5,298. The ganglion has 46.9 units with
     an iscell probability of at least 0.4, and 32.7 above 0.5, the code's cutoff for planes without a
-    mask. The first is the paper's measure without its anatomical mask, which the files do not hold.
-    With the cutoff above 0.5 the ganglion value of 32.7 would be within tolerance of 31. The criterion
-    names the cutoff of 0.4, so the outcome stays partial. It has no rule for a partial outcome; one
-    of the two values is within tolerance.
+    mask. The first is the paper's measure without its anatomical mask, which the files do not hold. With
+    the cutoff above 0.5 the ganglion value of 32.7 would be within tolerance of 31. The criterion names
+    the cutoff of 0.4, so the outcome stays partial. It has no rule for a partial outcome; one of the
+    two values is within tolerance.
   notebook: 03_imaging.ipynb
   output: claim:fig3-segmented-neurons
   measured:
@@ -542,9 +545,11 @@ outcomes:
     planes, as in the paper. With 0.5 (reading C-a) there are five. The number is not stable: four redraws
     of the selection give 6, 5, 6 and 7 clusters. Nor are the types: the seven clusters match the templates
     of five types (CA, H, HC, CC and CH), with a second one for H and for CH, and the redraws find other
-    sets. The match of the count is therefore weak evidence. The second hot cluster, H2, is stronger
-    on warming (see fig3def-types-tile-stimulus), as the paper''s HH is. The steady cold type C is not
-    found. In round 1, with another selection (not run here), CC was missing and C was present. Open
+    sets. The size of the CC cluster is 1,283 neurons here and 75, 1,185, 369 and 104 in the redraws.
+    The selection itself is uncertain: about 208 neurons are kept on the score, and about 146 left out,
+    that a full fit would decide the other way, against small clusters of 54 to 144 neurons. The match
+    of the count is therefore weak evidence. The second hot cluster, H2, is stronger on warming (see fig3def-types-tile-stimulus),
+    as the paper''s HH is. The steady cold type C is not found. The redraws find C in two of four. Open
     point for the authors: which cutoff was used. Values under the claim''s seed and the four redraws:
     7, 6, 5, 6, 7.'
   notebook: 03_imaging.ipynb
@@ -554,10 +559,10 @@ outcomes:
   - 'Assumed: the clustering cutoff is the square root of 0.5, 0.71, as in the code and as the dashed
     line in Figures S3C and S3I marks. The Methods print r <= 0.5, which gives five clusters here.'
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The seeds are replaced by four redraws of the selection, with the measured spread between MINE starts
     for the fitted neurons and the spread of the score around a full fit for the others, as a full refit
     takes half an hour.
@@ -565,141 +570,153 @@ outcomes:
   assumed: true
 - claim: fig3def-types-tile-stimulus
   outcome: reproduced
-  notes: Four of the seven clusters are more active below 25 C and three above. Falling minus rising
-    temperature, a cold cluster is stronger on cooling (CC, 0.265) and one on warming (CH, -0.258), a
-    hot one on cooling (HC, 0.248) and one on warming (H2, -0.167). All four kinds of change-selective
-    type are present. The template of the hot type fits H2 best, so it does not carry the name HH, and
-    no cluster is the steady cold type C; a second CH takes its place. Of the four redraws of the selection
-    only one gives four cold and three hot clusters with all four kinds. The criterion counts clusters
-    by side and compares cooling with warming, and both hold. The naming by templates is this attempt's.
-    With the selection of round 1 (not run here) no CC cluster was found and the outcome was partially
-    reproduced.
+  notes: Four of the seven clusters are more active below 25 C and three above. Falling minus rising temperature,
+    a cold cluster is stronger on cooling (CC, 0.265) and one on warming (CH, -0.258), a hot one on cooling
+    (HC, 0.248) and one on warming (H2, -0.167). All four kinds of change-selective type are present.
+    The template of the hot type fits H2 best, so it does not carry the name HH, and no cluster is the
+    steady cold type C; a second CH takes its place. Of the four redraws of the selection only one gives
+    four cold and three hot clusters with all four kinds. The criterion counts clusters by side and compares
+    cooling with warming, and both hold. The naming by templates is this attempt's. With the cutoff of
+    0.5 there are two cold and three hot clusters. In round 1, with another selection, no CC cluster was
+    found and the outcome was partially reproduced (see verifications).
   notebook: 03_imaging.ipynb
   output: claim:fig3def-types-tile-stimulus
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   seed_sensitive: true
+  assumed: true
 - claim: fig3-more-cold-neurons
   outcome: partially_reproduced
-  notes: A fish has on average 702.1 cold neurons, within 10% of the paper's 711, and 94.8 hot ones,
-    0.2 above the limit of 94.6 around 86. Cold neurons outnumber hot ones in 12 of 13 fish (rank-sum
-    p = 2.7e-04). The four redraws of the selection give 689.0 to 697.7 cold and 87.5 to 97.2 hot neurons,
+  notes: A fish has on average 702.1 cold neurons, within 10% of the paper's 711, and 94.8 hot ones, 0.2
+    above the limit of 94.6 around 86. Cold neurons outnumber hot ones in 12 of 13 fish (rank-sum p =
+    2.7e-04). The four redraws of the selection give 685.3 to 693.7 cold and 89.2 to 97.2 hot neurons,
     the hot ones within tolerance in three of four. With the stand-ins the values are 698.8 and 91.1,
-    both within tolerance. With the selection of round 1 (not run here) the hot count was 93.8, just
-    inside, and the outcome reproduced.
+    both within tolerance. With the cutoff of 0.5 the values are 940.8 and 187.2, both out of tolerance.
   notebook: 03_imaging.ipynb
   output: claim:fig3-more-cold-neurons
   measured:
   - 702.1
   - 94.8
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   seed_sensitive: true
+  assumed: true
 - claim: figs3e-types-in-most-fish
   outcome: reproduced
   notes: Each of the seven types is found in at least 0.69 of the 13 fish. The stand-ins for C and HH
     are found in 0.31 and 0.54. The seven clusters do not include C, so its share could not be tested.
+    Under the four redraws of the selection the smallest share is 0.54 to 0.77, and with the cutoff of
+    0.5 it is 0.85.
   notebook: 03_imaging.ipynb
   output: claim:figs3e-types-in-most-fish
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
+  assumed: true
 - claim: figs3c-unclustered-low-correlation
   outcome: reproduced
-  notes: The 4,790 temperature neurons in no cluster have a median absolute correlation of 0.204, and
-    fewer than 0.0001 of their pairs exceed the cutoff of 0.71. Clustered neurons have 0.443 and 0.087.
-    With a cutoff of 0.5 the values of the 483 unclustered neurons are 0.127 and 0.0004, and the four
-    other seeds of the sampled pairs change nothing.
+  notes: The 4,789 temperature neurons in no cluster have a median absolute correlation of 0.202, and
+    at most 0.0001 of their pairs exceed the cutoff of 0.71. Clustered neurons have 0.443 and 0.087. With
+    a cutoff of 0.5 the values of the 483 unclustered neurons are 0.127 and 0.0004, and the four other
+    seeds of the sampled pairs change nothing.
   notebook: 03_imaging.ipynb
   output: claim:figs3c-unclustered-low-correlation
   deviations:
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - Correlations are computed on 4,000 unclustered neurons drawn at random.
 - claim: figs3dj-decorrelated-in-medulla
   outcome: reproduced
   notes: The mean absolute correlation between types is 0.210 in the medulla and 0.510 in the ganglion
     (reading a). The mean signed ones are -0.025 and -0.041 (reading b), too close to tell apart. The
-    other cutoffs of the ganglion give 0.424 to 0.486. The other seeds of the ganglion give at least
-    0.418 with an iscell probability of at least 0.4 (04_ganglion.ipynb, cell ganglion-correlations).
+    other cutoffs of the ganglion give 0.424 to 0.486. The other seeds of the ganglion give at least 0.418
+    with an iscell probability of at least 0.4 (04_ganglion.ipynb, cell ganglion-correlations). The redraws
+    of the selection and the cutoff of 0.5 give 0.173 to 0.197 in the medulla.
   notebook: 03_imaging.ipynb
   output: claim:figs3dj-decorrelated-in-medulla
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The ganglion has three types here only under the claim's seed with a test correlation above 0.6 and
-    a cluster cutoff of 0.71, and two under the other settings of this notebook. Other seeds and the
-    stricter iscell cutoff are in 04_ganglion.ipynb.
+    a cluster cutoff of 0.71, and two under the other settings of this notebook. Other seeds and the stricter
+    iscell cutoff are in 04_ganglion.ipynb.
   - The medulla uses deconvolved and the ganglion fluorescence traces, as in the code; with fluorescence
     for both the medulla has 0.298.
+  assumed: true
 - claim: figs3f-mostly-nonlinear
   outcome: not_reproduced
-  notes: Of 447 clustered neurons drawn at random, 0.016 have a linear R2 of at least 0.5 (standard error
-    0.006), below the tolerated 0.05 to 0.15. Over all 640 temperature neurons of the sample it is 0.044
-    (0.008), also below. In five parts of the sample the clustered share is 0.0 to 0.032 and the share
-    of all neurons 0.016 to 0.062. That most neurons respond nonlinearly holds, more strongly than in
-    the paper. The share of all neurons is close to the bound, and two of the five parts lie inside.
-    With the selection of round 1 (not run here) 0.064 of 220 clustered neurons were linear and the outcome
-    was reproduced. The criterion has no rule for a partial outcome.
+  notes: Of 445 clustered neurons drawn at random, 0.022 have a linear R2 of at least 0.5 (standard error
+    0.007), below the tolerated 0.05 to 0.15. Over all 640 temperature neurons of the sample it is 0.042
+    (0.008), also below. In five parts of the sample the clustered share is 0.0 to 0.044 and the share
+    of all neurons 0.008 to 0.062, and two of the five parts lie inside for all neurons. That most neurons
+    respond nonlinearly holds, more strongly than in the paper. The share varies more between runs than
+    the standard error suggests. Samples drawn earlier and not run here held 4 linear neurons of 320 and
+    10 of 150, and round 1, with another selection, had 0.064 of 220 clustered neurons, inside the tolerance.
+    The sample was enlarged after the first results were seen. The criterion has no rule for a partial
+    outcome.
   notebook: 03_imaging.ipynb
   output: claim:figs3f-mostly-nonlinear
-  measured: 0.016
+  measured: 0.022
   deviations:
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
-  - The networks are fitted to a random sample of 640 temperature neurons, 447 of them clustered. A first
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
+  - The networks are fitted to a random sample of 640 temperature neurons, 445 of them clustered. A first
     sample of 320 (not run here) held 4 linear neurons and a second of 150 held 10, so the sample was
     made larger. Five parts of the sample stand in for the five seeds.
   seed_sensitive: true
 - claim: figs3g-higher-order
   outcome: reproduced
-  notes: Among the 440 clustered neurons with a linear R2 below 0.5, a second-order approximation explains
-    0.195, below 0.30. Over all temperature neurons it is 0.196.
+  notes: Among the 435 clustered neurons with a linear R2 below 0.5, the share whose second-order approximation
+    has an R2 above 0.5 is 0.186, below 0.30. Over all temperature neurons it is 0.179.
   notebook: 03_imaging.ipynb
   output: claim:figs3g-higher-order
   deviations:
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The same random sample as figs3f-mostly-nonlinear is used.
 - claim: fig3g-trigeminal-projection
   outcome: blocked
@@ -709,17 +726,16 @@ outcomes:
 - claim: fig3hi-three-trigeminal-types
   outcome: reproduced
   notes: 'With a test correlation above 0.6 and a cluster cutoff of 0.71, three clusters result under
-    the claim''s seed, two cold and one hot. The largest, 94 neurons, decays to 0.23 during the cold
-    hold, the second cold one has 5 neurons, the minimum size, and the hot one 30. The four other seeds
-    give one cold and one hot cluster, and with units of an iscell probability of at least 0.4 no other
-    cutoff gives the paper''s three. With the settings of the code for planes without a mask (iscell
-    above 0.5, test correlation above 0.5, cutoff 0.71) all five seeds give two cold clusters, of 9 and
-    68 to 72 neurons, and a hot one of 23. The cold clusters are most active below 22 C, and the hot
-    one passes half of its range above 30 C, not at 20 C. The outcome follows the criterion under the
-    claim''s seed. The verifier would give partially reproduced, as the pattern appeared in 1 of 20 combinations;
-    the code''s own settings, added since, give it under every seed. Open point for the authors: which
-    cutoffs were used for the ganglion. Clusters under the five seeds in the main reading: 3, 2, 2, 2,
-    2.'
+    the claim''s seed, two cold and one hot. The largest, 94 neurons, decays to 0.23 during the cold hold,
+    the second cold one has 5 neurons, the minimum size, and the hot one 30. The four other seeds give
+    one cold and one hot cluster, and with units of an iscell probability of at least 0.4 no other cutoff
+    gives the paper''s three. With the settings of the code for planes without a mask (iscell above 0.5,
+    test correlation above 0.5, cutoff 0.71) all five seeds give two cold clusters, of 9 and 68 to 72
+    neurons, and a hot one of 23. The cold clusters are most active below 22 C, and the hot one passes
+    half of its range above 30 C, not at 20 C. The second cold cluster is not a steady cold type. With
+    the code''s settings it decays as much as the first during the cold hold (0.23 against 0.19 to 0.20).
+    The outcome follows the criterion under the claim''s seed. Open point for the authors: which cutoffs
+    were used for the ganglion. Clusters under the five seeds in the main reading: 3, 2, 2, 2, 2.'
   notebook: 04_ganglion.ipynb
   output: claim:fig3hi-three-trigeminal-types
   measured: 3
@@ -735,10 +751,10 @@ outcomes:
 - claim: fig3h-hot-type-in-one-fish
   outcome: not_reproduced
   notes: The 30 neurons of the hot type come from 7 fish and 15 planes; 17 of them are from one fish,
-    250129_Fish98. The same counts hold under every other seed. With an iscell probability above 0.5
-    there are 6 to 8 fish, and with at least 0.4 the other cutoffs give 8 or 9 fish for the main hot
-    cluster. The paper's planes also show the hypothalamus. Without the mask the claim about the ganglion
-    alone cannot be separated from that tissue, which may explain the difference.
+    250129_Fish98. The same counts hold under every other seed. With an iscell probability above 0.5 there
+    are 6 to 8 fish, and with at least 0.4 the other cutoffs give 8 or 9 fish for the main hot cluster.
+    The paper's planes also show the hypothalamus. Without the mask the claim about the ganglion alone
+    cannot be separated from that tissue, which may explain the difference.
   notebook: 04_ganglion.ipynb
   output: claim:fig3h-hot-type-in-one-fish
   measured: 7
@@ -749,200 +765,254 @@ outcomes:
   outcome: reproduced
   notes: The clustering index is 1.28 for cold neurons (95% interval 1.202 to 1.368) and 1.62 for hot
     ones (1.503 to 1.729), above 1 in 13 of 13 fish. Four other seeds, a shuffle among clustered neurons
-    (1.25 and 1.65) and the code's inverse distances (1.29 and 1.87) agree.
+    (1.25 and 1.65) and the code's inverse distances (1.29 and 1.87) agree. Under the redraws of the selection
+    and the cutoff of 0.5 both intervals stay above 1.
   notebook: 03_imaging.ipynb
   output: claim:fig4a-cold-hot-clustered
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The four further seeds use 300 shuffles, not 1,000.
+  assumed: true
 - claim: fig4b-tg-novel-clustered
   outcome: partially_reproduced
   notes: The index is 1.10 for types present in the ganglion (95% interval 1.072 to 1.131) and 1.09 for
     types new in the medulla, whose interval of 0.996 to 1.168 just includes 1. Of the four other seeds
-    two put the lower end above 1 (1.004 and 1.006) and two below (0.997). A shuffle among clustered
-    neurons (1.12, 1.025 to 1.208), inverse distances (1.14, 1.021 to 1.250) and the stand-ins (1.12,
-    1.071 to 1.177) are above 1 for the new types too. The hot cluster stronger on warming, H2, counts
-    as H here, a type present in the ganglion, as its template says. With the selection of round 1 (not
-    run here) both indices were higher (1.21 and 1.31) and the outcome reproduced.
+    two put the lower end above 1 (1.004 and 1.006) and two below (0.997). A shuffle among clustered neurons
+    (1.12, 1.025 to 1.208), inverse distances (1.14, 1.021 to 1.250) and the stand-ins (1.12, 1.071 to
+    1.177) are above 1 for the new types too. The hot cluster stronger on warming, H2, counts as H here,
+    a type present in the ganglion, as its template says. Grouped with the new types, as HH is, H2 gives
+    1.10 (1.077 to 1.127) and 1.11 (1.063 to 1.168), and both intervals lie above 1 under all five seeds.
+    In the four redraws of the selection and with the cutoff of 0.5 both intervals lie above 1 too. The
+    other claims read H2 as the hot and heating type, so this grouping is the consistent one, and it gives
+    reproduced. The change is proposed and waits for a further round.
   notebook: 03_imaging.ipynb
   output: claim:fig4b-tg-novel-clustered
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - One fish with fewer than 6 neurons in a group is skipped.
   - The four further seeds use 300 shuffles, not 1,000.
   seed_sensitive: true
+  assumed: true
+  proposed:
+    outcome: reproduced
+    reason: H2 is the hot cluster that is stronger on warming (-0.167 between falling and rising temperature,
+      by the measure the claims file fixes for fig3def-types-tile-stimulus). fig3def-types-tile-stimulus,
+      fig4d-types-tile-gradient and fig7c-reversal-weights count it as the hot and heating type, which
+      the criterion here puts among the types new in the medulla. The verified outcome counts it as H,
+      present in the ganglion. With H2 as new in the medulla the index is 1.10 (95% interval 1.077 to
+      1.127) for types in the ganglion and 1.11 (1.063 to 1.168) for new types, above 1 for both groups,
+      and four more seeds agree (lowest bounds 1.075 and 1.061). The criterion is then met. The analysis
+      is in 03_imaging.ipynb, cell fig4b-h2-new. The outcome would rest on two assumptions, the reading
+      of H2 as HH and the cutoff of 0.71.
 - claim: figs4b-prediction-of-types
   outcome: not_reproduced
   notes: Four of the seven types are predicted with a correlation of at least 0.795, CA 0.810, H 0.934,
-    CC 0.961 and H2 0.812. HC reaches 0.762, CH 0.711 and the second CH cluster 0.755. The four other
-    seeds give four or five types. All seven are at 0.711 or more. The criterion asks for five types
-    for a partial outcome, which seeds +2000 and +4000 reach. With the selection of round 1 (not run
-    here) five types passed and the outcome was partially reproduced.
+    CC 0.961 and H2 0.812. HC reaches 0.756, CH 0.706 and the second CH cluster 0.689. The four other
+    seeds give four, five, five and five types. The criterion asks for five types for a partial outcome,
+    which seeds +2000, +3000 and +4000 reach. The redraws of the selection give 3 of 6, 5 of 5, 5 of 6
+    and 7 of 7 types, and the cutoff of 0.5 gives 4 of 5. The outcome depends on the seed and on the selection.
   notebook: 03_imaging.ipynb
   output: claim:figs4b-prediction-of-types
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   seed_sensitive: true
+  assumed: true
 - claim: fig4c-decode-temperature
   outcome: partially_reproduced
-  notes: The median test R2 for temperature over 101 fish is 0.875 at bout starts with trajectories held
-    out (reading a) and 0.862 at every frame (reading b), high but below 0.9. Per fish it runs from 0.76
-    to 0.95 (5th to 95th percentile) in reading a. Four other seeds of reading b give 0.862 to 0.866.
-    With the selection of round 1 (not run here) a cluster of the steady cold type C was present and
-    the values were 0.972 and 0.980, so the outcome rests on which types come out of the clustering.
-    The criterion has no rule for a partial outcome; it is given because temperature can be decoded,
-    less well than the paper says.
+  notes: The median test R2 for temperature over 101 fish is 0.877 at bout starts with trajectories held
+    out (reading a) and 0.861 at every frame (reading b), high but below 0.9. Per fish it runs from 0.76
+    to 0.95 (5th to 95th percentile) in reading a. Four other seeds of reading b give 0.862 to 0.865.
+    The outcome depends on which types come out of the clustering. Of the four redraws of the selection
+    one passes 0.9 (0.930 and 0.955) and three do not (highest 0.894), and the cutoff of 0.5 that the
+    Methods print gives 0.948 and 0.965. The criterion has no rule for a partial outcome. The partial
+    outcome was given because temperature can be decoded, less well than the paper says. The verifier
+    would give not reproduced, as for the other claims without such a rule, and that change is proposed.
   notebook: 03_imaging.ipynb
   output: claim:fig4c-decode-temperature
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
+  assumed: true
+  seed_sensitive: true
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion asks for a median test R2 above 0.9 under one reading and has no rule for a
+      partial outcome. The values are 0.877 (reading a) and 0.861 (reading b), and 0.862 to 0.865 under
+      four more seeds (03_imaging.ipynb, cells claim:fig4c-decode-temperature). Misses of figs1de-temperature-change-range
+      and figs3f-mostly-nonlinear, whose criteria have no partial rule either, are recorded as not reproduced,
+      and the verifier asks for the same rule here. The outcome would stay marked as assumed and as depending
+      on the seed, as one of four redraws of the selection and the cutoff of 0.5 pass 0.9.
 - claim: fig4c-decode-temperature-change
   outcome: reproduced
   notes: With every frame and a random split (reading b) the median test R2 for temperature change is
-    0.669 (four other seeds 0.665 to 0.670), within tolerance of 0.65. At bout starts with trajectories
-    held out (reading a) it is 0.507, out of tolerance. In reading b neighbouring frames fall on both
+    0.669 (four other seeds 0.666 to 0.671), within tolerance of 0.65. At bout starts with trajectories
+    held out (reading a) it is 0.508, out of tolerance. In reading b neighbouring frames fall on both
     sides of the split, so the match rests on the easier test. Reproduced under the code's reading only.
+    The redraws of the selection give 0.509, 0.564, 0.625 and 0.594 in reading b, two of them out of tolerance,
+    and the cutoff of 0.5 gives 0.683.
   notebook: 03_imaging.ipynb
   output: claim:fig4c-decode-temperature-change
   measured: 0.669
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
+  assumed: true
+  seed_sensitive: true
 - claim: fig4c-decode-context
   outcome: reproduced
-  notes: With every frame (reading b) the median share of correct contexts is 0.923, where the most frequent
-    context alone gives 0.530. At bout starts with trajectories held out (reading a) it is 0.800, against
+  notes: With every frame (reading b) the median share of correct contexts is 0.922, where the most frequent
+    context alone gives 0.530. At bout starts with trajectories held out (reading a) it is 0.801, against
     0.703, and out of tolerance. In reading b neighbouring frames fall on both sides of the split, so
     the match rests on the easier test. Reproduced under the code's reading only. The four further seeds
-    of reading (b) give 0.922 to 0.928.
+    of reading (b) give 0.922 to 0.927, and the cutoff of 0.5 gives 0.924. The redraws of the selection
+    were not run for this claim.
   notebook: 03_imaging.ipynb
   output: claim:fig4c-decode-context
-  measured: 0.923
+  measured: 0.922
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - In reading (b) the logistic regression is trained on 8,000 random training frames per fish.
-  - The four further seeds fit the context to 1,500 frames per fish.
+  - The four further seeds fit the context to 1,500 frames per fish, and the cutoff of 0.5 to 1,600.
+  assumed: true
 - claim: figs4f-sensitivity-cooling-heating
   outcome: partially_reproduced
   notes: Between 18 and 22 C the smallest cooling told apart from no change is 0.158 C/s, above the paper's
     0.1. Between 28 and 32 C heating needs 0.316 C/s, as in the paper. The cold threshold is the smaller
-    of the two. Four other seeds give the same two values.
+    of the two. Four other seeds give the same two values. The redraws of the selection and the cutoff
+    of 0.5 were not run for this claim.
   notebook: 03_imaging.ipynb
   output: claim:figs4f-sensitivity-cooling-heating
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print was not computed for this claim. The types are named by
+    fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
+  assumed: true
 - claim: fig4d-types-tile-gradient
   outcome: partially_reproduced
   notes: All seven clusters peak where the paper has their type and prefer its direction of travel, with
-    p below 0.05 for those that signal change. They cover CA, H, HC, CC and CH, and H2 behaves as HH
-    does, peaking at 30 C and higher toward increasing temperatures (p = 1.1e-09). The steady cold type
-    C is missing, and its stand-in peaks at 24 C, where the paper has at most 22 C.
+    p below 0.05 for those that signal change. They cover CA, H, HC, CC and CH, and H2 behaves as HH does,
+    peaking at 30 C and higher toward increasing temperatures (p = 1.1e-09). The steady cold type C is
+    missing, and its stand-in peaks at 24 C, where the paper has at most 22 C. In the redraws of the selection
+    every cluster fits too, and so do the five clusters of the cutoff of 0.5, but no set has all seven
+    types.
   notebook: 03_imaging.ipynb
   output: claim:fig4d-types-tile-gradient
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
+  assumed: true
 - claim: figs5a-features-decodable
   outcome: reproduced
   notes: Test R2 is 0.869 for temperature, 0.635 for the distance to 25 C, 0.612 for the change and 0.433
     for its absolute value, all within 0.1 of the figure. Over the five seeds the lowest values are 0.858,
     0.620, 0.580 and 0.394. A contiguous split gives 0.823, 0.470, 0.567 and 0.368, where the distance
-    to 25 C is out of tolerance. Reproduced under the random split of the code.
+    to 25 C is out of tolerance. Reproduced under the random split of the code. Two of the four redraws
+    of the selection are within 0.1 for all four features and two are not (change 0.509, absolute change
+    0.304; distance to 25 C 0.556). With the cutoff of 0.5 the distance (0.524), the change (0.774) and
+    its absolute value (0.644) are out of tolerance.
   notebook: 03_imaging.ipynb
   output: claim:figs5a-features-decodable
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
+  assumed: true
+  seed_sensitive: true
 - claim: fig5b-interaction-parameter
   outcome: reproduced
   notes: For the transition from general to reversal, the 95% interval of T dT is 0.184 to 0.314, above
-    zero, and that of T is -0.087 to 0.087, which includes zero. The code's selection gives 0.128 to
-    0.253 and -0.084 to 0.117. A refit under five seeds, printed with the next claim, and a bootstrap
-    over fish (T dT 0.68 to 1.08 per unscaled input) agree. In the cold regime alone the interval of
-    T dT is -1.89 to 1.87 per unscaled input and in the hot regime alone -0.12 to 8.59. Both include
-    zero, so the effect is shown for the two regimes together and not within either.
+    zero, and that of T is -0.087 to 0.087, which includes zero. The code's selection gives 0.128 to 0.253
+    and -0.084 to 0.117. A refit under five seeds, printed with the next claim, and a bootstrap over fish
+    (T dT 0.68 to 1.08 per unscaled input) agree. In the cold regime alone the interval of T dT is -1.89
+    to 1.87 per unscaled input and in the hot regime alone -0.12 to 8.59. Both include zero, so the effect
+    is shown for the two regimes together and not within either.
   notebook: 02_model.ipynb
   output: claim:fig5b-interaction-parameter
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
 - claim: fig5c-parameter-correlation
   outcome: reproduced
   notes: The two parameters correlate at r = -0.664 under the claim's seed (five seeds -0.677 to -0.654),
@@ -957,8 +1027,8 @@ outcomes:
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
 - claim: figs5c-emission-models
   outcome: reproduced
   notes: All nine models predict held-out bouts better than chance. The smallest gain in log-likelihood
@@ -969,8 +1039,8 @@ outcomes:
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
 - claim: fig5d-transitions-stimulus-controlled
   outcome: reproduced
   notes: Per held-out transition the log-likelihood is -1.0048 by chance, -0.5857 with constant and -0.5273
@@ -983,8 +1053,8 @@ outcomes:
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
 - claim: fig5e-reversal-contrast
   outcome: reproduced
   notes: In the cold the reversal probability is 1.626 times higher after cooling than after the same
@@ -997,8 +1067,8 @@ outcomes:
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
   - The change at which the contrast is read is not in the paper; both readings of the claims file are
     shown.
 - claim: fig5f-persistence-contrast
@@ -1014,20 +1084,20 @@ outcomes:
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
 - claim: fig5g-general-mode
   outcome: reproduced
   notes: Above 28 C the general mode holds 0.483 of swims. Below 25 C temperature changes of 0.1 C lower
     it from 0.450 to 0.203 (cooling) and 0.159 (warming), at every temperature of the grid. The code's
-    selection gives 0.505.
+    selection gives 0.505, just above the bound of 0.5 for "nearly half".
   notebook: 02_model.ipynb
   output: claim:fig5g-general-mode
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
 - claim: fig5hi-turn-emissions
   outcome: reproduced
   notes: The straight component has a weight of 0.630 in the persistent and 0.341 in the reversal mode,
@@ -1039,8 +1109,8 @@ outcomes:
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
 - claim: fig5jk-displacement-emissions
   outcome: reproduced
   notes: After a displacement of 0.5, 2 and 4 mm the next is 1.616, 1.992 and 2.592 mm in the persistent
@@ -1051,19 +1121,19 @@ outcomes:
   deviations:
   - The posteriors are sampled with an independence Metropolis sampler, not with Stan (acceptance 0.64
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
 - claim: fig6bd-hot-avoidance
   outcome: reproduced
   notes: 'With constant transitions the KL divergence is 0.0260, far below the 0.1280 of a uniform distribution
     (p = 0.0001). Stimulus control lowers it to 0.0098 (p = 0.0005). Two other seeds also find a significant
-    gain (+1000, p = 0.0020; +2000, p = 0.0160) and two do not (+3000, p = 0.69; +4000, p = 0.0545).
-    With 5,000 simulations, which the paper does not use, the values are 0.0210 and 0.0140. The code''s
-    selection of data shows no gain with 200 simulations (0.0271 and 0.0267, p = 0.96). Values under
-    the five seeds, constant and stimulus: 0.0260 and 0.0098, 0.0292 and 0.0123, 0.0282 and 0.0153, 0.0180
-    and 0.0199, 0.0248 and 0.0148. The gain is small and 200 simulations do not always resolve it. The
-    round 1 run, probably on another processor, had 0.0203 and 0.0189 (p = 0.78) under the claim''s seed,
-    which is partially reproduced.'
+    gain (+1000, p = 0.0020; +2000, p = 0.0160) and two do not (+3000, p = 0.69; +4000, p = 0.0545). With
+    5,000 simulations, which the paper does not use, the values are 0.0210 and 0.0140. The code''s selection
+    of data shows no gain with 200 simulations (0.0271 and 0.0267, p = 0.96). Values under the five seeds,
+    constant and stimulus: 0.0260 and 0.0098, 0.0292 and 0.0123, 0.0282 and 0.0153, 0.0180 and 0.0199,
+    0.0248 and 0.0148. The gain is small and 200 simulations do not always resolve it. In round 1 the
+    bouts were probably called with the other rounding of the smoothing weights (01_behavior.ipynb, cell
+    rounding), and the claim''s seed gave a partial outcome (see verifications). The outcome is borderline.'
   notebook: 02_model.ipynb
   output: claim:fig6bd-hot-avoidance
   deviations:
@@ -1074,9 +1144,9 @@ outcomes:
   seed_sensitive: true
 - claim: fig6c-constant-fails-cold
   outcome: reproduced
-  notes: With constant transitions the KL divergence in the cold regime is 0.3132, above the uniform
-    0.2111, and simulated fish spend 0.547 of the time in the colder half of the range. The other four
-    seeds give 0.2849 to 0.3081 and the same result.
+  notes: With constant transitions the KL divergence in the cold regime is 0.3132, above the uniform 0.2111,
+    and simulated fish spend 0.547 of the time in the colder half of the range. The other four seeds give
+    0.2849 to 0.3081 and the same result.
   notebook: 02_model.ipynb
   output: claim:fig6c-constant-fails-cold
   deviations:
@@ -1086,12 +1156,12 @@ outcomes:
     averaged fish are shown as a variant.
 - claim: fig6c-stimulus-gives-cold-avoidance
   outcome: partially_reproduced
-  notes: 'Stimulus control lowers the KL divergence from 0.3132 to 0.2400 (p = 0.0061), but it stays
-    above the uniform 0.2111. Three other seeds find it significantly below the uniform value (+1000,
-    p = 0.0375; +2000, p = 0.0185; +4000, p = 0.0105) and one does not (+3000, p = 0.091). The code''s
-    selection of data gives 0.1611 (p = 0.0004), and 5,000 simulations of the main reading give 0.1883.
-    Values under the five seeds: 0.2400, 0.1848, 0.1852, 0.1905, 0.1802. The model stays close to the
-    uniform distribution in KL divergence, so the outcome depends on the seed.'
+  notes: 'Stimulus control lowers the KL divergence from 0.3132 to 0.2400 (p = 0.0061), but it stays above
+    the uniform 0.2111. Three other seeds find it significantly below the uniform value (+1000, p = 0.0375;
+    +2000, p = 0.0185; +4000, p = 0.0105) and one does not (+3000, p = 0.091). The code''s selection of
+    data gives 0.1611 (p = 0.0004), and 5,000 simulations of the main reading give 0.1883. Values under
+    the five seeds: 0.2400, 0.1848, 0.1852, 0.1905, 0.1802. The model stays close to the uniform distribution
+    in KL divergence, so the outcome depends on the seed.'
   notebook: 02_model.ipynb
   output: claim:fig6c-stimulus-gives-cold-avoidance
   deviations:
@@ -1099,8 +1169,8 @@ outcomes:
     to 0.93, largest R-hat 1.0046, known coefficients recovered in simulated data).
   - KL divergences are taken against pooled frames, as the values the paper prints for Figure S1 are;
     averaged fish are shown as a variant.
-  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods
-    decide and the code is shown as a variant.
+  - The Stan code selects trajectories and splits the data differently from the Methods; the Methods decide
+    and the code is shown as a variant.
   seed_sensitive: true
 - claim: figs6a-d-simulated-kinematics
   outcome: reproduced
@@ -1121,8 +1191,9 @@ outcomes:
     other seeds agree (smallest corrected p 1.0, 0.28 and 0.078) and one finds a significant bin (+3000,
     p = 0.0419). A claim of absence that one bin at one seed can break. The fish show a tendency at 30
     C, 0.219 after warming and 0.041 after cooling (corrected p 0.079 in fig2b-turn-autocorrelation).
-    The round 1 run, probably on another processor, had a significant bin under the claim's seed (p =
-    0.0153), which is not reproduced.
+    In round 1 the bouts were probably called with the other rounding of the smoothing weights (01_behavior.ipynb,
+    cell rounding), and one bin was significant under the claim's seed (see verifications). The outcome
+    is borderline.
   notebook: 02_model.ipynb
   output: claim:figs6e-simulated-turn-correlation
   deviations:
@@ -1131,10 +1202,10 @@ outcomes:
   seed_sensitive: true
 - claim: figs6f-simulated-preference
   outcome: reproduced
-  notes: In the full gradient the simulated fish peak at 22.88 C, and 22 to 26 C holds 0.0272 of the
-    occupancy per bin, more than below (0.0228) and above (0.0141). Under seed +2000 the peak is at 21.55
-    C, just outside the range; under the three others it is at 22.35 to 23.41 C. The peaks of the five
-    seeds lie between 21.55 and 23.41 C.
+  notes: In the full gradient the simulated fish peak at 22.88 C, and 22 to 26 C holds 0.0272 of the occupancy
+    per bin, more than below (0.0228) and above (0.0141). Under seed +2000 the peak is at 21.55 C, just
+    outside the range; under the three others it is at 22.35 to 23.41 C. The peaks of the five seeds lie
+    between 21.55 and 23.41 C.
   notebook: 02_model.ipynb
   output: claim:figs6f-simulated-preference
   deviations:
@@ -1145,131 +1216,157 @@ outcomes:
   outcome: reproduced
   notes: Persistence is predicted best of the three, with a test R2 of 0.8353, within tolerance of 0.78.
     A contiguous split gives 0.7991. The four other seeds give 0.8319 to 0.8498, all within tolerance.
-    With the stand-ins the value is 0.7292. With the selection of round 1 (not run here) the value was
-    0.8595, just above the tolerance, and the outcome partially reproduced.
+    With the stand-ins the value is 0.7292. The four redraws of the selection give 0.741, 0.712, 0.795
+    and 0.844 and the cutoff of 0.5 gives 0.760, each the highest of the three and within tolerance, so
+    the outcome is not marked as depending on the seed. In round 1, with another selection, the value
+    was just above the tolerance (see verifications).
   notebook: 03_imaging.ipynb
   output: claim:fig7a-persistence-best-predicted
   measured: 0.8353
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The transition model is refitted here (sampler as in the model notebook) and evaluated on the mean
     stimulus over planes.
+  assumed: true
 - claim: fig7a-general-least-predicted
   outcome: reproduced
   notes: With a contiguous split the general mode has a test R2 of 0.1221, below 0.5 and the lowest of
     the three. With a random split it is 0.6044, and the reversal probability is lower (0.5974). Reproduced
     under the contiguous split only, one of the two readings the criterion allows. The code splits at
-    random. The contiguous split has no random draw.
+    random. The contiguous split has no random draw. Under the contiguous split the redraws of the selection
+    and the cutoff of 0.5 agree (at most 0.239, the lowest of the three). fig7b-types-beat-stimulus holds
+    in full only under the random split, so no single split gives both outcomes.
   notebook: 03_imaging.ipynb
   output: claim:fig7a-general-least-predicted
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The transition model is refitted here (sampler as in the model notebook) and evaluated on the mean
     stimulus over planes.
+  assumed: true
 - claim: fig7b-types-beat-stimulus
   outcome: reproduced
   notes: With the code's random split the types predict better than temperature for all three probabilities,
     0.5974 against 0.1733 (reversal), 0.8353 against 0.5897 (persistence) and 0.6044 against 0.2184 (general).
     They also beat temperature and its change together (0.2359, 0.6686 and 0.4093), and the other seeds
     agree. With a contiguous split temperature and its change predict the general mode better than the
-    types (0.2686 against 0.1221). Reproduced under the random split, one of the two readings of the
-    split.
+    types (0.2686 against 0.1221). Reproduced under the random split, one of the two readings of the split.
+    The criterion does not say which split decides. fig7a-general-least-predicted holds only under the
+    contiguous split, so no single split gives both outcomes. The redraws of the selection and the cutoff
+    of 0.5 agree under the random split.
   notebook: 03_imaging.ipynb
   output: claim:fig7b-types-beat-stimulus
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The transition model is refitted here (sampler as in the model notebook) and evaluated on the mean
     stimulus over planes.
+  assumed: true
 - claim: fig7c-reversal-weights
   outcome: partially_reproduced
   notes: The cold and cooling type (0.298, 0.211 to 0.422) and the hot type stronger on warming, H2 (0.198,
     0.110 to 0.294), have the two largest coefficients. That of hot and cooling is not above zero (0.033,
     -0.006 to 0.077). With the stand-ins CC (0.289) and HH (0.219) are the two largest as well, and HC
     again includes zero. H2 is read as HH, since it is the hot cluster stronger on warming; the template
-    names it H. The stand-in HH gives the same result. Five bootstrap seeds agree. With the selection
-    of round 1 (not run here) CC was missing and the outcome was not reproduced.
+    names it H. The stand-in HH gives the same result. Five bootstrap seeds agree. The outcome depends
+    on the selection. Three of the four redraws have no hot and heating cluster, and in the fourth HH
+    (0.246) and CC (0.146) are the two largest and HC (0.067, 0.029 to 0.122) is above zero, which meets
+    the criterion. The cutoff of 0.5 gives no CC cluster. In round 1 CC was missing too and the outcome
+    was not reproduced.
   notebook: 03_imaging.ipynb
   output: claim:fig7c-reversal-weights
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The transition model is refitted here (sampler as in the model notebook) and evaluated on the mean
     stimulus over planes.
+  assumed: true
+  seed_sensitive: true
 - claim: fig7c-persistence-weights
   outcome: partially_reproduced
   notes: The cold and warming type has the largest coefficient (0.164, 0.089 to 0.241) and the hot type
-    is below zero (-0.096, -0.136 to -0.064). The cold type C was not found, and its stand-in is not
-    above zero (0.009, -0.036 to 0.048). Two of the three parts hold and the third could not be tested
-    in the main set. Five bootstrap seeds agree.
+    is below zero (-0.096, -0.136 to -0.064). The cold type C was not found, and its stand-in is not above
+    zero (0.009, -0.036 to 0.048). Two of the three parts hold and the third could not be tested in the
+    main set. Five bootstrap seeds agree. The outcome depends on the selection. In the two redraws with
+    a C cluster its coefficient is above zero (0.126, 0.079 to 0.180, and 0.131, 0.078 to 0.191), and
+    the criterion is met in full. The two others and the cutoff of 0.5 have no C.
   notebook: 03_imaging.ipynb
   output: claim:fig7c-persistence-weights
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The transition model is refitted here (sampler as in the model notebook) and evaluated on the mean
     stimulus over planes.
+  assumed: true
+  seed_sensitive: true
 - claim: fig7c-general-weights
   outcome: reproduced
   notes: The hot type has a coefficient of 0.307 (0.213 to 0.418). The types that signal change average
-    -0.236, and -0.191 with the cold adapting type. Five bootstrap seeds agree.
+    -0.236, and -0.191 with the cold adapting type. Five bootstrap seeds agree. The redraws of the selection
+    and the cutoff of 0.5 agree (hot type 0.206 to 0.292, change types -0.179 to -0.239).
   notebook: 03_imaging.ipynb
   output: claim:fig7c-general-weights
   deviations:
-  - Types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
-    They are named by fitting templates of the paper's descriptions, made here.
+  - 'Assumed: types are the clusters with a cutoff of 0.71 (reading C-b), as adopted in fig3bc-seven-medulla-types.
+    The result with the 0.5 the Methods print is in the cell redraws-later-claims. The types are named
+    by fitting templates of the paper''s descriptions, made here.'
   - Two types of the paper, C and HH, have no cluster that passes the paper's rule under their own template.
     Stand-ins of 34 neurons in 19 planes (C) and 45 neurons in 23 planes (HH) are used only in the variant
     "one per type".
   - MINE with 150 epochs decides only the 3,329 neurons whose score in a faster screen is near the cutoff
-    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same
-    10 s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
-    In the calibration cell the score gives the same decision as a full fit for 0.89 of neurons, and
-    two full fits agree for 0.97.
+    (0.52 to 0.64) and that resemble a small cluster. The score, from a ridge regression on the same 10
+    s of history, decides the others. Full fits of all 68,873 neurons would take about 10 hours here.
+    In the calibration cell the score gives the same decision as a full fit for 0.88 of neurons, and two
+    full fits agree for 0.96.
   - The transition model is refitted here (sampler as in the model notebook) and evaluated on the mean
     stimulus over planes.
+  assumed: true
 findings:
 - kind: metadata_error
   about: data
@@ -1280,8 +1377,8 @@ findings:
   output: finding-repeated-recording
   statement: One recording at 28 C is deposited as two. The files sub-Temp-pref-F28-B28-6dpf-01-unsorted-nac_ses-20230615T150200
     and sub-Temp-pref-F28-B28-6dpf-01-unsorted-nac (2)_ses-20230913T112200 hold the same tracks sample
-    by sample in both swim lanes (3,842 and 4,236 bouts), with session dates three months apart. The
-    dataset holds 42 different fish, not 44, and Table S1 of the paper counts the two twice.
+    by sample in both swim lanes (3,842 and 4,236 bouts), with session dates three months apart. The dataset
+    holds 42 different fish, not 44, and Table S1 of the paper counts the two twice.
 - kind: format_error
   about: data
   severity: major
@@ -1296,10 +1393,10 @@ findings:
   - 000708
   notebook: 01_behavior.ipynb
   output: finding-timestamp-jump
-  statement: Ten files (20 fish) hold 180,001 frames, one more than the others, and the timestamp of
-    the extra frame lies 6 to 56 days away from its neighbours, after which the clock returns. An analysis
-    that uses the timestamps as they are (intervals, sorting, time windows) breaks there. One that counts
-    frames is not affected.
+  statement: Ten files (20 fish) hold 180,001 frames, one more than the others, and the timestamp of a
+    single frame lies 6 to 56 days before its neighbours, after which the clock returns. An analysis that
+    uses the timestamps as they are (intervals, sorting, time windows) breaks there. One that counts frames
+    is not affected.
 - kind: metadata_insufficient
   about: data
   severity: minor
@@ -1311,8 +1408,8 @@ findings:
   notebook: 01_behavior.ipynb
   output: finding-long-recordings
   statement: Five files hold recordings longer than the 30 minutes of the Methods, four of 360,000 frames
-    (60 minutes) and one of 269,975 (45 minutes). Nothing in the files says why. Two of the lanes at
-    18 C (000698) have no position for most frames.
+    (60 minutes) and one of 269,975 (45 minutes). Nothing in the files says why. Two of the lanes at 18
+    C (000698) have no position for most frames.
 - kind: metadata_error
   about: data
   severity: minor
@@ -1321,9 +1418,9 @@ findings:
   notebook: 03_imaging.ipynb
   output: finding-stimulus-timing
   statement: The paper describes one fixed temperature stimulus. In the files its timing differs between
-    fish by up to 25 s (-6.6 to 18.0 s against the median stimulus) and its range runs from 17 to 35
-    C. Averages over fish on a common time axis mix these stimuli; each file's own temperature should
-    be used.
+    fish by up to 25 s (-6.6 to 18.0 s against the median stimulus) and its range runs from 17 to 35 C.
+    Averages over fish on a common time axis mix these stimuli; each file's own temperature should be
+    used.
 - kind: metadata_error
   about: data
   severity: major
@@ -1340,10 +1437,10 @@ findings:
   - 001339
   notebook: 03_imaging.ipynb
   output: claim:fig3-segmented-neurons
-  statement: The anatomical mask of the ganglion, which the paper applies to its segmented units, is
-    not in the files. The planes also show other tissue, so the ganglion neurons cannot be told from
-    the rest and the paper's count of 31 per fish cannot be repeated (46.9 without the mask, or 32.7
-    with the stricter iscell cutoff of the code for planes without one).
+  statement: The anatomical mask of the ganglion, which the paper applies to its segmented units, is not
+    in the files. The planes also show other tissue, so the ganglion neurons cannot be told from the rest
+    and the paper's count of 31 per fish cannot be repeated (46.9 without the mask, or 32.7 with the stricter
+    iscell cutoff of the code for planes without one).
 - kind: metadata_error
   about: data
   severity: major
@@ -1366,16 +1463,16 @@ findings:
     nor in any other deposit the paper lists. Every file is a calcium imaging plane.
 - kind: methods_unavailable
   about: paper
-  statement: Question for the authors. Which cutoff was used to cluster neurons? The Methods print r
-    <= 0.5, the code uses the square root of 0.5 (0.71) and the line in Figures S3C and S3I marks 0.71.
-    The medulla gives seven clusters with 0.71 and five with 0.5 here. The attempt assumes 0.71.
+  statement: Question for the authors. Which cutoff was used to cluster neurons? The Methods print r <=
+    0.5, the code uses the square root of 0.5 (0.71) and the line in Figures S3C and S3I marks 0.71. The
+    medulla gives seven clusters with 0.71 and five with 0.5 here. The attempt assumes 0.71.
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. Which cutoffs selected temperature neurons in the trigeminal ganglion?
     The Methods give a test correlation of 0.6 for all neurons and an iscell probability of 0.4 within
     the mask. The code uses 0.5 for both where there is no mask. Three clusters of the kinds the paper
-    describes appear with the Methods' values under one of five seeds, and with the code's under all
-    five. The attempt assumes 0.6 and 0.4.
+    describes appear with the Methods' values under one of five seeds, and with the code's under all five.
+    The attempt assumes 0.6 and 0.4.
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. Is the distribution P of the KL divergence the average of per-fish
@@ -1384,10 +1481,9 @@ findings:
     and 0.252. The attempt assumes pooled frames.
 - kind: paper_inconsistency
   about: paper
-  statement: The Results say the model predicts persistent trajectories 1.5 times longer for cooling
-    than for heating below the preference. The fitted model gives the opposite direction with that size
-    (1.55 times longer for heating at a change of 0.1 C), as do Figure 2F and the paper's account of
-    cold avoidance.
+  statement: The Results say the model predicts persistent trajectories 1.5 times longer for cooling than
+    for heating below the preference. The fitted model gives the opposite direction with that size (1.55
+    times longer for heating at a change of 0.1 C), as do Figure 2F and the paper's account of cold avoidance.
 - kind: paper_inconsistency
   about: paper
   statement: Figure legends give n = 72 cold regime fish while Table S1 has 67 passing the swim frequency
@@ -1425,11 +1521,13 @@ verifications:
     checked the archive's file lists for the blocked claim. Its report is transcripts/balakrishnan-2025/verifier-1-report.md.
     The imaging analysis changed afterwards; problem numbers below are those of section B of the report.
     Notebooks 01 and 02 were run again with the same code, and most of their numbers moved in the third
-    or fourth digit. The likely cause is another processor, as the counts of bouts near the edges depend
-    on the last digit of the smoothed positions. A change of one unit in that digit in the smoothing
-    weights moves the count of non-edge bouts in the gradients from 189,008 to 189,154, next to the 189,156
-    of round 1. The reasons below quote the numbers the verifier saw, and the notes above those of the
-    last run.
+    or fourth digit. The likely cause is the rounding of the smoothing weights, which differs between
+    processors (01_behavior.ipynb, cell rounding). `agrees` and `outcome` in this round refer to the outcomes
+    as they were then. Eleven outcomes changed afterwards, and `agrees` does not refer to the present
+    outcome of these claims, which are fig2g-reversal-trends, fig3def-types-tile-stimulus, fig3-more-cold-neurons,
+    figs3f-mostly-nonlinear, fig4b-tg-novel-clustered, figs4b-prediction-of-types, fig4c-decode-temperature,
+    fig6bd-hot-avoidance, figs6e-simulated-turn-correlation, fig7a-persistence-best-predicted and fig7c-reversal-weights.
+    The reasons quote the numbers the verifier saw.
   results:
   - claim: tables1-experiment-counts
     agrees: true
@@ -1442,13 +1540,12 @@ verifications:
     outcome: reproduced
     reason: 36 of 36 counts are within 10% for passing fish under both B-a and B-b (cell 16). B-a matches
       the totals almost exactly.
-    response: No change of outcome. In the last run the 12 totals and 12 non-edge counts equal Table
-      S1.
+    response: No change of outcome. In the last run the 12 totals and 12 non-edge counts equal Table S1.
   - claim: fig1c-displacement-rises
     agrees: true
     outcome: partially_reproduced
-    reason: Means are 1.757, 1.815 and 3.044 mm, in order. Medians are 1.661, 1.571 and 3.086 mm, so
-      16 and 26 C are out of order (cell 21).
+    reason: Means are 1.757, 1.815 and 3.044 mm, in order. Medians are 1.661, 1.571 and 3.086 mm, so 16
+      and 26 C are out of order (cell 21).
     response: No change.
   - claim: fig1d-ibi-falls
     agrees: true
@@ -1458,8 +1555,8 @@ verifications:
   - claim: fig1e-turns-increase
     agrees: true
     outcome: reproduced
-    reason: Turn fraction and angle rise in order at both the 5 and 10 degree cutoffs (cell 23). The
-      last angle step at 10 degrees is small (37.2 to 37.8).
+    reason: Turn fraction and angle rise in order at both the 5 and 10 degree cutoffs (cell 23). The last
+      angle step at 10 degrees is small (37.2 to 37.8).
     response: No change.
   - claim: fig1fg-occupancy
     agrees: true
@@ -1512,11 +1609,11 @@ verifications:
   - claim: figs1h-nonparametric-cold
     agrees: true
     outcome: reproduced
-    reason: On pooled frames, simulation KL is 0.187 and uniform 0.2111, both within tolerance. With
-      the Methods' fish average (0.229, 0.252) it would be partial (cell 40).
+    reason: On pooled frames, simulation KL is 0.187 and uniform 0.2111, both within tolerance. With the
+      Methods' fish average (0.229, 0.252) it would be partial (cell 40).
     response: No change. The outcome is marked as assumed, and the notes give the partial outcome that
-      averaged fish would give (problem 7). In the last run one or more of the five seeds is outside
-      the tolerance, so the outcome is also marked as depending on the seed.
+      averaged fish would give (problem 7). In the last run one or more of the five seeds is outside the
+      tolerance, so the outcome is also marked as depending on the seed.
   - claim: fig2a-displacement-autocorrelation
     agrees: true
     outcome: reproduced
@@ -1526,8 +1623,8 @@ verifications:
   - claim: fig2a-uniform-equals-gradient
     agrees: true
     outcome: reproduced
-    reason: The smallest corrected p is 0.33 (times 6). Three uncorrected p values lie between 0.055
-      and 0.081 (cell 43).
+    reason: The smallest corrected p is 0.33 (times 6). Three uncorrected p values lie between 0.055 and
+      0.081 (cell 43).
     response: No change.
   - claim: fig2b-turn-autocorrelation
     agrees: true
@@ -1544,8 +1641,8 @@ verifications:
   - claim: figs2a-uniform-alignment
     agrees: true
     outcome: reproduced
-    reason: All bins are above 0.64 by far more than 2 SE, and the range (0.045) is smaller than the
-      smallest excess (0.087) (cell 49). See B12.
+    reason: All bins are above 0.64 by far more than 2 SE, and the range (0.045) is smaller than the smallest
+      excess (0.087) (cell 49). See B12.
     response: No change. The conclusion states the Kruskal-Wallis result and that the independence is
       one of size.
   - claim: fig2f-persistence-highest-cold-improving
@@ -1561,8 +1658,8 @@ verifications:
   - claim: fig2f-context-in-hot
     agrees: true
     outcome: reproduced
-    reason: 7 of 7 bins have the sign. The mean difference is 1.01 (SE 0.13) and the largest is 2.09
-      (cell 54).
+    reason: 7 of 7 bins have the sign. The mean difference is 1.01 (SE 0.13) and the largest is 2.09 (cell
+      54).
     response: No change.
   - claim: fig2f-trajectory-counts
     agrees: true
@@ -1579,8 +1676,8 @@ verifications:
     outcome: reproduced
     reason: No bin is significant with or without the 10-bout limit. Means are 5.28 and 5.23, or 6.12
       and 5.97 (cell 60).
-    response: No change of outcome. The conclusion now says that the counts are 9.4% and 10.4% above
-      the legend's and that this is unexplained (problem 8).
+    response: No change of outcome. The conclusion now says that the counts are 9.4% and 10.4% above the
+      legend's and that this is unexplained (problem 8).
   - claim: figs2d-reversal-handedness
     agrees: true
     outcome: reproduced
@@ -1653,16 +1750,16 @@ verifications:
       are now decided by full fits of 150 epochs (3,329 neurons), and the 40-epoch fits are gone. Fits
       of all 16,519 neurons scoring 0.46 to 0.70 would take about 2.4 hours, over the limit of one hour
       for a notebook; instead 60 neurons on each side of the fitted range were fitted (0.07 above the
-      cutoff below it, 0.82 above it). Each redraw now prints type names, cluster kinds and cold and
-      hot counts per fish.'
+      cutoff below it, 0.82 above it). Each redraw now prints type names, cluster kinds and cold and hot
+      counts per fish.'
   - claim: fig3def-types-tile-stimulus
     agrees: true
     outcome: partially_reproduced
     reason: Four cold and three hot clusters, with HC, HH and CH present. No cold and cooling (CC) cluster
       passes the plane rule, and a second CH takes its place (cells 22, 24).
     response: Changed from partially reproduced to reproduced. With full fits for the neurons near the
-      cutoff a CC cluster passes the plane rule, and the four comparisons of the criterion hold. The
-      outcome is marked as depending on the seed, as only one of four redraws agrees.
+      cutoff a CC cluster passes the plane rule, and the four comparisons of the criterion hold. The outcome
+      is marked as depending on the seed, as only one of four redraws agrees.
   - claim: fig3-more-cold-neurons
     agrees: true
     outcome: reproduced
@@ -1693,8 +1790,8 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: 0.064 (SE 0.016), inside 0.05 to 0.15 (cell 32).
-    response: Changed from reproduced to not reproduced. With the new selection the sample was drawn
-      again and doubled to 640 neurons, and both readings fall below the tolerance.
+    response: Changed from reproduced to not reproduced. With the new selection the sample was drawn again
+      and doubled to 640 neurons, and both readings fall below the tolerance.
   - claim: figs3g-higher-order
     agrees: true
     outcome: reproduced
@@ -1748,9 +1845,9 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: Median R2 is 0.972 with trajectories held out and 0.980 by frame (cell 48).
-    response: Changed from reproduced to partially reproduced. The new set of types lacks C, and the
-      median R2 is below 0.9 under both readings. The inputs are now standardised on the training data
-      alone (problem 10).
+    response: Changed from reproduced to partially reproduced. The new set of types lacks C, and the median
+      R2 is below 0.9 under both readings. The inputs are now standardised on the training data alone
+      (problem 10).
   - claim: fig4c-decode-temperature-change
     agrees: true
     outcome: reproduced
@@ -1786,8 +1883,8 @@ verifications:
   - claim: fig5b-interaction-parameter
     agrees: true
     outcome: reproduced
-    reason: Scaled T dT interval 0.169 to 0.296; T interval -0.095 to 0.082. The code's split agrees
-      (cell 10).
+    reason: Scaled T dT interval 0.169 to 0.296; T interval -0.095 to 0.082. The code's split agrees (cell
+      10).
     response: No change of outcome. The conclusion now says that the interval includes zero within each
       regime alone (problem 9). In the last run this holds for the hot regime too.
   - claim: fig5c-parameter-correlation
@@ -1822,8 +1919,8 @@ verifications:
   - claim: fig5g-general-mode
     agrees: true
     outcome: reproduced
-    reason: 0.482 above 28 C. Both signs of change suppress the mode at every temperature below 25 C
-      (cell 20). The code's selection gives 0.516.
+    reason: 0.482 above 28 C. Both signs of change suppress the mode at every temperature below 25 C (cell
+      20). The code's selection gives 0.516.
     response: No change.
   - claim: fig5hi-turn-emissions
     agrees: true
@@ -1871,9 +1968,9 @@ verifications:
     outcome: not_reproduced
     reason: The 30 C bin has corrected p 0.015. Seed +4000 (0.018) and the code variant (0.023) agree,
       but three seeds have no significant bin (cell 33). This is borderline.
-    response: Changed from not reproduced to reproduced. In the last run no bin is significant under
-      the claim's seed and one of the four other seeds finds one. The outcome stays marked as depending
-      on the seed (problem 5).
+    response: Changed from not reproduced to reproduced. In the last run no bin is significant under the
+      claim's seed and one of the four other seeds finds one. The outcome stays marked as depending on
+      the seed (problem 5).
   - claim: figs6f-simulated-preference
     agrees: true
     outcome: reproduced
@@ -1884,8 +1981,8 @@ verifications:
   - claim: fig7a-persistence-best-predicted
     agrees: true
     outcome: partially_reproduced
-    reason: It is the best predicted of the three, but 0.8595 (random) and 0.871 (contiguous) exceed
-      the 0.858 limit (cell 59). The random split misses by 0.0015.
+    reason: It is the best predicted of the three, but 0.8595 (random) and 0.871 (contiguous) exceed the
+      0.858 limit (cell 59). The random split misses by 0.0015.
     response: Changed from partially reproduced to reproduced. With the new types the R2 is within tolerance
       under both splits and all seeds.
   - claim: fig7a-general-least-predicted
@@ -1898,8 +1995,8 @@ verifications:
   - claim: fig7b-types-beat-stimulus
     agrees: true
     outcome: reproduced
-    reason: Types win all three under both stimulus models and both splits (cell 59). The closest is
-      0.330 against 0.296.
+    reason: Types win all three under both stimulus models and both splits (cell 59). The closest is 0.330
+      against 0.296.
     response: The outcome is kept. With the new types it holds under the random split only, and the conclusion
       says so.
   - claim: fig7c-reversal-weights
@@ -1907,9 +2004,9 @@ verifications:
     outcome: not_reproduced
     reason: There is no CC cluster to test. CA has the largest coefficient, and the HH interval includes
       0. The CC stand-in is 0.033 (-0.084 to 0.143) (cell 63).
-    response: Changed from not reproduced to partially reproduced. A CC cluster is now found and can
-      be tested; it and the hot and warming cluster have the two largest coefficients, both above zero,
-      while that of HC includes zero.
+    response: Changed from not reproduced to partially reproduced. A CC cluster is now found and can be
+      tested; it and the hot and warming cluster have the two largest coefficients, both above zero, while
+      that of HC includes zero.
   - claim: fig7c-persistence-weights
     agrees: true
     outcome: partially_reproduced
@@ -1923,3 +2020,505 @@ verifications:
     reason: H is 0.252 (0.156 to 0.367). The change types average -0.232, or -0.258 with CA (cell 63).
     response: No change of outcome. The numbers changed with the new selection of temperature neurons
       (see fig3bc-seven-medulla-types).
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: 'Round 2. The full executed notebooks with the conclusions and the summaries, the helper modules,
+    the claims file, the paper and the attempt record. Its report is transcripts/balakrishnan-2025/verifier-2-report.md.
+    The reasons quote the numbers of the run the verifier reviewed. The revision made the smoothing weights
+    independent of the processor, which leaves the numbers of notebooks 01, 02 and 04 as they were, and
+    ran on a processor on which the network fits of notebook 03 differ in the third digit. The verifier
+    also asked for smaller corrections of text, all made: the posterior median in 02, the gradient fish
+    without a fitted slope, where the missing frames lie, and the return of the clock after the displaced
+    frame in 01. It reported no misreading of the paper in the claims file.'
+  results:
+  - claim: tables1-experiment-counts
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: tables1-bout-counts
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. "The processor explanation (ties at the edge limit, differences of about 0.1%) is
+      not shown in any notebook. The README states it as fact; the record says 'likely' in one place."
+    response: The explanation is now shown in 01_behavior.ipynb, cell rounding. The smoothing weights
+      now use a correctly rounded exponential, which gives the same bouts on every processor and the numbers
+      of the run the verifier reviewed. The two counts that no notebook printed are removed from the record.
+  - claim: fig1c-displacement-rises
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig1d-ibi-falls
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig1e-turns-increase
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig1fg-occupancy
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs1a-thigmotaxis
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs1b-ibi-shorter-in-gradient
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs1c-displacement-longer-in-gradient
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: median-delta-t
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs1de-temperature-change-range
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The criterion has no partial rule, and a miss was recorded as not reproduced.
+    response: No change.
+  - claim: fig1h-turns-larger-when-heating-in-hot
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig1h-turns-larger-when-cooling-in-cold
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs1g-nonparametric-hot
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs1h-nonparametric-cold
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The assumption (KL against pooled frames) is stated and reasonable: "It gives the
+      printed 0.211; averaged fish give 0.252." The summary table of notebook 01 lists the claim as "Reproduced,
+      assumed" while the record also marks it `seed_sensitive`.'
+    response: The summary table now says that it depends on the seed.
+  - claim: fig2a-displacement-autocorrelation
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2a-uniform-equals-gradient
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2b-turn-autocorrelation
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2e-alignment-by-temperature
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs2a-uniform-alignment
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2f-persistence-highest-cold-improving
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2f-worsening-shortens-cold
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2f-context-in-hot
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2f-trajectory-counts
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs2b-uniform-persistence
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs2c-reversal-length
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs2d-reversal-handedness
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: reversals-within-ten-bouts
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2g-reversal-trends
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, on the letter of the criterion. The fall is 2.5003 against a limit of 2.5. The value
+      should be printed. Cell 92 also prints 2.47 and 6.71 for "any following reversal", both within tolerance,
+      and the conclusion does not mention it.
+    response: The cell now prints four digits and the counts behind them. The conclusion and the notes
+      give the variant, and a second one with the other rounding of the smoothing weights, and call the
+      outcome borderline.
+  - claim: fig2g-context-flips
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2h-reversal-preference-cold
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2i-cold-trajectories
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2i-near-preference
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig2i-hot-trajectories
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs2e-uniform-reversals
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs2f-uniform-trajectories
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig3-segmented-neurons
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. Criteria without a partial rule (this claim among them) "have been handled in different
+      ways".
+    response: The outcome is kept. One of the two expected values is within tolerance, so the claim holds
+      in part. The notes say that the criterion has no rule for it.
+  - claim: fig3bc-seven-medulla-types
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The assumed cutoff of 0.71 is stated and reasonable: "The code and two figures support
+      it." The CC cluster has 1,283 neurons here, but 38, 1,206, 369 and 104 in the redraws, and no conclusion
+      says this. Roughly 200 neurons are wrongly kept and 150 wrongly left out, against small clusters
+      of 54 to 144 neurons.'
+    response: The conclusion and the notes now give the sizes of the CC cluster in the redraws (75, 1,185,
+      369 and 104 in the new run) and the printed estimate of neurons decided wrongly by the score (208
+      kept, 146 left out).
+  - claim: fig3def-types-tile-stimulus
+    agrees: true
+    outcome: reproduced
+    reason: Agree, weakly. The measure in the criterion is met (03, cell 27), but C is missing and CH
+      appears twice. One of four redraws agrees.
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims.
+  - claim: fig3-more-cold-neurons
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Hot is 94.8 against 94.6 (cell 31).
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims.
+  - claim: figs3e-types-in-most-fish
+    agrees: true
+    outcome: reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims. The redraws of the selection give the same outcome.
+  - claim: figs3c-unclustered-low-correlation
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs3dj-decorrelated-in-medulla
+    agrees: true
+    outcome: reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims. The redraws of the selection give the same outcome.
+  - claim: figs3f-mostly-nonlinear
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree on the numbers (0.016 and 0.044, cell 39). It varies more than its standard error suggests:
+      4 of 320 and 10 of 150 in earlier samples (Fisher p about 0.002, the verifier''s calculation), 0.064
+      of 220 clustered neurons in round 1 and 0.016 of 447 in this run. The sample was enlarged after
+      the first results were seen. The conclusion should give this spread.'
+    response: The conclusion and the notes now give this spread and say that the sample was enlarged after
+      the first results. In the new run the values are 0.022 and 0.042.
+  - claim: figs3g-higher-order
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees. The sentence "a second-order approximation explains 0.195" is not supported: "This
+      is the share of neurons with R2 above 0.5, not variance explained."'
+    response: The conclusion and the notes now call it the share of neurons.
+  - claim: fig3g-trigeminal-projection
+    agrees: true
+    outcome: blocked
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig3hi-three-trigeminal-types
+    agrees: true
+    outcome: reproduced
+    reason: I now agree. The code's settings for unmasked planes give the pattern under 5 of 5 seeds (04,
+      cell 7). The assumed cutoffs are stated and reasonable. With the code's settings the second cold
+      cluster decays as much as the first (0.23 against 0.19 to 0.20). It is not a steady cold type. The
+      note "The verifier would give partially reproduced" is out of date.
+    response: The disagreement of round 1 is settled, and the note is removed. The conclusion and the
+      notes now say that the second cold cluster is not a steady cold type.
+  - claim: fig3h-hot-type-in-one-fish
+    agrees: true
+    outcome: not_reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig4a-cold-hot-clustered
+    agrees: true
+    outcome: reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims. The redraws of the selection give the same outcome.
+  - claim: fig4b-tg-novel-clustered
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree for the grouping used (lower bound 0.996, cell 47). H2 counts as the hot and heating
+      type in fig3def, fig4d and fig7c-reversal, but as H, "present in the ganglion", in fig4b. The outcome
+      turns on 0.004. The grouping with H2 as "new in the medulla" was not run and should be.
+    response: The grouping was run (03_imaging.ipynb, cell fig4b-h2-new). Both intervals lie above 1 under
+      all five seeds, which would be reproduced. The verified outcome is kept and the change is written
+      under `proposed`. The outcome is now marked as assumed, and the result with the cutoff of 0.5 is
+      in the cell redraws-later-claims.
+  - claim: figs4b-prediction-of-types
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Four of seven pass, and five are needed for partial (cell 51).
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims. The claim is also repeated with the redraws of the selection.
+  - claim: fig4c-decode-temperature
+    agrees: false
+    outcome: not_reproduced
+    reason: Median R2 is 0.875 (reading a) and 0.862 (reading b), and 0.862 to 0.866 under four more seeds
+      (03, cells 58, 61). The criterion needs more than 0.9 under one reading. The criterion has no partial
+      rule, as the record says. For figs1de and figs3f, which also have none, a miss was recorded as not
+      reproduced. The same rule should apply here. The claim changed outcome with the selection but is
+      not marked `seed_sensitive`.
+    response: The point is accepted. As no outcome may change in this round, the outcome is kept and not
+      reproduced is written under `proposed`. The claim is now repeated with the redraws of the selection,
+      of which one passes 0.9, and it is marked as depending on the seed. The outcome is now marked as
+      assumed, and the result with the cutoff of 0.5 is in the cell redraws-later-claims.
+  - claim: fig4c-decode-temperature-change
+    agrees: true
+    outcome: reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The redraws of the selection were run for this claim. Two of four are out of tolerance,
+      so it is now marked as depending on the seed. The outcome is now marked as assumed, and the result
+      with the cutoff of 0.5 is in the cell redraws-later-claims.
+  - claim: fig4c-decode-context
+    agrees: true
+    outcome: reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims. The redraws of the selection were not run for it.
+  - claim: figs4f-sensitivity-cooling-heating
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The outcome is now marked as assumed. Neither the cutoff of 0.5 nor the redraws were run
+      for this claim, and the notes say so.
+  - claim: fig4d-types-tile-gradient
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims. The redraws of the selection give the same outcome.
+  - claim: figs5a-features-decodable
+    agrees: true
+    outcome: reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The redraws of the selection were run for this claim. Two of four are out of tolerance,
+      so it is now marked as depending on the seed. The outcome is now marked as assumed, and the result
+      with the cutoff of 0.5 is in the cell redraws-later-claims.
+  - claim: fig5b-interaction-parameter
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig5c-parameter-correlation
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs5c-emission-models
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig5d-transitions-stimulus-controlled
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig5e-reversal-contrast
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig5f-persistence-contrast
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig5g-general-mode
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The code variant gives 0.505, just outside the 0.4 to 0.5 bound. The conclusion quotes
+      it without saying so.
+    response: The conclusion and the notes now say so.
+  - claim: fig5hi-turn-emissions
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig5jk-displacement-emissions
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig6bd-hot-avoidance
+    agrees: true
+    outcome: reproduced
+    reason: Agree under the claim's seed (p 0.0005). Three of five seeds are significant (02, cell 37).
+      It changed on a rerun of the same code and should be read as borderline.
+    response: The conclusion and the notes call it borderline. The rounding that probably caused the change
+      is now fixed, so that the outcome no longer depends on it.
+  - claim: fig6c-constant-fails-cold
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig6c-stimulus-gives-cold-avoidance
+    agrees: true
+    outcome: partially_reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs6a-d-simulated-kinematics
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: figs6e-simulated-turn-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Agree under the claim's seed (p 0.31). One of five seeds breaks it (cell 45). It changed on
+      a rerun of the same code and should be read as borderline.
+    response: The conclusion and the notes call it borderline. The rounding that probably caused the change
+      is now fixed, so that the outcome no longer depends on it.
+  - claim: figs6f-simulated-preference
+    agrees: true
+    outcome: reproduced
+    reason: The report agrees with the stated outcome and gives no separate reason for this claim.
+    response: No change.
+  - claim: fig7a-persistence-best-predicted
+    agrees: true
+    outcome: reproduced
+    reason: Agree (0.8353 and 0.7991, cell 75). The claim changed outcome with the selection but is not
+      marked `seed_sensitive`.
+    response: The redraws of the selection were run for this claim. All four give the outcome (0.712 to
+      0.844, the highest of the three), as do the five seeds of the split and the cutoff of 0.5, so it
+      is not marked as depending on the seed. The outcome is now marked as assumed, and the result with
+      the cutoff of 0.5 is in the cell redraws-later-claims.
+  - claim: fig7a-general-least-predicted
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. It passes only under the contiguous split, and fig7b passes in full only under the
+      random one. No single split gives both, and the text should say so.
+    response: The conclusion and the notes now say so. The outcome is now marked as assumed, and the result
+      with the cutoff of 0.5 is in the cell redraws-later-claims.
+  - claim: fig7b-types-beat-stimulus
+    agrees: true
+    outcome: reproduced
+    reason: Agree, with a caveat. The criterion does not say which split decides. Under the contiguous
+      split, temperature and its change beat the types for the general mode (0.2686 against 0.1221). No
+      single split gives both this outcome and that of fig7a-general, and the text should say so.
+    response: The conclusion and the notes now say so. The outcome is now marked as assumed, and the result
+      with the cutoff of 0.5 is in the cell redraws-later-claims.
+  - claim: fig7c-reversal-weights
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. CC and H2 are the two largest and HC includes 0 (cell 82). It holds with the HH stand-in
+      too. The claim changed outcome with the selection but is not marked `seed_sensitive`.
+    response: The redraws of the selection were run for this claim. One of four meets the criterion in
+      full and three have no hot and heating cluster, so it is now marked as depending on the seed. The
+      outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell redraws-later-claims.
+  - claim: fig7c-persistence-weights
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The redraws of the selection were run for this claim. Two of four meet the criterion in
+      full, so it is now marked as depending on the seed. The outcome is now marked as assumed, and the
+      result with the cutoff of 0.5 is in the cell redraws-later-claims.
+  - claim: fig7c-general-weights
+    agrees: true
+    outcome: reproduced
+    reason: 'No separate reason for the outcome. On the medulla types in general: "The medulla types still
+      depend on the selection." The later medulla type claims rest on the same 0.71 cutoff. They state
+      it as a deviation but are not marked `assumed`.'
+    response: The outcome is now marked as assumed, and the result with the cutoff of 0.5 is in the cell
+      redraws-later-claims. The redraws of the selection give the same outcome.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'Shown: yes. Cell 7 prints both file names, both lanes as the same track, 3,842 and 4,236
+      bouts, and session dates of 2023-06-15 and 2023-09-13. The match is a checksum of all tracked positions
+      plus the frame and missing-frame counts. `critical` is right. One recording is deposited as two
+      with different session dates, and no field says so. The "(2)" in one file name is a hint, not a
+      statement.'
+    response: No change.

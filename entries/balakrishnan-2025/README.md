@@ -23,12 +23,20 @@ sampling rates, the shared clock of position, heading and temperature, the slope
 gradient, the unit of heading, repeated recordings, missing frames, and the timing and range of the
 imaging stimulus. The set of medulla response types is
 not stable: redrawing the borderline neurons changes how many clusters pass the paper's rule and which types
-they are, so the outcomes that rest on the types are weaker evidence than the others.
+they are, so the outcomes that rest on the types are weaker evidence than the others. `03_imaging.ipynb` repeats
+the later claims with each redraw and with the cutoff of 0.5 that the Methods print.
 
-The numbers of `01_behavior.ipynb` and `02_model.ipynb` can differ slightly between processors. Many
-positions tie with the limit of the edge zone, and rounding in the smoothing decides which bouts count.
-The simulated fish amplify this, so the outcomes marked as depending on the seed, and
-fig2g-reversal-trends, which lies on its limit, can change on another machine.
+The smoothing of the positions uses weights with a correctly rounded exponential. Bouts that start at the
+limit of the edge zone count or not by the last digit of these weights, and NumPy's own exponential
+differs in that digit between processors (`01_behavior.ipynb`, cell `rounding`). The weights used here
+give the bout counts of Table S1 on every machine. The network fits of `03_imaging.ipynb` can still
+differ in the third digit between processors. fig2g-reversal-trends lies on its limit, and it and the
+outcomes marked as depending on the seed are borderline.
+
+Two changes of outcome are proposed in the attempt record and wait for a third verification round.
+fig4b-tg-novel-clustered would be reproduced, with the hot type that is stronger on warming counted as
+new in the medulla. fig4c-decode-temperature would be not reproduced, as its criterion has no rule for a
+partial outcome.
 
 The problems found are in the attempt record,
 [`attempts/balakrishnan-2025-01.yaml`](../../attempts/balakrishnan-2025-01.yaml). The most important

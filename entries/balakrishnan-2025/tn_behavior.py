@@ -15,13 +15,14 @@ import json
 import urllib.request
 import zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from decimal import Decimal, localcontext
 
 import h5py
 import numba as nb
 import numpy as np
 import pandas as pd
 from scipy import stats
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import correlate1d
 from scipy.signal import find_peaks
 
 PAPER = "balakrishnan-2025"
@@ -177,11 +178,26 @@ def _features(starts, stops, speed, x, y, heading, temp):
 COLUMNS = ["peak", "disp", "angle", "temp", "dx", "dy", "x", "y", "heading"]
 
 
-def preprocess(x, y, heading):
+def _weights():
+    """Weights of gaussian_filter1d(v, 2) with a correctly rounded exponential. NumPy's exp can differ from it in
+    the last digit, depending on the processor. Many smoothed positions tie with the limit of the edge zone, so that
+    digit decides whether some bouts count (see OTHER); these weights give the same bouts on every machine."""
+    with localcontext(prec=50):
+        w = np.array([float((Decimal(-k * k) / 8).exp()) for k in range(-8, 9)])
+    return w / w.sum()
+
+
+SMOOTH = _weights()
+# The weights NumPy's exp gives on some processors (seen on a Xeon Platinum 8573C): those of the frames next to the
+# centre are one unit lower in the last digit
+OTHER = np.where(np.abs(np.arange(-8, 9)) == 1, np.nextafter(SMOOTH, 0), SMOOTH)
+
+
+def preprocess(x, y, heading, weights=SMOOTH):
     """pre_process_fish_data. Returns filtered x and y (mm), speed (mm/s) and heading (rad)."""
     x, y = x.copy(), y.copy()
     _median_jumps(x, y, (250.0 / RATE) ** 2)
-    x, y = gaussian_filter1d(x, 2), gaussian_filter1d(y, 2)
+    x, y = correlate1d(x, weights), correlate1d(y, weights)
     speed = np.r_[0, np.hypot(np.diff(x), np.diff(y))] * RATE
     c, s = np.cos(heading), np.sin(heading)
     with np.errstate(invalid="ignore"):
@@ -229,7 +245,8 @@ KL_BINS = {"cold": np.linspace(18.5, 25.5, 50), "hot": np.linspace(24.5, 31.5, 5
 
 def load_file(args):
     """Read one NWB file into memory and reduce it to its fish: bouts under both readings, histograms of
-    temperature and position, and the temperature at 5 Hz and at 100 Hz (float32)."""
+    temperature and position, and the temperature at 5 Hz and at 100 Hz (float32). Fish in the gradients also
+    get `other_rounding`: their bouts and extreme positions with the weights OTHER."""
     asset, condition = args
     raw = _get(asset["url"])
     out = []
@@ -252,7 +269,15 @@ def load_file(args):
                 x, y, speed, head = preprocess(pos[:, 0], pos[:, 1], heading)
                 ok = np.isfinite(temp) & np.isfinite(pos[:, 1])
                 slope, icpt = np.polyfit(pos[ok, 1], temp[ok], 1) if np.ptp(temp[ok]) > 1 else (0.0, temp[ok].mean())
+                gap, miss = np.diff(ts), np.isnan(pos[:, 0])
+                other = None
+                if condition in GRADIENT:
+                    x_, y_, speed_, head_ = preprocess(pos[:, 0], pos[:, 1], heading, OTHER)
+                    other = {"a": call_bouts(x_, y_, speed_, head_, temp, 0.1), "xr": (np.nanmin(x_), np.nanmax(x_)),
+                             "yr": (np.nanmin(y_), np.nanmax(y_))}
                 out.append({
+                    "other_rounding": other, "jumps": [(int(i) + 1, float(gap[i])) for i in np.where(np.abs(gap) > 1)[0]],
+                    "nan_first": int(miss[:12000].sum()),
                     **meta, "file": asset["path"].split("/")[-1], "lane": lane, "condition": condition,
                     "fish_type": name.split(":  behavior")[0].split(": behavior")[0], "n_frames": len(temp),
                     "dt_ms": np.median(np.diff(ts)) * 1000, "max_gap_ms": np.max(np.diff(ts)) * 1000,
