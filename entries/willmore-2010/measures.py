@@ -14,7 +14,7 @@ from scipy import stats
 from scipy.cluster.hierarchy import linkage, to_tree
 from scipy.spatial.distance import pdist
 
-from strf import META, _corr, excitation_index
+from strf import META, _corr, excitation_index, peak_lag
 
 WAVE = np.concatenate([np.flatnonzero(META["scale"] > 0)] * 2) + np.repeat([0, 729], 728)
 SCALE, ORI, EVEN, IY, IX = (np.tile(META[k][:728], 2) for k in ("scale", "ori", "even", "iy", "ix"))
@@ -76,11 +76,6 @@ def primary(h, excitatory=True):
     return divmod(int(k), w.shape[1])
 
 
-def peak_lag(h):
-    """The lag with the largest SD over wavelets."""
-    return int(np.argmax(h[:, WAVE].std(1)))
-
-
 def vector25(h, excitatory=True, coarse_in_crf=True, four_phases=False):
     """The 25 classes, scaled to length 1. Suppressive classes hold negative sums."""
     w = h[:, WAVE]
@@ -103,14 +98,17 @@ def vector25(h, excitatory=True, coarse_in_crf=True, four_phases=False):
     return v / np.linalg.norm(v)
 
 
-def orientation_sums(h, unit=None, without_primary=False):
+def orientation_sums(h, unit=None, without_primary=False, peak=False):
     """Excitatory and suppressive weight at 0, 45 and 90 degrees from the strongest excitatory wavelet
-    (Figure 7 legend); suppression as a positive number. unit: a number to divide by."""
+    (Figure 7 legend); suppression as a positive number. unit: a number to divide by. peak: the weights at
+    the peak latency only, P6 (b)."""
     w = h[:, WAVE].astype(float)
     _, c = primary(h)
     rel = relative(ORI, ORI[c])
     if without_primary:
         w[:, c] = 0
+    if peak:
+        w = w[[peak_lag(h)]]
     out = np.array([[np.clip(sg * w[:, rel == o], 0, None).sum() for o in (0, 45, 90)] for sg in (1, -1)])
     return out / (unit or 1)
 
@@ -129,6 +127,48 @@ def channels_by_group(w):
     key = SCALE * 10000 + ORI * 10 * 10 + IY * 10 + IX
     _, idx = np.unique(key, return_inverse=True)
     return np.bincount(idx, w)
+
+
+def six_classes(x, c):
+    """Weight of one sign (1456 values) at 0, 45 and 90 degrees from channel c, in and out of the CRF."""
+    rel, crf = relative(ORI, ORI[c]), CRF | (SCALE == 1)
+    return [x[(rel == a) & (crf == b)].sum() for a in (0, 45, 90) for b in (True, False)]
+
+
+def pooled(e):
+    """The rule of fig10-frequency-pooling on the excitatory weights e (1456 values): the orientations that hold
+    the largest sum at two or more scales, with weight in and beyond the CRF, and at how many scales."""
+    t = np.array([[e[(SCALE == q) & (ORI == a)].sum() for a in (0, 45, 90, 135)] for q in (1, 2, 3)])
+    best, crf, out = np.where(t.max(1) > 0, t.argmax(1), -1), CRF | (SCALE == 1), []
+    for a in range(4):
+        q = np.flatnonzero(best == a) + 1
+        on = (e > 0) & (ORI == (0, 45, 90, 135)[a]) & np.isin(SCALE, q)
+        if len(q) > 1 and crf[on].any() and (~crf[on]).any():
+            out.append(((0, 45, 90, 135)[a], len(q)))
+    return out
+
+
+def diversity(ex, su, prim):
+    """suppression-diverse: count of neurons by strongest suppressive class, and the mean distance between the
+    neurons' vectors of six classes, suppressive and excitatory. ex, su: neurons x 1456; prim: primary channels."""
+    v = {s: _unit(np.array([six_classes(x, c) for x, c in zip(z, prim)])) for s, z in (("sup", su), ("exc", ex))}
+    return np.bincount(v["sup"].argmax(1), minlength=6), float(pdist(v["sup"]).mean()), float(pdist(v["exc"]).mean())
+
+
+def chance(H, o, rng, n=200):
+    """What random placement gives: the weights of each cluster B neuron, summed over lags, dealt at random to the
+    1456 channels n times, sign by sign, with the primary orientation kept. Share of neurons that meet the
+    pooling rule (two and three scales), and diversity() of the neurons with suppression."""
+    cs = [c for c, x in zip(o["neurons"], o["label"]) if x[0] == "B"]
+    ex, su = (np.array([_sign_sums(H[c][:, WAVE], s) for c in cs]) for s in (1, -1))
+    prim, has = np.array([primary(H[c])[1] for c in cs]), su.sum(1) > 0
+    out = []
+    for _ in range(n):
+        e, s = rng.permuted(ex, axis=1), rng.permuted(su, axis=1)
+        k = [max([q for _, q in pooled(x)], default=0) for x in e]
+        d = diversity(e[has], s[has], prim[has])
+        out.append((np.mean([q >= 2 for q in k]), np.mean([q == 3 for q in k]), d[0].max() / has.sum(), d[1], d[2]))
+    return np.array(out)
 
 
 # --- Clustering -----------------------------------------------------------------------------------------
@@ -156,6 +196,13 @@ def shuffle_test(V, how, rng, n=1000, observed=None):
     level = int((h > obs * (1 + 1e-9)).sum())
     null = np.array([heights(reshuffle(V, how, rng))[level] for _ in range(n)])
     return float(obs), float((null >= obs).mean()), float(np.percentile(null, 95))
+
+
+def one_group(V, rng, n):
+    """n samples of as many vectors from one normal distribution with the mean and covariance of V, scaled to
+    length 1: classes as correlated as in the data, and a single group by construction."""
+    m, c = V.mean(0), np.cov(V.T)
+    return [_unit(rng.multivariate_normal(m, c, len(V), method="eigh")) for _ in range(n)]
 
 
 def tree(V):
@@ -215,18 +262,22 @@ def _half(x):
 def analyse(H, scores, k=0, exc=True, coarse=True, four=False, n=1000):
     """H: neuron -> STRF. scores: neuron -> (r, explained fraction 'cov', 'corr') on the validation set, for
     the neurons that have one. k: which of the five seeds. Returns every number the cluster and excitation
-    index claims rest on. Neurons without an excitatory weight have no primary wavelet and are left out."""
+    index claims rest on. Neurons without an excitatory weight have no primary wavelet and are left out.
+    "all" and "peak" are the readings of P6: weights summed over all lags, or at the peak latency only."""
     use = [c for c in sorted(H) if (H[c][:, WAVE] > 0).any()]
     hs = [H[c] for c in use]
     W = [h[:, WAVE] for h in hs]
     V = np.array([vector25(h, exc, coarse, four) for h in hs])
-    E = np.array([excitation_index(h) for h in hs])
+    Es = {"all": np.array([excitation_index(h) for h in hs]), "peak": np.array([excitation_index(h, True) for h in hs])}
+    E = Es["all"]
     raw = np.array([orientation_sums(h) for h in hs])
     unit = np.array([orientation_sums(h, class_length(h)) for h in hs])
     lab, ht = name_clusters(V, E, unit)
     A = np.array([x[0] == "A" for x in lab])
     sub = {x: lab == x for x in ("A1", "A2", "B1", "B2")}
-    o = dict(neurons=use, dropped=sorted(set(H) - set(use)), E=E, label=lab, raw=raw, unit=unit,
+    o = dict(neurons=use, dropped=sorted(set(H) - set(use)), V=V, E=E, Es=Es, label=lab, raw=raw, unit=unit,
+             peak=np.array([orientation_sums(h, peak=True) for h in hs]),
+             rest=np.array([orientation_sums(h, without_primary=True) for h in hs]),
              sizes={x: int(v.sum()) for x, v in sub.items()})
     # fig4-two-clusters, fig4-subclusters
     r1 = np.random.default_rng(seed("fig4-two-clusters", k))
@@ -243,15 +294,17 @@ def analyse(H, scores, k=0, exc=True, coarse=True, four=False, n=1000):
         return stats.kruskal(*x).pvalue, [float(np.median(v)) for v in x], [len(v) for v in x]
     o["ev_AB"], o["r_AB"] = by((A, ~A), 1), by((A, ~A), 0)
     o["ev_sub"] = by(list(sub.values()), 1)
-    # fig6c, fig6de, fig6bc
-    t = stats.ttest_ind(E[A], E[~A], equal_var=False)
-    o["welch"] = dict(p=float(t.pvalue), t=float(t.statistic), df=float(t.df),
-                      medians=(float(np.median(E[A])), float(np.median(E[~A]))))
-    an = {a: E[[c[0] == a for c in use]] for a in sorted({c[0] for c in use})}
-    o["animals"] = dict(p=float(stats.kruskal(*an.values()).pvalue),
-                        medians={a: (round(float(np.median(v)), 2), len(v)) for a, v in an.items()})
-    o["dip"] = dip_test(E, np.random.default_rng(seed("fig6bc-bimodal", k)), n)
-    o["dip_no_ones"] = dip_test(E[E < 1], np.random.default_rng(seed("fig6bc-bimodal", k)), n)
+    # fig6c, fig6de, fig6bc, with E over all lags and at the peak latency
+    o["welch"], o["animals"], o["dip"], o["dip_no_ones"] = {}, {}, {}, {}
+    for lag, e in Es.items():
+        t = stats.ttest_ind(e[A], e[~A], equal_var=False)
+        o["welch"][lag] = dict(p=float(t.pvalue), t=float(t.statistic), df=float(t.df),
+                               medians=(float(np.median(e[A])), float(np.median(e[~A]))))
+        an = {a: e[[c[0] == a for c in use]] for a in sorted({c[0] for c in use})}
+        o["animals"][lag] = dict(p=float(stats.kruskal(*an.values()).pvalue),
+                                 medians={a: (round(float(np.median(v)), 2), len(v)) for a, v in an.items()})
+        o["dip"][lag] = dip_test(e, np.random.default_rng(seed("fig6bc-bimodal", k)), n)
+        o["dip_no_ones"][lag] = dip_test(e[e < 1], np.random.default_rng(seed("fig6bc-bimodal", k)), n)
     # fig4-a2-broad-orientation
     tot = raw[:, 0].sum(1)
     o["share0"], o["contrast"] = raw[:, 0, 0] / tot, (raw[:, 0, 0] - raw[:, 0, 2]) / tot
@@ -268,49 +321,39 @@ def analyse(H, scores, k=0, exc=True, coarse=True, four=False, n=1000):
             if q == "a":  # per position: one central square against eight around it
                 o["C"]["a per position", lag] = (int((x[:, 0] > x[:, 1] / 8).sum()), len(c), np.nan)
     # wavelet channels
-    ex = [channels_by_group(_sign_sums(w, 1)) for w in W]
-    su = [channels_by_group(_sign_sums(w, -1)) for w in W]
-    o["dominated"] = {"a": sum(e.max() > e.sum() / 2 for e, m in zip(ex, A) if m),
-                      "b": sum(np.sort(e)[-1] > 2 * np.sort(e)[-2] for e, m in zip(ex, A) if m)}
-    o["more_suppressive"] = {"a": sum((s > 0).sum() > (e > 0).sum() for e, s, m in zip(ex, su, A) if not m),
-                             "b": sum(_half(s) > _half(e) for e, s, m in zip(ex, su, A) if not m)}
+    exs, sus = (np.array([_sign_sums(w, s) for w in W]) for s in (1, -1))
+    ex, su = ([channels_by_group(x) for x in z] for z in (exs, sus))
+    o["dominated"] = {"a": sum(bool(e.max() > e.sum() / 2) for e, m in zip(ex, A) if m),
+                      "b": sum(bool(np.sort(e)[-1] > 2 * np.sort(e)[-2]) for e, m in zip(ex, A) if m)}
+    o["more_suppressive"] = {"a": sum(int((s > 0).sum() > (e > 0).sum()) for e, s, m in zip(ex, su, A) if not m),
+                             "b": sum(int(_half(s) > _half(e)) for e, s, m in zip(ex, su, A) if not m)}
     o["channel_counts"] = [float(np.median([(x > 0).sum() for x, m in zip(z, A) if not m])) for z in (ex, su)]
     # suppression-diverse: 0, 45 and 90 degrees, inside and outside the CRF
-    six = {1: [], -1: []}
-    for w, h, m in zip(W, hs, A):
-        if not m and (w < 0).any():
-            rel, crf = relative(ORI, ORI[primary(h)[1]]), CRF | (SCALE == 1)
-            for s in (1, -1):
-                x = _sign_sums(w, s)
-                six[s].append([x[(rel == a) & (crf == b)].sum() for a in (0, 45, 90) for b in (True, False)])
-    six = {s: _unit(np.array(v)) for s, v in six.items()}
-    o["diverse"] = dict(strongest=np.bincount(six[-1].argmax(1), minlength=6), n=len(six[-1]),
-                        distance=(float(pdist(six[-1]).mean()), float(pdist(six[1]).mean())))
-    # fig5b-v2-example, fig10-frequency-pooling
-    o["fig5b"], o["pool2"], o["pool3"] = [], [], []
+    has = ~A & (sus.sum(1) > 0)
+    d = diversity(exs[has], sus[has], [primary(h)[1] for h, m in zip(hs, has) if m])
+    o["diverse"] = dict(strongest=d[0], n=int(has.sum()), distance=d[1:])
+    # fig5b-v2-example (least: smallest suppressive weight that counts, as a share of the strongest excitatory
+    # weight; the criterion sets none), fig10-frequency-pooling
+    o["fig5b"], o["pool2"], o["pool3"] = {}, [], []
     crf = CRF | (SCALE == 1)
-    for c, w, h, x in zip(use, W, hs, lab):
+    for c, w, h, x, e in zip(use, W, hs, lab, exs):
         p = w[peak_lag(h)]
-        j, s = int(np.argmax(p)), p < 0
-        if x == "B2" and p[j] > 0 and ORI[j] == 0 and SCALE[j] == 2 and CRF[j] and s.any():
-            if len(set(ORI[s])) > 1 and len(set(SCALE[s])) > 1 and crf[s].any() and (~crf[s]).any():
-                o["fig5b"].append(c)
+        j = int(np.argmax(p))
+        for least in (0, .25, .5):
+            s = (p < 0) & (-p >= least * p[j])
+            if x == "B2" and p[j] > 0 and ORI[j] == 0 and SCALE[j] == 2 and CRF[j] and s.any():
+                if len(set(ORI[s])) > 1 and len(set(SCALE[s])) > 1 and crf[s].any() and (~crf[s]).any():
+                    o["fig5b"].setdefault(least, []).append(c)
         if x[0] == "B":
-            e = _sign_sums(w, 1)
-            t = np.array([[e[(SCALE == q) & (ORI == a)].sum() for a in (0, 45, 90, 135)] for q in (1, 2, 3)])
-            best = np.where(t.max(1) > 0, t.argmax(1), -1)
-            for a in range(4):
-                q = np.flatnonzero(best == a) + 1
-                on = (e > 0) & (ORI == (0, 45, 90, 135)[a]) & np.isin(SCALE, q)
-                if len(q) > 1 and crf[on].any() and (~crf[on]).any():
-                    o["pool2"].append((c, (0, 45, 90, 135)[a]))
-                    if len(q) == 3:
-                        o["pool3"].append((c, (0, 45, 90, 135)[a]))
+            for a, q in pooled(e):
+                o["pool2"].append((c, a))
+                if q == 3:
+                    o["pool3"].append((c, a))
     return o
 
 
 def mean_by_cluster(o, what="raw"):
-    """Mean and SEM over the neurons of each subcluster of the sums of Figure 7."""
+    """Mean and SEM over the neurons of each subcluster of the sums of Figure 7 (raw, unit, peak, rest)."""
     x = o[what]
     out = {}
     for g in ("A1", "A2", "B1", "B2"):
@@ -321,34 +364,55 @@ def mean_by_cluster(o, what="raw"):
 
 
 def judge(o):
-    """Outcome of each cluster and excitation index claim by its criterion, with the adopted readings (R:
-    reproduced, P: partially, N: not). Claims on two areas or the combined sample are judged on V2 alone."""
-    w, m = o["welch"], mean_by_cluster(o)
-    s = {g: v["total"] for g, v in m.items()}
-    zero = sum(int(np.argmax(v["exc"]) == 0) for v in m.values())
-    subs = sum(o["sub"][x, "own", "columns"][1] < .05 for x in "AB")
+    """The criterion of each cluster and excitation index claim, applied to every reading on its own (R:
+    reproduced, P: partially, N: not; yes/no: whether the test finds an effect). Claims on two areas or the
+    combined sample are judged on V2 alone. The first reading listed is the adopted one; the notebook gives the
+    reason beside each claim."""
+    rank = lambda k: {0: "N", 1: "P", 2: "R"}[int(k)]
+    yes = lambda p: "yes" if p < .05 else "no"
     nA, nB = sum(o["sizes"][g] for g in ("A1", "A2")), sum(o["sizes"][g] for g in ("B1", "B2"))
-    single = [max(o["dominated"].values()) > nA / 2,
-              np.median(o["E"][o["label"] == "A1"]) > 0 and int(np.argmax(m["A1"]["sup"])) == 2]
-    rank = lambda k: {0: "N", 1: "P", 2: "R"}[k]
-    p1 = o["top"]["columns"][1]
-    lower = w["medians"][1] < w["medians"][0]
-    order = min(s["B1"], s["B2"]) > max(s["A1"], s["A2"]) and s["B2"] >= s["B1"]
-    x = o["raw"][:, 1].sum(1)
     isA = np.array([g[0] == "A" for g in o["label"]])
+
+    def seven(what):
+        s = {g: v["total"] for g, v in mean_by_cluster(o, what).items()}
+        x = o[what][:, 1].sum(1)
+        if min(s["B1"], s["B2"]) > max(s["A1"], s["A2"]) and s["B2"] >= s["B1"]:
+            return "R"
+        return "P" if x[~isA].mean() > x[isA].mean() else "N"
+
+    def zero(what, per=(1, 1, 1)):
+        k = sum(int(np.argmax(v["exc"] / per)) == 0 for v in mean_by_cluster(o, what).values())
+        return "R" if k == 4 else "P" if k == 3 else "N"
+
+    def welch(w):
+        return "N" if w["medians"][1] >= w["medians"][0] or w["p"] >= .05 else "R" if w["p"] < .001 else "P"
+
+    top = lambda p: "R" if p < .001 else "P" if p < .01 else "N"
+    a1 = mean_by_cluster(o)["A1"]["sup"]
+    weak90 = np.median(o["E"][o["label"] == "A1"]) > 0 and a1[2] > max(a1[:2])
+    d = o["diverse"]
     return {
-        "fig4-two-clusters": "R" if p1 < .001 else "P" if p1 < .01 else "N",
-        "fig4-subclusters": rank(subs),
-        "prediction-no-cluster-difference": "R" if o["ev_AB"][0] >= .05 else "N",
-        "fig7-suppression-by-subcluster": "R" if order else "P" if x[~isA].mean() > x[isA].mean() else "N",
-        "fig7-excitation-similar": "R" if zero == 4 else "P" if zero == 3 else "N",
-        "fig4-a2-broad-orientation": "R" if max(o["broad"].values()) < .05 else "N",
-        "fig6bc-bimodal (V2)": "yes" if o["dip"][1] < .05 else "no",
-        "fig6c-cluster-b-more-suppressed": "N" if not lower or w["p"] >= .05 else "R" if w["p"] < .001 else "P",
-        "fig6de (V2 differs)": "yes" if o["animals"]["p"] < .05 else "no",
-        "fig6f-suppression-in-crf": "R" if o["C"]["a", "all"][0] > o["C"]["a", "all"][1] / 2 else "N",
-        "cluster-a-single-channel": rank(sum(map(bool, single))),
-        "fig5b-v2-example": "R" if o["fig5b"] else "N",
-        "cluster-b-few-excitatory-many-suppressive": "R" if o["more_suppressive"]["a"] > nB / 2 else "N",
-        "fig10-frequency-pooling": "R" if o["pool2"] else "N",
+        "fig4-two-clusters": {q: top(o["top"][q][1]) for q in ("columns", "rows")},
+        "fig4-subclusters": {f"{which}, {q}": rank(sum(o["sub"][x, which, q][1] < .05 for x in "AB"))
+                             for which in ("all", "own") for q in ("columns", "rows")},
+        "prediction-no-cluster-difference": {"A, B": "R" if o["ev_AB"][0] >= .05 else "N",
+                                             "four subclusters": "R" if o["ev_sub"][0] >= .05 else "N"},
+        "fig7-suppression-by-subcluster": {"all lags": seven("raw"), "all lags, unit length": seven("unit"),
+                                           "peak": seven("peak")},
+        "fig7-excitation-similar": {"all lags": zero("raw"), "unit length": zero("unit"), "peak": zero("peak"),
+                                    "45 as a mean": zero("raw", (1, 2, 1)), "without primary": zero("rest")},
+        "fig4-a2-broad-orientation": {f"({x})": "R" if o["broad"][q] < .05 else "N"
+                                      for x, q in (("a", "share0"), ("b", "contrast"))},
+        "fig6bc-bimodal (V2)": {q: yes(o["dip"][q][1]) for q in ("all", "peak")},
+        "fig6c-cluster-b-more-suppressed": {q: welch(o["welch"][q]) for q in ("all", "peak")},
+        "fig6de (V2 differs)": {q: yes(o["animals"][q]["p"]) for q in ("all", "peak")},
+        "fig6f-suppression-in-crf": {f"({q}), {lag}": "R" if o["C"][q, lag][0] > o["C"][q, lag][1] / 2 else "N"
+                                     for lag in ("all", "peak") for q in "abc"},
+        "cluster-a-single-channel": {f"({q})": rank((o["dominated"][q] > nA / 2) + bool(weak90)) for q in "ab"},
+        "fig5b-v2-example": {f"weights over {q}": "R" if o["fig5b"].get(q) else "N" for q in (0, .25, .5)},
+        "cluster-b-few-excitatory-many-suppressive": {f"({q})": "R" if o["more_suppressive"][q] > nB / 2 else "N"
+                                                      for q in "ab"},
+        "suppression-diverse": {"(a)": "R" if d["strongest"].max() <= d["n"] / 2 else "N",
+                                "(b)": "R" if d["distance"][0] > d["distance"][1] else "N"},
+        "fig10-frequency-pooling": {"two scales": "R" if o["pool2"] else "N", "three scales": "R" if o["pool3"] else "N"},
     }

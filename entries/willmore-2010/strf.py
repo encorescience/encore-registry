@@ -59,6 +59,7 @@ def bwt_basis():
 
 
 BWT, META = bwt_basis()
+WAVELETS = np.r_[0:728, 729:1457]  # rectified channels of the wavelets, without the constant term
 
 
 def rectify(w):
@@ -212,10 +213,30 @@ def predict(S, h, t):
     return p
 
 
-def excitation_index(h):
-    """E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|); NaN for an empty STRF."""
+def peak_lag(h):
+    """The lag with the largest SD over wavelets (Methods, Cluster analysis)."""
+    return int(np.argmax(h[:, WAVELETS].std(1)))
+
+
+def excitation_index(h, peak=False):
+    """E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|); NaN for an empty STRF. peak: P6 (b), the weights at
+    the peak latency only, in place of all lags."""
+    h = h[peak_lag(h)] if peak else h
     a, b = h[h > 0].sum(), -h[h < 0].sum()
     return float((a - b) / (a + b)) if a + b > 0 else np.nan
+
+
+def hyperchannels(S, shift, h, t):
+    """Figure 9: response of the excitatory and of the suppressive hyperchannel to the images of frames t, with the
+    weights summed over lags or at the peak latency. S: standardized channels; shift: their mean over SD, added
+    back so that an image without structure drives neither hyperchannel. Returns, per reading, the share of images
+    with a strong response (over half the largest) and with none (zero or less), and the ratio of the ranges."""
+    out = {}
+    for lag, w in (("all", h.sum(0)), ("peak", h[peak_lag(h)])):
+        e, i = ((S[t] @ v + shift @ v) for v in (np.maximum(w, 0), np.maximum(-w, 0)))
+        r = e - i
+        out[lag] = (float((r > r.max() / 2).mean()), float((r <= 0).mean()), float(np.ptp(i) / np.ptp(e))) if np.ptp(e) > 0 else (np.nan,) * 3
+    return out
 
 
 # --- Alternative models (Methods, Alternative STRF models) ---------------------------------------------
@@ -351,7 +372,7 @@ def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "splits", "whole"
     y = C0.y
     draws = [np.random.default_rng([seed, cell["index"]]) for seed in seeds]
     (train, stop, test), reserved = C0.split("draw", draws[0])
-    out = dict(id=cell["id"], h={}, val={}, test_r={}, info={}, frames=len(C0.t), reserved=reserved)
+    out = dict(id=cell["id"], h={}, val={}, test_r={}, info={}, frames=len(C0.t), reserved=reserved, jackknife={})
     tv = np.arange(10, len(val[0]["n"])) if val else None
 
     def keep(name, S, h, info, Sv, link=None, te=test):
@@ -380,7 +401,13 @@ def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "splits", "whole"
         X /= s
         return X.astype(np.float32, copy=False), Sv, (m, s)
 
-    def tenths(name, S, Sv):
+    def jackknife(name, C, stop, **kw):
+        """E of the fits that leave out one block of the training frames, over all lags and at the peak."""
+        jk = [boost(C, stop, leave=[k], **kw)[0]["best"] for k in range(jackknives)]
+        out["jackknife"][name] = np.array([[excitation_index(h), excitation_index(h, peak=True)] for h in jk]).T
+        return jk
+
+    def tenths(name, S, Sv, with_jackknife=False):
         """The other draws of the two reserved tenths, and the last two tenths."""
         blocks = np.array_split(C0.t, 10)
         C = Columns(S, y, blocks)
@@ -388,6 +415,9 @@ def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "splits", "whole"
             _, (i, j) = C0.split("draw" if rng else "last", rng)
             hs, info = boost(C, blocks[i], leave=(i, j))
             keep(f"{name}_{q}", S, hs["best"], info, Sv, te=blocks[j])
+            if with_jackknife and rng:
+                tr = np.concatenate([b for k, b in enumerate(blocks) if k not in (i, j)])
+                jackknife(f"{name}_{q}", Columns(S, y, np.array_split(tr, jackknives)), blocks[i])
 
     if "bwt" in parts:
         S, Sv, (m, s) = prepare("contrast_filter")  # the rectified BWT, and the contrast filter last
@@ -398,24 +428,21 @@ def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "splits", "whole"
         hs, info = boost(C, stop, allowed=bwt, nlag=10)
         for k, h in hs.items():
             keep("bwt" if k == "best" else "bwt_" + k, S, h, info, Sv)
+        out["fig9"] = hyperchannels(S[:, :1458], (m / s)[:1458], hs["best"][:, :1458], C0.t)
         hs, info = boost(C, stop, allowed=nodc, nlag=10)
         keep("bwt_no_constant", S, hs["best"], info, Sv)
         hs, info = boost(C, stop, allowed=bwt)
         keep("bwt_11_lags", S, hs["best"], info, Sv)
         hs, info = boost(C, stop, nlag=10)
         keep("contrast_filter", S, hs["best"], info, Sv)
-        jk = []
-        for k in range(jackknives):
-            hs, info = boost(C, stop, leave=[k], allowed=bwt, nlag=10)
-            jk.append(hs["best"])
-        out["jackknife"] = np.array([excitation_index(h) for h in jk])
+        jk = jackknife("bwt", C, stop, allowed=bwt, nlag=10)
         keep("bwt_jackknife_mean", S, np.mean(jk, 0), {}, Sv)
         del C
         if "splits" in parts:
             (tr, st, te), _ = C0.split("frames", np.random.default_rng([seeds[0], cell["index"]]))
             hs, info = boost(Columns(S, y, [tr]), st, allowed=bwt)
             keep("bwt_random_frames", S, hs["best"], info, Sv, te=te)
-            tenths("bwt", S[:, :1458], Sv)
+            tenths("bwt", S[:, :1458], Sv, with_jackknife=True)
         if "logistic" in parts:
             for name, loss, base in LOGISTIC:
                 if base == "bwt":
@@ -426,6 +453,7 @@ def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "splits", "whole"
         S, Sv, _ = prepare("bwt", crf=False)
         hs, info = boost(Columns(S, y, [train]), stop)
         keep("bwt_whole_image", S, hs["best"], info, Sv)
+        jackknife("bwt_whole_image", Columns(S, y, np.array_split(train, jackknives)), stop)
         if "splits" in parts:
             tenths("bwt_whole_image", S, Sv)
         del S
