@@ -34,17 +34,36 @@ ASSUMPTIONS of the fit. Neither the paper nor, in this form, the code gives thes
   searched from 0 to 60 ms in steps of 4 ms, then every third sample.
 - Spectra: Hann windows, half overlapping; the lowest two bins are left out. The filters are fitted to
   the log magnitude, with weight (power / peak) ** 0.25.
-- STARTS: the likelihood has local maxima, so every fit is made from two starts, with segments of 256 or 512 samples, with floors under the spike
-  spectrum (0.001 or 0.01 of its peak) and the background (0.05 or 0.2 of the measured one), and from
-  other rates, and twice from each (next item). The fit with the highest likelihood is kept, as the paper asks for the maximum. The code's
-  pipeline uses the first start only.
-- Second stage: within +-3 or +-5 of the first stage in the search's own units (log rates and gains, inverse
-  hyperbolic tangents of the pole and zero coefficients).
+- STARTS: the likelihood has many local maxima, so every fit is made from twelve starts. They are all the
+  combinations of spectra from segments of 256 or 512 samples, low or high floors under the spike spectrum
+  (0.001 or 0.01 of its peak) and the background (0.05 or 0.2 of the measured one), and three first guesses
+  of the pole radius (0.5, 0.7, 0.85). The fit with the highest likelihood is kept, as the paper asks for the
+  maximum; it is the highest found, and not shown to be the highest there is. The code's pipeline uses one start,
+  and the fits under another outlier rule (raw, clean10) the three starts that did best after outlier removal.
+- Rates: the first stage starts from four sets of (ggain, R0, R1) and keeps the least squares optimum.
+- Second stage: within +-5 of the first stage in the search's own units (log rates and gains, inverse
+  hyperbolic tangents of the pole and zero coefficients), and with ggain in 0.1 to 5000, R0 in 0.01 to 1000 and
+  R1 in 0.1 to 1000 per second.
+- PINNED: which local maximum a search ends in can turn on the last bits of the arithmetic, and those depend
+  on the processor, through the kernels that numpy, OpenBLAS and numba choose for it. PINNED holds all three to
+  the instructions of 2013 (AVX2), so that any later x86 processor gives the same fits. It must be in the
+  environment before numpy is imported.
 """
 import csv
 import hashlib
 import io
+import os
+import pickle
+import subprocess
+import sys
 import zipfile
+import zlib
+
+PINNED = {"OPENBLAS_NUM_THREADS": "1", "OPENBLAS_CORETYPE": "Haswell", "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
+          "NUMBA_CPU_NAME": "haswell", "NUMBA_CPU_FEATURES": "+sse4.2,+popcnt,+avx,+avx2,+fma,+bmi,+bmi2,+lzcnt,+f16c"}
+if "numpy" not in sys.modules:
+    for _k, _v in PINNED.items():
+        os.environ.setdefault(_k, _v)
 
 import fsspec
 import numba as nb
@@ -62,7 +81,7 @@ MEM = {k: (1 / 32, 1 / 8, 1 / 2) for k in FILES}
 MEM.update({1: (1 / 16, 1 / 2, 2), 2: (1 / 16, 1 / 2, 2), 10: (1 / 8, 1 / 4, 1 / 2), 13: (1 / 128, 1 / 32, 1 / 8)})
 ND_REG = 60
 NAVG = 10
-BOXES = (3.0, 5.0)
+BOX = 5.0
 
 
 # ---------------------------------------------------------------- loading
@@ -191,7 +210,7 @@ def variance_curve(p, k0, s2, dt, von, voff):
     return voff + (von - voff) * (rate - roff) / (ron - roff)
 
 
-def fit_variance(R, fs, Ns, pre, starts=((30, 1, 10), (100, 5, 20))):
+def fit_variance(R, fs, Ns, pre, starts=((30, 1, 10), (100, 5, 20), (60, 10, 5), (300, 20, 50))):
     """First stage of the fit: toffset, R0, R1, ggain by least squares to the smoothed variance."""
     dt, n = 1 / fs, R.shape[1]
     v = (R**2).mean(0)
@@ -236,8 +255,9 @@ def biquads(u):
     return np.exp(u[12]) * poly(u[6:12]), poly(u[:6])
 
 
-def fit_filter(freq, psd, fs):
-    """Magnitude fit of an order 6 filter to a two sided density psd(freq) (variance per sample)."""
+def fit_filter(freq, psd, fs, radii):
+    """Magnitude fit of an order 6 filter to a two sided density psd(freq) (variance per sample); the best of
+    the fits that start from poles of these radii."""
     e = np.exp(-2j * np.pi * np.outer(freq / fs, np.arange(7)))
     tgt = .5 * np.log(np.maximum(psd, psd.max() * 1e-4))
     w = np.sqrt(np.maximum(psd / psd.max(), 1e-3))**.5
@@ -246,7 +266,7 @@ def fit_filter(freq, psd, fs):
         b, a = biquads(u)
         return w * (np.log(np.abs(e @ b) + 1e-12) - np.log(np.abs(e @ a) + 1e-12) - tgt)
     best = None
-    for r in (.5, .8):
+    for r in radii:
         th = 2 * np.pi * np.array([400, 1200, 2500]) / fs
         c2 = np.full(3, r**2)
         c1 = np.clip(-2 * r * np.cos(th) / (1 + c2), -.98, .98)
@@ -428,9 +448,7 @@ def _bank(r, ax, an, Ks, lS, iS, loga, regs):
             ys[i + 6] = (zs[i + 7] if i < 5 else 0.0) - an[i] * zs[6] + Ks[i + 6, M] * es
         zs[:] = ys
         for q in range(nc):                 # d[n] is register n, 1-based; one exponential per register
-            mx[q] = -1e300
-            for n in range(cuts[q], cuts[q + 1]):
-                mx[q] = max(mx[q], d[n])
+            mx[q] = _maximum(d, cuts[q], cuts[q + 1])
             sm[q] = _sumexp(d, cuts[q], cuts[q + 1], mx[q])
         for j in range(len(regs)):
             mn, md = -1e300, 0.0
@@ -447,6 +465,21 @@ def _bank(r, ax, an, Ks, lS, iS, loga, regs):
                     sd += sm[q] * np.exp(mx[q] - md)
             out[j, t] = mn - md + np.log(sn) - np.log(sd)
     return out
+
+
+@nb.njit(cache=True, fastmath=True)
+def _maximum(d, a, b):
+    """Largest of d[a:b], in lanes of 16 so that it compiles to vector instructions."""
+    lanes = np.full(16, -1e300)
+    whole = a + (b - a) // 16 * 16
+    for i in range(a, whole, 16):
+        for j in range(16):
+            v = d[i + j]
+            lanes[j] = v if v > lanes[j] else lanes[j]
+    top = lanes.max()
+    for i in range(whole, b):
+        top = max(top, d[i])
+    return top
 
 
 @nb.njit(cache=True, fastmath=True, inline="always")
@@ -509,14 +542,15 @@ def search(u0, R, s2, fs, box, maxiter=200, tol=1e-2):
                 g1=np.linalg.norm(g[free]), at_box=int(((u <= lo) | (u >= hi)).sum()))
 
 
-# segments, floors under the spike and background spectra, starting rates (ggain, R0, R1)
-STARTS = {"first": (256, 1e-3, .05, ((30, 1, 10), (100, 5, 20))), "second": (512, 1e-2, .2, ((60, 10, 5), (300, 20, 50)))}
+# name: segments, floors under the spike and background spectra, radii of the first poles
+STARTS = {f"{n}/{name}/{r}": (n, fx, fn, (r,)) for n in (256, 512) for name, fx, fn in (("low", 1e-3, .05), ("high", 1e-2, .2))
+          for r in (.5, .7, .85)}
+ONE_START = {"one": (256, 1e-3, .05, (.5, .8))}
 
 
-def first_stage(R, fs, Ns, pre, start):
-    """M5, first stage: least squares fit of the variance, spike spectrum by equation 9, order 6 filters."""
-    nseg, fx, fn, p0 = STARTS[start]
-    f = fit_variance(R, fs, Ns, pre, p0)
+def first_stage(R, fs, f, start, setting):
+    """M5, first stage, after the least squares fit f of the variance: spike spectrum by equation 9, order 6 filters."""
+    nseg, fx, fn, radii = setting
     g, R0, R1 = np.exp(f["p"])
     ron, roff = R1 * (R0 + g) / (g + R0 + R1), R1 * R0 / (R0 + R1)
     fr, Pon = periodogram(R[:, f["on"]], fs, nseg)
@@ -528,29 +562,68 @@ def first_stage(R, fs, Ns, pre, start):
     diff = np.maximum(diff, diff.max() * fx)
     Gx = diff / (ron - roff)                                      # equation 9
     Gn = np.maximum(Poff - roff * Gx, Poff * fn)
-    u0 = np.r_[fit_filter(fr, Gx, fs), fit_filter(fr, Gn, fs), f["p"]]
-    return dict(f, u0=u0, u=u0, toff=f["k0"], pre=pre, R=R, start=start, gR=np.exp(u0[26:]))
+    u0 = np.r_[fit_filter(fr, Gx, fs, radii), fit_filter(fr, Gn, fs, radii), f["p"]]
+    return dict(start=start, u0=u0, u=u0, gR=np.exp(u0[26:]))
 
 
-def fit_model(d, r=None, ml=True, starts=("first", "second")):
-    """M5. r: the signal to fit on (cleaned or not). Returns the fit of highest likelihood; `all` holds the
-    log likelihood from each start and box, and `other` the best fit from the other start."""
+def fit_model(d, r=None, ml=True, starts=STARTS):
+    """M5. r: the signal to fit on (cleaned or not). Returns the fit of highest likelihood. `all` holds the log
+    likelihood from each start, and `maxima` the best fit of each distinct maximum (over 1 apart), highest first."""
     r = d["r"] if r is None else r
     fs, Ns = d["fs"], d["Ns"]
     pre, n = int(round(.1 * fs)), int(round(.1 * fs)) + Ns + int(round(.5 * fs))
     R = raster(r, d["on"][:NAVG], pre, n)
-    fits = [first_stage(R, fs, Ns, pre, q) for q in starts]
-    if ml:
-        tried = {}
-        for f in fits:
-            runs = [search(f["u0"], R, shift(f["s2"], f["k0"]), fs, b) for b in BOXES]
-            tried.update({(f["start"], b): q["L1"] for b, q in zip(BOXES, runs)})
-            f.update(max(runs, key=lambda q: q["L1"]))
-            f["gR"] = np.exp(f["u"][26:])
-        fits.sort(key=lambda f: -f["L1"])
-        fits[0]["all"] = tried
-        fits[0]["other"] = fits[1] if len(fits) > 1 else None
-    return fits[0]
+    f = fit_variance(R, fs, Ns, pre)
+    fits = [first_stage(R, fs, f, q, v) for q, v in starts.items()]
+    shared = dict(f, toff=f["k0"], pre=pre, R=R)
+    if not ml:
+        return dict(shared, **fits[0])
+    for g in fits:
+        g.update(search(g["u0"], R, shift(f["s2"], f["k0"]), fs, BOX))
+        g.update(gR=np.exp(g["u"][26:]), toff=f["k0"])
+    fits.sort(key=lambda g: -g["L1"])
+    maxima = []
+    for g in fits:
+        if not maxima or maxima[-1]["L1"] - g["L1"] > 1:
+            maxima.append(g)
+    return dict(shared, **fits[0], maxima=maxima, all={g["start"]: g["L1"] for g in fits})
+
+
+RESTARTS = 16
+
+
+def restart(d, m, seed):
+    """Checks a fit for higher maxima: RESTARTS times, moves the best fit so far by random steps (SD 0.2 and 0.5 in
+    turn in the filters' units, 0.3 in the log rates), searches from there, and keeps the result if it is higher."""
+    rng = np.random.default_rng(seed)
+    s2, best, path = shift(m["s2"], m["toff"]), dict(u=m["u"], L1=m["L1"]), []
+    for i in range(RESTARTS):
+        u = best["u"] + rng.standard_normal(29) * np.r_[np.full(26, (.2, .5)[i % 2]), np.full(3, .3)]
+        try:
+            new = search(np.clip(u, -8, 20), m["R"], s2, d["fs"], BOX)
+        except np.linalg.LinAlgError:
+            continue
+        path.append(new["L1"] - m["L1"])
+        if new["L1"] > best["L1"]:
+            best = new
+    return dict(u=best["u"], gR=np.exp(best["u"][26:]), toff=m["toff"], L1=best["L1"], path=path)
+
+
+def _refit(k):
+    channel = channel_table()[k][0]
+    d, _ = load(k, channel)
+    m = fit_model(d, clean(d["r"], outlier_threshold(d)))
+    return {q: m[q] for q in ("u", "gR", "toff", "start", "L1", "all")}
+
+
+def refit_with(kernel, files):
+    """The fits after outlier removal of some files, made in a new process with another OpenBLAS kernel: a test of
+    how far the fits depend on rounding."""
+    code = ("import sys, pickle, mua; from concurrent.futures import ProcessPoolExecutor as P\n"
+            f"with P({len(files)}) as p: sys.stdout.buffer.write(pickle.dumps(list(p.map(mua._refit, {list(files)}))))")
+    run = subprocess.run([sys.executable, "-c", code], env={**os.environ, **PINNED, "OPENBLAS_CORETYPE": kernel},
+                         cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, check=True)
+    return dict(zip(files, pickle.loads(run.stdout)))
 
 
 def model_variance(d, m, u=None):
@@ -729,18 +802,17 @@ def stage1(a):
     out = dict(k=k, fs=fs, fs0=d["fs0"], n=n, Ns=Ns, nstim=len(d["on"]), thr=thr, outliers=idx,
                same=np.array_equal(idx["all"], idx["first10"]), peak_sd=float(np.abs(r).max() / outlier_threshold(d, "all", 1)), count5=int((np.abs(r) > outlier_threshold(d, "all", 5)).sum()))
     fits = {"clean": fit_model(d, clean(r, thr["all"]))}
-    fits["clean10"] = fits["clean"] if out["same"] else fit_model(d, clean(r, thr["first10"]))
+    top = {q: STARTS[q] for q in list(fits["clean"]["all"])[:3]}  # the few samples at stake leave the landscape alike
+    fits["clean10"] = fits["clean"] if out["same"] else fit_model(d, clean(r, thr["first10"]), starts=top)
     pre, w = fits["clean"]["pre"], fits["clean"]["R"].shape[1]
     hit = zone(n, d["on"][:NAVG] - pre, w)
     out["fit_has_outliers"] = bool(hit[idx["all"]].any())
-    if k in (5, 15):
-        fits["other"] = fits["clean"]["other"]
-    fits["raw"] = fit_model(d, r) if out["fit_has_outliers"] else fits["clean"]
+    fits["raw"] = fit_model(d, r, starts=top) if out["fit_has_outliers"] else fits["clean"]
     # the code's own pipeline: its filters, its list of durations, 5 SD of the steady response
     c = from_mat_code(k, channel, csv_ts)
-    f0 = fit_model(c, ml=False, starts=("first",))
+    f0 = fit_model(c, ml=False, starts=ONE_START)
     out["code_thr"] = 5 * np.sqrt(f0["von"])
-    fits["code"] = fit_model(c, clean(c["r"], out["code_thr"]), starts=("first",)) if k in (1, 5, 15) else None
+    fits["code"] = fit_model(c, clean(c["r"], out["code_thr"]), starts=ONE_START) if k in (1, 5, 15) else None
     out["code_outliers"] = int((np.abs(c["r"]) > out["code_thr"]).sum())
     out["sd"], out["bell"], out["mean"], out["levels"] = {}, {}, {}, {}
     toff = fits["clean"]["toff"]
@@ -767,7 +839,7 @@ def from_mat_code(k, channel, ts):
 def stage2(a):
     """One pass of the detectors over one recording. run: clean, clean10 or raw; approx and approx_raw, the
     same with the code's gains; code, the authors' pipeline; wide also sets 5 ms on each side of an outlier
-    to zero; other and approx_other use the fit from the start with the lower likelihood."""
+    to zero; maximum 1, 2, ... use the fits of lower local maxima; kernel, the fit made with another rounding."""
     k, channel, csv_ts, run, m, thr, keep = a
     d = from_mat_code(k, channel, csv_ts) if run == "code" else load(k, channel)[0]
     r, hit = clean(d["r"], thr), np.abs(d["r"]) > thr  # an infinite threshold removes nothing
@@ -803,6 +875,14 @@ def stage2(a):
     return out
 
 
+def stage2_restart(a):
+    """Restarts from the fit of one recording under one seed, and detector passes with the best fit they reach, with
+    and without outlier removal (in file 5 the first 10 responses hold no outlier, so the fit is the same)."""
+    k, channel, csv_ts, m, thr, seed = a
+    fit = restart(load(k, channel)[0], m, seed)
+    return [dict(stage2((k, channel, csv_ts, f"{name}restart {seed}", fit, t, False)), fit=fit) for name, t in (("", thr), ("raw ", np.inf))]
+
+
 def cost(k):
     """Rough relative cost of one detector pass, to start the long ones first."""
     return {10: 10, 11: 9.6, 12: 11.3, 20: 3}.get(k, 1)
@@ -830,8 +910,11 @@ def plan(S, table, skip=()):
         if k in (1, 5, 15):
             runs.append(("code", "code", s["code_thr"]))
         if k in (5, 15):
-            runs += [("wide", "clean", s["thr"]["all"]), ("other", "other", s["thr"]["all"]),
-                     ("approx_other", "other", s["thr"]["all"])]
+            runs.append(("wide", "clean", s["thr"]["all"]))
+            jobs.append((k, *table[k], "kernel", s["fits"]["kernel"], s["thr"]["all"], False))
+        if k not in HEAVY:                      # lower maxima: the second for every file, all of them for 5 and 15
+            jobs += [(k, *table[k], f"maximum {i}", m, s["thr"]["all"], False)
+                     for i, m in enumerate(s["fits"]["clean"]["maxima"]) if i == 1 or (i and k in (5, 15))]
         for run, fit, thr in runs:
             keep = k in (5, 15) and run in ("raw", "clean", "approx", "approx_raw")
             jobs.append((k, *table[k], run, s["fits"][fit], thr, keep))
@@ -843,7 +926,14 @@ def run_all(workers=4):
     from concurrent.futures import ProcessPoolExecutor
     table = channel_table()
     order = sorted(FILES, key=lambda k: -cost(k))
+    other = refit_with("Prescott", (5, 15))
     with ProcessPoolExecutor(workers) as pool:
         S = {s["k"]: s for s in pool.map(stage1, [(k, *table[k]) for k in order])}
+        for k, m in other.items():
+            S[k]["fits"]["kernel"] = m
+        base = zlib.crc32(b"nossenson-2016/fig9b-model-better-after-removal")
+        seeds = [(5, *table[5], S[5]["fits"]["clean"], S[5]["thr"]["all"], base + i) for i in (0, 1000, 2000, 3000, 4000)]
+        extra = pool.map(stage2_restart, seeds)
         D = {(o["k"], o["run"]): o for o in pool.map(stage2, plan(S, table))}
+        D.update({(5, o["run"]): o for pair in extra for o in pair})
     return S, D
