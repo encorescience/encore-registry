@@ -1,0 +1,270 @@
+schema_version: 3
+id: vinje-2000-01
+datasets:
+- archive: crcns
+  id: pvc-4
+  version: unversioned
+  doi: 10.6080/K0CC0XMD
+  relation: primary
+paper: doi:10.1126/science.287.5456.1273
+date: 2026-12-25
+entry: vinje-2000
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51799447523
+outcomes:
+- claim: fig1-example-neuron
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The paper does not name the neuron, and no neuron has one movie at both the CRF size and 4x,
+    so the two responses of Figure 1 are not in the data set. The data set has a given movie at one size
+    per neuron. Three neurons have a movie at the CRF size (r0081A, r0143C, r0170A) against 47 in the
+    paper, 5 have one at about 2x (39), 5 at 3x (30) and 44 at 4x (38).
+- claim: fig2-mean-sparseness
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set has a given movie at one size per neuron. Three neurons have a movie at the CRF
+    size (r0081A, r0143C, r0170A) against 47 in the paper, 5 have one at about 2x (39), 5 at 3x (30) and
+    44 at 4x (38). The mean at the CRF size and the comparison with it cannot be tested on three neurons
+    that saw three different movies. The notebook shows the means that can be computed, without an outcome.
+    At 4x mean S is 72.2% over 44 neurons, 68.8% over the 28 cells up to r0170A, 63.6% over 40 neurons
+    with 10 or more repeats and 58.8% over 28 with movies of 5 to 10 s, against the paper's 62%. At 1x,
+    2x and 3x it is 54.8, 72.2 and 81.9% over 3, 5 and 5 neurons.
+- claim: sparseness-increases-with-size
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set has a given movie at one size per neuron. Three neurons have a movie at the CRF
+    size (r0081A, r0143C, r0170A) against 47 in the paper, 5 have one at about 2x (39), 5 at 3x (30) and
+    44 at 4x (38). No neuron has one movie at two sizes, so a comparison would be between different neurons
+    and different movies, with three neurons at the size the others are compared with.
+- claim: sparseness-saturates
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the steps between the means at 1x, 2x, 3x and 4x. The data set has a given movie at
+    one size per neuron. Three neurons have a movie at the CRF size (r0081A, r0143C, r0170A) against 47
+    in the paper, 5 have one at about 2x (39), 5 at 3x (30) and 44 at 4x (38).
+- claim: fig2-sshift
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs S of the same neuron at 1x and at a larger size. The data set has a given movie at one
+    size per neuron. Three neurons have a movie at the CRF size (r0081A, r0143C, r0170A) against 47 in
+    the paper, 5 have one at about 2x (39), 5 at 3x (30) and 44 at 4x (38). Two neurons (r0081A, r0170A)
+    have movies at 1x and a larger size, but of different scan paths.
+- claim: fig2-individual-neurons
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the same neuron and movie at 1x and at a larger size with single trials. No neuron has
+    a scan path at two sizes. The larger clown recording of r0081A (size80, 3.64x) is listed in its summary
+    file and is not in the zip.
+- claim: fixation-average-lowers-sparseness
+  outcome: partially_reproduced
+  notebook: reproduce_vinje_2000.ipynb
+  output: claim:fixation-average-lowers-sparseness
+  measured:
+  - 25.7
+  - 46.3
+  - 65.5
+  - 45.9
+  notes: At 4x mean S falls from 72.2% over frames to 45.9% over fixations (paper 62 to 45%), in 44 of
+    44 neurons, p = 0.001 by both permutations. Over the 16 readings the 4x mean is 38.7 to 46.1%, within
+    tolerance in 13, always with p = 0.001. At 1x, 2x and 3x S falls in every neuron in the main reading
+    (54.8 to 25.7, 72.2 to 46.3 and 81.9 to 65.5%), but not significantly (paired p 0.258, 0.072 and 0.072,
+    labels p 0.222, 0.238 and 0.220). The means at 2x and 3x are outside tolerance in every reading, and
+    the 1x mean is inside in some (22.2 to 28.4%). Over the five seeds p at 4x is 0.001 each time, and
+    the paired p is 0.231 to 0.264 at 1x and 0.054 to 0.072 at 2x and 3x. With all sizes together p =
+    0.001 (57 pairs). Averaging within groups of frames cannot raise the mean square of a response, so
+    a decrease is expected from the arithmetic, and its size is the more telling part.
+  deviations:
+  - Neurons are those deposited, 3, 5, 5 and 44 at 1x, 2x, 3x and 4x, against 47, 39, 30 and 38 in the
+    paper. 17 of the 52 cells have files dated after the paper was accepted, so the sample is not the
+    paper's. The result at 4x is the same over the 28 cells up to r0170A (68.8 to 46.7%, p = 0.001).
+  - Many movies are longer than the 5 to 10 s of note 11 or were shown once or twice. Over movies of 5
+    to 10 s the fixation-based mean at 4x is 37.3%, outside the tolerance, with the decrease still significant
+    (p = 0.001).
+  - Sizes in the files run from 1 to 5.8 CRF diameters and are assigned to the nearest of the paper's
+    four. The paper does not say how it assigned them. With only sizes within 10% of 1, 2, 3 and 4 the
+    4x mean falls from 72.2 to 44.1% (35 neurons, p = 0.001), so the outcome does not depend on this.
+  - The scan paths are not in the data set. Fixations are the stationary periods of the movies (page 1273,
+    note 9), found where the mean absolute change between frames is at most 1 gray level. Their median
+    duration is 361 ms (note 9 gives 350 ms), and thresholds from 0.7 to 4 change no mean by more than
+    1.3 points.
+  - The paper leaves open n, the delay, the place of saccade frames, how a neuron's movies are combined
+    and what is permuted. All 16 combinations and both permutations were run, and all give the same outcome.
+  - The peak response latency of the delayed reading is the lag, from 1 to 12 frames, at which the response
+    follows changes of the movie most strongly. Note 19 defines it for gratings only.
+  - 25 trials of another movie in one file of r0217B are left out (see the findings).
+  - The claim depends on fig2-mean-sparseness, which is blocked. It is tested all the same, because it
+    compares two measures of the same responses and what it takes from that claim, the frame-based S,
+    is computed here.
+  - The criterion asks for a significant decrease at every size, also for a partial outcome. This cannot
+    be met with 3 and 5 neurons (smallest possible paired p 0.25 and 0.0625). The outcome follows the
+    protocol's definition, an effect that holds only in part.
+- claim: fixation-average-still-increases
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Compares fixation-based S at 1x with the larger sizes. The data set has a given movie at one
+    size per neuron. Three neurons have a movie at the CRF size (r0081A, r0143C, r0170A) against 47 in
+    the paper, 5 have one at about 2x (39), 5 at 3x (30) and 44 at 4x (38). The means computed for fixation-average-lowers-sparseness
+    are 25.7, 46.3, 65.5 and 45.9%, over different neurons and movies at each size.
+- claim: frames-modulated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs single trials of one neuron at 1x and 4x for the same movie frames. No neuron has a scan
+    path at two sizes; the recordings that would give one neuron with both (r0081A, clown movie at 1x
+    and 3.64x) are only half there, as the larger one is listed but not in the zip.
+- claim: suppression-exceeds-excitation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on frames-modulated. Needs single trials of one neuron at 1x and 4x for the same movie
+    frames. No neuron has a scan path at two sizes; the recordings that would give one neuron with both
+    (r0081A, clown movie at 1x and 3.64x) are only half there, as the larger one is listed but not in
+    the zip.
+- claim: excitation-at-onset
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on frames-modulated. Needs single trials of one neuron at 1x and 4x for the same movie
+    frames. No neuron has a scan path at two sizes; the recordings that would give one neuron with both
+    (r0081A, clown movie at 1x and 3.64x) are only half there, as the larger one is listed but not in
+    the zip.
+- claim: ring-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording with a ring is in the data set. It holds natural vision movies, dynamic gratings
+    and natural images, and no file name or summary field mentions a ring.
+- claim: free-viewing-matches-movies
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The free-viewing spike trains and eye positions are not in the data set, which holds responses
+    recorded during fixation only (readme).
+- claim: gratings-as-sparse-as-movies
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The gratings are there (14 neurons at 1x and 31 at 2x with files), but the movies at those sizes
+    are not, 3 neurons at 1x and 5 at 2x. One neuron has both at 1x (r0081A) and three at 2x (r0112A,
+    r0170A, r0208D), against 22 in the paper. A test on so few neurons would find no difference whatever
+    the data, so it could not support a claim of absence.
+- claim: population-kurtosis
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The data set has a given movie at one size per neuron. Three neurons have a movie at the CRF
+    size (r0081A, r0143C, r0170A) against 47 in the paper, 5 have one at about 2x (39), 5 at 3x (30) and
+    44 at 4x (38). The response distribution at 1x would come from three neurons. At 4x the kurtosis (gaussian
+    = 3) of the pooled trial-averaged responses is 11.6 over 44 neurons and 13.4 over the cells up to
+    r0170A, and 13.1 over single trials, against the paper's 10.2. These are shown without an outcome.
+- claim: fig3-separation-angle
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No two neurons share a scan path at the CRF size (0 pairs, 400 in the paper), so the comparison
+    cannot be made. At 4x the mean angle is 74.2 degrees over 195 pairs with the same scan path, 69.5
+    over the 75 pairs of cells up to r0170A and 66.7 over the 93 pairs with 10 or more repeats, against
+    the paper's 67 over 241 pairs. These are shown without an outcome.
+- claim: decorrelation-other-measures
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Compares pairs at 1x and 4x, and there is no pair at 1x (see fig3-separation-angle). The neural
+    discrimination index would also need its formula from Di Lorenzo (1989), which the paper only cites.
+- claim: decorrelation-identical-crf-size
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Compares pairs that saw an identical movie at 1x and at 4x. There are 64 such pairs at 4x and
+    none at 1x.
+- claim: fig4-diverse-ncrf-domains
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No compound grating recordings (a CRF grating with a probe in the annulus) are in the data set.
+    Its grating sequences are single patches of 0.9 to 2 CRF diameters.
+- claim: fig4-example-neurons
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The three neurons are not named, and the compound grating recordings that would identify them
+    are not in the data set. No neuron has a movie with and without nCRF stimulation.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_vinje_2000.ipynb
+  output: finding-one-size-per-movie
+  statement: The size conditions the paper compares are not deposited. Each neuron has a given movie at
+    one size only, 3 of 52 neurons have a movie at the CRF size (47 in the paper), and no two neurons
+    share a movie at that size. 25 natural vision recordings are named as size experiments, and only one
+    size of each is there. The findings on sparseness, kurtosis, modulation and decorrelation by stimulus
+    size cannot be tested.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_vinje_2000.ipynb
+  output: missing-conditions
+  statement: The recordings with a ring at the CRF border, during free viewing, and with the compound
+    grating are not in the data set, though its CONDITIONS.txt names this paper as one where the data
+    appeared.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_vinje_2000.ipynb
+  output: finding-missing-files
+  statement: 19 of the 239 recordings listed in the summary files have neither a response nor a stimulus
+    file in the zip (17 natural vision movies, 2 gratings). They include the other-size clown recordings
+    of r0076B (1.44x) and r0081A (3.64x) and the only 2x movie of r0143C.
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_vinje_2000.ipynb
+  output: finding-r0217B-foreign-trials
+  statement: The response file of r0217B for the 50-s mountlake movie (R217B.review.mountlake.20_pix.50sec.1)
+    holds 25 trials of the 10-s patamonks movie. Five are identical to trials of the cell's patamonks
+    file, and the mean of the other 20 correlates at 0.61 with the patamonks response and 0.05 with the
+    file's own ten trials. The stored average of the first 707 frames is therefore mostly the response
+    to another movie.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_vinje_2000.ipynb
+  output: finding-size-multiplier
+  statement: Response file names carry a size label (svsizemult1.0 or 4.0) that nothing defines. It is
+    1.0 for stimuli of 1.54 to 4 CRF diameters by the summary files, so it cannot be the size in CRF diameters.
+    If it were, 21 movies described as 4x would have been shown at the CRF size. S of these recordings
+    is like that of the same neurons' other 4x movies (mean difference -1.2 points, 10 neurons), which
+    supports the summary files and does not prove them.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_vinje_2000.ipynb
+  output: finding-psth-not-mean
+  statement: In two files (r0031A bwpasta, r0065A canoe) the first response column is not the mean of
+    the trials beside it, as the readme says it is. They differ by up to 0.17 and 0.57 spikes per frame,
+    and the summary gives 5 and 6 repeats where the files hold about 30 and 49 trials per frame.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_vinje_2000.ipynb
+  output: finding-spikes-field
+  statement: The spikes field of the summary files is described as the total number of spikes. It is the
+    sum of the trial-averaged response, a median 20 times smaller than the spikes in the trials for movies
+    shown five times or more. For r0164C (andros) it matches neither, 188 against a summed average of
+    265.
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  notebook: reproduce_vinje_2000.ipynb
+  output: finding-later-cells
+  statement: The data set does not say which cells are the paper's. It names two papers as sources. 17
+    of its 52 cells (from r0206B on) have response files dated October 2000 or later, after the paper
+    was accepted in December 1999, and 49 of 141 natural vision recordings have the 5 to 10 s the paper
+    describes. File dates are when a file was written, so they suggest later recordings and do not prove
+    them.
+- kind: identifier_missing
+  severity: minor
+  statement: No file says which of the two monkeys a cell was recorded from, so no result can be checked
+    by animal.
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. For the fixation-based sparseness (note 14), was n the
+    number of fixations or of frames, was a delay applied between a fixation and its response, and where
+    did the frames of a saccade go? How was one S obtained for a neuron shown several movies? What did
+    the randomization tests of note 13 permute? The outcome here is the same under every reading. Could
+    the responses at the other sizes, in the files whose names carry other svsizemult values, be deposited?
+- kind: paper_inconsistency
+  statement: Note 17 counts 6 cells with 4x and 11 with 3x movies, 17 in all, where the main text gives
+    11 neurons and 17 free-viewing episodes. The legend of Figure 3 refers to note 21 for the separation
+    angle, which is described in note 22.
