@@ -27,7 +27,8 @@ Where the parameters come from:
   and varied there.
 - MAX_LATENCY: the range searched for a neuron's peak response latency, 1 to 12 frames (14 to 166
   ms). An assumption: note 19 defines the latency for gratings only, by reverse correlation. Here it
-  is the lag at which the response follows changes of the movie most strongly.
+  is the lag at which the response follows changes of the movie most strongly. The notebook varies the
+  range (8 and 18 frames) and tests each latency against shifted responses (latency_p).
 - nominal_size: the paper has patches of one, two, three and four CRF diameters; the files give
   ratios from 1 to 5.8. Each goes to the nearest of the four (above 3.5, to four). An assumption,
   varied in the notebook.
@@ -53,6 +54,8 @@ FRAME_MS = 1000 / 72        # note 10: 72-Hz refresh, one movie frame per refres
 CHANGE_THRESHOLD = 1.0      # gray levels, mean absolute change between frames
 MAX_LATENCY = 12            # frames
 CROP = 16                   # central pixels compared between movies
+STILLS = slice(10, 360, 25) # frames kept whole, to compare movies at different scales
+SCALES = np.geomspace(0.2, 1, 22)   # part of a movie's width compared with the whole of another
 FOREIGN_TRIALS = {"R217B.review.mountlake.20_pix.50sec.1.all.d-.psth.neg_flag": slice(10, 35)}
 
 _local = threading.local()
@@ -101,7 +104,7 @@ def load_response(row: dict) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _movie(name: str) -> dict:
-    change, crops, previous = [], [], None
+    change, crops, stills, previous = [], [], [], None
     with archive().open(name) as f:
         zero, _, frames, pixels = np.frombuffer(f.read(16), "<u4").astype(int)
         side = int(round(pixels ** 0.5))
@@ -114,9 +117,10 @@ def _movie(name: str) -> dict:
             change.append(np.r_[np.nan, step] if previous is None else step)
             if start < 400:
                 crops.append(block[:, edge:edge + CROP, edge:edge + CROP])
+                stills.append(block.astype(np.uint8))
             previous = block[-1:]
     return {"frames": int(frames), "side": side, "change": np.concatenate(change),
-            "crop": np.concatenate(crops)[:360]}
+            "crop": np.concatenate(crops)[:360], "stills": np.concatenate(stills)[STILLS].copy()}
 
 
 def load_all() -> tuple[list[dict], list[dict], dict]:
@@ -178,16 +182,41 @@ def fixations(change: np.ndarray, threshold: float = CHANGE_THRESHOLD) -> list[t
     return out
 
 
-def latency(recordings: list[dict], movies: dict) -> int:
+def latency_scores(recordings: list[dict], movies: dict, longest: int = MAX_LATENCY, shifts=None) -> np.ndarray:
+    """Covariance of the response with changes of the movie, for lags of 1 to `longest` frames.
+
+    `shifts` (rows of one fraction of the length per recording) first rotates each response in time,
+    which breaks its relation to the movie and keeps its own structure. One row of scores for each.
+    """
+    shifts = np.zeros((1, len(recordings))) if shifts is None else np.atleast_2d(shifts)
+    score = np.zeros((len(shifts), longest))
+    for i, rec in enumerate(recordings):
+        change, r = np.nan_to_num(movies[rec["movie"]]["change"][:len(rec["r"])]), rec["r"]
+        y = np.stack([np.roll(r, int(s * len(r))) for s in shifts[:, i]])[:, :len(change)]
+        ok = np.isfinite(y).astype(float)
+        y = np.nan_to_num(y)
+        for lag in range(1, longest + 1):
+            x, yy, w = change[:len(change) - lag], y[:, lag:], ok[:, lag:]
+            score[:, lag - 1] += yy @ x - (w @ x) * yy.sum(1) / w.sum(1)
+    return score
+
+
+def latency(recordings: list[dict], movies: dict, longest: int = MAX_LATENCY) -> int:
     """Lag, in frames, at which a neuron's response follows changes of the movie most strongly."""
-    score = np.zeros(MAX_LATENCY)
-    for rec in recordings:
-        change = np.nan_to_num(movies[rec["movie"]]["change"][:len(rec["r"])])
-        for lag in range(1, MAX_LATENCY + 1):
-            x, y = change[:len(change) - lag], rec["r"][lag:len(change)]
-            ok = np.isfinite(y)
-            score[lag - 1] += np.sum((x[ok] - x[ok].mean()) * (y[ok] - y[ok].mean()))
-    return int(np.argmax(score)) + 1
+    return int(np.argmax(latency_scores(recordings, movies, longest)[0])) + 1
+
+
+def latency_p(recordings: list[dict], movies: dict, rng, n: int = 200) -> float:
+    """Share of time-shifted responses (by 10 to 90% of their length) whose best lag scores as high."""
+    observed = latency_scores(recordings, movies).max()
+    null = latency_scores(recordings, movies, shifts=rng.uniform(0.1, 0.9, (n, len(recordings)))).max(1)
+    return (1 + np.sum(null >= observed)) / (n + 1)
+
+
+def thin(rec: dict, k: int, rng) -> dict:
+    """The recording with k of the trials that have data drawn at random for each frame."""
+    order = np.where(np.isfinite(rec["trials"]), rng.random(rec["trials"].shape), np.inf).argsort(1)[:, :k]
+    return {**rec, "r": nanmean(np.take_along_axis(rec["trials"], order, 1), 1)}
 
 
 def fixation_means(rec: dict, delay: int = 0, with_saccade: bool = False) -> tuple[np.ndarray, np.ndarray]:
@@ -249,3 +278,49 @@ def same_scan(a: dict, b: dict) -> float:
     """Correlation of the central pixels of two movies, frame by frame."""
     n = min(len(a["crop"]), len(b["crop"]))
     return float(np.corrcoef(a["crop"][:n:7].ravel(), b["crop"][:n:7].ravel())[0, 1])
+
+
+def view(stills: np.ndarray, part: float = 1.0, n: int = 24) -> np.ndarray:
+    """The central `part` of a movie's width on an n x n grid, less each pixel's mean over the frames.
+
+    Taking out the mean removes what all patches share, the blend into the background at the edge.
+    """
+    side = stills.shape[-1]
+    centre = (np.arange(n) + 0.5) / n - 0.5
+    offset = side * part / n / 4
+    total = 0.0
+    for dy in (-offset, offset):
+        for dx in (-offset, offset):
+            y, x = (np.clip(centre * side * part + side / 2 - 0.5 + d, 0, side - 1.001) for d in (dy, dx))
+            y0, x0 = y.astype(int), x.astype(int)
+            wy, wx = (y - y0)[:, None], x - x0
+            a = stills[:, y0] * (1 - wy)[None] + stills[:, y0 + 1] * wy[None]
+            total = total + a[:, :, x0] * (1 - wx) + a[:, :, x0 + 1] * wx
+    out = (total - total.mean(0)).ravel()
+    return out / np.linalg.norm(out)
+
+
+def scan_match(a: np.ndarray, b: np.ndarray) -> float:
+    """Best correlation of one movie's stills with the central part of the other's, over SCALES."""
+    n = min(len(a), len(b))
+    a, b = a[:n], b[:n]
+    return float(max(max(view(a, f) @ view(b) for f in SCALES), max(view(b, f) @ view(a) for f in SCALES)))
+
+
+def saccade_match(a: np.ndarray, b: np.ndarray, length: int = 340) -> tuple[float, int]:
+    """Correlation of two movies' saccade onsets at the best offset of the shorter in the longer, and the offset.
+
+    Each onset is spread over 3 frames to either side: movies of one scan path can differ by that much
+    (r0065A colorpasta against r0023B).
+    """
+    def onsets(change):
+        moved = np.nan_to_num(change) > CHANGE_THRESHOLD
+        return np.convolve(moved & ~np.r_[False, moved[:-1]], np.bartlett(9), "same")
+
+    a, b = sorted((a, b), key=len)
+    a, b = onsets(a), onsets(b)
+    a = a[:length] - a[:length].mean()
+    w = np.lib.stride_tricks.sliding_window_view(b, len(a))
+    w = w - w.mean(1, keepdims=True)
+    c = w @ a / np.sqrt((w ** 2).sum(1) * (a @ a) + 1e-12)
+    return float(c.max()), int(c.argmax())

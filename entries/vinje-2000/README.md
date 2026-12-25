@@ -6,7 +6,7 @@ responses of 52 V1 neurons of awake macaques to natural vision movies.
 
 | Claim | Outcome |
 |---|---|
-| Averaging within fixations lowers sparseness | Partially reproduced |
+| Averaging within fixations lowers sparseness | Partially reproduced, on the movies of four times the CRF only |
 | Sparseness, its increase and saturation, and kurtosis by movie size (Figures 1 and 2) | Blocked: data missing |
 | Frames modulated by the nonclassical receptive field, suppression and excitation | Blocked: data missing |
 | Decorrelation of neuron pairs (Figure 3, note 23) | Blocked: data missing |
@@ -22,7 +22,8 @@ movie confined to it. The notebook shows what the data give at the large size be
 Checks made: response bins, units and refresh rate; that movies and responses share a clock (responses peak
 about 50 ms after fixation onset in every third of the movies); that fixations found in the movies have
 the durations the paper gives; duplicated recordings and trials; stored averages against single
-trials; which movies share a scan path. The record, with reasons and findings about the data, is
+trials; which movies share a scan path, also when compared at any scale and time offset; which response
+latencies exceed those of time-shifted responses; how sparseness depends on the number of repeats. The record, with reasons and findings about the data, is
 [`attempts/vinje-2000-01.yaml`](../../attempts/vinje-2000-01.yaml).
 
 - `reproduce_vinje_2000.ipynb`: the analysis, under a minute, most of it streaming.
