@@ -1038,6 +1038,40 @@ findings:
   statement: The paper clusters 105 units in MGm and 47 in BIC, and the files hold 143 and 81. The Methods
     name no limit on the units used. Leaving out units with fewer than about 50 spikes gives 103 and 47. The
     number of clusters in BIC depends on it, three with all units and two with that set.
+- kind: metadata_error
+  found: on_prompt
+  severity: minor
+  datasets:
+  - '001344'
+  - '001345'
+  - '001346'
+  notebook: earlier_findings.ipynb
+  output: finding-tiff-calibration
+  statement: The pixel size in the sidecar and the calibration in the TIFF do not agree, or one is absent.
+    For the four injection images of 001344 with a wrong sidecar scale (2.49 um) the TIFF gives 0.669 um (HK190801,
+    HK190804, HK190804B) and 0.334 um (MG220818), 3.7 and 7.4 times smaller. Two 20x images of 001344 (HK210604)
+    and all 4x images of 001345 (eight) and 001346 (three) have no micron calibration in the TIFF. One of them,
+    slide 3 section 5 of MG220301B in 001345, has no sidecar either, so its scale is given nowhere.
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-recording-definitions
+  statement: The Methods leave several definitions of the recording analyses open. The first criterion for
+    a responsive unit (the PSTH above a fixed threshold at the same time bin for more than one-third of trials)
+    has no bin or threshold, and the length of the baseline period is not given for the responses or for the
+    3 SD layer latencies. Spike amplitude (Supplementary Fig. 5e), the time from which the spontaneous rate
+    is taken (5f) and the number of comparisons in the Bonferroni correction are not given. With channels that
+    have a unit only, the rate in MGv against BIC is significant or not depending on that number. Question
+    for the authors, which definitions were used?
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-preference-index
+  statement: The sample of the L6 preference index (Fig. 1p, q) is not clear. The Results give 20 A1 and 9
+    A2 mice and the legend 31 and 16. The files hold 31 and 16, of which 26 and 9 were given 17 tone frequencies.
+    The paper does not say whether the tone index uses the best frequency alone or with its two neighbours,
+    as the tone latencies do, and the files hold the CSD at the best frequency only. Question for the authors,
+    which mice and which tone trials enter the index?
 verifications:
 - date: '2026-12-25'
   kind: agent
@@ -1645,3 +1679,283 @@ verifications:
       from 0.66 to 0.67 and its rostral share from 0.61 to 0.64, which changes no outcome. The finding says
       that the effect is small. The dandiset has one published version, so the finding has no `versions` or
       `fixed_in`.
+reconciliation:
+  earlier: garcia-2025-01
+  date: 2026-12-25
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 8
+    note: Finding 8 of garcia-2025-02 reports the same four tracing dandisets with images only, no counts,
+      division borders or positions relative to bregma. The published versions are the same in both attempts.
+  - finding: 2
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same README of 001344 without the injected layer, and the same 19 mice against
+      the paper's 18. It adds that the layer can be read from the depth of the tracer.
+  - finding: 3
+    status: still_present
+    now: 10
+    note: Finding 10 names the same two TRIO mice, HK210102 and MG240607, without images of the cochlear nucleus.
+  - finding: 4
+    status: still_present
+    now: 9
+    note: Finding 9 reports the same images, counted by another limit, 56 of 215 less than 700 um across where
+      the earlier attempt counted 52 under one megapixel. All 52 are also less than 700 um across.
+  - finding: 5
+    status: still_present
+    now: 17
+    note: Finding 17 reports the same SliceThickness of 45 in the sidecars against 40 um in the paper, and
+      adds that it is empty in 19 sidecars of 001344 and 6 of 001353.
+  - finding: 6
+    status: still_present
+    now: 7
+    note: Finding 7 reports the wrong scale of the same four injection images, and finding 16 the same seven
+      images without a sidecar. The calibration in the TIFF and the images without one were checked in earlier_findings.ipynb
+      (finding 6), are still there, and are added as finding 26.
+  - finding: 7
+    status: still_present
+    now: 20
+    note: Finding 20 reports the same missing QuPath settings for the TRIO counts. It does not repeat the question
+      whether the count in the inferior colliculus covers both sides, which the Methods still leave open.
+  - finding: 8
+    status: still_present
+    now: 27
+    note: No finding of garcia-2025-02 asks for these definitions. The paper's Methods and the legend of Supplementary
+      Fig. 5 leave them open, and earlier_findings.ipynb (finding 8) shows that the rate of MGv against BIC
+      depends on them.
+  - finding: 9
+    status: still_present
+    now: 28
+    note: garcia-2025-02 has no finding on it. The Results (20 and 9 mice) and the legend (31 and 16) still
+      differ, and earlier_findings.ipynb (finding 9) finds 31 and 16 mice in 001419, 26 and 9 of them with
+      17 tone frequencies, and the tone CSD at the best frequency only.
+  outcomes:
+  - claim: figs5-mgv-amplitude-rate
+    earlier: partially_reproduced
+    cause: data_used
+    note: The earlier attempt left out the labelled channels without a unit (313, 33, 59 and 32 channels in
+      MGv, MGd, MGm and BIC) and corrected for 15 pairs, so the rate against BIC gave p 0.0565; this one kept
+      them with a rate of 0 (356, 41, 81 and 48, the paper's numbers) and corrected for 6, with p 1.5e-4. On
+      the earlier attempt's whole-session rate, the paper's channels pass at a factor of 15 and the smaller
+      set passes at a factor of 6, so either change alone moves the outcome (earlier_findings.ipynb, finding
+      8). The amplitude, defined differently, passes in both.
+    supports: reproduced
+    confidence: high
+  - claim: figs8-cn-sparse
+    earlier: not_reproduced
+    cause: label
+    note: Both find about 1% on the files as they are, 1.248% (pooled 0.984%) in the earlier attempt and 1.1%
+      (pooled 0.9%) in this one, against 0.3 plus or minus 0.1%. The earlier attempt compared this with the
+      paper's value and named the missing sections as a possible reason; this one blocked the claim, since
+      two of six mice have no cochlear nucleus images and filling in the missing sections gives 0.43, 0.29
+      and 0.37% in three of the other four.
+    supports: blocked
+    confidence: high
+  - claim: fig1jm-tone-latency
+    earlier: blocked
+    cause: label
+    note: The CSD half agrees, with L6 before L4 in both areas and a tone delay in A1 L6 of 2.03 ms in the
+      earlier attempt and 1.95 ms in this one, and spikes cannot be tested in either. The earlier attempt blocked
+      a claim whose other half could still fail, and this one recorded the half that holds as partial, which
+      the protocol does not settle. The small differences come from the area, which the earlier attempt took
+      from the wrong electrode labels (37 A1 and 8 A2 mice, finding 2 of this attempt).
+    confidence: high
+  - claim: fig4fi-mgm-two-populations
+    earlier: blocked
+    cause: label
+    note: Both use the same 143 MGm units and neither can test the response onsets. The earlier attempt blocked
+      the claim and only showed the intervals (median 0.40 ms, 48% above 0.4 ms); this one ran the clustering
+      (two clusters, boundary 0.4375 ms, within tolerance) and recorded the part that holds as partial.
+    confidence: high
+  - claim: figs6-bic-mgv-mgd-waveforms
+    earlier: blocked
+    cause: label
+    note: The intervals are the same in both, above 0.4 ms in 83% of 948 MGv units and 97% of 96 MGd units,
+      and neither can test the response onsets. The earlier attempt blocked the claim for the onsets; this
+      one also clustered BIC (three clusters with all 81 units, two with the 47 units of 50 or more spikes)
+      and recorded a partial result.
+    confidence: high
+  - claim: fig3bd-a1-l4-rostral-mgv
+    earlier: blocked
+    cause: reading
+    choice: Whether division borders, section positions and the injected layer that the files do not give may
+      be made again from the images; the earlier attempt judged that they may not and blocked the claim, this
+      one drew landmarks by hand, assumed sections 0.12 mm apart with an anchor at -3.00 mm and read the layer
+      from the depth of the tracer.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds MGv
+      the largest division (0.46 rostral and 0.04 caudal of the MGN cells) with 0.90 of its cells rostral,
+      in 14 of 15 variants.
+    supports: reproduced
+    confidence: high
+  - claim: fig3ce-a2-l4-caudal-mgv
+    earlier: blocked
+    cause: reading
+    choice: Whether division borders, section positions and the injected layer that the files do not give may
+      be made again from the images; the earlier attempt judged that they may not and blocked the claim, this
+      one drew landmarks by hand, assumed sections 0.12 mm apart with an anchor at -3.00 mm and read the layer
+      from the depth of the tracer.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds 0.69
+      of the MGv cells caudal, which holds in 13 of 15 variants and fails (0.46) when all sections are placed
+      0.12 mm more rostral, a shift it cannot rule out.
+    confidence: high
+  - claim: fig3f-mgv-border
+    earlier: blocked
+    cause: reading
+    choice: Whether division borders, section positions and the injected layer that the files do not give may
+      be made again from the images; the earlier attempt judged that they may not and blocked the claim, this
+      one drew landmarks by hand, assumed sections 0.12 mm apart with an anchor at -3.00 mm and read the layer
+      from the depth of the tracer.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds the
+      border at -3.18 mm, at the edge of the tolerance around -3.30 mm; the value follows the assumed anchor,
+      and one section more rostral gives -3.06 mm and fails.
+    confidence: high
+  - claim: fig3be-l6-medial-inputs
+    earlier: blocked
+    cause: reading
+    choice: Whether division borders, section positions and the injected layer that the files do not give may
+      be made again from the images; the earlier attempt judged that they may not and blocked the claim, this
+      one drew landmarks by hand, assumed sections 0.12 mm apart with an anchor at -3.00 mm and read the layer
+      from the depth of the tracer.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds 0.60
+      and 0.57 of the cells in the medial strip for A1 L6 and A2 L6 with a cell rule of its own for the L6
+      mice; with the rule of the L4 mice the shares are 0.36 and 0.30.
+    confidence: high
+  - claim: fig3g-l6-overlap-caudal-bias
+    earlier: blocked
+    cause: reading
+    choice: Whether division borders, section positions and the injected layer that the files do not give may
+      be made again from the images; the earlier attempt judged that they may not and blocked the claim, this
+      one drew landmarks by hand, assumed sections 0.12 mm apart with an anchor at -3.00 mm and read the layer
+      from the depth of the tracer.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds a
+      shared mass of 0.81 and an A2 L6 mean at -3.25 mm against -3.15 mm for A1 L6, and both readings hold
+      in every variant.
+    supports: reproduced
+    confidence: high
+  - claim: fig5c-mgd-shell
+    earlier: blocked
+    cause: reading
+    choice: Whether the divisions of the inferior colliculus and the positions of its sections, which the files
+      do not give, may be made again from the images; the earlier attempt judged that they may not and blocked
+      the claim, this one matched each section to the Allen CCF v3 automatically, with sections 0.12 mm apart.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds 0.87
+      of the cells in DCIC and ECIC, 0.76 to 0.94 over the variants; evenly spread spots would also pass the
+      criterion (0.73).
+    supports: reproduced
+    confidence: high
+  - claim: fig5c-caudal-mgv-like-mgd
+    earlier: blocked
+    cause: reading
+    choice: Whether the divisions of the inferior colliculus and the positions of its sections, which the files
+      do not give, may be made again from the images; the earlier attempt judged that they may not and blocked
+      the claim, this one matched each section to the Allen CCF v3 automatically, with sections 0.12 mm apart.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds CIC
+      at 0.09 after caudal MGv injections against 0.37 after rostral ones, and a distance of 0.13 to the MGd
+      vector against 0.49 to the rostral MGv vector; all conditions hold in every variant.
+    supports: reproduced
+    confidence: high
+  - claim: fig5g-mgd-cmgv-dcic
+    earlier: blocked
+    cause: reading
+    choice: Whether the divisions of the inferior colliculus and the positions of its sections, which the files
+      do not give, may be made again from the images; the earlier attempt judged that they may not and blocked
+      the claim, this one matched each section to the Allen CCF v3 automatically, with sections 0.12 mm apart.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds a
+      DCIC share of the shell of 0.63 for caudal MGv and 0.54 for MGd, and counts the second as undecided since
+      the lead is smaller than its standard error.
+    confidence: high
+  - claim: fig5e-starters-mgm-bic
+    earlier: blocked
+    cause: reading
+    choice: Whether the region of MGm, SG and rostral BIC, which the files do not mark, may be made again from
+      the images; the earlier attempt judged that it may not and blocked the claim, this one took a strip 300
+      um wide medial to MGv and MGd, placed by three hand-drawn landmarks per section.
+    note: The images are the same, and the earlier attempt noted that starter cells could be found but not
+      placed. This one finds 0.66 to 0.88 of the cells with both markers in a medial strip 300 um wide in all
+      six mice at 15 SD; at 7 SD the share falls to 0.39 and 0.43 in two mice.
+    confidence: high
+  - claim: fig5f-trio-shell-input
+    earlier: blocked
+    cause: reading
+    choice: Whether the divisions of the inferior colliculus and the positions of its sections, which the files
+      do not give, may be made again from the images; the earlier attempt judged that they may not and blocked
+      the claim, this one matched each section to the Allen CCF v3 automatically, with sections 0.12 mm apart.
+    note: The earlier attempt counted the input cells (its figs8 claims) but did not assign them to divisions.
+      This one finds CIC at 0.11 for A1 L6 and 0.13 for A2 L6, the smallest division in both groups and every
+      variant.
+    supports: reproduced
+    confidence: high
+  - claim: fig5g-mgm-l6-ecic
+    earlier: blocked
+    cause: reading
+    choice: Whether the divisions of the inferior colliculus and the positions of its sections, which the files
+      do not give, may be made again from the images; the earlier attempt judged that they may not and blocked
+      the claim, this one matched each section to the Allen CCF v3 automatically, with sections 0.12 mm apart.
+    note: The earlier attempt counted the input cells (its figs8 claims) but did not assign them to divisions.
+      This one finds ECIC with 0.58 of the shell inputs and 0.51 of all inputs, and both readings hold in every
+      variant.
+    supports: reproduced
+    confidence: high
+  - claim: fig5g-rostral-bias
+    earlier: blocked
+    cause: reading
+    choice: Whether the divisions of the inferior colliculus and the positions of its sections, which the files
+      do not give, may be made again from the images; the earlier attempt judged that they may not and blocked
+      the claim, this one matched each section to the Allen CCF v3 automatically, with sections 0.12 mm apart.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds 0.51,
+      0.11 and 0.32 rostral to -4.90 mm for MGm L6, caudal MGv and MGd against 0.43, 0.12 and 0.20, in the
+      paper's order; the order is lost in some readings when the spacing or the position of the sections changes.
+    confidence: high
+  - claim: fig7-cn-to-all-ic
+    earlier: blocked
+    cause: reading
+    choice: Whether the borders of the cochlear nucleus divisions, which the files do not give, may be drawn
+      again from the images; the earlier attempt judged that they may not and blocked the claim, this one drew
+      the outlines by hand and split AVCN from PVCN at the middle section of the nerve root.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds cells
+      in AVCN, PVCN and DCN for all 13 injections, and with the strictest cell rules still in every group pooled
+      over mice.
+    supports: reproduced
+    confidence: high
+  - claim: fig7c-cic-avcn
+    earlier: blocked
+    cause: reading
+    choice: Whether the borders of the cochlear nucleus divisions, which the files do not give, may be drawn
+      again from the images; the earlier attempt judged that they may not and blocked the claim, this one drew
+      the outlines by hand and split AVCN from PVCN at the middle section of the nerve root.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds AVCN
+      0.47, PVCN 0.23 and DCN 0.30; with the split at the last section of the nerve root AVCN has 0.22 and
+      PVCN 0.48, and the claim fails.
+    confidence: high
+  - claim: fig7c-dcic-cecic-dcn
+    earlier: blocked
+    cause: reading
+    choice: Whether the borders of the cochlear nucleus divisions, which the files do not give, may be drawn
+      again from the images; the earlier attempt judged that they may not and blocked the claim, this one drew
+      the outlines by hand and split AVCN from PVCN at the middle section of the nerve root.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds DCN
+      the largest for caudal ECIC (0.51) and the smallest for DCIC (0.28).
+    confidence: high
+  - claim: fig7b-vcn-margins
+    earlier: blocked
+    cause: reading
+    choice: Whether the borders of the cochlear nucleus divisions, which the files do not give, may be drawn
+      again from the images; the earlier attempt judged that they may not and blocked the claim, this one drew
+      the outlines by hand and split AVCN from PVCN at the middle section of the nerve root.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds a
+      median normalised distance of 0.43 for DCIC and caudal ECIC injections, against 0.54 for CIC and 0.46
+      for evenly spread points; with its loosest cell rule the second comparison barely holds (0.451 against
+      0.455 to 0.465).
+    confidence: high
+  - claim: fig7c-rostral-ecic-more-avcn
+    earlier: blocked
+    cause: reading
+    choice: Whether the borders of the cochlear nucleus divisions, which the files do not give, may be drawn
+      again from the images; the earlier attempt judged that they may not and blocked the claim, this one drew
+      the outlines by hand and split AVCN from PVCN at the middle section of the nerve root.
+    note: The images are the same, and the earlier attempt counted nothing for this claim. This one finds an
+      AVCN fraction of 0.256 for rostral ECIC and 0.141 for caudal ECIC (rank-sum p 0.63); with the split at
+      the first section of the nerve root the order is lost (0.340 against 0.352).
+    confidence: high

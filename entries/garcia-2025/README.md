@@ -55,6 +55,8 @@ The attempt record, with the reasons and the differences from the paper's method
 - `1_auditory_thalamus.ipynb`, `2_inferior_colliculus.ipynb`, `3_cochlear_nucleus.ipynb`: the
   tracing images. The second takes about ten minutes, most of it placing sections in the atlas.
 - `4_recordings.ipynb`: the probe recordings.
+- `earlier_findings.ipynb`: findings of the earlier attempt `garcia-2025-01` that this one did not
+  report, checked again.
 - `garcia.py`: streaming and reducing the images, finding cells, statistics.
 - `borders.py`: the landmarks and outlines drawn by hand, and their geometry.
 - `atlas.py`: placing sections of the inferior colliculus in the Allen CCF v3.
