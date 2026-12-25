@@ -21,7 +21,8 @@
 # per-unit and per-session metrics of the behaviour experiments (data/change_modulation_data.csv,
 # data/decoding_data.csv, data/decoder_accuracy_vs_number_of_cells.csv). Of the tables only the
 # headers and row counts were read. Figure2/compute_ccg.ipynb calls get_ccgjitter from
-# github.com/jiaxx/ccg_jitter (read at commit 6559a4dfbc13f8e2ac8441a881bc8768bd6363a1). Unit
+# github.com/jiaxx/ccg_jitter (read at commit 6559a4dfbc13f8e2ac8441a881bc8768bd6363a1), which calls
+# jitter from github.com/jiaxx/jitter (commit ec1bad58157b8ad7f1d6e3a995c9127a84f4c30f). Unit
 # metrics (p_value_rf, area_rf, mod_idx_dg, firing_rate_dg) come from the AllenSDK, which the paper
 # names as the code for stimulus metrics (read at v1.8.0). The repository also holds images of some
 # panels as its scripts draw them (Figs. 1g, 3 and 4e, f, h; Extended Data Figs. 1j, k, 4b, 9i to n,
@@ -83,14 +84,16 @@
 # - link-unit-tables no longer says get_flash_PSTH.py wrote data/time_to_first_spike.csv; it reads it.
 # - The check of 2026-10-23 was made on the old text and is left out; this file awaits its own.
 #   Its corrections are kept, except as said above.
+# - The check of 2026-12-25 is recorded under `checks` at the end of the file.
 schema_version: 2
 paper: doi:10.1038/s41586-020-03171-x
 claims:
 - id: methods-sessions-passing-qc
   statement: Of 87 mice entering the recording step, 61 passed session-level quality control and
-    58 resulted in NWB files; these 58 passive viewing experiments are the ones analysed.
+    58 resulted in NWB files; these 58 passive viewing experiments are the ones analysed (30
+    C57BL/6J, 8 Pvalb-IRES-Cre x Ai32, 12 Sst-IRES-Cre x Ai32 and 8 Vip-IRES-Cre x Ai32 mice).
   source: Results, A survey of visually evoked spiking, paragraph 2; Methods, Quality control for
-    the Neuropixels recording session; Methods, Data processing pipeline
+    the Neuropixels recording session; Methods, Data processing pipeline; Methods, Mice
   quote: reducing the number of experiments analysed and presented here from 87 to 58
   data: dataset
   datasets:
@@ -301,7 +304,7 @@ claims:
     expected value of ref. 77; a peak is significant when the maximum of the jitter-corrected CCG
     within +/-10 ms exceeds seven times the SD of the flanks at 50 to 100 ms from zero. Settled by
     the code, the CCG is taken over the 2 s presentation in 1 ms bins (Figure2/compute_ccg.ipynb,
-    75 trials of 2,000 samples per orientation). A pair is any two units of the six areas recorded
+    which runs on simulated spikes of 75 trials of 2,000 samples per orientation). A pair is any two units of the six areas recorded
     in the same mouse, counted once, within or between areas (Extended Data Fig. 7b legend). Open
     detail, the unit quality filter. The Methods name none here, and the notebook reads per-mouse
     tables ("all_qc_meta", "CCG_grating_full_qc_high") that are not in the repository. The
@@ -312,9 +315,13 @@ claims:
     reading, the three values are within tolerance; partially reproduced when only the fraction
     per mouse is. The claims that depend on this one are run under each reading; where they
     differ, the paper's 2,089,890 possible pairs, which do not depend on the peaks, say which
-    reading is nearest to the paper's selection. Variant from the code, shown not judged,
-    get_ccgjitter subtracts the CCG of one random jitter resample in place of the expected value,
-    and applies its 2 to the mean spike count per trial.
+    reading is nearest to the paper's selection. The code gives the expected value in closed form,
+    with no random draw (jitter.py of github.com/jiaxx/jitter, called by get_ccgjitter). In each
+    consecutive 25 ms window, a trial's spike train is replaced by its spike count in the window
+    times the trial-averaged PSTH divided by the PSTH's sum over the window, per orientation, and
+    the CCG of the two replaced trains is subtracted. Variant from the code, shown not judged,
+    get_ccgjitter applies its threshold of 2 to the mean spike count per 2 s trial, not to the
+    rate from 50 to 500 ms.
 - id: fig2d-v1-leads-lm-example
   statement: In an example mouse, the CCG peak offsets between V1 and LM were shifted positive
     against the V1-V1 distribution (median 3.9 ms), so V1 units on average lead LM units.
@@ -427,8 +434,9 @@ claims:
   criterion: For each mouse and ordered pair of cortical areas, the median peak offset of the
     sharp peaks, averaged across mice (Extended Data Fig. 7c legend). Reproduced when the mean
     median offset is positive with V1 as source for each of the five other areas as target, and
-    positive with AM as target for each of the five other areas as source; partially reproduced
-    when this holds for at least eight of the ten pairs.
+    positive with AM as target for each of the five other areas as source. V1 to AM is in both
+    sets, so there are nine distinct pairs; partially reproduced when at least seven of the nine
+    hold.
 - id: ed7d-median-offset-vs-hierarchy
   statement: The median peak offset between two cortical areas is correlated with the difference
     in their anatomical hierarchy scores.
@@ -531,7 +539,8 @@ claims:
   statement: The measured functional network has a total hierarchy score of 0.89, close to a
     simulated ladder-like hierarchy with feedback (0.88), above a one-to-all (0.15) or
     three-level (0.38) network and below a strongly feedforward one (1.54).
-  source: Methods, Network model simulation; Extended Data Fig. 8
+  source: Methods, Network model simulation; Extended Data Fig. 8; Results, A functional
+    hierarchy of visual areas, paragraph 3
   quote: The maximum difference of this trajectory (here between V1 and AM) is defined as the
     total hierarchy score (THS) of the network, which is 0.89 for the measured functional network
     in our data ... The resulting DS matrix showed a gradient very similar to the real data, with
@@ -781,13 +790,17 @@ claims:
     and flash time to first spike < 100 ms give the 15,713; ExtDataFigure4/ExtDataFigure4b.png
     prints that count at this step, so it is not the count before the latency cut (after the
     receptive field cut alone it prints 26,317). Adding 1 < response decay timescale < 300 ms,
-    more than 50 spikes and an SD of the estimate below 20 gives the 7,837. Reproduced when both
-    counts are within tolerance.
+    more than 50 spikes and an SD of the estimate below 20 gives the 7,837. The Methods give the
+    SD limit and "at least 50 spikes"; the 300 ms limit is in the code alone. The latency is that
+    of fig3c-latency-hierarchy and the timescale that of
+    fig3l-response-decay-timescale-hierarchy, each with the window of the Methods as the main
+    result and those of the code as variants. Reproduced when both counts are within tolerance.
 - id: ed9bc-spontaneous-latency
   statement: Time to first spike measured in the grey pre-stimulus interval is not correlated with
     hierarchy score but is strongly negatively correlated with baseline firing rate, so firing
     rate does not explain the latency result.
-  source: Methods, Response latency; Extended Data Fig. 9b, c
+  source: Methods, Response latency; Extended Data Fig. 9b, c; Results, A functional hierarchy of
+    visual areas, paragraph 4
   quote: Under these conditions, TFS for individual areas was not correlated with anatomical
     hierarchy score (Pearson’s r = 0.57, P = 0.14), but was strongly negatively correlated with
     their baseline firing rates (Pearson’s r = −0.98, P = 0.00001
@@ -1102,8 +1115,8 @@ claims:
     decoders (random forests of 100 trees, fivefold cross validation, subsamples of 20 units) is
     a variant.
 - id: ed9p-decoders-above-chance
-  statement: Change decoders trained on 20 units performed better than chance in all eight areas,
-    and decoder accuracy was not correlated with hierarchy score.
+  statement: Change decoders trained on 20 units performed significantly better than chance in all
+    eight areas, and decoder accuracy was not correlated with hierarchy score.
   source: Results, A functional hierarchy of visual areas, paragraph 8; Extended Data Fig. 9p
     and its legend
   quote: Decoders were separately trained for 20 units within each area and performed
@@ -1168,3 +1181,23 @@ claims:
     the distance is radial (2D) or per axis; the readings are (a) radial, (b) the larger of the
     azimuth and elevation 95th percentiles. Reproduced when, under one reading, both values are
     within tolerance.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig2-sharp-peak-pairs. The criterion said the code subtracts the CCG of one random jitter resample. The jitter function it calls (github.com/jiaxx/jitter, commit ec1bad58) draws nothing at random; it computes the analytical expected value the Methods describe. The false variant is removed and the formula stated, and the header now names that repository.
+  - fig2-sharp-peak-pairs. Said that compute_ccg.ipynb, cited for the 2 s window and 1 ms bins, runs on simulated spikes.
+  - ed7c-v1-leads-am-follows. The rule counted ten pairs, but V1 to AM is in both sets. Now nine distinct pairs, partial at seven, which allows two misses as before.
+  - fig3-unit-counts. The criterion did not say which windows the latency and timescale cuts use, though the Methods and the code differ. It now points to fig3c and fig3l, Methods first. Also said that the 300 ms limit is in the code alone and that the Methods word the spike limit as at least 50.
+  - methods-sessions-passing-qc. The genotype counts were expected values but not in the statement, and their place (Methods, Mice) was not in the source. Both added.
+  - ed9p-decoders-above-chance. The paper says significantly better than chance; the word is added to the statement.
+  - ed8-total-hierarchy-score, ed9bc-spontaneous-latency. Added the Results paragraph that states each finding to the source.
+  - Open. The unit quality filter of the CCG analysis is in neither the paper nor the code; the three readings stand.
+  - Open. The example mouse of fig2d is not identified, so any of the 25 mice may match, which is a lenient test.
+  - Open. For ed7fg, how the grey period is cut into trials and which units enter are not given; for ed9bc, the part of the 1 s interval searched is not given. The criteria name these as assumptions.
+  - Open. For ed7a, the paper prints an SD of 3.7 ms and its notebook 4.23 ms; the paper's value is kept.
+  - Open. The 7,837 units come from the code's table, whose window is 40 to 290 ms, while the Methods give the 250 ms presentation; the count under the Methods' window may differ.
+  - Open. The text has no paragraph breaks and no PDF was available, so paragraph numbers in the sources could be checked only for order, and the published panels were not seen.
+  - Open. The Supplementary Information was not available; the text cites no supplementary figure or table.
