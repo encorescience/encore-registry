@@ -120,7 +120,8 @@ def load_session(row: dict) -> dict:
              "genotype": _text(subject["genotype"]), "sex": _text(subject["sex"]), "age": _text(subject["age"]),
              "area": "M2" if "(M2)" in desc else "A1", "ephys": "units" in f, "description": desc,
              "started": _text(f["session_start_time"])}
-        s["vgat"] = s["genotype"].startswith("VGAT")
+        s["strain"] = _text(subject["strain"]) if "strain" in subject else ""
+        s["vgat"] = "(+)" in s["genotype"]        # "VGATChR2-EYFP (+)", "VGATChR2-EYFP (-)" or "C57BL/6"
         raw = {k: f["intervals/trials"][k][:] for k in f["intervals/trials"]}
         b = f["processing/behavior"]
         ev = {k: b[k]["timestamps"][:] for k in ("toneIN", "targetOUT", "toneOUT", "valve")}
@@ -303,6 +304,15 @@ def response(s: dict, times, window=(0.0, 0.1), base=(-0.3, -0.2), base_times=No
     return rank_columns(x, y, alternative), x.mean(0) / dx, y.mean(0) / dy
 
 
+def random_pieces(t0, t1, gen, width=0.1):
+    """Start of one randomly placed piece of `width` seconds in each interval t0..t1, NaN where it does not fit.
+    Rank-sum tests on rates from windows of unequal length find differences without any (longer windows have
+    fewer zeros), so an interval is compared with a baseline of `width` through such a piece."""
+    t0, t1 = np.asarray(t0, float), np.asarray(t1, float)
+    room = t1 - t0 - width
+    return np.where(room >= 0, t0 + gen.random(len(t0)) * np.maximum(room, 0), np.nan)
+
+
 def sliding_response(s, times, starts, width=0.05, base=(-0.3, -0.2), base_times=None):
     """Units x windows of one-sided p, against a baseline cut in pieces of the window's own length."""
     times = np.asarray(times, float)
@@ -394,6 +404,15 @@ def sliding_favor(s, times, first, second, starts, gen, width=0.05, n_perm=1000)
     X = np.stack([counts(u, times[:, None], starts[None], starts[None] + width) for u in s["spikes"]], 1)
     k = X.shape[2]
     return favor(X[first].reshape(first.sum(), -1), X[second].reshape(second.sum(), -1), gen, n_perm).reshape(-1, k)
+
+
+def sliding_favor_pooled(s, times, first, second, starts, gen, width=0.05, n_perm=1000) -> np.ndarray:
+    """As `sliding_favor`, with the counts of each window shuffled over trials and neurons together (open detail
+    P, reading b). Each window has its own shuffle, as in the single-window tests."""
+    times = np.asarray(times, float)
+    first, second = np.asarray(first, bool), np.asarray(second, bool)
+    X = np.stack([counts(u, times[:, None], starts[None], starts[None] + width) for u in s["spikes"]], 1)
+    return np.stack([favor(X[first][..., w], X[second][..., w], gen, n_perm, pooled=True) for w in range(len(starts))], 1)
 
 
 # ---------------------------------------------------------------- the clock of the spikes
