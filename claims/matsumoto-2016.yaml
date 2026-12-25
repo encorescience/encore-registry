@@ -15,7 +15,8 @@
 # 2f308d7f4710e16082dc57c13848a78a499ef2ef (README.md, eye_extraction.m, eye_tracking.m). It holds
 # only the extraction of the eye area from video files. It has no spike, lick or statistics code, so
 # it settles no choice about firing rates. It sets the eye threshold for each video from the
-# intensity histogram of frame 100, where the Methods give "around 234".
+# intensity histogram of frame 100, where the Methods give "around 234", and it fills every hole in
+# the eye patch, where the Methods fill those smaller than 500 pixels.
 #
 # What the reader knew of the dataset: its title and description, and, from the reason recorded in
 # papers/match/dryad-8cz8w9gxj.yaml (opened while looking up the target), that its file names give 74
@@ -23,7 +24,7 @@
 # were opened, and no criterion below uses those counts.
 #
 # Data the paper used:
-# - 14 adult male DAT-Cre mice with spike recordings (video from 8 mice); tetrodes in the lateral
+# - 15 adult male DAT-Cre mice, 14 with spike recordings and 8 with video; tetrodes in the lateral
 #   ventral tegmental area; 176 neurons, 72 optogenetically identified as dopaminergic.
 # - Four classical conditioning tasks (Table 1). Odor for 1 s, delay of 1 s, outcome (US) at 2 s
 #   after odor onset. Odor A predicts water, Odor B nothing, Odor C air puff, Odor D both.
@@ -62,11 +63,15 @@ claims:
   statement: Of 176 neurons recorded in the VTA, 72 were identified optogenetically as dopamine
     neurons, from 14 mice, with 26, 29 and 17 of them from the mixed prediction task, the high and
     low reward probability tasks, and high reward probability task 2.
-  source: Results, Identification of dopamine neurons and task designs, paragraph 1; Figure 1D, 1H
-    and 1L legends
+  source: Results, Identification of dopamine neurons and task designs, paragraph 1; Figure 1D, 1F,
+    1H to 1J and 1L to 1N legends
   quote: We obtained 72 optogenetically-identified dopamine neurons in total (5 ± 4 neurons per mouse;
     mean ± S.D.; n = 14 mice)
   expected:
+  - quantity: neurons recorded
+    value: 176
+    tolerance: 0
+    unit: neurons
   - quantity: identified dopamine neurons
     value: 72
     tolerance: 0
@@ -90,8 +95,10 @@ claims:
   criterion: A neuron is identified when the SALT test (stimulus-associated spike latency) on light
     pulses of all frequencies (1 to 50 Hz) gives p < 0.001 and the correlation between its spontaneous
     and light-evoked waveforms exceeds 0.9 (Figure 1D legend), and it is included when well isolated
-    (L-ratio < 0.05, with two exceptions at 0.055 and 0.057; Methods, Electrophysiology). Tolerances
-    are zero because these are counts of the units the paper analysed. Reproduced when these
+    (L-ratio < 0.05, with two exceptions at 0.055 and 0.057) and recorded in or between the sessions
+    in which dopamine neurons were identified on the same tetrode (Methods, Electrophysiology). The
+    paper does not give the windows of the SALT test and cites Kvitsiani et al., 2013 and Eshel et
+    al., 2015 for it. Tolerances are zero because these are counts of the units the paper analysed. Reproduced when these
     tests, applied to the recorded units, give the printed counts. A count of units already labelled
     as dopaminergic is not a test of the identification and is reported apart.
 
@@ -176,10 +183,11 @@ claims:
     water and air puff (Odor D) compared to the CSs predicting water only (Odor A) or air puff only
     (Odor C)
   criterion: Per neuron of the mixed prediction task, the mean baseline-subtracted rate 0 to 1 s after
-    odor onset for Odors A, C and D (Figure 2F and 2G legends). A neuron is intermediate when its
-    mean for Odor D lies between those for Odor C and Odor A, with Odor A the largest (the
-    averaged response is what the Methods compare for monotonicity). Reproduced when more than half
-    of the 26 neurons are intermediate. The neurons with a significant difference between D and A and
+    odor onset for Odors A, C and D (Figure 2F and 2G legends). The paper does not say how a neuron was
+    counted as intermediate. The readings are (a) its mean for Odor D lies between those for Odor C
+    and Odor A, with Odor A the largest, as plotted in Figure 2F and 2G; (b) it meets the Methods'
+    three conditions for monotonic coding, as in fig2h-monotonic-neurons, which the paper reports for
+    15 of the 26. Reproduced when more than half of the 26 neurons are intermediate. The neurons with a significant difference between D and A and
     between D and C (unpaired t-test, p < 0.05, the filled circles of the figure) are reported.
 
 - id: fig2h-mixed-cs-population
@@ -623,7 +631,8 @@ claims:
 - id: fig5s1g-inhibited-share-by-context
   statement: A larger share of dopamine neurons was inhibited below baseline by the air puff-predicting CS
     in low than in high reward contexts, with the tasks pooled.
-  source: Figure 5, figure supplement 1G
+  source: Figure 5, figure supplement 1G; Results, Reward-context dependent representation of
+    aversion in dopamine neurons, paragraph 4
   quote: Comparison of the percentage of dopamine neurons showing significant inhibition to punishment CS
     than baseline (Air puff CS < Baseline) between high and low reward contexts
   statistics:
@@ -634,14 +643,17 @@ claims:
   criterion: The classification of fig5k-inhibited-share-by-task (one-sample t-test of trial rates 0 to 1
     s after onset of Odor C against the average baseline, p < 0.05), over the 34 neurons of the high and the 38 of
     the low reward contexts, compared by Pearson's chi-square test without continuity correction.
-    Reproduced when the share is higher in low reward contexts at p < 0.05. The shares are only in
+    Reproduced when the share is higher in low reward contexts at p < 0.05. The legend's text does not
+    state the direction, which is read from the Results, where pooling gave results similar to those
+    of the single tasks (Figure 5K). The shares are only in
     the figure, which was not seen. The counts that give the printed 7.25 with a larger low share are 33 of
     38 and 20 of 34; this is the reader's arithmetic, given for comparison and not required.
 
 - id: fig5s1h-air-puff-below-nothing-share
   statement: A larger share of dopamine neurons was inhibited more by the air puff-predicting CS than by
     the nothing-predicting CS in low than in high reward contexts, with the tasks pooled.
-  source: Figure 5, figure supplement 1H
+  source: Figure 5, figure supplement 1H; Results, Reward-context dependent representation of
+    aversion in dopamine neurons, paragraph 4
   quote: Comparison of the percentage of dopamine neurons showing significant inhibition to punishment CS
     than nothing CS (Air puff CS < Nothing CS) between high and low reward contexts
   statistics:
@@ -653,7 +665,9 @@ claims:
     not name the test for a single neuron; the paper compares two trial types within a neuron by an unpaired
     t-test at p < 0.05 wherever it names one (Figures 2C and 3B), and that is used. The shares with Odor C
     significantly lower are compared by Pearson's chi-square test without continuity correction.
-    Reproduced when the share is higher in low reward contexts at p < 0.05. The shares are only
+    Reproduced when the share is higher in low reward contexts at p < 0.05. The legend's text does not
+    state the direction, which is read from the Results, where pooling gave results similar to those
+    of the single tasks (there, inhibition below baseline). The shares are only
     in the figure, which was not seen. The counts that give the printed 4.57 with a larger low share are
     23 of 38 and 12 of 34; this is the reader's arithmetic, given for comparison and not required.
 
@@ -691,7 +705,7 @@ claims:
     otherwise. The mean difference is reported either way.
 
 - id: fig5s2-late-inhibition-below-baseline
-  statement: Without the early excitation period, most dopamine neurons were inhibited below baseline by
+  statement: Without the early excitation period, many dopamine neurons were inhibited below baseline by
     the air puff-predicting CS in both the low (92%) and the high (82%) reward context.
   source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph 6
   quote: By excluding the early excitation period (0–200 ms), many dopamine neurons showed inhibition to
@@ -807,8 +821,8 @@ claims:
     statistic: t(18) = 5.2
     p: 5.6e-05
     n: 19 sessions
-  criterion: Needs the eye area from the video. Eye area is extracted as the Methods and the linked code
-    say and divided by the 99th percentile of its values in the session. Per session, the mean over Odor
+  criterion: Needs the eye area from the video. Eye area is extracted as the Methods say
+    (threshold around 234), with the linked code's threshold for each video as a variant, and divided by the 99th percentile of its values in the session. Per session, the mean over Odor
     C trials in the baseline (-1 to 0 s from odor onset) and in the delay (1 to 2 s), compared over the
     sessions of each animal by a paired t-test, with the Mann-Whitney U test for animal C as the legend has it.
     Reproduced when the area is smaller in the delay at p < 0.05 in all 8 animals (5 of the high and 3 of
@@ -1033,7 +1047,7 @@ claims:
 - id: fig6s4-licking-by-reward-probability
   statement: Mice licked more in the delay after the cue for 90% water than after the cue for 20 to 25%
     water.
-  source: Figure 6, figure supplement 4B
+  source: Figure 6, figure supplement 4B; Figure 6F legend for the direction
   quote: Comparison of the lick rates during the delay period between 90% water trials and 20–25% water
     trials
   statistics:
@@ -1046,5 +1060,27 @@ claims:
     supplement 4 legend). The numbers of sessions equal the numbers of dopamine neurons in Figure 5, figure
     supplement 1, and the paper does not say whether a session with two neurons counts twice. The
     readings are (a) one value per neuron, taken from its session; (b) one value per distinct
-    session. Reproduced when the lick rate is higher for 90% water at p < 0.05. The direction is taken from the Results, which
-    call licking more consistent in 90% water trials, as the legend's text does not state it.
+    session. Reproduced when the lick rate is higher for 90% water at p < 0.05. The legend's
+    text does not state the direction. It is read from the Figure 6F legend, where trials without
+    anticipatory licking were too few in 90% water trials for all but 9 of 34 neurons, against 33 of
+    38 neurons kept in 20 to 25% water trials.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, data. The paper used 15 mice, 14 with spike recordings and 8 with video (Methods, Animals); the header gave only the 14.
+  - Header, code. The linked code was read again at the commit named. It fills every hole in the eye patch, where the Methods fill those under 500 pixels; this second difference is now stated.
+  - fig1-identified-neurons. The statement gives 176 recorded neurons but expected lacked them; added with tolerance zero, as a count.
+  - fig1-identified-neurons. The criterion left out the second inclusion rule of the Methods (recorded in or between sessions with identified dopamine neurons on the same tetrode); added. The SALT windows, which the paper does not give, are named as open.
+  - fig1-identified-neurons. The source cited panel 1D for the 26 neurons, which are in the legend of 1F; corrected, and the panel ranges of the other two counts given as printed.
+  - fig2fg-mixed-cs-intermediate-neurons. The paper does not define "intermediate" for a neuron, and the criterion gave one definition as if it did; it is now named as open, with the Methods' monotonicity conditions as a second reading.
+  - fig5s1g-inhibited-share-by-context, fig5s1h-air-puff-below-nothing-share. The legend does not say which context has the larger share; the criterion now says the direction is read from Results paragraph 4, and the source cites it.
+  - fig5s2-late-inhibition-below-baseline. The statement said "most" neurons where the paper says "many"; corrected.
+  - fig6-anticipatory-blinking. The criterion told the author to follow both the Methods and the code, which differ on the eye threshold; the Methods now come first and the code's threshold is a variant (protocol, reader, step 2).
+  - fig6s4-licking-by-reward-probability. The direction was attributed to a Results sentence that compares licking with blinking, not 90% with 20 to 25% water; it is now read from the Figure 6F legend.
+  - No change. The checker does not find p = 0.0002 (fig2h-mixed-cs-population) and p = 0.0007 (fig6-anticipatory-blinking, animal F). Both were confirmed by reading; the legends print 2.0 × 10 −4 and 7.0 × 10 −4.
+  - Open. No PDF was supplied, so values and comparisons shown only in the figures could not be checked, including which bracket carries which t value in Figure 2E and 2H and in Figure 6, figure supplement 2I.
+  - Open. The cut-offs for "vast majority" (75%) and for partial outcomes are this file's operational choices, not the paper's.
+  - Open. The paper does not say where Bonferroni correction was applied; the printed p-values agree with uncorrected tests, and the criteria use none.
