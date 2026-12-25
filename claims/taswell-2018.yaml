@@ -1,0 +1,1669 @@
+# Claims for Taswell, Costa, Murray & Averbeck (2018), PNAS 115(52):E12398-E12406, on DANDI:002098.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md (pilot-20). The writer did not look at the dandiset's data
+# or files; only its title and description on the archive were read.
+#
+# Text read: the version of record, full text with Methods, and its one supplement (SI Appendix,
+# Figures S1 to S6; the results for the familiar blocks are printed under Figures S1 to S4). The
+# figures were seen in the PDFs. The paper links no code and names no data deposit, so every method
+# below comes from the Methods, Results, legends or supplement.
+#
+# Data the paper used. Seven rhesus macaques (six male, one female): three males with bilateral
+# excitotoxic (quinolinic acid) lesions of the ventral striatum (VS group), four unoperated
+# controls (three male, one female). One male control did not complete task 4, which has three
+# controls. Two-armed bandit with tokens: fixation 500 ms, two images left and right, choice by
+# saccade and 500 ms hold, tokens added or removed (never below zero), cash-out for juice every
+# four to seven trials. Four tasks in a fixed order:
+#   Task 1 (TkD) cues +2, +1, -1, -2, deterministic; 6 conditions (cue pairs); novel blocks of 108
+#     trials (18 per condition), familiar blocks of 36 (6 per condition).
+#   Task 2 (TkN in Methods, NtK in Fig. 1) cues +2, +1, 0, -1, -2, deterministic; 10 conditions;
+#     novel and familiar blocks of 120 trials (12 per condition).
+#   Task 3 (TkS) cues as task 1; the outcome is given on 75% of trials, no change on 25%; 108 trials.
+#   Task 4 (TkL) cues +2, +1, -1, -4, deterministic, with four tokens given after each cash-out;
+#     108 trials (18 per condition).
+# A session had nine novel and three familiar blocks, interleaved. Novel blocks use new images,
+# familiar blocks the same images for the whole task. Measured: choice, tokens, aborted trials
+# (fixation held, no image selected; the condition was then repeated) and reaction time. The
+# number of sessions per animal and task is not reported.
+# The archive's description says the dandiset also holds the data of Taswell et al. (2023) and some
+# unpublished data; these claims rest only on the seven animals and four tasks above.
+#
+# Details the paper leaves open that recur below, with the readings named in the criteria:
+# - ANOVA terms. The Methods name the random effects (monkey; session nested under monkey) but not
+#   the interactions. Every reading is (a) or (b) of the criteria. The printed denominator degrees
+#   of freedom are small and vary from test to test, which fits (a). Condition by Trial is printed
+#   with 38 to 398, below the 425 or 495 of a Monkey by Condition by Trial term with seven animals,
+#   so (a) holds that term too; without it the effect would be tested against the residual. Claims
+#   of absence are judged on (a) alone (docs/protocol.md, Reader, step 3).
+# - The arcsine transformation is taken as arcsin(sqrt(p)), the usual form for proportions, and
+#   type III sums of squares, the default of anovan. Both are standard choices, not stated.
+# - The learning t tests. The paper gives a correlation of accuracy with trial and a t value with
+#   (animals - 1) degrees of freedom, but not the level at which the correlation was computed.
+# - The model fits. Optimizer, bounds and starting values are not given. Fig. 6D shows negative
+#   mean learning rates for loss cues, so learning rates were not bounded at zero.
+# - Trials counted. The paper does not say outright that aborted trials are left out of choice
+#   accuracy and of the trial axis. It follows from 18 (or 12, or 6) choices per condition and from
+#   the condition being repeated after an abort (Results, Aborted Trials and Reaction Times).
+# - Reaction time is not defined, nor any exclusion of outliers.
+#
+# Not made into claims: the lesion map (Fig. 1B), which describes the group and states no result.
+# Inconsistencies in the paper: the Discussion says group differences were found in the familiar
+# blocks of all tasks, while the supplement prints a group by condition effect only for task 1 and
+# a group main effect only for tasks 2 to 4; the text under Fig. S4 cites a "Fig. 8B" that does not
+# exist; the Discussion says the CUE model best fit all tasks, while the Results give 57% of
+# sessions. The Discussion (RL Model, paragraph 2) says both groups showed significant learning in
+# -1 vs. -2 in all tasks, while the Results find neither group significant alone in task 2 and the
+# VS group not significant in task 3. The claims follow the Results.
+schema_version: 2
+paper: doi:10.1073/pnas.1809833115
+claims:
+- id: fig2-condition-effect
+  statement: In the novel blocks of task 1 (deterministic), choice accuracy differs across conditions
+    (cue pairs), and its course over trials differs across conditions.
+  source: Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 2; Figure 2
+  quote: There were differences in performance across conditions [Condition; F(5,20) = 140, P < 0.001]
+    and differences in performance across trials in the different conditions [Condition × Trial; F(85,38)
+    = 5.7, P < 0.001]
+  statistics:
+  - about: Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,20) = 140
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Condition by Trial
+    test: mixed-effects N-way ANOVA
+    statistic: F(85,38) = 5.7
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  criterion: Novel blocks. The measure is the fraction of completed trials on which the higher value
+    cue was chosen, per session, condition and trial position within the condition (1 to 18),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. Reproduced when both effects have p < 0.05; partially reproduced when one
+    does.
+- id: fig2-best-conditions
+  statement: In task 1 the monkeys perform best when a loss cue is paired with the largest reward,
+    the +2 vs. -1 and +2 vs. -2 conditions.
+  source: Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 2; Figure 2
+  quote: The monkeys performed best in the conditions in which there was a loss paired with the largest
+    reward. For example, they most often picked the best cue when choosing between the +2 and −1 and
+    +2 and −2 conditions
+  criterion: Novel blocks of task 1. Fraction of completed trials with the higher value cue chosen,
+    per condition, averaged over trials, blocks and sessions for each animal and then over the seven
+    animals (Fig. 2 legend). The paper gives no test for this ranking. Reproduced when the two conditions
+    with the highest mean are 2 vs. -1 and 2 vs. -2; partially reproduced when only one of them is
+    among the top two. The ranking within each group is reported.
+- id: fig2-no-group-difference
+  statement: In the novel blocks of task 1, monkeys with VS lesions and controls do not differ in
+    choice accuracy, overall or across conditions.
+  source: Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 3; Figure 2
+  quote: In task 1, there were no differences between groups [Group; F(1,9) = 0.1, P = 0.7611] and
+    no differences between the groups across conditions [Group × Condition; F(5,22) = 0.5, P = 0.7801]
+  statistics:
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,9) = 0.1
+    p: 0.7611
+    n: 4 control and 3 VS monkeys
+  - about: Group by Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,22) = 0.5
+    p: 0.7801
+    n: 4 control and 3 VS monkeys
+  criterion: Novel blocks. The measure is the fraction of completed trials on which the higher value
+    cue was chosen, per session, condition and trial position within the condition (1 to 18),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. A claim of absence. The absence is judged on reading (a), the one the
+    printed degrees of freedom support; (b) is shown as a variant. Reproduced when neither Group nor
+    Group by Condition has p < 0.05; partially reproduced when one does; not reproduced when both
+    do. The group means are given either way.
+- id: fig2-loss-loss-learning
+  statement: In task 1 the monkeys learn to choose the smaller of two losses (-1 vs. -2), across all
+    animals and in each group.
+  source: Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 3; Figure 2
+  quote: The monkeys did not perform well in the −1 vs. −2 condition, although across the groups there
+    was a significant positive correlation between choice accuracy and trial, which indicates learning
+    ... both groups learned to choose the smaller loss more often with experience
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 9.1
+    p: 0.001
+    p_relation: <
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = 6.9
+    p: 0.006
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 13.4
+    p: 0.005
+    n: 3 monkeys
+  criterion: Novel blocks, -1 vs. -2 condition. Learning is a positive correlation between choice
+    accuracy and trial (Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 3),
+    taken here as one coefficient per animal over trial positions 1 to 18, tested against zero with
+    a t test over animals, as the degrees of freedom (animals minus 1) imply. The level of the correlation
+    is open. The readings are (a) the correlation of each animal's accuracy averaged over sessions
+    with trial, and (b) the correlation per session, averaged within animal. The paper does not name
+    the coefficient; Pearson is used as the standard choice. Reproduced when the mean correlation
+    is positive with p < 0.05 for all animals and in each group; partially reproduced when it holds
+    for all animals but not in both groups.
+- id: fig3-condition-effect
+  statement: In the novel blocks of task 2 (null cue), choice accuracy differs across conditions (cue
+    pairs), and its course over trials differs across conditions.
+  source: Results, Deterministic RL Augmented by a Null Cue, paragraph 2; Figure 3
+  quote: there was again a difference in performance across conditions [Condition; F(9,19) = 54.7,
+    P < 0.001] and also a difference in performance across trials in the different conditions [Condition
+    × Trial; F(99,398) = 8.2, P < 0.001]
+  statistics:
+  - about: Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(9,19) = 54.7
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Condition by Trial
+    test: mixed-effects N-way ANOVA
+    statistic: F(99,398) = 8.2
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  criterion: Novel blocks. The measure is the fraction of completed trials on which the higher value
+    cue was chosen, per session, condition and trial position within the condition (1 to 12),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. Reproduced when both effects have p < 0.05; partially reproduced when one
+    does.
+- id: fig3-no-group-difference
+  statement: In the novel blocks of task 2, the groups do not differ in choice accuracy, overall or
+    by condition.
+  source: Results, Deterministic RL Augmented by a Null Cue, paragraph 2; Figure 3
+  quote: There were no differences between groups [Group; F(1,9) = 0.1, P = 0.778] and no differences
+    by condition [Group × Condition; F(9,14) = 0.6, P = 0.793]
+  statistics:
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,9) = 0.1
+    p: 0.778
+    n: 4 control and 3 VS monkeys
+  - about: Group by Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(9,14) = 0.6
+    p: 0.793
+    n: 4 control and 3 VS monkeys
+  criterion: Novel blocks. The measure is the fraction of completed trials on which the higher value
+    cue was chosen, per session, condition and trial position within the condition (1 to 12),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. A claim of absence. The absence is judged on reading (a), the one the
+    printed degrees of freedom support; (b) is shown as a variant. Reproduced when neither Group nor
+    Group by Condition has p < 0.05; partially reproduced when one does; not reproduced when both
+    do. The group means are given either way.
+- id: fig3-2v1-no-group-difference
+  statement: In task 2 the groups do not differ in the 2 vs. 1 condition examined alone.
+  source: Results, Deterministic RL Augmented by a Null Cue, paragraph 2; Figure 3
+  quote: There was also no difference between groups when we examined only the 2 vs. 1 condition [Group;
+    F(1,5) = 3.6, P = 0.117]
+  statistics:
+  - test: mixed-effects N-way ANOVA, Group effect
+    statistic: F(1,5) = 3.6
+    p: 0.117
+    n: 4 control and 3 VS monkeys
+  criterion: Novel blocks, one condition at a time. The arcsine-transformed fraction correct per session
+    and trial position (1 to 12) in the ANOVA of the Methods (Statistics) without Condition, with
+    Group and Trial fixed, Monkey and Session (nested under Monkey) random, so that Group is tested
+    against Monkey, as the printed F(1,5) shows. A claim of absence. Reproduced when Group has p >=
+    0.05 in the 2 vs. 1 condition, and not reproduced otherwise. The group means are given either
+    way.
+- id: fig3-loss-loss-learning
+  statement: In task 2 the monkeys learn to choose the smaller of two losses across all animals, but
+    neither group reaches significance alone.
+  source: Results, Deterministic RL Augmented by a Null Cue, paragraph 3; Figure 3
+  quote: when we grouped all of the animals together, there was a significant correlation between
+    trial and performance when the animals had to choose between the two loss cues ... However, when
+    we separated the groups, neither group reached significance alone
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 3.3
+    p: 0.016
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = 2.3
+    p: 0.103
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 3.1
+    p: 0.092
+    n: 3 monkeys
+  criterion: Novel blocks, -1 vs. -2 condition. Learning is a positive correlation between choice
+    accuracy and trial (Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 3),
+    taken here as one coefficient per animal over trial positions 1 to 12, tested against zero with
+    a t test over animals, as the degrees of freedom (animals minus 1) imply. The level of the correlation
+    is open. The readings are (a) the correlation of each animal's accuracy averaged over sessions
+    with trial, and (b) the correlation per session, averaged within animal. The paper does not name
+    the coefficient; Pearson is used as the standard choice. Reproduced when the mean correlation
+    is positive with p < 0.05 for all animals and p >= 0.05 in each group; partially reproduced when
+    it holds for all animals but a group is also significant.
+- id: fig3-null-vs-minus1-learning
+  statement: In task 2 the monkeys learn to choose the null cue over the -1 cue across all animals,
+    but not in either group alone.
+  source: Results, Deterministic RL Augmented by a Null Cue, paragraph 3; Figure 3
+  quote: There was also significant learning when the animals had to choose between the 0 and −1 cue
+    across groups, but not in either group individually
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 3.9
+    p: 0.007
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = 2.9
+    p: 0.062
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 2.1
+    p: 0.164
+    n: 3 monkeys
+  criterion: Novel blocks, 0 vs. -1 condition. Learning is a positive correlation between choice accuracy
+    and trial (Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 3), taken here
+    as one coefficient per animal over trial positions 1 to 12, tested against zero with a t test
+    over animals, as the degrees of freedom (animals minus 1) imply. The level of the correlation
+    is open. The readings are (a) the correlation of each animal's accuracy averaged over sessions
+    with trial, and (b) the correlation per session, averaged within animal. The paper does not name
+    the coefficient; Pearson is used as the standard choice. Reproduced when the mean correlation
+    is positive with p < 0.05 for all animals and p >= 0.05 in each group; partially reproduced when
+    it holds for all animals but a group is also significant.
+- id: fig3-null-vs-minus2-learning
+  statement: In task 2 the monkeys learn to choose the null cue over the -2 cue across all animals;
+    examined separately, only the controls are significant.
+  source: Results, Deterministic RL Augmented by a Null Cue, paragraph 3; Figure 3
+  quote: When the animals had to choose between the 0 and −2 cues there was learning across groups
+    ... However, when we examined the groups separately, we found that only the controls performed
+    significantly better than chance
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 5.7
+    p: 0.001
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = 3.5
+    p: 0.037
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 4.1
+    p: 0.053
+    n: 3 monkeys
+  criterion: Novel blocks, 0 vs. -2 condition. Learning is a positive correlation between choice accuracy
+    and trial (Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 3), taken here
+    as one coefficient per animal over trial positions 1 to 12, tested against zero with a t test
+    over animals, as the degrees of freedom (animals minus 1) imply. The level of the correlation
+    is open. The readings are (a) the correlation of each animal's accuracy averaged over sessions
+    with trial, and (b) the correlation per session, averaged within animal. The paper does not name
+    the coefficient; Pearson is used as the standard choice. A further reading, (c), is each animal's
+    mean fraction correct tested against 0.5, because the paper describes the separate groups as performing
+    better than chance. Reproduced when the effect is positive with p < 0.05 for all animals and for
+    controls and p >= 0.05 for VS; partially reproduced when it holds for all animals but the groups
+    do not divide this way.
+- id: fig4-condition-effect
+  statement: In the novel blocks of task 3 (stochastic), choice accuracy differs across conditions
+    (cue pairs), and its course over trials differs across conditions.
+  source: Results, Stochastic RL, paragraph 2; Figure 4
+  quote: there was a difference in performance across conditions [Condition; F(5,38) = 315.0, P <
+    0.001] and learning also differed across trials in the different conditions [Condition × Trial;
+    F(85,135) = 7.4, P < 0.001]
+  statistics:
+  - about: Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,38) = 315.0
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Condition by Trial
+    test: mixed-effects N-way ANOVA
+    statistic: F(85,135) = 7.4
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  criterion: Novel blocks. The measure is the fraction of completed trials on which the higher value
+    cue was chosen, per session, condition and trial position within the condition (1 to 18),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. Reproduced when both effects have p < 0.05; partially reproduced when one
+    does.
+- id: fig4-group-effect
+  statement: In the novel blocks of task 3, with stochastic outcomes, there is an overall group effect
+    on choice accuracy, the VS group being impaired.
+  source: Results, Stochastic RL, paragraph 2; Figure 4; direction from Discussion, paragraph 1
+  quote: unlike the case for the tasks with deterministic outcomes, there was an overall effect of
+    group [Group; F(1,70) = 15.2, P < 0.001] ... monkeys with VS lesions were impaired when the feedback
+    was stochastic
+  statistics:
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,70) = 15.2
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  criterion: Novel blocks. The measure is the fraction of completed trials on which the higher value
+    cue was chosen, per session, condition and trial position within the condition (1 to 18),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. Reproduced when Group has p < 0.05 and the VS group's mean accuracy is
+    lower than the controls'; not reproduced otherwise.
+- id: fig4-2v1-group-uncorrected
+  statement: In task 3 the group difference in the 2 vs. 1 condition approaches significance but does
+    not survive correction for six comparisons.
+  source: Results, Stochastic RL, paragraph 2; Figure 4
+  quote: we found that the 2 vs. 1 condition approached significance, but this did not survive correction
+    for six comparisons [Group; F(1,5) = 6.73, P = 0.049]
+  statistics:
+  - about: Group, 2 vs. 1 condition, uncorrected
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 6.73
+    p: 0.049
+    n: 4 control and 3 VS monkeys
+  criterion: Novel blocks, one condition at a time. The arcsine-transformed fraction correct per session
+    and trial position (1 to 18) in the ANOVA of the Methods (Statistics) without Condition, with
+    Group and Trial fixed, Monkey and Session (nested under Monkey) random, so that Group is tested
+    against Monkey, as the printed F(1,5) shows. The correction is for six comparisons, a threshold
+    of 0.05/6 (Bonferroni, named in the text under Fig. S1). Reproduced when 2 vs. 1 has the smallest
+    Group p of the six conditions, with VS below controls, and that p lies between 0.05/6 and 0.05,
+    which is what the printed uncorrected P = 0.049 means by approaching significance. Partially reproduced
+    when no condition has p below 0.05/6 and VS is below controls in 2 vs. 1, but its p is above 0.05
+    or not the smallest.
+- id: fig4-loss-loss-learning
+  statement: In task 3 the monkeys learn to choose the smaller of two losses across all animals; examined
+    separately, only the controls do.
+  source: Results, Stochastic RL, paragraph 2; Figure 4
+  quote: In this task, monkeys showed learning when choosing between the −1 and −2 cues ... When we
+    looked at the groups separately we found that only controls learned to choose the smaller loss
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 2.7
+    p: 0.037
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = 3.3
+    p: 0.045
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 0.7
+    p: 0.523
+    n: 3 monkeys
+  criterion: Novel blocks, -1 vs. -2 condition. Learning is a positive correlation between choice
+    accuracy and trial (Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 3),
+    taken here as one coefficient per animal over trial positions 1 to 18, tested against zero with
+    a t test over animals, as the degrees of freedom (animals minus 1) imply. The level of the correlation
+    is open. The readings are (a) the correlation of each animal's accuracy averaged over sessions
+    with trial, and (b) the correlation per session, averaged within animal. The paper does not name
+    the coefficient; Pearson is used as the standard choice. A further reading, (c), is each animal's
+    mean fraction correct tested against 0.5, because the paper here does not repeat that the test
+    is on the correlation and elsewhere (Fig. S1 text) tests accuracy against chance. Reading (a)
+    or (b) is best supported, by the parallel with task 1. Reproduced when the effect is positive
+    with p < 0.05 for all animals and for controls and p >= 0.05 for VS; partially reproduced when
+    it holds for all animals but the groups do not divide this way.
+- id: fig5-condition-effect
+  statement: In the novel blocks of task 4 (large loss), choice accuracy differs across conditions
+    (cue pairs), and its course over trials differs across conditions.
+  source: Results, Deterministic RL with a Large Loss, paragraph 2; Figure 5
+  quote: Performance in novel blocks again showed a difference in performance across conditions [Fig.
+    5; Condition; F(5,43) = 231.0, P < 0.001] and a difference in performance across trials in different
+    conditions [Condition × Trial; F(85,313) = 4.6, P < 0.001]
+  statistics:
+  - about: Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,43) = 231.0
+    p: 0.001
+    p_relation: <
+    n: 3 control and 3 VS monkeys
+  - about: Condition by Trial
+    test: mixed-effects N-way ANOVA
+    statistic: F(85,313) = 4.6
+    p: 0.001
+    p_relation: <
+    n: 3 control and 3 VS monkeys
+  criterion: Novel blocks. The measure is the fraction of completed trials on which the higher value
+    cue was chosen, per session, condition and trial position within the condition (1 to 18),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. Reproduced when both effects have p < 0.05; partially reproduced when one
+    does.
+- id: fig5-group-effect
+  statement: In the novel blocks of task 4, with a large loss, there is a main effect of group on
+    choice accuracy, the VS group being impaired.
+  source: Results, Deterministic RL with a Large Loss, paragraph 2; Figure 5; direction from Discussion,
+    Learning Deficits in VS-Lesioned Animals, paragraph 1, and Discussion, paragraph 1
+  quote: There was also a main effect of group [Group; F(1,31) = 30.7, P < 0.001] ... monkeys with
+    VS lesions were impaired when the feedback was stochastic, and when the large loss choice had
+    a value of −4
+  statistics:
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,31) = 30.7
+    p: 0.001
+    p_relation: <
+    n: 3 control and 3 VS monkeys
+  criterion: Novel blocks. The measure is the fraction of completed trials on which the higher value
+    cue was chosen, per session, condition and trial position within the condition (1 to 18),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. Reproduced when Group has p < 0.05 and the VS group's mean accuracy is
+    lower than the controls'; not reproduced otherwise.
+- id: fig5-no-single-condition-group-effect
+  statement: In task 4 no group effect in an individual condition survives correction for multiple
+    comparisons.
+  source: Results, Deterministic RL with a Large Loss, paragraph 2; Figure 5
+  quote: None of the group effects in individual conditions survived multiple-comparisons corrections
+  criterion: Novel blocks, one condition at a time. The arcsine-transformed fraction correct per
+    session and trial position (1 to 18) in the ANOVA of the Methods (Statistics) without Condition,
+    with Group and Trial fixed, Monkey and Session (nested under Monkey) random, so that Group is
+    tested against Monkey, as the F(1,5) printed for task 3 shows (with the six animals of task 4, 4
+    denominator degrees of freedom). A claim of absence. The paper prints no values here; the
+    threshold is Bonferroni for the six conditions, 0.05/6, as for task 3 and in the text under Fig.
+    S1. Reproduced when no condition has a Group p below 0.05/6, and not reproduced otherwise. All
+    six p values and group means are given.
+- id: fig5-loss-loss-learning
+  statement: In task 4 the monkeys learn to choose the smaller of two losses (-1 vs. -4), across all
+    animals and in each group.
+  source: Results, Deterministic RL with a Large Loss, paragraph 2; Figure 5
+  quote: The monkeys were able to learn to choose the smaller of the two losses ... In addition, when
+    we examined each group separately, we found that both groups were able to learn to choose the
+    smaller of the two losses
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(5) = 10.8
+    p: 0.001
+    p_relation: <
+    n: 6 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(2) = 5.2
+    p: 0.035
+    n: 3 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 14.6
+    p: 0.004
+    n: 3 monkeys
+  criterion: Novel blocks, -1 vs. -4 condition. Learning is a positive correlation between choice
+    accuracy and trial (Results, Deterministic RL of Stimulus-Outcome Associations, paragraph 3),
+    taken here as one coefficient per animal over trial positions 1 to 18, tested against zero with
+    a t test over animals, as the degrees of freedom (animals minus 1) imply. The level of the correlation
+    is open. The readings are (a) the correlation of each animal's accuracy averaged over sessions
+    with trial, and (b) the correlation per session, averaged within animal. The paper does not name
+    the coefficient; Pearson is used as the standard choice. A further reading, (c), is each animal's
+    mean fraction correct tested against 0.5, because the paper here does not repeat that the test
+    is on the correlation and elsewhere (Fig. S1 text) tests accuracy against chance. Reading (a)
+    or (b) is best supported, by the parallel with task 1. Reproduced when the effect is positive
+    with p < 0.05 for all animals and in each group; partially reproduced when it holds for all animals
+    but not in both groups.
+- id: deficit-specific-to-gain-pairs
+  statement: The accuracy deficits of the VS group in tasks 3 and 4 are driven by choices between
+    two gains (2 vs. 1), with no deficit when an option is associated with a loss.
+  source: Discussion, Conclusion; Figures 4 and 5
+  quote: These deficits were consistently driven by trials in which animals had to choose between
+    two cues that differed in positive reward magnitude. There were no deficits when animals had to
+    choose between options, one of which was associated with a loss
+  depends_on:
+  - fig4-group-effect
+  - fig5-group-effect
+  criterion: Novel blocks, one condition at a time. The arcsine-transformed fraction correct per
+    session and trial position (1 to 18) in the ANOVA of the Methods (Statistics) without Condition,
+    with Group and Trial fixed, Monkey and Session (nested under Monkey) random, so that Group is
+    tested against Monkey, as the F(1,5) printed for task 3 shows (with the six animals of task 4, 4
+    denominator degrees of freedom). Tasks 3 and 4, the two with a group effect. The paper gives no
+    separate test for this summary, so it is judged on its per-condition tests. Reproduced when, in
+    both tasks, the deficit (control minus VS mean fraction correct) is largest in 2 vs. 1 and no
+    condition with a loss cue has a significantly lower VS accuracy at 0.05/6, the six-comparison
+    threshold of the Results. Partially reproduced when that holds in one task. Conditions with an
+    uncorrected p < 0.05 are listed.
+- id: zero-token-loss-choices
+  statement: The monkeys choose a loss cue while holding no tokens, and so see no change in tokens,
+    12.5% of the time in task 1, 17.5% in task 2, 13.2% in task 3 and 2.6% in task 4.
+  source: Methods, TkL, Token Task 4 (Deterministic Learning), paragraph 2
+  quote: In some trials, the animals had zero tokens and chose a loss cue. In this case, they had
+    no change in tokens ... In task 1, this happened 12.5% of the time; in task 2, 17.5% of the time;
+    in task 3, 13.2% of the time; and in task 4, 2.6% of the time
+  expected:
+  - quantity: zero-token loss choices, task 1
+    value: 12.5
+    tolerance: 1.25
+    unit: '%'
+  - quantity: zero-token loss choices, task 2
+    value: 17.5
+    tolerance: 1.75
+    unit: '%'
+  - quantity: zero-token loss choices, task 3
+    value: 13.2
+    tolerance: 1.32
+    unit: '%'
+  - quantity: zero-token loss choices, task 4
+    value: 2.6
+    tolerance: 0.26
+    unit: '%'
+  criterion: What the percentage is of is open. The readings are (a) of all completed trials, (b)
+    of completed trials on which a loss cue was chosen, and (c) of completed trials begun with zero
+    tokens. Each is taken over novel blocks and over novel and familiar blocks together, pooled over
+    all trials and as a mean over animals, as the paper states none of these. Reproduced when all
+    four values are within tolerance under one reading; partially reproduced when two or three are.
+- id: figs5-valence-overpredicts-task3
+  statement: In task 3 the VALENCE model overpredicts performance in the 2 vs. 1 condition in both
+    groups, most strongly in the VS group.
+  source: Results, RL Models, paragraph 1; Figure S5B and S5D
+  quote: This could be seen, for example, in task 3 which had stochastic outcomes, and in which there
+    was a large discrepancy between behavior and model predictions in the 2 vs. 1 condition ... This
+    effect was strongest for the VS animals ... but could also be seen for the control animals
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice autocorrelation
+    of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum likelihood (Eq. 4).
+    VALENCE has one inverse temperature and learning rates for positive and negative cues; CUE has
+    one inverse temperature and a learning rate per cue, with none for the null cue (Methods, Reinforcement
+    Learning Models). The optimizer, bounds and starts are not given; several random starts are used
+    as a standard choice, and learning rates may be negative, as Fig. 6D shows. The paper shows this
+    in Fig. S5 without a test. Model minus observed fraction correct in the 2 vs. 1 condition of task
+    3, averaged over trials for each animal and over animals. The model's performance has the two
+    readings of fig6ab-valence-overpredicts, (a) fitted probabilities and (b) simulated choices. Reproduced
+    when the difference is positive in both groups and larger in VS; partially reproduced when it
+    is positive in VS only, or positive in both but not larger in VS.
+- id: figs5-other-fits-unbiased
+  statement: In task 3 the VALENCE model fits well in the conditions other than 2 vs. 1, and the CUE
+    model shows no bias in any condition in either group.
+  source: Results, RL Models, paragraph 1; Figure S5
+  quote: In the other conditions, however, the VALENCE model fit well. The CUE model did not show
+    biases in any condition in either group
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. A claim of absence that the paper reads from Fig. S5 without a test. The test
+    taken is the paper's own for 2 vs. 1, an ANOVA of Model vs. Behavior with Group fixed, and
+    Monkey and its interaction with Model vs. Behavior random, as the printed F(1,5) implies
+    (Results, RL Models, paragraph 2), applied to each condition of task 3, with model performance
+    as fitted probabilities (a) or simulated choices (b). Reproduced when no Model vs. Behavior
+    effect has p < 0.05 for VALENCE in the five other conditions and for CUE in all six; partially
+    reproduced when that holds for one of the two models. The curves with mean and SEM over animals,
+    as in Fig. S5, are shown.
+- id: fig6ab-valence-overpredicts
+  statement: Averaged across tasks, the VALENCE model overpredicts performance in the 2 vs. 1 condition
+    in both groups.
+  source: Results, RL Models, paragraph 2; Figure 6A and 6B
+  quote: Averaged across tasks, the VALENCE model overpredicted performance in the 2 vs. 1 condition
+    in both groups [Fig. 6 A and B; VALENCE model vs. Behavior, F(1,5) = 167.9, P < 0.001]
+  statistics:
+  - about: VALENCE model vs. Behavior
+    test: ANOVA
+    statistic: F(1,5) = 167.9
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. Each animal's fraction correct in the 2 vs. 1 condition, by trial position and
+    averaged over tasks (Fig. 6 legend), for behavior and for the model, in an ANOVA with Model vs.
+    Behavior and Group fixed, and Monkey and its interaction with Model vs. Behavior random, so that
+    the error term has the printed 5 degrees of freedom. Task 2 has 12 trials per condition and the
+    others 18, and the paper does not say how they are averaged; each trial position is averaged
+    over the tasks that have it, as the axis to trial 18 in Fig. 6A and 6B implies, and as a variant
+    only positions 1 to 12 are used. The control without task 4 is averaged over three tasks. How
+    the model's performance was computed is open. The readings are (a) the fitted probability of the
+    better cue on each trial given the animal's own past choices and outcomes, and (b) choices
+    simulated from the fitted parameters. The arcsine transformation is applied as for choice
+    accuracy (Methods, Statistics), and the untransformed values are shown as a variant. Reproduced
+    when Model vs. Behavior has p < 0.05 and the model's mean is above behavior in both groups;
+    partially reproduced when the effect holds but the model is above behavior in one group only.
+- id: fig6ab-valence-overpredicts-vs-more
+  statement: The VALENCE model overpredicts performance in the 2 vs. 1 condition more for the VS group
+    than for the controls.
+  source: Results, RL Models, paragraph 2; Figure 6A and 6B
+  quote: The VALENCE model overpredicted behavior more for the VS group than the controls [Group ×
+    VALENCE model vs. Behavior, F(1,5) = 19.4, P = 0.007]
+  statistics:
+  - about: Group by VALENCE model vs. Behavior
+    test: ANOVA
+    statistic: F(1,5) = 19.4
+    p: 0.007
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. Each animal's fraction correct in the 2 vs. 1 condition, by trial position and
+    averaged over tasks (Fig. 6 legend), for behavior and for the model, in an ANOVA with Model vs.
+    Behavior and Group fixed, and Monkey and its interaction with Model vs. Behavior random, so that
+    the error term has the printed 5 degrees of freedom. Task 2 has 12 trials per condition and the
+    others 18, and the paper does not say how they are averaged; each trial position is averaged
+    over the tasks that have it, as the axis to trial 18 in Fig. 6A and 6B implies, and as a variant
+    only positions 1 to 12 are used. The control without task 4 is averaged over three tasks. How
+    the model's performance was computed is open. The readings are (a) the fitted probability of the
+    better cue on each trial given the animal's own past choices and outcomes, and (b) choices
+    simulated from the fitted parameters. The arcsine transformation is applied as for choice
+    accuracy (Methods, Statistics), and the untransformed values are shown as a variant. Reproduced
+    when the Group by Model vs. Behavior interaction has p < 0.05 and the mean overprediction is
+    larger in VS; not reproduced otherwise.
+- id: fig6ab-cue-matches-behavior
+  statement: The CUE model does not differ from behavior in the 2 vs. 1 condition across tasks.
+  source: Results, RL Models, paragraph 2; Figure 6A and 6B
+  quote: The CUE model, on the other hand, did not differ from behavior in the 2 vs. 1 condition,
+    across tasks [CUE model vs. behavior, F(1,5) = 0.2, P = 0.582]
+  statistics:
+  - about: CUE model vs. Behavior
+    test: ANOVA
+    statistic: F(1,5) = 0.2
+    p: 0.582
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. Each animal's fraction correct in the 2 vs. 1 condition, by trial position and
+    averaged over tasks (Fig. 6 legend), for behavior and for the model, in an ANOVA with Model vs.
+    Behavior and Group fixed, and Monkey and its interaction with Model vs. Behavior random, so that
+    the error term has the printed 5 degrees of freedom. Task 2 has 12 trials per condition and the
+    others 18, and the paper does not say how they are averaged; each trial position is averaged
+    over the tasks that have it, as the axis to trial 18 in Fig. 6A and 6B implies, and as a variant
+    only positions 1 to 12 are used. The control without task 4 is averaged over three tasks. How
+    the model's performance was computed is open. The readings are (a) the fitted probability of the
+    better cue on each trial given the animal's own past choices and outcomes, and (b) choices
+    simulated from the fitted parameters. The arcsine transformation is applied as for choice
+    accuracy (Methods, Statistics), and the untransformed values are shown as a variant. A claim of
+    absence. Reproduced when Model vs. Behavior has p >= 0.05 for the CUE model, and not reproduced
+    otherwise. The mean difference is given either way.
+- id: fig6ab-cue-fit-by-group
+  statement: The fit of the CUE model in the 2 vs. 1 condition differs by group, being closer in the
+    VS group.
+  source: Results, RL Models, paragraph 2; Figure 6A and 6B
+  quote: although the fit did differ by group [CUE model vs. Behavior × Group, F(1,5) = 14.2, P =
+    0.016], with a closer fit between behavior and model in the VS group
+  statistics:
+  - about: CUE model vs. Behavior by Group
+    test: ANOVA
+    statistic: F(1,5) = 14.2
+    p: 0.016
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. Each animal's fraction correct in the 2 vs. 1 condition, by trial position and
+    averaged over tasks (Fig. 6 legend), for behavior and for the model, in an ANOVA with Model vs.
+    Behavior and Group fixed, and Monkey and its interaction with Model vs. Behavior random, so that
+    the error term has the printed 5 degrees of freedom. Task 2 has 12 trials per condition and the
+    others 18, and the paper does not say how they are averaged; each trial position is averaged
+    over the tasks that have it, as the axis to trial 18 in Fig. 6A and 6B implies, and as a variant
+    only positions 1 to 12 are used. The control without task 4 is averaged over three tasks. How
+    the model's performance was computed is open. The readings are (a) the fitted probability of the
+    better cue on each trial given the animal's own past choices and outcomes, and (b) choices
+    simulated from the fitted parameters. The arcsine transformation is applied as for choice
+    accuracy (Methods, Statistics), and the untransformed values are shown as a variant. Reproduced
+    when the interaction has p < 0.05 and the absolute mean difference between CUE model and
+    behavior is smaller in VS; partially reproduced when only the interaction holds.
+- id: bic-prefers-cue-model
+  statement: By the Bayesian information criterion the CUE model is the best model more often than
+    the VALENCE model in every animal, averaged across tasks. The preference is significant across
+    groups (57% of sessions) but not in the controls (57%) or the VS group (57%) alone.
+  source: Results, RL Models, paragraph 2
+  quote: In all animals in both groups, averaged across tasks, the CUE model was more frequently the
+    best model than the VALENCE model. Across groups, there was a preference for the CUE model over
+    the VALENCE model [t(6) = 2.84, P < 0.030; 57% of sessions best fit by CUE model]. This
+    preference was not significant individually in the control ... or VS animals
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 2.84
+    p: 0.03
+    p_relation: <
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = 1.6
+    p: 0.21
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 3.03
+    p: 0.094
+    n: 3 monkeys
+  expected:
+  - quantity: sessions best fit by the CUE model, all animals
+    value: 57
+    tolerance: 5.7
+    unit: '%'
+  - quantity: sessions best fit by the CUE model, controls
+    value: 57
+    tolerance: 5.7
+    unit: '%'
+  - quantity: sessions best fit by the CUE model, VS
+    value: 57
+    tolerance: 5.7
+    unit: '%'
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. BIC per session, animal and task (Results), in its standard form k ln(n) - 2
+    ln(L), n being the choices fitted. For each animal the fraction of sessions with the lower BIC
+    for CUE, averaged across tasks, tested against 0.5 over animals; the null value is not printed
+    and follows from the comparison of two models. The 57% can be read as (a) the mean of the
+    animals' task-averaged fractions or (b) the fraction of all sessions pooled. Reproduced when the
+    all-animal preference for CUE has p < 0.05, neither group has p < 0.05 alone, every animal's
+    task-averaged fraction is above 0.5, and the three percentages are within tolerance under one
+    reading; partially reproduced when the all-animal preference holds but another part fails.
+- id: other-models-no-better
+  statement: Giving loss choices their own inverse temperature does not improve the fit of the RL
+    model.
+  source: Discussion, RL Model, paragraph 2; Methods, Reinforcement Learning Models, last paragraph
+  quote: We did not find, however, that allowing for a different choice consistency parameter (i.e.,
+    inverse temperature) for loss choices improved the fit of the RL model
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice autocorrelation
+    of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum likelihood (Eq. 4).
+    VALENCE has one inverse temperature and learning rates for positive and negative cues; CUE has
+    one inverse temperature and a learning rate per cue, with none for the null cue (Methods, Reinforcement
+    Learning Models). The optimizer, bounds and starts are not given; several random starts are used
+    as a standard choice, and learning rates may be negative, as Fig. 6D shows. The model is number
+    ii of the Methods, with one inverse temperature for the loss-loss condition and one for the rest,
+    and two learning rates (positive and negative outcomes), against VALENCE, the same model with
+    one inverse temperature. The paper shows no results and does not name the measure; BIC is used,
+    its only model comparison (Results, RL Models, paragraph 2). A claim of absence. Reproduced when
+    the fraction of sessions, averaged across tasks per animal, in which model ii has the lower BIC
+    is not significantly above 0.5 over animals (t test, p < 0.05), and not reproduced otherwise.
+- id: fig6c-learning-rates-by-cue-and-task
+  statement: The learning rates of the CUE model vary across cues and across tasks.
+  source: Results, RL Models, paragraph 3; Figure 6C
+  quote: We found that the parameters ... varied across cues [Fig. 6C; F(3,15) = 45.6, P < 0.001]
+    and tasks [F(3,14) = 4.0, P = 0.030]
+  statistics:
+  - about: Cue
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,15) = 45.6
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Task
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,14) = 4.0
+    p: 0.03
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice autocorrelation
+    of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum likelihood (Eq. 4).
+    VALENCE has one inverse temperature and learning rates for positive and negative cues; CUE has
+    one inverse temperature and a learning rate per cue, with none for the null cue (Methods, Reinforcement
+    Learning Models). The optimizer, bounds and starts are not given; several random starts are used
+    as a standard choice, and learning rates may be negative, as Fig. 6D shows. CUE model learning
+    rates per session and cue, in a mixed-effects ANOVA with Session and Monkey random and experiment
+    and cue fixed (Methods, Statistics), with Group and its interactions as in the Results. The -2
+    cue and the -4 cue of task 4 are one level (Fig. 6C axis). The random interactions are open. The
+    readings are (a) Monkey by cue and Monkey by task are included, which the printed denominators
+    (15 and 14) support, and (b) they are not. Reproduced when both effects have p < 0.05; partially
+    reproduced when one does.
+- id: fig6c-lower-learning-rates-vs
+  statement: Learning rates of the CUE model are lower in the VS group than in controls.
+  source: Results, RL Models, paragraph 3; Figure 6C
+  quote: Learning rates were lower in the VS group [Group; F(1,5) = 9.75, P = 0.026]
+  statistics:
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 9.75
+    p: 0.026
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice autocorrelation
+    of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum likelihood (Eq. 4).
+    VALENCE has one inverse temperature and learning rates for positive and negative cues; CUE has
+    one inverse temperature and a learning rate per cue, with none for the null cue (Methods, Reinforcement
+    Learning Models). The optimizer, bounds and starts are not given; several random starts are used
+    as a standard choice, and learning rates may be negative, as Fig. 6D shows. CUE model learning
+    rates per session and cue, in a mixed-effects ANOVA with Session and Monkey random and experiment
+    and cue fixed (Methods, Statistics), with Group and its interactions as in the Results. The -2
+    cue and the -4 cue of task 4 are one level (Fig. 6C axis). The random interactions are open. The
+    readings are (a) Monkey by cue and Monkey by task are included, which the printed denominators
+    (15 and 14) support, and (b) they are not. Reproduced when Group has p < 0.05 and the VS mean
+    is lower; not reproduced otherwise.
+- id: fig6c-no-group-interactions
+  statement: Over all four cues, the group difference in learning rates does not vary across cues
+    or tasks.
+  source: Results, RL Models, paragraph 3; Figure 6C
+  quote: The groups did not differ across cues [Group × Cue, F(3,15) = 2.9, P = 0.070] or tasks [Group
+    × Task, F(3,14) = 1.8, P = 0.193]
+  statistics:
+  - about: Group by Cue
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,15) = 2.9
+    p: 0.07
+    n: 4 control and 3 VS monkeys
+  - about: Group by Task
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,14) = 1.8
+    p: 0.193
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. CUE model learning rates per session and cue, in a mixed-effects ANOVA with
+    Session and Monkey random and experiment and cue fixed (Methods, Statistics), with Group and its
+    interactions as in the Results. The -2 cue and the -4 cue of task 4 are one level (Fig. 6C
+    axis). The random interactions are open. The readings are (a) Monkey by cue and Monkey by task
+    are included, which the printed denominators (15 and 14) support, and (b) they are not. A claim
+    of absence. The absence is judged on reading (a), the one the printed degrees of freedom
+    support; (b) is shown as a variant. Reproduced when neither interaction has p < 0.05; partially
+    reproduced when one does; not reproduced when both do.
+- id: fig6c-gain-cue-learning-rates
+  statement: Within the gain cues, learning rates are lower in the VS group, and the group difference
+    varies across the +2 and +1 cues.
+  source: Results, RL Models, paragraph 3; Figure 6C; direction from Discussion, paragraph 1
+  quote: There were group differences within the gain cues [Group, F(1,5) = 10.35, P = 0.024], and
+    these effects differed marginally across the two cues [Group × Cue, F(1,5) = 9.3, P = 0.029] ...
+    animals with VS lesions had significantly reduced learning rates specifically for the gain cues
+  statistics:
+  - about: Group, gain cues
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 10.35
+    p: 0.024
+    n: 4 control and 3 VS monkeys
+  - about: Group by Cue, gain cues
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 9.3
+    p: 0.029
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice autocorrelation
+    of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum likelihood (Eq. 4).
+    VALENCE has one inverse temperature and learning rates for positive and negative cues; CUE has
+    one inverse temperature and a learning rate per cue, with none for the null cue (Methods, Reinforcement
+    Learning Models). The optimizer, bounds and starts are not given; several random starts are used
+    as a standard choice, and learning rates may be negative, as Fig. 6D shows. CUE model learning
+    rates per session and cue, in a mixed-effects ANOVA with Session and Monkey random and experiment
+    and cue fixed (Methods, Statistics), with Group and its interactions as in the Results. The -2
+    cue and the -4 cue of task 4 are one level (Fig. 6C axis). The random interactions are open. The
+    readings are (a) Monkey by cue and Monkey by task are included, which the printed denominators
+    (15 and 14) support, and (b) they are not. Restricted to the +2 and +1 cues. Reproduced when Group
+    has p < 0.05 with the VS mean lower and Group by Cue has p < 0.05; partially reproduced when only
+    the Group effect holds.
+- id: fig6c-loss-cue-learning-rates
+  statement: Within the loss cues, learning rates do not differ between groups overall, but the groups
+    differ by cue.
+  source: Results, RL Models, paragraph 3; Figure 6C
+  quote: There were no group differences in the loss cues [Group, F(1,5) = 2.1, P = 0.206], but the
+    groups did differ by cue [Group × Cue, F(1,5) = 9.2, P = 0.029]
+  statistics:
+  - about: Group, loss cues
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 2.1
+    p: 0.206
+    n: 4 control and 3 VS monkeys
+  - about: Group by Cue, loss cues
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 9.2
+    p: 0.029
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice autocorrelation
+    of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum likelihood (Eq. 4).
+    VALENCE has one inverse temperature and learning rates for positive and negative cues; CUE has
+    one inverse temperature and a learning rate per cue, with none for the null cue (Methods, Reinforcement
+    Learning Models). The optimizer, bounds and starts are not given; several random starts are used
+    as a standard choice, and learning rates may be negative, as Fig. 6D shows. CUE model learning
+    rates per session and cue, in a mixed-effects ANOVA with Session and Monkey random and experiment
+    and cue fixed (Methods, Statistics), with Group and its interactions as in the Results. The -2
+    cue and the -4 cue of task 4 are one level (Fig. 6C axis). The random interactions are open. The
+    readings are (a) Monkey by cue and Monkey by task are included, which the printed denominators
+    (15 and 14) support, and (b) they are not. Restricted to the -1 and -2 (task 4, -4) cues. The
+    absence of a Group effect is the main part. Reproduced when Group has p >= 0.05 and Group by Cue
+    has p < 0.05; partially reproduced when Group has p >= 0.05 but the interaction does not hold;
+    not reproduced when Group has p < 0.05.
+- id: fig6d-task3-group-by-cue
+  statement: Examined task by task, the groups' learning rates differ across cues in task 3 (stochastic
+    outcomes) and show no group differences in the other tasks.
+  source: Results, RL Models, paragraph 3; Figure 6D
+  quote: we found a difference in groups across cues for task 3 with stochastic outcomes [Fig. 6D;
+    Group × Cue, F(3,15) = 5.0, P = 0.014] but no other group differences in the other tasks (P >
+    0.05)
+  statistics:
+  - about: Group by Cue, task 3
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,15) = 5.0
+    p: 0.014
+    n: 4 control and 3 VS monkeys
+  - about: group differences, other tasks
+    test: mixed-effects N-way ANOVA
+    p: 0.05
+    p_relation: '>'
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice autocorrelation
+    of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum likelihood (Eq. 4).
+    VALENCE has one inverse temperature and learning rates for positive and negative cues; CUE has
+    one inverse temperature and a learning rate per cue, with none for the null cue (Methods, Reinforcement
+    Learning Models). The optimizer, bounds and starts are not given; several random starts are used
+    as a standard choice, and learning rates may be negative, as Fig. 6D shows. CUE model learning
+    rates per session and cue, in a mixed-effects ANOVA with Session and Monkey random and experiment
+    and cue fixed (Methods, Statistics), with Group and its interactions as in the Results. The -2
+    cue and the -4 cue of task 4 are one level (Fig. 6C axis). The random interactions are open. The
+    readings are (a) Monkey by cue and Monkey by task are included, which the printed denominators
+    (15 and 14) support, and (b) they are not. Run for each task alone, without Task. Reproduced when
+    Group by Cue has p < 0.05 in task 3 and neither Group nor Group by Cue has p < 0.05 in tasks 1,
+    2 and 4; partially reproduced when the task 3 effect holds but another task shows a group difference.
+- id: inverse-temperature-by-task-not-group
+  statement: The inverse temperatures of the model fits differ by task but not between groups or by
+    group across tasks.
+  source: Results, RL Models, paragraph 3
+  quote: We also examined the inverse temperatures from the model fits. These differed by experiment
+    [F(3,14) = 4.4, P = 0.021]. However, there were no differences across groups [F(1,5) = 0.0, P
+    = 0.887] or by group across experiments [F(3,14) = 1.5, P = 0.267]
+  statistics:
+  - about: Experiment
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,14) = 4.4
+    p: 0.021
+    n: 4 control and 3 VS monkeys
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 0.0
+    p: 0.887
+    n: 4 control and 3 VS monkeys
+  - about: Group by Experiment
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,14) = 1.5
+    p: 0.267
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. The CUE model's inverse temperature per session (the paragraph is on the CUE
+    model; VALENCE is shown as a variant), in the mixed-effects ANOVA of the learning rates
+    (Methods, Statistics) without cue, with Monkey by task random, (a), or not, (b); the printed
+    denominator of 14 supports (a). The two absences are judged on (a); (b) is shown as a variant.
+    Reproduced when Experiment has p < 0.05 and neither Group nor Group by Experiment does;
+    partially reproduced when the two absences hold but the Experiment effect does not, or the
+    Experiment effect holds and one absence does.
+- id: autocorrelation-no-group-difference
+  statement: The choice autocorrelation parameters do not vary by group.
+  source: Results, RL Models, paragraph 3; Methods, Reinforcement Learning Models, Eq. 3
+  quote: None of the choice autocorrelation parameters (Methods) varied by group (P > 0.05)
+  statistics:
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    p: 0.05
+    p_relation: '>'
+    n: 4 control and 3 VS monkeys
+  criterion: Models fit to novel blocks (Results, RL Models) for each session of each animal, as the
+    BIC comparison is per session. Values start at 0 for each block's new images and follow Eq. 1
+    for the chosen cue, with R the change in the number of tokens after the choice (0 when a loss
+    cue is chosen with no tokens); choice probabilities follow Eq. 2, with the choice
+    autocorrelation of Eq. 3 (free kappa and lambda, tracked per cue and location), by maximum
+    likelihood (Eq. 4). VALENCE has one inverse temperature and learning rates for positive and
+    negative cues; CUE has one inverse temperature and a learning rate per cue, with none for the
+    null cue (Methods, Reinforcement Learning Models). The optimizer, bounds and starts are not
+    given; several random starts are used as a standard choice, and learning rates may be negative,
+    as Fig. 6D shows. Kappa and lambda of the CUE model per session, each in the ANOVA used for the
+    inverse temperature (Group and Task fixed, Monkey and Session random); the paper prints no test
+    statistic. A claim of absence, judged with Monkey by task random, reading (a) of the inverse
+    temperature claim. Reproduced when Group has p >= 0.05 for both parameters; partially reproduced
+    for one; not reproduced for neither. Group by Task is reported.
+- id: fig7ab-aborts-by-condition-and-task
+  statement: The rate of aborted trials differs across conditions and across tasks, in novel and in
+    familiar blocks.
+  source: Results, Aborted Trials and Reaction Times, paragraph 1; Figure 7A and 7B
+  quote: This differed by condition ... F(24,116) = 17.9, P < 0.001; Familiar; F(24,116) = 9.92, P
+    < 0.001] and task ... F(3,23) = 4,653.0, P < 0.001; F(3,16) = 155.9, P < 0.001]
+  statistics:
+  - about: Condition, novel
+    test: mixed-effects N-way ANOVA
+    statistic: F(24,116) = 17.9
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Condition, familiar
+    test: mixed-effects N-way ANOVA
+    statistic: F(24,116) = 9.92
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Task, novel
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,23) = 4,653.0
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Task, second value printed, taken as familiar
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,16) = 155.9
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  criterion: The measure, per session, block type and condition, is the fraction of trials with initial
+    fixation held on which neither image was selected (Fig. 7 legend). The denominator is read from
+    that legend as the trials with fixation held; all trials started is shown as a variant. ANOVA
+    with Group, Task and Condition nested under Task (all conditions of task 2 included, Fig. 7 legend),
+    Monkey and Session (nested under Monkey) random (Methods, Statistics), novel and familiar blocks
+    separately. The paper states the arcsine transformation only for choice accuracy, so the fractions
+    are used as they are, and transformed as a variant. The random interactions are open. The readings
+    are (a) Monkey by Task and Monkey by Condition are included, which the printed denominators support,
+    and (b) they are not. Reproduced when Condition and Task have p < 0.05 in both block types; partially
+    reproduced when two or three of the four effects do.
+- id: fig7ab-loss-loss-most-aborted
+  statement: In novel and familiar blocks, both groups abort more trials in the loss-loss (-1 vs.
+    -2) condition than in any other condition.
+  source: Results, Aborted Trials and Reaction Times, paragraph 1; Figure 7A and 7B
+  quote: In novel and familiar blocks, both groups aborted more trials in the −1 vs. −2 condition
+    than any of the other conditions, when compared pairwise
+  statistics:
+  - about: controls, all pairs
+    test: multcompare
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+  - about: VS, all pairs
+    test: multcompare
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Aborted fraction as in fig7ab-aborts-by-condition-and-task (Fig. 7 legend). Within each
+    group, pairwise comparisons of conditions with MATLAB's multcompare, Bonferroni method (Methods,
+    Statistics), after an ANOVA of that group's session values with Monkey and Session random. The
+    set of conditions is open. The readings are (a) the six conditions of Fig. 7, averaged over tasks
+    with task 4's -1 vs. -4 counted as the loss-loss condition and the null-cue conditions of task
+    2 left out, and (b) within each task, its loss-loss condition against each of its other conditions.
+    Reading (a) follows Fig. 7. Reproduced when, in each group and block type, the loss-loss rate
+    is the highest and every comparison with it has a corrected p < 0.05; partially reproduced when
+    this holds in at least two of the four combinations.
+- id: fig7ab-aborts-no-group-effect
+  statement: The rate of aborted trials does not differ between groups, and task does not interact
+    with other variables.
+  source: Results, Aborted Trials and Reaction Times, paragraph 1; Figure 7A and 7B
+  quote: There were, however, no interactions of task with other variables, and there was no effect
+    of group ... F(1,5) = 2.26, P = 0.189 ... F(1,5) = 0.85, P = 0.400]
+  statistics:
+  - about: Group, novel
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 2.26
+    p: 0.189
+    n: 4 control and 3 VS monkeys
+  - about: Group, familiar
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 0.85
+    p: 0.4
+    n: 4 control and 3 VS monkeys
+  criterion: The measure, per session, block type and condition, is the fraction of trials with
+    initial fixation held on which neither image was selected (Fig. 7 legend). The denominator is
+    read from that legend as the trials with fixation held; all trials started is shown as a
+    variant. ANOVA with Group, Task and Condition nested under Task (all conditions of task 2
+    included, Fig. 7 legend), Monkey and Session (nested under Monkey) random (Methods, Statistics),
+    novel and familiar blocks separately. The paper states the arcsine transformation only for
+    choice accuracy, so the fractions are used as they are, and transformed as a variant. The random
+    interactions are open. The readings are (a) Monkey by Task and Monkey by Condition are included,
+    which the printed denominators support, and (b) they are not. A claim of absence. The absence is
+    judged on reading (a), the one the printed degrees of freedom support; (b) is shown as a
+    variant. The only interaction of task the nested design allows between fixed factors is Group by
+    Task; the paper prints no values for it. Reproduced when Group and Group by Task have p >= 0.05
+    in both block types; partially reproduced when Group does in both but the interaction does not,
+    or Group does in one block type only; not reproduced when Group has p < 0.05 in both.
+- id: fig7-loss-loss-aborts-familiar-higher
+  statement: In the loss-loss (-1 vs. -2) condition, more trials are aborted in familiar than in novel
+    blocks.
+  source: Results, Aborted Trials and Reaction Times, paragraph 1; Figure 7A and 7B
+  quote: The number of aborted trials was also larger in the familiar than novel tasks in the −1 vs.
+    −2 condition [Novel vs. Familiar, F(1,5) = 8.95, P = 0.031]
+  statistics:
+  - about: Novel vs. Familiar
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 8.95
+    p: 0.031
+    n: 4 control and 3 VS monkeys
+  criterion: The aborted fraction of Fig. 7 (legend) in the loss-loss condition only, novel and familiar
+    blocks together, in the ANOVA of the Methods (Statistics) with block type, Group and Task fixed
+    and Monkey and Session random; block type is tested against Monkey by block type, as the printed
+    F(1,5) implies. The paper says number of trials, while Fig. 7 plots a fraction; the fraction is
+    used because sessions have three times as many novel blocks. Whether task 4's -1 vs. -4 counts
+    as this condition is open. The readings are (a) it does, as Fig. 7 averages across tasks under
+    the label -1v-2, and (b) it does not. Reproduced when block type has p < 0.05 with familiar higher;
+    not reproduced otherwise.
+- id: fig7cd-rt-by-condition-and-task
+  statement: Reaction times differ across conditions and, marginally, across tasks, in novel and in
+    familiar blocks.
+  source: Results, Aborted Trials and Reaction Times, paragraph 2; Figure 7C and 7D
+  quote: there were differences in reaction times across conditions ... F(24,116) = 11.4, P < 0.001
+    ... F(24,115) = 15.2, P < 0.001] and marginal differences across tasks ... F(3,14) = 3.4, P =
+    0.046 ... F(3,14) = 4.09, P = 0.029]
+  statistics:
+  - about: Condition, novel
+    test: mixed-effects N-way ANOVA
+    statistic: F(24,116) = 11.4
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Condition, familiar
+    test: mixed-effects N-way ANOVA
+    statistic: F(24,115) = 15.2
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Task, novel
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,14) = 3.4
+    p: 0.046
+    n: 4 control and 3 VS monkeys
+  - about: Task, familiar
+    test: mixed-effects N-way ANOVA
+    statistic: F(3,14) = 4.09
+    p: 0.029
+    n: 4 control and 3 VS monkeys
+  criterion: The measure is the mean reaction time on completed trials per session, block type and
+    condition. The paper does not define reaction time. The readings are (i) from image onset to the
+    saccade leaving fixation, and (ii) from image onset to acquisition of the chosen image; no trials
+    are excluded, as no exclusion is stated. ANOVA with Group, Task and Condition nested under Task
+    (Fig. 7 legend), Monkey and Session (nested under Monkey) random (Methods, Statistics), novel
+    and familiar blocks separately. The random interactions are open. The readings are (a) Monkey
+    by Task and Monkey by Condition are included, which the printed denominators support, and (b)
+    they are not. Reproduced when Condition and Task have p < 0.05 in both block types; partially
+    reproduced when Condition does in both but Task does not.
+- id: fig7cd-loss-loss-slowest
+  statement: In novel and familiar blocks, both groups are slowest when choosing between the two loss
+    cues.
+  source: Results, Aborted Trials and Reaction Times, paragraph 2; Figure 7C and 7D
+  quote: In both the novel and familiar blocks, animals in both groups were slowest when choosing
+    between the two loss cues relative to all other conditions
+  statistics:
+  - about: controls, all pairs
+    test: multcompare
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+  - about: VS, all pairs
+    test: multcompare
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+  criterion: Reaction time as in fig7cd-rt-by-condition-and-task, with its readings (i) and (ii).
+    Within each group, pairwise comparisons of conditions with MATLAB's multcompare, Bonferroni method
+    (Methods, Statistics), after an ANOVA of that group's session values with Monkey and Session random.
+    The set of conditions is open. The readings are (a) the six conditions of Fig. 7, averaged over
+    tasks with task 4's -1 vs. -4 counted as the loss-loss condition and the null-cue conditions of
+    task 2 left out, and (b) within each task, its loss-loss condition against each of its other conditions.
+    Reading (a) follows Fig. 7. Reproduced when, in each group and block type, the loss-loss mean
+    is the longest and every comparison with it has a corrected p < 0.05; partially reproduced when
+    this holds in at least two of the four combinations.
+- id: fig7cd-rt-no-group-effect
+  statement: Reaction times do not differ between groups in novel or familiar blocks.
+  source: Results, Aborted Trials and Reaction Times, paragraph 2; Figure 7C and 7D
+  quote: However, there were no differences between groups ... F(1,5) = 0.45, P = 0.534 ... F(1,5)
+    = 0.25, P = 0.636] and no higher-order interactions (P > 0.05)
+  statistics:
+  - about: Group, novel
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 0.45
+    p: 0.534
+    n: 4 control and 3 VS monkeys
+  - about: Group, familiar
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 0.25
+    p: 0.636
+    n: 4 control and 3 VS monkeys
+  - about: higher-order interactions
+    test: mixed-effects N-way ANOVA
+    p: 0.05
+    p_relation: '>'
+    n: 4 control and 3 VS monkeys
+  criterion: The measure is the mean reaction time on completed trials per session, block type and
+    condition. The paper does not define reaction time. The readings are (i) from image onset to the
+    saccade leaving fixation, and (ii) from image onset to acquisition of the chosen image; no
+    trials are excluded, as no exclusion is stated. ANOVA with Group, Task and Condition nested
+    under Task (Fig. 7 legend), Monkey and Session (nested under Monkey) random (Methods,
+    Statistics), novel and familiar blocks separately. The random interactions are open. The
+    readings are (a) Monkey by Task and Monkey by Condition are included, which the printed
+    denominators support, and (b) they are not. A claim of absence. The absence is judged on reading
+    (a), the one the printed degrees of freedom support; (b) is shown as a variant. Reproduced when
+    Group, Group by Task and Group by Condition have p >= 0.05 in both block types; partially
+    reproduced when Group does in both but an interaction does not; not reproduced when Group has p
+    < 0.05 in either. The direction is reported, as the Discussion (Learning Deficits in VS-Lesioned
+    Animals, paragraph 4) describes a trend for slower responses in VS.
+- id: figs1-familiar-condition-effects
+  statement: In the familiar blocks of task 1, accuracy differs across conditions and the groups differ
+    across conditions.
+  source: Supplement, text under Figure S1
+  quote: there were differences in performance across conditions despite the extensive experience
+    the animals had with all cues (Condition; F(5,34) = 182.0, p < 0.001). There were also differences
+    between the groups across conditions (Group x Condition; F(5,26) = 14.8, p < 0.001)
+  statistics:
+  - about: Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,34) = 182.0
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Group by Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,26) = 14.8
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  criterion: Familiar blocks. The measure is the fraction of completed trials on which the higher
+    value cue was chosen, per session, condition and trial position within the condition (1 to 6),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. Reproduced when both effects have p < 0.05; partially reproduced when one
+    does.
+- id: figs1-familiar-group-difference-loss-loss
+  statement: In the familiar blocks of task 1, only the -1 vs. -2 condition shows a significant group
+    difference, the VS animals being slightly above and the controls slightly below chance.
+  source: Supplement, text under Figure S1
+  quote: The only condition that showed a significant difference between the groups was the -1 v -2
+    condition (F(1,5 ) = 18.55, p = 0.008) ... Overall, the VS animals performed slightly above chance,
+    and the control animals performed slightly below chance
+  statistics:
+  - about: Group, -1 vs. -2 condition, uncorrected
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,5) = 18.55
+    p: 0.008
+    n: 4 control and 3 VS monkeys
+  criterion: Familiar blocks, one condition at a time. The arcsine-transformed fraction correct per
+    session and trial position (1 to 6) in the ANOVA of the Methods (Statistics) without Condition,
+    with Group and Trial fixed, Monkey and Session (nested under Monkey) random, so that Group is
+    tested against Monkey, as the printed F(1,5) shows. Significance is at Bonferroni for the number
+    of conditions, 0.05/6, with uncorrected p values reported (text under Fig. S1). Reproduced when
+    only -1 vs. -2 has a Group p below 0.05/6, with the VS mean above 0.5 and the control mean below
+    0.5; partially reproduced when -1 vs. -2 is significant with VS higher but another part fails.
+- id: figs1-familiar-loss-loss-chance
+  statement: In the familiar blocks of task 1, the monkeys do not choose the smaller of two losses
+    above chance, together or in either group.
+  source: Supplement, text under Figure S1
+  quote: When we examined the average fraction correct in this condition we found that the monkeys
+    did not do better than chance (t(6) = 0.8, p = 0.452) ... neither group learned to choose the
+    smaller loss at above chance levels
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 0.8
+    p: 0.452
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = -2.9
+    p: 0.058
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 3.2
+    p: 0.087
+    n: 3 monkeys
+  criterion: Familiar blocks, -1 vs. -2 condition of task 1. Each animal's average fraction correct
+    in the condition, over trials, blocks and sessions, tested against 0.5 with a t test over animals
+    (text under Fig. S1; degrees of freedom are animals minus 1). Whether the fractions were arcsine
+    transformed first is open; the readings are (a) untransformed and (b) transformed, with chance
+    transformed alike. A claim of absence. Reproduced when no test shows accuracy above 0.5 with p
+    < 0.05; partially reproduced when the all-animal test does not but a group does; not reproduced
+    when the all-animal test does.
+- id: figs2-familiar-effects
+  statement: In the familiar blocks of task 2, accuracy differs across conditions and between groups,
+    with no group by condition effect.
+  source: Supplement, text under Figure S2
+  quote: there were differences across conditions (Condition; F(9,50) = 53.9, p < 0.001). There was
+    also an effect of group (Group; F(1,20) = 7.8, p = 0.011), but no effect of group by condition
+    (Group x Condition; F(9,41) = 0.8, p = 0.580)
+  statistics:
+  - about: Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(9,50) = 53.9
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,20) = 7.8
+    p: 0.011
+    n: 4 control and 3 VS monkeys
+  - about: Group by Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(9,41) = 0.8
+    p: 0.58
+    n: 4 control and 3 VS monkeys
+  criterion: Familiar blocks. The measure is the fraction of completed trials on which the higher
+    value cue was chosen, per session, condition and trial position within the condition (1 to 12),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. The absence of a Group by Condition effect is judged on reading (a); (b)
+    is shown as a variant. Reproduced when Condition and Group have p < 0.05 and Group by Condition
+    does not; partially reproduced when two of the three parts hold. The direction of the group
+    effect is reported, as the paper does not state it.
+- id: figs2-familiar-loss-loss
+  statement: In the familiar blocks of task 2, the monkeys choose the smaller of two losses above
+    chance; tested separately, only the VS group does.
+  source: Supplement, text under Figure S2
+  quote: the animals performance in the condition in which they had to choose between the two loss
+    cues was above chance (t(6) = 3.5, p = 0.012). When we tested the groups separately we found that
+    only the VS animals reached significance
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 3.5
+    p: 0.012
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = 1.6
+    p: 0.198
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 6.6
+    p: 0.022
+    n: 3 monkeys
+  criterion: Familiar blocks, -1 vs. -2 condition of task 2. Each animal's average fraction correct
+    in the condition, over trials, blocks and sessions, tested against 0.5 with a t test over animals
+    (text under Fig. S1; degrees of freedom are animals minus 1). Whether the fractions were arcsine
+    transformed first is open; the readings are (a) untransformed and (b) transformed, with chance
+    transformed alike. Reproduced when accuracy is above 0.5 with p < 0.05 for all animals and VS
+    and p >= 0.05 for controls; partially reproduced when it holds for all animals but the groups
+    do not divide this way.
+- id: figs2-familiar-null-vs-loss
+  statement: In the familiar blocks of task 2, all animals and both groups choose the null cue over
+    the -1 cue and over the -2 cue above chance.
+  source: Supplement, text under Figure S2
+  quote: All the animals and both groups chose between the 0 and -1 cue above chance ... This was
+    also the case for choosing between the 0 and -2 cue
+  statistics:
+  - about: 0 vs. -1, all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 11.5
+    p: 0.001
+    p_relation: <
+    n: 7 monkeys
+  - about: 0 vs. -1, controls
+    test: one-sample t test across animals
+    statistic: t(3) = 7.3
+    p: 0.005
+    n: 4 monkeys
+  - about: 0 vs. -1, VS
+    test: one-sample t test across animals
+    statistic: t(2) = 10.1
+    p: 0.009
+    n: 3 monkeys
+  - about: 0 vs. -2, all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 13.9
+    p: 0.001
+    p_relation: <
+    n: 7 monkeys
+  - about: 0 vs. -2, controls
+    test: one-sample t test across animals
+    statistic: t(3) = 8.5
+    p: 0.003
+    n: 4 monkeys
+  - about: 0 vs. -2, VS
+    test: one-sample t test across animals
+    statistic: t(2) = 19.5
+    p: 0.002
+    p_relation: <
+    n: 3 monkeys
+  criterion: Familiar blocks, 0 vs. -1 and 0 vs. -2 conditions of task 2. Each animal's average fraction
+    correct in the condition, over trials, blocks and sessions, tested against 0.5 with a t test over
+    animals (text under Fig. S1; degrees of freedom are animals minus 1). Whether the fractions were
+    arcsine transformed first is open; the readings are (a) untransformed and (b) transformed, with
+    chance transformed alike. Reproduced when all six tests show accuracy above 0.5 with p < 0.05;
+    partially reproduced when both all-animal tests do but a group test does not.
+- id: figs3-familiar-effects
+  statement: In the familiar blocks of task 3, accuracy differs across conditions and between groups,
+    with no group by condition effect.
+  source: Supplement, text under Figure S3
+  quote: there was a difference in performance across conditions (Conditions; F(5,38) = 539.0, p <
+    0.001). There was also a difference between groups (Group; F(1,32) = 8.2, p = 0.007), but no difference
+    in groups by condition (Group x Condition; F(5,35) = 1.5, p = 0.249)
+  statistics:
+  - about: Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,38) = 539.0
+    p: 0.001
+    p_relation: <
+    n: 4 control and 3 VS monkeys
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,32) = 8.2
+    p: 0.007
+    n: 4 control and 3 VS monkeys
+  - about: Group by Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,35) = 1.5
+    p: 0.249
+    n: 4 control and 3 VS monkeys
+  criterion: Familiar blocks. The measure is the fraction of completed trials on which the higher
+    value cue was chosen, per session, condition and trial position within the condition (1 to 18),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. The absence of a Group by Condition effect is judged on reading (a); (b)
+    is shown as a variant. Reproduced when Condition and Group have p < 0.05 and Group by Condition
+    does not; partially reproduced when two of the three parts hold. The direction of the group
+    effect is reported, as the paper does not state it.
+- id: figs3-familiar-loss-loss
+  statement: In the familiar blocks of task 3, the monkeys learn to choose the smaller of two losses
+    across all animals, but neither group reaches significance alone.
+  source: Supplement, text under Figure S3
+  quote: The animals learned in the -1 v -2 condition (t(6) = 2.7, p = 0.032). However, when we examined
+    each group separately, neither group reached significance alone
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(6) = 2.7
+    p: 0.032
+    n: 7 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(3) = 2.4
+    p: 0.095
+    n: 4 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 2.9
+    p: 0.101
+    n: 3 monkeys
+  criterion: Familiar blocks, -1 vs. -2 condition of task 3. Each animal's average fraction correct
+    in the condition, over trials, blocks and sessions, tested against 0.5 with a t test over animals
+    (text under Fig. S1; degrees of freedom are animals minus 1). Whether the fractions were arcsine
+    transformed first is open; the readings are (a) untransformed and (b) transformed, with chance
+    transformed alike. The paper's word here is learned or chose the smaller loss; a further reading,
+    (c), is the correlation of accuracy with trial tested against zero over animals, as for the novel
+    blocks (Results). The parallel with Figs. S1 and S2 supports the test against chance. Reproduced
+    when the effect is positive with p < 0.05 for all animals and p >= 0.05 in each group; partially
+    reproduced when it holds for all animals but a group is also significant.
+- id: figs4-familiar-effects
+  statement: In the familiar blocks of task 4, accuracy differs across conditions and between groups,
+    with no group by condition effect.
+  source: Supplement, text under Figure S4
+  quote: In the familiar condition there were differences in performance across conditions ... F(5,24)
+    = 29.9, p < 0.001). There was also an effect of group (F(1,40)= 6.1, p = 0.017), but no group
+    by condition effect (Group x Condition; F(5,17) = 0.2, p = 0.955)
+  statistics:
+  - about: Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,24) = 29.9
+    p: 0.001
+    p_relation: <
+    n: 3 control and 3 VS monkeys
+  - about: Group
+    test: mixed-effects N-way ANOVA
+    statistic: F(1,40) = 6.1
+    p: 0.017
+    n: 3 control and 3 VS monkeys
+  - about: Group by Condition
+    test: mixed-effects N-way ANOVA
+    statistic: F(5,17) = 0.2
+    p: 0.955
+    n: 3 control and 3 VS monkeys
+  criterion: Familiar blocks. The measure is the fraction of completed trials on which the higher
+    value cue was chosen, per session, condition and trial position within the condition (1 to 18),
+    averaged over the session's blocks (Fig. 2 legend; Methods, Statistics). It is arcsine
+    transformed and entered in an N-way ANOVA with Group, Condition and Trial and their interactions
+    fixed, and Monkey and Session (nested under Monkey) random (Methods, Statistics). The
+    interaction terms are open. The readings are (a) random interactions of Monkey with Condition,
+    with Trial and with Condition by Trial are included, with the synthesized denominators of
+    MATLAB's anovan, which the printed degrees of freedom support, and (b) Monkey and Session enter
+    as main effects only. The absence of a Group by Condition effect is judged on reading (a); (b)
+    is shown as a variant. Reproduced when Condition and Group have p < 0.05 and Group by Condition
+    does not; partially reproduced when two of the three parts hold. The direction of the group
+    effect is reported, as the paper does not state it.
+- id: figs4-familiar-loss-loss
+  statement: In the familiar blocks of task 4, the monkeys choose the smaller of two losses (-1 vs.
+    -4) above chance, across all animals and in each group.
+  source: Supplement, text under Figure S4
+  quote: the animals were able to pick the smaller of the two losses more often than chance (t(5)
+    = 13.9, p < 0.001). When we examined the groups individually we found that both groups chose the
+    smaller loss
+  statistics:
+  - about: all animals
+    test: one-sample t test across animals
+    statistic: t(5) = 13.9
+    p: 0.001
+    p_relation: <
+    n: 6 monkeys
+  - about: controls
+    test: one-sample t test across animals
+    statistic: t(2) = 6.7
+    p: 0.022
+    n: 3 monkeys
+  - about: VS
+    test: one-sample t test across animals
+    statistic: t(2) = 21.9
+    p: 0.002
+    n: 3 monkeys
+  criterion: Familiar blocks, -1 vs. -4 condition of task 4. Each animal's average fraction correct
+    in the condition, over trials, blocks and sessions, tested against 0.5 with a t test over animals
+    (text under Fig. S1; degrees of freedom are animals minus 1). Whether the fractions were arcsine
+    transformed first is open; the readings are (a) untransformed and (b) transformed, with chance
+    transformed alike. Reproduced when accuracy is above 0.5 with p < 0.05 for all animals and in
+    each group; partially reproduced when it holds for all animals but not in both groups.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header and the 12 accuracy ANOVA claims (fig2 to fig5 condition, group and no-group claims; figs1 to figs4 familiar effects). Reading (a) had only Monkey by Condition and Monkey by Trial random and said the printed degrees of freedom support it. They do not for Condition by Trial, printed with 38, 398, 135 and 313 denominator degrees of freedom, which needs a random Monkey by Condition by Trial term. Added to (a).
+  - fig2-no-group-difference, fig3-no-group-difference, fig6c-no-group-interactions, inverse-temperature-by-task-not-group, autocorrelation-no-group-difference, fig7ab-aborts-no-group-effect, fig7cd-rt-no-group-effect, figs2 to figs4 familiar effects. Two ANOVA readings were left standing for a claim of absence, which the protocol judges on the paper's test alone. Now judged on (a), which the printed denominators support (14 is Monkey by Task and 15 Monkey by Cue with one animal lacking task 4), with (b) as a variant.
+  - fig7ab-aborts-no-group-effect. The statement says task does not interact with other variables, but the outcome ignored it. Group by Task now counts toward the outcome (Results, Aborted Trials and Reaction Times, paragraph 1).
+  - fig6ab-valence-overpredicts, fig6ab-valence-overpredicts-vs-more, fig6ab-cue-matches-behavior, fig6ab-cue-fit-by-group, figs5-other-fits-unbiased. The ANOVA named only Monkey as random and said this gives F(1,5); the 5 degrees of freedom need Monkey by Model vs. Behavior as the error term. Added.
+  - The four fig6ab claims. Averaging over tasks with 12 and 18 trials per condition was not named as open. Now named, with the reading the axis of Fig. 6A and 6B implies and a variant.
+  - fig5-no-single-condition-group-effect, deficit-specific-to-gain-pairs. The printed F(1,5) was cited for task 4, which prints no such test and has six animals. Now cited as task 3's, with 4 denominator degrees of freedom for task 4.
+  - bic-prefers-cue-model. The paper also says CUE was more often best in all animals and prints 57% for each group (Results, RL Models, paragraph 2). Statement, quote, expected values and criterion now include both.
+  - Header. Added the conflict between the Discussion (significant learning in -1 vs. -2 in all tasks, both groups) and the Results of tasks 2 and 3.
+  - Not settled. How model performance was computed (fitted probabilities or simulated choices) is not stated; both readings stay in the fig6ab and figs5 claims.
+  - Not settled. The level of the learning correlation (animal means or sessions), its coefficient, and whether the later loss-loss tests are on the correlation or on accuracy against chance are not stated; the readings stay.
+  - Not settled. What the zero-token percentages are a percentage of, and how reaction time is defined, are not stated; the readings stay.
+  - Not settled. The Methods say none of the additional models i to iii predicted behavior well, with no results or measure; other-models-no-better covers only the separate inverse temperature for losses, which the Discussion states.
