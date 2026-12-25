@@ -1,0 +1,1615 @@
+# Claims for Balakrishnan & Haesemeyer (2025), "Behavioral and circuit principles of temperature
+# gradient navigation", Current Biology, doi:10.1016/j.cub.2025.09.053, tested on its 14 datasets
+# DANDI:000697 to 000708, 001337 and 001339.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record as JATS from PubMed Central (PMC12579867), in
+# paper/10.1016-j.cub.2025.09.053.txt (Summary, Results, Discussion, STAR Methods, legends of Figures
+# 1 to 7), and the supplement (Figures S1 to S6 with legends, Table S1; its text is in the same file and
+# its figures were looked at in the PDF). The images of the main Figures 1 to 7 were not supplied. Their
+# claims rest on the text and legends, and a number or a significance mark shown only in a main figure
+# is not given here and is named as not read. Video S1 was not seen.
+#
+# Code read (all public on GitHub, no data files opened).
+# - haesemeyer/thermonavi_behavior at c9aa629 (bout calling, Figures 1, 2, 6, S1, S2, S6). "behavior code".
+# - haesemeyer/thermonavi_stan at 47c9ac0 (Navigation model, Figures 5, S5). "Stan code".
+# - haesemeyer/thermonavi_imaging at f8d6df3 (MINE, clustering, Figures 3, 4, 7, S3, S4). "imaging code".
+# - kaarthik-balakrishnan/thermonavigation-simulation at a000007 (simulations). "simulation code".
+#
+# Data the paper used, as it reports them.
+# - Gradient behavior, 30 minutes per larva (5 to 7 dpf, one per swim lane, two lanes of 200 by 50 mm),
+#   position and heading tracked at 100 Hz. Cold regime 18 to 26 C (DANDI:000707, 72 fish) and hot regime
+#   24 to 32 C (DANDI:000708, 34 fish), slope 0.4 C/cm. Low y is the hot end of the gradient.
+# - Uniform temperature behavior at 16, 18, 20, 22, 24, 26, 28, 30, 32 and 34 C (DANDI:000697 to 000706, in
+#   that order), 344 fish run and 317 passing the filter (Table S1).
+# - Two-photon calcium imaging at 2.5 Hz of nuclear GCaMP6s, one fixed 18 minute temperature stimulus
+#   (18 to 32 C at the sample) per plane. Medulla, 13 fish, 10 to 20 planes each (DANDI:001337).
+#   Trigeminal ganglion, 10 fish, 4 to 6 planes each (DANDI:001339).
+# The Key Resources Table cites version 0.250814.x of each (000697/0.250814.1911, 000698 and
+# 000699/0.250814.1912, 000700 and 000701/0.250814.1913, 000702 and 000703/0.250814.1914, 000704 and
+# 000705/0.250814.1915, 000706 and 001339/0.250814.1916, 001337/0.250814.1917, 000707/0.250814.1908,
+# 000708/0.250814.1909).
+#
+# Outside the DANDI datasets. The paper also deposited derived data on Zenodo: processed gradient
+# behavior with predicted activity (10.5281/zenodo.14902233), processed uniform behavior (14902292), MINE
+# weights of the response types (15007957), posterior samples of the model (16878095) and simulations
+# (16878134). All are computed from the recordings above, so claims are data: dataset and the criteria
+# recompute them. The deposits can be pinned as inputs for a variant that tells a difference in the
+# recordings from one in a fit. The photo-activatable GFP stacks (Figure 3G) are in no deposit listed.
+#
+# Method blocks used by the criteria, with their source. Where Methods and code differ the Methods are
+# the main reading and the code the variant, unless said otherwise.
+#
+# BOUTS. (Methods, Swim bout identification; behavior code pre_processing.py.) Positions with jumps above
+#   250 mm/s median filtered over 5 frames (code), Gaussian filter of SD 2 frames, speed per frame. Peaks of
+#   at least 5 mm/s and at least 5 frames (50 ms) wide. Bout ends where acceleration drops below the
+#   threshold. The Methods print 0.1 mm/s2 and do not say how acceleration is taken; the code stops when
+#   the mean speed drop over 5 frames is below 0.1 mm/s per frame and speed is below 5 mm/s. The code also
+#   drops bouts shorter than 80 ms or longer than 500 ms and bouts with missing frames, and holds the
+#   heading across jumps above 1 rad that return within 10 frames. Two readings: (B-a) the code; (B-b)
+#   0.1 mm/s2 as printed. The one whose bout totals agree better with Table S1 (claim
+#   tables1-bout-counts) is used for all other claims, since Table S1 counts the paper's own bouts.
+#   IBI is end of previous bout to start of current. Turn angle is mean heading of 5 frames after minus 5
+#   frames before, wrapped to 180 degrees. Displacement is the distance between mean positions of the same
+#   frames (code). Temperature is the mean of the 5 frames before the bout; Prev dT is the change in that
+#   value from the previous bout (code; Methods, Assignment of stimulus features).
+# FISH. (Methods, Quantification; code.) Gradient fish averaging below 1 bout/s and uniform fish below 1
+#   bout per 1.5 s are excluded, counted before edge filtering. Table S1 gives 67 of 72 cold regime fish
+#   passing, while the legends test n = 72. The filter as described is the main reading and all 72 the
+#   variant. The two disagree in the paper; the author should report which the data support.
+# EDGE. Bouts starting within 4 mm of the chamber sides are dropped (Methods). Chamber limits are the
+#   extreme tracked positions pooled over passing fish, gradient and uniform fish apart (code).
+# TRAJECTORIES. (Methods, Definition of continuous trajectories.) Runs of successive non-edge bouts with
+#   IBI below 2 s. The code breaks on more than 2 s between bout starts (variant). Only runs of at least 3
+#   bouts are used for model fits (Methods) and, in kinematics_compare.py, for Figures 1H, 2A, 2B, 2F to
+#   2H, S1B to S1E and S2A, S2B, S2E (code). Figures 2E, 2I, S2C, S2D use all non-edge bouts (code).
+# MODES. (Methods, Defining maneuvers; utils.augment_state_info.) Gradient direction is the cosine between
+#   the displacement and the y axis, alignment its absolute value, aligned at 0.71 or more. A bout is
+#   persistent when it and the previous bout are aligned the same way. A reversal is the bouts after an
+#   aligned bout up to and including the first bout aligned the opposite way, when that comes within 10
+#   bouts (Methods; the code uses fewer than 10, variant). All others are general.
+# DIRECTION. For Figure 1, increasing and decreasing mean Prev dT above or below plus or minus the median
+#   absolute Prev dT (about 0.052 C/bout). For Figure 2F to 2I they are the sign of the gradient direction
+#   (Methods, Assignment of stimulus features).
+# BINS2. 2 C temperature bins centred on 20, 22, 24, 26, 28, 30 C (gradient) and 16 to 34 C (uniform), one
+#   mean per fish and bin, two-sided Wilcoxon rank-sum across fish, p times 6 bins (legends; code).
+# BINS07. 20 bins of 0.7 C from 18 to 32 C (code).
+# MODEL. (Methods, Markov model; swim_mode_MM_stim.stan.) Multinomial logistic transitions between the
+#   modes, inputs T minus 25, dT, |dT|, |T|, T dT, T|dT|, |T|dT, persistent target pinned to 0; Constant
+#   model with intercepts only. Normal priors with SD 10 on coefficients (after QR) and intercepts (code).
+#   4,000 draws over 4 chains with Stan. Fit on trajectories of at least 3 bouts from both regimes, 4
+#   trajectories to training then 1 to test, in file order (Methods). The Stan code puts the first of each 5
+#   in the test set and drops the first bout of each trajectory before the length cut (variants). The
+#   sampler and seed cannot change the outcome when chains converge; another sampler on the same posterior
+#   is a standard substitute.
+# EMISSION. (Methods, Emission models.) Per mode, turns as a mixture of a zero-mean Gaussian and mirrored
+#   Gamma distributions, displacements and IBIs as Gamma with a GLM on the mean, inputs as listed there.
+# SIMULATION. (Methods, Simulations; simulation code.) 200 simulated fish per gradient, 180,000 frames, 7
+#   pixels/mm, 1464 by 320 pixels, random start, movement clipped to the edge. The code gives each bout 20
+#   frames and drops the first 12,000 frames.
+# KL. (Methods, Comparison of simulation.) Sum of P log(P/Q), natural log, P the fish, Q the simulation or a
+#   uniform distribution, the outer 0.5 C at each end left out, bins of 0.14 C (code, 49 equal bins from
+#   18.5 to 25.5 or 24.5 to 31.5). P as the average of per-fish distributions (Methods) or of pooled frames
+#   (code); both are run. All frames of the passing fish.
+# MINE. (Methods, Identification of neuron response types; imaging code.) Suite2P cells with iscell
+#   probability above 0.5 (medulla) or at least 0.4 inside the ganglion mask (trigeminal), traces and
+#   temperature interpolated to 5 Hz and standardised, MINE convolutional network with 50 samples (10 s) of
+#   history, 150 epochs, trained on the first 2/3 (12 min) and tested on the last 1/3. Kept when the test
+#   correlation is above 0.6 (Methods). For the trigeminal data the code uses 0.5 (variant).
+# CLUSTERS. Greedy correlation clustering of standardised fluorescence (Methods; utilities.
+#   greedy_corr_cluster). Open, two readings of the cutoff: (C-a) r = 0.5, as the Methods print; (C-b)
+#   r = sqrt(0.5) = 0.71, as the code has it and as the dashed line in Figures S3C and S3I marks. Both are
+#   run; where they differ C-b is the better supported, as two places in the paper's own output show it.
+#   Medulla clusters need at least 25 neurons in at least 25 planes, trigeminal ones 5 neurons in 3 planes.
+#   Cluster averages use deconvolved traces smoothed with SD 3 samples (code) for the medulla and
+#   fluorescence for the ganglion. Types are named by matching their averages to the paper's
+#   descriptions (cold adapting CA, hot H, hot and cooling HC, cold C, cold and cooling CC, hot and heating
+#   HH, cold and heating CH); claims in this file never depend on the order in which clusters come out.
+# ACTIVITY. (Methods, Prediction of neural activity; imaging code.) One MINE network per medulla type, 2 s of
+#   history (10 samples), 1,000 epochs (code), fit to the cluster average on the first 2/3 of the stimulus.
+#   Applied to the temperature trace of each gradient fish at 5 Hz.
+#
+# Tolerances are 10% of the reported value unless a claim says otherwise.
+#
+# Inconsistencies in the paper, named in the claims they touch: 72 or 67 cold regime fish (above); the
+# Figure 1H legend prints "* p >= 0.05" where "<" must be meant; the Figure 2F legend and Methods name a rank
+# sum test while the code runs a permutation test on the bin means; the Results say predicted persistence
+# in the cold is longer for cooling, the opposite of Figure 2F (claim fig5f-persistence-contrast); the
+# clustering cutoff (above); uniform fish per bin, 30 to 40 in the legends but 13 to 44 in Table S1.
+schema_version: 2
+paper: doi:10.1016/j.cub.2025.09.053
+claims:
+- id: tables1-experiment-counts
+  statement: The study ran 72 larvae in the 18 to 26 C gradient, 34 in the 24 to 32 C gradient and 30
+    to 44 at each of ten uniform temperatures; 67, 34 and 13 to 44 of them passed the swim frequency filter.
+  source: Table S1; Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 3
+  inferred: Counts from Table S1. The Results state only the 72 and 34 gradient experiments.
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706',
+    '000707', 000708]
+  depends_on:
+  - tables1-bout-counts
+  expected:
+  - quantity: fish run, uniform 16 C
+    value: 30
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 16 C
+    value: 13
+    tolerance: 1
+  - quantity: fish run, uniform 18 C
+    value: 32
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 18 C
+    value: 28
+    tolerance: 1
+  - quantity: fish run, uniform 20 C
+    value: 34
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 20 C
+    value: 31
+    tolerance: 1
+  - quantity: fish run, uniform 22 C
+    value: 30
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 22 C
+    value: 30
+    tolerance: 1
+  - quantity: fish run, uniform 24 C
+    value: 30
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 24 C
+    value: 29
+    tolerance: 1
+  - quantity: fish run, uniform 26 C
+    value: 32
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 26 C
+    value: 30
+    tolerance: 1
+  - quantity: fish run, uniform 28 C
+    value: 44
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 28 C
+    value: 44
+    tolerance: 1
+  - quantity: fish run, uniform 30 C
+    value: 40
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 30 C
+    value: 40
+    tolerance: 1
+  - quantity: fish run, uniform 32 C
+    value: 40
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 32 C
+    value: 40
+    tolerance: 1
+  - quantity: fish run, uniform 34 C
+    value: 32
+    tolerance: 0
+  - quantity: fish passing the swim frequency filter, uniform 34 C
+    value: 32
+    tolerance: 1
+  - quantity: fish run, cold regime gradient
+    value: 72
+    tolerance: 0
+  - quantity: fish passing, cold regime gradient
+    value: 67
+    tolerance: 1
+  - quantity: fish run, hot regime gradient
+    value: 34
+    tolerance: 0
+  - quantity: fish passing, hot regime gradient
+    value: 34
+    tolerance: 1
+  criterion: Count the larvae (one per swim lane) in each dataset, then those left by the filter (header,
+    FISH). Fish run must match exactly, as a count of recordings; fish passing may differ by one, as bout
+    detection near the frequency limit can move a fish. Reproduced when all 12 conditions match on both
+    counts; partially reproduced when the counts run match and at least 8 of 12 counts passing do.
+- id: tables1-bout-counts
+  statement: The analysis identified 196,297 swim bouts in the cold regime and 105,558 in the hot regime,
+    of which 123,932 and 65,076 lay away from the edges and 119,136 and 62,453 in continuous trajectories
+    of three or more bouts, with corresponding counts for each uniform temperature.
+  source: Table S1
+  inferred: Numbers only in Table S1; no sentence states them.
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706',
+    '000707', 000708]
+  expected:
+  - quantity: total bouts, uniform 16 C
+    value: 17976
+    tolerance: 1798
+  - quantity: non-edge bouts, uniform 16 C
+    value: 16419
+    tolerance: 1642
+  - quantity: bouts in trajectories of 3 or longer, uniform 16 C
+    value: 15872
+    tolerance: 1587
+  - quantity: total bouts, uniform 18 C
+    value: 45732
+    tolerance: 4573
+  - quantity: non-edge bouts, uniform 18 C
+    value: 42581
+    tolerance: 4258
+  - quantity: bouts in trajectories of 3 or longer, uniform 18 C
+    value: 41634
+    tolerance: 4163
+  - quantity: total bouts, uniform 20 C
+    value: 71575
+    tolerance: 7158
+  - quantity: non-edge bouts, uniform 20 C
+    value: 60113
+    tolerance: 6011
+  - quantity: bouts in trajectories of 3 or longer, uniform 20 C
+    value: 58865
+    tolerance: 5886
+  - quantity: total bouts, uniform 22 C
+    value: 67357
+    tolerance: 6736
+  - quantity: non-edge bouts, uniform 22 C
+    value: 58900
+    tolerance: 5890
+  - quantity: bouts in trajectories of 3 or longer, uniform 22 C
+    value: 58149
+    tolerance: 5815
+  - quantity: total bouts, uniform 24 C
+    value: 80846
+    tolerance: 8085
+  - quantity: non-edge bouts, uniform 24 C
+    value: 65498
+    tolerance: 6550
+  - quantity: bouts in trajectories of 3 or longer, uniform 24 C
+    value: 64348
+    tolerance: 6435
+  - quantity: total bouts, uniform 26 C
+    value: 93853
+    tolerance: 9385
+  - quantity: non-edge bouts, uniform 26 C
+    value: 70648
+    tolerance: 7065
+  - quantity: bouts in trajectories of 3 or longer, uniform 26 C
+    value: 69005
+    tolerance: 6900
+  - quantity: total bouts, uniform 28 C
+    value: 160610
+    tolerance: 16061
+  - quantity: non-edge bouts, uniform 28 C
+    value: 111806
+    tolerance: 11181
+  - quantity: bouts in trajectories of 3 or longer, uniform 28 C
+    value: 106956
+    tolerance: 10696
+  - quantity: total bouts, uniform 30 C
+    value: 145827
+    tolerance: 14583
+  - quantity: non-edge bouts, uniform 30 C
+    value: 86418
+    tolerance: 8642
+  - quantity: bouts in trajectories of 3 or longer, uniform 30 C
+    value: 79620
+    tolerance: 7962
+  - quantity: total bouts, uniform 32 C
+    value: 150601
+    tolerance: 15060
+  - quantity: non-edge bouts, uniform 32 C
+    value: 85889
+    tolerance: 8589
+  - quantity: bouts in trajectories of 3 or longer, uniform 32 C
+    value: 77309
+    tolerance: 7731
+  - quantity: total bouts, uniform 34 C
+    value: 104513
+    tolerance: 10451
+  - quantity: non-edge bouts, uniform 34 C
+    value: 68011
+    tolerance: 6801
+  - quantity: bouts in trajectories of 3 or longer, uniform 34 C
+    value: 62218
+    tolerance: 6222
+  - quantity: total bouts, cold regime
+    value: 196297
+    tolerance: 19630
+  - quantity: non-edge bouts, cold regime
+    value: 123932
+    tolerance: 12393
+  - quantity: bouts in trajectories of 3 or longer, cold regime
+    value: 119136
+    tolerance: 11914
+  - quantity: total bouts, hot regime
+    value: 105558
+    tolerance: 10556
+  - quantity: non-edge bouts, hot regime
+    value: 65076
+    tolerance: 6508
+  - quantity: bouts in trajectories of 3 or longer, hot regime
+    value: 62453
+    tolerance: 6245
+  criterion: Header blocks BOUTS, FISH, EDGE and TRAJECTORIES, summed over passing fish. Table S1 does
+    not say whether total bouts are of all fish or of passing fish; both are readings. The acceleration
+    threshold is open, with readings B-a and B-b. Reproduced when, under one combination, all 36 counts
+    are within 10%; partially reproduced when at least 24 are.
+- id: fig1c-displacement-rises
+  statement: In uniform temperatures the displacement per bout increases with temperature, shown by a
+    rightward shift of its distribution from 16 to 26 to 34 C.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 2; Figure 1C
+  quote: As temperatures increased, the displacement per bout increased ( Figure 1C ) while IBIs decreased
+  datasets: [000697, '000702', '000706']
+  criterion: 'Per passing fish, the density of the displacement of non-edge bouts in 99 bins from 0 to
+    10 mm, averaged over fish (constant_temp_analysis.py). The paper gives no test or measure of the shift.
+    Readings: (a) the mean, (b) the median of the averaged distribution. Reproduced when the order is
+    16 < 26 < 34 C under both; partially reproduced when 34 C is the largest under both but 16 and 26
+    C are not in order. All ten temperatures are shown.'
+- id: fig1d-ibi-falls
+  statement: In uniform temperatures interbout intervals decrease with temperature, shown by a leftward
+    shift of their distribution from 16 to 26 to 34 C.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 2; Figure 1D
+  quote: while IBIs decreased ( Figure 1D ) as evidenced by rightward and leftward shifts in the respective
+    distributions
+  datasets: [000697, '000702', '000706']
+  criterion: As fig1c-displacement-rises, for the IBI in 50 bins from 0 to 1500 ms (constant_temp_analysis.py).
+    Reproduced when the order is 16 > 26 > 34 C under both the mean and the median of the averaged distribution;
+    partially reproduced when only 16 C is separated from the other two.
+- id: fig1e-turns-increase
+  statement: In uniform temperatures the share of straight swims falls at higher temperatures while the
+    prevalence and the angles of turns increase.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 2; Figure 1E
+  quote: the number of straight swims was reduced at higher temperatures while the prevalence and angles
+    of turns increased
+  datasets: [000697, '000702', '000706']
+  criterion: Non-edge bouts of passing fish. A bout is a turn when its absolute turn angle is above 5
+    degrees (Methods, Swim bout identification). The panel legend names no cutoff and the code draws lines
+    at 10 degrees on this panel; 10 degrees is a second reading. Per fish, the fraction of turns and the
+    mean absolute angle of turns, then the mean over fish. Reproduced when both rise in the order 16 <
+    26 < 34 C under both cutoffs; partially reproduced when both are higher at 34 than at 16 C but the
+    order is broken, or when only one of the two measures rises.
+- id: fig1fg-occupancy
+  statement: In gradients larvae avoid both hot and cold. They spend most of their time between 24 and
+    26 C, and occupancy below 22 C or above 28 C is less than a fifth of its peak.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 3; Figures
+    1F and 1G
+  quote: larval zebrafish spent most of their time in a region from 24°C to 26°C and avoided temperatures
+    below 22°C or above 28°C where their occupancy was less than a fifth of the peak
+  datasets: ['000707', 000708]
+  criterion: Per passing fish, the density of the temperature at every frame after the first 5 minutes
+    in 0.25 C bins from 18 to 32 C, averaged over fish and divided by its largest bin (Methods, Gradient
+    occupancy; burn-in and bins from gradient_analysis.py). Reproduced when the peak bin of each regime
+    lies in 24 to 26 C, every bin below 22 C (cold regime) and above 28 C (hot regime) is below 0.2, and
+    24 to 26 C holds more time than any other 2 C range of each regime. Partially reproduced when the
+    peaks hold and the mean occupancy of the outer range is below 0.2 in one regime only, or some of its
+    bins are above 0.2. All frames without the burn-in are a variant.
+- id: figs1a-thigmotaxis
+  statement: In uniform temperatures larvae spend exaggerated time near the ends of the chamber.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 3; Figure S1A
+  quote: is due to thigmotaxis, 29 which was also observable in uniform temperature profiles
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706']
+  criterion: Occupancy along y for passing uniform fish pooled over temperatures, frames after the first
+    5 minutes, 14 equal bins between the extreme positions, averaged over fish and divided by the largest
+    bin (constant_temp_analysis.py). Reproduced when both end bins exceed every bin of the central half
+    of the chamber by more than the sum of their bootstrap standard errors across fish; partially reproduced
+    when one end does.
+- id: figs1b-ibi-shorter-in-gradient
+  statement: Below 22 C larvae have shorter interbout intervals in a gradient than at uniform temperatures;
+    the figure marks the 20 and 22 C bins as significant and no other.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 4; Figure S1B
+  quote: IBIs were significantly shortened below 22°C, and displacements significantly lengthened when
+    zebrafish were exploring a gradient
+  statistics:
+  - about: gradient against uniform, 20 and 22 C bins
+    test: Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 30 to 40 uniform fish per bin; n = 72 fish below 24 C, 34 above 26 C, 106 between
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706',
+    '000707', 000708]
+  criterion: Per fish mean IBI by temperature (header, BINS2), gradient against uniform fish. Reproduced
+    when the corrected p is below 0.05 with the gradient shorter in both the 20 and 22 C bins. Partially
+    reproduced when only one is. The outcome of the other four bins, unmarked in the figure, is reported
+    in the notes.
+- id: figs1c-displacement-longer-in-gradient
+  statement: Swims are longer in a gradient than at the same uniform temperature, significantly so in
+    the bins from 20 to 28 C.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 4; Figure S1C
+  quote: displacements significantly lengthened when zebrafish were exploring a gradient
+  statistics:
+  - about: gradient against uniform, 20 to 28 C bins
+    test: Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 30 to 40 uniform fish per bin; n = 72 fish below 24 C, 34 above 26 C, 106 between
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706',
+    '000707', 000708]
+  criterion: As figs1b-ibi-shorter-in-gradient, for displacement. The marked bins are read from Figure
+    S1C. Reproduced when the corrected p is below 0.05 with the gradient longer in the 20, 22, 24, 26
+    and 28 C bins; partially reproduced when it is in at least two of them, including 20 or 22 C.
+- id: median-delta-t
+  statement: The median absolute temperature change per swim bout in the gradients is about 0.052 C.
+  source: STAR Methods, Assignment of stimulus features to swim bouts, paragraph 2
+  quote: the median absolute temperature change (~ 0.052 °C/bout) was used as a cutoff
+  datasets: ['000707', 000708]
+  expected:
+  - quantity: median absolute temperature change per bout
+    value: 0.052
+    tolerance: 0.0052
+    unit: C
+  criterion: Median of the absolute Prev dT over all bouts in trajectories of at least 3 bouts, both regimes
+    pooled (header, BOUTS and TRAJECTORIES; kinematics_compare.py).
+- id: figs1de-temperature-change-range
+  statement: Within the gradients larvae experience temperature changes of up to 0.2 C in a swim bout,
+    corresponding to 1.0 C/s.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 4; Figures
+    S1D and S1E
+  quote: larval zebrafish experienced temperature changes of up to 0.2°C in a given swim bout corresponding
+    to 1.0°C/s
+  datasets: ['000707', 000708]
+  criterion: 'Prev dT of all bouts in trajectories of at least 3 bouts, and Prev dT divided by the duration
+    of the bout (stop minus start plus one frame), as in kinematics_compare.py. "Up to" is open: (a) the
+    edge of the bulk, taken as the 99th percentile of the absolute value; (b) the absolute maximum. The
+    percentile is a standard choice. Reproduced when, under one reading, both values are within 25% of
+    0.2 C and 1.0 C/s; the wider bound is used because the figures plot to 0.25 C and the phrase is approximate.'
+- id: fig1h-turns-larger-when-heating-in-hot
+  statement: Above the preferred temperature, turns are significantly larger after a swim that raised
+    the temperature than after one that lowered it.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 4; Figure 1H
+  quote: when larval zebrafish were above their preferred temperature and experienced a temperature increase
+    during a swim bout, they significantly increased the turn magnitude of the next swim
+  statistics:
+  - about: increasing against decreasing, marked bins (*** in the legend; the legend also defines *)
+    test: Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: n = 72 fish below 24 C, 34 above 26 C, 106 between
+  datasets: ['000707', 000708]
+  criterion: Per fish mean absolute turn angle of turns (above 5 degrees, Methods) by temperature and
+    DIRECTION as for Figure 1, increasing against decreasing (header, BINS2). Which bins the figure marks
+    was not read. Reproduced when at least one of the 28 and 30 C bins has corrected p below 0.05 with
+    increasing larger, and the other has the same sign. Partially reproduced when the sign holds in both
+    without significance.
+- id: fig1h-turns-larger-when-cooling-in-cold
+  statement: In cold temperatures, turns are significantly larger after a swim that lowered the temperature.
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 4; Figure 1H
+  quote: Whenever a swim bout led to a decrease in temperature, the next swim had a significantly increased
+    turn magnitude
+  statistics:
+  - about: decreasing against increasing, marked bins (*** in the legend; the legend also defines *)
+    test: Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: n = 72 fish below 24 C, 34 above 26 C, 106 between
+  datasets: ['000707', 000708]
+  criterion: As fig1h-turns-larger-when-heating-in-hot, for the 20 and 22 C bins with decreasing larger.
+    The bins the figure marks were not read.
+- id: figs1g-nonparametric-hot
+  statement: A simulation that draws swims by temperature and previous temperature change largely explains
+    hot avoidance (KL divergence from the fish 0.009, against 0.128 for a uniform distribution).
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 5; Figure S1G
+  quote: the influence of temperature on swim kinematics largely explains how larval zebrafish avoid hot
+    temperatures
+  datasets: ['000707', 000708]
+  expected:
+  - quantity: KL divergence of the simulation, hot regime
+    value: 0.009
+    tolerance: 0.02
+  - quantity: KL divergence of a uniform distribution, hot regime
+    value: 0.128
+    tolerance: 0.0128
+  criterion: Nonparametric simulation (Methods, Simulations; header, SIMULATION). Bouts of the gradient
+    experiments binned by temperature (0.5 C) and Prev dT (0.05 C); each step draws a bout at random from
+    the bin closest to the current state and applies its turn, displacement and next IBI. KL as in the
+    header. The bouts are those of both regimes, as the Methods say "bout data from the gradient experiments".
+    The uniform divergence depends on the fish alone and has 10%. The simulation is a random draw near
+    zero and the paper gives no spread, so its tolerance is wide (0.02, still less than a quarter of the
+    uniform value). Reproduced when both are within tolerance; partially reproduced when the simulation
+    is below the uniform but one value is not.
+- id: figs1h-nonparametric-cold
+  statement: The same simulation does not capture cold avoidance well (KL divergence from the fish 0.174,
+    against 0.211 for a uniform distribution).
+  source: Results, Larval zebrafish efficiently avoid hot and cold temperatures, paragraph 5; Figure S1H
+  quote: the simulations did not capture cold avoidance well
+  datasets: ['000707', 000708]
+  expected:
+  - quantity: KL divergence of the simulation, cold regime
+    value: 0.174
+    tolerance: 0.0174
+  - quantity: KL divergence of a uniform distribution, cold regime
+    value: 0.211
+    tolerance: 0.0211
+  criterion: As figs1g-nonparametric-hot, for the cold regime, with 10% on both values. Reproduced when
+    both are within tolerance; partially reproduced when the simulation divergence is at least half the
+    uniform one, so that cold avoidance is still poorly captured, but a value is off.
+- id: fig2a-displacement-autocorrelation
+  statement: Displacements of successive swims are correlated, and the correlation depends on temperature.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 1; Figure 2A
+  quote: we observed stimulus-dependent autocorrelations between displacements and turn angles of successive
+    swims
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706',
+    '000707', 000708]
+  criterion: Per fish and 2 C bin, the Pearson correlation of the displacements of successive bouts within
+    trajectories of at least 3 bouts, for uniform fish and for gradient fish at bouts with an absolute
+    Prev dT below the median (code, "Gradient steady"); at least 2 pairs per fish and bin; bootstrap across
+    fish of the median. The paper reports no test of the dependence on temperature. Reproduced when the
+    median correlation is above zero in every bin of both conditions and, in at least one condition, the
+    highest and lowest bins differ by more than twice their combined bootstrap standard error, a standard
+    choice; partially reproduced when only the first part holds.
+- id: fig2a-uniform-equals-gradient
+  statement: The correlation of successive displacements does not differ between uniform and gradient
+    experiments at matched temperatures.
+  source: Figure 2A, legend
+  quote: Correlation of successive bout displacements at different temperatures in uniform (green) and
+    gradient (purple) experiments. ... n.s. indicates p ≥ 0.05
+  statistics:
+  - about: uniform against gradient, per bin (printed as p at or above 0.05)
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: '>'
+    corrected: Bonferroni
+    n: 30 to 40 uniform fish per bin; n = 72 fish below 24 C, 34 above 26 C, 106 between
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706',
+    '000707', 000708]
+  depends_on:
+  - fig2a-displacement-autocorrelation
+  criterion: A claim of absence, on the test of the legend, a rank-sum test across fish per bin with Bonferroni
+    correction. Values as in fig2a-displacement-autocorrelation. The figure was not seen, so whether n.s.
+    covers every bin is not known; it is read as covering all, as no other mark is defined in the legend.
+    The code multiplies p by the ten uniform bins while the gradient fills six of them; both 6 and 10
+    are run and the code is a variant. Reproduced when no shared bin has corrected p below 0.05; not reproduced
+    when any does.
+- id: fig2b-turn-autocorrelation
+  statement: Turn angles of successive swims are correlated, in a way that depends on the temperature
+    stimulus.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 1; Figure 2B
+  quote: we observed stimulus-dependent autocorrelations between displacements and turn angles of successive
+    swims
+  datasets: ['000707', 000708]
+  criterion: Per fish and BINS2 bin, the correlation of the signed angles of successive bouts, both above
+    5 degrees (Methods), in trajectories of at least 3 bouts, by DIRECTION as for Figure 1. The legend
+    sorts pairs by the temperature change "during the first swim in the pair", which in the code is the
+    Prev dT of the second bout. Rank-sum tests, increasing against decreasing. The legend marks n.s. bins
+    and the figure was not seen, so which bins differ is not known. Reproduced when the median correlation
+    is above zero in most of the 12 values and either at least one bin has corrected p below 0.05 or,
+    within a direction, the highest and lowest bins differ by more than twice their combined bootstrap
+    standard error (standard choice). Partially reproduced when only the first part holds.
+- id: fig2e-alignment-by-temperature
+  statement: Swims are more aligned to the gradient than chance at colder temperatures and less aligned
+    than chance above 30 C.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 2; Figure 2E
+  quote: at colder temperatures, swims were more aligned to the gradient than chance, while they were
+    less aligned than chance above 30°C
+  datasets: ['000707', 000708]
+  criterion: Per passing fish, mean gradient alignment (header, MODES) of non-edge bouts in 0.5 C bins
+    from 18 to 32 C, averaged over fish with a bootstrap across fish; chance is 0.64, the mean absolute
+    cosine of a random direction (gradient_analysis.py). "Colder" is read as below 22 C, the avoided range
+    of the Results. Reproduced when every bin below 22 C is above 0.64 and every bin above 30 C below
+    it; partially reproduced when the averages over these ranges are on those sides but single bins are
+    not, or only one range holds.
+- id: figs2a-uniform-alignment
+  statement: In uniform temperatures alignment to the long axis of the chamber is above chance and does
+    not depend on position.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 2; Figure S2A
+  quote: In uniform temperature experiments alignment was independent of chamber position but greater
+    than chance
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706']
+  criterion: Per fish mean alignment in y bins 25 to 75, 75 to 125, 125 to 150 and 150 to 175 mm, trajectories
+    of at least 3 bouts, median over fish (kinematics_compare.py), against 0.64. The paper names no test
+    for the independence. Figure S2A itself spans about 0.73 to 0.77. Reproduced when all four bins are
+    above 0.64 by more than two bootstrap standard errors and their range is smaller than the smallest
+    excess over 0.64; partially reproduced when only the first part holds. The bound on the range is a
+    choice made here, and the range is reported.
+- id: fig2f-persistence-highest-cold-improving
+  statement: Persistent trajectories are longest, on average more than 6 bouts, in the cold when the fish
+    swims toward increasing temperatures.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 3; Figure 2F
+  quote: The average persistence length was highest (> 6 bouts) in the cold when context was improving
+    (increasing temperatures; Figure 2F )
+  datasets: ['000707', 000708]
+  criterion: Mean length in bouts of persistent stretches by the temperature at their start (header, BINS07
+    and DIRECTION as for Figure 2), trajectories of at least 3 bouts, bootstrap across stretches. The
+    Methods define a stretch as the aligned bouts, at least two; the code counts from the second aligned
+    bout to the first bout after the stretch, which gives the same length inside a trajectory (kinematics_compare.persistence_analysis,
+    variant). Reproduced when the largest bin mean over both directions lies below 25 C, for increasing
+    temperatures, and is above 6; partially reproduced when the location holds but the value is 6 or less.
+- id: fig2f-worsening-shortens-cold
+  statement: In the cold, persistence is significantly shorter when the fish swims toward decreasing temperatures,
+    by up to 4 bouts.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 3; Figure 2F
+  quote: During worsening context in the cold, persistence length was significantly reduced
+  statistics:
+  - about: decreasing against increasing, marked bins
+    test: Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 8,811 trajectories for decreasing and 8,646 for increasing temperatures
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig2f-persistence-highest-cold-improving
+  expected:
+  - quantity: largest difference between directions below 23 C
+    value: 4
+    tolerance: 1
+    unit: bouts
+  criterion: Lengths as in fig2f-persistence-highest-cold-improving. Test, as the legend and Methods have
+    it, a rank-sum test across stretches per bin times 20 bins. The code runs a permutation test on bin
+    means (100,000 shuffles); it is a variant. The bins the figure marks were not read; the Limitations
+    say the modulation is consistent only below 23 and above 27 C, so these ranges are tested. Reproduced
+    when at least one bin below 23 C has corrected p below 0.05 with decreasing shorter, most bins below
+    23 C have that sign, and the largest difference is within tolerance. Partially reproduced when the
+    significance and sign hold but the size does not. The tolerance is one bout, as "up to 4 bouts" is
+    rounded and rests on single bins.
+- id: fig2f-context-in-hot
+  statement: Above the preferred temperature the modulation is smaller, up to 2 bouts, and persistence
+    is longer toward decreasing temperatures.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 3; Figure 2F
+  quote: the dependence on context was maintained such that decreasing temperatures had a longer persistence
+    length above the preference
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig2f-persistence-highest-cold-improving
+  expected:
+  - quantity: largest difference between directions above 27 C
+    value: 2
+    tolerance: 1
+    unit: bouts
+  criterion: As fig2f-worsening-shortens-cold, for the bins above 27 C with decreasing longer. Reproduced
+    when most bins above 27 C have that sign, the mean over them is longer for decreasing by more than
+    two bootstrap standard errors, and the largest difference is within tolerance and below that in the
+    cold. Partially reproduced when the sign holds but a size does not. The tolerance of one bout is as
+    in the cold.
+- id: fig2f-trajectory-counts
+  statement: The persistence analysis rests on 8,811 persistent trajectories toward decreasing and 8,646
+    toward increasing temperatures.
+  source: Figure 2F, legend
+  quote: n = 8,811 trajectories for decreasing, n = 8,646 trajectories for increasing temperatures
+  datasets: ['000707', 000708]
+  expected:
+  - quantity: persistent trajectories, decreasing temperatures
+    value: 8811
+    tolerance: 881
+  - quantity: persistent trajectories, increasing temperatures
+    value: 8646
+    tolerance: 865
+  criterion: Number of persistent stretches in both regimes by the direction of their first bout, as in
+    fig2f-persistence-highest-cold-improving. Both the minimum trajectory length of 3 bouts and none are
+    run, as the legend does not say.
+- id: figs2b-uniform-persistence
+  statement: In uniform temperatures swim direction changes persistence length by less than half a bout.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 3; Figure S2B
+  quote: modulation by swim direction in uniform experiments was less than half a bout
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706']
+  criterion: Persistence length as for Figure 2F, by y position at the start (bins 25, 75, 125, 150, 175
+    mm) and the sign of y movement, all temperatures pooled (kinematics_compare.py). Reproduced when the
+    absolute difference between directions is below 0.5 bouts in all four bins; partially reproduced when
+    it is in three.
+- id: figs2c-reversal-length
+  statement: Reversals take on average 4 to 6 swim bouts at all temperatures, whatever the direction of
+    travel.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure S2C
+  quote: The average length of reversals was 4–6 swim bouts irrespective of context
+  statistics:
+  - about: decreasing against increasing (printed as at or above 0.05)
+    test: bootstrap hypothesis test across trajectories
+    p: 0.05
+    p_relation: '>'
+    corrected: Bonferroni
+    n: 2843 trajectories for decreasing and 2426 for increasing temperatures
+  datasets: ['000707', 000708]
+  criterion: For every passage from one aligned direction to the opposite within a trajectory, the bouts
+    from the last bout aligned the old way to the first aligned the new way, both counted, binned by the
+    temperature at the end (header, BINS07; gradient_analysis.py). The code sets no maximum length here,
+    while the Methods limit a reversal maneuver to 10 bouts; the one whose counts agree better with the
+    legend (2,843 and 2,426 reversals) is used for the outcome and the other is shown. A claim of absence
+    on the test of the legend, a permutation test of the bin means between directions (10,000 shuffles,
+    times 20 bins). Reproduced when no bin has corrected p below 0.05 and the average over all reversals
+    lies in 3.6 to 6.6 bouts (the range widened by 10%) for both directions. Partially reproduced when
+    no bin is significant but an average is outside that range. Not reproduced when a bin is significant.
+- id: figs2d-reversal-handedness
+  statement: Across reversals 85% of bouts turn in the same direction, regardless of temperature or context.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure S2D
+  quote: across reversals 85% of bouts turned in the same direction, regardless of temperature or context
+  datasets: ['000707', 000708]
+  depends_on:
+  - figs2c-reversal-length
+  expected:
+  - quantity: mean fraction of bouts turning in the main direction
+    value: 0.85
+    tolerance: 0.085
+  criterion: 'Reversals as in figs2c-reversal-length. Handedness is open: (a) the legend, the fraction
+    of bouts whose turn angle has the main sign of the reversal; (b) the code, the fraction of steps in
+    the cosine of the displacement direction with the main sign. Mean over all reversals. Reproduced when
+    the mean is within tolerance under one reading and, under the same reading, the means of the two directions
+    and of the reversals below and above 25 C are too. The paper reports no test of the independence.'
+- id: reversals-within-ten-bouts
+  statement: 90% of reversals are completed within 10 swim bouts.
+  source: STAR Methods, Defining maneuvers and swim modes, paragraph 2
+  quote: 90% of such reversals were completed within 10 swim bouts
+  datasets: ['000707', 000708]
+  depends_on:
+  - figs2c-reversal-length
+  expected:
+  - quantity: fraction of reversals completed within 10 bouts
+    value: 0.9
+    tolerance: 0.09
+  criterion: Share of the reversals of figs2c-reversal-length, without a maximum length, that take at
+    most 10 bouts. Counting the starting aligned bout (Methods, "all bouts that started with the fish
+    aligned") or not are both run. The Methods do not say whether uniform experiments are included; gradient
+    fish are used, as for the paper's modes.
+- id: fig2g-reversal-trends
+  statement: Between 18 and 30 C the probability of initiating a reversal falls about 2-fold when swimming
+    toward decreasing temperatures and rises about 6-fold when swimming toward increasing temperatures.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure 2G
+  quote: the reversal initiation probability after a temperature decrease dropped around 2-fold, while
+    the probability to initiate reversals after a temperature increase increased around 6-fold
+  datasets: ['000707', 000708]
+  expected:
+  - quantity: fold decrease, toward decreasing temperatures
+    value: 2
+    tolerance: 0.5
+  - quantity: fold increase, toward increasing temperatures
+    value: 6
+    tolerance: 2
+  criterion: 'Reversal initiation probability is, among aligned bouts in trajectories of at least 3 bouts,
+    the share followed by a reversal (header, MODES), by the temperature of the aligned bout and its direction
+    (header, BINS07; kinematics_compare.reversal_analysis). How the fold change is taken is open: (a)
+    the first bin (18 to 18.7 C) against the bin that ends nearest 30 C (29.2 to 29.9 C); (b) the largest
+    against the smallest bin within 18 to 30 C. "Around" is given in whole folds, so the tolerances are
+    half a fold for 2 and a third for 6, as the value at 18 C rests on few reversals. Reproduced when
+    both are within tolerance under one reading; partially reproduced when both trends have the stated
+    direction under (a).'
+- id: fig2g-context-flips
+  statement: Below the preferred temperature reversals are initiated more often when swimming toward decreasing
+    temperatures, and above it more often when swimming toward increasing temperatures.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure 2G
+  quote: below the preference, the initiation probability was higher for temperature decreases while this
+    relationship flipped above the preference
+  statistics:
+  - about: increasing against decreasing, marked bins (*** in the legend; * marks p < 0.05)
+    test: binomial test
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 185 to 10,043 per bin
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig2g-reversal-trends
+  criterion: Reversal initiation probability is, among aligned bouts in trajectories of at least 3 bouts,
+    the share followed by a reversal (header, MODES), by the temperature of the aligned bout and its direction
+    (header, BINS07; kinematics_compare.reversal_analysis). Binomial test per bin of the reversals in
+    one direction against the proportion of the other, times 20 bins (legend; the code tests increasing
+    against the decreasing proportion and prints no correction, so uncorrected p is a variant). The bins
+    the figure marks were not read. Reproduced when at least one bin below 23 C and one above 27 C have
+    corrected p below 0.05 in the stated direction, and most bins on each side have the stated sign. Partially
+    reproduced when this holds on one side only.
+- id: fig2h-reversal-preference-cold
+  statement: At comparable distances from the preferred temperature, worsening context favors reversals
+    more below the preference than above it.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure 2H
+  quote: at comparable distances from the preference, reversals were more favored during worsening context
+    below the preferred temperature than above
+  statistics:
+  - test: bootstrap hypothesis test
+    p: 0.001
+    p_relation: <
+    n: 50,484 trajectories in the cold and 48,675 in the hot regime
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig2g-reversal-trends
+  criterion: Preference index per BINS07 bin, (worsening minus improving) over (worsening plus improving)
+    initiation probability of fig2g-reversal-trends, for bins below and above 25 C, paired by distance.
+    Test of the legend as in the code, the mean paired difference cold minus hot against 10,000 shuffles
+    of the direction labels, one-sided. Reproduced when the mean difference is positive with p below 0.05;
+    the notes say whether p is below 0.001.
+- id: fig2i-cold-trajectories
+  statement: In the cold, larvae swimming away from the preference often reverse within fewer than ten
+    bouts, while those swimming toward it often keep their direction for more than 20.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure 2I,
+    top
+  quote: reversals were often initiated within fewer than ten swim bouts when zebrafish were swimming
+    away from the preference, while larvae often maintained direction for more than 20 bouts when swimming
+    toward the preference
+  datasets: ['000707', 000708]
+  criterion: 'Stretches from the first aligned bout to the first bout aligned the opposite way, within
+    a trajectory (utils.split_reversal_trajectories, all lengths), by the direction and temperature of
+    the first bout, length in bouts. Temperature ranges from gradient_analysis.py: 19 to 22 C (cold),
+    24 to 28 C (near preference), 28 to 31 C (hot). "Often" is not defined. Reproduced when most stretches
+    away from the preference are shorter than ten bouts, and the share longer than 20 is higher toward
+    the preference than away from it, with a bootstrap 95% interval of the difference that excludes zero.
+    The shares are reported.'
+- id: fig2i-near-preference
+  statement: Near the preferred temperature the length of trajectories until reversal does not depend
+    on swim direction.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure 2I,
+    middle
+  quote: Near the preferred temperature, direction within the gradient did not influence the length of
+    trajectories until reversal
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig2i-cold-trajectories
+  criterion: 'Stretches from the first aligned bout to the first bout aligned the opposite way, within
+    a trajectory (utils.split_reversal_trajectories, all lengths), by the direction and temperature of
+    the first bout, length in bouts. Temperature ranges from gradient_analysis.py: 19 to 22 C (cold),
+    24 to 28 C (near preference), 28 to 31 C (hot). The paper shows this as trajectories and reports no
+    test, so the size is judged. Reproduced when, in 24 to 28 C, the difference between directions in
+    mean length is less than half of that in 19 to 22 C; the bound is a choice made here. A rank-sum test
+    between directions is shown.'
+- id: fig2i-hot-trajectories
+  statement: At hot temperatures the number of bouts until reversal is reduced for trajectories away from
+    the preference.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure 2I,
+    bottom
+  quote: At hot temperatures, the amount of swim bouts until reversal was again reduced for trajectories
+    away from the preference
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig2i-cold-trajectories
+  criterion: 'Stretches from the first aligned bout to the first bout aligned the opposite way, within
+    a trajectory (utils.split_reversal_trajectories, all lengths), by the direction and temperature of
+    the first bout, length in bouts. Temperature ranges from gradient_analysis.py: 19 to 22 C (cold),
+    24 to 28 C (near preference), 28 to 31 C (hot). Reproduced when, in 28 to 31 C, the mean length is
+    shorter toward increasing than toward decreasing temperatures, with a bootstrap 95% interval across
+    stretches that excludes zero; partially reproduced when only the sign holds.'
+- id: figs2e-uniform-reversals
+  statement: In uniform temperatures the reversal probability is barely modulated by chamber position
+    and swim direction.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure S2E
+  quote: In uniform temperature experiments, reversal probability was barely modulated by chamber position
+    and swim direction
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706',
+    '000707', 000708]
+  depends_on:
+  - fig2g-reversal-trends
+  criterion: 'Reversal initiation probability is, among aligned bouts in trajectories of at least 3 bouts,
+    the share followed by a reversal (header, MODES), by the temperature of the aligned bout and its direction
+    (header, BINS07; kinematics_compare.reversal_analysis). For uniform fish the bins are y position (25,
+    75, 125, 150, 175 mm) and the sign of y movement. No test is reported; Figure S2E shows values of
+    about 0.03 to 0.05. "Barely" is judged against the gradient: reproduced when the ratio of the largest
+    to the smallest of the eight values is below 2, the smaller of the two fold changes the paper reports
+    for the gradient, and the largest difference between directions in a bin is below the largest in the
+    gradient. Partially reproduced when only the second holds.'
+- id: figs2f-uniform-trajectories
+  statement: In uniform temperatures, trajectories until reversal are not modulated by direction when
+    they start from the chamber positions used for the gradient analysis.
+  source: Results, Cold avoidance behavior is organized into longer-term modes, paragraph 4; Figure S2F
+  quote: trajectories until reversal were not modulated by direction in uniform temperatures
+  datasets: [000697, 000698, 000699, '000700', '000701', '000702', '000703', '000704', '000705', '000706',
+    '000707', 000708]
+  depends_on:
+  - fig2i-cold-trajectories
+  criterion: 'Stretches from the first aligned bout to the first bout aligned the opposite way, within
+    a trajectory (utils.split_reversal_trajectories, all lengths), by the direction and temperature of
+    the first bout, length in bouts. Temperature ranges from gradient_analysis.py: 19 to 22 C (cold),
+    24 to 28 C (near preference), 28 to 31 C (hot). For uniform fish the starts are y 25 to 100 mm and
+    100 to 175 mm (constant_temp_analysis.py; Figure S2F). The paper reports no test. Reproduced when,
+    in both ranges, the difference between directions in mean length is less than half of the difference
+    in the cold range of the gradient; the bound is a choice made here. The arena leaves more room on
+    one side of each start range, so lengths may differ for that reason, and the notes give the sign.'
+- id: fig3-segmented-neurons
+  statement: Suite2p segmented on average 5,298 neurons per fish in the medulla and 31 in the trigeminal
+    ganglia.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 1
+  quote: Suite2p segmented, on average, 5,298 neurons within the medulla in each experimental fish and
+    31 neurons within the trigeminal ganglia
+  datasets: ['001337', 001339]
+  expected:
+  - quantity: segmented medulla neurons per fish
+    value: 5298
+    tolerance: 529.8
+  - quantity: segmented trigeminal neurons per fish
+    value: 31
+    tolerance: 3.1
+  criterion: 'Mean over fish of the neurons summed over planes. Which segmented units count is open: (a)
+    units that pass the iscell cutoff of the code (header, MINE), within the ganglion mask for the trigeminal
+    data; (b) all segmented units. Whether 31 is per fish or per plane is not stated; per fish is the
+    main reading, as for the medulla.'
+- id: fig3bc-seven-medulla-types
+  statement: Clustering of the temperature-encoding neurons of the medulla gives seven response types.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 2; Figures 3B
+    and 3C
+  quote: Within the medulla, correlation-based clustering 34 identified seven response types
+  datasets: ['001337']
+  expected:
+  - quantity: response types in the medulla
+    value: 7
+    tolerance: 0
+  criterion: Header, MINE and CLUSTERS, with readings C-a and C-b. The number of clusters must be seven,
+    a count, so the tolerance is zero. Partially reproduced when the number is five to nine and at least
+    five of the types described in fig3def-types-tile-stimulus are found. MINE fits start from random
+    weights; the seed is that of the claim.
+- id: fig3def-types-tile-stimulus
+  statement: 'The response types encode distinct features of the stimulus and split around the preferred
+    temperature: some respond only in the cold or only in the warmth, others to temperature change while
+    cold or while hot.'
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 2; Figures 3D
+    to 3F; Discussion, The neural basis of thermoregulatory decisions, paragraph 1
+  quote: Each of the seven response types encoded distinct features of the temperature stimulus, such
+    as only responding during cold temperatures
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  criterion: For each cluster average, the mean activity over stimulus samples below and above 25 C (the
+    preferred temperature) and with falling and rising temperature. The paper describes the types from
+    the traces and gives no measure; this one is fixed here. Reproduced when four types are more active
+    below 25 C (CA, C, CC, CH) and three above (H, HC, HH), and among them one cold type is more active
+    on cooling (CC), one cold type on heating (CH), one hot type on cooling (HC) and one on heating (HH),
+    each comparison made within its temperature range. Partially reproduced when types active below and
+    above 25 C are both found with at least two of the four change-selective types.
+- id: fig3-more-cold-neurons
+  statement: More medulla neurons respond below the preferred temperature (711 per fish on average) than
+    above it (86 per fish).
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 2; Figure 3C
+  quote: significantly more neurons responded at temperatures below the preference (711 neurons on average
+    per fish) than above the preference (86 neurons on average per fish
+  statistics:
+  - test: Wilcoxon rank sum test
+    p: 0.0004
+    n: 13 fish
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  expected:
+  - quantity: cold-responsive neurons per fish
+    value: 711
+    tolerance: 71.1
+  - quantity: hot-responsive neurons per fish
+    value: 86
+    tolerance: 8.6
+  criterion: Neurons per fish in the cold types (CA, C, CC, CH) and the hot types (H, HC, HH), as in the
+    imaging code, over 13 fish; rank-sum test. Reproduced when both means are within 10% and p is below
+    0.05; partially reproduced when p is below 0.05 with more cold neurons but a mean is off.
+- id: figs3e-types-in-most-fish
+  statement: Every medulla response type is found in more than half of the fish.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 2; Figure S3E
+  quote: all neuron types were identified in more than half of the fish
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  criterion: Fraction of the 13 fish with at least one neuron of each type (imaging code). Reproduced
+    when it is above 0.5 for every type; partially reproduced when for all but one or two.
+- id: figs3c-unclustered-low-correlation
+  statement: Temperature neurons left out of the clusters have low pairwise correlations.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 2; Figure S3C
+  quote: unclustered neurons had overall low pairwise correlations
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  criterion: Distribution of the pairwise correlations of the fluorescence of neurons above the MINE cutoff
+    but in no cluster. Reproduced when the median absolute correlation is below 0.5 and fewer than 5%
+    of pairs exceed the clustering cutoff in use. The figure marks the cutoff; the 5% is a standard choice.
+- id: figs3dj-decorrelated-in-medulla
+  statement: Responses of different types are weakly correlated in the medulla and more correlated in
+    the trigeminal ganglion.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 3; Figures S3D
+    and S3J
+  quote: responses across types were more correlated in the trigeminal ganglion ( Figure S3J ) than in
+    the medulla
+  datasets: ['001337', 001339]
+  depends_on:
+  - fig3bc-seven-medulla-types
+  - fig3hi-three-trigeminal-types
+  criterion: 'Correlations between the average responses of the types (deconvolved in the medulla, fluorescence
+    in the ganglion, as in the code). How the two sets are compared is open: (a) the mean absolute off-diagonal
+    correlation, since Figure S3J has strong correlations of both signs; (b) the mean signed one. Reproduced
+    when the ganglion is higher under both and the medulla mean absolute value is below 0.5; partially
+    reproduced when only (a) holds. No test is reported.'
+- id: figs3f-mostly-nonlinear
+  statement: For only 10% of temperature neurons of the medulla does a linear approximation explain at
+    least half of the response variance.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 2; Figure S3F
+  quote: For only 10% of neurons a linear approximation explained at least 50% of the variance of the
+    response
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  expected:
+  - quantity: fraction of neurons with linear R2 of at least 0.5
+    value: 0.1
+    tolerance: 0.05
+  criterion: Share of neurons whose first-order approximation of the fitted network has R2 above 0.5.
+    Computed as in the MINE Taylor expansion of the network at the mean stimulus (imaging code nonlin_HtColdFlow_S2P_hindbrain.py).
+    Over clustered neurons (code); over all neurons above the MINE cutoff is a second reading, as the
+    text says "most neurons". The tolerance is 0.05, as the paper rounds to tens of percent.
+- id: figs3g-higher-order
+  statement: Among the nonlinear neurons fewer than 30% are explained by a second-order approximation.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 2; Figure S3G
+  quote: Among the remaining 90% nonlinear neurons, less than 30% could be explained by a second-order
+    approximation
+  datasets: ['001337']
+  depends_on:
+  - figs3f-mostly-nonlinear
+  criterion: Among neurons with linear R2 below 0.5, the share whose second-order approximation has R2
+    above 0.5 (legend). Computed as in the MINE Taylor expansion of the network at the mean stimulus (imaging
+    code nonlin_HtColdFlow_S2P_hindbrain.py). Over clustered neurons (code); over all neurons above the
+    MINE cutoff is a second reading, as the text says "most neurons". Reproduced when it is below 0.30.
+- id: fig3g-trigeminal-projection
+  statement: Trigeminal sensory neurons project into the medulla.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 3; Figure 3G;
+    Video S1
+  quote: conversion of photo-activatable GFP (PA-GFP) in trigeminal sensory neurons revealed ramifications
+    within the medulla
+  datasets: [001339]
+  criterion: Converted PA-GFP axons lie within the medulla after registration to the reference brain (Methods,
+    Photo-activatable GFP experiments). The stacks are in no deposit of the Key Resources Table; 001339
+    is listed only as the trigeminal dataset, whose title and description name calcium imaging alone.
+- id: fig3hi-three-trigeminal-types
+  statement: 'The trigeminal ganglion holds three temperature response types: cold adapting, the most
+    abundant, cold (below 23 C) and hot (above 20 C).'
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 3; Figures 3H,
+    3I and S3H
+  quote: The most abundant type encoded adapting cold responses while the other two types responded to
+    temperatures below 23°C (cold) or temperatures above 20°C (hot)
+  datasets: [001339]
+  expected:
+  - quantity: response types in the trigeminal ganglion
+    value: 3
+    tolerance: 0
+  criterion: Header, MINE and CLUSTERS, with the test correlation cutoff of 0.6 (Methods) and 0.5 (code)
+    and cluster cutoffs C-a and C-b. Neurons are those in the anatomical mask of the ganglion (Methods);
+    if the dataset has no mask this cannot be applied and is a deviation, as the planes also show hypothalamus.
+    Reproduced when three clusters result, two of them more active in the cold and one in the warmth,
+    the largest being a cold type whose response decays during a cold hold. Partially reproduced when
+    cold and hot types are found but the number differs.
+- id: fig3h-hot-type-in-one-fish
+  statement: The hot trigeminal type was found in only one fish, across several planes.
+  source: Results, Temperature neurons in the medulla tile temperature space, paragraph 3; Figure 3H
+  quote: The “hot” response type was only identified in one individual fish across multiple planes
+  datasets: [001339]
+  depends_on:
+  - fig3hi-three-trigeminal-types
+  expected:
+  - quantity: fish with the hot trigeminal type
+    value: 1
+    tolerance: 0
+  criterion: Number of the 10 fish with neurons in the hot cluster, and of planes in that fish. Reproduced
+    when it is one fish and more than one plane.
+- id: fig4a-cold-hot-clustered
+  statement: Medulla neurons are spatially clustered by whether they respond above or below the preferred
+    temperature.
+  source: Results, Temperature neurons are spatially organized, paragraph 1; Figure 4A
+  quote: they were spatially clustered with respect to whether they responded preferentially above or
+    below the preferred temperature
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  criterion: 'Spatial clustering metric per fish (Methods, Analysis of spatial clustering): distance to
+    the five nearest neurons outside the group over that to the five nearest inside, divided by the same
+    ratio after shuffling identities, on coordinates before registration. Only clustered neurons enter
+    (code); fish with fewer than 6 neurons in a group are skipped (code), and 1,000 shuffles are used
+    (code). The Methods use mean distances; the code uses mean inverse distances (variant). 95% bootstrap
+    interval of the mean across fish. Groups are the cold types (CA, C, CC, CH) and hot types (H, HC,
+    HH). Reproduced when the interval lies above 1 for both groups; partially reproduced for one.'
+- id: fig4b-tg-novel-clustered
+  statement: Medulla neurons are spatially clustered by whether their response type is already present
+    in the trigeminal ganglion or is computed in the medulla.
+  source: Results, Temperature neurons are spatially organized, paragraph 1; Figure 4B
+  quote: neurons with responses that were already encoded in sensory trigeminal neurons were closer to
+    each other and separated from neurons with responses that were likely computed within the medulla
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  criterion: 'Spatial clustering metric per fish (Methods, Analysis of spatial clustering): distance to
+    the five nearest neurons outside the group over that to the five nearest inside, divided by the same
+    ratio after shuffling identities, on coordinates before registration. Only clustered neurons enter
+    (code); fish with fewer than 6 neurons in a group are skipped (code), and 1,000 shuffles are used
+    (code). The Methods use mean distances; the code uses mean inverse distances (variant). 95% bootstrap
+    interval of the mean across fish. Groups are CA, H and C, present in the ganglion, and HC, CC, HH
+    and CH (code). Reproduced when the interval lies above 1 for both groups; partially reproduced for
+    one.'
+- id: figs4b-prediction-of-types
+  statement: MINE models with 2 s of temperature history predict the held-out response of every medulla
+    type with a correlation of at least 0.8.
+  source: Results, Temperature neurons encode behaviorally relevant features of thermal gradients, paragraph
+    1; Figure S4B
+  quote: each of these predictions generalized well with correlations of at least 0.8 in all cases
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  criterion: Header, ACTIVITY. Correlation of the prediction with the cluster average on the last 6 minutes.
+    Reproduced when it is at least 0.8 for every type (0.795 rounds to 0.8); partially reproduced when
+    for at least five of the seven.
+- id: fig4c-decode-temperature
+  statement: Temperature can be decoded linearly from the predicted medulla activity with a median R2
+    above 0.9 across experiments.
+  source: Results, Temperature neurons encode behaviorally relevant features of thermal gradients, paragraph
+    2; Figure 4C
+  quote: temperature could be predicted with high accuracy from neural activity, with a median R 2 value
+    greater than 0.9 across experiments
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - figs4b-prediction-of-types
+  criterion: 'Predicted type activity of each gradient fish (header, ACTIVITY), one ridge regression per
+    fish with the penalty set by leave-one-out cross-validation (Methods), as the boxplots show each experiment
+    (Figure 4C legend). Open, as Methods and code differ. (a) Methods and legend: at bout starts, 80%
+    of trajectories to train and 20% to test as for the model, dT of the preceding bout. (b) Code: at
+    every frame, a random 80 to 20 split of frames, dT as the smoothed derivative in C/s (SD 60 frames).
+    The code''s split puts neighbouring frames on both sides, so (a) is the cleaner test and the main
+    one. Reproduced when the median test R2 is above 0.9 under one reading; the other is reported.'
+- id: fig4c-decode-temperature-change
+  statement: Temperature change can be decoded linearly from the predicted medulla activity with a median
+    R2 of 0.65.
+  source: Results, Temperature neurons encode behaviorally relevant features of thermal gradients, paragraph
+    2; Figure 4C
+  quote: Temperature change could be predicted with high accuracy as well (median R 2 of 0.65; Figure
+    4C )
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - figs4b-prediction-of-types
+  expected:
+  - quantity: median test R2 for temperature change
+    value: 0.65
+    tolerance: 0.065
+  criterion: 'Predicted type activity of each gradient fish (header, ACTIVITY), one ridge regression per
+    fish with the penalty set by leave-one-out cross-validation (Methods), as the boxplots show each experiment
+    (Figure 4C legend). Open, as Methods and code differ. (a) Methods and legend: at bout starts, 80%
+    of trajectories to train and 20% to test as for the model, dT of the preceding bout. (b) Code: at
+    every frame, a random 80 to 20 split of frames, dT as the smoothed derivative in C/s (SD 60 frames).
+    The code''s split puts neighbouring frames on both sides, so (a) is the cleaner test and the main
+    one. '
+- id: fig4c-decode-context
+  statement: Worsening, improving or no context can be predicted from the medulla activity in 94% of cases.
+  source: Results, Temperature neurons encode behaviorally relevant features of thermal gradients, paragraph
+    2; Figure 4C
+  quote: the correct context (worsening, improving, and none) could be predicted from medullary activity
+    during gradient navigation in 94% of cases
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - figs4b-prediction-of-types
+  expected:
+  - quantity: median fraction of correct context predictions
+    value: 0.94
+    tolerance: 0.094
+  criterion: 'Predicted type activity of each gradient fish (header, ACTIVITY), one logistic regression
+    per fish with the penalty set by cross-validation (code), as the boxplots show each experiment (Figure
+    4C legend). Open, as Methods and code differ. (a) Methods and legend: at bout starts, 80% of trajectories
+    to train and 20% to test as for the model, dT of the preceding bout. (b) Code: at every frame, a random
+    80 to 20 split of frames, dT as the smoothed derivative in C/s (SD 60 frames). The code''s split puts
+    neighbouring frames on both sides, so (a) is the cleaner test and the main one. No context is a temperature
+    within 1 C of 25 C or a change below 0.052 C (Methods); the code uses 0.0052 C/s with reading (b).
+    Median over fish of the fraction correct on test data. The share of the most frequent class is given
+    as the reference.'
+- id: figs4f-sensitivity-cooling-heating
+  statement: Below 22 C, cooling of less than 0.1 C/s is predicted as cooling with 95% confidence, while
+    above 28 C heating needs at least 0.3 C/s.
+  source: Results, Temperature neurons encode behaviorally relevant features of thermal gradients, paragraph
+    2; Figure S4F
+  quote: at temperatures below 22°C temperature decreases of less than 0.1°C/s were predicted to be temperature
+    decreases with at least 95% confidence
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - figs4b-prediction-of-types
+  criterion: 'As in the imaging code: data of all fish pooled, reading (b) of fig4c-decode-temperature,
+    one ridge model of temperature change for 18 to 22 C and one for 28 to 32 C, predictions on test data
+    in 19 bins of true change from -0.5 to 0.5 C/s, with their 2.5 and 97.5 percentiles. The threshold
+    is the center of the smallest bin of cooling whose upper percentile is below zero, and of heating
+    whose lower percentile is above zero. Reproduced when the first is at most 0.1 and the second within
+    one bin width (0.053 C/s) of 0.3; partially reproduced when the cooling threshold is the smaller but
+    a value is off.'
+- id: fig4d-types-tile-gradient
+  statement: Predicted activity of the seven types separates positions and swim directions in the gradient.
+  source: Results, Temperature neurons encode behaviorally relevant features of thermal gradients, paragraph
+    3; Figures 4D and S4G to S4M
+  quote: when analyzing neural responses according to gradient temperature and movement direction, which
+    showed a clear segregation across response types
+  statistics:
+  - about: increasing against decreasing, bins marked *** in Figures S4G to S4M
+    test: Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: <
+    n: n = 72 fish below 24 C, 34 above 26 C, 106 between
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - figs4b-prediction-of-types
+  criterion: Per fish mean activity of each type (average of the bout start and 0.5 and 1 s before, code)
+    by temperature and DIRECTION as for Figure 1 (header, BINS2). Reproduced when, in the medians over
+    fish, CA, CC and C peak at or below 22 C and H, HH and HC at or above 28 C, CH peaks at or below 24
+    C, CC, CA and HC are higher for decreasing and CH and HH for increasing temperatures at their peak,
+    the difference being significant (corrected p below 0.05) for these five. The peaks and directions
+    are read from Figures S4G to S4M. Partially reproduced when at least five of the seven types fit.
+- id: figs5a-features-decodable
+  statement: Linear models can read temperature, distance to the preference, temperature change and its
+    absolute value from the medulla response types.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 1; Figure S5A
+  quote: Linear models relating medullary activity to these stimulus features support this reasoning
+  datasets: ['001337']
+  depends_on:
+  - fig3bc-seven-medulla-types
+  criterion: Linear regression of each feature of the imaging stimulus on the seven cluster averages,
+    temperature change over 1 s (Methods, Activity based prediction on imaging data), 80% of time points
+    to train and 20% to test. The split is random by time point in the code; the Methods do not say, so
+    a contiguous split is a second reading. Figure S5A shows test R2 of about 0.90, 0.69, 0.61 and 0.42.
+    Reproduced when all four are positive and within 0.1 of these values, the precision of reading the
+    figure; partially reproduced when all four are above 0.2.
+- id: fig5b-interaction-parameter
+  statement: In the transition from general to reversal mode, the parameter for the interaction of temperature
+    and temperature change is above zero, while the 95% interval of the temperature parameter includes
+    zero.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 3; Figure 5B
+  quote: the parameter for the interaction of the current temperature and the change in temperature during
+    the previous bout was significantly greater than 0
+  datasets: ['000707', 000708]
+  criterion: Navigation model fit (header, MODEL). Central 95% interval of the 4,000 draws (legend). Reproduced
+    when the interval of T dT lies above zero and that of T includes zero; partially reproduced when only
+    the first holds.
+- id: fig5c-parameter-correlation
+  statement: The parameters for T and T|dT| are anticorrelated (r = -0.69) while the inputs themselves
+    are only weakly related (r = 0.14).
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 3; Figures 5C and S5B
+  quote: were anticorrelated ( r = - 0.69 ) ( Figure 5C ) whereas the corresponding inputs were only weakly
+    related ( r = 0.14 )
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig5b-interaction-parameter
+  expected:
+  - quantity: correlation of the T and T|dT| parameters
+    value: -0.69
+    tolerance: 0.069
+  - quantity: correlation of the T and T|dT| inputs
+    value: 0.14
+    tolerance: 0.05
+  criterion: 'Navigation model fit (header, MODEL). Correlation over posterior draws of the general to
+    reversal coefficients. For the inputs of the training data, temperature is open: (a) in C, as the
+    axes of Figure S5B and the code have it; (b) minus 25 C, as the model uses. Reproduced when the parameter
+    correlation and, under one reading, the input correlation are within tolerance; partially reproduced
+    when the first is. The tolerance of 0.05 for the inputs is wider than 10%, which would be below the
+    effect of a small change in bout detection.'
+- id: figs5c-emission-models
+  statement: Emission models driven by stimulus and history predict held-out turns, displacements and
+    interbout intervals better than chance models in every swim mode.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 4; Figure S5C
+  quote: the log-likelihood of fitted emission models surpassed that of the chance model
+  datasets: ['000707', 000708]
+  criterion: Header, EMISSION and MODEL (split). Chance is the same distribution fit to all training data
+    of the mode without inputs (Methods). Mean log-likelihood per bout on test data over 100 posterior
+    draws, minus chance. Reproduced when positive for all nine combinations of quantity and mode; partially
+    reproduced when for at least six.
+- id: fig5d-transitions-stimulus-controlled
+  statement: Stimulus-controlled transitions predict held-out swim modes better than constant transitions,
+    and the largest gain is from independent modes to constant transitions.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 4; Figure 5D
+  quote: the log-likelihood improved significantly ( p < 0.001 , Wilcoxon rank sum test across 100 draws
+    from the posterior) for the stimulus-controlled model
+  statistics:
+  - about: stimulus-controlled against constant transitions
+    test: Wilcoxon rank sum test
+    p: 0.001
+    p_relation: <
+    n: 100 draws from the posterior
+  datasets: ['000707', 000708]
+  criterion: Navigation model fit (header, MODEL). Log-likelihood of the test modes under the chance model
+    (mode frequencies of the training set), the Constant model and the stimulus model, over transitions
+    within trajectories (Methods), 100 posterior draws. Reproduced when the order is chance < constant
+    < stimulus, the first step is the larger, and the rank-sum test of the last two has p below 0.001.
+    As draws are not independent data, the gain per transition is reported too.
+- id: fig5e-reversal-contrast
+  statement: The model predicts that reversals in the cold are about 2 times more likely after temperature
+    decreases than after increases, and that the relative enhancement by heating above the preference
+    is considerably weaker.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 5; Figure 5E
+  quote: In the cold, reversals were predicted to be enhanced around 2-fold when fish experienced decreases
+    in temperature compared with increases
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig5b-interaction-parameter
+  expected:
+  - quantity: reversal initiation, decreasing over increasing, in the cold
+    value: 2
+    tolerance: 0.5
+  criterion: 'Navigation model fit (header, MODEL). Quantities over a grid of 18 to 32 C and dT from -0.1
+    to 0.1 C, averaged over 100 posterior draws (swim_mode_ll_test_prefit.py); contrast is the value at
+    a negative dT over that at the same positive dT (Methods). The dT at which the text reads the contrast
+    is not given: (a) the largest, 0.1 C; (b) the mean over all dT of the grid. Cold is 18 to 22 C and
+    hot 28 to 32 C, the avoided ranges of the Results. Reversal initiation is p(G)p(G to R) + p(P)p(P
+    to R). Reproduced when, under one reading, the mean contrast in the cold is within tolerance and the
+    inverse contrast in the hot range is above 1 and smaller. Partially reproduced when the cold contrast
+    is above 1 and larger than the inverse hot one but off in size. The tolerance of 0.5 is for "around
+    2-fold".'
+- id: fig5f-persistence-contrast
+  statement: The model predicts persistent trajectories 1.5 times longer for cooling than for heating
+    below the preference, with a lower contrast above it.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 5; Figure 5F
+  quote: The length of persistent trajectories was predicted to be 1.5-times longer for cooling stimuli
+    below the preference compared with heating stimuli
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig5b-interaction-parameter
+  expected:
+  - quantity: expected persistence length, cooling over heating, below the preference
+    value: 1.5
+    tolerance: 0.15
+  criterion: 'Navigation model fit (header, MODEL). Quantities over a grid of 18 to 32 C and dT from -0.1
+    to 0.1 C, averaged over 100 posterior draws (swim_mode_ll_test_prefit.py); contrast is the value at
+    a negative dT over that at the same positive dT (Methods). The dT at which the text reads the contrast
+    is not given: (a) the largest, 0.1 C; (b) the mean over all dT of the grid. Cold is 18 to 22 C and
+    hot 28 to 32 C, the avoided ranges of the Results. Expected length is 1/(1 - p(P to P)). The sentence
+    as printed is opposite to Figure 2F and to the paper''s own account, where persistence in the cold
+    is longer for heating; the figure was not seen. The claim is tested as printed. Reproduced when the
+    contrast in the cold is within tolerance and that in the hot range is closer to 1. Partially reproduced
+    when the size holds with the direction reversed (heating over cooling), which would point to a misprint,
+    and the hot contrast is closer to 1. The author should record the disagreement within the paper.'
+- id: fig5g-general-mode
+  statement: The model predicts nearly half of swims in the general mode above 28 C, while temperature
+    changes suppress this mode at lower temperatures.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 5; Figure 5G
+  quote: Above 28°C nearly half of the swims were predicted to be in the general mode, while temperature
+    changes across the previous bout suppressed this mode for lower temperatures
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig5b-interaction-parameter
+  criterion: Navigation model fit (header, MODEL). Quantities over a grid of 18 to 32 C and dT from -0.1
+    to 0.1 C, averaged over 100 posterior draws (swim_mode_ll_test_prefit.py). Steady-state probability
+    of the general mode from the transition matrix to the power 100 (Methods). Reproduced when its mean
+    over 28 to 32 C and all dT is 0.4 to 0.5 and, at every temperature of the grid below 25 C, it is lower
+    at dT of -0.1 and 0.1 C than at 0. "Nearly half" is read as 0.4 to 0.5. Partially reproduced when
+    one part holds.
+- id: fig5hi-turn-emissions
+  statement: The persistent mode is dominated by straight swims and small turns and the reversal mode
+    by large turns, whose direction follows that of the previous turn.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 6; Figures 5H and 5I
+  quote: The persistent mode was dominated by straight swims with smaller angle turns ( Figure 5H ), while
+    reversals were dominated by large-angle turns
+  datasets: ['000707', 000708]
+  criterion: Header, EMISSION, turn model of each mode. Inputs for the comparison are open, as the legend
+    gives only the previous turn (left, straight, right); the training mean of T and dT is used and the
+    previous turn is plus or minus 30 degrees, both standard choices, with the average over the observed
+    inputs shown. Reproduced when the straight component has more weight in the persistent than in the
+    reversal mode, the mean absolute angle is larger in the reversal mode, and in the reversal mode a
+    turn in the direction of the previous one is more likely than the opposite, with a 95% posterior interval
+    of the difference above zero. Partially reproduced when two of the three hold.
+- id: fig5jk-displacement-emissions
+  statement: Displacements depend little on swim mode and strongly on the displacement of the previous
+    bout.
+  source: Results, A stimulus-controlled Markov model reveals structure of temperature gradient navigation,
+    paragraph 6; Figures 5J and 5K
+  quote: Displacements were largely independent of swim mode but strongly influenced by the displacement
+    of the previous swim bout
+  datasets: ['000707', 000708]
+  criterion: Header, EMISSION, displacement model of the persistent and reversal modes, mean displacement
+    after a previous one of 0.5, 2 and 4 mm (legend) at the training mean of T and dT. Reproduced when
+    in both modes the mean rises over the three values with 95% posterior intervals of 0.5 and 4 mm apart,
+    and at each value the modes differ by less than half of the change from 0.5 to 4 mm. That bound for
+    "largely independent" is a choice made here.
+- id: fig6bd-hot-avoidance
+  statement: Constant transition probabilities already give clear hot avoidance, and stimulus-controlled
+    transitions improve it, reducing the KL divergence.
+  source: Results, Behavioral modes are critical for cold avoidance, paragraph 2; Figures 6B and 6D
+  quote: Including stimulus-controlled transition probabilities further improved hot avoidance, significantly
+    reducing the KL divergence with the true fish distribution
+  statistics:
+  - about: stimulus-controlled against constant model; the legend also defines *** for p < 0.001, and
+      which mark is on this comparison was not read
+    test: bootstrap hypothesis test
+    p: 0.05
+    p_relation: <
+    n: 200 simulations each
+  datasets: ['000707', 000708]
+  criterion: Simulations with the fitted model (header, MODEL, EMISSION, SIMULATION), 200 per model and
+    gradient, and their KL divergence from the fish (header, KL). Constant is the model with fixed transitions
+    and the same emission models. Hot regime. Reproduced when the Constant model has a lower divergence
+    than the uniform distribution and the stimulus model a lower one than the Constant model with p below
+    0.05. Partially reproduced when only the first holds. Tests as in simulation_compare.py, a permutation
+    of simulations between models and a bootstrap of simulations against the fixed divergence of a uniform
+    distribution. The values printed in the figure were not read.
+- id: fig6c-constant-fails-cold
+  statement: With constant transition probabilities simulated fish accumulate in the cold, with a KL divergence
+    greater than that of a uniform distribution.
+  source: Results, Behavioral modes are critical for cold avoidance, paragraph 2; Figures 6C and 6D
+  quote: the Constant model led to accumulation at cold temperatures and hence a KL divergence that was
+    greater than the KL divergence of a uniform distribution
+  datasets: ['000707', 000708]
+  criterion: Simulations with the fitted model (header, MODEL, EMISSION, SIMULATION), 200 per model and
+    gradient, and their KL divergence from the fish (header, KL). Constant is the model with fixed transitions
+    and the same emission models. Cold regime. Reproduced when the divergence of the Constant model exceeds
+    the uniform one and its occupancy is higher in 18.5 to 22 C than in 22 to 25.5 C, the two halves of
+    the range used for KL. Partially reproduced when one of the two holds.
+- id: fig6c-stimulus-gives-cold-avoidance
+  statement: Stimulus-controlled transitions produce cold avoidance, with a lower KL divergence than both
+    the Constant model and a uniform distribution.
+  source: Results, Behavioral modes are critical for cold avoidance, paragraph 2; Figures 6C and 6D
+  quote: led to cold avoidance ( Figure 6C ) with a significant reduction of the KL divergence compared
+    with both the Constant model and a uniform distribution within the gradient
+  statistics:
+  - about: stimulus-controlled model against constant model and uniform; the legend also defines *** for
+      p < 0.001, and which mark is on each comparison was not read
+    test: bootstrap hypothesis test
+    p: 0.05
+    p_relation: <
+    n: 200 simulations each
+  datasets: ['000707', 000708]
+  depends_on:
+  - fig6c-constant-fails-cold
+  criterion: Simulations with the fitted model (header, MODEL, EMISSION, SIMULATION), 200 per model and
+    gradient, and their KL divergence from the fish (header, KL). Constant is the model with fixed transitions
+    and the same emission models. Cold regime. Reproduced when the stimulus model has a lower divergence
+    than both, each with p below 0.05; partially reproduced when lower than the Constant model only. Tests
+    as in simulation_compare.py, a permutation of simulations between models and a bootstrap of simulations
+    against the fixed divergence of a uniform distribution. The values printed in the figure were not
+    read.
+- id: figs6a-d-simulated-kinematics
+  statement: 'In simulations over 18 to 32 C, swim kinematics depend on temperature and direction as in
+    the fish: with temperature displacement and turn magnitude rise and IBI falls, and turns are larger
+    in worsening context.'
+  source: Results, Behavioral modes are critical for cold avoidance, paragraph 2; Figures S6A to S6D
+  quote: the modulation of swim kinematics by gradient position and movement direction in the simulations
+    closely matched the corresponding observations of fish
+  statistics:
+  - about: turn magnitude, decreasing against increasing, 19 and 20 C bins of Figure S6D
+    test: Wilcoxon rank-sum test
+    p: 0.001
+    p_relation: <
+    corrected: Bonferroni
+    n: 200 simulations
+  - about: turn magnitude, increasing against decreasing, 26 and 30 C bins of Figure S6D
+    test: Wilcoxon rank-sum test
+    p: 0.01
+    p_relation: <
+    corrected: Bonferroni
+    n: 200 simulations
+  datasets: ['000707', 000708]
+  criterion: Stimulus model in the full gradient (18 to 32 C, length 2562 pixels), 200 simulations, bouts
+    at least 4 mm from the edge, 13 bins of 1 C centred on 19 to 31 C, turns above 5 degrees, direction
+    by a Prev dT beyond 0.052 C (Methods; simulation_compare.py). Reproduced when displacement and turn
+    magnitude are higher and IBI lower at 31 than at 19 C, turns are larger after cooling with corrected
+    p below 0.05 in at least one bin at or below 22 C, and larger after heating in at least one bin at
+    or above 26 C (rank-sum across simulations times 13 bins; Figure S6D marks 19, 20, 26 and 30 C). Partially
+    reproduced when the temperature trends hold but the direction effect holds on one side at most.
+- id: figs6e-simulated-turn-correlation
+  statement: In the simulations the correlation of successive turns does not depend on whether temperature
+    was increasing or decreasing, unlike in the fish.
+  source: Results, Behavioral modes are critical for cold avoidance, paragraph 2; Figure S6E
+  quote: with the exception of autocorrelations of successive turns ( Figure S6E vs. Figure 2B )
+  statistics:
+  - about: increasing against decreasing, all bins (printed as at or above 0.05)
+    test: Wilcoxon rank-sum test
+    p: 0.05
+    p_relation: '>'
+    corrected: Bonferroni
+    n: 200 simulations
+  datasets: ['000707', 000708]
+  depends_on:
+  - figs6a-d-simulated-kinematics
+  - fig2b-turn-autocorrelation
+  criterion: A claim of absence. Correlation per simulation of successive turn angles, both above 5 degrees,
+    in 2 C bins centred on 20 to 30 C, by direction (simulation_compare.py); rank-sum test across simulations
+    times 6 bins (legend). Reproduced when no bin has corrected p below 0.05, not reproduced when any
+    does. The fish values of fig2b-turn-autocorrelation are shown beside them.
+- id: figs6f-simulated-preference
+  statement: Simulated over the whole range from 18 to 32 C, the Navigation model prefers temperatures
+    between 22 and 26 C.
+  source: Discussion, Limitations of the study, paragraph 1; Figure S6F
+  quote: suggested a preference between 22°C and 26°C
+  datasets: ['000707', 000708]
+  depends_on:
+  - figs6a-d-simulated-kinematics
+  criterion: Occupancy of the simulations of figs6a-d-simulated-kinematics in 49 bins from 18.5 to 31.5
+    C (simulation_compare.py). Reproduced when the peak lies in 22 to 26 C and the mean occupancy there
+    is above that of the ranges on either side; partially reproduced when only the peak does.
+- id: fig7a-persistence-best-predicted
+  statement: Medulla response types predict the probability of maintaining persistent swimming best, explaining
+    78% of its variance on held-out data.
+  source: Results, Medulla temperature neurons predict Navigation model features, paragraph 1; Figure
+    7A, middle
+  quote: The maintenance of persistent aligned swimming was best predicted, with the model explaining
+    78% of the variance in the probability on held-out test data
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - fig3bc-seven-medulla-types
+  - fig5b-interaction-parameter
+  expected:
+  - quantity: test R2, maintenance of persistence
+    value: 0.78
+    tolerance: 0.078
+  criterion: Transition probabilities of the fitted model along the imaging stimulus, with dT as the change
+    over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal initiation,
+    p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven standardised
+    cluster averages, 80% of time points to train and 20% to test, split at random by time point in the
+    code. The Methods do not say how it is split, so a contiguous split is a second reading. Reproduced
+    when, under one reading, the R2 is within tolerance and the highest of the three; partially reproduced
+    when it is the highest only.
+- id: fig7a-general-least-predicted
+  statement: The probability of the general mode is predicted least well, with less than 50% of its variance
+    explained.
+  source: Results, Medulla temperature neurons predict Navigation model features, paragraph 1; Figure
+    7A, bottom
+  quote: The probability of occupying the general mode was least well predicted with less than 50% of
+    variance explained
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - fig3bc-seven-medulla-types
+  - fig5b-interaction-parameter
+  criterion: Transition probabilities of the fitted model along the imaging stimulus, with dT as the change
+    over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal initiation,
+    p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven standardised
+    cluster averages, 80% of time points to train and 20% to test, split at random by time point in the
+    code. The Methods do not say how it is split, so a contiguous split is a second reading. Reproduced
+    when, under one reading, its R2 is below 0.5 and the lowest of the three; partially reproduced when
+    one of the two holds.
+- id: fig7b-types-beat-stimulus
+  statement: For all three probabilities, response types give better predictions than the temperature
+    stimulus itself.
+  source: Results, Medulla temperature neurons predict Navigation model features, paragraph 1; Figure
+    7B
+  quote: in all cases, a model based on medullary response types performed better than a model based on
+    the stimulus itself
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - fig3bc-seven-medulla-types
+  - fig5b-interaction-parameter
+  criterion: Transition probabilities of the fitted model along the imaging stimulus, with dT as the change
+    over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal initiation,
+    p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven standardised
+    cluster averages, 80% of time points to train and 20% to test, split at random by time point in the
+    code. The Methods do not say how it is split, so a contiguous split is a second reading. The stimulus
+    model is a linear regression on temperature alone in the code; the paper says "temperature stimulus",
+    so a model on temperature and temperature change is a second reading. Reproduced when the type model
+    has the higher test R2 for all three under both; partially reproduced when for all three under the
+    code's reading only, or for two.
+- id: fig7c-reversal-weights
+  statement: Cold and cooling, and hot and heating neurons, which signal worsening context, most strongly
+    increase the predicted probability of entering a reversal; hot and cooling neurons increase it too.
+  source: Results, Medulla temperature neurons predict Navigation model features, paragraph 2; Figure
+    7C, top
+  quote: The probability to enter the reversal mode was most strongly enhanced by activity in “cold and
+    cooling” as well as “hot and heating” neurons
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - fig3bc-seven-medulla-types
+  - fig5b-interaction-parameter
+  criterion: Transition probabilities of the fitted model along the imaging stimulus, with dT as the change
+    over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal initiation,
+    p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven standardised
+    cluster averages, 80% of time points to train and 20% to test, split at random by time point in the
+    code. The Methods do not say how it is split, so a contiguous split is a second reading.  Coefficients
+    with 95% bootstrap intervals over every 50th time point, 10,000 resamples (code). The Methods fit
+    logit probabilities while the code bootstraps the untransformed ones (variant). Reproduced when CC
+    and HH have the two largest coefficients and those of CC, HH and HC have intervals above zero. Partially
+    reproduced when CC and HH are both above zero but not the two largest, or HC is not above zero.
+- id: fig7c-persistence-weights
+  statement: Cold and heating neurons most strongly increase the predicted maintenance of persistent swims;
+    cold neurons increase it and hot neurons reduce it.
+  source: Results, Medulla temperature neurons predict Navigation model features, paragraph 2; Figure
+    7C, middle
+  quote: The maintenance of persistently aligned swims was predicted to be most strongly enhanced by activity
+    in “cold and heating” neurons
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - fig3bc-seven-medulla-types
+  - fig5b-interaction-parameter
+  criterion: Transition probabilities of the fitted model along the imaging stimulus, with dT as the change
+    over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal initiation,
+    p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven standardised
+    cluster averages, 80% of time points to train and 20% to test, split at random by time point in the
+    code. The Methods do not say how it is split, so a contiguous split is a second reading.  Coefficients
+    with 95% bootstrap intervals over every 50th time point, 10,000 resamples (code). The Methods fit
+    logit probabilities while the code bootstraps the untransformed ones (variant). Reproduced when CH
+    has the largest coefficient, that of C is above and that of H below zero, all with intervals that
+    exclude zero. Partially reproduced when two of the three hold.
+- id: fig7c-general-weights
+  statement: Hot neurons increase the predicted probability of the general mode, while neurons signaling
+    temperature change overall reduce it.
+  source: Results, Medulla temperature neurons predict Navigation model features, paragraph 2; Figure
+    7C, bottom
+  quote: The general swim-mode probability was predicted to be enhanced by activity in hot neurons
+  datasets: ['001337', '000707', 000708]
+  depends_on:
+  - fig3bc-seven-medulla-types
+  - fig5b-interaction-parameter
+  criterion: 'Transition probabilities of the fitted model along the imaging stimulus, with dT as the
+    change over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal
+    initiation, p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven
+    standardised cluster averages, 80% of time points to train and 20% to test, split at random by time
+    point in the code. The Methods do not say how it is split, so a contiguous split is a second reading.  Coefficients
+    with 95% bootstrap intervals over every 50th time point, 10,000 resamples (code). The Methods fit
+    logit probabilities while the code bootstraps the untransformed ones (variant). "Overall" is not defined:
+    the change-signaling types are HC, CC, HH and CH, and CA is a possible fifth (Discussion, three such
+    types in the cold and two in the warmth). Reproduced when the coefficient of H is above zero with
+    an interval that excludes it and the mean coefficient of the change types is below zero with and without
+    CA. Partially reproduced when one part holds.'
