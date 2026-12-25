@@ -11,18 +11,23 @@ a token, so the registry places the pinned version in a directory of the runner 
 Where the parameters come from (claims/kong-2021.yaml, header, unless another source is named):
 
 - RATE_MIN 0.1 Hz, Z_MIN 3, WINDOW_S 0.1 s: M5. 10 ms bins and 2.5 s epochs: M5.
-- Main Z of a CC peak: the "Peak Z-score" that NeuroExplorer wrote into the export, equal to (highest
-  bin - Background Mean) / Background Stdev. The paper's own program (KimLab-UW/Crosscorrelation,
-  commit f016d43, program.py) selects pairs on this column, on "Peak Position" and on both rates.
-  The Methods say "Z-scores were calculated by the mean and standard deviation of the corrected CC",
-  which can also be read as the mean and SD of all 100 bins; `z_all` is that reading.
+- Main Z and position of a CC peak: the "Peak Z-score" and "Peak Position" that NeuroExplorer wrote into
+  the export. The first equals (highest bin - Background Mean) / Background Stdev. The paper's own program
+  (KimLab-UW/Crosscorrelation, commit f016d43, program.py) selects pairs on these columns and on both
+  rates, and the deposit's own 'Z-score' sheet lists the exported values. The Methods say "Z-scores were
+  calculated by the mean and standard deviation of the corrected CC", which can also be read as the mean
+  and SD of all 100 bins; `z_all` is that reading. Both values are blank where no single bin is highest.
+  `z_background` gives such a pair a Z-score from the export's Background Mean and Stdev.
+- `lag`, used for Z-scores the export does not give, is the first of the highest bins.
 - Cell types: M2. The file's position unit is a map pixel with no stated size. The cut-offs of 10 and 20
-  are read off the authors' own fill colours (they are not in the paper); `place_cells` returns both.
+  are read off the authors' own fill colours (they are not in the paper), so the types are the deposit's.
+  All field sizes are multiples of 9 cm^2, which suggests pixels of 3 cm. The paper's 25 cm would then
+  end at pixel 18 (PROXIMAL_25CM), which the notebook shows as a variant.
 - BA classes: the deposit's own labels (O7), or `classify_ba`, which applies M4 to the rate histograms.
-- Regression, group tests and their choice by a Kolmogorov-Smirnov test: T1 to T4. The Methods name the
-  test and not whether its p-values are corrected for the estimated mean and SD (Lilliefors). The
-  uncorrected test is taken, an assumption: it is the test as named, and for Figure 2D and Figure 4C
-  it picks the comparison that gives the printed p-values. `lilliefors_p` is the other reading.
+- Regression, group tests and their choice by a Kolmogorov-Smirnov test: T1 to T4. The Methods name a
+  "Kolmogorov-Smirnov normality test" and "SPSS or Prism" (Prism version 8). Prism computes the p-value of
+  that test with Lilliefors' method (GraphPad Prism 8 Statistics Guide, "Choosing a normality test"), so the
+  corrected test is taken, an assumption. `ks_normal`, the test without the correction, is the other reading.
   Dunn's p-values are multiplied by the number of comparisons, as in Prism (a standard choice).
 """
 
@@ -48,6 +53,7 @@ LAGS = np.arange(-50, 50) * 0.01 + 0.005               # bin centres; no bin is 
 BA_BINS = np.arange(21) * 0.5 - 4.5                    # left edges of the BA histograms' bins, s
 HPC_BINS = np.arange(22) * 0.5 - 5.5                   # left edges of the dHPC histograms' bins, s
 NEST_MAX, PROXIMAL_MAX = 10, 20                        # peak.base.x, from the authors' fill colours
+PROXIMAL_25CM = 18                                     # 10 + 25 cm / 3 cm, if a pixel is 3 cm
 EPOCHS = ["pre-surge", "post-surge", "pre-pellet", "post-pellet"]
 PELLET_OF = {"pre-surge": "pre-pellet", "post-surge": "post-pellet"}
 TYPES = ["nest", "proximal", "distal"]
@@ -209,7 +215,8 @@ _STATS = {"NumRefEvents": "n_ba", "Spikes": "n_hpc", "Filter Length": "time_s", 
 
 def correlograms(epoch: str) -> tuple[pd.DataFrame, np.ndarray]:
     """Every pair of one epoch: rates, the exported peak statistics, and the shift-corrected CC
-    (pairs x 100 bins of 10 ms). The BA cell is the reference, so a negative lag is dHPC first."""
+    (pairs x 100 bins of 10 ms). The BA cell is the reference, so a negative lag is dHPC first.
+    `attrs["repeated"]` lists the columns of a pair already read, which are dropped."""
     book, name, label = _BLOCKS[epoch]
     s = sheet(book, name)
     start = next(i for i, r in enumerate(s) if r[0] == "Bin Left" and str(s[i - 1][0]).lower() == label)
@@ -232,7 +239,11 @@ def correlograms(epoch: str) -> tuple[pd.DataFrame, np.ndarray]:
         df["z_background"] = (cc.max(1) - df.bg_mean) / df.bg_sd
     df["lag"] = LAGS[cc.argmax(1)]
     keep = ~df.index.duplicated()
-    return df[keep], cc[keep]
+    out = df[keep].copy()
+    first = {k: i for i, k in reversed(list(enumerate(df.index)))}
+    out.attrs["repeated"] = [f"{df.title.iloc[i]} (same bins: {np.array_equal(cc[i], cc[first[df.index[i]]])})"
+                             for i in np.flatnonzero(~keep)]
+    return out, cc[keep]
 
 
 def final_lists() -> dict[str, list[str]]:
@@ -258,15 +269,18 @@ def eligible(cc: dict, rule: str, epoch: str) -> pd.Series:
             "either": ok["pre-surge"] | ok["post-surge"]}[rule]
 
 
-def synchronous(cc: dict, epoch: str, exclude_ba=frozenset(), rule="a", z="z_export", lists=None) -> pd.DataFrame:
-    """The synchronous pairs of an epoch (M5), or, with `lists`, those the deposit lists for it."""
+def synchronous(cc: dict, epoch: str, exclude_ba=frozenset(), rule="a", z="z_export", lists=None,
+                position=None) -> pd.DataFrame:
+    """The synchronous pairs of an epoch (M5), or, with `lists`, those the deposit lists for it. The peak's
+    position is the exported one with the exported Z, and the computed lag otherwise."""
     d = cc[epoch]
+    position = position or ("peak_position" if z == "z_export" else "lag")
     if lists is not None:
         out = d.loc[list(dict.fromkeys(k for k in lists[epoch] if k in d.index))].copy()
     else:
         out = d[eligible(cc, rule, epoch) & ~d.ba.isin(exclude_ba) & (d[z] > Z_MIN)
-                & (d.lag.abs() <= WINDOW_S)].copy()
-    out["lead"] = np.where(out.lag < 0, "dHPC", "BA")
+                & (d[position].abs() <= WINDOW_S)].copy()
+    out["lead"] = np.where(out[position] < 0, "dHPC", "BA")
     out["epoch"] = epoch
     return out
 
@@ -317,6 +331,7 @@ def ks_normal(x) -> float:
 
 
 def lilliefors_p(x) -> float:
+    """The same test with Lilliefors' correction for the estimated mean and SD (table, 0.001 to 0.99)."""
     x = np.asarray(x, float)
     return lilliefors(x, pvalmethod="table")[1] if len(x) >= 4 and np.ptp(x) > 0 else np.nan
 
@@ -350,17 +365,17 @@ def three_types(values, types, order=TYPES) -> pd.DataFrame:
 
 
 def two_groups(a, b) -> dict:
-    """T3: unpaired t-test and Mann-Whitney (two-sided), and the one the KS test picks (the t-test when
-    neither group departs from normal at 0.05)."""
+    """T3: unpaired t-test and Mann-Whitney (two-sided), and the one the KS test with
+    Lilliefors' correction picks (the t-test when neither group departs from normal at 0.05)."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     out = {"n_a": len(a), "n_b": len(b), "mean_a": a.mean() if len(a) else np.nan,
            "mean_b": b.mean() if len(b) else np.nan, "p_t": np.nan, "p_mwu": np.nan}
     if len(a) > 1 and len(b) > 1:
         out["p_t"], out["p_mwu"] = stats.ttest_ind(a, b).pvalue, stats.mannwhitneyu(a, b).pvalue
-    ks = [ks_normal(a), ks_normal(b)]
+    ks = [lilliefors_p(a), lilliefors_p(b)]
     out["ks_a"], out["ks_b"] = ks
     out["picked"] = "MWU" if any(k < 0.05 for k in ks) else "t"
-    out["picked_lilliefors"] = "MWU" if any(lilliefors_p(x) < 0.05 for x in (a, b)) else "t"
+    out["picked_uncorrected"] = "MWU" if any(ks_normal(x) < 0.05 for x in (a, b)) else "t"
     out["p"] = out["p_mwu"] if out["picked"] == "MWU" else out["p_t"]
     return out
 

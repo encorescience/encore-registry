@@ -36,7 +36,7 @@ behaviour.
 | Paired Robot cells raise their firing | Reproduced |
 | Among Robot-paired cells only distal ones change | Reproduced (rests on an assumption) |
 | Robot + Pellet pairs synchronous only near the robot | Reproduced (rests on an assumption) |
-| BA stimulation remaps distal cells | Reproduced (rests on an assumption) |
+| BA stimulation remaps distal cells | Partially reproduced (rests on an assumption) |
 | Stimulation gradient with distance | Partially reproduced |
 | No remapping without a behavioural effect | Reproduced |
 | No gradient without a behavioural effect | Reproduced |
@@ -46,23 +46,26 @@ behaviour.
 | Speed changes unrelated to remapping | Reproduced |
 | 19 claims on foraging, theta, Figure 3, stimulation behaviour and Appendix 1 | Blocked: data missing |
 
-Of 55 claims, 24 are reproduced, 9 partially reproduced, 3 not reproduced and 19 blocked.
-16 outcomes rest on an assumption about a method the paper leaves open (11, 3 and 2 of the first three groups).
+Of 55 claims, 23 are reproduced, 10 partially reproduced, 3 not reproduced and 19 blocked.
+16 outcomes rest on an assumption about a method the paper leaves open (10, 4 and 2 of the first three groups).
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Two choices matter most. The peak distance is taken along the x-axis, as the paper's Methods define it,
+Three choices matter most. The peak distance is taken along the x-axis, as the paper's Methods define it,
 while the paper's printed values come from the dataset's two-dimensional distance. Five claims would be
 reproduced with that one. The synchronous pairs are selected on the Z-score exported by NeuroExplorer,
 as the paper's program does, and several results on small groups of cells change with the selection. The
-notebook shows each reading.
+Kolmogorov-Smirnov test that chooses between parametric and nonparametric tests is corrected as Prism does it.
+Without the correction the effect of BA stimulation on distal cells would be reproduced. The notebook shows
+each reading.
 
 The attempt record, with the reasons, the findings about the dataset and the questions for the paper's
 authors, is [`attempts/kong-2021-01.yaml`](../../attempts/kong-2021-01.yaml).
 
 Checks made on the data: file digests against Dryad's list, counts of cells by rat, type and class,
 cells deposited twice, the selection limits of the place cells, rates against spike counts and time, and
-the alignment of the BA and dHPC histograms with the correlogram epochs. The problems they found are in
+the alignment of the BA and dHPC histograms with the correlogram epochs, repeated correlogram columns, and
+the correlograms against their exported maximum, mean and peak position. The problems they found are in
 the record.
 
 - `reproduce_kong_2021.ipynb`: the analysis. It takes about one minute.
