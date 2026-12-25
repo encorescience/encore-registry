@@ -6,11 +6,13 @@ locked CPU environment. This module replaces that step. Every parameter below is
 
   [criterion]   the claims file, which cites the paper or its code
   [paper: ...]  a passage of the paper, or a file of its code, lakhanialishah/WhiskerAnalysis at COMMIT
-  [assumption]  chosen here because the paper's step cannot be run or is not described; fixed on six
-                sessions by yield and isolation alone, before any comparison between conditions
+  [assumption]  chosen here because the paper's step cannot be run or is not described; those of the sort were
+                chosen on six sessions (230120, 230822, 231122, 240221, 240407, 240509) by yield and isolation,
+                and SORTS varies them
   [standard]    a choice that cannot change a result much, made the usual way
 """
 import io
+import multiprocessing
 import os
 import resource
 import time
@@ -26,6 +28,7 @@ import numba
 import numpy as np
 import remfile
 import requests
+import urllib3
 from isosplit6 import isosplit6
 from scipy.io import loadmat
 from scipy.ndimage import gaussian_filter1d
@@ -90,16 +93,29 @@ def read_labels():
     return out
 
 
+def _samples(h, first, n, tries=4):
+    """`n` samples of every channel from sample `first`, by byte range. The body is read in one call, as requests'
+    own 10 kB pieces take most of a core at this rate."""
+    b = h["offset"] + first * 2 * NCH
+    for k in range(tries):
+        try:
+            with _session.get(h["url"], headers={"Range": f"bytes={b}-{b + n * 2 * NCH - 1}"}, timeout=60, stream=True) as r:
+                r.raise_for_status()
+                body = r.raw.read()
+            if len(body) == n * 2 * NCH:
+                return np.frombuffer(body, "<i2").reshape(n, NCH)
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout, urllib3.exceptions.HTTPError):
+            if k == tries - 1:
+                raise
+        time.sleep(.5 * 2 ** k)
+    raise OSError(f"short read of {h['path']} at byte {b}")
+
+
 def segments(h, onsets, lead, length, threads=16):
     """Raw signal around each onset (s), as (trials, samples, channels) int16, streamed by byte range."""
     n = int(round(length * FS))
-    def get(t):
-        b = h["offset"] + int(round((t - lead) * FS)) * 2 * NCH
-        r = _session.get(h["url"], headers={"Range": f"bytes={b}-{b + n * 2 * NCH - 1}"}, timeout=60)
-        r.raise_for_status()
-        return np.frombuffer(r.content, "<i2").reshape(n, NCH)
     with ThreadPoolExecutor(threads) as p:
-        return list(p.map(get, onsets))
+        return list(p.map(lambda t: _samples(h, int(round((t - lead) * FS)), n), onsets))
 
 
 # --- filter, reference, spike detection ------------------------------------------------------------------
@@ -179,6 +195,19 @@ def _detect(x, thr, first, last, dt, dc):
 BEFORE, AFTER = 24, 48     # samples of each waveform [paper: post_phy_example_script.m, wfWin]
 DIMS = (3, 2, 5, 8, 12, 20)
 RADIUS = 3                 # channels on each side of the peak kept for clustering, 60 um [assumption]
+COSINE = .95               # least cosine between mean waveforms for a merge [assumption]
+# The sort of record and the same sort with one setting changed: detection threshold (s.d.), numbers of principal
+# components tried, channels on each side, least cosine for a merge. The narrower waveform is tried with the shorter
+# splitting rule, to be compared with that rule on 7 channels, as the full rule takes most of the running time.
+SORTS = {
+    "main": (THRESHOLD, DIMS, RADIUS, COSINE),
+    "detection at 6 s.d.": (6., DIMS, RADIUS, COSINE),
+    "splitting on 8 components": (THRESHOLD, (8,), RADIUS, COSINE),
+    "8 components, on 3 channels": (THRESHOLD, (8,), 1, COSINE),
+    "merging above cosine 0.90": (THRESHOLD, DIMS, RADIUS, .90),
+    "merging above cosine 0.98": (THRESHOLD, DIMS, RADIUS, .98),
+}
+LOWEST = min(v[0] for v in SORTS.values())
 
 
 def _pca(X, n):
@@ -210,6 +239,33 @@ def _split(X, depth=0, dims=DIMS, least=40):
     return lab
 
 
+def _split_all(send, sn, size, keys):
+    """_split for each (detection threshold, dims, radius) in `keys`, sent back through a pipe."""
+    out = []
+    for level, dims, radius in keys:
+        X = sn[size >= level][:, :, RADIUS - radius:RADIUS + radius + 1].astype("f4") / 10
+        out.append(_split(X.reshape(len(X), -1), dims=dims).astype("i4"))
+    send.send(out)
+    send.close()
+
+
+def _split_apart(sn, size, keys):
+    """_split_all in a process of its own, which then ends: isosplit6 0.1.4 keeps several MB of memory at every
+    call. The processes come from a fork server, which has no threads."""
+    ctx = multiprocessing.get_context("forkserver")
+    ctx.set_forkserver_preload(["wd"])
+    receive, send = ctx.Pipe(False)
+    p = ctx.Process(target=_split_all, args=(send, sn, size, keys))
+    p.start()
+    send.close()
+    try:
+        return receive.recv()
+    except EOFError:
+        raise RuntimeError("a clustering process died") from None
+    finally:
+        p.join()
+
+
 def violations(t):
     """Percent of spikes that follow the previous one within 1 ms [paper: refractory_violation_rate.m]."""
     return (np.diff(np.sort(t)) < 1e-3).sum() / len(t) * 100
@@ -227,8 +283,8 @@ def _similar(A, B):
     return r, np.ptp(a) / np.ptp(b)
 
 
-def _merge(U):
-    """Join clusters on nearby channels with one shape (cosine above 0.95, sizes within 0.7 to 1.43) whose joint
+def _merge(U, cosine=COSINE):
+    """Join clusters on nearby channels with one shape (cosine above `cosine`, sizes within 0.7 to 1.43) whose joint
     train keeps the refractory rule of the paper (below 1.5%) [assumption, in place of the manual merging]."""
     while True:
         best = None
@@ -238,7 +294,7 @@ def _merge(U):
                     continue
                 key = (id(U[a]), id(U[b]))
                 r, size = _similar(U[a]["w"], U[b]["w"])
-                if r > .95 and .7 < size < 1 / .7 and (best is None or r > best[0]):
+                if r > cosine and .7 < size < 1 / .7 and (best is None or r > best[0]):
                     if violations(np.r_[U[a]["t"], U[b]["t"]]) < 1.5:
                         best = (r, a, b)
         if best is None:
@@ -268,89 +324,134 @@ def missed_spikes(amp, threshold):
     return float(norm.cdf((threshold - mu) / abs(sd)) * 100)
 
 
+def autocorrelogram(ts, bins=50):
+    """Pairs of spikes of a sorted train by lag, in 1 ms bins up to `bins` ms."""
+    n = np.zeros(bins, int)
+    for k in range(1, len(ts)):
+        d = (ts[k:] - ts[:-k]) * 1e3
+        d = d[d < bins]
+        if not len(d):
+            break
+        n += np.bincount(d.astype(int), minlength=bins)[:bins]
+    return n
+
+
+def coincidences(units, reach=6, window=5e-4, least=.2):
+    """For each unit, the units up to `reach` channels away that share more than `least` of the smaller train's
+    spikes within `window` s, as (index, share): a sign that one cell was found twice."""
+    out = [[] for _ in units]
+    for a in range(len(units)):
+        for b in range(a + 1, len(units)):
+            if abs(units[a]["ch"] - units[b]["ch"]) > reach:
+                continue
+            x, y = sorted((units[a]["ts"], units[b]["ts"]), key=len)
+            k = np.searchsorted(y, x)
+            near = np.minimum(np.abs(x - y[np.minimum(k, len(y) - 1)]), np.abs(x - y[np.maximum(k - 1, 0)]))
+            share = float((near < window).mean())
+            if share > least:
+                out[a].append((b, share))
+                out[b].append((a, share))
+    return out
+
+
 def sort_session(job):
-    """Stream every step 3 trial of one session, detect and cluster its spikes, and return each cluster's
-    measures and its spike counts per trial. `job` holds the header, the trial onsets on the recording's clock
-    and the channels to leave out."""
+    """Stream every deflection of every stimulation block of one session, detect and cluster its spikes, and return
+    each cluster's measures and its spike counts per trial, for each entry of SORTS. `job` holds the header, the
+    trial onsets on the recording's clock, which of them are step 3 trials, and the channels to leave out."""
     t0 = time.time()
-    h, onsets, bad = job["header"], np.asarray(job["onsets"], float), job["bad"]
+    h, onsets, step3, bad = job["header"], np.asarray(job["onsets"], float), job["step3"], job["bad"]
     good = np.ones(NCH, bool)
     good[bad] = False
     n = int(round(SEG * FS))
     # noise level from 40 trials spread over the session
-    few = [highpass(s) for s in segments(h, onsets[:: max(1, len(onsets) // 40)], LEAD, SEG)]
+    few = [highpass(s) for s in segments(h, np.sort(onsets)[:: max(1, len(onsets) // 40)], LEAD, SEG)]
     mad0 = np.median([np.median(np.abs(x[::5]), 0) for x in few], 0) / .6745
     good &= (mad0 < 2.5 * np.median(mad0[good])) & (mad0 > .3 * np.median(mad0[good]))
     clip = (4 * mad0).astype("f4")
     few = [_reference(x, good, clip) for x in few]
     noise = np.median([np.median(np.abs(x[::5]), 0) for x in few], 0) / .6745
     del few
-    thr = np.where(good, THRESHOLD * noise, np.inf).astype("f4")
+    low = np.where(good, LOWEST * noise, np.inf).astype("f4")
     first, last = int((LEAD - 1.) * FS) - 60, n - 100
     first = max(first, 60)
     pad = np.arange(-BEFORE, AFTER)
-    tr, sm, ch, sn = [], [], [], []
 
     def get(k):
-        b = h["offset"] + int(round((onsets[k] - LEAD) * FS)) * 2 * NCH
-        r = _session.get(h["url"], headers={"Range": f"bytes={b}-{b + n * 2 * NCH - 1}"}, timeout=60)
-        r.raise_for_status()
-        x = _reference(highpass(np.frombuffer(r.content, "<i2").reshape(n, NCH)), good, clip)
-        ts, cs = _detect(x, thr, first, last, 5, 2)
+        x = _reference(highpass(_samples(h, int(round((onsets[k] - LEAD) * FS)), n)), good, clip)
+        ts, cs = _detect(x, low, first, last, 5, 2)
         cc = np.clip(cs[:, None] + np.arange(-RADIUS, RADIUS + 1), 0, NCH - 1)
-        return k, ts, cs, np.round(x[(ts[:, None] + pad)[:, :, None], cc[:, None, :]] * 10).astype("i2")
+        size = -x[ts, cs] / noise[cs]            # peak in s.d. of the noise
+        w = np.round(x[(ts[:, None] + pad)[:, :, None], cc[:, None, :]] * 10).astype("i2")
+        order = np.argsort(cs, kind="stable")    # by channel, so that each channel is a slice
+        return onsets[k] + ts[order] / FS - LEAD, size[order], w[order], np.searchsorted(cs[order], np.arange(NCH + 1))
 
+    parts = []
     with ThreadPoolExecutor(job.get("threads", 10)) as pool:
         waiting, k = deque(), 0
         while k < len(onsets) or waiting:
             while k < len(onsets) and len(waiting) < 24:
                 waiting.append(pool.submit(get, k))
                 k += 1
-            i, ts, cs, w = waiting.popleft().result()
-            tr.append(np.full(len(ts), i))
-            sm.append(ts)
-            ch.append(cs)
-            sn.append(w)
-    tr, sm, ch, sn = (np.concatenate(v) for v in (tr, sm, ch, sn))
+            parts.append(waiting.popleft().result())
     t_read = time.time() - t0
-    rel = (sm / FS) - LEAD                      # s from deflection onset
-    t = onsets[tr] + rel
-    U = []
+    spikes = int(sum((p[1] >= THRESHOLD).sum() for p in parts))
+
+    split = {v[:3]: [] for v in SORTS.values()}
     for c in np.flatnonzero(good):
-        m = np.flatnonzero(ch == c)
-        if len(m) < 60:
-            continue
-        X = sn[m][:, BEFORE - 12:BEFORE + 24].astype("f4") / 10
-        lab = _split(X.reshape(len(m), -1))
-        for u in range(lab.max() + 1):
-            q = m[lab == u]
-            w = np.full((BEFORE + AFTER, NCH), np.nan, "f4")
-            for j in range(-RADIUS, RADIUS + 1):
-                if 0 <= c + j < NCH:
-                    w[:, c + j] = sn[q, :, j + RADIUS].mean(0) / 10
-            U.append(dict(ch=int(c), t=t[q], amp=-sn[q, BEFORE, RADIUS] / 10., w=w))
-    raw = len(U)
-    U = _merge(U)
-    out, order = [], np.argsort(onsets)
-    for u in U:
-        ts = np.sort(u["t"])
-        a = np.searchsorted
-        count = lambda lo, hi: (a(ts, onsets + hi) - a(ts, onsets + lo)).astype("i2")
-        pre, pre50, ev = count(-PRE, 0), count(-EVOKED, 0), count(0, EVOKED)
-        w = u["w"][:, u["ch"]]
-        low = int(np.argmin(w))
-        t2p = (np.argmax(w[low + 1:]) + 1) / FS * 1e3 if low < len(w) - 2 else np.nan    # post_phy_example_script.m
-        edges = np.arange(onsets.min() - 1, onsets.max() + 1, 100.)                       # 100 s bins [criterion]
-        read = np.histogram(onsets, edges)[0] * SEG
-        rate = np.histogram(ts, edges)[0][read > 20] / read[read > 20]
-        out.append(dict(session=job["id"], ch=u["ch"], n=len(ts), rate=len(ts) / (len(onsets) * SEG), t2p=t2p,
-                        ptp=float(np.ptp(w)), snr=float(np.ptp(w) / noise[u["ch"]]), viol=violations(ts),
-                        unstable=float((rate < .2 * (len(ts) / (len(onsets) * SEG))).mean() * 100),
-                        missed=missed_spikes(u["amp"], thr[u["ch"]]), small=float((u["amp"] < 11).mean() * 100),
-                        wave=w, pre=pre, pre50=pre50, ev=ev))
-    return dict(id=job["id"], units=out, spikes=len(tr), clusters=raw, good=good, noise=noise, read_s=t_read,
-                peak_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
-                seconds=time.time() - t0)
+        t, size, sn = (np.concatenate([p[j][p[3][c]:p[3][c + 1]] for p in parts]) for j in range(3))
+        keys = [k for k in split if (size >= k[0]).sum() >= 60]
+        labels = _split_apart(sn[:, BEFORE - 12:BEFORE + 24], size, keys) if keys else []
+        for key, lab in zip(keys, labels):
+            m, U = np.flatnonzero(size >= key[0]), split[key]
+            for u in range(lab.max() + 1):
+                q = m[lab == u]
+                w = np.full((BEFORE + AFTER, NCH), np.nan, "f4")
+                for j in range(-RADIUS, RADIUS + 1):
+                    if 0 <= c + j < NCH:
+                        w[:, c + j] = sn[q, :, j + RADIUS].mean(0) / 10
+                U.append(dict(ch=int(c), t=t[q], amp=-sn[q, BEFORE, RADIUS] / 10., w=w))
+    del parts
+
+    a = np.searchsorted
+    seconds = len(onsets) * SEG
+    edges = np.arange(onsets.min() - 1, onsets.max() + 1, 100.)                           # 100 s bins [criterion]
+    read = np.histogram(onsets, edges)[0] * SEG
+    out, raw = {}, {}
+    for name, (level, dims, radius, cosine) in SORTS.items():
+        U = split[level, dims, radius]
+        raw[name], U, rows = len(U), _merge(U, cosine), []
+        for u in U:
+            ts = np.sort(u["t"])
+            count = lambda lo, hi: (a(ts, onsets + hi) - a(ts, onsets + lo)).astype("i2")
+            pre = count(-PRE, 0)
+            w = u["w"][:, u["ch"]]
+            trough = int(np.argmin(w))
+            t2p = (np.argmax(w[trough + 1:]) + 1) / FS * 1e3 if trough < len(w) - 2 else np.nan    # post_phy_example_script.m
+            rate = np.histogram(ts, edges)[0][read > 20] / read[read > 20]
+            rows.append(dict(session=job["id"], ch=u["ch"], n=len(ts), rate=len(ts) / seconds, t2p=t2p,
+                             ptp=float(np.ptp(w)), snr=float(np.ptp(w) / noise[u["ch"]]), viol=violations(ts),
+                             unstable=float((rate < .2 * (len(ts) / seconds)).mean() * 100),
+                             missed=missed_spikes(u["amp"], level * noise[u["ch"]]), small=float((u["amp"] < 11).mean() * 100),
+                             wave=w, spont=float(pre.mean()), spont3=float(pre[step3].mean()) if step3.any() else np.nan,
+                             pre=pre[step3], pre50=count(-EVOKED, 0)[step3], ev=count(0, EVOKED)[step3], ts=ts))
+        for r, same in zip(rows, coincidences(rows)):
+            r["same"] = same
+            if name == "main":
+                r["acg"] = autocorrelogram(r["ts"])
+        for r in rows:
+            del r["ts"]
+        out[name] = rows
+    return dict(id=job["id"], units=out, spikes=spikes, clusters=raw, good=good, noise=noise, read_s=t_read,
+                peak_mb=_peak_mb(), seconds=time.time() - t0)
+
+
+def _peak_mb():
+    """Peak memory of this process. (ru_maxrss starts from the parent's value in a spawned process.)"""
+    try:
+        with open("/proc/self/status") as f:
+            return next(int(l.split()[1]) for l in f if l.startswith("VmHWM")) / 1024
+    except (OSError, StopIteration):
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
 
 
 def _report_faults():
@@ -358,11 +459,10 @@ def _report_faults():
     faulthandler.enable()
 
 
-def sort_all(jobs, workers=4, rounds=3):
+def sort_all(jobs, workers=5, rounds=3):
     """Sort the sessions a few at a time, each in a fresh process, and print one line for each. When a worker
     process dies, the sessions not yet done are run again in a new pool, and the retry is printed; the sort has no
     random step, so a session gives the same units whichever round it finishes in."""
-    import multiprocessing as mp
     done, t0 = {}, time.time()
     for k in range(rounds):
         todo = [j for j in jobs if j["id"] not in done]
@@ -370,7 +470,7 @@ def sort_all(jobs, workers=4, rounds=3):
             break
         if k:
             print(f"round {k + 1}: a worker died; {len(todo)} sessions to run", flush=True)
-        with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn"), max_tasks_per_child=1,
+        with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1,
                                  initializer=_report_faults) as pool:
             waiting = [pool.submit(sort_session, j) for j in todo]
             for f in as_completed(waiting):
@@ -380,7 +480,7 @@ def sort_all(jobs, workers=4, rounds=3):
                     raise f.exception()
                 r = f.result()
                 done[r["id"]] = r
-                print(f"{r['id']} {len(r['units']):4d} clusters {r['spikes']:7d} spikes, read {r['read_s']:3.0f} s, "
+                print(f"{r['id']} {len(r['units']['main']):4d} clusters {r['spikes']:7d} spikes, read {r['read_s']:3.0f} s, "
                       f"total {r['seconds']:3.0f} s, {r['peak_mb']:5.0f} MB; elapsed {(time.time() - t0) / 60:5.1f} min",
                       flush=True)
     missing = [j["id"] for j in jobs if j["id"] not in done]
