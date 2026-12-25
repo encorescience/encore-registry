@@ -19,34 +19,40 @@ Assumptions, for details the paper leaves open:
   gained or lost contact", found by "computerized whisker kinematic analysis and manual inspection of
   high-speed video" (Results). No threshold or list is given. Here a whisker touches the surface at a
   location when it bends as it protracts: its median curvature at the 90th to 98th percentile of its
-  angle exceeds that at the 20th to 50th by more than CONTACT_THRESHOLD (1e-4 per pixel). The threshold
-  is set on whiskers in free air, 19 of 21 of which are at or below 0.4. The percentiles are
-  a choice made here.
+  angle exceeds that at the 20th to 50th by more than CONTACT_THRESHOLD (1e-4 per pixel). Of 21
+  whiskers in free air 19 are at or below 0.4, which bounds the threshold only from below. The value of 2
+  and the percentiles are choices made here, and the notebook repeats the results from 0.5 to 7. The index
+  is not checked against video, and counts cover tracked whiskers only.
 - OUTSIDE, the six mice whose location 4 is taken as outside the whisker field, M40 to M45. The paper says
   that there were six and not which. Nine mice have a location 4. In M36 the whiskers still show contact
   there. In M37 and M38 they show none, so that the contact index gives the same class (a loss, and a gain
   on return) without the rule. In M42 and M43 one whisker keeps a high index there, and the rule decides.
-  The class of the movement to and from a location outside the field is fixed by the paper.
+  In the six the surface goes 1.2 to 1.4 units from home (surface_motion), in M36 to M38 0.6 to 0.72. The
+  class of the movement to and from a location outside the field is fixed by the paper.
 - PEAK_THRESHOLD, for the variant N of movement_classes only.
 - transient_window: local minima on either side of the largest peak within 1 s, for the troughs the
-  authors marked by eye. The search range of 1 s is a choice made here.
+  authors marked by eye. The search range of 1 s is a choice made here. classify offers two
+  variants of the rule.
 - touches, bouts, touch_score: onset of touch in M50 and M52, which the paper takes from high-speed video by
-  a procedure it does not describe. The results change with the threshold, and none is adopted. A touch is 3 frames with the curvature k robust s.d. above that of the
-  same whisker at the same angle in free air. Rest is 0.5 s with the whisker within 5 degrees; whisking is
+  a procedure it does not describe. None of the detectors is adopted. A touch is 3 frames with the curvature k robust s.d. above that of the same whisker at the same
+  angle in free air. Rest is 0.5 s with the whisker within 5 degrees; whisking is
   a range over 15 degrees in 100 ms. External touches start during protraction (phase from -180 to 0),
   "without trials where the surface pushed against a protracted whisker" (Results).
 - intact: M45 is trimmed from trial 175 (the files' control flag). M38 is taken as trimmed from trial 206,
-  where its video ends. It has no flag; it leaves 51 trials, as in M45, and the two mice have the 156
-  units of the paper's trimming experiment.
+  where its video ends and a pause of 110 s follows. It has no flag; it leaves 51 trials, as in M45, and the two mice have the 156
+  units of the paper's trimming experiment. Its responses persist until about trial 234, so the notebook
+  repeats the claim with that start.
 
 Standard choices that cannot change an outcome: settle (0.2 s) after a movement, GLITCH (curvature of
 tracking errors), the first label of each whisker for its angle and phase, and the size of thread pools.
 
 Found in the files: whisker angles of M36 and M37 are in radians (RADIAN_FILES) and are converted here.
+Surface positions are labelled mm and hold inches; they are used as stored.
 """
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+import re
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from functools import lru_cache
 
 import h5py
@@ -61,6 +67,10 @@ DANDISET_VERSION = "0.230806.0034"
 MAIN = ["M26", "M27", "M29", "M36", "M37", "M38", "M40", "M41", "M42", "M43", "M44", "M45"]
 TOUCH = ["M50", "M52"]
 RADIAN_FILES = ("M36", "M37")
+
+MOTOR_HZ = 20000       # rate of the two series of the surface motor
+ENCODER = "stimulus/presentation/surface motor encoder output: ticks and direction /data"
+M38_TRIMMED = 206      # first trial taken as trimmed in M38 (assumption, see above)
 
 BASELINE_S = 0.300
 SUSTAINED_S = 0.300
@@ -116,6 +126,48 @@ def load_session(mouse: str, url: str, whiskers: bool = True) -> dict:
     return s
 
 
+def surface_motion(job):
+    """Position of the surface at home and away in every trial, and the ticks of its motor, for one mouse.
+
+    Single samples are read from the 20 kHz series: 50 ms before each excursion, and halfway between its
+    end and the return. Ticks are counted in 4 trials, in 1 s with the surface still and while it moves.
+    """
+    mouse, url = job
+    with h5py.File(remfile.File(url), "r") as f:
+        T = {c: f["intervals/trials"][c][:] for c in f["intervals/trials"]}
+        location, encoder = f["stimulus/presentation/surface_location/data"], f[ENCODER]
+        go, stop, back = (T[f"surface_{k}_time"] for k in ("excursion_start", "excursion_stop", "return_start"))
+        moved = np.flatnonzero(T["surface_location"] > 0)
+        at = lambda x: float(location[int(x * MOTOR_HZ)])
+        ticks = {"still": 0, "moving": 0}
+        for n in moved[2:12:3]:
+            for name, a, b in (("still", go[n] - 1.2, go[n] - 0.2), ("moving", go[n] - 0.05, stop[n] + 0.05)):
+                ticks[name] += int((np.diff(encoder[int(a * MOTOR_HZ):int(b * MOTOR_HZ), 0]) != 0).sum())
+        return mouse, dict(trial=moved, location=T["surface_location"][moved].astype(int), home=np.array([at(x - 0.05) for x in go[moved]]),
+                           away=np.array([at(x) for x in (stop[moved] + back[moved]) / 2]), exc_s=(stop - go)[moved],
+                           ret_s=(T["surface_return_stop_time"] - back)[moved], ticks=ticks, unit=str(location.attrs["unit"]))
+
+
+def contents(mouse):
+    """Every group and dataset of a mouse's file with its shape and description; numbered names are collapsed."""
+    seen = {}
+    with h5py.File(remfile.File(asset_urls()[mouse]), "r") as f:
+        def visit(name, o):
+            if name.startswith("specifications"):
+                return
+            key = re.sub(r"(W|L|label |shank)\d+", r"\1#", name)
+            text = " ".join(str(o.attrs[k]) for k in ("description", "unit") if k in o.attrs)
+            seen.setdefault(key, f"{key} {getattr(o, 'shape', '')} {text}".strip())
+        f.visititems(visit)
+    return list(seen.values())
+
+
+def surface_motions(workers=14):
+    """surface_motion() of every mouse, in processes that mostly wait for the archive."""
+    with ProcessPoolExecutor(workers) as pool:
+        return dict(pool.map(surface_motion, sorted(asset_urls().items())))
+
+
 def load_all(mice=None, whiskers: bool = True, workers: int = 14) -> dict[str, dict]:
     urls = asset_urls()
     mice = mice or sorted(urls)
@@ -137,14 +189,14 @@ def binned(spikes, events, edges):
     return np.diff(c, axis=2) / np.diff(edges)
 
 
-def intact(s):
+def intact(s, m38_trimmed=None):
     """Trials recorded with whiskers intact."""
     n = len(s["trials"]["start_time"])
     ok = np.ones(n, bool)
     if s["mouse"] == "M45":
         ok[175:] = False
     if s["mouse"] == "M38":
-        ok[206:] = False
+        ok[M38_TRIMMED if m38_trimmed is None else m38_trimmed:] = False
     return ok
 
 
@@ -174,12 +226,12 @@ def rate(s, events, start, stop):
     return counts(s["spikes"], np.asarray(events) + start, np.asarray(events) + stop).mean(1) / (stop - start)
 
 
-def transient_window(s, events):
-    """Local minima on either side of the largest peak of the 50 ms population average in 0-1 s."""
+def transient_window(s, events, search=1.0):
+    """Local minima on either side of the largest peak of the 50 ms population average in 0 to `search` s."""
     edges = np.arange(-0.5, 1.5001, BIN_S)
     pop = binned(s["spikes"], events, edges).mean((0, 1))
     c = (edges[1:] + edges[:-1]) / 2
-    after = np.flatnonzero((c > 0) & (c < 1.0))
+    after = np.flatnonzero((c > 0) & (c < search))
     p = after[np.argmax(pop[after])]
     a = p
     while a > 0 and c[a] > 0 and pop[a - 1] < pop[a]:
@@ -372,15 +424,20 @@ def whisk_range(s, frames=50):
 
 
 def bouts(s, rest_s=0.5, still_deg=5.0, move_deg=15.0):
-    """Frames at which whisking restarts after at least rest_s of rest, within one trial."""
-    r = whisk_range(s)
+    """Start of rest and restart of whisking after at least rest_s of rest, as frames, within one trial.
+
+    Rest is found on a centered 100 ms range, which ends up to 50 ms before the whisker moves. The restart
+    is therefore the first frame at which the whisker is more than still_deg from its median angle at rest.
+    """
+    r, angle = whisk_range(s), s["angle"][0]
     a, b = runs(r < still_deg, int(rest_s * 500))
     out = []
     for x, y in zip(a, b):
         stop = min(y + 250, len(r))
         up = np.flatnonzero(r[y:stop] > move_deg)
-        if len(up) and s["trial_of_frame"][x] == s["trial_of_frame"][min(y + up[0], len(r) - 1)]:
-            out.append((x, y))
+        left = np.flatnonzero(np.abs(angle[y:stop] - np.median(angle[x:y])) > still_deg)
+        if len(up) and len(left) and s["trial_of_frame"][x] == s["trial_of_frame"][min(y + max(up[0], left[0]), len(r) - 1)]:
+            out.append((x, y + left[0]))
     return np.array(out).reshape(-1, 2)
 
 
@@ -405,10 +462,10 @@ def touches(s, detector="position", k=3.0, rest_s=0.5):
     touch, within 1 s, of a bout that starts from rest with the surface in reach. Air: bouts that start
     from rest with it out of reach.
     "curvature": first of 3 frames above k robust s.d. of free whisking (touch_score); external touches
-    are kept when the whisker protracts at onset (phase between -180 and 0).
+    are kept when the whisker that touches protracts at onset (phase between -180 and 0).
     "position": the surface stops the protraction. External: the first protraction peak after the return
     starts that falls short of the 5th percentile of the peaks in the 3 s before it. Self: the first
-    peak that reaches the contact angle at home (10th percentile of the peaks there while whisking).
+    peak that reaches the contact angle at home (25th percentile of the peaks there while whisking).
     Onset is when that protraction comes within 2 degrees of its peak, so all are during protraction.
     """
     t, T, tr = s["t"], s["trials"], s["trial_of_frame"]
@@ -416,6 +473,7 @@ def touches(s, detector="position", k=3.0, rest_s=0.5):
     a = s["angle"][0]
     peaks = protraction_peaks(s)
     if detector == "curvature":
+        score = np.nan_to_num(np.array(touch_score(s)))
         mask = in_touch(s, k)
         onset = np.flatnonzero(np.diff(np.r_[0, mask.astype(int)]) == 1)
     else:
@@ -427,7 +485,7 @@ def touches(s, detector="position", k=3.0, rest_s=0.5):
         ret = T["surface_return_start_time"][n]
         if detector == "curvature":
             j = onset[(t[onset] > ret) & (tr[onset] == n)]
-            if len(j) and s["phase"][0][j[0]] >= 0:
+            if len(j) and s["phase"][int(np.argmax(score[:, j[0]]))][j[0]] >= 0:
                 pushed += 1
                 continue
         else:
@@ -510,21 +568,24 @@ def movement_classes(s, reading="K", threshold=CONTACT_THRESHOLD):
     return out
 
 
-def classify(s, classes, window="a", test="i"):
+def classify(s, classes, window="a", test="i", trials=None):
     """Transient window and per-neuron classes of a mouse from its GoW/LoW movements.
 
-    window 'a': troughs around the population peak; 'b': 0 to 500 ms. test 'i': each movement type
-    alone, a neuron counting when any gives the response; 'ii': all GoW/LoW trials pooled. Mice with no
-    GoW/LoW movement use all their movements (claims file).
+    window 'a': troughs around the population peak; 'b': 0 to 500 ms. Two variants that the criterion does
+    not list test the rule for (a): 'type', the same rule for each movement type on its own, and 'early',
+    the peak sought in the first 500 ms only. test 'i': each movement type alone, a neuron counting when
+    any gives the response; 'ii': all GoW/LoW trials pooled. Mice with no GoW/LoW movement use all their
+    movements (claims file). `trials` replaces the intact trials.
     """
-    ev = movements(s)
+    ev = movements(s, trials)
     keys = [k for k, c in classes.items() if c in ("GoW", "LoW", "both") and k in ev]
     fallback = not keys
     keys = keys or list(ev)
     pooled = np.concatenate([ev[k] for k in keys])
-    win = transient_window(s, pooled)[:2] if window == "a" else (0.0, 0.5)
-    sets = [ev[k] for k in keys] if test == "i" else [pooled]
-    res = [anova_tukey(window_rates(s, e, win)) for e in sets]
+    win = (0.0, 0.5) if window == "b" else transient_window(s, pooled, 0.5 if window == "early" else 1.0)[:2]
+    wins = {k: transient_window(s, ev[k])[:2] if window == "type" else win for k in ev}
+    sets = [(ev[k], wins[k]) for k in keys] if test == "i" else [(pooled, win)]
+    res = [anova_tukey(window_rates(s, e, w)) for e, w in sets]
     out = {k: np.any([r[k] for r in res], 0) for k in ("anova", "transient", "sustained", "responsive")}
-    out.update(window=win, keys=keys, fallback=fallback, n=len(s["spikes"]))
+    out.update(window=win, windows=wins, keys=keys, fallback=fallback, n=len(s["spikes"]))
     return out
