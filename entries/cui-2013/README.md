@@ -48,7 +48,11 @@ with the reasons, is [`attempts/cui-2013-01.yaml`](../../attempts/cui-2013-01.ya
 Outcomes marked as depending on the random split are not firm: the claim's own seed decides, and other splits of the
 data give another outcome. Kernels are free in sign, as in the paper, and in 9 of 27 units the main lobe of the NS-Sup
 kernel raises the rate. In simulated responses the fit misses NS-Sup when it comes with antagonistic DS-Sup (7 of 8),
-which weakens the test of `fig6a-antagonistic-with-nssup`.
+which weakens the test of `fig6a-antagonistic-with-nssup` and may distort the antagonistic group in
+`fig8d-gain-depends-on-type`.
+
+Two outcomes also rest on a choice the paper leaves open. `fig8c-nssup-no-further-gain` would be reproduced if a constant motion drove
+each kernel by its peak and not its sum, and `fig7c-mo-follows-translation` would not be reproduced with an unpaired t test.
 
 Checks made: the counts of files, refresh rates and durations against the Methods; `spkbinned` against
 `spkt` in every file; duplicated responses, stimuli and spikes; intervals between spikes; the spikes outside the stimulus
@@ -58,12 +62,14 @@ to 600 ms, sparseness per unit, no fixation rule), penalty strengths and limits 
 
 - `reproduce_cui_2013.ipynb`: the claims, and the problems found in the files. About 45 minutes on four cores.
 - `fit_readings.ipynb`: the fit under the other readings of the paper. About 35 minutes.
-- `fit_checks.ipynb`: checks of the fit, made in reply to the first verification round. About 40 minutes.
+- `fit_checks.ipynb`: checks of the fit, made in reply to the first verification round. About 45 minutes.
 - `mtflow.py`: loading the files, the fixation rule, the velocity field and the fit. Other notebooks on this
   data set can import it. Import it before numpy, as it limits each process to one thread.
 - `mtsim.py`: the measures of the components, the simulated flow and the decoder.
 - `mtclaims.py`: the criterion of each claim.
 - `mtchecks.py`: the script's velocity field, the scale test and the simulated responses of `fit_checks.ipynb`.
 
-The fits repeat to about three digits between machines. The decoding errors of Figure 8 move by up to about 0.1 points for
-vx and vy, because tiny differences in the rates change the Poisson draws.
+The fits repeat to about three digits between machines. With a kernel penalty ten times stronger (`fit_checks.ipynb`)
+this is enough to change the best model of a unit and the outcome of some claims under that setting. It does not change the main fit. The decoder's cells and Poisson counts have separate random
+generators, so that these differences do not change which cells are drawn. Its errors on held-out motions without noise, tens to
+hundreds of percent, come from an ill-conditioned fit, may move much more, and decide nothing.

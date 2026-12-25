@@ -5,6 +5,7 @@ file (claims/cui-2013.yaml) lists the readings."""
 import numba as nb
 import numpy as np
 from scipy.interpolate import CubicSpline
+from scipy.special import ndtri
 
 from mtflow import GX, GY, NX, NSP, softplus
 
@@ -201,12 +202,42 @@ def population_clones(P, vel, offset=0.0, gain="sum", keys=("E", "ES", "ESN"), f
     return {k: np.stack([c[k] for c in C]) for k in keys}
 
 
-def decode(G, V, rng, reading="heldout", units=None, draws=20, ncell=200, share=True, G2=None, V2=None, nrep=10, win=1.0):
+@nb.njit(cache=False)
+def _poisson(u, lam):
+    """Poisson counts by inversion: the smallest n whose cumulative probability reaches u."""
+    out = np.empty(u.shape)
+    for i in range(u.shape[0]):
+        for j in range(u.shape[1]):
+            m, n = lam[i, j], 0
+            p = c = np.exp(-m)
+            while c < u[i, j] and n < m + 12 * np.sqrt(m) + 40:
+                n += 1
+                p *= m / n
+                c += p
+            out[i, j] = n
+    return out
+
+
+def poisson_counts(rng, lam):
+    """Poisson counts from one uniform number per value. A generator's own Poisson method uses a number of draws that depends
+    on the rates, so rates that differ in the last digits between machines change every later draw. Here they change a count only
+    where the uniform number lies next to a step. Above 600 the count is a rounded normal value of the same mean and variance."""
+    u = rng.random(lam.shape)
+    big = lam > 600
+    n = _poisson(u, np.where(big, 1.0, lam))
+    if big.any():
+        n[big] = np.maximum(np.round(lam[big] + np.sqrt(lam[big]) * ndtri(u[big])), 0)
+    return n
+
+
+def decode(G, V, rng, reading="heldout", units=None, draws=20, ncell=200, share=True, G2=None, V2=None, nrep=10, win=1.0, noise=None):
     """Error of the linear decoder (percent of range), draws x models x 3. G: signals for the training
     motions V. Readings of the claims file: 'heldout' tests on other motions (G2, V2); 'noise' fits and
     tests on the training motions with Poisson counts in `win` s, nrep per motion (or, with G2, tests on other
     motions with noise); 'train' is the training
-    error without noise. With G2 the thresholds are those set on the training motions."""
+    error without noise. With G2 the thresholds are those set on the training motions. `noise` is the generator of
+    the counts; without it they come from `rng` by its own Poisson method, so that the cells drawn depend on the rates."""
+    count = rng.poisson if noise is None else lambda x: poisson_counts(noise, x)
     out = np.zeros((draws, len(G), 3))
     S = {}
     for k, g in G.items():
@@ -223,9 +254,9 @@ def decode(G, V, rng, reading="heldout", units=None, draws=20, ncell=200, share=
                 pick = rng.choice(N, ncell, replace=N < ncell)
             X, X2 = S[k][0][pick].T, None if S[k][1] is None else S[k][1][pick].T
             if reading == "noise":
-                Xn, Vn = rng.poisson(win * np.tile(X, (nrep, 1))).astype(float), np.tile(V, (nrep, 1))
+                Xn, Vn = count(win * np.tile(X, (nrep, 1))).astype(float), np.tile(V, (nrep, 1))
                 W = lstsq_fit(Xn, Vn)
-                out[d, q] = rmse(Xn, W, Vn) if X2 is None else rmse(rng.poisson(win * np.tile(X2, (nrep, 1))), W, np.tile(V2, (nrep, 1)))
+                out[d, q] = rmse(Xn, W, Vn) if X2 is None else rmse(count(win * np.tile(X2, (nrep, 1))), W, np.tile(V2, (nrep, 1)))
             else:
                 W = lstsq_fit(X, V)
                 out[d, q] = rmse(X, W, V) if X2 is None else rmse(X2, W, V2)

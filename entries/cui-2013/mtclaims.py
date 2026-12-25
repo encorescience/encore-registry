@@ -2,6 +2,9 @@
 
 Each function returns the outcome the criterion gives and prints, when asked, every reading it names.
 `k` is the number added to the claim's seed (0, 1000 to 4000), which also numbers the split of the fits."""
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+
 import numpy as np
 from scipy.stats import mannwhitneyu, ranksums, spearmanr, ttest_1samp, ttest_ind, ttest_rel, wilcoxon
 
@@ -334,17 +337,36 @@ def decoding(P, k, gains=("sum", "peak"), offsets=(0.0, 5.0, 10.0), many=0, clai
     return D
 
 
-def _errors(D, gain, reading, claim, share=True, units=None):
-    rng = np.random.default_rng(seed_of(claim, D["k"]))
+def _errors(D, gain, reading, claim, share=True, units=None, own=False, add=0):
+    """Errors of the decoder. The cells come from the claim's generator and the Poisson counts from its second one (seed + 1).
+    own=True takes the counts from the first one too. add moves both seeds."""
+    rng = np.random.default_rng(seed_of(claim, D["k"]) + add)
+    noise = None if own else np.random.default_rng(seed_of(claim, D["k"]) + add + 1)
     if reading == "many":
         return S.decode(D["G"]["sum", "many"], D["Vm"], rng, "heldout", units, share=share, G2=D["G"]["sum", "test"], V2=D["V2"])
     kw = dict(G2=D["G"][gain, "test"], V2=D["V2"]) if reading in ("heldout", "noiseheld") else {}
     if reading == "flip":
-        return S.decode(D["G"]["sum", "flip"], D["V"], rng, "noise", units, share=share)
+        return S.decode(D["G"]["sum", "flip"], D["V"], rng, "noise", units, share=share, noise=noise)
     if reading in ("noiseheld", "win0.25", "win4", "nrep3", "nrep30"):
         kw.update({"win0.25": dict(win=0.25), "win4": dict(win=4.0), "nrep3": dict(nrep=3), "nrep30": dict(nrep=30)}.get(reading, {}))
         reading = "noise"
-    return S.decode(D["G"][gain, 0.0], D["V"], rng, reading, units, share=share, **kw)
+    return S.decode(D["G"][gain, 0.0], D["V"], rng, reading, units, share=share, noise=noise, **kw)
+
+
+_D = None
+
+
+def _job(a):
+    return _errors(_D, *a[0], **a[1])
+
+
+def _all_errors(D, jobs):
+    """_errors for each of jobs (arguments, keywords), in four processes that share D. Every job has its own generators, so
+    the numbers are those of one process."""
+    global _D
+    _D = D
+    with ProcessPoolExecutor(4, mp_context=get_context("fork")) as ex:
+        return list(ex.map(_job, jobs))
 
 
 READ = (("sum", "noise"), ("sum", "heldout"), ("sum", "train"), ("peak", "noise"), ("peak", "heldout"), ("sum", "many"),
@@ -357,27 +379,40 @@ NAMES = {"noise": "(b) training motions with Poisson noise", "heldout": "(a) hel
 
 def es_decodes(D, show=False):
     out = None
-    for g, r in READ:
-        if r in ("many", "flip") and "Vm" not in D or (not show and out):
-            continue
-        for share in ((True, False) if show and r == "noise" else (True,)):
-            e = _errors(D, g, r, DEC, share)
-            p = np.array([ttest_ind(e[:, 0, c], e[:, 2, c]).pvalue for c in range(3)])
-            pp = np.array([ttest_rel(e[:, 0, c], e[:, 2, c]).pvalue for c in range(3)])
-            n = int(((p < 0.05) & (e[:, 2].mean(0) < e[:, 0].mean(0))).sum())
-            o = (NOT, PART, PART, REP)[n]
-            out = (o, np.r_[e[:, 0].mean(0), e[:, 2].mean(0)]) if out is None else out
-            if show:
-                print(f"{NAMES[r]}, gain {g}, {'one draw for all models' if share else 'own draw per model'}: error vx, vy, vz (%)\n    MO {f2(e[:, 0].mean(0))}, DS only {f2(e[:, 1].mean(0))}, full ES {f2(e[:, 2].mean(0))}; p unpaired {f2(p)}, paired {f2(pp)}; {o}")
+    jobs = [(g, r, share) for g, r in (READ if show else READ[:1]) if r not in ("many", "flip") or "Vm" in D for share in ((True, False) if show and r == "noise" else (True,))]
+    E = _all_errors(D, [((g, r, DEC, share), {}) for g, r, share in jobs]) if show else [_errors(D, g, r, DEC, share) for g, r, share in jobs]
+    for (g, r, share), e in zip(jobs, E):
+        p = np.array([ttest_ind(e[:, 0, c], e[:, 2, c]).pvalue for c in range(3)])
+        pp = np.array([ttest_rel(e[:, 0, c], e[:, 2, c]).pvalue for c in range(3)])
+        n = int(((p < 0.05) & (e[:, 2].mean(0) < e[:, 0].mean(0))).sum())
+        o = (NOT, PART, PART, REP)[n]
+        out = (o, np.r_[e[:, 0].mean(0), e[:, 2].mean(0)]) if out is None else out
+        if show:
+            print(f"{NAMES[r]}, gain {g}, {'one draw for all models' if share else 'own draw per model'}: error vx, vy, vz (%)\n    MO {f2(e[:, 0].mean(0))}, DS only {f2(e[:, 1].mean(0))}, full ES {f2(e[:, 2].mean(0))}; p unpaired {f2(p)}, paired {f2(pp)}; {o}")
     return out
+
+
+def draws_check(D, n=20):
+    """fig8c-es-decodes-better and fig8c-nssup-no-further-gain in the adopted reading under other draws of cells and counts, for
+    both ways a constant motion can drive the kernels, and with the counts taken from the generator of the cells."""
+    t = lambda e, a: (np.array([ttest_ind(e[:, a, c], e[:, 2, c]).pvalue for c in range(3)]), 100 * (1 - e[:, 2].mean(0) / e[:, a].mean(0)))
+    e = _errors(D, "sum", "noise", DEC, own=True)
+    for a, nme in ((0, "MO"), (1, "DS only")):
+        p, r = t(e, a)
+        print(f"counts from the generator of the cells, gain sum: full ES error lower than {nme} by {f2(r)} %, p {np.round(p, 3)}")
+    for g in ("sum", "peak"):
+        E = _all_errors(D, [((g, "noise", DEC), dict(add=2 * j)) for j in range(n)])
+        for a, nme in ((0, "MO"), (1, "DS only")):
+            p, r = map(np.array, zip(*(t(e, a) for e in E)))
+            low = (p < 0.05) & (r > 0)
+            print(f"{n} draws, gain {g}: full ES error lower than {nme} by {f2(r.min(0))} to {f2(r.max(0))} % (vx, vy, vz); lower at p < 0.05 in {low.sum(0)} draws, in all three dimensions in {low.all(1).sum()}, in none in {(~low.any(1)).sum()}")
 
 
 def nssup_gain(D, show=False):
     out = None
-    for g, r in READ if show else READ[:1]:
-        if r in ("many", "flip") and "Vm" not in D:
-            continue
-        e = _errors(D, g, r, DEC)
+    jobs = [(g, r) for g, r in (READ if show else READ[:1]) if r not in ("many", "flip") or "Vm" in D]
+    E = _all_errors(D, [((g, r, DEC), {}) for g, r in jobs]) if show else [_errors(D, g, r, DEC) for g, r in jobs]
+    for (g, r), e in zip(jobs, E):
         p = np.array([ttest_ind(e[:, 1, c], e[:, 2, c]).pvalue for c in range(3)])
         red = 100 * (1 - e[:, 2].mean(0) / e[:, 1].mean(0))
         n = int(((p < 0.05) & (red > 0)).sum())
@@ -389,15 +424,17 @@ def nssup_gain(D, show=False):
 
 def gain_by_type(D, show=False, claim="fig8d-gain-depends-on-type"):
     out = None
-    for g, r in READ if show else READ[:1]:
-        if r in ("many", "flip") and "Vm" not in D:
-            continue
+    jobs = [(g, r) for g, r in (READ if show else READ[:1]) if r not in ("many", "flip") or "Vm" in D]
+    todo = [(g, r, j) for g, r in jobs for j in range(3) if D["units"][j]]
+    args = [((g, r, claim), dict(units=D["units"][j])) for g, r, j in todo]
+    E = dict(zip(todo, _all_errors(D, args) if show else [_errors(D, *a, **k) for a, k in args]))
+    for g, r in jobs:
         pos, red = [], []
         for j in range(3):
             if not D["units"][j]:
                 pos.append(np.zeros(3, bool)); red.append(np.full(3, np.nan))
                 continue
-            e = _errors(D, g, r, claim, units=D["units"][j])
+            e = E[g, r, j]
             x = 100 * (e[:, 0] - e[:, 2]) / np.maximum(e[:, 0], 1e-9)
             p = np.array([ttest_1samp(x[:, c], 0).pvalue for c in range(3)])
             pos.append((p < 0.05) & (x.mean(0) > 0)); red.append(x.mean(0))
@@ -413,16 +450,15 @@ def gain_by_type(D, show=False, claim="fig8d-gain-depends-on-type"):
 
 def off_centre(D, show=False, claim="decoding-degrades-off-center"):
     """Reading 1: decoder fitted at the centre, tested off centre; reading 2: fitted and tested off centre."""
-    res = {}
-    base = S.decode(D["G"]["sum", 0.0], D["V"], np.random.default_rng(seed_of(claim, D["k"])), "noise")
+    res, gen = {}, lambda j=0: np.random.default_rng(seed_of(claim, D["k"]) + j)
+    base = S.decode(D["G"]["sum", 0.0], D["V"], gen(), "noise", noise=gen(1))
     for mode in ("centre", "moved"):
         ok = True
         for off in (5.0, 10.0):
-            rng = np.random.default_rng(seed_of(claim, D["k"]))
             if mode == "centre":
-                e = S.decode(D["G"]["sum", 0.0], D["V"], rng, "noise", G2=D["G"]["sum", off], V2=D["V"])
+                e = S.decode(D["G"]["sum", 0.0], D["V"], gen(), "noise", G2=D["G"]["sum", off], V2=D["V"], noise=gen(1))
             else:
-                e = S.decode(D["G"]["sum", off], D["V"], rng, "noise")
+                e = S.decode(D["G"]["sum", off], D["V"], gen(), "noise", noise=gen(1))
             p = np.array([[ttest_ind(e[:, q, c], base[:, q, c]).pvalue for c in range(3)] for q in (0, 2)])
             up = e.mean(0)[[0, 2]] > base.mean(0)[[0, 2]]
             ok &= bool(((p < 0.05) & up).all())

@@ -13,7 +13,7 @@ cites the paper; "paper" is J Neurosci 33:16715):
   penalty; without this the penalty leaves a linear trend free: standard choice.
 - Penalties: kernel and speed curvature and sparseness common to all units (claims O3 a), values are
   assumptions, stated in PEN below; smoothness from SMOOTH, per unit and component, on the reserved 20%.
-- Alternation: at most MAXIT rounds, stopped when a round gains under TOL nats: standard choice;
+- Alternation: at most MAXIT rounds, stopped when a round gains under TOL nats: an assumption;
   fit_checks.ipynb repeats the fit with 30 rounds.
 - Signs: only the spatial weights are constrained (paper, Modeling of MT neurons, "rectified spatial
   weighting functions"). Kernels and speed tunings are free in sign, so a component with weights <= 0 can
