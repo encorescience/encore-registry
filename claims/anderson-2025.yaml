@@ -1,0 +1,758 @@
+# Claims for "Sensorimotor integration enhances temperature stimulus processing" (2025), PLOS
+# Computational Biology, doi:10.1371/journal.pcbi.1013134, tested on DANDI:000888, 000889, 000485
+# and 000486.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record, paper/10.1371-journal.pcbi.1013134.txt (PubMed Central
+# PMC12151342, JATS XML flattened), with main text, figure legends, Methods and the legends of S1 and
+# S2 Figs. Its supplement section, and the PDF under paper/, hold a reviewer's report, which is not
+# used. The flattened text drops the equations and the Data Availability statement, so both were read
+# in the JATS XML of the same article (Europe PMC). Figures 1 to 4 and S1 and S2 Figs were opened at
+# the publisher; a value read from a figure by eye is marked as such.
+#
+# Seen of the datasets: titles, descriptions, version identifiers and, in the same archive listing,
+# the asset counts (52, 52, 37 and 36). No file name, file or data was opened.
+#
+# Datasets, from the Data Availability statement. Main Plaid experiments 000888, main Replay
+# experiments 000889, Plaid hyperparameter set 000485, Replay hyperparameter set 000486. It cites version
+# 0.241014.2127 of each of the four. The analysis
+# code reads the lab's raw files and not the NWB files; the raw files are at Zenodo
+# doi:10.5281/zenodo.13930780 (Plaid) and doi:10.5281/zenodo.13935291 (Replay). The stimulus and
+# behavior inputs for the neuron models, with the predicted neural responses according to that
+# record's description, are at doi:10.5281/zenodo.13935648. The neuron models were fit in Costabile et
+# al. 2023 (reference 19); their weights are the paper's references 29 and 30.
+#
+# Data the paper used. Larval zebrafish (offspring of mitfa +/-; Elavl3-H2B:GCaMP6s incrosses), one
+# experiment per fish, 52 Plaid and 52 Replay fish in yoked pairs. Fish swam freely in a circular arena
+# 100 mm across and 4 mm deep, imaged at 250 Hz, heated by a 980 nm laser centered on the head. Each
+# had 10 min habituation, 20 min baseline at 500 mW, then 20 min of Plaid or Replay. In Plaid the laser
+# power followed the position in the arena; each Replay fish got the laser powers of its Plaid partner.
+# Variables used: position, heading, tail angle, laser power at sample, temperature, experiment phase.
+#
+# Code read. github.com/haesemeyer/plaid_pub at commit 5622720eeef34532c281a56894f0ddc2d6a4b685 (cited
+# below as "code"): loading.py and processing.py (loading, temperature model, bouts), overview_plots.py
+# (Figures 1 and 2, S1A), utility.py, model_defs.py, trainers.py, fit_models.py (networks), analysis.py
+# (Figure 3B, S1D), rf_analysis.py (Figure 3C to 3F, S2), hyper_param.py (S1B), epoch_test.py (S1C),
+# save_virtres_input_data.py and virtres_analysis.py (Figure 4). The rank sum tests of Figures 1E and
+# 3B are in none of its scripts. The tracking code and ZebraTrack were not read.
+#
+# SHARED METHODS, cited in the criteria by letter.
+#
+# (P) Phases. Baseline is the 20 min at 500 mW (phase 1 in the code), stimulus is Plaid or Replay
+#   (phase 9). The code drops the first 5 min of the stimulus phase as burn-in (loading.py), leaving
+#   15 min. The Methods do not mention this, so the code is followed; the full 20 min is a variant.
+#
+# (T) Temperature is predicted from laser power and not measured. processing.py, per frame at 250 Hz,
+#   T(t) = (1 - 0.0165) T(t-1) + (1/250) 8.8 P(t), P in W, plus 24 C, after filling missing laser
+#   values (utility.mean_fill_nan). A temperature trace stored with the data can stand in for it when it
+#   is this prediction.
+#
+# (B) Bouts. Methods, Swim bout identification, and processing.py. Vigor is the SD of the tail angle in
+#   a sliding window of 10 frames (code, the tail tip angle, window ending at the frame); a bout starts
+#   when vigor crosses 0.1 radians and ends when it falls below. The code also keeps only bouts of 20 to
+#   75 frames (80 to 300 ms) and drops bouts with missing kinematics; the Methods do not mention it, so
+#   the code is followed. Positions are smoothed with a Gaussian of 7 frames SD and converted at 8
+#   pixels per mm; heading jumps above 1 radian are repaired over up to 10 frames (code).
+#   Displacement is the distance between the mean position in the 5 frames before the start and the 5
+#   frames after the end; turn angle is the signed smallest difference of the average headings in the
+#   same windows. The code's window after the end holds 4 frames, not 5; the Methods are followed. The
+#   interbout interval is a bout's start minus the end of the previous bout of 20 to 75 frames, taken in
+#   the code before bouts with missing kinematics are dropped.
+#
+# (E) Edge exclusion. The Methods limit the analysis to bouts at least 4 mm from the arena's edge; the
+#   code read has no such step. The Methods are the main result and the code (no exclusion) is the
+#   variant. The Methods leave three details open. Where the edge is, read as the circle 100 mm across
+#   centered on the middle of the range of tracked positions. Which position counts, read as (a) the
+#   bout's start or (b) both its start and its end. Whether interbout intervals are computed (a) before
+#   edge bouts are dropped, so that intervals are between consecutive swims, or (b) after.
+#   An outcome is the one the readings all give.
+#
+# (K) Bootstrapped KS test. Methods, Statistics, and utility.ks_bootstrap_test_by_fish. The KS
+#   statistic between the values of all bouts pooled over the fish of each group; the null from 10,000
+#   resamples, each drawing whole fish with replacement from both groups combined, with the original
+#   numbers of fish; p is the fraction of null statistics at least as large as the observed one. When
+#   none is, the code estimates p from a normal approximation to the null; that p is used then.
+#   Baseline is the baseline phase of all 104 fish, Plaid and Replay together (Figure 2 legend and code).
+#
+# (N) Networks. Methods, Network model and training, with fit_models.py, model_defs.py and utility.py.
+#   Data at 25 Hz (temperature averaged and bout starts and ends taken as maximum over 10 frames).
+#   Inputs are temperature and bout ends, z-scored with the mean and SD over all Plaid and Replay
+#   experiments; the output is whether the frame holds a bout start. One linear convolutional layer of
+#   20 units spanning the whole input, without bias, two dense layers of 64 swish units, dropout 0.5
+#   after each, one linear output; binary cross-entropy on logits, L2 penalty 1e-5, Adam at 1e-3, batch
+#   256. Training frames are the first 80% of each quarter of each experiment's stimulus phase, test
+#   frames the rest. Networks are fit on all 52 Plaid or all 52 Replay experiments, 50 times each.
+#   How edge bouts (E) leave the network data is open, as the code has no such step. They are taken out of
+#   the bout list the code builds its inputs and outputs from, so their frames count as frames without a
+#   bout; removing those frames instead is the other reading, and no exclusion the code's variant.
+#   The naive networks are the Plaid networks before training, and the control is fit on Plaid data only
+#   (fit_models.py).
+#   The control rotates bout starts against the inputs by a third of the data (Methods, a third of the
+#   20 min period; code, a third of the concatenated data; the Methods are followed).
+#   Two details conflict within the paper. History length is 1 s in the Results, Figure 3A, 3C and 3D,
+#   the 25 time points of S2 Fig and the code (25 frames), and 10 s in the Figure 3A legend and in
+#   Methods, Receptive field extraction. 1 s is the main reading, as the Results state it, Figure 3A
+#   draws it and fit_models.py sets it, and 10 s the variant. The 25 points of the published fields do not
+#   settle it, as rf_analysis.py keeps only the last 25 points of a field of any length. Training epochs are 100 in S1C Fig, the number the paper says
+#   it chose, and 10 in fit_models.py. 100 is the main reading and 10, the code's, the variant.
+#
+# (R) Receptive fields. Methods, Receptive field extraction and effects, with rf_analysis.py. For each
+#   fitted network the gradient of its output (the log odds of a bout) with respect to its inputs, at
+#   the average input over all Plaid and Replay experiments, giving 25 coefficients for temperature and
+#   25 for bout history, at -0.96 to 0 s in steps of 0.04 s (the code's time axis). For display they are
+#   divided by the input's SD. Plaid and Replay are compared per time point with a rank sum test over
+#   the fits (50 and 50, "N = 100 model fits" in S2 Fig), against 0.05/25 (S2 Fig legend and code).
+#
+# (F) Effect on bout frequency. Equations 2 to 5 of the Methods and rf_analysis.py. The mean temperature
+#   receptive field over the 50 fits (Plaid or Replay) is slid along the z-scored 25 Hz stimulus of each
+#   of the 52 Plaid experiments; the log odds of the average bout probability per frame are added, the
+#   logistic function applied, the average probability subtracted and the result multiplied by 25 per s.
+#   The code takes the average probability as the mean of the binned bout ends over all experiments.
+#
+# Significance. The paper states no alpha for its tests. Its figures mark p < 0.05 as the weakest level
+# (S2 Fig), and 0.05 is used throughout. Random seeds are open and cannot be recovered.
+schema_version: 2
+paper: doi:10.1371/journal.pcbi.1013134
+claims:
+- id: fig1c-temperature-position
+  statement: In the Plaid condition temperature is set by the fish's position in the arena, while in
+    the Replay condition the same temperature sequence is unrelated to position.
+  source: Results, A paradigm to probe sensorimotor integration; Figure 1B and 1C; Methods,
+    Experimental paradigm (Equation 1)
+  quote: This difference in the relationship of the stimulus to the location within the arena ... resulted
+    in a difference in sensorimotor feedback between the two conditions, while maintaining the sensory
+    stimulus itself
+  datasets:
+  - '000888'
+  - '000889'
+  criterion: Equation 1 of the Methods gives the Plaid laser power at sample as 750 mW times (0.5
+    sin(2 pi x / 15) + 0.5 sin(2 pi y / 15)) plus 1250 mW, with x and y the fish centroid in mm from the
+    top left corner. The paper shows the relationship as a map of temperature by position (Figure 1C)
+    and gives no measure of it, so one is fixed here. Over the stimulus phase (shared method P, no
+    burn-in removed), the median relative difference between the recorded laser power and Equation 1 at
+    the recorded position, per fish. Reproduced when the median over fish is at most 10% (the
+    registry's default tolerance) in Plaid and above 10% in Replay, and each Replay fish's laser power
+    sequence equals that of one Plaid fish, compared on the original camera frames because dropped
+    frames differ between partners (comment in overview_plots.py). Partially reproduced when the Plaid
+    and Replay parts hold and the sequences of some pairs differ. The position's origin and scale are
+    those of the raw tracking (8 pixels per mm in the code). If the stored positions have another
+    origin, one offset common to all Plaid fish may be fitted, and is reported. The map of Figure 1C is
+    shown for both conditions.
+- id: fig1c-temperature-range
+  statement: The thermal plaid spans temperatures from about 25 C at its coolest to 28 C at its warmest
+    points.
+  source: Results, A paradigm to probe sensorimotor integration; Figure 1C
+  quote: forming multiple mini-gradients ranging from 28 ∘ C at the warmest point to 25 ∘ C at the
+    coolest over a distance of 21 mm
+  datasets:
+  - '000888'
+  expected:
+  - quantity: Warmest temperature in the Plaid stimulus phase
+    value: 28
+    tolerance: 0.3
+    unit: degrees C
+  - quantity: Coolest temperature in the Plaid stimulus phase
+    value: 25
+    tolerance: 0.3
+    unit: degrees C
+  criterion: The tolerance is 10% of the 3 C range, as 10% of the values themselves would be as large as
+    the range. Temperature as in shared method T, over the stimulus phase of all Plaid fish. The paper
+    does not say how the extremes are taken. The readings are (a) the minimum and maximum over all
+    frames; (b) the mean temperatures at the coolest and warmest points of the position map of Figure
+    1C; (c) the steady-state temperatures of the heating model at the lowest and highest recorded laser
+    power. Reproduced when both values are within tolerance under one reading. The 21 mm is not tested
+    as a separate value. It is the diagonal period of Equation 1, whose period along x and y is 15 mm.
+- id: fig1e-plaid-bout-vs-random
+  statement: In the Plaid condition the temperature changes more during swim bouts (median 0.15 C) than
+    during random intervals of the same length (0.08 C).
+  source: Results, A paradigm to probe sensorimotor integration; Figure 1E
+  quote: the temperature change experienced during swims was higher than during stationary periods in the
+    Plaid condition
+  datasets:
+  - '000888'
+  statistics:
+  - about: Plaid, within swim bouts against random intervals
+    test: Rank Sum test
+    statistic: '-7.81'
+    p: 0.001
+    p_relation: "<"
+    n: 52 fish
+  expected:
+  - quantity: Median over Plaid fish of the average temperature change per swim bout
+    value: 0.15
+    tolerance: 0.015
+    unit: degrees C
+  - quantity: Median over Plaid fish of the average temperature change in random intervals
+    value: 0.08
+    tolerance: 0.008
+    unit: degrees C
+  criterion: As compute_inbout_deltatemps in the code. For each bout of the stimulus phase (shared methods
+    P, T, B, E), the absolute difference between the temperatures at its end and start frames; for the
+    random intervals, the same frames applied to the stimulus-phase temperature rotated by a random 250
+    to 25,000 frames (1 to 100 s). Both are averaged over a fish's bouts, and the panel's median is over
+    the 52 fish. Rank sum test between the 52 bout and 52 random values. Reproduced when bouts are higher
+    at p < 0.05 and both medians are within tolerance; partially reproduced when the test holds and a
+    median is out of tolerance. The Results call the comparison "comparable time-intervals during
+    inter-bout periods" and the legend "random time-intervals of the same length". The legend and code
+    are followed; intervals of matched length placed only between bouts are shown as a variant.
+- id: fig1e-plaid-vs-replay
+  statement: Swim bouts change the temperature more in the Plaid condition (median 0.15 C) than in the
+    Replay condition (0.08 C).
+  source: Results, A paradigm to probe sensorimotor integration; Figure 1E
+  quote: The paradigm led to a median temperature change of 0.15 ∘ C for each swim bout in the Plaid
+    condition, while the median temperature change was 0.08 ∘ C in the Replay condition
+  datasets:
+  - '000888'
+  - '000889'
+  statistics:
+  - about: within swim bouts, Plaid against Replay
+    test: Rank Sum test
+    statistic: '-7.98'
+    p: 0.001
+    p_relation: "<"
+    n: 52 fish
+  expected:
+  - quantity: Median over Plaid fish of the average temperature change per swim bout
+    value: 0.15
+    tolerance: 0.015
+    unit: degrees C
+  - quantity: Median over Replay fish of the average temperature change per swim bout
+    value: 0.08
+    tolerance: 0.008
+    unit: degrees C
+  criterion: Per-fish averages as in fig1e-plaid-bout-vs-random. Rank sum test between the 52 Plaid and 52
+    Replay values (Figure 1E legend). Reproduced when Plaid is higher at p < 0.05 and both medians are
+    within tolerance; partially reproduced when the test holds and a median is out of tolerance.
+- id: fig1e-replay-no-difference
+  statement: In the Replay condition the temperature change during swim bouts does not differ from that
+    during random intervals of the same length (both about 0.08 C).
+  source: Results, A paradigm to probe sensorimotor integration; Figure 1E
+  quote: whereas there was no difference during Replay conditions
+  datasets:
+  - '000889'
+  expected:
+  - quantity: Median over Replay fish of the average temperature change per swim bout
+    value: 0.08
+    tolerance: 0.008
+    unit: degrees C
+  - quantity: Median over Replay fish of the average temperature change in random intervals
+    value: 0.08
+    tolerance: 0.008
+    unit: degrees C
+  criterion: A claim of absence for which the paper reports no test. The test it used for the two other
+    comparisons of the panel, a rank sum test, is applied to the 52 bout and 52 random values, computed as
+    in fig1e-plaid-bout-vs-random. Reproduced when p >= 0.05 and both medians are within tolerance;
+    partially reproduced when p >= 0.05 and a median is out of tolerance; not reproduced when p < 0.05.
+    The size of the difference is given either way.
+- id: fig2a-ibi-plaid-replay
+  statement: The distributions of interbout intervals do not differ significantly between the Plaid and
+    Replay conditions.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 1;
+    Figure 2A
+  quote: the overall distributions were not significantly different
+  datasets:
+  - '000888'
+  - '000889'
+  statistics:
+  - test: bootstrapped KS test
+    statistic: KS = 0.0486
+    p: 0.2548
+    n: 104 experiments
+  criterion: A claim of absence, judged on the paper's test alone (shared method K) on the interbout
+    intervals of the stimulus phase (shared methods P, B, E). Reproduced when p >= 0.05 and not reproduced
+    when p < 0.05. The KS statistic is reported beside the paper's.
+- id: fig2a-short-ibi-replay
+  statement: Interbout intervals shorter than 1 s are less frequent in the Replay than in the Plaid
+    condition.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraphs 1 and 2;
+    Figure 2A
+  quote: While there was a reduction in interbout intervals less than 1 s in the Replay condition
+  datasets:
+  - '000888'
+  - '000889'
+  criterion: The paper reports no test of this difference and shows it in the densities of Figure 2A. The
+    measure is the fraction of stimulus-phase interbout intervals (shared methods P, B, E) below 1 s. The
+    text does not say how it is normalized, and the code of the panel does (overview_plots.py). Each
+    fish's histogram is normalized over intervals of 0 to 3 s and the histograms are averaged over fish,
+    so the measure is the mean over fish of each fish's fraction below 1 s among its intervals of 0 to
+    3 s. Reproduced when it is lower in Replay, not reproduced otherwise. Two variants are shown and do
+    not decide the outcome, the fraction among all intervals averaged over fish, and the fraction with all
+    intervals pooled over the fish of a condition. A bootstrap interval over fish of the difference is
+    reported and does not decide the outcome either.
+- id: fig2a-ibi-vs-baseline
+  statement: Interbout intervals are shorter in both the Plaid and the Replay condition than at baseline.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 1;
+    Figure 2A
+  quote: in both the Plaid and Replay condition, interbout intervals were shorter and swim distances were
+    longer than during baseline conditions
+  datasets:
+  - '000888'
+  - '000889'
+  statistics:
+  - about: Plaid against baseline
+    test: bootstrapped KS test
+    statistic: KS = 0.2283
+    p: 0.001
+    p_relation: "<"
+    n: 156 (52 Plaid and 104 baseline)
+  - about: Replay against baseline
+    test: bootstrapped KS test
+    statistic: KS = 0.1897
+    p: 0.001
+    p_relation: "<"
+    n: 156 (52 Replay and 104 baseline)
+  criterion: Shared methods P, B, E and K. Reproduced when both comparisons give p < 0.05 and the median
+    pooled interval is shorter than at baseline in both conditions; partially reproduced when this holds
+    for one condition. The paper names no measure of direction; the pooled median is a standard choice.
+- id: fig2b-displacement-plaid-replay
+  statement: The distributions of displacement per swim do not differ significantly between the Plaid and
+    Replay conditions.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 1;
+    Figure 2B
+  quote: Distributions of swim distances and angles turned per swim were highly similar in the Plaid and
+    Replay conditions
+  datasets:
+  - '000888'
+  - '000889'
+  statistics:
+  - test: bootstrapped KS test
+    statistic: KS = 0.0664
+    p: 0.218
+    n: 104 experiments
+  criterion: A claim of absence, judged on the paper's test alone (shared method K) on the displacements of
+    the stimulus-phase bouts (shared methods P, B, E). Reproduced when p >= 0.05 and not reproduced when
+    p < 0.05. The KS statistic is reported beside the paper's.
+- id: fig2b-displacement-vs-baseline
+  statement: Displacements per swim are longer in both the Plaid and the Replay condition than at baseline.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 1;
+    Figure 2B
+  quote: in both the Plaid and Replay condition, interbout intervals were shorter and swim distances were
+    longer than during baseline conditions
+  datasets:
+  - '000888'
+  - '000889'
+  statistics:
+  - about: Plaid against baseline
+    test: bootstrapped KS test
+    statistic: KS = 0.1975
+    p: 0.001
+    p_relation: "<"
+    n: 156 (52 Plaid and 104 baseline)
+  - about: Replay against baseline
+    test: bootstrapped KS test
+    statistic: KS = 0.1362
+    p: 0.002
+    n: 156 (52 Replay and 104 baseline)
+  criterion: Shared methods P, B, E and K. Reproduced when both comparisons give p < 0.05 and the median
+    pooled displacement is longer than at baseline in both conditions; partially reproduced when this
+    holds for one condition. The paper names no measure of direction; the pooled median is a standard
+    choice.
+- id: fig2c-turn-plaid-replay
+  statement: The distributions of turn angles per swim do not differ significantly between the Plaid and
+    Replay conditions.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 1;
+    Figure 2C
+  quote: Distributions of swim distances and angles turned per swim were highly similar in the Plaid and
+    Replay conditions
+  datasets:
+  - '000888'
+  - '000889'
+  statistics:
+  - test: bootstrapped KS test
+    statistic: KS = 0.0121
+    p: 0.9003
+    n: 104 experiments
+  criterion: A claim of absence, judged on the paper's test alone (shared method K) on the signed turn
+    angles of the stimulus-phase bouts (shared methods P, B, E; signed as in the code and Figure 2C).
+    Reproduced when p >= 0.05 and not reproduced when p < 0.05. The KS statistic is reported beside the
+    paper's.
+- id: fig2c-turn-vs-baseline
+  statement: The distributions of turn angles in the Plaid and Replay conditions do not differ
+    significantly from baseline.
+  source: Figure 2C and its legend
+  quote: 'Plaid vs. Baseline: p < 0.067; statistic = 0.0362; N = 156. Replay vs. Baseline: p = 0.109;
+    statistic = 0.0338; N = 156'
+  datasets:
+  - '000888'
+  - '000889'
+  statistics:
+  - about: Plaid against baseline (the legend prints "p < 0.067")
+    test: bootstrapped KS test
+    statistic: KS = 0.0362
+    p: 0.067
+    p_relation: "<"
+    n: 156 (52 Plaid and 104 baseline)
+  - about: Replay against baseline
+    test: bootstrapped KS test
+    statistic: KS = 0.0338
+    p: 0.109
+    n: 156 (52 Replay and 104 baseline)
+  criterion: A claim of absence, judged on the paper's test alone (shared method K) on signed turn angles
+    (shared methods P, B, E). Reproduced when both comparisons give p >= 0.05, partially reproduced when
+    one does, not reproduced when neither does. The baseline values are from the baseline phase, as in
+    the code's test. The code's histogram for the baseline curve of the panel selects the stimulus phase
+    instead, so the drawn curve is not used.
+- id: figs1a-autocorrelation
+  statement: The temperature stimulus experienced in the Plaid experiments has long autocorrelation times.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 2; S1A Fig
+  quote: we instead faced the challenge of long stimulus autocorrelation times
+  datasets:
+  - '000888'
+  criterion: Per Plaid fish, the autocorrelation of the stimulus-phase temperature (shared methods P and T)
+    at 250 Hz, by Fourier transform, with the mean removed and scaled by the variance, for lags of 0 to
+    10 s, averaged over the 52 fish (fft_autocorr in the code). The text gives no number. Read by eye
+    from S1A Fig, the mean curve falls to 0.5 near 1.4 s and reaches zero near 3.7 s. Reproduced when the
+    two lags are within 0.3 s and 0.6 s of these readings (tolerances set here to cover reading by eye);
+    partially reproduced when one is.
+- id: fig3b-auc-68
+  statement: Networks trained on temperature and swim history rank a frame with a swim bout above one
+    without in 68% of cases (ROC AUC) on test data, above naive and control networks.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 3;
+    Figure 3B
+  quote: in 68% of cases the networks ranked a randomly selected frame with a swim-bout higher than one
+    without
+  datasets:
+  - '000888'
+  - '000889'
+  expected:
+  - quantity: Median test ROC AUC of networks fit on Plaid data
+    value: 0.68
+    tolerance: 0.068
+  - quantity: Median test ROC AUC of networks fit on Replay data
+    value: 0.68
+    tolerance: 0.068
+  criterion: Networks as in shared method N on bouts from shared methods P, T, B and E; the ROC AUC of each
+    of the 50 fits per condition on its test frames. The text gives one value for both conditions; by eye
+    Figure 3B shows medians near 0.68 for Plaid and 0.67 for Replay. The paper does not say which summary
+    the 68% is; the median over fits is used, as the panel's box plots show it. Reproduced when both
+    medians are within tolerance and above the medians of the naive networks (before training) and of the
+    control networks (rotated outputs), which are near 0.5 in Figure 3B.
+- id: fig3b-plaid-better-than-replay
+  statement: Swim bouts are predicted slightly better by the networks fit on Plaid data than by those fit
+    on Replay data.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 3;
+    Figure 3B
+  quote: the prediction was slightly worse for the model fit on Replay data
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  statistics:
+  - test: Rank Sum test
+    statistic: '-8.62'
+    p: 0.001
+    p_relation: "<"
+    n: 50 iterations
+  criterion: Rank sum test between the test ROC AUCs of the 50 Plaid and 50 Replay networks (Figure 3B
+    legend), each tested on held-out data of its own condition (code). Reproduced when Plaid is higher at
+    p < 0.05. The paper's unit is the fit, not the fish, so the test does not measure variation between
+    fish; this is noted with the result.
+- id: figs1d-calibration
+  statement: The bout probabilities the networks predict match the true proportion of frames with a bout
+    more closely for the Plaid than for the Replay networks.
+  source: S1D Fig; Results, Sensorimotor feedback increases the stimulus influence on behavior,
+    paragraph 4
+  quote: Just like the increased predictability of swims during the Plaid condition ( Figs 3B and S1D)
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  criterion: As analysis.py. For each fit, test frames are binned by predicted probability (199 equal bins
+    from 0 to 1) and the proportion of frames with a bout is taken per bin, then averaged over the 50
+    fits. The text cites S1D Fig only for the increased predictability in Plaid;
+    the closer match is read from the panel, whose legend says that overlap with the identity line would
+    be perfect prediction. The paper gives no measure of closeness to that line. The readings are the mean absolute
+    distance from identity (a) over the bins that both conditions fill; (b) over the same bins, weighted
+    by their number of frames. The outcome is the one they both give. Reproduced when the distance is
+    smaller for Plaid under both, partially reproduced under one, not reproduced under neither. By eye,
+    S1D Fig shows the curves together up to about 0.06 and Replay leaving the line above it.
+- id: fig3c-mixed-sign
+  statement: Swim initiation depends on both absolute temperature and temperature change, seen in the
+    mixture of positive and negative coefficients of the thermosensory receptive field in both conditions.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 4;
+    Figure 3C
+  quote: swim initiation was guided by both absolute temperature and changes in the temperature stimulus
+    as evidenced by the mixture of positive and negative coefficients in the receptive fields
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  criterion: Temperature receptive fields as in shared method R. The paper judges the mixture from the
+    plotted curves, whose errors are bootstrap standard errors over the 50 fits. Reproduced when, in both
+    Plaid and Replay, the mean field has at least one coefficient above zero and one below zero by more
+    than two bootstrap standard errors (1000 resamples of the fits, as in the code; the factor of two is
+    set here); partially reproduced when this holds in one condition.
+- id: fig3c-larger-magnitude
+  statement: The thermosensory receptive field has a similar structure in the two conditions, and
+    sensorimotor feedback significantly increases the magnitude of its coefficients.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 4;
+    Figure 3C; S2A Fig
+  quote: had a similar structure under both Plaid and Replay conditions, however sensory coupling
+    significantly increased the magnitude of the coefficients
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  statistics:
+  - about: Plaid against Replay coefficients, per time point (the lines of S2A Fig; several time points
+      pass the strictest)
+    test: ranksum test
+    p: 0.001
+    p_relation: "<"
+    corrected: for multiple comparison across 25 time points
+    n: 100 model fits
+  criterion: Shared method R. The paper tests each time point (S2A Fig) and names no summary for the whole
+    field. The readings are (a) among the time points with p < 0.05/25, the absolute mean coefficient is
+    larger in Plaid at more than half; (b) at least one time point has p < 0.05/25 and the root mean
+    square of the mean field is larger in Plaid. The outcome is the one they both give. Reproduced when
+    both hold, partially reproduced when one does, not reproduced when neither does or no time point is
+    significant. The similar structure is given no measure in the paper; the correlation of the two mean
+    fields is reported and does not decide the outcome.
+- id: fig3c-600ms-negative
+  statement: The temperature coefficients about 600 ms before a swim are considerably more negative in the
+    Plaid than in the Replay condition, suggesting a higher sensitivity to temperature change.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 4;
+    Figure 3C; S2A Fig
+  quote: Since the coefficients 600 ms before swim initiation were considerably more negative in the Plaid
+    condition ( Fig 3C ), we expect that sensorimotor feedback enhances the sensitivity to temperature
+    change
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  statistics:
+  - about: coefficients near -600 ms, read from S2A Fig, where they lie below the lowest line
+    test: ranksum test
+    p: 0.001
+    p_relation: "<"
+    corrected: for multiple comparison across 25 time points
+    n: 100 model fits
+  criterion: Shared method R. Reproduced when, at the -0.60 s time point, the mean Plaid coefficient is
+    negative and below the mean Replay coefficient with p < 0.05/25. The neighboring points at -0.64 and
+    -0.56 s are reported.
+- id: fig3d-refractory-transition
+  statement: In both conditions a recent swim suppresses swimming for about 300 ms, after which its
+    influence turns positive, and the transition is sharper in the Plaid condition.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 4;
+    Discussion, paragraph 3; Figure 3D
+  quote: showed a sharper transition out of the refractory period 300 ms before swim initiation in the
+    Plaid condition
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  expected:
+  - quantity: Time before the swim at which the mean Plaid bout-history field changes sign
+    value: 300
+    tolerance: 60
+    unit: ms
+  - quantity: Time before the swim at which the mean Replay bout-history field changes sign
+    value: 300
+    tolerance: 60
+    unit: ms
+  criterion: Bout-history receptive fields as in shared method R. The sign change is found by linear
+    interpolation between time points. The tolerance is 1.5 time steps of 40 ms, as Figure 3D itself
+    places the crossings between about 320 and 360 ms (read by eye) and the text rounds. The paper gives
+    no measure of sharpness. The readings are (a) the steepest slope between adjacent points of the mean
+    field from -0.6 to 0 s; (b) the difference between the mean coefficient over -0.6 to -0.4 s and that
+    over -0.1 to 0 s, the two periods the text compares. Reproduced when both crossings are within
+    tolerance and the measure is larger in Plaid under both readings; partially reproduced when the
+    crossings hold and the readings disagree, or when the measure is larger under both and a crossing is
+    out of tolerance.
+- id: fig3d-history-differences
+  statement: With sensorimotor feedback, swim generation is significantly more suppressed for interbout
+    intervals below 100 ms and significantly more enhanced for intervals of 400 to 600 ms.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 4;
+    Figure 3D; S2B Fig
+  quote: swim generation was significantly more suppressed for interbout intervals below 100 ms and
+    significantly more enhanced for interbout intervals between 400–600 ms in the presence of sensorimotor
+    feedback
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  statistics:
+  - about: bout-history coefficients below 100 ms and between 400 and 600 ms, read from S2B Fig, where they
+      lie below the lowest line
+    test: ranksum test
+    p: 0.001
+    p_relation: "<"
+    corrected: for multiple comparison across 25 time points
+    n: 100 model fits
+  criterion: Shared method R. Reproduced when the mean Plaid coefficient is below the Replay one with p <
+    0.05/25 at each of -0.08, -0.04 and 0 s, and above it with p < 0.05/25 at each time point from -0.56
+    to -0.44 s, strictly between 400 and 600 ms. Partially reproduced when one of the two periods holds.
+    The end points at -0.40 and -0.60 s are reported and not required, as in S2B Fig the point at -0.40 s
+    is not significant.
+- id: fig3e-wider-modulation
+  statement: The thermosensory receptive field of the Plaid condition is predicted to modulate bout
+    frequency over a wider range than that of the Replay condition for the same stimuli.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 5;
+    Figure 3E
+  quote: a wider distribution signifies that the stimulus induces a larger range of bout frequencies ... in
+    the Plaid compared to the Replay condition
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  statistics:
+  - test: bootstrapped KS test
+    statistic: KS = 0.1245
+    p: 0.001
+    p_relation: "<"
+    n: 104 (52 stimuli, each with the Plaid and the Replay receptive field)
+  criterion: Effects as in shared method F. The test of shared method K between the Plaid and Replay
+    effects, resampling experiments. The Methods state 10,000 resamples and the code uses 1000 here; the
+    Methods are followed. Reproduced when p < 0.05 and the SD of the pooled effects is larger for the
+    Plaid field. The paper names no measure of width for this panel; the SD is the one it uses in Figure
+    3F.
+- id: fig3f-sd-per-experiment
+  statement: For every experimental stimulus, the SD of the predicted bout frequency modulation is larger
+    with the Plaid than with the Replay receptive field.
+  source: Results, Sensorimotor feedback increases the stimulus influence on behavior, paragraph 5;
+    Figure 3F
+  quote: the standard deviation of stimulus bout frequency modulation across time induced by the receptive
+    fields is larger for the Plaid than Replay receptive field across all experimental stimuli
+  datasets:
+  - '000888'
+  - '000889'
+  depends_on:
+  - fig3b-auc-68
+  statistics:
+  - test: Wilcoxon signed rank test
+    statistic: '0.0'
+    p: 0.001
+    p_relation: "<"
+    n: 104 as printed (52 stimuli, paired)
+  criterion: Effects as in shared method F, and their SD over time for each of the 52 stimuli. Two-sided
+    Wilcoxon signed rank test over the 52 pairs, as in the code. Reproduced when the SD is larger with the
+    Plaid field for all 52 stimuli (the statistic of 0 the paper prints) and p < 0.05; partially
+    reproduced when p < 0.05 with Plaid larger but not for all.
+- id: figs1b-weight-decay
+  statement: On the separate hyperparameter dataset, network performance is at chance for the strongest L2
+    penalties and reaches its plateau at 1e-5, the penalty chosen.
+  source: S1B Fig and its legend; Methods, Network model and training
+  quote: 10 −5 was chosen as the final penalty
+  datasets:
+  - '000485'
+  - '000486'
+  criterion: As hyper_param.py. Networks of shared method N fit on the Plaid and Replay experiments of the
+    hyperparameter set together, five times for each penalty from 1e-1 to 1e-7 in steps of ten, with 10
+    epochs and batches of 1024 (code; the paper is silent), and tested by ROC AUC on the held-out 20% of
+    each quarter. The paper gives no rule for the choice; the statement is read from the panel. Reproduced
+    when the median AUC is within 0.02 of 0.5 at 1e-1 and 1e-2, and the median at 1e-5 exceeds those at all
+    stronger penalties and is no more than 0.005 below those at 1e-6 and 1e-7. Partially reproduced when
+    only the part on 1e-5 holds. The two margins are set here, from the scatter in the panel. The paper
+    does not say whether shared method E was applied to this set; the outcome is the one given with and
+    without it.
+- id: figs1c-epochs
+  statement: On the separate hyperparameter dataset, validation performance rises only slightly with
+    training beyond the first epoch and does not gain beyond 100 epochs, the number chosen.
+  source: S1C Fig and its legend; Methods, Network model and training
+  quote: 100 training epochs were chosen as the final number
+  datasets:
+  - '000485'
+  - '000486'
+  criterion: As epoch_test.py. As figs1b-weight-decay, with the L2 penalty at 1e-5 and 1, 2, 5, 10, 100 and
+    500 epochs, five fits each. The paper gives no rule for the choice; the statement is read from the
+    panel, where all AUCs lie between about 0.669 and 0.675. Reproduced when the median AUC at 100 epochs
+    exceeds that at 1 epoch by less than 0.02 (a margin set here) and the median at 500 epochs does not
+    exceed that at 100. Partially reproduced when one of the two holds. At 10 epochs and 1e-5 this panel
+    and S1B Fig should show the same fits, yet they read near 0.674 and 0.688; the paper does not explain
+    this, so the AUC values are not made expected values.
+- id: fig4-pca-variance
+  statement: The first 10 principal components of the predicted activity of the 1023 nonlinear
+    mixed-selectivity neurons explain 91% of its variance.
+  source: Methods, Neuron models and classifier, paragraph 2; Results, Mixed selectivity neurons represent
+    sensorimotor feedback
+  quote: retaining the first 10 components explaining 91% of the total variance
+  datasets:
+  - '000888'
+  - '000889'
+  data: with_inputs
+  expected:
+    quantity: Variance explained by the first 10 principal components
+    value: 91
+    tolerance: 9.1
+    unit: percent
+  criterion: Needs, beside the behavior, the neuron models fit in Costabile et al. 2023 (weights in the
+    paper's references 29 and 30) or the predicted responses deposited at Zenodo
+    doi:10.5281/zenodo.13935648. Temperature (mean), bout starts, displacements and turn angles of the
+    stimulus phase (shared methods P, T, B and E) in 5 Hz bins, displacement and turn angle in the bin of
+    the bout's start and 0 in bins without one (Methods and save_virtres_input_data.py), go through the models of the
+    nonlinear mixed-selectivity neurons. The code read standardizes nothing itself and stores the inputs'
+    means and SDs for that purpose; the script that ran the models is not in the repository. PCA is fit
+    on the neurons by time matrix of all 104 experiments joined in time, with each neuron's mean removed
+    and no scaling (reduce_dim_pca). Reproduced when the value is within tolerance. A result from the
+    deposited responses alone is a test on that deposit and is marked so.
+- id: fig4d-neurons-above-chance
+  statement: A linear classifier trained on the predicted activity of mixed-selectivity neurons separates
+    Plaid from Replay experiments better than chance.
+  source: Results, Mixed selectivity neurons represent sensorimotor feedback, paragraph 3; Figure 4D
+  quote: A linear classifier trained on the activity of mixed selectivity neurons was better than chance
+    level in separating Plaid and Replay experiments
+  datasets:
+  - '000888'
+  - '000889'
+  data: with_inputs
+  depends_on:
+  - fig4-pca-variance
+  criterion: Methods, Neuron models and classifier, with virtres_analysis.py. Samples are single 5 Hz time
+    points of the 10 components, every fifth sample kept, z-scored over training and test samples
+    together. Logistic regression with a ridge penalty chosen by five-fold cross-validation among 1e-4 to
+    1e3 in steps of ten (scikit-learn's C). Two thirds of the 52 yoked pairs (34) train and the rest test,
+    over 100 random splits, each scored by test ROC AUC. The paper reports no test against chance. The
+    readings are (a) the median AUC over splits is above 0.5; (b) at least three quarters of the splits
+    are above 0.5, as the box of Figure 4D shows. The outcome is the one they both give. Reproduced when
+    both hold, partially reproduced when one does. By eye the paper's median is about 0.575; it is reported
+    beside the result.
+- id: fig4d-inputs-need-10s
+  statement: The same classifier trained directly on temperature and behavior does not match the neuron
+    classifier unless it integrates the inputs over 10 s.
+  source: Results, Mixed selectivity neurons represent sensorimotor feedback, paragraph 3; Figure 4D
+  quote: The comparison classifier trained on input data however failed to match the performance of the
+    neuron classifier unless integration time was extended to 10 s
+  datasets:
+  - '000888'
+  - '000889'
+  data: with_inputs
+  depends_on:
+  - fig4d-neurons-above-chance
+  criterion: As fig4d-neurons-above-chance, with the inputs (temperature, bout starts, turn angles and
+    displacements at 5 Hz, without each experiment's first 49 time points, as in the code, which aligns
+    them with the neurons' responses) at 1, 5, 10, 25 and 50 consecutive time points (0.2, 1, 2, 5 and 10 s; 5 to 201
+    parameters), 100 random splits each (virtres_analysis.py). The paper compares the medians by eye
+    against the dashed line of Figure 4D and reports no test. "Match" is open. The readings are (a) the
+    input median reaches the neuron median within 0.005, about the difference visible in the panel; (b) a
+    rank sum test between the 100 input and 100 neuron AUCs, the paper's test for such comparisons, does
+    not find the neurons higher at p < 0.05. The outcome is the one they both give. Reproduced when, under
+    both, the inputs match at 10 s and at no shorter time; partially reproduced when that holds under one
+    reading. The medians at all integration times are reported.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, Datasets. Added the version the paper cites for all four Dandisets, 0.241014.2127 (Data Availability statement), which the author needs to choose the version to pin.
+  - Header B. The interbout interval was said to run from the previous kept bout; processing.py computes it after the length filter and before bouts with missing kinematics are dropped. Also named the code's 4-frame window after the bout end, where the Methods say five.
+  - Header N, history length. The reason given for 1 s (published fields of 25 points) does not hold, as rf_analysis.py crops any field to its last 25 points. Replaced by the Results text, Figure 3A and fit_models.py; the choice of 1 s stands.
+  - Header N, edge bouts. How excluded bouts leave the network data was not named as open; the two readings and the code's variant are now given.
+  - Header N, naive and control networks. Added that both are made from Plaid data only (fit_models.py).
+  - fig2a-short-ibi-replay. The normalization was called open with three readings, but overview_plots.py fixes it for Figure 2A (per-fish histograms over 0 to 3 s, averaged over fish). That measure now decides, and the other two are variants.
+  - figs1d-calibration. The criterion now says that the closer match in Plaid is read from the panel, as the text cites S1D Fig only for increased predictability.
+  - fig4-pca-variance. Added the shared methods for phases, temperature, bouts and edge, and the value of bins without a bout (save_virtres_input_data.py), which were not given.
+  - fig4d-inputs-need-10s. Added that the inputs drop each experiment's first 49 time points (virtres_analysis.py).
+  - Open. History length (1 s or 10 s) and training epochs (100 in S1C Fig, 10 in fit_models.py) conflict within the paper and its code; only the authors can say which made the published fits. Fifty fits at 100 epochs may also be costly for an attempt.
+  - Open. The 4 mm edge exclusion of the Methods is in none of the code read, so the published numbers may have been made without it.
+  - Open. S1B and S1C Figs disagree on the AUC at a penalty of 1e-5 and 10 epochs (about 0.688 and 0.674); the paper does not explain it.
+  - Open. The paper gives no measure or test for figs1a-autocorrelation, figs1b-weight-decay, figs1c-epochs, figs1d-calibration, fig3c-larger-magnitude (whole field), the sharpness in fig3d-refractory-transition and the match in fig4d-inputs-need-10s; the margins and measures there are this file's own, and each criterion says so or names the readings.
