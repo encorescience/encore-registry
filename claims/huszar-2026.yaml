@@ -52,8 +52,12 @@
 # Inconsistencies in the paper. The Results give 1644 interneurons, the Methods 979 + 651 = 1630.
 # The Methods give 607 light-responsive neurons, split into 441 short and 165 long latency (606).
 # The Methods cite Figure S4A-C for the previous-day memory that the Results show in Figure S2A-C.
+# The Results (paragraph 10) correlate importance weights "across all predictions", the Methods only
+# over samples when a subspace was expressed (M9). The Methods say that "the lack of overlap with the
+# horizontal line reflects a lack of statistical significance", which read literally is the reverse
+# of the usual rule and of their own star marks; it is taken as a slip (M10).
 #
-# Methods common to the claims, cited in the criteria as M1 to M15. Sources are STAR Methods
+# Methods common to the claims, cited in the criteria as M1 to M16. Sources are STAR Methods
 # sections and code files. Where the Methods are silent and the code settles a detail, the code is
 # followed; where they differ, the Methods are the main result and the code is a variant.
 # M1 Cells. Putative pyramidal cells and interneurons (CellExplorer, refined by hand; Spike
@@ -86,7 +90,8 @@
 #    significant. Variant (run_gcpca.m), components more than 2 SD above the shuffle mean, with
 #    more variance in the preferred rest, among the top 20% of components at each end; and in
 #    get_projDiff.m d = 5 only where fewer than two are significant (decodePos_gpr_hpc.m uses
-#    five). gcPCA.m describes its shuffle as within each cell and rest, not across rests.
+#    five). run_gcpca.m also stops before the significance step for a session whose total variance differs between
+#    the rests by more than a factor of 1.03; the Methods do not mention this. gcPCA.m describes its shuffle as within each cell and rest, not across rests.
 # M6 Subspace expression z. Spikes during behavior in 1/30 s bins, Gaussian smoothing with 100 ms
 #    FWHM, running bins only, z-scored; reconstruction X V V'; r2 per bin for each subspace; z is
 #    the Fisher z test between sqrt(r2 new) and sqrt(r2 old), positive when the new subspace
@@ -94,9 +99,12 @@
 #    z-scoring uses the mean and SD over Probe 1, Learning and Probe 2 bins together
 #    (get_projDiff.m). Probe averages use the first 4 minutes of exploration (Methods);
 #    get_projDiff.m takes the first maze interval of the probe, a variant.
-# M7 Distance to the upcoming reward. The code takes running bouts that end in water consumption
-#    and measures the distance to the reward that ends them, in 5 cm bins from 0 to 30 cm
-#    (get_projDiff.m). Near is < 5 cm and far > 30 cm (legends of Figures 4 and 5). Reward
+# M7 Distance to the upcoming reward, in 5 cm bins from 0 to 30 cm (get_projDiff.m). Which running
+#    bouts enter is not stated in the text. The code measures the distance to the reward that a
+#    bout's rewID names, and its comment speaks of bouts that end in that reward, but it does not
+#    filter on the separate rewarded-bout label (rewBout), and the script that sets rewID is not
+#    released. Readings, (a) rewarded bouts only, with the reward that ends them; (b) all running
+#    bins of a trial, with the reward consumed next. (a) is the closer to the code's comment. Near is < 5 cm and far > 30 cm (legends of Figures 4 and 5). Reward
 #    positions are those recorded by the overhead camera (Learning task); the code uses the mean
 #    position of the animal at consumption, which is a variant.
 # M8 Position decoder. Learning activity (M6 binning, z-scored within Learning) reconstructed from
@@ -111,11 +119,16 @@
 #    the reading followed, and a baseline of numerical zero is a variant. Pair correlations are
 #    Pearson, over the test bins in the last decile of z for the new subspace and the first decile
 #    for the old (Contrastive PCA; Pairwise correlation analyses; deciles over the session's test
-#    bins, get_attrcorr.m). All test bins is a variant, which get_attrcorr.m also computes.
+#    bins, get_attrcorr.m). The Results (paragraph 10) say "across all predictions", which reads as
+#    all test bins; get_attrcorr.m computes both. The Methods are followed for the outcome, and the
+#    result over all test bins is shown beside it.
 # M10 Effect size test. Mean difference, or mean paired difference for sessions, with a 95%
 #    confidence interval from 5000 bootstrap resamples; the effect is present when the interval
 #    leaves out zero, absent when it includes it (Quantification and statistical analysis). Pairs
-#    of cells are resampled as pairs, sessions as sessions.
+#    of cells are resampled as pairs, sessions as sessions. The figures' stars are one-sided (*, more
+#    than 95% of resamples on one side of zero), so a starred effect can have a 95% interval that
+#    includes zero; the fraction of resamples on the effect's side is reported with each interval.
+#    The kind of interval is not stated; the percentile interval is the standard choice.
 # M11 Two-way ANOVA of a distance-by-trial map. The reported degrees of freedom, F(145,1260), fit 6
 #    distance bins (M7) by 30 trials with 8 values per cell. Eight is the number of mice, so the
 #    values appear to be mouse averages; the text does not say so. Reading (a), mouse averages;
@@ -137,9 +150,22 @@
 # M15 SBD in-degree regression. Interneurons are grouped by the number of light-responsive
 #    pyramidal cells that project to them (M12); gain (M14) is averaged per in-degree and fitted by
 #    least squares on in-degree, one point per in-degree (legends of Figures 7E and 8C, D). The
+#    legends do not say outright that the line is fitted to the averages, but the printed R2, slopes
+#    and slope intervals together fit about 6 to 8 points, not hundreds of interneurons. The
 #    legends say "all interneurons with equivalent SBD in-degree". Readings, (a) all interneurons;
 #    (b) those significantly modulated by z. In-degree zero is included; leaving it out is a
 #    variant. Sessions of the no-opsin mouse are left out, since in-degree is undefined there.
+# M16 Demixed PCA (Stereotypical behavior detection; Demixed PCA; Python/dpca.py and its README).
+#    Stereotyped trials are the largest cluster, of at least 5 trials, of the discrete Frechet
+#    distances between trials, complete linkage cut at 20 cm; trajectory_clustering.py keeps every
+#    fifth position sample. Running bins of 33 ms, Gaussian smoothing with 100 ms SD. Learning
+#    labels, 8 K-means bins of position along the mean stereotyped path, 8 equal blocks of trials,
+#    8 quantile bins of distance to the nearest reward well. Components, position 4, trial 1,
+#    reward 1, and interactions st 3, sr 2, tr 2, str 2. The trial component is signed to rise with
+#    time and the reward component to fall with distance. Expression is the signed projection on
+#    the unit encoder, energy its square. Trajectories are those of "the forward arm of each trial",
+#    a term not defined for this task. Readings, (a) trial start to the second consumption; (b)
+#    trial start to the first.
 schema_version: 2
 paper: doi:10.1016/j.neuron.2026.07.023
 claims:
@@ -250,7 +276,7 @@ claims:
     and statistical analysis), so it is judged on the interaction of birthdate and rest, over the
     pairs of all regions. Reproduced when the interaction has p >= 0.05. The threshold is the conventional
     one, as the paper gives none. The bootstrapped change (M10) of the SBD minus DBD difference is
-    shown as a variant, and per region.
+    shown as a variant, and per region. The choice of test rests on an assumption.
 - id: figs1ij-robust-sample-firing
   statement: The higher same-birthdate correlations hold when differences in sample size and in firing
     rate are accounted for.
@@ -280,7 +306,7 @@ claims:
     in SPW-Rs, over pairs of all regions; per region reported.
 - id: trials-per-session
   statement: Mice complete 34.8 trials per learning session on average (SEM 2.5, 42 sessions).
-  source: STAR Methods, Learning task, paragraph 3
+  source: STAR Methods, Learning task, the paragraph that begins "On each recording day"
   quote: Each learning session lasted ~1h, with animals completing 34.8 ± 2.5 trials (mean ± SEM)
     across a total of 42 sessions
   expected:
@@ -289,6 +315,8 @@ claims:
     tolerance: 2.5
     unit: trials
   criterion: Mean over sessions of the number of learning trials; the tolerance is the paper's SEM.
+    Trials aborted after 4 minutes (Learning task) are not completed trials; where the data mark
+    them, the count that includes them is a variant.
 - id: fig2c-learning-curve
   statement: Within a session the path to the rewards shortens, more running bouts end in reward,
     and headings point more directly at the reward, already after about two trials.
@@ -374,8 +402,8 @@ claims:
     difference, late minus early, is above zero (M10) over sessions. Sessions with fewer than 30 trials
     use the trials they have.
 - id: fig4c-probe-expression
-  statement: Old-subspace patterns dominate activity in Probe 1 and new-subspace patterns dominate
-    in Probe 2.
+  statement: Old-subspace patterns dominate activity in Probe 1, and new-subspace patterns, which come
+    to dominate during Learning, are reinstated in Probe 2.
   source: Figure 4C; Results, paragraph 5
   quote: were later reinstated during Probe 2 ( Figure 4A – C ). In contrast, the old-subspace patterns
     dominated activity in Probe 1
@@ -516,10 +544,8 @@ claims:
   quote: Unlike trial-related components, reward components were expressed near reward locations during
     Probe2 (but not Probe1) subsessions
   criterion: The supplementary panel and its legend were not supplied, so its test and numbers are
-    not known. Demixed PCA (Demixed PCA; Python/dpca.py) on the stereotyped trials (discrete Frechet
-    distance, complete linkage cut at 20 cm, largest cluster of at least 5 trials; trajectory_clustering.py
-    keeps every fifth position sample), running bins of 33 ms smoothed with a Gaussian of 100 ms SD,
-    8 position, 8 trial and 8 reward-distance bins, one reward and one trial component. Expression
+    not known. Demixed PCA of Learning activity on the stereotyped trials, as in M16, under each reading
+    of the trajectories. Expression
     is the signed projection of probe activity on the encoder, oriented to fall with distance from
     the reward (Methods). Near (< 5 cm) minus far (> 30 cm), as in Figure 4F, paired by session (M10);
     the distances used for this panel are not known. Reproduced when, for the reward component, the
@@ -532,10 +558,8 @@ claims:
   quote: Unlike trial-related components, reward components were expressed near reward locations during
     Probe2 (but not Probe1) subsessions, and they were enriched in Rest2 SPW-Rs
   criterion: The supplementary panel and its legend were not supplied, so its test and numbers are
-    not known. Demixed PCA (Demixed PCA; Python/dpca.py) on the stereotyped trials (discrete Frechet
-    distance, complete linkage cut at 20 cm, largest cluster of at least 5 trials; trajectory_clustering.py
-    keeps every fifth position sample), running bins of 33 ms smoothed with a Gaussian of 100 ms SD,
-    8 position, 8 trial and 8 reward-distance bins, one reward and one trial component. Subspace energy,
+    not known. Demixed PCA of Learning activity on the stereotyped trials, as in M16, under each reading
+    of the trajectories. Subspace energy,
     the squared projection on the encoder (Methods), averaged over SPW-R activity in Rest 1 and in
     Rest 2 (10 ms bins as in M5, z-scored over both rests together so that the rests can be compared,
     a choice the text does not state). Reproduced when Rest 2 minus Rest 1, paired by session, is
@@ -550,10 +574,8 @@ claims:
   depends_on:
   - fig3a-new-old-subspaces
   criterion: The supplementary panel and its legend were not supplied, so its test and numbers are
-    not known. Demixed PCA (Demixed PCA; Python/dpca.py) on the stereotyped trials (discrete Frechet
-    distance, complete linkage cut at 20 cm, largest cluster of at least 5 trials; trajectory_clustering.py
-    keeps every fifth position sample), running bins of 33 ms smoothed with a Gaussian of 100 ms SD,
-    8 position, 8 trial and 8 reward-distance bins, one reward and one trial component. Subspace overlap
+    not known. Demixed PCA of Learning activity on the stereotyped trials, as in M16, under each reading
+    of the trajectories. Subspace overlap
     is the root-mean-square cosine of the principal angles between the unit reward encoder and each
     contrastive subspace (Subspace Overlap). What it is compared with is not stated; readings, (a)
     the overlap after shuffling cell identities; (b) that of a random unit vector. Reproduced when
@@ -679,7 +701,8 @@ claims:
   depends_on:
   - fig3a-new-old-subspaces
   criterion: Correlations of importance weights of the new-subspace decoder (M9), over pairs of all
-    regions. Reproduced when the SBD minus DBD mean difference is above zero (M2, M10).
+    regions, in the last decile of z as the Methods say; the result over all test bins, as the Results
+    say, is shown beside it. Reproduced when the SBD minus DBD mean difference is above zero (M2, M10).
 - id: figs6b-no-difference-old
   statement: Importance-weight correlations in the old-subspace decoders do not differ between same-
     and different-birthdate pairs.
@@ -702,7 +725,8 @@ claims:
   criterion: The supplementary panel and its legend were not supplied, so its test and numbers are
     not known. Two parts. (1) Absolute loadings of light-responsive cells on the new and old components;
     (2) correlations of SBD pairs in activity reconstructed from the new and the old subspace, in
-    the z deciles of M9 (Pairwise correlation analyses; get_attrcorr.m). The sentence can be read
+    the z deciles of M9 (Pairwise correlation analyses; get_attrcorr.m). Absolute loadings are
+    used because the sign of a component is arbitrary, a choice the text does not state. The sentence can be read
     as (a) new against old within SBD cells, or (b) SBD against DBD within each subspace. A claim
     of absence. Reading (a) is judged, as the closer one to the words, and (b) shown as a variant.
     Reproduced when both intervals (M10) include zero.
@@ -758,7 +782,7 @@ claims:
     out zero (M10); partially reproduced when CA3 is lowest but CA3-CA1 is not highest. The other
     pairwise differences are reported.
 - id: figs6e-shuffle-error
-  statement: Shuffling identities among same-birthdate CA1 cells raises decoding error less than control
+  statement: Shuffling identities among same-birthdate CA1 cells gives lower decoding errors than control
     shuffles do, while shuffling same-birthdate CA3 cells is like control.
   source: Results, paragraph 13 (Figure S6E)
   quote: within the SBD CA1 subpopulation resulted in lower decoding errors compared to control shuffles,
@@ -1118,3 +1142,24 @@ claims:
   criterion: A claim of absence, judged on the regression of M15 for SST interneurons of CA1 and of
     CA3. Reproduced when both slopes' 95% intervals include zero (paper, slopes 0.037 and 0.06). Reading
     (a) of M14 and of M15 is judged; the others are shown.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, M7. The file said the code takes only bouts that end in water consumption. get_projDiff.m selects on rewID, not on the rewarded-bout label, and the script that sets rewID is not released. Named open, with two readings. Bears on fig4d, fig4e, fig5c, fig5d and fig6b claims.
+  - Header, M9, and fig6a-sbd-coordinated-new. The Results (paragraph 10) say importance weights were correlated "across all predictions", while the Methods use only samples when a subspace was expressed. The conflict was not named. The Methods stay the main result, and all test bins are shown beside it.
+  - Header, M10. Added that the paper's stars are one-sided, so a starred effect can have a 95% interval that includes zero, that the kind of interval is not stated, and that the Methods sentence on overlap with zero is worded in reverse.
+  - Header, M5. Added the variance-ratio limit of 1.03 in run_gcpca.m, which stops the significance step for a session and is not in the Methods.
+  - Header, M15. The legends were cited as stating a fit with one point per in-degree, but they only say the points are averages. Said so, and added the support for that reading, that the printed R2, slopes and slope intervals fit about 6 to 8 points (computed by the checker from the printed values; the same sum gives 42 for Figure 4F).
+  - Header, new M16, used by figs4ij-reward-component-probe2, figs4l-reward-component-rest2 and figs4k-reward-component-overlap. The three criteria repeated a partial description of demixed PCA. M16 adds the omitted parts from the Methods (all components, K-means, equal-block and quantile bins, signs) and names "forward arm of each trial" as open, with two readings.
+  - trials-per-session. The source now names the paragraph by its first words, as the count depended on whether the line with the subsession order is a paragraph. Added how aborted trials are treated.
+  - fig4c-probe-expression. The statement said new-subspace patterns dominate in Probe 2; the Results say they were reinstated there. Reworded; the criterion is unchanged.
+  - figs6e-shuffle-error. The statement said shuffling raises error less than control; the Results say only that errors were lower than for control shuffles. Reworded.
+  - figs1gh-spwr-correlation-unchanged. The ANOVA is the reader's choice of test, so the criterion now says it rests on an assumption.
+  - figs6cd-similar-loadings. The use of absolute loadings is not in the paper; now said to be a choice, with its reason.
+  - Open, not settled. The supplement (Figures S1 to S8 and legends) was not supplied. The 24 claims whose id starts with "figs" rest on sentences of the Results, and their tests, numbers and several measures are unknown. The claims on the main figures do not need it. If it is obtained, these claims should be read again.
+  - Open, not settled. The main figures could not be viewed (no PDF), so the stars and effect sizes printed only in panels are not recorded.
+  - Open, not settled. The scripts for the light-response, SPW-R, monosynaptic, GLM, convergence and bout analyses are not released, so the recording period of the CCGs (M12) and the bins of the GLM (M14) stay open, with the readings named.
+  - Open, no claim. The title of Figure S3 says place fields did not cluster near reward locations. No sentence of the text reports this result and the figure was not supplied, so no claim was written.
