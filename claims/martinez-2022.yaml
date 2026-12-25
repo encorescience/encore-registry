@@ -1,0 +1,2233 @@
+# Claims for Martinez et al. (2022), eLife, doi:10.7554/elife.74929, "Dorsal striatum coding for the
+# timely execution of action sequences", tested on DRYAD:8kprr4xpv.
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-25, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, full text from PubMed Central (PMC9699698, JATS XML flattened), with
+# the Methods, Table 1 and the legends of all figure supplements. There was no PDF, so no figure was seen
+# and values shown only in a plot are not given as expected values.
+#
+# Code: the paper links no repository. It says that its analysis code is in the Dryad deposit with the
+# data. A reader may not open the dataset's files, so the code was NOT read, and no commit can be named.
+# Details called open below are open in the paper's text. The author should look for them in the
+# deposited code, which counts as the paper's code (protocol, Reader, step 2).
+# The reader saw part of the deposit's file listing by accident, in targets/dryad.json, while looking up
+# the dataset's title. No file was opened and nothing below was taken from the listing.
+#
+# Data the paper used, as it reports them:
+# - Male Long-Evans rats, tetrodes in the dorsal striatum, spikes sorted into units, port entries and
+#   exits and licks from infrared beams. A trial starts at port entry and ends at port exit. The waiting
+#   time runs from the end of the previous trial to port entry.
+# - Trial types: timely (waiting time at or above the criterion) and premature (below it), each with an
+#   8-lick sequence (8L) or fewer licks (<8L). Timely trials get a 100 ms light cue 200 ms after entry and
+#   water with probability 0.5 after the eighth lick. Correct trials are timely 8L trials.
+# - Standard 2.5-s task, adults, behaviour and recordings (Table 1: rat, sessions, units): 7, 15, 32;
+#   11, 7, 62; 12, 16, 69; 19, 25, 106; 29, 16, 108. Rat 33 adds 2 sessions and 25 units after its switch
+#   from the 5-s task.
+# - Standard 2.5-s task, adolescents: 21, 19, 79; 25, 18, 166; 26, 13, 307; 45, 10, no units;
+#   47, 14, 95; 49, 15, 229.
+# - 5-s task, adults: 31, 6, 41; 33, 6, 51; 34, 7, no units.
+# - 2.5 to 5 s task, adults: 35, 22, 279; 37, 10, no units; 41, 9, 94.
+# - Accelerometer: adults 42 (5 sessions) and 43 (6 sessions), adolescents 47 and 49.
+# - Behaviour only, 2.5-s task: adults 16, 17, 601 to 604; adolescents 22, 24, 352 to 355.
+# - Units: 867 in adults (402 in the 2.5-s task, 92 in the 5-s task, 373 in the 2.5 to 5 s task) and 876
+#   in adolescents.
+#
+# Places where the paper disagrees with itself, found while reading:
+# - Late sessions: after three consecutive sessions with more than 70% correct trials (Results) or after
+#   two consecutive days with 80% timely 8-lick trials (Methods).
+# - Figure 3 legend: data from five 2.5-s and two 2.5 to 5 s rats (at most 750 units by Table 1). The
+#   Results give proportions of all 867 adult units, which include the 5-s task.
+# - Figure 4B: F(1, 330) implies 331 port entry neurons, but the legend names the five 2.5-s adults, for
+#   which Figure 7M has 124. Figure 7J: F(1, 362) implies 363 adolescent neurons, and Figure 7M has 235.
+# - Expected no reward-responsive neurons: 33 in the Results, 31 by the degrees of freedom q(30).
+# - Figure 1G: F(1, 14) = 12.59 is printed with p = 3.21e-4; that F gives p of about 0.003.
+# - Figure 7D: R2 = 0.067 is printed with F(1, 84) = 170.98; that F gives R2 of about 0.67.
+# - Figure 7C: "no interaction" is printed with p = 0.037.
+# - Figure 7F and 7G: F(1, 34) implies 36 session pairs; the paper has 20 adolescent and 15 adult pairs.
+# - Figure 7, supplement 1C: F(1, 19) = 0.68 is printed with p = 2.12e-7.
+# - Figure 7, supplement 4B: p = 6.12e-26 is printed for a Wilcoxon test on 16 pairs, which cannot give
+#   a p-value below about 3e-5.
+# - Figure 2, supplement 1F: F(1, 24) = 12.05 is printed with p = 0.020; that F gives p of about 0.002.
+# Statistics are recorded as printed.
+schema_version: 2
+paper: doi:10.7554/elife.74929
+claims:
+- id: fig1e-reward-rate-doubles
+  statement: Adult rats doubled their reward rate from early to late training in the 2.5-s task.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 2; Figure
+    1E
+  quote: This was evidenced by a twofold increase in the reward rate in sessions late in training ...
+    compared to early in training
+  statistics:
+  - test: Wilcoxon matched pairs test
+    p: 6.1e-05
+    n: 15 pairs of early and late sessions from 5 rats
+  expected:
+  - quantity: ratio of late to early mean reward rate
+    value: 2.0
+    tolerance: 0.2
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. Reward rate is not defined in the text. The readings are rewards per minute of session, with
+    the session taken (a) from its start to its end, (b) from the first port entry to the last port exit.
+    A Wilcoxon matched-pairs test on early against late (Methods, Statistical analysis). Reproduced when
+    late is higher at p < 0.05 and the ratio of the means is within tolerance. Partially reproduced when
+    only the test holds.
+- id: fig1f-trial-duration
+  statement: In adult rats the trial duration of correct trials fell with training, for both rewarded
+    and unrewarded trials.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 2; Figure
+    1F
+  quote: Performance in 8-lick trials became faster with training ... diminished with training for both
+    rewarded and unrewarded timely trials (significant effect of learning stage, non-significant interaction,
+    two-way Repeated Measures ANOVAs)
+  statistics:
+  - about: learning stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 19.85
+    p: 0.000543
+    n: 15 session pairs, 5 rats
+  - about: rewarded against unrewarded trials
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 19.91
+    p: 0.000537
+    n: 15 session pairs, 5 rats
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. The measure is the session mean of the time from port entry to port exit (Methods, trials end
+    when the head leaves the nose-poke), over timely 8-lick trials, rewarded and unrewarded apart. The
+    paper does not say whether a session's value is a mean or a median; run both. A two-way repeated-measures
+    ANOVA (Methods, Statistical analysis) on session values, with learning stage and outcome as within-pair
+    factors. Reproduced when the effect of learning stage has p < 0.05 with late below early and the interaction
+    has p >= 0.05. Partially reproduced when the stage effect holds and the interaction is significant.
+- id: fig1g-first-lick-latency
+  statement: In adult rats the latency to the first lick of correct trials fell with training, for both
+    rewarded and unrewarded trials.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 2; Figure
+    1G
+  quote: Performance in 8-lick trials became faster with training ... diminished with training for both
+    rewarded and unrewarded timely trials (significant effect of learning stage, non-significant interaction,
+    two-way Repeated Measures ANOVAs)
+  statistics:
+  - about: learning stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 12.59
+    p: 0.000321
+    n: 15 session pairs, 5 rats
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. The measure is the session mean of the time from port entry to the first lick, over timely
+    8-lick trials, rewarded and unrewarded apart. The paper does not say whether a session's value is
+    a mean or a median; run both. A two-way repeated-measures ANOVA (Methods, Statistical analysis) on
+    session values, with learning stage and outcome as within-pair factors. Reproduced when the effect
+    of learning stage has p < 0.05 with late below early and the interaction has p >= 0.05. Partially
+    reproduced when the stage effect holds and the interaction is significant.
+- id: fig1h-sequence-time
+  statement: In adult rats the time to complete the 8-lick sequence of correct trials fell with training,
+    for both rewarded and unrewarded trials.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 2; Figure
+    1H
+  quote: Performance in 8-lick trials became faster with training ... diminished with training for both
+    rewarded and unrewarded timely trials (significant effect of learning stage, non-significant interaction,
+    two-way Repeated Measures ANOVAs)
+  statistics:
+  - about: learning stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 18.33
+    p: 0.00076
+    n: 15 session pairs, 5 rats
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. The measure is the session mean of the time from the first to the eighth lick, over timely
+    8-lick trials, rewarded and unrewarded apart. The paper does not say whether a session's value is
+    a mean or a median; run both. A two-way repeated-measures ANOVA (Methods, Statistical analysis) on
+    session values, with learning stage and outcome as within-pair factors. Reproduced when the effect
+    of learning stage has p < 0.05 with late below early and the interaction has p >= 0.05. Partially
+    reproduced when the stage effect holds and the interaction is significant.
+- id: fig2a-premature-lowers-reward
+  statement: Across sessions of adult rats, the more premature trials, the lower the reward rate.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 3; Figure
+    2A
+  quote: Premature nose-poke entries delayed the opportunity to get the reward as evidenced by a negative
+    correlation between the relative number of premature trials and reward rate across sessions
+  statistics:
+  - test: linear regression, slope against zero
+    statistic: F(1, 60) = 5.96, R2 = 0.090
+    p: 0.018
+    n: 62 sessions from 5 rats
+  expected:
+  - quantity: regression slope
+    value: -0.023
+    tolerance: 0.0023
+    unit: reward rate per percent premature trials
+  - quantity: R2
+    value: 0.09
+    tolerance: 0.009
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Reward rate is not defined in the text. The readings are rewards per minute of session, with the
+    session taken (a) from its start to its end, (b) from the first port entry to the last port exit.
+    Linear regression (Methods, Statistical analysis) of session reward rate on the percentage of all
+    trials that are premature. The paper used 62 sessions and Table 1 lists 79 for these rats; which were
+    left out is open, so use (a) all sessions, (b) early, intermediate and late sessions as the dataset
+    labels them. Reproduced when the slope is negative at p < 0.05 and both values are within tolerance.
+    Partially reproduced when only the sign and the test hold.
+- id: fig2-premature-share-falls
+  statement: In adult rats premature trials fell from more than 30% of all trials at the start of training
+    to about 15% at the end.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 3
+  quote: Premature trials diminished with training from >30% of all trials at the beginning of training
+    to ~15% at the end of training
+  expected:
+  - quantity: premature share of all trials, late
+    value: 15
+    tolerance: 1.5
+    unit: '%'
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. The share of premature trials (waiting time below 2.5 s) among all trials, as the mean over
+    sessions. Reproduced when the early share is above 30% and the late one is within tolerance. Partially
+    reproduced when the share falls and one of the two values does not match.
+- id: fig2b-premature-8lick-share-rises
+  statement: In adult rats the share of premature trials that hold an 8-lick sequence rose from 40% to
+    70% with training, in parallel with the rise among timely trials.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 3; Figure
+    2B
+  quote: premature trials followed by an 8-lick sequence rose from 40% to 70% of all premature trials
+    with training, paralleling the relative increase of 8-lick sequences observed in timely trials
+  statistics:
+  - about: learning stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 32.87
+    p: 5.2e-05
+    n: 15 session pairs, 5 rats
+  - about: trial timing
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 121.74
+    p: 2.73e-08
+    n: 15 session pairs, 5 rats
+  expected:
+  - quantity: premature trials with 8 licks, early
+    value: 40
+    tolerance: 4
+    unit: '%'
+  - quantity: premature trials with 8 licks, late
+    value: 70
+    tolerance: 7
+    unit: '%'
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. The session percentage of premature, and of timely, trials with an 8-lick sequence. A two-way
+    repeated-measures ANOVA (Methods, Statistical analysis) on session values, with learning stage and
+    trial timing as within-pair factors. Reproduced when the stage effect has p < 0.05 with late higher,
+    the interaction has p >= 0.05, and both values are within tolerance. Partially reproduced when the
+    stage effect holds and another part does not.
+- id: fig2c-sequence-time
+  statement: In adult rats the time to complete the 8-lick sequence fell with training alike in premature
+    and timely 8-lick trials, with no effect of trial type.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 3; Figure
+    2C
+  quote: time to complete the 8-lick sequence ... latency to the first lick of the sequence ... and variation
+    coefficient of the inter-lick intervals ... diminished with training both for timely and premature
+    trials ( Figure 2C–E ; significant effect of learning stage, no effect of trial type, no interaction,
+    two-way RM ANOVA)
+  statistics:
+  - about: learning stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 15.63
+    p: 0.001
+    n: 15 session pairs, 5 rats
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. The session mean of the time from the first to the eighth lick, over 8-lick trials, premature
+    and timely apart. A two-way repeated-measures ANOVA (Methods, Statistical analysis) on session values,
+    with learning stage and trial timing as within-pair factors. Reproduced when the stage effect has
+    p < 0.05 with late lower, and the effect of trial type and the interaction both have p >= 0.05. Partially
+    reproduced when the stage effect holds and one of the others is significant.
+- id: fig2d-first-lick-latency
+  statement: In adult rats the latency to the first lick fell with training alike in premature and timely
+    8-lick trials, with no effect of trial type.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 3; Figure
+    2D
+  quote: time to complete the 8-lick sequence ... latency to the first lick of the sequence ... and variation
+    coefficient of the inter-lick intervals ... diminished with training both for timely and premature
+    trials ( Figure 2C–E ; significant effect of learning stage, no effect of trial type, no interaction,
+    two-way RM ANOVA)
+  statistics:
+  - about: learning stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 14.30
+    p: 0.002
+    n: 15 session pairs, 5 rats
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. The session mean of the time from port entry to the first lick, over 8-lick trials, premature
+    and timely apart. A two-way repeated-measures ANOVA (Methods, Statistical analysis) on session values,
+    with learning stage and trial timing as within-pair factors. Reproduced when the stage effect has
+    p < 0.05 with late lower, and the effect of trial type and the interaction both have p >= 0.05. Partially
+    reproduced when the stage effect holds and one of the others is significant.
+- id: fig2e-lick-interval-variation
+  statement: In adult rats the coefficient of variation of the inter-lick intervals fell with training
+    alike in premature and timely 8-lick trials, with no effect of trial type.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 3; Figure
+    2E
+  quote: time to complete the 8-lick sequence ... latency to the first lick of the sequence ... and variation
+    coefficient of the inter-lick intervals ... diminished with training both for timely and premature
+    trials ( Figure 2C–E ; significant effect of learning stage, no effect of trial type, no interaction,
+    two-way RM ANOVA)
+  statistics:
+  - about: learning stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 14) = 6.78
+    p: 0.021
+    n: 15 session pairs, 5 rats
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. The session mean of the SD over mean of the seven intervals between the first eight licks,
+    over 8-lick trials, premature and timely apart. Whether the variation is taken per trial and then
+    averaged, or over all of a session's intervals, is open; run both. A two-way repeated-measures ANOVA
+    (Methods, Statistical analysis) on session values, with learning stage and trial timing as within-pair
+    factors. Reproduced when the stage effect has p < 0.05 with late lower, and the effect of trial type
+    and the interaction both have p >= 0.05. Partially reproduced when the stage effect holds and one
+    of the others is significant.
+- id: fig2f-premature-8lick-tracks-reward
+  statement: Across sessions of adult rats, the percentage of premature trials that hold an 8-lick sequence
+    correlates positively with reward rate.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 3; Figure
+    2F
+  quote: there was a significant positive correlation between the percentage of premature trials followed
+    by an 8-lick sequence and reward rate
+  statistics:
+  - test: linear regression, slope against zero
+    statistic: F(1, 60) = 54.98, R2 = 0.478
+    p: 1.03e-09
+    n: 62 sessions from 5 rats
+  expected:
+  - quantity: regression slope
+    value: 0.024
+    tolerance: 0.0024
+    unit: reward rate per percent
+  - quantity: R2
+    value: 0.478
+    tolerance: 0.048
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Reward rate is not defined in the text. The readings are rewards per minute of session, with the
+    session taken (a) from its start to its end, (b) from the first port entry to the last port exit.
+    Linear regression (Methods, Statistical analysis) of session reward rate on the percentage of premature
+    trials with 8 licks, on the same sessions as fig2a-premature-lowers-reward, under the same readings.
+    Reproduced when the slope is positive at p < 0.05 and both values are within tolerance. Partially
+    reproduced when only the sign and the test hold.
+- id: fig2gh-initiation-peaks-at-criterion
+  statement: In adult rats the probability that a trial holds an 8-lick sequence rises sharply at the
+    end of the 2.5 s interval, peaks just after it, and then falls gradually.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 4; Figure
+    2G and 2H
+  quote: The probability of a trial including an 8-lick sequence sharply increased at the end of the 2.5
+    s waiting interval, peaked immediately after its finalization, and then diminished gradually
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. Histograms of waiting time use 100-ms bins, a 4-bin smoothing span and a peak set to 1 (Methods,
+    Behavioral analysis). The sentence can mean (a) the frequency distribution of the waiting times of
+    8-lick trials, the main curve, or (b) the percentage of trials with 8 licks per bin, the inset. The
+    paper gives no test, so the rule here only puts its words into a comparison. "Immediately after" is
+    read as within 1 s, a choice of this file. Reproduced for late sessions when, under one reading, the
+    curve's peak lies between 2.5 and 3.5 s, its mean over 2.5 to 3.5 s is above that over 1.5 to 2.5
+    s, and its mean over 5 to 7.5 s is below that over 2.5 to 5 s.
+- id: fig2i-quick-switch
+  statement: Rats trained with a 5-s waiting interval quickly moved their trial initiations to a shorter
+    interval when the criterion became 2.5 s.
+  source: Results, Rats learn to make timely action sequences to obtain a water reward, paragraph 4; Figure
+    2I
+  quote: rats trained with the long waiting interval (5 s) quickly learned to adjust trial initiations
+    to a shorter waiting interval (2.5 s)
+  criterion: The rats switched from the 5-s to the 2.5-s task (two rats by the Methods, Variants of the
+    rewarded task; Table 1 lists only rat 33). The last sessions with 5 s are compared with the two sessions
+    after the switch (Figure 2 legend). Histograms of waiting time use 100-ms bins, a 4-bin smoothing
+    span and a peak set to 1 (Methods, Behavioral analysis). How many 5-s sessions the figure uses is
+    open; use (a) the last one, (b) all late ones. The paper gives no test, so the rule here only puts
+    its words into a comparison. Reproduced when the peak of the distribution for 8-lick trials moves
+    to a shorter waiting time after the switch and lies nearer 2.5 s than 5 s. Partially reproduced when
+    it moves and stays nearer 5 s.
+- id: figs2-1a-reward-rate-5s
+  statement: Rats trained with a 5-s waiting time raised their reward rate with training.
+  source: Figure 2, figure supplement 1A
+  quote: Reward rates for each training stage of rats trained with a 5-s waiting time requirement Wilcoxon
+    matched pairs signed-rank test
+  statistics:
+  - test: Wilcoxon matched-pairs signed-rank test
+    p: 0.0078
+    n: 9 session pairs from 3 rats
+  criterion: Adult rats of the 5-s task (rats 31, 33 and 34 in Table 1), with a criterion time of 5 s.
+    Early sessions run from the first day of training, as many per rat as that rat has late sessions (Methods,
+    Behavioral training). The start of the late stage is open, as the paper gives two rules, (a) 80% of
+    timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral training),
+    (b) three consecutive sessions with more than 70% correct trials (Results, first section, paragraph
+    2). Run both. Whether the sessions that meet the rule are themselves late is also open; run both ways.
+    If the dataset labels the stages, its labels are the first reading. Early and late sessions are paired
+    in order within a rat, a standard choice, as the paper does not say how it formed pairs. Reward rate
+    is not defined in the text. The readings are rewards per minute of session, with the session taken
+    (a) from its start to its end, (b) from the first port entry to the last port exit. Reproduced when
+    a Wilcoxon matched-pairs signed-rank test (legend) has p < 0.05 with late higher.
+- id: figs2-1b-8lick-share-5s
+  statement: In the 5-s task timely trials hold 8-lick sequences more often than premature ones, and training
+    changes the two types differently.
+  source: Figure 2, figure supplement 1B
+  quote: 'Proportion of trials followed by 8-lick sequences at early and late learning stages. Two-way
+    RM ANOVA: Training stage'
+  statistics:
+  - about: training stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 8) = 5.119
+    p: 0.053
+    n: 9 session pairs
+  - about: trial type
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 8) = 198.63
+    p: 6.24e-07
+    n: 9 session pairs
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 8) = 8.52
+    p: 0.019
+    n: 9 session pairs
+  criterion: Adult rats of the 5-s task (rats 31, 33 and 34 in Table 1), with a criterion time of 5 s.
+    Early sessions run from the first day of training, as many per rat as that rat has late sessions (Methods,
+    Behavioral training). The start of the late stage is open, as the paper gives two rules, (a) 80% of
+    timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral training),
+    (b) three consecutive sessions with more than 70% correct trials (Results, first section, paragraph
+    2). Run both. Whether the sessions that meet the rule are themselves late is also open; run both ways.
+    If the dataset labels the stages, its labels are the first reading. Early and late sessions are paired
+    in order within a rat, a standard choice, as the paper does not say how it formed pairs. A two-way
+    repeated-measures ANOVA (Methods, Statistical analysis) on session values, with learning stage and
+    trial timing as within-pair factors. Reproduced when trial type has p < 0.05 with timely higher and
+    the interaction has p < 0.05. Partially reproduced when only the effect of trial type holds.
+- id: figs2-1cde-no-difference-5s
+  statement: In the 5-s task the paired tests of 8-lick sequence time, first-lick latency and inter-lick
+    interval variation are not significant.
+  source: Figure 2, figure supplement 1C to 1E
+  quote: ( C ) Time to complete the 8-lick sequence, Paired t -test, t (8) = 0.67. ( D ) Latency to first
+    lick for prematurely and timely initiated trials, at early and late learning stages, Paired t -test,
+    t (8) = 0.42, p = 0.683. ( E ) Coefficient of variation
+  statistics:
+  - about: latency to first lick
+    test: paired t-test
+    statistic: t(8) = 0.42
+    p: 0.683
+    n: 9 sessions
+  - about: coefficient of variation of inter-lick intervals
+    test: paired t-test
+    statistic: t(8) = 0.13
+    p: 0.896
+    n: 9 sessions
+  criterion: Adult rats of the 5-s task (rats 31, 33 and 34 in Table 1), with a criterion time of 5 s.
+    Early sessions run from the first day of training, as many per rat as that rat has late sessions (Methods,
+    Behavioral training). The start of the late stage is open, as the paper gives two rules, (a) 80% of
+    timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral training),
+    (b) three consecutive sessions with more than 70% correct trials (Results, first section, paragraph
+    2). Run both. Whether the sessions that meet the rule are themselves late is also open; run both ways.
+    If the dataset labels the stages, its labels are the first reading. Early and late sessions are paired
+    in order within a rat, a standard choice, as the paper does not say how it formed pairs. A claim of
+    absence, judged on paired t-tests (legend). What is paired is open, since the legend names both trial
+    types and both stages, (a) premature against timely 8-lick trials in late sessions, (b) early against
+    late sessions. Reading (a) is the main one, as the paper uses the panels to compare the two trial
+    types. Reproduced when all three tests have p >= 0.05, partially when one or two do.
+- id: figs2-1fg-regressions-5s
+  statement: In the 5-s task reward rate falls with the share of premature trials and rises with the share
+    of premature trials that hold an 8-lick sequence.
+  source: Figure 2, figure supplement 1F and 1G
+  quote: Correlation between prematurely initiated trials and reward rate, Linear regression ... Slope
+    significantly different from zero
+  statistics:
+  - about: all premature trials
+    test: linear regression
+    statistic: F(1, 24) = 12.05, R2 = 0.334
+    p: 0.02
+    n: 26 sessions from 3 rats
+  - about: premature trials with 8 licks
+    test: linear regression
+    statistic: F(1, 24) = 6.30, R2 = 0.208
+    p: 0.019
+    n: 26 sessions from 3 rats
+  expected:
+  - quantity: slope on percent premature trials
+    value: -0.02755
+    tolerance: 0.0028
+  - quantity: slope on percent of premature trials with 8 licks
+    value: 0.01321
+    tolerance: 0.0013
+  criterion: Adult rats of the 5-s task (rats 31, 33 and 34 in Table 1), with a criterion time of 5 s.
+    Reward rate is not defined in the text. The readings are rewards per minute of session, with the session
+    taken (a) from its start to its end, (b) from the first port entry to the last port exit. Linear regressions
+    as in Figure 2A and 2F. The paper used 26 sessions and Table 1 lists 19 with these rats in the 5-s
+    task, so the sessions are open; use all the dataset has. Reproduced when both slopes have the stated
+    sign at p < 0.05 and are within tolerance. Partially reproduced when the signs and tests hold, or
+    one regression does.
+- id: figs2-2cde-similar-licking-cutoff
+  statement: In the 2.5 to 5 s task the first-lick latency, the 8-lick sequence time and the inter-lick
+    interval variation do not differ between premature, timely and late trials.
+  source: Figure 2, figure supplement 2C to E
+  quote: ( C ) Latency to first lick for prematurely, timely and late initiated trials, one-way RM ANOVA
+    NS ... ( D ) Time to complete the 8-lick sequence for the different types of trials, one-way RM ANOVA
+    ... ( E ) Variation coefficient of the 8-lick sequence inter-lick intervals for the different types
+    of trials, one-way RM ANOVA NS
+  statistics:
+  - about: latency to first lick
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.21, 24.21) = 3.36
+    p: 0.072
+    n: 21 sessions, from the degrees of freedom
+  - about: 8-lick sequence time
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.29, 25.87) = 0.45
+    p: 0.559
+    n: 21 sessions, from the degrees of freedom
+  - about: coefficient of variation
+    test: one-way repeated-measures ANOVA
+    p: 0.6407
+  criterion: Adult rats of the 2.5 to 5 s task (rats 35, 37 and 41 in Table 1). Trials are premature below
+    2.5 s of waiting, timely from 2.5 to 5 s and late above 5 s (Methods, Variants of the rewarded task).
+    A claim of absence, judged on one-way repeated-measures ANOVAs over session means of 8-lick trials
+    with the Greenhouse-Geisser correction (the fractional degrees of freedom show one). Sessions are
+    the late ones (Figure 4I legend, 21 late sessions); how late is set for this task is open, and the
+    Methods rule of 80% timely 8-lick trials on two days is used, or the dataset's labels. Reproduced
+    when all three have p >= 0.05, partially when one or two do.
+- id: figs2-2fg-learn-upper-limit
+  statement: Over training with the 2.5 to 5 s window, the share of 8-lick trials started within the window
+    changes between sessions 3 and 4 and sessions 6 and 7; with the plain 2.5-s task it does not.
+  source: Figure 2, figure supplement 2F and G
+  quote: 'Inset: area below the curve calculated between 2.5 and 5 s for sessions 3 and 4 versus sessions
+    6 and 7, Mann–Whitney test, NS, p = 0.8857 ... Inset: area below the curve calculated between 2.5
+    and 5 s for sessions 3 and 4 versus sessions 6 and 7, Mann–Whitney test *p = 0.024'
+  statistics:
+  - about: 2.5-s task
+    test: Mann-Whitney test
+    p: 0.8857
+  - about: 2.5 to 5 s task
+    test: Mann-Whitney test
+    p: 0.024
+  criterion: Adult rats of the 2.5 to 5 s task (rats 35, 37 and 41 in Table 1). Trials are premature below
+    2.5 s of waiting, timely from 2.5 to 5 s and late above 5 s (Methods, Variants of the rewarded task).
+    The comparison group is trained with the 2.5-s task; which rats is open, (a) the five adults with
+    recordings, (b) all adults of that task. Histograms of waiting time use 100-ms bins, a 4-bin smoothing
+    span and a peak set to 1 (Methods, Behavioral analysis). The area under each session's normalized
+    curve for 8-lick trials between 2.5 and 5 s, sessions 3 and 4 against 6 and 7 (legend). Whether session
+    numbers start at the shaping sessions or at the first session with the 5-s limit is open; run both.
+    Reproduced when a Mann-Whitney test has p < 0.05 for the 2.5 to 5 s task and p >= 0.05 for the 2.5-s
+    task. Partially reproduced when only the first holds. The direction of the change is not stated in
+    the text and is reported.
+- id: fig3c-boundary-neurons
+  statement: About half of the striatal units of adult rats (473 of 867) fire above baseline before port
+    entry, at port exit, or at both.
+  source: Results, Task-sensitive striatal activity concentrates at the boundaries of the learned behavioral
+    response, paragraph 1; Figure 3C to 3F
+  quote: ~50% of the recorded units (473 out of 867) showed higher activity (>1 SD over baseline) preceding
+    port entry (‘anticipatory activity’; 19%, Figure 3D ), at the time of port exit (18%, Figure 3E )
+    or both before port entry and at port exit (12%, Figure 3F )
+  expected:
+  - quantity: units with entry or exit activity
+    value: 54.6
+    tolerance: 5.5
+    unit: '%'
+  - quantity: port entry only
+    value: 19
+    tolerance: 1.9
+    unit: '%'
+  - quantity: port exit only
+    value: 18
+    tolerance: 1.8
+    unit: '%'
+  - quantity: both
+    value: 12
+    tolerance: 1.2
+    unit: '%'
+  criterion: The units are open. The Results divide by all 867 adult units; the Figure 3 legend names
+    the five rats of the 2.5-s task and two of the 2.5 to 5 s task. Run (a) all adult units, (b) the legend's.
+    Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and SD over
+    the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details are
+    open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of single
+    trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all
+    trials. Run them; (a) and (a) is the main reading. Port entry neurons are those whose mean z-scored
+    rate from -640 to -80 ms before port entry is above 1 (Methods), including those that also respond
+    at port exit (Results). Port exit neurons are those whose mean z-scored rate from -240 to +320 ms
+    around port exit is above 1 (Methods), including those that also respond at port entry (Results).
+    The first expected value is 473/867; the printed classes add to 49%. Reproduced when all four values
+    are within tolerance under one reading. Partially reproduced when the total is within 45 to 60% and
+    a class is not within tolerance; that range spans the paper's "~50%" and its 473/867, widened by 10%.
+- id: fig3df-low-during-sequence
+  statement: On average, neurons active at port entry, port exit or both fire below baseline while the
+    learned action sequence is executed.
+  source: Results, Task-sensitive striatal activity concentrates at the boundaries of the learned behavioral
+    response, paragraph 1; Figure 3D to 3F
+  quote: On average, these neurons showed lower than baseline firing rates during the execution of the
+    learned action sequence
+  criterion: The units are open. The Results divide by all 867 adult units; the Figure 3 legend names
+    the five rats of the 2.5-s task and two of the 2.5 to 5 s task. Run (a) all adult units, (b) the legend's.
+    Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and SD over
+    the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details are
+    open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of single
+    trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all
+    trials. Run them; (a) and (a) is the main reading. The window is open. The Methods give 400 to 1520
+    ms after port entry for activity during the lick sequence, used here; the time from first to eighth
+    lick is the variant. Baseline is the unit's mean over the 40 s window, z = 0. The paper gives no test,
+    so the rule here only puts its words into a comparison. Reproduced when the population mean z-scored
+    rate in the window is below 0 in each of the three classes, partially when in one or two.
+  depends_on:
+  - fig3c-boundary-neurons
+- id: fig3g-inside-port-neurons
+  statement: A further 12% of adult units (108) are most active while the animal is inside the port.
+  source: Results, Task-sensitive striatal activity concentrates at the boundaries of the learned behavioral
+    response, paragraph 1; Figure 3G
+  quote: There were also neurons ( n = 108, 12% of all recorded neurons) showing higher activity when
+    the animal was inside the port than during the waiting period or at the initiation and finalization
+    of the action sequence
+  expected:
+  - quantity: inside port units
+    value: 12
+    tolerance: 1.2
+    unit: '%'
+  criterion: The units are open. The Results divide by all 867 adult units; the Figure 3 legend names
+    the five rats of the 2.5-s task and two of the 2.5 to 5 s task. Run (a) all adult units, (b) the legend's.
+    Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and SD over
+    the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details are
+    open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of single
+    trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all
+    trials. Run them; (a) and (a) is the main reading. Inside port units have a mean z-scored rate from
+    400 to 1520 ms after port entry above 1 (Methods). Whether units that also pass the entry or exit
+    rule are left out is open; the main reading leaves them out, as the paper counts these neurons apart,
+    and the variant keeps them.
+- id: figs3-1a-tonic-neurons
+  statement: Of the adult units classed as not task responsive, 82 fire tonically through the waiting
+    period whatever its length.
+  source: Results, Task-sensitive striatal activity concentrates at the boundaries of the learned behavioral
+    response, paragraph 1; Figure 3, figure supplement 1A
+  quote: 82 neurons classified as non-task responsive were tonically active during the waiting period
+    regardless of the waited time
+  expected:
+  - quantity: tonically active units
+    value: 82
+    tolerance: 8.2
+    unit: units
+  criterion: The units are open. The Results divide by all 867 adult units; the Figure 3 legend names
+    the five rats of the 2.5-s task and two of the 2.5 to 5 s task. Run (a) all adult units, (b) the legend's.
+    Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and SD over
+    the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details are
+    open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of single
+    trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all
+    trials. Run them; (a) and (a) is the main reading. Tonic units have a mean rate over the whole waiting
+    period, whatever its duration, above 1 SD of their mean in the 40 s window centred on port entry (Methods),
+    and pass none of the entry, exit or inside port rules. How trials of different length are combined
+    is open, (a) one mean over all waiting time, (b) above 1 SD in each waiting time interval of the Methods.
+- id: figs3-1b-types-emerge-early
+  statement: All main types of task-related activity are already present early in training.
+  source: Results, Task-sensitive striatal activity concentrates at the boundaries of the learned behavioral
+    response, paragraph 1; Figure 3, figure supplement 1B
+  quote: All main types of task-related activity emerged early during training
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Early sessions run from the first day of training, as many per rat as that rat has late sessions
+    (Methods, Behavioral training). The start of the late stage is open, as the paper gives two rules,
+    (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral
+    training), (b) three consecutive sessions with more than 70% correct trials (Results, first section,
+    paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also open;
+    run both ways. If the dataset labels the stages, its labels are the first reading. Early and late
+    sessions are paired in order within a rat, a standard choice, as the paper does not say how it formed
+    pairs. Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and
+    SD over the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details
+    are open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of
+    single trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or
+    (b) all trials. Run them; (a) and (a) is the main reading. Units are classed as in fig3c-boundary-neurons
+    and fig3g-inside-port-neurons, in early and in late sessions. The paper gives no test, so the rule
+    here only puts its words into a comparison. Reproduced when each of the four classes (entry, exit,
+    both, inside port) holds at least one unit in early sessions; the proportions per stage are reported.
+  depends_on:
+  - fig3c-boundary-neurons
+  - fig3g-inside-port-neurons
+- id: fig4b-entry-activity-timely-higher
+  statement: In adult rats the activity of port entry neurons before trial initiation is higher for timely
+    than for premature trials, whether or not an 8-lick sequence follows.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 1; Figure 4A and 4B
+  quote: the average firing rate modulation anticipating trial initiation was higher for timely than for
+    premature trials irrespective of the upcoming action including the 8-lick sequence or not
+  statistics:
+  - about: trial initiation timing
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 330) = 30.84
+    p: 7.01e-08
+    n: 331 neurons, from the degrees of freedom
+  - about: action sequence structure
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 330) = 0.089
+    p: 0.765
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 330) = 9.64e-5
+    p: 0.992
+  criterion: The population is open. The legend names the five adult rats of the 2.5-s task, and F(1,
+    330) implies 331 units, more than the 124 port entry units Figure 7M gives for those rats. The readings
+    are (a) the five rats, (b) those and the rats of the 2.5 to 5 s task. Peri-event histograms use 80
+    ms bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Port entry neurons are those whose mean z-scored rate from -640 to -80 ms
+    before port entry is above 1 (Methods), including those that also respond at port exit (Results).
+    For each neuron the mean z-scored rate from -640 to -80 ms before port entry (Figure 4B legend) in
+    premature and timely trials, with 8 licks or fewer. A unit without trials in every condition is left
+    out, as the test needs all of them. A two-way repeated-measures ANOVA over neurons, timing by sequence.
+    Reproduced when timing has p < 0.05 with timely higher, and sequence and interaction have p >= 0.05.
+    Partially reproduced when the timing effect holds and one of the others is significant.
+- id: fig4a-anticipatory-time-course
+  statement: The anticipatory activity begins about 1 s before port entry and peaks about 0.5 s before
+    it, in premature and timely trials alike.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 1; Figure 4A
+  quote: On average, this activity began 1 s before and peaked 0.5 s before the animal crossed the infrared
+    beam located at port entry, both in premature and timely trials
+  expected:
+  - quantity: time of peak before port entry, premature and timely
+    value: 0.5
+    tolerance: 0.08
+    unit: s
+  - quantity: onset before port entry, premature and timely
+    value: 1.0
+    tolerance: 0.16
+    unit: s
+  criterion: The population is open. The legend names the five adult rats of the 2.5-s task, and F(1,
+    330) implies 331 units, more than the 124 port entry units Figure 7M gives for those rats. The readings
+    are (a) the five rats, (b) those and the rats of the 2.5 to 5 s task. Peri-event histograms use 80
+    ms bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Port entry neurons are those whose mean z-scored rate from -640 to -80 ms
+    before port entry is above 1 (Methods), including those that also respond at port exit (Results).
+    The population mean histogram for premature and for timely trials. Tolerances are one 80 ms bin for
+    the peak and two for the onset, as the histogram resolves no finer. The onset rule is open, (a) the
+    first bin of the run up to the peak that is above the unit mean, z = 0, (b) the first above half the
+    peak. Reproduced when peak and onset match for both trial types, partially when the peak does.
+  depends_on:
+  - fig4b-entry-activity-timely-higher
+- id: fig4c-movement-start-same
+  statement: In adult rats the time from movement start to port entry does not differ between premature
+    and timely 8-lick trials.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 1; Figure 4C
+  quote: The accelerometer recordings did not show differences in movement initiation time between premature
+    and timely 8-lick trials
+  statistics:
+  - test: paired t-test
+    statistic: t(8) = 0.636
+    p: 0.543
+    n: 9 sessions from 2 rats
+  expected:
+  - quantity: movement start before port entry, premature
+    value: 0.357
+    tolerance: 0.0357
+    unit: s
+  - quantity: movement start before port entry, timely
+    value: 0.382
+    tolerance: 0.0382
+    unit: s
+  criterion: Adult rats with an accelerometer (rats 42 and 43 in Table 1). As the Methods give it (Accelerometer
+    recordings), the three axes are band-pass filtered (0.25 to 6 Hz, fourth-order Butterworth), their
+    Euclidean norm is cut into 10-sample windows (80% overlap in adults), and a window with SD below 3.5
+    is a no-movement window. Trials have a waiting time below 5 s, and initiation is sought up to 1.2
+    s before port entry. Open is how the time is read from the windows, (a) the end of the last no-movement
+    window before port entry, (b) the start of the first movement window within the 1.2 s. The unit of
+    the 3.5 threshold is not stated and is taken as the recorded unit. A claim of absence, judged on a
+    paired t-test over session means, premature against timely 8-lick trials. Table 1 lists 11 sessions
+    and the paper used nine; which is open, so use all that can be aligned. Reproduced when p >= 0.05.
+    The match to the two expected means is reported and does not decide the outcome.
+- id: fig4de-activity-steps-at-criterion
+  statement: In adult rats anticipatory activity rises steeply as the time waited reaches the 2.5 s criterion
+    and then levels off.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 2; Figure 4D and 4E
+  quote: we plotted its amplitude at increasing waiting times observing that it increased with a steep
+    slope as time waited reached the learned waiting interval and then plateaued
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and SD
+    over the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details
+    are open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of
+    single trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or
+    (b) all trials. Run them; (a) and (a) is the main reading. Port entry neurons are those whose mean
+    z-scored rate from -640 to -80 ms before port entry is above 1 (Methods), including those that also
+    respond at port exit (Results). Trials are grouped by waiting time in the ten intervals the Methods
+    list (451 to 1915, 1916 to 2499, 2500 to 3131, 3132 to 3803, 3804 to 4999, 5000 to 6084, 6085 to 8421,
+    8422 to 12621, 12622 to 22013 and 22014 to 1710755 ms), without trials below 450 ms. Whether the bins
+    hold all trials or only 8-lick trials is open for Figure 4 (the Results speak of 8-lick trials for
+    Figure 7M); run both. The measure is the mean z-scored rate from -640 to -80 ms before port entry.
+    The paper gives no test, so the rule here only puts its words into a comparison. Reproduced when the
+    population mean of every interval from 2500 ms on is above that of both intervals below 2500 ms, and
+    the range among the intervals from 3132 ms on is smaller than the rise from the first interval to
+    their mean. Partially reproduced when the mean over the intervals above 2500 ms is higher than below
+    and another part fails.
+- id: figs4-1-step-in-5s-task
+  statement: Anticipatory activity is also modulated by waiting time in rats trained with a 5-s interval.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 2; Figure 4, figure supplement
+    1
+  quote: Similar results were obtained in rats trained with a longer waiting interval
+  criterion: Units of the 5-s task (rats 31 and 33 in Table 1). Peri-event histograms use 80 ms bins and
+    are z-scored with the unit's mean firing rate and SD over the 20 s before and after port entry (Methods,
+    Neural recording and data analysis). Two details are open. The SD can be (a) over the bins of the
+    trial-averaged histogram or (b) over the bins of single trials. The trials used to classify a unit
+    can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main
+    reading. Port entry neurons are those whose mean z-scored rate from -640 to -80 ms before port entry
+    is above 1 (Methods), including those that also respond at port exit (Results). Whether the bins hold
+    all trials or only 8-lick trials is open for Figure 4 (the Results speak of 8-lick trials for Figure
+    7M); run both. The mean z-scored rate from -640 to -80 ms before port entry (supplement legend), per
+    waiting time group. The text gives no intervals for this task; the readings are (a) the ten intervals
+    of the Methods, (b) the same with bounds doubled to match a 5-s criterion. The paper gives no test,
+    so the rule here only puts its words into a comparison. Reproduced when the mean over intervals that
+    start at or after 5 s is above the mean over intervals that end before 5 s, by a paired comparison
+    over neurons (Wilcoxon signed-rank, a standard choice) at p < 0.05.
+- id: fig4f-no-effect-of-next-wait
+  statement: Anticipatory activity is not modulated by the time waited before the following trial.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 2; Figure 4F
+  quote: there was no modulation of this neuronal activity by time waited in the following trial
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and SD
+    over the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details
+    are open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of
+    single trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or
+    (b) all trials. Run them; (a) and (a) is the main reading. Port entry neurons are those whose mean
+    z-scored rate from -640 to -80 ms before port entry is above 1 (Methods), including those that also
+    respond at port exit (Results). Trials are grouped by the waiting time of the next trial in the ten
+    intervals the Methods list (451 to 1915, 1916 to 2499, 2500 to 3131, 3132 to 3803, 3804 to 4999, 5000
+    to 6084, 6085 to 8421, 8422 to 12621, 12622 to 22013 and 22014 to 1710755 ms), without trials below
+    450 ms. Whether the bins hold all trials or only 8-lick trials is open for Figure 4 (the Results speak
+    of 8-lick trials for Figure 7M); run both. The measure is the mean z-scored rate from -640 to -80
+    ms before port entry. A claim of absence for which the paper names no test. The test is therefore
+    open; the paper's test for one factor over neurons, the one-way repeated-measures ANOVA (Methods,
+    Statistical analysis), is used across the ten intervals. Reproduced when it has p >= 0.05. The range
+    over intervals is reported beside that of fig4de-activity-steps-at-criterion.
+  depends_on:
+  - fig4de-activity-steps-at-criterion
+- id: fig4g-exit-no-effect-of-wait
+  statement: Activity at port exit is not modulated by the time waited before the trial.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 2; Figure 4G
+  quote: there was no modulation of this neuronal activity by time waited in the following trial ( Figure
+    4F ), nor of port exit-related activity by the previous waiting time
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and SD
+    over the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details
+    are open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of
+    single trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or
+    (b) all trials. Run them; (a) and (a) is the main reading. Port exit neurons are those whose mean
+    z-scored rate from -240 to +320 ms around port exit is above 1 (Methods), including those that also
+    respond at port entry (Results). Trials are grouped by waiting time in the ten intervals the Methods
+    list (451 to 1915, 1916 to 2499, 2500 to 3131, 3132 to 3803, 3804 to 4999, 5000 to 6084, 6085 to 8421,
+    8422 to 12621, 12622 to 22013 and 22014 to 1710755 ms), without trials below 450 ms. Whether the bins
+    hold all trials or only 8-lick trials is open for Figure 4 (the Results speak of 8-lick trials for
+    Figure 7M); run both. The measure is the mean z-scored rate from -240 to +320 ms around port exit.
+    A claim of absence for which the paper names no test. The test is therefore open; the one-way repeated-measures
+    ANOVA over neurons (Methods, Statistical analysis) is used across the ten intervals. Reproduced when
+    it has p >= 0.05. The range over intervals is reported beside that of fig4de-activity-steps-at-criterion.
+- id: fig4i-fewer-late-trials
+  statement: In the 2.5 to 5 s task late trials are followed by an 8-lick sequence less often than timely
+    trials after training.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 2; Figure 4I
+  quote: as evidenced by a reduced number of late trials with training
+  statistics:
+  - about: late against timely trials
+    test: Tukey post hoc test
+    statistic: q(20) = 10.64
+    p: 1.1e-09
+    n: 21 late sessions
+  - about: trial type
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.70, 34.05) = 33.07
+    p: 1.81e-06
+    n: 21 late sessions
+  criterion: Adult rats of the 2.5 to 5 s task (rats 35, 37 and 41 in Table 1). Trials are premature below
+    2.5 s of waiting, timely from 2.5 to 5 s and late above 5 s (Methods, Variants of the rewarded task).
+    Late sessions, by the dataset's labels or, where it has none, the Methods rule of 80% timely 8-lick
+    trials on two consecutive days. The measure is open, (a) the percentage of each type's trials that
+    hold an 8-lick sequence, as the legend says, (b) each type's share of all 8-lick trials, as "reduced
+    number" suggests. One-way repeated-measures ANOVA over sessions with Tukey's test. Reproduced when,
+    under one reading, the ANOVA has p < 0.05 and late is below timely at p < 0.05.
+- id: fig4j-activity-falls-after-cutoff
+  statement: In the 2.5 to 5 s task anticipatory activity rises steeply at 2.5 s and falls again once
+    the 5-s cutoff has passed.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 2; Figure 4J
+  quote: The firing rate modulation preceding trial initiation increased with a steep slope at 2.5 s,
+    but instead of plateauing, it decreased after surpassing the 5-s cutoff time
+  criterion: Units of the 2.5 to 5 s task (rats 35 and 41 in Table 1). Peri-event histograms use 80 ms
+    bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Port entry neurons are those whose mean z-scored rate from -640 to -80 ms
+    before port entry is above 1 (Methods), including those that also respond at port exit (Results).
+    Trials are grouped by waiting time in the ten intervals the Methods list (451 to 1915, 1916 to 2499,
+    2500 to 3131, 3132 to 3803, 3804 to 4999, 5000 to 6084, 6085 to 8421, 8422 to 12621, 12622 to 22013
+    and 22014 to 1710755 ms), without trials below 450 ms. Whether the bins hold all trials or only 8-lick
+    trials is open for Figure 4 (the Results speak of 8-lick trials for Figure 7M); run both. The measure
+    is the mean z-scored rate from -640 to -80 ms before port entry. The legend does not list intervals
+    for this task; the Methods' ten have edges at 2500 and 5000 ms and are used. The paper gives no test,
+    so the rule here only puts its words into a comparison. Reproduced when the population mean over the
+    intervals from 2500 to 4999 ms is above that over the intervals below 2500 ms and above that over
+    the intervals from 5000 ms on, each by a paired comparison over neurons (Wilcoxon signed-rank, a standard
+    choice) at p < 0.05. Partially reproduced when one of the two holds.
+- id: fig4k-task-by-wait-interaction
+  statement: The effect of waiting time on anticipatory activity depends on the task, with and without
+    the 5-s cutoff.
+  source: Results, Waiting time modulates anticipatory activity, paragraph 2; Figure 4K
+  quote: A comparison of the effects of waiting time on anticipatory activity in the tasks with and without
+    the 5-s cutoff yielded a significant interaction in a two-way RM ANOVA
+  statistics:
+  - about: task
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 334) = 4.54
+    p: 0.034
+    n: 336 neurons, from the degrees of freedom
+  - about: trials
+    test: two-way repeated-measures ANOVA
+    statistic: F(1.96, 656.34) = 67.73
+    p: 1.01e-15
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(2, 668) = 29.27
+    p: 6.53e-13
+  criterion: Port entry neurons of the 2.5-s task (adults) and of the 2.5 to 5 s task. Peri-event histograms
+    use 80 ms bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after
+    port entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a)
+    over the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used
+    to classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a)
+    and (a) is the main reading. Port entry neurons are those whose mean z-scored rate from -640 to -80
+    ms before port entry is above 1 (Methods), including those that also respond at port exit (Results).
+    Whether the bins hold all trials or only 8-lick trials is open for Figure 4 (the Results speak of
+    8-lick trials for Figure 7M); run both. Three waiting time groups, below 2.5 s, 2.5 to 5 s and above
+    5 s (Figure 4H legend and the degrees of freedom), without trials below 450 ms. The measure is the
+    mean z-scored rate from -640 to -80 ms, relative to the mean rate of timely trials (Figure 4K legend).
+    Relative can mean (a) minus or (b) divided by the timely mean, per neuron or per task; run each. An
+    ANOVA with task between and trial group within neurons. A unit without trials in every condition is
+    left out, as the test needs all of them. Reproduced when the interaction has p < 0.05 and late minus
+    timely is lower in the task with the cutoff.
+  depends_on:
+  - fig4j-activity-falls-after-cutoff
+- id: figs5-1-cue-neurons
+  statement: A small group of units (27, 3% of the total) responds at the time of the visual cue and is
+    less active in premature trials, which have no cue.
+  source: Results, Trial initiation timing modulates striatal activity at predicted outcome time, paragraph
+    1; Figure 5, figure supplement 1
+  quote: a small population of neurons whose activity was modulated at the time of the visual cue ( n
+    = 27, 3% of all recorded neurons) showed lower activity during premature trials, when the visual cue
+    was not presented
+  statistics:
+  - about: trial condition
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.75, 45.49) = 17.80
+    p: 5.0e-06
+    n: 27 neurons
+  - about: premature against rewarded
+    test: Tukey post hoc test
+    statistic: q(26) = 6.64
+    p: 0.000215
+    n: 27 neurons
+  - about: premature against unrewarded
+    test: Tukey post hoc test
+    statistic: q(26) = 6.79
+    p: 0.000162
+    n: 27 neurons
+  expected:
+  - quantity: cue units
+    value: 27
+    tolerance: 2.7
+    unit: units
+  criterion: Units of adult rats. The Figure 5 legend names the five rats of the 2.5-s task and two of
+    the 2.5 to 5 s task, and the Results divide by all 867; run both. Peri-event histograms use 80 ms
+    bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Cue units have a mean z-scored rate from +160 to +400 ms after port entry
+    above 2 (Methods). The measure is that mean in timely rewarded, timely unrewarded and premature trials.
+    One-way repeated-measures ANOVA with Tukey's test. Reproduced when the ANOVA and both comparisons
+    with premature have p < 0.05 with premature lower, and the count is within tolerance. Partially reproduced
+    when the tests hold and the count does not.
+- id: fig5b-lick-neurons-no-timing-effect
+  statement: Units active during licking are not modulated by when the trial was started, and respond
+    with similar amplitude at the eighth lick whether or not reward comes.
+  source: Results, Trial initiation timing modulates striatal activity at predicted outcome time, paragraph
+    1; Figure 5B
+  quote: neurons showing increased activity during licking did not show any modulation by trial initiation
+    timing ... it showed a similar amplitude irrespective of reward delivery or omission
+  criterion: Units of adult rats. The Figure 5 legend names the five rats of the 2.5-s task and two of
+    the 2.5 to 5 s task, and the Results divide by all 867; run both. Peri-event histograms use 80 ms
+    bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Lick units have a mean z-scored rate from -200 to +200 ms around a lick above
+    1 (Methods); the lick is the first, third or eighth (Figure 5 legend), each a reading, with the eighth
+    as main. The measure is the same window's mean in timely rewarded, timely unrewarded and premature
+    8-lick trials. A claim of absence for which the Results give no test; the Methods name the one-way
+    repeated-measures ANOVA for comparing neurons between these three trial types. Reproduced when it
+    has p >= 0.05.
+- id: fig5-outcome-neuron-share
+  statement: About 15% of adult units (125 of 867) respond at the eighth lick differently between rewarded,
+    timely unrewarded and premature trials.
+  source: Results, Trial initiation timing modulates striatal activity at predicted outcome time, paragraph
+    2; Figure 5C to 5G
+  quote: ~15% of the neurons recorded in adult rats (125 out of 867) showed responses at the time of the
+    8-lick that differed between these trial types
+  expected:
+  - quantity: outcome units
+    value: 14.4
+    tolerance: 1.44
+    unit: '%'
+  - quantity: reward-responsive units
+    value: 49
+    tolerance: 4.9
+    unit: units
+  - quantity: expected no reward-responsive units
+    value: 33
+    tolerance: 3.3
+    unit: units
+  criterion: Units of adult rats. The Figure 5 legend names the five rats of the 2.5-s task and two of
+    the 2.5 to 5 s task, and the Results divide by all 867; run both. Peri-event histograms use 80 ms
+    bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Outcome neurons have a mean rate from +160 to +560 ms after the eighth lick
+    that is above 0.5 SD of their mean rate from -640 to -160 ms before it, and above 2 SD of their mean
+    over the 40-s window centred on port entry (Methods). They are split by whether the rate from +160
+    to +560 ms in either non-rewarded condition differs from that in rewarded trials by more than 1.5
+    SD (Methods). Open is which condition must pass the first two rules, and how a unit is given to one
+    group. The reading the Results support is that a reward-responsive unit passes in rewarded trials
+    and is higher there, a no reward-responsive unit passes in timely unrewarded trials and is higher
+    there than in rewarded ones, and an expected no reward-responsive unit passes in premature 8-lick
+    trials and not in timely unrewarded ones. The second reading assigns each unit that passes in any
+    condition to the condition with its highest rate. The first value is 125/867. The number of no reward-responsive
+    units is printed only as 5% (46 by the degrees of freedom) and is reported. Reproduced when all three
+    values are within tolerance under one reading, partially when only the total is.
+- id: fig5f-reward-neurons
+  statement: Reward-responsive units of adult rats are more active when reward is delivered than in either
+    non-rewarded condition.
+  source: Results, Trial initiation timing modulates striatal activity at predicted outcome time, paragraph
+    2; Figure 5C and 5F top
+  quote: showed a higher activity modulation when a reward was obtained than in either no-reward conditions
+  statistics:
+  - about: rewarded against unrewarded
+    test: Tukey post hoc test
+    statistic: q(48) = 11.18
+    p: 5.77e-15
+    n: 49 neurons
+  - about: rewarded against premature
+    test: Tukey post hoc test
+    statistic: q(48) = 12.52
+    p: 9.82e-17
+    n: 49 neurons
+  - about: unrewarded against premature
+    test: Tukey post hoc test
+    statistic: q(48) = 4.89
+    p: 1.18e-05
+    n: 49 neurons
+  - about: trial condition
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.27, 61.14) = 66.01
+    p: 2.69e-11
+    n: 49 neurons
+  criterion: Units of adult rats. The Figure 5 legend names the five rats of the 2.5-s task and two of
+    the 2.5 to 5 s task, and the Results divide by all 867; run both. Peri-event histograms use 80 ms
+    bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Outcome neurons have a mean rate from +160 to +560 ms after the eighth lick
+    that is above 0.5 SD of their mean rate from -640 to -160 ms before it, and above 2 SD of their mean
+    over the 40-s window centred on port entry (Methods). They are split by whether the rate from +160
+    to +560 ms in either non-rewarded condition differs from that in rewarded trials by more than 1.5
+    SD (Methods). Open is which condition must pass the first two rules, and how a unit is given to one
+    group. The reading the Results support is that a reward-responsive unit passes in rewarded trials
+    and is higher there, a no reward-responsive unit passes in timely unrewarded trials and is higher
+    there than in rewarded ones, and an expected no reward-responsive unit passes in premature 8-lick
+    trials and not in timely unrewarded ones. The second reading assigns each unit that passes in any
+    condition to the condition with its highest rate. The measure is the mean z-scored rate from +160
+    to +560 ms after the eighth lick (Methods), per neuron, in timely rewarded, timely unrewarded and
+    premature 8-lick trials. One-way repeated-measures ANOVA with Tukey's test (Methods and Results).
+    Reproduced when the ANOVA has p < 0.05 and rewarded is above both others at p < 0.05. The selection
+    uses the same window as the test and favours part of the result; this is the paper's method and the
+    notes should say so.
+  depends_on:
+  - fig5-outcome-neuron-share
+- id: fig5f-no-reward-neurons
+  statement: No reward-responsive units of adult rats are active at the missing reward of timely unrewarded
+    trials, and also at the eighth lick of premature trials, and do not respond to reward.
+  source: Results, Trial initiation timing modulates striatal activity at predicted outcome time, paragraph
+    2; Figure 5D and 5F middle
+  quote: Five percent of the striatal neurons showed activation at the time of the no-reward outcome in
+    timely unrewarded trials and were unresponsive to reward delivery ... these neurons showed a marked
+    activation at the time of the eighth lick during premature 8-lick trials
+  statistics:
+  - about: rewarded against unrewarded
+    test: Tukey post hoc test
+    statistic: q(45) = 12.61
+    p: 2.23e-16
+    n: 46 neurons, from the degrees of freedom
+  - about: rewarded against premature
+    test: Tukey post hoc test
+    statistic: q(45) = 9.77
+    p: 1.08e-12
+    n: 46 neurons, from the degrees of freedom
+  - about: unrewarded against premature
+    test: Tukey post hoc test
+    statistic: q(45) = 3.85
+    p: 0.000369
+    n: 46 neurons, from the degrees of freedom
+  - about: trial condition
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.28, 57.7) = 57.11
+    p: 3.75e-10
+    n: 46 neurons, from the degrees of freedom
+  criterion: Units of adult rats. The Figure 5 legend names the five rats of the 2.5-s task and two of
+    the 2.5 to 5 s task, and the Results divide by all 867; run both. Peri-event histograms use 80 ms
+    bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Outcome neurons have a mean rate from +160 to +560 ms after the eighth lick
+    that is above 0.5 SD of their mean rate from -640 to -160 ms before it, and above 2 SD of their mean
+    over the 40-s window centred on port entry (Methods). They are split by whether the rate from +160
+    to +560 ms in either non-rewarded condition differs from that in rewarded trials by more than 1.5
+    SD (Methods). Open is which condition must pass the first two rules, and how a unit is given to one
+    group. The reading the Results support is that a reward-responsive unit passes in rewarded trials
+    and is higher there, a no reward-responsive unit passes in timely unrewarded trials and is higher
+    there than in rewarded ones, and an expected no reward-responsive unit passes in premature 8-lick
+    trials and not in timely unrewarded ones. The second reading assigns each unit that passes in any
+    condition to the condition with its highest rate. The measure is the mean z-scored rate from +160
+    to +560 ms after the eighth lick (Methods), per neuron, in timely rewarded, timely unrewarded and
+    premature 8-lick trials. One-way repeated-measures ANOVA with Tukey's test (Methods and Results).
+    Reproduced when the ANOVA has p < 0.05 and both non-rewarded conditions are above rewarded at p <
+    0.05. The selection uses the same window as the test and favours part of the result; this is the paper's
+    method and the notes should say so.
+  depends_on:
+  - fig5-outcome-neuron-share
+- id: fig5f-expected-no-reward-neurons
+  statement: Expected no reward-responsive units of adult rats are about twice as active at the eighth
+    lick of premature trials as in timely unrewarded trials.
+  source: Results, Trial initiation timing modulates striatal activity at predicted outcome time, paragraph
+    2; Figure 5E and 5F bottom
+  quote: there were 33 neurons (4% of all recorded neurons) that showed a twofold higher activation at
+    the time of the eighth lick in premature trials than in timely unrewarded trials
+  statistics:
+  - about: rewarded against unrewarded
+    test: Tukey post hoc test
+    statistic: q(30) = 5.51
+    p: 5.39e-06
+    n: 31 neurons, from the degrees of freedom
+  - about: rewarded against premature
+    test: Tukey post hoc test
+    statistic: q(30) = 12.07
+    p: 4.81e-13
+    n: 31 neurons, from the degrees of freedom
+  - about: unrewarded against premature
+    test: Tukey post hoc test
+    statistic: q(30) = 10.72
+    p: 8.86e-12
+    n: 31 neurons, from the degrees of freedom
+  - about: trial condition
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.71, 51.39) = 51.34
+    p: 2.99e-09
+    n: 31 neurons, from the degrees of freedom
+  criterion: Units of adult rats. The Figure 5 legend names the five rats of the 2.5-s task and two of
+    the 2.5 to 5 s task, and the Results divide by all 867; run both. Peri-event histograms use 80 ms
+    bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Outcome neurons have a mean rate from +160 to +560 ms after the eighth lick
+    that is above 0.5 SD of their mean rate from -640 to -160 ms before it, and above 2 SD of their mean
+    over the 40-s window centred on port entry (Methods). They are split by whether the rate from +160
+    to +560 ms in either non-rewarded condition differs from that in rewarded trials by more than 1.5
+    SD (Methods). Open is which condition must pass the first two rules, and how a unit is given to one
+    group. The reading the Results support is that a reward-responsive unit passes in rewarded trials
+    and is higher there, a no reward-responsive unit passes in timely unrewarded trials and is higher
+    there than in rewarded ones, and an expected no reward-responsive unit passes in premature 8-lick
+    trials and not in timely unrewarded ones. The second reading assigns each unit that passes in any
+    condition to the condition with its highest rate. The measure is the mean z-scored rate from +160
+    to +560 ms after the eighth lick (Methods), per neuron, in timely rewarded, timely unrewarded and
+    premature 8-lick trials. One-way repeated-measures ANOVA with Tukey's test (Methods and Results).
+    Reproduced when the ANOVA has p < 0.05, premature is above both others at p < 0.05, and the ratio
+    of the population means, premature over unrewarded, is within tolerance of 2. Partially reproduced
+    when only the tests hold. The selection uses the same window as the test and favours part of the result;
+    this is the paper's method and the notes should say so.
+  depends_on:
+  - fig5-outcome-neuron-share
+  expected:
+  - quantity: ratio of premature to timely unrewarded activation
+    value: 2.0
+    tolerance: 0.2
+- id: fig5g-expected-no-reward-discriminates-best
+  statement: The units most active in premature trials separate the two non-rewarded conditions better
+    than the other two outcome groups do.
+  source: Results, Trial initiation timing modulates striatal activity at predicted outcome time, paragraph
+    2; Figure 5G
+  quote: those neurons showing a higher activation during premature trials discriminated better between
+    the two no-reward conditions
+  statistics:
+  - about: neuron group
+    test: one-way test (the paper names a mixed-effects analysis after a one-way repeated-measures ANOVA)
+    statistic: F(1.62, 99.89) = 11.80
+    p: 0.000865
+  - about: reward against no reward units
+    test: post hoc test
+    statistic: q(45) = 0.39
+    p: 0.694
+  - about: reward against expected no reward units
+    test: post hoc test
+    statistic: q(30) = 5.01
+    p: 2.23e-05
+  - about: no reward against expected no reward units
+    test: post hoc test
+    statistic: q(30) = 5.43
+    p: 6.89e-06
+  criterion: Units of adult rats. The Figure 5 legend names the five rats of the 2.5-s task and two of
+    the 2.5 to 5 s task, and the Results divide by all 867; run both. Peri-event histograms use 80 ms
+    bins and are z-scored with the unit's mean firing rate and SD over the 20 s before and after port
+    entry (Methods, Neural recording and data analysis). Two details are open. The SD can be (a) over
+    the bins of the trial-averaged histogram or (b) over the bins of single trials. The trials used to
+    classify a unit can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and
+    (a) is the main reading. Outcome neurons have a mean rate from +160 to +560 ms after the eighth lick
+    that is above 0.5 SD of their mean rate from -640 to -160 ms before it, and above 2 SD of their mean
+    over the 40-s window centred on port entry (Methods). They are split by whether the rate from +160
+    to +560 ms in either non-rewarded condition differs from that in rewarded trials by more than 1.5
+    SD (Methods). Open is which condition must pass the first two rules, and how a unit is given to one
+    group. The reading the Results support is that a reward-responsive unit passes in rewarded trials
+    and is higher there, a no reward-responsive unit passes in timely unrewarded trials and is higher
+    there than in rewarded ones, and an expected no reward-responsive unit passes in premature 8-lick
+    trials and not in timely unrewarded ones. The second reading assigns each unit that passes in any
+    condition to the condition with its highest rate. The discrimination index is the absolute difference
+    between a unit's normalized rate in timely unrewarded and in premature trials (Figure 5G legend),
+    from +160 to +560 ms after the eighth lick. The printed pairs are named by trial type; they are read
+    as the three neuron groups, which is what the panel compares. The paper treats groups of different
+    neurons as repeated measures; the main reading follows it with a mixed-effects model (REML), and a
+    one-way ANOVA between groups is the variant. Reproduced when the group effect has p < 0.05 and the
+    expected no reward group is above both others at p < 0.05, Tukey's test.
+  depends_on:
+  - fig5-outcome-neuron-share
+- id: fig5h-licking-same-in-unrewarded
+  statement: Licking falls at similar rates after the eighth lick in timely unrewarded and premature 8-lick
+    trials.
+  source: Results, Trial initiation timing modulates striatal activity at predicted outcome time, paragraph
+    2; Figure 5H
+  quote: licking decreased at similar rates after the eighth lick in both types of non-rewarded trials
+  criterion: Units of adult rats. The Figure 5 legend names the five rats of the 2.5-s task and two of
+    the 2.5 to 5 s task, and the Results divide by all 867; run both. Lick histograms use 10-ms bins,
+    normalized to the session's mean and SD of licks per bin (Methods, Behavioral analysis), and are centred
+    on the eighth lick (Figure 5H legend; the Methods say port entry). A claim of absence. The Methods
+    name a mixed-effects model (REML) for comparing licking between rewarded, unrewarded and premature
+    trials. The window is open, (a) +160 to +560 ms after the eighth lick, that of the neuronal comparison,
+    (b) 0 to 2 s. Window (a) decides. Reproduced when unrewarded and premature do not differ at p < 0.05
+    in the model's post hoc comparison (Tukey), with session as the random factor.
+- id: fig6b-exit-activity-reports-sequence
+  statement: In adult rats port exit neurons are more active after 8-lick trials than after trials with
+    fewer licks, whether the trial was timely or premature.
+  source: Results, Activity at port exit reports whether the animal has performed the learned action sequence
+    or not, paragraph 1; Figure 6A and 6B
+  quote: a higher activity was observed for 8-lick trials than for trials with an incomplete licking sequence,
+    independently of whether the trials were timely initiated or not
+  statistics:
+  - about: lick sequence structure
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 101) = 36.28
+    p: 2.79e-08
+    n: 102 neurons, from the degrees of freedom
+  - about: trial timing
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 101) = 1.86
+    p: 0.176
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 101) = 4.07
+    p: 0.046
+  criterion: Adult rats with recordings in the standard 2.5-s task (rats 7, 11, 12, 19 and 29 in Table
+    1). Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and SD
+    over the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details
+    are open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of
+    single trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or
+    (b) all trials. Run them; (a) and (a) is the main reading. Port exit neurons are those whose mean
+    z-scored rate from -240 to +320 ms around port exit is above 1 (Methods), including those that also
+    respond at port entry (Results). For each neuron the mean z-scored rate from -240 to +320 ms around
+    port exit in the four trial types. A unit without trials in every condition is left out, as the test
+    needs all of them. A two-way repeated-measures ANOVA over neurons, sequence by timing. Reproduced
+    when sequence has p < 0.05 with 8-lick higher and timing has p >= 0.05. Partially reproduced when
+    the sequence effect holds and timing is significant.
+- id: fig6c-exit-movement-same
+  statement: Head acceleration around port exit does not differ between trial types in adult rats.
+  source: Results, Activity at port exit reports whether the animal has performed the learned action sequence
+    or not, paragraph 1; Figure 6C
+  quote: there was no difference between trial types in the accelerometer data at the time animals exited
+    the port
+  criterion: Adult rats with an accelerometer (rats 42 and 43 in Table 1). The three axes are band-pass
+    filtered (0.25 to 6 Hz, fourth-order Butterworth) and their Euclidean norm taken (Methods, Accelerometer
+    recordings). A claim of absence shown as means with 95% confidence intervals for premature and timely
+    trials (Figure 6 legend), with no test. The window is open; that of port exit activity, -240 to +320
+    ms, is used. Reproduced when the 95% confidence intervals of the two means overlap throughout the
+    window. Intervals are taken over sessions (nine in the paper) or over trials, which is open; run both.
+- id: fig7b-adolescent-reward-rate
+  statement: Adolescent rats raised their reward rate with training in the 2.5-s task.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7A and 7B
+  quote: The rats successfully improved their performance in the task as shown by a higher percentage
+    of correct trials ( Figure 7A ), a higher reward rate
+  statistics:
+  - test: Wilcoxon matched pairs signed-rank test
+    p: 2.0e-06
+    n: 20 session pairs
+  criterion: Adolescent rats in the standard 2.5-s task (rats 21, 25, 26, 45, 47 and 49 in Table 1). Early
+    sessions run from the first day of training, as many per rat as that rat has late sessions (Methods,
+    Behavioral training). The start of the late stage is open, as the paper gives two rules, (a) 80% of
+    timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral training),
+    (b) three consecutive sessions with more than 70% correct trials (Results, first section, paragraph
+    2). Run both. Whether the sessions that meet the rule are themselves late is also open; run both ways.
+    If the dataset labels the stages, its labels are the first reading. Early and late sessions are paired
+    in order within a rat, a standard choice, as the paper does not say how it formed pairs. Reward rate
+    is not defined in the text. The readings are rewards per minute of session, with the session taken
+    (a) from its start to its end, (b) from the first port entry to the last port exit. Reproduced when
+    a Wilcoxon matched-pairs signed-rank test has p < 0.05 with late higher, and the mean percentage of
+    correct trials (timely with 8 licks, of all trials) is higher late than early. Partially reproduced
+    when one holds.
+- id: fig7c-adolescent-premature-8lick-rises
+  statement: In adolescent rats the share of premature trials that hold an 8-lick sequence rose with training.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7C
+  quote: the proportion of premature 8-lick sequence trials increased with training in adolescent rats
+  statistics:
+  - about: learning stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 93.97
+    p: 8.66e-09
+    n: 20 session pairs
+  - about: trial timing
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 211.67
+    p: 9.4e-12
+    n: 20 session pairs
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 5.01
+    p: 0.037
+    n: 20 session pairs
+  criterion: Adolescent rats in the standard 2.5-s task (rats 21, 25, 26, 45, 47 and 49 in Table 1). Early
+    sessions run from the first day of training, as many per rat as that rat has late sessions (Methods,
+    Behavioral training). The start of the late stage is open, as the paper gives two rules, (a) 80% of
+    timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral training),
+    (b) three consecutive sessions with more than 70% correct trials (Results, first section, paragraph
+    2). Run both. Whether the sessions that meet the rule are themselves late is also open; run both ways.
+    If the dataset labels the stages, its labels are the first reading. Early and late sessions are paired
+    in order within a rat, a standard choice, as the paper does not say how it formed pairs. A two-way
+    repeated-measures ANOVA (Methods, Statistical analysis) on session values, with learning stage and
+    trial timing as within-pair factors. The measure is the session percentage of premature, and of timely,
+    trials with 8 licks. Reproduced when the stage and timing effects have p < 0.05 and the premature
+    share is higher late than early. The interaction is reported and does not decide, as the paper calls
+    it absent and prints p = 0.037.
+- id: fig7d-adolescent-8lick-tracks-reward
+  statement: Across sessions of adolescent rats, the percentage of premature trials with an 8-lick sequence
+    correlates positively with reward rate.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7D
+  quote: the proportion of premature 8-lick sequence trials increased with training in adolescent rats
+    ... in parallel with reward rate
+  statistics:
+  - test: linear regression, slope against zero
+    statistic: F(1, 84) = 170.98, R2 = 0.067
+    p: 5.88e-22
+    n: 86 sessions from 6 rats
+  expected:
+  - quantity: regression slope
+    value: 0.026
+    tolerance: 0.0026
+    unit: reward rate per percent
+  criterion: Adolescent rats in the standard 2.5-s task (rats 21, 25, 26, 45, 47 and 49 in Table 1). Reward
+    rate is not defined in the text. The readings are rewards per minute of session, with the session
+    taken (a) from its start to its end, (b) from the first port entry to the last port exit. Linear regression
+    of session reward rate on the percentage of premature trials with 8 licks, over all sessions (86 in
+    the paper, 89 in Table 1). Reproduced when the slope is positive at p < 0.05 and within tolerance,
+    partially when only the sign and test hold. R2 is not an expected value, since the printed 0.067 does
+    not fit the printed F, which gives 0.67; the value found is reported against both.
+- id: fig7e-adolescents-learn-interval
+  statement: The distribution of trial initiation times shows that adolescent rats learned the 2.5 s waiting
+    interval.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7E
+  quote: the frequency distribution of trial initiation times showed that adolescent rats learned the
+    waiting interval
+  criterion: Adolescent rats in the standard 2.5-s task (rats 21, 25, 26, 45, 47 and 49 in Table 1). Early
+    sessions run from the first day of training, as many per rat as that rat has late sessions (Methods,
+    Behavioral training). The start of the late stage is open, as the paper gives two rules, (a) 80% of
+    timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral training),
+    (b) three consecutive sessions with more than 70% correct trials (Results, first section, paragraph
+    2). Run both. Whether the sessions that meet the rule are themselves late is also open; run both ways.
+    If the dataset labels the stages, its labels are the first reading. Early and late sessions are paired
+    in order within a rat, a standard choice, as the paper does not say how it formed pairs. Histograms
+    of waiting time use 100-ms bins, a 4-bin smoothing span and a peak set to 1 (Methods, Behavioral analysis).
+    The paper gives no test, so the rule here only puts its words into a comparison. Judged as in fig2gh-initiation-peaks-at-criterion.
+    Reproduced when, in late sessions, the distribution of waiting times of 8-lick trials peaks between
+    2.5 and 3.5 s and its mean over 2.5 to 3.5 s is above that over 1.5 to 2.5 s.
+- id: fig7f-adolescents-more-premature-per-reward
+  statement: Adolescent rats make about twice as many premature trials per reward as adult rats, even
+    after training.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7F
+  quote: The number of premature trials per reward obtained was twofold higher in adolescent than adult
+    rats even after training
+  statistics:
+  - about: age group
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 34) = 28.51
+    p: 6.22e-06
+  - about: training
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 34) = 50.19
+    p: 3.49e-08
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 34) = 10.43
+    p: 0.00274
+  expected:
+  - quantity: ratio of adolescent to adult premature trials per reward, late
+    value: 2.0
+    tolerance: 0.2
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). Early sessions run from the first day of training, as many per
+    rat as that rat has late sessions (Methods, Behavioral training). The start of the late stage is open,
+    as the paper gives two rules, (a) 80% of timely trials with a complete 8-lick sequence for two consecutive
+    days (Methods, Behavioral training), (b) three consecutive sessions with more than 70% correct trials
+    (Results, first section, paragraph 2). Run both. Whether the sessions that meet the rule are themselves
+    late is also open; run both ways. If the dataset labels the stages, its labels are the first reading.
+    Early and late sessions are paired in order within a rat, a standard choice, as the paper does not
+    say how it formed pairs. The number of premature trials over the number of rewards, per session. A
+    two-way ANOVA with age between and learning stage within session pairs. Reproduced when age has p
+    < 0.05 with adolescents higher and the late ratio of group means is within tolerance. Partially reproduced
+    when only the age effect holds. Training and interaction are reported.
+- id: fig7g-premature-8lick-per-reward
+  statement: Adolescent rats make more premature 8-lick trials per reward than adults, and training does
+    not reduce them.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7G
+  quote: this was due to preferential retention of the premature 8-lick trials through training
+  statistics:
+  - about: age group
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 34) = 17.88
+    p: 0.000167
+  - about: training
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 34) = 0.19
+    p: 0.662
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 34) = 1.58
+    p: 0.217
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). Early sessions run from the first day of training, as many per
+    rat as that rat has late sessions (Methods, Behavioral training). The start of the late stage is open,
+    as the paper gives two rules, (a) 80% of timely trials with a complete 8-lick sequence for two consecutive
+    days (Methods, Behavioral training), (b) three consecutive sessions with more than 70% correct trials
+    (Results, first section, paragraph 2). Run both. Whether the sessions that meet the rule are themselves
+    late is also open; run both ways. If the dataset labels the stages, its labels are the first reading.
+    Early and late sessions are paired in order within a rat, a standard choice, as the paper does not
+    say how it formed pairs. The number of premature 8-lick trials over the number of rewards, per session.
+    A two-way ANOVA with age between and learning stage within session pairs. Reproduced when age has
+    p < 0.05 with adolescents higher, and training and interaction have p >= 0.05. Partially reproduced
+    when only the age effect holds.
+- id: fig7-same-reward-rate
+  statement: Adolescent rats reach the same reward rate as adult rats.
+  source: Results, Adolescent rats make more premature trials, paragraph 1
+  quote: adolescent rats achieved the same reward rate as adult rats but at the expense of a higher cost
+    as evidenced by the excess of premature responses per reward obtained
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). Early sessions run from the first day of training, as many per
+    rat as that rat has late sessions (Methods, Behavioral training). The start of the late stage is open,
+    as the paper gives two rules, (a) 80% of timely trials with a complete 8-lick sequence for two consecutive
+    days (Methods, Behavioral training), (b) three consecutive sessions with more than 70% correct trials
+    (Results, first section, paragraph 2). Run both. Whether the sessions that meet the rule are themselves
+    late is also open; run both ways. If the dataset labels the stages, its labels are the first reading.
+    Early and late sessions are paired in order within a rat, a standard choice, as the paper does not
+    say how it formed pairs. Reward rate is not defined in the text. The readings are rewards per minute
+    of session, with the session taken (a) from its start to its end, (b) from the first port entry to
+    the last port exit. A claim of absence for which the paper names no test, so the test is open. The
+    Methods use a Mann-Whitney test to compare independent sessions at the late stage, and it is used
+    here on late sessions, adolescent against adult. Reproduced when p >= 0.05; the difference of the
+    means is given.
+- id: figs7-1abc-same-speed-as-adults
+  statement: Trial duration, first-lick latency and 8-lick sequence time do not differ between adolescent
+    and adult rats.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7, figure supplement
+    1A to 1C
+  quote: Trial duration, latency to first lick and 8-lick sequence duration did not differ between 8-lick
+    trials of adolescent and adult rats
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). Early sessions run from the first day of training, as many per
+    rat as that rat has late sessions (Methods, Behavioral training). The start of the late stage is open,
+    as the paper gives two rules, (a) 80% of timely trials with a complete 8-lick sequence for two consecutive
+    days (Methods, Behavioral training), (b) three consecutive sessions with more than 70% correct trials
+    (Results, first section, paragraph 2). Run both. Whether the sessions that meet the rule are themselves
+    late is also open; run both ways. If the dataset labels the stages, its labels are the first reading.
+    Early and late sessions are paired in order within a rat, a standard choice, as the paper does not
+    say how it formed pairs. Session means over correct trials. A claim of absence for which the paper
+    prints no test of age; the supplement's ANOVAs are within adolescents. The test is open, and the paper's
+    design for age is used (Figure 7F), an ANOVA with age between and stage within session pairs. Reproduced
+    when age has p >= 0.05 for all three measures, partially when for one or two.
+- id: figs7-1abc-faster-with-training
+  statement: Adolescent rats perform correct trials faster with training, in trial duration, first-lick
+    latency and 8-lick sequence time.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7, figure supplement
+    1A to 1C
+  quote: a faster performance with training
+  statistics:
+  - about: trial duration, training stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 91.81
+    p: 1.04e-08
+    n: 20 session pairs
+  - about: latency to first lick, training stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 26.74
+    p: 5.43e-05
+    n: 20 session pairs
+  - about: 8-lick sequence time, training stage
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 0.68
+    p: 2.12e-07
+    n: 20 session pairs
+  criterion: Adolescent rats in the standard 2.5-s task (rats 21, 25, 26, 45, 47 and 49 in Table 1). Early
+    sessions run from the first day of training, as many per rat as that rat has late sessions (Methods,
+    Behavioral training). The start of the late stage is open, as the paper gives two rules, (a) 80% of
+    timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral training),
+    (b) three consecutive sessions with more than 70% correct trials (Results, first section, paragraph
+    2). Run both. Whether the sessions that meet the rule are themselves late is also open; run both ways.
+    If the dataset labels the stages, its labels are the first reading. Early and late sessions are paired
+    in order within a rat, a standard choice, as the paper does not say how it formed pairs. Session means
+    over correct trials, rewarded and unrewarded apart, measured as in Figure 1F to 1H. A two-way repeated-measures
+    ANOVA (Methods, Statistical analysis) on session values, with learning stage and outcome as within-pair
+    factors. Reproduced when training stage has p < 0.05 with late below early for all three measures,
+    partially when for one or two.
+- id: figs7-1efg-premature-like-timely
+  statement: In adolescent rats first-lick latency, 8-lick sequence time and inter-lick interval variation
+    do not differ between premature and timely 8-lick trials.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7, figure supplement
+    1E to 1G
+  quote: Trial duration, latency to first lick and 8-lick sequence duration did not differ ... nor between
+    premature 8-lick and timely 8-lick trials in adolescent rats
+  statistics:
+  - about: latency to first lick, trial type
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 3.81
+    p: 0.066
+    n: 20 session pairs
+  - about: 8-lick sequence time, trial type
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 1.53
+    p: 0.231
+    n: 20 session pairs
+  - about: coefficient of variation, trial type
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 19) = 0.21
+    p: 0.649
+    n: 20 session pairs
+  criterion: Adolescent rats in the standard 2.5-s task (rats 21, 25, 26, 45, 47 and 49 in Table 1). Early
+    sessions run from the first day of training, as many per rat as that rat has late sessions (Methods,
+    Behavioral training). The start of the late stage is open, as the paper gives two rules, (a) 80% of
+    timely trials with a complete 8-lick sequence for two consecutive days (Methods, Behavioral training),
+    (b) three consecutive sessions with more than 70% correct trials (Results, first section, paragraph
+    2). Run both. Whether the sessions that meet the rule are themselves late is also open; run both ways.
+    If the dataset labels the stages, its labels are the first reading. Early and late sessions are paired
+    in order within a rat, a standard choice, as the paper does not say how it formed pairs. A two-way
+    repeated-measures ANOVA (Methods, Statistical analysis) on session values, with learning stage and
+    trial timing as within-pair factors. Measures as in Figure 2C to 2E. A claim of absence. Reproduced
+    when trial type has p >= 0.05 for all three measures, partially when for one or two. The interaction,
+    which the paper finds for the coefficient of variation (p = 5.78e-6), is reported.
+- id: figs7-1d-no-reward-cost
+  statement: In adolescent rats the share of premature trials is not related to reward rate, unlike in
+    adults.
+  source: Discussion, paragraph 4; Figure 7, figure supplement 1D
+  quote: they do not show the negative effect of premature trials on reward rate that is observed in adults
+  statistics:
+  - test: linear regression, slope against zero
+    statistic: F(1, 26) = 2.33, R2 = 0.026
+    p: 0.131
+    n: 86 sessions from 6 rats
+  criterion: Adolescent rats in the standard 2.5-s task (rats 21, 25, 26, 45, 47 and 49 in Table 1). Reward
+    rate is not defined in the text. The readings are rewards per minute of session, with the session
+    taken (a) from its start to its end, (b) from the first port entry to the last port exit. A claim
+    of absence, judged on the linear regression of session reward rate on the percentage of premature
+    trials, over all sessions. Reproduced when the slope has p >= 0.05. The slope is given beside the
+    paper's, -0.01307.
+- id: figs7-1i-movement-start-same
+  statement: In adolescent rats the time from movement start to port entry does not differ between premature
+    and timely 8-lick trials.
+  source: Results, Adolescent rats make more premature trials, paragraph 1; Figure 7, figure supplement
+    1I
+  quote: Accelerometer recordings of head movements available from two adolescent rats did not show differences
+    of movement initiation time between premature and timely 8-lick trials
+  statistics:
+  - test: paired t-test
+    statistic: t(9) = 1.537
+    p: 0.1586
+    n: 10 sessions from 2 rats
+  expected:
+  - quantity: movement start before port entry, premature
+    value: 0.591
+    tolerance: 0.0591
+    unit: s
+  - quantity: movement start before port entry, timely
+    value: 0.637
+    tolerance: 0.0637
+    unit: s
+  criterion: Adolescent rats with an accelerometer (rats 47 and 49 in Table 1). As the Methods give it
+    (Accelerometer recordings), the three axes are band-pass filtered (0.25 to 6 Hz, fourth-order Butterworth),
+    their Euclidean norm is cut into 10-sample windows (no overlap in adolescents), and a window with
+    SD below 3.5 is a no-movement window. Trials have a waiting time below 5 s, and initiation is sought
+    up to 1.2 s before port entry. Open is how the time is read from the windows, (a) the end of the last
+    no-movement window before port entry, (b) the start of the first movement window within the 1.2 s.
+    The unit of the 3.5 threshold is not stated and is taken as the recorded unit. A claim of absence,
+    judged on a paired t-test over session means, premature against timely 8-lick trials. The paper used
+    10 sessions; which is open, so use all that can be aligned. Reproduced when p >= 0.05. The match to
+    the two expected means is reported and does not decide the outcome.
+- id: fig7h-same-proportions
+  statement: The proportions of units with port entry, port exit and lick-related activity are similar
+    in adolescent and adult rats.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 1; Figure 7H
+  quote: the proportion of neurons showing port entry-, port exit-, and lick-related activity was similar
+    to that found in adult rats
+  statistics:
+  - test: chi-square test
+    statistic: chi-square(4) = 1.87
+    p: 0.759
+    n: 876 adolescent units
+  criterion: Peri-event histograms use 80 ms bins and are z-scored with the unit's mean firing rate and
+    SD over the 20 s before and after port entry (Methods, Neural recording and data analysis). Two details
+    are open. The SD can be (a) over the bins of the trial-averaged histogram or (b) over the bins of
+    single trials. The trials used to classify a unit can be (a) correct trials, as Figure 3B shows, or
+    (b) all trials. Run them; (a) and (a) is the main reading. Units are classed as entry only, exit only,
+    both, inside port or none, as for Figure 3; these five classes fit the four degrees of freedom. The
+    adult units are open, (a) all 867, (b) those of the 2.5-s task. A claim of absence, judged on a chi-square
+    test of age by class. Reproduced when p >= 0.05, with reading (a) deciding, as the proportions in
+    adults were given for those units.
+  depends_on:
+  - fig3c-boundary-neurons
+  - fig3g-inside-port-neurons
+- id: fig7j-adolescent-entry-activity
+  statement: In adolescent rats too, activity before port entry is higher for timely than for premature
+    trials, whether or not the 8-lick sequence is completed.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 1; Figure 7I and 7J
+  quote: like in adult rats, the activations preceding port entry were higher for timely than for premature
+    trials regardless of whether the 8-lick sequence was completed or not
+  statistics:
+  - about: trial initiation timing
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 362) = 148
+    p: 3.72e-27
+    n: 363 neurons, from the degrees of freedom
+  - about: action sequence structure
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 362) = 1.04
+    p: 0.309
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 362) = 0.12
+    p: 0.723
+  criterion: Units of the adolescent rats of the 2.5-s task. Peri-event histograms use 80 ms bins and
+    are z-scored with the unit's mean firing rate and SD over the 20 s before and after port entry (Methods,
+    Neural recording and data analysis). Two details are open. The SD can be (a) over the bins of the
+    trial-averaged histogram or (b) over the bins of single trials. The trials used to classify a unit
+    can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main
+    reading. Port entry neurons are those whose mean z-scored rate from -640 to -80 ms before port entry
+    is above 1 (Methods), including those that also respond at port exit (Results). For each neuron the
+    mean z-scored rate from -640 to -80 ms before port entry in the four trial types. A unit without trials
+    in every condition is left out, as the test needs all of them. A two-way repeated-measures ANOVA over
+    neurons. Reproduced when timing has p < 0.05 with timely higher, and sequence and interaction have
+    p >= 0.05. Partially reproduced when the timing effect holds and one of the others is significant.
+- id: figs7-3b-reward-neurons
+  statement: Adolescent rats have reward-responsive units that are more active when reward is delivered
+    than in either non-rewarded condition.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 1; Figure 7, figure supplement 3B top
+  quote: Outcome-related activations discriminating reward delivery from reward omission, and selective
+    activations at expected reward time during premature 8-lick trials, not attributable to differences
+    in lick rate, were also present
+  statistics:
+  - about: rewarded against unrewarded
+    test: Tukey post hoc test
+    statistic: q(28) = 10.76
+    p: 1.86e-11
+    n: 29 neurons, from the degrees of freedom
+  - about: rewarded against premature
+    test: Tukey post hoc test
+    statistic: q(28) = 13.60
+    p: 7.33e-14
+    n: 29 neurons, from the degrees of freedom
+  - about: unrewarded against premature
+    test: Tukey post hoc test
+    statistic: q(28) = 3.22
+    p: 0.003
+    n: 29 neurons, from the degrees of freedom
+  - about: trial condition
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.99, 55.62) = 50.81
+    p: 2.33e-09
+    n: 29 neurons, from the degrees of freedom
+  criterion: Units of the adolescent rats of the 2.5-s task. Peri-event histograms use 80 ms bins and
+    are z-scored with the unit's mean firing rate and SD over the 20 s before and after port entry (Methods,
+    Neural recording and data analysis). Two details are open. The SD can be (a) over the bins of the
+    trial-averaged histogram or (b) over the bins of single trials. The trials used to classify a unit
+    can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main
+    reading. Outcome neurons have a mean rate from +160 to +560 ms after the eighth lick that is above
+    0.5 SD of their mean rate from -640 to -160 ms before it, and above 2 SD of their mean over the 40-s
+    window centred on port entry (Methods). They are split by whether the rate from +160 to +560 ms in
+    either non-rewarded condition differs from that in rewarded trials by more than 1.5 SD (Methods).
+    Open is which condition must pass the first two rules, and how a unit is given to one group. The reading
+    the Results support is that a reward-responsive unit passes in rewarded trials and is higher there,
+    a no reward-responsive unit passes in timely unrewarded trials and is higher there than in rewarded
+    ones, and an expected no reward-responsive unit passes in premature 8-lick trials and not in timely
+    unrewarded ones. The second reading assigns each unit that passes in any condition to the condition
+    with its highest rate. The measure is the mean z-scored rate from +160 to +560 ms after the eighth
+    lick (Methods), per neuron, in timely rewarded, timely unrewarded and premature 8-lick trials. One-way
+    repeated-measures ANOVA with Tukey's test (Methods and Results). Reproduced when the ANOVA has p <
+    0.05 and rewarded is above both others at p < 0.05. The selection uses the same window as the test
+    and favours part of the result; this is the paper's method and the notes should say so.
+- id: figs7-3b-no-reward-neurons
+  statement: Adolescent rats have no reward-responsive units, more active in both non-rewarded conditions
+    than in rewarded trials.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 1; Figure 7, figure supplement 3B middle
+  quote: 'Middle: No reward-responsive neurons, Rewarded versus Unrewarded trials'
+  statistics:
+  - about: rewarded against unrewarded
+    test: Tukey post hoc test
+    statistic: q(25) = 10.24
+    p: 1.96e-10
+    n: 26 neurons, from the degrees of freedom
+  - about: rewarded against premature
+    test: Tukey post hoc test
+    statistic: q(25) = 4.46
+    p: 0.000152
+    n: 26 neurons, from the degrees of freedom
+  - about: unrewarded against premature
+    test: Tukey post hoc test
+    statistic: q(25) = 3.28
+    p: 0.003
+    n: 26 neurons, from the degrees of freedom
+  - about: trial condition
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.57, 39.27) = 18.33
+    p: 0.000117
+    n: 26 neurons, from the degrees of freedom
+  criterion: Units of the adolescent rats of the 2.5-s task. Peri-event histograms use 80 ms bins and
+    are z-scored with the unit's mean firing rate and SD over the 20 s before and after port entry (Methods,
+    Neural recording and data analysis). Two details are open. The SD can be (a) over the bins of the
+    trial-averaged histogram or (b) over the bins of single trials. The trials used to classify a unit
+    can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main
+    reading. Outcome neurons have a mean rate from +160 to +560 ms after the eighth lick that is above
+    0.5 SD of their mean rate from -640 to -160 ms before it, and above 2 SD of their mean over the 40-s
+    window centred on port entry (Methods). They are split by whether the rate from +160 to +560 ms in
+    either non-rewarded condition differs from that in rewarded trials by more than 1.5 SD (Methods).
+    Open is which condition must pass the first two rules, and how a unit is given to one group. The reading
+    the Results support is that a reward-responsive unit passes in rewarded trials and is higher there,
+    a no reward-responsive unit passes in timely unrewarded trials and is higher there than in rewarded
+    ones, and an expected no reward-responsive unit passes in premature 8-lick trials and not in timely
+    unrewarded ones. The second reading assigns each unit that passes in any condition to the condition
+    with its highest rate. The measure is the mean z-scored rate from +160 to +560 ms after the eighth
+    lick (Methods), per neuron, in timely rewarded, timely unrewarded and premature 8-lick trials. One-way
+    repeated-measures ANOVA with Tukey's test (Methods and Results). Reproduced when the ANOVA has p <
+    0.05 and both non-rewarded conditions are above rewarded at p < 0.05. The selection uses the same
+    window as the test and favours part of the result; this is the paper's method and the notes should
+    say so.
+- id: figs7-3b-expected-no-reward-neurons
+  statement: Adolescent rats have units that are selectively active at the expected reward time of premature
+    8-lick trials.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 1; Figure 7, figure supplement 3B bottom
+  quote: selective activations at expected reward time during premature 8-lick trials, not attributable
+    to differences in lick rate, were also present
+  statistics:
+  - about: rewarded against unrewarded
+    test: Tukey post hoc test
+    statistic: q(31) = 4.19
+    p: 0.000214
+    n: 32 neurons, from the degrees of freedom
+  - about: rewarded against premature
+    test: Tukey post hoc test
+    statistic: q(31) = 13.49
+    p: 1.63e-14
+    n: 32 neurons, from the degrees of freedom
+  - about: unrewarded against premature
+    test: Tukey post hoc test
+    statistic: q(31) = 8.78
+    p: 6.58e-10
+    n: 32 neurons, from the degrees of freedom
+  - about: trial condition
+    test: one-way repeated-measures ANOVA
+    statistic: F(1.95, 60.58) = 43.19
+    p: 1.34e-08
+    n: 32 neurons, from the degrees of freedom
+  criterion: Units of the adolescent rats of the 2.5-s task. Peri-event histograms use 80 ms bins and
+    are z-scored with the unit's mean firing rate and SD over the 20 s before and after port entry (Methods,
+    Neural recording and data analysis). Two details are open. The SD can be (a) over the bins of the
+    trial-averaged histogram or (b) over the bins of single trials. The trials used to classify a unit
+    can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main
+    reading. Outcome neurons have a mean rate from +160 to +560 ms after the eighth lick that is above
+    0.5 SD of their mean rate from -640 to -160 ms before it, and above 2 SD of their mean over the 40-s
+    window centred on port entry (Methods). They are split by whether the rate from +160 to +560 ms in
+    either non-rewarded condition differs from that in rewarded trials by more than 1.5 SD (Methods).
+    Open is which condition must pass the first two rules, and how a unit is given to one group. The reading
+    the Results support is that a reward-responsive unit passes in rewarded trials and is higher there,
+    a no reward-responsive unit passes in timely unrewarded trials and is higher there than in rewarded
+    ones, and an expected no reward-responsive unit passes in premature 8-lick trials and not in timely
+    unrewarded ones. The second reading assigns each unit that passes in any condition to the condition
+    with its highest rate. The measure is the mean z-scored rate from +160 to +560 ms after the eighth
+    lick (Methods), per neuron, in timely rewarded, timely unrewarded and premature 8-lick trials. One-way
+    repeated-measures ANOVA with Tukey's test (Methods and Results). Reproduced when the ANOVA has p <
+    0.05 and premature is above both others at p < 0.05. The selection uses the same window as the test
+    and favours part of the result; this is the paper's method and the notes should say so.
+- id: figs7-3f-adolescent-exit-activity
+  statement: In adolescent rats port exit neurons are more active after 8-lick trials than after trials
+    with fewer licks.
+  source: Figure 7, figure supplement 3E and 3F
+  quote: Average striatal activity corresponding to the PETH shown in ( E ), Two-way RM ANOVA, Licks’
+    sequence
+  statistics:
+  - about: lick sequence
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 255) = 116.04
+    p: 1.51e-22
+    n: 256 neurons, from the degrees of freedom
+  - about: second factor, printed as training
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 255) = 1.98
+    p: 0.16
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 255) = 27.57
+    p: 3.19e-07
+  criterion: Units of the adolescent rats of the 2.5-s task. Peri-event histograms use 80 ms bins and
+    are z-scored with the unit's mean firing rate and SD over the 20 s before and after port entry (Methods,
+    Neural recording and data analysis). Two details are open. The SD can be (a) over the bins of the
+    trial-averaged histogram or (b) over the bins of single trials. The trials used to classify a unit
+    can be (a) correct trials, as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main
+    reading. Port exit neurons are those whose mean z-scored rate from -240 to +320 ms around port exit
+    is above 1 (Methods), including those that also respond at port entry (Results). The mean z-scored
+    rate from -240 to +320 ms around port exit in the four trial types. A unit without trials in every
+    condition is left out, as the test needs all of them. A two-way repeated-measures ANOVA over neurons,
+    sequence by timing. The legend calls the second factor training; it is read as trial timing, which
+    panel E shows. Reproduced when sequence has p < 0.05 with 8-lick higher. The other effects are reported.
+- id: fig7k-outcome-activity-no-age-effect
+  statement: How well outcome units separate timely unrewarded from premature trials does not differ between
+    adolescent and adult rats.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 2; Figure 7K
+  quote: Activations at the time of expected reward ... no effect of age
+  statistics:
+  - about: age
+    test: mixed-effects model (REML)
+    statistic: F(1, 50) = 0.42
+    p: 0.518
+  - about: printed as trial initiation timing
+    test: mixed-effects model (REML)
+    statistic: F(1.95, 76.18) = 8.53
+    p: 0.00464
+  - about: interaction
+    test: mixed-effects model (REML)
+    statistic: F(2, 78) = 0.95
+    p: 0.39
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). Peri-event histograms use 80 ms bins and are z-scored with the
+    unit's mean firing rate and SD over the 20 s before and after port entry (Methods, Neural recording
+    and data analysis). Two details are open. The SD can be (a) over the bins of the trial-averaged histogram
+    or (b) over the bins of single trials. The trials used to classify a unit can be (a) correct trials,
+    as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main reading. Outcome neurons
+    have a mean rate from +160 to +560 ms after the eighth lick that is above 0.5 SD of their mean rate
+    from -640 to -160 ms before it, and above 2 SD of their mean over the 40-s window centred on port
+    entry (Methods). They are split by whether the rate from +160 to +560 ms in either non-rewarded condition
+    differs from that in rewarded trials by more than 1.5 SD (Methods). Open is which condition must pass
+    the first two rules, and how a unit is given to one group. The reading the Results support is that
+    a reward-responsive unit passes in rewarded trials and is higher there, a no reward-responsive unit
+    passes in timely unrewarded trials and is higher there than in rewarded ones, and an expected no reward-responsive
+    unit passes in premature 8-lick trials and not in timely unrewarded ones. The second reading assigns
+    each unit that passes in any condition to the condition with its highest rate. The discrimination
+    index is the absolute difference between a unit's normalized rate in timely unrewarded and in premature
+    trials (Figure 5G legend). A claim of absence, judged on a mixed-effects model (REML) of the index
+    on age and neuron group, the three outcome groups that the Figure 7K legend names. Reproduced when
+    age has p >= 0.05. The interaction is reported.
+- id: fig7l-exit-activity-no-age-effect
+  statement: Activity at port exit does not differ between adolescent and adult rats; in both it depends
+    on whether the 8-lick sequence was made.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 2; Figure 7L
+  quote: activity at port exit – probably reflecting that the correct action sequence was emitted ...
+    did not differ between adolescent and adult rats
+  statistics:
+  - about: age
+    test: three-way ANOVA
+    statistic: F(1, 356) = 0.12
+    p: 0.727
+    n: 358 neurons, from the degrees of freedom
+  - about: sequence structure
+    test: three-way ANOVA
+    statistic: F(1, 356) = 124.14
+    p: 6.18e-25
+  - about: timing
+    test: three-way ANOVA
+    statistic: F(1, 356) = 4.11
+    p: 0.043
+  - about: timing by sequence
+    test: three-way ANOVA
+    statistic: F(1, 356) = 21.21
+    p: 5.74e-06
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). Peri-event histograms use 80 ms bins and are z-scored with the
+    unit's mean firing rate and SD over the 20 s before and after port entry (Methods, Neural recording
+    and data analysis). Two details are open. The SD can be (a) over the bins of the trial-averaged histogram
+    or (b) over the bins of single trials. The trials used to classify a unit can be (a) correct trials,
+    as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main reading. Port exit neurons
+    are those whose mean z-scored rate from -240 to +320 ms around port exit is above 1 (Methods), including
+    those that also respond at port entry (Results). The mean z-scored rate from -240 to +320 ms around
+    port exit. A unit without trials in every condition is left out, as the test needs all of them. A
+    three-way ANOVA with age between, and sequence and timing within neurons (the degrees of freedom fit
+    102 adult and 256 adolescent neurons). Reproduced when age has p >= 0.05 and sequence has p < 0.05
+    with 8-lick higher. Not reproduced when age has p < 0.05.
+  depends_on:
+  - fig6b-exit-activity-reports-sequence
+  - figs7-3f-adolescent-exit-activity
+- id: fig7m-steeper-neural-modulation
+  statement: Anticipatory activity grows more steeply with waiting time in adolescent than in adult rats,
+    as measured by the slope of a logistic function.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 3; Figure 7M
+  quote: the adolescent rats curve showed a significantly steeper increase than the adult rats curve
+  statistics:
+  - about: p2, adolescent against adult
+    test: F test on logistic fits
+    statistic: F(1, 16) = 4.86
+    p: 0.042
+    n: 235 adolescent and 124 adult neurons
+  - about: p2, adolescents
+    test: profile likelihood 95% confidence interval
+    ci:
+      level: 0.95
+      low: 0.533
+      high: 2.16
+  - about: p2, adults
+    test: profile likelihood 95% confidence interval
+    ci:
+      level: 0.95
+      low: 0.273
+      high: 0.747
+  expected:
+  - quantity: p2, adolescents
+    value: 1.08
+    tolerance: 0.547
+    unit: 1/s
+  - quantity: p2, adults
+    value: 0.4525
+    tolerance: 0.1795
+    unit: 1/s
+  - quantity: R2, adolescents
+    value: 0.904
+    tolerance: 0.0904
+  - quantity: R2, adults
+    value: 0.945
+    tolerance: 0.0945
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). Peri-event histograms use 80 ms bins and are z-scored with the
+    unit's mean firing rate and SD over the 20 s before and after port entry (Methods, Neural recording
+    and data analysis). Two details are open. The SD can be (a) over the bins of the trial-averaged histogram
+    or (b) over the bins of single trials. The trials used to classify a unit can be (a) correct trials,
+    as Figure 3B shows, or (b) all trials. Run them; (a) and (a) is the main reading. Port entry neurons
+    are those whose mean z-scored rate from -640 to -80 ms before port entry is above 1 (Methods), including
+    those that also respond at port exit (Results). 8-lick trials (Results) are grouped by waiting time
+    in the eleven intervals the Methods give for Figure 7M (451 to 1699, 1700 to 2199, 2200 to 2699, 2700
+    to 3199, 3200 to 3799, 3800 to 4999, 5000 to 6084, 6085 to 8421, 8422 to 12621, 12622 to 22013 and
+    22014 to 1710755 ms). The mean z-scored rate from -640 to -80 ms before port entry, averaged over
+    neurons, gives one point per interval and age. The logistic function is y = p1/(1 + exp(-p2 (x - p3)))
+    (Methods, Statistical analysis). It is fitted to the eleven points of each age, and p2 is compared
+    by an F test of a shared against separate p2; 22 points less 6 parameters give the printed 16 degrees
+    of freedom. The waiting time given to an interval is open, (a) the median of its trials, (b) their
+    mean, (c) its midpoint. Tolerances for p2 are the distance from the estimate to the nearer bound of
+    the paper's interval. Reproduced when p2 is higher in adolescents at p < 0.05 and both p2 are within
+    tolerance. Partially reproduced when p2 is higher in adolescents and the test or a value fails. R2
+    is reported.
+- id: fig7n-steeper-initiation-curve
+  statement: The cumulative distribution of 8-lick trial initiation times grows more steeply in adolescent
+    than in adult rats.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 3; Figure 7N
+  quote: the curve of the adolescent group showed a significantly steeper growth rate
+  statistics:
+  - about: p2, adolescent against adult
+    test: F test on logistic fits
+    statistic: F(1, 9960) = 658.8
+    p: 9.6e-14
+  - about: p2, adolescents
+    test: profile likelihood 95% confidence interval
+    ci:
+      level: 0.95
+      low: 0.683
+      high: 0.724
+  - about: p2, adults
+    test: profile likelihood 95% confidence interval
+    ci:
+      level: 0.95
+      low: 0.38
+      high: 0.406
+  expected:
+  - quantity: p2, adolescents
+    value: 0.703
+    tolerance: 0.0703
+    unit: 1/s
+  - quantity: p2, adults
+    value: 0.392
+    tolerance: 0.0392
+    unit: 1/s
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). The cumulative frequency distribution of the waiting times of 8-lick
+    trials, per session, normalized to 1. The logistic function is y = p1/(1 + exp(-p2 (x - p3))) (Methods,
+    Statistical analysis). It is fitted to the points of all sessions of an age; the 9960 degrees of freedom
+    show that single sessions, and not a group mean, were fitted. An F test compares a shared with separate
+    p2. Open are the sessions, (a) late, (b) all; and the longest waiting time included, (a) 30 s, (b)
+    all. Bins are 100 ms, the Methods' bin for initiation times. The tolerance is 10%, wider than the
+    paper's intervals, which are narrow because bins of one curve are counted as independent. Reproduced
+    when p2 is higher in adolescents at p < 0.05 and both values are within tolerance under one reading.
+    Partially reproduced when only the test holds.
+- id: fig7n-share-by-5s
+  statement: By a waiting time of 5.1 s adult rats had started 50% of their 8-lick trials and adolescent
+    rats 70%.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 3; Figure 7N
+  quote: for a waiting time of 5.1 s, adult rats had accumulated 50% of 8-lick trials, while adolescent
+    rats had already accumulated 70% of the trials
+  expected:
+  - quantity: adults, share of 8-lick trials by 5.1 s
+    value: 50
+    tolerance: 5
+    unit: '%'
+  - quantity: adolescents, share of 8-lick trials by 5.1 s
+    value: 70
+    tolerance: 7
+    unit: '%'
+  criterion: Adult and adolescent rats of the 2.5-s task with recordings (rats 7, 11, 12, 19 and 29; 21,
+    25, 26, 45, 47 and 49 in Table 1). The cumulative frequency distribution of the waiting times of 8-lick
+    trials, per session, normalized to 1. The sessions are open, (a) late, (b) all. The value can be read
+    from (a) the mean of the session curves, (b) the fitted logistic function. Reproduced when both values
+    are within tolerance under one reading. Partially reproduced when the adolescent share is higher and
+    a value is not.
+- id: fig7o-slopes-correlate
+  statement: Across rats, the slope of the waiting time modulation of neuronal activity correlates with
+    the slope of the distribution of trial initiation times.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 3; Figure 7O
+  quote: We then computed a correlation between the p2 parameters obtained for the waiting modulation
+    of neuronal activity and trial initiation times, and found a significant correlation
+  statistics:
+  - test: correlation
+    statistic: R2 = 0.833
+    p: 0.0002
+    n: 10 rats
+  expected:
+  - quantity: R2
+    value: 0.833
+    tolerance: 0.0833
+  criterion: The rats of the 2.5-s task with units (five adults and the five adolescents with units in
+    Table 1). The logistic function is y = p1/(1 + exp(-p2 (x - p3))) (Methods, Statistical analysis).
+    It is fitted to each rat's binned anticipatory activity and to its initiation times, as in fig7m-steeper-neural-modulation
+    and fig7n-steeper-initiation-curve, under the same readings. The kind of correlation is not named;
+    Pearson's is used, as an R2 is given. Reproduced when the correlation is positive at p < 0.05 and
+    R2 is within tolerance, partially when only the first holds. Rats whose fit does not converge are
+    named.
+  depends_on:
+  - fig7m-steeper-neural-modulation
+  - fig7n-steeper-initiation-curve
+- id: figs7-4j-nonimplanted-premature-per-reward
+  statement: In rats without implants too, adolescents make more premature trials per reward than adults.
+  source: Figure 7, figure supplement 4J
+  quote: Ratio between the number of premature trials made and the obtained rewards for adolescents and
+    adults, Two-way RM ANOVA
+  statistics:
+  - about: training
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 21) = 16.33
+    p: 0.0006
+    n: 16 adolescent and 7 adult session pairs
+  - about: age
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 21) = 8.43
+    p: 0.008
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 21) = 0.91
+    p: 0.35
+  criterion: Rats without implants (adults 16, 17 and 601 to 604; adolescents 22, 24 and 352 to 355 in
+    Table 1). Early sessions run from the first day of training, as many per rat as that rat has late
+    sessions (Methods, Behavioral training). The start of the late stage is open, as the paper gives two
+    rules, (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods,
+    Behavioral training), (b) three consecutive sessions with more than 70% correct trials (Results, first
+    section, paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also
+    open; run both ways. If the dataset labels the stages, its labels are the first reading. Early and
+    late sessions are paired in order within a rat, a standard choice, as the paper does not say how it
+    formed pairs. The number of premature trials over the number of rewards, per session. A two-way ANOVA
+    with age between and learning stage within session pairs. Reproduced when age has p < 0.05 with adolescents
+    higher. The other effects are reported.
+- id: figs7-4k-nonimplanted-premature-8lick
+  statement: In rats without implants, adolescents make more premature 8-lick trials per reward than adults,
+    and training has no significant effect.
+  source: Figure 7, figure supplement 4K
+  quote: Premature trials with 8-lick sequences made per obtained rewards for adolescents and adults
+  statistics:
+  - about: training
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 21) = 3.75
+    p: 0.066
+    n: 16 adolescent and 7 adult session pairs
+  - about: age
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 21) = 7.46
+    p: 0.012
+  - about: interaction
+    test: two-way repeated-measures ANOVA
+    statistic: F(1, 21) = 2.96
+    p: 0.099
+  criterion: Rats without implants (adults 16, 17 and 601 to 604; adolescents 22, 24 and 352 to 355 in
+    Table 1). Early sessions run from the first day of training, as many per rat as that rat has late
+    sessions (Methods, Behavioral training). The start of the late stage is open, as the paper gives two
+    rules, (a) 80% of timely trials with a complete 8-lick sequence for two consecutive days (Methods,
+    Behavioral training), (b) three consecutive sessions with more than 70% correct trials (Results, first
+    section, paragraph 2). Run both. Whether the sessions that meet the rule are themselves late is also
+    open; run both ways. If the dataset labels the stages, its labels are the first reading. Early and
+    late sessions are paired in order within a rat, a standard choice, as the paper does not say how it
+    formed pairs. The number of premature 8-lick trials over the number of rewards, per session. A two-way
+    ANOVA with age between and learning stage within session pairs. Reproduced when age has p < 0.05 with
+    adolescents higher and training has p >= 0.05, partially when only the age effect holds.
+- id: figs7-4dh-nonimplanted-regressions
+  statement: In rats without implants of both ages, the percentage of premature trials with an 8-lick
+    sequence correlates positively with reward rate.
+  source: Figure 7, figure supplement 4D and H
+  quote: Correlation between percentage of prematurely initiated trials followed by an 8-lick sequence
+    and reward rate in adolescent rats ... Correlation between percentage of prematurely initiated trials
+    followed by an 8-lick sequence and reward rate in adult rats
+  statistics:
+  - about: adolescents
+    test: linear regression
+    statistic: F(1, 90) = 82.88, R2 = 0.4850
+    p: 2.51e-14
+    n: 92 sessions from 6 rats
+  - about: adults
+    test: linear regression
+    statistic: F(1, 69) = 205.78, R2 = 0.749
+    p: 5.88e-22
+    n: 71 sessions from 6 rats
+  expected:
+  - quantity: slope, adolescents
+    value: 0.038
+    tolerance: 0.0038
+  - quantity: slope, adults
+    value: 0.037
+    tolerance: 0.0037
+  - quantity: R2, adolescents
+    value: 0.485
+    tolerance: 0.0485
+  - quantity: R2, adults
+    value: 0.749
+    tolerance: 0.0749
+  criterion: Rats without implants (adults 16, 17 and 601 to 604; adolescents 22, 24 and 352 to 355 in
+    Table 1). Reward rate is not defined in the text. The readings are rewards per minute of session,
+    with the session taken (a) from its start to its end, (b) from the first port entry to the last port
+    exit. Linear regression over all sessions, as in Figure 2F, per age. Reproduced when both slopes are
+    positive at p < 0.05 and all four values are within tolerance, partially when the signs and tests
+    hold.
+- id: figs7-4l-nonimplanted-steeper-curve
+  statement: In rats without implants the cumulative distribution of 8-lick trial initiation times is
+    steeper in adolescents than in adults.
+  source: Results, Steepest reward anticipation signal preceding trial initiation in adolescent rats,
+    paragraph 3; Figure 7, figure supplement 4L
+  quote: Similar behavioral results were obtained in an independent sample of 6 adolescent and 6 adult
+    rats without electrode implants
+  statistics:
+  - about: p2, adolescent against adult
+    test: F test on logistic fits
+    statistic: F(1, 5652) = 170.3
+    p: 2.71e-38
+  - about: p2, adolescents
+    test: profile likelihood 95% confidence interval
+    ci:
+      level: 0.95
+      low: 1.223
+      high: 1.304
+  - about: p2, adults
+    test: profile likelihood 95% confidence interval
+    ci:
+      level: 0.95
+      low: 0.8032
+      high: 0.8984
+  expected:
+  - quantity: p2, adolescents
+    value: 1.262
+    tolerance: 0.1262
+    unit: 1/s
+  - quantity: p2, adults
+    value: 0.849
+    tolerance: 0.0849
+    unit: 1/s
+  criterion: Rats without implants (adults 16, 17 and 601 to 604; adolescents 22, 24 and 352 to 355 in
+    Table 1). The cumulative frequency distribution of the waiting times of 8-lick trials, per session,
+    normalized to 1. The logistic function is y = p1/(1 + exp(-p2 (x - p3))) (Methods, Statistical analysis).
+    Fitted and compared as in fig7n-steeper-initiation-curve, under the same readings and with the same
+    reason for a 10% tolerance. Reproduced when p2 is higher in adolescents at p < 0.05 and both values
+    are within tolerance under one reading, partially when only the test holds.
