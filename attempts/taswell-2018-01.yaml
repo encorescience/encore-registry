@@ -581,24 +581,34 @@ outcomes:
       - Image sets shown a second time in a session (0.4% of the completed novel trials of task 3) are left out,
         since their cues are no longer new. The paper does not mention them.
   - claim: inverse-temperature-by-task-not-group
-    outcome: reproduced
+    outcome: blocked
+    blocked_by: methods_underspecified
     notebook: reproduce_taswell_2018.ipynb
     output: claim:inverse-temperature-by-task-not-group
-    assumed: true
-    notes: In reading (a) the inverse temperature differs by task (F(3,14) = 7.46, p = 0.0031) and not by group
-      (p = 0.16) or group by task (p = 0.24). Over the five seeds p is 0.0028 to 0.0032 for task and at least
-      0.15 for the other two, and reading (b) agrees. The result depends on the bounds of the fit. The estimate
-      is at the upper bound of 50 in 74 or 75 of 528 sessions, depending on the seed, and with wide bounds, up
-      to 1000, both absences fail (p = 0.0047 and 0.016). A single Nelder-Mead descent gives no task effect in
-      reading (a) (p = 0.76), and neither does the VALENCE model (p = 0.48). Question for the paper's authors.
-      The bounds and starting points of the fits decide this claim. With only the upper bound changed, reading
-      (a) gives reproduced from 30 to 100, partially reproduced from 2 to 20 (task p 0.17 to 0.99) and not reproduced
-      from 200 to 1000 (group p at most 0.016, group by task at most 0.035). A change to blocked is proposed.
+    notes: The outcome turns on the upper bound of the inverse temperature, which the paper does not give, and
+      no value has a defensible basis. In reading (a), on which the criterion judges the absences, the
+      criterion gives reproduced for bounds of 30 to 100, partially reproduced for 2 to 20 (task p 0.17 to
+      0.99) and not reproduced for 200 to 1000 (group p at most 0.016, group by task at most 0.035). In
+      reading (b) it gives reproduced for 2 to 200 and partially reproduced at 500 and 1000. The sweep uses
+      one seed and is in the cell tagged finding-fit-settings. The likelihood counts against the lowest bounds
+      (summed over the 528 sessions it is lower than at 1000 by 5021.9 at 2, 577.5 at 5 and 78.7 at 10) but
+      gives no usable choice from about 20 upward (22.4 at 20, 10.7 at 30), where all three outcomes still
+      occur. With the bound of 50 of the main fit, reading (a) has a task effect (F(3,14) = 7.46, p = 0.0031)
+      and none of group (p = 0.16) or group by task (p = 0.24). Over the five seeds p is 0.0028 to 0.0032 for
+      task and at least 0.15 for the other two, and reading (b) agrees. The estimate is at that bound in 74 or
+      75 of 528 sessions, depending on the seed. With wide bounds, up to 1000, both absences fail in reading
+      (a) (p = 0.0047 and 0.016). A single Nelder-Mead descent without bounds gives no task effect in reading
+      (a) (p = 0.76), and neither does the VALENCE model (p = 0.48). Question for the paper's authors. Which
+      optimizer, bounds and starting points were used, and what were the fitted inverse temperatures? The
+      Methods (Reinforcement Learning Models) say only that the likelihood was maximized, and the paper links
+      no code. The outcome was reproduced, resting on the bound of 50 as an assumption, until verification
+      round 3 agreed to the block.
     deviations:
-      - 'Assumed: an upper bound of 50 on the inverse temperature. The paper states no bound. With low learning
-        rates a session''s choices mainly fix the product of learning rate and inverse temperature, so a fit without
-        a tight bound can run to very large values, and 50 was set to limit this. The value itself is a choice
-        made here. With a bound of 1000 the claim is not reproduced.'
+      - The paper states no upper bound on the inverse temperature. With low learning rates a session's
+        choices mainly fix the product of learning rate and inverse temperature, so a fit without a tight
+        bound can run to very large values. The main fit uses 50 to limit this, a value chosen here with no
+        basis in the paper. The outcome is not rested on it, and the test is shown for eleven bounds from 2 to
+        1000.
       - 'The paper does not give the optimizer, its bounds or its starting points. Used here: 80 random starts,
         the 10 best descended and the 3 best of those polished, learning rates from -1 to 1, inverse temperature
         0 to 50, kappa -20 to 20 and lambda 0 to 20. Wider bounds and a single Nelder-Mead descent are shown as
@@ -608,16 +618,6 @@ outcomes:
       - In reading (a) Group has 18 to 20 synthesized denominator degrees of freedom, where the paper prints 5,
         which reading (b) gives. The cause is that one control has no task 4, which gives the Monkey by Task mean
         square most of the weight.
-    proposed:
-      outcome: blocked
-      blocked_by: methods_underspecified
-      reason: The outcome turns on the upper bound of the inverse temperature, which the paper does not give,
-        and no value has a defensible basis. In reading (a) the claim is reproduced for bounds of 30 to 100, partially
-        reproduced for 2 to 20 and not reproduced for 200 to 1000. The data do not choose between them, since
-        the log likelihood summed over the 528 sessions rises by only 10.7 from a bound of 30 to one of 1000.
-        The Methods (Reinforcement Learning Models) say only that the likelihood was maximized, and the paper
-        links no code. The round-2 verifier called this the weakest assumption and the value of 50 arbitrary.
-        The analysis is in the cell tagged finding-fit-settings.
   - claim: autocorrelation-no-group-difference
     outcome: reproduced
     notebook: reproduce_taswell_2018.ipynb
@@ -963,10 +963,12 @@ findings:
   - kind: methods_unavailable
     about: paper
     statement: Which optimizer, bounds and starting points were used to fit the reinforcement learning models?
-      The effects of task and of group on the inverse temperature depend on its upper bound. The pattern of the
-      paper appears for bounds from 30 to 100 and not for lower or higher ones. The learning rates found here
-      are a quarter to a half of those in Figure 6C for the gain cues, and a parameter ends at a bound in 123
-      of 528 sessions. What were the fitted inverse temperatures?
+      The effects of task and of group on the inverse temperature depend on its upper bound. With Monkey by
+      Task random (reading (a)), the pattern of the paper appears for bounds from 30 to 100 and not for lower
+      or higher ones. With only Monkey and Session random (reading (b)), it appears from 2 to 200 and not at
+      500 and 1000. The claim on the inverse temperature is blocked for this reason. The learning rates found
+      here are a quarter to a half of those in Figure 6C for the gain cues, and a parameter ends at a bound in
+      123 of 528 sessions. What were the fitted inverse temperatures?
     notebook: reproduce_taswell_2018.ipynb
     output: finding-fit-settings
   - kind: methods_unavailable
@@ -1732,3 +1734,29 @@ verifications:
         outcome: reproduced
         reason: Agrees with the stated outcome.
         response: No change of outcome.
+  - date: '2026-12-25'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 3. The one proposed change of outcome and the analysis behind it (cells 137 to 141), with
+      the claims file, the attempt record, the README and the paper. The verifier read the code and saved
+      outputs and re-ran nothing. It had no copy of docs/protocol.md. It agreed with the change and gave three
+      corrections of wording, which are made. Its report is transcripts/taswell-2018/verifier-3-report.md.
+    results:
+      - claim: inverse-temperature-by-task-not-group
+        agrees: true
+        outcome: blocked
+        reason: Under reading (a), on which the criterion judges the absences, the upper bound on the inverse
+          temperature decides the outcome (cell 140). The paper gives no bound, optimizer or code, and the
+          likelihood gives no usable choice between bounds of about 20 and 1000. An assumption needs some
+          reason to prefer the value adopted. Here the author gives none for 50 over 20 or 200, and all three
+          outcomes occur across the range. In round 2 I accepted the assumption as disclosed. The sweep is new
+          evidence and changes my view.
+        response: The outcome is changed from reproduced to blocked (methods_underspecified), and the assumed
+          mark and the proposal are removed. The verifier asked whether the protocol allows this when the test
+          can be run. It does. Step 1.6 blocks a claim as methods_underspecified when no choice has a
+          defensible basis, with the result of every reading that was run, and the sweep stays in the notebook
+          for that. The three corrections are made. The text now says that the data count against the lowest
+          bounds and give no usable choice only from about 20 upward, it gives the ranges of bounds for
+          reading (a) and reading (b) apart, and it says that the sweep uses one seed. The header, conclusions
+          and summary of the notebook, the README, the notes and deviation of this claim and the finding on
+          the fit settings are updated.

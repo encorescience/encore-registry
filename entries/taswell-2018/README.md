@@ -2,11 +2,12 @@
 
 Tests the findings of [Taswell et al. (2018)](https://doi.org/10.1073/pnas.1809833115) on
 [DANDI:002098](https://dandiarchive.org/dandiset/002098/0.261126.1721), which holds the behaviour of its four control macaques and three macaques with
-ventral striatum (VS) lesions on four token bandit tasks. The analysis uses 528 sessions. Of 53 claims, 31 are reproduced, 12 partially reproduced and
-10 not reproduced. 13 outcomes, marked "assumption", rest on a choice of method the paper leaves open.
+ventral striatum (VS) lesions on four token bandit tasks. The analysis uses 528 sessions. Of 53 claims, 30 are reproduced, 12 partially reproduced,
+10 not reproduced and 1 blocked. 12 outcomes, marked "assumption", rest on a choice of method the paper leaves open.
 
-One change is proposed and awaits a further verification round. The claim inverse-temperature-by-task-not-group would become blocked, because its outcome
-turns on the upper bound of the inverse temperature, which the paper does not give. It is reproduced for bounds from 30 to 100, partially reproduced below and not reproduced above.
+The blocked claim is inverse-temperature-by-task-not-group. Its test was run, but the outcome turns on the upper bound of the inverse temperature, which the paper does not give,
+and no value has a defensible basis. In reading (a) of the ANOVA, on which the criterion judges the absences, the criterion gives reproduced for bounds from 30 to 100, partially reproduced
+from 2 to 20 and not reproduced from 200 to 1000. In reading (b) it gives reproduced from 2 to 200 and partially reproduced at 500 and 1000.
 
 | Claim | Finding | Outcome |
 |---|---|---|
@@ -44,7 +45,7 @@ turns on the upper bound of the inverse temperature, which the paper does not gi
 | fig6c-gain-cue-learning-rates | For gain cues, learning rates are lower in VS, by cue | Not reproduced |
 | fig6c-loss-cue-learning-rates | For loss cues, no overall group difference, but one by cue | Partially reproduced (assumption) |
 | fig6d-task3-group-by-cue | Learning rates differ by group and cue in task 3 only | Not reproduced |
-| inverse-temperature-by-task-not-group | Inverse temperature differs by task, not by group | Reproduced (assumption) |
+| inverse-temperature-by-task-not-group | Inverse temperature differs by task, not by group | Blocked (methods underspecified) |
 | autocorrelation-no-group-difference | Choice autocorrelation does not differ by group | Reproduced |
 | fig7ab-aborts-by-condition-and-task | Aborts differ by condition and task | Partially reproduced (assumption) |
 | fig7ab-loss-loss-most-aborted | Loss-loss trials are aborted most, in both groups | Reproduced (assumption) |
@@ -79,7 +80,7 @@ reasons, the differences from the paper's method and the questions for its autho
 - Methods: the ANOVA against hand calculation on balanced synthetic data, and on an unbalanced design against explicit model comparisons and simulated data; it was not compared with
   output of MATLAB. The model fits on simulated sessions with known parameters, where recovery is only fair, and against a heavier search.
 - Sensitivity: reaction times, aborted trials and accuracy without the sessions of one animal with short hold times; learning rates without fits at a bound, on medians and with other bounds;
-  the inverse temperature with eleven upper bounds; aborted trials counted only where no image was reached.
+  the inverse temperature with eleven upper bounds, under one seed; aborted trials counted only where no image was reached.
 
 ## Files
 
