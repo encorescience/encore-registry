@@ -17,7 +17,7 @@
 # were not read. Every method below comes from the Methods, Results, legends and Table 1.
 #
 # Data the paper used (Methods, Data collection; Results, paragraph 1): well isolated single neurons
-# in parafoveal V1 (46) and V2 (96) of three awake, fixating male Macaca mulatta, single tungsten
+# in parafoveal V1 (46) and V2 (96) of three awake, fixating male Macaca mulatta, tungsten
 # electrodes. CRF diameters 0.5 to 10.4 deg (median 2.2), eccentricities 0.1 to 49 deg (median 3.1).
 # Stimuli: long random sequences of circular grayscale natural image patches (Corel library), a new
 # image in every 16.7 ms frame, centered on the CRF, patch size two to four CRF diameters, outer 10%
@@ -53,7 +53,8 @@
 # criteria call them P1 to P6. The notebook runs the readings; the first of each is the one the
 # text supports best.
 # - P1, image to wavelet grid. 729 coefficients imply a grid of 27 x 27 pixels, and the resampling
-#   is not described. (a) The region of 3 r x 3 r, padded with the gray background where the patch
+#   is not described; the images "were typically shown at 128 x 128 pixels" (Discussion, Natural
+#   stimuli). (a) The region of 3 r x 3 r, padded with the gray background where the patch
 #   is smaller (Figure 1 legend); (b) the whole patch, taken as "approximately" 3 r across.
 #   Four orientations, two symmetries and 1 + 9 + 81 positions make 728 wavelets, so one coefficient
 #   of the 729 has no orientation; its class in the cluster analysis is not given. (a) Left out of
@@ -87,7 +88,7 @@
 # Not made into claims: the simulation with model neurons, mentioned in one sentence without
 # methods, showing that contrast normalization appears as cross-orientation suppression (Results,
 # Spatial tuning of one-half of V2 neurons, paragraph 1), and the prediction of rectified Gabor
-# filters, mentioned without a number (Results, Wavelet STRFs, paragraph 3).
+# filters, mentioned without a number (Results, Wavelet STRFs, paragraph 4).
 schema_version: 2
 paper: doi:10.1523/jneurosci.4099-09.2010
 claims:
@@ -110,11 +111,11 @@ claims:
     repeats, and the prediction is a fraction of it (same section). Open are (1) the summary
     across neurons, with the readings (a) mean and (b) median; (2) the exact ceiling formula, which
     the paper takes from David and Gallant (2005) without stating it, to be taken from that paper;
-    (3) the quantity, with the readings (a) squared correlation divided by the explainable
+    and (3) the quantity, with the readings (a) squared correlation divided by the explainable
     fraction of variance, as Table 1 is headed, and (b) the correlation itself, as the text writes
-    "r = 0.39 in V1; r = 0.30 in V2" for the logistic model; (4) the validation data, with the
-    readings (a) the separate repeated set and (b) the second reserved 10% (Methods, Boosting). P1
-    to P5 apply. Reproduced when both areas are within tolerance under one reading; partially
+    "r = 0.39 in V1; r = 0.30 in V2" for the logistic model. The validation data are not open, as the
+    paper names the cross-validation set for these numbers; a score on the second reserved 10%
+    (Methods, Boosting) is a variant only. P1 to P5 apply. Reproduced when both areas are within tolerance under one reading; partially
     reproduced when one area is.
 - id: prediction-no-area-difference
   statement: The explainable variance accounted for by the STRFs does not differ significantly
@@ -144,7 +145,8 @@ claims:
     subclusters A1, A2, B1 and B2. The first is judged, as "clusters" is the paper's word for A and
     B; the second is shown as a variant.
 - id: prediction-correlation
-  statement: The correlation between the actual and the predicted response is typically about 0.3.
+  statement: The correlation between the actual and the predicted response is typically about 0.3,
+    which is significant at p < 1e-7.
   source: Results, Wavelet STRFs predict V2 responses to complex stimuli, paragraph 3
   quote: We find that the typical coefficient between the actual neural response and the predicted
     response is ∼0.3. Such a correlation coefficient is significant at a vanishingly small value
@@ -158,8 +160,12 @@ claims:
     tolerance: 0.03
   criterion: The correlation (Pearson's r, Figure 8 legend) between the predicted and the actual
     response at frame resolution, on data not used for fitting. "Typical" is not defined; the
-    readings are the median and the mean over all V1 and V2 neurons. The validation data have the
-    two readings given in strf-prediction-accuracy. Reproduced when one reading is within tolerance.
+    readings are the median and the mean over all V1 and V2 neurons. The validation data are read as
+    (a) the cross-validation set of 600 images, which the paragraph is about, or (b) the second
+    reserved 10%, on which the Methods (Boosting) also measure predictions. Reproduced when one
+    reading is within tolerance. The paper names no test for p < 1e-7; the p-value of a Pearson
+    correlation of the typical size at the number of validation frames is reported beside this and
+    does not decide it.
 - id: jackknife-excitation-index
   statement: STRF estimation is consistent over 10 jackknives of the training set; the jackknife mean
     and SEM of the excitation index are 0.71 and 0.073 for V1, and 0.25 and 0.064 for V2.
@@ -242,7 +248,8 @@ claims:
   - quantity: explainable variance, contrast normalized, V2
     value: 0.24
     tolerance: 0.024
-  criterion: Each model is defined in Methods, Alternative STRF models, fit as the standard STRF is,
+  criterion: The rows of Table 1 give nine alternatives, though its legend says "seven other STRF
+    models"; all nine are taken. Each is defined in Methods, Alternative STRF models, fit as the standard STRF is,
     and scored as in strf-prediction-accuracy; the linear model has its own claim,
     table1-linear-model. "Similar" is not defined; by the paper's own table it covers the
     center-surround model at 0.31 against 0.30 in V2, so an alternative counts as better only when
@@ -250,8 +257,10 @@ claims:
     better in either area; partially reproduced when that holds in one area. The number of table
     values within tolerance is reported beside this, and does not decide it. Open are the filter
     sizes of the center-surround models at each scale (Methods give a two pixel center and an eight
-    pixel surround for the difference-of-Gaussians, three scales without sizes for the other) and the
-    fitting of the logistic slope; the simplest choice is a stated assumption.
+    pixel surround for the difference-of-Gaussians, three scales without sizes for the other), for
+    which the simplest choice is a stated assumption, and the details of the threshold, half-squaring,
+    logistic and contrast models, with the readings given in table1-output-nonlinearity,
+    table1-logistic-threshold and table1-contrast-normalization.
 - id: table1-linear-model
   statement: A linear model, the BWT without rectification, predicts responses very poorly in both
     areas (0.11 in V1, 0.09 in V2) and is the only model that shows no significant difference in
@@ -521,8 +530,8 @@ claims:
     central square; (c) as (b) with the coarsest wavelets counted in the CRF. P1, P5 and P6 apply.
 - id: fig5a-v1-example
   statement: A typical V1 neuron (cluster A) has one strong excitatory wavelet channel inside the CRF,
-    vertical, of medium spatial frequency and phase-invariant, with weak suppression at the orthogonal
-    orientation.
+    vertical, of medium spatial frequency and phase-invariant, with weak low-frequency suppression at the
+    orthogonal orientation.
   source: Figure 5a; Results, Spatial tuning of one-half of V2 neurons is similar to that found in V1,
     paragraph 1
   quote: The strongest excitatory wavelet channel (i.e., channel that is positively weighted) in this STRF
@@ -535,7 +544,9 @@ claims:
     in the text. If the cell cannot be identified, the claim can only be judged as existence. Reproduced
     when a V1 neuron of subcluster A1 has, at its peak latency, its strongest excitatory wavelet vertical,
     at the middle scale and in the central square, positive weights at all four phases, and suppressive
-    weights that are strongest at the horizontal orientation and smaller in sum than the excitatory ones.
+    weights that are strongest at the horizontal orientation and smaller in sum than the excitatory ones. The scale and location of the
+    suppressive weights are reported and do not decide, as the text puts them at low frequency within
+    the CRF and the Figure 5 legend both within and outside the CRF, without a scale.
 - id: cluster-a-single-channel
   statement: Most neurons of cluster A are dominated by a single excitatory wavelet channel, with weak
     suppression at 90 degrees to the primary excitatory orientation (subcluster A1).
@@ -551,8 +562,8 @@ claims:
     its weight is more than twice that of the next. Weak suppression is read as summed suppression below
     summed excitation (E > 0), and its orientation as the relative orientation with the largest
     suppressive sum. Reproduced when more than half of the neurons of cluster A are dominated by one
-    channel and the mean suppression of A1 is largest at 90 degrees; partially reproduced when one part
-    holds. These readings are assumptions.
+    channel, and A1 has a median E above 0 and its largest mean suppression at 90 degrees; partially
+    reproduced when one of these two parts holds. These readings are assumptions.
 - id: fig5b-v2-example
   statement: A typical strongly suppressed V2 neuron (cluster B, subcluster B2) has simple excitatory
     tuning like that of V1, vertical, of medium spatial frequency and within the CRF, together with several
@@ -680,7 +691,12 @@ claims:
     one-way ANOVA of E by area for each. Reproduced when both have p < 0.05 with V1 higher; partially
     reproduced when one has. Agreement with the expected medians is reported beside this. Whether the
     threshold is the mean of the filter's response before or after rectification is open. The readings
-    are (a) after, as the Methods name the rectified responses first, and (b) before.
+    are (a) after, as the Methods name the rectified responses first, and (b) before. Also open are how
+    a response is thresholded, with the readings (a) the threshold is subtracted and negative results
+    set to zero and (b) responses below the threshold are set to zero and the others kept; and whether
+    half-squaring is applied (a) to each filter's output only, giving 729 channels, as the Methods and
+    Table 1 name no separate negative part, or (b) to the positive and negative parts apart, giving
+    1458.
 - id: table1-logistic-threshold
   statement: The stronger suppression in V2 does not merely reflect a higher response threshold; a logistic
     model that fits a variable soft threshold gives similar predictions and a similar difference in
@@ -703,12 +719,15 @@ claims:
     tolerance: 0.064
   criterion: The rectified BWT model fit by logistic in place of linear regression (Methods, Alternative
     STRF models). Reproduced when a Kruskal-Wallis one-way ANOVA of E by area has p < 0.05 with V1 higher
-    and the model's explainable variance is no more than 10% above that of the rectified BWT in either area
-    (the paper's argument is that a threshold effect would make the logistic model predict better);
+    and the model's explainable variance is within 10% of that of the rectified BWT in both areas ("similar
+    predictions"; the 10% is the tolerance of this file, as the paper defines no margin);
     partially reproduced when only the test holds. Agreement with the expected medians is reported beside
     this. How the logistic model was boosted (its loss, and the scale and offset of the sigmoid) is not
     given. The readings are (a) boosting on the logistic loss and (b) the mean-square-error loss through a
-    sigmoid with fitted scale and offset.
+    sigmoid with fitted scale and offset. Whether the wavelets are still rectified is open too. The
+    readings are (a) yes, as the Methods change only the regression, and (b) no, as the Results say the
+    logistic is used "instead of the half-wave rectified linear output nonlinearity" and Table 1 lists
+    only a logistic output nonlinearity.
 - id: table1-contrast-normalization
   statement: The stronger suppression in V2 does not merely reflect stronger contrast normalization; adding a
     contrast filter or normalizing image contrast does not improve predictions, and reduces but does not
@@ -741,8 +760,9 @@ claims:
   criterion: The two models of Methods, Alternative STRF models (one extra filter equal to the SD of each
     image's pixels, without output nonlinearity; each image contrast-normalized before the BWT). Reproduced
     when, for both, a Kruskal-Wallis one-way ANOVA of E by area has p < 0.05 with V1 higher, and the
-    difference of the median E is smaller than for the rectified BWT; partially reproduced when the tests
-    hold but a difference does not decrease, or when one model meets both. Agreement with the expected
+    difference of the median E is smaller than for the rectified BWT, and the explainable variance is not
+    more than 10% above that of the rectified BWT in either area (the margin of table1-bwt-predicts-best);
+    partially reproduced when both tests hold but another part fails, or when one model meets all three. Agreement with the expected
     medians is reported beside this. Open are (1) whether the weight of the contrast filter counts in E,
     with the readings (a) no, as E sums the weights "assigned to the wavelets" (Figure 6 legend), and (b)
     yes; (2) the normalization, read as the image minus its mean divided by the SD of its pixels, the
@@ -774,7 +794,7 @@ claims:
     correlation between the two that is not significant at p < 0.05, and (b) no "strong relationship"
     (legend), a correlation whose square is below 0.5, so that fit quality explains less than half of
     the variance of E. The outcome rests on an assumption, and the correlation is reported either way,
-    for all neurons and for each area. The validation data have the readings of strf-prediction-accuracy.
+    for all neurons and for each area. The validation data have the readings of prediction-correlation.
 - id: fig9-suppression-increases-selectivity
   statement: Suppressive tuning increases stimulus selectivity; a strongly suppressed V2 neuron is predicted
     to respond strongly to a smaller proportion of natural images, and not at all to more of them, than a
@@ -788,15 +808,16 @@ claims:
   criterion: Each standard STRF is split into an excitatory and a suppressive hyperchannel, both filter a
     large set of natural images, and the predicted response is the excitatory minus the suppressive
     response (Results, same section, paragraphs 1 and 2). The paper used 40,000 images, whose choice it
-    does not give; images of the neuron's own stimulus set are used as an assumption. It compares the
-    two example cells of Figure 5, which the text does not identify, so the comparison is read as
+    does not give; images of the neuron's own stimulus set are used as an assumption. It compares
+    the V1 neuron of Figure 5a with "a typical strongly suppressed V2 neuron (cluster B)", which it does
+    not say is the one of Figure 5b. The text identifies neither cell, so the comparison is read as
     (a) the V1 neurons of cluster A against the V2 neurons of cluster B, and (b) the two cells if they
     can be identified. The bounds of the "strong" and "no response" regions are not given. No response
     is read as a predicted response of zero or less, and strong as more than half of the neuron's
     maximum predicted response over the images. Reproduced when the median fraction of strong images is
     lower, and that of no-response images higher, in the strongly suppressed neurons; partially
     reproduced when one holds. The lag is open, the readings being the peak latency (Figure 5 legend)
-    and the sum over lags.
+    and the sum over lags. The definitions of strong and no response are assumptions.
 - id: fig9b-suppressive-channel-twice
   statement: The suppressive hyperchannel of the example strongly suppressed V2 neuron is about twice as
     strong as that of the example V1 neuron, both neurons being excited by vertical and suppressed by
@@ -811,7 +832,8 @@ claims:
     value: 2
     tolerance: 0.2
   criterion: A statement on two example cells that the text does not identify, so it can be judged only if
-    the cells can be identified. Strength is not defined. The readings are (a) the range of suppressive
+    the cells can be identified. The V1 neuron is that of Figure 5a; the paper does not say that the V2
+    neuron is that of Figure 5b. Strength is not defined. The readings are (a) the range of suppressive
     hyperchannel responses over the images (the y-axis of Figure 9) and (b) the summed suppressive weight.
     Reproduced when one reading is within tolerance and the orientations are as stated.
 - id: fig10-frequency-pooling
@@ -830,3 +852,26 @@ claims:
     excitatory sum at each of those scales, and both inside and beyond the CRF. One step of scale is a
     factor of three in frequency, 1.6 octaves, so "several octaves" needs all three scales; the number of
     neurons that meet the rule with two and with three scales is reported. The rule is an assumption.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, data. "Single tungsten electrodes" is now "tungsten electrodes"; the paper does not say single (Methods, Data collection).
+  - Header, findings not made into claims. The Gabor filter remark is in paragraph 4 of Results, Wavelet STRFs, not paragraph 3.
+  - Header P1. Added the image size the paper gives, typically 128 x 128 pixels (Discussion, Natural stimuli), which bears on the resampling.
+  - strf-prediction-accuracy. The second reserved 10% was offered as a reading of the validation data; the paper names the cross-validation set for the 40% and 30%, so it is now a variant.
+  - prediction-correlation. The statement now gives the significance that its quote and statistics hold; the criterion says that the paper names no test for it. The two readings of the validation data are now written here, with their sources.
+  - fig8b-no-fit-quality-bias. The readings of the validation data now point to prediction-correlation, where they are defined.
+  - table1-bwt-predicts-best. The criterion now notes that the legend says seven models and the rows give nine, as the header promised, and points to the claims that hold the open details of each model.
+  - table1-output-nonlinearity. Named two open details that can change the result, how a response is thresholded and whether half-squaring covers one or both signs of the wavelet response.
+  - table1-logistic-threshold. The criterion passed a model that predicts far worse, while the statement and the paper say "similar predictions"; it now asks for agreement within 10% both ways. Named as open whether the wavelets stay rectified, on which Methods, Results and Table 1 read differently.
+  - table1-contrast-normalization. The statement says predictions do not improve, but the criterion did not test it; added.
+  - fig5a-v1-example. Added "low-frequency" to the statement, from the quote; the criterion notes that text and legend differ on where the suppression lies.
+  - cluster-a-single-channel. The criterion defined weak suppression (E above 0) but did not use it; it is now part of the test for A1.
+  - fig9-suppression-increases-selectivity, fig9b-suppressive-channel-twice. The criterion of the first said that Figure 9 compares the two cells of Figure 5; the paper says so only of the V1 cell (Figure 9a is the neuron of Figure 5a). Both now say this, and the first marks its response bounds as assumptions.
+  - Open. The displayed equations and the inset of Figure 6 are not in the text and no PDF was supplied, so the formula of E is inferred from the legend and from the form of C.
+  - Open. The explainable variance formula is only cited (David and Gallant, 2005), and that paper was not available to this check.
+  - Open. The example cells of Figures 5, 9 and 10 are not identified in the text, so claims on them can be judged only as existence or not at all.
+  - Open. Several criteria rest on operational readings the paper does not give (fig4-a2-broad-orientation, fig7-excitation-similar, fig6de-no-animal-difference, cluster-a-single-channel, suppression-diverse, fig8a-no-strength-bias, fig8b-no-fit-quality-bias, fig9-suppression-increases-selectivity, fig10-frequency-pooling); each says so.
