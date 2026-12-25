@@ -196,14 +196,18 @@ def spike_counts(X, n, band, m400):
     return out
 
 
-def analyse_channel(x, onsets, cond, do_mua=True, do_notch=False):
+def analyse_channel(x, onsets, cond, do_mua=True, do_notch=False, notch_too=False):
     """Reduce one channel to what the claims use.
 
-    Returns: bl_mean, bl_sd per bin, baseline 100 to 300 ms after onset [Z]; avg, the mean z-score
+    Returns: bl_mean, bl_sd per bin, baseline 100 to 300 ms after onset [Z]; bl2_mean, bl2_sd, the same
+    for 100 to 180 ms, the baseline rows stored in R18_B12 and R32_B7; avg, the mean z-score
     for each of the 240 tones, -5 to 55 ms, 54 bins; per trial, for the five components of [B]:
     r20, the maximum 10 to 20 ms after onset [F], rpk, the mean +/-5 ms around the channel's
     peak time [P], taken from its high gamma averaged over all trials; hg50, the maximum of high
-    gamma during the stimulus; and the same r20 and rpk for thresholded activity [M](b)."""
+    gamma during the stimulus, and hg50_b2, the same against the second baseline; the same r20 and
+    rpk for thresholded activity [M](b); and silent5, the share of trials in which high gamma
+    exceeds 5 in a 50 ms window of silence, 150 to 200 ms after onset. notch_too: also avg_n,
+    bln_mean and bln_sd, computed after the 60 Hz notch of the code."""
     n = fast_length(len(x))
     m = int(round(n * FR / FS))
     df = FS / n
@@ -211,23 +215,31 @@ def analyse_channel(x, onsets, cond, do_mua=True, do_notch=False):
     X = sfft.rfft(np.concatenate([x - x.mean(), np.zeros(n - len(x), "f4")]).astype("f4"))
     if do_notch:
         X = notch(X, df)
+    count = np.bincount(cond, minlength=240)[:, None]
     W = windows(onsets, -PRE, POST + 1, m)
     B = windows(onsets, 40, 120, m)
     nt = len(onsets)
     Z = np.empty((nt, PRE + POST + 1, 54), "f4")
-    mu, sd = np.empty(54), np.empty(54)
+    mu, sd, mu2, sd2 = np.empty((4, 54))
+    hg2, quiet = np.zeros((nt, 21)), np.zeros((nt, 21))
     for k in range(54):
         a = band_amplitude(X, df, m, k)
         b = a[B]
         mu[k], sd[k] = b.mean(dtype="f8"), b.std(dtype="f8")
-        Z[:, :, k] = (a[W] - mu[k]) / sd[k]
+        mu2[k], sd2[k] = b[:, :32].mean(dtype="f8"), b[:, :32].std(dtype="f8")
+        w = a[W]
+        Z[:, :, k] = (w - mu[k]) / sd[k]
+        if k in CIDX[2]:
+            hg2 += (w[:, PRE:PRE + 21] - mu2[k]) / sd2[k] / len(CIDX[2])
+            quiet += (b[:, 20:41] - mu[k]) / sd[k] / len(CIDX[2])
     C = np.stack([Z[:, :, i].mean(2) for i in CIDX], 2)
     avg = np.zeros((240, Z.shape[1], 54), "f4")
     np.add.at(avg, cond, Z)
-    avg /= np.bincount(cond, minlength=240)[:, None, None]
+    avg /= count[:, None]
     hg = C[:, PRE:PRE + 21, 2]
     pk = PRE + int(hg.mean(0).argmax())
-    out = dict(bl_mean=mu, bl_sd=sd, avg=avg, r20=C[:, PRE + 4:PRE + 9].max(1),
+    out = dict(bl_mean=mu, bl_sd=sd, bl2_mean=mu2, bl2_sd=sd2, hg50_b2=hg2.max(1),
+               silent5=float((quiet.max(1) > 5).mean()), avg=avg, r20=C[:, PRE + 4:PRE + 9].max(1),
                rpk=C[:, pk - 2:pk + 3].mean(1), hg50=hg.max(1), pk=pk - PRE, sd_raw=sd_raw)
     # SE over the trials of each tone at that tone's own peak time, for the best tones
     out["se"] = np.zeros((240, 54), "f4")
@@ -247,6 +259,16 @@ def analyse_channel(x, onsets, cond, do_mua=True, do_notch=False):
                 tot.append(cnt.sum() / (len(x) / FS))
         out["mua20"], out["muapk"] = np.stack(r, 1).astype("f4"), np.stack(p, 1).astype("f4")
         out["mua_rate"] = np.array(tot)
+    if notch_too:
+        X = notch(X, df)
+        an, mn, sn = np.zeros_like(avg), np.empty(54), np.empty(54)
+        for k in range(54):
+            a = band_amplitude(X, df, m, k)
+            mn[k], sn[k] = a[B].mean(dtype="f8"), a[B].std(dtype="f8")
+            y = np.zeros((240, Z.shape[1]))
+            np.add.at(y, cond, (a[W] - mn[k]) / sn[k])
+            an[:, :, k] = y / count
+        out.update(avg_n=an, bln_mean=mn, bln_sd=sn)
     return out
 
 
@@ -397,7 +419,9 @@ def uoi_lasso(M, t, reg):
 
 def fit_component(args):
     """Fit every target of one recording and component. Y: trials x channels; reg: channels allowed as
-    regressors; targets: channels to explain. Returns weights (targets x channels) and test R2."""
+    regressors; targets: channels to explain. Returns weights (targets x channels) and test R2. A
+    channel that was a regressor and was not selected has weight 0. One that was not offered to the
+    model has no weight: it is nan, as is the target."""
     import warnings
     from threadpoolctl import threadpool_limits
     # near-identical channels make the lasso path drop a duplicate regressor, with a warning each time
@@ -414,9 +438,7 @@ def fit_component(args):
             if not (varies[t] and testable[t]):   # no event in the responses: R2 undefined, left nan
                 continue
             r = np.array([i for i in reg if i != t and varies[i]])
-            W[t] = 0
             W[t, r], R2[t] = uoi_lasso(M, t, r)
-            W[t, t] = np.nan
     return W, R2
 
 
@@ -443,7 +465,8 @@ def tuned_sets(f, mode, sd):
     """[T] for one measure, f: channels x 30 x 8. The SD over frequency of the FRA averaged over
     amplitudes against the 95th percentile of the same SD in 100 shuffles. mode a: all entries
     shuffled together; b: along frequency within each amplitude, then along amplitude within
-    each frequency."""
+    each frequency. The second step of b cannot change the statistic, which averages over
+    amplitudes, so b is in effect a shuffle along frequency within each amplitude."""
     rng = np.random.default_rng(sd)
     ok = np.isfinite(f).all((1, 2))
     x = np.broadcast_to(np.nan_to_num(f).astype("f4"), (100,) + f.shape)
@@ -532,7 +555,7 @@ def load_all(pool):
     seq = meta["R18_B12"]
     F = np.unique(seq["frq"])
     cond = np.searchsorted(F, seq["frq"]) * 8 + seq["amp"] - 1
-    jobs = [(meta[n], ch, meta[n]["onsets"], cond, {}) for n in RECS for ch in range(meta[n]["shape"][1])]
+    jobs = [(meta[n], ch, meta[n]["onsets"], cond, dict(notch_too=n == "R32_B7")) for n in RECS for ch in range(meta[n]["shape"][1])]
     D = {n: {} for n in RECS}
     for (m, ch, *_), (_, r) in zip(jobs, pool.map(job, jobs)):
         for k, v in r.items():

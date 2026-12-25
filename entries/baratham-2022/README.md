@@ -17,7 +17,7 @@ data set has four of the paper's five placements, from three of its four rats.
 | Boundaries of the response areas overlap between components | Not reproduced, on an assumption |
 | Best frequency rises from posterior to anterior | Blocked: metadata insufficient |
 | Neighbouring electrodes can differ strongly in tuning | Reproduced, on an assumption |
-| Median best frequency about 8.5 kHz | Reproduced |
+| Median best frequency about 8.5 kHz | Reproduced, by a test that cannot tell tuned from untuned electrodes |
 | Best frequency depends mildly on the component | Reproduced, on an assumption |
 | Best frequencies of the components are correlated | Reproduced |
 | Median bandwidth about 1.5 octaves | Reproduced |
@@ -25,11 +25,11 @@ data set has four of the paper's five placements, from three of its four rats.
 | Linear models predict each electrode with R2 above 0.9 | Not reproduced |
 | 70% of the weight lies within 200 um | Not reproduced |
 | Weights are larger along the dorsoventral axis | Blocked: metadata insufficient |
-| Lower frequencies spread farther | Partially reproduced, on an assumption, seed sensitive |
-| Weights are smaller for multiunit activity than for high gamma | Reproduced, on an assumption |
+| Lower frequencies spread farther | Partially reproduced, on an assumption |
+| Weights are smaller for multiunit activity than for high gamma | Partially reproduced, on an assumption |
 | Recorded and simulated spectra peak near 100 Hz | Partially reproduced |
-| Correlation of recorded and simulated spectra, mean-normalized | Not reproduced |
-| The same, z-scored | Not reproduced, on an assumption |
+| Correlation of recorded and simulated spectra, mean-normalized | Not reproduced, depends on the baseline |
+| The same, z-scored | Not reproduced, on an assumption, depends on the baseline |
 | The simulation lacks low-frequency response | Reproduced |
 | Magnitude and peak frequency rise with simulated input | Partially reproduced |
 | Magnitude and peak frequency rise with sound level | Partially reproduced, on an assumption |
@@ -46,17 +46,21 @@ data set has four of the paper's five placements, from three of its four rats.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Outcomes "on an assumption" rest on a choice the paper leaves open, such as the level of the tones
-or how the boundary of a response area is drawn. The notebook runs the other readings too. The
-attempt record, with the reasons, the assumptions and the questions for the authors, is
+or how the boundary of a response area is drawn. The notebook runs the other readings too.
+"Depends on the baseline" marks two claims that are not reproduced with the simulated baseline that the
+Methods describe and would be with the one that the paper's code uses.
+
+The attempt record, with the reasons, the assumptions and the questions for the authors, is
 [`attempts/baratham-2022-01.yaml`](../../attempts/baratham-2022-01.yaml).
 
 Checks made on the data: the marks against the trials tables; the tone sequence of the two
 recordings without a trials table, against their neural responses; the frequency and level codes
 against the sound itself in R32_B7; the spectral amplitudes against those stored by the authors;
 the sum of the simulated parts against the full signal; and duplicates among recordings and
-channels.
+channels. Controls show what several tests give by chance: the tuning test, the median best frequency and
+bandwidth, the 5 SD threshold and the peak near 375 Hz.
 
-- `reproduce_baratham_2022.ipynb`: the analysis. It takes about 41 minutes. About 14 of these read
-  and filter 320 channels, and 20 fit the linear models.
+- `reproduce_baratham_2022.ipynb`: the analysis. It takes about 33 minutes. About 12 of these read
+  and filter 320 channels, and 15 fit the linear models.
 - `csep.py`: loading, spectral amplitudes, response areas and their boundaries, tuning, UoI Lasso
   and the measures of the simulated signals. Other notebooks on this data set can import it.
