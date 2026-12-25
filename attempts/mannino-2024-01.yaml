@@ -1,0 +1,599 @@
+schema_version: 3
+id: mannino-2024-01
+datasets:
+- archive: dryad
+  id: 76hdr7t39
+  version: '349471'
+  doi: 10.5061/dryad.76hdr7t39
+  relation: primary
+paper: doi:10.1038/s41598-024-70996-1
+date: 2026-12-25
+entry: mannino-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51810266467
+inputs:
+- what: Means and standard errors of NREM, REM and WAKE in male C57BL/6 mice from four EEG studies (Franken 1998,
+    Veasey 2000, Toth and Opp 2001, Morrow and Opp 2005), as printed in Table S2.1; for table-s2-1-males-like-eeg.
+  source: Supplementary Information S2 of the paper, doi:10.1038/s41598-024-70996-1
+- what: Means and standard deviations, grid, trials and seed of the power analysis, from the R script printed in
+    Supplementary Information S1; for figs1-1-power-analysis.
+  source: Supplementary Information S1 of the paper, doi:10.1038/s41598-024-70996-1
+- what: The R package BetaPASS 1.1-2, which the script calls.
+  source: https://cran.r-project.org/package=BetaPASS, BetaPASS_1.1-2.tar.gz, SHA-256 0f1dd0ddd7f86e1aeb0d75ba7a5e9d368d3aa4d8f413aec020b40fb984e5a2ef
+- what: True means, variances and group sizes of the simulation exercise; for fig7a, fig7b, fig8a, fig8b and simulation-bias.
+  source: Methods, Simulation exercise, paragraphs 2 to 4, of the paper, doi:10.1038/s41598-024-70996-1
+outcomes:
+- claim: table1-days-similar-percent
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:table1-days-similar-percent
+  notes: No sex by day coefficient is significant under any reading of the spline (0 of 24). Adopted fit p = 0.86
+    (total sleep), 0.93 (NREM), 0.18 (REM-like) and 0.81 (WAKE), against 0.87, 0.95, 0.18 and 0.82 in Table 1; beta
+    0.021, 0.009, 0.094 and -0.029 with day A and males as reference, the opposite sign to the paper's, which depends
+    on the coding. The coefficient tests the interaction at ZT 0, not a difference between days. The direct contrasts
+    between days within a sex are significant at 6, 6, 15 and 6 of 24 hours in females and at none in males.
+  deviations:
+  - The Beta models use the deposited decimal columns, in which 0 and 1 are already replaced by 0.001 and 0.9999,
+    so reading Z does not apply; Z1 and Z2 on the raw percentages are shown.
+  - Run in R 4.5.3 with glmmTMB 1.1.14 and emmeans 2.0.5; the paper gives no versions.
+- claim: table1-days-similar-minutes
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:table1-days-similar-minutes
+  notes: No sex by day coefficient is significant under any reading (0 of 16). Adopted fit p = 0.21, 0.78, 0.065
+    and 0.93, against 0.22, 0.77, 0.07 and 0.94 in Table 1. The statement says more than the test. The direct contrast
+    between days is significant in 5 of 8 cases, WAKE in both sexes (p = 0.013 and 0.008), total sleep (0.020) and
+    REM-like sleep (0.004) in females and NREM in males (0.018), with differences of at most 4%.
+  deviations:
+  - Minutes per day are shown as sums of the whole minutes per hour and as rounded sums of the unrounded minutes;
+    the outcome is the same.
+- claim: table1-days-similar-bouts
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:table1-days-similar-bouts
+  notes: No sex by day coefficient is significant under any reading (0 of 16). Adopted fit p = 0.78, 0.13, 0.65
+    and 0.86, against 0.59, 0.16, 0.95 and 0.85 in Table 1. With the hours stored as bout length 0 kept and no cohort
+    intercept, p = 0.59, 0.16 and 0.95 for total sleep, NREM and REM-like sleep.
+  deviations:
+  - Three of the REM-like fits do not converge to a positive definite Hessian, because without the zeros the bout
+    lengths are not overdispersed (mean 11.6 s, variance 12.3) and the negative binomial is at its Poisson limit.
+- claim: fig1a-total-sleep-percent
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig1a-total-sleep-percent
+  assumed: true
+  notes: Adopted reading, 14 of 28 tests at ZT 0 to 4 and 15 to 23 are significant with females lower, exactly the
+    half the rule asks for, and 20 of 20 at ZT 5 to 14 are not. K1 gives 14 of 28 and 16 of 20. With Tukey over
+    four means (A2) 7 (K2) and 11 (K1) of 28, not reproduced. Females are lower in all 28. Without cohort intercepts
+    25 of 28 and 16 of 20.
+  deviations:
+  - 'Assumed: the spline is bs() with df = 3 (K2). The paper says ''three-knot'' and ''five-knot'' basis splines
+    (Methods, Statistical analyses, paragraph 1), which also allows three or five interior knots (K1). K2 is adopted
+    because its sex by day p-values agree with the paper''s Table 1 and those of K1 do not (hourly total sleep 0.86
+    against 0.58, paper 0.87).'
+  - 'Assumed: Tukey''s adjustment covers the two sexes within one day and hour (A1), where it changes nothing. The
+    Methods say ''within and between days'' without naming the family. The p-values the paper prints for daily REM-like
+    sleep (0.01 to 0.04) are nearer to A1 than to A2.'
+  - The Beta models use the deposited decimal columns, in which 0 and 1 are already replaced by 0.001 and 0.9999,
+    so reading Z does not apply; Z1 and Z2 on the raw percentages are shown.
+- claim: fig1b-nrem-percent
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig1b-nrem-percent
+  assumed: true
+  notes: Adopted reading, 34 of 48 tests are significant and females are lower in all 48. K1 31, A2 26 (K2) and
+    25 (K1), all partial. On the raw percentages one reading of eight (K2, Z1, A2) gives 20 of 48, not reproduced.
+    Without cohort intercepts 47 of 48.
+  deviations:
+  - 'Assumed: the spline is bs() with df = 3 (K2). The paper says ''three-knot'' and ''five-knot'' basis splines
+    (Methods, Statistical analyses, paragraph 1), which also allows three or five interior knots (K1). K2 is adopted
+    because its sex by day p-values agree with the paper''s Table 1 and those of K1 do not (hourly total sleep 0.86
+    against 0.58, paper 0.87).'
+  - 'Assumed: Tukey''s adjustment covers the two sexes within one day and hour (A1), where it changes nothing. The
+    Methods say ''within and between days'' without naming the family. The p-values the paper prints for daily REM-like
+    sleep (0.01 to 0.04) are nearer to A1 than to A2.'
+  - The Beta models use the deposited decimal columns, in which 0 and 1 are already replaced by 0.001 and 0.9999,
+    so reading Z does not apply; Z1 and Z2 on the raw percentages are shown.
+- claim: fig1c-rem-percent
+  outcome: not_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig1c-rem-percent
+  notes: None of the 24 tests at ZT 0 to 11 is significant under any reading, though females are higher in all 24;
+    24 of 24 at ZT 12 to 23 are not significant. Without cohort intercepts 20 of 24 and 23 of 24, near the paper's
+    pattern. The cohort intercepts have a standard deviation of 0.39 on the logit scale, larger than any sex contrast
+    (at most 0.29).
+  deviations:
+  - The outcome is the same under every reading of the spline, of Tukey's family and of the zeros.
+  - The Beta models use the deposited decimal columns, in which 0 and 1 are already replaced by 0.001 and 0.9999,
+    so reading Z does not apply; Z1 and Z2 on the raw percentages are shown.
+- claim: fig1d-wake-percent
+  outcome: not_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig1d-wake-percent
+  assumed: true
+  notes: Adopted reading, 13 of 30 tests at ZT 0 to 4 and 14 to 23 are significant with females higher, below the
+    half a partial outcome needs, and 18 of 18 at ZT 5 to 13 are not. K1 14 of 30; A2 1 (K2) and 10 (K1). Females
+    are higher in all 30. On the raw percentages with 0 and 100% dropped (Z2) 20 (K2) and 15 (K1) of 30, partially
+    reproduced. Without cohort intercepts 26 of 30.
+  deviations:
+  - 'Assumed: the spline is bs() with df = 3 (K2). The paper says ''three-knot'' and ''five-knot'' basis splines
+    (Methods, Statistical analyses, paragraph 1), which also allows three or five interior knots (K1). K2 is adopted
+    because its sex by day p-values agree with the paper''s Table 1 and those of K1 do not (hourly total sleep 0.86
+    against 0.58, paper 0.87).'
+  - 'Assumed: Tukey''s adjustment covers the two sexes within one day and hour (A1), where it changes nothing. The
+    Methods say ''within and between days'' without naming the family. The p-values the paper prints for daily REM-like
+    sleep (0.01 to 0.04) are nearer to A1 than to A2.'
+  - The Beta models use the deposited decimal columns, in which 0 and 1 are already replaced by 0.001 and 0.9999,
+    so reading Z does not apply; Z1 and Z2 on the raw percentages are shown.
+- claim: hourly-percent-effect-sizes
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:hourly-percent-effect-sizes
+  measured:
+  - 0.109
+  - 0.096
+  - 0.007
+  - 0.099
+  assumed: true
+  notes: E1 (eff_size with sigma(model)), adopted reading, largest d over significant hours 0.109 (total sleep),
+    0.096 (NREM) and 0.099 (WAKE), within tolerance. No hour is significant for REM-like sleep, so its value does
+    not exist; the 0.007 given as measured is the largest over all hours. K1 gives 0.152, 0.143, 0.013 and 0.150.
+    The divisor of E1 is the precision of the Beta distribution. Cohen's d of the observed values (E2) reaches 0.50,
+    0.64 and 0.46 over the same hours. Question for the paper's authors, what was the difference divided by?
+  deviations:
+  - 'Assumed: the spline is bs() with df = 3 (K2). The paper says ''three-knot'' and ''five-knot'' basis splines
+    (Methods, Statistical analyses, paragraph 1), which also allows three or five interior knots (K1). K2 is adopted
+    because its sex by day p-values agree with the paper''s Table 1 and those of K1 do not (hourly total sleep 0.86
+    against 0.58, paper 0.87).'
+  - 'Assumed: Tukey''s adjustment covers the two sexes within one day and hour (A1), where it changes nothing. The
+    Methods say ''within and between days'' without naming the family. The p-values the paper prints for daily REM-like
+    sleep (0.01 to 0.04) are nearer to A1 than to A2.'
+  - 'Assumed: d is emmeans'' eff_size() with sigma(model) (E1). The paper names emmeans and no divisor (Methods,
+    Statistical analyses, paragraph 2).'
+- claim: fig2-cohorts-percent
+  outcome: not_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig2-cohorts-percent
+  notes: Cohorts whose 95% interval excludes 0, adopted reading, 6 for total sleep (1, 2, 3, 10 above, 4, 5 below),
+    5 for NREM, 8 for REM-like sleep (1, 2, 3, 10, 11 above, 5, 17, 19 below) and 5 for WAKE; similar under every
+    reading. The dataset has no cohort 8. The eighth of its labels, cohort 10, has the largest positive REM-like
+    intercept (z = 4.0).
+  deviations:
+  - Intervals are the conditional mode plus or minus 1.96 conditional standard deviations; the paper does not say
+    how its intervals were made.
+  - The paper's cohort 8 is taken to be the eighth label, cohort 10, for comparison; the outcome does not depend
+    on it.
+- claim: fig3a-total-sleep-minutes
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig3a-total-sleep-minutes
+  notes: Females sleep less on both days, ratio 0.925 and 0.937, p = 0.0003 and 0.0028 (adopted reading); p < 0.05
+    on both days under every reading, at most 0.015 under A2. p < 0.0001 does not hold with cohort intercepts; without
+    them p = 1e-12 and 2e-9. Means 615.5 and 626.6 min in females, 665.3 and 668.6 in males.
+  deviations:
+  - Run in R 4.5.3 with glmmTMB 1.1.14 and emmeans 2.0.5; the paper gives no versions.
+- claim: fig3b-nrem-minutes
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig3b-nrem-minutes
+  notes: Females have less NREM on both days, ratio 0.90 and 0.90, p = 3e-8 and 1e-8, and p < 0.0001 under every
+    reading.
+  deviations:
+  - Run in R 4.5.3 with glmmTMB 1.1.14 and emmeans 2.0.5; the paper gives no versions.
+- claim: fig3c-rem-minutes
+  outcome: not_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig3c-rem-minutes
+  notes: Females have more REM-like sleep on both days (ratio 1.13 and 1.17) but p = 0.53 and 0.41, and no reading
+    is significant on either day. Cohort means run from 51 to 136 min in males and 60 to 170 in females. Without
+    cohort intercepts p = 0.058 and 0.014, near the paper's 0.01 to 0.04.
+  deviations:
+  - Run in R 4.5.3 with glmmTMB 1.1.14 and emmeans 2.0.5; the paper gives no versions.
+- claim: fig3d-wake-minutes
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig3d-wake-minutes
+  notes: Females are awake longer on both days, ratio 1.06, p = 0.0022 and 0.0019, and p < 0.05 on both days under
+    every reading (at most 0.012 under A2). p < 0.0001 does not hold with cohort intercepts; without them p = 6e-10
+    and 4e-10.
+  deviations:
+  - Run in R 4.5.3 with glmmTMB 1.1.14 and emmeans 2.0.5; the paper gives no versions.
+- claim: fig3-daily-effect-sizes
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig3-daily-effect-sizes
+  measured:
+  - 1.77
+  - 2.29
+  - 0.064
+  - 0.07
+  assumed: true
+  notes: E1 with N2 and whole minutes gives d = 1.77 and 2.29 for REM-like sleep, at most 0.064 for total sleep
+    and NREM, and 0.069 and 0.070 for WAKE. Without cohort intercepts REM-like sleep gives 1.72 and 2.23, the paper's
+    values. Under N1 every d is below 0.001, and with minutes rounded after summing REM-like sleep gives 2.86 and
+    3.66. The divisor is the dispersion parameter of nbinom1 (0.07 for REM-like sleep, 0.8 to 1.7 for the others),
+    so the large d does not show a large difference. Cohen's d of the observed minutes (E2) is 0.22 and 0.28 for
+    REM-like sleep and 0.74 to 1.11 for the other states, the reverse order. Question for the paper's authors, was
+    d meant to be divided by a standard deviation?
+  deviations:
+  - 'Assumed: the errors are glmmTMB''s nbinom1 (N2) and the minutes per day are sums of the deposited whole minutes
+    per hour. The Methods say ''negative-binomial'' and ''summing across all ZT'' (Statistical analyses, paragraphs
+    1 and 2). They are adopted because they give Table 1''s p-values (REM-like minutes 0.065 against 0.16 under
+    nbinom2, paper 0.07).'
+  - 'Assumed: d is emmeans'' eff_size() with sigma(model) (E1). The paper names emmeans and no divisor (Methods,
+    Statistical analyses, paragraph 2).'
+- claim: fig4-cohorts-minutes
+  outcome: not_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig4-cohorts-minutes
+  notes: Cohorts whose 95% interval excludes 0 under every reading, 4 for total sleep, 1 for NREM, 12 for REM-like
+    sleep (1, 2, 3, 10, 11, 12 above) and 4 for WAKE. Cohort 10, the eighth label, has the largest positive REM-like
+    intercept (z = 3.9).
+  deviations:
+  - Intervals are the conditional mode plus or minus 1.96 conditional standard deviations; the paper does not say
+    how its intervals were made.
+- claim: table-s2-1-percent-by-period
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:table-s2-1-percent-by-period
+  measured:
+  - 59.47
+  - 21.57
+  - 54.18
+  - 18.73
+  - 6.85
+  - 4.6
+  - 8.49
+  - 4.88
+  - 33.68
+  - 73.83
+  - 37.33
+  - 76.39
+  notes: All twelve means are within tolerance under V1, V2 and V3; the measured values are V1 (both days). The
+    largest gap is 0.47 points. Standard errors over mice are 0.26 to 0.47 for REM-like sleep, where the table prints
+    0.1 to 0.2.
+  deviations:
+  - The table does not say which days enter; the three readings of the claims file all match.
+- claim: table-s2-1-males-like-eeg
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:table-s2-1-males-like-eeg
+  notes: Male means inside the widened range of the four EEG studies, 4 of 6 with both days (V1) and day 2 (V3),
+    5 on day 1 (V2). REM-like sleep in the dark (4.60%) is above the range (1.62 to 3.52%) in all, and WAKE in the
+    light (33.68%) is just below 33.84%. The paper's own printed means give 4 of 6, so the outcome says as much
+    about the word 'similar' as about the data.
+  deviations:
+  - The paper gives no test for 'similar'; the claims file's rule is used.
+- claim: fig5a-total-sleep-bouts
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig5a-total-sleep-bouts
+  assumed: true
+  notes: Adopted reading, 27 of 36 tests at ZT 0 to 11 and 17 to 22 are significant with females shorter, and 10
+    of 10 at ZT 12 to 16 are not. ZT 23 is not significant (p = 0.23 and 0.63). K1 gives 28 (N2) and 20 (N1), partial;
+    K2 with N1 16 and every A2 at most 7, not reproduced. Females are shorter in all 36. With zero-length hours
+    kept and no cohort intercept, 36 of 36 and 10 of 10, the paper's pattern. Without cohort 4, whose bout lengths
+    are out of scale, 36 of 36 and 0 of 10, still partial.
+  deviations:
+  - 'Assumed: the spline is bs() with df = 5 (K2) and the errors are glmmTMB''s nbinom1 (N2). The Methods name neither.
+    They are adopted because their sex by day p-values are the closest to the paper''s Table 1 of the claims file''s
+    readings; the claims file reads the paper''s use of rnegbin() as support for nbinom2.'
+  - 'Assumed: Tukey''s adjustment covers the two sexes within one day and hour (A1), where it changes nothing. The
+    Methods say ''within and between days'' without naming the family. The p-values the paper prints for daily REM-like
+    sleep (0.01 to 0.04) are nearer to A1 than to A2.'
+  - 260 hours without a bout are left out, as the claims file says; the paper does not mention them, and a variant
+    keeps them.
+- claim: fig5b-nrem-bouts
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig5b-nrem-bouts
+  assumed: true
+  notes: Adopted reading, females are shorter in 46 of 46 tests at ZT 0 to 22, but also at ZT 23 on day A (p = 0.042;
+    day B 0.39). The other readings are partial except K2 with N1 and A2 (17 of 46), not reproduced. p < 0.0001
+    holds in 3 of 46. With zero-length hours kept, 42 of 46 and 2 of 2 with cohort intercepts and 46 of 46 and 2
+    of 2 without, which is the claim's pattern.
+  deviations:
+  - 'Assumed: the spline is bs() with df = 5 (K2) and the errors are glmmTMB''s nbinom1 (N2). The Methods name neither.
+    They are adopted because their sex by day p-values are the closest to the paper''s Table 1 of the claims file''s
+    readings; the claims file reads the paper''s use of rnegbin() as support for nbinom2.'
+  - 'Assumed: Tukey''s adjustment covers the two sexes within one day and hour (A1), where it changes nothing. The
+    Methods say ''within and between days'' without naming the family. The p-values the paper prints for daily REM-like
+    sleep (0.01 to 0.04) are nearer to A1 than to A2.'
+  - 481 hours without a bout are left out, as the claims file says; the paper does not mention them, and a variant
+    keeps them.
+- claim: fig5c-rem-bouts
+  outcome: not_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig5c-rem-bouts
+  notes: None of the tests at ZT 12 to 16 (W1, 10 tests) or ZT 12 to 17 (W2, 12 tests) is significant under any
+    reading, though females are longer in all; 35 of 38 of the other hours are not significant (W1). With zero-length
+    hours kept and no cohort intercept, 9 of 10 and 36 of 38 (W1), the paper's pattern.
+  deviations:
+  - Without the zeros the REM-like bout lengths are not overdispersed, so the negative-binomial fits are at their
+    Poisson limit and three of the four do not converge to a positive definite Hessian.
+  - 492 hours without a bout are left out, as the claims file says; the paper does not mention them, and a variant
+    keeps them.
+- claim: fig5d-wake-bouts
+  outcome: not_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig5d-wake-bouts
+  assumed: true
+  notes: Adopted reading, 8 of 20 tests at ZT 12 to 15, 17 to 21 and 23 are significant with females longer, all
+    at ZT 18 to 21, and 28 of 28 of the other hours are not. At ZT 12 to 15 and 23 females are shorter, against
+    the claim. K1 with N1 gives 10 of 20, partially reproduced; the other readings 6 to 9. Without cohort intercepts
+    10 of 20.
+  deviations:
+  - 'Assumed: the spline is bs() with df = 5 (K2) and the errors are glmmTMB''s nbinom1 (N2). The Methods name neither.
+    They are adopted because their sex by day p-values are the closest to the paper''s Table 1 of the claims file''s
+    readings; the claims file reads the paper''s use of rnegbin() as support for nbinom2.'
+  - 'Assumed: Tukey''s adjustment covers the two sexes within one day and hour (A1), where it changes nothing. The
+    Methods say ''within and between days'' without naming the family. The p-values the paper prints for daily REM-like
+    sleep (0.01 to 0.04) are nearer to A1 than to A2.'
+- claim: fig5-bout-effect-sizes
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig5-bout-effect-sizes
+  assumed: true
+  notes: E1, adopted reading, largest d 0.008 (total sleep), 0.036 (NREM, above the paper's 0.02) and 0.001 (WAKE).
+    For REM-like sleep d is undefined, because without the zero-length hours the dispersion is near 0 and d grows
+    without bound; it is larger than the others, as the partial outcome asks, but carries no information, so no
+    measured values are given. With zeros kept and no cohort intercept d is 0.007, 0.023, 0.15 to 0.28 (REM-like,
+    the paper's range) and 0.001. Under N1 the WAKE values are 0.25 to 0.59, not reproduced. E2 reaches 0.63, 0.90,
+    0.33 and 0.44.
+  deviations:
+  - 'Assumed: the spline is bs() with df = 5 (K2) and the errors are glmmTMB''s nbinom1 (N2). The Methods name neither.
+    They are adopted because their sex by day p-values are the closest to the paper''s Table 1 of the claims file''s
+    readings; the claims file reads the paper''s use of rnegbin() as support for nbinom2.'
+  - 'Assumed: Tukey''s adjustment covers the two sexes within one day and hour (A1), where it changes nothing. The
+    Methods say ''within and between days'' without naming the family. The p-values the paper prints for daily REM-like
+    sleep (0.01 to 0.04) are nearer to A1 than to A2.'
+  - 'Assumed: d is emmeans'' eff_size() with sigma(model) (E1). The paper names emmeans and no divisor (Methods,
+    Statistical analyses, paragraph 2).'
+- claim: fig6-cohorts-bouts
+  outcome: not_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig6-cohorts-bouts
+  notes: Cohort 4 is far above 0 for total sleep bouts (z = 11), as the paper says, under every reading. Cohort
+    5 is below 0 there, and 8 cohorts for NREM, 4 for REM-like sleep and 6 for WAKE exclude 0 (adopted reading;
+    18 to 22 other pairs over the readings), more than the 3 a partial outcome allows. Without cohort 4 no cohort
+    excludes 0 for total sleep.
+  deviations:
+  - Intervals are the conditional mode plus or minus 1.96 conditional standard deviations; the paper does not say
+    how its intervals were made.
+- claim: dark-period-largest-differences
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:dark-period-largest-differences
+  assumed: true
+  notes: Part (i), total sleep, holds by G2 (10.1% of the male mean in the dark, 5.6% in the light) and G3 (10 significant
+    tests against 4), not by G1 (2.6 against 3.7 points). Part (ii), bout lengths, fails under all three (2, 2 and
+    1 of 4 states). By G1 neither part holds, not reproduced. The hours printed in the paper's Results also fail
+    part (ii) under G3.
+  deviations:
+  - 'Assumed: ''greatest'' is read relative to the male mean or by the number of significant hours (G2, G3), which
+    give the same outcome; the Discussion names no measure, and the Results the sentence rests on count hours.'
+  - 'Assumed: the spline is bs() with df = 5 (K2) and the errors are glmmTMB''s nbinom1 (N2). The Methods name neither.
+    They are adopted because their sex by day p-values are the closest to the paper''s Table 1 of the claims file''s
+    readings; the claims file reads the paper''s use of rnegbin() as support for nbinom2.'
+  - 'Assumed: the spline is bs() with df = 3 (K2). The paper says ''three-knot'' and ''five-knot'' basis splines
+    (Methods, Statistical analyses, paragraph 1), which also allows three or five interior knots (K1). K2 is adopted
+    because its sex by day p-values agree with the paper''s Table 1 and those of K1 do not (hourly total sleep 0.86
+    against 0.58, paper 0.87).'
+- claim: figs1-1-power-analysis
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:figs1-1-power-analysis
+  measured:
+  - 230
+  - 90
+  - 240
+  - 270
+  - 110
+  seed_sensitive: true
+  notes: With the script's own seed the power reaches 0.80 at 230 (NREM), 90 (REM) and 240 (WAKE) and 0.90 at 270,
+    110 and not by 300. Over the claim's five seeds the 0.80 sizes are 240, 220, 210, 250, 230 (NREM), 90, 70, 90,
+    90, 100 (REM) and 260, 290, 260, 270, 300 (WAKE), and none of the five would be reproduced (NREM reaches 0.90
+    by 300 in two). betapower() draws the sample size for each of the two groups, so the numbers are animals per
+    group, where the paper uses them as a total. At 130 per group the script's power is 0.59 for NREM and 0.47 for
+    WAKE.
+  deviations:
+  - The grid is run in pairs of sample sizes to use four cores; betapower() restarts its seed at each size, so the
+    results are those of the printed script.
+- claim: fig7a-equal-interaction-model
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig7a-equal-interaction-model
+  assumed: true
+  seed_sensitive: true
+  notes: D1 with the claim's seed, sex difference p = 0.0002, female treatment effect p = 0.093 (0.33 with Tukey),
+    all four intervals include the true means. Under D2 the sex difference is found in 99% and the treatment effect
+    in 75% of 1000 datasets, both in 75% (53% with Tukey), coverage 0.948, which would be reproduced. Treatment
+    p over the five seeds in D1 is 0.093, 8e-7, 0.028, 0.42 and 0.006, so three seeds give reproduced and two partially
+    reproduced. Question for the paper's authors, which seed and how many datasets were simulated?
+  deviations:
+  - 'Assumed: one simulated dataset per scenario (D1). The paper describes and plots one (Methods, Simulation exercise,
+    paragraph 2; Figures 7 and 8) and gives neither a seed nor a number of datasets. 1000 datasets (D2) are shown.'
+- claim: fig7b-equal-mixed-sex-model
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig7b-equal-mixed-sex-model
+  seed_sensitive: true
+  notes: With the claim's seed the treatment effect is not significant in the one dataset (p = 0.057) nor in 51.7%
+    of 1000. Over the five seeds p = 0.057, 5e-5, 0.051, 0.23 and 0.078 and the share is 0.517, 0.473, 0.470, 0.504
+    and 0.481, so this design misses the effect about half the time. In the dataset of the claim's seed the intervals
+    include one true mean, the male treatment mean; the paper has the female one.
+  deviations:
+  - Uses the datasets of fig7a-equal-interaction-model.
+- claim: fig8a-unequal-interaction-model
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig8a-unequal-interaction-model
+  assumed: true
+  seed_sensitive: true
+  notes: D1, U1, claim's seed, the sex difference is detected (p = 9e-5) and the female treatment effect is not
+    (p = 0.15), all four intervals include the true means. U2 detects both (p = 0.0003 and 0.003), not reproduced.
+    D2 is partial for U1 and U2 (sex difference found in 92 to 98%, treatment effect in 43 to 47% of datasets over
+    the seeds). Over the five seeds D1 with U1 gives treatment p = 0.15, 0.012, 0.007, 0.88 and 0.98, so three are
+    partial and two not reproduced. Both p at 0.27 or more, the paper's result, occurs in 0.4% (U1) and 0.6% (U2)
+    of datasets, and in 2.0% and 4.1% with Tukey. Question for the paper's authors, what group sizes, seed and variances
+    gave Figure 8?
+  deviations:
+  - 'Assumed: one simulated dataset per scenario (D1). The paper describes and plots one (Methods, Simulation exercise,
+    paragraph 2; Figures 7 and 8) and gives neither a seed nor a number of datasets. 1000 datasets (D2) are shown.'
+  - 'Assumed: 25 females and 75 males per treatment (U1), as the Methods say (Simulation exercise, paragraph 3);
+    the legends of Figures 8 and S3.2 give 150 animals (U2). The Methods come first where the sources disagree.'
+- claim: fig8b-unequal-mixed-sex-model
+  outcome: reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:fig8b-unequal-mixed-sex-model
+  notes: The treatment effect is not significant with the claim's seed under U1 (p = 0.074) or U2 (p = 0.076), nor
+    in 73 to 78% of 1000 datasets under every seed. In D1 no seed is significant with U1 (p = 0.07 to 0.90); with
+    U2 three of five are (p < 0.001). With the claim's seed the intervals include one true mean; the paper says
+    two.
+  deviations:
+  - Uses the datasets of fig8a-unequal-interaction-model.
+- claim: simulation-bias
+  outcome: partially_reproduced
+  notebook: reproduce_mannino_2024.ipynb
+  output: claim:simulation-bias
+  measured:
+  - 25.0
+  - 12.5
+  - 25.0
+  - 12.5
+  notes: B2 (minutes) gives 25.0 and 12.5 with equal groups, the paper's values, and 25.0 and 12.5 with unequal
+    groups (U1 and U2) against 28.00 and 15.50, outside tolerance. All exceed the interaction model's (5.1 equal,
+    5.6 U1, 6.3 U2). B1 gives 3.9 to 4.0% and 1.9%. The outcome is the same under all readings and seeds. Any estimate
+    between the two sexes' true means is on average half their gap from them, 25 and 12.5 minutes, so the equal-group
+    values do not depend on the data.
+  deviations:
+  - Bias is computed directly; the paper used SimDesign and does not say how it averaged (readings B1 and B2).
+- claim: table-s2-2-piezo-against-eeg
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The simultaneous EEG/EMG and piezo recordings of the University of Kentucky are not in the dataset, whose
+    one table holds only the 267 mice of the main study. The paper names no deposit (Data availability gives this
+    dataset alone), and a search of DataCite for piezoelectric mouse sleep recordings with EEG found none.
+- claim: figs2-2-rem-bland-altman
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The simultaneous EEG/EMG and piezo recordings of the University of Kentucky are not in the dataset, whose
+    one table holds only the 267 mice of the main study. The paper names no deposit (Data availability gives this
+    dataset alone), and a search of DataCite for piezoelectric mouse sleep recordings with EEG found none.
+findings:
+- kind: metadata_error
+  severity: critical
+  versions: &id001
+  - '314006'
+  - '349471'
+  notebook: reproduce_mannino_2024.ipynb
+  output: finding-streams-one-day-apart
+  statement: In cohorts 1, 2 and 3 (47 of the 140 males) the total sleep columns (two-state algorithm) and the NREM,
+    REM and WAKE columns (three-state) of the same row are from different days. Total sleep under Timepoint B equals
+    100 - WAKE under Timepoint A of the same mouse, at every hour in cohort 1 and from ZT 6 on in cohorts 2 and
+    3, whose ZT 0 to 5 match neither day. In the same row the two agree in 3% of hours, against 96 to 100% in the
+    other cohorts. In cohorts 10 and 11 the ZT 0 hours of the two days are exchanged between the two sets of columns.
+    Nothing in the files says so, and the data do not show which set has the wrong day.
+- kind: other
+  about: data
+  severity: major
+  versions: *id001
+  notebook: reproduce_mannino_2024.ipynb
+  output: finding-cohort-4-bouts
+  statement: The total sleep bout lengths of cohort 4 (16 males) are out of scale. Their mean is 624 s against 106
+    to 141 s in the other 16 cohorts, while the cohort's percentages of sleep and its NREM and WAKE bout lengths
+    are ordinary. With its percentages they imply 3.6 sleep bouts an hour against 19.9 wake bouts, where the other
+    cohorts have 11.5 to 15.6 against 20 to 27. It raises the male mean from 131 to 181 s. The paper reports it
+    as a strong positive effect of cohort 4.
+- kind: metadata_insufficient
+  severity: major
+  versions: *id001
+  notebook: reproduce_mannino_2024.ipynb
+  output: finding-rem-between-cohorts
+  statement: REM-like sleep differs by a factor of 2.6 to 2.9 between cohorts of the same sex. Cohorts 1, 2, 3 (males)
+    and 10, 11, 12 (females) have 119 to 170 minutes a day, the other eleven 51 to 69, while total sleep differs
+    by at most 17%. Five of the six are the cohorts whose two sets of columns disagree on the day. Nothing in the
+    files says whether these cohorts were scored in another way or at another time. The paper calls the variation
+    nominal, and the sex difference in REM-like sleep is not significant once it is modelled.
+- kind: identifier_missing
+  severity: minor
+  versions: *id001
+  notebook: reproduce_mannino_2024.ipynb
+  output: finding-cohort-labels
+  statement: The cohort labels are 1 to 7 and 10 to 19, so there is no cohort 8, which the paper names as the one
+    with more REM-like sleep. The eighth label, cohort 10, has the largest REM-like intercept and may be it.
+- kind: metadata_error
+  severity: minor
+  versions: *id001
+  notebook: reproduce_mannino_2024.ipynb
+  output: finding-ld-cycle
+  statement: LD Cycle says L in three rows at ZT 12, which is dark (mice 10:06 on day A, 10:12 and 11:03 on day
+    B).
+- kind: metadata_insufficient
+  severity: minor
+  versions: *id001
+  notebook: reproduce_mannino_2024.ipynb
+  output: finding-decimal-columns
+  statement: The decimal columns are not the percentages divided by 100 as the README says. Percentages of 0 and
+    0.06 are stored as 0.001 (99 rows for total sleep, 238 for NREM, 268 for REM) and 100 as 0.9999 (89 rows for
+    WAKE), which the README does not mention.
+- kind: metadata_insufficient
+  severity: minor
+  versions: *id001
+  notebook: reproduce_mannino_2024.ipynb
+  output: finding-zero-bouts
+  statement: Hours without a bout are stored as a mean bout length of 0 (260 rows for total sleep, 481 for NREM,
+    492 for REM), which the README does not mention. Whether they are kept changes the results for bout lengths.
+- kind: data_missing
+  severity: minor
+  statement: The recordings behind the validation of the three-state algorithm (Table S2.2, Figures S2.1 and S2.2,
+    University of Kentucky) are not in the dataset, and the paper names no other deposit.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods describe random intercepts for animals nested in cohorts, but the printed results match
+    a model with intercepts for animals only and with bout lengths of 0 kept. That model gives all twelve p-values
+    of Table 1 within 0.01 and the printed d of 1.72 to 2.23 for daily REM-like sleep. With the cohort intercepts
+    the differences in REM-like sleep are not significant and the other hourly patterns are weaker. Question for
+    the authors, which random effects and which rows did the models behind Table 1 and Figures 1, 3 and 5 have?
+- kind: methods_unavailable
+  statement: The paper gives no analysis code and does not state the spline in terms of bs() ('three-knot', 'five-knot'),
+    the negative-binomial form, the family of Tukey's adjustment, or how hours of 0 or 100% and hours without a
+    bout were handled. Question for the authors, were they bs(ZT, df = 3) and bs(ZT, df = 5), nbinom1, and contrasts
+    within one day and hour, as the match to Table 1 suggests?
+- kind: other
+  about: paper
+  statement: The standardized effect sizes match emmeans' eff_size() with sigma(model), which in glmmTMB is the
+    dispersion parameter of these families and not a standard deviation. They cannot be read on the scale of small,
+    medium and large that the paper applies. For daily minutes the paper has d = 1.72 to 2.23 for REM-like sleep
+    and at most 0.07 for the other states; Cohen's d of the observed minutes is 0.22 and 0.28 for REM-like sleep
+    and 0.74 to 1.11 for the others.
+- kind: other
+  about: paper
+  statement: Table 1 tests the sex by day interaction (at ZT 0 in the hourly models), which does not test whether
+    the days differ within a sex, as the text concludes from it. In the daily models the direct contrast between
+    days is significant in 5 of 8 cases, with differences of at most 4%.
+- kind: other
+  about: paper
+  statement: The power analysis of Supplementary Information S1 uses betapower() sample sizes as totals, but the
+    function draws that number for each group. For the 270 animals targeted, about 135 per group, the script's power
+    is about 0.6 for NREM and 0.5 for WAKE, not 0.90 and 0.83.
+- kind: paper_inconsistency
+  about: paper
+  statement: The simulation exercise does not fit its description. The unequal design has 200 animals in the Methods
+    and 150 in the legends of Figures 8 and S3.2. With the stated means, variances and either size, both contrasts
+    at p of 0.27 or more (Figure 8A) occur in fewer than 1% of datasets, about 2 to 4% with Tukey's adjustment.
+    The bias printed as 25.00% and 12.50% equals the bias in minutes; as a percentage of the means it is about 4%
+    and 2%.
+- kind: methods_unavailable
+  statement: The seed and the number of simulated datasets are not given. With equal groups the outcome changes
+    from one dataset to the next (the mixed sex model misses the treatment effect in about half of them). Question
+    for the authors, which seed was used, and was one dataset simulated per scenario?
