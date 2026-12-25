@@ -1,0 +1,459 @@
+schema_version: 3
+id: lee-2026-01
+datasets:
+- archive: dandi
+  id: 001958
+  version: 0.260829.0404
+  doi: 10.48324/dandi.001958/0.260829.0404
+  relation: primary
+paper: doi:10.64898/2026.08.29.748029
+date: 2026-12-25
+entry: lee-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51705474792
+inputs:
+- what: 'Method details the paper leaves out, read in its analysis code: smoothing and binning, the order
+    of the unit selections, the ridge grids, the units of the example cells, and the comparison groups
+    of Figures 4E and 4F. The code was read, not run.'
+  source: https://github.com/khl02007/v1ca1 at commit 9899abb8c6399800a8b9ce8e1a87cc847a1771fc
+outcomes:
+- claim: recorded-neurons
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:recorded-neurons
+  measured: [1262, 315.5, 156.4, 107.25, 50.5]
+  notes: The four sessions hold 1262 V1 units (mean 315.5 per rat, SD 156.4) and 429 CA1 units (mean 107.25,
+    SD 50.5). The SDs match in the sample form; the population form (135.4 and 43.7) is outside the tolerance.
+    The paper's mean of 316.5 would need 1266 units; its own total of 1262 gives 315.5.
+- claim: figs1b-dark-active-fraction
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:figs1b-dark-active-fraction
+  measured: [0.734, 0.266]
+  notes: 73.4% of the 1262 V1 units fire above 0.5 Hz in dark movement and 26.6% below. The fraction is
+    0.70 to 0.76 in each rat.
+- claim: fig1b-visual-example
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig1b-visual-example
+  notes: On all four paths the peak in the outer arm is 4 to 5 times higher in the epoch where that arm
+    shows stimulus B (78 to 92 Hz against 17 to 20 Hz), and the unit fires at 0.11 Hz in dark movement.
+- claim: figs1c-tuning-stability
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:figs1c-tuning-stability
+  measured: [0.583, 0.679]
+  notes: Over all neuron and path pairs with a defined correlation (reading a) the fraction above 0.5
+    is 0.583 in V1 and 0.679 in CA1, both within tolerance. Reading (c) fits CA1 only (0.679 and 0.765),
+    and readings (b) and (d) fit neither. The paper does not say which denominator it used. Open for the
+    authors is which neuron and path pairs form the denominator.
+  deviations:
+  - The paper does not state the denominator of the fractions. Four readings are shown, as the criterion
+    asks, and the outcome is under the first.
+- claim: fig1c-path-invariant-examples
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig1c-path-invariant-examples
+  notes: In both cells the larger same-turn overlap (0.631 and 0.736) exceeds every overlap of paths with
+    different turns (at most 0.527 and 0.371).
+- claim: fig1d-same-turn-sequences
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig1d-same-turn-sequences
+  measured: [800]
+  notes: Exactly 800 V1 units pass the selection. For each of the four ordering paths the correlation
+    is highest on the path itself (0.65 to 0.76) and next on its same-turn partner (0.36 to 0.42), above
+    both different-turn paths, pooled and averaged over rats. In single rats the full pattern holds only
+    in L15.
+- claim: fig1e-beyond-motor
+  outcome: reproduced
+  notebook: 2_motor_model.ipynb
+  output: claim:fig1e-beyond-motor
+  measured: [0.983, 0.0766]
+  notes: The full model predicts held-out activity better for 98.3% of 833 units, with a median gain of
+    0.077 bits/spike, both within tolerance. Over the five seeds the fraction is 0.965 to 0.983 and the
+    median 0.0715 to 0.0770. Under one seed the median falls just below the lower bound of 0.072. Counting
+    only units that also pass the selection on the whole epoch gives 98.7% of 784 and 0.083. The gain
+    is present in every rat and smallest in L19 (0.028). Per seed (+0 to +4000) the fraction is 0.983,
+    0.973, 0.969, 0.965 and 0.969, and the median 0.0766, 0.0745, 0.0770, 0.0752 and 0.0715.
+  deviations:
+  - The GLMs use the objective of the paper's package, nemos, but are solved with Newton's method to convergence,
+    where the code uses the package's default solver.
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+  - The unit selection, repeated in each training fold, and the acceleration measures (gradients of the
+    smoothed traces) follow the paper's code, as the claims file gives them.
+  seed_sensitive: true
+- claim: fig1f-beyond-allocentric-place
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig1f-beyond-allocentric-place
+  measured: [0.927, 0.0503]
+  notes: The path-invariant model is better for 92.7% of 800 units, with a median gain of 0.050 bits/spike.
+    Over the five seeds the fraction is 0.927 to 0.943 and the median 0.0497 to 0.0514, all within tolerance.
+  deviations:
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+- claim: fig1f-beyond-distance
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig1f-beyond-distance
+  measured: [0.948, 0.0325]
+  notes: The path-invariant model is better for 94.8% of 800 units, with a median gain of 0.033 bits/spike.
+    Over the five seeds the fraction is 0.932 to 0.948 and the median 0.0306 to 0.0326, all within tolerance.
+    The advantage is weakest in L19 (69.6% of units, median 0.003).
+  deviations:
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+- claim: fig1g-cross-path-decoding
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig1g-cross-path-decoding
+  measured: [0.0522, 0.2226, 0.1186]
+  notes: The median errors are 0.052 (same turn), 0.223 (opposite turn, same arm) and 0.119 (same type,
+    other arm), all within tolerance. Same-turn errors are lower in every rat, with p of 1e-5 against
+    the opposite turn. Against the same type, p is 1e-5 in three rats and 0.0092 in L19 (0.0091 to 0.0099
+    over the seeds), close to the bound of 0.01. Counting decode times beyond the position samples of
+    a bout as well does not change the outcome. At least 99.7% of the decoded samples of every transfer
+    are identical to the authors'.
+  deviations:
+  - Decoded samples are scored between the first and last position sample of a bout (Methods, Decoding,
+    all finite sample-level errors). Scoring every sample gives the same outcome.
+- claim: fig2a-gain-examples
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig2a-gain-examples
+  notes: In 7 of the 8 example cells the dark and light curves overlap more at zero shift than on average
+    over shifts. The exception is L15 unit 70 (0.675 against 0.677). The ratio of light to dark rate runs
+    from 0.23 to 4.11 and differs between the two paths of most cells.
+- claim: fig2b-tuning-location-preserved
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig2b-tuning-location-preserved
+  measured: [0.46, 0.329, 0.651]
+  notes: The median rescaled overlap peaks at zero shift, where the median is 0.460 and the quartiles
+    are 0.329 and 0.651, all within tolerance. The peak is at zero in every rat. The selection gives 2224
+    profiles from 745 neurons, where the paper has 2212 from 766.
+- claim: fig2c-pii-correlated
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig2c-pii-correlated
+  measured: [0.368]
+  notes: Over 764 neurons the light index rises with the dark index (slope 0.69) with an R squared of
+    0.368. Per rat it is 0.31 to 0.46.
+- claim: fig2c-pii-lower-in-light
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:fig2c-pii-lower-in-light
+  notes: 88.1% of 764 neurons have a lower index in light, and the median falls from 0.651 to 0.402. Choosing
+    the turn direction in light, which favours the opposite result, still leaves 77.7% of neurons lower
+    in light.
+- claim: figs4a-cross-path-worse-in-light
+  outcome: partially_reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:figs4a-cross-path-worse-in-light
+  notes: Same-turn decoding is worse in light in every rat (pooled median error 0.164 against 0.052).
+    In three rats p is 1e-5. In L19 the difference is small (0.024) and p is 0.006 under all five seeds,
+    above the bound of 1e-4. This uses the dark-active units in both epochs, as the Methods say. The authors'
+    deposited light decoding uses the units active in light instead, and with those units p is at most
+    3e-5 in every rat.
+  deviations:
+  - Decoded samples are scored between the first and last position sample of a bout (Methods, Decoding,
+    all finite sample-level errors). Scoring every sample gives the same outcome.
+  - Both epochs use the units above 0.5 Hz in dark movement, as the Methods state (Decoding). The authors'
+    deposited light decoding uses the units active in light; that variant is shown and would meet the
+    bound in every rat.
+- claim: figs4a-place-decoding-better-in-light
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:figs4a-place-decoding-better-in-light
+  notes: With all V1 units the median error is lower in light in every rat (0.012 to 0.024 against 0.031
+    to 0.92 of a path length), with p of 1e-5 in each, under all five seeds. The units above 0.5 Hz in
+    the dark give the same result. In the dark the median error of L19 is close to a whole path length,
+    so its decoder often picks the wrong path.
+  deviations:
+  - Decoded samples are scored between the first and last position sample of a bout (Methods, Decoding,
+    all finite sample-level errors). Scoring every sample gives the same outcome.
+- claim: figs4b-dimensionality-higher-in-light
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:figs4b-dimensionality-higher-in-light
+  notes: The participation ratio is higher in light in all four rats under all five seeds (claim seed
+    19.5 against 12.4, 20.9 against 13.3, 19.2 against 14.7, 12.0 against 11.4). In L19 the difference
+    is only 0.3 to 0.6.
+  deviations:
+  - Splits of the trials follow the registry's seeds.
+- claim: figs5b-motor-similar
+  outcome: reproduced
+  notebook: 1_tuning_and_decoding.ipynb
+  output: claim:figs5b-motor-similar
+  notes: The median correlation of the light and dark profiles is 0.76 to 0.99 for the five variables
+    and 0.48 for head angular acceleration. The bar of 0.5 for "similar" is an assumption of the criterion.
+    Profiles are similar in shape; median speed is lower in the dark in three of the four rats. Open for
+    the authors is what measure or test stands behind similar (Figure S5B).
+  deviations:
+  - The paper gives no measure for similar. The bar, a median correlation of at least 0.5 between the
+    light and dark profiles, is assumed by the claims file's criterion; the correlations are shown so
+    that another bar can be applied.
+  assumed: true
+- claim: fig3c-multiplicative-vs-independent
+  outcome: partially_reproduced
+  notebook: 3_gain_models.ipynb
+  output: claim:fig3c-multiplicative-vs-independent
+  measured: [0.742, 0.082]
+  notes: 'The multiplicative model is better for 74.2% of 766 neurons, as in the paper, but the median
+    gain is 0.082 bits/spike, above the tolerance of 0.063 to 0.077. Over the five seeds the fraction
+    is 0.698 to 0.766 and the median 0.061 to 0.112, never within tolerance. The median depends on the
+    ridge of the independent model, where 1e-3 and 1e-4 are nearly tied in cross-validation: 0.033 with
+    the first in every rat and 0.103 with the second. The authors'' own scores of the same units, with
+    the gain moved without delta, give 73.8% and 0.068, the printed values. Per seed the fraction is 0.742,
+    0.766, 0.755, 0.698 and 0.749, and the median 0.082, 0.112, 0.090, 0.061 and 0.089. Open for the authors
+    is how the ridge was chosen near a tie, and how far the solver converged.'
+  deviations:
+  - The GLMs use the objective of the paper's package, nemos, but are solved with Newton's method to convergence,
+    where the code uses the package's default solver.
+  - The gain of the source path is moved with the light effect delta included, as the Methods state (Models
+    relating dark and light activity). The paper's code moves it without delta; that variant is shown.
+  - Neurons are those above 0.5 Hz in movement in both training epochs, a cohort taken from the paper's
+    code.
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+- claim: fig3c-multiplicative-vs-additive
+  outcome: partially_reproduced
+  notebook: 3_gain_models.ipynb
+  output: claim:fig3c-multiplicative-vs-additive
+  measured: [0.919, 1.212]
+  notes: 'The multiplicative model is better for 91.9% of 766 neurons, within tolerance, but the median
+    gain is 1.21 bits/spike against the paper''s 0.90. Over the five seeds the median is 0.82 to 1.76,
+    and one seed is within tolerance. The size of the gain comes from the floor: 77% of neurons have an
+    additive prediction that reaches it, and the neurons that never do have a median gain of 0.037. The
+    authors'' own scores give 90.1% and 0.914. Per seed the fraction is 0.919, 0.943, 0.926, 0.916 and
+    0.926, and the median 1.212, 1.761, 1.344, 0.823 and 1.342.'
+  deviations:
+  - The four path fits of a neuron are shared with the other claims of Figures 3 and S6, with the seeds
+    of fig3c-multiplicative-vs-independent.
+  - The GLMs use the objective of the paper's package, nemos, but are solved with Newton's method to convergence,
+    where the code uses the package's default solver.
+  - The gain of the source path is moved with the light effect delta included, as the Methods state (Models
+    relating dark and light activity). The paper's code moves it without delta; that variant is shown.
+  - Neurons are those above 0.5 Hz in movement in both training epochs, a cohort taken from the paper's
+    code.
+  seed_sensitive: true
+- claim: figs6ab-consistent-across-animals
+  outcome: partially_reproduced
+  notebook: 3_gain_models.ipynb
+  output: claim:figs6ab-consistent-across-animals
+  notes: More than half of the neurons favour the multiplicative model in 31 of the 32 combinations of
+    path, rat and alternative. The exception is right to center in L19 against the independent model,
+    at exactly 0.500 of its neurons. After averaging over paths the advantage holds in every rat (at least
+    0.667 against the independent and 0.825 against the additive model). All five seeds give 31 of 32.
+  deviations:
+  - The four path fits of a neuron are shared with the other claims of Figures 3 and S6, with the seeds
+    of fig3c-multiplicative-vs-independent.
+  - The GLMs use the objective of the paper's package, nemos, but are solved with Newton's method to convergence,
+    where the code uses the package's default solver.
+  - The gain of the source path is moved with the light effect delta included, as the Methods state (Models
+    relating dark and light activity). The paper's code moves it without delta; that variant is shown.
+  - Neurons are those above 0.5 Hz in movement in both training epochs, a cohort taken from the paper's
+    code.
+- claim: figs6c-three-way
+  outcome: reproduced
+  notebook: 3_gain_models.ipynb
+  output: claim:figs6c-three-way
+  measured: [0.562, 0.25, 0.188]
+  notes: Counting neuron and path pairs as the code does (reading c), the multiplicative model wins 56.2%,
+    the independent 25.0% and the additive 18.8%, all within tolerance. Two of the five seeds are within
+    tolerance; in the other three the independent share is 0.217 to 0.238, below 0.243. Counting neurons
+    (reading a) gives 71%, 24% and 5%, and pairs with the additive model of the Methods (reading b) 58%,
+    31% and 11%. The multiplicative model is the most frequent winner in every case. The text speaks of
+    neurons, but the numbers are those of pairs. Per seed the shares under reading c are 0.562, 0.250
+    and 0.188; 0.585, 0.217 and 0.197; 0.569, 0.237 and 0.194; 0.548, 0.266 and 0.186; 0.568, 0.238 and
+    0.194.
+  deviations:
+  - The four path fits of a neuron are shared with the other claims of Figures 3 and S6, with the seeds
+    of fig3c-multiplicative-vs-independent.
+  - The GLMs use the objective of the paper's package, nemos, but are solved with Newton's method to convergence,
+    where the code uses the package's default solver.
+  - The gain of the source path is moved with the light effect delta included, as the Methods state (Models
+    relating dark and light activity). The paper's code moves it without delta; that variant is shown.
+  - Neurons are those above 0.5 Hz in movement in both training epochs, a cohort taken from the paper's
+    code.
+  - The text speaks of neurons; the outcome is under the reading that counts neuron and path pairs, with
+    the additive model of the paper's code. The other two readings are shown and are not within tolerance.
+  seed_sensitive: true
+- claim: figs7ab-ripple-modulation
+  outcome: reproduced
+  notebook: 4_ripples.ipynb
+  output: claim:figs7ab-ripple-modulation
+  notes: The median index is 0.400 in CA1 and -0.007 in V1, and the median absolute index 0.459 and 0.058.
+    Two seconds after the ripples the V1 absolute index is 0.050, so mean V1 modulation is hardly above
+    that reference. The order holds in every rat.
+  deviations:
+  - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
+- claim: fig4a-distinct-coactive-subsets
+  outcome: reproduced
+  notebook: 4_ripples.ipynb
+  output: claim:fig4a-distinct-coactive-subsets
+  notes: Each of the three groups holds V1 units with a peak above 1 (105 to 125 per group), and each
+    CA1 unit has its highest median peak in its own group. This follows largely from how the groups are
+    made. When the groups are made on odd ripples and compared on even ripples, the pattern is gone, and
+    only 34% of V1 units stay in their group, the chance level. The three CA1 units have 33 to 87 spikes
+    in ripples. The outcome is descriptive and rests on the criterion's reading of the panel. Open for
+    the authors is what supports distinct beyond the grouping itself (Figure 4A).
+  deviations:
+  - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
+  - The paper gives no measure for distinct subsets. It is assumed, with the claims file's criterion,
+    that the groups drawn in the panel are the measure, since the panel is the only evidence the paper
+    gives. A split-half check was added.
+  assumed: true
+- claim: fig4d-ca1-predicts-v1
+  outcome: reproduced
+  notebook: 4_ripples.ipynb
+  output: claim:fig4d-ca1-predicts-v1
+  measured: [0.544]
+  notes: CA1 activity predicts 54.4% of 992 V1 units at p < 0.05, and 54.4% to 55.5% over the five seeds.
+    The deviance explained agrees with the authors' values at a correlation of 1.0 in every rat. The fraction
+    differs widely between rats (0.30 to 0.83).
+  deviations:
+  - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+- claim: figs7c-vector-beats-mean
+  outcome: reproduced
+  notebook: 4_ripples.ipynb
+  output: claim:figs7c-vector-beats-mean
+  notes: Over the 992 units the mixed-model intercept of the paired difference is 0.029 with p of 1e-5
+    under all five seeds. The vector model is better for 75.8% of all units and 93.7% of the predictable
+    ones.
+  deviations:
+  - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+- claim: fig4e-dark-active-enriched
+  outcome: not_reproduced
+  notebook: 4_ripples.ipynb
+  output: claim:fig4e-dark-active-enriched
+  measured: [0.876]
+  notes: 87.6% of the predictable units are dark-active, as in the paper (473 active and 67 inactive).
+    But among the units that entered the ripple model the units that are not predictable are dark-active
+    almost as often (84.1%), and the coefficient of 0.030 has p of 0.28 (0.20 to 0.38 over the seeds).
+    The enrichment appears, at p of 1e-5, only when the comparison group also takes in the 270 units with
+    fewer than 0.1 spikes per ripple, as the paper's code does. Those units were never tested, and most
+    of them are inactive in the dark. A question about this group is put to a reader.
+  deviations:
+  - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+  - The comparison group is the units that entered the ripple model, as the criterion states. The paper's
+    code compares with all other V1 units; that variant is shown.
+- claim: fig4e-dark-active-better-predicted
+  outcome: partially_reproduced
+  notebook: 4_ripples.ipynb
+  output: claim:fig4e-dark-active-better-predicted
+  notes: The deviance explained is higher for dark-active units (median 0.042 against 0.025), with a coefficient
+    of 0.019 and p of 0.017, above the bound of 0.01. Over the five seeds p is 0.0093 to 0.022, below
+    0.01 under one. The set of predictable units depends on 100 shuffles, and p follows it. The authors'
+    own deviances and p-values give 0.0067. Per seed p is 0.017, 0.0093, 0.022, 0.011 and 0.020.
+  deviations:
+  - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+  seed_sensitive: true
+- claim: fig4f-predictable-more-path-invariant
+  outcome: reproduced
+  notebook: 4_ripples.ipynb
+  output: claim:fig4f-predictable-more-path-invariant
+  notes: Against all other dark-active units the predictable ones have a higher dark index (median 0.660
+    against 0.621), with a coefficient of 0.206 and p of 0.0004 (0.00009 to 0.0004 over the seeds). Against
+    only the dark-active units that entered the ripple model the difference is smaller and p is 0.10 (0.045
+    to 0.12), so the result depends in part on units that were never tested.
+  deviations:
+  - Ripple intervals are the deposited ones; ripples were not detected again from the LFP.
+  - Cross-validation folds follow the registry's seeds, not the paper's.
+findings:
+- kind: metadata_error
+  severity: critical
+  notebook: 1_tuning_and_decoding.ipynb
+  output: finding-duplicate-units
+  statement: Two pairs of V1 units are deposited as separate units but hold largely the same spikes. In
+    L14, units 0 and 144 share about 99% of their spikes within 0.1 ms, 64.7% at the identical time, although
+    they are listed on different shanks (0 and 1) of the same probe, so they are one neuron. In L12, units
+    131 and 142, on one shank, share 80% and 72% of theirs. The rates would give 0.2% or less by chance.
+    Nothing in the files marks the pairs.
+- kind: other
+  about: data
+  severity: major
+  notebook: 1_tuning_and_decoding.ipynb
+  output: finding-shared-spikes
+  statement: Fifteen further pairs of units of one session share more than 30% of the smaller unit's spikes
+    within 0.1 ms in the dark epoch (3 in L12, 10 in L14, 2 in L15, none in L19), up to 81%. In most,
+    one unit has far fewer spikes than the other, as when a few spikes of a neuron are sorted into a second
+    unit. Analyses of pairs of units, such as correlations, should leave them out.
+- kind: metadata_insufficient
+  severity: major
+  notebook: 1_tuning_and_decoding.ipynb
+  output: finding-l12-conditions
+  statement: The session file of L12 does not say which run epoch was in light, with swapped stimuli or
+    in darkness. Its task table describes all four run epochs with the same words, where the other three
+    rats have the stimuli and lighting of each epoch. In the dandiset the light and dark epochs are named
+    only inside the provenance tables of small analysis files, such as cv_pca_provenance; this attempt
+    took the conditions from the claims file, which has them from the paper's code.
+- kind: data_missing
+  severity: major
+  notebook: 1_tuning_and_decoding.ipynb
+  output: finding-missing-position
+  statement: 'Seven epochs have recordings but no position: L14 10_r5 and 11_s6, L15 08_r4, 12_r6, 13_s7
+    and 14_r7, and L19 10_r5. Five are run epochs. L15 08_r4 is the first of that rat''s two dark epochs,
+    so only its second can be analysed.'
+- kind: other
+  about: data
+  severity: minor
+  notebook: 1_tuning_and_decoding.ipynb
+  output: finding-video-rate
+  statement: The dark epoch of L12 has video at 30 frames/s, where the Methods give 15 frames/s for darkness
+    and the other three rats have 14.9. The run epochs last 20 to 28.5 min, where the paper gives 25 min.
+- kind: identifier_missing
+  severity: minor
+  notebook: 1_tuning_and_decoding.ipynb
+  output: finding-related-resource
+  statement: The dandiset has no related resource. The paper is named only by title in the description,
+    without a DOI.
+- kind: paper_inconsistency
+  statement: The Results give a mean of 316.5 V1 units per rat, but the paper's total of 1262 units over
+    four rats gives 315.5, which is also what the files hold.
+- kind: code_mismatch
+  statement: The Methods move the gain of the multiplicative model with the light effect delta, but the
+    numbers printed for Figure 3C match the deposited scores of a gain without delta (73.8% and 0.068
+    bits/spike against the independent model, 90.1% and 0.914 against the additive).
+- kind: code_mismatch
+  statement: The Methods decode light and dark epochs of Figure S4A with the units active in the dark,
+    but the authors' deposited light decoding uses the units active in light (104 against 85 units in
+    L19). In L19 the choice changes p from 0.006 to at most 3e-5.
+- kind: code_mismatch
+  statement: The text on Figure S6C gives fractions of neurons (54%, 27% and 19%), but the code counts
+    neuron and path pairs, with an additive model built from the empirical rates, not the one of the Methods.
+    Counting neurons gives 71%, 24% and 5% here.
+- kind: selection_undocumented
+  about: paper
+  statement: The comparison groups of Figures 4E and 4F include V1 units that were never entered into
+    the ripple model, since they have fewer than 0.1 spikes per ripple (270 of 1262 units), and the paper
+    does not say so. Most of them are inactive in the dark. Without them the enrichment of dark-active
+    units has p of 0.28 and the difference in path invariance p of 0.10.
+- kind: methods_unavailable
+  statement: Question for the authors. Which neuron and path pairs form the denominator of the fractions
+    in Figure S1C (all pairs, pairs of active neurons, or neurons)? Only the count over all pairs with
+    a defined correlation matches both printed values here.
+- kind: methods_unavailable
+  statement: Question for the authors. How was the ridge of the Figure 3 models settled where two values
+    are nearly tied, and did the solver converge? With a ridge of 1e-3 for the independent model the median
+    gain is 0.033 bits/spike, with 1e-4 it is 0.103, and the printed value is 0.07.
+- kind: methods_unavailable
+  statement: Question for the authors. What measure or test supports that motor variables were similar
+    in dark and light (Figure S5B)? This attempt assumes a median correlation of at least 0.5 between
+    the profiles.
+- kind: methods_unavailable
+  statement: Question for the authors. What measure supports that CA1 units are coactive with distinct
+    subsets of V1 units (Figure 4A)? This attempt takes the groups drawn in the panel as the measure.
+    Groups made on odd ripples do not hold on even ripples (34% of V1 units stay in their group, where
+    chance is one third).
