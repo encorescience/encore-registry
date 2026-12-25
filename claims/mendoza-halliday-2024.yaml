@@ -31,7 +31,8 @@
 # (delay-opto, 2100 to 4100 ms), in separate sessions. Nine sessions in monkey St had unilateral
 # test-period inactivation.
 # Sessions disagree within the paper: Results, test-opto 22 (Sh) and 44 (St), delay-opto 30 and 39;
-# Methods, test-opto 23 and 43, delay-opto 32 and 39.
+# Methods, test-opto 23 and 43, delay-opto 32 and 39. The paper does not say whether the nine
+# unilateral sessions are among the test-opto sessions of monkey St.
 # Neurons: spike times of sorted neurons in MT, MST, LIP and LPFC-p (both hemispheres).
 #   Results, all direction-selective neurons: MT 938, MST 1865, LIP 570, LPFC-p 1271.
 #   Methods, after exclusions: test-opto sessions LPFC-p 557, MT 395, MST 690, LIP 289; delay-opto
@@ -52,12 +53,16 @@
 #    WM and attentional discriminability are the cue, delay and test values.
 # M3 Four-direction sessions of monkey Sh. The pair of opposite directions with a significant auROC
 #    is used, or the pair with the higher auROC when both are significant. Preferred direction is
-#    the one of the pair with the higher mean activity. Open: the pair when neither is significant.
-#    Readings: (a) the pair with the higher auROC; (b) the neuron counts as non-significant with
-#    either pair, and its auROC is the mean of the two.
+#    the one of the pair with the higher mean activity. The neuron is non-significant in a period
+#    when neither pair is significant. Open: its auROC then. Readings: (a) that of the pair with the
+#    higher auROC, the paper's rule for two significant pairs; (b) none, as no pair is selected, so
+#    the neuron is left out of means and correlations that need it. Open too: whether the pair is
+#    chosen (i) in each period, as "ROC analysis in each task period was performed on each pair"
+#    suggests, or (ii) once per neuron, for all periods; and whether it is chosen apart in control
+#    and opto trials ("The same analysis was independently performed in control and opto trials").
 # M4 Significance of an auROC. "rectified auROC significantly higher than expected by chance". Open:
-#    how it is computed and the alpha. Readings: (a) the P value for area above 0.5 of the Matlab
-#    function ROC the Methods cite; (b) the observed rectified auROC against the distribution of
+#    how it is computed and the alpha. Readings: (a) a P value for area above 0.5 given by the Matlab
+#    function ROC the Methods cite (the paper does not say what that function returns); (b) the observed rectified auROC against the distribution of
 #    rectified auROCs after shuffling direction labels between trials, the paper's chance estimate.
 #    Alpha is taken as 0.05, the threshold of the paper's other tests and legends. The number of
 #    shuffles is not given; 1000 is a standard choice.
@@ -89,7 +94,8 @@
 #
 # Not made into claims: the estimate of 5.1 million modulated LPFC-p neurons per session and the 50
 # mm2 expression area (they rest on photographs and published neuron densities), the example neurons
-# (Figures 1E, 1F, 2A, 5A, 6A) and Figure S1 (patch locations).
+# (Figures 1E, 1F, 2A, 5A, 6A), Figure S1 (patch locations), and the remark that "all subsequent
+# results" were also similar in both monkeys, for which no figure or number is given.
 schema_version: 2
 paper: doi:10.1016/j.neuron.2023.12.007
 claims:
@@ -248,11 +254,6 @@ claims:
     paragraph 1; Figure 2F
   quote: The proportion of “WM & attention” neurons was significantly lower than “WM-only” and of
     “attention-only” neurons in all areas except LIP
-  statistics:
-  - test: Chi-square tests for proportions
-    p: 0.05
-    p_relation: "<"
-    corrected: Bonferroni
   criterion: Neurons of M5 classed by the significance (M4) of their delay and test auROCs in control
     trials. Within each area, chi-square tests for proportions of "WM & attention" against each
     other class. Open are the denominator, (a) the neurons of the three classes together (the
@@ -261,7 +262,8 @@ claims:
     Reproduced when, in MT, MST and LPFC-p, "WM & attention" is significantly lower than both other
     classes, and in LIP it is not lower than both. MT has few WM neurons by the paper's own account,
     so a failure confined to the MT comparison with "WM-only" makes it partially reproduced. The
-    alpha is not printed in the Figure 2F legend and is taken as 0.05, as for Figure 2G.
+    paper prints no P value or alpha for Figure 2F; 0.05 after correction is taken, as for Figure
+    2G.
 - id: fig2f-lip-highest-overlap
   statement: The proportion of "WM & attention" neurons differs significantly across areas and is by
     far the highest in LIP.
@@ -269,15 +271,11 @@ claims:
     paragraph 1; Figure 2F
   quote: The proportion of “WM & attention” neurons differed significantly across areas, and was by
     far the highest in LIP
-  statistics:
-  - test: Chi-square tests for proportions
-    p: 0.05
-    p_relation: "<"
-    corrected: Bonferroni
   depends_on:
   - fig2f-both-is-minority
   criterion: Classes and denominators as in fig2f-both-is-minority. Chi-square tests for proportions
-    between areas, Bonferroni-corrected over the 6 pairs of areas, at 0.05. Reproduced when LIP has
+    between areas, Bonferroni-corrected, at 0.05 (no P value or alpha is printed for Figure 2F). The
+    number of tests is not given; the 6 pairs of areas are taken. Reproduced when LIP has
     the highest proportion and differs significantly from each of the other three areas; partially
     reproduced when LIP is highest but differs significantly from only one or two of them.
 - id: figs3-same-preference
@@ -291,8 +289,10 @@ claims:
   - fig2f-both-is-minority
   criterion: Figure S3 was not read; the claim rests on the sentence that cites it. For each "WM &
     attention" neuron in control trials, the direction of the pair (M3) with the higher mean rate in
-    the delay and in the test period. Reproduced when the two agree in more than half of the
-    neurons. Open is whether "most" is over (a) all areas pooled or (b) each area; both are shown.
+    the delay and in the test period. For monkey Sh, the paper does not say how a neuron whose pair
+    differs between the periods counts (M3, choice (i)); readings are that it has a different
+    preference, or that it is left out. Reproduced when the two agree in more than
+    half of the neurons. Open is whether "most" is over (a) all areas pooled or (b) each area; both are shown.
 - id: figs4a-wm-only-decoding
   statement: In "WM-only" populations of LPFC-p, MST and LIP, decoding of the direction in WM is high
     while decoding of the attended direction is near chance.
@@ -478,9 +478,11 @@ claims:
   criterion: Distractor responses are releases 120 to 580 ms after distractor onset, as a percentage
     of all correct and error trials. Paired t-test of opto against control over test-opto sessions.
     Open is which trials the 8% and 28% describe, (a) control trials, (b) all trials; and whether
-    they are out of (i) all trials or (ii) trials with a distractor change. Reproduced when the
-    opto percentage is not significantly lower than control at P < 0.05 and both numbers are within
-    tolerance under one reading; partially reproduced when only the test part holds.
+    they are out of (i) all trials or (ii) trials with a distractor change. The tail is
+    not named, so the test is two-tailed. Reproduced when the mean opto percentage is higher than
+    control without a significant difference (P of 0.05 or more) and both numbers are within
+    tolerance under one reading; partially reproduced when only the test part holds; not reproduced
+    when opto is significantly lower.
 - id: fig3cd-early-errors-unchanged
   statement: Test period inactivation does not change the percentage of early responses in either
     monkey.
@@ -1011,3 +1013,22 @@ claims:
     for these panels (which they number S6I and S6J); both are run. Reproduced when, in both
     subsets, (1) is lower at P < 0.05 and (2) and (3) are not; partially reproduced when this is so
     in one subset.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M3. Reading (b) gave a neuron with no significant pair the mean auROC of its two pairs, which nothing in the paper supports. It now leaves the neuron out, as no pair is selected.
+  - Header M3. Named two open choices the file passed over, whether the pair of monkey Sh is chosen per period or once per neuron, and whether it is chosen apart in control and opto trials. The Methods (Electrophysiological data analysis, paragraph 2) do not settle either.
+  - Header M4. Reading (a) stated that the cited Matlab function ROC gives a P value; the paper does not say what it returns, and the text now says so.
+  - Header, sessions. Added that the paper does not say whether the nine unilateral sessions are among the test-opto sessions of monkey St.
+  - Header, not made into claims. Added the remark that all subsequent results were similar in both monkeys (Results, Strength of working memory coding, paragraph 2), which has no figure or number of its own.
+  - fig2f-both-is-minority, fig2f-lip-highest-overlap. Removed the statistics entries. They recorded P < 0.05, but the paper prints no P value or alpha for Figure 2F, only an asterisk for a significant difference. The test and correction stay in the criteria, which name 0.05 as taken.
+  - fig2f-lip-highest-overlap. The 6 tests of the Bonferroni correction were given as the paper's; the criterion now says the number is not given.
+  - figs3-same-preference. The criterion did not say how a neuron of monkey Sh counts when its pair differs between the delay and the test period. The paper does not say, so both readings (a different preference, or left out) are named.
+  - fig3d-distractor-responses. The criterion passed a significant rise or a small fall, while the statement and the paper say a slight, non-significant rise (P = 0.08). It now requires a higher mean without a significant difference, and names the test as two-tailed because no tail is given.
+  - Open. The analysis code is in the Dryad deposit and was not read, so the significance test of the auROC (M4), the kernel (M8), the test of the percentages (M9) and the pair choice (M3) stay open, with their readings.
+  - Open. The supplement (Figures S1 to S6, Table S1) and the PDF were not supplied. The claims on supplementary figures rest on the main-text sentences that cite them.
+  - Open. Session counts differ between Results and Methods (test-opto 22 and 44 against 23 and 43, delay-opto 30 against 32 for monkey Sh), and so do neuron counts; both are recorded.
+  - Open. fig4k-test-rates-unchanged. The paper prints P ≥ 0.05; the schema has no such relation, so it is recorded as ">".
