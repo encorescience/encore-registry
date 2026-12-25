@@ -68,6 +68,6 @@ those in the images and the stored masks. Problems found have cells tagged `find
 
 ## Files
 
-- `reproduce_glassburn_2026.ipynb`: the analysis. It takes about 9 minutes, most of it streaming.
+- `reproduce_glassburn_2026.ipynb`: the analysis. Two runs took 5 and 8 minutes, most of it streaming.
 - `sum_cells.py`: loading the sessions and images, and the measures of responses, firing and puncta. Other notebooks on this
   dandiset can import it.

@@ -23,8 +23,9 @@ Taken from the data, and checked in the notebook:
 Assumptions, as neither the paper nor the claims file gives them (the notebook varies those that matter):
 - an action potential is a peak above -20 mV that stands at least 20 mV above the trace within 5 ms.
 - the first current-clamp recording of a cell is the one from its resting potential, and the one from "around
-  -60 mV" is a later one, with a baseline within 4 mV of -60 mV: the recordings were done "both at the cell's
-  resting potential and then with baseline current injected" (Slice electrophysiology recordings, paragraph 4).
+  -60 mV" is a later one, with a baseline within 4 mV of -60 mV and at least one positive step: the recordings were
+  done "both at the cell's resting potential and then with baseline current injected" (Slice electrophysiology
+  recordings, paragraph 4). A recording broken off before its first positive step holds no evoked firing.
 - a rebound spike is any spike from the end of a hyperpolarizing step to the end of the sweep: the paper gives no
   time limit (Results, burst-wave section, paragraph 4).
 - the amplitude window, the detection threshold and the onset rule in the functions below.
@@ -464,24 +465,38 @@ def responds(y, shift_ms=0, thr=4.0, share=0.25):
 
 class Firing:
     """Sweeps of the current-clamp recordings, with a cell's recording from rest (the first) and the one from -60 mV:
-    the recording with a baseline nearest -60 mV, within tol. It is a later one than the first, or, with
-    held_from="any", may be the first one too, or, with "current", is one with more than 5 pA of measured baseline
-    current."""
+    the recording with a baseline nearest -60 mV, within tol, among those that reach a positive step (cut=True
+    allows the others too). It is a later one than the first, or, with held_from="any", may be the first one too.
+    With "changed" it is a later one whose measured baseline current differs from that of the cell's first
+    recording by at least 5 pA. "above 5 pA" takes any recording with more than 5 pA of measured baseline current,
+    which is not a sign of injected current: channel 1 reads 7 to 9 pA in most first recordings (see the notebook)."""
 
-    def __init__(self, sweeps, tol=4.0, held_from="later"):
+    def __init__(self, sweeps, tol=4.0, held_from="later", cut=False):
         self.s = sweeps[sweeps.usable.astype(bool)].copy()
         self.g = {k: g for k, g in self.s.groupby(["cell", "file"], sort=False)}
         self.files = self.s.groupby("cell").file.unique().map(sorted).to_dict()
         self.rest = {c: f[0] for c, f in self.files.items()}
-        self.held = self.near60(tol, held_from)
+        self.held = self.near60(tol, held_from, cut)
 
-    def near60(self, tol, held_from):
+    def current(self, cell, f):
+        """Median measured baseline current (pA) of a recording; nan where it is not in the file."""
+        return self.g[cell, f].ibase.median()
+
+    def change(self, cell, f):
+        """Its difference (pA) from the baseline current of the cell's first recording."""
+        return self.current(cell, f) - self.current(cell, self.rest[cell])
+
+    def near60(self, tol, held_from, cut):
         out = {}
         for c, fs in self.files.items():
-            if held_from == "later":
+            if held_from in ("later", "changed"):
                 fs = fs[1:]
-            elif held_from == "current":
-                fs = [f for f in fs if abs(self.g[c, f].ibase.median()) > 5]
+            if held_from == "changed":
+                fs = [f for f in fs if abs(self.change(c, f)) >= 5]
+            elif held_from == "above 5 pA":
+                fs = [f for f in fs if abs(self.current(c, f)) > 5]
+            if not cut:
+                fs = [f for f in fs if self.g[c, f].step_pA.max() > 0]
             d = {f: abs(self.g[c, f].vbase.median() + 60) for f in fs}
             if d and min(d.values()) <= tol:
                 out[c] = min(d, key=d.get)
@@ -704,6 +719,6 @@ def load_images(files, processes=6):
                                                      if p.endswith("_ophys.nwb")])))
 
 
-def in_slab(z, first=25, planes=201):
+def in_slab(z, first=24, planes=201):
     """Puncta that reach into a 20 um slab of 0.1 um planes."""
     return 0 if not isinstance(z, np.ndarray) else int(((z[:, 1] >= first) & (z[:, 0] < first + planes)).sum())

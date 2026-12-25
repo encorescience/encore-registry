@@ -57,7 +57,7 @@ outcomes:
   output: claim:fig2d-sst-more-than-nos
   notes: Automated counts, ten ROIs per mouse, F(1,10) = 76.58, P = 5.3e-06, the paper's F; SST 52.5 and NOS 7.8
     puncta per ROI. Six cell means F = 76.18. Manual NOS counts F = 15.00, P = 0.0031 (NOS 29.6 puncta per ROI);
-    recounts from the masks F = 28.90 and 20.52. With manual NOS counts the dorsal NOS+ mean (33.1) is not below
+    recounts from the masks F = 28.90 and 20.14. With manual NOS counts the dorsal NOS+ mean (33.1) is not below
     the dorsal SST+ mean (26.0), so the line effect then comes from the ventral scheme.
   deviations:
   - Counts are the authors', one per ROI, from the workbooks of the dataset. The recount uses the puncta masks stored
@@ -135,8 +135,9 @@ outcomes:
   - The Tukey-Kramer tests are taken from the repeated-measures model with line, site and line by site only, which
     the claims file does not list; its reading (a), taken strictly, also has sex and virus, as the ANOVA of Table
     A1. Assumed, because the paper names post hoc testing with its ANOVA (Terminal quantification, paragraph 2)
-    but not the model, and this one gives all the printed P values of the regional comparisons. The choice was made
-    after seeing that match.
+    but not the model, and this one gives all the printed P values of the regional comparisons. The authors used
+    more than one model, as their anterior against posterior P values (0.680 and 0.571) are those of the model with
+    sex and virus (0.663 and 0.549 without). The choice was made after seeing that match.
 - claim: fig2h-dorsal-ipsi-contra-similar
   outcome: reproduced
   notebook: reproduce_glassburn_2026.ipynb
@@ -191,10 +192,12 @@ outcomes:
   notes: Any hyperpolarizing step from rest, 16/22 Tac1+ and 12/16 Tac1- cells, chi2 = 0.02, P = 0.875. After -100
     pA from rest 16/22 and 9/15, P = 0.417, reversed. From -60 mV, any step 5/20 and 7/12, P = 0.059; -100 pA 4/20
     and 3/10, P = 0.542. No reading gives the paper's 8/22 and 11/16. On the paper's counts Fisher P = 0.099 and
-    corrected chi-square P = 0.100. The Tac1- share is higher by 2 points only under the adopted reading. Counting
-    only spikes within 0.05 to 0.23 s of the step, or only a rate above that before it, gives no reading with both
-    shares within tolerance either. Question for the paper's authors, after which step, from which baseline and
-    within what time was rebound firing scored, and how were cells that fire at rest treated?
+    corrected chi-square P = 0.100. Under the adopted reading the Tac1- share is higher by only 2 points; from -60
+    mV it is higher by 33 and 10 points. Taking the first complete recording as the one from rest, for the three
+    Tac1- cells whose first one stops before a positive step, changes no count. Counting only spikes within 0.05
+    to 0.23 s of the step, or only a rate above that before it, gives no reading with both shares within tolerance
+    either. Question for the paper's authors, after which step, from which baseline and within what time was rebound
+    firing scored, and how were cells that fire at rest treated?
   deviations:
   - The dataset does not record the authors' rebound calls. A spike after the end of a hyperpolarizing step counts,
     read after any step and after the -100 pA step, from rest and from -60 mV.
@@ -220,20 +223,22 @@ outcomes:
   assumed: true
   notebook: reproduce_glassburn_2026.ipynb
   output: claim:figa2h-tac1-evoked-rate-similar
-  notes: Shared steps -50 to 75 pA, F(1,29) = 0.425, P = 0.520 with 19 Tac1+ and 12 Tac1- cells; 25 to 75 pA P =
-    0.539. Every wider range up to 250 pA has P above 0.05, but up to 300 pA, which only 7 and 6 cells have, P =
-    0.029, with Tac1- cells firing more. P = 0.954 with animals as units (7 and 5). The paper has 15 and 14 cells.
-    Question for the paper's authors, which steps entered the ANOVA?
+  notes: Shared steps -50 to 75 pA, F(1,30) = 0.539, P = 0.468 with 20 Tac1+ and 12 Tac1- cells; 25 to 75 pA P =
+    0.488. Every wider range up to 250 pA has P above 0.05, but up to 300 pA, which only 8 and 6 cells have, P =
+    0.022, with Tac1- cells firing more. P = 0.978 with only the 17 and 7 cells whose measured baseline current
+    changed by at least 5 pA. P = 0.941 with animals as units (7 and 5). The paper has 15 and 14 cells. Question
+    for the paper's authors, which steps entered the ANOVA?
   deviations:
   - The dataset does not say which recordings were made from about -60 mV. A later recording than the first is used,
-    the one with a baseline nearest -60 mV, within 4 mV. Assumed, because the recordings were done at the resting
-    potential "and then with baseline current injected" (Slice electrophysiology recordings, paragraph 4). Before
-    round 1 the first recording was allowed too; that rule, 2 and 6 mV, and recordings with a measured baseline
-    current are shown.
+    the one with a baseline nearest -60 mV, within 4 mV, among those that reach a positive step. Assumed, because
+    the recordings were done at the resting potential "and then with baseline current injected" (Slice electrophysiology
+    recordings, paragraph 4). Before round 1 the first recording was allowed too; that rule, 2 and 6 mV, and later
+    recordings whose measured baseline current differs from the first by at least 5 pA are shown. Without the condition
+    on the positive step, LG594_2_9f would get a recording broken off after one step of -100 pA and drop out, although
+    it has a complete one at the same baseline.
   - The ANOVA is run over the steps shared by every cell kept, and over the positive ones among them. Assumed, because
     the paper gives no range of steps and a repeated-measures ANOVA needs every step of every cell; ranges up to
     300 pA are shown, with the cells that have all their steps.
-  - One Tac1+ cell without steps of 25 and 50 pA in its recording is left out.
 - claim: fig3j-connectivity-neurochemical
   outcome: reproduced
   assumed: true
@@ -291,15 +296,18 @@ outcomes:
   notebook: reproduce_glassburn_2026.ipynb
   output: claim:fig3e-pv-fast-spiking
   measured: 189
-  notes: Spike count over 0.5 s, from rest, 189 +- 25 Hz (12 cells, range 26 to 276). From -60 mV 119 Hz (9 cells).
-    Inverse of the shortest interval 294 Hz from rest and 241 Hz from -60 mV; these fall outside the tolerance.
-    The 13th cell has no usable current-clamp recording. Question for the paper's authors, is the maximum a spike
-    count or an inverse interval, and from which baseline?
+  notes: Spike count over 0.5 s, from rest, 189 +- 25 Hz (12 cells, range 26 to 276). From -60 mV 121 Hz (9 cells).
+    Inverse of the shortest interval 294 Hz from rest and 270 Hz from -60 mV; only the spike count from rest is
+    within the tolerance. The 13th cell has no usable current-clamp recording. Question for the paper's authors,
+    is the maximum a spike count or an inverse interval, and from which baseline?
   deviations:
   - The spike count in the recording from rest is adopted. Assumed, because the paper does not define the maximum
     firing rate; it is the criterion's first reading, and the Results give 13 cells where Figure A2I, from -60 mV,
     shows 10.
   - 12 of the 13 cells.
+  - For the reading from -60 mV a later recording than the first with a baseline within 4 mV of it and a positive
+    step is used, as the dataset does not label the recordings. For LG545_2_5f this skips one broken off after a
+    step of -150 pA.
 - claim: figa3-separate-dorsal-ventral-populations
   outcome: blocked
   blocked_by: data_missing
@@ -406,10 +414,13 @@ outcomes:
     of definition, smoothing and sweeps, 22 give P < 0.05 and in all 24 the outward onset is later. Outward responses
     are small (3.8 to 11.5 pA); inward ones of the same size start at 4.3 ms on average (6 cells, P = 0.175 against
     outward), and large inward responses scaled to the outward ones, with their noise, shift by 0.2 ms on average,
-    so size alone does not explain it. LG361_2_11f, labelled inward and outward, has an inward part from 4.6 ms;
-    with that as its onset P = 0.037, without the cell 0.031, and 18 of the 24 combinations have P < 0.05. With
-    9 outward responses the evidence is not strong. Question for the paper's authors, how was the onset read on
-    the averaged trace?
+    so size alone does not explain it. The result depends on two cells. LG361_2_11f and LG360_2_5nf have an inward
+    deflection of about 4 pA just before the outward one and the two latest onsets (10.8 and 10.35 ms). With their
+    inward parts (4.65 and 5.65 ms) as onsets P = 0.050, just above the threshold, and without the two cells P =
+    0.074, so by either treatment the claim would be reproduced under the adopted definition. P stays below 0.05
+    in 16 of the 24 combinations under either. With LG361_2_11f alone treated so P = 0.037 and 0.031. With 9 outward
+    responses the evidence is not strong. Question for the paper's authors, how was the onset read on the averaged
+    trace, and in cells with an inward deflection before the outward one?
   deviations:
   - The authors' notes on sweeps (index column FileNotes) say which sweeps were averaged; where a cell has no note
     (2 of 31 measured), the first ten sweeps at -60 mV before gabazine are used.
@@ -419,6 +430,9 @@ outcomes:
   - The two cells labelled inward and outward are classed by their larger deflection at -60 mV, which gives the
     paper's 23 and 9. Other treatments of the two are shown, as the paper does not say how it classed them.
   - 22 of the 23 inward responses; one has no current trace in the dataset.
+  - An outward response is timed at its outward part, also where an inward deflection precedes it. Assumed, because
+    the claim compares the onsets of outward and inward currents and the paper does not mention cells with both;
+    the inward part and leaving the cells out are shown.
 - claim: figa5e-gabazine-blocks-all
   outcome: reproduced
   assumed: true
@@ -587,15 +601,19 @@ outcomes:
     and P = 0.441 without the highest SuM->dHi cell (LG626_1_3f); 25 to 50 pA P = 0.855 and 0.401. No wider range
     has P below 0.05 (lowest 0.201 without that cell; 0.066 within 6 mV). If the first recording may count as the
     one from -60 mV (26 and 23 cells), P = 0.239 and, without the highest cell, 0.067, and 0.019 over 25 to 100
-    pA. Over recordings with a measured baseline current (16 and 18 cells) P without that cell is 0.050 and, over
-    the positive steps, 0.048, so not reproduced by that rule. Question for the paper's authors, which cells, recordings
-    and steps entered the ANOVA?
+    pA. In 11 of the 35 cells the measured baseline current differs from the first recording by less than 5 pA and
+    in 5 it is not in the file, so they may not be held recordings. With only the cells where it changed by at least
+    5 pA (9 and 10) P = 0.543, and 0.799 without the highest cell; choosing the recordings by that change (9 and
+    11 cells) gives P = 0.486 and 0.855. An exception given before round 2 (P = 0.050 and 0.048 with a measured
+    current above 5 pA) is withdrawn, as that rule follows an offset of amplifier channel 1 and not injected current.
+    Question for the paper's authors, which cells, recordings and steps entered the ANOVA?
   deviations:
   - The dataset does not say which recordings were made from about -60 mV. A later recording than the first is used,
-    the one with a baseline nearest -60 mV, within 4 mV. Assumed, because the recordings were done at the resting
-    potential "and then with baseline current injected" (Slice electrophysiology recordings, paragraph 4). Before
-    round 1 the first recording was allowed too; that rule, 2 and 6 mV, and recordings with a measured baseline
-    current are shown. The change was made in reply to the verifier, with the results of both rules known.
+    the one with a baseline nearest -60 mV, within 4 mV, among those that reach a positive step. Assumed, because
+    the recordings were done at the resting potential "and then with baseline current injected" (Slice electrophysiology
+    recordings, paragraph 4). Before round 1 the first recording was allowed too; that rule, 2 and 6 mV, and later
+    recordings whose measured baseline current differs from the first by at least 5 pA are shown. The change was
+    made in reply to the verifier, with the results of both rules known.
   - The ANOVA is run over the steps shared by every cell kept, and over the positive ones among them. Assumed, because
     the paper gives no range of steps and a repeated-measures ANOVA needs every step of every cell; ranges up to
     300 pA are shown, with the cells that have all their steps.
@@ -716,7 +734,9 @@ findings:
 - kind: methods_unavailable
   statement: How was the onset latency read on the averaged traces (Figure A5C), and how were the two cells with
     both an inward and an outward current classed? Under 22 of 24 definitions outward currents start later than
-    inward ones at P < 0.05, by about 2 ms, where the paper finds no difference.
+    inward ones at P < 0.05, by about 2 ms, where the paper finds no difference. Two outward cells with an inward
+    deflection just before the outward one (LG361_2_11f and LG360_2_5nf) decide this at 10% of the peak, where P
+    is 0.050 with their inward part as the onset.
   about: paper
 - kind: methods_unavailable
   statement: How was the amplitude of the second response measured for the paired pulse ratio (Figures 3I and 4),
@@ -735,8 +755,8 @@ findings:
   about: paper
 - kind: methods_unavailable
   statement: Which steps, cells and recordings entered the ANOVAs of evoked firing rate (Figures A2H and A4N)? The
-    result of Figure A4N without the outlier depends on which recordings are taken to be the ones from -60 mV, and
-    that of Figure A2H on the range of steps.
+    result of Figure A4N without the outlier depends on whether a first recording may count as the one from -60
+    mV, and that of Figure A2H on the range of steps.
   about: paper
 - kind: methods_unavailable
   statement: From which model were the Tukey-Kramer tests of Table A2 taken? The regional P values and those of
@@ -771,6 +791,15 @@ findings:
   severity: minor
   notebook: reproduce_glassburn_2026.ipynb
   output: finding-section-number
+- kind: metadata_insufficient
+  statement: The measured baseline current of the current-clamp recordings seems to carry an offset that differs
+    between the amplifier channels and is not described. In the first recordings of the cells, 74 of 88 on channel
+    1 read 7 to 9 pA and 88 of 101 on channel 2 read 0 to 2 pA. A current of a few pA on channel 1 does not show
+    that the cell was held. The steps, measured from the baseline, are not affected.
+  about: data
+  severity: minor
+  notebook: reproduce_glassburn_2026.ipynb
+  output: finding-current-offset
 verifications:
 - date: '2026-12-25'
   kind: agent
@@ -847,8 +876,9 @@ verifications:
     reason: Reproduced (resting on the post hoc model). The six means are in tolerance. The line-and-site model
       gives the paper's four P values (0.0149, 0.0438, 0.0054, 0.0164). Other models fail for some pairs. The P
       values that match the paper come from a model without sex and virus. With them, SST contralateral against
-      medial is P = 0.0648. A strict reading would be partially_reproduced. The model without sex and virus is an
-      extra reading and is not stated as an assumption. The exact match suggests it is what the authors ran.
+      medial is P = 0.0648. One-way ANOVA gives 0.162 (SST) and 0.146 (NOS) for the same pair. A strict reading
+      would be partially_reproduced. The model without sex and virus is an extra reading and is not stated as an
+      assumption. The exact match suggests it is what the authors ran.
     response: Outcome kept. The record stated the model as an assumption, but in the notebook this was only in the
       conclusion, which the handover removes. It now stands in a section of its own before the tests, with the outcome
       under the other two models (partially reproduced) and the fact that the choice was made after seeing the match.
@@ -989,9 +1019,10 @@ verifications:
     outcome: not_reproduced
     reason: 'Both signs occur (23 and 9), but onsets differ: 4.5 against 6.8 ms, P = 0.013. P is below 0.05 in 22
       of 24 onset definitions (cell 60). The 10%-of-peak rule is an assumption. In simulation it moved the mean
-      by at most about 0.3 ms, which does not explain a 2.3 ms gap. LG361_2_11f is labelled "inward and outward"
-      but is scored only for its outward part. If an earlier inward part set its onset at about 4 ms, P would be
-      about 0.055. Dropping the cell gives P = 0.031. "Not reproduced" is right by the criterion but not strong.'
+      by at most about 0.3 ms, and the 2 SD rule by up to about 0.9 ms. That does not explain a 2.3 ms gap. LG361_2_11f
+      is labelled "inward and outward" but is scored only for its outward part. If an earlier inward part set its
+      onset at about 4 ms, P would be about 0.055. Dropping the cell gives P = 0.031. Inward responses of matched
+      size give P = 0.175 with only 6 cells. "Not reproduced" is right by the criterion but not strong.'
     response: Outcome kept. A figure shows every averaged trace with its onset. The inward part of LG361_2_11f starts
       at 4.6 ms; with that P is 0.037, and 18 of 24 definitions give P < 0.05, also without the cell. Large inward
       responses scaled to the outward ones with their noise shift by 0.2 ms on average. The conclusion says that
@@ -1024,8 +1055,9 @@ verifications:
     outcome: reproduced
     reason: Reproduced (close to the limits). Authors' calls (B1) give 19/235 = 8.09% (limit 8.36). The first interval
       from rest is 11.18 ms (limit 11.28) (cell 68). In 74 recordings the step is inferred from voltage; the effect
-      on the -100 pA rebound and first-burst readings was not examined. B2's mean first interval (9.34 ms) is limited
-      by its own 20 ms cut-off, which the notebook does not say.
+      on the -100 pA rebound and first-burst readings was not examined. B2's thresholds were tuned to the authors'
+      calls, as the notebook admits. Its mean first interval (9.34 ms) is also limited by its own 20 ms cut-off,
+      which the notebook does not say.
     response: Outcome kept. Without the two burst-wave cells whose steps are inferred the first interval is 11.79
       ms, outside the tolerance, and it is 12.16 ms if the inferred steps are 25 pA too high; both are now stated.
       The rebound counts after -100 pA change by at most 4 cells when the inferred steps are shifted by up to 50
@@ -1085,3 +1117,291 @@ verifications:
       0.201 or more over every range without the highest cell. The earlier rule and one on measured baseline current
       are shown, with their P values below 0.05. The reading of the range is stated as an assumption, and the table
       of rates by cell and step was added.
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round 1 revision, with its conclusions and summary, the
+    helper module, the claims file, the attempt record, the README and the paper (transcripts/glassburn-2026/verifier-2-report.md).
+    The verifier did not open the raw data. No finding was rated critical, so none is recorded under this round.
+    The verifier said that none of the data findings needs raising to critical, that major is right for finding
+    3 and minor for finding 7. It could not check the run time in the README, which now gives the times of two runs.
+    It found no misreading of the paper by the claims file that changes an outcome. Cell numbers are those of the
+    notebook it reviewed.
+  results:
+  - claim: fig1b-fg-cells-all-subregions
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig1a-fg-cells-stratum-oriens
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig1c-fg-cells-increase-posterior
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig1d-sst-positive-fraction
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig1d-m2r-pv-vip-rare
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig1f-inhibitory-fibres-lateral
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig2d-sst-more-than-nos
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes. Cell 6 says plane 25 was "chosen because it matches more of the
+      SST counts than the other starts", but cell 7 prints 66 matches for plane 24 and 55 for plane 25. This affects
+      only the slab recount.
+    response: The slab now starts at plane 24, the best of all starts from 0 to 100. The slab recount moves from
+      F = 20.52 to 20.14 for this claim and changes no outcome elsewhere.
+  - claim: fig2d-ventral-sst-densest
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig2-no-sex-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig2g-anterior-posterior-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig2hi-mediolateral-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig2h-dorsal-medial-sparse
+    agrees: true
+    outcome: reproduced
+    reason: 'Post hoc model without sex and virus: reasonable, and openly chosen after seeing the match. One piece
+      of counter-evidence is missing from cell 23. It says the model is "very likely what the authors ran" and does
+      not mention that the anterior-posterior P values match the model with sex and virus: 0.680 and 0.571, against
+      0.663 and 0.549 without. The authors therefore used more than one model.'
+    response: Outcome kept. Cells 23 and 27 and the deviation now give the anterior against posterior P values under
+      both models and say that the authors used more than one, so that the match supports this model for the regional
+      comparisons only. "Very likely what the authors ran" is removed. The one-way values are restored to the round
+      1 reason.
+  - claim: fig2h-dorsal-ipsi-contra-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig2i-ventral-sst-ipsilateral
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: tablea2-ventral-nos-no-region-preference
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 46 stated outcomes. Cell 36, "it is the scheme with 4 mice and manual counts": all
+      four schemes have 4 mice, and dorsal NOS+ also uses manual counts.'
+    response: Corrected. The sentence now says only that there are 4 mice.
+  - claim: figa1e-sst-nos-overlap
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: figa2c-tac1-negative-rebound
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Any step from rest, no time limit: reasonable. No reading reproduces the claim. "The Tac1- share is
+      higher by 2 points only under the adopted reading" can be read as saying that Tac1- is higher only there.
+      From -60 mV it is higher by 33 and 10 points (cell 60). Cell 61 words it correctly.'
+    response: The note is reworded and gives the 33 and 10 points. A check with the first complete recording as
+      the one from rest was added and changes no count.
+  - claim: figa2e-tac1-rmp-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: figa2h-tac1-evoked-rate-similar
+    agrees: true
+    outcome: reproduced
+    reason: '"-60 mV" recording is a later one, ANOVA over shared steps: reasonable. The rule chose a truncated
+      file: LG594_2_9f has another recording at -61 mV with steps from -100 to 525 pA, and the rule chose a file
+      with only a -100 pA step. Adding the cell at any plausible rate keeps P above 0.4 over 25 to 75 pA (my calculation).
+      The outcome stands.'
+    response: The recording from -60 mV must now reach a positive step. LG594_2_9f is included, giving 20 and 12
+      cells, P = 0.468 over the shared steps and 0.488 over 25 to 75 pA. The sentence on the cell left out is removed.
+  - claim: fig3j-connectivity-neurochemical
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 46 stated outcomes. Assumption, the authors'' own calls: reasonable. The claims file
+      prefers them. The results under trace calls are given.'
+    response: No change.
+  - claim: fig3j-tac1-no-preference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig3gh-tac1-amplitude-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig3i-paired-pulse-depression
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 46 stated outcomes. Second amplitude is a peak: reasonable.'
+    response: No change.
+  - claim: fig3e-pv-fast-spiking
+    agrees: true
+    outcome: reproduced
+    reason: 'Spike count from rest: reasonable. "From -60 mV 119 Hz (9 cells)" includes a 0 Hz value. For LG545_2_5f
+      the chosen file has only a -150 pA step, while another at -64 mV runs to 600 pA. Without that zero the mean
+      is 134 Hz (my calculation), still out of tolerance. "All 13 cells were recorded from rest" (cell 58) is wrong:
+      a readable recording is shown for 12, and the 13th file has no usable steps.'
+    response: The complete recording of LG545_2_5f is now used. It fires at 16 Hz at most, so the mean from -60
+      mV is 121 Hz (9 cells) and 270 Hz by the inverse interval, both out of tolerance. Cell 58 now says 12 cells.
+  - claim: figa3-separate-dorsal-ventral-populations
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: figa3-dg-and-ca2-fibres
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig4g-dorsal-ventral-cross-talk
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 46 stated outcomes. Assumption, the authors'' own calls: reasonable. The claims file
+      prefers them. The results under trace calls are given.'
+    response: No change.
+  - claim: fig4g-rates-do-not-differ-by-target
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig4h-bias-to-hippocampal-projecting
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 46 stated outcomes. Assumption, the authors'' own calls: reasonable. The claims file
+      prefers them. The results under trace calls are given.'
+    response: No change.
+  - claim: fig4g-bias-in-every-scheme
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig4h-amplitude-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig4ef-paired-pulse-depressing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig4i-responses-anterior-and-posterior
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: figa5c-inward-outward-latency-similar
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Onset at 10% of the peak: reasonable, but the evidence is weaker than stated. LG360_2_5nf has an inward
+      dip of about 4 pA just before its outward current, much like LG361_2_11f. Their onsets are the two latest,
+      but only LG361_2_11f was given an alternative onset. Without both cells P is about 0.07. With LG361_2_11f
+      at 4.6 ms and LG360_2_5nf at 5 to 6 ms, P is about 0.05 to 0.07 (my calculation). "Not reproduced" still follows
+      from the adopted rule, and outward onsets remain later. The result depends on two cells, and the conclusion
+      should say so.'
+    response: Outcome kept, as the adopted rule times the outward current. All 31 traces were searched for an earlier
+      deflection of the other sign and only these two cells have one above 3.3 SD. With their inward parts as onsets
+      P is 0.050, without them 0.074, and 16 of 24 definitions still give P < 0.05 under either. The conclusion,
+      the notes, the summary and the question to the authors say that the result depends on them. The 0.9 ms and
+      P = 0.175 are restored to the round 1 reason.
+  - claim: figa5e-gabazine-blocks-all
+    agrees: true
+    outcome: reproduced
+    reason: 'Four sweeps skipped as wash-in: reasonable, and openly chosen after seeing the result.'
+    response: No change.
+  - claim: figa5b-rmp-inward-outward-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: figa5d-latency-amplitude-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig5-burst-wave-subset
+    agrees: true
+    outcome: reproduced
+    reason: 'Authors'' call, interval from rest: reasonable. The narrow margin is stated. My round-1 reason in the
+      record omits that the B2 thresholds were tuned to the authors'' calls. Cell 99 states it.'
+    response: No change of outcome. The omitted sentence is restored to the round 1 reason.
+  - claim: fig5-burst-wave-no-marker
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig5d-burst-wave-ventral-projecting
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 46 stated outcomes. Assumption, the authors'' own calls: reasonable. The claims file
+      prefers them. The results under trace calls are given.'
+    response: No change.
+  - claim: fig5-septal-projecting-no-burst-wave
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: fig5e-burst-wave-preferred
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 46 stated outcomes. Assumption, the authors'' own calls: reasonable. The claims file
+      prefers them. The results under trace calls are given.'
+    response: No change.
+  - claim: fig5f-rebound-not-predictive
+    agrees: true
+    outcome: reproduced
+    reason: 'No time limit on rebound: reasonable. The limits that reverse the outcome are given.'
+    response: No change.
+  - claim: figa2d-rebound-not-predictive-tac1
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: figa4k-projection-rmp-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 46 stated outcomes.
+    response: No change.
+  - claim: figa4n-projection-evoked-rate-similar
+    agrees: true
+    outcome: reproduced
+    reason: '"-60 mV" recording is a later one, ANOVA over shared steps: reasonable. The only counter-result under
+      the new step and recording rules rests on the apparent offset. 74 of the 88 first recordings on channel 1
+      with a measured current read 7 to 9 pA, and 88 of 101 on channel 2 read 0 to 2 pA, so the rule of 5 pA admits
+      most channel 1 recordings whether or not current was injected. Keeping only adopted recordings whose current
+      differs from the first by at least 5 pA leaves 9 and 13 cells, with P = 0.77 over 25 to 50 pA and 0.65 without
+      the highest cell (my calculation). This supports the outcome. The stated exception should be corrected or
+      removed. In 8 of the 35 adopted cells the current differs from the first recording by less than 5 pA, so they
+      may not be "held" recordings.'
+    response: The exception is withdrawn and the notebook says why. The check was added on unrounded values, which
+      leave 9 and 10 cells and P = 0.870 over 25 to 50 pA, 0.609 without the highest cell. The counts differ from
+      the verifier's because 5 cells changed by 4.9 pA, which the rounded table can show as 5; with those included
+      there are 10 and 14 cells, P = 0.967 and 0.408. So 11 of the 35 cells, not 8, changed by less than 5 pA, which
+      is now stated. The channel offset is added as a finding.
