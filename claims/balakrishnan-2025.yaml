@@ -65,10 +65,14 @@
 #   bouts are used for model fits (Methods) and, in kinematics_compare.py, for Figures 1H, 2A, 2B, 2F to
 #   2H, S1B to S1E and S2A, S2B, S2E (code). Figures 2E, 2I, S2C, S2D use all non-edge bouts (code).
 # MODES. (Methods, Defining maneuvers; utils.augment_state_info.) Gradient direction is the cosine between
-#   the displacement and the y axis, alignment its absolute value, aligned at 0.71 or more. A bout is
-#   persistent when it and the previous bout are aligned the same way. A reversal is the bouts after an
-#   aligned bout up to and including the first bout aligned the opposite way, when that comes within 10
-#   bouts (Methods; the code uses fewer than 10, variant). All others are general.
+#   the displacement and the y axis, alignment its absolute value, aligned at 0.71 or more. The Methods define
+#   reversals and persistent stretches as sets of bouts that can share a bout, and say every bout gets one
+#   mode; the code settles which. Persistent, a bout aligned the same way as the bout before it, so the first
+#   aligned bout of a stretch is not persistent (variant, it is, as in the Methods' set). Reversal, the bouts
+#   after an aligned bout up to and including the first bout aligned the opposite way. The Methods allow a
+#   reversal 10 bouts and count the aligned bout it starts from, which is the code's rule (the opposite bout
+#   comes fewer than 10 bouts after the aligned one); 10 bouts without counting the first is a variant. A
+#   reversal label replaces a persistent one. All others are general.
 # DIRECTION. For Figure 1, increasing and decreasing mean Prev dT above or below plus or minus the median
 #   absolute Prev dT (about 0.052 C/bout). For Figure 2F to 2I they are the sign of the gradient direction
 #   (Methods, Assignment of stimulus features).
@@ -83,18 +87,27 @@
 #   in the test set and drops the first bout of each trajectory before the length cut (variants). The
 #   sampler and seed cannot change the outcome when chains converge; another sampler on the same posterior
 #   is a standard substitute.
-# EMISSION. (Methods, Emission models.) Per mode, turns as a mixture of a zero-mean Gaussian and mirrored
-#   Gamma distributions, displacements and IBIs as Gamma with a GLM on the mean, inputs as listed there.
+# EMISSION. (Methods, Emission models; Stan code.) Per mode, turns as a mixture of a zero-mean Gaussian and
+#   mirrored Gamma distributions, displacements and IBIs as Gamma with a GLM on the mean, inputs as listed
+#   there. From the code, the shape and rate of the turn Gammas, the straight SD and the Gamma rates are set
+#   first by a fit without inputs, whose posterior means are also the chance model; priors on coefficients
+#   (after QR) and intercepts are normal with SD 2 (turns) and 1 (displacements, IBIs); turn signs are
+#   flipped at random for half the bouts, together with the previous turn; 2 mm is subtracted from the previous
+#   displacement. Variant, the code fits these models on trajectories of at least 5 bouts after dropping
+#   the first, and keeps one in six of those with a mean temperature of 24 to 26 C and fewer than 15 bouts;
+#   the Methods give 80% of all trajectories of at least 3 bouts.
 # SIMULATION. (Methods, Simulations; simulation code.) 200 simulated fish per gradient, 180,000 frames, 7
 #   pixels/mm, 1464 by 320 pixels, random start, movement clipped to the edge. The code gives each bout 20
-#   frames and drops the first 12,000 frames.
+#   frames and drops the first 12,000 frames. With the fitted model it redraws turns above 150 degrees,
+#   displacements above 15 mm and IBIs above 4,500 ms.
 # KL. (Methods, Comparison of simulation.) Sum of P log(P/Q), natural log, P the fish, Q the simulation or a
 #   uniform distribution, the outer 0.5 C at each end left out, bins of 0.14 C (code, 49 equal bins from
 #   18.5 to 25.5 or 24.5 to 31.5). P as the average of per-fish distributions (Methods) or of pooled frames
 #   (code); both are run. All frames of the passing fish.
 # MINE. (Methods, Identification of neuron response types; imaging code.) Suite2P cells with iscell
-#   probability above 0.5 (medulla) or at least 0.4 inside the ganglion mask (trigeminal), traces and
-#   temperature interpolated to 5 Hz and standardised, MINE convolutional network with 50 samples (10 s) of
+#   probability above 0.5 (medulla) or at least 0.4 inside the ganglion mask (trigeminal), temperature
+#   smoothed with SD 2 samples at 20 Hz (code), traces and temperature interpolated to 5 Hz and
+#   standardised, MINE convolutional network with 50 samples (10 s) of
 #   history, 150 epochs, trained on the first 2/3 (12 min) and tested on the last 1/3. Kept when the test
 #   correlation is above 0.6 (Methods). For the trigeminal data the code uses 0.5 (variant).
 # CLUSTERS. Greedy correlation clustering of standardised fluorescence (Methods; utilities.
@@ -107,7 +120,8 @@
 #   descriptions (cold adapting CA, hot H, hot and cooling HC, cold C, cold and cooling CC, hot and heating
 #   HH, cold and heating CH); claims in this file never depend on the order in which clusters come out.
 # ACTIVITY. (Methods, Prediction of neural activity; imaging code.) One MINE network per medulla type, 2 s of
-#   history (10 samples), 1,000 epochs (code), fit to the cluster average on the first 2/3 of the stimulus.
+#   history (10 samples), four convolutional layers (Methods), 1,000 epochs (code), fit to the cluster
+#   average on the first 2/3 of the stimulus.
 #   Applied to the temperature trace of each gradient fish at 5 Hz.
 #
 # Tolerances are 10% of the reported value unless a claim says otherwise.
@@ -116,7 +130,10 @@
 # Figure 1H legend prints "* p >= 0.05" where "<" must be meant; the Figure 2F legend and Methods name a rank
 # sum test while the code runs a permutation test on the bin means; the Results say predicted persistence
 # in the cold is longer for cooling, the opposite of Figure 2F (claim fig5f-persistence-contrast); the
-# clustering cutoff (above); uniform fish per bin, 30 to 40 in the legends but 13 to 44 in Table S1.
+# clustering cutoff (above); uniform fish per bin, 30 to 40 in the legends but 13 to 44 in Table S1; the notes
+# to Figures S1 and S2 put the cold end at the lowest y, while the Methods, the Figure S2B legend and the
+# code put it at the highest (followed here); the Figure 3I legend says deconvolved activity, while the
+# Methods say the ganglion data could not be deconvolved and the code uses fluorescence (followed here).
 schema_version: 2
 paper: doi:10.1016/j.cub.2025.09.053
 claims:
@@ -442,11 +459,21 @@ claims:
   quote: larval zebrafish experienced temperature changes of up to 0.2°C in a given swim bout corresponding
     to 1.0°C/s
   datasets: ['000707', 000708]
+  expected:
+  - quantity: largest temperature change per bout
+    value: 0.2
+    tolerance: 0.05
+    unit: C
+  - quantity: largest rate of temperature change
+    value: 1.0
+    tolerance: 0.25
+    unit: C/s
   criterion: 'Prev dT of all bouts in trajectories of at least 3 bouts, and Prev dT divided by the duration
     of the bout (stop minus start plus one frame), as in kinematics_compare.py. "Up to" is open: (a) the
     edge of the bulk, taken as the 99th percentile of the absolute value; (b) the absolute maximum. The
     percentile is a standard choice. Reproduced when, under one reading, both values are within 25% of
-    0.2 C and 1.0 C/s; the wider bound is used because the figures plot to 0.25 C and the phrase is approximate.'
+    0.2 C and 1.0 C/s; the wider bound is used because the figures plot to 0.25 C and the phrase is
+    approximate.'
 - id: fig1h-turns-larger-when-heating-in-hot
   statement: Above the preferred temperature, turns are significantly larger after a swim that raised
     the temperature than after one that lowered it.
@@ -463,7 +490,9 @@ claims:
   datasets: ['000707', 000708]
   criterion: Per fish mean absolute turn angle of turns (above 5 degrees, Methods) by temperature and
     DIRECTION as for Figure 1, increasing against decreasing (header, BINS2). Which bins the figure marks
-    was not read. Reproduced when at least one of the 28 and 30 C bins has corrected p below 0.05 with
+    was not read. The 26 C bin is reported and not judged, as the Limitations put little modulation of
+    turn magnitude between 23 and 27 C. Reproduced when at least one of the 28 and 30 C bins has
+    corrected p below 0.05 with
     increasing larger, and the other has the same sign. Partially reproduced when the sign holds in both
     without significance.
 - id: fig1h-turns-larger-when-cooling-in-cold
@@ -497,7 +526,9 @@ claims:
     tolerance: 0.0128
   criterion: Nonparametric simulation (Methods, Simulations; header, SIMULATION). Bouts of the gradient
     experiments binned by temperature (0.5 C) and Prev dT (0.05 C); each step draws a bout at random from
-    the bin closest to the current state and applies its turn, displacement and next IBI. KL as in the
+    the bin closest to the current state and applies its turn, displacement and next IBI (Methods). Variant, the
+    code draws the three separately from the bouts of the bin, takes the IBI that preceded the bout, and
+    puts Prev dT beyond 0.25 C in the outermost bins. KL as in the
     header. The bouts are those of both regimes, as the Methods say "bout data from the gradient experiments".
     The uniform divergence depends on the fish alone and has 10%. The simulation is a random draw near
     zero and the paper gives no spread, so its tolerance is wide (0.02, still less than a quarter of the
@@ -607,7 +638,8 @@ claims:
   criterion: Mean length in bouts of persistent stretches by the temperature at their start (header, BINS07
     and DIRECTION as for Figure 2), trajectories of at least 3 bouts, bootstrap across stretches. The
     Methods define a stretch as the aligned bouts, at least two; the code counts from the second aligned
-    bout to the first bout after the stretch, which gives the same length inside a trajectory (kinematics_compare.persistence_analysis,
+    bout to the first bout after the stretch, which gives the same length inside a trajectory
+    (kinematics_compare.persistence_analysis,
     variant). Reproduced when the largest bin mean over both directions lies below 25 C, for increasing
     temperatures, and is above 6; partially reproduced when the location holds but the value is 6 or less.
 - id: fig2f-worsening-shortens-cold
@@ -989,9 +1021,12 @@ claims:
   - fig3hi-three-trigeminal-types
   criterion: 'Correlations between the average responses of the types (deconvolved in the medulla, fluorescence
     in the ganglion, as in the code). How the two sets are compared is open: (a) the mean absolute off-diagonal
-    correlation, since Figure S3J has strong correlations of both signs; (b) the mean signed one. Reproduced
-    when the ganglion is higher under both and the medulla mean absolute value is below 0.5; partially
-    reproduced when only (a) holds. No test is reported.'
+    correlation, since Figure S3J has strong correlations of both signs; (b) the mean signed one.
+    Reading (a) decides, as
+    under (b) the colors of Figures S3D and S3J give about -0.04 and 0.00, too close to tell apart, against
+    about 0.18 and 0.48 under (a); (b) is reported. Reproduced when the ganglion is higher under (a) and
+    the medulla value is below 0.5, a bound for "low" chosen here; partially reproduced when only the
+    first holds. No test is reported.'
 - id: figs3f-mostly-nonlinear
   statement: For only 10% of temperature neurons of the medulla does a linear approximation explain at
     least half of the response variance.
@@ -1006,7 +1041,8 @@ claims:
     value: 0.1
     tolerance: 0.05
   criterion: Share of neurons whose first-order approximation of the fitted network has R2 above 0.5.
-    Computed as in the MINE Taylor expansion of the network at the mean stimulus (imaging code nonlin_HtColdFlow_S2P_hindbrain.py).
+    Computed as in the MINE Taylor expansion of the network at the mean stimulus (imaging code
+    nonlin_HtColdFlow_S2P_hindbrain.py).
     Over clustered neurons (code); over all neurons above the MINE cutoff is a second reading, as the
     text says "most neurons". The tolerance is 0.05, as the paper rounds to tens of percent.
 - id: figs3g-higher-order
@@ -1073,9 +1109,13 @@ claims:
   - fig3bc-seven-medulla-types
   criterion: 'Spatial clustering metric per fish (Methods, Analysis of spatial clustering): distance to
     the five nearest neurons outside the group over that to the five nearest inside, divided by the same
-    ratio after shuffling identities, on coordinates before registration. Only clustered neurons enter
-    (code); fish with fewer than 6 neurons in a group are skipped (code), and 1,000 shuffles are used
-    (code). The Methods use mean distances; the code uses mean inverse distances (variant). 95% bootstrap
+    ratio after shuffling identities, on coordinates before registration. Neighbors are sought among
+    clustered neurons only (code). The shuffle
+    reassigns the identities over all segmented neurons of the fish with iscell above 0.5, in planes with
+    at least one temperature neuron (code); the Methods say only "the identities of the neurons", so a shuffle
+    among clustered neurons is a variant. A fish with fewer than 6 neurons in either group is skipped, and
+    1,000 shuffles are used (code). The Methods use mean distances; the code uses mean inverse
+    distances (variant). 95% bootstrap
     interval of the mean across fish. Groups are the cold types (CA, C, CC, CH) and hot types (H, HC,
     HH). Reproduced when the interval lies above 1 for both groups; partially reproduced for one.'
 - id: fig4b-tg-novel-clustered
@@ -1089,9 +1129,13 @@ claims:
   - fig3bc-seven-medulla-types
   criterion: 'Spatial clustering metric per fish (Methods, Analysis of spatial clustering): distance to
     the five nearest neurons outside the group over that to the five nearest inside, divided by the same
-    ratio after shuffling identities, on coordinates before registration. Only clustered neurons enter
-    (code); fish with fewer than 6 neurons in a group are skipped (code), and 1,000 shuffles are used
-    (code). The Methods use mean distances; the code uses mean inverse distances (variant). 95% bootstrap
+    ratio after shuffling identities, on coordinates before registration. Neighbors are sought among
+    clustered neurons only (code). The shuffle
+    reassigns the identities over all segmented neurons of the fish with iscell above 0.5, in planes with
+    at least one temperature neuron (code); the Methods say only "the identities of the neurons", so a shuffle
+    among clustered neurons is a variant. A fish with fewer than 6 neurons in either group is skipped, and
+    1,000 shuffles are used (code). The Methods use mean distances; the code uses mean inverse
+    distances (variant). 95% bootstrap
     interval of the mean across fish. Groups are CA, H and C, present in the ganglion, and HC, CC, HH
     and CH (code). Reproduced when the interval lies above 1 for both groups; partially reproduced for
     one.'
@@ -1144,7 +1188,8 @@ claims:
     of trajectories to train and 20% to test as for the model, dT of the preceding bout. (b) Code: at
     every frame, a random 80 to 20 split of frames, dT as the smoothed derivative in C/s (SD 60 frames).
     The code''s split puts neighbouring frames on both sides, so (a) is the cleaner test and the main
-    one. '
+    one. Reproduced when the median over fish of the test R2 is within tolerance under one reading; the
+    other is reported.'
 - id: fig4c-decode-context
   statement: Worsening, improving or no context can be predicted from the medulla activity in 94% of cases.
   source: Results, Temperature neurons encode behaviorally relevant features of thermal gradients, paragraph
@@ -1165,7 +1210,11 @@ claims:
     80 to 20 split of frames, dT as the smoothed derivative in C/s (SD 60 frames). The code''s split puts
     neighbouring frames on both sides, so (a) is the cleaner test and the main one. No context is a temperature
     within 1 C of 25 C or a change below 0.052 C (Methods); the code uses 0.0052 C/s with reading (b).
-    Median over fish of the fraction correct on test data. The share of the most frequent class is given
+    The text does not say over what the
+    94% is taken; the median over fish of the fraction correct on test data is used, as in the
+    boxplot. Reproduced
+    when it is within tolerance under one reading; the other is reported. The share of the most
+    frequent class is given
     as the reference.'
 - id: figs4f-sensitivity-cooling-heating
   statement: Below 22 C, cooling of less than 0.1 C/s is predicted as cooling with 95% confidence, while
@@ -1203,7 +1252,8 @@ claims:
     by temperature and DIRECTION as for Figure 1 (header, BINS2). Reproduced when, in the medians over
     fish, CA, CC and C peak at or below 22 C and H, HH and HC at or above 28 C, CH peaks at or below 24
     C, CC, CA and HC are higher for decreasing and CH and HH for increasing temperatures at their peak,
-    the difference being significant (corrected p below 0.05) for these five. The peaks and directions
+    the difference being significant for these five (p below 0.05 times 6 bins, as in
+    the code; the legend names the rank-sum test and no correction). The peaks and directions
     are read from Figures S4G to S4M. Partially reproduced when at least five of the seven types fit.
 - id: figs5a-features-decodable
   statement: Linear models can read temperature, distance to the preference, temperature change and its
@@ -1264,7 +1314,9 @@ claims:
   datasets: ['000707', 000708]
   criterion: Header, EMISSION and MODEL (split). Chance is the same distribution fit to all training data
     of the mode without inputs (Methods). Mean log-likelihood per bout on test data over 100 posterior
-    draws, minus chance. Reproduced when positive for all nine combinations of quantity and mode; partially
+    draws, minus chance (Methods; the code uses 10 draws). The code takes the probability of an
+    interval around each value (0.14 mm and 10 ms to either side for displacement and IBI) in place of the
+    density, a variant. Reproduced when positive for all nine combinations of quantity and mode; partially
     reproduced when for at least six.
 - id: fig5d-transitions-stimulus-controlled
   statement: Stimulus-controlled transitions predict held-out swim modes better than constant transitions,
@@ -1282,7 +1334,9 @@ claims:
   datasets: ['000707', 000708]
   criterion: Navigation model fit (header, MODEL). Log-likelihood of the test modes under the chance model
     (mode frequencies of the training set), the Constant model and the stimulus model, over transitions
-    within trajectories (Methods), 100 posterior draws. Reproduced when the order is chance < constant
+    within trajectories (Methods), 100 posterior draws. The Methods sum the log-likelihoods; the code
+    takes their mean weighted by the inverse frequency of each mode in the training set, a variant that
+    is run too. Reproduced when the order is chance < constant
     < stimulus, the first step is the larger, and the rank-sum test of the last two has p below 0.001.
     As draws are not independent data, the gain per transition is reported too.
 - id: fig5e-reversal-contrast
@@ -1357,10 +1411,11 @@ claims:
   quote: The persistent mode was dominated by straight swims with smaller angle turns ( Figure 5H ), while
     reversals were dominated by large-angle turns
   datasets: ['000707', 000708]
-  criterion: Header, EMISSION, turn model of each mode. Inputs for the comparison are open, as the legend
-    gives only the previous turn (left, straight, right); the training mean of T and dT is used and the
-    previous turn is plus or minus 30 degrees, both standard choices, with the average over the observed
-    inputs shown. Reproduced when the straight component has more weight in the persistent than in the
+  criterion: Header, EMISSION, turn model of each mode. The legend gives the previous turn only as left, straight
+    or right; the code (emission_ll_test_prefit.py) uses -20, 0 and 20 degrees and pools draws over an
+    even grid of 18 to 32 C and dT from -0.1 to 0.1 C, 101 values each. Weights and mean angles are taken over
+    that grid and the three previous turns. Reproduced when the straight component has more weight
+    in the persistent than in the
     reversal mode, the mean absolute angle is larger in the reversal mode, and in the reversal mode a
     turn in the direction of the previous one is more likely than the opposite, with a 95% posterior interval
     of the difference above zero. Partially reproduced when two of the three hold.
@@ -1373,7 +1428,8 @@ claims:
     of the previous swim bout
   datasets: ['000707', 000708]
   criterion: Header, EMISSION, displacement model of the persistent and reversal modes, mean displacement
-    after a previous one of 0.5, 2 and 4 mm (legend) at the training mean of T and dT. Reproduced when
+    after a previous one of 0.5, 2 and 4 mm (legend), averaged over an even grid of 18 to 32 C (200 values)
+    and dT from -0.1 to 0.1 C (201 values), as in the code (emission_ll_test_prefit.py). Reproduced when
     in both modes the mean rises over the three values with 95% posterior intervals of 0.5 and 4 mm apart,
     and at each value the modes differ by less than half of the change from 0.5 to 4 mm. That bound for
     "largely independent" is a choice made here.
@@ -1567,7 +1623,7 @@ claims:
     over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal initiation,
     p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven standardised
     cluster averages, 80% of time points to train and 20% to test, split at random by time point in the
-    code. The Methods do not say how it is split, so a contiguous split is a second reading.  Coefficients
+    code. The Methods do not say how it is split, so a contiguous split is a second reading. Coefficients
     with 95% bootstrap intervals over every 50th time point, 10,000 resamples (code). The Methods fit
     logit probabilities while the code bootstraps the untransformed ones (variant). Reproduced when CC
     and HH have the two largest coefficients and those of CC, HH and HC have intervals above zero. Partially
@@ -1587,7 +1643,7 @@ claims:
     over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal initiation,
     p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven standardised
     cluster averages, 80% of time points to train and 20% to test, split at random by time point in the
-    code. The Methods do not say how it is split, so a contiguous split is a second reading.  Coefficients
+    code. The Methods do not say how it is split, so a contiguous split is a second reading. Coefficients
     with 95% bootstrap intervals over every 50th time point, 10,000 resamples (code). The Methods fit
     logit probabilities while the code bootstraps the untransformed ones (variant). Reproduced when CH
     has the largest coefficient, that of C is above and that of H below zero, all with intervals that
@@ -1606,10 +1662,67 @@ claims:
     change over 1 s, averaged over 100 posterior draws and smoothed with SD 5 samples (code). Reversal
     initiation, p(P to P) and p(G) as in the Methods, logit transformed. Linear regression on the seven
     standardised cluster averages, 80% of time points to train and 20% to test, split at random by time
-    point in the code. The Methods do not say how it is split, so a contiguous split is a second reading.  Coefficients
+    point in the code. The Methods do not say how it is split, so a contiguous split is a second
+    reading. Coefficients
     with 95% bootstrap intervals over every 50th time point, 10,000 resamples (code). The Methods fit
     logit probabilities while the code bootstraps the untransformed ones (variant). "Overall" is not defined:
     the change-signaling types are HC, CC, HH and CH, and CA is a possible fifth (Discussion, three such
     types in the cold and two in the warmth). Reproduced when the coefficient of H is above zero with
     an interval that excludes it and the mean coefficient of the change types is below zero with and without
     CA. Partially reproduced when one part holds.'
+checks:
+- date: '2026-12-25'
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, MODES, the reversal limit. The code's rule (fewer than 10 bouts after the aligned bout) is
+    now the main reading, not a variant, as the Methods count the aligned bout a reversal starts from,
+    so both mean 10 bouts.
+  - Header, MODES, now says that leaving the first aligned bout out of the persistent mode is the code's
+    assignment, with the Methods' set as a variant. The file gave it as the Methods' rule.
+  - Header, EMISSION, added from the Stan code the fixed distribution parameters, priors, sign flips and
+    centering, and as a variant its selection of trajectories (at least 5 bouts, 24 to 26 C thinned),
+    which differs from the Methods.
+  - Header, SIMULATION, MINE and ACTIVITY, added the redraw limits and temperature smoothing (code) and
+    the four layers (Methods).
+  - Header, inconsistencies, added two. The notes to Figures S1 and S2 put cold at the lowest y against
+    the Methods, and the Figure 3I legend says deconvolved against the Methods.
+  - figs1de-temperature-change-range, added the two reported numbers (0.2 C and 1.0 C/s) under expected,
+    with the 25% tolerance the criterion already gave.
+  - fig1h-turns-larger-when-heating-in-hot, said why the 26 C bin is not judged (Limitations, little modulation
+    between 23 and 27 C).
+  - figs1g-nonparametric-hot (and figs1h-nonparametric-cold, which follows it), named the code's variant,
+    which draws turn, displacement and IBI separately where the Methods draw one bout.
+  - figs3dj-decorrelated-in-medulla, the mean absolute correlation now decides. The criterion also required
+    the signed mean, which is about 0.00 against -0.04 in the paper's own Figures S3J and S3D (read from
+    their colors), too close to judge on. The 0.5 bound is now said to be chosen here.
+  - fig4a-cold-hot-clustered and fig4b-tg-novel-clustered, corrected the shuffle. The code reassigns identities
+    over all segmented neurons, not only clustered ones; the other reading is a variant.
+  - fig4c-decode-temperature-change and fig4c-decode-context, added the missing rule for the outcome under
+    two readings, and said that the median for the 94% is a reading, as the text does not name it.
+  - fig4d-types-tile-gradient, the correction over 6 bins is now cited to the code, as the Figure S4 legend
+    names none.
+  - figs5c-emission-models, named the code's 10 draws and interval likelihood.
+  - fig5d-transitions-stimulus-controlled, named the code's weighting of the log-likelihood by inverse
+    mode frequency, a variant of the Methods' sum.
+  - fig5hi-turn-emissions, replaced the made-up inputs (30 degrees, training means) with those of the
+    code (-20, 0 and 20 degrees, an even grid of temperature and temperature change). The file called
+    them open.
+  - fig5jk-displacement-emissions, replaced the training mean with the code's grid, for the same reason.
+  - fig7c-reversal-weights, fig7c-persistence-weights and fig7c-general-weights, removed a double space;
+    no change of content.
+  - Not settled, the images of main Figures 1 to 7 were not supplied, so the bins marked significant in
+    Figures 1H, 2A, 2B, 2F and 2G, the marks in Figure 6D and the KL values in Figures 6B and 6C could
+    not be checked. The claims say so.
+  - Not settled, the Results give predicted persistence in the cold as longer for cooling, against Figure
+    2F and the rest of the paper. fig5f-persistence-contrast tests it as printed; Figure 5F would settle
+    it.
+  - Not settled, 72 or 67 cold regime fish in the tests, and a clustering cutoff of 0.5 or 0.71. The paper
+    disagrees with itself or its code, and both readings are run.
+  - Not settled, several bounds are choices of the claims file because the paper gives no measure (among
+    them figs2a, fig2i-near-preference, figs2f, figs3c, fig3def, fig5jk). Outcomes that turn on one rest
+    on an assumption.
+  - Not given a claim, that the response types are not confined to specific nuclei (Figure S4A) and that
+    simulated trajectories resemble those of fish (Figure 6E). Both are statements by eye with no measure
+    in the paper or code.
