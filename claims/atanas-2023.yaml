@@ -83,13 +83,14 @@
 # SWF415, 19 NeuroPAL) and 32 in the legend of Fig. 7B; that legend prints two asterisks for
 # p<0.05, elsewhere the mark for p<0.005; the test of the feeding decoder is a Wilcoxon rank-sum
 # test "on this paired data" in the Methods and a signed rank test in the legend of Fig. S7F;
-# Fig. 5H counts synapses in its legend and uses their fraction in the Methods; simulation-based
-# calibration used 1997 neurons in the legend of Fig. S2A and 4,000 traces in the Methods; the
-# Methods cite the trace clustering as Fig. S4A, and it is Fig. S3E.
+# Fig. 5H counts synapses in its legend and uses their fraction in the Methods; the Methods cite
+# the trace clustering as Fig. S4A, and it is Fig. S3E.
 #
 # Not made into claims: single examples (Fig. 1E, H to M, 2F to H, 6D and E, 7C and H, S2B, S5D,
-# S6H), circuit drawings (Fig. 4B to D beyond the tunings named in the text), and the comparison
-# of SNR with other groups' recordings, for which no numbers are given.
+# S6H), circuit drawings (Fig. 4B to D beyond the tunings named in the text), the comparison
+# of SNR with other groups' recordings, for which no numbers are given, and descriptive or
+# supporting panels whose result is only in the figure or judged by eye (Fig. 3F and G, S1G, S2C,
+# S2J, S3A to D, S4F and H, S5A, S6G).
 schema_version: 2
 paper: doi:10.1016/j.cell.2023.07.035
 claims:
@@ -127,7 +128,8 @@ claims:
     neuron (Methods, GFP Control). The paper gives no test and no size for "far more narrowly". Reproduced
     when the median signal of GFP neurons (SWF467) is below that of GCaMP neurons (SWF415) and more
     than half of the GCaMP neurons exceed the 99th percentile of GFP neurons, the paper's own bound
-    for activity. Both distributions are shown.
+    for activity. "More than half" is an assumption, as the text gives no size. Both distributions
+    are shown.
 - id: fig1-neurons-per-animal
   statement: About 143 head neurons were recorded per SWF415 baseline animal.
   source: Results, A probabilistic neural encoding model reveals how C. elegans neurons encode behavior,
@@ -238,7 +240,7 @@ claims:
     from the model's prior for each of eight 800-point behavior segments (two each from two SWF415
     and two SWF702 animals), each is fitted, and the rank of the true parameter in the posterior
     (128 bins) is tested against uniform with a chi-squared test at p = 0.05. The legend of Fig.
-    S2A gives 1997 neurons in place of 4,000 traces. Reproduced when only s fails, and the largest
+    S2A counts the same traces as 1997 neurons, each fitted twice on different time ranges. Reproduced when only s fails, and the largest
     deviation of its rank distribution from uniform is 3.5% within tolerance.
 - id: fig1-encoding-count
   statement: About 83 of 143 neurons per animal encode at least one of velocity, head curvature and
@@ -372,7 +374,7 @@ claims:
   criterion: From the Methods (Time ranges), the fraction of neurons per animal passing the encoding
     test for each behavior, with a correction over the two halves. Halves whose 25th to 75th percentile
     range of pumping is at most 0.5 are left out for feeding, and animals with no usable half are
-    left out. Reproduced when the means over animals fall in the order velocity, head curvature,
+    left out for all three behaviors. Reproduced when the means over animals fall in the order velocity, head curvature,
     feeding.
   depends_on:
   - fig2b-encoding-fraction
@@ -838,7 +840,8 @@ claims:
   - fig4a-smd-head-curvature
   - fig4a-feeding-signs
 - id: figs4i-silencing-velocity
-  statement: Silencing velocity-encoding neurons (AIM, RIC, AUA, AVL, RIF) changes the speed of animals.
+  statement: Silencing velocity-encoding neurons (AIM, RIC, AUA, AVL, RIF) specifically changes the
+    velocity of animals.
   source: Results, An atlas of how the defined neuron classes in the C. elegans connectome encode
     behavior, paragraph 3; Figure S4I
   quote: We silenced some neurons that encoded velocity (AIM, RIC, AUA, AVL, RIF) and found that
@@ -1021,7 +1024,8 @@ claims:
     p < 0.05.
   data: with_inputs
 - id: fig5f-long-timescale-middle
-  statement: Neurons with long timescales sit in the middle sensorimotor layers.
+  statement: Neurons with long timescales sit in the middle sensorimotor layers, primarily in interneurons
+    that innervate premotor and motor neurons.
   source: Results, Different encoding features are localized to distinct regions of the connectome,
     paragraph 2; Figure 5F
   quote: Neurons with long timescale information were located at middle sensorimotor layers
@@ -1042,7 +1046,8 @@ claims:
     only in the code, three segments of equal width from -1 to 1.9 on the layer axis and from -0.017
     to 0.025 on the region axis. The Methods add a Mann-Whitney U test of the whole distribution
     against random controls, which is reported. Reproduced when the middle segment is enriched with
-    p < 0.05.
+    p < 0.05. The paper gives no test for "primarily in interneurons"; the share of interneurons among
+    the selected classes is reported and does not decide.
   data: with_inputs
 - id: fig5g-variable-community
   statement: Neurons whose encoding varies across animals are concentrated in one synaptic community.
@@ -1241,10 +1246,36 @@ claims:
     variability above 1; joint change of two classes 2 sum(ab)/(sum(a^2) + sum(b^2)) over shared
     recordings, a and b being the fraction of the class's neurons that change; Ward clustering cut
     at three clusters; mean silhouette against 1000 shuffles of which detections change. The measure
-    counts a change in the same recording, not at the same moment. Reproduced when p < 0.005.
+    counts a change in the same recording, not at the same moment. The text does not say which recordings
+    enter; the code takes all 40 NeuroPAL animals, heat animals with their change across the stimulus,
+    and the 21 baseline animals alone are a variant. Reproduced when p < 0.005.
   depends_on:
   - fig6-encoding-change-neuropal
+  - fig7-heat-encoding-change
   - fig4a-variability-index
+- id: fig6h-clusters-connected
+  statement: Within each cluster of classes that change encoding together, the classes are more often
+    joined by unidirectional synapses, gap junctions or both than expected by chance.
+  source: Figure 6H
+  quote: Within each cluster, the neurons were more likely to have unidirectional synapses and/or gap
+    junctions with one another compared to random shuffles, as indicated
+  statistics:
+  - about: connections within a cluster against random shuffles; which type is significant in which cluster
+      is only in the figure
+    test: empirical, random shuffles
+    p: 0.0005
+    p_relation: <
+  criterion: The clusters are those of fig6h-co-change-clusters. Connection types and the connectome (Witvliet
+    et al. 2021) are as in the Methods (Connectomes used; Connectivity vs joint encoding change analysis).
+    The legend does not define the measure, the shuffle or their number, and no code for it was found
+    in the notebooks. The measure is taken as the fraction of pairs within a cluster joined by a unidirectional
+    chemical synapse, and by an electrical one, against shuffles of the assignment of classes to clusters,
+    as assumptions; at least 10,000 shuffles are needed to resolve the level. Reproduced when every
+    cluster exceeds the shuffles for at least one of the two types at p < 0.0005; partially when every
+    cluster does at p < 0.05, or only some clusters do at p < 0.0005.
+  data: with_inputs
+  depends_on:
+  - fig6h-co-change-clusters
 - id: fig6i-co-change-connected
   statement: Classes that change encoding together are more likely to be connected, above all by
     gap junctions.
@@ -1261,7 +1292,9 @@ claims:
     classes of Fig. 6H are grouped by connection (none, unidirectional chemical, bidirectional chemical,
     electrical; Witvliet et al. 2021), and the mean joint change of each group is compared with 1000
     shuffles of the class assignment. Reproduced when pairs with unidirectional and with electrical
-    synapses, the two the legend names, exceed the shuffles at p < 0.05.
+    synapses, the two the legend names, exceed the shuffles at p < 0.05, and electrical pairs have
+    the highest mean joint change of the four groups ("especially via gap junctions", for which the
+    text names no test); partially when only the first part holds.
   data: with_inputs
   depends_on:
   - fig6h-co-change-clusters
@@ -1324,8 +1357,8 @@ claims:
     p: 0.62
     n: 10 animals
   criterion: A separate assay. A claim of absence, judged on the paper's test, a Mann-Whitney U test
-    of the number of squares entered, heat against mock, 10 animals, at 0.05. Reproduced when it
-    is not significant. The group means are reported either way.
+    of the number of squares entered, heat against mock, at 0.05. Whether the 10 animals are per group
+    or in all is not stated. Reproduced when it is not significant. The group means are reported either way.
 - id: figs7b-survival
   statement: No animal died within two days of the heat stimulus.
   source: Figure S7B
@@ -1410,7 +1443,6 @@ claims:
   - test: Mann-Whitney U-Test
     p: 0.05
     p_relation: <
-    n: 19 heat and 21 baseline animals (from the code)
   expected:
   - quantity: encoding neurons that change, heat
     value: 35
@@ -1437,7 +1469,8 @@ claims:
   criterion: The curve of fig6fg-synchronous-changes averaged over the 11 heat SWF415 animals and
     over 4 unstimulated ones (the four recordings without a gap, from the code). No measure of sharpness
     is given. Reproduced when the rise over the 200 points around the split is larger in heat animals
-    than in every baseline animal. The NeuroPAL animals are a variant.
+    than in every baseline animal. For curves averaged over several animals the code smooths over 100
+    points in place of 200, a variant. The NeuroPAL animals are another.
   depends_on:
   - fig7-heat-encoding-change
 - id: figs7f-feeding-decoders
@@ -1455,12 +1488,16 @@ claims:
     corrected: Benjamini-Hochberg
   criterion: From the Methods (Feeding decoder analysis), per class a linear decoder of pumping from
     F/F10 is trained on the 21 baseline NeuroPAL animals; classes are kept when it beats a constant
-    by at least 0.0075 in MSE and has at least 3 detections in both sets. Performance is the gain
+    by at least 0.0075 in MSE and has at least 3 detections in both sets. The Methods list the 16
+    classes kept, AIN, AQR, I2, I3, I6, IL2L, M1, M3, M4, M5, MC, MI, RIH, RIR, RMG and SIBV, against
+    which the selection is checked. Performance is the gain
     over the constant, before and after the stimulus, in the 19 heat animals. The Methods name a
     Wilcoxon rank-sum test "on this paired data"; the legend and code use the signed rank test, which
     fits paired data. Both are run, the signed rank deciding as the legend's test, with Benjamini-Hochberg
-    correction over kept classes. The code trains only on animals whose 12.5th percentile of pumping
-    is 0. The Results name four classes. Reproduced when exactly these have corrected p < 0.05; partially
+    correction over kept classes. The code's signed rank test is one-sided (worse after the stimulus)
+    and the text does not give the side, so the two-sided test is a variant. The code trains only on
+    animals whose 12.5th percentile of pumping is 0, and applies a matching rule to the pre-stimulus
+    part of the heat animals. The Results name four classes. Reproduced when exactly these have corrected p < 0.05; partially
     when at least three do or others join.
 - id: fig7-stereotyped-changes
   statement: The same neurons change encoding in different heat-stimulated animals, above all those
@@ -1539,3 +1576,43 @@ claims:
     F/Fmean is higher during pauses for both classes under both readings.
   depends_on:
   - fig4a-feeding-signs
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment and figs2a-calibration, removed a supposed conflict between 1997 neurons (legend
+    of Fig. S2A) and 4,000 traces (Methods), because the legend says each neuron was fitted twice on
+    different time ranges, which gives about 4,000.
+  - Opening comment, listed the descriptive panels that have no claim, so that the omission is stated.
+  - fig1f-gfp-narrower, marked "more than half" as an assumption, because the paper gives no size.
+  - fig2a-velocity-most-prevalent, said that animals without enough feeding variance are left out for
+    all three behaviors, because the Methods (Time ranges) exclude them from Fig. 2A entirely.
+  - figs4i-silencing-velocity, added "specifically" and "velocity" to the statement, because the Results
+    say so and the criterion already tests it.
+  - fig5f-long-timescale-middle, added that these are primarily interneurons, because the same sentence
+    of the Results says so; it is reported and does not decide, as the paper gives no test.
+  - fig6h-co-change-clusters, named the recordings used as an open detail with the code's choice (all
+    40 NeuroPAL animals), and added the dependence on fig7-heat-encoding-change that follows.
+  - fig6h-clusters-connected, new claim, because the legend of Fig. 6H reports this result with p < 0.0005
+    and no claim covered it.
+  - fig6i-co-change-connected, added a test of "especially via gap junctions", because the statement
+    has it and the criterion did not judge it.
+  - figs7a-recovery, noted that the text does not say whether the 10 animals are per group.
+  - fig7-heat-encoding-change, removed n from the statistics, because it came from the code and the
+    field records the paper; the criterion still gives the animals.
+  - figs7f-feeding-decoders, added the 16 classes the Methods list as kept, and that the code's signed
+    rank test is one-sided and filters the heat animals too.
+  - figs7e-sharp-at-stimulus, added as a variant the 100-point smoothing that the code uses when it averages
+    several animals, because the criterion gave only the 200 points of the legend of Fig. 6F.
+  - Not settled, the asterisks and values shown only in figures (Fig. 5A, 5E to H, 6B, 6C, S2H, S4B,
+    S4I, S7G) could not be read, since there is no PDF; the weakest level of each key stands in.
+  - Not settled, Table S1 is not in the text, so the class encodings of Fig. 4A rest on the two readings
+    of the class rule.
+  - Not settled, no code was found in the notebooks for the shuffles of Fig. 6I or for the connections
+    within clusters of Fig. 6H, so the measure in fig6h-clusters-connected is an assumption.
+  - Not settled, several criteria use bounds or measures that the paper does not give and that they
+    name as assumptions or as the registry's reading (among them fig3b-graded-axes, fig4a-reverse-uniform-head,
+    fig5cd-localization, figs2l-head-angle-range, figs4g-event-averages); outcomes there rest on an
+    assumption.
