@@ -19,7 +19,7 @@ rests on an assumption about a method the paper leaves open.
 | The photometry rats acquire conditioned freezing across the five conditioning trials. (`fig2d-photometry-conditioning-freezing`) | Blocked: data missing |
 | RE calcium activity responds moderately to the novel CS during habituation. (`fig2e-habituation-cs-response`) | Reproduced |
 | CS-evoked RE calcium activity rises across conditioning trials, but the increase is not statistically significant. (`fig2j-conditioning-cs-evoked`) | Reproduced |
-| The RE shows strong US-evoked calcium activity from the first conditioning trial, which does not change significantly across trials. (`fig2k-us-evoked`) | Reproduced |
+| The RE shows strong US-evoked calcium activity from the first conditioning trial, which does not change significantly across trials. (`fig2k-us-evoked`) | Reproduced* |
 | When CS- and US-evoked responses are normalized to each rat's maximum, they change differently across conditioning trials (Stimulus x Trials interaction). (`fig2jk-stimulus-by-trials`) | Not reproduced* |
 | The photometry rats extinguish freezing to the CS across the cued extinction session. (`fig2d-photometry-extinction-freezing`) | Blocked: data missing |
 | In the photometry rats, females freeze less than males during cued extinction, with a similar rate of extinction. (`figs1a-photometry-extinction-sex`) | Blocked: data missing |
@@ -72,23 +72,29 @@ differences from the paper's method.
 
 ## Outcomes to read with care
 
-- `fig3n-activity-leads-termination` meets its criterion, and so do freezing bouts put at random times. It is no evidence
-  that activity leads the end of freezing.
+- `fig3n-activity-leads-termination` meets its criterion, and so do freezing bouts put at random times in 58 of 100 cases.
+  It is no evidence that activity leads the end of freezing.
 - `fig6b-firing-lower-in-freezing` and `figs4b-extinction-firing-lower-in-freezing` rest on a way of signing the peak that
   makes most of the effect by itself.
-- The unit claims rest on z-scoring the trial average. The Methods name the other order, which gives far fewer responsive
-  units than the paper reports.
+- Most claims on unit responses to the CS and US rest on z-scoring the trial average. The Methods name the other order,
+  which gives far fewer responsive units than the paper reports. The outcomes for the habituation units, `fig5` and `fig4i`
+  are the same with either.
+- `fig2jk-stimulus-by-trials` would be reproduced with the shock 0.1 s after CS offset. The photometry files do not mark the
+  shock, and the calcium signal starts to rise at CS offset, where this attempt puts it.
+- `fig4c-units-extinction-freezing` is partial because the interaction with sex has p = 0.0067 without a correction for
+  sphericity, as in the paper. With the correction it has p = 0.04, and above 0.05 in three of five variants.
 - `fig2mn-retrieval-low` would be reproduced with a 5 s baseline. This is asked of a reader in
   [`questions/tuna-2025.yaml`](../../questions/tuna-2025.yaml).
 - `fig3ei-extinction-retrieval-same-size` is blocked because it depends on a blocked claim. The comparison it states can be
-  made and supports it, and the first verifier would call it reproduced.
+  made and supports it, and the verifier would call it reproduced.
 
 ## Before using the data
 
-Two event markers are wrong in some files, and nothing in the files says so.
+Two event markers are wrong in some files, and nothing in the files says so. A third is missing one event.
 
 - In the nine RErec conditioning files `shock_onset_selected` marks the end of the shock. Use `EVT02`, 1.0 s earlier.
 - In eight RErec retrieval files (all but RErec) `tone_onset_selected` marks the end of the tone. The onset is 10 s earlier.
+- The eight RErec habituation files have four tone markers for five tones. The first tone is 40 s before the first marker.
 
 ## Checks made
 
@@ -100,6 +106,6 @@ record, with the reasons and the differences from the paper's method, is
 
 ## Files
 
-- `reproduce_tuna_2025.ipynb`: the analysis. It takes about 4 minutes, most of it streaming the files.
+- `reproduce_tuna_2025.ipynb`: the analysis. It takes 4 to 6 minutes, 1 to 2 of them to load the files.
 - `reuniens.py`: loading the files, the corrected event times, freezing from the load cell, and the photometry and unit
   measures with every reading of the methods. Other notebooks on this dandiset can import it.

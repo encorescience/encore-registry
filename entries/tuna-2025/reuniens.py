@@ -33,8 +33,9 @@ Aversive-Coding-in-the-Reuniens at 87cc6d2) and pMAT (github.com/djamesbarker/pM
   before the first marker, as the files' own notes do for cued extinction. ASSUMPTION.
 - ASSUMPTION, context sessions of the photometry rats. The time freezing is taken over the first 20 min of
   the recording, the session's length in the Methods; the recordings last 20 to 34 min.
-- The US of the photometry rats has no marker; it is taken at CS offset, where it falls in the
-  electrophysiology rats (10.1 s after CS onset).
+- ASSUMPTION, the US of the photometry rats. It has no marker, and the Methods give its length (1 s) and not its
+  onset. It is taken at CS offset, close to where it falls in the electrophysiology rats (10.0 to 10.1 s after CS
+  onset) and where the calcium signal jumps; us_shift moves it (notebook, fig2k-us-evoked).
 - ASSUMPTIONS where the paper is open; the notebook shows the other readings. Photometry responses: maximum in
   the 2 s after the event, z-scored to the 2 s before it. Units: z on the trial-averaged histogram, against the 5 s
   before each CS. The Methods sentence has the other order (firing "was normalized with z-scores to the baseline
@@ -348,18 +349,18 @@ def transition(d, which, min_bout=0.0, session_fit=False, drop_close=True, keep=
     return z, z[len(z) // 2:].mean(), len(w)
 
 
-def cs_response(d, trials, event="onset", baseline="a", measure="max", by_trial=False, session_fit=False):
-    """[PCS] response at CS "onset", "offset" or "us" (taken at CS offset) over the given trials.
+def cs_response(d, trials, event="onset", baseline="a", measure="max", by_trial=False, session_fit=False, us_shift=0.0):
+    """[PCS] response at CS "onset", "offset" or "us" (taken at CS offset, moved by us_shift s) over the given trials.
 
     baseline "a": the 2 s before the event; "b": the 5 s before CS onset; "c": pMAT's z (470 - fit,
     median and mean absolute deviation of the 5 s before CS onset). measure: "max" or "mean" of 0 to 2 s."""
-    cs = d["cs"][trials]
+    cs = d["cs"][trials] + [0, us_shift if event == "us" else 0.0]
     if baseline == "a":
         w, tt = photo_windows(d, cs[:, 0] if event == "onset" else cs[:, 1], 2, 2, session_fit)
         base, post = slice(0, len(tt) // 2), slice(len(tt) // 2, None)
     else:
         w, tt = photo_windows(d, cs[:, 0], 5, 15, session_fit, raw=baseline == "c")
-        at = 0 if event == "onset" else CS_S
+        at = 0 if event == "onset" else CS_S + (us_shift if event == "us" else 0.0)
         base, post = tt < -1e-9, (tt >= at - 1e-9) & (tt <= at + 2 + 1e-9)
     assert len(w) == len(cs), (d["subject"], d["session"], len(w), len(cs))
 
