@@ -9,6 +9,11 @@ Where the parameters come from:
 - onset frame 45 (from 1), the frame that holds 10 s at 4.53 frames per second; background frames 1 to 44;
   window (b) of the claims file, 12 frames from the onset frame (the code, simGetTrialDataStats), (a) 10
   frames (Methods, Fig 1), (c) 4.53 s, 21 frames (10 frames at the 0.453 s per frame the Methods state).
+  The code (simon_data_analysis.R:59 to 61): odor.onset <- floor(as.numeric(headerfile$stimlat[1])*frame.size ),
+  back.frames <- c(1:(odor.onset-1) ), odor.frames <- odor.onset - 1 + c(1:ceiling(frame.size*(stimdur + offset + extratime)))
+  (shortened here: each of the three is as.numeric(headerfile$...[1])).
+- size: the window mean minus the threshold (simon_data_analysis.R:67 and 75): thresh.base <- backmean + nosds*backsd,
+  resp <- resp - thresh.base.
 - trace. The criterion of mouse-fig1f-per-trial judges on dF/F, in percent, of F - 0.7 x neuropil (Methods, Imaging
   data processing; the axes of Fig A in S1 Text) and leaves the baseline F0 and any smoothing to the author, as neither
   the paper nor its code states them. Three readings of dF/F are run:
@@ -29,6 +34,7 @@ import functools
 import io
 from concurrent.futures import ThreadPoolExecutor
 
+import av
 import h5py
 import numpy as np
 import remfile
@@ -50,10 +56,15 @@ MICE = ["164", "163", "7", "8", "9"]
 SUPPLEMENT = "https://journals.plos.org/plosbiology/article/file?type=supplementary&id=10.1371/journal.pbio.3002206.s{:03d}"
 
 
+def asset_list(version=DANDISET_VERSION) -> list:
+    """Path and record of every asset of a version."""
+    r = get(f"{API}/dandisets/{DANDISET_ID}/versions/{version}/assets/", params={"page_size": 100})
+    return [(a["path"], a) for a in r.json()["results"]]
+
+
 def assets(version=DANDISET_VERSION) -> dict:
     """NWB assets of a version, by subject."""
-    r = get(f"{API}/dandisets/{DANDISET_ID}/versions/{version}/assets/", params={"page_size": 100})
-    return {a["path"].split("/")[0].removeprefix("sub-"): a for a in r.json()["results"] if a["path"].endswith(".nwb")}
+    return {p.split("/")[0].removeprefix("sub-"): a for p, a in asset_list(version) if p.endswith(".nwb")}
 
 
 def open_file(asset) -> h5py.File:
@@ -140,6 +151,47 @@ def sizes(x, window="b", z=stoch.Z01, size="threshold"):
 def responses(s, x, window="b", z=stoch.Z01, size="threshold") -> stoch.Responses:
     sig, value = sizes(x, window, z, size)
     return stoch.Responses(sig, value, s["odor"] - 1, [f"odor {k}" for k in range(1, 11)])
+
+
+def video_shifts(asset, step=4) -> dict:
+    """The video of the newest version (one .mkv, H.264), read in memory: its title, number and size of frames, and the
+    displacement in x and y, in pixels of the video, of every step-th frame from the mean of these frames.
+
+    The displacement is the peak of the phase correlation, on frames taken at half resolution under a Hann window, smoothed with
+    a Gaussian of SD 2 pixels, with a parabola through the peak for fractions of a pixel. These are standard choices for a check
+    that decides no outcome. The decoder's plane is luminance; a coloured outline changes few pixels."""
+    with av.open(io.BytesIO(get(f"{API}/assets/{asset['asset_id']}/download/").content)) as f:
+        stream, frames, n = f.streams.video[0], [], 0
+        stream.codec_context.thread_type = "AUTO"
+        size, title = (stream.codec_context.width, stream.codec_context.height), f.metadata.get("title")
+        for frame in f.decode(stream):
+            if n % step == 0:
+                frames.append(frame.to_ndarray()[:size[1], :size[0]][::2, ::2].astype("f4"))
+            n += 1
+    mean = np.mean(frames, 0)
+    window = np.outer(np.hanning(mean.shape[0]), np.hanning(mean.shape[1]))
+    blur = np.exp(-(np.fft.fftfreq(mean.shape[0])[:, None] ** 2 + np.fft.rfftfreq(mean.shape[1])[None] ** 2) * 2 * (2 * np.pi) ** 2)
+
+    def transform(a):
+        return np.fft.rfft2((a - a.mean()) * window)
+
+    reference = np.conj(transform(mean))
+
+    def shift(a):
+        c = transform(a) * reference
+        z = np.fft.irfft2(c / (np.abs(c) + 1e-6) * blur, s=mean.shape)
+        peak, out = np.unravel_index(z.argmax(), z.shape), []
+        for axis in (1, 0):                                             # x, y
+            line, i, m = np.moveaxis(z, axis, 0)[:, peak[1 - axis]], peak[axis], z.shape[axis]
+            low, top, high = line[i - 1], line[i], line[(i + 1) % m]
+            v = i + 0.5 * (low - high) / (low - 2 * top + high)
+            out.append(2 * (v - m if v > m / 2 else v))
+        return out
+
+    with ThreadPoolExecutor(4) as pool:
+        shifts = np.array(list(pool.map(shift, frames)))
+        moved = np.array(list(pool.map(shift, [np.roll(a, (3, -2), (0, 1)) for a in frames[:50]]))) - shifts[:50]
+    return dict(title=title, frames=n, size=size, shifts=shifts, test=moved)
 
 
 @functools.lru_cache(maxsize=None)

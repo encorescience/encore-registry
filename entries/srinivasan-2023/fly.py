@@ -12,8 +12,12 @@ Calls and sizes ("reading"):
 - "code window": the same rule in the window of the authors' code (getCampDataTrialStats): it starts at
   stimulus latency + offset, 0.5 s after onset, and ends stimulus duration + extratime + offset later,
   with the frames before it as background. The table's columns give these, the deposit's README explains them.
+  The code (campbell_data_analysis.R:85 and 86): st <- (stimlat+offset)/fp and fin <- st + (stimdur+extratime+offset)/fp,
+  both then rounded up.
 - "code": the calls of the authors' code (getCampDataSigList): deposited p-value at most 0.01, the window
   above, and a size raised to the threshold where a significant response lies below it (adjustCampNegValues).
+  The code (campbell_data_analysis.R:943 and 985): res <- ifelse(vec <= alpha,1,0), and
+  if ((sig.cells[x]==1) & (datavec[[1]][x] < datavec[[4]][x]) ) tmp <- datavec[[4]][x].
 """
 from __future__ import annotations
 
@@ -65,8 +69,9 @@ def load() -> dict:
     return out
 
 
-def measures(rec, reading="criterion", z=stoch.Z01, alpha=0.01):
-    """Calls, sizes, background means and trial odors. Cells x trials."""
+def measures(rec, reading="criterion", z=stoch.Z01, alpha=0.01, subtract=False):
+    """Calls, sizes, background means and trial odors. Cells x trials. subtract: the size is the window mean minus the
+    threshold, as the paper's code has it for the mouse and not for the fly (figb-mouse-more-variable-than-fly)."""
     head, n = rec["head"], min(min(len(d) for d in rec["data"]), rec["p"].shape[1])
     sig, size, base, window = [], [], [], []
     for i, d in enumerate(rec["data"]):
@@ -80,6 +85,8 @@ def measures(rec, reading="criterion", z=stoch.Z01, alpha=0.01):
         call = value > limit if reading != "code" else rec["p"][i, :n] <= alpha
         if reading == "code":
             value = np.where(call & (value < limit), limit, value)
+        if subtract:
+            value = value - limit
         sig.append(call); size.append(value); base.append(mean); window.append((a, b))
     return dict(sig=np.array(sig).T, size=np.array(size).T, base=np.array(base).T, window=window,
                 odor=head["odor"].to_numpy()[:len(sig)])

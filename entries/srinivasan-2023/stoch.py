@@ -6,12 +6,38 @@ other_figs_analysis/campbell_data_analysis.R unless another is named) with its s
 github.com/neurocompute/R_basic_functions at commit 6fcd64579b05a18c2042dbeedc9eea1a37cc42e1.
 The measures were ported from R to Python; a docstring names the R function where one was followed.
 
+The lines of the R code that each port follows, copied from the version above. C is campbell_data_analysis.R, B is
+the code directory of R_basic_functions. Those for the responses of the mouse cells are in pcx.py.
+
+- reliable cells (C:1096): rel.cells <- which(freq.cells > notrials[x]/2)
+- average over significant trials, and over all trials (C:2062 and 2063, campGetReliabResp):
+  apply(res.filter,1,sum)/apply(res.sig[[i]],1,sum) and apply(res.filter,1,sum)/notrials[[1]][i]
+- Gamma fit (B/stats_fns.R:887, NlsFitGammaCDF): nls(y~pgamma(x,shape = a,scale = b), ...
+- overlap (C:1489, campOverlapFunction): vec1[x]*vec2[x]/(notrials[1]*notrials[2])
+- trial correlations (C:3053, computeCor): mean( switch(op,cor(matvecs1,matvecs2), ...), after elimZeroCols (C:3069)
+- cells of a class for either odor, zeros elsewhere (C:3079): getMatUnion
+- observed over expected overlap (C:1168, campCompRelOverlap; C:1189): length(a)/nocells * length(b)/nocells * nocells
+- the Fano factor of the code is the squared CV (C:3433, campSigNoiseFF):
+  scalesd.df[which(scalesd.df[,1]==i),2]^2
+- single split (B/data_fns.R:1541, splitData): nostim <- floor(length(posns)*(splitno/100)); posns[1:nostim]
+- LDA (B/ml_algorithms.R:82): lda(form.eq,data = dat.ls[[1]])
+- SVM (B/ml_algorithms.R:270): svm(form.eq, data = dat.ls[[1]], kernel = "linear", cost = 10, scale = FALSE,probability = T)
+- kNN (B/ml_algorithms.R:95 and 130): topk.vec/k, with delta <- min(elems.freq)*0.01 to part classes with equal counts
+- pairwise AUC (B/ml_algorithms.R:438, computePairAUC): aij <- (si - (noelem1*(noelem1+1)/2))/(noelem1*noelem2)
+- discrimination, normal training (C, campOverlapFunction, case 4):
+  (vec1[x]/notrials[1])*((vec1[x]/notrials[1])-(vec2[x]/notrials[2]))
+- discrimination, extended training (C:1501):
+  (vec1[x]/notrials[1])*(satFn(vec1[x]/notrials[1],ec50 = ec50)-satFn(vec2[x]/notrials[2],ec50 = ec50) )
+- similar and dissimilar pairs of the learning model, by trial correlations (C:2841 and 2842, campComputeUD):
+  which(start.arrange[,1]<meas.sim[1]) and which(start.arrange[,1]>meas.sim[2])
+
 Standard choices that cannot change a result: the starting values of the least-squares fits, and the
 order of cells with exactly equal responses when they are ranked.
 """
 from __future__ import annotations
 
 import zlib
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from scipy import optimize, stats
@@ -396,6 +422,47 @@ def decode(r: Responses, decoder: str, cells: str, reading: str, seed: int, leak
     n = np.isfinite(stack).sum(0)
     matrix = np.where(n > 0, np.nansum(stack, 0) / np.maximum(n, 1), np.nan)
     return dict(accuracy=np.mean(acc), auc=np.mean(auc), matrix=matrix)
+
+
+def _shuffled_decode(job):
+    r, decoder, reading, split_seed, stream = job
+    n = Responses(r.sig, r.size, np.random.default_rng(stream).permutation(r.odor), r.names)
+    q = [decode(n, decoder, c, reading, split_seed) for c in ("reliable", "unreliable", "all")]
+    return [v["accuracy"] for v in q] + [v["auc"] for v in q] + [n.reliable.sum(), n.unreliable.sum()]
+
+
+def decoder_null(r: Responses, decoder: str, reading: str, seed: int, n=200, workers=4) -> np.ndarray:
+    """What the paper's zeroing gives without any odor information: the odors of the trials are shuffled, the
+    classes of the cells are found again from the shuffled trials, and the decoder is run as in decode().
+    shuffles x (accuracy of reliable, unreliable and all cells, their AUCs, numbers of reliable and unreliable
+    cell and odor pairs). A cell outside the class for a trial's odor is zero in test trials too, so the
+    pattern of zeros names the odor and the chance levels of 1/odors and 0.5 do not hold. The folds are drawn
+    with seed, the shuffles with seed + 1."""
+    jobs = [(r, decoder, reading, seed, s) for s in np.random.SeedSequence(seed + 1).spawn(n)]
+    with ProcessPoolExecutor(workers) as pool:
+        return np.array(list(pool.map(_shuffled_decode, jobs, chunksize=5)))
+
+
+def null_rows(r: Responses, decoder: str, claim: str, extras=(0, 1000, 2000, 3000, 4000), n=(200, 100)) -> list:
+    """decoder_null beside the observed values, for the code's split (n[0] shuffles) and 5 folds (n[1]).
+    p is the share of shuffles, the observed value counted in, that reach the observed value."""
+    names = [f"{m}_{c}" for m in ("acc", "auc") for c in ("reliable", "unreliable", "all")]
+    rows = []
+    for reading, count in zip(("code", "folds"), n):
+        for extra in extras:
+            seed = seed_of(claim) + extra
+            q = [decode(r, decoder, c, reading, seed) for c in ("reliable", "unreliable", "all")]
+            seen = np.array([v["accuracy"] for v in q] + [v["auc"] for v in q])
+            null = decoder_null(r, decoder, reading, seed, count)
+            for i, name in enumerate(names):
+                rows.append(dict(decoder=decoder, reading=reading, seed=f"+{extra}", measure=name, observed=seen[i], null_mean=null[:, i].mean(),
+                                 null_95th=np.percentile(null[:, i], 95), p=(1 + (null[:, i] >= seen[i] - 1e-9).sum()) / (count + 1)))
+            for m, i in (("acc", 0), ("auc", 3)):
+                gap, chance = seen[i] - seen[i + 1], null[:, i] - null[:, i + 1]
+                rows.append(dict(decoder=decoder, reading=reading, seed=f"+{extra}", measure=f"{m}_reliable minus unreliable", observed=gap, null_mean=chance.mean(),
+                                 null_95th=np.percentile(chance, 95), p=(1 + (chance >= gap - 1e-9).sum()) / (count + 1)))
+            rows[-1]["pairs"] = f"{null[:, 6].mean():.0f} and {null[:, 7].mean():.0f} shuffled, {r.reliable.sum()} and {r.unreliable.sum()} observed"
+    return rows
 
 
 # --- Figure 6: learning ---------------------------------------------------------------------------

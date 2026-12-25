@@ -19,6 +19,16 @@ synapses, "multi") of figshare doi:10.6084/m9.figshare.23994708.
   one draw per KC (single) or per synapse (multi, drawn as the sum's normal distribution, which is exact).
 - A circuit is drawn once, and all parameter sets are run on it, as in exploreNoiseParams.
 
+Where the choices of the model runs come from:
+- Number of KCs: 150 (S1 Text, Parameter Exploration: "the number of KCs was 150"). The code of Fig 3C and Fig G uses
+  100: createFlyCircuit(glomno = 50,kcno = 100,noodors = 6,aplCut = 10), and aplCut = 6 for Fig G, panel B
+  (stochastic_code_simulation_figures.R:33 and 80). That is run as a variant.
+- APL gain of Fig 3C: S1 Text says only that "the top 6-11% of cells were active", so 10 is the code's (line 33).
+- Synapses: S1 Text uses "a synapse number of 15 or 20", and three kinds of strengths, uniform (0.4, 0.45), Gamma(1.16,
+  0.12) and constant 0.4 (S1 Text, Parameters used in figures, item 9). The code's runs have 20 uniform ones:
+  kcapl_conn_par=list(7,c(20,2,0.4,0.45)).
+- Fig K: population().
+
 A KC responds in a trial when its output is above 0; reliable is more than half of the 6 trials.
 Trial results are percentages of the KCs.
 """
@@ -35,7 +45,7 @@ COMPONENTS = ("pn", "pn_kc", "apl_kc", "apl", "kc", "kc_apl")
 
 
 class Circuit:
-    def __init__(self, rng, kcs=150, model="single", claws=0.85, synapses=20, bottom=0.0):
+    def __init__(self, rng, kcs=150, model="single", claws=0.85, synapses=20, bottom=0.0, strengths="uniform"):
         self.n, self.model, self.rng, self.bottom = kcs, model, rng, bottom
         self.pn = rng.exponential(1.0, (ODORS, PNS)).astype("f4")
         cum = 1 - (1 - 0.07) ** (np.arange(1, PNS + 1) + 1)          # P(X <= i), cut at the 50th type
@@ -49,11 +59,12 @@ class Circuit:
         self.kc = self._limit((self.pn[:, self.index] * self.weight).sum(-1))
         if model == "multi":
             count = rng.poisson(synapses, kcs)
-            self.to_apl = np.array([rng.uniform(0.4, 0.45, c).sum() for c in count], "f4")
+            draw = {"uniform": lambda c: rng.uniform(0.4, 0.45, c), "gamma": lambda c: rng.gamma(1.16, 0.12, c), "constant": lambda c: np.full(c, 0.4)}[strengths]
+            self.to_apl = np.array([draw(c).sum() for c in count], "f4")
             back = self._correlated(count, synapses)
-            strengths = [rng.uniform(0.4, 0.45, c) for c in back]
-            self.from_apl = np.array([s.sum() for s in strengths], "f4")
-            self.from_apl_sd = np.array([np.sqrt((s ** 2).sum()) for s in strengths], "f4")
+            each = [draw(c) for c in back]
+            self.from_apl = np.array([s.sum() for s in each], "f4")
+            self.from_apl_sd = np.array([np.sqrt((s ** 2).sum()) for s in each], "f4")
         else:
             self.to_apl = self.from_apl = self.from_apl_sd = np.ones(kcs, "f4")
         self._gains = {}
@@ -197,7 +208,12 @@ def population(kcs, seed, gain=9, synapses=10, bottom=10.0):
     """The five properties of Fig K for one circuit: ratio per trial, reliable and unreliable percent per odor,
     and extended over normal training for dissimilar (r < 0.15) and similar (r > 0.3) odor pairs, as the ratio of
     the summed D (gain, the claim), of the D of unreliable cells only, and of the slopes of D on reliability
-    (cirEvalSimResp takes column 3 of campComputeUD, which is the slope). D is the code's closed form (stoch.discrimination, "b")."""
+    (cirEvalSimResp takes column 3 of campComputeUD, which is the slope). D is the code's closed form (stoch.discrimination, "b").
+
+    S1 Text gives the gain and the noise levels. The rest is that of the code for Fig K (stochastic_code_simulation_figures.R:157 to 159,
+    stoch_code_figS11): 10 synapses, kcapl_conn_par=list(7,c(10,2,0.4,0.45)); a KC threshold at the bottom 10%,
+    thresh = list(1,c(2,10)); similar above 0.3 and dissimilar below 0.15, cirEvalSimResp(test4,meas.sim = c(0.15,0.3)).
+    The 15 and 20 synapses that S1 Text names for its other figures are run beside it."""
     import stoch
     rng = np.random.default_rng(seed)
     c = Circuit(rng, kcs, "multi", synapses=synapses, bottom=bottom)

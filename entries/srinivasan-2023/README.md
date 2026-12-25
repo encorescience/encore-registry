@@ -17,10 +17,10 @@ cortex in five mice, 80 trials of 10 odors each. The fly claims use the recordin
 | mouse-fig2e-reliability-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 2 | Reproduced, on an assumption |
 | mouse-fig2f-size-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 3 | Reproduced, on an assumption |
 | mouse-fig2g-overlap-gamma | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 4 | Reproduced, on an assumption |
-| mouse-fig2g-overlap-low | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 4 | Reproduced, on an assumption |
+| mouse-fig2g-overlap-low | Results, Cell reliability, response size, and odor specificity levels lie on a continuum, paragraph 4 | Partially reproduced |
 | mouse-fige-overlap-similar-vs-dissimilar | Fig E in S1 Text, panels D and E, legend | Reproduced, on an assumption |
 | mouse-fige-similarity-uniform | Fig E in S1 Text, panel F, legend | Reproduced |
-| mouse-figf-mixed-reliability | Fig F in S1 Text, panels B and E | Not reproduced, on an assumption |
+| mouse-figf-mixed-reliability | Fig F in S1 Text, panels B and E | Partially reproduced, on an assumption |
 | mouse-figb-variability | Methods, Fig B in S1 Text, paragraph 2 | Reproduced |
 | mouse-figb-sd-signal | Fig B in S1 Text, panel D | Reproduced |
 | figb-mouse-more-variable-than-fly | Fig B in S1 Text, legend title and panel B | Reproduced |
@@ -51,7 +51,7 @@ cortex in five mice, 80 trials of 10 odors each. The fly claims use the recordin
 | fly-fig4df-overlap | Results, Reliable and unreliable cells encode different amounts of odor information, paragraph 6 | Partially reproduced |
 | fly-fig5ab-sparsening | Figure 5A and 5B legend | Reproduced |
 | fly-fig5ef-decoding | Figure 5E and 5F | Partially reproduced |
-| fly-fig6abe-learning | Figure 6A, 6B and 6E legend | Reproduced, on an assumption |
+| fly-fig6abe-learning | Figure 6A, 6B and 6E legend | Partially reproduced |
 | fly-fig8-signal-above-noise | Methods, Analysis of imaging data, Fly, paragraph 3 | Not reproduced |
 | model-single-synapse-apl-noise | Results, Circuit mechanism for producing reliable and unreliable cells, paragraph 5 | Not reproduced |
 | model-fig3c-feedforward-noise-implausible | Results, Circuit mechanism for producing reliable and unreliable cells, paragraph 7 | Reproduced, on an assumption |
@@ -66,7 +66,11 @@ neither the paper nor its code states the baseline or any smoothing. The entry s
 frame and divides by a running baseline over 60 s. This is an assumption, chosen because it gives the paper's single-trial
 sizes in S12 Data. With it nearly all printed values are met. Without the smoothing most of them are not, whichever baseline
 is used. Every claim is shown with two other readings of dF/F and with the undivided signal, and the outcomes that would
-change are marked "on an assumption".
+change are marked "on an assumption". For mouse 164 the match shows that the steps behind the figures were recovered. The
+other four mice (Table E) are the independent check.
+
+The accuracies of the decoders for reliable and unreliable cells have no chance level of 0.10 or 0.5, because the paper's
+method sets cells outside a class to zero in test trials too. The notebooks show what the decoders give with shuffled odors.
 
 Checks made on the data: counts of cells, trials and odors against the paper, frame rate and clocks of the planes, the
 odor's onset against the mean response, and the alignment of odor codes and frames, from the correlation of trials of the
