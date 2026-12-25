@@ -170,8 +170,10 @@ def true_cell(session):
 def dff(session, mask="w", base="a", sign=None):
     """F1, O1, O2. dF in percent. Di-8-ANEPPS traces are inverted unless `sign` is given.
 
-    `mask` "w" is the whole 16 x 16 frame: the movies are stored cropped to the soma, so the frame is
-    the region over the "entire cell soma" that the dataset itself gives. "a" and "b" are O1.
+    `mask` "w" is the whole 16 x 16 frame. This is a deviation from the claims file, which calls O1 (a),
+    "a", the best supported soma outline and has "b" as its other reading. The movies are stored cropped to
+    the soma, so the frame is the region over the "entire cell soma" that the dataset itself gives, and
+    Otsu's threshold picks strips of membrane in it (shown in the notebook's data check).
     Frame 0 of every movie is an artefact (about three times the emission of the next) and is left out."""
     f = session["emission"][mask]
     if f is None:
@@ -240,7 +242,10 @@ class Features:
     mask: "w", "a", "b" (see `dff`). base: "a", "b" (O2). rule: "a", "b", "b0" for (b) taken literally, or
     "5sd" for a peak above 5 SD of the pre-stimulus trace (O3). plateau: "a", "b" (O4). `sign` and
     `dye_level` serve the test of the sign of the Di-8-ANEPPS response. `correct` is a function of
-    (session, dF) that returns a corrected dF."""
+    (session, dF) that returns a corrected dF.
+
+    O4 (b) needs at least 40 ms of recording after the stimulus. A session without them is judged by O4 (a),
+    against F0 (assumption, as the criterion does not cover the case); `post` is then None."""
 
     def __init__(self, sessions, mask="w", base="a", rule="b", plateau="b", sign=None, dye_level=None, correct=None):
         self.key = (mask, base, rule, plateau)
@@ -356,6 +361,12 @@ def strobe_items():
     with ProcessPoolExecutor(16) as pool:
         out = list(pool.map(_strobe_meta, items, chunksize=4))
     return sorted(out, key=lambda m: (m["ds"], m["cell"], m["start"]))
+
+
+def strobe_text(dandiset):
+    """The session description of a dandiset's first strobe recording."""
+    with h5py.File(remfile.File(assets(dandiset)[0]["url"]), "r") as f:
+        return _text(f, "session_description")
 
 
 def _strobe_meta(item):
@@ -482,7 +493,7 @@ def _experiment(task):
         moved.append(take(m, 0, seen[-1]["shift"]))          # ROIs that follow the cell, for a variant
     yy, xx = np.nonzero(cell)
     return dict(name=name, pulses=pulses, sines=sines, traces=traces, waves=waves, moved=moved, seen=seen,
-                control=ndimage.zoom(control, 0.25, order=1), ratio=ratio[::4, ::4], cell=cell[::4, ::4],
+                control=ndimage.zoom(control, 0.25, order=1), centre=control[96:416, 96:416].astype(np.float32), ratio=ratio[::4, ::4], cell=cell[::4, ::4],
                 rois={k: v[::4, ::4] for k, v in masks.items()},
                 centroid=(yy.mean(), xx.mean()), cell_pixels=int(cell.sum()),
                 peaks={s: tuple(int(q) for q in rois[s, "peak"]) for s in ("dep", "hyp")},
@@ -499,7 +510,8 @@ def optical(traces, region, scaled=True, sine=False, dark=False):
     """F7 and O8. dF (percent) per recording, one row each. `scaled` divides by the reference region.
     F0 is the mean before the pulse or, for sine waves, over the first and the last carrier cycle.
     Images without a flash and the first image acquired are left out (NaN). `dark` subtracts the
-    camera's level first; the paper does not mention this, so it is a variant."""
+    camera's level first. The paper gives no such step and the claims file has no reading for it, so the
+    level is left in; the notebook runs every reading both ways."""
     out = []
     for t in traces:
         f = t[region] - DARK * dark
@@ -519,7 +531,9 @@ def filled(y):
 
 def fit_kinetics(df, weighted=False, free=True):
     """F8 and O10. Charging and discharging fits on the mean of the replicates.
-    Returns dFmax, tau of charging, amplitude and tau of discharging (us)."""
+    Returns dFmax, tau of charging, amplitude and tau of discharging (us). Time constants are bounded to
+    0.01 to 20 us, the author's choice: the recording spans 8 us, so a longer one is not determined by the
+    data. Fits that end at the limit are counted in the notebook, which also gives the means without them."""
     y = filled(np.nanmean(df, 0))
     sem = np.nanstd(df, 0, ddof=1) / np.sqrt(np.isfinite(df).sum(0)) if weighted else np.ones(len(y))
     up, down = slice(ON, OFF + 1), slice(OFF, len(y))
