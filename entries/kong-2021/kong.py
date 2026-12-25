@@ -16,8 +16,11 @@ Where the parameters come from (claims/kong-2021.yaml, header, unless another so
   (KimLab-UW/Crosscorrelation, commit f016d43, program.py) selects pairs on these columns and on both
   rates, and the deposit's own 'Z-score' sheet lists the exported values. The Methods say "Z-scores were
   calculated by the mean and standard deviation of the corrected CC", which can also be read as the mean
-  and SD of all 100 bins; `z_all` is that reading. Both values are blank where no single bin is highest.
+  and SD of all 100 bins; `z_all` is that reading. Both values are blank for flat correlograms and for most of those whose highest
+  value is shared by several bins.
   `z_background` gives such a pair a Z-score from the export's Background Mean and Stdev.
+- One bin of one correlogram exceeds the maximum exported beneath it (2459.18 against a YMax of 32.73).
+  `correlograms` leaves out any bin above its YMax, and `raw=True` keeps it.
 - `lag`, used for Z-scores the export does not give, is the first of the highest bins.
 - Cell types: M2. The file's position unit is a map pixel with no stated size. The cut-offs of 10 and 20
   are read off the authors' own fill colours (they are not in the paper), so the types are the deposit's.
@@ -213,9 +216,10 @@ _STATS = {"NumRefEvents": "n_ba", "Spikes": "n_hpc", "Filter Length": "time_s", 
           "Peak Position": "peak_position"}
 
 
-def correlograms(epoch: str) -> tuple[pd.DataFrame, np.ndarray]:
+def correlograms(epoch: str, raw: bool = False) -> tuple[pd.DataFrame, np.ndarray]:
     """Every pair of one epoch: rates, the exported peak statistics, and the shift-corrected CC
     (pairs x 100 bins of 10 ms). The BA cell is the reference, so a negative lag is dHPC first.
+    A bin above the maximum exported for its correlogram (YMax) is wrong and becomes NaN, unless `raw`.
     `attrs["repeated"]` lists the columns of a pair already read, which are dropped."""
     book, name, label = _BLOCKS[epoch]
     s = sheet(book, name)
@@ -227,6 +231,9 @@ def correlograms(epoch: str) -> tuple[pd.DataFrame, np.ndarray]:
             where.setdefault("z_export" if k.startswith("Peak Z") else _STATS.get(k, k), i)
     cols = [j for j, x in enumerate(s[start]) if isinstance(x, str) and " vs" in x]
     cc = np.array([[number(s[i][j]) for i in range(start + 1, start + 101)] for j in cols])
+    if not raw:
+        top = np.array([number(s[where["YMax"]][j]) for j in cols])
+        cc = np.where(cc > top[:, None] + 1e-3, np.nan, cc)
     rows = []
     for j in cols:
         h, b = re.split(r"\s+vs\.?\s+", s[start][j], maxsplit=1)
@@ -235,9 +242,9 @@ def correlograms(epoch: str) -> tuple[pd.DataFrame, np.ndarray]:
     df = pd.DataFrame(rows)
     df.index = df.hpc + "|" + df.ba
     with np.errstate(all="ignore"):
-        df["z_all"] = (cc.max(1) - cc.mean(1)) / cc.std(1, ddof=1)
-        df["z_background"] = (cc.max(1) - df.bg_mean) / df.bg_sd
-    df["lag"] = LAGS[cc.argmax(1)]
+        df["z_all"] = (np.nanmax(cc, 1) - np.nanmean(cc, 1)) / np.nanstd(cc, 1, ddof=1)
+        df["z_background"] = (np.nanmax(cc, 1) - df.bg_mean) / df.bg_sd
+    df["lag"] = LAGS[np.nanargmax(cc, 1)]
     keep = ~df.index.duplicated()
     out = df[keep].copy()
     first = {k: i for i, k in reversed(list(enumerate(df.index)))}

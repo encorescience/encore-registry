@@ -44,7 +44,7 @@ behaviour.
 | Pre- against post-stimulation | Partially reproduced |
 | No gradients in the other sessions | Not reproduced |
 | Speed changes unrelated to remapping | Reproduced |
-| 19 claims on foraging, theta, Figure 3, stimulation behaviour and Appendix 1 | Blocked: data missing |
+| 19 claims on foraging, sustained Robot cell activity, theta, Figure 3, behaviour and direct cell responses under stimulation, and Appendix 1 except its speed analysis | Blocked: data missing |
 
 Of 55 claims, 23 are reproduced, 10 partially reproduced, 3 not reproduced and 19 blocked.
 16 outcomes rest on an assumption about a method the paper leaves open (10, 4 and 2 of the first three groups).
@@ -63,10 +63,11 @@ The attempt record, with the reasons, the findings about the dataset and the que
 authors, is [`attempts/kong-2021-01.yaml`](../../attempts/kong-2021-01.yaml).
 
 Checks made on the data: file digests against Dryad's list, counts of cells by rat, type and class,
-cells deposited twice, the selection limits of the place cells, rates against spike counts and time, and
+place cells deposited twice (by their spike counts, over the three tables), BA cells with the same histogram,
+the selection limits of the place cells, rates against spike counts and time, and
 the alignment of the BA and dHPC histograms with the correlogram epochs, repeated correlogram columns, and
 the correlograms against their exported maximum, mean and peak position. The problems they found are in
-the record.
+the record. One wrong bin of one correlogram is left out of the analysis.
 
 - `reproduce_kong_2021.ipynb`: the analysis. It takes about one minute.
 - `kong.py`: loading the workbooks, selecting the synchronous pairs, classifying the BA cells, and the
