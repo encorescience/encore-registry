@@ -1,0 +1,1427 @@
+schema_version: 3
+id: fiorilli-2024-01
+datasets:
+- archive: ebrains
+  id: AM91-2D
+  version: v1
+  doi: 10.25493/AM91-2D
+  relation: primary
+paper: doi:10.1093/cercor/bhae002
+date: '2026-12-16'
+entry: fiorilli-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49728063082
+outcomes:
+- claim: unit-counts
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:unit-counts
+  measured:
+  - 25
+  - 88
+  - 129
+  - 302
+  - 124
+  - 177
+  - 250
+  - 477
+  - 220
+  notes: 'The dataset holds 25 sessions (7, 10, 4 and 4 per rat), not 27. Single units by the Methods'' criteria,
+    computed from the spikes, are S1BF 88, V2L 129, PER 302 and HPC 124 under the files'' area labels; only S1BF
+    is within 10% of the paper. All units are 177, 250, 477 and 220 against 203, 488, 257 and 307. Counting rat-27''s
+    units on tetrodes named per or peri (area ''unkown'' in the files) as V2L, which Supplementary Table S1 suggests,
+    gives 243 V2L and 188 PER single units and 456 and 271 units in all, so that PER and the all-unit counts of
+    V2L and PER are within tolerance, while V2L single units and HPC (124 single, CA1 40, CA3 47, DG 21) are not.
+    The files'' own good_unit flag marks 317 units. The tetrodes with units per area do not match the data descriptor''s
+    Table 1 (finding 8): rat-14 has PER units on 8 tetrodes and rat-26 on 12 where the descriptor lists 4 and 2.
+    Of rat-16''s 48 units left out, 24 have hippocampal labels (CA1 Ventral 18, HC_DV 6).'
+  deviations:
+  - Single units were selected from the spikes by the Methods' criteria (ISI violations under 1.2 ms below 0.5%,
+    the files' isolation_distance above 5, mean rate above 0.5 Hz from 8 s before to 5 s after the NPR), as the
+    files do not mark the paper's selection.
+  - Areas come from the files' tetrode_area (rat-14, rat-26), area (rat-16, whose CA1 Ventral, HC_DV, LEC, TEA and
+    MTPa units are left out) and, for rat-27's 'unkown' units, the tetrode name. HPC is kept for rat-14 and rat-16
+    only, as the paper recorded HPC in 2 rats (Results, Behavioral results and multi-area electrophysiology, paragraph
+    2) and Table S1 gives 0 HPC units for two rats; this leaves out 10 units of rat-26 and 31 of rat-27 on hippocampal
+    tetrodes.
+- claim: fig1d-above-chance
+  outcome: reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig1d-above-chance
+  notes: Per session fraction correct, V 0.718, T 0.734, VT 0.851 and catch 0.528. Against 0.5, T(24) = 14.03, 15.29
+    and 26.07 (corrected p below 1e-11) for V, T and VT, and T(20) = 0.61 for catch trials (corrected p 1). Against
+    the mean catch performance V, T and VT are also above (T = 12.2 to 24.0). The test has 24 degrees of freedom
+    (25 sessions) where the paper has 27; rat-27's 4 sessions have no catch trials, so catch performance rests on
+    21 sessions.
+  deviations:
+  - 25 sessions, against 28 values implied by the paper's 27 degrees of freedom.
+- claim: fig1d-multisensory-better
+  outcome: reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig1d-multisensory-better
+  notes: With catch trials among the groups, F = 28.63 (p 3.6e-13), Tukey VT against V p = 0.0008 and against T
+    p = 0.0043; without catch trials, F = 23.95 and both p below 0.001. V and T do not differ (p 0.96 and 0.71).
+- claim: fig1e-multisensory-regardless-of-touches
+  outcome: reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig1e-multisensory-regardless-of-touches
+  notes: Touch epochs (runs of consecutive touch frames) between sample start and retraction. Over 0 to 21 touches,
+    the range shared by T and VT trials, the VT linear fit lies above the T fit at every count, by 0.092 to 0.188
+    with trials pooled (1181 T, 756 VT trials) and by 0.113 to 0.179 with per-session fractions. Few VT trials have
+    more than 12 touches (under 10 per count).
+- claim: fig2d-per-no-sampling-preference
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig2d-per-no-sampling-preference
+  measured:
+  - 0.139
+  - 0.114
+  - 0.14
+  - 0.266
+  notes: 'Under axis (b), 8 s from sample start (sampling chance 0.040), PER cells peak during sampling in 13.9% of
+    302 (Z = 4.98, corrected p below 0.001); under axis (a), 8 s before to 5 s after the NPR (chance 0.025), in 8.9%
+    (Z = 3.95, p = 0.0002). Both are above chance, and the claim of absence fails under both axes and both area
+    variants (10.1% and 15.4% for PER under variant B). S1BF and V2L are 11.4% and 14.0% under (b), near the paper''s
+    11.8 and 11.9; HPC 26.6%. The median sampling epoch is 0.32 s, so no 8 s axis gives the 0.12 sampling chance that
+    the paper''s Z implies. Measured values are reading (b), in the order PER, S1BF, V2L, HPC. Without the noise
+    trials of the dataset''s Io.py (2750 of 2974 trials), PER is 8.6% (axis a, corrected p 0.0003) and 14.9% (axis b,
+    p below 0.001), still above chance. The PER result rests on area labels that are not resolved (finding 8): the
+    files'' PER tetrodes for rat-14 and rat-26 outnumber those of the data descriptor''s Table 1 (8 against 4, 12
+    against 2).'
+  deviations:
+  - Trials are V, T and VT trials with sample start, retraction and poke in that order (2974 of 3554); warping to
+    the median times over all of them (Results, Tactile and visual stimulation, paragraph 1; Fig. 2c legend). Times
+    before sample start and after the NPR are shifted with the nearest anchor, a standard choice.
+  - The convolved rate uses an alpha kernel as elephant defines it, centred on its median (elephant's default);
+    the paper names an alpha kernel with sigma 100 ms (Methods, Surgical procedures and electrophysiology) but not
+    its centring, a detail that only shifts rates by a few tens of ms.
+  - 'Noise trials are kept: the paper mentions no exclusion of them. The dataset''s own loader (code/Io.py, _find_noise_trials)
+    flags trials with over 0.1 s of noise epochs between sample start and poke, or over 5 s from one to the other
+    (251 of 3248 trials: 220 with noise epochs, all in rat-14 and rat-16, and 31 by the 5 s rule alone, 17 of them
+    in rat-26 and rat-27); results without them are shown as a variant.'
+- claim: fig2c-sensory-choice-phase
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig2c-sensory-choice-phase
+  measured:
+  - 0.511
+  - 0.512
+  notes: S1BF and V2L cells peak in the choice phase above chance under every reading (axis b 0.511 and 0.512, chance
+    0.158, Z = 6.63 and 8.03; axis a 0.420 and 0.457, chance 0.097). Under axis (a) S1BF is within 0.40 plus or
+    minus 0.04 and V2L is above 0.39 plus or minus 0.039; under (b) both are above; under area variant B with axis
+    (a) V2L is 0.350, just below. No reading puts both within tolerance. Without the noise trials, axis (a) gives
+    0.364 and 0.465 and axis (b) 0.466 and 0.527.
+  deviations:
+  - 'Noise trials are kept: the paper mentions no exclusion of them. The dataset''s own loader (code/Io.py, _find_noise_trials)
+    flags trials with over 0.1 s of noise epochs between sample start and poke, or over 5 s from one to the other
+    (251 of 3248 trials: 220 with noise epochs, all in rat-14 and rat-16, and 31 by the 5 s rule alone, 17 of them
+    in rat-26 and rat-27); results without them are shown as a variant.'
+- claim: fig2e-per-post-npr-preference
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig2e-per-post-npr-preference
+  measured:
+  - 0.232
+  - 0.25
+  - 0.178
+  - 0.089
+  notes: PER cells peak in the second after the NPR above chance (axis b 23.2%, chance 0.125, Z = 4.40; axis a 19.2%,
+    chance 0.077, Z = 5.08), below 28.1 (or 29.4) within 10%. S1BF is also above chance, with a higher fraction
+    (25.0%, corrected p 0.014; 23.9%, p 0.0007), so the preference the claim attributes to PER alone is not specific
+    to it. V2L is above chance under axis (a) (16.3%, p 0.017) and not under (b) (17.8%, p 0.23); HPC under neither
+    (8.9%, 8.1%). Without the noise trials the same holds (PER 19.5% and 22.2%, S1BF 27.3% under both axes, corrected
+    p at most 0.004). Measured values are axis (b), in the order PER, S1BF, V2L, HPC.
+  deviations:
+  - 'Noise trials are kept: the paper mentions no exclusion of them. The dataset''s own loader (code/Io.py, _find_noise_trials)
+    flags trials with over 0.1 s of noise epochs between sample start and poke, or over 5 s from one to the other
+    (251 of 3248 trials: 220 with noise epochs, all in rat-14 and rat-16, and 31 by the 5 s rule alone, 17 of them
+    in rat-26 and rat-27); results without them are shown as a variant.'
+- claim: fig3d-light-onset-v2l-hpc
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig3d-light-onset-v2l-hpc
+  measured:
+  - 21.7
+  - 25.6
+  - 18.5
+  - 10.5
+  notes: 'V2L is above chance for V > T and VT > T under every reading. With the window after the start of sampling
+    (the notebook''s main reading): spike count 25.6% and 15.5%, convolved rate 28.7% and 17.8%, corrected p at most
+    0.004; HPC is above chance for both with the convolved rate (12.9%, p x8 0.035; 16.9%, p x8 0.0016) and not with
+    the spike count (10.5% for both, p x4 0.092). With VT trials aligned on the light onset (visual_start), as the
+    Results and the Fig. 3 legend put it, VT > T is 21.7% (count) and 23.3% (convolved) in V2L and 18.5% and 17.7% in
+    HPC (corrected p below 0.001), V > T is unchanged (V trials start with the light), and HPC V > T by spike count
+    stays at 10.5% (p x4 0.092). With the convolved rate V2L V > T (28.7%) and HPC V > T (12.9%) are within tolerance,
+    V2L VT > T (17.8% or 23.3% against 34.0 or 31.0) and HPC VT > T (16.9% or 17.7% against 13.7) are not; no
+    combination puts all four within, so both window readings give the same outcome. HPC V > T with the convolved rate
+    depends on the seed (p x4 0.017, 0.054, 0.017, 0.031, 0.031 over the five seeds); the outcome does not. The
+    light-onset reading was run under the claim''s seed only. Surrogate false-positive rates are 0.039 to 0.049, so p0
+    = 0.05 and the surrogate p0 agree. Every session has V, T and VT trials, so the two denominator readings are the
+    same units. Measured values are the spike-count reading with VT trials aligned on the light onset, in the order
+    V2L VT > T, V2L V > T, HPC VT > T, HPC V > T. Without the noise trials HPC is not significant by spike count (8.1%
+    and 8.9%). Per rat, V2L V > T is 33.3, 16.3, 41.2 and 10.5% (rat-14, 16, 26, 27) and HPC 18.8 and 9.3%.'
+  deviations:
+  - 'The window starts at the light onset, with VT trials aligned on visual_start. The Results put it in "the first
+    0.2 s after light onset" (Results, Tactile and visual stimulation during object sampling, paragraph 3) and the
+    Fig. 3 legend says "Multisensory trials are aligned to the light onset"; the Methods (Light and touch onset modulation
+    indices) give "a response window of 200 ms after the start of object sampling, thereby including the light and
+    tactile onsets". The criterion''s "after the start of sampling (light onset)" equates the two, which in the files
+    differ in VT trials: the light follows the start of sampling in 510 of 780 VT trials, by up to 0.73 s (finding
+    9). Both readings are run and give the same outcome. Since the second verification round the record takes the
+    light onset, on which the Results and the legend agree, as the main reading and gives the measured values under
+    it, as the notebook does since the third round. A reader is asked whether the criterion should say so
+    (questions/fiorilli-2024.yaml).'
+  - 'Noise trials are kept: the paper mentions no exclusion of them. The dataset''s own loader (code/Io.py, _find_noise_trials)
+    flags trials with over 0.1 s of noise epochs between sample start and poke, or over 5 s from one to the other
+    (251 of 3248 trials: 220 with noise epochs, all in rat-14 and rat-16, and 31 by the 5 s rule alone, 17 of them
+    in rat-26 and rat-27); results without them are shown as a variant.'
+- claim: fig3d-light-onset-absent-s1bf-per
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig3d-light-onset-absent-s1bf-per
+  measured:
+  - 9.1
+  - 13.2
+  - 6.8
+  - 14.2
+  notes: 'S1BF is not above chance under any reading (5.7 to 9.1% with the window after the start of sampling,
+    corrected p at least 0.36; at most 11.4%, p x4 0.12, with VT trials aligned on the light onset). PER is above
+    chance for V > T under both rate readings (14.2% and 16.2%, Z = 4.59 and 5.29, corrected p below 0.001), under all
+    five seeds, and for VT > T with the convolved rate (11.3%, p x4 0.0012) and, with VT trials aligned on the light
+    onset, under both rate readings (13.2% and 15.2%, corrected p below 0.001). PER VT > T by spike count from the
+    start of sampling is 7.0% (p x4 0.36). Measured values are the spike-count reading with VT trials aligned on the
+    light onset, in the order S1BF VT > T, PER VT > T, S1BF V > T, PER V > T. Without the noise trials PER V > T is
+    15.2% under both rate readings. Per rat, PER V > T is 3.1% (rat-14), 12.7% (rat-16), 30.4% (rat-26) and 11.4%
+    (rat-27). The outcome holds for the data as filed, but it rests on area labels that are not resolved (finding 8):
+    rat-26, where PER V > T is highest, has PER units on 12 tetrodes where the data descriptor lists 2, and rat-14,
+    where it is lowest, on 8 where it lists 4.'
+  deviations:
+  - 'The window starts at the light onset, with VT trials aligned on visual_start. The Results put it in "the first
+    0.2 s after light onset" (Results, Tactile and visual stimulation during object sampling, paragraph 3) and the
+    Fig. 3 legend says "Multisensory trials are aligned to the light onset"; the Methods (Light and touch onset modulation
+    indices) give "a response window of 200 ms after the start of object sampling, thereby including the light and
+    tactile onsets". The criterion''s "after the start of sampling (light onset)" equates the two, which in the files
+    differ in VT trials: the light follows the start of sampling in 510 of 780 VT trials, by up to 0.73 s (finding
+    9). Both readings are run and give the same outcome. Since the second verification round the record takes the
+    light onset, on which the Results and the legend agree, as the main reading and gives the measured values under
+    it, as the notebook does since the third round. A reader is asked whether the criterion should say so
+    (questions/fiorilli-2024.yaml).'
+- claim: fig3e-v2l-touch-suppresses-light
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig3e-v2l-touch-suppresses-light
+  measured:
+  - 6.1
+  - 3.0
+  - 23.1
+  - 7.7
+  notes: 'With VT trials aligned on the light onset (visual_start), for the selection of light cells and for the VT
+    against V contrast, the reading the outcome rests on: among V2L light cells, suppression by touch is not significant
+    (spike count 2 of 33, 6.1%, Z = 0.86, p x4 0.78; convolved rate 3 of 37, 8.1%, p x4 0.42), nor is anything else
+    (V2L enhanced 3.0% and 5.4%; HPC suppressed 3 of 13, 23.1%, p x4 0.16, and 3 of 16, 18.8%, p x4 0.19; HPC enhanced
+    7.7% and 12.5%). The criterion''s significant V2L suppression is not found, and V2L suppression is outside 10.9
+    +/- 1.09. Measured values are the spike-count reading, in the order V2L suppressed, V2L enhanced, HPC suppressed,
+    HPC enhanced. This reading was run under the claim''s seed and with p0 0.025 per direction only; reading (b) of
+    p0 (half the surrogate fraction, 0.023 to 0.0245 in the start-of-sampling run) is near 0.025, and with 2 of 33
+    and 3 of 37 cells no such p0 makes V2L suppression significant. With the window after the start of sampling (the
+    Methods'' wording), V2L suppression is significant (spike count 11 of 33, 33.3%, Z = 3.76, p x4 0.0003; convolved
+    rate 15 of 37, 40.5%) and enhancement is not (0% and 2.7%); in HPC neither is (suppressed 4 of 13, 30.8%, p x4
+    0.054; 3 of 16, 18.8%, p x4 0.19; enhanced 0%), under all five seeds and both p0 readings, with V2L suppression
+    at 33 to 41%; under that reading the claim would be partially reproduced. The outcome was partially reproduced,
+    on that reading, until the third verification round, which agreed with the change.'
+  assumed: true
+  deviations:
+  - 'Assumption (revised after the second verification round): the 200 ms window starts at the light onset, with
+    VT trials aligned on visual_start, for the selection of light cells and for the VT against V contrast. The Results
+    put the window in "the first 0.2 s after light onset" (Results, Tactile and visual stimulation during object
+    sampling, paragraph 3) and the Fig. 3 legend says "Multisensory trials are aligned to the light onset". The
+    Methods sentence (Light and touch onset modulation indices) gives "a response window of 200 ms after the start
+    of object sampling, thereby including the light and tactile onsets", which is meant to include the light; in
+    the files the light follows the start of sampling in 510 of 780 VT trials, by up to 0.73 s (95th percentile 0.40
+    s; finding 9), so a window from the start of sampling often starts before the light, which by itself lowers
+    VT against V. The two readings give different outcomes (partially reproduced from the start of sampling, not
+    reproduced from the light onset). Until the second round the window after the start of sampling was adopted;
+    the attempt also cited that sentence as Results, paragraph 3, where it is in the Methods. The change of outcome
+    was proposed after the second round and agreed in the third, and a reader is asked whether the criterion should
+    say that the window starts at the light onset (questions/fiorilli-2024.yaml).'
+- claim: fig4c-touch-s1bf-hpc
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig4c-touch-s1bf-hpc
+  measured:
+  - 46.6
+  - 37.1
+  - 47.7
+  - 41.1
+  notes: S1BF and HPC are above chance for T > V and VT > V under both windows (S1BF 46.5 to 48.9%, HPC 37.1 to
+    43.5%, corrected p below 0.001, all five seeds), at about twice the paper's 19.3, 18.0, 28.1 and 29.5%. Sampling
+    lasts longer in T and VT trials (medians 0.44 and 0.40 s) than in V trials (0.21 s). Measured values are window
+    (a). Per rat (window a), S1BF T > V is 36.7, 47.7, 100 (3 units) and 54.5% and HPC 12.5% (rat-14) and 40.7%
+    (rat-16).
+- claim: fig4c-touch-absent-v2l-per
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig4c-touch-absent-v2l-per
+  measured:
+  - 31.8
+  - 45.4
+  - 21.8
+  - 25.1
+  notes: 'V2L (21.8 to 31.8%) and PER (25.1 to 45.7%) are above chance for both contrasts under both windows (Z 4.5 to
+    14.2, corrected p below 0.001, all five seeds). Measured values are window (a). In every rat V2L (18.4 to 42.9%)
+    and PER (20.0 to 60.5%) exceed 5% for both contrasts (window a). The V2L and PER counts rest on area labels that
+    are not resolved (finding 8).'
+- claim: fig4e-touch-onset-s1bf-only
+  outcome: partially_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig4e-touch-onset-s1bf-only
+  measured:
+  - 36.4
+  - 10.1
+  - 7.6
+  - 5.6
+  notes: 'All 25 sessions have at least 30 touch onsets (48 to 500). S1BF units are modulated above chance (32 of 88,
+    36.4%, Z = 6.12, corrected p below 0.001; 37.5% under the other four seeds); PER (7.6%, p x4 0.17) and HPC (5.6%)
+    are not. V2L is not under the claim''s seed (10.1%, p x4 0.11) but is under seeds +1000, +2000 and +3000 (12.4 to
+    14.0%, p x4 0.007 to 0.022). S1BF is above chance and the percentages outside tolerance under every seed, so the
+    outcome does not change. Half the significant S1BF units fire less after touch onset (16 of 32 with AUROC above
+    0.5). Per rat, S1BF is 23.3% (rat-14), 50.0% (rat-16), 0 of 3 units (rat-26) and 27.3% (rat-27). The mean S1BF
+    rate shows no response after the touch onsets (10.8 Hz in the 50 ms before, 10.0 Hz in the 50 ms after, maximum 40
+    ms before the onset). The touch frames share the trial table''s clock (the first touch frame is the start of
+    sampling in T trials), but whether the video frames and the spikes share a clock could not be established from a
+    touch response. So the S1BF result, which the criterion counts as significant, is not shown to be a touch
+    response: the mean rate shows none and the significant units split 16 up and 16 down, which a clock offset between
+    the video frames and the spikes could produce. A check with the onsets shifted by -0.5 to +0.5 s was prepared
+    after the second verification round but could not be run, as the archive was unreachable.'
+- claim: hpc-subfields-pooled
+  outcome: reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:hpc-subfields-pooled
+  notes: Only rat-16's HPC units carry subregion labels (40 CA1, 47 CA3, 21 DG single units); rat-14's are labelled
+    HPC. No pair of subregions differs on any of the 5 measures after Bonferroni over 15 tests (smallest corrected
+    p 0.33, V > T in CA1 20.0% against CA3 4.3%). Under the other readings (light by convolved rate, touch in window
+    b) the smallest corrected p is 0.23 to 0.43. With 108 units the test has little power for a claim of absence.
+  deviations:
+  - Tested on rat-16's units only, as rat-14's HPC units have no subregion label.
+- claim: fig5f-v2l-visual-object-cells
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig5f-v2l-visual-object-cells
+  notes: 'Under the adopted permutation test (empirical p, BH over the 0.5 s window), 8.5% of V2L units code object
+    in visual trials (11 of 129), within 9.2 plus or minus 0.92 but not significantly above chance (Z = 1.43, p
+    x4 0.30; against the shuffled fraction, p x4 0.065), and the same 8.5% code it in tactile trials, so the visual-specific
+    coding is not found. With BH over the whole trace V2L is 2.3% (visual) and 6.2% (tactile); under areas B, 7.0%
+    (p x4 0.45, or 0.045 against the shuffled fraction) and 8.6%. Over the five seeds V2L in visual trials is 7.0
+    to 8.5%, never significant. Other readings: with p from Z under the normal every area is at 19 to 29% in both
+    modalities, near that test''s chance level of 18.5%; with the Wald and likelihood-ratio tests 60.5 to 75.2%
+    (rate in Hz) or 0.8 to 1.6% (spikes per 100 ms). The question of how the paper formed its Z statistic stays
+    open (finding 6). The adopted test is conservative: with 500 permutations the smallest empirical p is 1/501
+    = 0.002, above BH''s threshold for the smallest of the window''s 50 p values (0.001), so a unit is flagged only
+    with at least 2 bins at that floor, and the test has less power than the paper''s may have had. The visual-specific
+    pattern fails whatever the power, as V2L is 8.5% in both visual and tactile trials.'
+  assumed: true
+  measured: 8.5
+  deviations:
+  - 'Assumption: the GLM significance test is read as the Methods describe it ("comparing the explained variance
+    against a model fit in which the tested predictor had no relation to the firing rates", Methods, Generalized
+    linear model): the R2 of the full fit at each time point against fits with the predictor''s labels permuted,
+    500 permutations (the number the same paragraph gives for permuted-label chance levels), with empirical permutation
+    p values, BH over the window. This is the only reading run whose chance level (3.3% of units flagged with shuffled
+    object labels) is near the paper''s 0.05; with p from Z under the normal, as the Methods'' "Z-statistics" suggest,
+    the chance level is 18.5%, and the Wald and likelihood-ratio tests give 40 to 60% (rate in Hz) or under 1% (spikes
+    per 100 ms).'
+  - V2L units are the 129 single units under the files' labels, not the paper's 279 (unit-counts).
+- claim: v2l-object-a-preference
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The files code the objects as -1 and 1 (and -2 and 2 in two rat-27 sessions) and do not say which is the
+    paper's object A; the claim needs those labels. It also depends on the selection of fig5f-v2l-visual-object-cells,
+    which is blocked.
+- claim: fig5f-no-object-cells-other-areas
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig5f-no-object-cells-other-areas
+  notes: Under the adopted permutation test (fig5f-v2l-visual-object-cells), HPC units code object above chance
+    in visual trials (12.1% of 124, Z = 2.42, p x4 0.031) and in tactile trials (15.3%, p x4 0.0028), against the
+    claim; S1BF (3.4%) and PER (7.9%, p x4 0.12) do not in visual trials. Over the five seeds HPC in visual trials
+    has p x4 0.017 to 0.092, and HPC or PER in tactile trials is above chance under every seed (HPC p x4 0.0028
+    to 0.054, PER 0.033 at seed +4000), so the outcome is the same under all five. Measured values are S1BF, PER
+    and HPC in visual trials. The adopted test is conservative (fig5f-v2l-visual-object-cells), which works against
+    finding HPC above chance; HPC in tactile trials (15.3%) is above chance against 0.05 (p x4 0.0028) and against
+    the shuffled fraction of tactile trials (p x4 0.0005), and HPC''s own shuffled fraction there is 1.6%.
+  assumed: true
+  measured:
+  - 3.4
+  - 7.9
+  - 12.1
+  deviations:
+  - 'Assumption: the GLM significance test is read as the Methods describe it ("comparing the explained variance
+    against a model fit in which the tested predictor had no relation to the firing rates", Methods, Generalized
+    linear model): the R2 of the full fit at each time point against fits with the predictor''s labels permuted,
+    500 permutations (the number the same paragraph gives for permuted-label chance levels), with empirical permutation
+    p values, BH over the window. This is the only reading run whose chance level (3.3% of units flagged with shuffled
+    object labels) is near the paper''s 0.05; with p from Z under the normal, as the Methods'' "Z-statistics" suggest,
+    the chance level is 18.5%, and the Wald and likelihood-ratio tests give 40 to 60% (rate in Hz) or under 1% (spikes
+    per 100 ms).'
+- claim: v2l-object-auroc-control
+  outcome: reproduced
+  notes: 'On the 22 object-coding V2L cells of the adopted permutation test (11 in visual and 11 in tactile trials),
+    the object AUROC lies further from 0.5 than the choice AUROC under both readings: per 10 ms bin of the 0.5 s
+    window, 0.112 against 0.078 (T(2198) = 11.91, p = 1e-31); per cell on the mean rate, 0.144 against 0.086 (T(42)
+    = 2.74, p = 0.0089). The paper''s t-test has 618 degrees of freedom; neither reading matches that count. The
+    evidence is weak: the 22 cells were selected for an object effect from a V2L population whose share of object
+    cells is not above chance (fig5f-v2l-visual-object-cells), so a larger object AUROC follows largely from the selection;
+    and reading (a) treats 1100 correlated time bins as independent, so the outcome rests on reading (b), p = 0.0089.'
+  assumed: true
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:v2l-object-auroc-control
+  deviations:
+  - The object-coding cells are those of fig5f-v2l-visual-object-cells under its assumed test, in either modality.
+- claim: fig6a-v2l-population-visual-object
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: decoding-estimate
+  notes: One random-forest fit of 200 trees on data of the method's size takes 0.107 s in the executed run. This
+    claim alone needs about 5.8 million fits (4 areas, 2 modalities, 2 choice sides, 200 steps, 9 folds, 100 repetitions,
+    and as many for 100 shuffles), about 43 h on 4 cores. A reduced run (10 repetitions, 50 ms steps, 10 shuffles)
+    still needs about 4.7 h, and 0.6 h for V2L in visual trials alone; the notebook had used 28.9 minutes when the
+    estimate was printed, so even the V2L-only reduced run would take it past the 60-minute limit. Not run.
+- claim: fig6b-s1bf-population-tactile-object
+  outcome: blocked
+  blocked_by: too_large
+  notes: The decoder of fig6a-v2l-population-visual-object (about 43 h on 4 cores). Not run. A reduced run is
+    estimated in the notebook (decoding-estimate) at about 4.7 h for the four areas.
+- claim: fig6c-per-hpc-no-object-decoding
+  outcome: blocked
+  blocked_by: too_large
+  notes: The decoder of fig6a-v2l-population-visual-object (about 43 h on 4 cores). Not run. A reduced run is
+    estimated in the notebook (decoding-estimate) at about 4.7 h for the four areas.
+- claim: fig6f-hpc-amodal-object-after-npr
+  outcome: blocked
+  blocked_by: too_large
+  notes: A trial-type decoder of the same cost per fit as fig6a's, over 4 areas, the NPR-aligned steps and 100 repetitions
+    with shuffles; tens of hours at the measured 0.108 s per fit (trees of at most 4 splits). Not run.
+- claim: fig6e-modality-decoding
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on the trial-type decoder of fig6f-hpc-amodal-object-after-npr, too large. Not run.
+- claim: fig6e-choice-decoding-all-areas
+  outcome: blocked
+  blocked_by: too_large
+  notes: Depends on the trial-type decoder of fig6f-hpc-amodal-object-after-npr, too large. Not run.
+- claim: fig7b-hpc-crossmodal-object
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: decoding-estimate
+  notes: The cross-modal decoder through the 12 s ITI needs about 10 million fits (4 areas, about 1400 steps, 9
+    folds, 100 repetitions and shuffles), about 75 h on 4 cores at 0.107 s per fit. Not run.
+- claim: fig7c-no-crossmodal-object-other-areas
+  outcome: blocked
+  blocked_by: too_large
+  notes: The decoder of fig7b-hpc-crossmodal-object (about 75 h on 4 cores). Not run.
+- claim: per-no-object-multisensory
+  outcome: blocked
+  blocked_by: too_large
+  notes: The within-modality decoder of fig6a-v2l-population-visual-object on VT trials, of the same order of cost.
+    Not run. A reduced run is estimated in the notebook (decoding-estimate) at about 4.7 h for the four areas.
+- claim: fig8b-per-no-choice-at-turn
+  outcome: not_reproduced
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig8b-per-no-choice-at-turn
+  notes: In the first second after sample start the percentage of choice-significant PER cells exceeds 5% (corrected)
+    at 93 of 100 steps, up to 25.5%, and 59.6% of PER cells are significant at some step against a surrogate rate
+    of 38.4% (Z = 7.52, corrected p 1e-13). The result holds under all five seeds (93 to 99 steps) and in each rat
+    (52.6 to 69.6% of PER cells). S1BF, V2L and HPC also exceed chance (80, 90 and 72 steps).
+- claim: fig8c-per-choice-decoding-after-npr
+  outcome: blocked
+  blocked_by: too_large
+  notes: A random-forest decoder of 200 trees over warped time steps, 4 areas, 2 modalities and 100 repetitions
+    with shuffles, of the order of fig6a-v2l-population-visual-object (tens of hours at 0.107 s per fit). Not run.
+- claim: fig8d-choice-peaks-after-npr-in-per
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig8d-choice-peaks-after-npr-in-per
+  notes: 'Rests on the GLM test of fig5f-v2l-visual-object-cells, whose chance level is far from the paper''s under
+    both rate units, so the choice-cell selection is not the paper''s. With the rate in Hz almost every unit is
+    a choice cell (288 to 302 of 302 PER units). None of the 16 combinations of test, rate unit, window and preference
+    reading satisfies the criterion; the median peak of PER choice cells is before the NPR under window (a) (-0.37
+    s) and after under (b) (0.24 s, where V2L and HPC also peak after it), and the PER left fraction is 0.42 to
+    0.46 against 0.622 (rate in Hz). After the first verification round the permutation test of the Methods was
+    also run (choice and outcome predictors, 50 permutations): with p from Z under the normal it flags 83 to 94%
+    of units with shuffled labels, and the empirical permutation p adopted for fig5f cannot reach BH''s smallest
+    threshold over 1300 time points without about 26,000 permutations per unit and predictor (with 50 it flags 0
+    to 1.6% of units with real labels). No reading that can be run here has a chance level near the paper''s, so
+    the block stands.'
+- claim: per-choice-cells-around-npr
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:per-choice-cells-around-npr
+  notes: 'Same GLM selection as fig8d-choice-peaks-after-npr-in-per. PER choice cells within 1 s after and before
+    the NPR are 83.8 to 94.7% and 86.1 to 95.0% with the rate in Hz, and 5.6 to 7.9% and 8.9 to 12.3% with spikes
+    per 100 ms (reading a); 1.0 to 17.9% and 5.6 to 18.5% by the peak (reading b). None matches 12.2% and 8.0%.
+    After the first verification round the permutation test of the Methods was also run (choice and outcome predictors,
+    50 permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and the empirical
+    permutation p adopted for fig5f cannot reach BH''s smallest threshold over 1300 time points without about 26,000
+    permutations per unit and predictor (with 50 it flags 0 to 1.6% of units with real labels). No reading that
+    can be run here has a chance level near the paper''s, so the block stands.'
+- claim: fig9a-licking-defines-iop
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig9a-licking-defines-iop
+  notes: 'With licks bounded to the trial (before the next trial''s start), first licks at the chosen port follow
+    the poke at the same median latency in rewarded and unrewarded trials (0.303 s for both). The IOP is 0.91 s
+    with trials pooled and 0.52 s as the median of the sessions'' 95th percentiles (0.33 to 2.26 s). Lick rates
+    differ in nearly every bin after the IOP (42 of 42 after 0.91 s, 47 of 50 after 0.52 s) but already differ before
+    its end: from 0.275 s with sessions paired (7 of 18 bins before 0.91 s, 2 of 10 before 0.52 s) and from 0.075
+    s with trials pooled. With each session''s own IOP, the mean lick rate inside it is 3.45 Hz after rewarded and
+    2.83 Hz after unrewarded pokes (paired t = 3.92, p = 0.0006, 25 sessions), and 5.59 and 1.48 Hz after it. Licking
+    starts alike and adapts to reward mostly, but not only, after the IOP: the first part of the criterion fails
+    and the second holds. Without the bound, one session''s 95th percentile was 1284 s and the pooled IOP 1.92 s.
+    The outcome rests on the tests the claims file names as the attempt''s choice.'
+  deviations:
+  - Licks are the beam-break onsets of the lick sensor at the chosen port (lick_L or lick_R, state 'broken', channels
+    marked valid), as the files give no description of the states.
+  - 'Assumption: the paper gives no test for Fig. 9a. The tests are the ones the claims file names as the attempt''s
+    choice (lick rates in 50 ms bins from 0 to 3 s after the NPR, rewarded against unrewarded, (a) paired t-test
+    of session means, (b) Welch t-test of pooled trials, p < 0.05), with the IOP as the 95th percentile of the first
+    lick (pooled, or per session), each trial''s licks bounded to the trial; the per-session test of the lick rate
+    inside each session''s own IOP is added. The outcome rests on these tests.'
+- claim: fig10d-per-outcome-earliest
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig10d-per-outcome-earliest
+  notes: 'Rests on the GLM outcome-cell selection, whose test is not the paper''s (fig5f-v2l-visual-object-cells). In
+    none of the 64 combinations of test, rate unit, model, IOP, baseline and ANOVA groups does PER have the highest
+    cumulative outcome magnitude (HPC is highest in all) with PER''s IOP above its baseline in the Tukey test. After
+    the first verification round the permutation test of the Methods was also run (choice and outcome predictors, 50
+    permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and the empirical
+    permutation p adopted for fig5f cannot reach BH''s smallest threshold over 1300 time points without about 26,000
+    permutations per unit and predictor (with 50 it flags 0 to 1.6% of units with real labels). No reading that can be
+    run here has a chance level near the paper''s, so the block stands. The IOPs used for this claim (1.92 s pooled
+    and 0.519 s, the median of the sessions) come from the first licks without the bound to the trial that
+    fig9a-licking-defines-iop adopted; with the bound the pooled IOP is 0.906 s (the median of the sessions is the
+    same 0.519 s). The claim was not run again with it, which does not change a blocked outcome.'
+- claim: fig10f-per-outcome-in-iop
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig10f-per-outcome-in-iop
+  notes: 'Same GLM selection. In none of the 32 combinations is PER alone above chance; with the rate in Hz, model
+    (a), IOP 1.92 s (unbounded licks) and window (b), PER is 25.2% (p below 0.001) but S1BF, V2L and HPC are also
+    above chance (23.9, 22.5, 35.5%). After the first verification round the permutation test of the Methods was also
+    run (choice and outcome predictors, 50 permutations): with p from Z under the normal it flags 83 to 94% of units
+    with shuffled labels, and the empirical permutation p adopted for fig5f cannot reach BH''s smallest threshold over
+    1300 time points without about 26,000 permutations per unit and predictor (with 50 it flags 0 to 1.6% of units
+    with real labels). No reading that can be run here has a chance level near the paper''s, so the block stands. The
+    IOPs used for this claim (1.92 s pooled and 0.519 s, the median of the sessions) come from the first licks without
+    the bound to the trial that fig9a-licking-defines-iop adopted; with the bound the pooled IOP is 0.906 s (the
+    median of the sessions is the same 0.519 s). The claim was not run again with it, which does not change a blocked
+    outcome.'
+- claim: fig10g-per-omission-majority
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig10g-per-omission-majority
+  notes: 'Same GLM selection. No combination gives a significant error-up majority within the tolerance of 18 against
+    5. With the rate in Hz correct-up cells are the majority (for example 45 error-up against 76 correct-up). With
+    spikes per 100 ms the counts are 0 to 14 against 1 to 6, and two combinations (selection b, IOP 1.92 s, outcome
+    model a) give a significant error-up majority, 14 against 5 (Wald, p = 0.0095) and 14 against 6 (likelihood ratio,
+    p = 0.025), both outside the tolerance. After the first verification round the permutation test of the Methods was
+    also run (choice and outcome predictors, 50 permutations): with p from Z under the normal it flags 83 to 94% of
+    units with shuffled labels, and the empirical permutation p adopted for fig5f cannot reach BH''s smallest
+    threshold over 1300 time points without about 26,000 permutations per unit and predictor (with 50 it flags 0 to
+    1.6% of units with real labels). No reading that can be run here has a chance level near the paper''s, so the
+    block stands. The IOPs used for this claim (1.92 s pooled and 0.519 s, the median of the sessions) come from the
+    first licks without the bound to the trial that fig9a-licking-defines-iop adopted; with the bound the pooled IOP
+    is 0.906 s (the median of the sessions is the same 0.519 s). The claim was not run again with it, which does not
+    change a blocked outcome.'
+- claim: fig10h-per-choice-and-outcome-in-iop
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: claim:fig10h-per-choice-and-outcome-in-iop
+  notes: 'Same GLM selection. The mode of the PER outcome peak times is 4.45 s after the NPR (rate in Hz) or before
+    the NPR (spikes per 100 ms), never in the IOP; the PER choice mode is 0.15 s (Hz), inside both IOP readings. After
+    the first verification round the permutation test of the Methods was also run (choice and outcome predictors, 50
+    permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and the empirical
+    permutation p adopted for fig5f cannot reach BH''s smallest threshold over 1300 time points without about 26,000
+    permutations per unit and predictor (with 50 it flags 0 to 1.6% of units with real labels). No reading that can be
+    run here has a chance level near the paper''s, so the block stands. The IOPs used for this claim (1.92 s pooled
+    and 0.519 s, the median of the sessions) come from the first licks without the bound to the trial that
+    fig9a-licking-defines-iop adopted; with the bound the pooled IOP is 0.906 s (the median of the sessions is the
+    same 0.519 s). The claim was not run again with it, which does not change a blocked outcome.'
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds 25 sessions (rat-14 7, rat-16 10, rat-26 4, rat-27 4); the paper reports 27 sessions
+    from the same 4 rats. Which two are missing is not said.
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-sessions
+  versions:
+  - v1
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: Most of rat-27's units (247 of 288) have tetrode_area 'unkown' and area 'unkown' or 'no_data', with
+    only a tetrode name (per, peri, vis, Hipc); rat-16's units have no tetrode_area and give their area in a different
+    field, which includes areas outside the paper's four (CA1 Ventral, HC_DV, LEC, TEA, MTPa). The units' recording
+    areas, which every per-area analysis needs, cannot be read from the files for rat-27, and the tetrode names
+    give counts unlike the paper's (next finding).
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-area-labels
+  versions:
+  - v1
+- kind: other
+  about: data
+  severity: major
+  statement: Unit counts per rat and area differ from the paper's Supplementary Table S1. Under the files' labels
+    the rats have 252, 496, 177 and 288 units (Table S1 252, 556, 245 and 203 in its rat order, which is not named),
+    and the areas 177 S1BF, 250 V2L, 477 PER and 220 HPC against 203, 488, 257 and 307. For rat-14 the totals agree
+    (252) but the areas do not (V2L 48, PER 92, HPC 40 against 57, 45 and 78 for Table S1's rat 1). Counting rat-27's
+    per/peri tetrodes as V2L brings the area totals close to the paper's, which suggests that the tetrode names
+    do not give the areas the paper assigned from histology.
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-unit-counts
+  versions:
+  - v1
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The trial table's object column holds -2, -1, 1 and 2 (the values -2 and 2 in 74 trials of rat-27's
+    sessions 191128 and 191204), with no description; the paper has two objects, A and B, and the files do not say
+    which code is which object. In correct trials -2 goes with the side of -1 and 2 with that of 1.
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-object-codes
+  versions:
+  - v1
+- kind: other
+  about: data
+  severity: minor
+  statement: The session files are Python pickles of neo 0.8 objects, which current neo (0.14) cannot unpickle (a
+    reconstructor's signature changed); the dataset's own loader needs Python 3.7 and neo 0.8. This attempt read
+    them with an unpickler that replaces the neo classes.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the paper's authors. In the GLM (Methods, Generalized linear model), how was the Z statistic
+    that compares "the explained variance against a model fit in which the tested predictor had no relation to the
+    firing rates" formed, and in what unit did the convolved rate enter the Poisson regression? The chance level
+    of the selection depends on both. With shuffled labels, the Wald and likelihood-ratio tests flag about half
+    the units with the rate in Hz and under 1% with spikes per 100 ms; a comparison of R2 with permuted-label fits
+    flags 18.5% (object, BH over 0.5 s) and 83 to 94% (choice and outcome, BH over 13 s) when p comes from Z under
+    the normal, and about 3% with empirical permutation p values, which over 13 s would need tens of thousands of
+    permutations. The reported Z values imply about 5%. This attempt adopted the empirical permutation test for
+    the object claims and blocked the six NPR-aligned GLM claims.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the paper's authors. What was the extent of the time-warped axis of Fig. 2c to 2e on which
+    chance levels were computed? The median sampling epoch in the data is 0.32 s, so the sampling chance of about
+    0.12 that the reported Z values imply would need an axis of under 3 s, while the 0.125 implied for the 1 s after
+    the NPR needs an 8 s axis.
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: 'The tetrodes that carry units per area, by the files'' tetrode names and area labels, do not match
+    the data descriptor''s Table 1 (tetrode count per animal per area): rat-14 has PER units on 8 tetrodes where
+    the descriptor lists 4, rat-26 on 12 where it lists 2, rat-27 on 11 where it lists 8, and rat-26 and rat-27
+    have units on hippocampal tetrodes (2 and 3, labelled HPC and Hipc) where the descriptor lists none. The descriptor
+    says the exact area of each unit is annotated in the data. Which of the two is right cannot be told from the
+    files, and every per-area count and analysis depends on it.'
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-tetrode-areas
+  versions:
+  - v1
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: 'The sample_start event marks the earlier of the light (visual_start) and the first touch (tactile_start):
+    the light in V trials, the first touch in T trials, and in VT trials the first touch in 65% of trials, with
+    the light following it by up to 0.73 s (median 0.065 s). Neither the files nor the data descriptor say so; the
+    descriptor says the light goes on when the rat perches forward. An analysis aligned on sample_start as the light
+    onset misplaces it in VT trials; here the choice between the two changes the outcome of fig3e-v2l-touch-suppresses-light.'
+  notebook: reproduce_fiorilli_2024.ipynb
+  output: finding-sample-start
+  versions:
+  - v1
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the paper's authors. In multisensory trials, did the 200 ms light-onset window (Fig. 3d
+    and e) start at the start of object sampling, as the Methods say, or at the light onset, as the Results ("the
+    first 0.2 s after light onset") and the Fig. 3 legend ("Multisensory trials are aligned to the light onset")
+    say? In the dataset the two differ by up to 0.73 s, and the suppression of V2L light responses by touch (Fig.
+    3e) is significant with the first and not with the second; this attempt adopted the second after the second
+    verification round.
+verifications:
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module
+    vita.py and the claims file, with the paper's full text. The verifier fetched the archive's file list and small
+    documentation files (data descriptor, code/Io.py, load_data.ipynb, sessions_df.csv) and ran the helper functions
+    on synthetic inputs. Its report is transcripts/fiorilli-2024/verifier-1-report.md.
+  results:
+  - claim: unit-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: The archive holds 25 sessions (sessions_df.csv, 25 pickles); the claim needs 27 with tolerance 0. Single
+      units under area labels A are 88/129/302/124, with only S1BF in tolerance. Under labels B they are 88/243/188/124,
+      with HPC and V2L out (cell 12).
+    response: 'No change to the outcome. Problem 3 is answered in the data check: a new cell (finding-tetrode-areas)
+      compares the tetrodes with units per rat and area with the data descriptor''s Table 1, and they disagree (finding
+      8, added); the sanity cell now lists every unit annotation key (location_notes is not among them) and the
+      block''s unit_criteria; rat-16''s 48 left-out units are listed by label and tetrode (24 have hippocampal labels,
+      CA1 Ventral 18 and HC_DV 6). The notes say this.'
+  - claim: fig1d-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: Against 0.5, V/T/VT give T(24) = 14.03/15.29/26.07, p x4 < 1e-11; catch gives T(20) = 0.61, p = 1 (cell
+      14). This is close to the paper's 14.80/16.33/26.93/0.34.
+    response: No change to the outcome.
+  - claim: fig1d-multisensory-better
+    agrees: true
+    outcome: reproduced
+    reason: ANOVA F = 28.63 (paper 31.37). Tukey VT vs V p = 0.0008 and VT vs T p = 0.0043 with catch included;
+      p < 0.001 without it (cell 16).
+    response: No change to the outcome.
+  - claim: fig1e-multisensory-regardless-of-touches
+    agrees: true
+    outcome: reproduced
+    reason: The VT fit lies above the T fit at every touch count from 0 to 21, by 0.09 to 0.19 with trials pooled,
+      0.11 to 0.18 per session (cell 18).
+    response: No change to the outcome.
+  - claim: fig2d-per-no-sampling-preference
+    agrees: true
+    outcome: not_reproduced
+    reason: PER is 8.9% (axis a) or 13.9% (axis b), against 6.7 +/- 0.67. It is also significantly above the notebook's
+      chance under every reading (Z 3.5 to 5.0) (cell 20). The paper's implied sampling chance is about 0.12; the
+      notebook's is 0.025 (a) or 0.040 (b), because the data's median sampling epoch is only 0.32 s.
+    response: 'No change to the outcome. Problem 4: the noise trials of the dataset''s Io.py are now counted in
+      the data check (251 of 3248) and fig2c to fig2e are shown without them; PER sampling is still above chance
+      (8.6% and 14.9%). Problem 8 (the kernel centred on its median, elephant''s default) is kept and stated as
+      before; it shifts peaks by about 50 ms and was not rerun.'
+  - claim: fig2c-sensory-choice-phase
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'S1BF and V2L are above chance under every reading (Z 6.1 to 9.2). No reading puts both in tolerance:
+      on axis a, S1BF is 0.420 (in) but V2L is 0.457 (out); with labels B, V2L is 0.350 against a lower bound of
+      0.351 (cell 22). (Problem 4) fig2c misses tolerance by 0.001, so a different trial set could change its outcome.'
+    response: No change to the outcome. Without the noise trials, axis (a) gives S1BF 0.364 and V2L 0.465 and axis
+      (b) 0.466 and 0.527, so no reading puts both within tolerance with those trials left out either.
+  - claim: fig2e-per-post-npr-preference
+    agrees: false
+    outcome: not_reproduced
+    reason: PER is above chance, but S1BF is too, and with a higher fraction (23.9% and 25.0%, corrected p 0.0007
+      and 0.014). PER is 19.2% or 23.2%, outside 28.1 or 29.4 +/- 10% (cell 24). The PER-specific contrast, which
+      is the claim, fails. The notebook calls this partial.
+    response: 'Outcome changed to not_reproduced: the claim is that the preference is PER''s alone, and S1BF shows
+      it with a higher fraction under both axes, also without the noise trials (27.3%).'
+  - claim: fig3d-light-onset-v2l-hpc
+    agrees: true
+    outcome: partially_reproduced
+    reason: V2L and HPC are significant for both contrasts only under the convolved-rate reading (HPC p x4 0.017
+      and 0.0008). With spike counts, HPC p x4 = 0.092. V2L VT>T is 15.5 to 17.8%, against 34.0 or 31.0. HPC VT>T
+      is 16.9%, against 13.7 +/- 1.37 (cell 27). (Problem 2) light_count and light_conv align every trial type on
+      sample_start, while the Fig. 3 legend says multisensory trials are aligned to the light onset and the files
+      carry visual_start; the window for VT>T may be misplaced.
+    response: 'No change to the outcome. The data check now prints visual_start minus sample_start by trial type:
+      in VT trials the light follows the start of sampling, which is the first touch, by 0 to 0.73 s (finding 9,
+      added). fig3d is rerun with VT trials aligned on visual_start (V2L VT>T 21.7% and 23.3%, HPC 18.5% and 17.7%,
+      still out of tolerance) and without the noise trials, with per-rat tables. The Methods'' window after the
+      start of sampling stays the main reading, stated as a deviation.'
+  - claim: fig3d-light-onset-absent-s1bf-per
+    agrees: true
+    outcome: not_reproduced
+    reason: PER V>T is 14.2 to 18.1% with Z 4.1 to 5.4, significant under every reading, both area variants and
+      every seed (cells 27 and 29).
+    response: No change to the outcome. PER is also above chance with VT trials aligned on the light (VT>T 13.2%
+      and 15.2%) and without the noise trials (V>T 15.2%); per rat, PER V>T is 3.1% in rat-14 and 11.4 to 30.4%
+      in the other three.
+  - claim: fig3e-v2l-touch-suppresses-light
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The significance pattern holds: V2L suppression significant, the other three not. Percentages are far
+      off: V2L suppressed 33.3% or 40.5% (expected 10.9), HPC enhanced 0% (expected 10.5) (cell 31).'
+    response: Outcome kept, now marked assumed. With VT trials aligned on the light onset, as the Fig. 3 legend
+      describes, V2L suppression is not significant (6.1% and 8.1%, p x4 0.78 and 0.42), so the two readings give
+      different outcomes. The Methods' window after the start of sampling is adopted, as an assumption stated in
+      a deviation, and the notes give the other reading.
+  - claim: fig4c-touch-s1bf-hpc
+    agrees: true
+    outcome: partially_reproduced
+    reason: S1BF and HPC are significant, but at 46.6 to 48.9% and 37 to 44%, against 18 to 19% and 28 to 30% (cell
+      33).
+    response: No change to the outcome. A per-rat table was added (S1BF T>V 36.7 to 100%, HPC 12.5% in rat-14 and
+      40.7% in rat-16).
+  - claim: fig4c-touch-absent-v2l-per
+    agrees: true
+    outcome: not_reproduced
+    reason: V2L is 21.8 to 45% and PER 25 to 46%, all with p x8 ~ 0, under both windows and both area variants (cells
+      33 and 35).
+    response: No change to the outcome. Per rat, V2L is 18.4 to 42.9% and PER 20.0 to 60.5% (window a).
+  - claim: fig4e-touch-onset-s1bf-only
+    agrees: true
+    outcome: partially_reproduced
+    reason: At the claim's seed, S1BF is significant and the other areas are not. All four percentages are out of
+      tolerance (36.4/10.1/7.6/5.6). V2L becomes significant at 3 of 5 seeds (p 0.02, 0.02, 0.007) (cell 37). (Problem
+      6) 16 of the 32 significant S1BF units decrease after touch onset, which is unexplained. The alignment of
+      video frame times with spike times was never checked.
+    response: 'No change to the outcome, which is the same under all five seeds (S1BF above chance and the percentages
+      out of tolerance under each), so seed_sensitive stays false; the per-seed values are in the notes. Added a
+      per-rat table and the mean S1BF rate around touch onsets: it shows no touch response (10.8 Hz before, 10.0
+      Hz after). The touch frames share the trial clock (the first touch frame is the start of sampling in T trials),
+      but whether the video frames share the spikes'' clock could not be established; the notes and README say so.
+      The decreasing units are reported, not explained.'
+  - claim: hpc-subfields-pooled
+    agrees: true
+    outcome: reproduced
+    reason: No pair has corrected p < 0.05 (cell 39). Only rat-16 is tested (108 cells), and only one reading of
+      each measure. (Problem 9) That is weak power for a claim of absence.
+    response: 'No change to the outcome. The other readings (light by convolved rate, touch in window b) were added:
+      smallest corrected p 0.23 to 0.43. The notes say the test has little power.'
+  - claim: fig8b-per-no-choice-at-turn
+    agrees: true
+    outcome: not_reproduced
+    reason: PER exceeds 5% at 93 to 99 of 100 steps, and 57 to 60% of PER cells are significant at some step against
+      p0 ~ 38% (Z >= 6.6). This holds across all seeds and all rats (cell 41).
+    response: No change to the outcome.
+  - claim: fig9a-licking-defines-iop
+    agrees: false
+    outcome: partially_reproduced
+    reason: Licking starts alike (median first lick 0.305 s rewarded vs 0.314 s unrewarded). But lick rates already
+      differ inside the initial outcome period (IOP) under all four combinations, from 0.075 to 0.275 s (cell 51),
+      which fails the criterion. (Problem 5) The first lick is not bounded to the trial, per-session 95th percentiles
+      reach 1284 s, and the code uses the median across sessions where the markdown says each session's own IOP.
+    response: 'Outcome changed to partially_reproduced: licking starts alike and the rates differ after the IOP
+      in nearly every bin, while they also differ inside it, so the claim holds in part. Licks are now bounded to
+      the trial (pooled IOP 0.91 s, per-session 0.33 to 2.26 s), and a test with each session''s own IOP was added
+      (inside it 3.45 against 2.83 Hz, p = 0.0006). The outcome stays marked assumed.'
+  - claim: fig5f-v2l-visual-object-cells
+    agrees: true
+    outcome: blocked
+    reason: 'With shuffled labels, the share of units the GLM test flags is 40 to 60% with rates in Hz and about
+      0 to 1% with rates x0.1 (cell 45). The paper''s Z values imply 0.05. Every reading run fails the criteria.
+      The block is provisional, because the reading the Methods text supports was not run (problem 1: vita.glm_perm_pvalues,
+      which implements the Methods'' comparison of explained variance with permuted-label fits and whose chance
+      level is set by construction, is never called).'
+    response: Outcome changed to not_reproduced, assumed. The permutation test of the Methods is now run (500 permutations).
+      With p from Z under the normal its chance level is 18.5%, far from 0.05; with empirical permutation p values
+      it is 3.3%, so that reading is adopted as an assumption. Under it V2L is 8.5% in visual trials, within tolerance
+      but not above chance (p x4 0.30), and 8.5% in tactile trials, under all five seeds.
+  - claim: fig5f-no-object-cells-other-areas
+    agrees: true
+    outcome: blocked
+    reason: 'With shuffled labels, the share of units the GLM test flags is 40 to 60% with rates in Hz and about
+      0 to 1% with rates x0.1 (cell 45). The paper''s Z values imply 0.05. Every reading run fails the criteria.
+      The block is provisional, because the reading the Methods text supports was not run (problem 1: vita.glm_perm_pvalues,
+      which implements the Methods'' comparison of explained variance with permuted-label fits and whose chance
+      level is set by construction, is never called).'
+    response: 'Outcome changed to not_reproduced, assumed: under the adopted permutation test HPC is above chance
+      in visual (12.1%, p x4 0.031) and tactile trials (15.3%, p x4 0.0028), under every seed in one modality or
+      the other.'
+  - claim: fig8d-choice-peaks-after-npr-in-per
+    agrees: true
+    outcome: blocked
+    reason: 'With shuffled labels, the share of units the GLM test flags is 40 to 60% with rates in Hz and about
+      0 to 1% with rates x0.1 (cell 45). The paper''s Z values imply 0.05. Every reading run fails the criteria.
+      The block is provisional, because the reading the Methods text supports was not run (problem 1: vita.glm_perm_pvalues,
+      which implements the Methods'' comparison of explained variance with permuted-label fits and whose chance
+      level is set by construction, is never called).'
+    response: 'No change to the outcome. The permutation test was run on the NPR-aligned models (choice and outcome,
+      50 permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and empirical
+      p values cannot reach BH''s smallest threshold over 1300 time points without about 26,000 permutations. The
+      notes say so.'
+  - claim: per-choice-cells-around-npr
+    agrees: true
+    outcome: blocked
+    reason: 'With shuffled labels, the share of units the GLM test flags is 40 to 60% with rates in Hz and about
+      0 to 1% with rates x0.1 (cell 45). The paper''s Z values imply 0.05. Every reading run fails the criteria.
+      The block is provisional, because the reading the Methods text supports was not run (problem 1: vita.glm_perm_pvalues,
+      which implements the Methods'' comparison of explained variance with permuted-label fits and whose chance
+      level is set by construction, is never called).'
+    response: 'No change to the outcome. The permutation test was run on the NPR-aligned models (choice and outcome,
+      50 permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and empirical
+      p values cannot reach BH''s smallest threshold over 1300 time points without about 26,000 permutations. The
+      notes say so.'
+  - claim: fig10d-per-outcome-earliest
+    agrees: true
+    outcome: blocked
+    reason: 'With shuffled labels, the share of units the GLM test flags is 40 to 60% with rates in Hz and about
+      0 to 1% with rates x0.1 (cell 45). The paper''s Z values imply 0.05. Every reading run fails the criteria.
+      The block is provisional, because the reading the Methods text supports was not run (problem 1: vita.glm_perm_pvalues,
+      which implements the Methods'' comparison of explained variance with permuted-label fits and whose chance
+      level is set by construction, is never called).'
+    response: 'No change to the outcome. The permutation test was run on the NPR-aligned models (choice and outcome,
+      50 permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and empirical
+      p values cannot reach BH''s smallest threshold over 1300 time points without about 26,000 permutations. The
+      notes say so.'
+  - claim: fig10f-per-outcome-in-iop
+    agrees: true
+    outcome: blocked
+    reason: 'With shuffled labels, the share of units the GLM test flags is 40 to 60% with rates in Hz and about
+      0 to 1% with rates x0.1 (cell 45). The paper''s Z values imply 0.05. Every reading run fails the criteria.
+      The block is provisional, because the reading the Methods text supports was not run (problem 1: vita.glm_perm_pvalues,
+      which implements the Methods'' comparison of explained variance with permuted-label fits and whose chance
+      level is set by construction, is never called).'
+    response: 'No change to the outcome. The permutation test was run on the NPR-aligned models (choice and outcome,
+      50 permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and empirical
+      p values cannot reach BH''s smallest threshold over 1300 time points without about 26,000 permutations. The
+      notes say so.'
+  - claim: fig10g-per-omission-majority
+    agrees: true
+    outcome: blocked
+    reason: 'With shuffled labels, the share of units the GLM test flags is 40 to 60% with rates in Hz and about
+      0 to 1% with rates x0.1 (cell 45). The paper''s Z values imply 0.05. Every reading run fails the criteria.
+      The block is provisional, because the reading the Methods text supports was not run (problem 1: vita.glm_perm_pvalues,
+      which implements the Methods'' comparison of explained variance with permuted-label fits and whose chance
+      level is set by construction, is never called).'
+    response: 'No change to the outcome. The permutation test was run on the NPR-aligned models (choice and outcome,
+      50 permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and empirical
+      p values cannot reach BH''s smallest threshold over 1300 time points without about 26,000 permutations. The
+      notes say so.'
+  - claim: fig10h-per-choice-and-outcome-in-iop
+    agrees: true
+    outcome: blocked
+    reason: 'With shuffled labels, the share of units the GLM test flags is 40 to 60% with rates in Hz and about
+      0 to 1% with rates x0.1 (cell 45). The paper''s Z values imply 0.05. Every reading run fails the criteria.
+      The block is provisional, because the reading the Methods text supports was not run (problem 1: vita.glm_perm_pvalues,
+      which implements the Methods'' comparison of explained variance with permuted-label fits and whose chance
+      level is set by construction, is never called).'
+    response: 'No change to the outcome. The permutation test was run on the NPR-aligned models (choice and outcome,
+      50 permutations): with p from Z under the normal it flags 83 to 94% of units with shuffled labels, and empirical
+      p values cannot reach BH''s smallest threshold over 1300 time points without about 26,000 permutations. The
+      notes say so.'
+  - claim: v2l-object-auroc-control
+    agrees: true
+    outcome: blocked
+    reason: It depends on the fig5f cell selection.
+    response: 'Outcome changed to reproduced, assumed: with the fig5f selection now tested, the 22 object-coding
+      V2L cells have larger object than choice AUROC distances under both readings (p 1e-31 and 0.0089).'
+  - claim: v2l-object-a-preference
+    agrees: true
+    outcome: blocked
+    reason: Agreed. Objects are coded -2, -1, 1, 2. Code -1 is correct on the left in every session, although the
+      paper counterbalances objects over rats, so the code marks the rewarded side, not object A or B. The data
+      descriptor names no objects.
+    response: No change to the outcome.
+  - claim: fig6a-v2l-population-visual-object
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: fig6b-s1bf-population-tactile-object
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: fig6c-per-hpc-no-object-decoding
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: fig6f-hpc-amodal-object-after-npr
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: fig6e-modality-decoding
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: fig6e-choice-decoding-all-areas
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: fig7b-hpc-crossmodal-object
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: fig7c-no-crossmodal-object-other-areas
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: per-no-object-multisensory
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+  - claim: fig8c-per-choice-decoding-after-npr
+    agrees: true
+    outcome: blocked
+    reason: 'The data needed is in the archive (spikes and trial events for all 25 sessions). The full protocol
+      is costly, but a reduced run was feasible (problem 7: the estimate assumes 100 repetitions x 100 shuffles
+      x every 10 ms step; a reduced run, such as 10 repetitions, 50 ms steps or the 4-split trees of fig6f, would
+      cost roughly 1/100 and could have given a qualitative test of fig6a/6b/6c, per-no-object-multisensory and
+      fig8c).'
+    response: 'No change to the outcome. The notebook now estimates the reduced run (10 repetitions, 50 ms steps,
+      10 shuffles): about 4.7 h on 4 cores for fig6a and 0.6 h for V2L in visual trials alone; a tree of at most
+      4 splits takes as long to fit as an unrestricted one here (0.108 and 0.107 s). With the GLM permutation tests
+      the notebook had used 28.9 minutes by then, so even the smallest of these does not fit the notebook limit.
+      (Numbers corrected in round 2 to those of the executed run; they first gave 0.17 s, 7.5 h, 0.9 h and 41 minutes.)'
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook, the helper module vita.py, the claims file and the attempt record,
+    with the paper''s full text. Its report is transcripts/fiorilli-2024/verifier-2-report.md. No finding in the
+    record is rated critical, so none was reviewed as one; the verifier said the major ratings of findings 8 and 9 are
+    right. In this revision the entry was not re-run: the EBRAINS data proxy, kg.ebrains.eu and iam.ebrains.eu did not
+    answer from this runner from 12:16 to 15:20 UTC, so the notebook, the helper and the README are as the verifier
+    saw them, and the replies are in this record and in questions/fiorilli-2024.yaml.'
+  results:
+  - claim: unit-counts
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook.'
+    response: 'No change to the outcome.'
+  - claim: fig1d-above-chance
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook.'
+    response: 'No change to the outcome.'
+  - claim: fig1d-multisensory-better
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook.'
+    response: 'No change to the outcome.'
+  - claim: fig1e-multisensory-regardless-of-touches
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook.'
+    response: 'No change to the outcome.'
+  - claim: fig2d-per-no-sampling-preference
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook. The record''s deviation says the noise trials are 251
+      of 3248 trials, all with noise epochs in rat-14 and rat-16, while cell 3 shows 17 flagged trials in rat-26 and
+      rat-27, all by the 5 s rule. (Problem 3) The PER-positive result rests on area labels the descriptor contradicts
+      for rat-26 and rat-14; the labels are documented but not resolved.'
+    response: 'No change to the outcome. The noise-trial deviation is corrected: 251 of 3248 trials, 220 with noise
+      epochs (all in rat-14 and rat-16) and 31 by the 5 s rule alone, 17 of them in rat-26 and rat-27. Problem 3: the
+      area labels cannot be resolved from the files; the notes now say that the PER result rests on them (finding 8).'
+  - claim: fig2c-sensory-choice-phase
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook. The record''s deviation says the noise trials are 251
+      of 3248 trials, all with noise epochs in rat-14 and rat-16, while cell 3 shows 17 flagged trials in rat-26 and
+      rat-27, all by the 5 s rule.'
+    response: 'No change to the outcome. The noise-trial deviation is corrected: 251 of 3248 trials, 220 with noise
+      epochs (all in rat-14 and rat-16) and 31 by the 5 s rule alone, 17 of them in rat-26 and rat-27.'
+  - claim: fig2e-per-post-npr-preference
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook. The record''s deviation says the noise trials are 251
+      of 3248 trials, all with noise epochs in rat-14 and rat-16, while cell 3 shows 17 flagged trials in rat-26 and
+      rat-27, all by the 5 s rule.'
+    response: 'No change to the outcome. The noise-trial deviation is corrected: 251 of 3248 trials, 220 with noise
+      epochs (all in rat-14 and rat-16) and 31 by the 5 s rule alone, 17 of them in rat-26 and rat-27.'
+  - claim: fig3d-light-onset-v2l-hpc
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook. The noise-trial count in the deviation is wrong (17
+      flagged trials in rat-26 and rat-27, by the 5 s rule), and the window''s source is mis-cited: the
+      start-of-sampling sentence is in the Methods, not Results paragraph 3.'
+    response: 'No change to the outcome. The deviation now cites the start-of-sampling sentence to the Methods and the
+      light-onset window to Results paragraph 3 and the Fig. 3 legend. The light-onset alignment of VT trials, which
+      gives the same outcome, is now the main reading in the record, and the measured values are under it (V2L VT > T
+      21.7%, HPC VT > T 18.5%, cell 37). The noise-trial deviation is corrected: 251 of 3248 trials, 220 with noise
+      epochs (all in rat-14 and rat-16) and 31 by the 5 s rule alone, 17 of them in rat-26 and rat-27. The
+      criterion''s equating of the two is asked of a reader (questions/fiorilli-2024.yaml). The notebook''s text
+      (cells 36 and 38) still gives the earlier citation and main reading. The notebook could not be re-run in this
+      revision: the archive (EBRAINS data proxy) was unreachable throughout.'
+  - claim: fig3d-light-onset-absent-s1bf-per
+    agrees: true
+    reason: 'Agree for the data as filed. But it depends on area labels that remain unresolved: PER V>T is 3.1% in
+      rat-14 against 30.4% in rat-26 (cell 37), and rat-26''s PER label is the one the descriptor contradicts (2
+      tetrodes, cell 9). The window''s source is mis-cited.'
+    response: 'No change to the outcome. The notes now say that it rests on the unresolved area labels (finding 8),
+      with the per-rat values. The citation is corrected and the measured values are given under the light-onset
+      alignment (PER VT > T 13.2%, cell 37), as for fig3d-light-onset-v2l-hpc. The question to a reader covers this
+      claim''s criterion, which is that of fig3d-light-onset-v2l-hpc.'
+  - claim: fig3e-v2l-touch-suppresses-light
+    agrees: false
+    outcome: not_reproduced
+    reason: 'The assumption is stated, but not reasonable. The start-of-sampling sentence is in the Methods, not
+      Results paragraph 3; Results paragraph 3 says responses were "initially quantified within the first 0.2 s after
+      light onset", which agrees with the Fig. 3 legend. The Methods sentence itself means the window to include the
+      light and tactile onsets, yet in 510 of 780 VT trials the light comes after sample_start, by up to 0.73 s (95th
+      percentile 0.40 s), so the adopted window often starts before the light, which by itself lowers VT against V.
+      The suppression disappears with the light-onset alignment: 6.1% and 8.1%, p x4 0.78 and 0.42 (cell 45).'
+    response: 'Outcome kept, as round 2 may not change it; the change to not_reproduced is proposed on the outcome.
+      The attempt agrees that the light-onset window is the better-supported reading, and the assumption is revised to
+      it. The citation is corrected, and a reader is asked whether the criterion should say that the window starts at
+      the light onset. A five-seed run of the light-onset reading was written but could not be executed, so the
+      proposal rests on cell 45, under the claim''s seed. The notebook could not be re-run in this revision: the
+      archive (EBRAINS data proxy) was unreachable throughout.'
+  - claim: fig4c-touch-s1bf-hpc
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook.'
+    response: 'No change to the outcome.'
+  - claim: fig4c-touch-absent-v2l-per
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook. (Problem 3) The area labels are documented but not
+      resolved.'
+    response: 'No change to the outcome. The notes now say that the V2L and PER counts rest on the unresolved area
+      labels (finding 8).'
+  - claim: fig4e-touch-onset-s1bf-only
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook. (Problem 6) The clock shared by the video frames and
+      the spikes is not established: cell 57 shows no S1BF touch response, and the significant S1BF units split 16 up,
+      16 down, yet fig4e counts S1BF as significant.'
+    response: 'No change to the outcome. Problem 6 remains: the notes now say that the S1BF result is not shown to be
+      a touch response. A clock check (fig4e on S1BF units with the onsets shifted by -0.5 to +0.5 s, and the mean
+      S1BF rate from 0.5 s before to 0.5 s after the onsets) was written but could not be run. The notebook could not
+      be re-run in this revision: the archive (EBRAINS data proxy) was unreachable throughout.'
+  - claim: hpc-subfields-pooled
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook.'
+    response: 'No change to the outcome.'
+  - claim: fig5f-v2l-visual-object-cells
+    agrees: true
+    reason: 'Agree, conditionally. The assumption is stated and defensible, but the adopted test is neither of the
+      claims file''s two readings. Its 3.3% chance level comes partly from discreteness: with 500 permutations the
+      smallest p is 1/501 = 0.002, above BH''s first threshold over 50 bins (0.001), so a cell needs at least 2 bins
+      at that floor; the test is conservative. V2L is 8.5% in both visual and tactile trials, so the visual-only
+      pattern fails under either p0.'
+    response: 'No change to the outcome. The notes now give the floor of the permutation test (1/501 = 0.002 against
+      BH''s 0.001 for the smallest of 50 p values, so at least 2 bins at the floor), say that the test is
+      conservative, and say that the visual-specific pattern fails whatever its power (V2L 8.5% in both modalities).
+      For the other areas they add that HPC in tactile trials (15.3%) is above chance against 0.05 and against the
+      shuffled fraction. A cell printing the floor was written but not run; the values follow from the 500
+      permutations and the 0.5 s window of 10 ms bins that the notebook uses. The notebook could not be re-run in this
+      revision: the archive (EBRAINS data proxy) was unreachable throughout.'
+  - claim: v2l-object-a-preference
+    agrees: true
+    reason: 'Agree.'
+    response: 'No change to the outcome.'
+  - claim: fig5f-no-object-cells-other-areas
+    agrees: true
+    reason: 'Agree, conditionally. The assumption is stated and defensible, but the adopted test is conservative
+      (permutation floor). HPC tactile (15.3%) is significant whatever HPC''s own shuffled rate.'
+    response: 'No change to the outcome. The notes now give the floor of the permutation test (1/501 = 0.002 against
+      BH''s 0.001 for the smallest of 50 p values, so at least 2 bins at the floor), say that the test is
+      conservative, and say that the visual-specific pattern fails whatever its power (V2L 8.5% in both modalities).
+      For the other areas they add that HPC in tactile trials (15.3%) is above chance against 0.05 and against the
+      shuffled fraction. A cell printing the floor was written but not run; the values follow from the 500
+      permutations and the 0.5 s window of 10 ms bins that the notebook uses. The notebook could not be re-run in this
+      revision: the archive (EBRAINS data proxy) was unreachable throughout.'
+  - claim: v2l-object-auroc-control
+    agrees: true
+    reason: 'Agree under the criterion, but it is weak evidence. The 22 cells were selected for an object effect, from
+      a V2L population that is not above chance, so a larger object AUROC almost follows from the selection. Reading
+      (a)''s T(2198) treats 1100 correlated bins as independent; reading (b), p = 0.0089, carries the outcome.'
+    response: 'No change to the outcome. The notes now say that the evidence is weak, because of the selection and
+      because reading (a) treats correlated bins as independent, and that the outcome rests on reading (b), p =
+      0.0089.'
+  - claim: fig6a-v2l-population-visual-object
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig6b-s1bf-population-tactile-object
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig6c-per-hpc-no-object-decoding
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig6f-hpc-amodal-object-after-npr
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig6e-modality-decoding
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig6e-choice-decoding-all-areas
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig7b-hpc-crossmodal-object
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig7c-no-crossmodal-object-other-areas
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: per-no-object-multisensory
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig8b-per-no-choice-at-turn
+    agrees: true
+    reason: 'Agree. The values match the cells of the notebook.'
+    response: 'No change to the outcome.'
+  - claim: fig8c-per-choice-decoding-after-npr
+    agrees: true
+    reason: 'Agree, but the cost figures given are stale: cell 102 prints 0.107 s per fit, 43 h, 75 h, 4.7 h, 0.6 h
+      and 28.9 min used, where cell 103 and the record say about 0.17 s, 68 h, 120 h, about 7.5 h, 0.9 h and about 41
+      or 40 minutes; the same stale numbers appear in the round-1 responses. (Problem 7) At the re-executed rate a
+      reduced V2L-only run is about 0.6 h.'
+    response: 'No change to the outcome. The notes and the round-1 responses now give the executed run''s numbers
+      (0.107 s per fit, 43 h for fig6a, 75 h for fig7b and fig7c, 4.7 h for the reduced fig6a, 0.6 h for V2L in visual
+      trials alone, 28.9 minutes used). Problem 7: the reduced V2L-only run (about 36 minutes) added to the
+      notebook''s 29 minutes would pass the 60-minute limit, so it was not run. Cell 103 and the README still give the
+      stale numbers. The notebook could not be re-run in this revision: the archive (EBRAINS data proxy) was
+      unreachable throughout.'
+  - claim: fig8d-choice-peaks-after-npr-in-per
+    agrees: true
+    reason: 'Agree with the block. As cell 100 itself says, the empirical reading is ruled out by cost (about 26,000
+      permutations), not by the Methods. The fig10d, f, g and h notes use IOPs of 1.92 s and 0.519 s from the
+      unbounded licks, which the notebook itself replaces with the bounded 0.906 s; this does not change a blocked
+      outcome.'
+    response: 'No change to the outcome. For fig10d, f, g and h the notes now say that the IOPs come from the
+      unbounded licks, and give the bounded pooled IOP (0.906 s); switching the notebook to the bounded IOP was
+      written but not run, which does not change a blocked outcome. The notes already give the cost of the empirical
+      reading as what rules it out. The notebook could not be re-run in this revision: the archive (EBRAINS data
+      proxy) was unreachable throughout.'
+  - claim: per-choice-cells-around-npr
+    agrees: true
+    reason: 'Agree with the block. As cell 100 itself says, the empirical reading is ruled out by cost (about 26,000
+      permutations), not by the Methods. The fig10d, f, g and h notes use IOPs of 1.92 s and 0.519 s from the
+      unbounded licks, which the notebook itself replaces with the bounded 0.906 s; this does not change a blocked
+      outcome.'
+    response: 'No change to the outcome. For fig10d, f, g and h the notes now say that the IOPs come from the
+      unbounded licks, and give the bounded pooled IOP (0.906 s); switching the notebook to the bounded IOP was
+      written but not run, which does not change a blocked outcome. The notes already give the cost of the empirical
+      reading as what rules it out. The notebook could not be re-run in this revision: the archive (EBRAINS data
+      proxy) was unreachable throughout.'
+  - claim: fig9a-licking-defines-iop
+    agrees: true
+    reason: 'Agree that it is partially reproduced (cell 86). The assumption (the claims file''s own choice of tests)
+      is stated in the notes, not as a labelled "Assumption:" deviation. Cell 87 says the pooled IOP of 1.92 s came
+      from one session whose licks at the chosen port are missing in more than 5% of trials; no output shows
+      per-session missing licks.'
+    response: 'No change to the outcome. The assumption is now a labelled deviation. The record does not repeat cell
+      87''s sentence about one session''s missing licks. A per-session table of the trials without a lick before the
+      next trial, with the 95th percentiles with and without the bound, was written but could not be run, so that
+      sentence remains unsupported in the notebook. The notebook could not be re-run in this revision: the archive
+      (EBRAINS data proxy) was unreachable throughout.'
+  - claim: fig10d-per-outcome-earliest
+    agrees: true
+    reason: 'Agree with the block. As cell 100 itself says, the empirical reading is ruled out by cost (about 26,000
+      permutations), not by the Methods. The fig10d, f, g and h notes use IOPs of 1.92 s and 0.519 s from the
+      unbounded licks, which the notebook itself replaces with the bounded 0.906 s; this does not change a blocked
+      outcome.'
+    response: 'No change to the outcome. For fig10d, f, g and h the notes now say that the IOPs come from the
+      unbounded licks, and give the bounded pooled IOP (0.906 s); switching the notebook to the bounded IOP was
+      written but not run, which does not change a blocked outcome. The notes already give the cost of the empirical
+      reading as what rules it out. The notebook could not be re-run in this revision: the archive (EBRAINS data
+      proxy) was unreachable throughout.'
+  - claim: fig10f-per-outcome-in-iop
+    agrees: true
+    reason: 'Agree with the block. As cell 100 itself says, the empirical reading is ruled out by cost (about 26,000
+      permutations), not by the Methods. The fig10d, f, g and h notes use IOPs of 1.92 s and 0.519 s from the
+      unbounded licks, which the notebook itself replaces with the bounded 0.906 s; this does not change a blocked
+      outcome.'
+    response: 'No change to the outcome. For fig10d, f, g and h the notes now say that the IOPs come from the
+      unbounded licks, and give the bounded pooled IOP (0.906 s); switching the notebook to the bounded IOP was
+      written but not run, which does not change a blocked outcome. The notes already give the cost of the empirical
+      reading as what rules it out. The notebook could not be re-run in this revision: the archive (EBRAINS data
+      proxy) was unreachable throughout.'
+  - claim: fig10g-per-omission-majority
+    agrees: true
+    reason: 'Agree with the block. As cell 100 itself says, the empirical reading is ruled out by cost (about 26,000
+      permutations), not by the Methods. The fig10d, f, g and h notes use IOPs of 1.92 s and 0.519 s from the
+      unbounded licks, which the notebook itself replaces with the bounded 0.906 s; this does not change a blocked
+      outcome. The fig10g notes say no combination gives a significant error-up majority near 18 to 5, while cell 97
+      shows 14 against 5 (p = 0.0095) and 14 against 6 (p = 0.025) under spikes per 100 ms; both are outside the
+      claim''s tolerance, but the sentence hides a significant error-up majority.'
+    response: 'No change to the outcome. The notes now give the two significant error-up majorities under spikes per
+      100 ms (14 against 5, p = 0.0095; 14 against 6, p = 0.025), both outside the tolerance, and say that the IOPs
+      come from the unbounded licks (bounded pooled IOP 0.906 s, not run).'
+  - claim: fig10h-per-choice-and-outcome-in-iop
+    agrees: true
+    reason: 'Agree with the block. As cell 100 itself says, the empirical reading is ruled out by cost (about 26,000
+      permutations), not by the Methods. The fig10d, f, g and h notes use IOPs of 1.92 s and 0.519 s from the
+      unbounded licks, which the notebook itself replaces with the bounded 0.906 s; this does not change a blocked
+      outcome.'
+    response: 'No change to the outcome. For fig10d, f, g and h the notes now say that the IOPs come from the
+      unbounded licks, and give the bounded pooled IOP (0.906 s); switching the notebook to the bounded IOP was
+      written but not run, which does not change a blocked outcome. The notes already give the cost of the empirical
+      reading as what rules it out. The notebook could not be re-run in this revision: the archive (EBRAINS data
+      proxy) was unreachable throughout.'
+- date: '2026-12-16'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The proposed change of outcome on fig3e-v2l-touch-suppresses-light and the analysis behind it
+    (cells 37 and 45 of the executed notebook), with the paper's full text; nothing else was reviewed. Its report
+    is transcripts/fiorilli-2024/verifier-3-report.md.
+  results:
+  - claim: fig3e-v2l-touch-suppresses-light
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The numbers come from the data: cell 45 aligns VT trials on the light onset for both the selection of
+      light cells and the AUROC of VT against V, and gives V2L suppressed 2 of 33 by spike count (6.1%, Z = 0.86, p x4
+      = 0.78) and 3 of 37 by convolved rate (8.1%, p x4 = 0.42), none significant. The reading was not chosen to reach
+      the result: the Results say responses were "initially quantified within the first 0.2 s after light onset", the
+      Fig. 3 legend says "Multisensory trials are aligned to the light onset", and the Methods sentence means the window
+      to contain the light, which fails in about two thirds of VT trials; adopting it turns a partial success into a
+      failure, and the same alignment gives a stronger result for fig3d. Cell 45 runs only p0 reading (a), but with 2
+      of 33 and 3 of 37 no p0 that close to 0.025 can bring V2L suppression near corrected significance, and the
+      percentages are outside tolerance (6.1 or 8.1 against 10.9 +/- 1.09). Caveats that do not change the outcome:
+      one seed only (start-of-sampling V2L suppression varied little over five seeds); the measured values were still
+      the start-of-sampling ones and should become 6.1, 3.0, 23.1 and 7.7; cell 46 still gave the old outcome and cell
+      36 cited the start-of-sampling sentence to Results paragraph 3, where it is in the Methods. The claims file
+      equates the start of sampling with the light onset for fig3e and fig3d, and in these files the difference decides
+      this outcome.'
+    response: 'Outcome changed to not_reproduced, still marked assumed, and the proposal removed. The measured values
+      are now the light-onset spike-count reading (6.1, 3.0, 23.1, 7.7), and the notes give the start-of-sampling
+      reading and the p0 point. Cell 46, cell 36 (citation corrected), the summary, the README and the finding on the
+      paper''s window now give the light-onset reading and the new outcome, and the notebook was re-run. The misreading
+      of the claims file was already asked as a question for a reader in questions/fiorilli-2024.yaml (fig3d and
+      fig3e); the claim is unchanged.'

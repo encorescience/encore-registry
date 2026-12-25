@@ -1,0 +1,7 @@
+I judged the one paper `partial`, and `papers/match/ebrains-h38t-5c2.yaml` now passes validation.
+
+**doi:10.3389/fncel.2019.00315** (Kroon et al. 2019, "Group I mGluR-Mediated Activation of Martinotti Cells…")
+- **What decided it:** the archive says the dataset holds current-injection recordings "used to classify the interneurons into subtypes". The paper's findings rest mostly on bath application of the drug DHPG ("activated group I mGluRs by a 5-min bath application of the agonist (S)-3,5-Dihydroxyphenylglycine"), and the archive metadata describes no such recordings.
+- **Why it still counts as partial:** the dataset was deposited by the paper's authors and lists 15 layer 1 and 15 layer 2/3 interneuron recordings from human temporal cortex. That fits the cells the paper characterises with current steps: 15 recorded layer 1 interneurons, plus Martinotti and fast-spiking cells in layer 2/3. So only that cell-type characterization can be tested on this dataset.
+- **Uncertain:** I can't confirm the deposited cells are exactly the paper's cells without opening the data, and I didn't open any data file.
+- **Where the rest is:** the DHPG recordings, pyramidal neuron recordings and immunohistochemistry are not deposited; the paper says the raw data are available from the authors on request. The gene-expression panels use the Allen Institute human single-cell RNA-seq database. Both are listed in `data_in`.

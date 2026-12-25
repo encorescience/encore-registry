@@ -1,0 +1,685 @@
+schema_version: 3
+id: moeinzadeh-2020-01
+datasets:
+- archive: physionet
+  id: wctecgdb
+  version: 1.0.1
+  doi: 10.13026/f73z-an96
+  relation: primary
+paper: doi:10.3390/s20113275
+date: 2026-12-20
+entry: moeinzadeh-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50690488662
+inputs:
+- what: Version 1.0.0 of the same dataset (DOI 10.13026/wrn5-3v80), read as a variant where it differs
+    from 1.0.1 in what a claim uses. No outcome rests on it.
+  source: https://physionet.org/content/wctecgdb/1.0.0/ (doi:10.13026/wrn5-3v80)
+- what: The project page's release notes for 1.0.1 (dates of the versions, the change of the cleaning
+    band-pass from 0.05 to 20 Hz to 0.05 to 150 Hz, and the change of one diagnosis), read from the
+    Internet Archive's copy, as physionet.org did not answer from the runner. The notebook prints the
+    release notes paragraph (cell finding-versions). Used only to choose and describe the version.
+  source: http://web.archive.org/web/20261106155720/https://physionet.org/content/wctecgdb/1.0.1/
+outcomes:
+- claim: dataset-composition
+  outcome: reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:dataset-composition
+  measured: [92, 540, 27, 1, 31, 65.23, 12.13]
+  notes: 92 patients, 540 segments, 27 women and 65 men, 1 to 31 segments per patient, mean age 65.228
+    years, SD 12.129 (sample) or 12.063 (population). Age, sex and diagnosis are the same in every
+    segment of a patient.
+- claim: table1-signals
+  outcome: reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:table1-signals
+  notes: All 540 records hold the 37 signals of Table 1 (18 cleaned, 18 raw, the cleaned WCT) and no
+    others, at 800 Hz for 8001 samples, in mV. Every header gives age, sex and diagnosis. The files name
+    the raw signals with "-Raw" where the paper writes "-raw".
+- claim: table2-diagnoses
+  outcome: not_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:table2-diagnoses
+  measured: [21, 4, 6, 10]
+  notes: The headers hold 43 free-text labels for Table 2's 32 rows. Under the spelling-only reading
+    (s), the criterion's, 28 rows match; NSTEMI 21 against 23, atrial fibrillation 4 against 9, stable
+    angina 6 against 7, syncope 0 against 3, and ten labels have no row (measured is this reading).
+    Under the grouped variant (g), where a label that extends a row's name counts in that row, 30 of 32
+    rows match; NSTEMI has 22 patients against 23 and SVT 3 against 2. Not reported is 10 under both.
+    In version 1.0.0, under reading (g), all 32 rows match. The one difference is patient060, whose
+    diagnosis changed from NSTEMI in 1.0.0 to SVT in 1.0.1 (the release notes name patient061). The
+    paper's table therefore matches the earlier version's headers, grouped as in (g).
+  deviations:
+  - The criterion says spelling differences do not count. Reading (s) applies that alone and decides
+    the outcome. Reading (g) also folds labels that add a detail or a second diagnosis into a row (for
+    example "Syncope-cardiomyopathy" into Syncope), which goes beyond spelling; it is shown as a variant
+    because it is how the 43 labels can form the table's 32 rows. Neither matches the table on 1.0.1.
+- claim: table3-reconstructed-precordials
+  outcome: reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:table3-reconstructed-precordials
+  measured: [8, 5]
+  notes: The header flag ("Reconstruct Precordials") is on exactly the 8 segments of patients 7, 8, 10,
+    14 and 31 and the leads of Table 3. Each flagged cleaned lead equals UVi minus the stored WCT to at
+    most 1.2e-4 mV, about two quantization steps (3.0e-5 to 8.6e-5 mV). Each flagged raw lead equals
+    UVi-raw minus the mean of LA-raw, RA-raw and LL-raw (reading b) to at most 1.75e-4 mV; with the
+    cleaned WCT (reading a) it differs by 5.2 to 8.1 mV, the raw DC offset.
+- claim: table4-correlation
+  outcome: not_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:table4-correlation
+  measured: [0.9992, 0.9983, 0.9986, 0.7419, 0.8677, 0.8450, 0.8314, 0.8051, 0.7563]
+  notes: None of the 12 readings meets the criterion. With cleaned signals averaged over segments
+    (measured), the limb leads are within tolerance (I 0.9992, II 0.9983, III 0.9986) but V1 to V6,
+    reconstructed with the stored WCT, average 0.74 to 0.87 (segment medians 0.75 to 0.92). With raw
+    signals V1 averages 0.51 and V6 0.91. Averaging per patient, on the first segment, or leaving out
+    the Table 3 segments changes little. As variants, with the WCT taken as the mean of the cleaned
+    limb potentials, averaged over segments, V3 to V6 average 0.992 to 0.998, V2 0.989 and V1 0.926;
+    V1 stays low because in 117 of the 540 records of 1.0.1 V1 is not UV1 minus that mean either
+    (finding 9). In version 1.0.0 (cleaned, averaged over segments) all nine leads are above 0.99 and
+    within 0.005 of Table 4 (0.9901 to 0.9979). The failure comes from the stored WCT of 1.0.1, which
+    is not the mean of the limb potentials (finding 1). The version the paper used is asked of a
+    reader (questions/moeinzadeh-2020.yaml).
+  deviations:
+  - For the cleaned precordials the stored WCT signal is used, as the claims file has it and as the
+    paper reconstructs its own missing leads (Section 2, paragraph 6, "As we recorded the potential of
+    chest electrodes (UV1:UV6) and the WCT signal, we are able to reconstruct the missing precordial
+    leads using Equation (4)"). The mean of the cleaned limbs is shown as a variant only.
+  - Files read from PhysioNet's open bucket (physionet-open), the address physionet.org/files/wctecgdb/1.0.1/
+    redirects to, at the same versioned path; physionet.org did not answer from the runner.
+- claim: table4-sprague-geers
+  outcome: not_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:table4-sprague-geers
+  measured: [-0.0051, -0.0040, -0.0090, 0.5447, 0.1800, 0.2131, 0.2543, 0.3094, 0.4303]
+  notes: None of the 24 readings puts all nine M within tolerance, and none has every M below 0.05.
+    Cleaned and averaged over segments with signed M (measured), the limb leads' M is -0.004 to -0.009,
+    smaller than Table 4's 0.012 to 0.023, and the precordials' 0.18 to 0.54; absolute M is 0.005 to
+    0.009 and 0.20 to 0.55. P is 0.010 to 0.013 for the limb leads and 0.14 to 0.21 for the precordials,
+    not 0; C is 0.013 to 0.62. In version 1.0.0, cleaned and averaged over segments, absolute M is 0.015 to 0.032,
+    every lead above Table 4 by more than 10%, and P 0.018 to 0.041; over every cleaned reading the
+    absolute M is 0.015 to 0.049, so on 1.0.0 every cleaned reading has all nine |M| below 0.05, the
+    claim's partial tier.
+- claim: fig7a-wct-amplitude
+  outcome: not_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:fig7a-wct-amplitude
+  measured: [0.146, 4.366, 0.650]
+  assumed: true
+  notes: Under the eight readings the mean WCT/lead II ratio is 0.535 to 0.651 (tolerance 0.702 to
+    0.858), the smallest 0.117 to 0.170 and the largest 1.86 to 4.38. Measured is the first reading
+    (first segment, full cycle, mean over mean). With QRS windows on the first segment the smallest
+    (0.117) is within tolerance but the mean (0.536) and largest (1.86) are not. As variants, the WCT
+    taken as the mean of the cleaned limbs gives a mean of 0.852 with full-cycle windows over all
+    segments, within tolerance, with bounds 0.27 and 4.91 outside; version 1.0.0 gives means of 0.565
+    to 0.641. Checks of the beat measure (section "Checks of the beat measures") give means of 0.520 to
+    0.657 under a 0.5 Hz high-pass, a linear detrend in each window, checked beats only, and QRS
+    windows of 80 to 160 ms; none is within tolerance.
+  deviations:
+  - The paper does not say which segment, which three beats, which window or how the ratio is formed;
+    the claims file's readings are all run, with the first three complete beats (its standard choice).
+  - The QRS window of reading (ii) is taken as R - 60 ms to R + 60 ms, an assumption (120 ms is the
+    usual upper limit of a normal QRS); the paper gives no width. Windows of 80, 100, 140 and 160 ms
+    are run as checks.
+  - R peaks are found on cleaned lead II with a band-pass energy detector (a standard choice); it finds
+    975 of the 977 beats wfdb's GQRS finds on the first segments, and 137 more, which GQRS misses. Of
+    the 139 beats GQRS does not find, 33 are in the four first segments where it finds fewer than half
+    the beats, and in the other 88 first segments 84 are the last beat of the record, 12 the first and
+    10 others. Each beat used
+    is checked against the segment's median QRS and RR; 87 of 540 segments have a used beat that fails
+    (13 first segments, mostly a QRS whose peak is placed on the R in one beat and the S in another, or
+    an ectopic beat), and the measures re-run with checked beats only are shown.
+- claim: fig7b-ra-amplitude
+  outcome: partially_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:fig7b-ra-amplitude
+  measured: [0.770, 1.473, 0.967]
+  assumed: true
+  notes: The mean RA/lead II ratio is within tolerance (0.792 to 0.968) under one reading, QRS window,
+    mean over segments, mean over mean (0.967, measured); under the other seven it is 0.968 to 1.131.
+    The smallest ratio is 0.737 to 0.770 under every reading against 0.01, and the largest 1.47 to 4.97
+    against 2.7. The partial outcome rests on one reading at the edge of tolerance and on the assumed
+    QRS window. That reading stays within tolerance with checked beats only (0.964), a 0.5 Hz high-pass
+    (0.967), a per-window detrend (0.950) and QRS windows of 80 and 100 ms (0.954, 0.961), and leaves it
+    with 140 and 160 ms (0.974, 0.982). The smallest ratio cannot approach 0.01 in these data, since
+    lead II is LL minus RA, so RA/II plus LL/II is at least 1 in every patient (smallest 1.000 to
+    1.004); the patient with the smallest RA/II has an LL/II of 0.27 to 0.37. In version 1.0.0 the mean
+    is 0.888 to 0.941 under every reading and the largest 2.70 with full-cycle windows, but the smallest
+    is 0.555 to 0.630.
+  deviations:
+  - As fig7a-wct-amplitude (readings of the claims file, the assumed QRS window, the R-peak detector).
+- claim: fig7c-la-amplitude
+  outcome: partially_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:fig7c-la-amplitude
+  measured: [0.205, 5.247, 1.495]
+  assumed: true
+  notes: With full-cycle windows the mean LA/lead II ratio is 1.495 to 1.501, within tolerance (1.449 to
+    1.771); with QRS windows it is 1.352 to 1.365, outside. The smallest ratio is 0.204 to 0.244 against
+    0.038 and the largest 5.25 to 5.53 against 6.41 (lower limit 5.77) under every reading. The
+    full-cycle means stay within tolerance under the high-pass, detrend and checked-beat checks (1.483
+    to 1.513). Version 1.0.0 gives means of 1.248 to 1.321.
+  deviations:
+  - As fig7a-wct-amplitude.
+- claim: fig7d-ll-not-negligible
+  outcome: not_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:fig7d-ll-not-negligible
+  measured: [0.098, 4.903, 0.607]
+  assumed: true
+  notes: The mean LL/lead II ratio is 0.314 to 0.608 under the eight readings, against 0.22 (limit
+    0.242); the smallest is 0.071 to 0.100 against 0.007, the largest 1.21 to 4.92 against 1.78. The LL
+    potential is not negligible in many patients, as the statement says, but the values differ. No
+    check of the beat measure brings the mean within tolerance (0.278 to 0.608). In version 1.0.0 the
+    QRS-window means (0.216 to 0.218) are within tolerance, with bounds 0.054 to 0.063 and 0.74 to 0.93
+    outside.
+  deviations:
+  - As fig7a-wct-amplitude.
+- claim: limb-mean-order
+  outcome: reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:limb-mean-order
+  assumed: true
+  notes: Under all eight readings the mean ratios rank LA (1.352 to 1.501) above RA (0.967 to 1.131)
+    above LL (0.314 to 0.608). The values themselves differ from the paper's (fig7b to fig7d).
+  deviations:
+  - As fig7a-wct-amplitude.
+- claim: fig6-ra-above-la
+  outcome: reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:fig6-ra-above-la
+  measured: 29
+  assumed: true
+  notes: RA is above LA (relative to lead II) in 29 of 92 patients with full-cycle windows averaged over
+    each patient's segments (both ratio readings), and in 31 with QRS windows averaged over segments;
+    on the first segment alone the count is 32 (full cycle) or 37 (QRS), outside 26 to 31. The 29 are
+    the 31 of the QRS reading less patients 50 and 54; the notebook lists them, and as Figure 6 was not
+    seen it cannot be told whether they are the paper's 29. 17 patients have an RA/LA ratio between 0.9
+    and 1.1, so the count is sensitive to the method. Under the checks of the beat measure the
+    mean-over-segments counts are 29 to 31 and the first-segment counts 31 to 37. In version 1.0.0 the
+    count is 33 to 38.
+  deviations:
+  - As fig7a-wct-amplitude. The outcome rests on the segment reading (b), each segment averaged per
+    patient.
+- claim: fig5-patient13-ra-dominant
+  outcome: partially_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:fig5-patient13-ra-dominant
+  measured: [0.866, 0.304, 0.190]
+  assumed: true
+  notes: In patient 13 RA is the largest limb potential over three beats (RA 0.866 to 0.878, LA 0.300 to
+    0.326, LL 0.142 to 0.190 mV) and in the single beat closest to the paper's values (0.866, 0.220,
+    0.124 mV, of 53 beats in 5 segments, each in a full-cycle and a QRS window, 106 beat windows), but every value is two to five times the paper's 0.4, 0.07
+    and 0.04 mV. The paper's values cannot hold together with patient 13's leads in these files, since
+    they bound lead II at 0.44 mV and lead I at 0.47 mV in the same beat, and lead II is 1.00 to 1.02 mV
+    over the three beats (smallest of 53 beats 0.83 mV) and lead I 0.95 to 1.08 mV. Over the whole first
+    segment the three are 1.80 to 1.81 mV, set by a deflection common to all three (patient 13's RA, LA
+    and LL correlate at 0.41 to 0.93). Version 1.0.0 gives 0.814, 0.270 and 0.140 mV.
+  deviations:
+  - As fig7a-wct-amplitude. For reading (b) every complete beat of every segment, in full-cycle and QRS
+    windows, was searched for the one closest to the paper's values.
+- claim: fig3-patient32-large-wct
+  outcome: partially_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:fig3-patient32-large-wct
+  assumed: true
+  notes: Patient 32's WCT/lead II ratio is 0.665 to 0.698 under the eight readings, below 1 under every
+    one, and above the mean over patients (0.535 to 0.651) under every one, ranking 25th to 32nd of 92.
+    It is below the paper's mean of 0.78, so with that fixed value as the threshold the outcome would be
+    not reproduced.
+  deviations:
+  - As fig7a-wct-amplitude.
+  - Reading (b) of the criterion, "above the mean over patients (0.78 in Figure 7a)", is taken as the
+    mean over patients measured the same way as patient 32's ratio, an assumption, since a ratio is
+    compared with the mean of the same ratios and 0.78 names the paper's value of that mean. Asked of a
+    reader (questions/moeinzadeh-2020.yaml).
+- claim: fig4-wct-polarity
+  outcome: partially_reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:fig4-wct-polarity
+  assumed: true
+  notes: With the 80% neutral threshold 57 of 92 patients are positive, 29 negative and 6 neutral, so the
+    ordering holds; patients 44 (positive) and 50 (negative) are classed as in Figure 4, but patient 67
+    is negative (positive peak 0.054, negative 0.144 mV, ratio 0.38), not neutral. With the 50%
+    threshold 40 are positive, 23 negative and 29 neutral, and the ordering fails. With the earlier PR
+    baseline of R - 100 to R - 50 ms the counts are 56, 29 and 7 (80%) and patient 67's ratio 0.36; with
+    the WCT taken as the mean of the limbs 58, 28 and 6; in version 1.0.0, 53, 30 and 9; patient 67 is
+    negative in every variant.
+  deviations:
+  - The QRS window is R +- 60 ms (assumed, as in fig7a-wct-amplitude) and the PR baseline the median of
+    R - 110 to R - 60 ms of the WCT, a standard choice that ends where the QRS window starts (R - 100 to
+    R - 50 ms, which overlapped it, is run as a variant); the paper defines neutral only as
+    approximately equal deflections (Section 4, paragraph 1).
+- claim: wct-p-and-t-waves
+  outcome: reproduced
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: claim:wct-p-and-t-waves
+  assumed: true
+  notes: In the beat-averaged WCT of each patient's first segment, a deflection above three times the SD
+    of the averaged WCT in the TP segment is present in lead II's P-wave window in 73 of 77 patients
+    without atrial fibrillation or flutter, and in its T-wave window in 84 of 92. Lead II, as a
+    reference, has both in every patient. The median WCT P and T deflections are 0.048 and 0.049 mV
+    against a median TP SD of 0.0038 mV. Leaving out the 2 patients (40, 88) whose TP segment overlaps
+    lead II's P window gives 72 of 76 and 82 of 90. The rule is lenient. With the WCT averaged at random
+    times, not on the beats (seed crc32 of "moeinzadeh-2020/wct-p-and-t-waves" plus 0, 1000, 2000, 3000
+    and 4000), it finds a P wave in 43 to 50 of 77 patients and a T wave in 62 to 72 of 92, also most
+    patients. Under the other readings of the noise, the SD across beats over the square root of the
+    number of beats gives 56 and 70 (random alignment 32 to 42 and 50 to 56), the SD across beats of
+    the WCT's TP level (median 0.024 mV) 25 and 31, and the pooled single-beat SD 18 and 24 (random
+    alignment 0 to 8 under these two), while lead II passes in 63 to 77 of 77 and 69 to 92 of 92 under
+    every reading. The outcome follows the criterion's rule read as the SD of the averaged WCT; under
+    the two stricter readings the waves are found in a minority of patients. The rule's leniency is
+    asked of a reader (questions/moeinzadeh-2020.yaml).
+  deviations:
+  - The P and T windows (lead II's largest deflection between max(R - 300 ms, the TP end) and R - 80
+    ms, and between R + 150 ms and R + 0.55 RR, +-40 and +-80 ms around it) and the TP segment (the
+    first 60 ms of a template from R - 0.45 RR) are standard choices; the claims file gives the rule
+    and the paper gives no measure. At the fastest rates the TP segment can reach the P wave; it
+    overlaps lead II's P window in 2 patients, shown with and without them.
+  - The criterion's "SD of the WCT in the TP segment" is read as the SD of the beat-averaged WCT in the
+    TP segment, an assumption, as the criterion applies the rule to the averaged WCT. Three other
+    readings and a random-alignment control are shown; two of the readings give not reproduced.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  versions: [1.0.1]
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: finding-wct-not-mean-of-limbs
+  statement: In version 1.0.1 the WCT signal is not the mean of the LA, RA and LL signals stored with it,
+    though the paper and the project page define the WCT as that mean. Over the 540 records the
+    correlation of WCT with (LA + RA + LL) / 3 has a median of 0.62 (5th percentile 0.22) and is below
+    0.9 in 440, and its SD is a median 0.49 of the mean's. The recorded precordial leads agree with the
+    limb potentials, not with the WCT signal; V4 correlates with UV4 minus the limb mean at a median of
+    1.000, and with UV4 minus the WCT signal at 0.89. In the 1 to 40 Hz band the 1.0.1 WCT follows the
+    1.0.0 WCT (median r 0.978) more closely than the 1.0.1 limbs (0.804), so the WCT was apparently not
+    rebuilt when 1.0.1 re-cleaned the limb and chest potentials. In version 1.0.0 the WCT is exactly the
+    mean of the limb potentials (r = 1.000). The comparisons with 1.0.0 (this one and the 1 to 40 Hz
+    band) are printed in the cell finding-versions. Any use of the 1.0.1 WCT, alone or to rebuild the precordial
+    leads, gives results that disagree with the other signals of the same record, and nothing in the
+    files says so.
+- kind: format_error
+  severity: minor
+  versions: [1.0.1]
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: finding-header-encoding
+  statement: 144 of 540 headers (28 patients) contain the byte 0xA0, a Latin-1 no-break space, in the
+    diagnosis comment, so they are not valid UTF-8 or ASCII text. wfdb reads them, but a reader that
+    decodes the header as UTF-8 fails. The headers of version 1.0.0 are all valid UTF-8.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: finding-versions
+  statement: The 1.0.1 release notes say that patient061's diagnosis changed from NSTEMI to SVT. In the
+    files, the diagnosis that changed between 1.0.0 and 1.0.1 is patient060's (3 segments); patient061's
+    is the same in both versions.
+- kind: metadata_insufficient
+  severity: minor
+  statement: The diagnoses are free text with 43 distinct labels for the 32 rows of the paper's Table 2,
+    including typing errors ("Atypica chest pain", "Congestive Cardic failure", "Type 2 Myocaridal
+    infarctoin") and combined labels ("Non ST segment elevation myocardial infarction (NSTEMI)- rapid
+    Atrial fibrillation"). No coding or mapping to the table's rows is given, so counts by diagnosis
+    depend on how a user groups the labels.
+- kind: other
+  about: paper
+  statement: The paper names no version of the dataset. Its Table 2 counts and Table 4 correlations match
+    version 1.0.0 (all 32 rows of Table 2 under the grouped reading; all nine correlations within 0.005),
+    while its Section 2 describes the 0.05 to 149 Hz cleaning that the release notes give for 1.0.1 (1.0.0
+    was cleaned at 0.05 to 20 Hz). On 1.0.1, the version a user gets today, neither table is reproduced.
+- kind: paper_inconsistency
+  statement: Table 4 gives a Sprague and Geers phase error P of 0 for every lead, with correlations of
+    0.992 to 0.998. Under the metric of the paper's refs 15 and 16, P is arccos of the normalized
+    product over pi and cannot be 0 when the correlation is below 1; the same signals give P of 0.018
+    to 0.041 in version 1.0.0 and 0.010 to 0.21 in 1.0.1. The flattened text lacks the equations, so the
+    form the paper used cannot be checked.
+- kind: methods_unavailable
+  statement: Questions for the paper's authors on Figures 3 to 7. Which segment of each patient, which
+    three beats, and which window (the full cardiac cycle or the QRS, and its width) give the peak to
+    peak amplitudes, and is the ratio to lead II the mean over the three beats or the mean of per-beat
+    ratios? Was the stored WCT signal or the mean of LA, RA and LL used, and on which version? This
+    attempt used the first three complete beats, full-cycle windows and an R +- 60 ms QRS window; RA/LA
+    counts range from 29 to 37 and the WCT/lead II mean from 0.54 to 0.65 across these readings. For
+    Figure 4, what threshold makes a QRS neutral (80% and 50% give 6 and 29 neutral patients), and for
+    the P and T waves, what measure shows that the WCT has them (the readings of the noise tried here
+    find them in 18 to 73 of 77 patients for P and 24 to 84 of 92 for T)?
+- kind: methods_unavailable
+  statement: Questions for the paper's authors on Table 4. Are the averages "for 92 patients" over all
+    540 segments, over patient means, or over one segment per patient, and were the 8 segments with
+    reconstructed precordials included? Were the cleaned or the raw signals compared? On version 1.0.0
+    the cleaned readings differ by up to 0.007 in correlation, and only the average over segments puts
+    every lead above 0.99; raw signals give V1 near 0.51. No reading changes the outcome on 1.0.1.
+- kind: other
+  about: data
+  severity: critical
+  versions: [1.0.1]
+  notebook: reproduce_moeinzadeh_2020.ipynb
+  output: finding-v1-not-uv1-minus-limbs
+  statement: In version 1.0.1 the cleaned V1 is not UV1 minus the mean of the LA, RA and LL signals
+    stored with it in 117 of the 540 records (30 patients; correlation below 0.9, 5th percentile 0.675),
+    also in the 0.5 to 20 Hz band, while V2 to V6 are (median correlation 1.000 for V2). In version
+    1.0.0 V1 equals UV1 minus that mean in all records but one (5th percentile 0.969). The raw V1 is
+    far from UV1-raw minus the mean of the raw limbs in most records (median 0.48) while V2-raw matches
+    (0.994). The files do not show which of V1 and UV1 departs from the paper's Equation (4), so the
+    1.0.1 precordial V1 cannot be rebuilt from the potentials in these records.
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module wct.py and the claims file, with the paper's full text. The verifier tested the
+    helper functions on synthetic inputs. It had no attempt record. Its report is
+    transcripts/moeinzadeh-2020/verifier-1-report.md.
+  results:
+  - claim: dataset-composition
+    agrees: true
+    outcome: reproduced
+    reason: Cell 23 matches the paper on every value; 92 patients, 540 segments, 27 women, 1 to 31
+      segments per patient. Mean age is 65.228 against 65.23, and the age SD is 12.129 (sample) or
+      12.063 (population) against 12.12.
+    response: No change.
+  - claim: table1-signals
+    agrees: true
+    outcome: reproduced
+    reason: Cell 25; none of the 540 records lacks a Table 1 signal or has an extra one, none has a raw
+      WCT, and every header gives age, sex and a diagnosis.
+    response: No change.
+  - claim: table2-diagnoses
+    agrees: true
+    outcome: not_reproduced
+    reason: Under reading (g) 30 of 32 rows match, but NSTEMI is 22 against 23 and SVT is 3 against 2.
+      Under reading (s) NSTEMI is 21. So the four listed values never all match. The gap is one patient
+      (patient060), relabelled NSTEMI to SVT in 1.0.1. On 1.0.0, reading (g) matches all 32 rows. (Problem
+      6) Reading (g) folds labels that add a second diagnosis into one row, which goes beyond the
+      criterion's "spelling differences"; under either reading the claim fails on 1.0.1. (Problem 1)
+      The claims file never names a version; 1.0.0 reproduces this table.
+    response: Reading (s) is now the criterion's reading and gives measured (21, 4, 6, 10); (g) is a
+      variant, with the reason it goes beyond spelling stated in the notebook and the deviation. The
+      version question is asked of a reader (questions/moeinzadeh-2020.yaml); the outcome stays on
+      1.0.1, the version pinned. (Problem 9) The header now says that the release notes, printed in the
+      cell finding-versions, name patient061, while in the files patient060's diagnosis changed.
+  - claim: table3-reconstructed-precordials
+    agrees: true
+    outcome: reproduced
+    reason: Cell 29; the flags equal Table 3 exactly (8 segments, 5 patients). Flagged cleaned leads
+      equal UV minus the stored WCT to about 1.5 ADC steps. Flagged raw leads equal UV-raw minus the
+      mean of the raw limbs to 1 to 2 steps (reading b).
+    response: No change.
+  - claim: table4-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 31; 0 of 12 readings pass. Cleaned limb leads are 0.996 to 0.999, but V1 to V6 are only
+      0.70 to 0.87. Taking the WCT as the mean of the cleaned limbs still gives V1 about 0.92. Version
+      1.0.0 passes. (Problem 2) The stored WCT is not the mean of the stored limb potentials; the
+      notebook documents this, and it drives the failures of table4, fig7a and fig4. (Problem 10) V1 does not equal UV1 minus the mean of the limbs in many
+      records (5th percentile r = 0.675), and the notebook does not investigate.
+    response: V1 is now investigated in a cell of its own (finding-v1-not-uv1-minus-limbs, finding 9).
+      In 1.0.1 V1 is not UV1 minus the limb mean in 117 of 540 records (30 patients), also in the 0.5 to
+      20 Hz band; in 1.0.0 it is in all but one. This is why V1 stays at 0.91 to 0.93 in the variant.
+      The version question is asked of a reader. Outcome unchanged.
+  - claim: table4-sprague-geers
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 34; 0 of 24 readings have all nine M within tolerance. In V leads M is 0.18 to 0.64. In
+      limb leads |M| is about 0.005 to 0.01, half the paper's values. P is 0.01 to 0.21, not 0. On 1.0.0
+      every |M| is below 0.05, which would be partial there.
+    response: No change in the analysis; the version question is asked of a reader.
+  - claim: fig7a-wct-amplitude
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 39; the mean is 0.536 to 0.650 under every reading, outside 0.702 to 0.858, and the
+      maximum is 1.86 to 4.38. No variant gets all three values right. (Problem 2) The stored WCT is
+      not the mean of the stored limb potentials, and this drives the failures of table4, fig7a and
+      fig4.
+    response: The checks asked for in problems 3 and 4 were added (a 0.5 Hz high-pass, a linear detrend
+      in each window, checked beats only, QRS windows of 80 to 160 ms); the mean stays at 0.520 to 0.657.
+      Outcome unchanged.
+  - claim: fig7b-ra-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 42; one reading (QRS window, mean of segments, ratio x) gives a mean of 0.967, just
+      inside the 0.968 limit. The other ratio rounds to 0.968 and is flagged outside. The minimum is 0.74 to 0.77 against 0.01. The partial outcome hangs on
+      about 0.001. (Problem 3) A component common to RA, LA and LL may set a floor under every limb
+      ratio. (Problem 4) The R-peak detection is only partly checked, and fig7b sits at the edge.
+    response: The common component is measured (median pairwise correlation 0.79 to 0.81; the mean of
+      the three carries a median 0.82 of their variance), but removing slow drift changes the ratios by
+      at most 0.04. The floor under RA comes from the leads, since lead II is LL minus RA, so RA/II plus
+      LL/II is at least 1 in every patient. Every beat used is now checked by RR and QRS shape, and the
+      reading stays within tolerance with checked beats only (0.964), a high-pass (0.967), a detrend
+      (0.950) and QRS windows of 80 and 100 ms, and leaves it at 140 and 160 ms. Outcome unchanged,
+      marked as resting on the assumed window.
+  - claim: fig7c-la-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 44; with the full-cycle window the mean is 1.495 to 1.501, within 1.449 to 1.771. The
+      minimum is 0.20 against 0.038, and the maximum is 5.2 to 5.5, below the lower limit of 5.77.
+    response: The full-cycle means stay within tolerance under the new checks (1.483 to 1.513). Outcome
+      unchanged.
+  - claim: fig7d-ll-not-negligible
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 46; the mean is 0.314 to 0.608 under every reading, outside 0.198 to 0.242. The minimum
+      is 0.071 or more against 0.007.
+    response: No check brings the mean within tolerance (0.278 to 0.608). Outcome unchanged.
+  - claim: limb-mean-order
+    agrees: true
+    outcome: reproduced
+    reason: Cell 48; LA > RA > LL holds under all 8 readings.
+    response: No change.
+  - claim: fig6-ra-above-la
+    agrees: true
+    outcome: reproduced
+    reason: Cell 50; 29 patients (full cycle, mean of segments) and 31 (QRS, mean of segments) are inside
+      26 to 31. The first-segment readings give 32 and 37. It is fragile; 17 patients have an RA/LA
+      ratio between 0.9 and 1.1. The patient IDs counted under each reading would show whether the count
+      of 29 is the same patients.
+    response: The notebook now lists the patients under each reading (the 29 are the 31 of the QRS
+      reading less patients 50 and 54); Figure 6 was not supplied, so they cannot be compared with it.
+      Under the new checks the mean-over-segments counts are 29 to 31. Outcome unchanged.
+  - claim: fig5-patient13-ra-dominant
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 52; RA is the largest of the three under readings (a) and (b). But the values are RA
+      about 0.87, LA 0.22 to 0.33 and LL 0.12 to 0.19 mV, against 0.4, 0.07 and 0.04. None is within
+      tolerance. (Problem 3) Patient 13's RA, LA and LL have nearly the same range over the segment,
+      which points to a large common component.
+    response: Added that the paper's values bound lead II at 0.44 mV and lead I at 0.47 mV in the same
+      beat, while patient 13's lead II is 1.00 to 1.02 mV and lead I 0.95 to 1.08 mV, and a plot of the
+      beat windows used for patients 13, 32 and 67. Outcome unchanged.
+  - claim: fig3-patient32-large-wct
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 55; patient 32's ratio is 0.665 to 0.698. It is never above 1. It is above the
+      notebook's own mean (0.54 to 0.65) but below the paper's 0.78, and ranks only 25th to 32nd of 92.
+      If the criterion's "(0.78 in Figure 7a)" is read literally, the outcome is not_reproduced. (Problem
+      5) This is the claims file's ambiguity; the notebook prints both but does not choose.
+    response: The measured mean is now the stated choice, as an assumption (a ratio is compared with the
+      mean of the same ratios), with the other reading's outcome given, and the ambiguity is asked of a
+      reader. Outcome unchanged, marked assumed.
+  - claim: fig4-wct-polarity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 57, 80% threshold; 56 positive, 29 negative, 7 neutral, so the ordering holds. Patients
+      44 and 50 match the legend, but patient 67 is classed negative (smaller/larger peak 0.36). The 50%
+      threshold breaks the ordering. (Problem 2) The stored WCT is not the mean of the stored limb
+      potentials, and this drives the failures of table4, fig7a and fig4. (Problem 7) The PR baseline window (R-100 to R-50 ms) overlaps the
+      assumed QRS window, which starts at R-60 ms.
+    response: The baseline is now R - 110 to R - 60 ms, ending where the QRS window starts; the counts
+      are 57, 29 and 6, and patient 67's ratio 0.38. The earlier window is shown as a variant. Outcome
+      unchanged.
+  - claim: wct-p-and-t-waves
+    agrees: true
+    outcome: reproduced
+    reason: Cell 59; P wave present in 73 of 77 patients without AF or flutter, T wave in 84 of 92, under
+      the criterion's rule. The outcome rests on that noise estimate; with the SD across beats it is 25
+      of 77 and 31 of 92. (Problem 8) At the fastest rates the TP segment can fall inside the P wave.
+      Lead II passing 77 of 77 suggests the rule is lenient.
+    response: The TP segment overlaps lead II's P window in 2 patients; without them the counts are 72 of
+      76 and 82 of 90. A control with the WCT averaged at random times shows the rule is lenient (43 to
+      50 of 77 and 62 to 72 of 92 over five seeds). Two more readings of the noise were added (the SD of
+      the average, 56 and 70; the pooled single-beat SD, 18 and 24). The outcome stays on the
+      criterion's rule, read as the SD of the averaged WCT, marked assumed, and the rule's leniency is
+      asked of a reader.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusion cells
+    and summary, the helper module wct.py, the claims file, the README and this attempt record, with
+    the paper's full text. Its report is transcripts/moeinzadeh-2020/verifier-2-report.md.
+  results:
+  - claim: dataset-composition
+    agrees: true
+    outcome: reproduced
+    reason: Cell 25.
+    response: No change.
+  - claim: table1-signals
+    agrees: true
+    outcome: reproduced
+    reason: Cell 28.
+    response: No change.
+  - claim: table2-diagnoses
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 31. Reading (s), the criterion's, gives NSTEMI 21, AF 4, stable angina 6. The Summary
+      and README sentence that the paper's Table 2 matches version 1.0.0 holds only under the grouped
+      reading (g); under reading (s), 1.0.0 matches 27 of 32 rows, and the notebook itself says (g) goes
+      beyond the criterion.
+    response: The Summary now reads "matches version 1.0.0 under the grouped reading only", and the
+      Summary and README say that Table 2 matches 1.0.0 under the grouped reading, not under the
+      criterion's spelling-only reading. Outcome unchanged.
+  - claim: table3-reconstructed-precordials
+    agrees: true
+    outcome: reproduced
+    reason: Cell 34.
+    response: No change.
+  - claim: table4-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 37; 0 of 12 readings pass. On 1.0.0 table4-correlation is reproduced; the outcomes are
+      correctly judged on 1.0.1, the version named. Cell 18 says the recorded precordials V1 to V6 equal
+      UVi minus the limb average to a correlation near 1, but for V1 the 5th percentile is 0.675 (cell
+      16) and 117 records fall below 0.9 (cell 22).
+    response: Cell 18 now gives the medians for V4 and V6 (1.000, 0.999) and for V1 (0.979, 5th
+      percentile 0.675) and points to the V1 cell; the README and Summary now say V2 to V6. Outcome
+      unchanged.
+  - claim: table4-sprague-geers
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 41; 0 of 24 readings, and no reading has every M below 0.05. The Sprague and Geers
+      columns of Table 4 do not match 1.0.0 (0 of 24 readings, P 0.018 to 0.041, cell 42), so the
+      Summary and README sentence that Table 4 matches 1.0.0 is not supported. "In version 1.0.0 the
+      absolute M is 0.015 to 0.032" holds only for averaging over segments; other readings reach 0.049,
+      and neither text says that on 1.0.0 every cleaned reading has all |M| below 0.05, the claim's
+      partial tier.
+    response: The Summary and README now say that Table 4's correlations match 1.0.0 and its Sprague
+      and Geers values match neither version. Cell 43 and the notes now give 0.015 to 0.032 for the
+      average over segments and 0.015 to 0.049 over every cleaned reading, and say that on 1.0.0 every
+      cleaned reading has all nine |M| below 0.05, the partial tier. Outcome unchanged.
+  - claim: fig7a-wct-amplitude
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 52. The assumptions (QRS window R +- 60 ms, first three beats, the R-peak detector) are
+      stated and reasonable. Cell 12 and the record's deviation say GQRS skips the first beat of most
+      records, but no count of skipped first beats is printed. The README and Summary did not mark the
+      outcome assumed, though the record sets assumed.
+    response: Cell 11 now prints where the beats GQRS does not find lie. The statement was wrong; in the
+      88 first segments where GQRS works, it misses the last beat in 84, the first in 12 and 10 others
+      (and 33 beats in the four segments where it fails). Cell 12 and the deviation are corrected. The
+      README and Summary now mark the outcome assumed. Outcome unchanged.
+  - claim: fig7b-ra-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 56; 0.967 against a limit of 0.968. The assumption is stated and reasonable, but the
+      outcome depends on the QRS width; with windows of 140 or 160 ms no reading is inside tolerance
+      (cell 48), and the outcome would be not_reproduced. The record says so. The Summary's "checks with
+      only checked beats, slow drift removed and QRS windows of 80 to 160 ms are shown and change no
+      outcome" is not supported, since with R +- 70 and R +- 80 ms every RA mean is 0.974 to 0.989.
+    response: The Summary now says the checks change no outcome but this one, and that with QRS
+      windows of 140 or 160 ms fig7b would be not reproduced; cell 50 and the README say the same, and
+      the outcome is marked assumed in the README and Summary. The verified outcome is kept; the
+      dependence on the assumed window is recorded in the notes and asked of the paper's authors
+      (finding 7).
+  - claim: fig7c-la-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 59. Rests on the full-cycle readings, so the QRS assumption does not matter.
+    response: Marked assumed in the README and Summary. Outcome unchanged.
+  - claim: fig7d-ll-not-negligible
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 62. On 1.0.0 fig7d's QRS-window means are within tolerance.
+    response: Marked assumed in the README and Summary. Outcome unchanged.
+  - claim: limb-mean-order
+    agrees: true
+    outcome: reproduced
+    reason: Cell 65; 8 of 8 readings. The outcome does not actually depend on the assumption.
+    response: Marked assumed in the README and Summary, as the record has it. Outcome unchanged.
+  - claim: fig6-ra-above-la
+    agrees: true
+    outcome: reproduced
+    reason: Cell 68. Rests on segment reading (b); the first-segment counts are 32 and 37. Stated and
+      reasonable. On 1.0.0 fig6 fails (33 to 38).
+    response: No change.
+  - claim: fig5-patient13-ra-dominant
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 71. Stated and reasonable. The record's "of 106 beats in 5 segments" is wrong; cell 71
+      searched 106 beat windows, which is 53 beats in two window types, and the same cell prints "of 53
+      beats".
+    response: The notes now say 53 beats in 5 segments, each in a full-cycle and a QRS window (106 beat
+      windows), and cell 71 prints "beat windows searched". Marked assumed in the README and Summary.
+      Outcome unchanged.
+  - claim: fig3-patient32-large-wct
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 75. The assumption is that "the mean" means the mean measured the same way. It is
+      stated and defensible, but the claims file's "(0.78 in Figure 7a)" reads at least as naturally as
+      the fixed value 0.78, which gives not_reproduced. The record says this and asks a reader.
+    response: No change; the question stays with a reader (questions/moeinzadeh-2020.yaml).
+  - claim: fig4-wct-polarity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 78; 57 positive, 29 negative, 6 neutral; patient 67 is negative (0.38). Stated and
+      reasonable.
+    response: Marked assumed in the README and Summary. Outcome unchanged.
+  - claim: wct-p-and-t-waves
+    agrees: true
+    outcome: reproduced
+    reason: Cells 81 and 82. The reading (SD of the averaged WCT) follows the criterion's wording, and
+      the assumption is stated. But the rule does not separate signal from noise; with the WCT averaged
+      at random times it still finds waves in "most" patients (43 to 50 of 77 and 62 to 72 of 92, cell
+      82). Under the stricter noise readings it finds them in a minority (25 of 77 and 31 of 92). This
+      is a weakness of the claims file's criterion, which the verifier reports and does not correct.
+    response: No change; the rule's leniency is already asked of a reader
+      (questions/moeinzadeh-2020.yaml).
+  findings:
+  - finding: 1
+    agrees: true
+    reason: The named cell (finding-wct-not-mean-of-limbs, cell 16) shows what the finding states for
+      1.0.1 (median correlation 0.623, 5th percentile 0.224; 440 of 540 records below 0.9; SD ratio
+      0.490; V4 against UV4 minus the limb mean 1.000, against UV4 minus the WCT 0.888). Two parts are in
+      cell 20 (finding-versions), not the named cell; that 1.0.0's WCT equals the mean (r = 1.000), and
+      the 1 to 40 Hz comparison (0.978 against 0.804). Critical is right. The paper says "As the WCT is
+      the average of the limb potential, we only added the cleaned WCT" (Section 2). No header flags the
+      difference. Any analysis of the stored WCT (fig7a, fig4, Vi = UVi - WCT) silently comes out wrong.
+      The outputs show the signals disagree but cannot show which one is stale; the statement hedges
+      this with "apparently".
+    response: The statement now says that the comparisons with 1.0.0 are printed in the cell
+      finding-versions. Severity kept at critical.
+  - finding: 9
+    agrees: false
+    severity: critical
+    reason: Not asked, but the verifier would rate finding 9 (V1 not UV1 minus the limb mean in 117
+      records, rated major) as critical by the same definition. It is the same kind of silent
+      disagreement between signals in one record, and nothing in the files shows it.
+    response: Raised to critical, the verifier's rating. In 1.0.1, V1 and UV1 break Equation (4) in 117
+      records while 1.0.0 keeps it in all but one, and no header or note says so; an analysis that
+      uses V1, or rebuilds it from UV1, comes out wrong without a sign.

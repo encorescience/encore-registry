@@ -1,24 +1,22 @@
-I re-ran the entry with `python tools/entry.py all`: the check passes with 0 errors and the notebook runs in 342 s. All the conclusions, the summary, the README and the attempt record now match the new outputs. The round-1 review is recorded under `verifications`, with the verifier's reasons in its own words and my reply under `response`. Nothing is committed.
+I've finished the round-1 revision. The entry passes its checks and the full notebook ran cleanly in 17 minutes. Its numbers are identical to the run the conclusions were written from.
 
-**Outcome changes**
-- **pca-variance**, partially reproduced → not reproduced. The verifier disagreed, and it is right on the criterion's wording: the partial case needs all of R's values within tolerance, and R's PC1 is 72.8% against a lower bound of 72.9%.
-- **plane-timecourse**, reproduced → partially reproduced. The verifier had agreed with "reproduced", so round 2 should look at this change. The new outputs show that R's D is already below 0.9 in 6 of the 10 bins before target onset, so R's divergence time cannot be told apart from baseline noise. When the converged state comes only from trials whose delay window starts after the bin, R diverges at 10 ms, outside tolerance. J's times hold under both checks (pre-onset SD 0.03; 70 and 250 ms in the variant). The conclusion now also says that "starts at the center" is not borne out.
+**Outcomes changed**
+- **r-trial-counts**: not reproduced → partially reproduced. My first conclusion was wrong: the horizontal count (4064) is inside 3699 ± 370. Three of the four counts match; the 3-rings count (1340 against 912) fails under every reading the criterion names.
+- **delays-and-times**: not reproduced → partially reproduced. One pairing of the 24 now gives all four times and both correlations together. Reggie's delays (up to 1000 ms) and his missing no-delay trials still fail.
+- **distance-error-and-plane-projection**: not reproduced → partially reproduced. The increase is significant in both monkeys and Reggie's values match; Jenkins's projected error (2.58 to 2.65 cm) stays below its band.
+- **arc-error-distance-independent**: kept as reproduced, resting on the tuned-hyperparameter assumption and marked seed sensitive. I recorded the verifier's disagreement (it would say partially). The protocol takes the outcome under the claim's own seed and the reading the paper best supports, and that reading gives p > 0.05 for both monkeys under every new variant.
 
 **Added or corrected**
-- **Spikes between trials (B3):** 99.93 to 99.95% of PMd spikes fall inside trials in every session, so the day mean already equals the rate over trial time and stays as the main choice. This is now part of the data check.
-- **Reaction time (B1):** I added a variant that only looks for movement onset after the go cue (J 342 ms, R 340 ms, just inside the bound), and printed the share of onsets before the go cue. The conclusion says R's mean matches only because those trials are kept; its median (361 ms) and trimmed mean (362 ms) do not. The outcome stays partial, since the claim fails on other parts.
-- **onoff-predicts-kinematics (B2):** I added deviations from session × condition means. The result barely changes (R on-axis r = 0.020, p = 0.023), so it stays reproduced.
-- **speed-axis-within-distance:** I added counts per task and session (R 1, 4, 10, 7 of 12; J 1 and 3) and noted that the pooled counts depend on combining sessions.
-- **distance-error-and-plane-projection:** I added a paired test and recorded as a deviation that the plane is fit on all trials, including the test folds.
-- **r-trial-counts:** I added a reading that also counts failed trials without a go cue; it gives 0 of 4 within 10%.
-- **Smaller fixes:**
-  - The per-session p values now print correctly.
-  - The meaningless ring-task correlation is removed.
-  - The notebook prints the smallest p that 1000 shuffles can give.
-  - The conclusion for relative-deviation-decreases says the test discriminates little.
+- **Reggie's 3-rings session**: a new reading limited to blocks 6, 8 and 10, the paper's 912 trials, shown for every claim that uses this session. For the SVMs I tuned the classifiers on the session's other 428 trials, so all 912 are tested. It changes no outcome.
+- **SVMs**: all classifiers now run under both readings of the day's average rate (O1 a and b), and the chance levels are printed. For the plane-projected classifier the plane is refit without each fold's test trials, which removes the label leak.
+- **Hand speed**: reading (a) now differences position between the tracker's frames. On a synthetic reach it gives 471 to 472 mm/s against a true 469 at every frame phase.
+- **New sanity cell**: it prints each file's electrode groups (units 96 to 191 are PMd), the descriptions of the trial columns used (`target_held_time` is an event time), and the rig's `is_delay_task` flag against the delays. The flag is true for both the 0 ms and the 1 ms trials, so it does not settle which count as no-delay; the notes give the share both ways (10.0% and 19.6%).
+- **plane-timecourse**: added the split-half noise floor the verifier asked for. It is 11 to 12% of the onset distance for Jenkins and 18 to 19% for Reggie, at or above the 5% and 10% thresholds. The outcome stays not reproduced because the criterion fixes those thresholds.
+- **Record**: I updated the conclusions, summary, README, the record's notes, the measured values and one finding statement, and recorded round 1 under `verifications`.
 
 **Not done**
-- The 912 R 3-rings trials and the paper's held-out SVM trials still cannot be identified from the files.
-- Whether the horizontal/vertical swap comes from the paper or the conversion is still open, because the raw `.mat` files return 403.
-- I left the tuned-SVM variant tuning on the same trials it reports; the notebook already says so.
-- I made no SVM fix for the plane leak; it is recorded as a deviation, and it works against the claim, which still passes.
+- I added no question to `questions/even-chen-2019.yaml`, because the verifier reported no place where the claims file misreads the paper.
+- No finding is rated critical, so there was nothing for the round-2 finding review.
+- I did not change anything for the verifier's problem 6 (Jenkins has only 8 of his 16 sessions), because those files are not in the archive. Problem 9 reported helpers it found correct, so it needed no change.
+
+Nothing is committed, as instructed.

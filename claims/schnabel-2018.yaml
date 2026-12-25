@@ -1,0 +1,714 @@
+# Claims for Schnabel, Bossens, Lorteije, Self, Op de Beeck & Roelfsema (2018), "Figure-ground
+# perception in the awake mouse and neuronal activity elicited by figure-ground stimuli in primary
+# visual cortex", Scientific Reports 8, 17800, on EBRAINS dataset 10.25493/NHHM-1S5.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-16,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record (open access), as the Europe PMC JATS full text (PMC6290763)
+# extracted to paper/10.1038-s41598-018-36087-8.txt, with Methods, figure legends and the
+# Supplementary Information (one page, the Figure S1 learning curves, from the publisher's PDF). No
+# PDF of the main article is under paper/. The two equations of the Methods (the CSD and d') are
+# images in the article and are missing from the text; their words survive, and the criteria below
+# name the readings that the words allow.
+#
+# Code read: none. The paper links no code, and its Data Availability statement says the data are
+# available upon request. The latency fit and the cluster-based CSD test are taken from ref. 12
+# (Self et al. 2013, PNAS), which the Methods cite for both; the fitted function is not given in
+# this paper.
+#
+# The EBRAINS dataset is described on the archive as the electrophysiological recordings in V1 of
+# awake mice (figure, edge, ground and hole responses, CSD). The behavioural experiment (claims
+# beh-*) is not named there; those claims are listed because they are main findings of the paper.
+#
+# Data the paper used (as it reports them).
+# Behaviour (KU Leuven). 8 C57BL6/J mice, about 10 weeks old, food restricted; 7 learned the task,
+# 1 failed stage 1 and was excluded. Touch-screen chambers with two screens; the mouse touched the
+# screen with a circular figure. Stage 1, light or dark circles on grey; stage 2, grating circles on
+# a uniform background; stage 3, a grating figure (vertical or horizontal) on the orthogonal grating
+# (0.08 cycles/deg, 30 deg figure at an assumed 5 cm). Criterion 80% correct on two consecutive
+# sessions. Correction trials (after a first error) are excluded. Transfer tests, each with 50% old
+# and 50% new stimuli, two sessions per condition per animal; sizes 24, 18 and 12 deg; the 18 deg
+# figure at top, bottom, left or right; figure phase shifted by 180 deg. Measured variable,
+# accuracy per animal per condition.
+# Electrophysiology (Netherlands Institute for Neuroscience). 4 male adult C57BL6/J mice,
+# head-fixed, passive viewing; 29 penetrations with a 16-contact laminar probe (100 um spacing),
+# sampled at 24.4 kHz. LFP low-passed at 200 Hz; MUA envelope (MUAe) band-passed 500 to 5000 Hz,
+# rectified, low-passed at 200 Hz and sampled at 763 Hz; spikes thresholded at about 2 SD and
+# sorted with WaveClus (85 single units; 59 with edge and hole conditions). Pupil of the
+# contralateral eye tracked at 120 Hz (ISCAN). Stimuli on a 60 Hz screen at 11 cm, for 0.5 s,
+# inter-trial interval 1 to 1.5 s. Session phases, a checkerboard (for the CSD and depth), RF
+# mapping with flashed 10 deg squares, then the figure-ground displays, a 50 deg circular grating
+# figure (80% contrast, 0.075 cycles/deg) on the orthogonal background grating, the orientations
+# swapped across trials. Four conditions, 25% of trials each, figure (figure centre on the RF),
+# edge (figure shifted 25 deg, edge on the RF), ground (figure in the opposite hemifield) and grey
+# hole (a 50 deg grey disc at the figure position on the background grating). All 29 penetrations
+# had figure and ground; 21 also had edge and 22 had the hole. Trials with motion artefacts
+# (judged by eye) and trials with eye movements (z-score of the distance from the trial's median
+# eye position above 1.5) were removed, 21% of trials. MUA channels with SNR below 2 were excluded;
+# responses were baseline subtracted (200 ms before onset) and divided by the maximum response to
+# the background. Windows 0 to 80 ms (early, transient) and 80 to 300 ms (late, sustained). Depth
+# was aligned at the lower border of the layer 4 CSD sink (depth 0, the L4/L5 border); the
+# shallowest 200 um are L2/3, then 100 um of L4, and the next 400 um split evenly into L5 and L6.
+# Statistics, paired and two-sample t-tests, repeated measures ANOVAs with Greenhouse-Geisser
+# correction, Bonferroni-corrected post hoc tests; the unit of the population MUA tests is the
+# penetration (activity averaged over trials and channels).
+#
+# Method details the paper leaves open, used by several claims below (each claim names those it uses).
+# O1, MUA normalization. "the maximum of the response to the background grating" is (a) the maximum
+#   over time of the trial-averaged, baseline-subtracted background response within the 0 to 500 ms
+#   stimulus period, or (b) the same within 0 to 300 ms. No smoothing is stated; none is applied
+#   (a standard choice).
+# O2, channel SNR. "visual response divided by the standard deviation of pre-stimulus activity" is
+#   (a) the peak of the trial-averaged background response minus baseline, or (b) the mean
+#   baseline-subtracted response in the 0 to 80 ms window, each over the SD across trials of the
+#   200 ms pre-stimulus mean. The condition is not named; the background is read, as it is the
+#   normalizing condition, with all conditions pooled as the other reading.
+# O3, trial rejection. Motion artefacts were judged by eye and cannot be redone; the trials the
+#   dataset keeps are used. The eye rule is read as (a) z-scores over all samples of the session,
+#   a trial removed when any sample exceeds 1.5, or (b) z-scores within each trial.
+# O4, layer boundaries. A contact lying exactly on a boundary (100 um steps from depth 0) is placed
+#   (a) in the deeper layer or (b) in the shallower layer. Contacts outside the 700 um span are
+#   excluded. The Methods align depth on the checkerboard CSD, the Results on the CSD to the ground
+#   stimulus; the Methods are followed, the ground CSD is the variant.
+# O5, CSD formula. The equation is missing from the text. The words give the second spatial
+#   difference of the LFP with h = 0.2 mm and sigma as stated, read as
+#   CSD(x) = -sigma (phi(x+h) - 2 phi(x) + phi(x-h)) / h^2 with the contacts 200 um apart (every
+#   other contact); the variant uses neighbouring contacts (100 um).
+schema_version: 2
+paper: doi:10.1038/s41598-018-36087-8
+claims:
+- id: beh-stage1-learning
+  statement: Seven of eight mice learned the luminance-defined figure detection of stage 1, taking
+    9.1 sessions on average (SEM 1.5); one mouse stayed near chance after 49 sessions and was
+    excluded.
+  source: Results, Behavioral task, paragraph 1; Figure S1
+  quote: Seven mice learned the task, but one animal failed to acquire the stimuli of stage 1 ...
+    These animals took 9.1 (SEM = 1.5) sessions to master the stage 1 discrimination task based on
+    luminance only
+  expected:
+  - quantity: mice that learned stage 1, of 8
+    value: 7
+    tolerance: 0
+  - quantity: mean sessions to criterion in stage 1
+    value: 9.1
+    tolerance: 1.5
+    unit: sessions
+  criterion: Sessions to criterion counted per mouse as the number of stage 1 sessions until
+    performance exceeds 80% correct on two consecutive sessions (Methods, Setup and operant
+    procedures), correction trials excluded. Whether the two criterion sessions are counted is not
+    stated; the readings are counting through the second criterion session, or through the first.
+    Reproduced when 7 mice reach criterion and the mean is within tolerance under one reading.
+- id: beh-stage2-no-cost
+  statement: Introducing grating circles in stage 2 did not change performance; accuracy was 83%
+    for the familiar luminance stimuli and 86% for the new grating stimuli, not significantly
+    different.
+  source: Results, Behavioral task, paragraph 1; Figure 1D, left
+  quote: Mean performance for the luminance-defined stimuli, which had already been introduced at an
+    earlier stage, was 83% (SEM = 1.9%) and the accuracy for the new grating stimuli was 86% (SEM =
+    2%). This difference in accuracy was not significant
+  statistics:
+  - test: paired t-test
+    statistic: t(6) = -0.942
+    p: 0.382
+    n: 7 mice
+  expected:
+  - quantity: accuracy, familiar luminance stimuli, first stage 2 sessions
+    value: 83
+    tolerance: 1.9
+    unit: percent
+  - quantity: accuracy, new grating stimuli, first stage 2 sessions
+    value: 86
+    tolerance: 2
+    unit: percent
+  criterion: A claim of absence, judged on the paper's test, a paired t-test across the 7 mice of
+    accuracy for familiar and new stimuli in the first sessions of stage 2 (40 familiar and 60 new
+    trials per mouse, Figure 1D legend), correction trials excluded. Reproduced when p >= 0.05; the
+    difference is reported either way. Which sessions make up "the first sessions" is not stated
+    beyond the trial counts; the readings are the first sessions in order until 40 familiar and 60
+    new trials are reached, or the first two sessions.
+- id: beh-stage3-no-immediate-transfer
+  statement: At the start of stage 3 accuracy for the new orientation-defined figure-ground stimuli
+    (61%) was lower than for the familiar stage 2 stimuli (81%).
+  source: Results, Behavioral task, paragraph 2; Figure 1D, right
+  quote: In the early sessions, the mean accuracy for the now familiar stage 2 stimuli was 81% (SEM =
+    1%) but it was only 61% (SEM = 5%) for the new grating defined stimuli (t(6) = 3.7, p = 0.01)
+  statistics:
+  - test: paired t-test
+    statistic: t(6) = 3.7
+    p: 0.01
+    n: 7 mice
+  expected:
+  - quantity: accuracy, familiar stage 2 stimuli, early stage 3 sessions
+    value: 81
+    tolerance: 1
+    unit: percent
+  - quantity: accuracy, new figure-ground stimuli, early stage 3 sessions
+    value: 61
+    tolerance: 5
+    unit: percent
+  criterion: Per mouse, accuracy for familiar and for new stimuli over the first stage 3 sessions
+    (80 familiar and 28 new trials per mouse, Figure 1D legend), correction trials excluded. The
+    test is not named for this comparison; it is read as a paired t-test across 7 mice, the test
+    named for the same design in stage 2 and consistent with t(6). Reproduced when both
+    accuracies are within tolerance and familiar exceeds new with p < 0.05.
+- id: beh-stage3-sessions-to-criterion
+  statement: Two mice reached criterion on the figure-ground stimuli after 8 mixed sessions; the
+    other five, moved to sessions with only figure-ground stimuli, reached criterion after 3.4
+    sessions on average (SD 1.3).
+  source: Results, Behavioral task, paragraph 2; Figure S1
+  quote: Two animals reached criterion performance (80% or better) after 8 sessions ... Now they did
+    reach criterion performance after an average of 3.4 sessions (SD = 1.3)
+  expected:
+  - quantity: mice reaching criterion in mixed stage 3 sessions
+    value: 2
+    tolerance: 0
+  - quantity: mean sessions to criterion with figure-ground stimuli only
+    value: 3.4
+    tolerance: 1.3
+    unit: sessions
+  criterion: Sessions counted per mouse as in beh-stage1-learning (criterion above 80% correct on
+    two consecutive sessions, correction trials excluded), on the figure-ground (new) stimuli. The
+    text says the two mice reached criterion after 8 mixed sessions, while the Figure S1 legend says
+    only new stimuli were shown after 9 sessions; the 3.4 sessions are read as counted from the
+    first session with figure-ground stimuli only. Whether the two criterion sessions are counted is
+    not stated; the readings are counting through the second criterion session, or through the
+    first. Reproduced when 2 mice reach criterion in the mixed sessions and the mean for the other
+    five is within tolerance under one reading.
+- id: beh-size-generalization
+  statement: Accuracy fell for smaller figures (12, 18 and 24 deg), significantly so between 12 and
+    24 deg, but stayed above chance at every size.
+  source: Results, Behavioral task, paragraph 3; Figure 1E, second graph
+  quote: The accuracy was lower for the smaller figures (one way repeated measures ANOVA, F(2,12) =
+    5.3, p = 0.022). A paired t-test revealed that accuracy with 12° figures was lower than that
+    with 24° figures (t(6) = 2.7, p = 0.035), but for each size the accuracy remained above chance
+    level (all ps < 0.01)
+  statistics:
+  - about: effect of figure size (12, 18, 24 deg)
+    test: one way repeated measures ANOVA
+    statistic: F(2,12) = 5.3
+    p: 0.022
+    n: 7 mice
+  - about: 12 deg against 24 deg
+    test: paired t-test
+    statistic: t(6) = 2.7
+    p: 0.035
+    n: 7 mice
+  - about: each size against chance
+    p: 0.01
+    p_relation: "<"
+  criterion: Per mouse, accuracy on the new-size trials over the two sessions per size (Methods,
+    Setup and operant procedures), correction trials excluded. A one-way repeated measures ANOVA on
+    the three sizes (Greenhouse-Geisser if sphericity fails, from Methods, Statistical testing, a
+    paragraph of the electrophysiology Methods, applied here as the behavioural Methods name no
+    statistics) and a
+    paired t-test of 12 against 24 deg. The test against chance is not named; the readings are a
+    one-sample t-test of the 7 accuracies against 50% (the form of the phase test, t(6)), or a
+    binomial test on the pooled trials per size. Reproduced when the ANOVA and the paired test give
+    p < 0.05 with lower accuracy for smaller figures and every size is above chance at p < 0.01
+    under one reading.
+- id: beh-position-generalization
+  statement: Figure position affected accuracy; the top position was worse than the others, but
+    accuracy stayed above chance at all four positions.
+  source: Results, Behavioral task, paragraph 4; Figure 1E, third graph
+  quote: A change of the figure position also influenced performance (F(3,18) = 12.1, p < 0.001)
+    ... Specifically, performance for the top position was lower than that for the other positions
+    (all ps < 0.025), but the accuracy was above chance for all positions (all ps < 0.01)
+  statistics:
+  - about: effect of position (top, bottom, left, right)
+    test: repeated measures ANOVA
+    statistic: F(3,18) = 12.1
+    p: 0.001
+    p_relation: "<"
+    n: 7 mice
+  - about: top against each other position
+    p: 0.025
+    p_relation: "<"
+  - about: each position against chance
+    p: 0.01
+    p_relation: "<"
+  criterion: Per mouse, accuracy on the displaced-figure trials over the two sessions per position,
+    correction trials excluded. A one-way repeated measures ANOVA on four positions; post hoc paired
+    t-tests of top against each other position. Whether the post hoc p-values are Bonferroni
+    corrected (Methods, Statistical testing) is not said for this test; the readings are corrected
+    and uncorrected. Chance tests as in beh-size-generalization. Reproduced when the ANOVA has
+    p < 0.001, top is lower than each other position at p < 0.025 under one reading, and every
+    position is above chance at p < 0.01.
+- id: beh-phase-generalization
+  statement: Accuracy for figures with the grating phase shifted by 180 deg was above chance and did
+    not differ significantly from accuracy with the original phase.
+  source: Results, Behavioral task, paragraph 4; Figure 1E, right
+  quote: the accuracy for the stimulus in which the phase of the figure grating was shifted by 180°
+    (Fig. 1E , right) was above chance level (t(6) = 16.9, p < 0.001) and did not significantly
+    differ from that for the stimuli with the original phase (t(6) = 1.24, p = 0.26)
+  statistics:
+  - about: shifted phase against chance
+    test: t-test
+    statistic: t(6) = 16.9
+    p: 0.001
+    p_relation: "<"
+    n: 7 mice
+  - about: shifted against original phase
+    test: t-test
+    statistic: t(6) = 1.24
+    p: 0.26
+    n: 7 mice
+  criterion: Per mouse, accuracy on shifted-phase and original-phase trials of the phase sessions,
+    correction trials excluded. Above chance read as a one-sample t-test against 50% across 7 mice;
+    the comparison as a paired t-test (the absence part is judged on this test). The original-phase
+    baseline is read as (a) the old-stimulus trials of the phase sessions, or (b) the baseline
+    condition of Figure 1E (last two stage 3 sessions). Reproduced when the shifted phase is above
+    50% at p < 0.001 and the paired test gives p >= 0.05 under one reading; the difference is
+    reported either way.
+- id: fig2e-example-site
+  statement: At an example layer 2/3 site, the early response (0 to 80 ms) was similar for figure,
+    ground and edge, while in the late window (80 to 300 ms) the edge response exceeded the figure
+    response, which exceeded the ground response; the hole condition gave a delayed response.
+  source: Results, V1 activity elicited by figure-ground stimuli in awake mice, paragraph 3;
+    Figure 2E
+  quote: The amplitude of the initial response was similar in the figure, ground and edge conditions
+    (time window 0–80 ms after stimulus onset, all Ps >0.05). However, after a delay the response to
+    the edge became stronger than that to the figure, which, in turn, became stronger than the
+    response to the background (time window, 80–300 ms, ANOVA F(3,195) = 22.1, p < 0.001)
+  statistics:
+  - about: early window, figure, ground and edge
+    p: 0.05
+    p_relation: ">"
+  - about: late window, four conditions
+    test: ANOVA
+    statistic: F(3,195) = 22.1
+    p: 0.001
+    p_relation: "<"
+  - about: figure against ground and edge against figure, late window
+    test: post hoc tests
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: The example site is at 135 um depth in L2/3 of the example penetration of Figure 2
+    (Figure 2E legend and Results). Trials are the single-trial mean MUAe in each window, after the
+    trial rejection of the Methods (O3). Late window, an ANOVA of the four conditions, then
+    Bonferroni post hoc tests. The design is open; the readings are (a) a one-way ANOVA across
+    trials (F(3,195) then implies 199 trials in all), or (b) the repeated measures design the
+    Methods state for all ANOVAs (Statistical testing), with trials paired by order within each
+    condition (F(3,195) then implies 66 trials per condition). The trial count is a check of the
+    site. Early window, the paper's test is not named; read as pairwise
+    t-tests across trials (or the same ANOVA on three conditions). Reproduced when the late ANOVA
+    has p < 0.001, figure > ground and edge > figure at p < 0.05, and no early comparison of figure,
+    ground and edge reaches p < 0.05. Partially reproduced when the late results hold but an early
+    comparison is significant. Needs the example penetration to be identifiable in the dataset.
+- id: rf-size-and-centering
+  statement: MUA receptive fields averaged 29.5 deg in size, and were centred on the figure, at a
+    mean distance of 5.2 deg from the figure centre and at most 25 deg.
+  source: Results, V1 activity elicited by figure-ground stimuli in awake mice, paragraph 4;
+    Figure 3D
+  quote: The average size of the RFs of the MUA recording sites was 29.5 degree (full width at half
+    maximum of 2D Gaussians that were fitted RF profiles, see Methods). Across the population, the
+    RFs were well centered on the figure, with an average distance between the RF-center and the
+    figure center of 5.2 degrees and a largest distance of 25 degrees
+  expected:
+  - quantity: mean RF size (FWHM)
+    value: 29.5
+    tolerance: 2.95
+    unit: deg
+  - quantity: mean distance of RF centre to figure centre
+    value: 5.2
+    tolerance: 0.52
+    unit: deg
+  - quantity: largest distance of RF centre to figure centre
+    value: 25
+    tolerance: 2.5
+    unit: deg
+  criterion: A 2D Gaussian fitted to each MUA site's response map from the flashed-square mapping
+    (Methods, Visual stimuli). The size of a 2D Gaussian is not defined; the readings are the mean
+    of the FWHM along the two axes, or the FWHM of the equal-area circle (geometric mean). The sites
+    are those passing the SNR criterion (O2); whether all sites or only L2/3 sites (on which the
+    figure was placed) enter the distances is open, and both are run. Reproduced when all three
+    values are within tolerance under one reading. Needs the RF mapping data or fitted RFs.
+- id: fig3b-edge-late
+  statement: Across penetrations the edge evoked a stronger MUA response than the background in the
+    late window (80 to 300 ms) but not significantly in the early window (0 to 80 ms).
+  source: Results, V1 activity elicited by figure-ground stimuli in awake mice, paragraph 5;
+    Figure 3B, bottom
+  quote: The edge elicited a stronger response than the background in the late, sustained
+    time-window (80–300 ms) (N = 21 penetrations, paired t-test for all penetrations for which we
+    included the edge stimulus, t(20) = 13.7, p < 0.001), but not during the early window (N = 21
+    penetrations, t(20) = 2.01, p = 0.058)
+  statistics:
+  - about: edge against background, late window
+    test: paired t-test
+    statistic: t(20) = 13.7
+    p: 0.001
+    p_relation: "<"
+    n: 21 penetrations
+  - about: edge against background, early window
+    test: paired t-test
+    statistic: t(20) = 2.01
+    p: 0.058
+    n: 21 penetrations
+  criterion: For each of the 21 penetrations with the edge condition, the normalized MUAe (Methods,
+    Normalization and statistics; O1, O2, O3) averaged over trials and over all channels passing
+    the SNR criterion, then averaged in each window. Which channels count as "all layers" is open;
+    the readings are all channels passing SNR, or only those within the 700 um span assigned to
+    layers (O4). Paired t-tests across penetrations. Reproduced when edge > background in the late
+    window at p < 0.001 and the early test gives p >= 0.05 (the absence part, judged on this test);
+    partially reproduced when the late result holds and the early test reaches p < 0.05.
+- id: fig3b-figure-late
+  statement: Across penetrations the figure evoked more MUA activity than the background in the late
+    window, with no difference in the early window.
+  source: Results, V1 activity elicited by figure-ground stimuli in awake mice, paragraph 5;
+    Figure 3B, top
+  quote: the figure stimulus elicited more activity than the background during the late response
+    phase (Fig. 3B , right) but there was no difference in activity during the early response phase
+    (0–80 ms) ... (N = 29 penetrations, paired t-tests for all penetrations, early window, t(28) =
+    1.5 p = 0.144; late window, t(28) = 5.55, p < 0.001)
+  statistics:
+  - about: figure against background, early window
+    test: paired t-test
+    statistic: t(28) = 1.5
+    p: 0.144
+    n: 29 penetrations
+  - about: figure against background, late window
+    test: paired t-test
+    statistic: t(28) = 5.55
+    p: 0.001
+    p_relation: "<"
+    n: 29 penetrations
+  criterion: As in fig3b-edge-late, over all 29 penetrations, figure against background. Reproduced
+    when figure > background in the late window at p < 0.001 and the early test gives p >= 0.05;
+    partially reproduced when the late result holds and the early test reaches p < 0.05.
+- id: fig3e-dprime
+  statement: In the late window, MUA sites discriminated edge from background with a mean d' of 0.79
+    and figure centre from background with a mean d' of 0.31.
+  source: Results, V1 activity elicited by figure-ground stimuli in awake mice, paragraph 5;
+    Figure 3E
+  quote: During the late, sustained response phase, the average d’ for discriminating between edge
+    and background was 0.79 (Fig. 3E ) and it was 0.31 for the discrimination between the figure
+    center and background
+  expected:
+  - quantity: mean d', edge against background, 80 to 300 ms
+    value: 0.79
+    tolerance: 0.079
+  - quantity: mean d', figure against background, 80 to 300 ms
+    value: 0.31
+    tolerance: 0.031
+  criterion: Per MUA site passing SNR (O2), single-trial mean MUAe in 80 to 300 ms, d' = difference
+    of condition means over the pooled SD (Methods, d' calculation). The equation is missing from
+    the text; the pooled SD is read as (a) sqrt((s1^2 + s2^2)/2) or (b) the trial-count-weighted
+    pooled SD. The sites entering each average are not stated; read as the sites of the 21 edge
+    penetrations for edge, and of all 29 penetrations for figure, with the 21 penetrations that had
+    all four conditions (the set of Figure 3A) for both as the variant. The sign is edge (or figure) minus background. Reproduced when
+    both means are within tolerance under one reading (O3 readings also apply).
+- id: fig3a-hole-delayed-response
+  statement: Across penetrations the grey hole, which put no stimulus in the RF, evoked a significant
+    delayed MUA response, with a timing comparable to the figure-ground modulation.
+  source: Results, V1 activity elicited by figure-ground stimuli in awake mice, paragraph 6;
+    Figure 3A
+  quote: We also investigated this effect across the population of penetrations and indeed observed
+    a significant delayed response (N = 22 penetrations, paired t-test for all penetrations
+    including the hole stimulus, t(21) = 4.5, p < 0.001; green in Fig. 3A ) with a timing that was
+    comparable to that of the figure-ground modulation
+  statistics:
+  - test: paired t-test
+    statistic: t(21) = 4.5
+    p: 0.001
+    p_relation: "<"
+    n: 22 penetrations
+  criterion: Penetration-level normalized MUAe as in fig3b-edge-late, for the 22 penetrations with
+    the hole. What the paired test compares is not stated; the readings are (a) the hole response in
+    the late window (80 to 300 ms) against the pre-stimulus baseline (200 ms), (b) the hole response
+    in the late window against its early window (0 to 80 ms), (c) the hole response against the
+    background response in the late window. Reproduced when, under one reading, the hole response is
+    larger at p < 0.001. The timing is judged with the latency method of latency-visual-before-
+    modulation applied to the hole response; comparable is read as a bootstrap difference from the
+    figure-ground modulation latency with p >= 0.05; it is reported, and the claim is partially
+    reproduced when the test holds but the timing differs.
+- id: latency-visual-before-modulation
+  statement: The visual response began at 52 ms, significantly earlier than the extra activity at the
+    edge (70 ms) and the figure-ground modulation (72 ms).
+  source: Results, Analysis of latencies, paragraph 1; Figure 3C
+  quote: The average latency of the visual response was 52 ms, which was significantly earlier than
+    the extra activity elicited by the edge with an average latency of 70 ms (p < 0.01;
+    bootstrapping test, see Methods) and the figure-ground modulation with a latency of 72 ms (p <
+    0.01)
+  statistics:
+  - about: visual response against edge modulation latency
+    test: bootstrapping test
+    p: 0.01
+    p_relation: "<"
+    n: 20 penetrations
+  - about: visual response against figure-ground modulation latency
+    test: bootstrapping test
+    p: 0.01
+    p_relation: "<"
+    n: 20 penetrations
+  expected:
+  - quantity: latency of the visual response
+    value: 52
+    tolerance: 5.2
+    unit: ms
+  - quantity: latency of edge minus background
+    value: 70
+    tolerance: 7
+    unit: ms
+  - quantity: latency of figure minus background
+    value: 72
+    tolerance: 7.2
+    unit: ms
+  criterion: The 20 penetrations with the relevant conditions (Results, Analysis of latencies). On
+    the population response (mean over penetrations of the normalized penetration MUAe), a curve is
+    fitted and latency is the time it reaches 33% of its maximum (Methods, Latency estimation); the
+    function fitted is that of ref. 12 (Self et al. 2013), not given in this paper. The visual
+    response is read as the background response (or the mean of all conditions as the variant); the
+    modulations as edge minus background and figure minus background. The bootstrap resamples (a)
+    penetrations or (b) trials within penetrations, which the paper does not say; 95% CIs from the
+    bootstrap, and p as the fraction of resamples in which the order reverses. Reproduced when the
+    three latencies are within tolerance and both differences have p < 0.01 under one reading.
+- id: latency-edge-equals-figure
+  statement: The latency of the extra activity at the edge did not differ significantly from that of
+    the figure-ground modulation at the figure centre.
+  source: Results, Analysis of latencies, paragraph 1; Figure 3C
+  quote: There was no significant difference between the timing of the extra activity elicited by
+    the edge or the center of the figure (p > 0.05)
+  statistics:
+  - test: bootstrapping test
+    p: 0.05
+    p_relation: ">"
+    n: 20 penetrations
+  depends_on:
+  - latency-visual-before-modulation
+  criterion: A claim of absence, judged on the paper's bootstrap test of the two latencies, as in
+    latency-visual-before-modulation. Reproduced when p >= 0.05 (two-sided) and not reproduced when
+    p < 0.05; the latency difference and its 95% CI are reported. The resampling unit readings are
+    those of latency-visual-before-modulation; the paper's choice is unknown, so the outcome rests
+    on the reading the author adopts if they disagree.
+- id: fig4ab-single-units
+  statement: Single units responded alike to figure and ground in the early window, the edge slightly
+    more than the ground early; in the late window both edge and figure evoked more activity than
+    the ground.
+  source: Results, Activity of single units in V1 during texture segregation, paragraph 2;
+    Figure 4A, 4B
+  quote: the initial single unit transient responses (time-window 0–80 ms after stimulus onset) were
+    similar irrespective of whether the figure or ground fell in the RF (Fig. 4A ) (N = 85, paired
+    t-test for all single units, t(84) = 1.2, p = 0.25), but we did observe that the edge elicited a
+    slightly stronger response than the background (N = 59 ... t(58) = 2.1, p = 0.04) ... Now, the
+    edge evoked more activity than the background (N = 59, paired t-test, t(58) = 5.6, p < 0.001),
+    and the figure also evoked more activity than the background (N = 85, paired t-test for all
+    single units, t(84) = 5.0, p < 0.001)
+  statistics:
+  - about: figure against ground, early window
+    test: paired t-test
+    statistic: t(84) = 1.2
+    p: 0.25
+    n: 85 single units
+  - about: edge against ground, early window
+    test: paired t-test
+    statistic: t(58) = 2.1
+    p: 0.04
+    n: 59 single units
+  - about: edge against ground, late window
+    test: paired t-test
+    statistic: t(58) = 5.6
+    p: 0.001
+    p_relation: "<"
+    n: 59 single units
+  - about: figure against ground, late window
+    test: paired t-test
+    statistic: t(84) = 5.0
+    p: 0.001
+    p_relation: "<"
+    n: 85 single units
+  criterion: Single units as the Methods define them (WaveClus clusters with distinct waveforms, no
+    more than 3% of inter-spike intervals below 3 ms, evoked response above 2 Hz, SNR above 1.5);
+    the units the dataset provides are used if sorting cannot be redone, and the count of 85 (59
+    with edge) is checked. Per unit, mean firing rate over trials in each window (Figure 4A, 4B
+    plot firing rates), paired t-tests across units. Reproduced when figure = ground early holds
+    (p >= 0.05, judged on this test), edge > ground early at p < 0.05, and edge and figure > ground
+    late at p < 0.001. Partially reproduced when the late results hold and an early result does not.
+- id: fig4cd-single-unit-hole
+  statement: The hole stimulus gave no early increase in single-unit firing but a delayed response,
+    significant in 25 of 59 units and at the population level.
+  source: Results, Activity of single units in V1 during texture segregation, paragraph 3;
+    Figure 4C, 4D
+  quote: we did not observe such an early increase in the firing rate of the single unit population
+    (N = 59, Fig. 4C,D ). However, the hole stimulus did elicit a delayed response of the single
+    units ... This delayed activation was significant for 25 of 59 single units (t-test, p < 0.05)
+    (Fig. 4D ). The response to the hole was also significant at the population level (N = 59, t(58)
+    = 3.9, p < 0.001, Fig. 4D )
+  statistics:
+  - about: hole delayed response, population of single units
+    test: t-test
+    statistic: t(58) = 3.9
+    p: 0.001
+    p_relation: "<"
+    n: 59 single units
+  expected:
+  - quantity: single units with a significant delayed hole response
+    value: 25
+    tolerance: 2.5
+    unit: units of 59
+  depends_on:
+  - fig4ab-single-units
+  criterion: The 59 units with the hole condition. What the t-tests compare is not stated; the
+    readings are (a) late-window (80 to 300 ms) hole rate against pre-stimulus baseline rate, (b)
+    late-window hole rate against early-window hole rate, (c) late-window hole rate against
+    late-window ground rate; per unit across trials, and across units as a paired test (or a
+    one-sample test of the differences, the same). Figure 4D plots the hole and ground responses
+    in the transient and sustained phases. The absence of an early increase has no reported test;
+    it is judged by the same comparison in the early window (0 to 80 ms) across units at p < 0.05.
+    Reproduced when, under one reading, the population test gives p < 0.001, the count is within
+    tolerance, and the early increase is not significant.
+- id: fig5a-sustained-deep
+  statement: The response to the background grating was nearly simultaneous across layers, sustained
+    most in the deep layers (especially layer 6), and more transient and later suppressed in the
+    superficial layers.
+  source: Results, The laminar profile of figure-ground modulation, paragraph 1; Figure 5A
+  quote: The transient response was nearly simultaneous across the layers and it can be seen that
+    sustained firing rate was strongest in the deep layers, especially in layer 6, whereas the
+    response in the superficial layers was more transient and suppressed thereafter
+  criterion: The paper reports no test. Normalized MUAe to the background, aligned by depth (O4)
+    and averaged per layer over penetrations. Read as (a) the late-window (80 to 300 ms) response
+    is largest in L6 and larger in L5 and L6 than in L2/3, and (b) the late-to-early window ratio is
+    lower in L2/3 than in L5 and L6; and the onset latency (33% of maximum, as in
+    latency-visual-before-modulation) differs by no more than 10 ms between layers (a bound chosen
+    here for "nearly simultaneous"; the paper gives none). Reproduced when
+    (a), (b) and the onset condition hold; partially reproduced when (a) or (b) fails.
+- id: fig5b-laminar-figure-ground
+  statement: Figure-ground modulation in the late window differed across layers, weaker in layer 5
+    than in layers 2/3 and 4.
+  source: Results, The laminar profile of figure-ground modulation, paragraph 1; Figure 5B, left
+  quote: There was a main effect of layer (F(1.36, 38.1) = 6.4, p = 0.009). Post-hoc tests revealed
+    that the figure-ground modulation in layer 5 was weaker than that in layer 2/3 (p = 0.017) and
+    layer 4 (p = 0.025)
+  statistics:
+  - about: main effect of layer
+    test: repeated measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(1.36, 38.1) = 6.4
+    p: 0.009
+    n: 29 penetrations
+  - about: L5 against L2/3
+    test: post hoc test
+    p: 0.017
+    corrected: Bonferroni
+  - about: L5 against L4
+    test: post hoc test
+    p: 0.025
+    corrected: Bonferroni
+  criterion: Per penetration and layer (L2/3, L4, L5, L6 by the depth rule of the Methods; O4), the
+    mean over channels of normalized figure minus background MUAe in 80 to 300 ms (O1 to O3). A
+    one-way repeated measures ANOVA with factor layer across 29 penetrations, Greenhouse-Geisser
+    corrected; Bonferroni-corrected paired post hoc tests. A penetration with no valid channel in
+    a layer cannot enter a repeated measures ANOVA; the paper keeps 29, so the readings are to keep
+    all channels in the layer regardless of SNR when none pass, or to drop the penetration (and
+    report n). Reproduced when the layer effect has p < 0.05 and L5 < L2/3 and L5 < L4 at p < 0.05.
+- id: fig5b-laminar-edge
+  statement: Edge-ground modulation followed the same laminar pattern, stronger in layers 2/3 and 4
+    than in layers 5 and 6, and weaker in layer 6 than in layer 5.
+  source: Results, The laminar profile of figure-ground modulation, paragraph 1; Figure 5B, right
+  quote: The difference in activity elicited by the edge and the background (Fig. 5B , right panel)
+    followed the same pattern (F(1.76, 35.3) = 27.3, p < 0.001). Post-hoc tests revealed that the
+    edge-ground modulation in layer 2/3 and layer 4 was stronger than that in layers 5 and 6 (all ps
+    < 0.001), while the modulation in layer 6 was weaker than that in layer 5 (p < 0.01)
+  statistics:
+  - about: main effect of layer
+    test: repeated measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(1.76, 35.3) = 27.3
+    p: 0.001
+    p_relation: "<"
+    n: 21 penetrations
+  - about: L2/3 and L4 against L5 and L6
+    test: post hoc tests
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: L6 against L5
+    test: post hoc test
+    p: 0.01
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: As in fig5b-laminar-figure-ground, for edge minus background over the 21 edge
+    penetrations. Reproduced when the layer effect has p < 0.001, the four comparisons of L2/3 and
+    L4 against L5 and L6 have p < 0.001, and L6 < L5 at p < 0.01; partially reproduced when the
+    layer effect holds and some post hoc results do not.
+- id: fig5a-laminar-hole
+  statement: The delayed response to the hole occurred in all layers, weaker in layer 2/3 than in the
+    other layers.
+  source: Results, The laminar profile of figure-ground modulation, paragraph 2; Figure 5A, right
+  quote: There was a main effect of layer (F(1, 21) = 8.7, p < 0.01) with weaker activity in layer
+    2/3 than in the other layers (all ps < 0.05)
+  statistics:
+  - about: main effect of layer
+    test: repeated measures ANOVA
+    statistic: F(1, 21) = 8.7
+    p: 0.01
+    p_relation: "<"
+    n: 22 penetrations
+  - about: L2/3 against each other layer
+    test: post hoc tests
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: Per penetration and layer, the normalized hole response (O1 to O4) in the window the
+    paper uses for delayed activity, read as (a) 80 to 300 ms, or (b) 0 to 300 ms. A repeated
+    measures ANOVA with factor layer across the 22 hole penetrations; the reported degrees of
+    freedom (1, 21) match a Greenhouse-Geisser or lower-bound correction with epsilon 1/3, so the
+    corrected F test is run and its epsilon reported. Bonferroni post hoc tests. Reproduced when,
+    under one reading, the layer effect has p < 0.01 and L2/3 is lower than each other layer at
+    p < 0.05.
+- id: fig6a-csd-feedforward
+  statement: The background grating evoked an early, strong current sink in layers 2/3 and 4,
+    followed by a sink in layer 5.
+  source: Results, The current-source density profile across the layers, paragraph 1; Figure 6A
+  quote: The visually driven response caused a strong and early sink in L2/3 and L4, which was
+    followed by another sink in L5
+  criterion: CSD from the trial-averaged LFP to the background stimulus (Methods, CSD analysis; O5),
+    aligned on depth and averaged over penetrations. Significance by cluster-based t-tests as in
+    ref. 12 (Methods; Figure 6 legend, p < 0.05). This paper does not say what the t-tests compare
+    or what the sample is; ref. 12 was not read. The readings are t-tests across penetrations of
+    each depth and time point (a) against zero, or (b) against the mean pre-stimulus CSD of that
+    depth, with clusters judged by a permutation of the summed t-values; the same readings apply
+    to fig6b-figure-sink-l23 and fig6d-hole-csd. Reproduced when a significant sink begins first in L2/3 to L4 and a later significant sink
+    appears in L5.
+- id: fig6b-figure-sink-l23
+  statement: The figure, compared with the background, caused an extra current sink in layer 2/3
+    from about 70 ms, with a source in layer 5, coinciding with the figure-ground modulation of
+    spiking; the edge-minus-background CSD was almost the same.
+  source: Results, The current-source density profile across the layers, paragraph 1; Figure 6B, 6C
+  quote: The figure caused an extra sink in L2/3 starting around 70 ms after the stimulus onset, which
+    was accompanied by a source in layer 5. The timing of this sink coincided with the effect of
+    figure-ground organization on the spiking activity. The CSD difference between edge and ground
+    was almost identical to the difference between figure center and ground
+  criterion: Figure minus background and edge minus background CSD (O5), per penetration, aligned
+    and averaged; cluster-based t-tests across penetrations (ref. 12) at p < 0.05. Reproduced when
+    the figure difference has a significant sink in L2/3 starting between 50 and 100 ms (read as
+    "around 70 ms"; the window is chosen here and stated as such) with a significant source in L5,
+    and the edge difference shows a sink in L2/3 in the same window. Partially reproduced when the
+    L2/3 sink holds and the L5 source does not.
+- id: fig6d-hole-csd
+  statement: The hole stimulus evoked a CSD that began with a sink in layer 5, followed by a sink in
+    layer 2/3 that moved down toward layer 5, resembling the figure-minus-ground CSD.
+  source: Results, The current-source density profile across the layers, paragraph 2; Figure 6D
+  quote: It started with a sink in layer 5 ... Interestingly, this initial sink was followed by a
+    sink in layer 2/3 that then moved down towards layer 5, resembling the difference between CSDs
+    evoked by the figure and the background
+  depends_on:
+  - fig6b-figure-sink-l23
+  criterion: Hole CSD (O5) over the 22 hole penetrations, aligned and averaged; cluster-based
+    t-tests (ref. 12) at p < 0.05. Reproduced when the earliest significant sink is in L5, a later
+    significant sink appears in L2/3, and that sink's lower edge lies deeper at later times. The
+    resemblance to Figure 6B is reported as the correlation of the two CSD maps after the L2/3 sink
+    onset; it is described, not judged.
+checks:
+- date: 2026-12-16
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - beh-stage3-sessions-to-criterion. Had no criterion, though counting sessions to criterion is open as in stage 1 and the text (criterion after 8 mixed sessions) and the Figure S1 legend (only new stimuli after 9 sessions) differ. Added a criterion naming the counting readings and the start of the 3.4-session count.
+  - beh-stage3-no-immediate-transfer. The criterion said the paper names the test by its t(6); the paper names no test here. Now read as a paired t-test, the test named for the stage 2 comparison.
+  - beh-size-generalization. The Greenhouse-Geisser rule comes from the Statistical testing paragraph of the electrophysiology Methods; the criterion now says it is applied to behaviour by extension.
+  - fig2e-example-site. The criterion took F(3,195) as a one-way ANOVA across 199 trials, but Statistical testing says all ANOVAs had a repeated measure design. Both designs are now named as readings (199 trials in all, or 66 trials per condition paired by order).
+  - fig3e-dprime. Which penetrations' sites enter each mean d' is not stated; the criterion now names its choice as a reading, with the 21 four-condition penetrations as the variant.
+  - fig5a-sustained-deep. The 10 ms bound for "nearly simultaneous" is not from the paper; now marked as chosen here.
+  - fig6a-csd-feedforward. The criterion said the cluster t-tests compare against the pre-stimulus CSD across penetrations; this paper does not say so and ref. 12 was not read. Now named as open, with readings against zero or against the pre-stimulus CSD, applying also to fig6b-figure-sink-l23 and fig6d-hole-csd.
+  - Open. The CSD and d' equations are images missing from the text and no main-article PDF is under paper/; O5 and the pooled SD rest on the words only.
+  - Open. The latency curve fit and the cluster-based CSD test are specified only in ref. 12 (Self et al. 2013), not in this paper; the bootstrap resampling unit is not stated.
+  - Open. Whether the EBRAINS dataset holds the behavioural data, the RF mapping and the example penetration of Figure 2 is for the author to find; the beh-* claims rest on the behavioural recordings the paper describes.

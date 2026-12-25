@@ -1,0 +1,1234 @@
+# Claims for Lakhani, Huang, Rodgers & Wenner (2024), "Whisker deprivation triggers a distinct
+# form of cortical homeostatic plasticity that is impaired in the Fmr1 KO", bioRxiv,
+# doi:10.1101/2024.09.23.614487, tested on DANDI:001171.
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-25, protocol as stated in docs/protocol.md (Reader). No data of the dandiset were
+# seen; only its title on the archive ("Data for: Whisker deprivation triggers a distinct form
+# of cortical homeostatic plasticity that is impaired in the Fmr1 KO").
+#
+# Text read: the bioRxiv preprint posted 24 September 2024, full text with Methods, legends,
+# Figures 1 to 6 and Table 1, and its supplement (Supplemental Figures 1 and 2). The figures
+# were read on the PDF pages, for the significance marks and the unit counts. No journal
+# version was read.
+#
+# Code read: https://github.com/lakhanialishah/WhiskerAnalysis at commit
+# c501fff08e8627cf5d6bcf09f6d238ece26852e4 (2024-08-09). MATLAB: conversion and post-Phy
+# scripts, CSD example scripts, and the folder "Single Unit Analysis" with final_script.m (the
+# whole analysis) and its functions. It computes every per-unit measure, then writes them to
+# spreadsheets for GraphPad Prism; the statistical tests themselves (ANOVA, Tukey, z-score,
+# Mann-Whitney) are not in it. It also holds stim_matrices_for_each_day.mat, which its README
+# says gives, for each recording day, the stimulation matrices, best whisker, columnar whisker,
+# probe location and experimental condition. That file is recorded data and was not opened. The
+# layer limits per recording (spreadsheet LayerChansFromCSD) are read by the code but are not
+# in the repository.
+#
+# Data the paper used. Male Fmr1 KO mice and male wild-type (WT) littermates, lightly
+# anesthetized, recorded at P16 or at P21 to P22 with a 64-site silicon probe (Cambridge
+# NeuroTech H3) in the left barrel cortex. Eight conditions, WT or KO, with or without
+# unilateral whisker deprivation (WD): 2 days of WD (trimmed at P14) for P16, 7 days (trimmed
+# every 48 h from P14) for P21. The code names them cwd0_16, cwd2, cwd0_21, cwd7 (WT) and
+# kwd0_16, kwd2, kwd0_21, kwd7 (KO). Nine whiskers were deflected one at a time (4 ms ramp,
+# 100 ms hold, 4 ms return) at 0, 65, 195, 326, 456, 587 and 797 degrees/s, 25 repetitions of
+# each whisker and velocity, 2 s apart, interleaved (1575 trials, "step3" in the code). Units
+# were sorted with Kilosort 2.5 and curated in Phy. The paper does not give the number of mice
+# per condition.
+# Units printed in the figures (all units recorded in a barrel / CW-responsive units), L5/6 RS:
+#   P16 WT 49/23, KO 119/40, WT WD 87/69, KO WD 45/22; P21 WT 81/24, KO 71/27, WT WD 47/27,
+#   KO WD 91/42. L5/6 FS, all units: P16 WT 28, KO 37, WT WD 46, KO WD 29. L5/6 RS units with a
+#   best whisker (Supplemental Figure 2): P16 WT 52, KO 68, WT WD 92, KO WD 31; P21 WT 42,
+#   KO 61, WT WD 132, KO WD 79.
+# Units not printed but read from the figures (vector drawing of the PDF), all L5/6 RS units,
+#   septal ones included: P16 WT 71, KO 142, WT WD 116, KO WD 52; P21 WT 88, KO 109, WT WD 171,
+#   KO WD 129. These are the denominators that give the bar heights of Supplemental Figure 1 from the
+#   best-whisker counts above, and the dots drawn in the spontaneous rate panels (Figures 2A, 3A, 3E,
+#   4A, 5A, 5E) number the same, or one or two fewer where dots are missing or hidden (71, 142, 115,
+#   52, 88, 108, 169, 129).
+#
+# Methods shared by the claims, fixed here from the paper and its code; the criteria call them
+# by the names in capitals.
+#
+# UNITS. Single units passing the four criteria of the Methods (Single unit criteria):
+#   refractory violations below 1.5% in the 1 ms bin; less than 10% of the recording below 20%
+#   of the unit's mean rate (100 s bins, mean_firing_rate_calculation.m); less than 20% of
+#   spikes missed by a Gaussian fit to the amplitudes; less than 3% of spike amplitudes below
+#   11 uV. RS (putative excitatory) units have a trough to peak time above 0.72 ms, FS units
+#   below it (assignFSvRS.m; the Methods call it half-width, the code and Figure 1C trough to
+#   peak time). The code's missed-spike measure is the position of 10.6 uV on the x axis of the
+#   fit and not a share of spikes; the Methods' wording leads and the code's is a variant.
+#   L5/6 runs 700 um down from the L4 to L5a boundary found by current source density
+#   (Methods, Current source density).
+# CW and BW. The columnar whisker (CW) is that of the barrel the probe entered, by histology;
+#   septal penetrations are left out of every CW analysis (Methods, Analyses conducted).
+#   The best whisker (BW) is defined in the criterion of figs2a-bw-vrc-same-p16.
+# VRC. For each unit and velocity, the evoked rate minus the spontaneous rate, averaged over
+#   the 25 repetitions. Evoked window 0 to 50 ms after deflection onset (the Methods give none;
+#   CW_VRC_calculation.m, BW_VRC_for_unit.m). Spontaneous window the 1 s before deflection
+#   (Methods, Whisker stimulation), subtracted trial by trial as in BW_VRC_for_unit.m. For the
+#   CW curves the code subtracts the 50 ms before deflection (CW_VRC_calculation.m); the
+#   Methods lead, and the code's window is a named variant, shown beside the main result.
+# RESPONDER. One-sided Wilcoxon rank sum test that the evoked rates (0 to 50 ms, 25 trials) at
+#   797 degrees/s exceed the 1 s pre-stimulus rates of all 1575 trials; responsive when
+#   p < 0.0056, that is 0.05/9. The Methods give the test and velocity, and this threshold for
+#   the BW; CW_VRC_plot.m applies the same threshold to the CW and gives the windows.
+# VRC TEST. Two-way ANOVA (mixed model) of condition by velocity, then Tukey's HSD between the
+#   two conditions at each velocity (Methods, Statistical analysis), alpha 0.05 (legends).
+#   Velocity (all seven, 0 included, as the code exports them) is repeated within unit and the
+#   unit is the random factor. Two details are open. (1) Which ANOVA term shows that the curves
+#   differ: (a) the main effect of condition, or (b) the condition by velocity interaction.
+#   (2) The Tukey family: (a) the two conditions within each velocity, or (b) all fourteen
+#   condition by velocity cells. No F or p value of an ANOVA is printed; the figures print only
+#   the marks of the comparisons at each velocity.
+# PROPORTION TEST. Two-proportion z-score test (Methods, Statistical analysis), pooled variance,
+#   two-sided, alpha 0.05. The paper does not name pooling or sidedness, but the unit counts it
+#   prints settle the sidedness: they give the printed marks of Figures 2D, 3D, 3H, 4D, 5D
+#   and 5H when two-sided, and a one-sided test would mark 3H, which the paper calls not
+#   significant.
+# SPONTANEOUS TEST. Each unit's mean rate in the 1 s before every deflection of its recording
+#   (Methods, Whisker stimulation; spont_firing_rate.m, which uses all stimulation blocks),
+#   compared by the Mann-Whitney U test (Methods, Statistical analysis), two-sided, alpha 0.05.
+#   Sidedness is not stated, but the two-sided test on the rates read from the plotted dots gives
+#   every printed mark (p about 0.31 for 2A, 0.016 for 3A, 0.002 for 3E, 0.55 for 4A, 0.002 for 5A,
+#   0.17 for 5E). The units are all L5/6 RS units, septal ones included: final_script.m also exports
+#   the units with a BW and those recorded in a barrel, but the number of dots drawn is that of all
+#   units (counts above) and exceeds both other sets; spont_fr_plots.m also plots all units.
+# TABLE 1 UNITS. The Methods and the Table 1 legend say CW-responsive units and CW stimulation. In
+#   final_script.m the lines that compute this threshold are commented out; the active lines compute
+#   it for units with a BW and BW stimulation and average that, while the lines that plot and export
+#   the thresholds read the CW-responsive field. The printed numbers do not fit the CW-responsive
+#   counts of Figures 2 to 5: no set of 22 to 42 thresholds drawn from the seven velocities gives the
+#   printed mean and (sample) standard deviation (seven conditions checked; P16 WT WD was not). A t-test from
+#   the printed means and standard deviations gives, with the CW-responsive counts, p = 0.013 for P21
+#   WT against KO (marked ***) and 0.037 for P21 KO against KO WD (marked **); with the best-whisker
+#   counts it gives 0.0004 and 0.003, which fit those marks, but 0.003 for P16 WT against WT WD (marked
+#   *), which does not. So the units behind Table 1 stay open; both readings are run.
+#
+# Readings. Where a method is open, each reading named is run, and the outcome is the one they
+# all give; when they differ, the reading named as best supported is adopted, as an assumption.
+# Where a printed number can be read in two ways, a match under any reading counts.
+# Tolerances are 10% of the reported value unless a criterion says otherwise. A result that meets
+# neither the rule for reproduced nor the one for partially reproduced is not reproduced.
+#
+# Results the paper marks or calls not significant come with no printed p-value, so those claims
+# have no `statistics`. The marks in the statistics are read from the figures and their legends.
+schema_version: 2
+paper: doi:10.1101/2024.09.23.614487
+claims:
+- id: fig1c-rs-fs-boundary
+  statement: The trough to peak times of the units are bimodal; a two-component Gaussian mixture separates
+    putative inhibitory from putative excitatory units at 0.72 ms, with an overlap of about 10%.
+  source: Methods, Single unit criteria; Figure 1C and its legend
+  quote: We then fit a Gaussian Mixture Model to this distribution, which predicted an approximately
+    10% overlap between the two distributions (Figure 1C). For this study, we identified putative excitatory
+    neurons as neurons with a half-width of more than 0.72 ms
+  expected:
+  - quantity: trough to peak time at which the two fitted curves intersect
+    value: 0.72
+    tolerance: 0.072
+    unit: ms
+  - quantity: overlap area of the two fitted curves
+    value: 10
+    tolerance: 2.5
+    unit: percent
+  criterion: All units passing the four single unit criteria, every layer and condition (assignFSvRS.m
+    runs on that list). A two-component Gaussian mixture is fitted to their trough to peak times (Figure
+    1C legend). The boundary is where the two curves intersect (legend); the overlap is the area under
+    the lower of the two curves, each a normal density of area 1 (assignFSvRS.m). Curves weighted by
+    their mixing proportions, as Figure 1C seems to draw them, are the second reading of both numbers.
+    Reproduced when both values are within tolerance under one reading; partially reproduced when one
+    is. The overlap is printed as approximate, so its tolerance is 2.5 points, the rounding of a number
+    given to the nearest 5, in place of 1 point.
+- id: overlap-units-robust
+  statement: Leaving out the units in the overlap of the two waveform classes (0.63 to 0.80 ms) does
+    not change the results.
+  source: Methods, Single unit criteria
+  quote: we re-ran all analyses after removing all units that have a half-width between 0.63 ms and
+    .80 ms (the overlapping area), and found that the results remained similar
+  criterion: The four comparisons of the proportion of CW-responsive L5/6 RS units with and without deprivation
+    (Figures 3D, 3H, 5D, 5H), which carry the paper's main conclusion, are repeated with RS units
+    above 0.80 ms only (assignFSvRS.m has .802 ms in a comment). The paper shows no numbers and does
+    not say what similar means. The readings are (a) each comparison keeps its outcome at p < 0.05,
+    best supported, as the paper reports its results as significant or not, and (b) each keeps its
+    direction. Reproduced when all four do; partially reproduced when some do. The other comparisons
+    are shown.
+  depends_on:
+  - fig3d-wt-recruitment-p16
+  - fig3h-ko-recruitment-p16
+  - fig5d-wt-recruitment-p21
+  - fig5h-ko-recruitment-p21
+- id: fig2a-spontaneous-same-p16
+  statement: At P16, without deprivation, the spontaneous firing rate of L5/6 RS neurons does not differ
+    between WT and Fmr1 KO.
+  source: Results, P16 WT RS neurons respond to whisker stimulation more than KO RS neurons, paragraph
+    2; Figure 2A
+  quote: observed that the spontaneous firing rate of individual neurons was no different (Figure 2A)
+  criterion: A claim of absence, judged on the paper's test. SPONTANEOUS TEST (opening comment), P16 WT against
+    P16 KO, L5/6 RS units. Reproduced when p >= 0.05, not reproduced when p < 0.05; both medians are
+    shown. The units are all L5/6 RS units, septal ones included, as the dots drawn in the figure
+    show (opening comment).
+- id: fig2b-overall-vrc-lower-ko-p16
+  statement: At P16 the overall velocity response curve to the columnar whisker (all L5/6 RS neurons,
+    responsive or not) is lower in KO than in WT.
+  source: Results, P16 WT RS neurons respond to whisker stimulation more than KO RS neurons, paragraph
+    2; Figure 2B
+  quote: The average CW VRC of KO L5/6 neurons was reduced compared to the WT, demonstrating that these
+    neurons were less responsive to whisker stimulation (Figure 2B)
+  statistics:
+  - about: at 65 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 49 WT and 119 KO units
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 49 WT and 119 KO units
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 49 WT and 119 KO units
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 49 WT and 119 KO units
+  - about: at 587 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 49 WT and 119 KO units
+  - about: at 797 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 49 WT and 119 KO units
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2). CW VRC of each unit and the VRC TEST, P16 WT against P16 KO (both defined in the opening comment,
+    from the Methods and the code). Reproduced when the ANOVA finds the conditions different at p <
+    0.05 and Tukey's comparison is significant, with P16 KO lower, at one or more velocities above 0
+    and at none in the other direction. Partially reproduced when only one of the two holds. Not reproduced
+    otherwise. The figure marks every velocity above 0; the velocities found are shown against these.
+    Open, with the readings run, are the ANOVA term (main effect of condition, or interaction) and the
+    Tukey family (within each velocity, which the Methods' wording supports best, or all cells).
+- id: fig2c-responsive-vrc-same-p16
+  statement: At P16 the velocity response curves of CW-responsive L5/6 RS neurons do not differ between
+    WT and KO.
+  source: Results, P16 WT RS neurons respond to whisker stimulation more than KO RS neurons, paragraph
+    2; Figure 2C
+  quote: there was no difference between WT and KO VRCs if we only included neurons that significantly
+    respond to CW stimulation
+  criterion: A claim of absence, judged on the paper's test. L5/6 RS units that are CW-responsive (RESPONDER in
+    the opening comment). CW VRC of each unit and the VRC TEST, P16 WT against P16 KO (opening
+    comment). Reproduced when the main effect of condition has p >= 0.05 and Tukey's comparison is
+    significant at no velocity, as the figure marks none. Not reproduced when the main effect has p
+    < 0.05. Partially reproduced when only a comparison at some velocity is significant. The
+    interaction, both Tukey families and the mean difference at each velocity are shown either way.
+    The paper has 23 WT and 40 KO units.
+  depends_on:
+  - fig2d-proportion-lower-ko-p16
+- id: fig2d-proportion-lower-ko-p16
+  statement: At P16 a smaller proportion of L5/6 RS neurons is CW-responsive in KO than in WT, but the
+    difference is not significant.
+  source: Results, P16 WT RS neurons respond to whisker stimulation more than KO RS neurons, paragraph
+    2; Figure 2D
+  quote: we found a reduced proportion of neurons that were CW-responsive in the KO, albeit this did
+    not reach significance (Figure 2D)
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2). The share that is CW-responsive (RESPONDER) in P16 WT and P16 KO, compared by the PROPORTION
+    TEST (opening comment). Reproduced when the KO share is lower and p >= 0.05. Partially reproduced
+    when it is lower with p < 0.05. Not reproduced when it is not lower. The counts printed in Figures
+    2B and 2C give 23 of 49 WT (0.47) and 40 of 119 KO (0.34).
+- id: figs1a-any-whisker-lower-ko-p16
+  statement: At P16 the proportion of L5/6 RS neurons responsive to any of the nine whiskers is significantly
+    lower in KO than in WT.
+  source: Results, P16 WT RS neurons respond to whisker stimulation more than KO RS neurons, paragraph
+    2; Supplemental Figure 1A
+  quote: proportion of neurons responsive to any of the 9 whiskers stimulated compared to total number
+    of neurons ... there was a significant decrease in the KO (Supplemental Figure 1A)
+  statistics:
+  - test: z-score test of proportions
+    p: 0.001
+    p_relation: <
+  criterion: All L5/6 RS units, septal recordings included (Methods, Analyses conducted, for the BW analysis). A
+    unit is whisker-responsive when the RESPONDER test (opening comment; p < 0.0056 at 797
+    degrees/s) is passed for at least one of the nine whiskers (BW_VRC_for_unit.m). Shares in P16 WT
+    and P16 KO are compared by the PROPORTION TEST. Reproduced when p < 0.05 with KO lower. The
+    denominators are not printed; the bars read 0.73 (WT) and 0.48 (KO), which are 52 of 71 and 68
+    of 142 units (opening comment).
+- id: figs2a-bw-vrc-same-p16
+  statement: At P16 the best-whisker velocity response curves of L5/6 RS neurons are nearly identical
+    in WT and KO.
+  source: Results, P16 WT RS neurons respond to whisker stimulation more than KO RS neurons, paragraph
+    3; Supplemental Figure 2A
+  quote: the average BW VRC was nearly identical in WT and Fmr1 KO L5/6 RS neurons (Supplemental Figure
+    2A)
+  criterion: A claim of absence, judged on the paper's test. L5/6 RS units with a best whisker, septal recordings
+    included (Methods, Analyses conducted). BW VRC of each unit and the VRC TEST, P16 WT against P16
+    KO (opening comment). Reproduced when the main effect of condition has p >= 0.05 and Tukey's
+    comparison is significant at no velocity, as the figure marks none. Not reproduced when the main
+    effect has p < 0.05. Partially reproduced when only a comparison at some velocity is
+    significant. The interaction, both Tukey families and the mean difference at each velocity are
+    shown either way. The BW is found with the RESPONDER test on each of the nine whiskers at 797
+    degrees/s, p < 0.0056; units with no significant whisker are left out. Among a unit's whiskers
+    the BW is the one with the most significant response (Methods, Analyses conducted). The Results
+    (same paragraph) call it the whisker that elicited the strongest response, and BW_VRC_for_unit.m
+    takes the highest mean evoked rate, ties going to the recording's best whisker; that is the
+    second reading. The Methods' wording is best supported. The paper has 52 WT and 68 KO units.
+- id: fig3a-wt-spontaneous-decrease-p16
+  statement: In WT, 2 days of whisker deprivation lower the spontaneous firing rate of L5/6 RS neurons
+    at P16.
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 2; Figure 3A
+  quote: the spontaneous firing rate following WD in both the WT and KO conditions decreased compared
+    to their respective baseline values (Figures 3A and 3E)
+  statistics:
+  - test: Mann-Whitney U test
+    p: 0.05
+    p_relation: <
+  criterion: SPONTANEOUS TEST (opening comment), P16 WT against P16 WT WD, L5/6 RS units. Reproduced when p <
+    0.05 with the lower rates in P16 WT WD. Not reproduced otherwise. The units are all L5/6 RS
+    units, septal ones included, as the dots drawn in the figure show (opening comment).
+- id: fig3b-wt-overall-vrc-increase-p16
+  statement: In WT, 2 days of whisker deprivation raise the overall CW velocity response curve of L5/6
+    RS neurons, at every velocity.
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 1; Figure 3B
+  quote: following WD, there was an increase in overall VRCs from CW stimulation across all velocities
+    (Figure 3B)
+  statistics:
+  - about: at 65 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 49 WT and 87 WT WD units
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 49 WT and 87 WT WD units
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 49 WT and 87 WT WD units
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.0001
+    p_relation: <
+    n: 49 WT and 87 WT WD units
+  - about: at 587 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.001
+    p_relation: <
+    n: 49 WT and 87 WT WD units
+  - about: at 797 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.001
+    p_relation: <
+    n: 49 WT and 87 WT WD units
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph 2). CW VRC
+    of each unit and the VRC TEST, P16 WT against P16 WT WD (opening comment). Reproduced when the
+    ANOVA finds the conditions different at p < 0.05 and Tukey's comparison is significant, with WT
+    WD higher, at all six velocities above 0, as the text says and the figure marks. Partially
+    reproduced when the ANOVA holds and one to five velocities are significant in that direction, or
+    when only one of the two holds. Open, with the readings run, are the ANOVA term (main effect of
+    condition, or interaction) and the Tukey family (within each velocity, best supported, or all
+    cells).
+- id: fig3c-wt-responsive-vrc-increase-p16
+  statement: In WT, 2 days of whisker deprivation slightly raise the velocity response curve of CW-responsive
+    L5/6 RS neurons.
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 1; Figure 3C
+  quote: of those that responded, there was a slight increase in the evoked output
+  statistics:
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.0001
+    p_relation: <
+    n: 23 WT and 69 WT WD units
+  criterion: L5/6 RS units that are CW-responsive (RESPONDER in the opening comment). CW VRC of each
+    unit and the VRC TEST, P16 WT against P16 WT WD (both defined in the opening comment, from the Methods
+    and the code). Reproduced when the ANOVA finds the conditions different at p < 0.05 and Tukey's
+    comparison is significant, with P16 WT WD higher, at one or more velocities above 0 and at none
+    in the other direction. Partially reproduced when only one of the two holds. Not reproduced otherwise.
+    The figure marks 456 degrees/s only; the velocities found are shown against these. Open, with the
+    readings run, are the ANOVA term (main effect of condition, or interaction) and the Tukey family
+    (within each velocity, which the Methods' wording supports best, or all cells).
+  depends_on:
+  - fig3d-wt-recruitment-p16
+- id: fig3d-wt-recruitment-p16
+  statement: In WT, 2 days of whisker deprivation raise the proportion of CW-responsive L5/6 RS neurons
+    from about 45% to 80%.
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 1; Figure 3D
+  quote: the main increase in the VRC was due to an increased proportion of neurons within a barrel
+    that significantly responded to the CW deflection (Figure 3D, ~45% to 80% after WD)
+  statistics:
+  - test: z-score test of proportions
+    p: 0.001
+    p_relation: <
+    n: 49 WT and 87 WT WD units
+  expected:
+  - quantity: CW-responsive proportion, P16 WT
+    value: 45
+    tolerance: 4.5
+    unit: percent
+  - quantity: CW-responsive proportion, P16 WT WD
+    value: 80
+    tolerance: 8
+    unit: percent
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2). The share that is CW-responsive (RESPONDER) in P16 WT and in P16 WT WD, compared by the PROPORTION
+    TEST (opening comment). Reproduced when p < 0.05 with P16 WT WD higher and both proportions are
+    within tolerance. Partially reproduced when the test holds and a proportion is outside. The counts
+    printed in Figures 3B and 3C give 23 of 49 (47%) and 69 of 87 (79%).
+- id: fig3e-ko-spontaneous-decrease-p16
+  statement: In KO, 2 days of whisker deprivation lower the spontaneous firing rate of L5/6 RS neurons
+    at P16.
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 2; Figure 3E
+  quote: the spontaneous firing rate following WD in both the WT and KO conditions decreased compared
+    to their respective baseline values (Figures 3A and 3E)
+  statistics:
+  - test: Mann-Whitney U test
+    p: 0.01
+    p_relation: <
+  criterion: SPONTANEOUS TEST (opening comment), P16 KO against P16 KO WD, L5/6 RS units. Reproduced when p <
+    0.05 with the lower rates in P16 KO WD. Not reproduced otherwise. The units are all L5/6 RS
+    units, septal ones included, as the dots drawn in the figure show (opening comment).
+- id: fig3f-ko-overall-vrc-increase-p16
+  statement: In KO, 2 days of whisker deprivation raise the overall CW velocity response curve of L5/6
+    RS neurons.
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 2; Figure 3F
+  quote: CW stimulation shifted the overall VRC significantly upward following ... sensory deprivation
+    in the KO, for all neurons and for CW-responsive neurons alone
+  statistics:
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 119 KO and 45 KO WD units
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 119 KO and 45 KO WD units
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 119 KO and 45 KO WD units
+  - about: at 587 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 119 KO and 45 KO WD units
+  - about: at 797 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 119 KO and 45 KO WD units
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2). CW VRC of each unit and the VRC TEST, P16 KO against P16 KO WD (both defined in the opening
+    comment, from the Methods and the code). Reproduced when the ANOVA finds the conditions different
+    at p < 0.05 and Tukey's comparison is significant, with P16 KO WD higher, at one or more velocities
+    above 0 and at none in the other direction. Partially reproduced when only one of the two holds.
+    Not reproduced otherwise. The figure marks 195, 326, 456, 587 and 797 degrees/s; the velocities
+    found are shown against these. Open, with the readings run, are the ANOVA term (main effect of condition,
+    or interaction) and the Tukey family (within each velocity, which the Methods' wording supports
+    best, or all cells).
+- id: fig3g-ko-responsive-vrc-increase-p16
+  statement: In KO, 2 days of whisker deprivation raise the velocity response curve of CW-responsive
+    L5/6 RS neurons.
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 2; Figure 3G
+  quote: CW stimulation shifted the overall VRC significantly upward following ... sensory deprivation
+    in the KO, for all neurons and for CW-responsive neurons alone
+  statistics:
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 40 KO and 22 KO WD units
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 40 KO and 22 KO WD units
+  - about: at 587 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 40 KO and 22 KO WD units
+  criterion: L5/6 RS units that are CW-responsive (RESPONDER in the opening comment). CW VRC of each
+    unit and the VRC TEST, P16 KO against P16 KO WD (both defined in the opening comment, from the Methods
+    and the code). Reproduced when the ANOVA finds the conditions different at p < 0.05 and Tukey's
+    comparison is significant, with P16 KO WD higher, at one or more velocities above 0 and at none
+    in the other direction. Partially reproduced when only one of the two holds. Not reproduced otherwise.
+    The figure marks 195, 456 and 587 degrees/s; the velocities found are shown against these. Open,
+    with the readings run, are the ANOVA term (main effect of condition, or interaction) and the Tukey
+    family (within each velocity, which the Methods' wording supports best, or all cells).
+  depends_on:
+  - fig3h-ko-recruitment-p16
+- id: fig3h-ko-recruitment-p16
+  statement: In KO, 2 days of whisker deprivation do not significantly raise the proportion of CW-responsive
+    L5/6 RS neurons (34% to 49%).
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 2; Figure 3H
+  quote: the proportion of neurons that responded to CW stimulation in the KO did not increase significantly
+    with WD (34% to 49% after WD, Figure 3H)
+  expected:
+  - quantity: CW-responsive proportion, P16 KO
+    value: 34
+    tolerance: 3.4
+    unit: percent
+  - quantity: CW-responsive proportion, P16 KO WD
+    value: 49
+    tolerance: 4.9
+    unit: percent
+  criterion: A claim of absence, judged on the paper's test. All L5/6 RS units recorded in a barrel,
+    responsive to the CW or not (Results, paragraph 2). The share that is CW-responsive (RESPONDER)
+    in P16 KO and P16 KO WD, compared by the PROPORTION TEST (opening comment). Reproduced when p >=
+    0.05 and both proportions are within tolerance. Partially reproduced when p >= 0.05 and a proportion
+    is outside. Not reproduced when p < 0.05. The counts printed in Figures 3F and 3G give 40 of 119
+    and 22 of 45, for which the two-sided p is 0.07.
+- id: fig3dh-ko-wd-recruits-less-p16
+  statement: After 2 days of whisker deprivation the proportion of CW-responsive L5/6 RS neurons is
+    considerably lower in KO than in WT (49% against 80%).
+  source: Results, P16 2-day whisker-deprived WT and KO neurons, paragraph 2; Figures 3D and 3H
+  quote: there is an impairment in the compensatory increase of the population recruited by CW stimulation,
+    which is considerably reduced compared to the WT WD neurons (49% vs 80%)
+  expected:
+  - quantity: CW-responsive proportion, P16 KO WD
+    value: 49
+    tolerance: 4.9
+    unit: percent
+  - quantity: CW-responsive proportion, P16 WT WD
+    value: 80
+    tolerance: 8
+    unit: percent
+  criterion: The two proportions of fig3d-wt-recruitment-p16 and fig3h-ko-recruitment-p16. The paper
+    reports no test of this comparison. Reproduced when both are within tolerance. Partially reproduced
+    when a value is outside tolerance and the KO WD proportion is still lower than the WT WD proportion
+    by the PROPORTION TEST (opening comment) at p < 0.05, the paper's test for proportions. That test
+    is shown in any case.
+  depends_on:
+  - fig3d-wt-recruitment-p16
+  - fig3h-ko-recruitment-p16
+- id: fig3bf-ko-increase-smaller-p16
+  statement: At P16 the overall velocity response curve increases with deprivation in KO, but to a lesser
+    extent than in WT.
+  source: Discussion, Plasticity in KO neurons, paragraph 1; Figures 3B and 3F
+  quote: Following 2-day WD, the overall VRC for L5/6 excitatory neurons did increase, but not to the
+    same extent as WT neurons (Figure 3B vs 3F)
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2), CW VRC (opening comment). The paper reports no test of this comparison and does not say how
+    the extent of an increase is measured. The readings are (a) the level reached, P16 KO WD against
+    P16 WT WD by the VRC TEST, reproduced when the ANOVA finds the conditions different at p < 0.05
+    with the P16 KO WD mean lower (the Discussion goes on to "The inability of the KO WD VRC to achieve
+    levels similar to the WT WD VRC"); and (b) the size of the increase, the deprived minus the baseline
+    mean VRC averaged over the six velocities above 0, reproduced when it is smaller in KO than in WT.
+    The equal weighting of velocities in (b) is a standard choice, not the paper's; the difference at
+    each velocity is shown. When the two readings disagree, (a) is the better supported.
+  depends_on:
+  - fig3b-wt-overall-vrc-increase-p16
+  - fig3f-ko-overall-vrc-increase-p16
+- id: fig4a-spontaneous-same-p21
+  statement: At P21, without deprivation, the spontaneous firing rate of L5/6 RS neurons does not differ
+    between WT and KO.
+  source: Results, P21 KO RS neurons exhibit an increased threshold, paragraph 1; Figure 4A
+  quote: like P16, the spontaneous firing rate of single neurons was the same in both genotypes (Figure
+    4A)
+  criterion: A claim of absence, judged on the paper's test. SPONTANEOUS TEST (opening comment), P21 WT against
+    P21 KO, L5/6 RS units. Reproduced when p >= 0.05, not reproduced when p < 0.05; both medians are
+    shown. The units are all L5/6 RS units, septal ones included, as the dots drawn in the figure
+    show (opening comment).
+- id: fig4b-overall-vrc-shape-p21
+  statement: At P21 the overall CW velocity response curve of KO L5/6 RS neurons has a different shape
+    from that of WT, lower at the slow velocities.
+  source: Results, P21 KO RS neurons exhibit an increased threshold, paragraph 1; Figure 4B
+  quote: discovered that the KO VRC exhibited a shift in the shape of the curve compared to the WT VRC
+    (Figure 4B)
+  statistics:
+  - about: at 65 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 81 WT and 71 KO units
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 81 WT and 71 KO units
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 81 WT and 71 KO units
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph 2). CW VRC
+    of each unit and the VRC TEST, P21 WT against P21 KO (opening comment). Reproduced when the
+    ANOVA finds the curves different at p < 0.05 and Tukey's comparison is significant, with KO
+    lower, at one or more of 65, 195 and 326 degrees/s and at none of 456, 587 and 797 degrees/s.
+    Partially reproduced when the KO is significantly lower at a low velocity and also at one of the
+    three fastest, or when only one of the ANOVA and Tukey's comparison at a low velocity holds. The
+    low and fast halves are the paper's (Discussion, Baseline differences, paragraph 3). The figure
+    marks 65, 195 and 326 degrees/s. Open, with the readings run, are the ANOVA term (main effect of
+    condition, or interaction, which a change of shape supports best) and the Tukey family (within
+    each velocity, best supported, or all cells).
+- id: fig4c-responsive-vrc-low-velocities-p21
+  statement: At P21 CW-responsive L5/6 RS neurons respond less in KO than in WT, only in the lower half
+    of the velocities; at the three fastest velocities they respond alike.
+  source: Discussion, Baseline differences in WT and KO neurons, paragraph 3; Figure 4C
+  quote: while the CW-responsive L5/6 RS neurons demonstrated weaker whisker-evoked activity in the
+    KO, this only existed in the lower half of the whisker stimulation velocities (Figure 4C)
+  statistics:
+  - about: at 65 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 24 WT and 27 KO units
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.001
+    p_relation: <
+    n: 24 WT and 27 KO units
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.001
+    p_relation: <
+    n: 24 WT and 27 KO units
+  criterion: L5/6 RS units that are CW-responsive (RESPONDER in the opening comment). CW VRC of each unit and the
+    VRC TEST, P21 WT against P21 KO (opening comment). Reproduced when the ANOVA finds the curves
+    different at p < 0.05 and Tukey's comparison is significant, with KO lower, at one or more of
+    65, 195 and 326 degrees/s and at none of 456, 587 and 797 degrees/s. Partially reproduced when
+    the KO is significantly lower at a low velocity and also at one of the three fastest, or when
+    only one of the ANOVA and Tukey's comparison at a low velocity holds. The low and fast halves
+    are the paper's (Discussion, Baseline differences, paragraph 3). The figure marks 65, 195 and
+    326 degrees/s. Open, with the readings run, are the ANOVA term (main effect of condition, or
+    interaction, which a change of shape supports best) and the Tukey family (within each velocity,
+    best supported, or all cells).
+  depends_on:
+  - fig4d-proportion-same-p21
+- id: table1-threshold-higher-ko-p21
+  statement: At P21 the minimum velocity that evokes a significant response is higher in KO than in
+    WT L5/6 RS neurons (452.2 against 302.6 degrees/s).
+  source: Results, P21 KO RS neurons exhibit an increased threshold, paragraph 1; Table 1
+  quote: when we calculated the minimum whisker stimulation velocity that neurons required to elicit
+    a significant ... response, we found that this velocity was greater in the KO condition (Table 1)
+  statistics:
+  - test: not named in the paper (mark in Table 1)
+    p: 0.001
+    p_relation: <
+  expected:
+  - quantity: mean velocity threshold, P21 WT
+    value: 302.6
+    tolerance: 30.26
+    unit: degrees/s
+  - quantity: mean velocity threshold, P21 KO
+    value: 452.2
+    tolerance: 45.22
+    unit: degrees/s
+  criterion: L5/6 RS units, P21 WT against P21 KO. A unit's threshold is the lowest of the seven velocities at
+    which its evoked rates (0 to 50 ms, 25 trials) exceed the 1 s pre-stimulus rates of all trials
+    by a one-sided Wilcoxon rank sum test (Methods, Analyses conducted), at p < 0.05/7
+    (vel_threshold_for_unit.m, which also tests 0 degrees/s). Reproduced when p < 0.05 with the P21
+    KO threshold higher and both means are within tolerance. Partially reproduced when the test
+    holds and a mean is outside. Two details are open. Which units, with the readings (a)
+    CW-responsive units and CW stimulation, as the Methods and the Table 1 legend say, and (b) units
+    with a BW and BW stimulation, which final_script.m averages; (a) is what the text says, but the
+    printed numbers do not fit its unit counts (TABLE 1 UNITS in the opening comment), so a match
+    under either reading of the units counts. Which test, as the paper names none for Table 1, with
+    the readings (i) the Mann-Whitney U test, its test for the other measure with one value per
+    unit, best supported, and (ii) an unpaired t-test, as the table gives means and standard
+    deviations. Table 1 marks this pair ***. Tolerances are 10% of each mean; the printed standard
+    deviations (164 to 252) describe the spread over units, not the uncertainty of the mean, and
+    would pass almost any value.
+  depends_on:
+  - fig4d-proportion-same-p21
+- id: table1-threshold-same-p16
+  statement: At P16 the velocity threshold does not differ between WT and KO, so the decreased sensitivity
+    of KO neurons is specific to P21.
+  source: Results, P21 KO RS neurons exhibit an increased threshold, paragraph 1 (last sentence); Table
+    1
+  quote: this decreased sensitivity is unique to P21 neurons
+  expected:
+  - quantity: mean velocity threshold, P16 WT
+    value: 332.2
+    tolerance: 33.22
+    unit: degrees/s
+  - quantity: mean velocity threshold, P16 KO
+    value: 373.5
+    tolerance: 37.35
+    unit: degrees/s
+  criterion: L5/6 RS units, P16 WT against P16 KO. A unit's threshold is the lowest of the seven velocities at
+    which its evoked rates (0 to 50 ms, 25 trials) exceed the 1 s pre-stimulus rates of all trials
+    by a one-sided Wilcoxon rank sum test (Methods, Analyses conducted), at p < 0.05/7
+    (vel_threshold_for_unit.m, which also tests 0 degrees/s). A claim of absence. Reproduced when
+    the test gives p >= 0.05, not reproduced when p < 0.05. Partially reproduced when p >= 0.05 and
+    a mean is outside tolerance. Two details are open. Which units, with the readings (a)
+    CW-responsive units and CW stimulation, as the Methods and the Table 1 legend say, and (b) units
+    with a BW and BW stimulation, which final_script.m averages; (a) is what the text says, but the
+    printed numbers do not fit its unit counts (TABLE 1 UNITS in the opening comment), so the means
+    count as matched under either, while absence is judged on (a), with the test under (b) shown.
+    Which test, as the paper names none for Table 1, with the readings (i) the Mann-Whitney U test,
+    its test for the other measure with one value per unit, best supported, and (ii) an unpaired
+    t-test, as the table gives means and standard deviations. Table 1 has no mark for this pair.
+    Tolerances are 10% of each mean; the printed standard deviations (164 to 252) describe the
+    spread over units, not the uncertainty of the mean, and would pass almost any value.
+  depends_on:
+  - fig2d-proportion-lower-ko-p16
+- id: table1-threshold-lower-wt-wd-p16
+  statement: At P16 the velocity threshold of WT L5/6 RS neurons is lower after 2 days of whisker deprivation
+    (232.4 against 332.2 degrees/s).
+  source: Table 1
+  inferred: Read from the values and the significance bracket of Table 1; no sentence of the paper states
+    it.
+  statistics:
+  - test: not named in the paper (mark in Table 1)
+    p: 0.05
+    p_relation: <
+  expected:
+  - quantity: mean velocity threshold, P16 WT
+    value: 332.2
+    tolerance: 33.22
+    unit: degrees/s
+  - quantity: mean velocity threshold, P16 WT WD
+    value: 232.4
+    tolerance: 23.24
+    unit: degrees/s
+  criterion: L5/6 RS units, P16 WT against P16 WT WD. A unit's threshold is the lowest of the seven velocities at
+    which its evoked rates (0 to 50 ms, 25 trials) exceed the 1 s pre-stimulus rates of all trials
+    by a one-sided Wilcoxon rank sum test (Methods, Analyses conducted), at p < 0.05/7
+    (vel_threshold_for_unit.m, which also tests 0 degrees/s). Reproduced when p < 0.05 with the P16
+    WT WD threshold lower and both means are within tolerance. Partially reproduced when the test
+    holds and a mean is outside. Two details are open. Which units, with the readings (a)
+    CW-responsive units and CW stimulation, as the Methods and the Table 1 legend say, and (b) units
+    with a BW and BW stimulation, which final_script.m averages; (a) is what the text says, but the
+    printed numbers do not fit its unit counts (TABLE 1 UNITS in the opening comment), so a match
+    under either reading of the units counts. Which test, as the paper names none for Table 1, with
+    the readings (i) the Mann-Whitney U test, its test for the other measure with one value per
+    unit, best supported, and (ii) an unpaired t-test, as the table gives means and standard
+    deviations. Table 1 marks this pair *. Tolerances are 10% of each mean; the printed standard
+    deviations (164 to 252) describe the spread over units, not the uncertainty of the mean, and
+    would pass almost any value.
+  depends_on:
+  - fig3d-wt-recruitment-p16
+- id: table1-threshold-lower-ko-wd-p21
+  statement: At P21 the velocity threshold of KO L5/6 RS neurons is lower after 7 days of whisker deprivation
+    (351.5 against 452.2 degrees/s).
+  source: Table 1
+  inferred: Read from the values and the significance bracket of Table 1; no sentence of the paper states
+    it.
+  statistics:
+  - test: not named in the paper (mark in Table 1)
+    p: 0.01
+    p_relation: <
+  expected:
+  - quantity: mean velocity threshold, P21 KO
+    value: 452.2
+    tolerance: 45.22
+    unit: degrees/s
+  - quantity: mean velocity threshold, P21 KO WD
+    value: 351.5
+    tolerance: 35.15
+    unit: degrees/s
+  criterion: L5/6 RS units, P21 KO against P21 KO WD. A unit's threshold is the lowest of the seven velocities at
+    which its evoked rates (0 to 50 ms, 25 trials) exceed the 1 s pre-stimulus rates of all trials
+    by a one-sided Wilcoxon rank sum test (Methods, Analyses conducted), at p < 0.05/7
+    (vel_threshold_for_unit.m, which also tests 0 degrees/s). Reproduced when p < 0.05 with the P21
+    KO WD threshold lower and both means are within tolerance. Partially reproduced when the test
+    holds and a mean is outside. Two details are open. Which units, with the readings (a)
+    CW-responsive units and CW stimulation, as the Methods and the Table 1 legend say, and (b) units
+    with a BW and BW stimulation, which final_script.m averages; (a) is what the text says, but the
+    printed numbers do not fit its unit counts (TABLE 1 UNITS in the opening comment), so a match
+    under either reading of the units counts. Which test, as the paper names none for Table 1, with
+    the readings (i) the Mann-Whitney U test, its test for the other measure with one value per
+    unit, best supported, and (ii) an unpaired t-test, as the table gives means and standard
+    deviations. Table 1 marks this pair **. Tolerances are 10% of each mean; the printed standard
+    deviations (164 to 252) describe the spread over units, not the uncertainty of the mean, and
+    would pass almost any value.
+  depends_on:
+  - fig5h-ko-recruitment-p21
+- id: fig4d-proportion-same-p21
+  statement: At P21 the proportion of CW-responsive L5/6 RS neurons does not differ between WT and KO.
+  source: Results, P21 KO RS neurons exhibit an increased threshold, paragraph 1; Figure 4D
+  quote: there was no significant difference in the proportion of neurons that responded to CW stimulation
+    at the fastest velocity (Figure 4D)
+  criterion: A claim of absence, judged on the paper's test. All L5/6 RS units recorded in a barrel,
+    responsive to the CW or not (Results, paragraph 2). The share that is CW-responsive (RESPONDER)
+    in P21 WT and P21 KO, compared by the PROPORTION TEST (opening comment). Reproduced when p >= 0.05,
+    not reproduced when p < 0.05. The counts printed in Figures 4B and 4C give 24 of 81 WT (0.30) and
+    27 of 71 KO (0.38).
+- id: fig5a-wt-spontaneous-decrease-p21
+  statement: In WT, 7 days of whisker deprivation lower the spontaneous firing rate of L5/6 RS neurons
+    at P21.
+  source: Results, P21 7-day whisker-deprived WT and KO neurons, paragraph 2; Figure 5A
+  quote: following 7-day whisker deprivation, the spontaneous firing rate of WD neurons in the WT significantly
+    decreased, but remained unchanged in the KO at P21 (Figure 5A and 5E)
+  statistics:
+  - test: Mann-Whitney U test
+    p: 0.01
+    p_relation: <
+  criterion: SPONTANEOUS TEST (opening comment), P21 WT against P21 WT WD, L5/6 RS units. Reproduced when p <
+    0.05 with the lower rates in P21 WT WD. Not reproduced otherwise. The units are all L5/6 RS
+    units, septal ones included, as the dots drawn in the figure show (opening comment).
+- id: fig5b-wt-overall-vrc-increase-p21
+  statement: In WT, 7 days of whisker deprivation slightly raise the overall CW velocity response curve
+    of L5/6 RS neurons.
+  source: Results, P21 7-day whisker-deprived WT and KO neurons, paragraph 1; Figure 5B
+  quote: following whisker deprivation, there was a slight increase in the overall VRC in response to
+    CW stimulation (Figure 5B)
+  statistics:
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 81 WT and 47 WT WD units
+  - about: at 797 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 81 WT and 47 WT WD units
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2). CW VRC of each unit and the VRC TEST, P21 WT against P21 WT WD (both defined in the opening
+    comment, from the Methods and the code). Reproduced when the ANOVA finds the conditions different
+    at p < 0.05 and Tukey's comparison is significant, with P21 WT WD higher, at one or more velocities
+    above 0 and at none in the other direction. Partially reproduced when only one of the two holds.
+    Not reproduced otherwise. The figure marks 326 and 797 degrees/s; the velocities found are shown
+    against these. Open, with the readings run, are the ANOVA term (main effect of condition, or interaction)
+    and the Tukey family (within each velocity, which the Methods' wording supports best, or all cells).
+- id: fig5c-wt-responsive-vrc-same-p21
+  statement: In WT, 7 days of whisker deprivation do not change the velocity response curve of CW-responsive
+    L5/6 RS neurons.
+  source: Results, P21 7-day whisker-deprived WT and KO neurons, paragraph 1; Figure 5C
+  quote: a 7-day whisker deprivation in WT mice did not alter the responsiveness of L5/6 RS neurons
+    that responded
+  criterion: A claim of absence, judged on the paper's test. L5/6 RS units that are CW-responsive (RESPONDER in
+    the opening comment). CW VRC of each unit and the VRC TEST, P21 WT against P21 WT WD (opening
+    comment). Reproduced when the main effect of condition has p >= 0.05 and Tukey's comparison is
+    significant at no velocity, as the figure marks none. Not reproduced when the main effect has p
+    < 0.05. Partially reproduced when only a comparison at some velocity is significant. The
+    interaction, both Tukey families and the mean difference at each velocity are shown either way.
+    The paper has 24 WT and 27 WT WD units.
+  depends_on:
+  - fig5d-wt-recruitment-p21
+- id: fig5d-wt-recruitment-p21
+  statement: In WT, 7 days of whisker deprivation raise the proportion of CW-responsive L5/6 RS neurons
+    from 30% to 57%, about twofold.
+  source: Results, P21 7-day whisker-deprived WT and KO neurons, paragraph 1; Figure 5D
+  quote: the increase in the overall CW VRC was a direct result of a strong increase in the proportion
+    of responsive neurons (30% to 57% after WD, Figure 5D)
+  statistics:
+  - test: z-score test of proportions
+    p: 0.01
+    p_relation: <
+    n: 81 WT and 47 WT WD units
+  expected:
+  - quantity: CW-responsive proportion, P21 WT
+    value: 30
+    tolerance: 3
+    unit: percent
+  - quantity: CW-responsive proportion, P21 WT WD
+    value: 57
+    tolerance: 5.7
+    unit: percent
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2). The share that is CW-responsive (RESPONDER) in P21 WT and in P21 WT WD, compared by the PROPORTION
+    TEST (opening comment). Reproduced when p < 0.05 with P21 WT WD higher and both proportions are
+    within tolerance. Partially reproduced when the test holds and a proportion is outside. The counts
+    printed in Figures 5B and 5C give 24 of 81 and 27 of 47.
+- id: fig5e-ko-spontaneous-same-p21
+  statement: In KO, 7 days of whisker deprivation do not change the spontaneous firing rate of L5/6
+    RS neurons at P21.
+  source: Results, P21 7-day whisker-deprived WT and KO neurons, paragraph 2; Figure 5E
+  quote: the spontaneous firing rate of WD neurons in the WT significantly decreased, but remained unchanged
+    in the KO at P21 (Figure 5A and 5E)
+  criterion: A claim of absence, judged on the paper's test. SPONTANEOUS TEST (opening comment), P21 KO against
+    P21 KO WD, L5/6 RS units. Reproduced when p >= 0.05, not reproduced when p < 0.05; both medians
+    are shown. The units are all L5/6 RS units, septal ones included, as the dots drawn in the
+    figure show (opening comment).
+- id: fig5f-ko-overall-vrc-increase-p21
+  statement: In KO, 7 days of whisker deprivation raise the overall CW velocity response curve of L5/6
+    RS neurons.
+  source: Results, P21 7-day whisker-deprived WT and KO neurons, paragraph 2; Figure 5F
+  quote: The overall CW VRC of KO neurons following sensory deprivation was higher than without WD
+  statistics:
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 71 KO and 91 KO WD units
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 71 KO and 91 KO WD units
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2). CW VRC of each unit and the VRC TEST, P21 KO against P21 KO WD (both defined in the opening
+    comment, from the Methods and the code). Reproduced when the ANOVA finds the conditions different
+    at p < 0.05 and Tukey's comparison is significant, with P21 KO WD higher, at one or more velocities
+    above 0 and at none in the other direction. Partially reproduced when only one of the two holds.
+    Not reproduced otherwise. The figure marks 326 and 456 degrees/s; the velocities found are shown
+    against these. Open, with the readings run, are the ANOVA term (main effect of condition, or interaction)
+    and the Tukey family (within each velocity, which the Methods' wording supports best, or all cells).
+- id: fig5g-ko-responsive-vrc-increase-p21
+  statement: In KO, 7 days of whisker deprivation raise the velocity response curve of CW-responsive
+    L5/6 RS neurons.
+  source: Results, P21 7-day whisker-deprived WT and KO neurons, paragraph 2; Figure 5G
+  quote: We discovered the same result when examining only the VRCs of CW-responsive neurons
+  statistics:
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 27 KO and 42 KO WD units
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 27 KO and 42 KO WD units
+  criterion: L5/6 RS units that are CW-responsive (RESPONDER in the opening comment). CW VRC of each
+    unit and the VRC TEST, P21 KO against P21 KO WD (both defined in the opening comment, from the Methods
+    and the code). Reproduced when the ANOVA finds the conditions different at p < 0.05 and Tukey's
+    comparison is significant, with P21 KO WD higher, at one or more velocities above 0 and at none
+    in the other direction. Partially reproduced when only one of the two holds. Not reproduced otherwise.
+    The figure marks 326 and 456 degrees/s; the velocities found are shown against these. Open, with
+    the readings run, are the ANOVA term (main effect of condition, or interaction) and the Tukey family
+    (within each velocity, which the Methods' wording supports best, or all cells).
+  depends_on:
+  - fig5h-ko-recruitment-p21
+- id: fig5h-ko-recruitment-p21
+  statement: In KO, 7 days of whisker deprivation do not significantly change the proportion of CW-responsive
+    L5/6 RS neurons.
+  source: Results, P21 7-day whisker-deprived WT and KO neurons, paragraph 2; Figure 5H
+  quote: the proportion of CW-responsive neurons was not significantly different following deprivation
+    in the KO at P21 (Figure 5H)
+  criterion: A claim of absence, judged on the paper's test. All L5/6 RS units recorded in a barrel,
+    responsive to the CW or not (Results, paragraph 2). The share that is CW-responsive (RESPONDER)
+    in P21 KO and P21 KO WD, compared by the PROPORTION TEST (opening comment). Reproduced when p >=
+    0.05, not reproduced when p < 0.05. The counts printed in Figures 5F and 5G give 27 of 71 (0.38)
+    and 42 of 91 (0.46).
+- id: fig5-ko-wd-weaker-low-velocities-p21
+  statement: After 7 days of whisker deprivation KO L5/6 RS neurons still respond less than WT neurons
+    at the low velocities, but not at the high ones.
+  source: Discussion, Plasticity in KO neurons, paragraph 2; Results, P21 7-day whisker-deprived WT
+    and KO neurons, paragraph 2; Figure 5
+  quote: As observed at baseline (without WD), the KO VRC after WD was clearly weaker at lower, but
+    not higher velocities (Figure 5)
+  criterion: CW VRC of L5/6 RS units and the VRC TEST (opening comment). The paper reports no test of
+    this comparison. Reproduced when Tukey's comparison is significant, with P21 KO WD lower, at one
+    or more of 65, 195 and 326 degrees/s and at none of 456, 587 and 797 degrees/s. Partially reproduced
+    when the KO WD mean is lower at all three low velocities without a significant comparison. Two details
+    are open. The WT it is compared with, with the readings (a) P21 WT WD, as the Discussion compares
+    "7-day whisker-deprived WT and KO" neurons, best supported, and (b) P21 WT without deprivation,
+    which the Results sentence ("still less responsive than the WT at the lowest frequencies") allows.
+    The curve, with the readings (i) all units, as in that Results sentence, best supported, and (ii)
+    CW-responsive units.
+  depends_on:
+  - fig5b-wt-overall-vrc-increase-p21
+  - fig5f-ko-overall-vrc-increase-p21
+- id: fig5bf-ko-increase-smaller-p21
+  statement: At P21 the overall velocity response curve increases with deprivation in KO, but less effectively
+    than in WT.
+  source: Discussion, Plasticity in KO neurons, paragraph 2; Figures 5B and 5F
+  quote: Following 7-day WD (P21) in the KO, the overall VRC for L5/6 excitatory neurons did increase,
+    but again, was not as effective as in the WT (Figure 5B vs 5F)
+  criterion: All L5/6 RS units recorded in a barrel, responsive to the CW or not (Results, paragraph
+    2), CW VRC (opening comment). The paper reports no test of this comparison and does not say how
+    the extent of an increase is measured. The readings are (a) the level reached, P21 KO WD against
+    P21 WT WD by the VRC TEST, reproduced when the ANOVA finds the conditions different at p < 0.05
+    with the P21 KO WD mean lower (as for P16, where the Discussion compares the levels reached); and
+    (b) the size of the increase, the deprived minus the baseline mean VRC averaged over the six velocities
+    above 0, reproduced when it is smaller in KO than in WT. The equal weighting of velocities in (b)
+    is a standard choice, not the paper's; the difference at each velocity is shown. When the two readings
+    disagree, (b) is the better supported here, as the sentence is about the increase.
+  depends_on:
+  - fig5b-wt-overall-vrc-increase-p21
+  - fig5f-ko-overall-vrc-increase-p21
+- id: fig6a-fs-overall-vrc-ko-p16
+  statement: At P16 the overall CW velocity response curve of L5/6 FS neurons is weaker in KO than in
+    WT, but not significantly.
+  source: Discussion, Baseline differences in WT and KO neurons, paragraph 2; Results, WT and KO FS
+    neurons respond similarly to RS neurons at P16; Figure 6A
+  quote: L5/6 FS neurons had a reduced overall VRC to CW stimulation, albeit not significant (Figure
+    6A)
+  criterion: All L5/6 FS units recorded in a barrel, responsive or not. CW VRC of each unit and the
+    VRC TEST, P16 WT against P16 KO (opening comment). Reproduced when the KO mean is lower at all six
+    velocities above 0, the main effect of condition has p >= 0.05 and Tukey's comparison is significant
+    at no velocity, as the figure marks none. Partially reproduced when the KO mean is lower at all
+    six and a test is significant. Not reproduced otherwise. The Results call this a weakening without
+    saying that it is not significant; the Discussion says so. The paper has 28 WT and 37 KO units.
+- id: fig6b-fs-proportion-ko-p16
+  statement: At P16 a slightly smaller proportion of L5/6 FS neurons is CW-responsive in KO than in
+    WT.
+  source: Results, WT and KO FS neurons respond similarly to RS neurons at P16; Figure 6B
+  quote: due to a slight decrease in the proportion of FS neurons that were recruited following CW stimulation
+    (Figure 6B)
+  criterion: All L5/6 FS units recorded in a barrel, responsive or not. The share that is CW-responsive
+    (RESPONDER) in P16 WT and P16 KO, with the PROPORTION TEST (opening comment). Reproduced when the
+    KO share is lower and p >= 0.05, as the figure has no mark. Partially reproduced when it is lower
+    with p < 0.05. Not reproduced when it is not lower. The bars read about 0.61 (of 28 WT units) and
+    0.38 (of 37 KO units).
+- id: fig6c-fs-wt-overall-vrc-increase-p16
+  statement: In WT, 2 days of whisker deprivation raise the overall CW velocity response curve of L5/6
+    FS neurons.
+  source: Results, WT and KO FS neurons respond similarly to RS neurons at P16; Figure 6C
+  quote: Following a 2-day whisker deprivation in WT mice, we observed an increase in the overall VRC
+  statistics:
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 28 WT and 46 WT WD units
+  criterion: All L5/6 FS units recorded in a barrel, responsive or not. CW VRC of each unit and the
+    VRC TEST, P16 WT against P16 WT WD (both defined in the opening comment, from the Methods and the
+    code). Reproduced when the ANOVA finds the conditions different at p < 0.05 and Tukey's comparison
+    is significant, with P16 WT WD higher, at one or more velocities above 0 and at none in the other
+    direction. Partially reproduced when only one of the two holds. Not reproduced otherwise. The figure
+    marks 456 degrees/s only; the velocities found are shown against these. Open, with the readings
+    run, are the ANOVA term (main effect of condition, or interaction) and the Tukey family (within
+    each velocity, which the Methods' wording supports best, or all cells).
+- id: fig6d-fs-wt-recruitment-p16
+  statement: In WT, 2 days of whisker deprivation raise the proportion of CW-responsive L5/6 FS neurons.
+  source: Results, WT and KO FS neurons respond similarly to RS neurons at P16; Figure 6D
+  quote: this was due to an increase in the proportion of neurons recruited in WT mice (Figure 6C and
+    6D)
+  statistics:
+  - test: z-score test of proportions
+    p: 0.05
+    p_relation: <
+    n: 28 WT and 46 WT WD units
+  criterion: All L5/6 FS units recorded in a barrel, responsive or not. The share that is CW-responsive
+    (RESPONDER) in P16 WT and in P16 WT WD, compared by the PROPORTION TEST (opening comment). Reproduced
+    when p < 0.05 with P16 WT WD higher. Not reproduced otherwise. The bars read about 0.61 and 0.83.
+    The Discussion cites this result as Figure 6F, which shows the KO; the Results and the legend give
+    6D.
+- id: fig6e-fs-ko-overall-vrc-increase-p16
+  statement: In KO, 2 days of whisker deprivation raise the overall CW velocity response curve of L5/6
+    FS neurons.
+  source: Results, WT and KO FS neurons respond similarly to RS neurons at P16; Figure 6E
+  quote: In the KO mice, we observed an increase in the overall CW VRC after WD
+  statistics:
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 37 KO and 29 KO WD units
+  criterion: All L5/6 FS units recorded in a barrel, responsive or not. CW VRC of each unit and the
+    VRC TEST, P16 KO against P16 KO WD (both defined in the opening comment, from the Methods and the
+    code). Reproduced when the ANOVA finds the conditions different at p < 0.05 and Tukey's comparison
+    is significant, with P16 KO WD higher, at one or more velocities above 0 and at none in the other
+    direction. Partially reproduced when only one of the two holds. Not reproduced otherwise. The figure
+    marks 195 degrees/s only; the velocities found are shown against these. Open, with the readings
+    run, are the ANOVA term (main effect of condition, or interaction) and the Tukey family (within
+    each velocity, which the Methods' wording supports best, or all cells).
+- id: fig6f-fs-ko-recruitment-p16
+  statement: In KO, 2 days of whisker deprivation do not change the proportion of CW-responsive L5/6
+    FS neurons.
+  source: Results, WT and KO FS neurons respond similarly to RS neurons at P16; Figure 6F
+  quote: In the KO mice, we observed an increase in the overall CW VRC after WD, but observed no change
+    in the proportion of
+  criterion: A claim of absence, judged on the paper's test. All L5/6 FS units recorded in a barrel,
+    responsive or not. The share that is CW-responsive (RESPONDER) in P16 KO and P16 KO WD, compared
+    by the PROPORTION TEST (opening comment). Reproduced when p >= 0.05, not reproduced when p < 0.05.
+    The bars read about 0.38 (of 37) and 0.48 (of 29).
+- id: figs1b-wt-any-whisker-same-p16
+  statement: At P16 the proportion of L5/6 RS neurons responsive to any whisker is not significantly
+    changed by deprivation in WT.
+  source: Supplemental Figure 1B
+  inferred: Read from the bars and marks of Supplemental Figure 1; the text discusses panel A only.
+  criterion: A claim of absence, judged on the paper's test. The proportion of L5/6 RS units responsive
+    to any of the nine whiskers, defined as in figs1a-any-whisker-lower-ko-p16, in P16 WT and P16 WT
+    WD, compared by the PROPORTION TEST (opening comment). Reproduced when p >= 0.05, not reproduced
+    when p < 0.05. The bars read about 0.73 and 0.79, with no mark.
+- id: figs1cf-ko-any-whisker-same
+  statement: In KO the proportion of L5/6 RS neurons responsive to any whisker is not significantly
+    changed by deprivation, at P16 or at P21.
+  source: Supplemental Figures 1C and 1F
+  inferred: Read from the bars and marks of Supplemental Figure 1; the text discusses panel A only.
+  criterion: A claim of absence, judged on the paper's test. The proportion of L5/6 RS units responsive
+    to any of the nine whiskers, defined as in figs1a-any-whisker-lower-ko-p16, in P16 KO and P16 KO
+    WD, and in P21 KO and P21 KO WD, compared by the PROPORTION TEST (opening comment). Reproduced when
+    p >= 0.05 at both ages, partially reproduced when at one. The bars read about 0.48 and 0.60 at P16,
+    0.56 and 0.61 at P21, with no mark.
+- id: figs1d-any-whisker-same-p21
+  statement: At P21 the proportion of L5/6 RS neurons responsive to any whisker does not differ significantly
+    between WT and KO.
+  source: Supplemental Figure 1D
+  inferred: Read from the bars and marks of Supplemental Figure 1; the text discusses panel A only.
+  criterion: A claim of absence, judged on the paper's test. The proportion of L5/6 RS units responsive
+    to any of the nine whiskers, defined as in figs1a-any-whisker-lower-ko-p16, in P21 WT and P21 KO,
+    compared by the PROPORTION TEST (opening comment). Reproduced when p >= 0.05, not reproduced when
+    p < 0.05. The bars read about 0.48 and 0.56, with no mark.
+- id: figs1e-wt-any-whisker-increase-p21
+  statement: At P21 deprivation raises the proportion of L5/6 RS neurons responsive to any whisker in
+    WT.
+  source: Supplemental Figure 1E
+  inferred: Read from the bars and marks of Supplemental Figure 1; the text discusses panel A only.
+  statistics:
+  - test: z-score test of proportions
+    p: 0.0001
+    p_relation: <
+  criterion: The proportion of L5/6 RS units responsive to any of the nine whiskers, defined as in figs1a-any-whisker-lower-ko-p16,
+    in P21 WT and P21 WT WD, compared by the PROPORTION TEST (opening comment). Reproduced when p <
+    0.05 with WT WD higher. The bars read about 0.48 and 0.77.
+- id: figs2b-wt-bw-vrc-increase-p16
+  statement: At P16 deprivation raises the best-whisker velocity response curve of L5/6 RS neurons in
+    WT.
+  source: Supplemental Figure 2B
+  inferred: Read from the curves and marks of Supplemental Figure 2; the text describes panel A only
+    and refers to the figure for the others.
+  statistics:
+  - about: at 65 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.0001
+    p_relation: <
+    n: 52 WT and 92 WT WD units
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 52 WT and 92 WT WD units
+  - about: at 456 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.001
+    p_relation: <
+    n: 52 WT and 92 WT WD units
+  - about: at 587 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 52 WT and 92 WT WD units
+  criterion: L5/6 RS units with a best whisker, septal recordings included (Methods, Analyses conducted;
+    BW as in figs2a-bw-vrc-same-p16). BW VRC of each unit and the VRC TEST, P16 WT against P16 WT WD
+    (both defined in the opening comment, from the Methods and the code). Reproduced when the ANOVA
+    finds the conditions different at p < 0.05 and Tukey's comparison is significant, with P16 WT WD
+    higher, at one or more velocities above 0 and at none in the other direction. Partially reproduced
+    when only one of the two holds. Not reproduced otherwise. The figure marks 65, 195, 456 and 587
+    degrees/s; the velocities found are shown against these. Open, with the readings run, are the ANOVA
+    term (main effect of condition, or interaction) and the Tukey family (within each velocity, which
+    the Methods' wording supports best, or all cells).
+- id: figs2c-ko-bw-vrc-same-p16
+  statement: At P16 deprivation does not significantly change the best-whisker velocity response curve
+    of L5/6 RS neurons in KO.
+  source: Supplemental Figure 2C
+  inferred: Read from the curves and marks of Supplemental Figure 2; the text describes panel A only
+    and refers to the figure for the others.
+  criterion: A claim of absence, judged on the paper's test. L5/6 RS units with a best whisker, septal
+    recordings included (Methods, Analyses conducted; BW as in figs2a-bw-vrc-same-p16). BW VRC of each
+    unit and the VRC TEST, P16 KO against P16 KO WD (opening comment). Reproduced when the main effect
+    of condition has p >= 0.05 and Tukey's comparison is significant at no velocity, as the figure marks
+    none. Not reproduced when the main effect has p < 0.05. Partially reproduced when only a comparison
+    at some velocity is significant. The interaction, both Tukey families and the mean difference at
+    each velocity are shown either way. The paper has 68 KO and 31 KO WD units; the plotted KO WD means
+    are higher.
+- id: figs2d-bw-vrc-low-velocities-p21
+  statement: At P21 the best-whisker velocity response curve of L5/6 RS neurons is lower in KO than
+    in WT at the slow velocities only.
+  source: Supplemental Figure 2D
+  inferred: Read from the curves and marks of Supplemental Figure 2; the text describes panel A only
+    and refers to the figure for the others.
+  statistics:
+  - about: at 65 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 42 WT and 61 KO units
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.01
+    p_relation: <
+    n: 42 WT and 61 KO units
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 42 WT and 61 KO units
+  criterion: L5/6 RS units with a best whisker, septal recordings included (Methods, Analyses conducted; BW as in
+    figs2a-bw-vrc-same-p16). BW VRC of each unit and the VRC TEST, P21 WT against P21 KO (opening
+    comment). Reproduced when the ANOVA finds the curves different at p < 0.05 and Tukey's
+    comparison is significant, with KO lower, at one or more of 65, 195 and 326 degrees/s and at
+    none of 456, 587 and 797 degrees/s. Partially reproduced when the KO is significantly lower at a
+    low velocity and also at one of the three fastest, or when only one of the ANOVA and Tukey's
+    comparison at a low velocity holds. The low and fast halves are the paper's (Discussion,
+    Baseline differences, paragraph 3). The figure marks 65, 195 and 326 degrees/s. Open, with the
+    readings run, are the ANOVA term (main effect of condition, or interaction, which a change of
+    shape supports best) and the Tukey family (within each velocity, best supported, or all cells).
+- id: figs2e-wt-bw-vrc-same-p21
+  statement: At P21 deprivation does not change the best-whisker velocity response curve of L5/6 RS
+    neurons in WT.
+  source: Supplemental Figure 2E
+  inferred: Read from the curves and marks of Supplemental Figure 2; the text describes panel A only
+    and refers to the figure for the others.
+  criterion: A claim of absence, judged on the paper's test. L5/6 RS units with a best whisker, septal
+    recordings included (Methods, Analyses conducted; BW as in figs2a-bw-vrc-same-p16). BW VRC of each
+    unit and the VRC TEST, P21 WT against P21 WT WD (opening comment). Reproduced when the main effect
+    of condition has p >= 0.05 and Tukey's comparison is significant at no velocity, as the figure marks
+    none. Not reproduced when the main effect has p < 0.05. Partially reproduced when only a comparison
+    at some velocity is significant. The interaction, both Tukey families and the mean difference at
+    each velocity are shown either way. The paper has 42 WT and 132 WT WD units.
+- id: figs2f-ko-bw-vrc-increase-p21
+  statement: At P21 deprivation raises the best-whisker velocity response curve of L5/6 RS neurons in
+    KO.
+  source: Supplemental Figure 2F
+  inferred: Read from the curves and marks of Supplemental Figure 2; the text describes panel A only
+    and refers to the figure for the others.
+  statistics:
+  - about: at 65 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 61 KO and 79 KO WD units
+  - about: at 195 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.001
+    p_relation: <
+    n: 61 KO and 79 KO WD units
+  - about: at 326 degrees/s
+    test: two-way ANOVA (mixed model), Tukey's HSD at each velocity
+    p: 0.05
+    p_relation: <
+    n: 61 KO and 79 KO WD units
+  criterion: L5/6 RS units with a best whisker, septal recordings included (Methods, Analyses conducted;
+    BW as in figs2a-bw-vrc-same-p16). BW VRC of each unit and the VRC TEST, P21 KO against P21 KO WD
+    (both defined in the opening comment, from the Methods and the code). Reproduced when the ANOVA
+    finds the conditions different at p < 0.05 and Tukey's comparison is significant, with P21 KO WD
+    higher, at one or more velocities above 0 and at none in the other direction. Partially reproduced
+    when only one of the two holds. Not reproduced otherwise. The figure marks 65, 195 and 326 degrees/s;
+    the velocities found are shown against these. Open, with the readings run, are the ANOVA term (main
+    effect of condition, or interaction) and the Tukey family (within each velocity, which the Methods'
+    wording supports best, or all cells).
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Spontaneous rate claims (fig2a, fig3a, fig3e, fig4a, fig5a, fig5e) and SPONTANEOUS TEST. The units
+    were called open, with three readings. The dots drawn in the panels number 71, 142, 115, 52, 88,
+    108, 169 and 129, which is all L5/6 RS units and more than the units in a barrel or with a best
+    whisker, so the readings were removed and all units kept. A two-sided Mann-Whitney test on the rates
+    read from the dots gives every printed mark, so two-sided is no longer only a standard choice.
+  - Opening comment and figs1a. The number of all L5/6 RS units per condition was said not to be given.
+    It follows from the bars of Supplemental Figure 1 and the counts of Supplemental Figure 2, and was
+    added.
+  - Table 1 claims (four). They said the active lines of final_script.m compute the best-whisker threshold
+    only. The lines that plot and export read the CW-responsive field, so this was corrected in a note,
+    TABLE 1 UNITS, that also shows that the printed values do not fit the CW-responsive unit counts.
+    A match under either reading of the units now counts for the test as well as the means, except in
+    table1-threshold-same-p16, a claim of absence, which is judged on the units the text names.
+  - figs2a. The best whisker by highest mean rate was named as the code's variant only. The Results
+    also define it by the strongest response, so it is now a second reading of the paper.
+  - fig3b, fig4b, fig4c and figs2d. The criteria gave no outcome when only the ANOVA or only Tukey's
+    comparison holds. That is now partially reproduced, as in the other curve claims.
+  - Opening comment. Added that a result meeting neither rule is not reproduced, which several criteria
+    left unsaid.
+  - overlap-units-robust. The criterion named two readings but no rule for the outcome; one was added.
+  - fig5-ko-wd-weaker-low-velocities-p21. It depended on the two recruitment claims, which its main
+    reading (all units) does not use; it now depends on the two overall curve claims.
+  - Checked without change. All significance marks and unit counts against the figure pages, Table 1,
+    the proportions and their two-sided tests from the printed counts, the sources, and the code at
+    the cited commit (stim_matrices_for_each_day.mat was not opened).
+  - Open. Which units and which test stand behind Table 1. Neither unit reading fits all three marks
+    under a t-test, and the Mann-Whitney test cannot be checked from the printed values.
+  - Open. The ANOVA term and the Tukey family of the curve comparisons, and whether the CW curves subtract
+    the 1 s (Methods) or the 50 ms (code) before deflection. The criteria name the readings.
+  - Open. How the extent of an increase is compared between WT and KO (fig3bf, fig5bf). The paper reports
+    no test; the criteria list two readings.
+  - Open. No claim covers the unmarked Table 1 pairs (P16 KO against KO WD, P21 WT against WT WD) or
+    the remark that CW and BW curves are similar. They are not main findings.

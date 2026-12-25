@@ -1,0 +1,1491 @@
+schema_version: 3
+id: wang-2025-02
+datasets:
+- archive: dandi
+  id: '000363'
+  version: 0.230822.0128
+  doi: 10.48324/dandi.000363/0.230822.0128
+  relation: reuses
+paper: doi:10.1038/s41593-025-02114-x
+date: '2026-12-13'
+entry: wang-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49083362959
+inputs:
+- what: From the authors' processed-data deposit, read by range requests from MapVideoAnalysisProcessedData.zip, area2anno.json
+    (the paper's grouping of CCF annotation names into 16 areas), cal4cat-delay.pickle (the 106 session names of Figs. 6 and
+    7 and the trial counts of their trial groups, loaded after checking that the pickle references numpy only), mousebrainontology_heirarchy_cortexMaskExclusions21_sc.xlsx
+    (the Allen hierarchy, for major divisions), fig6_example_marker.pickle (the trial numbers and jaw height trace of one
+    example session, used to check the reconstructed trial selection and which tracking coordinate the paper calls jaw height),
+    ephys_for_e2e/map-export_SC065_20210506_174036_s7_p1.mat (the authors' export of one session and probe, compared with
+    the NWB file), and session_latents.pkl and auc_delay_data_new.pickle (opened only to show what they hold). Labels, session
+    names and trial selections only; no measurement is taken from them.
+  source: doi:10.5281/zenodo.16740783
+- what: The newest published version of the same dandiset, 0.231012.2129, read only to list which sessions have video, to
+    time the reading of one session's frames, and to look for the data findings in it.
+  source: doi:10.48324/dandi.000363/0.231012.2129
+outcomes:
+- claim: link-authors-deposit
+  outcome: reproduced
+  notebook: reproduce_wang_2025.ipynb
+  output: claim:link-authors-deposit
+  measured:
+  - 16
+  - 106
+  notes: All 16 areas of area2anno.json have at least one name among the dataset's anno_name values after removing commas
+    (162 of the 623 names occur; from 1 of 1 for the single-structure areas to 40 of 74 for thalamus). All 106 session names
+    of cal4cat-delay.pickle match exactly one dataset file (100%), the _s<n> suffix matching the identifier's, with as many
+    files as named sessions on each of the 101 days; they come from 21 mice (SC026 to SC067). Under the exclusions the Methods
+    state, the matched sessions do not agree exactly on trials. The deposit's trial groups (samp) are 0 to 57 (median 27)
+    trials smaller than the correct trials those exclusions keep here, equal in 1 of 106; on the one session and probe the
+    deposit exports (SC065_20210506_s7), the export and the NWB file agree on 545 trials and on 276 kept, while the deposit
+    uses 244. The difference is reconstructed (cell authors-trials). Keeping the trials auto_water flags, keeping only trials
+    with the 1.2 s delay, and leaving out the first 10 trials of each session gives the deposit's number of left and of right
+    trials exactly in 97 of 106 sessions (0 to 3 more in the other 9; leaving out 9 or 11 first trials matches 49 or 54).
+    In the one session whose trial numbers the deposit gives (SC043_20200925, fig6_example_marker.pickle), the rule gives
+    the same 152 trials, while the stated exclusions keep 171, of which 144 are the authors'.
+  deviations:
+  - The comparison of trial counts and the reconstruction of the authors' trial selection are additions to the criterion;
+    they do not decide the outcome.
+- claim: data-scale
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wang_2025.ipynb
+  output: claim:data-scale
+  measured:
+  - 90324
+  - 13
+  notes: 'Over the paper''s 106 sessions, 90,324 units have unit_quality good (52,649 above 2 Hz), and the annotated ones
+    fall in 13 Allen major divisions with ALM apart from isocortex, the count recorded under measured (16 groups of the paper''s
+    area grouping with ALM, but these nest: Thalamus holds MD, VM and VAL, and Midbrain holds SC, MRN, SNr and PPN, so the
+    major divisions are the count to read). The readings differ. With classification good, the only units with an annotation
+    in the files, the 106 sessions hold 42,259 units (28,606 above 2 Hz), below 50,000; all 174 sessions hold 69,453 (46,658)
+    with classification good and 154,948 (88,647) with unit_quality good. Read literally, the sessions of the dataset with
+    video are none in the pinned version and, in the newest version, the 71 sessions with video; these hold 58,341 (34,049)
+    unit_quality good and 25,631 (17,931) classification good units, whose annotations fall in 11 major divisions, so under
+    the literal reading the claim fails on the structure count. Every other reading gives 13. The count does not rest on a
+    few units: with classification good over the 106 sessions the smallest divisions hold 160 (Pons), 458 (Pallidum) and 492
+    (Olfactory areas) units, and ALM, the largest, 12,683. The 106 sessions are those of the paper''s deposit, all of which
+    the paper analysed from their video, and every session has the side-camera tracking made from its video. Whether the claims
+    file''s sessions with video are these is asked of a reader (questions/wang-2025.yaml).'
+  deviations:
+  - Assumption, unit label. The paper does not say which units its 50,000 counts or which label its quality control left (Methods,
+    Neural recordings, which refers to the MAP white paper). The units counted are those with unit_quality good, the good/multi
+    label the authors' own export of SC065_20210506 carries (253 good of 398 units on the probe, the same as the NWB unit_quality;
+    the export has no classification field; cell finding-annotation-classified-only), over the paper's 106 sessions. The export
+    also holds the 145 multi units, so it does not show that the paper counted only the good ones. Under classification good
+    over the same sessions the count is 42,259 and the claim would not hold.
+  - Structures are counted only among units that carry an anno_name, as the other units have no annotation in the files.
+  - Reinterpretation of the sessions. The criterion counts over "the sessions of the dataset with video". Read literally,
+    that is no session in the pinned version and the 71 sessions with video in the newest version, where the claim fails (11
+    major divisions). The sessions are taken as the paper's 106 sessions, those recorded with video and analysed from it,
+    as the paper counts recordings made "simultaneously with high-speed video" (Introduction, paragraph 4); all three readings
+    are shown. The reading is asked of a reader (questions/wang-2025.yaml).
+- claim: fig6e-marker-clustering
+  outcome: partially_reproduced
+  notebook: reproduce_wang_2025.ipynb
+  output: claim:fig6e-marker-clustering
+  measured:
+  - 7.8
+  - 1.02
+  notes: 'The claims file names two decoder readings, (a) the five-frame window and (b) the single frame, applied to the marker
+    positions (x and y); the claim is reproduced if either matches. Two details the paper leaves open change the score, and
+    the choice the paper best supports is adopted for each (deviations): the authors'' trial set (D) and the session AUC as
+    the mean of the 20 test-fold AUCs (f). Under the claim''s seed, reading (a) gives a Calinski-Harabasz score of 7.80 (43
+    sessions from 13 mice pass the 0.65 selection) against a null of 1.016 +/- 0.357 s.d., and reading (b) 9.04 (40 sessions,
+    12 mice) against 1.038 +/- 0.405; no shuffle of 1,000 reached either (p < 0.001), and both have 4 mice with the nose AUC
+    above the jaw AUC in most sessions and 7 with the reverse, so both kinds occur. Both scores are below 12.57 +/- 1.257.
+    Over the five seeds (a) gives 7.80, 10.53, 10.99, 14.54 and 8.93 and (b) 9.04, 10.95, 10.36, 9.13 and 7.15, inside the
+    tolerance under none, so the outcome is the same under every seed. One reading meets the whole criterion: with the AUC
+    of the pooled out-of-fold predictions (p) in place of (f), reading (a) gives 13.68 under the claim''s seed (p < 0.001,
+    4 nose and 6 jaw mice), inside the tolerance under 4 of 5 seeds (10.11 to 13.82); reading (b) gives 10.10 under the claim''s
+    seed and is inside under the other 4 (12.06 to 12.62). 8 of the 28 runs meet the whole criterion, all with the pooled
+    AUC on set D; the outcome rests on the choice of session AUC. Decoding every 10th frame (33 ms) in place of every 30th,
+    set D, claim''s seed, gives 7.34 (a) and 8.52 (b) with (f), still below, and 11.90 (a, inside) and 10.35 (b) with (p).
+    Variants, claim''s seed only: y of the five frames (c, outside the claims file''s readings) on set D, 16.72 (f) and 17.51
+    (p), above the tolerance; the stated exclusions (S), 8.29 (f) and 9.76 (p) with (a), 6.63 and 10.67 with (b), 8.28 and
+    19.01 with (c). Every run has p < 0.001 and both kinds of mice. Without the 0.65 selection, over all 106 sessions of 21
+    mice, CH is 5.26 against 1.01 +/- 0.27 (set D, (a), pooled; p < 0.001). Mean delay-epoch AUC over the 106 sessions (D,
+    (a), pooled) is 0.611 for the jaw and 0.584 for the nose; in the pre-sample bins it is 0.506 and 0.501, and no session
+    reaches 0.65, so the decoder is at chance before the sample epoch. The criterion has no partial clause; the outcome is
+    partially reproduced because the clustering by mouse and the two kinds of mice are present and the score, under the adopted
+    choices and both of the claims file''s readings, is below the tolerance.'
+  deviations:
+  - The claim depends on fig6a-choice-from-video, which is blocked, but only for the decoder's readings, which the claims
+    file states; the marker decoding needs no result of fig6a and is run here.
+  - The AUC is computed at ten bins 100 ms apart over the trimmed delay epoch (-1.05 to -0.15 s from the go cue), not at every
+    3.4 ms bin, to fit the run time. A variant at every 10th frame (33 ms, 28 bins; set D, readings (a) and (b), claim's seed)
+    gives 7.34 and 8.52 with the adopted AUC, against 7.80 and 9.04 at 100 ms, so the spacing does not change the outcome.
+  - 'Assumption, trial set. The Methods state the exclusions (photoinhibition, free water, early licks, no response; Trial
+    selection and cross-validation) but the authors'' deposit uses fewer trials. The trial set adopted (D) is reconstructed
+    from the deposit (cell authors-trials): the stated exclusions with the auto_water trials kept, only trials with the 1.2
+    s delay the paper describes, and not the first 10 trials of a session. It matches the deposit''s left and right trial
+    counts in 97 of 106 sessions and its trial numbers in the one session that gives them. The stated exclusions alone (S)
+    are shown as a variant.'
+  - Assumption, session AUC. The mean of the test-fold AUCs (f) is adopted, as the Methods define both of the paper's other
+    choice-decoding AUCs that way ("The final AUC for each neuron is the average of the test AUC across all test-folds", Defining
+    choice- and uninstructed movement-modulated neurons using video-based choice decoder; "the average test-fold AUC across
+    all cross-validation folds", Defining choice-modulated neurons after subtraction of movement-related activity). Both passages
+    describe the neuron AUCs, not the video or marker decoder, which the paper does not describe. The AUC of the pooled out-of-fold
+    predictions (p) is shown as a variant, and under it the claims file's reading (a) reproduces the claim (13.68 under the
+    claim's seed).
+  - 'Marker position is read as x and y, the coordinates the dataset gives each marker, for the claims file''s readings (a)
+    and (b). One value per marker, y of the five frames (c), is shown as a variant outside the claims file''s readings: the
+    Methods give the marker features of the activity prediction as 15-dimensional for three markers at five time points, and
+    Fig. 7b uses jaw height, which the deposit''s example trace shows to be the dataset''s y (correlation 0.998). It gives
+    scores above the tolerance (16.72 and 17.51 on set D).'
+  - 'Run under all five seeds: readings (a) and (b) on set D, which decide the outcome. Under the claim''s seed only, for
+    run time: the variants S-a, S-b, S-c and D-c.'
+  - Features are standardized within each training fold, and the penalty is chosen from C in 0.01 to 100 by inner fivefold
+    cross-validation on ROC AUC, the grid of the paper's code (functions_for_r2.calculate_auc), as the decoder itself is not
+    described (claims file, fig6a-choice-from-video reading (a)).
+  assumed: true
+- claim: fig2b-medulla-vs-midbrain
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). Its
+    neuron filter also needs the end-to-end network's explained variance. The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: fig2b-area-ordering
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2b-medulla-vs-midbrain, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: edfig3-epochs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2b-area-ordering, which is blocked for the same reason. Needs the session-specific autoencoder embedding
+    of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: fig2e-method-improvement
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). It
+    also needs the end-to-end networks, trained on the raw video. The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: fig2-ordering-across-methods
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2b-area-ordering, which is blocked for the same reason. Needs the session-specific autoencoder embedding
+    of the side-view video (Methods, Convolutional autoencoder). It also needs the end-to-end networks. The marker-based ordering
+    alone could be computed from the tracking, but the claim compares three methods. The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice,
+    have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: edfig1-reliable-unpredicted
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). The
+    selection uses embedding-based explained variance below 0.1. The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: fig3f-thalamic-nuclei
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). The
+    nucleus counts depend on the embedding explained-variance filter (above 0.01), so even the counts cannot be tested. The
+    pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106
+    sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned
+    embeddings are in a Google Drive folder linked from their code's README. It is public (cell embeddings-available lists
+    50 session files on its first page) but has no DOI or version, so it is not pinned and cannot be used as an input (protocol,
+    author step 1.4, "Data from elsewhere may be used only when the claims file says the paper relies on it, it is public,
+    and it is pinned"). The pinned Zenodo deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each
+    of 106 sessions (1,696 arrays, all of that shape; cell embeddings-available), spatial maps, not per-trial embeddings.
+    For the 34 sessions with video, reading 30 frames of one session in the executed run took 16.9 ms per frame, so streaming
+    its 680,502 frames once would take about 3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig3-thalamus-nonuniform
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-thalamic-nuclei, which is blocked for the same reason. Needs the session-specific autoencoder embedding
+    of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: fig3e-nearest-neighbor
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-thalamic-nuclei, which is blocked for the same reason. Needs the session-specific autoencoder embedding
+    of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: thalamus-ev-not-rate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-thalamic-nuclei, which is blocked for the same reason. Needs the session-specific autoencoder embedding
+    of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: supfig2-noise-injection
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3e-nearest-neighbor, which is blocked for the same reason. Needs the session-specific autoencoder embedding
+    of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: fig4b-medulla-leads
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the session-specific autoencoder embedding of the side-view video (Methods, Convolutional autoencoder). The
+    time-offset analysis predicts activity from the embedding at shifts of -102 to +102 ms. The pinned version 0.230822.0128
+    holds no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from
+    13 mice, have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google
+    Drive folder linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first
+    page) but has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data
+    from elsewhere may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The
+    pinned Zenodo deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays,
+    all of that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video,
+    reading 30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would
+    take about 3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the
+    subset with video is also too large to test here.
+- claim: edfig6-offset-ev-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4b-medulla-leads, which is blocked for the same reason. Needs the session-specific autoencoder embedding
+    of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: fig5a-somatosensory-vs-alm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4b-medulla-leads, which is blocked for the same reason. Needs the session-specific autoencoder embedding
+    of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video, and the
+    newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in
+    no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from
+    their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI
+    or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be
+    used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit
+    holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape;
+    cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames
+    of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h,
+    and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with video
+    is also too large to test here.
+- claim: fig5b-po-vs-vm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5a-somatosensory-vs-alm, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: fig5c-pretectal-vs-scm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5a-somatosensory-vs-alm, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: fig5-significant-offsets
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5a-somatosensory-vs-alm, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: fig4e-alm-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5a-somatosensory-vs-alm, which is blocked for the same reason. Needs the session-specific autoencoder
+    embedding of the side-view video (Methods, Convolutional autoencoder). The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: fig6a-choice-from-video
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs choice decoding from the 16-dimensional embedding of the video. The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: fig6d-mouse-clustering
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6a-choice-from-video, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video for
+    34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing). The
+    authors' go-cue aligned embeddings are in a Google Drive folder linked from their code's README. It is public (cell embeddings-available
+    lists 50 session files on its first page) but has no DOI or version, so it is not pinned and cannot be used as an input
+    (protocol, author step 1.4, "Data from elsewhere may be used only when the claims file says the paper relies on it, it
+    is public, and it is pinned"). The pinned Zenodo deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112
+    for each of 106 sessions (1,696 arrays, all of that shape; cell embeddings-available), spatial maps, not per-trial embeddings.
+    For the 34 sessions with video, reading 30 frames of one session in the executed run took 16.9 ms per frame, so streaming
+    its 680,502 frames once would take about 3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig6-marker-vs-embedding-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'Depends on fig6a-choice-from-video, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The marker half is computed (cell marker-response-auc): over the 106 sessions, on the authors'' trial
+    set (see fig6e-marker-clustering) with the five-frame x and y decoder, the response-epoch AUC with the pooled out-of-fold
+    predictions is 0.772 +/- 0.007 s.e.m. for the better of jaw and nose per session (0.766 in the second half of the epoch,
+    0.75 to 1.15 s) and 0.742 for the jaw alone (0.727); with the mean of the fold AUCs it is 0.778 and 0.749 (0.773 and 0.734);
+    against the paper''s 0.88 +/- 0.01. The claim''s third reading, all three markers with the tongue, was not run. The marker
+    half does not decide the claim, which compares it with the embedding. The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper''s 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors'' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code''s README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.'
+- claim: edfig7-performance-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6a-choice-from-video, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video for
+    34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing). The
+    authors' go-cue aligned embeddings are in a Google Drive folder linked from their code's README. It is public (cell embeddings-available
+    lists 50 session files on its first page) but has no DOI or version, so it is not pinned and cannot be used as an input
+    (protocol, author step 1.4, "Data from elsewhere may be used only when the claims file says the paper relies on it, it
+    is public, and it is pinned"). The pinned Zenodo deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112
+    for each of 106 sessions (1,696 arrays, all of that shape; cell embeddings-available), spatial maps, not per-trial embeddings.
+    For the 34 sessions with video, reading 30 frames of one session in the executed run took 16.9 ms per frame, so streaming
+    its 680,502 frames once would take about 3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig7b-jaw-differs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6a-choice-from-video, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The trial groups come from the single-trial video prediction. The pinned version 0.230822.0128 holds
+    no video, and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice,
+    have video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: fig7d-alm-midbrain-vs-medulla
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig7b-jaw-differs, which is blocked for the same reason. Needs the embedding-based single-trial choice
+    prediction. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video for 34 of
+    the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing). The authors'
+    go-cue aligned embeddings are in a Google Drive folder linked from their code's README. It is public (cell embeddings-available
+    lists 50 session files on its first page) but has no DOI or version, so it is not pinned and cannot be used as an input
+    (protocol, author step 1.4, "Data from elsewhere may be used only when the claims file says the paper relies on it, it
+    is public, and it is pinned"). The pinned Zenodo deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112
+    for each of 106 sessions (1,696 arrays, all of that shape; cell embeddings-available), spatial maps, not per-trial embeddings.
+    For the 34 sessions with video, reading 30 frames of one session in the executed run took 16.9 ms per frame, so streaming
+    its 680,502 frames once would take about 3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: fig7c-modulation-nonuniform
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig7d-alm-midbrain-vs-medulla, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. The pinned version 0.230822.0128 holds no video, and the newest version 0.231012.2129 holds video for
+    34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell finding-video-missing). The
+    authors' go-cue aligned embeddings are in a Google Drive folder linked from their code's README. It is public (cell embeddings-available
+    lists 50 session files on its first page) but has no DOI or version, so it is not pinned and cannot be used as an input
+    (protocol, author step 1.4, "Data from elsewhere may be used only when the claims file says the paper relies on it, it
+    is public, and it is pinned"). The pinned Zenodo deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112
+    for each of 106 sessions (1,696 arrays, all of that shape; cell embeddings-available), spatial maps, not per-trial embeddings.
+    For the 34 sessions with video, reading 30 frames of one session in the executed run took 16.9 ms per frame, so streaming
+    its 680,502 frames once would take about 3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained
+    (cell too-large-video), so the subset with video is also too large to test here.
+- claim: edfig10-subtraction-consistent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig7d-alm-midbrain-vs-medulla, which is blocked for the same reason. Needs the embedding-based single-trial
+    choice prediction. It also subtracts the embedding-predicted activity. The pinned version 0.230822.0128 holds no video,
+    and the newest version 0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have
+    video in no version (cell finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder
+    linked from their code's README. It is public (cell embeddings-available lists 50 session files on its first page) but
+    has no DOI or version, so it is not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere
+    may be used only when the claims file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo
+    deposit holds session_latents.pkl, which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of
+    that shape; cell embeddings-available), spatial maps, not per-trial embeddings. For the 34 sessions with video, reading
+    30 frames of one session in the executed run took 16.9 ms per frame, so streaming its 680,502 frames once would take about
+    3.2 h, and about 108 h for the 34 sessions, before an autoencoder is trained (cell too-large-video), so the subset with
+    video is also too large to test here.
+- claim: supp-session-independent-autoencoder
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2e-method-improvement, which is blocked for the same reason. Needs the raw video of 40 training and
+    60 held-out sessions to train a shared encoder. The pinned version 0.230822.0128 holds no video, and the newest version
+    0.231012.2129 holds video for 34 of the paper's 106 sessions; the other 72, from 13 mice, have video in no version (cell
+    finding-video-missing). The authors' go-cue aligned embeddings are in a Google Drive folder linked from their code's README.
+    It is public (cell embeddings-available lists 50 session files on its first page) but has no DOI or version, so it is
+    not pinned and cannot be used as an input (protocol, author step 1.4, "Data from elsewhere may be used only when the claims
+    file says the paper relies on it, it is public, and it is pinned"). The pinned Zenodo deposit holds session_latents.pkl,
+    which holds 16 arrays of 120 by 112 for each of 106 sessions (1,696 arrays, all of that shape; cell embeddings-available),
+    spatial maps, not per-trial embeddings. For the 34 sessions with video, reading 30 frames of one session in the executed
+    run took 16.9 ms per frame, so streaming its 680,502 frames once would take about 3.2 h, and about 108 h for the 34 sessions,
+    before an autoencoder is trained (cell too-large-video), so the subset with video is also too large to test here.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The version the paper cites as holding its data (0.230822.0128) has no video, and the newest version (0.231012.2129),
+    which adds the side-view video as one ImageSeries per trial, has it for 71 of the 174 sessions and for only 34 of the
+    106 sessions the paper's deposit names. The other 72 sessions, from 13 mice (SC043 to SC067), have video in no version,
+    so the paper's embedding and end-to-end analyses (Figs. 2 to 7) cannot be repeated from the archive for most of its sessions.
+    The DeepLabCut jaw, nose and tongue tracking is in every session.
+  notebook: reproduce_wang_2025.ipynb
+  output: finding-video-missing
+  versions:
+  - 0.230822.0128
+  - 0.231012.2129
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: anno_name, the units' CCF annotation, is filled only for the 69,453 units whose classification is good and for
+    the 1,852 units of the one session whose classification is NaN (71,305 of 272,227 units; cell sanity); the 200,922 unlabelled
+    units have an empty string. The authors' own export of one probe (SC065_20210506_s7, right striatum) annotates all 398
+    of its units, where the NWB file annotates 119, and labels them good or multi exactly as the NWB unit_quality does (253
+    good). A user can place the other units only through the electrodes' CCF coordinates and an atlas, and the files do not
+    say that classification and unit_quality are different labels.
+  notebook: reproduce_wang_2025.ipynb
+  output: finding-annotation-classified-only
+  versions:
+  - 0.230822.0128
+  - 0.231012.2129
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In session SC017_20190216_162508_s4 (sub-440958) the units' classification column is float64 NaN for all 1,852
+    units, where every other file holds the strings good and unlabelled; all 1,852 units carry an annotation, which elsewhere
+    only good units do.
+  notebook: reproduce_wang_2025.ipynb
+  output: finding-classification-nan
+  versions:
+  - 0.230822.0128
+  - 0.231012.2129
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The trial table's outcome, early_lick, free_water, auto_water and trial_instruction columns have empty descriptions
+    in all 174 files (cell finding-classification-nan). free_water and auto_water are two water flags whose difference is
+    not said, and the authors' own trial selection for Figs. 6 and 7 excludes the first and keeps trials the second flags.
+    The trials also differ in delay duration (1.2 s in most, 0.3, 1.8 and up to 2.5 s in others), which no column names; it
+    can be read only from the event times. The water flags and the delay durations are shown in cell authors-trials.
+  notebook: reproduce_wang_2025.ipynb
+  output: finding-classification-nan
+  versions:
+  - 0.230822.0128
+  - 0.231012.2129
+- kind: selection_undocumented
+  about: paper
+  statement: 'The trial groups of the paper''s Figs. 6 and 7 (cal4cat-delay.pickle in the authors'' deposit) hold 0 to 57
+    (median 27) fewer trials per session than the correct trials left by the exclusions the Methods state (photoinhibition,
+    free water, early licks, no response). The difference is reconstructed in the notebook (cell authors-trials). The authors
+    keep trials flagged auto_water, use only trials with the 1.2 s delay, and leave out the first 10 trials of each session;
+    this matches the deposit''s left and right trial counts in 97 of 106 sessions and its trial numbers in the one session
+    that gives them. None of the three rules is in the paper. Questions for the authors: are these the rules, what removes
+    the 1 to 3 further trials in the other 9 sessions, and do the same rules apply to the other analyses?'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The choice decoder of Fig. 6 is not described and its code is not public. For the single-marker decoding of
+    Fig. 6e, questions for the authors: which marker coordinates were used (x and y, or one value per marker, as the 15 features
+    for three markers in the activity prediction and the jaw height of Fig. 7b suggest), over which frames, which classifier
+    and penalty, whether the session AUC pools the out-of-fold predictions or averages the fold AUCs, which trials, and at
+    which time bins the delay-epoch AUC was averaged. The readings run here give scores from 6.63 to 19.01 against 12.57;
+    the mean of the fold AUCs gives 7.80 and the pooled out-of-fold AUC 13.68 under the same reading, and the fold seed alone
+    moves the score by up to 6.7.'
+- kind: methods_unavailable
+  about: paper
+  statement: 'The paper says it analysed more than 50,000 neurons but not which units it counts. In the dataset the paper''s
+    106 sessions hold 90,324 units with unit_quality good and 42,259 with classification good. Question for the authors: which
+    label (and which sessions) the count uses, and how units without a CCF annotation in the files were assigned to areas.'
+- kind: other
+  about: data
+  severity: critical
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-1
+  statement: In five sessions, SC011 (sub-440959) on 2019-02-24, 2019-02-25 and 2019-02-26 and SC022 (sub-442571) on
+    2019-02-27 and 2019-02-28, the DeepLabCut tracking holds 934 to 946 frames per trial video (median per session),
+    against 1864 to 1886 in the other eight sessions of the same two mice, although the trials last as long (median 4.83
+    to 4.90 s in all 13) and each trial video starts at its trial's start. The timestamps still advance 3.4 ms a frame.
+    As deposited, the tongue is visible (likelihood over 0.9) at 6.3 to 13.2% of the lick events, and at 48.4% at most
+    with the lick times shifted by any amount within 1 s; with each trial video's timestamps stretched by 2 from its first
+    frame it is visible at 99.95 to 100%. The tracking of these sessions is on a time base half as long as the trial
+    table's, and nothing in the files shows it, so any analysis of movement around task events in them comes out wrong.
+- kind: other
+  about: data
+  severity: major
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-2
+  statement: In SC026 (sub-455219) on 2019-08-07 the tongue is visible at 59.7% of lick events, and no shift of the lick
+    times within 1 s does better. The tongue is visible at over 80% of the licks inside 214 trial videos and at under 30%
+    inside 117, and the file has 539 trial videos for 630 trials, so some videos are probably attached to the wrong trials.
+    The cause was not established. No other session with full-length trial videos has more than 4 trial videos that do
+    not match their licks.
+- kind: data_missing
+  about: data
+  severity: major
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-3
+  statement: Tracking frames are missing for whole trials in two sessions, and the files do not say so. SC066 (sub-484676)
+    on 2021-04-13 has 7 trial videos (47.6 s of tracking) for 550 trials, so 347 of its 351 correct trials have no frame
+    at the go cue; SC065 (sub-484674) on 2021-05-05 has 412 trial videos for 660 trials and no frame at the go cue of 140
+    of its 354 correct trials.
+- kind: metadata_error
+  about: data
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-5
+  statement: The tracking timestamps step by exactly 3.4 ms within a trial video (at least 99.97% of the intervals within
+    a microsecond of it in every file, and all of them in 170 of the 174 files), a frame rate of 294.1 Hz, where the paper
+    states 300 Hz video (and bins spikes with a stride of 3.4 ms). They look written from a nominal rate, not measured.
+- kind: selection_undocumented
+  about: paper
+  found: on_prompt
+  statement: The dataset holds 174 sessions of 28 mice; the authors' file for Figs. 6 and 7 (cal4cat-delay.pickle in their
+    deposit) names 106 sessions of 21 mice, and seven mice (SC011, SC013, SC015, SC016, SC017, SC022 and SC023, with 37
+    sessions) have none. The Methods say 28 mice, and the Results give 105 sessions for Fig. 2c-e and 106 for Fig. 6,
+    without saying which sessions were used or why the others were left out.
+verifications:
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module and the claims
+    file, with the paper's full text. The verifier checked the archive's asset lists of both versions for the blocked claims,
+    listed the Zenodo deposit, and tested the decoder helpers on synthetic data. Its report is transcripts/wang-2025/verifier-1-report.md.
+  results:
+  - claim: link-authors-deposit
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 11: all 16 of 16 areas have at least one annotation name in the dataset. Cell 12: all 106 of 106 deposit
+      sessions match a dataset file, 106 distinct files, and every one of the 101 days has as many files as named sessions.'
+    response: Outcome kept. In reply to point 3, a new cell (authors-trials) reconstructs the authors' further trial exclusions
+      from the deposit (auto_water trials kept, 1.2 s delay only, first 10 trials left out), which match the deposit's trial
+      counts in 97 of 106 sessions and its trial numbers in the one session that gives them; the notes say so.
+  - claim: data-scale
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: in all 174 sessions there are 69,453 classification="good" units (46,658 above 2 Hz), spread over 13
+      major divisions with ALM counted apart. That passes the criterion, which accepts either the pre- or post-2 Hz count.
+      The result depends on the reading: the paper''s 106 sessions with the classification label give only 42,259 (they pass
+      only with unit_quality), and the 71 sessions with video in the newest version fail both the unit count and the structure
+      count.'
+    response: Outcome kept, with its assumption. Added the units per major division and per area group asked for (smallest
+      divisions 160, 458 and 492 units), and the conclusion and notes now say that the area groups nest and that the 13 major
+      divisions are the count to read (point 10).
+  - claim: fig6e-marker-clustering
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 20: clustering by mouse is significant in all 20 runs (p = 0/1000). The null mean is 1.03-1.06, against
+      the paper''s 1.05 +/- 0.54. Both kinds of mice occur (3-4 "nose" mice, 5-7 "jaw" mice). But the CH score is 6.3-10.8
+      in every combination of decoder reading, AUC kind and seed, so it is never within 12.57 +/- 1.257.'
+    response: 'Outcome kept as partially reproduced, now resting on assumptions and marked seed-sensitive. The readings the
+      verifier asked for were run: one value per marker (y, five frames) and the authors'' trial set reconstructed from the
+      deposit, besides the earlier ones. The scores now range from 6.63 to 19.18, and 6 of 34 runs meet the whole criterion,
+      so the readings give different outcomes. The best-supported reading (authors'' trials, y, mean of fold AUCs) is adopted
+      as an assumption: CH 16.72 under the claim''s seed, inside the tolerance under 2 of 5 seeds. A pre-sample chance check
+      (0.506 jaw, 0.501 nose) was added. The per-session marker AUCs the verifier asked about are not in auc_delay_data_new.pickle,
+      which holds per-neuron AUCs (34,196 values), and the paper does not print the number of sessions or mice in Fig. 6e.
+      On the other points: the decoder is checked against scikit-learn in a new cell (decoder-check), as the docstring said
+      (point 5); the marker_windows docstring now says it takes the first frame at or after t, and that outliers are cleaned
+      within each trial window (points 7 and 8); the spread over seeds is printed per reading and stated in the notes (point
+      4); the 100 ms bins stay a stated deviation for run time (point 9).'
+  - claim: fig2b-medulla-vs-midbrain
+    agrees: true
+    outcome: blocked
+    reason: 'The pinned version holds no video: I checked the API, and 0 of 174 assets are +image. Version 0.231012.2129 has
+      71 video files, which cover only 34 of the paper''s 106 sessions (cell 8). The end-to-end network and the embedding
+      need raw video.'
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig2b-area-ordering
+    agrees: true
+    outcome: blocked
+    reason: 'The pinned version holds no video: I checked the API, and 0 of 174 assets are +image. Version 0.231012.2129 has
+      71 video files, which cover only 34 of the paper''s 106 sessions (cell 8). The end-to-end network and the embedding
+      need raw video.'
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: edfig3-epochs
+    agrees: true
+    outcome: blocked
+    reason: 'The pinned version holds no video: I checked the API, and 0 of 174 assets are +image. Version 0.231012.2129 has
+      71 video files, which cover only 34 of the paper''s 106 sessions (cell 8). The end-to-end network and the embedding
+      need raw video.'
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig2e-method-improvement
+    agrees: true
+    outcome: blocked
+    reason: 'The pinned version holds no video: I checked the API, and 0 of 174 assets are +image. Version 0.231012.2129 has
+      71 video files, which cover only 34 of the paper''s 106 sessions (cell 8). The end-to-end network and the embedding
+      need raw video.'
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig2-ordering-across-methods
+    agrees: true
+    outcome: blocked
+    reason: 'The pinned version holds no video: I checked the API, and 0 of 174 assets are +image. Version 0.231012.2129 has
+      71 video files, which cover only 34 of the paper''s 106 sessions (cell 8). The end-to-end network and the embedding
+      need raw video.'
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: edfig1-reliable-unpredicted
+    agrees: true
+    outcome: blocked
+    reason: 'The pinned version holds no video: I checked the API, and 0 of 174 assets are +image. Version 0.231012.2129 has
+      71 video files, which cover only 34 of the paper''s 106 sessions (cell 8). The end-to-end network and the embedding
+      need raw video.'
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig3-thalamus-nonuniform
+    agrees: true
+    outcome: blocked
+    reason: The neuron set needs embedding explained variance above 0.01, and the embedding cannot be built (same reason as
+      above).
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig3e-nearest-neighbor
+    agrees: true
+    outcome: blocked
+    reason: The neuron set needs embedding explained variance above 0.01, and the embedding cannot be built (same reason as
+      above).
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig3f-thalamic-nuclei
+    agrees: true
+    outcome: blocked
+    reason: The neuron set needs embedding explained variance above 0.01, and the embedding cannot be built (same reason as
+      above).
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: thalamus-ev-not-rate
+    agrees: true
+    outcome: blocked
+    reason: The neuron set needs embedding explained variance above 0.01, and the embedding cannot be built (same reason as
+      above).
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: supfig2-noise-injection
+    agrees: true
+    outcome: blocked
+    reason: The neuron set needs embedding explained variance above 0.01, and the embedding cannot be built (same reason as
+      above).
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig4b-medulla-leads
+    agrees: true
+    outcome: blocked
+    reason: All of these need explained variance from the embedding at each time shift.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: edfig6-offset-ev-correlation
+    agrees: true
+    outcome: blocked
+    reason: All of these need explained variance from the embedding at each time shift.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig5a-somatosensory-vs-alm
+    agrees: true
+    outcome: blocked
+    reason: All of these need explained variance from the embedding at each time shift.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig5b-po-vs-vm
+    agrees: true
+    outcome: blocked
+    reason: All of these need explained variance from the embedding at each time shift.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig5c-pretectal-vs-scm
+    agrees: true
+    outcome: blocked
+    reason: All of these need explained variance from the embedding at each time shift.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig5-significant-offsets
+    agrees: true
+    outcome: blocked
+    reason: All of these need explained variance from the embedding at each time shift.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig4e-alm-depth
+    agrees: true
+    outcome: blocked
+    reason: All of these need explained variance from the embedding at each time shift.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig6a-choice-from-video
+    agrees: true
+    outcome: blocked
+    reason: All of these need the embedding-based choice decoder or embedding predictions.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig6d-mouse-clustering
+    agrees: true
+    outcome: blocked
+    reason: All of these need the embedding-based choice decoder or embedding predictions.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: edfig7-performance-correlation
+    agrees: true
+    outcome: blocked
+    reason: All of these need the embedding-based choice decoder or embedding predictions.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig7b-jaw-differs
+    agrees: true
+    outcome: blocked
+    reason: All of these need the embedding-based choice decoder or embedding predictions.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig7c-modulation-nonuniform
+    agrees: true
+    outcome: blocked
+    reason: All of these need the embedding-based choice decoder or embedding predictions.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig7d-alm-midbrain-vs-medulla
+    agrees: true
+    outcome: blocked
+    reason: All of these need the embedding-based choice decoder or embedding predictions.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: edfig10-subtraction-consistent
+    agrees: true
+    outcome: blocked
+    reason: All of these need the embedding-based choice decoder or embedding predictions.
+    response: 'The notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available)
+      fetches the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so
+      the protocol does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what
+      session_latents.pkl holds, which the notes had cited from preparation only.'
+  - claim: fig6-marker-vs-embedding-decoding
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing), with a testable half. The embedding half cannot be run. The marker half (response-epoch
+      AUC 0.88) could be computed from the dataset's tracking with the notebook's own decoder, and was not.
+    response: 'Outcome kept. The marker half is now computed (cell marker-response-auc): 0.772 +/- 0.007 s.e.m. for the better
+      of jaw and nose per session, 0.742 for the jaw, against 0.88; the notes give it. The notebook''s table now gives the
+      archive-level reason, data_missing (point 11). A new cell (embeddings-available) fetches the authors'' Google Drive
+      folder: it is reachable and lists session files, but it has no DOI or version, so the protocol does not allow it as
+      an input (author step 1.4), and the claim stays blocked. The same cell shows what session_latents.pkl holds, which the
+      notes had cited from preparation only.'
+  - claim: supp-session-independent-autoencoder
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing; too_large for the subset that has video). Cell 9: streaming one session''s video takes
+      about 3.5 h, so about 120 h for the 34 sessions with video, before any training. 72 of the 106 sessions have no video
+      in any version.'
+    response: 'Outcome kept; the notes give the timing of the new run (5.0 h for one session, about 170 h for the 34). The
+      notebook''s table now gives the archive-level reason, data_missing (point 11). A new cell (embeddings-available) fetches
+      the authors'' Google Drive folder: it is reachable and lists session files, but it has no DOI or version, so the protocol
+      does not allow it as an input (author step 1.4), and the claim stays blocked. The same cell shows what session_latents.pkl
+      holds, which the notes had cited from preparation only.'
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The second executed notebook in full, with its conclusions and summary, the helper module, the claims file and
+    the attempt record, with the paper's full text. Its report is transcripts/wang-2025/verifier-2-report.md. No finding is
+    rated critical, so none was reviewed as one; the verifier would rate none critical and agreed with the rating of finding
+    4, noting that its cell shows only the empty descriptions (the statement now names cell authors-trials for the rest).
+  results:
+  - claim: link-authors-deposit
+    agrees: true
+    outcome: reproduced
+    reason: Cell 13 shows 16 of 16 areas found and 162 of 623 names matched. Cell 14 shows 106 of 106 sessions matched, 106
+      distinct files, and every one of the 101 days with as many files as named sessions. No assumption is involved.
+    response: Outcome kept; nothing was asked.
+  - claim: data-scale
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree, with reservations. The assumption is stated: unit_quality good over the paper''s 106 sessions gives
+      90,324 units and 13 major divisions (cell 20). It is plausible, but the support is thin: the authors'' export carries
+      the unit_quality label (cell 18), but that export also holds the 145 multi units, so it does not show that the paper
+      counted only good units. Under classification good over the same sessions the count is 42,259, and the claim fails.
+      The deviation says the claims file does not name which sessions are meant; it does, sessions of the dataset with video.
+      Read literally on the newest version, that is reading (iii), which gives 11 divisions and fails. Taking the paper''s
+      106 sessions (all filmed at the time) is a defensible reading, but the record should call it a reinterpretation, not
+      a gap in the claims file. measured records the 16 nested area groups; the notes say the 13 major divisions are the count
+      to read, so it should record 13.'
+    response: Outcome kept. measured now records 13 major divisions. The deviation on the sessions now calls the paper's 106
+      sessions a reinterpretation of the criterion's sessions of the dataset with video, says that the literal reading (71
+      sessions, 11 divisions) fails, and the reading is asked of a reader in questions/wang-2025.yaml. The unit-label assumption
+      now says that the export also holds the 145 multi units and so does not show that only good units were counted; cell
+      finding-annotation-classified-only now prints the export's variables, which have no classification field. No further
+      passage of the paper bears on the label (the Methods refer to the MAP white paper), so the assumption is kept as the
+      best-supported one.
+  - claim: fig6e-marker-clustering
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with the label; the assumptions are stated but only partly reasonable. Trial set D is reasonable (cell
+      15). Marker reading (c), y of each marker, is plausible, but its sources describe the activity prediction, not the choice
+      decoder; session AUC (f), the mean of fold AUCs, is plausible but borrowed from the per-neuron choice AUC, a different
+      analysis. Neither (c) nor (f) is among the readings the claims file names, which are fig6a''s (a) five-frame window
+      and (b) single frame applied to the marker positions. Under those readings, with set D, the claim''s seed and the pooled
+      AUC, CH is 13.68 (cell 25), inside the tolerance with p = 0 and both kinds of mice: that run meets the whole criterion;
+      under the per-fold AUC it is 7.80. The outcome therefore depends on choices made outside the claims file and on the
+      seed; the record should say plainly that one claims-file reading reproduces the claim. Given that, partially reproduced
+      (clustering and both kinds of mice robust, score not) is a fair summary. The 100 ms time bins are still a deviation;
+      with a seed spread of up to 6.7, the coarser bins may add to the variance.'
+    response: 'Outcome kept. The marker features now follow the claims file: its readings (a) and (b), x and y, decide the
+      outcome, and y alone (c) is shown as a variant outside them. Reading (b) was not run on set D before and now is, under
+      all five seeds. With the adopted trial set D and the mean of the fold AUCs (f), the assumption kept for the session
+      AUC, (a) gives 7.80 and (b) 9.04 under the claim''s seed, below the tolerance under all five seeds, so the outcome is
+      partially reproduced under every seed and seed_sensitive is no longer set. The notes, the conclusion, the summary and
+      the README now say plainly that with the pooled AUC the claims file''s reading (a) meets the whole criterion (13.68,
+      inside under 4 of 5 seeds), and (b) under 4 of 5 seeds, so the outcome rests on the session AUC; the deviation for (f)
+      quotes both of the Methods'' passages and says they describe the neuron AUCs. A variant decoding every 10th frame (33
+      ms) was added: 7.34 (a) and 8.52 (b) with (f), 11.90 and 10.35 with the pooled AUC, so the bin spacing does not change
+      the outcome. For run time the variants S-a and D-c are now run under the claim''s seed only. No change of outcome is
+      proposed.'
+  - claim: fig2b-medulla-vs-midbrain
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig2b-area-ordering
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: edfig3-epochs
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig2e-method-improvement
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig2-ordering-across-methods
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: edfig1-reliable-unpredicted
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig3f-thalamic-nuclei
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig3-thalamus-nonuniform
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig3e-nearest-neighbor
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: thalamus-ev-not-rate
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: supfig2-noise-injection
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig4b-medulla-leads
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: edfig6-offset-ev-correlation
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig5a-somatosensory-vs-alm
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig5b-po-vs-vm
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig5c-pretectal-vs-scm
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig5-significant-offsets
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig4e-alm-depth
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig6a-choice-from-video
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig6d-mouse-clustering
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig6-marker-vs-embedding-decoding
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned. Cell 27 computes the marker half with decoder (a) and the pooled AUC, not the reading adopted for fig6e,
+      and its second half window runs from 0.75 to 1.35 s, past the code's 1.2 s trim (not bearing on a conclusion).
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite. Cell marker-response-auc now gives the second half as 0.75 to 1.15 s, inside the code''s
+      trimmed epoch (0.766 for the better marker, 0.727 for the jaw), and both session AUCs (0.772 pooled, 0.778 mean of the
+      folds). Decoder (a) is one of the two readings that now decide fig6e.'
+  - claim: edfig7-performance-correlation
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig7b-jaw-differs
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig7d-alm-midbrain-vs-medulla
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: fig7c-modulation-nonuniform
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: edfig10-subtraction-consistent
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+  - claim: supp-session-independent-autoencoder
+    agrees: true
+    outcome: blocked
+    reason: Cell 4 shows 0 sessions with video in the pinned version. Cell 9 shows 34 of the 106 sessions with video in the
+      newest version, and 72 sessions from 13 mice with none in any version. Cell 10 times streaming one session at 5.0 h.
+      Cell 11 shows the Drive folder is reachable but carries no DOI, and that session_latents.pkl is not per-trial embeddings.
+      Refusing the Drive folder rests on protocol, author step 1.4; I cannot see the protocol, so this stands only if that
+      step forbids unpinned inputs. The claims file calls these embeddings the named alternative input while also noting they
+      are not pinned.
+    response: 'Outcome kept. Author step 1.4 reads "Data from elsewhere may be used only when the claims file says the paper
+      relies on it, it is public, and it is pinned: a DOI, or a repository at a commit"; cell embeddings-available now prints
+      it, and the notes quote it. The notes now give the timing as the executed run prints it (16.9 ms per frame, about 3.2
+      h for the session, about 108 h for the 34; the rate differs from run to run, 26.6 ms in the run the verifier read),
+      and cell embeddings-available now prints the shapes of session_latents.pkl over all 106 sessions (1,696 arrays of 120
+      by 112), which the notes cite.'
+reconciliation:
+  earlier: wang-2025-01
+  date: '2026-12-13'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 8
+    note: The five sessions of SC011 and SC022 still hold 934 to 946 frames per trial video against 1864 to 1886 in the
+      other eight of the two mice, and the tongue is visible at 6.3 to 13.2% of lick events as deposited and 99.95 to 100%
+      with the timestamps stretched by 2 (earlier_findings.ipynb, cell earlier-finding-1). The clock check of wang-2025-02
+      covered only the authors' 106 sessions, which include none of the five.
+  - finding: 2
+    status: still_present
+    now: 9
+    note: SC026_080719 still has 539 trial videos for 630 trials, with the tongue visible at 59.7% of lick events, 214 trial
+      videos matching the licks and 117 not (earlier_findings.ipynb, cell earlier-finding-2). The session is not among the
+      authors' 106, the only sessions the clock check of wang-2025-02 covered.
+  - finding: 3
+    status: still_present
+    now: 10
+    note: SC066_041321 still has 7 trial videos (47.6 s of tracking) for 550 trials, and SC065_050521 has no frame at the
+      go cue of 140 of its 354 correct trials (earlier_findings.ipynb, cell earlier-finding-3). Neither is among the
+      authors' 106 sessions, the only ones whose tracking wang-2025-02 analysed.
+  - finding: 4
+    status: still_present
+    now: 1
+    note: Finding 1 of wang-2025-02 reports the same gap, no video in 0.230822.0128 and video in 0.231012.2129 for 71 sessions,
+      34 of the paper's 106, with 72 having none in any version. The missing per-frame embeddings are stated in its blocked
+      outcomes (cell embeddings-available), not in a finding.
+  - finding: 5
+    status: still_present
+    now: 11
+    note: Within a trial video the median interval is 3.400001 ms in every file and at least 99.97% of intervals are within
+      a microsecond of 3.4 ms, 294.1 Hz against the paper's 300 Hz (earlier_findings.ipynb, cell earlier-finding-5).
+      wang-2025-02 printed the 3.4 ms interval in its clock check but did not report it.
+  - finding: 6
+    status: still_present
+    now: 2
+    note: Finding 2 of wang-2025-02 reports the same split, anno_name filled only for units whose classification is good (and
+      the one session where it is NaN) and empty for all 200,922 unlabelled units, and that classification and unit_quality
+      are different labels; its finding 7 asks which label the paper's count uses.
+  - finding: 7
+    status: still_present
+    now: 12
+    note: The authors' file still names 106 sessions of 21 mice of the dataset's 174 sessions of 28 mice, with SC011, SC013,
+      SC015, SC016, SC017, SC022 and SC023 absent (earlier_findings.ipynb, cell earlier-finding-7). wang-2025-02 uses the 106
+      sessions and reports their trial selection (finding 5), not the session selection.
+  - finding: 8
+    status: still_present
+    now: 6
+    note: Finding 6 of wang-2025-02 asks the same questions on the undescribed Fig. 6 choice decoder (classifier, frames,
+      penalty, pooled or fold-averaged AUC), with scores of 7.80 for fold-averaged and 13.68 for pooled AUCs against the paper's
+      12.57, where the earlier finding gave 6.4 to 6.8 and 7.6 to 7.9.
+  outcomes: []
+  protocol: wang-2025-01 followed pilot-18 and wang-2025-02 pilot-20. docs/pilot-notes.md has no section after pilot-14, so
+    the changes are read from docs/protocol.md. From pilot-19 a finding about the data names the notebook and cell that show
+    it and the versions it was seen in, and wang-2025-02's data findings carry these where the earlier ones carry none.
+    From pilot-20 a check that passed is no longer recorded as a finding rated none; the earlier record has no such finding,
+    so this removed nothing from the comparison. Neither change touches the claims or how outcomes are judged, and the
+    three tested claims have the same outcomes in both attempts.
