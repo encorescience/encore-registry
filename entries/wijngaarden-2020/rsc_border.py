@@ -8,11 +8,17 @@ Where each parameter comes from:
 - MVL percentile above 0.95 in all regular sessions: Methods, "Border rate maps", last paragraph.
 - Regular sessions: the files do not label them. ASSUMPTION: they are the two recordings whose rate maps give the
   deposited `spatialCorr`, which the archive describes as the correlation "between the spatial rate maps of the first
-  and last regular recording session on a given day". `regular_pair` finds them from the data. On the seven days
-  without a `spatialCorr` the day has two recordings, and both are taken.
+  and last regular recording session on a given day". `regular_pair` finds them from the data. Seven days
+  have two recordings and no `spatialCorr`. ASSUMPTION: only the first recording is regular there (`lone="first"`),
+  because the deposit gives a `spatialCorr` on all 27 other days with two recordings, so its absence says there was no
+  regular pair, and because a regular session comes first in every design of the Methods ("where A is a regular
+  session, and the manipulation was performed in B"; whiskers, "one behavioral session before and after trimming").
+  `lone="last"` and `lone="both"` give the other readings.
 - Border score: Methods, "MEC border cells" (field of at least 200 cm2 and at most 70% of the arena above 30% of the
-  peak; b = (cM - dM) / (cM + dM)). Distances are divided by half the side of the arena, as in Solstad et al. (2008),
-  the source the Methods cite.
+  peak; b = (cM - dM) / (cM + dM)). dM is "the average distance to the nearest wall over all bins covered by the
+  field", so it is taken over the bins of the one field that covers most of the wall (`dm="field"`). Variants:
+  the field with the best score (`dm="best"`), and the distance pooled over the bins of all fields (`dm="pooled"`).
+  Distances are divided by half the side of the arena, as in Solstad et al. (2008), the source the Methods cite.
 - Boundary map axes: undocumented. ASSUMPTION: 17 angle nodes from -180 to 180 degrees (row 16 repeats row 0) and
   26 distance nodes from 0 to 50 cm in steps of 2 cm (column 0 is constant over angle, the last two are empty).
 - EMD ground distance: Euclidean distance between bins divided by 18.5 bins, found by matching the deposited scores.
@@ -61,12 +67,13 @@ def recordings(d, day):
     return [k for k in range(d["globalFR"].shape[1]) if (d["globalFR"][m, k] > 0).any()]
 
 
-def regular_pair(d, day):
-    """(first, last) regular recording, the share of neurons whose spatialCorr that pair gives, and the next best."""
+def regular_pair(d, day, lone="first"):
+    """(first, last) regular recording, the share of neurons whose spatialCorr that pair gives, and the next best.
+    On a day without spatialCorr, `lone` says which recordings are regular: "first", "last" (the same one twice) or "both"."""
     m, recs = d["day"] == day, recordings(d, day)
     sc = d["spatialCorr"][m, 0]
     if np.isnan(sc).all():
-        return recs[0], recs[-1], np.nan, np.nan
+        return recs[-1 if lone == "last" else 0], recs[0 if lone == "first" else -1], np.nan, np.nan
     ok = ~np.isnan(sc)
     share = {(i, j): np.mean(np.abs(map_corr(d["spatialMap"][m, i], d["spatialMap"][m, j])[ok] - sc[ok]) < 1e-3)
              for i in recs for j in recs if j > i}
@@ -74,13 +81,14 @@ def regular_pair(d, day):
     return *best[0], share[best[0]], share[best[1]] if len(best) > 1 else np.nan
 
 
-def cells(data):
+def cells(data, lone="first"):
     """One row per neuron. Suffix a and b are the first and last regular recording. Scores of recordings in which the
-    neuron is silent are missing: the file has 0 there for some, which would read as a perfect border cell."""
+    neuron is silent are missing: the file has 0 there for some, which would read as a perfect border cell. A missing
+    percentile in either recording is missing here, so the cell does not count as tuned."""
     rows = []
     for rat, d in data.items():
         for day in np.unique(d["day"]):
-            a, b, _, _ = regular_pair(d, day)
+            a, b, _, _ = regular_pair(d, day, lone)
             recs = recordings(d, day)
             for i in np.flatnonzero(d["day"] == day):
                 fr = d["globalFR"][i]
@@ -88,9 +96,9 @@ def cells(data):
                 rows.append(dict(rat=rat, day=day, i=i, a=a, b=b, Ea=e[a], Eb=e[b], Fa=fr[a], Fb=fr[b],
                                  rate=fr[recs].mean(), Emax_all=np.max(e[recs]), n_rec=len(recs),
                                  sc=d["spatialCorr"][i, 0],
-                                 ego=min(d["egocentricMVLstat"][i, a], d["egocentricMVLstat"][i, b]),
+                                 ego=np.minimum(d["egocentricMVLstat"][i, a], d["egocentricMVLstat"][i, b]),
                                  ego_all=d["egocentricMVLstat"][i, recs].min(),
-                                 allo=min(d["allocentricMVLstat"][i, a], d["allocentricMVLstat"][i, b])))
+                                 allo=np.minimum(d["allocentricMVLstat"][i, a], d["allocentricMVLstat"][i, b])))
     t = pd.DataFrame(rows)
     t["hemisphere"] = np.where(t.rat.isin(LEFT), "left", "right")
     t["emd"] = t[["Ea", "Eb"]].mean(axis=1, skipna=False)
@@ -143,22 +151,39 @@ def kuiper2(a, b):
     return V, V * len(a) * len(b), float(np.clip(2 * ((4 * (j * lam) ** 2 - 1) * np.exp(-2 * (j * lam) ** 2)).sum(), 0, 1))
 
 
+def kuiper_perm(a, b, rng, n=10000):
+    """p of the Kuiper statistic by permuting group labels. The asymptotic p is conservative on 16 angles."""
+    x, na, V = np.r_[a, b], len(a), kuiper2(a, b)[0]
+    hits = 0
+    for _ in range(n):
+        y = rng.permutation(x)
+        hits += kuiper2(y[:na], y[na:])[0] >= V - 1e-12
+    return (hits + 1) / (n + 1)
+
+
 def signed_rank(x):
     """Two-sided Wilcoxon signed-rank test of x against zero (normal approximation, as x has ties)."""
     r = stats.wilcoxon(x, method="approx")
     return float(r.zstatistic), float(r.pvalue)
 
 
-def border_score(m, connectivity=8, rate_weighted=False):
-    """Border score of a 25 x 25 map of 4 cm bins; NaN when the map has no field of the required size."""
+def border_score(m, connectivity=8, dm="field", rate_weighted=False):
+    """Border score of a 25 x 25 map of 4 cm bins; NaN when the map has no field of the required size. `dm` says which
+    bins the mean distance is taken over (see the top of this file)."""
     lab, n = label(m > 0.3 * m.max(), np.ones((3, 3)) if connectivity == 8 else None)
     fields = [f for f in (lab == k for k in range(1, n + 1)) if f.sum() * 16 >= 200 and f.sum() <= 0.7 * 625]
     if not fields:
         return np.nan
-    inside = np.any(fields, axis=0)
-    dm = np.average(RING[inside] + 0.5, weights=m[inside] if rate_weighted else None) / 12.5
-    best = [max(f[w].mean() for f in fields) for w in (np.s_[0], np.s_[-1], np.s_[:, 0], np.s_[:, -1])]
-    return max((c - dm) / (c + dm) for c in best)
+    dist = lambda f: np.average(RING[f] + 0.5, weights=m[f] if rate_weighted else None) / 12.5
+    score = lambda c, d: (c - d) / (c + d)
+    cover = np.array([[f[w].mean() for f in fields] for w in (np.s_[0], np.s_[-1], np.s_[:, 0], np.s_[:, -1])])
+    if dm == "pooled":
+        return score(cover.max(), dist(np.any(fields, axis=0)))
+    d = np.array([dist(f) for f in fields])
+    if dm == "best":
+        return score(cover, d).max()
+    k = cover.argmax(1)
+    return score(cover[np.arange(4), k], d[k]).max()
 
 
 def template(ring=0, sigma=1.0):
@@ -172,3 +197,12 @@ def emd(m, tmpl):
     """Earth Mover's Distance in bins (4 cm), Euclidean ground distance."""
     import ot
     return ot.emd2(m.ravel() / m.sum(), tmpl, DIST)
+
+
+def emds(maps, tmpls, workers=4):
+    """EMD of every map to every template (maps x templates). The problems are independent and run in parallel."""
+    from concurrent.futures import ProcessPoolExecutor
+    from itertools import repeat
+    a, b = [m for m in maps for _ in tmpls], [t for _ in maps for t in tmpls]
+    with ProcessPoolExecutor(workers) as ex:
+        return np.array(list(ex.map(emd, a, b, chunksize=20))).reshape(len(maps), len(tmpls))
