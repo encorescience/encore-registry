@@ -217,8 +217,8 @@ LOWEST = min(v[0] for v in SORTS.values())
 
 
 def _pca(X, n):
-    """Scores of the whole numbers X on their first n principal components, the same on every processor. Products of
-    whole numbers are exact in double precision whatever the order of the sums. Only the eigenvectors are rounded
+    """Scores of the whole numbers X on their first n principal components, meant to be the same on any processor.
+    Products of whole numbers are exact in double precision whatever the order of the sums. Only the eigenvectors are rounded
     differently by different linear algebra kernels, so their sign is fixed (largest entry positive) and they are
     rounded to 1/4096, which leaves nothing of that [standard]."""
     m = X.sum(0) / len(X)
@@ -481,7 +481,8 @@ def _report_faults():
 def sort_all(jobs, workers=5, rounds=3):
     """Sort the sessions a few at a time, each in a fresh process, and print one line for each. When a worker
     process dies, the sessions not yet done are run again in a new pool, and the retry is printed; the sort of record
-    has no random step and gives the same units on every processor (`sort_as_on`), so the round does not matter."""
+    has no random step and is written so that rounding does not matter (tested with `sort_as_on`), so neither does
+    the round."""
     done, t0 = {}, time.time()
     for k in range(rounds):
         todo = [j for j in jobs if j["id"] not in done]
