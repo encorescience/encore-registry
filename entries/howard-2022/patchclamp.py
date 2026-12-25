@@ -8,7 +8,6 @@ Where the methods come from:
 
 - Features are computed by IPFX 1.0.3 itself, the version the paper's environment.yml pins, called as
   the paper's notebook 07 calls it (github.com/derekhoward/nwb_conversion, commit in CODE_COMMIT).
-  Later IPFX versions compute input resistance and sag differently, so the version matters.
 - The current floor for input resistance and the baseline interval are the claims file's readings
   F1 (-500 pA and 0.05 s for the recordings of the lab's earlier table, -100 pA and 0.0001 s for the
   others), F2 (-100 pA for all) and F3 (-500 pA for all). The claims file sets no interval for F2 and
@@ -24,6 +23,8 @@ Where the methods come from:
 - `harmonics` is a check of the sampling rates added here: 60 Hz is the mains frequency in Toronto,
   and mains interference has its odd harmonics at 180 and 300 Hz. With a rate stored at half its true
   value these three would appear at 30, 90 and 150 Hz.
+- `solution_sheet` and `rig_sheet_2019` read sheets that the paper's notebook 01 reads. They are used only
+  to check the solution labels and the cell numbers of the files.
 - `unscale` corrects the four mouse recordings of 2018 whose voltage scale is wrong. The paper's
   notebooks 02 and 04 choose the voltage gain of a recording by comparing its first sample, times each
   gain of a list, plus the offset typed at the rig, with the typed resting potential. The correction
@@ -107,6 +108,7 @@ def load(asset):
         "subject_id": nwb.subject.subject_id, "age": nwb.subject.age, "sex": nwb.subject.sex,
         "species": nwb.subject.species, "description": nwb.subject.description,
         "start": nwb.session_start_time, "rate_hz": float(first_v.rate),
+        "clampex": " ".join([nwb.experiment_description or ""] + list(nwb.devices)),
         "comment": (note[0] if isinstance(note, list) else note or "").strip(),
         "v_label": "{} x{:g} {}".format(type(first_v).__name__, first_v.conversion, first_v.unit),
         "i_label": "{} x{:g} {}".format(type(first_i).__name__, first_i.conversion, first_i.unit),
@@ -193,6 +195,8 @@ def process(args):
     s, e = code_window(rec)
     hs, he, steps = half_amplitude_window(rec)
     out.update(start_s=s, end_s=e, half_start=hs, half_end=he, steps=steps)
+    on = slice(int((s + 0.02) * rec["rate_hz"]), int((e - 0.02) * rec["rate_hz"]))
+    out["i_noise"] = rec["i"][-1][on].std()             # noise of the measured current during the last step (pA)
     interval = 0.05 if out["lab_group"] else 0.0001
     f1 = -500.0 if out["lab_group"] else -100.0
     runs = {"F1": (s, e, f1, interval), "F2": (s, e, -100.0, interval), "F3": (s, e, -500.0, interval),
@@ -232,6 +236,18 @@ def rig_sheet_2018():
     m = m[m.stimulus_type == "longsquare"].rename(columns={"Cell Name": "id"})
     t = pd.concat([h, m], sort=False).drop_duplicates("id").set_index("id")[["Data Type", "Gain", "Offset", "RMP"]]
     return t.rename(columns={"RMP": "typed_rmp"})
+
+
+def rig_sheet_2019():
+    """The cell number typed in the rig sheet for the human recordings of 2019."""
+    return paper_csv(SHEETS + "Human19_Metadata.csv").drop_duplicates("ABF File").set_index("ABF File")["Cell #"]
+
+
+def solution_sheet():
+    """The recording solution of each recording in the sheet the paper's notebook 01 reads its solutions from."""
+    t = paper_csv(SHEETS + "extracted_features_Solutions.csv")
+    t.index = t.nwb.str.replace(r"\.nwb$", "")
+    return t["Extra-Solution"]
 
 
 def surgeries():
