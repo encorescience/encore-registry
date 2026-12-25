@@ -26,7 +26,7 @@ Tests the findings of [Pressler and Strowbridge (2025)](https://doi.org/10.1523/
 | fig4-adenosine-amplitude-ns | Not reproduced |
 | fig4d-ccpa-spontaneous-rate | Reproduced (rests on an assumption) |
 | fig4e-adenosine-prefers-landd | Reproduced (rests on an assumption) |
-| fig4f-ccpa-prefers-landd | Reproduced (rests on an assumption) |
+| fig4f-ccpa-prefers-landd | Partially reproduced (rests on an assumption) |
 | fig5b-ccpa-amplitude | Reproduced |
 | fig5c-ccpa-probability | Reproduced |
 | fig5e-glomerular-probability | Partially reproduced (rests on an assumption) |
@@ -40,8 +40,8 @@ Tests the findings of [Pressler and Strowbridge (2025)](https://doi.org/10.1523/
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Checks made on the data: units and ranges, sampling rates against the mains frequency, stimulus times from the artifacts, the length of the voltage step, the number of cells per figure, and
-sweeps stored more than once. The problems they found, the assumptions and the differences from the paper's method are in
+Checks made on the data: units and ranges, sampling rates against the mains frequency, stimulus times from the artifacts, the length of the voltage step, the number of cells per figure,
+the noise of the granule cells against that of the cells the event threshold is set on, and sweeps stored more than once. The problems they found, the assumptions and the differences from the paper's method are in
 [`attempts/pressler-2025-01.yaml`](../../attempts/pressler-2025-01.yaml).
 
 - `reproduce_pressler_2025.ipynb`: the analysis. It takes under two minutes, a third of it streaming the files.

@@ -12,8 +12,8 @@ Where the parameters come from
   cumulative derivative, threshold 0.1 mV): the paper cites Larimer and Strowbridge 2008
   (doi:10.1523/jneurosci.3612-08.2008) for its "up-jerk" detector; these are the settings in that paper's
   Methods. A 1.4 ms window is 15 samples here, since the filter needs an odd number.
-- noise_threshold: an ASSUMPTION, a stand-in for the paper's "All detected events were verified by visual
-  inspection", which cannot be repeated. See its docstring.
+- detector_noise and noise_threshold: an ASSUMPTION, a stand-in for the paper's "All detected events were
+  verified by visual inspection", which cannot be repeated. See their docstrings.
 - The peak search windows, the 1 ms blanked after a stimulus and the 10 ms onset window for evoked EPSPs
   are choices made here; the notebook shows how results change with them.
 """
@@ -61,6 +61,14 @@ def _segments(x):
     return [(int(a), float(x[a])) for a in np.r_[0, i]] if len(i) < 50 else None
 
 
+def _longest_pulse(x):
+    """Longest stretch (ms) for which a stimulus stays above half its maximum; 0 if it never goes above zero."""
+    if x.max() <= 0:
+        return 0.0
+    e = np.diff(np.r_[0, (x > x.max() / 2).astype(int), 0])
+    return float((np.flatnonzero(e == -1) - np.flatnonzero(e == 1)).max() / FS)
+
+
 def load_cell(asset_id):
     """Stream one file. {'info': ..., 'sweeps': [{'fig','cond','sweep','y','steps',...}]}"""
     for attempt in range(4):
@@ -80,13 +88,16 @@ def load_cell(asset_id):
             rate = float(s["starting_time"].attrs["rate"])
             cond = s.attrs["description"].split("condition: ")[1]
             sn = name.replace("response", "stimulus", 1)
+            command = _to_10k(stim[sn]["data"][()], rate) if sn in stim else None
             sweeps.append(dict(
                 fig=cond.split()[1], cond=cond, sweep=re.match(r"response_(.*?)_Figure", name).group(1),
                 y=_to_10k(s["data"][()], rate).astype("f4"),
-                n_stored=s["data"].shape[0], steps=_segments(_to_10k(stim[sn]["data"][()], rate)) if sn in stim else None,
-                has_stimulus=sn in stim, series=s.attrs["neurodata_type"], unit=s["data"].attrs["unit"],
+                n_stored=s["data"].shape[0], steps=_segments(command) if sn in stim else None,
+                longest_pulse=_longest_pulse(command) if sn in stim else None, has_stimulus=sn in stim, series=s.attrs["neurodata_type"], unit=s["data"].attrs["unit"],
                 conversion=float(s["data"].attrs["conversion"]), rate=rate))
-    return dict(info=info, sweeps=sweeps)
+        arrays = []                                      # every dataset in the file that has a shape: (path, shape)
+        f.visititems(lambda path, o: arrays.append((path, o.shape)) if isinstance(o, h5py.Dataset) and o.shape else None)
+    return dict(info=info, sweeps=sweeps, arrays=arrays)
 
 
 def load_all(assets, workers=8):
@@ -161,7 +172,8 @@ def box(x, n):
 
 def rise_slope(w, amp):
     """5 to 50% slope (mV/s) of w (mV from the foot), up to its peak: (a) straight line between the
-    interpolated crossings, (b) regression on the samples between."""
+    interpolated crossings, (b) regression on the samples between. When w already starts above 5%, both run
+    from its first sample, and (a) divides the rise from there, not the full 45%, by the time it takes."""
     r = w / amp
     j = np.flatnonzero(r >= .5)
     if amp <= 0 or not len(j) or j[0] == 0:
@@ -170,9 +182,10 @@ def rise_slope(w, amp):
     below = np.flatnonzero(r[:j] < .05)
     i = below[-1] if len(below) else 0
     t50 = j - 1 + (.5 - r[j - 1]) / (r[j] - r[j - 1])
-    t05 = i + (.05 - r[i]) / (r[i + 1] - r[i]) if r[i] < .05 and r[i + 1] != r[i] else i
+    crosses = r[i] < .05 and r[i + 1] != r[i]
+    t05, low = (i + (.05 - r[i]) / (r[i + 1] - r[i]), .05) if crosses else (i, r[i])
     n = np.arange(i, j + 1)
-    return .45 * amp / (max(t50 - t05, .1) / 1e4), np.polyfit(n / 1e4, w[i:j + 1], 1)[0]
+    return (.5 - low) * amp / (max(t50 - t05, .1) / 1e4), np.polyfit(n / 1e4, w[i:j + 1], 1)[0]
 
 
 def up_jerk(y, threshold=UPJERK):
@@ -233,11 +246,23 @@ def quiet_mask(s, after=500):
     return keep
 
 
+def detector_noise(y, keep):
+    """Noise in the signal the detector sums (smoothed dV/dt, mV per sample): SD in 10 ms windows, 10th percentile
+    over the windows where `keep` holds. The low percentile picks windows without large events; small unresolved
+    synaptic potentials still add to it, so in a cell with synaptic activity it is an upper bound on the noise."""
+    d = savgol_filter(np.gradient(box(y, 11)), 15, 2)
+    m = len(d) // 100
+    w = d[:m * 100].reshape(m, 100)[keep[:m * 100].reshape(m, 100).all(1)]
+    return float(np.percentile(w.std(1), 10))
+
+
 def noise_threshold(rates, limit=0.25):
     """ASSUMPTION. The published 0.1 mV setting was followed by visual rejection of false events. The stand-in is
-    one higher threshold for every cell: the lowest (0.05 mV steps) at which recordings with synaptic
-    transmission blocked (Figure 7C control: DNQX, APV, gabazine) give on average fewer than 0.25 events/s, the
-    rate the paper itself treats as detectable (Data analysis and statistics). `rates`: {threshold: mean rate}."""
+    one higher threshold for every cell: the lowest (0.05 mV steps) at which noise alone gives on average fewer
+    than 0.25 events/s, the rate the paper itself treats as detectable (Data analysis and statistics).
+    `rates`: {threshold: false events/s}, counted in recordings with synaptic transmission blocked (Figure 7C
+    control: DNQX, APV, gabazine) after scaling their noise to that of the granule cells (detector_noise). The
+    detector is linear, so counting at threshold t with noise scaled by k is counting at t / k."""
     return min(t for t, r in rates.items() if r < limit)
 
 
