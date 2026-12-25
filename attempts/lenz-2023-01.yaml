@@ -173,8 +173,9 @@ outcomes:
   deviations:
   - Assumption. The Methods say "Both raw spine density and normalized spine density to baseline were
     used in the analysis" and do not say which the endpoint test takes. Day 3 density normalized to day
-    0 is assumed, because it gives the p = 0.02 the Figure 3 legend prints and is what the authors' stored
-    endpoint tests use. Raw density gives another outcome.
+    0 is assumed, because it gives the p = 0.02 the Figure 3 legend prints and because the authors' stored
+    endpoint tests of all three layers include one on normalized density. For str. radiatum they also
+    stored a test on raw density (p = 0.17). Raw density gives another outcome.
   - The files do not say which culture a value comes from, so the result is not broken down by culture.
 - claim: fig3c-lcm-only-ecl-below-control
   outcome: reproduced
@@ -191,8 +192,9 @@ outcomes:
   deviations:
   - Assumption. The Methods say "Both raw spine density and normalized spine density to baseline were
     used in the analysis" and do not say which the endpoint test takes. Day 3 density normalized to day
-    0 is assumed, because it gives the p = 0.02 the Figure 3 legend prints and is what the authors' stored
-    endpoint tests use. Raw density gives another outcome.
+    0 is assumed, because it gives the p = 0.02 the Figure 3 legend prints and because the authors' stored
+    endpoint tests of all three layers include one on normalized density. For str. radiatum they also
+    stored a test on raw density (p = 0.17). Raw density gives another outcome.
   - The files do not say which culture a value comes from, so the result is not broken down by culture.
 - claim: fig4c-deg-overlap
   outcome: reproduced
@@ -360,13 +362,13 @@ outcomes:
     this arm, no bin differs (smallest p 0.74) and the claim would be reproduced. The outcome therefore
     comes from the choice of variance. It does not contradict the test the authors ran, and it is not
     evidence that CA3 silencing changed the distribution. The pooled variance suits these data badly,
-    because the spread between cells runs from zero in the empty bins to 0.072 Hz at 15 pA, against 0.028
-    Hz pooled. With the treatment labels shuffled, the pooled test finds at least one bin in 43% to 46%
-    of shuffles over five seeds, and a p as small as the real one in 40% to 42%. With own variances it
-    finds one in 1.4% to 2.5%. The ANOVA finds no effect of treatment (p = 0.84) and no interaction (p
-    = 0.87). Question for the authors: why was sphericity assumed for EC silencing and not for CA3 silencing?
-    Whether the criterion should let both variances count is asked in questions/lenz-2023.yaml; it was
-    applied as written.'
+    because the spread between cells runs from zero in the 9 empty bins to 0.075 Hz at 17 pA (0.072 Hz
+    at 15 pA), against 0.028 Hz pooled. With the treatment labels shuffled, the pooled test finds at least
+    one bin in 43% to 46% of shuffles over five seeds, and a p as small as the real one in 40% to 42%.
+    With own variances it finds one in 1.4% to 2.5%. The ANOVA finds no effect of treatment (p = 0.84)
+    and no interaction (p = 0.87). Question for the authors: why was sphericity assumed for EC silencing
+    and not for CA3 silencing? Whether the criterion should let both variances count is asked in questions/lenz-2023.yaml;
+    it was applied as written.'
   deviations:
   - Assumption. The paper does not say which variance Sidak's test uses. The pooled variance of the ANOVA
     is assumed, as the criterion sets it. The authors' stored test for this figure does not assume sphericity
@@ -464,9 +466,11 @@ findings:
   notebook: reproduce_lenz_2023.ipynb
   output: finding-raw-endpoint-sheets
 - kind: metadata_insufficient
-  statement: The statistical evaluations the paper says are on Dryad are only in the binary part of the
-    Prism files, which needs Prism to open. The README names the tests of Figure 3 only, and gives none
-    of the settings that decide some results (the pairs compared, layers tested together, sphericity).
+  statement: The statistical evaluations the paper says are on Dryad are only in a binary block of the
+    Prism files. The README names Prism as the program that opens the files and describes no other way
+    to read the evaluations, though their printable text can be extracted. It names the tests of Figure
+    3 only, and gives none of the settings that decide some results (the pairs compared, layers tested
+    together, sphericity).
   severity: minor
   versions:
   - '227087'
@@ -483,8 +487,9 @@ findings:
 - kind: code_mismatch
   statement: The legends of Figures 1, 2 and 7 describe a Kruskal-Wallis test of three groups. The authors'
     stored tests for Figures 1B, 2B, 7B and two layers of 2C rank the values of all layers together (104,
-    107 and 450 values), so each layer's result also depends on the other layers. No conclusion tested
-    here changes when each layer is tested alone with the same pairs.
+    107 and 450 values), so each layer's result also depends on the other layers. With the authors' pairs,
+    no conclusion tested here changes when each layer is tested alone. With all three pairs, microglia
+    in str. oriens after SCL go from p = 0.0379 with the layers together to 0.0606 alone.
   notebook: reproduce_lenz_2023.ipynb
   output: finding-layers-pooled
 - kind: methods_unavailable
@@ -523,12 +528,12 @@ verifications:
   kind: agent
   by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
   reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper's full text. Cell numbers in the reasons are those of that
-    notebook's code cells. The verifier compared the Wilcoxon, Mann-Whitney, Dunn and ANOVA helpers with
-    independent calculations on synthetic data, repeated the enrichment on the default background, and
-    read Supplementary Tables S1 to S5. It did not open the Prism files. Problem 9, that the README was
-    said to be checked but was never printed, bears on no single claim; the README is now printed. Its
-    report is transcripts/lenz-2023/verifier-1-report.md.
+    module and the claims file, with the paper's full text. Cell numbers in the reasons count all cells
+    of that notebook from 0, markdown included. The verifier compared the Wilcoxon, Mann-Whitney, Dunn
+    and ANOVA helpers with independent calculations on synthetic data, repeated the enrichment on the
+    default background, and read Supplementary Tables S1 to S5. It did not open the Prism files. Problem
+    9, that the README was said to be checked but was never printed, bears on no single claim; the README
+    is now printed. Its report is transcripts/lenz-2023/verifier-1-report.md.
   results:
   - claim: fig1b-scl-microglia-increase
     agrees: true
@@ -770,3 +775,202 @@ verifications:
       \ on a guessed order of fields. The notebook labels it as a guess, and it should not decide an outcome."
     response: The conclusion now says that the order of the fields is a guess and that the breakdown by
       culture decides nothing.
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round 1 revision, with its conclusion cells
+    and summary, the claims file, the attempt record, the entry README and the paper. The verifier was
+    not given questions/lenz-2023.yaml. Its report is transcripts/lenz-2023/verifier-2-report.md, and
+    its cell numbers count all cells of that notebook from 0. It agreed with all 26 outcomes, found the
+    eight assumptions stated and reasonable (for fig6c only as an application of the criterion as written),
+    and found no place where the claims file misreads the paper. No finding is rated critical and it saw
+    none that should be, so the round has no findings to record. It called the ratings of findings 1 to
+    4 right. It listed statements the outputs did not support. Those that bear on one claim are answered
+    below, and the others here. (1) The summary and the README said the stored results agree with the
+    tests here, while the all-layers tests of Figure 2 were never rerun. A new cell before the summary
+    now runs every stored Dunn, Wilcoxon, Mann-Whitney and Sidak test the way the authors did, and their
+    202 p-values agree at the digits Prism shows. (2) "The stored tests can be read only in Prism" and
+    finding 4 are reworded, since the notebook reads them without Prism. (3) The README of the dataset
+    was printed only in part; it is now printed whole, and it gives no settings. (4) The statement on
+    the synapse and oxidation terms is limited to the terms it holds for. (5) The summary now says that
+    the share of synapses in Figure 2 could not be tested. (6) The statement in round 1 above on how cells
+    are numbered was wrong and is corrected. (7) The cells named by findings 1, 9 and 10 now print the
+    numbers the verifier found only in other cells. The verifier could not check the run time the README
+    gives; the notebook now prints it.
+  results:
+  - claim: fig1b-scl-microglia-increase
+    agrees: true
+    outcome: reproduced
+    reason: Two pairs, not three, is reasonable. The stored Figure 1 tests have n_pairs 2 (cell 8). With
+      three pairs str. oriens has p = 0.0606, so partially reproduced (cell 12). The text says this. What
+      remains is which pairs Dunn's test corrects for.
+    response: Outcome kept, on the stated assumption. The question on the pairs stays open for the authors
+      (finding 5). Finding 6 now says that no conclusion changes with the authors' pairs, and gives the
+      change with three pairs.
+  - claim: fig1b-ecl-microglia-increase-lcm
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 14).
+    response: No change.
+  - claim: fig1b-microglia-unchanged-elsewhere
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 16).
+    response: No change.
+  - claim: fig2b-scl-asymmetric-degeneration
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 22). The all-layers
+      tests of 2B and of 2C str. oriens and lcm are never rerun, so for Figure 2 the notebook shows only
+      the authors' stored values beside its own within-layer test.
+    response: The cell tagged finding-layers-pooled now runs the test of Figure 2 with all layers together
+      and within each layer, beside the stored p-values. Both forms are significant in str. oriens and
+      str. radiatum.
+  - claim: fig2b-ecl-asymmetric-degeneration-lcm
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 24). The all-layers
+      tests of 2B and of 2C str. oriens and lcm are never rerun, so for Figure 2 the notebook shows only
+      the authors' stored values beside its own within-layer test.
+    response: The cell tagged finding-layers-pooled now runs the test of Figure 2 with all layers together
+      and within each layer, beside the stored p-values. Both forms are significant in str. lacunosum-moleculare.
+  - claim: fig2b-asymmetric-unaffected-elsewhere
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 26). The all-layers
+      tests of 2B and of 2C str. oriens and lcm are never rerun, so for Figure 2 the notebook shows only
+      the authors' stored values beside its own within-layer test. The stored 2B value for ECL in str.
+      radiatum is 0.70 (cell 8); the notebook has only the within-layer 0.63 (cell 21).
+    response: The cell tagged finding-layers-pooled now runs the test of Figure 2 with all layers together
+      and within each layer, beside the stored p-values. For ECL in str. radiatum they give 0.70, as stored,
+      and 0.63. The other two comparisons have p = 1 in both.
+  - claim: fig2c-symmetric-unaffected
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 28). The all-layers
+      tests of 2B and of 2C str. oriens and lcm are never rerun, so for Figure 2 the notebook shows only
+      the authors' stored values beside its own within-layer test.
+    response: The cell tagged finding-layers-pooled now runs the test of Figure 2 with all layers together
+      and within each layer, beside the stored p-values. No comparison is significant in either form.
+  - claim: fig3c-control-stable-rad-lcm
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 32).
+    response: No change.
+  - claim: fig3c-control-increase-sor
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 34).
+    response: No change.
+  - claim: fig3c-spine-loss-all-layers
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 36).
+    response: No change.
+  - claim: fig3c-rad-scl-stronger-than-ecl
+    agrees: true
+    outcome: reproduced
+    reason: Normalized density is reasonable. p = 0.0166 against the printed 0.02; raw gives 0.17 (cell
+      38). The deviation says normalized density "is what the authors' stored endpoint tests use", but
+      for str. radiatum there is also a stored raw test, p = 0.17 (cells 8, 43). The outcome note has
+      this right.
+    response: Outcome kept, on the stated assumption. The deviation now says that the stored endpoint
+      tests of all three layers include one on normalized density, and that str. radiatum also has a stored
+      raw test with p = 0.17.
+  - claim: fig3c-lcm-only-ecl-below-control
+    agrees: true
+    outcome: reproduced
+    reason: Normalized density is reasonable. Raw gives p = 0.21, so not reproduced (cell 40). The deviation
+      says normalized density "is what the authors' stored endpoint tests use", but for str. radiatum
+      there is also a stored raw test, p = 0.17 (cells 8, 43).
+    response: Outcome kept, on the stated assumption. The deviation is corrected as for str. radiatum.
+  - claim: fig4c-deg-overlap
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 45).
+    response: No change.
+  - claim: fig4d-no-discordant-genes
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 47).
+    response: No change.
+  - claim: fig4e-common-mitochondrial-oxidative
+    agrees: true
+    outcome: reproduced
+    reason: The default background is reasonable. Under (ii) it is partial with annotated genes only and
+      reproduced with all genes (cells 50, 53).
+    response: No change to the outcome. The summary now gives the oxidation terms left in the full SCL
+      and ECL sets with the genes of the tables as background.
+  - claim: fig4f-synapse-terms-ecl-only
+    agrees: true
+    outcome: reproduced
+    reason: The default background is reasonable, as an inference about what the authors did. Under (ii)
+      the claim fails (cell 56). What remains is which background the authors used.
+    response: Outcome kept, on the stated assumption. The claim's cell now also prints how many terms
+      of 50 to 500 genes are significant for the lesion-specific sets under each background, which finding
+      9 states. The question on the background stays open for the authors.
+  - claim: fig4f-oxidative-terms-scl
+    agrees: true
+    outcome: reproduced
+    reason: The default background is reasonable, with the same limit (an inference about what the authors
+      did). The support is one term (cell 59). What remains is which background the authors used.
+    response: Outcome kept, on the stated assumption. The summary and the entry README now limit the statement
+      on oxidation terms to the SCL-only genes.
+  - claim: figs1-synapse-terms-both
+    agrees: true
+    outcome: reproduced
+    reason: Default background and all significant terms. Both are reasonable and now argued before the
+      results (cell 49). The second stays unconfirmed without the S1 legend.
+    response: Outcome kept, on two stated assumptions. The summary and the entry README now say that the
+      synapse terms of Figure S1, and not its oxidation terms, are enriched with the default background
+      only.
+  - claim: fig5cd-ecl-sepsc-increase
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 66).
+    response: No change.
+  - claim: fig5cd-scl-sepsc-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 68).
+    response: No change.
+  - claim: fig6bc-ca3-silencing-no-change
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 74).
+    response: No change.
+  - claim: fig6c-ca3-amplitude-frequency-no-change
+    agrees: true
+    outcome: not_reproduced
+    reason: Pooled variance is reasonable only as an application of the criterion as written. It suits
+      the data badly, and the record says so. "Not reproduced" is the criterion's verdict, not evidence
+      against the paper. The pooled test finds a bin in 43-46% of label shuffles (cell 79). Cell 80 says
+      the spread between cells runs "to 0.072 Hz at 15 pA"; cell 79 prints only the 15 pA and pooled values,
+      so it does not show that 15 pA is the maximum. Whether the criterion should let both variances count
+      alone decides the outcome.
+    response: Outcome kept, as the criterion is applied as written. The cell now prints the largest spread
+      of any bin, 0.075 Hz at 17 pA, so the sentence was wrong to end the range at 15 pA. The conclusion
+      and the notes are corrected. The question on the two variances stays in questions/lenz-2023.yaml,
+      with the verifier's round 2 view added.
+  - claim: fig6ef-ec-silencing-mepsc-increase
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 76).
+    response: No change.
+  - claim: fig6f-ec-amplitude-frequency
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 81).
+    response: No change to the result. The cell now also prints the shuffle rates of both arms, so that
+      the cell finding 10 names shows all the rates it quotes.
+  - claim: fig7b-oxrna-increase-all-layers
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 89).
+    response: No change to the result. The cell finding 1 names (finding-no-culture-ids) now also prints
+      the 3 of 6 comparisons that stay significant by presumed culture.
+  - claim: fig7b-oxrna-rad-scl-above-ecl
+    agrees: true
+    outcome: reproduced
+    reason: The outcome has no assumption and follows from the printed outputs (cell 91).
+    response: No change.

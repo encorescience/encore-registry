@@ -41,13 +41,14 @@ variance; the authors' stored test for that figure uses each bin's own, which fi
 paper says. With the treatment labels shuffled, the pooled test finds a bin in over 40% of shuffles, so its result
 is no evidence of an effect.
 
-The synapse and oxidation terms of Figures 4F and S1 are enriched with g:Profiler's default background only, not
-against the genes in the paper's DESeq2 tables. The endpoint findings of Figure 3C hold for normalized spine
-density only.
+The synapse terms of Figures 4F and S1 and the oxidation term of the SCL-only genes (Figure 4F) are enriched with
+g:Profiler's default background only, not against the genes in the paper's DESeq2 tables. The endpoint findings of
+Figure 3C hold for normalized spine density only.
 
 Checks made on the data: the files match Dryad's digests and are the same in both public versions, the units
 are those of the README, the group sizes are those of the legends, no recording is repeated, the normalized spine densities follow from the raw
-ones, and the tests here match the results stored in the Prism files when run the same way.
+ones, and the 202 p-values stored in the Prism files for Dunn's, Wilcoxon, Mann-Whitney and Sidak's tests match those here
+when run the same way.
 
 - `reproduce_lenz_2023.ipynb`: the analysis. It takes about three minutes, most of it waiting for g:Profiler.
 - `denervation.py`: reads Prism files, with the authors' stored test results, and holds the tests and the
