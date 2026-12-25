@@ -76,4 +76,5 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/semenov-2025-06.yaml`](../../attempts/semenov-2025-06.yaml).
 
 - `reproduce_semenov_2025.ipynb`: the analysis. About seven minutes, five of them streaming.
+- `earlier_findings.ipynb`: checks of findings of the attempt before this one, semenov-2025-05, added when the two were compared. About a minute.
 - `membrane.py`: loading from DANDI, detection of action potentials, ROIs, fits and sensitivities, with the source of each parameter.
