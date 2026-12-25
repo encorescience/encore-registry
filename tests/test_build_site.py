@@ -128,7 +128,8 @@ def test_no_internal_link_is_broken(built):
 
 def test_a_replaced_attempts_page_does_not_link_to_findings_the_datasets_page_no_longer_lists(tmp_path):
     # 2026-11-25: senzai-2017-01 found a problem that changes results; once senzai-2017-02 replaced it, its page
-    # still linked to that finding's anchor on the dataset's page, which lists the findings of current attempts.
+    # still linked to that finding's anchor on the dataset's page, which lists the findings of current attempts. The
+    # page of an attempt has that attempt's findings now, and links to them there.
     data = site.collect()
     latest = {a["id"] for atts in site.current_attempts(data).values() for a in atts}
     replaced = next(a for a in data["attempts"] if a["id"] not in latest and not a.get("deprecated") and a["findings"])
@@ -169,13 +170,18 @@ def test_the_not_found_page_works_at_any_depth_and_is_not_indexed(built):
     assert 'href="/assets/' in text and 'href="/datasets/"' in text
 
 
+def _report(data, out, key):
+    """The page that is a dataset's report: its paper's (home_of), or the dataset's own."""
+    return (out / site.report_path(data, key).split("#")[0] / "index.html").read_text()
+
+
 def _paper_page(data, out, attempt):
     """The page of the paper an attempt is on: claims belong to the paper."""
     q = next(q for q in site.papers_of(data) if q["doi"] == attempt["paper"].lower() and q["attempts"])
     return (out / "papers" / q["key"] / "index.html").read_text()
 
 
-def test_every_claim_has_an_anchor_on_its_papers_page_and_none_on_a_datasets(built):
+def test_every_claim_has_an_anchor_on_its_papers_page_and_none_on_a_datasets_own_page(built):
     data, out = built
     for dandiset, attempts in site.current_attempts(data).items():
         dataset_page = (out / site.page_of(dandiset) / "index.html").read_text()
@@ -345,7 +351,7 @@ def test_every_page_declares_the_favicon(built):
         assert ((out / href.lstrip("/")) if href.startswith("/") else (page.parent / href)).resolve().is_file(), page
 
 
-def test_findings_are_on_the_datasets_page_and_counted_in_its_row(built):
+def test_findings_are_in_the_datasets_report_and_counted_in_its_row(built):
     data, out = built
     assert not (out / "findings").exists() and not (out / "claims").exists()
     rows = json.loads((out / "data" / "dandisets.json").read_text())
@@ -358,8 +364,14 @@ def test_findings_are_on_the_datasets_page_and_counted_in_its_row(built):
         kinds = sorted({f["kind"] for f in open_})
         # Beside the kinds, the lists' filter has the datasets with a problem that changes results.
         assert [k for k in row["found"] if k != site.CHANGES_RESULTS] == kinds
-        page = (out / row["page"] / "index.html").read_text()
-        assert "Open findings about the data" in page and "Papers tested on this dataset" in page
+        assert row["page"] == site.page_of(dandiset) and row["report"] == site.report_path(data, dandiset)
+        page, home = _report(data, out, dandiset), site.home_of(data, dandiset)
+        if home:
+            assert f'id="{site.data_anchor(dandiset)}"' in page and 'data-panel="findings"' in page
+            page = page[page.index('id="findings"'):page.index('id="claims"')]
+        else:
+            assert "Open findings about the data" in page and "Papers tested on this dataset" in page
+            assert '<a href="../../../datasets/">Datasets</a> / ' in page
         for a in attempts:
             for f in a["findings"]:
                 assert site.e(f["statement"]) in page
@@ -370,14 +382,18 @@ def test_findings_are_on_the_datasets_page_and_counted_in_its_row(built):
         earlier = [f for a in attempts for f in a["findings"] if f["scope"] != "current"]
         now = {site.version_text(a) for a in attempts if any(f["scope"] == "current" for f in a["findings"])}
         every = {site.version_text(a) for a in attempts}
-        assert page.count('<h3 class="vhead">') == (len(now) + 1 if earlier else len(every))
-        assert ("In earlier versions" in page) == bool(earlier)
-        assert all(site.version_text(a) in page for a in attempts)
+        if not home or site.used_by(home) == [dandiset]:   # a page with several datasets has the headings of each
+            assert page.count('<h3 class="vhead">') == (len(now) + 1 if earlier else len(every))
+            assert ("In earlier versions" in page) == bool(earlier)
+            assert all(site.version_text(a) in page for a in attempts if site.version_text(a) in now or not earlier)
         assert sum(row["found_counts"].values()) == row["findings"] and sorted(row["found_counts"]) == kinds
         assert row["versions"] == list(dict.fromkeys(
             site.version_plain(a) for a in sorted(attempts, key=site.version_order, reverse=True)))
         assert row["n_tested"] == len({a["paper"].lower() for a in attempts})
-        assert '<a href="../../../datasets/">Datasets</a> / ' in page
+        # What the list is ordered by: the problems that change results, then the other serious findings.
+        assert row["changes"] == sum(1 for a in attempts for f in a["findings"] if site.counts_now(f))
+        assert row["major"] == sum(1 for a in attempts for f in a["findings"] if f["scope"] == "current"
+                                   and not f["changes_results"] and f["severity"] in ("critical", "major"))
 
 
 def test_every_finding_has_its_own_anchor_on_its_datasets_page(built):
@@ -385,7 +401,7 @@ def test_every_finding_has_its_own_anchor_on_its_datasets_page(built):
     finding's number in the attempt's record, so the link survives the page ordering findings differently."""
     data, out = built
     for dandiset, attempts in site.current_attempts(data).items():
-        page = (out / site.page_of(dandiset) / "index.html").read_text()
+        page = _report(data, out, dandiset)
         ids = re.findall(r'<li class="finding" id="(finding-[^"]+)"', page)
         assert len(ids) == len(set(ids))
         for a in attempts:
@@ -547,12 +563,15 @@ def test_every_attempt_has_a_page_under_its_paper_naming_the_dataset_versions_it
                 assert f'href="../../{own}"' in (out / "papers" / q["key"] / "index.html").read_text()
             # An attempt links to every dataset it used, with the version it ran on.
             for x in site.attempt_sets(data, a):
-                assert (f'<th scope="row"><a href="{up}{site.page_of(x["key"])}">{x["label"]}</a></th>'
+                here = current == {a["id"]} and site.home_of(data, x["key"]) is q   # the page is the dataset's report
+                to = f'#{site.data_anchor(x["key"])}' if here else up + site.report_path(data, x["key"])
+                assert (f'<th scope="row"><a href="{to}">{x["label"]}</a></th>'
                         f'<td>{site.version_text(x)}</td>') in page
-                # And the dataset's page links back to the attempt, unless a later one replaced it there.
-                if a["id"] in current:
-                    dataset = (out / site.page_of(x["key"]) / "index.html").read_text()
-                    assert f'Attempt <a href="../../../{site.attempt_path(data, a)}">{a["id"]}</a> on {site.version_text(x)}' in dataset
+                # And the dataset's report links back to an attempt on another paper, unless a later one replaced it.
+                if a["id"] in current and site.home_of(data, x["key"]) is not q:
+                    dataset = _report(data, out, x["key"])
+                    top = "../../" if site.home_of(data, x["key"]) else "../../../"
+                    assert f'Attempt <a href="{top}{site.attempt_path(data, a)}">{a["id"]}</a> on {site.version_text(x)}' in dataset
     assert replaced and several
     # The attempts behind a paper's results are closed until asked for, under a bar that counts them.
     semenov = (out / "papers" / "semenov-2026" / "index.html").read_text()
@@ -745,7 +764,7 @@ def test_a_papers_other_sources_are_named_in_its_sidebar_and_described_under_pro
     assert ref("NCBI GEO GSE241559 (SuperSeries GSE241561)")["href"].endswith("acc=GSE241559")
     assert ref("PRIDE PXD065006") == {"host": "", "label": "PRIDE PXD065006", "href": None}
     known = ref("doi:10.48324/dandi.000003/0.260218.2052")       # a dataset the registry has a page for
-    assert known["label"] == "DANDI:000003" and known["href"] == "../../datasets/dandi/000003/"
+    assert known["label"] == "DANDI:000003" and known["href"] == "../../" + site.report_path(data, "dandi:000003")
     seen = 0
     for q in site.papers_of(data):
         if not q["attempts"]:
@@ -780,7 +799,7 @@ def test_each_notebook_on_the_claims_panel_has_an_open_in_colab_badge(built):
 def test_view_on_dandi_opens_a_new_window(built):
     data, out = built
     dandiset = next(iter(site.current_attempts(data)))
-    page = (out / site.page_of(dandiset) / "index.html").read_text()
+    page = _report(data, out, dandiset)
     assert (f'<a href="https://dandiarchive.org/dandiset/{site.split_key(dandiset)[1]}" target="_blank" '
             f'rel="noopener">View on DANDI</a>' in page)
 
@@ -792,16 +811,23 @@ def test_pages_carry_a_description_canonical_link_and_social_card(built):
     assert f'<meta property="og:image" content="{site.SITE_URL}assets/social-card.png">' in home
     assert '"@type": "WebSite"' in home and 'name="robots"' not in home
     assert (out / "assets" / "social-card.png").is_file()
-    dandiset = next(iter(site.current_attempts(data)))
-    page = (out / site.page_of(dandiset) / "index.html").read_text()
-    assert f'href="{site.SITE_URL}{site.page_of(dandiset)}"' in page and "found about its data" in page
+    own = next(k for k in site.current_attempts(data) if not site.home_of(data, k))
+    page = (out / site.page_of(own) / "index.html").read_text()
+    assert f'href="{site.SITE_URL}{site.page_of(own)}"' in page and "found about its data" in page
+    # A report's description names the dataset, so that a search for its identifier finds it.
+    key = next(k for k in site.current_attempts(data) if site.home_of(data, k))
+    described = re.search(r'<meta name="description" content="([^"]*)"', _report(data, out, key)).group(1)
+    assert site.dataset_label(key) in described and "about the data" in described
 
 
 def test_the_sitemap_lists_every_dandiset_page(built):
     data, out = built
     sitemap = (out / "sitemap.xml").read_text()
     for dandiset in site.current_attempts(data):
-        assert f"<loc>{site.SITE_URL}{site.page_of(dandiset)}</loc>" in sitemap
+        # The report itself, and not the address that leads to it.
+        own, home = f"<loc>{site.SITE_URL}{site.page_of(dandiset)}</loc>", site.home_of(data, dandiset)
+        assert (own in sitemap) == (home is None)
+        assert home is None or f'<loc>{site.SITE_URL}papers/{home["key"]}/</loc>' in sitemap
 
 
 def test_a_preview_is_kept_out_of_search_results(tmp_path):
@@ -1488,7 +1514,7 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     assert "<h1>Encore for archives</h1>" in main and "<title>Encore for archives · " in page
     assert f"<loc>{site.SITE_URL}archives/</loc>" in (out / "sitemap.xml").read_text()
     assert re.findall(r"<h2[^>]*>([^<]+)</h2>", main) == [
-        "The gap", "Checks during review", "The registry's data", "Your archive's datasets", "A dataset's page",
+        "The gap", "Checks during review", "The registry's data", "Your archive's datasets", "A dataset's report",
         "Badges", "Open data", "More runs", "Requests", "Your own runs", "Limits"]
     order = ["gap", "check", "registry", "yours", "dataset", "badges", "open", "runs", "request", "own", "limits"]
     assert [main.index(f'id="{i}"') for i in order] == sorted(main.index(f'id="{i}"') for i in order)
@@ -1517,13 +1543,13 @@ def test_the_page_for_archives_has_the_check_in_review_the_registrys_data_and_th
     assert '<a class="button" href="../check/">Check your data</a>' in main
     check = (out / "check" / "index.html").read_text()
     assert "a directory of files" in check and "files at a URL" in check and "--draft" in check
-    # A dataset's page has what the page says it has, and the badge shown is a real dataset's.
+    # A dataset's report has what the page says it has, and the badge shown is a real dataset's.
     key, badge = site.example_dataset_badge(data)
     archive, ident = site.split_key(key)
     assert (out / "badge" / archive / f"{ident}.svg").is_file()
-    assert f'<a href="../{site.page_of(key)}"><img src="../badge/{archive}/{ident}.svg"' in main
-    dataset = (out / site.page_of(key) / "index.html").read_text()
-    assert "Papers tested on this dataset" in dataset and "Badges for this dataset" in dataset
+    assert f'<a href="../{site.report_path(data, key)}"><img src="../badge/{archive}/{ident}.svg"' in main
+    dataset = _report(data, out, key)
+    assert "open findings" in dataset and re.search("Badges for (this dataset|" + re.escape(site.dataset_label(key)) + ")", dataset)
     assert f'href="{site.BADGES_DOC_URL}"' in main and (REPO / "docs" / "badges.md").is_file()
     # The records are open data: the licence the foot of every page states, and the file with them all.
     assert f'<a href="{site.REPO_URL}/blob/main/LICENSE-data">CC0</a>' in main and (REPO / "LICENSE-data").is_file()
@@ -1704,7 +1730,7 @@ def test_stylesheets_and_scripts_are_named_by_their_contents(built):
     assert re.search(r'src="\.\./assets/progress\.js\?v=[0-9a-f]{10}"', (out / "registry" / "index.html").read_text())
 
 
-def test_old_dandiset_links_redirect_to_the_dataset_pages(built):
+def test_old_dandiset_links_redirect_to_the_dataset_reports(built):
     data, out = built
     for key in site.current_attempts(data):
         archive, ident = site.split_key(key)
@@ -1712,7 +1738,7 @@ def test_old_dandiset_links_redirect_to_the_dataset_pages(built):
             assert not (out / "dandisets" / ident).exists()
             continue
         old = (out / "dandisets" / ident / "index.html").read_text()
-        assert f'url=../../{site.page_of(key)}"' in old
+        assert f'url=../../{site.report_path(data, key)}"' in old
         for a in site.earlier_attempts(data, key):
             moved = (out / "dandisets" / ident / a["id"] / "index.html").read_text()
             assert f'url=../../../{site.attempt_own_path(data, a)}"' in moved
@@ -1916,9 +1942,9 @@ def test_responses_are_on_the_papers_page_and_the_writers_page_and_not_the_datas
     # Their own page has a Responses tab with it, naming the paper.
     theirs = (tmp_path / "authors" / person["orcid"] / "index.html").read_text()
     assert 'data-panel="responses"' in theirs and "bootstrapped" in theirs and 'papers/tingley-2021/">Tingley et al. 2021</a>' in theirs
-    # A dataset's page has neither the responses nor the form: a response is to a paper's attempt.
-    dataset = (tmp_path / "datasets" / "dandi" / "000233" / "index.html").read_text()
-    assert "bootstrapped" not in dataset and "Respond to" not in dataset
+    # A dataset's own page has neither the responses nor the form: a response is to a paper's attempt.
+    dataset = (tmp_path / "datasets" / "dandi" / "000363" / "index.html").read_text()
+    assert "Open findings about the data" in dataset and "bootstrapped" not in dataset and "Respond to" not in dataset
 
 
 def test_the_response_form_is_on_paper_and_attempt_pages(built):
@@ -1929,7 +1955,7 @@ def test_the_response_form_is_on_paper_and_attempt_pages(built):
     several = (out / "papers" / "semenov-2026" / "index.html").read_text()
     assert "Respond to an attempt</a>" in several and "attempt=semenov-2026" not in several
     assert "attempt=semenov-2026-03" in (out / "papers" / "semenov-2026" / "semenov-2026-03" / "index.html").read_text()
-    assert "Respond to" not in (out / "datasets" / "dandi" / "000233" / "index.html").read_text()
+    assert "Respond to" not in (out / "datasets" / "dandi" / "000363" / "index.html").read_text()
     # No one has a Responses tab while there are no responses.
     assert 'data-panel="responses"' not in (out / "authors" / next(iter(site.author_index(data))) / "index.html").read_text()
 
@@ -1954,11 +1980,12 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
     assert 'id="claim-' in page and "/#claim-" not in page
     for panel in ("claims", "notebooks", "verification", "differences", "provenance"):
         assert f'<section class="tabpanel" id="{panel}">' in page
-    # Findings about the data belong to the dataset: the paper's page points to them.
-    assert 'id="findings"' not in page and 'datasets/dandi/000233/#findings">' in page
+    # The page is the report on the paper's dataset too, with the findings about the data first.
+    assert page.index('data-panel="findings" data-first') < page.index('data-panel="claims"')
+    assert page.index('<section class="tabpanel" id="findings">') < page.index('<section class="tabpanel" id="claims">')
     # The header has one table of the paper's datasets, each with its version, findings and links, once.
     assert page.count('<div class="sets" id="datasets">') == 1 and ">Paper</a>" not in page and "JSON (" not in page
-    assert '<a href="../../papers/">Papers</a>' in page and 'href="../../datasets/dandi/000233/"' in page
+    assert '<a href="../../papers/">Papers</a>' in page and '<a href="#data-dandi-000233">DANDI:000233</a>' in page
     # Every attempted paper's page has each claim of its latest attempts, once.
     import build_site
     for q in build_site.papers_of(_):
@@ -1966,8 +1993,8 @@ def test_each_attempted_paper_has_a_page_listed_under_results(built):
             text = (site / "papers" / q["key"] / "index.html").read_text()
             for a in q["attempts"]:
                 assert all(text.count(f'id="claim-{o["claim"]}"') >= 1 for o in a["outcomes"]), q["key"]
-    # And a dataset's page names the paper's page.
-    assert 'papers/tingley-2021/">' in (site / "datasets" / "dandi" / "000233" / "index.html").read_text()
+    # And the dataset's address leads to it.
+    assert 'url=../../../papers/tingley-2021/"' in (site / "datasets" / "dandi" / "000233" / "index.html").read_text()
     # The result leads: under the title, how many claims reproduced and the summary come before the datasets, which
     # sit with the paper's DOI, tags and verification badge in the side column. So on an attempt's page.
     for path in (("papers", "tingley-2021"), ("papers", "kim-2022", "kim-2022-01")):
@@ -2085,7 +2112,9 @@ def test_the_datasets_list_is_for_curators_and_the_papers_list_finds_a_paper_by_
     # the DANDI list leads to it.
     page = (out / "datasets" / "index.html").read_text()
     config = json.loads(page.split('id="list-config">')[1].split("</script>")[0])
-    assert config["only"] == {"status": ["attempted"]} and config["sorts"][0]["key"] == "-findings"
+    assert config["only"] == {"status": ["attempted"]} and config["sorts"][0] == {
+        "key": "serious", "label": "Most serious first", "by": ["-changes", "-major", "-findings"]}
+    assert config["sorts"][1]["key"] == "-findings"
     assert [f["key"] for f in config["facets"]][:3] == ["archive", "found", "tested"]
     assert set(config["labels"]["tested"]) >= set(site.VERSION_STATES)
     assert 'aria-current="page">Datasets' in page
@@ -2102,7 +2131,7 @@ def test_the_datasets_list_is_for_curators_and_the_papers_list_finds_a_paper_by_
     named = [r for r in rows if any(d.get("name") for d in r["datasets"])]
     assert named and all({"found", "converted"} <= set(r) for r in rows)
     # A finding's kind, on any page, opens the datasets with an open finding of that kind.
-    assert 'datasets/?found=' in (out / "datasets" / "dandi" / "000233" / "index.html").read_text()
+    assert 'datasets/?found=' in _report(data, out, "dandi:000233")
     assert 'papers/?found=' not in (out / "index.html").read_text()
 
 
@@ -2184,7 +2213,7 @@ def test_a_finding_is_about_the_data_or_the_paper_and_shown_where_it_belongs(bui
     assert site.ABOUT_PAPER == {"methods_unavailable", "code_mismatch", "paper_inconsistency"}
     seen_notes = 0
     for dandiset, attempts in site.current_attempts(data).items():
-        dataset_page = (out / site.page_of(dandiset) / "index.html").read_text()
+        report = _report(data, out, dandiset)
         for a in attempts:
             assert all(f["about"] == "data" for f in a["findings"])
             assert all(f["about"] == "paper" for f in a["paper_notes"])
@@ -2193,12 +2222,12 @@ def test_a_finding_is_about_the_data_or_the_paper_and_shown_where_it_belongs(bui
             paper_page = _paper_page(data, out, a)
             for f in a["paper_notes"]:
                 seen_notes += 1
-                assert site.e(f["statement"]) in paper_page and site.e(f["statement"]) not in dataset_page
-            # A finding about the data is on the dataset's page. Only a problem that changes results is also on the
-            # paper's, where it leads the page (problems_block): the outcomes are read in its light.
+                assert site.e(f["statement"]) in paper_page
+                # A note on a paper is on that paper's page only, not in the report of a dataset it reuses.
+                assert report == paper_page or site.e(f["statement"]) not in report
+            # A finding about the data is in the dataset's report, and on the page of the paper whose attempt found it.
             for f in a["findings"]:
-                assert site.e(f["statement"]) in dataset_page
-                assert f["changes_results"] or site.e(f["statement"]) not in paper_page
+                assert site.e(f["statement"]) in report and site.e(f["statement"]) in paper_page
     assert seen_notes
 
 
@@ -2236,7 +2265,7 @@ def test_a_critical_finding_is_presented_as_one_only_when_someone_else_checked_i
     assert site.finding_severity({}, old, 1) == {"severity": None, "changes_results": False, "checked": None}
 
 
-def test_problems_that_change_results_come_first_under_their_version_on_a_datasets_page(built):
+def test_problems_that_change_results_come_first_under_their_version_in_a_datasets_report(built):
     data, out = built
     rows = {r["id"]: r for r in json.loads((out / "data" / "datasets.json").read_text())}
     overview = (out / "index.html").read_text()
@@ -2247,22 +2276,26 @@ def test_problems_that_change_results_come_first_under_their_version_on_a_datase
             continue
         # Only a problem that is in the dataset's newest version counts as one that changes results now.
         worst = [f for a in live for f in a["findings"] if site.counts_now(f)]
-        page = (out / site.page_of(key) / "index.html").read_text()
+        # The tab of data findings on a paper's page; what leads the page has the first sentence of each problem too.
+        page, home = _report(data, out, key), site.home_of(data, key)
+        if home:
+            page = page[page.index('id="findings"'):page.index('id="claims"')]
+        single = not home or site.used_by(home) == [key]
         # The heading is there only with such a finding; each is listed once, under it, with what the check found.
         rest = [f for a in live for f in a["findings"] if not f["changes_results"] and f["scope"] == "current"]
         for f in worst[:1]:
             for g in rest[:1]:
                 # With more than one version tested, the two can sit under different versions, and then the page has
                 # no "Other findings" heading at all; test that first, as page.index raises when the heading is absent.
-                assert len({site.version_text(a) for a in live}) > 1 \
+                assert not single or len({site.version_text(a) for a in live}) > 1 \
                     or page.index(site.e(f["statement"])) < page.index("Other findings") < page.index(site.e(g["statement"]))
-        assert ("Problems that change results" in page) == bool(worst)
+        assert ("Problems that change results" in page) == bool(worst) or not single
         assert (site.CHANGES_RESULTS in rows[key]["found"]) == bool(worst)
         for f in worst:
             assert f["severity"] == "critical" and f["checked"]
             assert page.count(site.e(f["statement"])) == 1 and f"Checked: {site.e(f['checked'])}" in page
             # Under the version of the dataset it was found on, before that version's other findings.
-            assert page.index('<h3 class="vhead">Dataset') < page.index("Problems that change results") < page.index(site.e(f["statement"]))
+            assert not single or page.index('<h3 class="vhead">Dataset') < page.index("Problems that change results") < page.index(site.e(f["statement"]))
         if worst:
             hit.add(key)
     # The Overview does not count them.
@@ -2319,11 +2352,12 @@ def test_a_papers_page_names_its_authors_and_each_with_an_orcid_has_a_page_of_th
             long += 1
             assert f"and {len(people) - site.AUTHORS_SHOWN} more authors</summary>" in page
     assert linked and plain and long
-    # A dataset's page names its contributors; each with an ORCID iD opens their page.
-    page = (out / "datasets" / "dandi" / "000003" / "index.html").read_text()
+    # A dataset's report names its contributors; each with an ORCID iD opens their page.
+    page = _report(data, out, "dandi:000003")
+    page = page[page.index('id="data-dandi-000003"'):page.index('id="claims"')]
     people = site.contributors_of(data, "dandi:000003")
     assert people and all(site.e(c["name"]) in page for c in people)
-    assert any(f'<a href="../../../authors/{c["orcid"]}/"' in page for c in people if c.get("orcid"))
+    assert any(f'<a href="../../authors/{c["orcid"]}/"' in page for c in people if c.get("orcid"))
     # Someone who is only a contributor of datasets has a page too, with the Datasets tab alone.
     only = next(a for a in index.values() if a["datasets"] and not a["papers"])
     theirs_page = (out / "authors" / only["orcid"] / "index.html").read_text()
@@ -2412,28 +2446,80 @@ def test_a_datasets_page_names_only_the_contributors_it_asks_to_be_cited(built):
     assert key not in [d["key"] for d in (site.author_index(flagged).get(left_out["orcid"]) or {}).get("datasets", [])]
 
 
-def test_a_papers_lead_opens_the_page_of_each_dataset_it_was_tested_on(built):
+def test_a_papers_page_leads_with_its_data_and_a_reuse_papers_with_its_claims(built):
     data, out = built
-    # Zhai et al. 2025, tested on dandiset 001538: the link is in the lead, by the outcomes, as well as in the table
-    # of datasets at the side.
-    page = (out / "papers" / "zhai-2025" / "index.html").read_text()
-    lead = page[page.index('<div class="phead-main">'):page.index('<aside class="phead-side"')]
-    assert '<a href="../../datasets/dandi/001538/">Dataset page: DANDI:001538</a>' in lead
-    many = 0
+    reports = reuses = 0
     for q in site.papers_of(data):
         if not q["attempts"]:
             continue
         page = (out / "papers" / q["key"] / "index.html").read_text()
         lead = page[page.index('<div class="phead-main">'):page.index('<aside class="phead-side"')]
-        used = list(dict.fromkeys(k for a in q["attempts"] for k in a.get("datasets") or [a["key"]]))
-        pages = [k for k in used if site.current_attempts(data).get(k) or k in data["claim_files"]]
-        if len(pages) <= site.DATASET_LINKS:
-            for k in pages:
-                assert f'<a href="../../{site.page_of(k)}">Dataset page: {site.e(site.dataset_label(k))}</a>' in lead, q["key"]
-        else:
-            many += 1
-            assert f'<a href="#datasets">Pages of the {len(pages)} datasets</a>' in lead and 'id="datasets"' in page
-    assert many   # papers tested on more datasets than the lead links one by one
+        used = site.used_by(q)
+        home = [k for k in used if site.home_of(data, k) is q]
+        data_first = lead.index("verdict-data") < lead.index("verdict-claims")
+        assert data_first == bool(home) == (page.index('data-panel="findings"') < page.index('data-panel="claims"')), q["key"]
+        assert all(f'id="{site.data_anchor(k)}"' in page for k in used)
+        # The count that leads the page is of different findings: one about two datasets counts once.
+        rows = [a for k in home for a in site.current_attempts(data)[k]] + [
+            x for a in q["attempts"] for x in site.attempt_sets(data, a) if x["key"] not in home]
+        found = {site.finding_anchor(a, f): f for a in rows if not a.get("deprecated") for f in a["findings"]
+                 if f["scope"] == "current"}
+        assert f'<a href="#findings"><strong>{len(found)}</strong> open finding' in lead, q["key"]
+        changes = sum(1 for f in found.values() if f["changes_results"])
+        assert (f'<span class="tag changes">{changes} change' in lead) == bool(changes)
+        assert ('id="data-problems"' in lead) == bool(changes) and lead.count("See the finding</a>") == changes
+        # Each finding is on the page once, and a dataset reported elsewhere has a link to its report.
+        ids = re.findall(r'<li class="finding" id="(finding-[^"]+)"', page)
+        assert len(ids) == len(set(ids)) and set(found) <= set(ids)
+        for k in used:
+            if k in home:   # its heading counts all of its findings, those listed under "Several datasets" too
+                assert re.search(rf'id="{re.escape(site.data_anchor(k))}">[^<]* <span class="count">{site.open_now(data, k)}</span>', page)
+            elif site.current_attempts(data).get(k):
+                assert f'href="../../{site.report_path(data, k, findings=True)}">{site.open_now(data, k)} open' in page
+        reports += bool(home)
+        reuses += not home
+    assert reports and reuses
+
+
+def test_a_datasets_report_has_what_every_paper_on_it_found(built):
+    # DANDI:000010 was published with Li et al. 2015, and Gable et al. 2026 reused it.
+    data, out = built
+    assert site.home_of(data, "dandi:000010")["key"] == "li-2015"
+    page = (out / "papers" / "li-2015" / "index.html").read_text()
+    assert 'Found while testing <a href="../../papers/gable-2026/">Gable et al. 2026</a>' in page
+    assert "found while testing other papers" in page and "Other papers that use these data" in page
+    reuse = (out / "papers" / "gable-2026" / "index.html").read_text()
+    assert "in the report on Li et al. 2015." in reuse and 'data-panel="claims" data-first' in reuse
+
+
+def test_a_datasets_address_leads_to_its_report_and_keeps_links_to_a_finding(built):
+    data, out = built
+    own = several = 0
+    for key in [*site.current_attempts(data), *site.claims_only(data)]:
+        page = (out / site.page_of(key) / "index.html").read_text()
+        home = site.home_of(data, key)
+        if not home:   # no paper of its own in the registry, several, or not attempted yet
+            own += 1
+            assert "http-equiv" not in page and "Papers tested on this dataset" in page
+            continue
+        assert home["attempts"] and key in home["primary"]
+        anchor = f"#{site.data_anchor(key)}" if len(site.used_by(home)) > 1 else ""
+        several += bool(anchor)
+        assert f'url=../../../papers/{home["key"]}/{anchor}"' in page
+        # The anchor of the link followed wins over the page's own: every finding's is on the report.
+        assert f'location.search+(location.hash||"{anchor}")' in page
+    assert own and several
+    assert site.home_of(data, "dandi:000363") is None
+
+
+def test_the_datasets_list_is_ordered_by_several_fields_of_its_rows():
+    # assets/list.js: an order can name several fields (`by`), each breaking the ties of the one before.
+    js = (site.ASSETS / "list.js").read_text()
+    assert "(sort && sort.by) || [state.sort]" in js and "r.changes" in js and "r.report" in js
+    pair = lambda severity, changes=False: ({"severity": severity, "changes_results": changes}, {})
+    order = [pair("minor"), pair(None), pair("major"), pair("critical", True), pair("critical")]
+    assert [f["severity"] for f, _ in site.by_seriousness(order)] == ["critical", "major", "critical", None, "minor"]
+    assert site.by_seriousness(order)[0][0]["changes_results"]
 
 
 def test_a_lists_filters_open_again_when_a_narrow_window_is_widened():
@@ -2456,8 +2542,9 @@ def test_a_dataset_has_a_badge_for_the_findings_reproduced_from_it_in_verified_a
         total = sum(site.outcome_counts(a)["reproduced"] for a in counted)
         badge = site.badge_of(data, key)
         assert (badge is None) == (total == 0) and svg.is_file() == bool(total) and api["badge"] == badge
-        page = (out / site.page_of(key) / "index.html").read_text()
-        assert ("Badges for this dataset" in page) == bool(site.dataset_outcomes(data, key)) and (not total or site.dataset_outcomes(data, key))
+        page = _report(data, out, key)
+        title = f"Badges for {site.e(site.dataset_label(key))}<" if site.home_of(data, key) else "Badges for this dataset"
+        assert (title in page) == bool(site.dataset_outcomes(data, key)) and (not total or site.dataset_outcomes(data, key))
         if not total:
             continue
         with_badge += 1
@@ -2466,13 +2553,14 @@ def test_a_dataset_has_a_badge_for_the_findings_reproduced_from_it_in_verified_a
         assert badge["url"] == site.SITE_URL + site.page_of(key) and badge["svg"].endswith(f"badge/{archive}/{ident}.svg")
         text = svg.read_text()
         assert text.startswith("<svg ") and f">{site.e(badge['text'])}</text>" in text and ">Encore</text>" in text
-        assert f"<strong>{total}</strong> claim" in page and site.e(badge["svg"]) in page
+        assert site.e(badge["svg"]) in page
+        assert site.home_of(data, key) or f"<strong>{total}</strong> claim" in page
         if row is not None:
             assert row["badge"] == badge["text"]
     assert with_badge
-    # A dataset's page leads with its papers; what was found about its data comes after.
-    page = (out / "datasets" / "dandi" / "000233" / "index.html").read_text()
-    assert page.index('id="papers"') < page.index('id="findings"')
+    # A dataset's own page leads with what was found about its data; its papers come after.
+    page = (out / "datasets" / "dandi" / "000363" / "index.html").read_text()
+    assert page.index('id="findings"') < page.index('id="papers"')
 
 
 def test_a_dataset_has_two_more_badges_with_all_the_outcomes(built):
@@ -2502,7 +2590,7 @@ def test_a_dataset_has_two_more_badges_with_all_the_outcomes(built):
             assert site.e(every["alt"]) in svg
         assert site.e(site.dataset_label(key)) in card.read_text()
         assert f'· {every["papers"]} paper' in card.read_text()
-        page = (out / site.page_of(key) / "index.html").read_text()
+        page = _report(data, out, key)
         assert every["svg_outcomes"] in page and every["svg_card"] in page and 'class="badge-pick"' in page
     assert seen and unverified
 
@@ -2624,7 +2712,7 @@ def test_a_person_has_a_badge_for_the_findings_of_their_papers_reproduced_in_ver
         assert site.e(f'<a href="{badge["url"]}"><img src="{badge["svg"]}"') in page
     assert with_badge and without
     # A dataset's page offers both forms too.
-    assert "Or as Markdown:" in (out / "datasets" / "dandi" / "000003" / "index.html").read_text()
+    assert "Or as Markdown:" in _report(data, out, "dandi:000003")
 
 
 def test_the_authors_list_sorts_by_findings_reproduced(built):
@@ -2968,4 +3056,4 @@ def test_a_papers_page_leads_with_the_problems_in_its_data():
 
 
 def test_no_list_ranks_papers_by_their_failures():
-    assert not any("not reproduced" in label.lower() for spec in site.LISTS.values() for _, label in spec["sorts"])
+    assert not any("not reproduced" in label.lower() for spec in site.LISTS.values() for _, label, *_ in spec["sorts"])
