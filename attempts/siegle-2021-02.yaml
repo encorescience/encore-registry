@@ -1,0 +1,699 @@
+schema_version: 3
+id: siegle-2021-02
+datasets:
+- archive: dandi
+  id: "000253"
+  version: 0.240923.1441
+  doi: 10.48324/dandi.000253/0.240923.1441
+  relation: primary
+- archive: dandi
+  id: "000022"
+  version: 0.251116.2247
+  doi: 10.48324/dandi.000022/0.251116.2247
+  relation: primary
+- archive: dandi
+  id: "000021"
+  version: 0.251116.2246
+  doi: 10.48324/dandi.000021/0.251116.2246
+  relation: primary
+paper: doi:10.1038/s41586-020-03171-x
+date: 2026-12-25
+entry: siegle-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51705333748
+inputs:
+- what: Anatomical hierarchy scores of the eight areas (Figure3/Figure3.py and Figure4/Figure4.py), the
+    unit tables data/time_to_first_spike.csv, data/timescale_metrics.csv and data/layer_info.csv, the
+    behaviour tables data/change_modulation_data.csv and data/decoding_data.csv, and the stored directionality
+    matrix data/processed_data/FFscore_grating_10.npy, used as a reference.
+  source: https://github.com/AllenInstitute/neuropixels_platform_paper at commit 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d
+outcomes:
+- claim: methods-sessions-passing-qc
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:methods-sessions-passing-qc
+  measured:
+  - 58
+  - 30
+  - 8
+  - 12
+  - 8
+  notes: "The two dandisets hold 58 sessions from 58 mice: 30 wild type, 8 Pvalb, 12 Sst and 8 Vip, the\
+    \ counts of the paper."
+- claim: survey-total-units
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:survey-total-units
+  measured: 99844
+  notes: 99,844 units are not classified as noise, within 10% of 100,000. The files hold 136,556 units
+    in all, 36,712 of them marked as noise.
+  deviations:
+  - The criterion expects only non-noise units in the files. They also hold noise units, which are left
+    out with the quality column.
+- claim: methods-probes-ccf
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:methods-probes-ccf
+  measured:
+  - 332
+  - 284
+  - 5.72
+  notes: The files hold 332 probes, 284 of them with CCF coordinates, and 5.72 probes per mouse.
+- claim: methods-area-targeting
+  outcome: partially_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:methods-area-targeting
+  measured:
+  - 86.2
+  - 62.1
+  - 96.6
+  - 72.4
+  - 75.9
+  - 86.2
+  notes: Four of the six rates are within tolerance over the 58 experiments (AM 86.2%, V1 96.6%, AL 75.9%,
+    RL 86.2%). PM (62.1% against 72%) and LM (72.4% against 85%) are lower.
+  deviations:
+  - Reading (b), per probe inserted for an area, could not be run as written, because the files name probes
+    by letter and not by target. With the target inferred from the area each letter mostly reached, the
+    rates of PM (64.3%) and LM (76.4%) are still just outside tolerance.
+  - The paper's rates fit counts out of 61 sessions, three of which are not released.
+- claim: ed1jk-units-per-experiment
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed1jk-units-per-experiment
+  measured:
+  - 686.2
+  - 144.6
+  - 119.9
+  - 56.2
+  - 6.07
+  notes: After the quality filter there are 686 +/- 145 units per experiment, 120 +/- 48 per probe and
+    56 +/- 30 per visual area, with 6.1 +/- 1.1 areas per experiment.
+- claim: fig1g-receptive-fields
+  outcome: partially_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:fig1g-receptive-fields
+  measured:
+  - 0.6088
+  - 0.0161
+  notes: 60.9% of visual units have a significant receptive field, within tolerance. In the hippocampus
+    it is 1.61% pooled and 1.73% as a mean over 52 mice, above the 1.26 to 1.54% that the claim allows.
+    With the test as the AllenSDK computes it, the values are 59.8%, 1.37% and 1.44%, all within tolerance.
+    Over the five seeds the visual fraction is 0.6088 to 0.6096 and the pooled hippocampal fraction 0.0161
+    to 0.0171; the outcome is the same under each.
+  deviations:
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+  - Presentations that overlap an interval the files mark invalid for the stimulus are left out (49 gabors
+    and 4 flashes over the 58 sessions), as the AllenSDK does. The paper does not mention it.
+- claim: fig2-sharp-peak-pairs
+  outcome: reproduced
+  assumed: true
+  notebook: cross_correlograms.ipynb
+  output: claim:fig2-sharp-peak-pairs
+  measured:
+  - 17326
+  - 2116259
+  - 0.92
+  notes: "With all non-noise units (b), 17,326 of 2,116,259 possible pairs have a sharp peak, 0.92% per\
+    \ mouse, and all three values are within tolerance. With units that have a receptive field (a) or\
+    \ pass the quality filters (c), the possible pairs are 1,155,062 and 544,044. With one rate per unit,\
+    \ as the code normalises, (b) gives 17,758 peaks, just above the upper limit of 17,731, and the claim\
+    \ would hold in part. Questions for the authors: which quality filter selected the units of the CCGs,\
+    \ and is the normalising rate that of each direction or of the unit over all gratings?"
+  deviations:
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+  - Assumption. The CCG of each grating direction is normalised by the rates in that direction, from the
+    Methods, "An individually normalized CCG is computed separately for each drifting grating orientation".
+    The Methods do not say outright which rate is meant, and the paper's code uses one rate per unit,
+    which is shown as a variant.
+  - Spike trains are binarized in 1 ms bins, as the code's input is.
+- claim: fig2d-v1-leads-lm-example
+  outcome: reproduced
+  notebook: cross_correlograms.ipynb
+  output: claim:fig2d-v1-leads-lm-example
+  measured: 4.0
+  notes: Under each unit filter at least one mouse matches the example. With all non-noise units, the
+    mice of sessions 768515987, 774875821 and 840012044 have a median V1 to LM offset of 4.0 ms, higher
+    than their V1 to V1 offsets (largest p = 2.6e-14).
+  deviations:
+  - The example mouse is not identified, so any mouse may match, as the criterion allows. This is a lenient
+    test.
+  - Within an area each pair enters in both directions, as cell 4 of the paper's ccg_distribution_model_final.ipynb
+    takes them. Each pair once is shown as a variant.
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+- claim: fig2-neighbour-offsets-across-mice
+  outcome: partially_reproduced
+  notebook: cross_correlograms.ipynb
+  output: claim:fig2-neighbour-offsets-across-mice
+  notes: V1-LM, LM-RL, RL-AL and PM-AM differ from the within-area distributions, as in the paper. AL-PM
+    also differs (combined p = 0.022 with all non-noise units, over 6 mice, against 0.081 in the paper),
+    so four of the five pairs agree, under each unit filter.
+  deviations:
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+  - Within an area each pair enters in both directions, as cell 4 of the paper's ccg_distribution_model_final.ipynb
+    takes them. Each pair once is shown as a variant.
+  - With one rate per unit, AL-PM gives p = 0.097 (a), 0.048 (b) and 0.39 (c).
+- claim: ed7a-offset-spread
+  outcome: partially_reproduced
+  notebook: cross_correlograms.ipynb
+  output: claim:ed7a-offset-spread
+  measured:
+  - 0.98
+  - 4.63
+  notes: With all non-noise units the mean offset between neighbouring areas is 0.98 ms, within 1.1 +/-
+    0.4. The SD over the 15 pairs is 4.63 ms, above 3.7 +/- 0.2, and it is above 4 ms under every filter.
+    The paper's own notebook prints 4.23.
+  deviations:
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+- claim: ed7c-v1-leads-am-follows
+  outcome: partially_reproduced
+  notebook: cross_correlograms.ipynb
+  output: claim:ed7c-v1-leads-am-follows
+  notes: Seven of the nine mean offsets are positive under each unit filter. V1 does not lead RL (-0.24
+    ms with all non-noise units), and AM does not follow PM (-0.14 ms).
+  deviations:
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+- claim: ed7d-median-offset-vs-hierarchy
+  outcome: reproduced
+  notebook: cross_correlograms.ipynb
+  output: claim:ed7d-median-offset-vs-hierarchy
+  notes: The mean median offset grows with the difference in hierarchy score (r = 0.78, p = 3e-05, Spearman
+    0.69 with all non-noise units), and does so under each filter.
+  deviations:
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+  - Within an area each pair enters in both directions, as cell 4 of the paper's ccg_distribution_model_final.ipynb
+    takes them. Each pair once is shown as a variant.
+- claim: fig2f-directionality-vs-anatomy
+  outcome: reproduced
+  notebook: cross_correlograms.ipynb
+  output: claim:fig2f-directionality-vs-anatomy
+  measured: 0.795
+  notes: With all non-noise units r = 0.795, p = 1.7e-05 over 21 pairs, within 0.74 +/- 0.074. The quality
+    filters give 0.756; units with a receptive field give 0.823, just above the range. The matrix the
+    authors stored gives 0.735.
+  deviations:
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+  - Within an area each pair enters in both directions, as cell 4 of the paper's ccg_distribution_model_final.ipynb
+    takes them. Each pair once is shown as a variant.
+- claim: ed7e-distance-does-not-explain
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The 3D distance between units cannot be computed, because in every file the medio-lateral CCF
+    coordinate is a copy of the dorso-ventral one. The distance in the two coordinates that remain gives
+    r = 0.567, p = 0.007 over the 21 pairs, which does not decide the claim.
+- claim: ed7fg-absent-in-spontaneous
+  outcome: reproduced
+  assumed: true
+  notebook: cross_correlograms.ipynb
+  output: claim:ed7fg-absent-in-spontaneous
+  notes: "During the grey screen the directionality score is not correlated with the hierarchy difference,\
+    \ r = 0.27, p = 0.23 with all non-noise units, against 0.82 for the same measure during gratings.\
+    \ The other filters and 1 s segments agree. The test rests on few peaks, 227 between areas. One variant\
+    \ does show a correlation: units with a receptive field selected during gratings (r = 0.53, p = 0.013).\
+    \ Question for the authors: how was the grey period cut into trials, and were its units selected on\
+    \ their rate in that period?"
+  deviations:
+  - Assumption. The grey period is cut into 2 s segments, the length of the grating trials. The paper
+    does not say how it is cut; 1 s segments give the same outcome.
+  - Assumption. Units are those above 2 Hz in the grey period itself. The paper does not say; with the
+    units of the gratings the outcome is the same with all non-noise units and with the quality filters,
+    and differs for units with a receptive field.
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+- claim: ed8-total-hierarchy-score
+  outcome: partially_reproduced
+  assumed: true
+  notebook: cross_correlograms.ipynb
+  output: claim:ed8-total-hierarchy-score
+  measured: 0.773
+  notes: With all non-noise units the total hierarchy score is 0.773, below the 0.801 the claim allows.
+    It lies between the one-to-all (0.15) and feedforward (1.54) networks and is nearest to the ladder
+    with feedback (0.88), so the gradient is present but weaker. The other two filters (0.933 and 0.869),
+    and one rate per unit (0.868), are within tolerance. The question on the normalising rate is asked
+    under fig2-sharp-peak-pairs.
+  deviations:
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+  - Assumption. The CCG of each grating direction is normalised by the rates in that direction, from the
+    Methods, "An individually normalized CCG is computed separately for each drifting grating orientation".
+    The Methods do not say outright which rate is meant, and the paper's code uses one rate per unit,
+    which is shown as a variant.
+  - The simulations are not rerun, as the criterion says.
+- claim: fig3c-latency-hierarchy
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:fig3c-latency-hierarchy
+  measured: 0.958
+  notes: The mean latency of each area follows the hierarchy score, r = 0.958, p = 0.00018. Light flashes
+    alone give r = 0.80; dark flashes alone do not show the relation (r = -0.40, p = 0.33). r is 0.956
+    to 0.958 over the five seeds.
+  deviations:
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: ed9a-latency-pairs
+  outcome: partially_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed9a-latency-pairs
+  notes: 27 of the 28 pairs agree with the paper. RL-AL is not significant here. With the authors' latency
+    table all 28 agree. One pair disagrees under each of the five seeds.
+  deviations:
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: fig3f-rf-size-hierarchy
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:fig3f-rf-size-hierarchy
+  measured: 0.958
+  notes: Mean receptive field area grows with the hierarchy score, r = 0.958, p = 0.00018, from 543 deg2
+    in LGN to 904 deg2 in AM. r is 0.957 to 0.958 over the five seeds.
+  deviations:
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The Methods' threshold of 1 SD below the maximum is used; the AllenSDK's default of 0.5 SD is a variant
+    (r = 0.944).
+- claim: ed9d-rf-size-pairs
+  outcome: partially_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed9d-rf-size-pairs
+  notes: LM-RL is not significant, as in the paper. LM-AL and RL-AL are not significant either, so 26
+    of 28 pairs agree. With the selection of the paper's code all 28 agree. Two pairs disagree under each
+    of the five seeds.
+  deviations:
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: fig3i-modulation-index-hierarchy
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:fig3i-modulation-index-hierarchy
+  measured: -0.953
+  notes: The mean log10 modulation index falls with the hierarchy score, r = -0.953, p = 0.00026, and
+    is highest in LGN. The AllenSDK's version gives r = -0.883. r is -0.954 to -0.953 over the five seeds.
+  deviations:
+  - The modulation index uses the 10 ms bins of the Methods ("Welch's method on the 10 ms-binned PSTH").
+    The AllenSDK uses 1 ms bins and segments of 1,024 samples; that is a variant.
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: ed9e-modulation-index-pairs
+  outcome: not_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed9e-modulation-index-pairs
+  notes: "With the Methods' 10 ms bins, four pairs disagree with the paper: RL-AL differs, and LM-LP,\
+    \ LM-RL and RL-LP do not. The claim allows two. With the index and windows of the paper's code all\
+    \ 28 pairs agree. Four pairs disagree under each of the five seeds."
+  deviations:
+  - The modulation index uses the 10 ms bins of the Methods ("Welch's method on the 10 ms-binned PSTH").
+    The AllenSDK uses 1 ms bins and segments of 1,024 samples; that is a variant.
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: ed9fg-intrinsic-timescale-not-correlated
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed9fg-intrinsic-timescale-not-correlated
+  notes: The mean intrinsic timescale is not correlated with the hierarchy score, r = -0.147, p = 0.73.
+    More than half of the units kept (8,844 of 15,971) sit at the lower bound of the fit; without them
+    r = 0.095, p = 0.82. p is 0.70 to 0.73 over the five seeds.
+  deviations:
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+  - The first 50 lags are fitted, as the Methods say; the code fits lags 2 to 50 of a window 1 to 2 s
+    after the flash, a variant (r = -0.276, p = 0.51).
+- claim: fig3l-response-decay-timescale-hierarchy
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:fig3l-response-decay-timescale-hierarchy
+  measured: 0.808
+  notes: The mean response decay timescale grows with the hierarchy score, r = 0.808, p = 0.015. The window
+    of the code gives r = 0.843. r is 0.801 to 0.808 over the five seeds.
+  deviations:
+  - The decay timescale uses the 0 to 250 ms of the Methods ("during the 250-ms presentation period");
+    the code uses 40 to 290 ms, shown as a variant.
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: ed9h-response-decay-pairs
+  outcome: not_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed9h-response-decay-pairs
+  notes: "With the Methods' window five pairs disagree with the paper: LM-AL differs, and LGN-LM, LGN-AL,\
+    \ V1-LM and RL-LP do not. The claim allows two. With the window of the paper's code all 28 pairs agree.\
+    \ Five pairs disagree under each of the five seeds."
+  deviations:
+  - The decay timescale uses the 0 to 250 ms of the Methods ("during the 250-ms presentation period");
+    the code uses 40 to 290 ms, shown as a variant.
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: fig3-unit-counts
+  outcome: not_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:fig3-unit-counts
+  measured:
+  - 13333
+  - 5871
+  notes: With the windows of the Methods 13,333 units pass the Figure 3 selection and 5,871 the decay
+    timescale selection, both below tolerance. The code's windows with the authors' latency table give
+    15,673 and 7,956, within tolerance of 15,713 and 7,837, so the published counts are those of the code.
+    The counts are 13,333 to 13,356 and 5,859 to 5,871 over the five seeds.
+  deviations:
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The decay timescale uses the 0 to 250 ms of the Methods ("during the 250-ms presentation period");
+    the code uses 40 to 290 ms, shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: ed9bc-spontaneous-latency
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed9bc-spontaneous-latency
+  measured: -0.987
+  notes: In the grey interval the latency is not correlated with the hierarchy score (r = 0.283, p = 0.50)
+    and is strongly negatively correlated with the overall firing rate (r = -0.987, p = 5.6e-06). Searching
+    the whole interval gives the same two results. p with hierarchy is 0.48 to 0.50 and r with the rate
+    -0.987 to -0.986 over the five seeds.
+  deviations:
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+- claim: ed9ij-firing-rate-not-correlated
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed9ij-firing-rate-not-correlated
+  notes: Mean log10 firing rate is not correlated with the hierarchy score, r = -0.325, p = 0.43. p is
+    0.42 to 0.43 over the five seeds.
+  deviations:
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: ed10b-layerwise-hierarchy
+  outcome: reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed10b-layerwise-hierarchy
+  notes: All 16 correlations, four metrics in four layers, have the sign seen over all units. Thirteen
+    have p < 0.05; layer 6 is weakest for latency (p = 0.097) and decay timescale (p = 0.25). All 16 signs
+    hold under each of the five seeds.
+  deviations:
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The decay timescale uses the 0 to 250 ms of the Methods ("during the 250-ms presentation period");
+    the code uses 40 to 290 ms, shown as a variant.
+  - The modulation index uses the 10 ms bins of the Methods ("Welch's method on the 10 ms-binned PSTH").
+    The AllenSDK uses 1 ms bins and segments of 1,024 samples; that is a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+- claim: ed10b-layers
+  outcome: not_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed10b-layers
+  measured:
+  - 1.368
+  - 106.16
+  - 0.115
+  - 7.731
+  notes: All four differences have the stated direction with p < 0.001, but only the receptive field area
+    (106 deg2 against 109) is within tolerance. The latency difference is 1.37 ms (paper 2.59), that of
+    the modulation index 0.115 (0.09) and that of the decay timescale 7.73 ms (6.6). With the paper's
+    code and latency table all four parts are within tolerance. With the AllenSDK's modulation index (0.088)
+    two parts would be within tolerance and the claim would hold in part. The four differences are 1.36
+    to 1.42 ms, 105.1 to 108.0 deg2, 0.115 to 0.117 and 7.73 to 7.81 ms over the five seeds; one part
+    is within tolerance under each.
+  deviations:
+  - The Methods and the code give different windows. The latency is searched from 30 to 250 ms (Methods,
+    Response latency, "If no spike was detected within 250 ms after stimulus onset, that trial was not
+    included"); the code ends at 200 ms (Figure3/get_flash_PSTH.py). The Methods decide and the code is
+    shown as a variant.
+  - The decay timescale uses the 0 to 250 ms of the Methods ("during the 250-ms presentation period");
+    the code uses 40 to 290 ms, shown as a variant.
+  - The modulation index uses the 10 ms bins of the Methods ("Welch's method on the 10 ms-binned PSTH").
+    The AllenSDK uses 1 ms bins and segments of 1,024 samples; that is a variant.
+  - The receptive field test shuffles the locations as the Methods say ("after shuffling the locations
+    across all presentations"). The AllenSDK draws presentations with replacement; that is a variant.
+  - Layers come from the authors' data/layer_info.csv. The link claim holds in part; its layer codes fit
+    the areas for every unit with a cortical depth.
+- claim: ed10ce-superficial-lead-deep
+  outcome: reproduced
+  notebook: cross_correlograms.ipynb
+  output: claim:ed10ce-superficial-lead-deep
+  notes: The directionality score from superficial to deep layers is positive, 0.33 as a mean over the
+    six areas and 0.29 pooled with all non-noise units, and it is positive under each filter. In RL it
+    is near zero (0.03).
+  deviations:
+  - All 26 mice with the Functional Connectivity set are used, not the 25 of the paper, because the files
+    do not hold the mouse IDs the paper's code lists. The criterion provides for this.
+  - The three unit filters of the criterion were run. Where they differ, all non-noise units (b) decide,
+    as their 2,116,259 possible pairs are the nearest to the paper's 2,089,890.
+  - Layers come from the authors' data/layer_info.csv.
+- claim: anatomical-hierarchy-order
+  outcome: reproduced
+  notebook: behaviour_tables.ipynb
+  output: claim:anatomical-hierarchy-order
+  notes: The scores in the paper's code put LGN lowest, then V1, with LM, RL, LP and AL in the middle
+    and PM and AM on top. The bootstrap test between areas was not run, as it needs the connectivity data
+    of ref. 3.
+  deviations:
+  - Only the order of the published scores is checked; they are not recomputed from the tracing data,
+    and the statement that all areas but RL and LM differ is not tested.
+- claim: fig4b-behaviour-performance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The paper names no deposit of the 21 behaviour sessions. They are not in 000021 or 000022, which
+    hold the passive viewing sessions, nor in 000253, a later oddball experiment. The behaviour tables
+    of the paper's repository hold no hit or false alarm rates.
+- claim: fig4e-behaviour-latency-hierarchy
+  outcome: reproduced
+  notebook: behaviour_tables.ipynb
+  output: claim:fig4e-behaviour-latency-hierarchy
+  notes: The mean first spike latency during behaviour follows the hierarchy score, r = 0.917, p = 0.0013.
+  deviations:
+  - Tested on the authors' table of unit metrics, not on spikes.
+- claim: fig4f-change-modulation-hierarchy
+  outcome: reproduced
+  notebook: behaviour_tables.ipynb
+  output: claim:fig4f-change-modulation-hierarchy
+  measured: 0.828
+  notes: The active change modulation index correlates with the hierarchy score (r = 0.828, p = 0.011),
+    is above zero in all eight areas, and is higher than in passive replay in all eight.
+  deviations:
+  - Tested on the authors' table of unit metrics, not on spikes.
+- claim: ed9k-cmi-hit-not-miss
+  outcome: reproduced
+  notebook: behaviour_tables.ipynb
+  output: claim:ed9k-cmi-hit-not-miss
+  measured: 0.853
+  notes: The correlation with the hierarchy score is significant on hit trials (r = 0.853, p = 0.007)
+    and not on miss trials (r = 0.510, p = 0.20).
+  deviations:
+  - Tested on the authors' table of unit metrics, not on spikes.
+- claim: ed9lmn-other-responses-not-correlated
+  outcome: reproduced
+  notebook: behaviour_tables.ipynb
+  output: claim:ed9lmn-other-responses-not-correlated
+  notes: "None of the three measures correlates with the hierarchy score during the task: baseline rate\
+    \ r = -0.584, p = 0.13; pre-change response r = -0.239, p = 0.57; change response r = 0.107, p = 0.80."
+  deviations:
+  - Tested on the authors' table of unit metrics, not on spikes.
+- claim: fig4h-decoder-behaviour-hierarchy
+  outcome: reproduced
+  notebook: behaviour_tables.ipynb
+  output: claim:fig4h-decoder-behaviour-hierarchy
+  measured: 0.881
+  notes: The covariation of decoder output and choice grows with the hierarchy score, r = 0.881, p = 0.004,
+    and is not different from zero in LGN (-0.015 +/- 0.032, 3 sessions).
+  deviations:
+  - Tested on the authors' table of session results; the decoders are not retrained.
+- claim: ed9p-decoders-above-chance
+  outcome: reproduced
+  notebook: behaviour_tables.ipynb
+  output: claim:ed9p-decoders-above-chance
+  notes: Decoder accuracy is above 0.5 in all eight areas under both readings (lowest mean 0.688, in LGN;
+    largest p = 0.0031, in LP), and is not correlated with the hierarchy score (r = 0.566, p = 0.14).
+  deviations:
+  - Tested on the authors' table of session results; the decoders are not retrained.
+- claim: link-unit-tables
+  outcome: partially_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:link-unit-tables
+  notes: "Every id of the three tables is a unit of the dandisets, and the two timescales recomputed from\
+    \ the spikes agree for 99.9% of units. The time to first spike does not: 25.9% of units agree within\
+    \ 1 ms (r = 0.874). Layer codes above zero that come with a cortical depth all fall on cortical units;\
+    \ the table also gives codes to hippocampal fields such as CA1 and CA3, with a depth of zero."
+  deviations:
+  - The script that wrote time_to_first_spike.csv is not in the paper's repository, so the procedure of
+    Figure3/get_flash_PSTH.py was used (30 to 200 ms, all flashes).
+- claim: methods-gaze-stability
+  outcome: partially_reproduced
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:methods-gaze-stability
+  measured:
+  - 6.99
+  - 15.96
+  notes: Over the 50 mice with gaze data, 95% of gaze positions fall within 6.99 +/- 2.31 degrees of the
+    mean, within tolerance. The maximum, 15.96 degrees, is above the 14.96 allowed (15.06 for the larger
+    axis). In the filtered gaze positions of the same files both values are within tolerance (6.59 +/-
+    2.18, maximum 14.29).
+  deviations:
+  - All frames with a valid fit (raw_gaze_mapping) are used, as the criterion says. The files also hold
+    a filtered version that leaves out more frames; it is a variant.
+findings:
+- kind: metadata_error
+  severity: critical
+  datasets: &id001
+  - "000021"
+  - "000022"
+  notebook: survey_and_hierarchy.ipynb
+  output: finding-z-copies-y
+  statement: The z coordinate of every electrode is a copy of its y coordinate, in all 32 session files
+    of 000021 and all 26 of 000022. The files so hold no medio-lateral CCF position, and nothing in them
+    says so. A 3D position or distance computed from x, y and z is wrong.
+- kind: metadata_insufficient
+  severity: major
+  datasets: *id001
+  notebook: survey_and_hierarchy.ipynb
+  output: finding-noise-units
+  statement: The units tables hold 36,712 units classified as noise among 136,556 (27%), in every session.
+    The paper says that only units not classified as noise are packaged in the NWB files (Methods, Spike-sorting
+    quality control). They are marked only by the value noise in the quality column, whose description
+    is "no description", as it is for 26 columns of the table.
+- kind: identifier_missing
+  severity: minor
+  datasets:
+  - "000022"
+  notebook: survey_and_hierarchy.ipynb
+  output: finding-mouse-ids
+  statement: Subjects carry specimen ids (such as 744912845). The six-digit mouse IDs by which the paper's
+    code lists the 25 mice of the CCG analysis are not in the files, so it cannot be told which of the
+    26 sessions the paper left out.
+- kind: metadata_error
+  severity: minor
+  datasets:
+  - "000253"
+  notebook: survey_and_hierarchy.ipynb
+  output: finding-000253-relation
+  statement: Dandiset 000253 names this paper with the relation IsSupplementTo, which says that it holds
+    the paper's data. It holds 14 sessions of a later oddball experiment (the first dated 2022-06-22),
+    with no subject in common with the paper's data.
+- kind: metadata_insufficient
+  severity: minor
+  datasets: *id001
+  notebook: survey_and_hierarchy.ipynb
+  output: finding-000253-relation
+  statement: Dandisets 000021 and 000022, which hold the 58 experiments of the paper, list no related
+    resource, so neither leads to the paper.
+- kind: code_mismatch
+  about: paper
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:fig3-unit-counts
+  statement: The published unit counts of Figure 3 (15,713 and 7,837) do not follow from the windows in
+    the Methods, which give 13,333 and 5,871. They follow from the code, which searches the first spike
+    up to 200 ms where the Methods say 250 ms, and takes the decay timescale from 40 to 290 ms where the
+    Methods say the 250 ms presentation.
+- kind: code_mismatch
+  about: paper
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:ed9e-modulation-index-pairs
+  statement: The Methods compute the modulation index from a PSTH in 10 ms bins and test receptive fields
+    by shuffling the locations. The AllenSDK, whose metrics the paper's code reads, uses 1 ms bins and
+    draws the presentations with replacement. The pairs of areas that differ in modulation index match
+    the paper only with the AllenSDK's version.
+- kind: methods_unavailable
+  about: paper
+  notebook: survey_and_hierarchy.ipynb
+  output: claim:link-unit-tables
+  statement: "The script that wrote data/time_to_first_spike.csv is not in the paper's repository. The\
+    \ procedure of Figure3/get_flash_PSTH.py gives the table's value within 1 ms for 25.9% of units. Question\
+    \ for the authors: how was this table computed?"
+- kind: methods_unavailable
+  about: paper
+  notebook: cross_correlograms.ipynb
+  output: claim:fig2-sharp-peak-pairs
+  statement: "The paper does not name the unit filter of the CCG analysis, nor say whether the CCG is\
+    \ normalised by the rate in each grating direction or by one rate per unit. All non-noise units give\
+    \ 2,116,259 possible pairs, nearest to the paper's 2,089,890. The choice of rate decides whether the\
+    \ number of sharp peaks and the total hierarchy score are within tolerance. Questions for the authors:\
+    \ which units, and which rate?"
+- kind: methods_unavailable
+  about: paper
+  notebook: cross_correlograms.ipynb
+  output: claim:ed7fg-absent-in-spontaneous
+  statement: "The paper does not say how the 30 min grey period was cut into trials for the jitter correction,\
+    \ nor whether units were selected on their rate in that period. Here 2 s segments and the rate in\
+    \ the grey period are assumed. Question for the authors: what was done?"
+- kind: paper_inconsistency
+  about: paper
+  notebook: cross_correlograms.ipynb
+  output: claim:ed7a-offset-spread
+  statement: The Methods give 3.7 +/- 0.2 ms for the SD of peak offsets between areas. The paper's own
+    notebook (ccg_distribution_model_final.ipynb, cell 6) prints 4.23 ms for the same quantity, and the
+    data give 4.22 to 4.63 ms.

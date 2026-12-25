@@ -1,178 +1,307 @@
-"""Loading and unit measures for Siegle, Jia et al. (2021) on the Allen Visual Coding Neuropixels data.
+"""Loading and measures for Siegle, Jia et al. (2021) on dandisets 000021 and 000022.
 
-The paper's 58 passive viewing experiments are on DANDI as dandisets 000021 (Brain Observatory 1.1
-stimulus set, 32 sessions) and 000022 (Functional Connectivity stimulus set, 26 sessions); the
-paper's Data availability names both. Dandiset 000253, the target, holds a different experiment
-(the OpenScope Global/Local Oddball project) and is only surveyed here.
+Where the parameters come from. "Methods" is the paper's Methods section; "criterion" is the claim's
+criterion in claims/siegle-2021.yaml; "code" is the paper's repository
+(github.com/AllenInstitute/neuropixels_platform_paper at 4f8bcc26) or the AllenSDK (v1.8.0), which
+the paper names as the code for its stimulus metrics.
 
-Every file is streamed with remfile and h5py; nothing is written to disk. Spike times are read
-only for the non-noise units of the eight visual areas, the other visual cortical areas (VIS*, for
-the layer comparison, which pools all cortical units) and the hippocampus, in contiguous blocks.
-
-Where each parameter comes from:
-
-- Unit quality filters, areas and the Figure 3 unit selection: the claims' criteria, which cite
-  ExtDataFigure1jk.py, Figure1g.py and Figure3.py of github.com/AllenInstitute/
-  neuropixels_platform_paper at commit 4f8bcc26 (the paper's figure code).
-- Receptive fields: Methods, "Receptive field analysis" (spike counts in the 250 ms Gabor
-  presentation at 81 locations, chi-square against the grand mean, 1,000 location shuffles,
-  Gaussian smoothing sigma 1, threshold max - std, largest contiguous region times 100 deg2).
-  Contiguity uses scipy.ndimage.label's default 4-connectivity, a standard choice. The p-value is
-  the fraction of shuffled statistics at least as large as the observed one, a standard choice.
-  As the AllenSDK's ReceptiveFieldMapping (the code the paper names for stimulus metrics; v2.0.0,
-  minimum_spike_count=10.0), a unit with fewer than 10 spikes over all Gabor presentations gets no
-  p-value (p_value_rf is NaN, so it never counts as significant); the p-value before this rule is
-  kept as p_value_rf_all, a variant. The AllenSDK uses spike counts per presentation, as here.
-- Time to first spike: Methods, "Response latency" (first spike from 30 ms after onset, trials
-  without a spike within 250 ms excluded, median over trials) and functions/time_to_first_spike.py
-  (1 ms bins, default end 500 ms, a variant). Figure3/get_flash_PSTH.py, which wrote the paper's
-  data/time_to_first_spike.csv, ends the window at 200 ms, a further variant. The spontaneous control uses the same procedure on
-  the 1 s grey interval before each flash (same passage).
-- Modulation index: Methods, "Modulation index" (Welch spectrum of the 10 ms binned PSTH of the
-  preferred condition, MI formula) and functions/modulation_index.py (nperseg 256, the power at
-  the frequency nearest the grating's temporal frequency). The preferred condition is the
-  stimulus condition (orientation, temporal frequency, and contrast where it varies) with the
-  highest mean spike count; blank presentations are left out. This is an assumption: the paper
-  takes the metric from the AllenSDK and does not define the preferred condition.
-  firing_rate_dg is the spike count over all drifting grating presentations divided by their
-  summed duration, an assumption with the same basis.
-- Intrinsic and response decay timescales: Methods, "Intrinsic timescale and response decay
-  timescale", and Figure3/timescale_calculation.py (10 ms bins, exponential a exp(-t/b) + c with
-  b bounded to 1 to 1,000 ms, p0 = (5, 20, 0.1), 2D autocorrelation with scipy.signal.correlate
-  'same', middle row removed, mean over trials, second half). Response decay window 0 to 250 ms
-  (Methods; the claim's main reading) and 40 to 290 ms (the code, a variant). Intrinsic timescale
-  on the 1 s before each flash, lags 1 to 50 (Methods), and the code's variant, 1.0 to 2.0 s after
-  onset with lags 2 to 50.
-- Gaze: processing/filtered_gaze_mapping/screen_coordinates_spherical (degrees), the AllenSDK
-  gaze_mapping output the Methods name; raw_gaze_mapping is a variant.
+- Gabor responses: spike counts over the 250 ms presentation (Methods, Receptive field analysis).
+- Where the Methods and the code disagree, the Methods give the main result and the code a variant
+  (protocol, Reader, step 2).
+- Receptive field p-value (`p_rf0` to `p_rf4`, one per seed): chi-square statistic against 1,000
+  shuffles of the locations (Methods). The AllenSDK draws the presentations with replacement in place
+  of a shuffle (chisquare_categorical.py); that is `p_rf_sdk`.
+- Receptive field area: Gaussian smoothing with sigma 1, threshold max - 1 SD, largest contiguous
+  region, 100 deg2 per pixel (Methods, criterion). The AllenSDK's default threshold is max - 0.5 SD
+  and it keeps the region with the highest peak; that is `area_rf_sdk`.
+- At least 10 spikes in the gabor presentations, or no receptive field is computed (AllenSDK
+  minimum_spike_count).
+- Modulation index: Methods formula, Welch spectrum of the PSTH in 10 ms bins at the condition with
+  the most spikes, blank sweeps left out (Methods, AllenSDK). The AllenSDK uses 1 ms bins and
+  segments of 1,024 samples; that is `mi_sdk`.
+- Time to first spike: first spike from 30 ms, trials without one within 250 ms left out, median over
+  trials (Methods, Response latency). The ends 200 and 500 ms are those of the paper's code.
+- Response decay timescale: counts in 10 ms bins, 0 to 250 ms (Methods) or 40 to 290 ms (code);
+  autocorrelation and fit as Figure3/timescale_calculation.py does them.
+- Intrinsic timescale: the 1 s before each flash (Methods) or 1 to 2 s after it (code).
+- Presentations that overlap an interval the file marks invalid for the stimulus are left out,
+  as the AllenSDK does (_mask_invalid_stimulus_presentations).
+- CCG: see `ccg_peaks`.
 """
-
-import concurrent.futures as cf
+import io
+import json
+import multiprocessing
+import os
 import time
-import warnings
+import urllib.request
+import zlib
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import h5py
+import numba
 import numpy as np
 import pandas as pd
 import remfile
 import requests
-from scipy import ndimage, signal
+import scipy.ndimage as ndi
+from scipy import fft, signal
 from scipy.optimize import curve_fit
 
+VERSIONS = {"000021": "0.251116.2246", "000022": "0.251116.2247", "000253": "0.240923.1441"}
 API = "https://api.dandiarchive.org/api"
-TARGET = ("000253", "0.240923.1441")
-SOURCES = {"000021": "0.251116.2246", "000022": "0.251116.2247"}
-CODE_COMMIT = "4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d"
-CODE_RAW = f"https://raw.githubusercontent.com/AllenInstitute/neuropixels_platform_paper/{CODE_COMMIT}"
-
-# Figure3.py and Figure4.py; LGN is LGd in the files
+CODE = ("https://raw.githubusercontent.com/AllenInstitute/neuropixels_platform_paper/"
+        "4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d/")
+CORTEX = ["VISp", "VISl", "VISrl", "VISal", "VISpm", "VISam"]
 AREAS = ["LGd", "VISp", "VISl", "VISrl", "LP", "VISal", "VISpm", "VISam"]
 NAMES = {"LGd": "LGN", "VISp": "V1", "VISl": "LM", "VISrl": "RL", "LP": "LP", "VISal": "AL",
          "VISpm": "PM", "VISam": "AM"}
-HIERARCHY = {"LGd": -0.515, "VISp": -0.357, "VISl": -0.093, "VISrl": -0.059, "LP": 0.105,
-             "VISal": 0.152, "VISpm": 0.327, "VISam": 0.441}
 HPC = ["CA1", "CA3", "DG"]
-UNIT_COLUMNS = ["quality", "snr", "isi_violations", "amplitude_cutoff", "presence_ratio",
-                "firing_rate", "peak_channel_id"]
+OTHER_CORTEX = ["VIS", "VISli", "VISmma", "VISmmp"]   # the other cortical labels, for the pooled layers
+# Anatomical hierarchy scores, fixed in Figure3/Figure3.py of the paper's repository (outside input).
+SCORE = {"LGd": -0.515, "VISp": -0.357, "VISl": -0.093, "VISrl": -0.059, "LP": 0.105, "VISal": 0.152,
+         "VISpm": 0.327, "VISam": 0.441}
 
 
-def list_assets(dandiset, version):
-    url = f"{API}/dandisets/{dandiset}/versions/{version}/assets/"
-    out, params = [], {"page_size": 1000}
+def seeds(claim):
+    """The claim's seed and the four the protocol adds."""
+    s = zlib.crc32(f"siegle-2021/{claim}".encode())
+    return [s + k for k in (0, 1000, 2000, 3000, 4000)]
+
+
+# ---------------------------------------------------------------- archive
+
+def _get_json(url):
+    for k in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return json.load(r)
+        except Exception:
+            if k == 4:
+                raise
+            time.sleep(2 ** k)
+
+
+def list_assets(dandiset):
+    url = f"{API}/dandisets/{dandiset}/versions/{VERSIONS[dandiset]}/assets/?page_size=1000"
+    out = []
     while url:
-        r = requests.get(url, params=params, timeout=60).json()
-        out += r["results"]
-        url, params = r["next"], None
-    return pd.DataFrame([{"dandiset": dandiset, "path": a["path"], "asset_id": a["asset_id"],
-                          "size_gb": a["size"] / 1e9} for a in out])
+        page = _get_json(url)
+        out += page["results"]
+        url = page["next"]
+    return sorted(out, key=lambda a: a["path"])
 
 
-def open_asset(asset_id):
-    url = requests.head(f"{API}/assets/{asset_id}/download/", allow_redirects=True, timeout=60).url
-    return h5py.File(remfile.File(url), "r")
+def list_sessions():
+    """The session files (spikes and stimuli) of both dandisets; the probe files hold the LFP."""
+    return [dict(dandiset=d, path=a["path"], asset_id=a["asset_id"])
+            for d in ("000021", "000022") for a in list_assets(d) if "_probe-" not in a["path"]]
 
 
-def _intervals(f, name, cols):
+def s3_url(asset_id):
+    for k in range(5):
+        try:
+            r = requests.get(f"{API}/assets/{asset_id}/download/", allow_redirects=False, timeout=60)
+            r.raise_for_status()
+            return r.headers["Location"]
+        except Exception:
+            if k == 4:
+                raise
+            time.sleep(2 ** k)
+
+
+def open_nwb(asset_id):
+    return h5py.File(remfile.File(s3_url(asset_id)), "r")
+
+
+def read_code_csv(name):
+    """A table of the paper's repository, at the pinned commit."""
+    with urllib.request.urlopen(CODE + "data/" + name, timeout=120) as r:
+        return pd.read_csv(io.BytesIO(r.read()), low_memory=False)
+
+
+def text(x):
+    return x.decode() if isinstance(x, bytes) else str(x)
+
+
+UNIT_COLS = ["id", "snr", "firing_rate", "isi_violations", "amplitude_cutoff", "presence_ratio"]
+
+
+def unit_table(f):
+    """All units of a file with their peak channel's area, probe and CCF position."""
+    u, e = f["units"], f["general/extracellular_ephys/electrodes"]
+    df = pd.DataFrame({c: u[c][:] for c in UNIT_COLS}).rename(columns={"id": "unit_id"})
+    df["quality"] = [text(q) for q in u["quality"][:]]
+    ch = pd.DataFrame({"area": [text(a) for a in e["location"][:]], "probe_id": e["probe_id"][:],
+                       "probe": [text(a) for a in e["group_name"][:]],
+                       "ccf_ap": e["x"][:], "ccf_dv": e["y"][:], "ccf_ml": e["z"][:]}, index=e["id"][:])
+    ch = ch.loc[u["peak_channel_id"][:]].reset_index(drop=True)
+    df = pd.concat([df, ch], axis=1)
+    stop = u["spike_times_index"][:].astype("int64")
+    df["i1"], df["i0"] = stop, np.r_[0, stop[:-1]]
+    return df
+
+
+def intervals(f, name, cols):
     g = f["intervals"][name]
-    d = {"start_time": g["start_time"][:], "stop_time": g["stop_time"][:]}
-    for c in cols:
+    out = {}
+    for c in ["start_time", "stop_time"] + cols:
         if c in g:
             v = g[c][:]
-            d[c] = v.astype(str) if v.dtype.kind in "OS" else v
-    return pd.DataFrame(d)
+            out[c] = [text(x) for x in v] if v.dtype == object else v
+    return pd.DataFrame(out)
 
 
-# ---------------------------------------------------------------- per-unit measures
-
-def window_counts(st, starts, width):
-    return np.searchsorted(st, starts + width) - np.searchsorted(st, starts)
-
-
-def first_spike(st, onsets, start=0.030, end=0.250):
-    """Median time to first spike (s) from `start` after onset, trials without one before `end` left out."""
-    i = np.searchsorted(st, onsets + start)
-    t = np.full(len(onsets), np.nan)
-    ok = i < len(st)
-    t[ok] = st[i[ok]] - onsets[ok]
-    t[t >= end] = np.nan
-    t = np.floor(t * 1000) / 1000  # 1 ms bins, as functions/time_to_first_spike.py
-    return np.nanmedian(t) if np.isfinite(t).any() else np.nan
+def invalid_times(f):
+    if "invalid_times" not in f["intervals"]:
+        return pd.DataFrame({"start": [], "stop": [], "tags": []})
+    g = f["intervals/invalid_times"]
+    tags, stop = [text(t) for t in g["tags"][:]], g["tags_index"][:].astype(int)
+    return pd.DataFrame({"start": g["start_time"][:], "stop": g["stop_time"][:],
+                         "tags": [tags[a:b] for a, b in zip(np.r_[0, stop[:-1]], stop)]})
 
 
-def binned(st, onsets, t0, nbins, binw=0.010):
-    edges = np.arange(nbins + 1) * binw + t0
-    idx = np.searchsorted(st, onsets[:, None] + edges[None, :])
+def drop_invalid(tab, inv):
+    """Leave out presentations that overlap an interval the file marks invalid for the stimulus."""
+    keep = np.ones(len(tab), bool)
+    for _, r in inv.iterrows():
+        if "stimulus" in r.tags:
+            keep &= ~((tab.start_time.values < r.stop) & (tab.stop_time.values > r.start))
+    return tab[keep].reset_index(drop=True)
+
+
+def read_spikes(f, url, units, workers=8, block=16 * 2 ** 20):
+    """Spike times of the given units, one array each, by ranged reads of the contiguous dataset."""
+    ds = f["units/spike_times"]
+    if ds.chunks is not None or ds.dtype != np.dtype("<f8"):
+        raise ValueError("spike_times is not a contiguous float64 dataset")
+    base, sess = ds.id.get_offset(), requests.Session()
+    runs = []                                    # merge neighbouring units into runs of the file
+    for a, b in units[["i0", "i1"]].sort_values("i0").values:
+        if runs and a - runs[-1][1] < 2 ** 16:
+            runs[-1][1] = b
+        else:
+            runs.append([a, b])
+    buf = [np.empty(b - a, "<f8") for a, b in runs]
+    jobs = [(k, s, min(s + block // 8, b)) for k, (a, b) in enumerate(runs) for s in range(a, b, block // 8)]
+
+    def fetch(job):
+        k, s, t = job
+        for n in range(6):
+            try:
+                r = sess.get(url, headers={"Range": f"bytes={base + 8 * s}-{base + 8 * t - 1}"}, timeout=120)
+                r.raise_for_status()
+                if len(r.content) != 8 * (t - s):
+                    raise IOError("short read")
+                buf[k][s - runs[k][0]:t - runs[k][0]] = np.frombuffer(r.content, "<f8")
+                return
+            except Exception:
+                if n == 5:
+                    raise
+                time.sleep(2 ** n)
+
+    with ThreadPoolExecutor(workers) as ex:
+        list(ex.map(fetch, jobs))
+    starts = np.array([r[0] for r in runs])
+    out, unsorted = [], 0
+    for a, b in units[["i0", "i1"]].values:
+        k = np.searchsorted(starts, a, "right") - 1
+        st = buf[k][a - runs[k][0]:b - runs[k][0]]
+        if len(st) > 1 and np.any(np.diff(st) < 0):
+            unsorted += 1
+            st = np.sort(st)
+        out.append(st)
+    return out, unsorted
+
+
+# ---------------------------------------------------------------- measures
+
+def count_matrix(st, starts, edges):
+    """Presentations x bins spike counts; edges in seconds from each start."""
+    idx = np.searchsorted(st, (starts[:, None] + edges[None, :]).ravel()).reshape(len(starts), -1)
     return np.diff(idx, axis=1)
 
 
-def rf_test(counts, loc, n_loc, perms, batch=100, stop=10):
-    """Chi-square statistic of the Methods and its shuffle p-value; the mean response per location.
+@numba.njit(error_model="numpy")
+def _chi_shuffles(X, cat, ncat, nshuf, seed, resample):
+    # The expected count is the same at every location up to the number of presentations, so the
+    # chi-square statistic sum((O - E)^2 / E) is computed from the counts of each location.
+    np.random.seed(seed)
+    n, m = X.shape
+    w = np.zeros(ncat)
+    for c in cat:
+        w[c] += 1
 
-    Shuffles run in batches of 100 and stop once 10 shuffled statistics reach the observed one,
-    when p >= 0.01 is settled; the p-value is then the fraction over the shuffles run, which only
-    the threshold p < 0.01 uses.
-    """
-    m = np.bincount(loc, minlength=n_loc)
-    E = counts.mean()
-    if E == 0:
-        return np.nan, np.zeros(n_loc)
-    O = np.bincount(loc, minlength=n_loc, weights=counts) / m
-    chi = np.sum((E - O) ** 2 / E)
-    n_sh = len(perms)
-    hits, done = 0, 0
-    while done < n_sh:
-        P = perms[done:done + batch]
-        k = len(P)
-        lab = (P + (np.arange(k) * n_loc)[:, None]).ravel()
-        Os = np.bincount(lab, weights=np.tile(counts, k), minlength=k * n_loc).reshape(k, n_loc) / m
-        hits += int(np.sum(np.sum((E - Os) ** 2 / E, axis=1) >= chi))
-        done += k
-        if hits >= stop:
-            break
-    return hits / done, O
+    def chi(order):
+        obs = np.zeros((ncat, m), np.float32)
+        for i in range(n):
+            row, src = obs[cat[i]], X[order[i]]
+            for j in range(m):
+                row[j] += src[j]
+        tot = np.zeros(m)
+        for c in range(ncat):
+            for j in range(m):
+                tot[j] += obs[c, j]
+        out = np.zeros(m)
+        for c in range(ncat):
+            f = w[c] / n
+            for j in range(m):
+                e = f * tot[j]
+                out[j] += (obs[c, j] - e) ** 2 / e if e > 0 else 0.0
+        return out
+
+    order = np.arange(n)
+    actual = chi(order)
+    above = np.zeros(m)
+    for _ in range(nshuf):
+        if resample:
+            order = np.random.randint(0, n, n)
+        else:
+            order = np.random.permutation(n)
+        s = chi(order)
+        for j in range(m):
+            above[j] += actual[j] < s[j] - 1e-9
+    return above / nshuf
 
 
-def rf_area(rf9):
-    """Area (deg2) of the largest contiguous region of the smoothed RF above max - std."""
-    filt = ndimage.gaussian_filter(rf9, 1.0)
-    lab, n = ndimage.label(filt > filt.max() - filt.std())
+def rf_pvalues(X, cat, seed, resample=False, nshuf=1000):
+    """Fraction of shuffles whose chi-square exceeds the unit's own. X is presentations x units."""
+    # Blocks of units that fit in the cache; every block sees the same shuffles, as the seed is the same.
+    cat = cat.astype(np.int64)
+    return np.concatenate([_chi_shuffles(np.ascontiguousarray(X[:, k:k + 128].astype(np.float32)), cat,
+                                         int(cat.max()) + 1, nshuf, seed % 2 ** 32, resample)
+                           for k in range(0, X.shape[1], 128)])
+
+
+def rf_area(rf, k=1.0, sdk=False):
+    s = ndi.gaussian_filter(rf.astype(float), 1)
+    lab, n = ndi.label(s > s.max() - k * s.std())
     if n == 0:
         return np.nan
-    sizes = np.bincount(lab.ravel())[1:]
-    return sizes.max() * 100.0
+    ids = np.arange(1, n + 1)
+    size = ndi.sum(np.ones_like(s), lab, ids)
+    best = np.argmax(ndi.maximum(s, lab, ids)) if sdk else np.argmax(size)
+    return 100.0 * size[best]
 
 
-def modulation_index(psth, tf, fs=100.0, nperseg=256):
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        f, psd = signal.welch(psth, fs=fs, nperseg=nperseg)
-    k = np.argmin(np.abs(f - tf))
-    sd = np.sqrt(np.mean(psd ** 2) - np.mean(psd) ** 2)
-    return np.abs(psd[k] - np.mean(psd)) / sd if sd > 0 else np.nan
+def modulation_index(psth, tf, fs, nperseg):
+    f, p = signal.welch(psth, fs=fs, nperseg=min(nperseg, len(psth)))
+    if p.mean() == 0:
+        return np.nan
+    return abs((p[min(np.searchsorted(f, tf - 1e-9), len(p) - 1)] - p.mean()) / np.sqrt((p ** 2).mean() - p.mean() ** 2))
+
+
+def first_spike(st, starts, lo, hi):
+    """Median over trials of the first spike in [start + lo, start + hi), from start; NaN if none."""
+    if not len(st) or not len(starts):
+        return np.nan
+    i = np.searchsorted(st, starts + lo)
+    t = np.where(i < len(st), st[np.minimum(i, len(st) - 1)], np.inf) - starts
+    t = t[t < hi]
+    return np.median(t) if len(t) else np.nan
 
 
 def _exp(t, a, b, c):
-    return a * np.exp(-1 / b * t) + c
+    return a * np.exp(-t / b) + c
 
 
 def _exp_jac(t, a, b, c):
@@ -181,355 +310,433 @@ def _exp_jac(t, a, b, c):
 
 
 def fit_exp(t, y):
+    """fit_exp of Figure3/timescale_calculation.py; returns the timescale and its SD."""
+    if not np.all(np.isfinite(y)):
+        return np.nan, np.nan
     try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            p, cov = curve_fit(_exp, t, y, p0=(5, 20, 0.1), method="trf",
-                               bounds=([0, 1, -np.inf], [np.inf, 1000, np.inf]), jac=_exp_jac,
-                               max_nfev=10000)
-        return p[1], np.sqrt(np.diag(cov))[1]
-    except (ValueError, RuntimeError):
+        p, cov = curve_fit(_exp, t, y, p0=(5, 20, 0.1), method="trf", max_nfev=5000, jac=_exp_jac,
+                           bounds=([0, 1, -np.inf], [np.inf, 1000, np.inf]))
+    except (RuntimeError, ValueError):
         return np.nan, np.nan
+    return p[1], np.sqrt(cov[1, 1])
 
 
-def intrinsic_timescale(X):
-    """X: trials x 100 bins of 10 ms. Diagonal means of the bin-by-bin Pearson matrix, fit to lags 1 to 50."""
-    with np.errstate(invalid="ignore", divide="ignore"):
-        C = np.corrcoef(X.T)
-    T = np.array([np.nanmean(np.diag(C, k)) if np.isfinite(np.diag(C, k)).any() else np.nan
-                  for k in range(1, X.shape[1])])
-    t = np.arange(1, 51) * 10.0
-    y = T[:50]
-    if not np.isfinite(y).all():
-        return np.nan, np.nan
-    return fit_exp(t, y)
+def decay_timescale(x):
+    """Response decay timescale of a trials x bins matrix (autocorr2D and the fit of the code)."""
+    ac = signal.correlate(x.astype(float), x.astype(float), mode="same")
+    ac = np.delete(ac, ac.shape[0] // 2, axis=0).mean(0)
+    n = x.shape[1]
+    ac = ac[n // 2:]
+    return (*fit_exp(np.linspace(0, n / 2 * 10, len(ac)), ac), x.sum())
 
 
-def decay_timescale(X):
-    """X: trials x bins of 10 ms. 2D autocorrelation as Figure3/timescale_calculation.py."""
-    nb = X.shape[1]
-    ac = signal.correlate(X, X, mode="same")
-    ac = np.delete(ac, [ac.shape[0] // 2], axis=0)
-    acc = np.mean(ac, axis=0)[nb // 2:]
-    t = np.linspace(0, nb / 2 * 10, len(acc))
-    return fit_exp(t, acc)
+def intrinsic_timescale(x, code=False):
+    """Intrinsic timescale of a trials x 100 bins matrix: first 50 lags, or lags 2 to 50 as in the code."""
+    with np.errstate(all="ignore"):
+        r = np.corrcoef(x.astype(float), rowvar=False)
+        ok = np.isfinite(r)
+        r = np.where(ok, r, 0)
+        lag = np.array([np.trace(r, k) / np.trace(ok, k) for k in range(1, 51)])
+    if code:
+        return (*fit_exp(np.linspace(10, 500, 49), lag[1:50]), x.sum())
+    return (*fit_exp(np.arange(1, 51) * 10.0, lag), x.sum())
 
 
-# ---------------------------------------------------------------- one session
+def grating_table(f, inv):
+    name = "drifting_gratings_presentations"
+    if name not in f["intervals"]:
+        name = "drifting_gratings_75_repeats_presentations"
+    g = intervals(f, name, ["orientation", "temporal_frequency", "contrast"])
+    for c in ("orientation", "temporal_frequency", "contrast"):
+        g[c] = pd.to_numeric(g[c], errors="coerce")
+    return drop_invalid(g, inv)
 
-def load_session(asset, n_shuffles=1000, seed=0):
-    """Tables, gaze and per-unit measures of one session of 000021 or 000022."""
-    t_start = time.time()
-    f = open_asset(asset.asset_id)
-    u = f["units"]
+
+def session_metrics(sess, rf_claim="fig1g-receptive-fields", areas=tuple(AREAS + OTHER_CORTEX + HPC)):
+    """Every unit metric of Figures 1g and 3 for one session: the non-noise units of the eight visual
+    areas and the other visual cortex, and of CA1, CA3 and DG for the receptive field test."""
+    url = s3_url(sess["asset_id"])
+    f = h5py.File(remfile.File(url), "r")
+    units = unit_table(f)
+    units = units[(units.quality == "good") & units.area.isin(areas)].reset_index(drop=True)
+    inv = invalid_times(f)
+    info = dict(session=text(f["identifier"][()]), dandiset=sess["dandiset"])
+    raw = {}
+    for k, cols in (("gabors", ["x_position", "y_position"]), ("flashes", ["color"])):
+        t = intervals(f, f"{k}_presentations", cols)
+        raw[k] = len(t)
+        t = drop_invalid(t, inv)
+        info[f"{k}_dropped"] = raw[k] - len(t)
+        if k == "gabors":
+            gab = t
+        else:
+            fl = t
+    dg = grating_table(f, inv)
+    spikes, info["unsorted_units"] = read_spikes(f, url, units)
+    info["n_spikes"] = int(sum(map(len, spikes)))
+
+    # response to the flash onset, as a check that spikes and stimuli share a clock
+    v = [st for st, a in zip(spikes, units.area) if a in AREAS]
+    on, off = (np.mean([count_matrix(st, fl.start_time.values + d, np.array([0, .08])).mean() for st in v]) for d in (.04, -.1))
+    info["flash_response"] = on / off
+
+    # receptive fields
+    g0 = gab.start_time.values
+    X = np.array([count_matrix(st, g0, np.array([0, 0.25]))[:, 0] for st in spikes]).T
+    xs, ys = np.unique(gab.x_position), np.unique(gab.y_position)
+    cat = np.searchsorted(ys, gab.y_position) * len(xs) + np.searchsorted(xs, gab.x_position)
+    nspk = X.sum(0)
+    for k, s in enumerate(seeds(rf_claim)):
+        p = rf_pvalues(X, cat, s)
+        units[f"p_rf{k}"] = np.where(nspk < 10, np.nan, p)
+    units["p_rf_sdk"] = np.where(nspk < 10, np.nan, rf_pvalues(X, cat, seeds(rf_claim)[0], resample=True))
+    rf = np.zeros((len(xs) * len(ys), len(units)))
+    np.add.at(rf, cat, X)
+    rf = rf.T.reshape(len(units), len(ys), len(xs))
+    units["area_rf"] = [rf_area(r) if n >= 10 else np.nan for r, n in zip(rf, nspk)]
+    units["area_rf_sdk"] = [rf_area(r, 0.5, True) if n >= 10 else np.nan for r, n in zip(rf, nspk)]
+
+    # drifting gratings: rate over the blocks (AllenSDK overall_firing_rate) and modulation index
+    s0, s1 = dg.start_time.values, dg.stop_time.values
+    gap = np.where(np.diff(s0) > 4)[0]
+    b0, b1 = s0[np.r_[0, gap + 1]], s1[np.r_[gap, len(s0) - 1]]
+    units["fr_dg"] = [np.sum(np.searchsorted(st, b1) - np.searchsorted(st, b0)) / np.sum(b1 - b0) for st in spikes]
+    ok = dg.temporal_frequency.notna().values
+    key = dg.loc[ok, ["orientation", "temporal_frequency", "contrast"]]
+    cond = key.groupby(list(key.columns)).ngroup().values
+    ntr = np.bincount(cond)
+    d0, tfs = s0[ok], key.temporal_frequency.values
+    vis = ~units.area.isin(HPC).values
+    mi10, mi1 = np.full(len(units), np.nan), np.full(len(units), np.nan)
+    for i in np.where(vis)[0]:
+        c = count_matrix(spikes[i], d0, np.array([0, 2.0]))[:, 0]
+        if c.sum() == 0:
+            continue
+        best = np.argmax(np.bincount(cond, weights=c) / ntr)
+        sel = cond == best
+        p10 = count_matrix(spikes[i], d0[sel], np.arange(201) / 100).mean(0)
+        p1 = count_matrix(spikes[i], d0[sel], np.arange(0, 2.0, 0.001)).mean(0)
+        mi10[i] = modulation_index(p10, tfs[sel][0], 100, 1024)
+        mi1[i] = modulation_index(p1, tfs[sel][0], 1000, 1024)
+    units["mi"], units["mi_sdk"] = mi10, mi1
+
+    # flashes
+    t0 = fl.start_time.values
+    dark = np.array([float(c) < 0 for c in fl.color])
+    lat = {"tfs": (t0, .03, .25), "tfs_dark": (t0[dark], .03, .25), "tfs_light": (t0[~dark], .03, .25),
+           "tfs_200": (t0, .03, .2), "tfs_500": (t0, .03, .5), "tfs_grey_a": (t0 - 1, .03, .25),
+           "tfs_grey_b": (t0 - 1, .03, 1.0)}
+    for k, a in lat.items():
+        units[k] = [1000 * first_spike(st, *a) if v else np.nan for st, v in zip(spikes, vis)]
+    units["tfs_grey_code"] = [1000 * first_spike(st, t0 + 1.5, .03, .2) if v else np.nan for st, v in zip(spikes, vis)]
+    units["fr_grey"] = [count_matrix(st, t0 - 1, np.array([0, 1.0])).mean() if v else np.nan for st, v in zip(spikes, vis)]
+
+    # timescales, for the units of Figure3/timescale_calculation.py under any seed or variant
+    pmin = units[[f"p_rf{k}" for k in range(5)] + ["p_rf_sdk"]].min(axis=1)
+    fit = vis & (pmin < 0.01) & (units[["area_rf", "area_rf_sdk"]].min(axis=1) < 2500) & (units.snr > 1) & (units.fr_dg > 0.1)
+    rows = np.full((len(units), 12), np.nan)
+    b250 = np.arange(26) / 100
+    b1000 = np.arange(101) / 100
+    for i in np.where(fit)[0]:
+        st = spikes[i]
+        rows[i] = np.r_[decay_timescale(count_matrix(st, t0, b250)),
+                        decay_timescale(count_matrix(st, t0 + 0.04, b250)),
+                        intrinsic_timescale(count_matrix(st, t0 - 1, b1000)),
+                        intrinsic_timescale(count_matrix(st, t0 + 1, b1000), code=True)]
+    cols = [f"{m}_{q}" for m in ("ac", "ac_code", "it", "it_code") for q in ("tau", "sd", "n")]
+    units[cols] = rows
+    units["session"], units["dandiset"] = info["session"], info["dandiset"]
+    return units.drop(columns=["i0", "i1"]), info
+
+
+def session_survey(sess):
+    """What a session file holds, without its spikes: subject, units, electrodes, stimuli, gaze."""
+    f = open_nwb(sess["asset_id"])
+    sub = {k: text(f["general/subject"][k][()]) for k in f["general/subject"]}
+    u = unit_table(f)
     e = f["general/extracellular_ephys/electrodes"]
-    U = pd.DataFrame({c: (u[c][:].astype(str) if c == "quality" else u[c][:]) for c in UNIT_COLUMNS})
-    U["unit_id"] = u["id"][:]
-    idx = u["spike_times_index"][:]
-    U["i1"] = idx
-    U["i0"] = np.r_[0, idx[:-1]]
-    E = pd.DataFrame({"peak_channel_id": e["id"][:], "location": e["location"][:].astype(str),
-                      "x": e["x"][:], "y": e["y"][:], "z": e["z"][:], "probe_id": e["probe_id"][:]})
-    U = U.merge(E, on="peak_channel_id", how="left")
-    subj = f["general/subject"]
-    meta = {"dandiset": asset.dandiset, "path": asset.path,
-            "subject": subj["subject_id"][()].decode(), "genotype": subj["genotype"][()].decode(),
-            "sex": subj["sex"][()].decode(), "age": subj["age"][()].decode(),
-            "session_type": f["general/stimulus"][()].decode(),
-            "n_probes": len(f["general/devices"].keys()),
-            "n_electrodes": len(E), "y_equals_z": bool(np.all((E.y == E.z) | E.y.isna())),
-            "intervals": sorted(f["intervals"].keys()), "processing": sorted(f["processing"].keys())}
-    U["session"] = meta["path"].split("ses-")[1].split(".")[0]
-    U["subject"] = meta["subject"]
-    U["session_type"] = meta["session_type"]
-
-    # stimulus tables
-    fl = _intervals(f, "flashes_presentations", ["color"])
-    gb = _intervals(f, "gabors_presentations", ["x_position", "y_position"])
-    dgname = ("drifting_gratings_presentations" if "drifting_gratings_presentations" in f["intervals"]
-              else "drifting_gratings_75_repeats_presentations")
-    dg = _intervals(f, dgname, ["orientation", "temporal_frequency", "contrast"])
-    meta.update(n_flashes=len(fl), n_gabors=len(gb), dg_stimulus=dgname, n_dg=len(dg),
-                flash_colors=dict(zip(*np.unique(fl.color, return_counts=True))),
-                flash_duration=float(np.median(fl.stop_time - fl.start_time)),
-                gabor_duration=float(np.median(gb.stop_time - gb.start_time)),
-                flash_interval=float(np.median(np.diff(fl.start_time))),
-                gabor_positions=int(len(gb.groupby(["x_position", "y_position"]))))
-
-    # gaze
-    gaze = {}
-    for kind in ("filtered", "raw"):
-        key = f"processing/{kind}_gaze_mapping/screen_coordinates_spherical"
-        if key in f:
-            gaze[kind] = f[key + "/data"][:]
-    meta["has_gaze"] = "filtered" in gaze
-
-    # spikes of the non-noise units of the eight areas and the hippocampus
-    cortex = U.location.str.startswith("VIS")
-    sel = U[(U.quality == "good") & (U.location.isin(AREAS + HPC) | cortex)].index.values
-    fon = fl.start_time.values
-    dark = fl.color.astype(float).values < 0
-    xs = np.sort(gb.x_position.unique())
-    ys = np.sort(gb.y_position.unique())
-    loc = (np.searchsorted(ys, gb.y_position.values) * len(xs) + np.searchsorted(xs, gb.x_position.values))
-    n_loc = len(xs) * len(ys)
-    rng = np.random.default_rng(seed)
-    perms = np.stack([rng.permutation(len(gb)) for _ in range(n_shuffles)])
-    perms = loc[perms]  # shuffled location labels; the counts stay in place
-    dg_valid = dg.orientation.notna().values
-    cond_cols = ["orientation", "temporal_frequency"] + (["contrast"] if dg.contrast.nunique() > 1 else [])
-    cond = np.array(["|".join(f"{v:g}" for v in row) for row in dg[cond_cols].fillna(-1).values])
-    dg_dur = dg.stop_time.values - dg.start_time.values
-
-    rows = []
-    st_ds = u["spike_times"]
-    # contiguous runs of selected units, in pieces of at most 8M spikes
-    order = np.sort(sel)
-    runs, cur = [], []
-    for i in order:
-        if cur and (i != cur[-1] + 1 or U.i1[i] - U.i0[cur[0]] > 8_000_000):
-            runs.append(cur)
-            cur = []
-        cur.append(i)
-    if cur:
-        runs.append(cur)
-    n_read = 0
-    for run in runs:
-        a, b = U.i0[run[0]], U.i1[run[-1]]
-        block = st_ds[a:b]
-        n_read += b - a
-        for i in run:
-            st = block[U.i0[i] - a:U.i1[i] - a]
-            r = {"index": i}
-            c = window_counts(st, gb.start_time.values, 0.25).astype(float)
-            p, O = rf_test(c, loc, n_loc, perms)
-            r["n_spikes_gabor"] = c.sum()
-            r["p_value_rf_all"] = p
-            r["p_value_rf"] = p if c.sum() >= 10 else np.nan
-            r["area_rf"] = rf_area(O.reshape(len(ys), len(xs))) if np.isfinite(p) else np.nan
-            for lab, m in (("all", slice(None)), ("dark", dark), ("light", ~dark)):
-                r[f"tfs_{lab}_250"] = first_spike(st, fon[m], 0.030, 0.250)
-                r[f"tfs_{lab}_500"] = first_spike(st, fon[m], 0.030, 0.500)
-            r["tfs_all_200"] = first_spike(st, fon, 0.030, 0.200)
-            r["tfs_spont"] = first_spike(st, fon - 1.0, 0.030, 0.250)
-            r["rate_pre"] = window_counts(st, fon - 1.0, 1.0).mean()
-            dgc = window_counts(st, dg.start_time.values, dg_dur)
-            r["firing_rate_dg"] = dgc.sum() / dg_dur.sum()
-            means = pd.Series(dgc[dg_valid]).groupby(cond[dg_valid]).mean()
-            if means.max() > 0:
-                pref = means.idxmax()
-                trials = dg_valid & (cond == pref)
-                tf = float(pref.split("|")[1])
-                psth = binned(st, dg.start_time.values[trials], 0.0, 200).mean(axis=0)
-                r["mod_idx_dg"] = modulation_index(psth, tf)
-            else:
-                r["mod_idx_dg"] = np.nan
-            # timescales only for units that can enter Figure 3 (timescale_calculation.py selects them so)
-            if ((U.location[i] in AREAS or cortex[i]) and r["p_value_rf"] < 0.01 and r["area_rf"] < 2500
-                    and U.snr[i] > 1 and r["firing_rate_dg"] > 0.1):
-                r.update(timescales(st, fon))
-            rows.append(r)
-    M = pd.DataFrame(rows).set_index("index")
-    U = U.join(M)
-    meta["spikes_read"] = int(n_read)
-    meta["seconds"] = time.time() - t_start
-    f.close()
-    return U, meta, gaze
+    xyz = {k: e[k][:] for k in "xyz"}
+    ok = np.isfinite(xyz["x"]) & (xyz["x"] > 0)
+    inv = invalid_times(f)
+    row = dict(dandiset=sess["dandiset"], session=text(f["identifier"][()]), subject=sub["subject_id"],
+               genotype=sub.get("genotype", ""), sex=sub.get("sex", ""),
+               start=text(f["session_start_time"][()]), units=len(u), noise=int((u.quality != "good").sum()),
+               probes=len(np.unique(e["probe_id"][:])), channels=len(ok), channels_ccf=int(ok.sum()),
+               z_equals_y=bool(np.array_equal(xyz["y"], xyz["z"], equal_nan=True)),
+               spikes=int(f["units/spike_times"].shape[0]),
+               flashes=len(f["intervals/flashes_presentations/id"]), gabors=len(f["intervals/gabors_presentations/id"]),
+               invalid_stimulus=int(sum("stimulus" in t for t in inv.tags)), invalid_all=len(inv),
+               stimulus_set="Functional Connectivity" if "drifting_gratings_75_repeats_presentations" in f["intervals"]
+               else "Brain Observatory 1.1")
+    if "raw_gaze_mapping" in f["processing"]:
+        for k in ("raw", "filtered"):
+            d = f[f"processing/{k}_gaze_mapping/screen_coordinates_spherical/data"]
+            x = d[:]
+            m = np.isfinite(x).all(1)
+            x = x[m] - x[m].mean(0)
+            row[f"gaze_{k}_radial"] = np.percentile(np.hypot(x[:, 0], x[:, 1]), 95)
+            row[f"gaze_{k}_axis"] = np.percentile(np.abs(x), 95, axis=0).max()
+            row[f"gaze_{k}_valid"] = m.mean()
+            row["gaze_unit"] = text(d.attrs["unit"])
+    u["session"] = row["session"]
+    return u.drop(columns=["i0", "i1"]), row
 
 
-def intrinsic_timescale_code(X):
-    """The code's variant: lags 2 to 50 against t = 10 to 500 ms (timescale_calculation.py)."""
-    with np.errstate(invalid="ignore", divide="ignore"):
-        C = np.corrcoef(X.T)
-    T = np.array([np.nanmean(np.diag(C, k)) if np.isfinite(np.diag(C, k)).any() else np.nan
-                  for k in range(1, X.shape[1])])
-    y = T[1:50]
-    if not np.isfinite(y).all():
-        return np.nan, np.nan
-    return fit_exp(np.linspace(10, 500, 49), y)
+def fig3_units(u, p="p_rf0", area="area_rf", latency="tfs"):
+    """The Figure 3 selection (criterion of fig3-unit-counts; Figure3.py)."""
+    return (u.area.isin(AREAS) & (u[p] < 0.01) & (u[area] < 2500) & (u.snr > 1) & (u.fr_dg > 0.1) & (u[latency] < 100))
 
 
-def timescales(st, fon):
-    """Intrinsic and response decay timescales of one unit, from all flashes."""
-    pre = binned(st, fon, -1.0, 100)
-    late = binned(st, fon, 1.0, 100)
-    itc, itc_err = intrinsic_timescale_code(late)
-    resp = binned(st, fon, 0.0, 29)
-    it, it_err = intrinsic_timescale(pre)
-    ac, ac_err = decay_timescale(resp[:, 0:25])
-    ac2, ac2_err = decay_timescale(resp[:, 4:29])
-    return {"timescale_it": it, "err_it": it_err, "spike_count_it": pre.sum(),
-            "timescale_it_code": itc, "err_it_code": itc_err, "spike_count_it_code": late.sum(),
-            "timescale_ac": ac, "err_ac": ac_err, "spike_count_ac": resp[:, 0:25].sum(),
-            "timescale_ac_code": ac2, "err_ac_code": ac2_err, "spike_count_ac_code": resp[:, 4:29].sum()}
+def decay_ok(u, m="ac"):
+    """Limits on the response decay timescale (Methods: SD below 20, at least 50 spikes; code: 1 to 300 ms)."""
+    return (u[m + "_tau"] > 1) & (u[m + "_tau"] < 300) & (u[m + "_n"] >= 50) & (u[m + "_sd"] < 20)
 
 
-def load_all(assets, workers=4):
-    """All sessions, one process each (the fits hold the GIL)."""
-    with cf.ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(load_session, [a for _, a in assets.iterrows()]))
+def area_means(u, keep, col, log=False):
+    x = np.log10(u.loc[keep, col].where(u.loc[keep, col] > 0)) if log else u.loc[keep, col]
+    return x.groupby(u.loc[keep, "area"]).mean().reindex(AREAS)
 
 
-# ---------------------------------------------------------------- statistics
+def against_hierarchy(m):
+    """Pearson r and p of eight area means with the hierarchy scores."""
+    from scipy.stats import pearsonr
+    return tuple(pearsonr([SCORE[a] for a in m.index], m.values))
 
-def gaze_radius(xy, q=95):
-    xy = xy[np.isfinite(xy).all(axis=1)]
-    d = xy - xy.mean(axis=0)
-    radial = np.percentile(np.hypot(d[:, 0], d[:, 1]), q)
-    per_axis = max(np.percentile(np.abs(d[:, 0]), q), np.percentile(np.abs(d[:, 1]), q))
-    return radial, per_axis, len(xy)
+
+def area_pairs(u, keep, col):
+    """BH-corrected rank-sum p-values of the 28 pairs of areas (Methods, Other statistical methods;
+    1e-5 is added to each p before the correction, as Figure3.py does)."""
+    from scipy.stats import false_discovery_control, ranksums
+    v = {a: u.loc[keep & (u.area == a), col].dropna() for a in AREAS}
+    n = [(a, b) for i, a in enumerate(AREAS) for b in AREAS[i + 1:]]
+    q = false_discovery_control(np.minimum([ranksums(v[a], v[b]).pvalue + 1e-5 for a, b in n], 1))
+    return pd.Series(q, [f"{NAMES[a]}-{NAMES[b]}" for a, b in n])
+
+
+def run_sessions(func, items, workers=4):
+    """Run a function over sessions in fresh processes with one linear-algebra thread each."""
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[v] = "1"
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as ex:
+        return list(ex.map(func, items))
 
 
 # ---------------------------------------------------------------- cross-correlograms
-#
-# Methods, "Cross-correlation analysis": drifting gratings of the Functional Connectivity set
-# (orientations 0, 45, 90 and 135 degrees, 2 Hz, contrast 0.8, 75 repeats each); units of the six
-# cortical areas with a mean rate above 2 Hz from 50 to 500 ms after onset; the CCG normalized by
-# the triangular overlap theta(tau) = N - |tau| and the geometric mean rate, per orientation, then
-# averaged over the four; jitter correction by the expected value of the CCG under jitter of both
-# trains within 25 ms windows, which is the CCG of the window-averaged trains (computed exactly from
-# the window counts); a sharp peak when the maximum within +/-10 ms exceeds 7 times the SD of the
-# flanks at 50 to 100 ms. The bin is 1 ms (Figure2/compute_ccg.ipynb's example uses 2,000 samples
-# per 2 s presentation). Window readings: 2 s (the presentation) and 3 s (presentation and grey).
 
-CORTEX = ["VISp", "VISl", "VISrl", "VISal", "VISpm", "VISam"]
-MAXLAG = 100
-JW = 25
+LAGS = np.r_[np.arange(-100, -49), np.arange(-10, 11), np.arange(50, 101)]   # ms; peak window and flanks
 
 
-LAGS_USED = np.r_[np.arange(0, 11), np.arange(50, MAXLAG + 1)]  # the peak window and the flanks
+def bin_trials(spikes, starts, nbins=2000):
+    """Units x trials x 1 ms bins, 1 where the unit fired (the code works on binarized trains)."""
+    X = np.zeros((len(spikes), len(starts), nbins), np.uint8)
+    for i, st in enumerate(spikes):
+        a, b = np.searchsorted(st, starts), np.searchsorted(st, starts + nbins / 1000)
+        k = np.repeat(np.arange(len(starts)), b - a)
+        if len(k):
+            j = np.concatenate([np.arange(x, y) for x, y in zip(a, b)])
+            t = ((st[j] - starts[k]) * 1000).astype(int)
+            X[i, k[t < nbins], t[t < nbins]] = 1
+    return X
 
 
-def _binned(spikes, onsets, T, pad=MAXLAG):
-    """Sparse units x (trials * (T + pad) + pad) matrix of 1 ms spike counts, trials separated by pad,
-    and the counts in 25 ms windows, units x (trials * (T / 25 + padw) + padw)."""
-    from scipy import sparse
-    nW, padw = T // JW, MAXLAG // JW + 1
-    rows, cols = [], []
-    W = np.zeros((len(spikes), len(onsets), nW + padw), np.float32)
-    for u, st in enumerate(spikes):
-        i0 = np.searchsorted(st, onsets)
-        i1 = np.searchsorted(st, onsets + T / 1000)
-        for k in range(len(onsets)):
-            b = np.floor((st[i0[k]:i1[k]] - onsets[k]) * 1000).astype(np.int64)
-            b = b[(b >= 0) & (b < T)]
-            cols.append(pad + k * (T + pad) + b)
-            rows.append(np.full(len(b), u))
-            W[u, k, :nW] = np.bincount(b // JW, minlength=nW)[:nW]
-    rows = np.concatenate(rows) if rows else np.zeros(0, int)
-    cols = np.concatenate(cols) if cols else np.zeros(0, int)
-    L = len(onsets) * (T + pad) + pad
-    A = sparse.csr_matrix((np.ones(len(rows), np.float32), (rows, cols)), shape=(len(spikes), L))
-    A.sum_duplicates()
-    W = np.concatenate([np.zeros((len(spikes), padw), np.float32), W.reshape(len(spikes), -1)], axis=1)
-    return A, W
+def _jitter_shape(X, window):
+    """PSTH over its sum in each window (units x bins)."""
+    n, _, t = X.shape
+    psth = X.mean(1, dtype=np.float64)
+    tot = np.repeat(psth.reshape(n, t // window, window).sum(-1), window, 1)
+    return np.divide(psth, tot, out=np.zeros_like(psth), where=tot > 0).astype(np.float32)
 
 
-def ccg_group(spikes, onsets, T):
-    """Jitter-corrected, normalized CCG for all pairs over one set of trials; lags -MAXLAG..MAXLAG.
+def jitter_expected(X, shape, window=25):
+    """Expected value of trains jittered within consecutive windows (jitter.py of github.com/jiaxx/jitter):
+    the trial's count in the window times the trial-averaged PSTH over its sum in the window."""
+    n, k, t = X.shape
+    count = X.reshape(n, k, t // window, window).sum(-1, dtype=np.float32)
+    return np.repeat(count, window, 2) * shape[:, None, :]
 
-    out[i, j, MAXLAG + tau] is the CCG at lag tau of unit j relative to unit i: a peak at tau > 0
-    means unit j fires after unit i (i leads). Only the lags of the peak window and the flanks are
-    computed (LAGS_USED); the others are NaN.
+
+def ccg_peaks(groups, rates=None, ratio=7.0, window=25, block=64, chunk=75, threads=4):
+    """Sharp peaks of the jitter-corrected CCG of every pair of units (i < j, in the order given).
+
+    `groups` holds one units x trials x 1 ms bins array per grating direction (Methods, Cross-correlation
+    analysis). In each, the CCG is the trial average of sum_t x_i(t) x_j(t + tau), over the triangular
+    overlap and the geometric mean rate of the pair, and the CCG expected under jitter within 25 ms
+    windows is subtracted; the results are averaged over the groups. A positive offset means unit i
+    leads. The rate is that of each direction ("an individually normalized CCG is computed separately
+    for each drifting grating orientation"); `rates` replaces it by one rate per unit, as get_ccgjitter
+    does. A peak is significant when the maximum within +/-10 ms exceeds `ratio` times the SD of the
+    flanks at 50 to 100 ms from zero, both sides together (Methods).
+    Computed through the Fourier transform, padded so that lags up to 100 ms do not wrap.
+    Returns i, j, offset (ms) and peak over flank SD of the significant pairs.
     """
-    n, M = len(spikes), len(onsets)
-    A, W = _binned(spikes, onsets, T)
-    lam = np.asarray(A.sum(axis=1)).ravel() / (M * T)  # spikes per bin
-    raw = np.full((n, n, 2 * MAXLAG + 1), np.nan, np.float32)
-    Ac = A.tocsc()
-    L = A.shape[1]
-    for tau in LAGS_USED:
-        C = (Ac[:, :L - tau] @ Ac[:, tau:].T).toarray()
-        raw[:, :, MAXLAG + tau] = C
-        raw[:, :, MAXLAG - tau] = C.T
-    padw = MAXLAG // JW + 1
-    LW = W.shape[1]
-    G = {}
-    for k in range(padw + 1):
-        G[k] = W[:, :LW - k] @ W[:, k:].T  # G[k][i, j] = sum_t W_i[t] W_j[t + k]
-    for k in range(1, padw + 1):
-        G[-k] = G[k].T
-    for tau in np.r_[-LAGS_USED[::-1], LAGS_USED[1:]]:
-        k, r = tau // JW, tau % JW
-        raw[:, :, MAXLAG + tau] -= ((JW - r) * G[k] + r * G[k + 1]) / JW ** 2
-    theta = (T - np.abs(np.arange(-MAXLAG, MAXLAG + 1))).astype(np.float32)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        raw /= M * theta[None, None, :]
-        raw /= np.sqrt(np.outer(lam, lam))[:, :, None]
-    return raw
+    n, _, t = groups[0].shape
+    nfft = {2000: 2160, 1000: 1125}[t]
+    nf = nfft // 2 + 1
+    w = np.full(nf, 2.0)
+    w[0] = 1
+    if nfft % 2 == 0:
+        w[-1] = 1
+    ph = 2 * np.pi * np.outer(LAGS, np.arange(nf)) / nfft
+    # c(tau) = sum_f w Re(conj(Xi) Xj exp(i 2 pi f tau / nfft)), over the overlap t - |tau|
+    scale = (w / nfft)[None, :] / (t - np.abs(LAGS))[:, None]
+    C, S = (np.cos(ph) * scale).astype(np.float32), (np.sin(ph) * scale).astype(np.float32)
+    edges = list(range(0, n, block))
+    acc = {a: 0 for a in edges}
+    for X in groups:
+        lam = X.mean((1, 2), dtype=np.float64) if rates is None else rates
+        norm = (np.where(lam > 0, 1 / np.sqrt(np.where(lam > 0, lam, 1)), 0) /
+                np.sqrt(X.shape[1] * len(groups))).astype(np.float32)[:, None, None]
+        shape = _jitter_shape(X, window)
+        for k in range(0, X.shape[1], chunk):
+            Y = X[:, k:k + chunk]
+            F = fft.rfft(Y * norm, nfft, axis=2, workers=threads).transpose(2, 0, 1).copy()
+            J = fft.rfft(jitter_expected(Y, shape, window) * norm, nfft, axis=2, workers=threads).transpose(2, 0, 1).copy()
+
+            def add(a):
+                b = min(a + block, n)
+                s = np.matmul(F[:, a:b].conj(), F[:, a:].transpose(0, 2, 1))
+                s -= np.matmul(J[:, a:b].conj(), J[:, a:].transpose(0, 2, 1))
+                s = s.reshape(nf, -1)
+                acc[a] = acc[a] + (C @ s.real.copy() - S @ s.imag.copy())
+
+            with ThreadPoolExecutor(threads) as ex:
+                list(ex.map(add, edges))
+    near, far = np.abs(LAGS) <= 10, np.abs(LAGS) >= 50
+    out = []
+    for a in edges:
+        pk, sd = acc[a][near], acc[a][far].std(0)
+        m = pk.max(0)
+        ok = (m > ratio * sd) & (sd > 0)
+        i, j = np.divmod(np.where(ok)[0], n - a)
+        out.append(np.stack([i + a, j + a, pk[:, ok].argmax(0) - 10, m[ok] / sd[ok]])[:, i < j])
+    o = np.concatenate(out, 1)
+    return o[0].astype(int), o[1].astype(int), o[2].astype(int), o[3]
 
 
-def sharp_peaks(ccg, peak_window=10, flank=(50, 100), k_sd=7.0):
-    """Pairs i < j with a sharp peak: (i, j, offset in ms, peak, flank SD)."""
-    lags = np.arange(-MAXLAG, MAXLAG + 1)
-    centre = np.abs(lags) <= peak_window
-    fl = (np.abs(lags) >= flank[0]) & (np.abs(lags) <= flank[1])
-    iu, ju = np.triu_indices(ccg.shape[0], 1)
-    c = ccg[iu, ju]
-    peak = np.nanmax(c[:, centre], axis=1)
-    off = lags[centre][np.nanargmax(np.where(np.isfinite(c[:, centre]), c[:, centre], -np.inf), axis=1)]
-    sd = np.std(c[:, fl], axis=1)
-    sig = peak > k_sd * sd
-    return pd.DataFrame({"i": iu[sig], "j": ju[sig], "offset": off[sig], "peak": peak[sig], "sd": sd[sig]}), len(iu)
+def ccg_session(sess, claim="fig2-sharp-peak-pairs", spontaneous=True, log=None):
+    """Sharp peaks of one session of dandiset 000022, for gratings and for the 30 min grey screen.
+
+    Units: non-noise units of the six cortical areas. Computed for every unit that any reading or
+    variant needs; the columns of the returned unit table say which units each one keeps:
+    rate_dg   mean rate 50 to 500 ms after onset, gratings at contrast 0.8 (Methods; above 2 Hz)
+    count_dg  mean spike count per 2 s trial (get_ccgjitter applies its threshold of 2 to this)
+    rate_grey mean rate in the grey period
+    """
+    tic = time.time()
+    url = s3_url(sess["asset_id"])
+    f = h5py.File(remfile.File(url), "r")
+    units = unit_table(f)
+    units = units[(units.quality == "good") & units.area.isin(CORTEX)].reset_index(drop=True)
+    inv = invalid_times(f)
+    session = text(f["identifier"][()])
+    spikes, _ = read_spikes(f, url, units, workers=16)
+    gab = drop_invalid(intervals(f, "gabors_presentations", ["x_position", "y_position"]), inv)
+    X = np.array([count_matrix(st, gab.start_time.values, np.array([0, 0.25]))[:, 0] for st in spikes]).T
+    xs, ys = np.unique(gab.x_position), np.unique(gab.y_position)
+    cat = np.searchsorted(ys, gab.y_position) * len(xs) + np.searchsorted(xs, gab.x_position)
+    with ThreadPoolExecutor(4) as ex:
+        ps = list(ex.map(lambda s: rf_pvalues(X, cat, s), seeds(claim)))
+    for k, p in enumerate(ps):
+        units[f"p_rf{k}"] = np.where(X.sum(0) < 10, np.nan, p)
+    dg = grating_table(f, inv)
+    dg = dg[np.isclose(dg.contrast, 0.8)]
+    s0 = dg.start_time.values
+    units["rate_dg"] = [count_matrix(st, s0, np.array([.05, .5])).mean() / .45 for st in spikes]
+    units["count_dg"] = [count_matrix(st, s0, np.array([0, 2.])).mean() for st in spikes]
+    sp = intervals(f, "spontaneous_presentations", [])
+    k = np.argmax(sp.stop_time - sp.start_time)
+    g0, g1 = sp.start_time[k], sp.stop_time[k]
+    units["rate_grey"] = [(np.searchsorted(st, g1) - np.searchsorted(st, g0)) / (g1 - g0) for st in spikes]
+    units["session"], units["subject"] = session, text(f["general/subject/subject_id"][()])
+    res = {}
+
+    def run(name, keep, trains, **kw):
+        idx = np.where(keep)[0]
+        i, j, off, z = ccg_peaks(trains(idx), **{k: (v[idx] if k == "rates" else v) for k, v in kw.items()})
+        res[name] = pd.DataFrame({"i": idx[i], "j": idx[j], "offset": off, "z": z, "session": session})
+
+    dirs = np.unique(dg.orientation)
+    gr = lambda idx: [bin_trials([spikes[k] for k in idx], s0[dg.orientation.values == d]) for d in dirs]
+    keep = (units.rate_dg > 2) | (units.count_dg > 2)
+    run("gratings", keep, gr)
+    run("gratings_one_rate", units.rate_dg > 2, gr, rates=units.count_dg.values / 2000)
+    if spontaneous:
+        keep = (units.rate_grey > 2) | (units.rate_dg > 2)
+        run("grey", keep, lambda idx: [bin_trials([spikes[k] for k in idx], np.arange(g0, g1 - 2, 2.0))])
+        run("grey_1s", units.rate_grey > 2,
+            lambda idx: [bin_trials([spikes[k] for k in idx], np.arange(g0, g1 - 1, 1.0), 1000)], chunk=150)
+    info = dict(session=session, units=len(units), above_2hz=int((units.rate_dg > 2).sum()),
+                trials=len(dg), directions=len(dirs), grey_s=round(g1 - g0), seconds=round(time.time() - tic))
+    if log:
+        log(info)
+    return units.drop(columns=["i0", "i1"]), res, info
 
 
-def load_ccg_session(asset, windows=(2000, 3000), spont=True):
-    """Units of the six cortical areas above 2 Hz and the sharp peaks of their CCGs, per reading."""
-    t_start = time.time()
-    f = open_asset(asset.asset_id)
-    u = f["units"]
-    e = f["general/extracellular_ephys/electrodes"]
-    U = pd.DataFrame({c: (u[c][:].astype(str) if c == "quality" else u[c][:]) for c in UNIT_COLUMNS})
-    U["unit_id"] = u["id"][:]
-    idx = u["spike_times_index"][:]
-    U["i1"] = idx
-    U["i0"] = np.r_[0, idx[:-1]]
-    E = pd.DataFrame({"peak_channel_id": e["id"][:], "location": e["location"][:].astype(str),
-                      "x": e["x"][:], "y": e["y"][:], "z": e["z"][:]})
-    U = U.merge(E, on="peak_channel_id", how="left")
-    dg = _intervals(f, "drifting_gratings_75_repeats_presentations", ["orientation", "contrast", "temporal_frequency"])
-    dg = dg[(dg.contrast == 0.8)].sort_values("start_time")
-    sp = _intervals(f, "spontaneous_presentations", [])
-    sp = sp[(sp.stop_time - sp.start_time) > 600]
-    cand = U[(U.quality == "good") & U.location.isin(CORTEX)].copy()
-    st_ds = u["spike_times"]
-    spikes, rates = [], []
-    on = dg.start_time.values
-    for i, r in cand.iterrows():
-        st = st_ds[r.i0:r.i1]
-        n = window_counts(st, on + 0.05, 0.45).sum()
-        rates.append(n / (0.45 * len(on)))
-        spikes.append(st)
-    cand["rate_dg"] = rates
-    keep = np.where(cand.rate_dg.values > 2)[0]
-    units = cand.iloc[keep].reset_index(drop=True)
-    spikes = [spikes[k] for k in keep]
-    out = {"units": units, "n_dg_trials": len(dg), "orientations": sorted(dg.orientation.unique()),
-           "dg_onset_interval": float(np.median(np.diff(on))), "peaks": {}, "n_pairs": {}}
-    for T in windows:
-        acc = None
-        for ori in sorted(dg.orientation.unique()):
-            c = ccg_group(spikes, dg.start_time.values[dg.orientation.values == ori], T)
-            acc = c if acc is None else acc + c
-        acc /= len(dg.orientation.unique())
-        out["peaks"][f"grating_{T}"], out["n_pairs"][f"grating_{T}"] = sharp_peaks(acc)
-        del acc
-    if spont and len(sp):
-        a, b = sp.start_time.values[0], sp.stop_time.values[0]
-        out["spont_duration"] = b - a
-        for T in windows:
-            segs = np.arange(a, b - T / 1000, T / 1000)
-            c = ccg_group(spikes, segs, T)
-            out["peaks"][f"spont_{T}"], out["n_pairs"][f"spont_{T}"] = sharp_peaks(c)
-            out[f"n_spont_segments_{T}"] = len(segs)
-            del c
-    out["seconds"] = time.time() - t_start
-    out["session"] = asset.path.split("ses-")[1].split(".")[0]
-    out["subject"] = asset.path.split("/")[0].replace("sub-", "")
-    f.close()
-    return out
+# ---------------------------------------------------------------- sharp peaks by area
+
+ORDER = ["VISp", "VISl", "VISrl", "VISal", "VISpm", "VISam"]   # anatomical order of the cortex
 
 
-def load_ccg_all(assets, workers=4):
-    with cf.ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(load_ccg_session, [a for _, a in assets.iterrows()]))
+def keep_units(u, reading, seed=0):
+    """The three unit filters the criterion of fig2-sharp-peak-pairs names."""
+    if reading == "a":
+        return u[f"p_rf{seed}"] < 0.01
+    if reading == "b":
+        return pd.Series(True, u.index)
+    return (u.isi_violations < 0.5) & (u.amplitude_cutoff < 0.1) & (u.presence_ratio > 0.95)
+
+
+def select_pairs(sessions, name, keep):
+    """Peaks whose two units pass `keep` (a function of the unit table), with the units' areas, and the
+    number of possible pairs of each session. `sessions` holds (units, results) of ccg_session."""
+    out, possible = [], {}
+    for u, res in sessions:
+        k = np.asarray(keep(u), bool)
+        p = res[name]
+        p = p[k[p.i.values] & k[p.j.values]].copy()
+        p["ai"], p["aj"] = u.area.values[p.i.values], u.area.values[p.j.values]
+        out.append(p)
+        possible[u.session.iloc[0]] = int(k.sum() * (k.sum() - 1) // 2)
+    return pd.concat(out, ignore_index=True), pd.Series(possible)
+
+
+def offsets(p, src, tgt, both=True):
+    """Peak offsets from area `src` to area `tgt`, positive when the source leads. Within an area no unit
+    is source or target, so each pair enters in both directions, as cell 4 of the paper's
+    ccg_distribution_model_final.ipynb takes them; `both=False` takes each pair once, in file order."""
+    if src == tgt:
+        x = p.offset[(p.ai == src) & (p.aj == src)].values
+        return np.r_[x, -x] if both else x
+    return np.r_[p.offset[(p.ai == src) & (p.aj == tgt)].values, -p.offset[(p.ai == tgt) & (p.aj == src)].values]
+
+
+def ds(x):
+    """Directionality score (Methods): zero lags enter neither count."""
+    a, b = np.sum(x > 0), np.sum(x < 0)
+    return (a - b) / (a + b) if a + b else np.nan
+
+
+def ds_matrix(p, order=ORDER, per_mouse=False, both=True):
+    """DS with sources as rows and targets as columns, pooled over mice or averaged across them."""
+    if per_mouse:
+        m = [ds_matrix(q, order, both=both) for _, q in p.groupby("session")]
+        with np.errstate(all="ignore"):
+            n = np.isfinite(m).sum(0)
+            return np.where(n > 0, np.nansum(m, 0) / np.maximum(n, 1), np.nan)
+    return np.array([[ds(offsets(p, a, b, both)) for b in order] for a in order])
+
+
+# The 21 pairs: source lower than or equal to the target, in the order the paper's notebook uses.
+NB_ORDER = ["VISp", "VISrl", "VISl", "VISal", "VISpm", "VISam"]
+PAIRS21 = [(NB_ORDER[i], NB_ORDER[j]) for i in range(6) for j in range(i, 6)]
+
+
+def hierarchy_corr(value):
+    """Pearson and Spearman of value(source, target) with the target minus source hierarchy score over the
+    21 pairs; pairs without a value are left out."""
+    from scipy.stats import pearsonr, spearmanr
+    y = np.array([value(a, b) for a, b in PAIRS21], float)
+    x = np.array([SCORE[b] - SCORE[a] for a, b in PAIRS21])
+    k = np.isfinite(y)
+    r, q = pearsonr(x[k], y[k]), spearmanr(x[k], y[k])
+    return dict(r=r[0], p=r[1], rho=q[0], p_rho=q[1], n=int(k.sum()))
