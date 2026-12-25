@@ -24,8 +24,8 @@ paper's method.
 
 Checks made on the files: the MD5 of each file; the filter counts, which equal the paper's (2139 feedforward, 707 feedback); no empty, repeated
 or non-finite filters; and the Laguerre functions, which agree with the stated alpha of 0.6 and show that six were used. The order of the columns was
-checked too. Neighbouring feedforward filters are more alike than chance, so the filters are not independent and the P values, which follow the
-paper's test, are probably too small.
+checked too. Neighbouring feedforward filters are clearly more alike than chance, so they are not independent and their P values, which follow the
+paper's test, are probably too small. For the feedback filters the excess is small, and their P values may be too small.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/sandler-2017-01.yaml`](../../attempts/sandler-2017-01.yaml).

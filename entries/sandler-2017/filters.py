@@ -18,7 +18,8 @@ Where each parameter comes from ("claims file" is claims/sandler-2017.yaml; SM i
   SM, Statistical Analysis. The interval of the shift uses the usual normal approximation to the order statistics of the
   pairwise differences (a standard choice).
 - dependent_p: a check that is not in the paper, whose test takes the filters as independent. It assumes that related
-  filters are stored near each other (notebook, data check). It decides no outcome.
+  filters are stored near each other. On random numbers related in blocks it corrects only in part, so its P values can
+  still be too small (notebook, data check). It decides no outcome.
 - gPDMs: singular vectors of the matrix of all filters, Methods, Principal dynamic modes.
 """
 
