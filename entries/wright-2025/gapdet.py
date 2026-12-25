@@ -25,7 +25,7 @@ Histology, where the parameters come from
   region as the outside of the brain. In the middle images of mice 2013 and 1983 that was dark tissue or a gap under the
   white matter, and their layers were counted from the wrong side. The first verification round found this for 2013.
 - Layers 1, 2, 3, 4, 5a, 5b, 6a, 6b are each 12.5% of the thickness from the pia (Methods, Imaging).
-- `UM_200X`: Figure 2A's inset of mouse 1484 is the image run-28123, at 1.75 image pixels per figure pixel, and its
+- `UM_200X`: Figure 2A's inset of mouse 1484 shows the field of runs 28124 to 28134, at 1.75 image pixels per figure pixel, and its
   100 um bar is 110 figure pixels long, so a pixel is 100 / (1.75 * 110) = 0.52 um. The sidecar says 0.3225. Images of
   acq-100x are 2 times coarser and overviews 4 times coarser again, measured in the notebook. A constant scale does not
   change % coverage or any rank test or correlation.
@@ -398,10 +398,36 @@ def _with_round(rows_of, ok, ratio, method):
     return rows + rows_of(ROUND, ok & (ratio >= MIN_AXIS_RATIO)) if method == METHODS[0] else rows
 
 
+def cortex_first(im, um=UM_100X):
+    """`cortex` as in the first version of this attempt, kept only to show what its correction changed. The outside is the
+    largest dark region wherever it lies, the pia is not continued beyond the frame, and gaps stay in the profile."""
+    g = ndi.gaussian_filter(im, 4)
+    tissue = np.median(g[g > np.exp(threshold_otsu(np.log(g)))])
+    lab, _ = ndi.label(g < (np.percentile(g, .5) + tissue) / 2)
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    outside = lab == size.argmax()
+    d = ndi.distance_transform_edt(~outside)
+    d[outside] = -1
+    x = np.arange(5, 1300, 10)
+    prof = np.array([np.median(g[m]) if (m := (d >= c - 5) & (d < c + 5)).sum() > 200 else np.nan for c in x])
+    prof = ndi.gaussian_filter1d(np.where(np.isnan(prof), np.nanmin(prof), prof), 2)
+    plateau = np.median(prof[(x > 200) & (x < 500)])
+    low = len(x) - 1
+    for k in range(np.searchsorted(x, 520 / um), len(x) - 1):
+        if prof[k] <= prof[max(0, k - 5):k + 6].min() and prof[k] < .92 * plateau:
+            low = k
+            break
+    m = low
+    while m > 0 and prof[m] < (plateau + prof[low]) / 2:
+        m -= 1
+    return d, x[m], x[low]
+
+
 def _cortex_job(job):
-    mouse, position, asset_id, boxes = job
+    mouse, position, asset_id, boxes, first = job
     um, im = UM_100X, image(asset_id)
-    d, bottom, wm = cortex(im, "L" if mouse in PIA_LEFT else "R")
+    d, bottom, wm = cortex_first(im) if first else cortex(im, "L" if mouse in PIA_LEFT else "R")
     inside = (d >= 0) & (d < bottom)
     bg = _background(np.where(d < 0, np.median(im[d >= 0]), im), um)
     excess = ndi.gaussian_filter(im, .8) - bg
@@ -464,13 +490,14 @@ def place_fields(images, workers=4):
                             columns=["mouse", "run", "planes", "position", "r", "x", "y"])
 
 
-def measure_cortex(images, fields, workers=4):
+def measure_cortex(images, fields, workers=4, first=False):
     """Plaques per layer in the 100X images of auditory cortex, for every threshold. `position` 1 is the middle image.
-    `region` is the whole image, or the part of it that the 200X fields cover (those matched with r of 0.5 or more)."""
+    `region` is the whole image, or the part of it that the 200X fields cover (those matched with r of 0.5 or more).
+    With `first`, the middle images only, with the layers of the first version of this attempt (`cortex_first`)."""
     key = images.set_index(["mouse", "run"]).asset_id
     f = fields[fields.r >= .5]
     boxes = lambda m, i: f.loc[(f.mouse == m) & (f.position == i), ["x", "y"]].values.tolist()
-    jobs = [(m, i, key[m, r], boxes(m, i)) for m, (_, runs) in SECTIONS.items() for i, r in enumerate(runs)]
+    jobs = [(m, i, key[m, r], boxes(m, i), first) for m, (_, runs) in SECTIONS.items() for i, r in enumerate(runs) if i == 1 or not first]
     with ProcessPoolExecutor(workers) as ex:
         out = list(ex.map(_cortex_job, jobs))
     rows = pd.DataFrame([r for o in out for r in o[0]], columns=["mouse", "position", "region", "method", "layer", "mm2", "n", "um2"])
@@ -505,7 +532,7 @@ def _stack_job(job):
                 if sharp > f["sharp"]:
                     f.update(sharp=sharp, best=run, im=im)
                 previous = small
-    rows, info = [], []
+    rows, info, side = [], [], UM_200X / um     # `side`: the length of a 200X field over that of this image
     for j, f in enumerate([f for f in fields if len(f["runs"]) > 1]):
         im = f["im"]
         bg = _background(im, um)
@@ -515,7 +542,14 @@ def _stack_job(job):
             lab, n = ndi.label(ndi.binary_fill_holes(_objects(excess, bg, sigma, method)))
             a, ratio = _areas(lab, n, um)
             ok = (a >= MIN_AREA) & (a <= MAX_AREA)
-            rows += _with_round(lambda name, v: [(mouse, j, name, im.size * um ** 2 / 1e6, int(v.sum()), a[v].sum())], ok, ratio, method)
+            if n:
+                cy, cx = np.array(ndi.center_of_mass(lab > 0, lab, np.arange(1, n + 1))).reshape(-1, 2).T
+            else:
+                cy = cx = np.zeros(0)
+            centre = (np.abs(cy / im.shape[0] - .5) < side / 2) & (np.abs(cx / im.shape[1] - .5) < side / 2)
+            rows += _with_round(lambda name, v: [(mouse, j, "field", name, im.size * um ** 2 / 1e6, int(v.sum()), a[v].sum()),
+                                                 (mouse, j, "centre", name, im.size * um ** 2 / 1e6 * side ** 2, int((v & centre).sum()), a[v & centre].sum())],
+                                ok, ratio, method)
             if method == METHODS[0]:
                 shown = np.r_[0, np.where(ok, np.where(ratio >= MIN_AXIS_RATIO, 1, 2), 0)][lab]
         info.append({"mouse": mouse, "field": j, "planes": len(f["runs"]), "run": f["best"], "im": im[::6, ::6],
@@ -524,10 +558,11 @@ def _stack_job(job):
 
 
 def measure_pons(images, workers=4):
-    """Plaques per field of the pontine section, for every threshold."""
+    """Plaques per field of the pontine section, for every threshold. `region` is the whole field, or its centre of the size
+    of a 200X field, which differs only for the mice in `HALF_SCALE`, whose fields are four times as large."""
     with ProcessPoolExecutor(workers) as ex:
         out = list(ex.map(_stack_job, pontine_stacks(images).items()))
-    rows = pd.DataFrame([r for o in out for r in o[0]], columns=["mouse", "field", "method", "mm2", "n", "um2"])
+    rows = pd.DataFrame([r for o in out for r in o[0]], columns=["mouse", "field", "region", "method", "mm2", "n", "um2"])
     return rows, [i for o in out for i in o[1]]
 
 

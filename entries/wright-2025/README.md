@@ -9,9 +9,9 @@ Tests the findings of [Wright et al. (2025)](https://doi.org/10.3389/fnagi.2025.
 | Chronic, startle differs among the four groups | Reproduced, resting on an assumption |
 | Chronic ketamine raises startle in 5XFAD mice | Reproduced, resting on an assumption |
 | Chronic, startle of WT-Ket not significantly below WT-Sal | Reproduced |
-| Chronic, startle grows with age in WT and not in 5XFAD | Reproduced |
-| Chronic, startle declines with saline and not with ketamine in 5XFAD | Reproduced |
-| Chronic, no group, genotype or treatment effect at 4 and 32 ms | Reproduced |
+| Chronic, startle grows with age in WT and not in 5XFAD | Reproduced, resting on an assumption |
+| Chronic, startle declines with saline and not with ketamine in 5XFAD | Reproduced, resting on an assumption |
+| Chronic, no group, genotype or treatment effect at 4 and 32 ms | Reproduced, resting on an assumption |
 | Chronic, 256 ms detection differs among groups | Reproduced |
 | Chronic, 256 ms deficit of 5XFAD mice worsens with age | Reproduced |
 | Chronic ketamine does not change 256 ms detection in 5XFAD mice | Reproduced |
@@ -22,7 +22,7 @@ Tests the findings of [Wright et al. (2025)](https://doi.org/10.3389/fnagi.2025.
 | Chronic ketamine enlarges plaques in PRNc | Not reproduced, resting on an assumption |
 | Chronic ketamine does not change coverage or density in PRNc | Reproduced, resting on an assumption |
 | Acute dosing does not change startle | Not reproduced |
-| Acute, 256 ms detection differs among groups, by genotype | Partially reproduced |
+| Acute, 256 ms detection differs among groups, by genotype | Partially reproduced, resting on an assumption |
 | Acute, 32 ms detection lower in 5XFAD | Not reproduced |
 | Acute, no change of 32 and 256 ms detection after injection | Reproduced |
 | Acute, 4 ms detection improves after saline and ketamine | Reproduced, resting on an assumption |
@@ -49,7 +49,7 @@ The assumptions that matter most:
 - The images carry no region labels. Auditory cortex and the pontine nucleus were chosen by eye. The area covered by the paper's own 200X images
   of the cortex gives the same outcomes.
 - The files hold one more chronic 5XFAD-Ket mouse than the paper. Mouse 1465 is left out, and the results with it are shown. Four outcomes depend on this.
-- Nine mice are recorded as "Cdh23 hom", which may be a genotype the paper excluded. They are kept, and four outcomes would differ without them.
+- Nine mice are recorded as "Cdh23 hom", which may be a genotype the paper excluded. They are kept, and eight of the 29 tested outcomes would differ without them.
 
 Checks made on the data: counts of mice, sessions and trials; ages; repeated recordings; the stored startle areas and gap detection against the
 traces; raw against processed files; the clock of the pulse times; image counts; and pixel sizes, by registering every image used on an
@@ -58,6 +58,6 @@ overview of the same section.
 The attempt record, with the reasons, the differences from the paper's method and the findings about the data, is
 [`attempts/wright-2025-01.yaml`](../../attempts/wright-2025-01.yaml).
 
-- `reproduce_wright_2025.ipynb`: the analysis. It takes about ten minutes, most of it streaming files and segmenting images.
+- `reproduce_wright_2025.ipynb`: the analysis. It takes about twelve minutes, most of it streaming files and segmenting images.
 - `gapdet.py`: loading the sessions and images, the startle and gap detection measures, the plaque segmentation and the tests. Other notebooks
   on these dandisets can import it.
