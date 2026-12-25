@@ -74,9 +74,28 @@
 #   0.0224 significant and P = 0.172 not, and Figures 3D and 4A mark the first two with one star.
 # - Tolerance on a mean is 10% of it. The paper gives standard deviations, which describe the spread
 #   of cells and not the uncertainty of the mean, so they are not used as tolerances.
+# Added by the attempt's author, 2026-12-25 (docs/protocol.md, Author, step 1.4): the link claim
+# metadata-table-link, and on the claims that need labels the files lack, `data: with_inputs` and the
+# link in `depends_on`. No statement, expected value or criterion was changed. The author had listed
+# the files and joined them to the paper's table before writing the link's thresholds.
 schema_version: 2
 paper: doi:10.1093/gigascience/giac108
 claims:
+- id: metadata-table-link
+  kind: link
+  statement: Each file of the two dandisets can be matched to one row of the paper's metadata table, and the
+    file and the row agree on what both describe.
+  source: Methods, Axon binary format to NWB file conversion; Data Availability (reference 37),
+    data/processed/meta/metadata.csv
+  datasets:
+  - "000292"
+  - "000293"
+  data: with_inputs
+  criterion: Files are matched by the table's dandi_id, treating "_", "." and "-" as the same character. The
+    link holds (reproduced) when at least 95% of the files match exactly one row, the age and sex (human)
+    and the recording solution agree for at least 95% of the matched files, and the maximum baseline drift
+    recomputed from the traces (qc-baseline-drift) is within 1 mV of the table's max_drift_Vm for at least
+    90%. It is partially reproduced when at least 80% of the files match and a part of the agreement fails.
 - id: human-cells-subjects
   statement: The human dataset holds whole-cell recordings of 118 neurons from 35 people, 17 male and
     18 female.
@@ -84,6 +103,9 @@ claims:
   quote: encompassing 118 neurons from 35 individuals (age range, 21–59 years; 17 male, 18 female)
   datasets:
   - "000293"
+  data: with_inputs
+  depends_on:
+  - metadata-table-link
   expected:
   - quantity: human neurons
     value: 118
@@ -108,6 +130,9 @@ claims:
   quote: or from 21-day-old mice (11 cells from 5 mice)
   datasets:
   - "000292"
+  data: with_inputs
+  depends_on:
+  - metadata-table-link
   expected:
   - quantity: mouse neurons
     value: 11
@@ -148,7 +173,9 @@ claims:
   inferred: Numbers from Table 1; no sentence of the text states them.
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - human-cells-subjects
   expected:
   - quantity: cells in standard aCSF
@@ -200,7 +227,9 @@ claims:
   inferred: Counts printed in the boxes of Figure 1; no sentence of the text states them.
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - human-cells-subjects
   expected:
   - quantity: temporal cortex recordings
@@ -314,6 +343,9 @@ claims:
   datasets:
   - "000292"
   - "000293"
+  data: with_inputs
+  depends_on:
+  - metadata-table-link
   criterion: Notebook 09 names the recordings, 2019_11_26_0094 (human, aCSF), 19o10010 (human,
     blockers) and 19o23039 (mouse, blockers), and plots their first sweep, the IPFX rheobase sweep and
     sweep index 14, with onset 0.0921 s and offset 0.69205 s. Current amplitudes are read from the
@@ -339,7 +371,9 @@ claims:
     n: 18 human L5 neurons with synaptic blockers and 40 in regular aCSF
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   expected:
   - quantity: mean input resistance, human L5, synaptic blockers
@@ -370,7 +404,9 @@ claims:
       input resistance comparison and Table 1)
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   criterion: A claim of absence, judged on the paper's test, Welch's t-test (plots.R test_3c) on the AP
     width of the first rheobase spike (shared method; Methods, Electrophysiology feature extraction),
@@ -390,7 +426,9 @@ claims:
       input resistance comparison and Table 1)
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   criterion: A claim of absence, judged on the paper's test, Welch's t-test (plots.R test_3e2) on the
     average rate of the IPFX hero sweep (shared method), all human L5 cells. Reproduced when p is 0.05
@@ -408,7 +446,9 @@ claims:
   datasets:
   - "000292"
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   - mouse-cells-subjects
   criterion: A claim of absence, judged on the paper's test, Welch's t-test (plots.R test_3b) on input
@@ -430,7 +470,9 @@ claims:
   datasets:
   - "000292"
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   - mouse-cells-subjects
   criterion: A claim of absence, judged on the paper's test, Welch's t-test (plots.R test_3f2) on the
@@ -452,7 +494,9 @@ claims:
   datasets:
   - "000292"
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   - mouse-cells-subjects
   expected:
@@ -483,7 +527,9 @@ claims:
     n: 12 neurons from NMDG and 25 from sucrose slices
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   expected:
   - quantity: mean input resistance, NMDG
@@ -514,7 +560,9 @@ claims:
     n: 12 neurons from NMDG and 25 from sucrose slices (counts from the input resistance comparison)
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   criterion: A claim of absence, judged on the paper's test, Welch's t-test (plots.R test_4b) on the sag
     ratio (shared method), on the cells of fig4a-nmdg-raises-input-resistance. Reproduced when p is
@@ -528,6 +576,9 @@ claims:
     example traces of hyperpolarized steps in (C)
   datasets:
   - "000293"
+  data: with_inputs
+  depends_on:
+  - metadata-table-link
   criterion: Notebook 09 names the recordings, 18320021 (NMDG) and 18o22020 (sucrose), and plots the
     first sweep of each, onset 0.0382 s and offset 1.0371 s. The figure shows one current trace, which
     the code takes from the NMDG recording, at about -220 pA (read from the axis, whose lower tick is
@@ -550,7 +601,9 @@ claims:
     p: 0.247
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - fig1-region-sex-counts
   criterion: A claim of absence, judged on the paper's test, a Kruskal-Wallis test (plots.R) of input
     resistance (shared method, floors F1) over the three resection locations, left and right joined.
@@ -571,7 +624,9 @@ claims:
     p: 0.174
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - fig1-region-sex-counts
   criterion: As fig5a-lobe-input-resistance, for the sag ratio (shared method), on the same cells.
     Reproduced when the Kruskal-Wallis p is 0.05 or more; not reproduced when it is below. The medians
@@ -588,7 +643,9 @@ claims:
     p: 0.172
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - fig1-region-sex-counts
   criterion: A claim of absence, judged on the paper's test, Welch's t-test (plots.R) of input resistance
     (shared method, floors F1) between cells from male and female patients, on the cells of
@@ -607,7 +664,9 @@ claims:
     p: 0.949
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - fig1-region-sex-counts
   criterion: As fig5b-sex-input-resistance, for the sag ratio (shared method), on the same cells.
     Reproduced when the Welch p is 0.05 or more; not reproduced when it is below. The two means are
@@ -621,7 +680,9 @@ claims:
     epileptogenic focus (with the exception of 1 subject)
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - fig1-region-sex-counts
   criterion: From the epileptogenic label of each cell, which the Methods (Human surgical tissue,
     paragraph 2) say is annotated in the metadata (is_epileptogenic in the code). The sentence is a
@@ -642,7 +703,9 @@ claims:
     p: 0.97
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   criterion: A claim of absence, judged on the paper's test, Pearson's correlation (Statistical analyses;
     Figure 6 legend) with one point per cell. Input resistance (shared method, floors F1) is taken as
@@ -668,7 +731,9 @@ claims:
     p: 0.86
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   criterion: As fig6-age-input-resistance (Pearson's correlation with log10 input resistance, all human
     cells in standard aCSF), against the subject's seizure duration in years; cells whose subject has
@@ -688,7 +753,9 @@ claims:
     p: 0.24
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   criterion: As fig6-age-input-resistance, for the sag ratio (shared method), which is not transformed
     (the panel's axis is linear, as in plots.R), on the same cells. Reproduced when the Pearson p is
@@ -706,7 +773,9 @@ claims:
     p: 0.35
   datasets:
   - "000293"
+  data: with_inputs
   depends_on:
+  - metadata-table-link
   - table1-human-condition-counts
   criterion: As fig6-age-sag, against the subject's seizure duration in years; cells whose subject has no
     recorded duration are left out, as stat_cor does. Reproduced when the Pearson p is 0.05 or more;
