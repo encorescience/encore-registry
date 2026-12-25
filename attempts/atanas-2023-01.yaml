@@ -1,0 +1,1423 @@
+schema_version: 3
+id: atanas-2023-01
+datasets:
+- archive: dandi
+  id: '000776'
+  version: 0.241009.1509
+  doi: 10.48324/dandi.000776/0.241009.1509
+  relation: primary
+paper: doi:10.1016/j.cell.2023.07.035
+date: 2026-12-25
+entry: atanas-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51738933324
+inputs:
+- what: The authors' processed recordings of all SWF415, GFP and NeuroPAL animals, with fit ranges,
+    posterior half-decays, the side each animal lies on, class matches and label confidences (fit_results_lite.jld2.bz2,
+    analysis_dict.jld2.bz2, dict_neuropal_label.jld2.bz2).
+  source: doi:10.5281/zenodo.8150515
+- what: Reference table of neuron classes, sides and cell types (neuron_class_all.csv), and the bleaching
+    strength per recording printed in CePNEM-auxiliary.ipynb. The model, priors, thresholds and open
+    details of the methods were read from the same code.
+  source: https://github.com/flavell-lab/AtanasKim-Cell2023 at commit f08dbd2eb85fbb97b759aa900f2bfdb05e9f14d3
+- what: Connectomes of White et al. 1986 and Witvliet et al. 2021, and the positions of neurons by sensorimotor
+    layer and second Laplacian eigenvector.
+  source: https://github.com/flavell-lab/ConnectomePlot.jl at commit 9d34707bd13cb48938815e61a9e041d89a7a7629
+outcomes:
+- claim: figs1a-chemotaxis-normal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The chemotaxis indices are in neither DANDI:000776, the Zenodo deposit 8150515 nor the authors'
+    repository AtanasKim-Cell2023.
+- claim: figs1b-tracking-error
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SWF360 (eat-4::NLS-GFP) recording is in neither DANDI:000776 nor the Zenodo deposit 8150515.
+- claim: fig1f-gfp-narrower
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig1f-gfp-narrower
+  notes: The median signal is 0.070 in GFP and 0.335 in GCaMP neurons, and 97.4% of GCaMP neurons lie
+    above the 99th percentile of GFP.
+  deviations:
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: fig1-neurons-per-animal
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig1-neurons-per-animal
+  notes: The 14 animals have 143.0 neurons on average (SD 11.6, 2,002 in all).
+  deviations:
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig1-active-neurons
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig1-active-neurons
+  notes: 5.34% of the 2,002 neurons fall below the 99th percentile of GFP after a bleaching correction
+    per neuron, against 5.3%. The bound rests on 340 GFP neurons, and resampling them moves the value
+    between 3.4 and 8.6%.
+  deviations:
+  - The bleaching correction per neuron is a one-parameter exponential fitted to log F by least squares.
+    The deposited traces are already divided by one curve per animal.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig1h-timescale-range
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig1h-timescale-range
+  notes: Median half-decays run from 0.23 to 94 s in velocity neurons and to 105 s in all encoding neurons.
+    Neither end matches 0.9 to 31.7 s, but the range spans 1 s to over 20 s. The authors' own deposited
+    posteriors give 0.17 to 261 s for the same fits, so the printed range is not that of all neurons.
+    The three examples of Fig. 1H (the third reading) are not identified in the text and were not tested.
+    Under the claim's seed, +1000 and +2000, velocity neurons span 0.23 to 94, 92 and 93 s.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: figs1e-ewma-best
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs1e-ewma-best
+  notes: The EWMA has the lowest mean error (1.557, against 1.864 for a shift, 1.632 for a Gaussian
+    and 1.686 for a low-pass filter), with Wilcoxon p of at most 8e-21 against each.
+  deviations:
+  - Each filter parameter is chosen on a fine grid in place of gradient descent.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: figs1f-model-degradation
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs1f-model-degradation
+  notes: The error rises for all six reduced models, and p is below 0.0005 for five. Without feeding
+    it rises by 8.4% with p = 0.011. The three animals that set the penalty are not named; with those
+    the code uses for another analysis the criterion fails, and it holds for 51 of the 84 possible choices.
+  deviations:
+  - The global optimizer is replaced by a grid over s and c_vT, with the other coefficients solved exactly.
+  - The five animals left out are those with the least pumping variance. The three penalty animals are
+    the ones named in the code for the decoders of Fig. S2G.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: figs2a-calibration
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The claim is about the authors' own inference, a Gen program in Julia with 11,000 steps for
+    each of 4,000 traces. It was not run here, and this attempt uses another sampler, so its calibration
+    would not test the claim. The rank test of the sampler used here is shown under the tag `calibration`.
+- claim: fig1-encoding-count
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig1-encoding-count
+  notes: 89.4 neurons per animal encode behavior in either half (81.5 after the correction over halves),
+    against 83 of 143. Under the claim's seed, +1000 and +2000, the count is 89.4, 90.5 and 90.9 in
+    either half.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: figs2d-gfp-control
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2d-gfp-control
+  notes: 7 of 340 GFP neurons (2.06%) pass the test in either half, against 2.1%. After the further
+    correction over halves, which the text gives for whole recordings, 3 neurons (0.88%) remain. The
+    text does not say which was used. A single neuron moves the value by 0.3 points, more than the tolerance.
+    Under the claim's seed, +1000 and +2000, the share is 2.06, 1.76 and 0.88% in either half, and 0.88,
+    0.29 and 0.88% after the correction over halves. Only the first value lies within 2.1 +- 0.21%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+  seed_sensitive: true
+- claim: figs2d-wrong-behavior
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2d-wrong-behavior
+  notes: 10.4% of neurons encode the behavior of another animal, against 2.7%. One animal gives most
+    of it. In 2022-01-09-01, 71% of neurons pass, because the borrowed pumping happens to follow the
+    main component of its activity (r = 0.74). The median animal has 2.8%. Another choice of eleven
+    animals gives 7.9%. The paper names neither the animals nor the pairs, and the value depends on
+    them. Under the claim's seed, +1000 and +2000, the share is 10.4, 10.8 and 11.0%.
+  deviations:
+  - The first eleven animals by date are used, paired to minimize the largest cross-correlation within
+    200 points.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: figs2e-cross-validation
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2e-cross-validation
+  notes: 91.4% of 174 neurons in the four continuous recordings have a positive score, against 96%.
+    One animal has 66%. Under the claim's seed, +1000 and +2000, the share is 91.4, 90.7 and 91.9%.
+  deviations:
+  - The models trained on the three windows that are not halves use shorter chains (two of 200 samples).
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: bgi-generalization
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:bgi-generalization
+  notes: With halves counted apart, 89.2% of fits have a positive index and 46.3% one above 0.9, against
+    91% and 48%. Averaged over the halves of a neuron, 91.6% and 38.4%, so the second number matches
+    in the first reading only. Under the claim's seed, +1000 and +2000, the shares are 89.2, 89.3 and
+    89.3% above 0, and 46.3, 46.2 and 46.2% above 0.9.
+  deviations:
+  - 100 posterior samples and 100 control sets per fit are compared, in place of 500 each.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: figs2f-nonencoding-active
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2f-nonencoding-active
+  notes: 94.5% of the 861 non-encoding neurons exceed the 99th percentile of GFP, and 98.0% the 95th.
+    Under the claim's seed, +1000 and +2000, the share above the 99th percentile is 94.5, 94.3 and 94.5%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: figs2g-residual-decoding
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2g-residual-decoding
+  notes: The criterion holds for velocity, head curvature, feeding and body curvature. For angular velocity
+    the residuals still give 0.142 against 0.223 from the traces. The other choices of penalty animals
+    give all five behaviors in 34% of cases.
+  deviations:
+  - The three animals that set the penalty are those named in the code.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: figs2h-decoding-from-encoders
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2h-decoding-from-encoders
+  notes: Encoding neurons decode better than all 500 random groups of as many non-encoding neurons,
+    with 0.68 against 0.40 for velocity, 0.36 against 0.11 for head curvature and 0.68 against 0.25
+    for feeding (p = 0.002 each). Under the claim's seed, +1000 and +2000, encoders score 0.68, 0.69
+    and 0.69 for velocity, 0.36, 0.37 and 0.36 for head curvature and 0.68, 0.69 and 0.68 for feeding,
+    with p = 0.002 throughout.
+  deviations:
+  - Where encoding neurons outnumber the others, the random groups have as many neurons as there are
+    others.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig2a-velocity-most-prevalent
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2a-velocity-most-prevalent
+  notes: On average 44.0% of neurons encode velocity, 19.3% head curvature and 14.9% feeding, in the
+    ten animals with enough feeding variance. Under the claim's seed, +1000 and +2000, the velocity
+    share is 0.44, 0.46 and 0.46, head curvature 0.19, 0.20 and 0.20, and feeding 0.15, 0.16 and 0.15.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig2b-encoding-fraction
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2b-encoding-fraction
+  notes: 57.0% of 2,002 neurons encode at least one behavior (57.2% as the mean of animals), against
+    58.6%. Under the claim's seed, +1000 and +2000, the share is 57.0, 58.5 and 58.5%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig2b-conjunctive
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2b-conjunctive
+  notes: 29.5% of encoding neurons encode two or more behaviors within a half, just outside 33.3 +-
+    3.3%. Counting a behavior found in either half gives 31.6%, inside it. The text does not say how
+    the halves are combined. Under the claim's seed, +1000 and +2000, the share within a half is 29.5,
+    29.6 and 29.7%, and over either half 31.6, 32.1 and 31.7%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: fig2c-current-behavior
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2c-current-behavior
+  notes: 73.5% of encoding fits have a half-decay below 10 s and 9.1% above 20 s. Under the claim's
+    seed, +1000 and +2000, the share below 10 s is 73.5, 74.1 and 73.8%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: figs2i-forward-long-timescales
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2i-forward-long-timescales
+  notes: The median fractions are 0.091 for forward and 0.033 for reversal neurons, against 0.12 and
+    0.03, with Mann-Whitney p = 0.11 against 0.029. The direction agrees. With the half-decays of the
+    authors' deposited posteriors the result is similar (0.086, 0.044, p = 0.16). Under the claim's
+    seed, +1000 and +2000, the medians are 0.091, 0.087 and 0.101 for forward and 0.033, 0.033 and 0.034
+    for reversal neurons, with p = 0.11, 0.13 and 0.044. The third seed would give partially reproduced,
+    since the test holds.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  seed_sensitive: true
+- claim: fig2d-past-velocity
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2d-past-velocity
+  notes: Both readings hold at every lag tested from 0 to -22.7 s; performance at -20.8 s is 0.155 SD
+    against -0.023 for the control.
+  deviations:
+  - 25 lags between -30 and 30 s are tested, and the penalty path has 50 steps.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig2d-no-future
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2d-no-future
+  notes: Beyond 5 s, performance for velocity and head curvature is within one SD of zero at every lag,
+    but it is above the control of current behavior at 8 of 10 lags for velocity, by at most 0.06 SD.
+    The two readings disagree.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: figs2k-past-head-curvature
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2k-past-head-curvature
+  notes: At -5.7 s performance is 0.105, above zero by more than one SD and above the control, and below
+    that for velocity (0.577). At longer lags the mean stays above zero but within one SD of it.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig2e-velocity-rectified
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2e-velocity-rectified
+  notes: 81.8% of the sorted neurons are rectified, against 83%, with and without the code's filter
+    on encoding strength. Under the claim's seed, +1000 and +2000, the rectified share without the filter
+    is 81.8, 81.7 and 82.4%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig2e-analog-slow-minority
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2e-analog-slow-minority
+  notes: The analog and the slow bins are occupied and each is smaller than the rectified group.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig2e-head-curvature-direction
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2e-head-curvature-direction
+  notes: 95% of the sorted head-curvature neurons are tuned in one direction of movement only, 182 during
+    forward and 77 during reverse movement. Under the claim's seed, +1000 and +2000, the share tuned
+    in one direction without the filter is 95, 94 and 93%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig2e-feeding-tunings
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig2e-feeding-tunings
+  notes: Analog, rectified, positive and negative feeding tunings all occur.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: figs2l-head-angle-range
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2l-head-angle-range
+  notes: The medians differ by 11.2% of the SD, over the registry's bound of 10%; the SDs differ by
+    9.2%. The bound is not the paper's, and the distributions overlap almost entirely.
+  deviations:
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: figs2m-angular-velocity
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs2m-angular-velocity
+  notes: 242 of 610 head-curvature fits have a half-decay of at least 5 s, fewer than the 368 with a
+    shorter one. Under the claim's seed, +1000 and +2000, the share with at least 5 s is 39.7, 38.8
+    and 40.6%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig3a-no-clusters
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig3a-no-clusters
+  notes: The 4,004 fits form one connected cloud. Joining points closer than a tenth of the cloud's
+    radius leaves 99.9% of them in one group. This rests on the eye and on that measure.
+  deviations:
+  - The first 12 of the 14 animals by date supply the joined behavior; the paper does not name its 12.
+  - Median fits use 20 posterior samples and are rotated to 200 components, which keep 99.96% of the
+    variance, before UMAP.
+  - The posterior samples are not projected.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: fig3b-graded-axes
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig3b-graded-axes
+  notes: Forwardness is graded across the map (R2 0.55), but the linear gradient of feedingness is weak
+    (R2 0.04) and lies 13 degrees from it. In the figure, feeding neurons sit in several places at the
+    edge. The measure is the registry's. Under the claim's seed, +1000 and +2000, the angle is 13, 11
+    and 14 degrees.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: figs3e-two-clusters
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs3e-two-clusters
+  notes: The mean Calinski-Harabasz index is highest at k = 2 (28.3, falling to 19.2 at k = 10). Under
+    the claim's seed, +1000 and +2000, the best k is 2 each time.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: figs3f-pca-variance
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs3f-pca-variance
+  notes: Three components explain 42.2% and 18 reach 75% on z-scored traces.
+  deviations:
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig3h-pc-mixtures
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig3h-pc-mixtures
+  notes: 6.2% of 1,206 neurons need one component for 75% of their variance, over the registry's bound
+    of 5%, which the paper does not give. The median neuron needs 7, which agrees with the paper's description.
+  deviations:
+  - The formula for the cut-off is garbled in the text. It is read as std(F)/mean(F) above the GFP mean
+    divided by (1 - 0.75).
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: fig4-neuropal-encoding-fraction
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4-neuropal-encoding-fraction
+  notes: 51.3% of neurons encode behavior in the 21 baseline animals, and 48.9% with the heat animals
+    before the stimulus, against 52.0%. Under the claim's seed, +1000 and +2000, the share in the baseline
+    animals is 51.3, 52.9 and 52.5%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs4b-neuropal-behavior
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs4b-neuropal-behavior
+  notes: NeuroPAL animals spend more time in reverse (median 0.40 against 0.32, p = 0.009) and bend
+    more ventrally (-0.18 against -0.07, p = 0.001). Velocity and pumping do not differ significantly.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs4c-e-neuropal-activity
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs4c-e-neuropal-activity
+  notes: Principal components (ratio 1.03 and 1.00) and cross-validation (1.03) agree within 10%. The
+    median signal is 0.277 against 0.335, 18% lower. The bound is the registry's.
+  deviations:
+  - The cross-validation compares halves only, since most SWF415 recordings have a gap.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  assumed: true
+- claim: fig4-classes-recorded
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4-classes-recorded
+  notes: The labels of the 38 DANDI animals name 76 classes, against 78. The label tables of the deposit
+    hold 80 with a confidence of at least 2.5.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4-left-right-asymmetry
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4-left-right-asymmetry
+  notes: ASE, IL1 and IL2 meet the rule and no other class does. SAAD misses it with a mean correlation
+    of 0.24 (six animals), against the bound of 0.2.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4a-velocity-classes
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4a-velocity-classes
+  notes: AVB, RIB, AIY and RID encode forward and AVA, RIM and AIB reverse movement in both readings.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4a-smd-head-curvature
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4a-smd-head-curvature
+  notes: SMDD is dorsal and SMDV ventral in both readings.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4a-new-forward-classes
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4a-new-forward-classes
+  notes: Both are tuned to forward movement in both readings.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4a-reverse-uniform-head
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4a-reverse-uniform-head
+  notes: By the registry's measure the reverse classes are less uniform than the forward ones (mean
+    distance 43 against 30), mostly because the forward group holds many weakly tuned classes. With
+    velocity encoded in at least half of the fits the two are alike (48 and 45). Many reverse classes
+    do encode head curvature.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  assumed: true
+- claim: fig4a-long-timescale-classes
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4a-long-timescale-classes
+  notes: RIC, ADA, AIM and AIY have median half-decays of 12 to 39 s, and AVK 9.8 s, just under 10 s.
+    Only ADA exceeds 20 s. Under the claim's seed, +1000 and +2000, AVK has a median of 9.8, 11.2 and
+    8.5 s, and the other four classes stay above 10 s. The second seed would give reproduced.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  assumed: true
+  seed_sensitive: true
+- claim: fig4bc-head-steering-antagonism
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4bc-head-steering-antagonism
+  notes: SAAD/SAAV, SMDD/SMDV, SMBD/SMBV and RMDD/RMDV have opposite slopes; RMED/RMEV do not. SMB is
+    sorted by its own tuning and cannot test the claim, so three of the four other pairs support it.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  assumed: true
+- claim: fig4bc-gain-by-direction
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4bc-gain-by-direction
+  notes: RMED and RMEV are more active in forward and SAAV in reverse movement in both readings.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4bc-smd-smb-forward-tuning
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4bc-smd-smb-forward-tuning
+  notes: All four classes have a larger slope and more significant fits during forward movement.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4bc-rmdd-switch
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4bc-rmdd-switch
+  notes: The fractions show the switch (forward 12% dorsal and 2% ventral, reverse 2% dorsal and 5%
+    ventral), on few fits. The class slope is dorsal in both directions. Under the claim's seed, +1000
+    and +2000, the slope is 0.059, 0.054 and 0.056 in forward and 0.042, 0.047 and 0.043 in reverse
+    movement.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4a-feeding-pharyngeal
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4a-feeding-pharyngeal
+  notes: Neither reading holds. Only M3 encodes feeding in half of its fits. Above the class average
+    there are 37 classes, 9 of them pharyngeal, with AIN and ASI but not AVK. Under the claim's seed,
+    +1000 and +2000, 9 of 37, 8 of 38 and 9 of 37 classes above the average are pharyngeal.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig4a-feeding-signs
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4a-feeding-signs
+  notes: I6, M3 and M4 are positive and M1 and MI negative in both readings.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs4g-event-averages
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs4g-event-averages
+  notes: With 10 s windows 12 of 14 classes change as their tuning predicts, and with 5 s windows 11
+    of 14, just under 80%. M1 and MI go the other way at the start and end of feeding.
+  deviations:
+  - Events are sign changes of velocity and head curvature and starts and stops of pumping, with the
+    state held for three points on each side.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  assumed: true
+- claim: figs4i-silencing-velocity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behavioral assays of the perturbed lines are in neither DANDI:000776, the Zenodo deposit
+    8150515 nor the authors' repository.
+- claim: figs4i-asg-reversals
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behavioral assays of the perturbed lines are in neither DANDI:000776, the Zenodo deposit
+    8150515 nor the authors' repository.
+- claim: figs4i-saa-smb-ablation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behavioral assays of the perturbed lines are in neither DANDI:000776, the Zenodo deposit
+    8150515 nor the authors' repository.
+- claim: figs4i-m4-mc-feeding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The behavioral assays of the perturbed lines are in neither DANDI:000776, the Zenodo deposit
+    8150515 nor the authors' repository.
+- claim: fig4a-variability-index
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig4a-variability-index
+  notes: AVA and AIM lie in the 12th and 22nd percentile of 95 classes, and OLL, OLQ, IL1, RIH and URB
+    between the 72nd and 99th. The indices agree with those the authors' notebook prints (RIB 0.35 and
+    0.346, AVA 0.47 and 0.472).
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs5bc-labeling-confidence
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs5bc-labeling-confidence
+  notes: Variability is unrelated to label confidence (Pearson r = 0.05, Spearman rho = 0.01, 95 classes).
+    The match score between ROIs, the second half of the claim, was not found in the files read and
+    is not tested. Under the claim's seed, +1000 and +2000, Pearson r is 0.05, 0.03 and 0.05.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs5e-generalization
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs5e-generalization
+  notes: Models of the baseline animals predict the heat animals before the stimulus with a mean correlation
+    of 0.70 for the classes of low, 0.50 of moderate and 0.27 of high variability. Under the claim's
+    seed, +1000 and +2000, the mean correlations are the same to within 0.01.
+  deviations:
+  - All heat animals with the class are used, since the three animals of the figure are not named.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: link-connectome-classes
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:link-connectome-classes
+  notes: 158 of the 159 full neuron names among the labels are nodes of the connectome files, and 92
+    of 93 recorded classes have a node; the exception is VB02, which the connectome of White et al.
+    spells VB2.
+- claim: fig5a-connected-more-correlated
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig5a-connected-more-correlated
+  notes: Electrical pairs have the highest median correlation (0.19 against 0.09 for unconnected pairs,
+    p = 1e-6) and unidirectional pairs exceed unconnected ones (0.11, p = 0.002). Bidirectional pairs
+    do too, without significance (0.12, p = 0.059, 84 pairs).
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig5b-inputs-outputs
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig5b-inputs-outputs
+  notes: Outputs exceed random groups (0.123 against 0.093, p < 0.001). Inputs do too, without significance
+    (0.118 against 0.100, p = 0.13; p = 0.07 with means). Under the claim's seed, +1000 and +2000, p
+    for the inputs is 0.13, 0.13 and 0.12.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig5cd-localization
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig5cd-localization
+  notes: Velocity is spread more widely than head curvature on both axes, but feeding is spread more
+    widely than velocity along the layers. The measure is the registry's. Under the claim's seed, +1000
+    and +2000, the spread along the layers is 0.51, 0.51 and 0.50 for velocity and 0.68, 0.67 and 0.66
+    for feeding.
+  deviations:
+  - Pharyngeal neurons, which are not in the layout, are left out, although they carry most feeding
+    information.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  assumed: true
+- claim: fig5e-lower-layers
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig5e-lower-layers
+  notes: 83% of the neurons of the strongest 15% of classes lie in the lowest third, against 35% of
+    recorded neurons (p = 6e-7).
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig5f-long-timescale-middle
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig5f-long-timescale-middle
+  notes: 85% of the neurons with the longest half-decays lie in the middle third, against 53% (p = 0.001).
+    Six of the 13 classes are interneurons. Under the claim's seed, +1000 and +2000, the middle third
+    holds 85, 81 and 85%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig5g-variable-community
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig5g-variable-community
+  notes: 78% of the most variable neurons lie in one third of the region axis, against 49% (p = 0.005).
+    Under the claim's seed, +1000 and +2000, one third holds 78% each time.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig5h-variable-interconnected
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig5h-variable-interconnected
+  notes: The synapses within the group lie at the 99th percentile of 10,000 shuffles, and the fraction
+    within the group at the 100th. Under the claim's seed, +1000 and +2000, the percentile of the synapses
+    within the group is 99.1, 98.0 and 98.4.
+  deviations:
+  - 10,000 shuffles, as in the code, in place of the 100,000 of the Methods.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig6-encoding-change-swf415
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig6-encoding-change-swf415
+  notes: 26.7% of the neurons that encode in either half change (334 of 1,252; 26.0% as the mean of
+    animals), against 31 +- 3.1%. As a share of the neurons that encode after the correction over halves
+    it is 29.3%. The code prints 24.4% for its own value. Under the claim's seed, +1000 and +2000, the
+    pooled share is 26.7, 27.3 and 27.1%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig6-encoding-change-neuropal
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig6-encoding-change-neuropal
+  notes: 22.4% of encoding neurons change (373 of 1,662; 21.8% as the mean of animals), against 24%.
+    Under the claim's seed, +1000 and +2000, the pooled share is 22.4, 23.3 and 23.6%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs6a-simulated-control
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs6a-simulated-control
+  notes: At most 0.9% of simulated neurons are called changing in any of four sets, against 8.2% in
+    the lowest recorded animal. Under the claim's seed, +1000 and +2000, the largest simulated share
+    is 0.9, 1.7 and 1.7%, and the lowest recorded animal has 8.2, 7.3 and 8.1%.
+  deviations:
+  - The signal of simulated neurons, which the test needs, is not defined. The median of the recorded
+    neurons is used, and 0.2 and 1.0 give the same picture.
+  - 250 neurons are simulated per set in place of 500 traces per segment.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: figs6b-bleaching
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs6b-bleaching
+  notes: The share of changing neurons is unrelated to bleaching (Pearson r = 0.01, p = 0.96; Spearman
+    rho = -0.03, p = 0.91; 14 animals). Under the claim's seed, +1000 and +2000, Pearson r is 0.01,
+    0.09 and 0.04.
+  deviations:
+  - Bleaching strengths are read from the authors' published notebook, since the deposited traces are
+    already corrected.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig6a-within-across-overlap
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig6a-within-across-overlap
+  notes: Variability within and across animals agree over 93 classes (r = 0.82). The correlation of
+    the change fraction with the variability index is positive but not significant by Pearson (r = 0.23,
+    p = 0.06) and significant by Spearman (0.34, p = 0.005). Under the claim's seed, +1000 and +2000,
+    the change fraction correlates with r = 0.23, 0.20 and 0.24, and p = 0.062, 0.10 and 0.051.
+  deviations:
+  - The conditional independence test is not defined in the text; the code's Pearson test decides.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig6b-changing-interconnected
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig6b-changing-interconnected
+  notes: The 17 classes that change often receive 22% (White et al.) and 24% (Witvliet et al.) of their
+    synapses from within the group, against 14 and 15% for random groups. That is the 94th and 92nd
+    percentile, just below the 95th. Under the claim's seed, +1000 and +2000, the percentiles are 93.9,
+    94.1 and 82.0 (White et al.) and 92.4, 93.4 and 85.5 (Witvliet et al.).
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs6d-cell-types
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs6d-cell-types
+  notes: Interneurons change in 28.0% of detections, just above the 95% range of random sets (19.1 to
+    26.7%). Sensory (19.0%) and motor neurons (20.8%) lie inside theirs. Under the claim's seed, +1000
+    and +2000, interneurons change in 28.0, 26.8 and 28.3% of detections, against upper limits of 26.7,
+    27.7 and 27.6%. The second seed would give reproduced.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  seed_sensitive: true
+- claim: fig6c-change-types
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:fig6c-change-types
+  notes: Gains make up 26.6% of changing neurons, losses 31.1%, swaps 7.2% and modifications 35.0%.
+    Under the claim's seed, +1000 and +2000, gains are 26.6, 25.1 and 26.7%, losses 31.1, 32.4 and 30.7%,
+    swaps 7.2, 7.8 and 7.5%, and modifications 35.0, 34.7 and 35.1%.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+  assumed: true
+- claim: fig6fg-synchronous-changes
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig6fg-synchronous-changes
+  notes: In 6 of the 8 listed animals the steepest rise lies within 200 points of the listed time, against
+    2.7 expected by chance. Under the claim's seed, +1000 and +2000, 6, 6 and 7 of the 8 animals pass.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs6e-static-control
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs6e-static-control
+  notes: Static neurons rise less than changing ones in 7 of 8 animals. The exception is 2022-06-28-07
+    (0.73 against 0.66). Neurons are sorted by a change between the halves, which favors this result.
+    Under the claim's seed, +1000 and +2000, 7 of the 8 animals pass each time.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig6h-co-change-clusters
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig6h-co-change-clusters
+  notes: 31 classes pass the selection, and their silhouette (0.154) is not significantly above that
+    of the shuffles (0.126, p = 0.10, against p < 0.005). The baseline animals alone do not reach the
+    level either. Under the claim's seed, +1000 and +2000, p is 0.097, 0.31 and 0.058 with all 40 animals,
+    and 0.091, 0.042 and 0.007 with the baseline animals alone.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig6h-clusters-connected
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig6h-clusters-connected
+  notes: One of three clusters has more unidirectional pairs than the shuffles at p = 0.04, and none
+    has more electrical pairs, against a level of 0.0005. The clusters themselves are no better than
+    chance here, so this test has little to work on. Under the claim's seed, +1000 and +2000, the smallest
+    p of any cluster is 0.04, 0.38 and 0.05.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  assumed: true
+- claim: fig6i-co-change-connected
+  outcome: not_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig6i-co-change-connected
+  notes: Pairs with unidirectional synapses change together more often than the shuffles (0.298 against
+    0.234, p = 0.003), but electrical pairs do not significantly (0.282 against 0.237, p = 0.13) and
+    are not the highest. Under the claim's seed, +1000 and +2000, p is 0.003, 0.11 and 0.15 for unidirectional
+    and 0.13, 0.021 and 0.31 for electrical pairs. No seed gives both.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs6i-behavior-change
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs6i-behavior-change
+  notes: The correlation over 14 animals is positive but not significant (Pearson r = 0.49, p = 0.078;
+    Spearman rho = 0.45, p = 0.11). Under the claim's seed, +1000 and +2000, Pearson r is 0.49, 0.49
+    and 0.48 with p = 0.078, 0.075 and 0.085, and Spearman p is 0.106, 0.039 and 0.091.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: fig7b-immediate-avoidance
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7b-immediate-avoidance
+  notes: Velocity and pumping fall in the first 4 s against both baselines, and pumping over 30 s too.
+    Velocity over 30 s is lower than over the whole period before (p = 0.03), but not than in the 30
+    s before (p = 0.28).
+  deviations:
+  - 30 animals are used, as in the Results; the legend has 32.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig7b-persistent-state
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7b-persistent-state
+  notes: Pumping stays low under every reading (p < 1e-8). The time in reverse is raised in minutes
+    1 to 3 (0.41 to 0.47, p = 0.01) but not over longer windows in all 30 animals. In the 19 NeuroPAL
+    animals it is raised in every window.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs7a-recovery
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The exploration assay is in neither DANDI:000776, the Zenodo deposit 8150515 nor the authors'
+    repository.
+- claim: figs7b-survival
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The survival counts are in neither DANDI:000776, the Zenodo deposit 8150515 nor the authors'
+    repository.
+- claim: fig7de-transient-responses
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7de-transient-responses
+  notes: AFD (0.45), AWC (0.20) and FLP (0.10) respond in the first 4 s by the code's rule, as do 78
+    of 94 classes. AFD was labeled in one heat animal only, and its activity did not rise from the 4
+    s before. AWC and FLP rise on that measure too.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig7g-sustained-responses
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7g-sustained-responses
+  notes: 32 classes respond at 15 to 30 s, and 22 of them still differ from their mean before the stimulus
+    in the same direction in minutes 1 to 2. NSM, I1 and AVD stay raised and RMD, IL1V and AIM lowered.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs7c-response-location
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs7c-response-location
+  notes: Excited classes are enriched in one third of the region axis (32% against 8%, p = 2e-4). Inhibited
+    classes, which are 64 of 94 here, are enriched in the lowest layers (45% against 35%, p = 0.03),
+    where the paper reports none.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs7d-sustained-location
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs7d-sustained-location
+  notes: No layer is enriched for classes with sustained excitation or inhibition (all p above 0.1).
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig7f-persistent-activity
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7f-persistent-activity
+  notes: Eight classes pass the rule, among them I2 (-0.10), MI (0.27) and M1 (0.19). By chance the
+    rule is not rare. With a pretended stimulus in baseline animals 9 of 95 classes pass, and 6.5% of
+    neurons against 10.4%.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig7-heat-encoding-change
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7-heat-encoding-change
+  notes: 30.4% of encoding neurons change across the stimulus, against 35 +- 3.5%, and 22.4% without
+    a stimulus, against 24%. The difference between animals is significant (Mann-Whitney p = 0.028).
+    Under the claim's seed, +1000 and +2000, the pooled share is 30.4, 32.0 and 31.6% with heat and
+    22.4, 23.3 and 23.6% without, with p = 0.028, 0.032 and 0.058. The second seed would give reproduced
+    and the third would not, since its test fails.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  seed_sensitive: true
+- claim: figs7e-sharp-at-stimulus
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_swf415.ipynb
+  output: claim:figs7e-sharp-at-stimulus
+  notes: The curve averaged over 11 heat animals rises by 0.78 at the stimulus, its largest rise, against
+    0.32 to 0.51 in the four unstimulated animals. With windows of 100 points one unstimulated animal
+    rises as much (0.97 against 0.95).
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The recordings come from the authors' Zenodo deposit, since the dandiset holds no SWF415 or GFP
+    animals.
+- claim: figs7f-feeding-decoders
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs7f-feeding-decoders
+  notes: The selection keeps exactly the 16 classes of the Methods, and MC, M3, M4 and AIN alone have
+    a corrected p below 0.05 (0.002, 2e-5, 0.012 and 0.007). A two-sided test adds I3, whose decoder
+    improves.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig7-stereotyped-changes
+  outcome: partially_reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7-stereotyped-changes
+  notes: AVK, RME and RMDD change more than random assignment allows (corrected p < 0.05). Of the 16
+    feeding classes 7 have a decoder that does better before the stimulus in more than half of the detections,
+    fewer than the criterion asks. Under the claim's seed, +1000 and +2000, the classes are AVK, RME
+    and RMDD, then AVK and RME twice.
+  deviations:
+  - Classes count as encoding velocity or head curvature when a quarter of their fits do; the text gives
+    no rule.
+  - 100,000 random draws in place of 1,000,000.
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: figs7h-heat-baseline-variability
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:figs7h-heat-baseline-variability
+  notes: Variability within heat and within baseline recordings agree over 90 classes (Pearson r = 0.60,
+    Spearman rho = 0.60, p < 1e-8). Under the claim's seed, +1000 and +2000, Pearson r is 0.60, 0.60
+    and 0.62.
+  deviations:
+  - The posterior is sampled by a Metropolis sampler with five parameters integrated out, not by the
+    authors' Gen program; each fit has 1,000 samples in place of 10,001, and tail probabilities are
+    exact given the sampled nonlinear parameters.
+  - The result is computed under the claim's seed and two further seeds (+1000, +2000, with shorter
+    chains), not the four further seeds the protocol asks for, because of run time.
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig7j-i2-mi-m1
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7j-i2-mi-m1
+  notes: I2 falls (p = 1e-5, 33 detections) and MI (p = 1e-4, 14) and M1 rise (p = 0.002, 11).
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig7j-uncoupled-from-feeding
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7j-uncoupled-from-feeding
+  notes: MC, M3, M4 and AIN still reach the bins where pumping was highest, and pumping is lower than
+    before in every shared bin above the lowest.
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+- claim: fig7j-mi-m1-pauses
+  outcome: reproduced
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: claim:fig7j-mi-m1-pauses
+  notes: Mean F/Fmean is higher in pauses for both classes under both readings, but the differences
+    are small (0.02 to 0.08) and not consistent over animals (signed rank p of 0.13 to 0.8).
+  deviations:
+  - The two NeuroPAL animals missing from the dandiset, and the pumping of five files that hold integers,
+    come from the authors' Zenodo deposit.
+  assumed: true
+findings:
+- kind: format_error
+  severity: critical
+  statement: Pumping rate is stored as int64 in five files (2022-06-28-01, 2022-06-28-07, 2022-07-20-01,
+    2023-01-05-01, 2023-01-17-01), with the fraction cut off. The values equal the integer part of the
+    authors' Zenodo deposit, 187 to 611 frames per file differ, and two files hold only zeros although
+    the animals pumped. The other 33 files hold fractional rates.
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: finding-pumping-integers
+- kind: metadata_error
+  severity: critical
+  statement: The heat stimulus interval of the 18 heat files starts at 471 or 472 s, while the timestamps
+    of every series run on another clock that starts at thousands to millions of seconds. Counted from
+    the first timestamp, the interval is still about 10 s before the stimulus; the animals reverse at
+    482 s, and the authors' fit ranges put the stimulus at 480.6 to 481.9 s.
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: finding-heat-clock
+- kind: format_error
+  severity: minor
+  statement: Forwardness, dorsalness and feedingness are stored as TimeSeries in seconds, but hold one
+    value per neuron with the neuron's index as timestamp. In some files the values are integers, so
+    fractions are lost. They belong in columns of the neuron table.
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: finding-per-neuron-series
+- kind: data_missing
+  severity: major
+  statement: Two of the paper's 40 NeuroPAL animals are not in the dandiset, 2023-01-19-01 (baseline)
+    and 2023-01-06-15 (heat). Neither are the 14 baseline and 11 heat SWF415 animals, on which the paper's
+    Figures 1 to 3 rest, nor the GFP controls. The SWF415 and SWF467 recordings are in the Zenodo deposit
+    8150515 in processed form.
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: sanity
+- kind: metadata_insufficient
+  severity: major
+  statement: The units of velocity, head curvature and pumping are blank, and the sign of head curvature
+    is not described. In all files positive values are dorsal, which was found by comparison with the
+    Zenodo deposit. In 37 of the 38 files the sign is opposite to the deposit's raw values.
+  notebook: reproduce_atanas_2023_neuropal.ipynb
+  output: sanity
+- kind: metadata_insufficient
+  severity: minor
+  statement: The files keep the neuron labels but neither the label confidence nor the score of the
+    match between NeuroPAL and GCaMP ROIs, which the paper uses to filter labels.
+- kind: methods_unavailable
+  statement: A question for the authors is this. Which 11 animals and which pairs were used in the scrambled
+    control of Fig. S2D? The share of neurons that encode another animal's behavior depends strongly
+    on them (10.4% and 7.9% for two choices here, against 2.7%).
+- kind: methods_unavailable
+  statement: A question for the authors is this. Which three animals set the penalties in Fig. S1F and
+    which three in Fig. S2G, and which 12 animals supplied the behavior for the UMAP of Fig. 3A?
+- kind: methods_unavailable
+  statement: A question for the authors is this. Is the 2.1% of GFP neurons in Fig. S2D counted before
+    or after the correction over the two halves, and how are the halves combined for the third of neurons
+    that encode several behaviors (Fig. 2B)?
+- kind: methods_unavailable
+  statement: A question for the authors is this. Which neurons does the range of half-decays from 0.9
+    to 31.7 s describe? The deposited posterior medians of the SWF415 animals run from 0.17 to 261 s.
+- kind: methods_unavailable
+  statement: A question for the authors is this. What signal, std(F)/mean(F), was given to the simulated
+    neurons of Fig. S6A in the change test, and what is the measure and shuffle behind the connections
+    within clusters in the legend of Fig. 6H?
+- kind: methods_unavailable
+  statement: The strength of bleaching per recording (Fig. S6B) is only typed into a published notebook,
+    and the deposited traces are already corrected, so it cannot be computed again.
+- kind: code_mismatch
+  statement: The paper reports that about 31% of encoding SWF415 neurons change encoding. The authors'
+    published notebook prints 24.4% for that analysis, and this attempt finds 26.7%.
+- kind: paper_inconsistency
+  statement: Heat recordings number 30 in the Results and 32 in the legend of Fig. 7B.
