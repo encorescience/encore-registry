@@ -25,18 +25,22 @@ Every tested outcome rests on assumptions, the main one being the choice of each
 paper does not identify. As a check of the method, Black-161 at 6 days after implant gives 22.4 ms and 22.3 Hz,
 where the paper prints 23.1 ms and 22.2 Hz.
 
-The two group comparisons are not at the paper's ages. Blue-15 and Blue-70 have no song before 95 and 93 days in the files,
-and the paper's juveniles were 62 to 72 days old. Without these two birds both differences have p = 0.033. The notebook
-also shows the group tests at 62 to 72 days, where two to four juvenile electrodes remain, and over the full grid of
-readings. The second-juvenile test covers Blue-46, Blue-57 and Blue-81 only.
+The two group comparisons are not at the paper's ages. Blue-70 has no recording before 93 days in the files, and
+Blue-15 only one before 95 days, at 82 days and without a matched motif. The paper's juveniles were 62 to 72 days old. Without these two birds both differences have p = 0.033 in the
+primary reading, so the missed significance may come from missing data. The grid of readings does not strengthen this: without them duration is
+significant in 61 of 256 combinations, against 67 with them, and rate in 66 of 192, against 84, with fewer electrodes. The grid leaves out low-pass order 256,
+which is shown apart. The notebook also shows the group tests at 62 to 72 days, where two to four juvenile electrodes remain.
+
+The threshold result is not only one of weak differences: the difference in burst duration falls from 4.1 ms with the mean as threshold to 0.2 ms
+with the mean plus one SD. The second-juvenile test covers Blue-46, Blue-57 and Blue-81 only.
 
 Checks made on the data: files, ages and days per bird against the data description and the paper; recordings
 deposited twice (none); the timing of neural activity against song onset (consistent with one clock in every bird);
-dead or overloaded channels; damaged files; the longest silence.
+dead or overloaded channels; damaged files; the MD5 of the incomplete zip; the longest silence.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/crandall-2007-01.yaml`](../../attempts/crandall-2007-01.yaml).
 
-- `reproduce_crandall_2007.ipynb`: the analysis. It streams about 50 GB and takes about 26 minutes.
+- `reproduce_crandall_2007.ipynb`: the analysis. It streams about 50 GB and takes about 20 minutes (16 to 26 in the runs so far, by the speed of the archive).
 - `hvc.py`: reading the zips in place (including those with wrapped offsets), the envelopes, motif matching, burst
   measures, entropy variance and song similarity, with the source of each parameter.

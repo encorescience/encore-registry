@@ -66,8 +66,8 @@ MOTIFS = {
     "bu81": [("sng130202_0318v2", 1.06, 1.72), ("sng130202_0318v2", 1.06, 1.54)],
 }
 
-# The longest syllable of motif 1 (start, end in s), the one tracked for entropy variance (Methods,
-# Behavioral analysis). For bu70 it has the shape of the insets of Figure 4A.
+# ASSUMPTION: the longest syllable of motif 1 (start, end in s), the one tracked for entropy variance (Methods,
+# Behavioral analysis). The windows were set by hand on the sonogram of motif 1. For bu70 it has the shape of the insets of Figure 4A.
 SYLLABLE = {"bu70": (.275, .485), "bu81": (.30, .48), "bu46": (.215, .485), "bu57": (.01, .205), "bu15": (.35, .575)}
 
 # The two picks of each juvenile are cut from the same song: how much later motif 1 starts than motif 2, in s.
