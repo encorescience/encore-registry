@@ -21,7 +21,9 @@ Where the parameters come from:
   Apparatus). `REPEATS` keeps them as a variant.
 - An aborted trial is one where initial fixation was held but the choice was not completed. A choice
   is "a saccade to the image and holding for 500 ms" (Methods, TkD), so an image that was reached
-  and not held was not selected.
+  and not held was not selected. The Results say the same, "the animals broke fixation and did not
+  select either image" (Aborted Trials and Reaction Times). Counting only the trials on which no image
+  was reached is a variant (`timeout_frac`).
 - Reaction time (i), the saccade leaving fixation, is the first sample after image onset at which
   gaze is more than `LEAVE_DEG` from its median over the `BASE_MS` before onset. Both numbers are
   standard choices here (the images are 6.5 degrees out); the paper gives none.
@@ -740,14 +742,15 @@ def block_type_anova(s, tasks=TASKS, y="aborted"):
     return a, d.groupby(["group", "sub", "task", "kind"])[y].mean().groupby(["group", "sub", "kind"]).mean().unstack()
 
 
-def loss_loss_pairs(s, y, familiar, group, task=None):
+def loss_loss_pairs(s, y, familiar, group, task=None, rcond=1e-9):
     """MATLAB's multcompare (Bonferroni) after an ANOVA of one group's session values with Condition
     and Session (which holds Monkey and Task): the loss-loss condition against each other one.
     As multcompare does, it uses the ANOVA's residual error; p is multiplied by the number of all
     pairs of conditions. `task` None uses the six conditions of Fig. 7 over all tasks. That error does
     not hold the animals' own differences between conditions, so its p values are too small for a
     statement about animals. `p_monkey` is the variant with the Monkey by Condition error of the
-    animals' means, multiplied by the same number."""
+    animals' means, multiplied by the same number. `rcond` is the cutoff of the pseudo-inverse; None, the
+    default of numpy, is kept only to show the size of an error this function had."""
     d = s[(s.familiar == familiar) & (s.group == group) & np.isfinite(s[y])]
     d = d[d.fig7.notna()] if task is None else d[d.task == task]
     lab = "fig7" if task is None else "pair"
@@ -756,7 +759,7 @@ def loss_loss_pairs(s, y, familiar, group, task=None):
     C = np.column_stack([(d[lab] == c).values.astype(float) for c in names])
     demean = lambda x: x - (np.array([np.bincount(S, w) for w in np.atleast_2d(x.T)]) / np.bincount(S))[:, S].T.reshape(x.shape)
     X, yy = demean(C), demean(d[y].values.astype(float))
-    G = np.linalg.pinv(X.T @ X, rcond=1e-9, hermitian=True)   # rank k - 1: the default cutoff can keep the null direction
+    G = np.linalg.pinv(X.T @ X, rcond=rcond, hermitian=True)   # rank k - 1: the default cutoff can keep the null direction
     b = G @ X.T @ yy
     dfe = len(d) - S.max() - len(names)
     mse = ((yy - X @ b) ** 2).sum() / dfe

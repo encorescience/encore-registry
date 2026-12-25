@@ -5,6 +5,9 @@ Tests the findings of [Taswell et al. (2018)](https://doi.org/10.1073/pnas.18098
 ventral striatum (VS) lesions on four token bandit tasks. The analysis uses 528 sessions. Of 53 claims, 31 are reproduced, 12 partially reproduced and
 10 not reproduced. 13 outcomes, marked "assumption", rest on a choice of method the paper leaves open.
 
+One change is proposed and awaits a further verification round. The claim inverse-temperature-by-task-not-group would become blocked, because its outcome
+turns on the upper bound of the inverse temperature, which the paper does not give. It is reproduced for bounds from 30 to 100, partially reproduced below and not reproduced above.
+
 | Claim | Finding | Outcome |
 |---|---|---|
 | fig2-condition-effect | Task 1, accuracy differs by condition, and its course too | Reproduced |
@@ -75,7 +78,8 @@ reasons, the differences from the paper's method and the questions for its autho
   four starting tokens of task 4; block lengths; the order of gaze and event markers, which is less clear in 50 sessions named in the notebook.
 - Methods: the ANOVA against hand calculation on balanced synthetic data, and on an unbalanced design against explicit model comparisons and simulated data; it was not compared with
   output of MATLAB. The model fits on simulated sessions with known parameters, where recovery is only fair, and against a heavier search.
-- Sensitivity: reaction times, aborted trials and accuracy without the sessions of one animal with short hold times; learning rates without fits at a bound, on medians and with other bounds.
+- Sensitivity: reaction times, aborted trials and accuracy without the sessions of one animal with short hold times; learning rates without fits at a bound, on medians and with other bounds;
+  the inverse temperature with eleven upper bounds; aborted trials counted only where no image was reached.
 
 ## Files
 
