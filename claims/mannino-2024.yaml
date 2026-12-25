@@ -50,6 +50,9 @@
 #   Open, the negative-binomial form. (N1) nbinom2, variance mu + mu^2/theta; (N2) nbinom1, variance
 #   proportional to mu. The paper's simulation with rnegbin() in MASS uses the N1 form, which supports N1.
 #   Hours without a bout have no bout length and are left out (standard).
+#   The Methods sentence on the model without ZT says "percent of time spent in a vigilance state", but
+#   explains it as total minutes summed over all ZT, and the Figure 1 and 3 legends give Beta errors for
+#   percentages and negative-binomial errors for minutes. So it is read as the daily model below.
 # DAILY MODEL (same paragraphs). One model per state with glmmTMB, minutes per day ~ sex * day +
 #   (1 | cohort/animal), negative-binomial errors, read as N1 or N2.
 # SEX CONTRAST. Female against male estimated conditional means from the model with emmeans, within each
@@ -100,12 +103,13 @@ claims:
   criterion: A claim of absence, judged on the paper's test, the coefficient of the sex by day
     interaction in each state's hourly model (Table 1, footnote a) at p < 0.05 (Table 1 note).
     Reproduced when none of the four is significant, partially reproduced when one is, not
-    reproduced when two or more are. Readings K and Z of the opening comment apply. The contrast
-    coding is open, and in a model with sex by day by spline terms it decides what this coefficient
-    means. The readings are (C1) R's default treatment coding, where it is the interaction at the
-    lower end of the spline, ZT 0, and (C2) sum-to-zero coding of sex and day. C1 is what glmmTMB
-    gives unless told otherwise. Report each β beside the paper's, and as a variant the day 1
-    against day 2 contrasts within each sex at each ZT, as the statement speaks of either sex.
+    reproduced when two or more are. Readings K and Z of the opening comment apply. With the spline
+    terms in the model and bs() at its defaults (no intercept column, lower boundary at ZT 0), this
+    coefficient is the interaction at ZT 0, as every spline column is zero there. The paper does not
+    state the contrast coding of sex and day. It changes the size and possibly the sign of β but not
+    its p-value, so R's default treatment coding is used as the standard choice. Report each β
+    beside the paper's, and as a variant the day 1 against day 2 contrasts within each sex at each
+    ZT, as the statement speaks of either sex.
 - id: table1-days-similar-minutes
   statement: The daily minutes of total sleep, NREM, REM-like sleep and WAKE do not differ between
     recording day 1 and day 2 for either sex.
@@ -169,7 +173,7 @@ claims:
     p: 0.85
     n: 140 male and 127 female mice
   criterion: As table1-days-similar-percent, on the four hourly bout length models, with readings K
-    and N of the opening comment and C1 and C2 of that claim.
+    and N of the opening comment and the contrast coding of that claim.
 - id: fig1a-total-sleep-percent
   statement: Females have a lower hourly percentage of total sleep than males in the first five hours
     of the light period (ZT 0 to 4) and the last nine of the dark period (ZT 15 to 23), and the
@@ -272,10 +276,11 @@ claims:
   source: Results, Sex differences in hourly sleep-wake behavior, last sentence of each of paragraphs
     1 to 4
   quote: Standardized effect sizes for supported differences in total hourly percent sleep between
-    sexes were small ... Standardized effect sizes for supported differences in NREM hourly percent
-    sleep between sexes were small at all ZTs ... Standardized effect sizes for supported
-    differences in REM-like hourly percent sleep between sexes were small at all ZTs ... Standardized
-    effect sizes for supported differences in hourly percent WAKE between sexes were small at all ZT
+    sexes were small ( d ≤ 0.11) ... Standardized effect sizes for supported differences in NREM
+    hourly percent sleep between sexes were small at all ZTs ( d ≤ 0.10) ... Standardized effect
+    sizes for supported differences in REM-like hourly percent sleep between sexes were small at all
+    ZTs ( d ≤ 0.01) ... Standardized effect sizes for supported differences in hourly percent WAKE
+    between sexes were small at all ZT ( d ≤ 0.10)
   depends_on:
   - fig1a-total-sleep-percent
   - fig1b-nrem-percent
@@ -295,11 +300,12 @@ claims:
     value: 0.10
     tolerance: 0.01
   criterion: For each state, the largest absolute d over the ZT and days where the sex contrast has
-    p < 0.05. The paper obtained d with emmeans (Methods, Statistical analyses, paragraph 2) and does
-    not say what the difference is divided by. The readings are (E1) emmeans eff_size() on the link
+    p < 0.05. The paper obtained d with the packages emmeans and ggeffects (Methods, Statistical
+    analyses, paragraph 2) and does not say what the difference is divided by. The readings are (E1) emmeans eff_size() on the link
     scale contrast with sigma = sigma(model), which in glmmTMB is the dispersion parameter for these
     families, and (E2) Cohen's d of the observed values, female against male at each ZT and day, over
-    their pooled standard deviation. E1 follows the named package. Reproduced when all four maxima are
+    their pooled standard deviation. E1 follows emmeans, the named package that
+    computes effect sizes. Reproduced when all four maxima are
     within tolerance under one reading; partially reproduced when they are not, but all are at most
     0.20, the upper end of the paper's class "small". The tolerance is 10%, or half of the last
     printed digit where that is larger. Readings K, Z and A apply.
@@ -321,7 +327,7 @@ claims:
     reproduced otherwise. If the dataset numbers its cohorts differently, the one significant cohort
     is reported under the dataset's label. Readings K and Z apply.
 - id: fig3a-total-sleep-minutes
-  statement: Females have less total sleep per day than males on both days.
+  statement: Females have less total sleep per day than males.
   source: Results, Sex differences in daily sleep-wake behavior, paragraph 1; Figure 3A
   quote: Female mice exhibited less daily total sleep ( p < 0.0001; Fig. 3 A)
   statistics:
@@ -330,11 +336,13 @@ claims:
     p_relation: "<"
     corrected: Tukey
     n: 140 male and 127 female mice
-  criterion: Daily model of total sleep minutes (two-state algorithm), sex contrast within each day.
-    Reproduced when females are lower at p < 0.05 on both days (Figure 3 legend's threshold),
-    partially reproduced on one day only. Say whether p < 0.0001 holds. Readings N and A apply.
+  criterion: Daily model of total sleep minutes (two-state algorithm), sex contrast within each day
+    (Methods, Statistical analyses, paragraph 1, "within and between days"). The sentence does not
+    name the days, but the one on WAKE in the same paragraph says "Within each day", so both days
+    are tested. Reproduced when females are lower at p < 0.05 on both days (Figure 3 legend's
+    threshold), partially reproduced on one day only. Say whether p < 0.0001 holds. Readings N and A apply.
 - id: fig3b-nrem-minutes
-  statement: Females have less NREM sleep per day than males on both days.
+  statement: Females have less NREM sleep per day than males.
   source: Results, Sex differences in daily sleep-wake behavior, paragraph 1; Figure 3B
   quote: less daily NREM sleep time ( p < 0.0001; Fig. 3 B) than male mice
   statistics:
@@ -343,11 +351,12 @@ claims:
     p_relation: "<"
     corrected: Tukey
     n: 140 male and 127 female mice
-  criterion: Daily model of NREM minutes, sex contrast within each day. Reproduced when females are
+  criterion: Daily model of NREM minutes, sex contrast within each day, both days tested as in
+    fig3a-total-sleep-minutes. Reproduced when females are
     lower at p < 0.05 on both days, partially reproduced on one day only. Say whether p < 0.0001
     holds. Readings N and A apply.
 - id: fig3c-rem-minutes
-  statement: Females have more REM-like sleep per day than males on both days.
+  statement: Females have more REM-like sleep per day than males.
   source: Results, Sex differences in daily sleep-wake behavior, paragraph 1; Figure 3C
   quote: Female mice exhibited more daily REM-like sleep time than male mice
   statistics:
@@ -361,7 +370,8 @@ claims:
     p: 0.04
     corrected: Tukey
     n: 140 male and 127 female mice
-  criterion: Daily model of REM-like minutes, sex contrast within each day. Reproduced when females
+  criterion: Daily model of REM-like minutes, sex contrast within each day, both days tested as in
+    fig3a-total-sleep-minutes. Reproduced when females
     are higher at p < 0.05 on both days, partially reproduced on one day only. Readings N and A
     apply.
 - id: fig3d-wake-minutes
@@ -611,10 +621,10 @@ claims:
     REM-like sleep (0.15 to 0.28).
   source: Results, Sex differences in sleep architecture, last sentence of each of paragraphs 1 to 4
   quote: Standardized effect sizes for supported differences in total bout lengths between sexes were
-    small at all ZTs ... Standardized effect sizes for sex differences in NREM sleep bout lengths were
-    small at all time points ... Standardized effect sizes for sex differences in REM-like sleep bout
+    small at all ZTs ( d ≤ 0.01) ... Standardized effect sizes for sex differences in NREM sleep bout
+    lengths were small at all time points ( d ≤ 0.02) ... Standardized effect sizes for sex differences in REM-like sleep bout
     lengths were small to medium ( d = 0.15–0.28) ... Standardized effect sizes for sex differences in
-    WAKE bout length were small at all time points
+    WAKE bout length were small at all time points analyzed ( d ≤ 0.01)
   depends_on:
   - fig5a-total-sleep-bouts
   - fig5b-nrem-bouts
@@ -671,7 +681,9 @@ claims:
     of the four bout lengths. Reproduced when both parts hold, partially reproduced when one does.
     Numbers printed in the paper already bear on this. Table S2.1 gives a larger absolute sex difference
     in NREM in the light (5.6 points) than in the dark (2.8 points), while Results count nine dark and
-    five light hours for total sleep.
+    five light hours for total sleep. By G3 the hours printed in Results favour the dark for REM-like
+    and WAKE bouts but the light for total sleep bouts (12 against 6 hours a day) and NREM bouts (12
+    against 11), so under G3 part (ii) fails on the paper's own results; say so in the notes.
   depends_on:
   - fig1a-total-sleep-percent
   - fig5a-total-sleep-bouts
@@ -687,7 +699,8 @@ claims:
     minimum power of 0.80, whereas 270 individuals were necessary to achieve 0.90 power. For percentage
     REM sleep, a minimum sample size of 90 individuals were necessary to achieve the minimum power of
     0.80, whereas 110 individuals were necessary to achieve 0.90 power. For percentage WAKE, a minimum
-    sample size of 260 individuals were necessary
+    sample size of 260 individuals were necessary to achieve the minimum power of 0.80, whereas >300
+    individuals were necessary to achieve 0.90 power
   data: with_inputs
   expected:
   - quantity: sample size for 0.80 power, NREM
@@ -749,8 +762,8 @@ claims:
     per scenario, as Figure 7 shows, drawn with the claim's seed; (D2) 1000 datasets, the finding
     holding when more than half show both effects and the intervals' mean coverage is at least 90%. The
     adjustment of the contrasts is open, (T1) none or (T2) Tukey over the four group means, which the
-    Methods use for the empirical data. Reproduced when all of it holds, partially reproduced when one
-    of the two effects is detected.
+    Methods use for the empirical data. Reproduced when all of it holds, partially reproduced when it
+    does not but at least one of the two effects is detected, not reproduced when neither is.
 - id: fig7b-equal-mixed-sex-model
   statement: On the same simulated data with equal numbers of females and males, a model with a treatment
     effect only (a mixed sex analysis) fails to detect the treatment effect.
@@ -790,11 +803,10 @@ claims:
     per treatment, 200 in all (Methods, Simulation exercise, paragraph 3), and (U2) 25 females and 50
     males per treatment, 150 in all (Figure 8 and Figure S3.2 legends). The male panels of Figures S3.1
     and S3.2 look the same, as if the 50 males per group of the equal scenario were used again, which
-    supports U2. A claim of absence with two
-    tests, female against male controls and female treatment against female control, at p < 0.05.
+    supports U2. A claim of absence with two tests, female against male controls and female treatment against female control, at p < 0.05.
     Reproduced when neither is significant and the four intervals include the true means (under D2,
     each test not significant in more than half of the datasets and mean coverage at least 90%),
-    partially reproduced when one of the two is not significant, not reproduced when both are
+    partially reproduced when that fails but at least one of the two is not significant, not reproduced when both are
     significant.
 - id: fig8b-unequal-mixed-sex-model
   statement: On the same simulated data with fewer females than males, the model with a treatment effect
@@ -916,8 +928,31 @@ claims:
     value: 7
     tolerance: 0.7
     unit: "%"
-  criterion: Needs the recordings of table-s2-2-piezo-against-eeg. Bias is the mean difference, and the
+  criterion: Needs the recordings of table-s2-2-piezo-against-eeg. The piezo algorithm is compared
+    with the human score only on intervals where both scorers agreed (S2, paragraph 5). Bias is the mean difference, and the
     half-width is 1.97 times the standard deviation of the differences (Figure S2.2 legend), over 1 h
-    intervals. The biases are the values printed in Figure S2.2. The step between intervals is given only
+    intervals. The biases are the values printed in Figure S2.2. The half-widths are
+    the text's rounded values; the limits printed in the figure (-2.8 and 4.6%, -6.9 and 6.5%) give
+    3.7 and 6.7, inside the tolerances. The step between intervals is given only
     for Figure S2.1 (5 min); for Figure S2.2 it is open, (I1) 5 min steps or (I2) separate hours.
     Reproduced when all four values are within tolerance.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment, hourly model. Added how the Methods sentence on the model without ZT is read. It says "percent of time" but explains it as minutes summed over all ZT, and the Figure 1 and 3 legends settle which model is which; the file had resolved this without saying so.
+  - table1-days-similar-percent, table1-days-similar-bouts. Removed the readings C1 and C2. All spline columns of bs() are zero at ZT 0, so the sex by day coefficient tests the interaction at ZT 0 under either coding, with the same p-value; only the size and sign of β change. Default coding is now a stated standard choice.
+  - hourly-percent-effect-sizes. The quote now includes the printed d values the statement gives, and the criterion names both packages the Methods cite for d (emmeans and ggeffects), not emmeans alone.
+  - fig3a-total-sleep-minutes, fig3b-nrem-minutes, fig3c-rem-minutes. Took "on both days" out of the statements, as the Results sentences do not say it (only the WAKE sentence says "Within each day"). The criteria still test both days and now say why.
+  - fig5-bout-effect-sizes. The quote now includes the printed d values for total sleep, NREM and WAKE.
+  - dark-period-largest-differences. Added that under reading G3 the hours printed in Results do not favour the dark period for total sleep and NREM bouts, so part (ii) fails there on the paper's own results.
+  - figs1-1-power-analysis. The quote now runs to the end of the WAKE sentence, which holds the "more than 300" of the statement.
+  - fig7a-equal-interaction-model, fig8a-unequal-interaction-model. The outcome rules left a gap when both tests came out as in the paper but an interval missed its true mean; that case is now partially reproduced.
+  - figs2-2-rem-bland-altman. Added the selection of intervals where both human scorers agreed (S2, paragraph 5), which was missing, and the limits printed in Figure S2.2, which give 3.7 and 6.7 against the text's 3.5 and 7.
+  - Open. Main Figures 1 to 8 were not supplied, so claims resting on them were checked against the text and legends only, including whether Figure 3 shows the sex difference on each day.
+  - Open. The divisor of d is not stated. E1 and E2 are the file's readings, and nothing in the text says which gives both 1.72 to 2.23 for REM-like minutes and 0.07 or less for the other states.
+  - Open. table-s2-1-males-like-eeg has no threshold in the paper, and by the file's rule the paper's own printed means give a partial outcome. The criterion says so; the rule was kept because the paper offers no other.
+  - Open. The size of the unequal simulated groups (200 in the Methods, 150 in the Figure 8 and S3.2 legends), the seed and the number of simulated datasets cannot be settled from the paper. The readings U and D cover them; the 1000 datasets and the 90% coverage of D2 are the file's choices, not the paper's.
+  - Open. fig8a-unequal-interaction-model prints p ≥ 0.27, recorded with the relation ">" because the schema has no "≥".
