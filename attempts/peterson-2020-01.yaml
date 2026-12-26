@@ -1,0 +1,321 @@
+schema_version: 3
+id: peterson-2020-01
+datasets:
+- archive: openneuro
+  id: ds003810
+  version: 2.0.2
+  doi: 10.18112/openneuro.ds003810.v2.0.2
+  relation: primary
+paper: doi:10.1016/j.heliyon.2020.e03425
+date: 2026-12-26
+entry: peterson-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51927539967
+inputs:
+- what: EMG recordings of 11 subjects (folder "EMG Data", RUN0 to RUN4) and the EMG and EEG processing
+    code.
+  source: https://github.com/vpeterson/MI-OpenBCI at commit 57b4c04fd9f3d02bac85380cd86ddbad74973000
+- what: The 4-s epochs and labels the authors released, used only to check the trials, labels and subject
+    order of the dataset.
+  source: https://github.com/NiCALab-IMAL/Database-MIOpenBCI at commit d3367b617bbc5b15aba87d8e9ac1d61397c59cfe
+- what: The first author's GSDA code, ported to Python, for the settings and the algorithm behind PFBCSP
+    and PTFBCSP.
+  source: https://github.com/vpeterson/gsda at commit ff7c693298c6fa6d40e13fe126e57e0cf6924fc9
+outcomes:
+- claim: mcat-trial-counts
+  outcome: reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:mcat-trial-counts
+  measured:
+  - 150
+  - 160
+  - 56.6667
+  - 56.25
+  notes: Subject 1 (sub-02) has 150 trials and the nine others 160. The thresholds are 85/150 = 56.67%
+    and 90/160 = 56.25%. The run with 30 trials is run 3 in the dataset, where the statement says RUN4,
+    so that part of the statement does not match the files.
+- claim: emg-one-subject-excluded
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:emg-one-subject-excluded
+  notes: The EMG of S13, the subject the repository names as excluded, is public, but its cue times are
+    not in the dataset or in the repository, so its trials cannot be cut. In the ten kept subjects no
+    trial of RUN1 to RUN4 is contaminated, for either channel alone or together and for low-pass orders
+    3 and 4. Under the cue times of 39 other runs of the same protocol, S13 has 57 to 90 contaminated
+    trials of 160 (36 to 56%, median 46%), above half in 6% of the combinations. S13 stands apart from
+    the others, but whether it passes 50% cannot be settled without its cue times. In RUN0 the EMG rises
+    in the grasp trials of nine of ten subjects (not sub-09), which supports the alignment of the two
+    recordings.
+  deviations:
+  - Cue times come from the dataset, which holds the same recordings as the repository and also run 3
+    of S10, which the repository lacks.
+  - One trial of sub-03 runs past the end of the EMG and is left out.
+- claim: fig7-filter-removes-50hz
+  outcome: reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig7-filter-removes-50hz
+  assumed: true
+  notes: Reading (b) holds in all 50 runs. After the filter the 49 to 51 Hz amplitude is at most 0.047
+    of the mean at 1 to 40 Hz (2-s segments), against up to 37.6 times it before. Under reading (a) no
+    peak is left in 28 of 50 runs (34 with 1-s and 17 with 4-s segments). In the run shown the median
+    channel SD falls from 83.8 to 11.3 uV.
+  deviations:
+  - The measure of "discarded" is assumed, as the criterion says. Reading (b) decides, since reading (a)
+    does not hold in every run.
+  - Welch spectra with 2-s Hann segments, a standard choice; 1-s and 4-s segments give the same outcome.
+- claim: fig7-50hz-noise-2-to-4-times
+  outcome: reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig7-50hz-noise-2-to-4-times
+  assumed: true
+  notes: With 2-s segments, 8 of 40 runs in five subjects have a ratio from 1.8 to 4.4 under reading (a),
+    and 15 of 40 runs in four subjects under reading (b). At least four subjects do for every segment
+    length. Ten runs are above the range under (a), up to 8.97, and two under (b), up to 5.62. RUN0 is
+    shown and not counted.
+  deviations:
+  - The ratio, the median over channels and the count of subjects are assumed, as the criterion says.
+    Both readings give the same outcome.
+- claim: fig8-csp-variance-separation
+  outcome: reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig8-csp-variance-separation
+  assumed: true
+  notes: On held-out trials the four filters separate the conditions in 6 of 10 subjects under five of
+    the eight combinations of O1 and O6, and in 5 of 10 under the other three, the adopted one among them.
+    The criterion asks for more than half under one reading, so this is a narrow pass. Over the five seeds
+    the count is 4 to 6 per combination, and some combination reaches 6 under each seed. The outermost
+    filter of each end separates in 8 of 10, and with trials scaled by their total variance all four filters
+    do in 7 or 8 of 10.
+  deviations:
+  - Held-out trials and a majority of subjects are assumed, as the criterion says, since the paper shows
+    one example.
+  - The outcome rests on readings other than the one adopted for the accuracy claims, which gives 5 of
+    10 subjects.
+- claim: fig9-csp-accuracy
+  outcome: not_reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig9-csp-accuracy
+  measured: 75.59
+  assumed: true
+  seed_sensitive: true
+  notes: 75.59% under the adopted reading and 75.32 to 77.95% over the 16 readings, all above the upper
+    bound of 75.27%, the nearest by 0.05 points. Measured value under the adopted reading over the five
+    seeds 75.59 to 76.10. Readings within tolerance per seed 0, 0, 2, 0 and 0 of 16. The accuracy is higher
+    than the paper reports. The spreads for the adopted reading are 1.88 (a), 0.58 (b) and 9.12 (c) points,
+    so the printed 2.12 is close to (a). The question for the authors is in the first finding about the
+    methods.
+  deviations:
+  - Assumed reading. Each 2-s window is cut and then filtered forward and backward (O1), features are
+    variances (O3), folds are stratified by class (O6). The paper filters "each EEG segment" and obtains
+    features "as the variance of a small number of pairs of spatial patterns" (MI detection performance,
+    paragraphs 3 and 2), and names a "backward-forward" filter for its own processing (Temporal and frequency
+    information). Stratified folds are the usual practice. Every other reading was run.
+  - The classifier after CSP is the linear discriminant of the RCSP toolbox, which the claims file gives
+    as the one available reading (O4).
+  - All learning is inside the training folds, which the paper does not state (M7).
+- claim: fig9-pfbcsp-accuracy
+  outcome: reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig9-pfbcsp-accuracy
+  measured: 75.65
+  assumed: true
+  notes: 75.65% under the adopted reading (75.59 to 76.24 over the five seeds), within 75.39 to 79.03.
+    Over the 32 readings 73.90 to 80.68, with 20 within tolerance under the claim's seed and 20 to 22
+    over the five. With log variance and the other choices as adopted, 77.21%. The spreads for the adopted
+    reading are 2.13 (a), 0.71 (b) and 9.21 (c) points.
+  deviations:
+  - Assumed reading. Each 2-s window is cut and then filtered forward and backward (O1), features are
+    variances (O3), folds are stratified by class (O6). The paper filters "each EEG segment" and obtains
+    features "as the variance of a small number of pairs of spatial patterns" (MI detection performance,
+    paragraphs 3 and 2), and names a "backward-forward" filter for its own processing (Temporal and frequency
+    information). Stratified folds are the usual practice. Every other reading was run.
+  - GSDA settings are not in the paper. Reading (a) of O5, the search over the l2 weight and the l1 bound
+    of the example in the first author's code (vpeterson/gsda), is assumed, as it is the published use
+    of the algorithm. Reading (b) was run too.
+- claim: fig9-ptfbcsp-accuracy
+  outcome: not_reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig9-ptfbcsp-accuracy
+  measured: 74.07
+  assumed: true
+  notes: 74.07% under the adopted reading (74.07 to 74.54 over the five seeds) and 72.84 to 80.34 over
+    the 32 readings, below the lower bound of 80.72% under every reading and seed. As a diagnostic outside
+    the criterion, learning the CSP filters on all trials, test trials included, gives 91.6% with variance
+    and 97.0% with log variance, so where the filters were learned matters much for this method. The paper
+    does not say. The question for the authors is in the first finding about the methods.
+  deviations:
+  - Assumed reading. Each 2-s window is cut and then filtered forward and backward (O1), features are
+    variances (O3), folds are stratified by class (O6). The paper filters "each EEG segment" and obtains
+    features "as the variance of a small number of pairs of spatial patterns" (MI detection performance,
+    paragraphs 3 and 2), and names a "backward-forward" filter for its own processing (Temporal and frequency
+    information). Stratified folds are the usual practice. Every other reading was run.
+  - GSDA settings are not in the paper. Reading (a) of O5, the search over the l2 weight and the l1 bound
+    of the example in the first author's code (vpeterson/gsda), is assumed, as it is the published use
+    of the algorithm. Reading (b) was run too.
+  - All learning is inside the training folds, which the paper does not state (M7).
+  - The paper follows the methodology of its reference 26 for PTFBCSP. That paper is not open at the publisher,
+    and the repository copy could not be read, so its settings are not used.
+- claim: fig9-time-frequency-improves
+  outcome: not_reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig9-time-frequency-improves
+  assumed: true
+  notes: PTFBCSP exceeds CSP in 13 of 32 readings, 2 of 16 with variance and 11 of 16 with log variance,
+    by at most 3.45 points. The readings disagree, so the outcome is that of the adopted one, where PTFBCSP
+    is 1.52 points lower (1.38 to 1.72 over the five seeds) and higher in 3 of 10 subjects. PFBCSP is
+    0.06 points above CSP there. The first part of the statement holds, as CSP is above 73% in every reading.
+    No PTFBCSP average reaches 83%. With log variance and the other choices as adopted, PTFBCSP is 1.15
+    points higher.
+  deviations:
+  - Assumed reading. Each 2-s window is cut and then filtered forward and backward (O1), features are
+    variances (O3), folds are stratified by class (O6). The paper filters "each EEG segment" and obtains
+    features "as the variance of a small number of pairs of spatial patterns" (MI detection performance,
+    paragraphs 3 and 2), and names a "backward-forward" filter for its own processing (Temporal and frequency
+    information). Stratified folds are the usual practice. Every other reading was run.
+  - GSDA settings are not in the paper. Reading (a) of O5, the search over the l2 weight and the l1 bound
+    of the example in the first author's code (vpeterson/gsda), is assumed, as it is the published use
+    of the algorithm. Reading (b) was run too.
+- claim: fig9-subject9-below-mcat
+  outcome: not_reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig9-subject9-below-mcat
+  seed_sensitive: true
+  notes: Subject 9 (sub-10) reaches 57.50 to 60.94% over the 16 readings, above 56.25%, and is the lowest
+    subject under the adopted reading (60.06%). Over the five seeds the range is 56.06 to 61.06, and one
+    reading under one seed (plus 4000) is below the threshold. On the signals as recorded, without the
+    1 to 40 Hz filter, CSP gives this subject 55.9% (54.7 to 56.4). Under PTFBCSP Subject 7 (sub-08) is
+    below the threshold in 6 of 32 readings.
+  deviations:
+  - All 16 readings of O1, O3 and O6 were run. None is below the threshold under the claim's seed.
+- claim: comparable-to-clinical-grade
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the Ant Neuro recordings of reference 26, for which the paper gives no location. No copy
+    was found in the GitHub repositories of the first author and the laboratory, on Zenodo or through
+    DataCite. As a variant that does not test the claim, the averages here under the adopted reading differ
+    from the printed clinical ones by 1.53 (CSP), 2.64 (PFBCSP) and 10.77 (PTFBCSP) points, against summed
+    spreads of 3.58, 3.77 and 5.70.
+- claim: noisy-signals-same-accuracy
+  outcome: reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:noisy-signals-same-accuracy
+  assumed: true
+  notes: Noisy minus clean is -0.36 points for CSP, -0.07 for PFBCSP and +0.14 for PTFBCSP, within 2.12,
+    1.82 and 3.08. Over the five seeds -0.66 to -0.36, -0.13 to +0.28 and -0.16 to +0.85. With log variance
+    -0.45, +0.29 and +0.57. Single subjects change by up to 6.1 points. Accuracy does not correlate with
+    the 50 Hz ratio over subjects (Spearman -0.24, -0.45 and -0.22, p at least 0.19).
+  deviations:
+  - The paper names no test. The bounds, and noisy as the signal without the 1 to 40 Hz filter, are assumed,
+    as the criterion says.
+  - Assumed reading. Each 2-s window is cut and then filtered forward and backward (O1), features are
+    variances (O3), folds are stratified by class (O6). The paper filters "each EEG segment" and obtains
+    features "as the variance of a small number of pairs of spatial patterns" (MI detection performance,
+    paragraphs 3 and 2), and names a "backward-forward" filter for its own processing (Temporal and frequency
+    information). Stratified folds are the usual practice. Every other reading was run.
+  - GSDA settings are not in the paper. Reading (a) of O5, the search over the l2 weight and the l1 bound
+    of the example in the first author's code (vpeterson/gsda), is assumed, as it is the published use
+    of the algorithm. Reading (b) was run too.
+- claim: fig10-maps-contralateral-motor
+  outcome: partially_reproduced
+  notebook: reproduce_peterson_2020.ipynb
+  output: claim:fig10-maps-contralateral-motor
+  assumed: true
+  notes: For PFBCSP the pattern has its largest weight at C3 or a neighbour in up to 70 of 100 training
+    sets, and at C3 in up to 57. It passes half in 6 of the 32 combinations of O1, O3, O5 and O6, all
+    with the 4-s epoch filtered forward and backward before cutting. The highest count per seed is 70,
+    71, 66, 62 and 70. Under the adopted reading it is 25 of 100 (12 at C3). For CSP the highest count
+    is 29 under the claim's seed and 30 over the five, with T6 or T5 the commonest electrode. The largest
+    filter weight is at C3 or a neighbour in at most 28 (CSP) and 29 (PFBCSP) of 100, and the PTFBCSP
+    pattern in at most 16.
+  deviations:
+  - The paper does not define the most significant feature or identify the trial shown. The readings and
+    the majority over 100 training sets are those of the criterion and are assumed.
+  - The outcome rests on readings other than the one adopted for the accuracy claims, under which neither
+    method passes half.
+- claim: fig11-kviq-no-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The KVIQ-10 scores are not in the dataset, and neither the paper nor the linked repositories
+    give them. The accuracies they would be compared with are in the notebook.
+- claim: cost-10-to-20-percent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The paper gives no prices or price sources and does not name the clinical-grade device it compares
+    with. Recordings cannot test the claim.
+- claim: unstable-communication
+  outcome: blocked
+  blocked_by: data_missing
+  notes: An account of the experimenters' experience, with no log or count. The recordings show only the
+    run of 30 trials tested in mcat-trial-counts. The criterion sets no outcome.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_peterson_2020.ipynb
+  output: finding-no-kviq-no-emg
+  statement: The KVIQ-10 scores, the EMG recordings and the recordings of the two subjects the paper excluded
+    are not in the dataset. The README mentions the EMG and not where it is. The correlation of Figure
+    11 cannot be tested, and the exclusion of one subject for EMG activity can be tested only in part,
+    from the EMG in the GitHub repository the paper links.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_peterson_2020.ipynb
+  output: finding-line-at-31hz
+  statement: All five runs of sub-09 and sub-10, and run 0 of sub-03, hold a narrow line at 31.25 Hz,
+    a quarter of the sampling rate, of 17 to 37 uV RMS, larger than the whole 1 to 30 Hz signal in most
+    of them. It is inside the 1 to 40 Hz band the paper keeps, and neither the files nor the paper mention
+    it. Removing it changes the average accuracies by at most 0.51 points.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_peterson_2020.ipynb
+  output: finding-short-run
+  statement: The run with 30 trials is run 3 of sub-02. The paper says that RUN4 of Subject 1 is the short
+    one. The run 3 file of this subject is also the small one in the GitHub repository.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_peterson_2020.ipynb
+  output: finding-events-and-filters
+  statement: There are no events.tsv files. The cues are annotations in the EDF files, named OVTK_GDF_Right
+    (imagery) and OVTK_GDF_Tongue (rest), which only task-MIvsRest_events.json and the demo notebook explain.
+    The EDF files give no unit, and the EEG sidecars give SoftwareFilters as n/a, though the README states
+    a 0.5 to 45 Hz filter at acquisition.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_peterson_2020.ipynb
+  output: finding-start-times
+  statement: The start dates in the headers of all 50 EDF files are 3 November 2021, in the order of the
+    subjects, after the paper was published in 2020. They are not the dates of the recordings.
+- kind: methods_unavailable
+  statement: Questions for the authors on the accuracies of Figure 9. Were the CSP filters learned within
+    the training folds or on all trials? Were the features variances or their logarithms? Were the bands
+    filtered before or after cutting the windows, and in which direction? Which l1 and l2 penalties and
+    which a-priori discriminative information did GSDA use? How were the folds formed? The paper says
+    only "10 x 10-fold cross-validation" and "the variance of a small number of pairs of spatial patterns".
+    Over the readings PTFBCSP gives 72.84 to 80.34% with all learning in the training folds, and 91.6
+    to 97.0% with the filters learned on all trials, against the printed 83.80%.
+- kind: methods_unavailable
+  statement: Questions for the authors on Figures 7, 8 and 10 and the noisy signals. How was the ratio
+    of 50 Hz noise to EEG measured? Which subject and segments does Figure 8 show? How was the most significant
+    feature of Figure 10 chosen, and from which trial or training set? Which signals were compared for
+    the statement that clean and noisy ones made no difference, and by what test?
+- kind: paper_inconsistency
+  statement: The paper counts 12 subjects and loses two, one for EMG activity and one for a bad wire.
+    The repository it links has identifiers up to S13 and dismisses three, S13 for EMG activity and S01
+    and S11 for problems at acquisition. Both keep the same 10.
+- kind: code_mismatch
+  notebook: reproduce_peterson_2020.ipynb
+  output: finding-released-epochs-unfiltered
+  statement: The epochs the authors released (Database-MIOpenBCI) are described as filtered 1 to 40 Hz.
+    They equal the signal as recorded in the dataset (median correlation 1.0 at C3 in every subject, against
+    0.13 to 0.95 with the filtered signal).
