@@ -86,6 +86,37 @@ def embedded(short):
     return [(p.filename, p.file_size) for p in parts if re.search(r"xl/(media|charts/chart|embeddings|externalLinks/ext)", p.filename)]
 
 
+def chart_ranges(short):
+    """The cell ranges each chart of a workbook plots; "[1]" before a sheet name means another workbook."""
+    z = zipfile.ZipFile(io.BytesIO(content(short)))
+    return {n: list(dict.fromkeys(re.findall(r"<(?:c:)?f>(.*?)</", z.read(n).decode())))
+            for n in z.namelist() if re.search(r"xl/charts/chart\d+\.xml$", n)}
+
+
+def linked_values(short):
+    """The numbers a workbook keeps from the workbooks it links to: cell of the linked sheet to value."""
+    z = zipfile.ZipFile(io.BytesIO(content(short)))
+    text = "".join(z.read(n).decode() for n in z.namelist() if re.search(r"xl/externalLinks/externalLink\d+\.xml$", n))
+    return {cell: float(v) for cell, v in re.findall(r'<cell r="(\w+)"><v>(.*?)</v>', text)}
+
+
+def find_text(short, word):
+    """Text cells of a workbook that contain a word, in any case: (sheet, cell, text)."""
+    return [(s.title, c.coordinate, c.value) for s in workbook(short) for row in s.iter_rows() for c in row
+            if isinstance(c.value, str) and word.lower() in c.value.lower()]
+
+
+def lost_references():
+    """Cells of the four workbooks that show "#REF!": (workbook, sheet, cell)."""
+    return [(short, sheet, cell) for short in FILES for sheet, cell, _ in find_text(short, "#REF!")]
+
+
+def time_labels():
+    """Text cells that hold a range of minutes or seconds, such as "20-30 min period": (workbook, sheet) to cells."""
+    return {(short, s.title): [f"{c.coordinate} {c.value!r}" for row in s.iter_rows() for c in row if isinstance(c.value, str)
+                               and re.search(r"\d\s*[-_]\s*\d+\s*(min|sec)", c.value)] for short in FILES for s in workbook(short)}
+
+
 def numeric_blocks(sheet):
     """Every run of rows that hold numbers in a sheet: (range, count of numbers, smallest, largest)."""
     blocks, rows = [], []
