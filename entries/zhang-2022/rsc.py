@@ -151,7 +151,7 @@ def td_score(a, troughs="code"):
 def vector_length(c, n, fold=1, w=GAUSS):
     """Rayleigh vector length as mapHD.m computes it: the (multiplied) headings of the spikes are binned,
     divided by the dwell time of the original headings, smoothed, and the length of the resulting curve taken."""
-    k = np.clip(np.round(((CENTRES * fold) % 360 - 1) / (359 / 59)), 0, 59).astype(int)
+    k = np.round(((CENTRES * fold - 1) % 360) / (359 / 59)).astype(int) % 60
     folded = np.zeros(60)
     np.add.at(folded, k, c)
     r = smooth(rate(folded, n), w)

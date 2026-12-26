@@ -10,14 +10,14 @@ classes as tetradirectional (TD), bidirectional (BD) or head direction (HD) cell
 | In the fourfold-symmetric 4-box, 67 of 743 retrosplenial cells (9%) are tetradirectional, with four tuning peaks 90 degrees apart (mean firing rate 5.0 Hz). | Blocked, data missing |
 | In the 4-box, 75 of 743 cells (10.1%) are classic unidirectional head direction cells. | Blocked, data missing |
 | The fourfold pattern also occurs in rats with earlier 2-box experience (15 cells, in three of the four such rats), while the twofold pattern does not carry over to the 4-box, where one cell from one of these rats was bidirectional in both baselines. | Blocked, data missing |
-| Nine of the 67 TD cells (13%) are between-compartment tetradirectional (BC-TD), being unidirectional in single compartments and fourfold only across compartments. | Reproduced, assumed |
-| Within single compartments BC-TD cells have TD scores near zero, Rayleigh vector lengths of 0.22 to 0.32, and single-peaked autocorrelograms that differ from shuffle in every compartment. | Partially reproduced, assumed |
+| Nine of the 67 TD cells (13%) are between-compartment tetradirectional (BC-TD), being unidirectional in single compartments and fourfold only across compartments. | Partially reproduced, assumed |
+| Within single compartments BC-TD cells have TD scores near zero, Rayleigh vector lengths of 0.22 to 0.32, and single-peaked autocorrelograms that differ from shuffle in every compartment. | Not reproduced, assumed |
 | The preferred direction of BC-TD cells rotates by about 90 degrees between adjacent compartments, following the compartment layout. | Reproduced, assumed |
 | BC-TD cells show no bidirectional pattern in single compartments, with BD scores not different from zero. | Reproduced, assumed |
 | Twenty-nine of the 67 TD cells (43%) are within-compartment tetradirectional (WC-TD), multidirectional even in single compartments. | Reproduced, assumed |
 | Within single compartments WC-TD cells have TD scores above the shuffle control (means 0.41, 0.36, 0.35 and 0.23) and autocorrelograms that differ from shuffle. | Reproduced, assumed |
 | The largest of the four peaks of WC-TD cells usually rotates by 90 degrees between adjacent compartments. | Reproduced, assumed |
-| The remaining 29 of 67 TD cells (43%) are not directional in single compartments and stay unclassified. | Reproduced, assumed |
+| The remaining 29 of 67 TD cells (43%) are not directional in single compartments and stay unclassified. | Partially reproduced, assumed |
 | No cell keeps its direction across the two lemon or the two vanilla compartments while rotating between lemon and vanilla, so there is no sign of a hierarchy of compartments. | Reproduced, assumed |
 | Across all recorded cells, and not only those selected as TD, the fourfold pattern is evident to some extent, with autocorrelograms that repeat at 90 degrees in the 4-box but not in the 1-box. | Blocked, data missing |
 | In darkness 75% of TD cells keep the four-way pattern in the first dark trial (21 of 28), 64% in the second (16 of 25) and 44% in both (11 of 25). | Reproduced, assumed |
@@ -46,7 +46,7 @@ classes as tetradirectional (TD), bidirectional (BD) or head direction (HD) cell
 | HD cells fire at shorter intervals than MD cells, which the paper takes as a higher firing rate, their latency to the interspike interval half-peak being about half (42 ms against 88 ms for TD and 90 ms for BD). | Partially reproduced |
 | HD cells are burstier than MD cells (burst index 0.23 against 0.10 for both TD and BD). | Partially reproduced |
 | The strength of theta phase modulation does not differ between TD, BD and HD cells. | Reproduced |
-| In single compartments HD cells have narrower tuning curves (109 degrees) than MD cells that are unidirectional there (134 degrees for TD and 139 degrees for BD). | Partially reproduced, assumed |
+| In single compartments HD cells have narrower tuning curves (109 degrees) than MD cells that are unidirectional there (134 degrees for TD and 139 degrees for BD). | Not reproduced, assumed |
 | Isolation distance, L ratio and refractory period contamination do not differ between the directional cells and the recorded population as a whole, so cluster quality does not explain the findings. | Blocked, data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
