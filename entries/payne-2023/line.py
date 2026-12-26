@@ -430,13 +430,17 @@ def ep_peaks(trace, lo=0.7, hi=8.0, blank=0.6, least=0.05):
 # ---------------------------------------------------------------- control against intervention, under a reading
 
 AXES = {"band": ["paper", "code"], "scale": ["raw", "coef"], "segment": ["void", "30s"], "sign": ["max", "either"],
-        "value": ["fixed", "local"], "voids": ["last5", "last3", "all"], "lag": ["paper", "reversed"]}
+        "value": ["fixed", "local"], "voids": ["last5", "last3", "all"], "lag": ["paper"]}
 ADOPTED = {"band": "paper", "scale": "raw", "segment": "void", "sign": "max", "value": "fixed", "voids": "last5",
            "lag": "paper"}
 
 
 def readings(**fixed):
-    """Every combination of the readings, the adopted one first. `fixed` holds some axes at one value."""
+    """Every combination of the readings, the adopted one first. `fixed` holds some axes at one value.
+
+    lag="reversed" gives the same readings with the lags mirrored. That is a variant taken from the order of
+    arguments in the deposited Igor code. The paper states the sign of the lag throughout, so it is not one of
+    its readings and is tallied apart."""
     from itertools import product
     axes = {k: ([fixed[k]] if k in fixed else v) for k, v in AXES.items()}
     out = [dict(zip(axes, x)) for x in product(*axes.values())]
@@ -465,7 +469,10 @@ def compare(corr, control, other, lo, hi, r):
     the lag of its largest value is used and `peak` is False. For sign "either" values are multiplied by
     the sign of the control peak, so a larger value is a stronger correlation. A void has a response when
     its own correlation has a peak within 10% of that lag (rule a) that also exceeds the values beyond
-    21.7 ms (rule b)."""
+    21.7 ms (rule b).
+
+    `change` is the criterion's formula, 100 * (intervention - control) / control, so its sign has no meaning when the
+    control mean is below zero; `diff` (intervention minus control) gives the direction in every case."""
     C, V = averages(corr, pick(control, r["voids"]), r), averages(corr, pick(other, r["voids"]), r)
     mean = C.mean(0)
     p = largest(mean, lo, hi, r["sign"])
@@ -493,14 +500,26 @@ def compare(corr, control, other, lo, hi, r):
 
     c, v = values(C), values(V)
     res = {"lag": lag, "peak": p is not None, "control": c, "other": v,
-           "change": 100 * (v.mean() - c.mean()) / abs(c.mean()) if c.mean() else np.nan}
+           "change": 100 * (v.mean() - c.mean()) / c.mean() if c.mean() else np.nan, "diff": v.mean() - c.mean()}
     for rule in "ab":
         rc, rv = responds(C, rule), responds(V, rule)
         res["n_" + rule] = (int(rc.sum()), len(rc), int(rv.sum()), len(rv))
         res["abolished_" + rule] = not has_peak(V.mean(0), lag, value, rule, r["sign"])
         both = rc.any() and rv.any()
-        res["change_resp_" + rule] = (100 * (v[rv].mean() - c[rc].mean()) / abs(c[rc].mean())) if both else np.nan
+        res["diff_resp_" + rule] = v[rv].mean() - c[rc].mean() if both else np.nan
+        res["change_resp_" + rule] = 100 * res["diff_resp_" + rule] / c[rc].mean() if both else np.nan
     return res
+
+
+def responses_in_range(X, lo, hi, rule, sign):
+    """Voids (rows of X) with a peak anywhere in the lag range [lo, hi] ms, as the criterion of table3-response-counts
+    says. Rule "a": a local peak above zero (for sign "either", of either sign). Rule "b": also larger than the largest
+    value beyond 21.7 ms."""
+    n = 0
+    for c in X:
+        q = largest(c, lo, hi, sign)
+        n += bool(q and (q[1] > 0 or sign == "either") and (rule == "a" or abs(q[1]) > np.abs(c[FAR]).max()))
+    return n
 
 
 # ---------------------------------------------------------------- neural activity over time (Figures 4 and 6)
@@ -629,6 +648,20 @@ def synthetic(rng, snr_db, emg=1.0, seconds=10, units=1000):
         out[1] += amp * np.roll(wave, d)
     sd = np.sqrt(out.var(axis=1).mean() / 10 ** (snr_db / 10))
     return out + rng.normal(0, sd, out.shape)
+
+
+def synthetic_expected(emg=1.0):
+    """The average cross correlation the model tends to without noise: the autocorrelation of one sinusoid cycle, averaged
+    over the 11 frequencies, placed at the delay of each component. Scaled to its largest value."""
+    out = np.zeros(2 * MAXLAG + 1)
+    for k in range(11):
+        n = int(FS / (500 + 10 * k))
+        c = np.sin(2 * np.pi * np.arange(n) / n)
+        auto = np.zeros(2 * MAXLAG + 1)
+        auto[MAXLAG - n + 1:MAXLAG + n] = np.correlate(c, c, "full")
+        for delay, amp in ((1.0, 1.0), (-1.0, 1.0), (-4.0, 1.0), (0.0, emg)):
+            out += amp ** 2 * np.roll(auto, int(round(delay * FS / 1000)))
+    return out / out.max()
 
 
 # ---------------------------------------------------------------- populations and thresholds of the evoked potentials

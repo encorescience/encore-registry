@@ -5,7 +5,7 @@ Tests the findings of [Payne et al. (2023)](https://doi.org/10.1063/5.0164951) o
 recordings, bladder pressure and electrically evoked potentials of 19 anesthetized rats. The paper
 cross correlates the two recordings to separate afferent from efferent activity during voiding.
 
-Of 36 claims, 11 are reproduced, 5 partially reproduced and 20 not reproduced.
+Of 36 claims, 12 are reproduced, 5 partially reproduced and 19 not reproduced.
 
 | Claim | Outcome |
 |---|---|
@@ -34,7 +34,7 @@ Of 36 claims, 11 are reproduced, 5 partially reproduced and 20 not reproduced.
 | `table3-accessory-reduction` | Not reproduced |
 | `accessory-cut-abolishes` | Not reproduced |
 | `accessory-ttx-small-decrease` | Not reproduced |
-| `fig5c-pelvic-cut-example` | Not reproduced |
+| `fig5c-pelvic-cut-example` | Reproduced |
 | `table3-pelvic-reduction` | Not reproduced |
 | `pelvic-block-lidocaine-ttx` | Not reproduced |
 | `table3-response-counts` | Not reproduced |
@@ -49,7 +49,10 @@ Of 36 claims, 11 are reproduced, 5 partially reproduced and 20 not reproduced.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The paper does not name its rats or voids, and leaves the rules for a peak, a response and an
-abolished response open. Every reading is run, and the notebook shows how the outcomes depend on them.
+abolished response open. Every reading is run, and the notebook shows how the outcomes depend on them. Two rules of
+this attempt matter most: a rat without a peak above zero in its saline control has no response to
+change or abolish, and a crush of the proximal nerve counts as the cut of Figure 5(c), as the Methods
+describe the block as a crush.
 The reasons and the differences from the paper's method are in
 [`attempts/payne-2023-01.yaml`](../../attempts/payne-2023-01.yaml).
 
