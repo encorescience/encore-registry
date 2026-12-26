@@ -1,0 +1,320 @@
+schema_version: 3
+id: jamshidi-2025-01
+datasets:
+- archive: openneuro
+  id: ds007020
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds007020.v1.0.0
+  relation: primary
+paper: doi:10.1016/j.prdoa.2025.100409
+date: 2026-12-26
+entry: jamshidi-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51930755262
+outcomes:
+- claim: table1-deceased-older-more-severe
+  outcome: blocked
+  blocked_by: data_missing
+  notes: participants.tsv holds only the living or deceased label, and the README says no other clinical
+    or demographic information is shared. Age, Hoehn-Yahr stage and UPDRS III are missing. The lab's Datasets
+    page, which the paper names beside OpenNeuro, had no entry for this paper on 2026-12-26. The group
+    sizes, 72 living and 22 deceased, match Table 1.
+- claim: table1-deceased-lower-moca
+  outcome: blocked
+  blocked_by: data_missing
+  notes: participants.tsv holds only the living or deceased label, and the README says no other clinical
+    or demographic information is shared. MoCA is missing. The lab's Datasets page, which the paper names
+    beside OpenNeuro, had no entry for this paper on 2026-12-26.
+- claim: table1-no-difference-duration-ledd-sex
+  outcome: blocked
+  blocked_by: data_missing
+  notes: participants.tsv holds only the living or deceased label, and the README says no other clinical
+    or demographic information is shared. Disease duration, LEDD and sex are missing. The lab's Datasets
+    page, which the paper names beside OpenNeuro, had no entry for this paper on 2026-12-26.
+- claim: fig1e-single-channel-loocv
+  outcome: not_reproduced
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: claim:fig1e-single-channel-loocv
+  measured: 75.0
+  notes: The lowest of 59 channels has a best leave-one-out accuracy of 75.0% (central 95% range over
+    20 draws 72.7 to 77.3), below the 83.9% the tolerance allows, and no channel is at 100% in the median
+    draw. The median channel is at 79.5%. The five seeds give a lowest channel of 75.0% each. Own means
+    (O4 b) give 75.0%, the wide grid (O3 b) 81.8% (79.5 to 81.8), which is one patient short of the bound,
+    and the first 120 s (O5 b, first_120_s.ipynb) 75.0 and 81.8%; no reading has a channel at 100% in
+    the median draw. The search takes the best of 21,600 tuples on the same 44 patients, and groups drawn
+    without regard to the label reach as much (median channel 79.5%, mean over channels 79.5% against
+    80.7% for the true labels). With nobody left out, a variant, the median channel is at 93.2% and the
+    lowest at 88.6%. The 22 living patients recorded first give a lowest channel of 72.7%. The classifier
+    separates simulated groups at 100%, and electrodes at different sites at 88.6 to 97.7%. Drawing the
+    living patients without the two recordings with large artefacts on several channels also gives a lowest
+    channel of 75.0%. Questions for the paper's authors are in the findings.
+  deviations:
+  - Which 22 living patients form the balanced 44 is not in the paper or the dataset, so random draws
+    of 22 are used (O1, reading b), and results are medians over draws.
+  - The search grid's steps are not in the paper. Both grids of O3 are run; the extra bands of the wide
+    grid use the filter's gain on the Welch spectrum in place of filtering, which would take about three
+    hours. On 60 bands the two ways give the same median and lowest best accuracies.
+  - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
+    and preprocessing) name FASTER and pop_rejchan without settings (O6).
+  - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+  - Electrodes are taken by their place in the file, so PO3 and PO4 are I1 and I2 in 86 of 94 recordings.
+    This touches 2 of 59 channels and cannot change the outcome.
+- claim: fig1f-truncation-top5
+  outcome: not_reproduced
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: claim:fig1f-truncation-top5
+  assumed: true
+  notes: With the reported tuples, median accuracy over 1,000 draws is 47.7 to 56.8% for the five channels
+    at all four lengths, where 65.4% is needed. No channel passes in any of the 24 readings (T1 to T3,
+    cut before or after filtering, O4, O5); the highest of the lowest accuracies is 59.1%, for PO4 with
+    planes that include the tested patient. In no draw do three channels pass. The five seeds agree. Without
+    PO4, whose electrode is an assumption, the other four channels fail as well, so the outcome does not
+    depend on it. Questions for the paper's authors are in the findings.
+  deviations:
+  - Which 22 living patients form the balanced 44 is not in the paper or the dataset, so random draws
+    of 22 are used (O1, reading b), and results are medians over draws.
+  - Assumption. Electrodes are taken by their place in the file, so PO4 is the electrode named I2 in 86
+    of 94 recordings. The Methods (LOOCV classification, paragraph 1) use one set of 59 channels for all
+    patients and Table A1 lists PO3 and PO4 in it, and only 5 of the 22 deceased have an electrode named
+    PO4, so no other choice gives the paper's 44 patients.
+  - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
+    and preprocessing) name FASTER and pop_rejchan without settings (O6).
+  - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+  - The Methods do not say how the kept hyperplanes join with leave-one-out. T1 is the main reading, and
+    T2, T3 and both orders of cutting and filtering are run.
+- claim: fig1f-fcz-truncation
+  outcome: not_reproduced
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: claim:fig1f-fcz-truncation
+  measured:
+  - 47.7
+  - 47.7
+  - 47.7
+  - 52.3
+  notes: With the reported tuple FCz gives 47.7, 47.7, 47.7 and 52.3% (medians over 1,000 draws). No reading
+    of 24 is within 10% at full length (highest median 54.5%), and the best draw reaches 68.2% (72.7%
+    under other seeds). The five seeds give 47.7 to 50.0% at full length. A tuple searched again on each
+    of 20 draws gives 81.8, 79.5, 75.0 and 75.0%, where the full-length value is close to what the search
+    reaches by chance (median channel 79.5%). Questions for the paper's authors are in the findings.
+  deviations:
+  - Which 22 living patients form the balanced 44 is not in the paper or the dataset, so random draws
+    of 22 are used (O1, reading b), and results are medians over draws.
+  - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
+    and preprocessing) name FASTER and pop_rejchan without settings (O6).
+  - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+- claim: fig1f-p5-truncation
+  outcome: not_reproduced
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: claim:fig1f-p5-truncation
+  measured:
+  - 50.0
+  - 50.0
+  - 50.0
+  - 50.0
+  notes: With the reported tuple P5 gives 50.0% at all four lengths (medians over 1,000 draws). No reading
+    of 24 is within 10% at full length (highest median 59.1%), and the best draw reaches 70.5% (77.3%
+    under other seeds). The five seeds give 47.7 to 50.0% at full length. A tuple searched again on each
+    of 20 draws gives 79.5, 75.0, 71.6 and 71.6%. Questions for the paper's authors are in the findings.
+  deviations:
+  - Which 22 living patients form the balanced 44 is not in the paper or the dataset, so random draws
+    of 22 are used (O1, reading b), and results are medians over draws.
+  - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
+    and preprocessing) name FASTER and pop_rejchan without settings (O6).
+  - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+- claim: fig2ab-p5-truncation-auc
+  outcome: not_reproduced
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: claim:fig2ab-p5-truncation-auc
+  measured:
+  - 0.47
+  - 0.47
+  - 0.5
+  - 0.48
+  notes: The areas are 0.47, 0.47, 0.50 and 0.48 (medians over the draws of fig1f-p5-truncation), and
+    0.47 to 0.48 at full length over the five seeds. The highest median at full length in any reading
+    is 0.61, with planes that include the tested patient. The median index is about 0.50 in both groups
+    at every length. A tuple searched again on each of 20 draws gives 0.78, 0.75, 0.75 and 0.75. Questions
+    for the paper's authors are in the findings.
+  deviations:
+  - Which 22 living patients form the balanced 44 is not in the paper or the dataset, so random draws
+    of 22 are used (O1, reading b), and results are medians over draws.
+  - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
+    and preprocessing) name FASTER and pop_rejchan without settings (O6).
+  - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+- claim: oos-five-channel-accuracy
+  outcome: not_reproduced
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: claim:oos-five-channel-accuracy
+  measured: 52.7
+  assumed: true
+  notes: P2, tuples searched on each training set, gives a mean accuracy of 52.7% (35.0 to 65.4 over 20
+    splits), with an SD over the 10,000 comparisons of 7.7 points, sensitivity 28.6% and specificity 75.4%.
+    The five seeds give 52.7, 55.1, 49.0, 52.1 and 48.8%. Accuracy is above 50% in 45 to 65% of splits
+    (95% is needed for partial reproduction) and no split of 100 reaches 83%, though training accuracy
+    is 86.7%. Drawing among tied tuples gives 54.2%. P1, the tuples of Table A2, gives 49.0% (30.1 to
+    68.9 over 1,000 splits; 48.8 to 49.4 over seeds), with no split at 83% under the claim's seed. P1
+    is not strictly out of sample, as its tuples were chosen on patients who may be in the test set. The
+    tuples of PO4 and CP4 in Table A2 equal those of the 44-patient analysis, so they may have been chosen
+    on all 44. Other readings (own means, first 120 s, wide grid) and the 2020 code's way to combine channels
+    give 45.3 to 54.2%. Choosing the five channels again on each training set was not run. Questions for
+    the paper's authors are in the findings.
+  deviations:
+  - Which 30 patients form the training set is not in the paper or the dataset, so random splits of 15
+    and 15 are used (O2, reading b).
+  - Assumption. Electrodes are taken by their place in the file, so PO4 is the electrode named I2 in 86
+    of 94 recordings. The Methods (LOOCV classification, paragraph 1) use one set of 59 channels for all
+    patients and Table A1 lists PO3 and PO4 in it, and only 5 of the 22 deceased have an electrode named
+    PO4, so no other choice gives the paper's 44 patients.
+  - The search grid's steps are not in the paper. Both grids of O3 are run; the extra bands of the wide
+    grid use the filter's gain on the Welch spectrum in place of filtering, which would take about three
+    hours. On 60 bands the two ways give the same median and lowest best accuracies.
+  - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
+    and preprocessing) name FASTER and pop_rejchan without settings (O6).
+  - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+  - P2 keeps the first of tied tuples in the order of the 2020 code's loops (O7), and the spread over
+    the ties is shown.
+  - With own means the index of FC5 at order 3 and dimension 2 is undefined, so that variant of P1 uses
+    four channels.
+- claim: fig2cd-oos-five-channel-auc
+  outcome: not_reproduced
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: claim:fig2cd-oos-five-channel-auc
+  measured: 0.57
+  assumed: true
+  notes: The area over the 7 deceased and 57 living test patients is 0.57 (0.30 to 0.69) with searched
+    tuples, and 0.57, 0.53, 0.46, 0.53 and 0.54 over the five seeds; the mean over the comparisons agrees
+    to 0.01. It is above 0.5 in 45 to 60% of splits, where 95% is needed for partial reproduction. The
+    reported tuples give 0.49. The median indices are 0.41 (deceased) and 0.42 (living). Questions for
+    the paper's authors are in the findings.
+  deviations:
+  - Which 30 patients form the training set is not in the paper or the dataset, so random splits of 15
+    and 15 are used (O2, reading b).
+  - Assumption. Electrodes are taken by their place in the file, so PO4 is the electrode named I2 in 86
+    of 94 recordings. The Methods (LOOCV classification, paragraph 1) use one set of 59 channels for all
+    patients and Table A1 lists PO3 and PO4 in it, and only 5 of the 22 deceased have an electrode named
+    PO4, so no other choice gives the paper's 44 patients.
+  - The search grid's steps are not in the paper. Both grids of O3 are run; the extra bands of the wide
+    grid use the filter's gain on the Welch spectrum in place of filtering, which would take about three
+    hours. On 60 bands the two ways give the same median and lowest best accuracies.
+  - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
+    and preprocessing) name FASTER and pop_rejchan without settings (O6).
+  - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+- claim: corr-top5-time-to-death
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The days from EEG to death are not in the dataset, which holds only the living or deceased label.
+    The lab's Datasets page, which the paper names beside OpenNeuro, had no entry for this paper on 2026-12-26.
+- claim: corr-all-channels
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The days from EEG to death are not in the dataset, which holds only the living or deceased label.
+    The lab's Datasets page, which the paper names beside OpenNeuro, had no entry for this paper on 2026-12-26.
+- claim: corr-out-of-sample
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The days from EEG to death are not in the dataset, which holds only the living or deceased label.
+    The lab's Datasets page, which the paper names beside OpenNeuro, had no entry for this paper on 2026-12-26.
+- claim: corr-channels-loocv-accuracy
+  outcome: not_reproduced
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: claim:corr-channels-loocv-accuracy
+  measured:
+  - 79.5
+  - 79.5
+  - 80.7
+  notes: Searched for accuracy, the lowest of C1, AFz, AF7, AF4 and P6 is at 79.5%, F4 at 79.5% and Cz
+    at 80.7% (medians over 20 draws). None of the seven channels is within 10% under any of the five seeds.
+    The wide grid gives 84.1 to 86.4%, and the first 120 s 78.4 to 86.4%, all outside. At the tuples the
+    paper chose for correlation the accuracies are 45.5 to 59.1% over 1,000 draws. That these channels
+    correlate with time to death cannot be tested. Questions for the paper's authors are in the findings.
+  deviations:
+  - Which 22 living patients form the balanced 44 is not in the paper or the dataset, so random draws
+    of 22 are used (O1, reading b), and results are medians over draws.
+  - The search grid's steps are not in the paper. Both grids of O3 are run; the extra bands of the wide
+    grid use the filter's gain on the Welch spectrum in place of filtering, which would take about three
+    hours. On 60 bands the two ways give the same median and lowest best accuracies.
+  - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
+    and preprocessing) name FASTER and pop_rejchan without settings (O6).
+  - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+- claim: corr-adjusted-for-covariates
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The days from EEG to death are not in the dataset, which holds only the living or deceased label.
+    Age, UPDRS III and MoCA are missing too. The lab's Datasets page, which the paper names beside OpenNeuro,
+    had no entry for this paper on 2026-12-26.
+- claim: corr-five-channel-set
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The days from EEG to death are not in the dataset, which holds only the living or deceased label.
+    The lab's Datasets page, which the paper names beside OpenNeuro, had no entry for this paper on 2026-12-26.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The dataset holds no age, sex, disease duration, Hoehn-Yahr stage, UPDRS III, LEDD, MoCA
+    or days from EEG to death. The README says so. Eight of the paper's findings, on clinical differences
+    and on the correlation with time to death, cannot be tested.
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: finding-no-clinical-data
+- kind: other
+  about: data
+  severity: major
+  statement: 86 of the 94 recordings, 17 of the 22 deceased among them, have electrodes I1, I2 and Iz
+    at the places where the other 8 have PO3, PO4 and FT9. The signals fit these names (Iz follows Oz
+    with r 0.91, FT9 with 0.23). The paper reports results for PO3 and PO4 as part of one set of 59 channels
+    in all patients, and PO4 is in its five-channel classifier, but only 8 recordings have these electrodes.
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: finding-electrode-layout
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: The dataset does not mark which 22 living patients form the paper's balanced set of 44, which
+    30 patients form its training set, or which two minutes of recordings of 121 to 343 s were analysed.
+    Every classification result of the paper rests on these choices.
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: finding-no-clinical-data
+- kind: other
+  about: data
+  severity: minor
+  statement: Deceased and living patients differ in when and how long they were recorded. The deceased
+    were recorded earlier (area under the curve 0.78 for the date alone), 18 living patients were recorded
+    after the last deceased one, and recordings of the deceased are longer (0.65). A classifier that picks
+    up changes in the recording set-up could separate the groups for this reason.
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: finding-length-and-date
+- kind: metadata_error
+  severity: minor
+  statement: The README says the dataset contains patients and age-matched healthy control subjects. participants.tsv
+    has 72 living and 22 deceased patients and no control group.
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: finding-readme-controls
+- kind: metadata_insufficient
+  severity: minor
+  statement: Channels with large artefacts are marked good in channels.tsv. In sub-PD1391 FC5 and FC3
+    range over more than 300 mV. The paper calls some channels noisy, but the files do not mark any.
+  notebook: reproduce_jamshidi_2025.ipynb
+  output: finding-artefacts
+- kind: methods_unavailable
+  statement: The paper promises its essential analysis codes on the lab's site and OpenNeuro. Neither
+    has them (2026-12-26).
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. Which 22 living patients form the balanced 44, and which
+    15 deceased and 15 living the training 30? Which two minutes of each recording were used? What were
+    the steps of the search over cutoffs, and what accuracy was maximized on the training set? Was the
+    tested patient left out of both hyperplanes when the 100% accuracies were computed, and how were the
+    kept hyperplanes combined with leave-one-out in the truncation analysis? What did FASTER and pop_rejchan
+    remove, and was any other filter or re-referencing applied? For the 86 recordings with I1, I2 and
+    Iz, which electrodes are the PO3 and PO4 of the paper?
+- kind: paper_inconsistency
+  statement: The lowest single-channel accuracy is 93.33% in the Results and 93.182% in Table A1, and
+    only the second is possible with 44 patients. P6 has 100% in the Results and 95.455% in Table A1.
+    The class is called death within three years, but the median time to death of the 22 deceased is 45
+    months.
