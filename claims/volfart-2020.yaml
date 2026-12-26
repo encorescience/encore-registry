@@ -12,11 +12,11 @@
 # Code read. The paper links no analysis script of its own. It links the toolbox it used, Letswave 5
 # (github.com/NOCIONS/Letswave5, commit d56679cf) and its successor Letswave 6
 # (github.com/NOCIONS/letswave6, commit 7932ccfd). Read there: LW_SNR.m, LW_FFT.m, LW_chunkepochs.m
-# and RLW_SNR.m. They settle three points the Methods leave open. The Z-score divides by the sample
-# standard deviation (Matlab std, n - 1). The extremes left out of a baseline are one maximum and
-# one minimum taken after the bins of both sides are pooled (when the number of extremes is 1). The
-# amplitude spectrum is abs(fft)/N, doubled when half the spectrum is kept. The bin settings the
-# authors typed into the toolbox are not recorded in it.
+# and RLW_SNR.m, and by the second reader RLW_FFT.m. They settle two points the Methods leave open.
+# The Z-score divides by the sample standard deviation (Matlab std, n - 1). The extremes left out of a
+# baseline are one maximum and one minimum taken after the bins of both sides are pooled (when the
+# number of extremes is 1). They do not settle the scale of the amplitude spectrum (open detail S). The
+# settings the authors typed into the toolbox are not recorded in it.
 #
 # Data the paper used, as it reports them.
 # Experiment 1, scalp EEG. 12 participants, 128-channel Biosemi ActiveTwo, 512 Hz, one condition
@@ -74,8 +74,14 @@
 #   N. Noise level. "standard deviation of amplitudes in the bins surrounding the identity-oddball
 #      frequency, i.e., 22 bins". (a) taken on the chunk summed over six harmonics; (b) taken around
 #      0.571 Hz alone. Bins as in Z (scalp) or as in the SEEG Methods.
-#   The meaning of the "±" after each mean is not stated, so it is not used as a tolerance; every
-#   tolerance is 10% of the reported value.
+#   S. Scale of the amplitude spectrum, which the paper does not state. It multiplies every amplitude in
+#      uV by 1 or 2 and changes no Z-score, F, t, rank test or ratio. (a) abs(fft)/N, doubled, as
+#      Letswave 5, the version the paper names, gives when its options to normalize and to keep half
+#      the spectrum are both on; (b) abs(fft)/N, not doubled, as Letswave 5 gives with the full spectrum
+#      and Letswave 6 by default.
+#   The meaning of the "±" after each mean amplitude is not stated, so it is not used as a tolerance;
+#   the tolerance is 10% of the reported value. The behavioural means of exp1-task-and-recognition are
+#   printed with a named standard deviation, which is their tolerance.
 #   The order of averaging electrodes and subtracting the baseline is also not stated. It matters only
 #   through the two dropped extremes; the spectra of the ROI's electrodes are averaged first ("mean
 #   amplitude of pooled electrodes", Fig 2 legend).
@@ -89,8 +95,10 @@
 #
 # Inconsistencies in the paper, recorded and not resolved here. The two-way ANOVA on Experiment 2 ROIs
 # prints F(2,38) = 5.996 with p < 0.001 and d = 2.27; that F gives p = 0.0055, while d = 2.27 fits an F
-# near 24.5 (every other d printed with an F agrees with 2*sqrt(F*df1/df2)). The PTL contacts are said
-# to come from "the same 7 participants" (Results) and from 4 participants (Methods).
+# near 24.5 (every other d printed with an F agrees with 2*sqrt(F*df1/df2) to within 0.02). The PTL
+# contacts are said to come from "the same 7 participants" (Results) and from 4 participants (Methods).
+# The Results list the summed oddball harmonics as "0.571 Hz, 1.714 Hz, 2.285 Hz, and so forth", without
+# the second (1.142 Hz); the Methods give 0.571, 1.142 and so on to the sixth, 3.427 Hz, and are followed.
 schema_version: 2
 paper: doi:10.1371/journal.pbio.3000659
 claims:
@@ -192,7 +200,7 @@ claims:
     Bonferroni-corrected paired post hoc tests (Methods, Statistical testing). Reproduced when the ROI
     effect and both post hoc tests against the middle ROI have p < 0.05 with the middle ROI lower, and
     the three means are within tolerance; partially reproduced when the tests hold and a mean does not.
-    Open details B, A and P.
+    Open details B, A, P and S.
 - id: exp1-left-right-equal
   statement: In Experiment 1 the identity-oddball response does not differ between the left and the right
     occipito-temporal ROI.
@@ -223,8 +231,9 @@ claims:
   criterion: A claim of absence. The degrees of freedom (2,6) are those of a one-way ANOVA with the nine
     electrodes as units and ROI as a between-electrode factor. Reproduced when its p is at least 0.05.
     Open detail N, and whether an electrode's value is (a) the mean over participants of each one's
-    standard deviation ("mean standard deviation of the noise", S1 Fig legend) or (b) the standard
-    deviation in the grand-averaged spectrum. Open details A and P.
+    standard deviation or (b) the standard deviation in the grand-averaged spectrum. The S1 Fig legend
+    says "mean standard deviation of the noise" without saying whether the mean is over participants or
+    over the electrodes of a ROI, so it settles neither. Open details A and P.
 - id: exp1-individual-significance
   statement: Every one of the 12 participants of Experiment 1 shows a significant identity-oddball
     response, with Z-scores from 2.59 to 11.60.
@@ -257,7 +266,7 @@ claims:
 - id: exp1-base-harmonics
   statement: In Experiment 1 the general visual response at the 4 Hz base rate is significant up to its
     sixth harmonic, averaged over all electrodes.
-  source: Results, Experiment 1, Base frequency responses, paragraph 1; Figure 3A
+  source: Results, Experiment 1, Base frequency responses, paragraph 1
   quote: there were clear significant base responses ( p < 0.001) up to the sixth base harmonic (6F =
     23.994 Hz) when considering the average of all electrodes
   statistics:
@@ -315,7 +324,7 @@ claims:
     one-way repeated-measures ANOVA on ROI with Bonferroni-corrected post hoc tests. Reproduced when the
     ROI effect has p < 0.05, the left ROI is the lowest, and the three means are within tolerance;
     partially reproduced when the effect and the order hold and a mean does not. The post hoc p-values,
-    which the paper calls trends, are reported and do not decide. Open details B, A and P.
+    which the paper calls trends, are reported and do not decide. Open details B, A, P and S.
 - id: exp2-harmonic-range
   statement: Averaged over the participants, conditions and electrodes of Experiment 2a, the second to
     sixth identity-oddball harmonics and the first nine base harmonics are significant.
@@ -382,9 +391,10 @@ claims:
     value: 0
     tolerance: 0
   criterion: Per condition, the amplitude spectrum averaged over the 128 channels and 20 participants, with
-    Z > 1.65 at each of the six harmonics counted as significant. Reproduced when the three counts match;
-    partially reproduced when Face Name has more significant harmonics than each control condition but a
-    count differs. Open details Z, A and P.
+    Z > 1.65 at each of the six harmonics counted as significant. Reproduced when the three counts match
+    and the harmonics are those the paper names (second to sixth in Face Name, fifth and sixth in Face
+    Only, none in Name Only); partially reproduced when Face Name has more significant harmonics than each
+    control condition but a count or a harmonic differs. Open details Z, A and P.
 - id: exp2-scalp-face-name-larger
   statement: Averaged over all electrodes, the identity-oddball response is larger in the Face Name
     condition (0.32 uV) than in Face Only (0.12 uV) and Name Only (0.09 uV).
@@ -425,7 +435,7 @@ claims:
     paper does not say whether the printed post hoc p-values are adjusted; the adjusted ones decide and
     the raw ones are shown. Reproduced when the Friedman test and both comparisons with Face Name have p
     < 0.05, Face Name is larger, and the three means are within tolerance; partially reproduced when the
-    tests hold and a mean does not. Open details B, A and P.
+    tests hold and a mean does not. Open details B, A, P and S.
 - id: exp2-scalp-controls-equal
   statement: Averaged over all electrodes, the identity-oddball response does not differ between the Face
     Only and Name Only conditions.
@@ -582,9 +592,9 @@ claims:
     n: 5 electrodes in each ROI
   criterion: A claim of absence whose test the paper does not name. By analogy with Experiment 1 (F(2,6) over
     nine electrodes) the units are the electrodes. The readings are (a) an unpaired comparison of the five
-    left with the five right electrodes (one-way ANOVA, as in Experiment 1), and (b) a paired t test over
-    the five homologous electrode pairs. Reproduced when all three conditions have p of at least 0.05 under
-    (a), the test the paper names for the same question; (b) is shown. Open details N, A and P, and the
+    left with the five right electrodes (one-way ANOVA, the test that the degrees of freedom printed for
+    Experiment 1 imply), and (b) a paired t test over the five homologous electrode pairs. Reproduced when
+    all three conditions have p of at least 0.05 under (a), by that analogy; (b) is shown. Open details N, A and P, and the
     order of averaging as in exp1-roi-noise-equal.
 - id: exp2-sum-not-lateralized
   statement: The sum of the Face Only and Name Only responses does not differ between the left and right
@@ -595,14 +605,19 @@ claims:
     distribution of face-name responses ( Fig 5A ). However, no significant difference was found between the
     ROIs at the sum (FO + NO) ( t = −1.208, p = 0.242, d = −0.294)
   statistics:
-  - test: paired t test
+  - about: left against right ROI, sum of Face Only and Name Only
+    test: paired t test
     statistic: t = -1.208, d = -0.294
     p: 0.242
     n: 20 participants
+  - about: noise level, left against right ROI, for the same sum
+    test: not named
+    p: 0.135
   criterion: A claim of absence. Per participant, the uncorrected amplitude spectra of Face Only and Name Only
     are summed, the six harmonic chunks summed, and the baseline then subtracted (Results, same paragraph);
     a paired t test of the left against the right ROI. Reproduced when p is at least 0.05. The mean
-    difference is reported either way. Open details B, A and P.
+    difference is reported either way. The noise comparison (p = 0.135), whose test the paper does not
+    name, does not decide. Open details B, A and P.
 - id: exp2-subtraction-left-lateralized
   statement: The map of the Face Name response minus the sum of the control responses is left lateralized.
   source: Results, Experiment 2a, Comparison between Face Name condition and the sum of Face Only and Name
@@ -769,7 +784,7 @@ claims:
     128 channels; a one-way repeated-measures ANOVA, Greenhouse-Geisser corrected, with Bonferroni-corrected
     post hoc tests. Reproduced when the condition effect and both comparisons with Face Only have p < 0.05,
     Face Only is larger, and the three means are within tolerance; partially reproduced when the tests hold
-    and a mean does not. Open details B, A and P.
+    and a mean does not. Open details B, A, P and S.
 - id: exp2-base-roi
   statement: In the occipito-temporal ROIs the base response is larger in the right hemisphere, and larger in
     Face Only than in the other two conditions.
@@ -833,16 +848,20 @@ claims:
   expected:
   - quantity: mean accuracy
     value: 98.31
-    tolerance: 9.831
+    tolerance: 2.05
     unit: "%"
   - quantity: mean response time
     value: 502
-    tolerance: 50.2
+    tolerance: 59
     unit: ms
   - quantity: famous faces rated as known
     value: 89.8
-    tolerance: 8.98
+    tolerance: 15
     unit: "%"
+  criterion: Means over the 12 participants (Methods, same paragraphs). Each tolerance is the standard
+    deviation the paper prints with the mean. Reproduced when all three means are within tolerance;
+    partially reproduced when one or two are. The window in which a key press counts as a detection is not
+    given, and is an open detail of the first two.
 - id: exp2-task-equal
   statement: Accuracy and response time in the fixation-cross task do not differ between the three conditions
     of Experiment 2a.
@@ -862,8 +881,8 @@ claims:
     n: 20 participants
   criterion: A claim of absence, judged on the paper's one-way repeated-measures ANOVA over the three
     conditions, across identities. Reproduced when both p-values are at least 0.05; partially reproduced when
-    one is. The window in which a key press counts as a detection is not given; if the deposit holds only raw
-    presses this blocks the test, as the paper offers no reading of it.
+    one is. The window in which a key press counts as a detection is not given, and is an open detail if the
+    data hold only raw presses.
 - id: seeg-atl-responsive-contacts
   statement: Of 196 contacts in the grey matter of the left ventral ATL of seven patients, 7 contacts in 4
     patients respond significantly at the identity-change frequency in at least one condition.
@@ -1048,5 +1067,28 @@ claims:
   criterion: A claim of absence, judged on the paper's one-way repeated-measures ANOVA over the three
     conditions. Reproduced when both p-values are at least 0.05; partially reproduced when one is. The printed
     degrees of freedom (2,16) imply nine units, not the seven patients, and the paper does not say what they
-    are. The readings are (a) one value per patient and (b) one value per patient and session. The window in
-    which a key press counts as a detection is not given.
+    are. The readings are (a) one value per patient (7 units) and (b) one value per patient and session (11
+    units, as 4 of the 7 did two sessions); neither gives nine. The window in which a key press counts as a
+    detection is not given.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment, code read, and new open detail S. The comment said the toolbox settles the amplitude scale as abs(fft)/N, doubled when half the spectrum is kept. In Letswave 5 (LW_FFT.m) both steps are options the user sets, and Letswave 6 (RLW_FFT.m) keeps half the spectrum without doubling it. The paper does not state the scale, so it is now open, with two readings.
+  - exp1-roi-middle-lower, exp1-base-roi, exp2-scalp-face-name-larger, exp2-base-face-only-larger. Cite open detail S, since their expected values are in uV and change by a factor of 2 with it.
+  - Opening comment, inconsistencies. Added that the Results' list of summed oddball harmonics leaves out 1.142 Hz while the Methods include it, and that the check of the printed d values holds to within 0.02 (d = 2.26 for F(2,22) = 13.87 computes to 2.25).
+  - exp1-task-and-recognition. The tolerances were 10% although the paper prints a standard deviation for each mean, and the protocol uses the stated spread when there is one. Now 2.05, 59 and 15. Added a criterion that says so and names the detection window as open. The opening comment on tolerances was changed to match.
+  - exp1-roi-noise-equal. The S1 Fig legend was cited for a mean over participants. It says only "mean standard deviation of the noise", so it supports neither reading, and the criterion now says this.
+  - exp1-base-harmonics. Removed Figure 3A from the source; it shows the sum of six harmonics, not the significance of each.
+  - exp2-scalp-harmonics-by-condition. The criterion compared only the counts, while the statement and the paper name which harmonics are significant. It now requires those harmonics.
+  - exp2-roi-noise-equal. The criterion said the paper names a one-way ANOVA for the same question. The paper names no test there; the ANOVA is inferred from F(2,6). Reworded.
+  - exp2-sum-not-lateralized. Added the noise comparison the paper prints with this result (p = 0.135), which no claim recorded. It does not decide.
+  - exp2-task-equal. Removed the instruction that a missing detection window blocks the test. The window is an open detail, and whether to block is the author's decision.
+  - seeg-task-equal. Added the number of units each reading gives (7 and 11), neither of which is the nine that F(2,16) implies.
+  - Open. The printed F(2,38) = 5.996 of exp2-roi-face-name-larger does not agree with its p < 0.001 and d = 2.27; the paper does not let one tell which is wrong.
+  - Open. The units behind F(2,16) in seeg-task-equal cannot be recovered from the paper.
+  - Open. exp1-topography and exp2-subtraction-left-lateralized rest on maps without a test. The rules that judge them (the largest channel of each hemisphere, the left ROI against the right) use the paper's ROIs but are not the paper's own measures.
+  - Open. The cuts for a partial outcome (three of four harmonics, more than half of the values) are the first reader's, not the paper's.
+  - Open. No claim covers the right middle occipital topography of the base response (Fig 3A, S4 Fig), described without a test, or the Experiment 2a questionnaire (89.25% of the famous faces known). Both are secondary, and the base ROI claims cover the quantified part of the first.
