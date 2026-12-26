@@ -46,7 +46,8 @@
 # - Tests: Shapiro-Wilk decides between parametric and non-parametric. Paired: paired t test or RM one-way
 #   ANOVA with Holm-Sidak; else Wilcoxon signed rank or Friedman with Dunn. Unpaired: t test or one-way
 #   ANOVA; else Mann-Whitney or Kruskal-Wallis with Dunn. Significant at P < 0.05. Where a legend or the
-#   text names the test, that test is used.
+#   text names the test, that test is used. The paper does not say whether tests are one- or two-sided;
+#   two-sided is a standard choice, made for every two-group test and recorded as a deviation.
 #
 # Details the paper leaves open, with the readings its text allows. Criteria refer to them by letter.
 # - Open A, the "after" value of delta Isc. (A1) the peak of Isc after pressure onset, as "peak response"
@@ -60,7 +61,7 @@
 # - Open C, how a drug and its control are paired. The Methods allow both "in the same tissue" and
 #   "tissues from the same animal tested in different chambers", without saying which experiment used
 #   which. (C1) same tissue where a control distension exists; (C2) same patient or animal, across
-#   chambers.
+#   chambers. A claim of absence judged on C1 is judged on C2 when no tissue has both conditions.
 # - Open D, what the Shapiro-Wilk test is run on for paired data. (D1) the paired differences; (D2) each
 #   condition's values. It matters only where the paper does not name one test.
 # - Open E, how a per cent reduction is computed. (E1) from the two group medians, consistent with
@@ -79,7 +80,9 @@
 # proximal than distal regions; the Figure 2 legend says transverse colon exceeded all others. The
 # Results say Isc kept rising after release, but the porcine peak (48 s) falls before it. The porcine
 # piroxicam effect is given as 52% and as 49.4%. The Discussion says the piroxicam effect was still
-# significant after TTX; no such comparison is in the Results, so it has no claim.
+# significant after TTX; no such comparison is in the Results, so it has no claim. For mucosal pressure in
+# human descending colon the peak time has n = 27 and the duration n = 9, with no reason given. The Methods
+# list PGE2 with and without TTX among the paired designs, but the porcine PGE2 result is an unpaired t test.
 schema_version: 2
 paper: doi:10.1371/journal.pone.0282732
 claims:
@@ -93,7 +96,9 @@ claims:
   criterion: The paper gives no test. For each tissue at 20 mmHg, delta Isc by reading A1 and the time
     of the peak from pressure onset (Results, paragraph 1). Pressure lasts 60 s (Methods). Reproduced
     when, for Pser and for Pmuc, regions pooled, the median delta Isc is above zero and the median peak
-    time is later than 60 s; partially reproduced when that holds for one side only. Open B applies.
+    time is later than 60 s; partially reproduced when that holds for one side only. Open B applies. The
+    sentence is not limited to human tissue, but the porcine median peak (48 s) in the same paragraph
+    falls within the 60 s, so the claim is kept to human colon.
 - id: human-pser-peak-time
   statement: In human colon the response to 20 mmHg serosal pressure peaks at a median of 105, 110, 102
     and 108 s after pressure onset in ascending, transverse, descending and sigmoid colon.
@@ -257,7 +262,9 @@ claims:
     to 60 mmHg (the abstract's range). The paper does not list the levels or say what a point is. The
     readings are (a) one point per pressure level, the median over tissues; (b) one point per level,
     the mean; (c) one point per tissue and pressure. Reproduced when r is within tolerance and p < 0.05
-    under one reading; partially reproduced when p < 0.05 with positive r only. Open A applies.
+    under one reading; partially reproduced when p < 0.05 with positive r only. The paper gives no test of
+    the response at 2 mmHg, so its median and the number of tissues with delta Isc above zero are
+    reported and do not decide the outcome. Regions pooled (open F). Open A applies.
 - id: human-volume-correlation
   statement: In human colon the secretory response at various serosal pressures correlates with the
     resulting distension volume (Pearson r = 0.99).
@@ -271,7 +278,7 @@ claims:
     p_relation: "<"
   expected: {quantity: Pearson r of distension volume and response, value: 0.99, tolerance: 0.099}
   criterion: As human-pressure-correlation, with the injected volume at each pressure in place of the
-    pressure, and the same three readings of what a point is.
+    pressure, and the same three readings of what a point is. Regions pooled (open F).
 - id: human-volume-at-20-mmhg
   statement: In human colon, 20 mmHg of serosal pressure takes a median distension volume of 290.0 ul and
     evokes a median response of 18.7 uA per cm2.
@@ -359,6 +366,10 @@ claims:
     test: paired t test or Wilcoxon test (the legend names both without saying which)
     p: 0.05
     p_relation: ">"
+  expected:
+  - {quantity: "reduction by TTX, transverse colon", value: 1.7, tolerance: 0.17, unit: "%"}
+  - {quantity: "reduction by TTX, descending colon", value: 17.1, tolerance: 1.71, unit: "%"}
+  - {quantity: "reduction by TTX, sigmoid colon", value: 6.7, tolerance: 0.67, unit: "%"}
   criterion: A claim of absence, judged on the paper's test, the paired test of fig6a-ttx-ascending in each
     of the three regions. Reproduced when p is 0.05 or more in all three, not reproduced when p < 0.05 in
     any. Judged on readings A1, C1 and D1, with the others shown. The per cent reductions are reported
@@ -373,7 +384,7 @@ claims:
   - test: Wilcoxon test
     p: 0.74
   criterion: A claim of absence, judged on the paper's test, a two-sided Wilcoxon signed rank test of delta
-    Isc to Pmuc before and after TTX, regions pooled. Reproduced when p is 0.05 or more, not reproduced
+    Isc to Pmuc (read as 20 mmHg, the human standard) before and after TTX, regions pooled. Reproduced when p is 0.05 or more, not reproduced
     when p < 0.05. Judged on readings A1 and C1, with the others shown. The paper prints only the
     quartiles [9.9/16.9] for TTX, with the median missing, so no value is expected; the medians and
     quartiles are reported beside the paper's. A per-region result is shown as well, as the sentence
@@ -431,7 +442,7 @@ claims:
   - {quantity: "median delta Isc to PGE2, human, without TTX", value: 85.5, tolerance: 28.65, unit: uA/cm2}
   - {quantity: "median delta Isc to PGE2, human, with TTX", value: 87.6, tolerance: 30.25, unit: uA/cm2}
   criterion: A claim of absence, judged on the paper's test, a two-sided Wilcoxon signed rank test of the
-    PGE2-induced delta Isc without and with TTX. Reproduced when p is 0.05 or more, not reproduced when p <
+    PGE2-induced delta Isc without and with TTX, regions pooled (open F). Reproduced when p is 0.05 or more, not reproduced when p <
     0.05. The medians are compared with the expected values and reported; they do not decide the outcome.
     The order of the two values (without, then with TTX) is read from the sentence. The response is the
     peak of Isc after PGE2 minus Isc before it, a reading of the Methods' delta Isc, which is defined for
@@ -536,7 +547,9 @@ claims:
     p_relation: "<"
     n: 80 tissue preparations
   criterion: Two-sided Wilcoxon signed rank test of delta Isc, Pser 60 mmHg against Pmuc, paired (Figure 2
-    legend). Reproduced when p < 0.05 with the Pmuc median larger. Open A, B and C apply. The contrast
+    legend). Reproduced when p < 0.05 with the Pmuc median larger. The legend gives no pressure
+    for Pmuc; it is read as 60 mmHg, the pressure used "for all experiments in porcine colon" (Results,
+    paragraph 5). Open A, B and C apply. The contrast
     with human colon is fig2a-pser-larger-than-pmuc.
 - id: fig3b-porcine-pressure-dependence
   statement: In porcine colon, serosal pressure of 60 mmHg evokes a larger response than 20 mmHg (median 23.3 uA
@@ -552,7 +565,7 @@ claims:
   expected: {quantity: "median delta Isc, Pser 60 mmHg, porcine", value: 23.3, tolerance: 15.9, unit: uA/cm2}
   criterion: Two-sided paired t test of delta Isc at 60 against 20 mmHg (Figure 3 legend). Reproduced when p <
     0.05 with the larger response at 60 mmHg and the median is within tolerance; partially reproduced when
-    only the test holds. Open A and C apply.
+    only the test holds. Open A, B and C apply.
 - id: species-same-pressure
   statement: At the same serosal pressure, porcine colon responds less than human colon, both at 20 mmHg and at
     60 mmHg (medians 23.3 against 69.9 uA per cm2 at 60 mmHg).
@@ -617,7 +630,8 @@ claims:
     p_relation: "<"
   expected: {quantity: Spearman r of volume and response, value: 0.8, tolerance: 0.08}
   criterion: Spearman correlation of injected volume with delta Isc, one point per tissue and pressure, 20 and 60
-    mmHg together, as two pressures alone cannot give this correlation from group values. Reproduced when r
+    mmHg together. The paper does not say what a point is; this is the reading its text supports, as two
+    pressures alone cannot give this correlation from group values. Reproduced when r
     is within tolerance and p < 0.05; partially reproduced when p < 0.05 with positive r only. Open A
     applies.
 - id: fig4b-porcine-reproducible
@@ -722,7 +736,8 @@ claims:
   - {quantity: "median delta Isc to PGE2, porcine, without TTX", value: 22.3, tolerance: 7, unit: uA/cm2}
   - {quantity: "median delta Isc to PGE2, porcine, with TTX", value: 29.0, tolerance: 6.35, unit: uA/cm2}
   criterion: A claim of absence, judged on the paper's test, a two-sided unpaired t test of the PGE2-induced delta
-    Isc without and with TTX, measured as in human-pge2-ttx. Reproduced when p is 0.05 or more, not
+    Isc without and with TTX, measured as in human-pge2-ttx. The paper does not say whether n = 11 is per group
+    or in all. Reproduced when p is 0.05 or more, not
     reproduced when p < 0.05. The medians are compared with the expected values and reported; they do not
     decide the outcome.
 - id: fig8b-filter-porcine
@@ -741,3 +756,26 @@ claims:
     legend). Reproduced when p < 0.05 with a lower response with the filter and the reduction is within
     tolerance; partially reproduced when only the test holds. Open A applies, and open E for group medians
     and group means.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, shared method. The criteria for two-group tests say two-sided, but the paper never states sidedness; it is now named as a standard choice to be recorded as a deviation.
+  - Header, open C. Absence claims judged on C1 could not be judged if no tissue has both conditions; they then use C2, the other design the Methods allow.
+  - Header, inconsistencies. Added the unexplained n of 27 (peak) and 9 (duration) for mucosal pressure in descending colon, and the porcine PGE2 test, unpaired although the Methods list PGE2 among paired designs.
+  - human-response-outlasts-pressure. The paper's sentence is not limited to human tissue; the criterion now says why the claim is (the porcine peak at 48 s falls within the 60 s of pressure).
+  - human-pressure-correlation. The statement includes responses at 2 mmHg but the criterion did not address them; they are now reported without deciding the outcome, as the paper gives no test. Pooling of regions (open F) added.
+  - human-volume-correlation. Pooling of regions (open F) added.
+  - fig6a-ttx-other-regions. The statement gives 1.7%, 17.1% and 6.7% but expected lacked them; added with 10% tolerances. They still do not decide the outcome.
+  - human-pmuc-ttx-insensitive. The mucosal pressure was not given; it is now read as 20 mmHg, the human standard.
+  - human-pge2-ttx. Pooling of regions (open F) added, as the text names no region.
+  - fig2b-porcine-pmuc-larger. The mucosal pressure is missing from the legend; it is now read as 60 mmHg from Results, paragraph 5.
+  - fig3b-porcine-pressure-dependence. Open B added, as a tissue may have been distended more than once at a pressure.
+  - porcine-volume-correlation. The criterion now says that the paper does not define a point and that one point per tissue and pressure is a reading.
+  - porcine-pge2-ttx. The criterion now says that n = 11 may be per group or in all.
+  - Not settled. No PDF was supplied, so the p-values and n printed only inside Figures 2 to 8 could not be checked or added; bounds of 0.05 stand for the paper's words "significant" and "n.s.".
+  - Not settled. The Discussion says the piroxicam effect was still significant after TTX in both species, but the Results give no such comparison or value, so it still has no claim.
+  - Not settled. The median with TTX in human-pmuc-ttx-insensitive is missing from the text read; without the PDF it is not known whether the article prints it.
+  - Not checked. The pump code (SPARC:68) was not read again; no criterion rests on it.
