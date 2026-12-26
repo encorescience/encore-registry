@@ -56,11 +56,22 @@
 # Open in SORTING, with the readings to run:
 #   Threshold, "user-specified", no value given.
 #     T1  3.9 standard deviations of the filtered trace, the UMS2000 default (ss_default_params).
+#         UMS2000 places it below zero (ss_detect); the paper's algorithm takes local maxima, so
+#         it is used here above zero, and given to ss_undetected with that sign.
 #     T2  per day, the threshold at which the undetected fraction of Group 1 (ss_undetected)
 #         comes closest to Table 2 (0.1208, 0.1713 and 0.1472 on days 7, 10 and 16).
 #   Unit of clustering.
 #     S1  all recordings of a day together (quality metrics were "calculated for each day").
 #     S2  each recording alone (Figure 3c shows "a single experiment").
+#   Clusters behind Figure 4 and Tables 1 and 2. The Methods say that the sorting was "confirmed"
+#   with UMS2000, that spikes "were separated using the splitmerge_tool GUI", and that the
+#   feature, correlation and quality results came from its functions. So they may rest on
+#   clusters made there and not on those of fcm.
+#     C1  the fcm clusters, passed to the UMS2000 functions (the tables are headed "units in
+#         Fig. 3", which are the fcm clusters). The leading reading.
+#     C2  clusters separated in UMS2000. The splits and merges were made by hand and are not
+#         given, so this reading cannot be repeated from the paper. An outcome of the claims
+#         on Figure 4 and Tables 1 and 2 under C1 rests on this assumption.
 #   The filter family is not given; Butterworth is a standard choice, said to be one. The seed
 #   of fcm is the registry's.
 # Firing rates, called RATES below (Methods, same section; Results, GPN, paragraph 2):
@@ -78,7 +89,9 @@
 #
 # Left out: the statement that charge capacity is about 300 times that of platinum iridium
 # (Discussion), which rests on a cited paper, and the authors' hypothesis that Groups 1 and 2 are
-# baroreceptor and chemoreceptor activity, which they say is unproven. The paper gives the vagus
+# baroreceptor and chemoreceptor activity, which they say is unproven. Also two remarks of the
+# Discussion given without a measure or a figure of their own, that spiking is lined up with the
+# respiratory rhythm and that stimulation thresholds "stabilized at one month". The paper gives the vagus
 # distension implants as "up to 50 days" in one sentence and "40 to 61 days" in another.
 schema_version: 2
 paper: doi:10.1038/s41598-017-10639-w
@@ -202,8 +215,8 @@ claims:
   - fig3c-two-groups
 - id: fig3-hypoxia-repeatable-days
   statement: The response to hypoxia, Group 1 falling and Group 2 rising, is the same on all three
-    recording days over the 16 day period, so that hypoxic events can be identified from the
-    recorded activity.
+    recording days over the 16 day period, which shows the possibility of identifying hypoxic
+    events from the recorded activity.
   source: Results, Chronic recordings of glossopharyngeal nerve activity, paragraph 5; Discussion,
     paragraph 2
   quote: This experiment was performed on three different days over a 16 day period with identical
@@ -284,11 +297,14 @@ claims:
   criterion: SORTING, S1, under T1 and T2, on day 10. Cross-correlation of Group 1 with Group 2 in
     2 ms bins (Figure 4 legend) over lags of -100 to 100 ms (the axes of Supplementary Figures 6b
     and 7b, and the UMS2000 default), with lag the Group 1 time minus the Group 2 time, as pxcorr
-    called by plot_xcorr computes it. The paper gives no test for the trend. Reproduced when a
-    linear regression of the binned rate on lag has a positive slope with p < 0.05; otherwise not
-    reproduced. The order of the groups in the call is not stated, so a significant negative slope
-    is reported as the same trend under the reverse order and counts as reproduced on that
-    reading. Days 7 and 16 are shown as well.
+    called by plot_xcorr computes it when Group 1 is given first, the order of the Figure 4
+    legend ("between clusters 1 and 2"). The bin at zero lag, which plot_xcorr sets to 0, is left
+    out. The paper gives no test for the trend; the regression used here is an assumption of this
+    file. Reproduced when a linear regression of the binned rate on lag has a positive slope with
+    p < 0.05; otherwise not reproduced. The order of the groups in the call is not stated outright,
+    so a significant negative slope is reported as what the reverse order would show as upward,
+    but does not count as reproduced, since either sign would then pass. Days 7 and 16 are shown
+    as well.
   depends_on:
   - fig3c-two-groups
 - id: fig4cd-refractory-day10
@@ -363,15 +379,15 @@ claims:
     0.298 and 0.448 for the high, medium and low SNR groups, respectively.
   statistics:
   - about: slope of SNR over time, High group
-    test: linear regression, two-tailed t-test on the slope
+    test: linear regression, two-tailed, paired t-test on the slope of the regression line
     p: 0.42
     n: three subjects
   - about: slope of SNR over time, Medium group
-    test: linear regression, two-tailed t-test on the slope
+    test: linear regression, two-tailed, paired t-test on the slope of the regression line
     p: 0.298
     n: three subjects
   - about: slope of SNR over time, Low group
-    test: linear regression, two-tailed t-test on the slope
+    test: linear regression, two-tailed, paired t-test on the slope of the regression line
     p: 0.448
     n: three subjects
   criterion: A claim of absence, judged on the paper's test (Methods, Impedance magnitude and
@@ -389,7 +405,7 @@ claims:
     Linear regression was performed on the data and a t-test was run on the regression line slope.
     The results determined the slope was not significantly different from zero (p = 0.428)
   statistics:
-  - test: linear regression, two-tailed t-test on the slope
+  - test: linear regression, two-tailed, paired t-test on the slope of the regression line
     p: 0.428
     n: 10 CNT yarns in five subjects
   expected:
@@ -402,7 +418,8 @@ claims:
     signal-to-noise ratio), a linear regression of impedance on time after implant over the 10
     yarns and a two-tailed t-test of its slope against zero. No threshold is stated for it; 0.05
     is used, as in Figures 3 and 8. Reproduced when p is 0.05 or more and the average is within
-    tolerance; not reproduced when p is below 0.05. One point per yarn and session is used, with
+    tolerance; partially reproduced when p is 0.05 or more and the average is outside it; not
+    reproduced when p is below 0.05. One point per yarn and session is used, with
     weekly means as a variant, as the paper does not say which was fitted.
 - id: fig2a-flexural-rigidity
   statement: The flexural rigidity of a 10 micron CNT yarn is an order of magnitude lower than that
@@ -437,7 +454,9 @@ claims:
   criterion: The paper shows two example recordings and no measure. Read as the standard deviation
     of each trace during movement over that at rest, with movement marked by the black trace of the
     figure. Reproduced when in both tests this ratio is within 10% of 1 for the yarns and above
-    1.1 for the commercial electrodes. The measure is an assumption of this file.
+    1.1 for the commercial electrodes. In the manual test the motion alternates between the two
+    electrode types, starting with the commercial ones (legend), so each is judged on the periods
+    in which its own leads were moved. The measure is an assumption of this file.
 - id: fig1f-vagus-16-weeks
   statement: Spontaneous multi-unit spikes are still recorded from the vagus nerve four months after
     implant, with amplitudes of 30 to 60 microvolts peak to peak.
@@ -450,7 +469,9 @@ claims:
     when spikes are detected and the 5th and 95th percentiles of their peak-to-peak amplitude lie
     between 27 and 66 microvolts (the reported range widened by 10% of each bound); partially
     reproduced when only the median does. The percentiles are a standard choice, as the paper does
-    not say how the range was read.
+    not say how the range was read. The Figure 1 legend calls the activity spontaneous but also
+    says its trigger trace marks a hypoxia event; if the trigger is present, the result outside it
+    is shown as a variant.
 - id: fig5-vagus-gastric-bursts
   statement: Gastric distension with 3 mL of saline is followed by intermittent bursts of vagal
     activity during and after the infusion, in each of five experiments from day 40 to day 61 after
@@ -463,12 +484,14 @@ claims:
   criterion: The paper finds the bursts by eye and defines neither a burst nor a test. Rates are
     from the 2 s sliding window of the Methods, on spikes detected as in SORTING under T1. A burst
     is read as (a) a rate above the mean plus 3 standard deviations of the period before the
-    infusion, or (b) a rate above the highest of that period. Reproduced when bursts occur during
+    infusion, or (b) a rate above the highest of that period. The trigger has a short pulse when
+    the tube is primed with 1 mL and a longer one for the 3 mL infusion (Figure 5 legend); the
+    period before ends at the first pulse, and the infusion is the longer one. Reproduced when bursts occur during
     or after the infusion in all five experiments; partially reproduced in three or four;
     otherwise not reproduced. Both definitions are assumptions of this file.
 - id: fig6-7-no-inflammation
-  statement: Implanted nerves show no antigen-presenting immune cell response and no localized OSP
-    expression in the vagus nerve after one week, and no localized neutrophil activity in the
+  statement: Implanted nerves show no antigen-presenting immune cell response and no significant localized
+    OSP expression in the vagus nerve after one week, and no localized neutrophil activity in the
     glossopharyngeal nerve after 138 days.
   source: Results, Chronic CNT nerve histology using CLARITY, paragraph 1; Figures 6b, 6c and 7a
   quote: Figure 6b shows no evidence of response from antigen-presenting immune cells (activated
@@ -567,3 +590,23 @@ claims:
     value: 20
     tolerance: 2
     unit: kOhm
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment, SORTING. Named as open which clusters Figure 4 and Tables 1 and 2 rest on (C1, C2). The Methods say spikes were separated in the UMS2000 splitmerge_tool GUI, which the file did not mention.
+  - Opening comment, T1. Added the sign of the threshold. UMS2000 detects below zero (ss_detect), while the paper's algorithm takes local maxima.
+  - Opening comment, left out. Added two Discussion remarks that have no measure or figure of their own (respiratory rhythm, thresholds stabilized at one month).
+  - fig3-hypoxia-repeatable-days. The statement said events can be identified; the quoted sentence says "demonstrating the possibility of identifying".
+  - fig4b-crosscorrelation-trend. A negative slope no longer counts as reproduced, since either sign would then pass; the Figure 4 legend names cluster 1 first. Left out the zero-lag bin, which plot_xcorr sets to 0, and marked the regression as an assumption.
+  - fig2b-impedance-stable, fig2c-snr-stable. The test is named as the Methods name it, a "two-tailed, paired t-test on the slope of the regression line".
+  - fig2b-impedance-stable. Added the missing outcome for a flat slope with an average outside tolerance.
+  - suppfig5-no-triboelectric-noise. Added that manual motion alternates between the electrode types (legend), so each is judged on its own periods.
+  - fig1f-vagus-16-weeks. Noted that the Figure 1 legend describes a hypoxia trigger on activity it calls spontaneous.
+  - fig5-vagus-gastric-bursts. Added the two trigger pulses of the Figure 5 legend (1 mL priming, 3 mL infusion), which fix the period before the infusion.
+  - fig6-7-no-inflammation. The statement said no localized OSP expression; the paper says no "significant" localized expression.
+  - Open. No figure was seen. The firing rates in the table inside Figure 3d are not in the text, so no claim holds them as expected values.
+  - Open. The spike threshold, the filter family and the hand sorting in UMS2000 are not given, so the claims on Figures 3 and 4 and Tables 1 and 2 rest on assumptions.
+  - Open. The paper gives no measure for several findings judged by eye (fig3c-two-groups, fig4a-pc-stable, fig5-vagus-gastric-bursts, suppfig5-no-triboelectric-noise, fig6-7-no-inflammation). The limits in those criteria are choices of this file; the last has no rule for an outcome.
