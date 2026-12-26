@@ -1,0 +1,489 @@
+schema_version: 3
+id: holtze-2022-01
+datasets:
+- archive: openneuro
+  id: ds004015
+  version: 1.0.2
+  doi: 10.18112/openneuro.ds004015.v1.0.2
+  relation: primary
+paper: doi:10.3389/fnins.2022.869426
+date: 2026-12-26
+entry: holtze-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51941425975
+inputs:
+- what: Counts of cap EEG intersubject correlation scores above chance (sum scores of 41 of 41 participants
+    in the same condition and 36 of 41 in the other; components 3 of 3 and 1 of 3), read from the text
+    of Rosenkranz et al. (2021). Used only for disc-isc-less-above-chance-than-cap.
+  source: doi:10.3389/fnins.2021.685774
+outcomes:
+- claim: fig2a-decoding-above-chance
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig2a-decoding-above-chance
+  measured: 72.41
+  notes: Accuracy 72.41% over 36 participants (range 40.0 to 96.7), above the code's chance level of 64.1%
+    and the exact binomial 66.7%. 27 participants are above chance under either level. Reading (b) of
+    D1 gives 71.94%, Spearman correlations 72.87%. Jaeger participants 69.78%, Holtze participants 74.29%.
+  deviations:
+  - ASR of clean_rawdata 2.4 and mTRFattncrossval of the mTRF-Toolbox 2.1 are rewritten in Python from
+    their sources.
+  - The envelopes stored in the dataset are used, since snapshot 1.0.2 no longer holds the audio.
+  - Open detail D1. No delay is applied, as in the code; the result with a shift of 54 and 70 ms (Methods,
+    Preprocessing) is a variant and gives the same outcome.
+- claim: fig2a-asr-no-effect
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig2a-asr-no-effect
+  measured:
+  - 71.2
+  - 72.41
+  notes: Without ASR 71.20%, with ASR 72.41%, a difference of 1.20 points with Z = 0.79, p = 0.43 (28
+    non-zero differences). Reading (b) of D1 gives 71.57 and 71.94%, p = 0.61. The pair of 95 to 140 ms
+    and 0.01 for both gives 71.02 and 72.31%, p = 0.28.
+  deviations:
+  - ASR of clean_rawdata 2.4 and mTRFattncrossval of the mTRF-Toolbox 2.1 are rewritten in Python from
+    their sources.
+  - The envelopes stored in the dataset are used, since snapshot 1.0.2 no longer holds the audio.
+  - Open detail D1. No delay is applied, as in the code; the result with a shift of 54 and 70 ms (Methods,
+    Preprocessing) is a variant and gives the same outcome.
+- claim: fig2b-group-hyperparameters
+  outcome: partially_reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig2b-group-hyperparameters
+  measured:
+  - 95
+  - 140
+  - 0.001
+  assumed: true
+  notes: Under reading (a) of D1 the best pair is 95 to 140 ms with lambda 0.001 (782 of 1080 segments,
+    72.41%). The paper's pair is one segment lower (781, 72.31%), and one of the 517 pairs is above it.
+    Under reading (b) the best pair is 20 to 65 ms with lambda 10 (71.94%), and the paper's pair is 39
+    segments below, which would not reproduce the claim. The choice of lambda rests on one segment, which
+    small numerical differences can change. Question for the paper's authors. The Methods shift the EEG
+    by 54 and 70 ms, the code does not, and the dataset does not say; are the archived recordings or markers
+    already corrected. Reading (a) was assumed.
+  deviations:
+  - Assumed that the archived markers are already corrected for the delay that the Methods describe (Preprocessing,
+    "This resulted in a time delay of 54 ms for the Jaeger study and 70 ms for the Holtze study"), so
+    no shift is applied (open detail D1, reading a). The code applies none, and the N1 to the beeps follows
+    the archived markers by about 105 ms in both studies. The result with the shift applied (reading b)
+    is shown beside it.
+  - ASR of clean_rawdata 2.4 and mTRFattncrossval of the mTRF-Toolbox 2.1 are rewritten in Python from
+    their sources.
+  - The envelopes stored in the dataset are used, since snapshot 1.0.2 no longer holds the audio.
+- claim: figs1-asr-power-change
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:figs1-asr-power-change
+  measured:
+  - 73.03
+  - 5.67
+  notes: Of 64,800 segments 73.03% change by less than 0.1 dB and 5.67% by more than 3 dB (2 to 8 Hz).
+    For 8 to 12 Hz the shares are 74.75 and 5.14%, the second outside the tolerance. Over participants
+    the share below 0.1 dB is 22 to 99%.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The band is 2 to 8 Hz, as in the Methods, the legend and the code; the 8 to 12 Hz of the Results sentence
+    is a variant.
+- claim: fig2c-individual-hyperparameters-better
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig2c-individual-hyperparameters-better
+  measured: 82.87
+  notes: Individual 82.87% against group 72.41%, Z = 5.12, p = 3.1e-07. Reading (b) of D1 gives 83.52
+    against 71.94%, Z = 5.11. The individual accuracy is the maximum over a grid that contains the group
+    pair, so it cannot be lower for any participant, and the test has little meaning without the nested
+    cross-validation.
+  deviations:
+  - ASR of clean_rawdata 2.4 and mTRFattncrossval of the mTRF-Toolbox 2.1 are rewritten in Python from
+    their sources.
+  - The envelopes stored in the dataset are used, since snapshot 1.0.2 no longer holds the audio.
+  - Open detail D1. No delay is applied, as in the code; the result with a shift of 54 and 70 ms (Methods,
+    Preprocessing) is a variant and gives the same outcome.
+- claim: fig2d-nested-cv-group-better
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig2d-nested-cv-group-better
+  notes: Nested accuracies are 69.14% for the group pair and 66.09% for the individual pairs, Z = -2.80,
+    p = 0.0051, group higher in 25 of 36. Both are below the standard values (72.41 and 82.87%); the drop
+    is 3.3 and 16.8 points. Over the five seeds the group gives 68.12 to 69.17%, the individual pairs
+    65.06 to 66.09%, Z = -2.80 to -3.52 and p at most 0.0051. The same draw for all participants gives
+    Z = -3.51, the code's tie-break Z = -3.20, reading (b) of D1 Z = -3.24. The effect is weaker than
+    the paper's Z = -3.88 in every version.
+  deviations:
+  - ASR of clean_rawdata 2.4 and mTRFattncrossval of the mTRF-Toolbox 2.1 are rewritten in Python from
+    their sources.
+  - The envelopes stored in the dataset are used, since snapshot 1.0.2 no longer holds the audio.
+  - Open detail D1. No delay is applied, as in the code; the result with a shift of 54 and 70 ms (Methods,
+    Preprocessing) is a variant and gives the same outcome.
+  - Held-out segments are drawn per participant (Methods); the code's single draw for all is a variant.
+    The paper gives no seed.
+- claim: fig3a-isc-same-higher
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig3a-isc-same-higher
+  notes: Mean ISC sum score 0.00791 (same) against 0.00232 (other), t = 7.70, p = 4.9e-09. The code's
+    filter order gives t = 8.33, and other ASR block lengths t = 7.62 to 8.68. Jaeger participants t =
+    4.51, Holtze participants t = 6.42.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - ASR block lengths follow the 64 MB default of clean_rawdata 2.4, the version the Methods name; 512
+    MB and one single block are shown as variants.
+- claim: fig3a-isc-same-higher-33-of-36
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig3a-isc-same-higher-33-of-36
+  measured: 32
+  notes: 32 of 36; not higher in sub-007, sub-008, sub-031 and sub-036. The code's filter order gives
+    33, other ASR block lengths 33 or 34.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - ASR block lengths follow the 64 MB default of clean_rawdata 2.4, the version the Methods name; 512
+    MB and one single block are shown as variants.
+- claim: fig3c-components-1-2-higher
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig3c-components-1-2-higher
+  notes: Component 1 t = 7.78, p = 3.8e-09; component 2 t = 5.22, p = 8.2e-06. The code's filter order
+    gives t = 7.35 and 6.21. All variants have p below 1e-04 for both.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - ASR block lengths follow the 64 MB default of clean_rawdata 2.4, the version the Methods name; 512
+    MB and one single block are shown as variants.
+- claim: fig3c-component-3-no-difference
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig3c-component-3-no-difference
+  notes: Same 0.00095 against other 0.00046, t = 1.87, p = 0.070. The code's filter order gives t = 1.29,
+    p = 0.20. The absence is fragile. With ASR block lengths from 512 MB of memory the Methods' filter
+    order gives t = 2.41, p = 0.021, and the code's order p = 0.085; with one single block p = 0.066 and
+    0.12.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - ASR block lengths follow the 64 MB default of clean_rawdata 2.4, the version the Methods name; 512
+    MB and one single block are shown as variants.
+- claim: fig3c-components-above-chance
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig3c-components-above-chance
+  notes: Same condition, components 1 to 3 are 0.00330, 0.00367 and 0.00095 against chance levels of 0.00262,
+    0.00253 and 0.00260. Other condition, 0.00027, 0.00158 and 0.00046, all below chance. The claim holds
+    under readings (a), the same condition, and (c), at least one condition, and not under (b), both conditions.
+    Over the five seeds the chance levels in the same condition are 0.00252 to 0.00270 for component 1,
+    0.00251 to 0.00260 for component 2 and 0.00243 to 0.00260 for component 3, with the same result.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - The paper does not say in which condition a component must exceed chance; three readings are shown
+    and two match.
+- claim: fig3b-classify-left
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig3b-classify-left
+  measured:
+  - 92.26
+  - 65.63
+  notes: Area under the curve 92.26%, chance 65.63% (65.63 to 65.96 over the five seeds). The code's filter
+    order gives 97.83%, the paper's value, and other ASR block lengths 94.12 to 98.45%.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - ASR block lengths follow the 64 MB default of clean_rawdata 2.4, the version the Methods name; 512
+    MB and one single block are shown as variants.
+- claim: fig3b-classify-right
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig3b-classify-right
+  measured:
+  - 78.64
+  - 65.34
+  notes: Area under the curve 78.64%, chance 65.34% (65.34 to 66.25 over the five seeds). The code's filter
+    order gives 79.26%, other ASR block lengths 81.42 to 84.83%. Jaeger participants alone 92.9%, Holtze
+    participants alone 66.7%.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - ASR block lengths follow the 64 MB default of clean_rawdata 2.4, the version the Methods name; 512
+    MB and one single block are shown as variants.
+- claim: figs2-patterns-similar
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:figs2-patterns-similar
+  assumed: true
+  notes: Judged by eye under reading (a), components of the same rank. Correlations over the 16 channels
+    between components of the same rank are 0.70 to 0.92 in absolute value, and each component's best
+    match in another set has its own rank; with the code's filter order 0.69 to 0.97. Component 2 differs
+    most, with a stronger left ear part in left-attending participants. Question for the paper's authors.
+    By which measure, if any, were the patterns judged not to differ strongly.
+  deviations:
+  - Assumed that agreement by eye of sign-aligned maps is what the paper means, since it gives no measure
+    or threshold.
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+- claim: disc-isc-less-above-chance-than-cap
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:disc-isc-less-above-chance-than-cap
+  notes: Same condition, 32 of 36 sum scores (89%) and 2 of 3 components above chance, against 41 of 41
+    and 3 of 3 for cap EEG. Other condition, 10 of 36 (28%) and 0, against 36 of 41 (88%) and 1. Together
+    42 of 72 (58%) against 77 of 82 (94%). Both counts are lower under all three readings and all five
+    seeds. The cap counts come from the text of Rosenkranz et al. (2021); the cap recordings are available
+    from its authors on request only, so whether a difference comes from the sensors or from the participants
+    and processing cannot be separated here.
+  deviations:
+  - Shares of participants are compared, since the cap results cover 41 participants and the cEEGrid results
+    36.
+  - The cap component counts are read from sentences of the Results and Discussion of Rosenkranz et al.
+    (2021), such as "for ISC other only the first component was clearly above chance".
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+- claim: fig4b-entropy-decreases
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig4b-entropy-decreases
+  measured: -0.826
+  notes: rho = -0.826, p = 1.8e-08. The other four draws of clean_channels give -0.826 to -0.827 and all
+    16 channels -0.818. Jaeger participants alone -0.54 (p = 0.0021), Holtze participants alone -0.77.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - MATLAB's pmtm with adaptive weights is rewritten in Python and could not be compared with MATLAB.
+  - The filter from 1 to 40 Hz before the spectrum is taken from the code (03_SpE_01); the Methods do
+    not mention it.
+  - clean_channels draws random subsets of channels and the paper gives no seed. Under the claims' seed
+    it flags one channel in each of six participants, where the Methods say one in each of three.
+- claim: figs3-entropy-individual
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:figs3-entropy-individual
+  measured:
+  - 13
+  - 3
+  - 20
+  notes: 13 decreases, 3 increases and 20 without a significant change, the same under all five draws.
+    Reading (b), the counts drawn in Supplementary Figure 3 (12, 3, 21), matches within 10%. Reading (a),
+    the counts of the Results (12, 5, 19), does not, for its 5 increases. All 16 channels, as in the code,
+    give 12, 3 and 21, the figure's counts.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - MATLAB's pmtm with adaptive weights is rewritten in Python and could not be compared with MATLAB.
+  - The filter from 1 to 40 Hz before the spectrum is taken from the code (03_SpE_01); the Methods do
+    not mention it.
+  - clean_channels draws random subsets of channels and the paper gives no seed. Under the claims' seed
+    it flags one channel in each of six participants, where the Methods say one in each of three.
+  - The channels left out are drawn once, under the seed of fig4b-entropy-decreases, for all entropy claims.
+  - The Results and Supplementary Figure 3 give different counts; both are kept as readings and the figure
+    matches.
+- claim: fig4c-alpha-increases
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig4c-alpha-increases
+  measured: 0.818
+  notes: rho = 0.818, p = 3.4e-08. The other four draws give 0.815 to 0.818 and all 16 channels 0.822.
+    Holtze participants alone 0.78, Jaeger participants alone 0.29 (p = 0.12).
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - MATLAB's pmtm with adaptive weights is rewritten in Python and could not be compared with MATLAB.
+  - The filter from 1 to 40 Hz before the spectrum is taken from the code (03_SpE_01); the Methods do
+    not mention it.
+  - clean_channels draws random subsets of channels and the paper gives no seed. Under the claims' seed
+    it flags one channel in each of six participants, where the Methods say one in each of three.
+  - The channels left out are drawn once, under the seed of fig4b-entropy-decreases, for all entropy claims.
+- claim: fig5-gain-isc-correlate
+  outcome: not_reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:fig5-gain-isc-correlate
+  measured: 0.077
+  notes: rho = 0.077, one-sided p = 0.33, two-sided p = 0.66. Of 16 versions of the analysis 15 are positive
+    and one is significant. That one combines reading (b) of D1, the code's filter order and ASR block
+    lengths from 512 MB (rho = 0.327, one-sided p = 0.026, two-sided 0.051). The code's filter order alone
+    gives 0.144, with 512 MB 0.265 (p = 0.059), reading (b) alone 0.152, group-level hyperparameters -0.013.
+    Jaeger participants alone -0.35, Holtze participants alone 0.32. A rank correlation of 0.3 with 36
+    participants has a 95% interval of -0.04 to 0.58, which contains the value found, so this result shows
+    that the correlation depends on small processing choices and is not evidence that there is none. Question
+    for the paper's authors. Which memory setting or version of clean_rawdata produced the archived results,
+    and was a delay applied.
+  deviations:
+  - ASR of clean_rawdata 2.4 and mTRFattncrossval of the mTRF-Toolbox 2.1 are rewritten in Python from
+    their sources.
+  - The envelopes stored in the dataset are used, since snapshot 1.0.2 no longer holds the audio.
+  - Open detail D1. No delay is applied, as in the code; the result with a shift of 54 and 70 ms (Methods,
+    Preprocessing) is a variant and gives the same outcome.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - ASR block lengths follow the 64 MB default of clean_rawdata 2.4, the version the Methods name; 512
+    MB and one single block are shown as variants.
+  - The one-sided test is taken from the code (04_BTW_01); the paper does not say that its test is one-sided.
+- claim: figs4a-gain-entropy-none
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:figs4a-gain-entropy-none
+  notes: rho = -0.305, p = 0.070. The other draws, all 16 channels and reading (b) of D1 give -0.290 to
+    -0.309 with p from 0.066 to 0.086.
+  deviations:
+  - ASR of clean_rawdata 2.4 and mTRFattncrossval of the mTRF-Toolbox 2.1 are rewritten in Python from
+    their sources.
+  - The envelopes stored in the dataset are used, since snapshot 1.0.2 no longer holds the audio.
+  - Open detail D1. No delay is applied, as in the code; the result with a shift of 54 and 70 ms (Methods,
+    Preprocessing) is a variant and gives the same outcome.
+  - MATLAB's pmtm with adaptive weights is rewritten in Python and could not be compared with MATLAB.
+  - The filter from 1 to 40 Hz before the spectrum is taken from the code (03_SpE_01); the Methods do
+    not mention it.
+  - clean_channels draws random subsets of channels and the paper gives no seed. Under the claims' seed
+    it flags one channel in each of six participants, where the Methods say one in each of three.
+  - The channels left out are drawn once, under the seed of fig4b-entropy-decreases, for all entropy claims.
+- claim: results-gain-entropy-none-within
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:results-gain-entropy-none-within
+  assumed: true
+  notes: Under reading (a) of D1, 0 of 36 participants have p < 0.05 (smallest p 0.155, rho -0.24 to 0.27),
+    and the same count holds under all five draws and with all 16 channels (smallest p 0.078). Under reading
+    (b) sub-014 has rho = -0.40, p = 0.027, which would not reproduce the claim, and with all 16 channels
+    sub-031 too. By chance 1.8 of 36 tests are expected below 0.05. Question for the paper's authors.
+    Are the archived markers already corrected for the delay (see fig2b-group-hyperparameters). Reading
+    (a) was assumed.
+  deviations:
+  - Assumed that the archived markers are already corrected for the delay that the Methods describe (Preprocessing,
+    "This resulted in a time delay of 54 ms for the Jaeger study and 70 ms for the Holtze study"), so
+    no shift is applied (open detail D1, reading a). The code applies none, and the N1 to the beeps follows
+    the archived markers by about 105 ms in both studies. The result with the shift applied (reading b)
+    is shown beside it.
+  - ASR of clean_rawdata 2.4 and mTRFattncrossval of the mTRF-Toolbox 2.1 are rewritten in Python from
+    their sources.
+  - The envelopes stored in the dataset are used, since snapshot 1.0.2 no longer holds the audio.
+  - MATLAB's pmtm with adaptive weights is rewritten in Python and could not be compared with MATLAB.
+  - The filter from 1 to 40 Hz before the spectrum is taken from the code (03_SpE_01); the Methods do
+    not mention it.
+  - clean_channels draws random subsets of channels and the paper gives no seed. Under the claims' seed
+    it flags one channel in each of six participants, where the Methods say one in each of three.
+  - The channels left out are drawn once, under the seed of fig4b-entropy-decreases, for all entropy claims.
+  - The paper does not describe a test for this analysis or a correction for 36 tests; an uncorrected
+    two-sided Spearman test is used, as the criterion says.
+- claim: figs4b-isc-entropy-none
+  outcome: reproduced
+  notebook: reproduce_holtze_2022.ipynb
+  output: claim:figs4b-isc-entropy-none
+  notes: rho = 0.051, p = 0.77. The other draws give 0.050 to 0.059, all 16 channels 0.069. With the code's
+    filter order and other ASR block lengths rho is -0.023 to 0.101 and p at least 0.56.
+  deviations:
+  - ASR of clean_rawdata 2.4 is rewritten in Python from its source.
+  - The Methods' order, filtering before down-sampling, is the main result; the code's order is a variant.
+  - The within-participant covariance is shrunk (gamma 0.4), as in the code (02_ISC_04_same_other); the
+    Methods do not mention it.
+  - ASR block lengths follow the 64 MB default of clean_rawdata 2.4, the version the Methods name; 512
+    MB and one single block are shown as variants.
+  - MATLAB's pmtm with adaptive weights is rewritten in Python and could not be compared with MATLAB.
+  - The filter from 1 to 40 Hz before the spectrum is taken from the code (03_SpE_01); the Methods do
+    not mention it.
+  - clean_channels draws random subsets of channels and the paper gives no seed. Under the claims' seed
+    it flags one channel in each of six participants, where the Methods say one in each of three.
+  - The channels left out are drawn once, under the seed of fig4b-entropy-decreases, for all entropy claims.
+findings:
+- kind: metadata_insufficient
+  statement: The Methods shift the EEG by 54 ms (Jaeger study) and 70 ms (Holtze study) to correct a delay.
+    Neither the README nor the sidecars say whether the archived recordings or markers already include
+    this correction. The N1 to the beeps follows the beep markers by about 105 ms in both studies, which
+    suggests that they do. A user who applies the shift again moves the best decoding window from 95 to
+    140 ms to 20 to 65 ms.
+  severity: major
+  notebook: reproduce_holtze_2022.ipynb
+  output: finding-delay-undocumented
+- kind: data_missing
+  statement: The ten audio files of the two audio books, which the paper's code reads, are in snapshot
+    1.0.1 and were removed in 1.0.2. The 64 Hz envelopes computed from them remain in the stimuli folder,
+    but the README does not mention them. Two of the ten were checked against the audio of 1.0.1 and agree.
+  severity: minor
+  versions:
+  - 1.0.2
+  notebook: reproduce_holtze_2022.ipynb
+  output: finding-audio-removed
+- kind: metadata_error
+  statement: In sub-002, sub-005, sub-006 and sub-013 one to three StartTrigger markers, of blocks that
+    were not recorded, sit on the last sample of the recording. They read as block onsets with no data
+    after them. None of the three blocks the paper selects is affected.
+  severity: minor
+  notebook: reproduce_holtze_2022.ipynb
+  output: finding-clamped-markers
+- kind: metadata_error
+  statement: The event value Calib_End is used and not described in events.json. Event durations are given
+    in samples (1.0), where BIDS uses seconds. BIDSVersion is "v5.2", which is not a BIDS version.
+  severity: minor
+  notebook: reproduce_holtze_2022.ipynb
+  output: finding-event-metadata
+- kind: paper_inconsistency
+  statement: The Results give the power change due to artifact correction for 8 to 12 Hz. The Methods,
+    Supplementary Figure 1 and the code use 2 to 8 Hz. The printed percentages match 2 to 8 Hz here (73.03
+    and 5.67%) better than 8 to 12 Hz (74.75 and 5.14%).
+- kind: paper_inconsistency
+  statement: The Results count 5 participants with a significant increase in entropy and 19 without a
+    change. Supplementary Figure 3 marks 3 and 21. The data give 3 and 21 with the code's average over
+    all channels, as in the figure.
+- kind: paper_inconsistency
+  statement: The legends of Figure 5 and Supplementary Figure 4 call the correlations of reconstructed
+    and presented envelopes Spearman correlations. The Methods and the code use Pearson correlations.
+- kind: code_mismatch
+  statement: The Methods shift the EEG by 54 and 70 ms before the analysis. The published code applies
+    no shift.
+- kind: code_mismatch
+  statement: For the intersubject correlations the Methods filter from 1 to 40 Hz and then down-sample.
+    The code down-samples between the low-pass and the high-pass filter, which changes the high-pass filter.
+    The code's order gives the paper's 97.83% for classifying the left story and its 33 of 36 participants;
+    the Methods' order gives 92.26% and 32.
+- kind: code_mismatch
+  statement: The Methods average entropy over the channels that are not artifactual. The code averages
+    it over all 16 channels for Figure 4B and Supplementary Figures 3 and 4.
+- kind: code_mismatch
+  statement: In the nested cross-validation the Methods draw the held-out segments for each participant
+    and break ties by the lowest prediction error. The code draws them once for all participants, and
+    its index takes the error of a single segment, from the second repeat on one of an earlier repeat.
+    The outcome does not depend on either.
+- kind: other
+  statement: The correlation of Figure 5 is printed as rho = 0.3, p = 0.04 without saying that the test
+    is one-sided, as it is in the code. A two-sided test of rho = 0.3 with 36 participants gives p of
+    about 0.075.
+  about: paper
+- kind: methods_unavailable
+  statement: Question for the authors. Are the archived recordings or markers already corrected for the
+    54 and 70 ms delays. This attempt assumed that they are. If they are not, the group-level window does
+    not match the paper and one participant shows a relation of gain and entropy over time.
+- kind: methods_unavailable
+  statement: Question for the authors. Which build and memory setting of clean_rawdata was used for the
+    results. The setting fixes the block lengths of the artifact correction, and the correlation of Figure
+    5 ranges from 0.08 to 0.27 and the p-value of the third component from 0.02 to 0.20 with it and the
+    filter order. This attempt used the 64 MB default of version 2.4.
+- kind: methods_unavailable
+  statement: Question for the authors. By which measure, if any, were the spatial patterns of Supplementary
+    Figure 2 judged not to differ strongly. This attempt compared them by eye.
+- kind: methods_unavailable
+  statement: Question for the authors. Which three participants and channels were flagged as artifactual.
+    The function draws random subsets, no seed is given, and the draws here flag between five and nine
+    participants.
