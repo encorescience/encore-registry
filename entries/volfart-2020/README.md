@@ -7,17 +7,17 @@ participants and intracerebral EEG (SEEG) of seven patients watching sequences o
 | Claims | Outcome |
 |---|---|
 | Experiment 1, scalp and ROI responses, topography, noise, individual significance, base rate (9) | Reproduced (3 rest on an assumption) |
-| Experiment 1, fixation-cross task and face recognition | Partially reproduced (the questionnaire is not deposited) |
+| Experiment 1, fixation-cross task and face recognition | Partially reproduced (rests on an assumption; the questionnaire is not deposited) |
 | Experiment 2a, significant harmonics over the scalp, overall and by condition (2) | Partially reproduced (1 rests on an assumption) |
 | Experiment 2a, condition and hemisphere effects, Face Name against the sum of the controls, base rate (17) | Reproduced (4 rest on an assumption) |
-| Experiment 2a, noise level of the left and right ROIs | Partially reproduced (rests on an assumption) |
+| Experiment 2a, noise level of the left and right ROIs | Partially reproduced (rests on an assumption; a change to not reproduced is proposed) |
 | Experiment 2a, fixation-cross task by condition | Blocked: metadata insufficient |
 | Experiment 2b, SEEG (8) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The SEEG files of patients P1, P2, P4 and P5 hold no signal, and those of P6 hold the first 14.9 s of each 59.5 s
+The SEEG files of patients P1, P2, P4 and P5 hold no signal, and those of P6 hold 14.9 s of each 59.5 s
 sequence. All seven anterior temporal contacts the paper reports are in P1, P2, P5 and P6.
 
 Checks made on the data: counts of participants, conditions, channels and samples; the common average reference;
