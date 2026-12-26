@@ -43,18 +43,26 @@
 # - the form of the rank-sum p-value (fig7-gain2-slower-than-5-and-10);
 # - one calibration value per rat or per set, the form of the linear fit, and which amplitude is
 #   the block starting amplitude (the fig4 claims);
-# - how "decrease and increase", "a slight spike" and "typically" are judged (fig5a, fig5c, fig3).
+# - how "decrease and increase", "a slight spike" and "typically" are judged (fig5a, fig5c, fig3);
+# - the 100% heart rate of the trials without control, and their sweep, which the Figure 5 legend
+#   calls a "10-frequency sweep" (fig5a-no-control-trajectory).
 # The paper disagrees with itself on which electrode gave the test stimulation (Methods, the
 # control electrode; Figure 3 legend, the perturbation electrode). The Methods come first; the
 # other is a variant.
 #
 # Tolerances are 10% of the reported value, including where the paper prints a standard
 # deviation. The attempt recomputes the same trials, and the printed SDs are spreads across
-# trials (or over time), as large as the mean in one case, so they would accept almost any value.
+# trials (or over time), nearly as large as the mean in one case (50.7 against 54.4 s), so they
+# would accept almost any value.
 # Other tolerances are explained where used.
 #
 # Left out: remarks on preliminary tests with no result shown (PID control, a block that starts
-# at 0 mA, the post-stimulation heart rate as the better baseline).
+# at 0 mA, the post-stimulation heart rate as the better baseline); the remark that resting heart
+# rate often rose after the test stimulation and after the controller was turned off, "inconsistent
+# between animals" (Methods, Data Collection); and the remark that the calibration made the effects
+# of stimulation and block roughly equal (Discussion, Calibration Protocol, paragraph 1). The paper
+# gives no number, count or test for these. The conclusion that gain 5 balances performance and
+# stability has no measure of its own; it rests on the fig6, fig7 and fig8 claims.
 schema_version: 2
 paper: doi:10.1109/tnsre.2026.3663907
 claims:
@@ -75,16 +83,16 @@ claims:
     tolerance: 0.25
     unit: bpm/Hz
   criterion: Per calibration (Methods, Calibration), heart rate at each 1 Hz step of 50 us biphasic
-    stimulation on the control electrode, from 1 Hz up to the frequency that gives the maximum
-    drop (30 Hz at most), and a linear fit of heart rate on frequency; the sensitivity is the
-    size of its slope. Open details and their readings. The sample is (a) the nine sets, as the
-    Methods recalibrate before each set, or (b) the six rats, as the Results say "for each rat",
-    with a rat's sets averaged. The fit has (i) a free intercept or (ii) an intercept fixed at
-    the heart rate before stimulation, as the Methods say only "a linear fit". How the heart
-    rate of a step is read is not stated; it is read as the mean over the step or as its last
-    value. Reproduced when, under a reading, the mean and the standard deviation are within
-    tolerance and every value lies in 4.5 to 13.2 bpm/Hz (the reported range widened by 10% of
-    each bound). Partially reproduced when only the mean and the range hold.
+    stimulation on the control electrode, at the amplitude of maximal effect, from 1 Hz up to the
+    frequency that gives the maximum drop (30 Hz at most), and a linear fit of heart rate on
+    frequency; the sensitivity is the size of its slope. Open details and their readings. The sample
+    is (a) the nine sets, as the Methods recalibrate before each set, or (b) the six rats, as the
+    Results say "for each rat", with a rat's sets averaged. The fit has (i) a free intercept or (ii)
+    an intercept fixed at the heart rate before stimulation, as the Methods say only "a linear fit".
+    How the heart rate of a step is read is not stated; it is read as the mean over the step or as
+    its last value. Reproduced when, under a reading, the mean and the standard deviation are within
+    tolerance and every value lies in 4.5 to 13.2 bpm/Hz (the reported range widened by 10% of each
+    bound). Partially reproduced when only the mean and the range hold.
 - id: fig4-block-starting-amplitude
   statement: The 10 kHz amplitude at which block began ranged from 0.5 to 3 mA peak-to-peak, with a
     mean of 1.8 and a standard deviation of 0.9 mA peak-to-peak.
@@ -143,7 +151,7 @@ claims:
     sensitivity is the most varied. Partially reproduced when it is the most varied but a number
     is out of tolerance.
 - id: calibration-linear-fits
-  statement: Linear fits described the calibrations well, with a mean R2 of 0.9860 (0.9743 to 0.9985)
+  statement: Linear fits of the calibrations were generally good, with a mean R2 of 0.9860 (0.9743 to 0.9985)
     for stimulation frequency and 0.9523 (0.8307 to 0.9999) for block amplitude.
   source: Results, Calibration, paragraph 2
   quote: For stimulation, the R 2 of the fits had an average of 0.9860 (range 0.9743 to 0.9985); for
@@ -177,16 +185,21 @@ claims:
     with no test. Nerve activity is judged by heart rate, the paper's only outcome. For each of
     the 27 controlled trials, from the recorded envelopes of the control electrode (Methods,
     Data Extraction), three things are read. (1) Stimulation (1 to 30 Hz) is applied in the
-    first 120 s, before the perturbation, and normalized heart rate falls below 60%. (2) The
-    output changes to 10 kHz block during the perturbation (120 to 720 s). (3) It changes back
-    to stimulation after that block and before the controller is turned off. How often
-    "typically" is, is not stated; it is read as more than half of the trials. The number of
-    trials is not stated for (1) and (2) either; the readings are (a) every trial or (b) more
-    than half of them. For the raising of heart rate by block, the mean normalized heart rate of
-    the controlled trials at the 30 Hz step is above that of the four trials without control
-    (Figure 5A). Reproduced when all of these hold under both readings of (1) and (2), or under
-    (b) with the choice recorded as an assumption; partially reproduced when stimulation and
-    block both occur in one trial but another part fails.
+    first 120 s, before the perturbation, and normalized heart rate falls below 60%, the upper
+    edge of the paper's target zone. (2) The output changes to 10 kHz block during the
+    perturbation (120 to 720 s). (3) After that block it changes back to stimulation on the ramp
+    down (420 to 720 s; Figure 3 legend). Trials that change back only after 720 s are reported
+    and not counted. How often "typically" is, is not stated; it is read as more than half of
+    the trials. The number of trials is not stated for (1) and (2) either. For (1) it is read as
+    more than half, as the paper itself reports two gain 2 trials that had not reached the zone
+    when the perturbation began (fig7-two-gain2-trials-after-perturbation). For (2) the readings
+    are (a) every trial or (b) more than half of them. For the raising of heart rate by block,
+    the mean normalized heart rate of the controlled trials at the 30 Hz step is above that of
+    the four trials without control (Figure 5A), which the paper provides "as reference for the
+    HR trajectory without control" (Methods, Data Collection). The paper does not make this
+    comparison in numbers, so using it is an assumption. Reproduced when all of these hold, (2)
+    under both readings, or under (b) with the choice recorded as an assumption; partially
+    reproduced when stimulation and block both occur in one trial but another part fails.
 - id: fig5a-no-control-trajectory
   statement: Without the controller, heart rate fell and rose along with the increase and decrease of
     the synthetic vagal tone.
@@ -194,12 +207,17 @@ claims:
   quote: In the no control trials ( Figure 5A ), a decrease and increase were seen concurrent with the
     increase and decrease of the synthetic vagal tone.
   criterion: The four trials of one preliminary animal, 1 to 30 to 1 Hz on the perturbation electrode
-    with no controller, heart rate normalized as in fig5b-gain2-too-slow. The paper gives no
-    measure or test. The readings are (a) heart rate at the 30 Hz step is lower than at the
-    first 1 Hz step and than at the last 1 Hz step, or (b) the slope of a linear fit of heart
-    rate on time is negative over the 5 min ramp up and positive over the 5 min ramp down.
-    Reproduced when this holds for the average line and for each of the four trials; partially
-    reproduced when it holds for the average line only.
+    with no controller (Methods, Data Collection). The Figure 5 legend calls it a "10-frequency
+    sweep", which the paper does not explain; the Methods come first, and the recorded envelope
+    is to show the steps used. Heart rate is normalized as in fig5b-gain2-too-slow, but these trials
+    have no controller start or setpoint, so the 100% is (i) the value at the start of the
+    perturbation or (ii) the mean from 2 min after the test stimulation to that start. The choice
+    cannot change the direction within a trial, only the weight of each trial in the average.
+    The paper gives no measure or test of the decrease and increase. The readings are (a) heart rate
+    at the 30 Hz step is lower than at the first 1 Hz step and than at the last 1 Hz step, or (b)
+    the slope of a linear fit of heart rate on time is negative over the 5 min ramp up and positive
+    over the 5 min ramp down. Reproduced when this holds for the average line and for each of the
+    four trials; partially reproduced when it holds for the average line only.
 - id: fig5b-gain2-too-slow
   statement: At gain 2 the average heart rate was under 40% for over a third of the trial (298.5 s), a
     sign that the controller was too slow; the averaged line had a mean of 50.75% and a standard
@@ -528,3 +546,22 @@ claims:
     would show as a drop in heart rate as block starts; heart rate around each start of block can
     be shown by gain. No criterion can be taken from the paper beyond that, and the claim is
     expected to be blocked as methods_underspecified unless a choice can be defended.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig3-bidirectional-single-electrode, criterion part (1). The reading "every trial" falls below 60% before the perturbation contradicts the paper, which reports two gain 2 trials that had not reached the zone by then (Results, Time to Setpoint). Part (1) is now read as more than half of the trials; both readings stay for part (2).
+  - fig3-bidirectional-single-electrode, criterion part (3). The return to stimulation was accepted up to the end of control, but the statement and the Figure 3 legend place it on the ramp down. The window is now 420 to 720 s, and later returns are reported.
+  - fig3-bidirectional-single-electrode, criterion. The comparison with the trials without control was given without saying that the paper does not make it in numbers. It now cites the Methods passage that offers them as reference and is marked as an assumption.
+  - fig5a-no-control-trajectory, criterion. It took the 100% heart rate from fig5b-gain2-too-slow, whose readings (i) and (iii) need a controller start or a setpoint that these trials lack. Readings that fit them are now named.
+  - fig5a-no-control-trajectory, criterion. The Figure 5 legend's "10-frequency sweep" differs from the 1 to 30 Hz sweep of the Methods and was not mentioned. It is now named, with the Methods first.
+  - fig4-stimulation-sensitivity, criterion. Added that the frequency steps use the amplitude of maximal effect (Methods, Calibration, paragraph 1).
+  - calibration-linear-fits, statement. "Described the calibrations well" now follows the paper's "generally good fits".
+  - Header. The largest SD is nearly as large as its mean (50.7 against 54.4 s), not as large. The open details of fig5a and three findings or remarks without a claim of their own were added, with the reason.
+  - Open. The analysis heart rate signal, the 100% window, the counting rule for oscillations and the order of the categories are not settled by the paper; the readings in the criteria stand.
+  - Open. The paper gives no measure for discussion-slow-block-to-stimulation or discussion-onset-no-impact; both may be blocked as methods_underspecified.
+  - Open. No PDF was supplied, so Figures 3 to 8 were not checked against the claims, and the "10-frequency sweep" could not be resolved from Figure 5A.
+  - Open. The header's notes on the COSMIIC repositories and on the archive's protocol come from outside the paper and were not checked again.
+  - Checked, unchanged. All expected values, tolerances and widened ranges, the six p-values, and the arithmetic in fig7-gain2-slower-than-5-and-10 (U of 15, 18 and 36 give 0.0273, 0.0521 and 0.7239 with the continuity correction; without it, or with the exact distribution, no whole value of U gives them).
