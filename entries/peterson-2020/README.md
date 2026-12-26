@@ -14,7 +14,7 @@ subjects the paper analysed, who imagined grasping or rested while recorded with
 | CSP accuracy 73.15% | Not reproduced (75.59%) |
 | PFBCSP accuracy 77.21% | Reproduced (75.63%) |
 | PTFBCSP accuracy 83.80% | Not reproduced (74.07%) |
-| Accuracy rises with several time and frequency bands | Not reproduced |
+| Accuracy rises with several time and frequency bands | Not reproduced (13 of 32 readings show a rise, not the adopted one) |
 | Subject 9 is below the threshold with CSP | Not reproduced |
 | Noisy and clean signals give the same accuracy | Reproduced |
 | Maps of Subject 2 point to the area around C3 | Partially reproduced, not under the adopted reading |
@@ -28,7 +28,7 @@ reasoning and the differences from the paper's method.
 
 The paper leaves several method details open. The notebook runs every reading the claims file names,
 and most outcomes rest on a stated assumption. The CSP accuracy and Subject 9 outcomes change with the
-random seed of the folds. They also depend on what the paper means by 3 spatial filters. The claims file takes 3 pairs. With three
+random seed of the folds. They also depend on what the paper means by 3 spatial filters, "as recommended in [28]", a reference not read here. The claims file takes 3 pairs. With three
 filters in all, run as a variant, CSP comes within the paper's tolerance and Subject 9 below the threshold in many readings, and a
 reader is asked about it in [`questions/peterson-2020.yaml`](../../questions/peterson-2020.yaml).
 

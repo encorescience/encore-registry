@@ -640,3 +640,23 @@ def search(url, titles):
         return titles(json.loads(fetch(url)))
     except (OSError, ValueError, KeyError) as error:
         return f"SEARCH FAILED: {error}"
+
+
+def search_all(url, read, tries=5):
+    """A public search as text, one record a line. `read` gives the stated total and the records of the answer.
+
+    An answer can hold fewer records than the total it states (DataCite did, on one run), so such a search is
+    repeated and the fullest answer kept. The first line says how many of the total are listed.
+    """
+    best = None
+    for attempt in range(tries):
+        found = search(url, read)
+        if not isinstance(found, str) and (best is None or len(found[1]) > len(best[1])):
+            best = found
+        if best is not None and len(best[1]) >= best[0]:
+            break
+        time.sleep(2 * (attempt + 1))
+    if best is None:
+        return found
+    total, records = best
+    return "\n   ".join([f"total {total}, listed {len(records)}" + ("" if len(records) >= total else ", INCOMPLETE")] + records)

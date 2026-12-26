@@ -115,8 +115,8 @@ outcomes:
     place of 3 pairs, 8 of 16 readings are within tolerance for each split of two and one, and 15 of 16 for
     the three filters furthest from 0.5 (73.76% with the other choices as adopted). On the signals as recorded,
     with 3 pairs, 2 of 16 are (1 to 4 over the five seeds), from 74.73%. A reader is asked in questions/peterson-2020.yaml
-    whether three filters in all should be a reading of the criterion. The questions for the authors are in
-    the findings about the methods.
+    to check reference 28 and whether three filters in all should be a reading of the criterion. The questions
+    for the authors are in the findings about the methods.
   deviations:
   - Assumed reading. Each 2-s window is cut and then filtered forward and backward (O1), features are variances
     (O3), folds are stratified by class (O6). The paper filters "each EEG segment" and obtains features "as
@@ -127,8 +127,10 @@ outcomes:
     the one available reading (O4).
   - All learning is inside the training folds, which the paper does not state (M7).
   - The number of filters is 3 pairs, O2 (a), as the claims file fixes. The paper says "The number of spatial
-    filters in CSP was set to 3" (MI detection performance, paragraph 3). Three filters in all was run as a
-    variant under three assumed choices of which three.
+    filters in CSP was set to 3, as recommended in [28]" (MI detection performance, paragraph 3). Reference
+    28 (Lotte and Guan 2011, doi:10.1109/TBME.2010.2082539) may settle the reading. It was not read, as its
+    open copy on HAL refuses automated access. Three filters in all was run as a variant under three assumed
+    choices of which three.
   - The 1 to 40 Hz filter is applied, as M2 and the paper say. The epochs the authors released are unfiltered,
     so the accuracies were also computed on the signals as recorded, as a variant.
 - claim: fig9-pfbcsp-accuracy
@@ -186,10 +188,12 @@ outcomes:
     above CSP there. The first part of the statement holds, as CSP is above 73% in every reading. No PTFBCSP
     average reaches 83%. With log variance and the other choices as adopted, PTFBCSP is 1.14 points higher,
     and with log variance and GSDA (a) it is higher in all 8 readings. The outcome therefore rests on taking
-    the variance, as the paper's text says, where the toolbox the paper names takes the logarithm. It also
-    rests on 3 pairs of CSP filters. Against CSP with the three filters furthest from 0.5, a variant, PTFBCSP
-    is higher in 26 of 32 readings, and by 0.31 points under the adopted one (about 0 to 0.91 over the five
-    seeds).
+    the variance, as the paper's text says, where the toolbox the paper names takes the logarithm. Three CSP
+    filters in all, a variant, do not by themselves reverse it. Under the adopted choices PTFBCSP stays below
+    CSP by 0.44 points (two imagery filters and one rest) and 0.85 points (one and two), and is above it by
+    0.31 points only with the three filters furthest from 0.5 (about 0 to 0.91 over the five seeds). Over all
+    choices it is higher in 22, 21 and 26 of 32 readings. On the signals as recorded it stays below CSP with
+    3 pairs, by 0.30 points, and is above it with each choice of three filters, by 1.54, 1.90 and 1.58 points.
   deviations:
   - Assumed reading. Each 2-s window is cut and then filtered forward and backward (O1), features are variances
     (O3), folds are stratified by class (O6). The paper filters "each EEG segment" and obtains features "as
@@ -223,9 +227,10 @@ outcomes:
   blocked_by: data_missing
   notes: Needs the Ant Neuro recordings of reference 26, for which the paper gives no location. No copy was
     found in the GitHub repositories of the first author and the laboratory, on Zenodo or through DataCite.
-    The notebook prints the searches and what they return. As a variant that does not test the claim, the averages
-    here under the adopted reading differ from the printed clinical ones by 1.53 (CSP), 2.66 (PFBCSP) and 10.77
-    (PTFBCSP) points, against summed spreads of 3.58, 3.77 and 5.70.
+    The notebook prints the searches, how many records each states and lists, and their titles. As a variant
+    that does not test the claim, the averages here under the adopted reading differ from the printed clinical
+    ones by 1.53 (CSP), 2.66 (PFBCSP) and 10.77 (PTFBCSP) points, against summed spreads of 3.58, 3.77 and
+    5.70.
 - claim: noisy-signals-same-accuracy
   outcome: reproduced
   notebook: reproduce_peterson_2020.ipynb
@@ -341,8 +346,12 @@ verifications:
       27). (B1) "Three spatial filters" was never run. The claims file says three filters in all "cannot be
       run". It can be run under stated choices, two from one end and one from the other, both ways, or the
       three eigenvalues furthest from 0.5, and this could change the outcome. (B2) The unfiltered signal was
-      not run as a reading. The criterion and GenerateData.m specify the 1 to 40 Hz filter, so my outcomes
-      stand as the claims file is written, but any conclusion should state this.
+      not run as a reading. Cell 5 shows that the epochs the authors released as "filtered" match the recorded,
+      unfiltered signal, so the authors' own input may have been unfiltered. On recorded signals the CSP average
+      drops by 0.36 to 0.66 points, enough to reach tolerance in the closest readings. The criterion and GenerateData.m
+      specify the 1 to 40 Hz filter, so my outcomes stand as the claims file is written, but any conclusion
+      should state this. (C5) Figures 9 to 11 were not supplied, so per-subject accuracies, maps and correlations
+      could not be compared. (C6) I did not read the RCSP toolbox, so its defaults are unverified.
     response: Ran the three choices of three filters and the signals as recorded, over all 16 readings and
       five seeds, with sub-10 listed. With three filters in all 8, 8 and 15 of 16 readings are within tolerance,
       and on the signals as recorded with 3 pairs 2 of 16. The criterion fixes 3 pairs and the filter, so the
@@ -353,8 +362,8 @@ verifications:
     outcome: reproduced
     reason: 20 of 32 readings are in tolerance. The adopted one gives 75.65 and stays in tolerance on all five
       seeds (cell 29). (B7) gsda omits the class priors that O5 specifies. This matters only when training
-      classes are unequal. (C2) Unfiltered input needs the table on recorded signals over all readings and
-      seeds, with sub-10 listed.
+      classes are unequal. With 76 against 70 trials, adding the prior changed no predicted label in my tests.
+      (C2) Unfiltered input needs the table on recorded signals over all readings and seeds, with sub-10 listed.
     response: The class priors of O5 were added to gsda. The adopted reading now gives 75.63%, and 19 of 32
       readings are within tolerance. Added the table on the signals as recorded, where 20 of 32 are.
   - claim: fig9-ptfbcsp-accuracy
@@ -365,7 +374,8 @@ verifications:
       They come from the first author's example code, because reference [26] could not be read. The PTFBCSP
       failure is therefore a failure under two assumed settings. The shortfall is not explained by a porting
       error. (B9) The leakage diagnostic does not explain the paper's values. Learning filters on all trials
-      gives 81 to 83% for CSP and 92 to 97% for PTFBCSP, both above the paper.
+      gives 81 to 83% for CSP and 92 to 97% for PTFBCSP, both above the paper. (C6) I did not read reference
+      [26], so the paper's true GSDA settings are unverified.
     response: The conclusion now says that the failure is one under two assumed settings and that learning
       the filters on all trials does not explain the paper's values. Added the table on the signals as recorded,
       where 0 of 32 readings are within tolerance on any seed. The class priors of O5 were added and leave
@@ -378,7 +388,7 @@ verifications:
       variance and log variance. Variance features give a gain in 2 of 16 readings, and log variance in 11
       of 16. With log variance and GSDA (a), all 8 readings are positive. Adopting variance follows the paper's
       text. The adoption is reasonable but is an assumption, and the conclusion must say so. No reading reaches
-      83%.
+      83%. (B1) Three spatial filters in all was never run and could also change this claim.
     response: The conclusion now says that the outcome rests on taking the variance, with the counts for both
       features. Added the comparison with three CSP filters in all and on the signals as recorded. Against
       the three filters furthest from 0.5 PTFBCSP is higher in 26 of 32 readings, by 0.31 points under the
@@ -414,7 +424,8 @@ verifications:
     reason: The PFBCSP pattern peaks at C3 or a neighbour in up to 70 of 100 training sets, and CSP in at most
       30 (cell 44). PFBCSP passes only with "filter, then cut, zero-phase", and the adopted reading gives 15
       to 25. (B4) It fails under the adopted reading and passes only because the criterion accepts any one
-      reading. This should be reported with the outcome.
+      reading. This should be reported with the outcome. (C5) Figures 9 to 11 were not supplied, so maps could
+      not be compared.
     response: The result, the summary table, the README and the notes now say that it holds only under readings
       other than the adopted one.
   - claim: fig11-kviq-no-correlation
@@ -432,15 +443,144 @@ verifications:
     outcome: blocked
     reason: Data missing. There is no log or count. The criterion sets no outcome.
     response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions, the helper module mibci.py, the claims
+    file, the attempt record and the README, with the paper's full text. It did not have questions/peterson-2020.yaml
+    or the paper's figures. Its cell numbers are 0-based indices in that notebook. No finding is rated critical,
+    and the verifier would not raise any to it. It agreed with the severities of findings 1 to 5 and would
+    rate finding 11, which carries none, as minor if it were rated. It reported that parts of findings 1, 3
+    and 4 were not printed by the notebook. The notebook now prints the README sentence on the EMG, the file
+    sizes in the linked repository, the lines on the cues in the demo notebook and the empty EDF unit field
+    beside the findings. Its report is transcripts/peterson-2020/verifier-2-report.md.
+  results:
+  - claim: mcat-trial-counts
+    agrees: true
+    outcome: reproduced
+    reason: No assumptions are needed (cell 16).
+    response: No change.
+  - claim: emg-one-subject-excluded
+    agrees: true
+    outcome: blocked
+    reason: Metadata insufficient. S13 gives 36 to 56% under borrowed cue times (cell 21). B6 and C4 on EMG
+      sensitivity and timing are resolved (cell 20). The -14 s offset explains the missing grasp response in
+      sub-09.
+    response: No change.
+  - claim: fig7-filter-removes-50hz
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable. The outcome rests on reading (b) alone (cell 24).
+    response: No change.
+  - claim: fig7-50hz-noise-2-to-4-times
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable (cell 27).
+    response: No change.
+  - claim: fig8-csp-variance-separation
+    agrees: true
+    outcome: reproduced
+    reason: Agree, fragile. The assumption is stated. 6 of 10 in five of eight combinations, 5 of 10 under
+      the adopted one (cell 54). B4 is resolved, as it is stated in the results, Summary, README and notes.
+    response: No change.
+  - claim: fig9-csp-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, near miss. The assumption is stated. It misses by 0.05 points and depends on the seed and
+      on 3 pairs (cells 32, 34). The one misreading in the claims file is still O2, which says three filters
+      in all "cannot be run as written". The paper's full sentence is "The number of spatial filters in CSP
+      was set to 3, as recommended in [28]", and the claims file, notebook and attempt record all leave out
+      the last clause. Reference [28] may settle the question; I did not read it. The meaning of "3" can reverse
+      this outcome, and whether the authors used filtered or recorded signals bears on it. My round-1 evidence
+      in B2 was left out of the record.
+    response: The full sentence is now quoted in the notebook, the notes and the finding that asks the authors.
+      Reference 28 is Lotte and Guan (2011). Its open copy on HAL refuses automated access, so it was not read,
+      and the question to a reader now asks for it to be checked. The omitted parts of the round-1 reason were
+      added. Outcome unchanged.
+  - claim: fig9-pfbcsp-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable. 19 of 32 readings (cell 37). The Summary says "PFBCSP
+      the same", but the adopted value is 75.63% against 77.21%, which is 1.58 points lower but within tolerance.
+      The re-run with the priors moved the adopted value from 75.65 to 75.63 and the count from 20 to 19 of
+      32, so my round-1 "no effect" was slightly wrong on the real data, and the record left that statement
+      out.
+    response: The Summary now gives each average and its distance from the paper's value. The omitted statement
+      was added to the round-1 reason.
+  - claim: fig9-ptfbcsp-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption is stated. It holds under two assumed GSDA settings, all seeds, and filtered or
+      recorded signals (cells 41, 42). The GSDA settings of reference [26] bear on it and remain unknown. B9,
+      the leakage diagnostic, is resolved (cells 43, 45).
+    response: The Summary now says that the assumed GSDA settings bear on this outcome. Reference 26 could
+      still not be read.
+  - claim: fig9-time-frequency-improves
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption is stated. It rests on variance features and 3 pairs (cells 47, 48). The Summary's
+      "PTFBCSP worse, so the gain the paper reports from several time windows is not found" is too flat. Cell
+      47 shows a gain in 13 of 32 readings, including all 8 with log variance and GSDA (a). It should say "under
+      the adopted reading". Cells 49 and 67 and the notes give only the "3 furthest" result, 0.31 points above
+      CSP. Cell 48 shows PTFBCSP stays below CSP with the other two choices, by 0.44 and 0.85 points, so "three
+      filters in all" does not by itself reverse this outcome. The GSDA settings of reference [26] also bear
+      on it.
+    response: The Summary now limits the statement to the adopted reading and gives the 13 of 32 readings.
+      The conclusion, the Summary and the notes give all three choices of three filters, and the conclusion
+      and the notes also give them on the signals as recorded, where PTFBCSP is above CSP with each. The part
+      of B1 on this claim was added to the round-1 reason.
+  - claim: fig9-subject9-below-mcat
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption is stated. It depends on the seed, 3 pairs and the filtered signal (cells 34, 51).
+      The meaning of "3" spatial filters can reverse it.
+    response: The question to a reader now asks for reference 28 to be checked. Outcome unchanged.
+  - claim: comparable-to-clinical-grade
+    agrees: true
+    outcome: blocked
+    reason: Data missing. Searches are now printed (cell 64). For the DataCite "Ant Neuro" query, cell 64 prints
+      a total of 4 but lists only 2 records, so "None is a copy of those recordings" is not supported by the
+      output. I re-ran the query and got all 4. By title, the two missing ones are not the recordings either.
+      The claim stays blocked.
+    response: The cell now prints how many of the stated total it lists and repeats a search that comes back
+      short. All 4 records are listed, and by title none is the recordings.
+  - claim: noisy-signals-same-accuracy
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable (cells 57, 58). "Removing the 31.25 Hz line found above
+      changes the averages by at most 0.51 points" is not supported. Cell 59's largest printed change is 0.5
+      (two decimals, so 0.50). No conclusion changes.
+    response: Corrected to 0.50 in the conclusion and in the finding on the line.
+  - claim: fig10-maps-contralateral-motor
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, fragile. The assumption is stated. It passes in 6 of 32 PFBCSP readings, not the adopted
+      one (cell 62).
+    response: No change.
+  - claim: fig11-kviq-no-correlation
+    agrees: true
+    outcome: blocked
+    reason: Data missing (cells 11, 64).
+    response: No change.
+  - claim: cost-10-to-20-percent
+    agrees: true
+    outcome: blocked
+    reason: Data missing. No assumptions.
+    response: No change.
+  - claim: unstable-communication
+    agrees: true
+    outcome: blocked
+    reason: Data missing. The criterion sets no outcome.
+    response: No change.
 findings:
 - kind: data_missing
   severity: major
   notebook: reproduce_peterson_2020.ipynb
   output: finding-no-kviq-no-emg
   statement: The KVIQ-10 scores, the EMG recordings and the recordings of the two subjects the paper excluded
-    are not in the dataset. The README mentions the EMG and not where it is. The correlation of Figure 11 cannot
-    be tested, and the exclusion of one subject for EMG activity can be tested only in part, from the EMG in
-    the GitHub repository the paper links.
+    are not in the dataset. The README says that the EMG was acquired and not where it is. The correlation
+    of Figure 11 cannot be tested, and the exclusion of one subject for EMG activity can be tested only in
+    part, from the EMG in the GitHub repository the paper links.
 - kind: other
   about: data
   severity: minor
@@ -449,14 +589,15 @@ findings:
   statement: All five runs of sub-09 and sub-10, and run 0 of sub-03, hold a narrow line at 31.25 Hz, a quarter
     of the sampling rate, of 17 to 37 uV RMS, larger than the whole 1 to 30 Hz signal in most of them. It is
     inside the 1 to 40 Hz band the paper keeps, and neither the files nor the paper mention it. Removing it
-    changes the average accuracies by at most 0.51 points.
+    changes the average accuracies by at most 0.50 points (the last cell under noisy-signals-same-accuracy).
 - kind: other
   about: data
   severity: minor
   notebook: reproduce_peterson_2020.ipynb
   output: finding-short-run
   statement: The run with 30 trials is run 3 of sub-02. The paper says that RUN4 of Subject 1 is the short
-    one. The run 3 file of this subject is also the small one in the GitHub repository.
+    one. The run 3 file of this subject is also the small one of RUN1 to RUN4 in the GitHub repository (5.07
+    MB against 6.44 to 6.72 MB).
 - kind: metadata_insufficient
   severity: minor
   notebook: reproduce_peterson_2020.ipynb
@@ -497,11 +638,11 @@ findings:
     at C3 is 0.13 to 0.95.
 - kind: methods_unavailable
   statement: Questions for the authors on the CSP accuracies of Figure 9. Does "The number of spatial filters
-    in CSP was set to 3" mean 3 pairs or three filters in all, and if three, which? Were the accuracies computed
-    after the 1 to 40 Hz filter, or on the signals as recorded, like the released epochs? With 3 pairs on filtered
-    signals the average is 75.32 to 77.95% and Subject 9 is above the threshold in every reading. With three
-    filters in all, or on the signals as recorded, the printed 73.15% and Subject 9 below the threshold are
-    met in some readings.
+    in CSP was set to 3, as recommended in [28]" mean 3 pairs or three filters in all, and if three, which?
+    Were the accuracies computed after the 1 to 40 Hz filter, or on the signals as recorded, like the released
+    epochs? With 3 pairs on filtered signals the average is 75.32 to 77.95% and Subject 9 is above the threshold
+    in every reading. With three filters in all, or on the signals as recorded, the printed 73.15% and Subject
+    9 below the threshold are met in some readings.
 - kind: other
   about: paper
   notebook: reproduce_peterson_2020.ipynb
@@ -509,4 +650,4 @@ findings:
   statement: In the repository the paper links, the EMG file of RUN0 of S09 starts about 14 s after the EEG.
     The grasps fit the EMG only when the cues are moved by -14 s (0.3 to 2.0 s in the other nine subjects),
     and the file is 115 s long against 126 s of EEG. The two recordings were started by hand, and nothing in
-    the repository gives the offset.
+    the repository gives the offset. Anyone aligning that EMG file to the cues has to correct for it.
