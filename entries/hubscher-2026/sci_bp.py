@@ -401,21 +401,25 @@ def peak(b, lo, hi):
 
 
 INSERT = re.compile(r"insert\w*\s*cath|^insertion$|^insert$|insertcath", re.I)
-EMG_END = re.compile(r"(stop\w*|end)\s*(emg|la\b|lab|labori)|laborie stop|^stop$|^(start|begin) arm$", re.I)
+EMG_END = re.compile(r"(stop\w*|end)\s*(emg|la\b|lab|labori)|laborie stop|^stop$", re.I)
+ARM_START = re.compile(r"^(start|begin) arm$", re.I)
 REMOVE = re.compile(r"remov\w*\s*(the\s*)?cath|cath\w*\s*remov", re.I)
 EXPEL = re.compile(r"expul|explus|balloon exp", re.I)
 
 
-def arm_periods(ses):
+def arm_periods(ses, insertion=180, removal=180):
     """Event periods of an anorectal manometry session, from the typed comments:
     insertion, pull-through, RAIR, sensation, expulsion, removal [paper: Methods, Data collection and
     analysis, paragraph 2: insertion and removal were "selected manually", the others came from
     Laborie comments, which are not in the export].
 
-    [assumption] Without a typed insertion, it lies between the end of the EMG test that precedes it
-    (or 180 s before the pull-through) and the first rest of the pull-through. Removal runs from the
-    end of the expulsion test to 60 s after its typed comment or, without one, for 180 s. A stretch
-    whose events were not typed is "unlabelled".
+    [assumption] Without a typed insertion, the period starts `insertion` seconds before the first rest
+    of the pull-through, or at the end of the EMG test where that is later, and ends at that rest. 180 s
+    is the median time from a typed insertion to the pull-through, which the notebook prints. "Start
+    arm", typed seconds before the pull-through in six sessions, tells its first rest from that of the
+    EMG test, and does not mark the insertion. Removal runs from the end of the expulsion test to 60 s after its
+    typed comment or, without one, for `removal` seconds. A stretch whose events were not typed is
+    "unlabelled". The notebook varies both lengths.
 
     Returns [(period, start, end)], and whether insertion and removal were typed."""
     c, end = ses["comments"], ses["blocks"][-1][1]
@@ -433,17 +437,18 @@ def arm_periods(ses):
         pull = five[0]
         emg = [t for t in emg if t < pull]
     else:
-        after = (ins or emg[:1] or [0])[0]
+        began = [t for t in times(c, ARM_START) if any(r > t for r in rests)]
+        after = (ins or sorted(emg + began)[:1] or [0])[0]
         pull = ([t for t in rests if t > after] or [None])[0]
     late = pull if pull is not None else (ins or [0])[0]
     sens = [t for t in times(c, r"(?i)sensation|FSF|^First Desire") if t > late]
     rair = [t for t in times(c, r"(?i)rair|insert\w* air|air inserting|^\W*\d+\s*cc|insert \d+cc")
             if t > late and (not sens or t < sens[0])]
-    begin = ins[0] - 10 if ins else (max([t for t in emg if t < pull] + [pull - 180]) if pull else None)
+    begin = ins[0] - 10 if ins else (max([t for t in emg if t < pull] + [pull - insertion]) if pull else None)
     last = [t for t in times(c, r"(?i)\bend\b|stop|unsuccess|negative") if exp and t > exp[0] + 5]
     last = last[0] if last else (min(exp[0] + 185, end) if exp else None)
     rem = [t for t in times(c, REMOVE) if last is None or t >= last - 1]
-    stop = min(end, rem[0] + 60) if rem else (min(end, last + 180) if last else end)
+    stop = min(end, rem[0] + 60) if rem else (min(end, last + removal) if last else end)
     marks = [("insertion", begin), ("pull-through", pull), ("RAIR", rair[0] - 5 if rair else None),
              ("sensation", sens[0] if sens else None), ("expulsion", exp[0] if exp else None), ("removal", last)]
     if pull is None:
@@ -460,33 +465,35 @@ WAYS = ("main", "+30 s", "all beats", "device")
 SENSATION = re.compile(r"sensation|desire|\burge\b|tolerance", re.I)
 
 
-def _peaks(ses, lo, hi):
+def _peaks(ses, lo, hi, limit):
     """The beat of maximum SBP between lo and hi: kept beats (main), the same to 30 s after the end,
     every detected beat (no artefact filter), and the device's own beats (filtered)."""
     raw, dev = ses["beats"], ses["device"]
-    b, d = raw[good(raw)], dev[good(dev)]
+    b, d = raw[good(raw, limit)], dev[good(dev, limit)]
     return {"main": peak(b, lo, hi), "+30 s": peak(b, lo, hi + 30),
             "all beats": peak(raw, lo, hi), "device": peak(d, lo, hi)}
 
 
-def cmg(ses, labs):
-    """Measures of one bladder filling.
+def cmg(ses, labs, limit=20.0, length=60, start=30):
+    """Measures of one bladder filling, with the limit of `good`, the length of B1 and B2 and that of B3.
 
     Baselines, each a mean over beats [claims: readings B1 to B3; assumption: their lengths]:
     B1 the 60 s before the Laborie recording or, if that is not typed, before the fill; B2 the first
     60 s of the recording; B3 the first 30 s of filling. `cuff` is the last brachial cuff reading
     before the fill [paper: Figure 6 legend, "brachial" values prior].
     The window of the maximum runs from the start of the first fill to the end of the last [claims].
+    `clock` is the difference in seconds between the infusion in a single Laborie export and the typed
+    fill, and `t_stop` the end of the last fill.
     """
-    b, c = ses["beats"][good(ses["beats"])], ses["comments"]
+    b, c = ses["beats"][good(ses["beats"], limit)], ses["comments"]
     periods = fills(ses, labs)
     lo, hi = periods[0][0], periods[-1][1]
     before = [t for t in times(c, LAB_START) if t <= lo and lo - t < 300]
     ref = before[-1] if before else lo
     cuff = [x[1:] for x in cuffs(c) if x[0] <= lo]
-    base = dict(B1=rest(b, ref - 60, ref), B2=rest(b, b[0, 0], b[0, 0] + 60), B3=rest(b, lo, lo + 30),
+    base = dict(B1=rest(b, ref - length, ref), B2=rest(b, b[0, 0], b[0, 0] + length), B3=rest(b, lo, lo + start),
                 cuff=np.array(cuff[-1], float) if cuff else NAN3)
-    pks = _peaks(ses, lo, hi)
+    pks = _peaks(ses, lo, hi, limit)
     # the largest change in HR, from a running median of 11 beats, against missed beats [standard]
     h = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(window(b, lo, hi)[:, 3], 5, mode="edge"), 11), 1)
     hr = {k: h[np.argmax(np.abs(h - v[2]))] - v[2] if np.isfinite(v[2]) else np.nan for k, v in base.items()}
@@ -499,30 +506,33 @@ def cmg(ses, labs):
         k = (t >= lo) & (t <= hi)  # a 2 s running median, against coughs [standard]
         if k.any() and p[k].max() > best[1]:
             best = (t[k][np.argmax(p[k])], p[k].max())
+    clock = np.subtract(*infusion(labs[0])[::-1]) - (hi - lo) if len(labs) == 1 else np.nan
     sens = [t for t, x in c if SENSATION.search(x) and not re.search(r"(?i)void", x) and lo <= t <= hi + 5]
     return dict(base=base, peak=pks, hr_max=hr, window=(lo, hi), fills=len(periods), t_pves=best[0],
-                pves=best[1], t_sens=sens, infused=sum(l["volume"].max() for l in labs), cuff_n=len(cuff))
+                pves=best[1], t_sens=sens, t_stop=hi, clock=clock, infused=sum(l["volume"].max() for l in labs), cuff_n=len(cuff))
 
 
-def arm(ses):
+def arm(ses, limit=20.0, length=60, insertion=180, removal=180):
     """Measures of one anorectal manometry session. Baselines as in `cmg`: B1 the 60 s before the EMG
     test or, without one, before insertion [claims: rest before insertion]; B2 the 60 s before the
-    first rest of the pull-through [claims: the value after insertion]; `first` the first 60 s."""
-    b, c = ses["beats"][good(ses["beats"])], ses["comments"]
-    periods, typed_in, typed_out = arm_periods(ses)
+    first rest of the pull-through [claims: the value after insertion]; `first` the first 60 s. Without
+    enough beats B1 is `first`, and `fallback` is true."""
+    b, c = ses["beats"][good(ses["beats"], limit)], ses["comments"]
+    periods, typed_in, typed_out = arm_periods(ses, insertion, removal)
     lo, hi = periods[0][1], periods[-1][2]
     test = [t for t in times(c, r"(?i)(start|begin|run)\s*(emg|lab)") if t < lo]
     ref = min(test + [lo])
     pull = [a for n, a, _ in periods if n == "pull-through"]
     cuff = [x[1:] for x in cuffs(c) if x[0] <= lo]
-    first = rest(b, b[0, 0], b[0, 0] + 60)
-    B1 = rest(b, ref - 60, ref)
-    base = dict(B1=B1 if np.isfinite(B1[0]) else first, B2=rest(b, pull[0] - 60, pull[0]) if pull else NAN3,
+    first = rest(b, b[0, 0], b[0, 0] + length)
+    B1 = rest(b, ref - length, ref)
+    base = dict(B1=B1 if np.isfinite(B1[0]) else first, B2=rest(b, pull[0] - length, pull[0]) if pull else NAN3,
                 first=first, cuff=np.array(cuff[-1], float) if cuff else NAN3)
     if not pull and not np.isfinite(B1[0]):
         base["B1"] = NAN3
+    fallback = bool(np.isfinite(base["B1"][0]) and not np.isfinite(B1[0]))
     pks = {n: peak(b, x, y) for n, x, y in periods}
-    return dict(base=base, peak=_peaks(ses, lo, hi), periods=periods, by_period=pks, typed_in=typed_in,
+    return dict(base=base, peak=_peaks(ses, lo, hi, limit), fallback=fallback, periods=periods, by_period=pks, typed_in=typed_in,
                 typed_out=typed_out, event=max((v[1], n) for n, v in pks.items() if np.isfinite(v[1]))[1])
 
 
@@ -564,6 +574,7 @@ def symptoms(comments, other=False):
 
 FORM = "B208"  # an unmarked example of the printed item, from the dataset itself
 WORDS = {"Perspiration": (448, 555), "Piloerection": (581, 687), "Headache": (713, 802), "Chills": (820, 874)}
+PHRASES = {"cramping": (401, 716, 780), "muscle spasms": (735, 965, 780), "leg spasms": (166, 430, 804)}
 
 
 def form_pages(b):
@@ -603,8 +614,9 @@ def _match(im, t):
 
 def awareness(page, ref):
     """The marks on the awareness item: ink inside the "Indirect" box (share of its pixels), and for
-    each autonomic word the share of 24 directions around it that hold ink the printed form does not
-    have (a circle covers most of them). `ref` is the unmarked form's page."""
+    each autonomic word and each other indicator (PHRASES) the share of 24 directions around it that
+    hold ink the printed form does not have (a circle covers most of them). `item` is the picture of
+    the item. `ref` is the unmarked form's page."""
     from scipy.ndimage import maximum_filter
     y, x = _match(page[380:980, 100:1070], ref[760:860, 160:980])
     y, x = y + 380 - 760, x + 100 - 160
@@ -617,12 +629,13 @@ def awareness(page, ref):
 
     box = patch(158, 782, 271, 814)[0][9:21, 13:25]
     out = {"box": (box > 100).mean()}
-    for w, (a, c) in WORDS.items():
-        p, t = patch(a - 12, 804, c + 12, 840)
+    for w, (a, c, b) in {**{w: (*v, 804) for w, v in WORDS.items()}, **PHRASES}.items():
+        p, t = patch(a - 12, b, c + 12, b + 36)
         i, j = np.nonzero((p > 90) & ~(maximum_filter(t, 7) > 60))
         h, l = p.shape
         ang = np.arctan2((i - h / 2) / (h / 2), (j - l / 2) / (l / 2))
         out[w] = len(set(((ang + np.pi) / (2 * np.pi) * 24).astype(int) % 24)) / 24
+    out["item"] = (255 - page[max(0, y + 754):y + 864, max(0, x + 150):x + 1130]).astype("u1")
     return out
 
 
