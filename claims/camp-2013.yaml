@@ -1,0 +1,927 @@
+# Claims for de Camp (2013), F1000Research 2:127, doi:10.12688/f1000research.2-127.v1.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md. The data were not looked at.
+#
+# Text read: the version of record, version 1 (PDF text, with pages 8, 9, 10, 12 and 13 viewed for
+# Table 1 and Figures 5, 6, 7, 9, 10 and 11). The paper has no supplement and links no analysis code.
+# It names two deposits: the Spike2 recordings (figshare 695021) and the confocal images (figshare
+# 695020).
+#
+# Data the paper describes. Seven forager honeybees (Apis mellifera). Single-electrode intracellular
+# recordings at the lateral margin of the alpha lobe, 20 000 Hz, Spike2 and CED Micro 1401, with
+# Neurobiotin filling. Seven recordings of dye-coupled Protocerebro Calycal Tract (PCT) neurons are
+# analysed, named by bee and hemisphere (ri right, le left). Units and total time from Figure 5:
+#   A n90127ble 2 units, 238 s; B n90122bri 2 units, 381 s; C n90127le 2 units, 184 s;
+#   D n90122ri 3 units, time not printed; E n90120ri 4 units, time not printed;
+#   F n90127ri 5 units, 136 s; G n80108 (N80108ri in Table 1) 5 units, 546 s.
+# An eighth recording is of one singly stained PCT neuron without calycal arborizations (Figures 2
+# and 11). Stimuli: odours and light for 4 s, touch and sugar water on the antennae; the order in each
+# recording is in the legend of Figure 5.
+#
+# Method shared by the claims (Methods, Spike sorting and statistics):
+# - Filter: high pass 220 Hz, transition gap 150 Hz, "in most cases"; the legends of Figures 6 and 7
+#   give 100 Hz and 50 for n90127le and n90127ri, which are to be used for those two. Which other
+#   recordings depart from 220 Hz is not said.
+# - Sorting: a continuous threshold and spike sorting in Spike2; only clusters separated in the 3D
+#   space of a principal component analysis are units. Thresholds and templates are not given. The
+#   paper's results are those of its own sorting, so sorted units stored with the recordings are used
+#   where they exist. A new sorting follows the steps above and its result rests on an assumption.
+# - Unit numbers: (a) the order of the stored unit codes, or (b) where that does not give the paper's
+#   numbers, the rows of Figure 5 matched by their time course. Not by the correlations to be tested.
+# - Long timescale (l): spike times in 1 s bins. The bin origin is not given; the start of the
+#   recording is the standard choice.
+# - Short timescale (s): "original (unbinned) spike times" of the two units. The paper does not say how
+#   two lists of different length are paired. Readings:
+#   (s1) the spike times of the recording's units as columns of one matrix, each padded at its end with
+#        zeros to the length of the unit with the most spikes, and Spearman's Rho between columns;
+#   (s2) presence or absence of a spike of each unit in bins of 1 ms, from the words "simultaneous
+#        spiking on the millisecond timescale" (Methods).
+#   Cutting both lists to equal length is not a reading: two increasing lists always give rho = 1.
+#   Table 1 itself supports s1. The reader checked this from the printed numbers alone. Under s1 rho
+#   depends only on the units' spike counts. One set of counts per recording gives all 29 printed values
+#   of the four recordings with 3 to 5 units within 0.02; the lowest rho possible is -0.75, which is
+#   the lowest printed (three times); and the printed p-values imply one sample size per recording
+#   (about 920 for N90127ri, 4800 for N90120ri, 5500 for N80108ri, 800 for N90122ri), far below the
+#   number of 1 ms bins. This is an inference of the reader, not a statement of the paper. s1 is
+#   the reading the paper best supports; s2 is run and shown. If s1 is what was done, the short
+#   timescale values measure differences in spike count and not simultaneous spiking, which the
+#   notebook should say.
+# - Classes in Table 1: "no tendency" is not defined. It is not significance, as pairs with p = 0.0018
+#   are in it. In both columns every value up to 0.14 in size is "no tendency" and every value from 0.16
+#   is a tendency, so a limit of 0.15 on the absolute value of rho reproduces the table.
+# - Table 1 heads two rows "Antisynchrony (s), Synchrony (l)". The second (8 pairs) lists only
+#   negative values on both scales, and the Results call them antisynchronous on both: a misprint.
+# - Responses to stimuli are judged in the paper by eye from peri stimulus time histograms; no test,
+#   window or threshold is given. The figures show 2 s before to 6 s after onset in 0.1 s bins, and
+#   stimuli last 4 s (Methods), so the rate before is taken from -2 to 0 s. Readings of the rate during:
+#   (r1) 0 to 4 s, the whole stimulus; (r2) the first 0.5 s, the phasic period the Introduction cites
+#   from earlier work on these neurons.
+#
+# The proposal that gap junctions cause these patterns is the paper's interpretation and has no claim.
+schema_version: 2
+paper: doi:10.12688/f1000research.2-127.v1
+claims:
+- id: fig3-dye-coupling
+  statement: Every successful Neurobiotin injection into PCT neurons stained a group of coupled
+    cells, except for one anatomically exceptional PCT neuron with no arborizations in the
+    calyces.
+  source: Results, paragraph 1; Figures 2 and 3
+  quote: Dye coupling of the recorded PCT neurons occurred in every successful Neurobiotin
+    injection (Figure 3A–F, for examples) except one anatomically exceptional PCT neuron, with no
+    arborizations in the calycal region of the mushroom body neuropile
+  data: elsewhere
+  where: figshare doi:10.6084/m9.figshare.695020 (confocal images)
+  criterion: Judged on the confocal image stacks of the recorded bees. Reproduced when each
+    injected brain shows more than one stained PCT soma or neurite, except the one neuron of
+    Figure 2, which is stained alone. The paper gives no count of injections and no counting rule.
+- id: fig8-gaba-colocalization
+  statement: Most PCT neurons colocalize with GABA and GAD immunostaining; at least one
+    intracellularly labelled cell was colocalized in four of five immunostained cases.
+  source: Results, paragraph 3; Figure 8
+  quote: Most PCT neurons can be colocalized with GABA and GAD 67GAD65 immunostaining, as seen in
+    Figure 8 (at least one intracellulary labelled cell was colocalized within each immunostaining
+    in four out of five cases
+  data: elsewhere
+  where: figshare doi:10.6084/m9.figshare.695020 (confocal images)
+  expected:
+  - quantity: immunostained cases with at least one colocalized labelled cell, of five
+    value: 4
+    tolerance: 0
+  criterion: The count of cases must be exact, as 10% of it is less than one case. The paper gives
+    no intensity threshold for colocalization, so the outcome rests on an assumption.
+- id: fig5-multiple-units
+  statement: Each single-electrode recording of dye-coupled PCT neurons contains several units
+    with different spike shapes and amplitudes, 2 to 5 per recording and 23 in all.
+  source: Results, paragraphs 1 and 3; Figure 5 and its legend
+  quote: Multiple spike or spikelet shapes as well as antisynchronous activity patterns of these
+    units were visible in all recorded, dye coupled units
+  expected:
+  - quantity: units in n90127ble
+    value: 2
+    tolerance: 0
+  - quantity: units in n90122bri
+    value: 2
+    tolerance: 0
+  - quantity: units in n90127le
+    value: 2
+    tolerance: 0
+  - quantity: units in n90122ri
+    value: 3
+    tolerance: 0
+  - quantity: units in n90120ri
+    value: 4
+    tolerance: 0
+  - quantity: units in n90127ri
+    value: 5
+    tolerance: 0
+  - quantity: units in n80108
+    value: 5
+    tolerance: 0
+  - quantity: units in all dye-coupled recordings
+    value: 23
+    tolerance: 0
+  criterion: Units as in the opening comment (Methods, Spike sorting and statistics). Counts must
+    be exact, as 10% of each is less than one unit or, for the total, follows from the others.
+    Reproduced when all seven recordings have the count of Figure 5; partially reproduced when all
+    have at least two units but some counts differ. The text assigns the 23 units to "five"
+    dye-coupled recordings, while Figure 5 shows seven whose units sum to 23; the seven are used.
+- id: fig5-antisynchrony-every-recording
+  statement: Antisynchronous activity between units is present in every recording of dye-coupled
+    PCT neurons.
+  source: Results, paragraph 1; Figure 5; Table 1
+  quote: antisynchronous activity patterns of these units were visible in all recorded, dye
+    coupled units
+  criterion: Pairwise Spearman's Rho on both timescales, as in the opening comment. Antisynchrony
+    is a negative coefficient (Results, paragraph 2) beyond the 0.15 limit read from Table 1.
+    Reproduced when each of the seven recordings has at least one antisynchronous pair on at least
+    one timescale; partially reproduced when four to six do. The paper says the effect can be seen
+    by eye only on the 1 s scale (Methods), so the count on that scale alone is shown too; in
+    Table 1 it is six of seven, N90127le having rho = -0.1 there. The short timescale is run under
+    readings s1 and s2.
+  depends_on:
+  - fig5-multiple-units
+- id: table1-long-timescale-rho
+  statement: With spike times in 1 s bins, the pairwise Spearman correlations between units of a
+    recording range from -0.84 to 0.78 with the values listed in Table 1, most of them negative.
+  source: Table 1, values marked l
+  inferred: The values are only in Table 1; no sentence of the paper states them.
+  statistics:
+  - about: N90120ri u1u2
+    test: Spearman's Rho
+    statistic: rho = 0.78
+    p: 4.5e-45
+  - about: N80108ri u2u3
+    test: Spearman's Rho
+    statistic: rho = 0.18
+    p: 2.5e-05
+  - about: N90127ri u4u5
+    test: Spearman's Rho
+    statistic: rho = -0.23
+    p: 0.006
+  - about: N90127ri u1u3
+    test: Spearman's Rho
+    statistic: rho = -0.57
+    p: 4.2e-13
+  - about: N90127ri u1u5
+    test: Spearman's Rho
+    statistic: rho = -0.25
+    p: 0.003
+  - about: N90120ri u1u4
+    test: Spearman's Rho
+    statistic: rho = -0.84
+    p: 3.6e-56
+  - about: N80108ri u1u4
+    test: Spearman's Rho
+    statistic: rho = -0.27
+    p: 7.0e-11
+  - about: N80108ri u2u5
+    test: Spearman's Rho
+    statistic: rho = -0.18
+    p: 1.6e-05
+  - about: N80108ri u3u5
+    test: Spearman's Rho
+    statistic: rho = -0.54
+    p: 8.28e-43
+  - about: N90127ri u1u2
+    test: Spearman's Rho
+    statistic: rho = 0.56
+    p: 1.5e-12
+  - about: N90127ri u2u5
+    test: Spearman's Rho
+    statistic: rho = 0.19
+    p: 0.024
+  - about: N90127ri u3u5
+    test: Spearman's Rho
+    statistic: rho = 0.23
+    p: 0.007
+  - about: N90120ri u3u4
+    test: Spearman's Rho
+    statistic: rho = 0.31
+    p: 4.44e-06
+  - about: N80108ri u1u3
+    test: Spearman's Rho
+    statistic: rho = 0.18
+    p: 2.64e-05
+  - about: N80108ri u4u5
+    test: Spearman's Rho
+    statistic: rho = 0.56
+    p: 7.1e-47
+  - about: N90127ble u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.61
+    p: 5.1e-26
+  - about: N90127ri u2u4
+    test: Spearman's Rho
+    statistic: rho = -0.42
+    p: 3.0e-07
+  - about: N90122bri u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.23
+    p: 5.0e-06
+  - about: N90120ri u2u3
+    test: Spearman's Rho
+    statistic: rho = -0.72
+    p: 4.68e-35
+  - about: N90120ri u1u3
+    test: Spearman's Rho
+    statistic: rho = -0.42
+    p: 2.3e-10
+  - about: N80108ri u1u5
+    test: Spearman's Rho
+    statistic: rho = -0.45
+    p: 3.66e-28
+  - about: N80108ri u2u4
+    test: Spearman's Rho
+    statistic: rho = -0.45
+    p: 1.29e-28
+  - about: N80108ri u3u4
+    test: Spearman's Rho
+    statistic: rho = -0.66
+    p: 1.29e-68
+  - about: N90127ri u2u3
+    test: Spearman's Rho
+    statistic: rho = -0.63
+    p: 2.8e-16
+  - about: N90127ri u1u4
+    test: Spearman's Rho
+    statistic: rho = -0.34
+    p: 5.0e-05
+  - about: N90120ri u2u4
+    test: Spearman's Rho
+    statistic: rho = -0.77
+    p: 2.66e-43
+  - about: N90122ri u1u3
+    test: Spearman's Rho
+    statistic: rho = -0.3
+    p: 1.6e-10
+  - about: N90127ri u3u4
+    test: Spearman's Rho
+    statistic: rho = 0.07
+    p: 0.45
+  - about: N90127le u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.1
+    p: 0.3
+  - about: N90122ri u2u3
+    test: Spearman's Rho
+    statistic: rho = 0.14
+    p: 0.003
+  - about: N80108ri u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.1
+    p: 0.019
+  - about: N90122ri u1u2
+    test: Spearman's Rho
+    statistic: rho = 0.26
+    p: 1.1e-08
+  expected:
+  - quantity: N90120ri u1u2, Spearman's rho, 1 s bins
+    value: 0.78
+    tolerance: 0.078
+  - quantity: N80108ri u2u3, Spearman's rho, 1 s bins
+    value: 0.18
+    tolerance: 0.018
+  - quantity: N90127ri u4u5, Spearman's rho, 1 s bins
+    value: -0.23
+    tolerance: 0.023
+  - quantity: N90127ri u1u3, Spearman's rho, 1 s bins
+    value: -0.57
+    tolerance: 0.057
+  - quantity: N90127ri u1u5, Spearman's rho, 1 s bins
+    value: -0.25
+    tolerance: 0.025
+  - quantity: N90120ri u1u4, Spearman's rho, 1 s bins
+    value: -0.84
+    tolerance: 0.084
+  - quantity: N80108ri u1u4, Spearman's rho, 1 s bins
+    value: -0.27
+    tolerance: 0.027
+  - quantity: N80108ri u2u5, Spearman's rho, 1 s bins
+    value: -0.18
+    tolerance: 0.018
+  - quantity: N80108ri u3u5, Spearman's rho, 1 s bins
+    value: -0.54
+    tolerance: 0.054
+  - quantity: N90127ri u1u2, Spearman's rho, 1 s bins
+    value: 0.56
+    tolerance: 0.056
+  - quantity: N90127ri u2u5, Spearman's rho, 1 s bins
+    value: 0.19
+    tolerance: 0.019
+  - quantity: N90127ri u3u5, Spearman's rho, 1 s bins
+    value: 0.23
+    tolerance: 0.023
+  - quantity: N90120ri u3u4, Spearman's rho, 1 s bins
+    value: 0.31
+    tolerance: 0.031
+  - quantity: N80108ri u1u3, Spearman's rho, 1 s bins
+    value: 0.18
+    tolerance: 0.018
+  - quantity: N80108ri u4u5, Spearman's rho, 1 s bins
+    value: 0.56
+    tolerance: 0.056
+  - quantity: N90127ble u1u2, Spearman's rho, 1 s bins
+    value: -0.61
+    tolerance: 0.061
+  - quantity: N90127ri u2u4, Spearman's rho, 1 s bins
+    value: -0.42
+    tolerance: 0.042
+  - quantity: N90122bri u1u2, Spearman's rho, 1 s bins
+    value: -0.23
+    tolerance: 0.023
+  - quantity: N90120ri u2u3, Spearman's rho, 1 s bins
+    value: -0.72
+    tolerance: 0.072
+  - quantity: N90120ri u1u3, Spearman's rho, 1 s bins
+    value: -0.42
+    tolerance: 0.042
+  - quantity: N80108ri u1u5, Spearman's rho, 1 s bins
+    value: -0.45
+    tolerance: 0.045
+  - quantity: N80108ri u2u4, Spearman's rho, 1 s bins
+    value: -0.45
+    tolerance: 0.045
+  - quantity: N80108ri u3u4, Spearman's rho, 1 s bins
+    value: -0.66
+    tolerance: 0.066
+  - quantity: N90127ri u2u3, Spearman's rho, 1 s bins
+    value: -0.63
+    tolerance: 0.063
+  - quantity: N90127ri u1u4, Spearman's rho, 1 s bins
+    value: -0.34
+    tolerance: 0.034
+  - quantity: N90120ri u2u4, Spearman's rho, 1 s bins
+    value: -0.77
+    tolerance: 0.077
+  - quantity: N90122ri u1u3, Spearman's rho, 1 s bins
+    value: -0.3
+    tolerance: 0.03
+  - quantity: N90127ri u3u4, Spearman's rho, 1 s bins
+    value: 0.07
+    tolerance: 0.01
+  - quantity: N90127le u1u2, Spearman's rho, 1 s bins
+    value: -0.1
+    tolerance: 0.01
+  - quantity: N90122ri u2u3, Spearman's rho, 1 s bins
+    value: 0.14
+    tolerance: 0.014
+  - quantity: N80108ri u1u2, Spearman's rho, 1 s bins
+    value: -0.1
+    tolerance: 0.01
+  - quantity: N90122ri u1u2, Spearman's rho, 1 s bins
+    value: 0.26
+    tolerance: 0.026
+  criterion: Spearman's Rho between the 1 s binned spike counts of each pair of units over the
+    whole recording (Methods, Spike sorting and statistics; Figure 5). Tolerance is 10% of the
+    value, and at least 0.01 as values are printed to two decimals. The bin origin is open; the
+    start of the recording is used. Reproduced when all 32 values are within tolerance; partially
+    reproduced when at least 17 of the 32 (more than half) are within tolerance. The number of
+    pairs with the printed sign is reported either way.
+  depends_on:
+  - fig5-multiple-units
+- id: table1-short-timescale-rho
+  statement: With original, unbinned spike times, the pairwise Spearman correlations between units
+    of a recording range from -0.75 to 0.56 with the values listed in Table 1.
+  source: Table 1, values marked s
+  inferred: The values are only in Table 1; no sentence of the paper states them.
+  statistics:
+  - about: N90120ri u1u2
+    test: Spearman's Rho
+    statistic: rho = 0.31
+    p: 6.9e-107
+  - about: N80108ri u2u3
+    test: Spearman's Rho
+    statistic: rho = 0.54
+    p: 0
+  - about: N90127ri u4u5
+    test: Spearman's Rho
+    statistic: rho = 0.18
+    p: 8.0e-08
+  - about: N90127ri u1u3
+    test: Spearman's Rho
+    statistic: rho = 0.3
+    p: 2.0e-20
+  - about: N90127ri u1u5
+    test: Spearman's Rho
+    statistic: rho = 0.36
+    p: 1.6e-29
+  - about: N90120ri u1u4
+    test: Spearman's Rho
+    statistic: rho = 0.36
+    p: 3.16e-146
+  - about: N80108ri u1u4
+    test: Spearman's Rho
+    statistic: rho = 0.42
+    p: 1.39e-237
+  - about: N80108ri u2u5
+    test: Spearman's Rho
+    statistic: rho = 0.56
+    p: 0
+  - about: N80108ri u3u5
+    test: Spearman's Rho
+    statistic: rho = 0.28
+    p: 2.18e-101
+  - about: N90127ri u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.44
+    p: 2.5e-44
+  - about: N90127ri u2u5
+    test: Spearman's Rho
+    statistic: rho = -0.71
+    p: 9.6e-144
+  - about: N90127ri u3u5
+    test: Spearman's Rho
+    statistic: rho = -0.16
+    p: 1.0e-06
+  - about: N90120ri u3u4
+    test: Spearman's Rho
+    statistic: rho = -0.56
+    p: 0
+  - about: N80108ri u1u3
+    test: Spearman's Rho
+    statistic: rho = -0.5
+    p: 0
+  - about: N80108ri u4u5
+    test: Spearman's Rho
+    statistic: rho = -0.47
+    p: 1.17e-300
+  - about: N90127ble u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.53
+    p: 2.77e-293
+  - about: N90127ri u2u4
+    test: Spearman's Rho
+    statistic: rho = -0.58
+    p: 5.2e-85
+  - about: N90122bri u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.59
+    p: 0
+  - about: N90120ri u2u3
+    test: Spearman's Rho
+    statistic: rho = -0.59
+    p: 0
+  - about: N90120ri u1u3
+    test: Spearman's Rho
+    statistic: rho = -0.75
+    p: 0
+  - about: N80108ri u1u5
+    test: Spearman's Rho
+    statistic: rho = -0.36
+    p: 3.29e-168
+  - about: N80108ri u2u4
+    test: Spearman's Rho
+    statistic: rho = -0.65
+    p: 0
+  - about: N80108ri u3u4
+    test: Spearman's Rho
+    statistic: rho = -0.75
+    p: 0
+  - about: N90127ri u2u3
+    test: Spearman's Rho
+    statistic: rho = 0.08
+    p: 0.01
+  - about: N90127ri u1u4
+    test: Spearman's Rho
+    statistic: rho = -0.1
+    p: 0.003
+  - about: N90120ri u2u4
+    test: Spearman's Rho
+    statistic: rho = -0.006
+    p: 0.67
+  - about: N90122ri u1u3
+    test: Spearman's Rho
+    statistic: rho = 0.11
+    p: 0.0018
+  - about: N90127ri u3u4
+    test: Spearman's Rho
+    statistic: rho = -0.33
+    p: 4.7e-25
+  - about: N90127le u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.75
+    p: 0
+  - about: N90122ri u2u3
+    test: Spearman's Rho
+    statistic: rho = -0.67
+    p: 2.2e-110
+  - about: N80108ri u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.48
+    p: 2.9e-310
+  - about: N90122ri u1u2
+    test: Spearman's Rho
+    statistic: rho = -0.12
+    p: 7.7e-04
+  expected:
+  - quantity: N90120ri u1u2, Spearman's rho, unbinned
+    value: 0.31
+    tolerance: 0.031
+  - quantity: N80108ri u2u3, Spearman's rho, unbinned
+    value: 0.54
+    tolerance: 0.054
+  - quantity: N90127ri u4u5, Spearman's rho, unbinned
+    value: 0.18
+    tolerance: 0.018
+  - quantity: N90127ri u1u3, Spearman's rho, unbinned
+    value: 0.3
+    tolerance: 0.03
+  - quantity: N90127ri u1u5, Spearman's rho, unbinned
+    value: 0.36
+    tolerance: 0.036
+  - quantity: N90120ri u1u4, Spearman's rho, unbinned
+    value: 0.36
+    tolerance: 0.036
+  - quantity: N80108ri u1u4, Spearman's rho, unbinned
+    value: 0.42
+    tolerance: 0.042
+  - quantity: N80108ri u2u5, Spearman's rho, unbinned
+    value: 0.56
+    tolerance: 0.056
+  - quantity: N80108ri u3u5, Spearman's rho, unbinned
+    value: 0.28
+    tolerance: 0.028
+  - quantity: N90127ri u1u2, Spearman's rho, unbinned
+    value: -0.44
+    tolerance: 0.044
+  - quantity: N90127ri u2u5, Spearman's rho, unbinned
+    value: -0.71
+    tolerance: 0.071
+  - quantity: N90127ri u3u5, Spearman's rho, unbinned
+    value: -0.16
+    tolerance: 0.016
+  - quantity: N90120ri u3u4, Spearman's rho, unbinned
+    value: -0.56
+    tolerance: 0.056
+  - quantity: N80108ri u1u3, Spearman's rho, unbinned
+    value: -0.5
+    tolerance: 0.05
+  - quantity: N80108ri u4u5, Spearman's rho, unbinned
+    value: -0.47
+    tolerance: 0.047
+  - quantity: N90127ble u1u2, Spearman's rho, unbinned
+    value: -0.53
+    tolerance: 0.053
+  - quantity: N90127ri u2u4, Spearman's rho, unbinned
+    value: -0.58
+    tolerance: 0.058
+  - quantity: N90122bri u1u2, Spearman's rho, unbinned
+    value: -0.59
+    tolerance: 0.059
+  - quantity: N90120ri u2u3, Spearman's rho, unbinned
+    value: -0.59
+    tolerance: 0.059
+  - quantity: N90120ri u1u3, Spearman's rho, unbinned
+    value: -0.75
+    tolerance: 0.075
+  - quantity: N80108ri u1u5, Spearman's rho, unbinned
+    value: -0.36
+    tolerance: 0.036
+  - quantity: N80108ri u2u4, Spearman's rho, unbinned
+    value: -0.65
+    tolerance: 0.065
+  - quantity: N80108ri u3u4, Spearman's rho, unbinned
+    value: -0.75
+    tolerance: 0.075
+  - quantity: N90127ri u2u3, Spearman's rho, unbinned
+    value: 0.08
+    tolerance: 0.01
+  - quantity: N90127ri u1u4, Spearman's rho, unbinned
+    value: -0.1
+    tolerance: 0.01
+  - quantity: N90120ri u2u4, Spearman's rho, unbinned
+    value: -0.006
+    tolerance: 0.01
+  - quantity: N90122ri u1u3, Spearman's rho, unbinned
+    value: 0.11
+    tolerance: 0.011
+  - quantity: N90127ri u3u4, Spearman's rho, unbinned
+    value: -0.33
+    tolerance: 0.033
+  - quantity: N90127le u1u2, Spearman's rho, unbinned
+    value: -0.75
+    tolerance: 0.075
+  - quantity: N90122ri u2u3, Spearman's rho, unbinned
+    value: -0.67
+    tolerance: 0.067
+  - quantity: N80108ri u1u2, Spearman's rho, unbinned
+    value: -0.48
+    tolerance: 0.048
+  - quantity: N90122ri u1u2, Spearman's rho, unbinned
+    value: -0.12
+    tolerance: 0.012
+  criterion: Spearman's Rho between the unbinned spike times of each pair of units (Methods, Spike
+    sorting and statistics). How lists of different length are paired is open; the readings are s1
+    (columns padded with zeros to the longest unit of the recording) and s2 (presence in 1 ms
+    bins), as in the opening comment, which gives the evidence in Table 1 for s1. Tolerance is 10%
+    of the value, and at least 0.01 as values are printed to two decimals. Under a reading,
+    reproduced when all 32 values are within tolerance and partially reproduced when at least 17
+    of the 32 (more than half) are. If s1 and s2 differ, s1 is adopted as an assumption.
+  depends_on:
+  - fig5-multiple-units
+- id: table1-short-antisynchrony-rule
+  statement: On the short timescale a negative correlation between units is the rule; 18 of the 32
+    pairs in Table 1 are antisynchronous there, and 9 are synchronous.
+  source: Methods, Spike sorting and statistics; Table 1
+  quote: A negative coefficient of correlation on the short timescale is the rule
+  expected:
+  - quantity: pairs classed as antisynchronous on the short timescale, of 32
+    value: 18
+    tolerance: 1.8
+  - quantity: pairs classed as synchronous on the short timescale, of 32
+    value: 9
+    tolerance: 0.9
+  criterion: Classes with the 0.15 limit read from Table 1. The counts are sums over its rows (6,
+    8 and 4; 2 and 7). Reproduced when both counts are within tolerance; partially reproduced when
+    only the majority holds (more than 16 of the 32 coefficients negative; 21 in Table 1). Run
+    under readings s1 and s2; if they differ, s1 is adopted as an assumption.
+  depends_on:
+  - table1-short-timescale-rho
+- id: table1-antisynchrony-both-most-frequent
+  statement: Antisynchrony on both the short and the 1 s timescale is the most frequent pattern
+    among unit pairs, found in eight pairs.
+  source: Results, paragraph 2; Table 1, fourth row
+  quote: Antisynchrony (negative coefficient of correlation) on both timescales occurred the most
+    often (eight unit pairs)
+  expected:
+  - quantity: unit pairs antisynchronous on both timescales, of 32
+    value: 8
+    tolerance: 0.8
+  criterion: Each pair is classed on each timescale with the 0.15 limit read from Table 1, and the
+    pairs in each of the table's seven combinations are counted. Reproduced when eight pairs are
+    antisynchronous on both and no other combination has as many; partially reproduced when it is
+    the most frequent with another count. The Results also give eight pairs with antisynchrony on
+    one scale and no trend on the other, which Table 1 splits into two rows of four; they are
+    compared as the table splits them. Run under readings s1 and s2; if they differ, s1 is adopted
+    as an assumption.
+  depends_on:
+  - table1-long-timescale-rho
+  - table1-short-timescale-rho
+- id: table1-opposite-signs
+  statement: Many unit pairs change sign between timescales; seven are synchronous on the short
+    and antisynchronous on the 1 s timescale, and six are the reverse.
+  source: Results, paragraph 2; Table 1, second and third rows
+  quote: Seven unit pairs are synchronous (positive coefficient of correlation) on the short
+    timescale (original spike times) but antisynchronous on the larger timescale (1 s bins) ...
+    Antisynchrony on the short but synchrony on the large time scale occurred in six cases
+  expected:
+  - quantity: unit pairs synchronous (s) and antisynchronous (l), of 32
+    value: 7
+    tolerance: 0.7
+  - quantity: unit pairs antisynchronous (s) and synchronous (l), of 32
+    value: 6
+    tolerance: 0.6
+  criterion: Classes and counts as in table1-antisynchrony-both-most-frequent. Reproduced when
+    both counts match; partially reproduced when one does. Run under readings s1 and s2; if they
+    differ, s1 is adopted as an assumption.
+  depends_on:
+  - table1-long-timescale-rho
+  - table1-short-timescale-rho
+- id: table1-one-timescale-only
+  statement: Eight unit pairs are antisynchronous on one timescale with no trend on the other
+    (four on each), and one is synchronous on the 1 s timescale only.
+  source: Results, paragraph 2; Table 1, last three rows
+  quote: In eight cases, antisynchronous spiking for the short or long time scale is observed
+    without a trend on the other timescale ... In one case synchrony on the longer time scale
+    occurred with no tendency for the short time scale
+  expected:
+  - quantity: unit pairs with no tendency (s) and antisynchrony (l), of 32
+    value: 4
+    tolerance: 0.4
+  - quantity: unit pairs with antisynchrony (s) and no tendency (l), of 32
+    value: 4
+    tolerance: 0.4
+  - quantity: unit pairs with no tendency (s) and synchrony (l), of 32
+    value: 1
+    tolerance: 0.1
+  criterion: Classes and counts as in table1-antisynchrony-both-most-frequent. Reproduced when all
+    three counts match; partially reproduced when one or two do. Run under readings s1 and s2; if
+    they differ, s1 is adopted as an assumption.
+  depends_on:
+  - table1-long-timescale-rho
+  - table1-short-timescale-rho
+- id: table1-synchrony-both-rare
+  statement: Synchrony on both timescales is rare, found in two unit pairs.
+  source: Results, paragraph 2; Table 1, first row
+  quote: In two cases, synchronous unit pairs were observed on both the short and the longer
+    timescale
+  expected:
+  - quantity: unit pairs synchronous on both timescales, of 32
+    value: 2
+    tolerance: 0.2
+  criterion: Classes and counts as in table1-antisynchrony-both-most-frequent. Reproduced when the
+    count matches. Run under readings s1 and s2; if they differ, s1 is adopted as an assumption.
+  depends_on:
+  - table1-long-timescale-rho
+  - table1-short-timescale-rho
+- id: fig6-7-11-spikelet-amplitude
+  statement: Spikes in dye-coupled PCT neurons are small (about 10 mV, called spikelets), and much
+    smaller than the spikes of the singly stained PCT neuron.
+  source: Results, paragraph 1; Figures 6C, 7F and 11C and the legend of Figure 11
+  quote: In comparison to the single stained PCT neuron, mentioned beforehand, the spike
+    amplitudes of dye-coupled PCT neurons were ... low (about 10 mV, Figures 6, 7) and therefore
+    called “spikelets”
+  criterion: Amplitude is not defined. The figures show it on the unfiltered recording (black
+    traces of Figures 6C, 7F and 11C), so it is the peak minus the baseline just before the spike
+    on that trace, as the median over the spikes of a unit; peak to trough is the second reading.
+    "About 10 mV" can be read as (a) the typical value over the units of n90127le and n90127ri,
+    the recordings cited, within 9 to 11 mV, or (b) an order of size, as Figure 6C with its 2 mV
+    scale bar shows spikelets below 10 mV. Reproduced when every dye-coupled unit has a smaller
+    amplitude than the singly stained neuron and (a) or (b) holds, with (b) met when no
+    dye-coupled unit's median exceeds 20 mV, a limit the paper does not give and so an assumption.
+    Without the recording of the singly stained neuron only the 10 mV part can be tested, and at
+    most partially reproduced. The amplifier gain is not stated in the paper; amplitudes need the
+    calibration stored with the recordings, checked against the scale bars.
+  depends_on:
+  - fig5-multiple-units
+- id: fig11-single-neuron-one-unit
+  statement: The singly stained PCT neuron, sorted in the same way, yields one neuronal unit with
+    uniform spikes; the second sorted unit is noise from cell penetration at the beginning of the
+    recording.
+  source: Results, last paragraph; Figure 11 and its legend
+  quote: The spike sorting revealed two well separated units (Figure 11A). The blue unit occurs
+    only at the very beginning of the recording, due to tickle induced noise, which is confirmed
+    by a principal component analysis
+  criterion: The recording of the singly stained neuron, filtered and sorted as in the opening
+    comment. Reproduced when it has one unit that fires through the recording, and any other unit
+    is confined to its beginning. The end of "the very beginning" is not given; Figure 11A shows
+    the blue unit mainly in the first 50 s, with some events near 130 s, of about 650 s, so its
+    events are to lie within the first 150 s.
+- id: fig6-no-odour-response
+  statement: Neither unit of the left-hemisphere recording of bee n90127 responds clearly to
+    linalool, alone or with white light.
+  source: Results, paragraph 4; Figure 6A and 6B and legend
+  quote: Neither unit1 (panel A) nor unit2 (panel B) show clear alterations in the spike rate due
+    to the stimulation
+  criterion: A claim of absence for which the paper names no test; it is judged by eye from the
+    histograms over five trials (three linalool, two linalool with white light), -2 to 6 s in 0.1
+    s bins. The histograms are drawn for both units. As an assumption, reproduced when, for both
+    units, the mean rate during the stimulus lies within the range of the five single-trial rates
+    before it (-2 to 0 s), under both r1 (0 to 4 s) and r2 (0 to 0.5 s); not reproduced when
+    either unit falls outside under both. The change in rate is reported either way.
+  depends_on:
+  - fig5-multiple-units
+- id: fig6-unit2-rate-increases
+  statement: Unit 2 of the left-hemisphere recording of bee n90127 raises its spontaneous spike
+    rate continuously over the five stimulation trials.
+  source: Results, paragraph 4; Figure 6B
+  quote: Unit2 in panel B increases its spontaneous spike rate continuously over stimulation trials
+  criterion: The spontaneous rate of each trial is that in the 2 s before stimulus onset, the span
+    shown in Figure 6B. Reproduced when it rises from each trial to the next over the five trials;
+    partially reproduced when trial 5 exceeds trial 1 without a rise at every step. The paper
+    names no test. The 1 s binned rate over the recording (Figure 5C) is shown as well.
+  depends_on:
+  - fig5-multiple-units
+- id: fig7-units-respond-differently
+  statement: Of the five units in the right hemisphere of bee n90127, units 1, 2 and 5 raise their
+    firing rate during linalool, unit 3 lowers it, and unit 4 does not respond.
+  source: Results, paragraph 5; Figure 7A to 7E and legend
+  quote: Unit1 (Figure 7A), unit2 (Figure 7B) and unit5 (Figure 7E) increased their firing rate
+    during the odor stimulation (5× linalool) ... The response of unit3 to linalool stimulation is
+    seen as a decrease in spike rate ... Unit4 did not respond to the odor presentations
+  criterion: Rate during the stimulus minus rate from -2 to 0 s, averaged over the five linalool
+    trials, under r1 (0 to 4 s) and r2 (0 to 0.5 s). Reproduced when, under one reading, the
+    change is positive for units 1, 2 and 5 and negative for unit 3, and unit 4 has no spikes
+    during the stimulus; partially reproduced when three or four of the five units behave as
+    stated. Unit 4 is judged on absence of spikes because the paper contradicts itself ("did not
+    respond", then "Unit4 activity decreases after the onset") and Figure 7D shows spikes only
+    before onset, in one trial. The paper names no test.
+  depends_on:
+  - fig5-multiple-units
+- id: fig7-response-trends-over-trials
+  statement: Over the five linalool trials in the right hemisphere of bee n90127, the response of
+    unit 1 weakens, that of unit 2 stays about constant, and that of unit 5 grows.
+  source: Results, paragraph 5; Figure 7A, 7B and 7E and legend
+  quote: The unit1 response, with a phasic and a tonic component, decreases from trial 1–5 (Figure
+    7A). Unit2 also had a phasic and tonic component but the response strength was more or less
+    constant along trials with an additional peak in spike rate for the offset of stimulation
+    (Figure 7B). Unit5’s response increased in strength from trial 1-5 and is purely phasic
+  criterion: Response strength per trial is not defined; the readings are the spike rate during
+    the stimulus, and that rate minus the rate from -2 to 0 s, each under r1 (0 to 4 s) and r2 (0
+    to 0.5 s). The trend is the slope of a line through the five trials relative to the unit's
+    mean response. Reproduced when, under one reading, the slope is negative for unit 1 and
+    positive for unit 5, and that of unit 2 is smaller in size than both; partially reproduced
+    when only the signs for units 1 and 5 hold. The paper names no test or trend measure, so the
+    outcome rests on an assumption. The peak of unit 2 after offset (4 to 5 s in Figure 7B) is
+    reported.
+  depends_on:
+  - fig7-units-respond-differently
+- id: fig7c-unit3-suppression
+  statement: The linalool-evoked decrease of unit 3 becomes more pronounced from trial 1 to 5
+    because its spontaneous rate around the stimulus rises, and it is silent during the first 2 s
+    of the odour.
+  source: Results, paragraph 5; Figure 7C and legend
+  quote: This becomes more pronounced from trial 1–5, because the spontaneous spike rate before
+    and after the stimulation increases (Figure 7C) ... Unit3 activity increases from trials 1–5,
+    but no spikes occur during the first 2 seconds of linalool stimulation
+  criterion: Per trial, the rate from -2 to 0 s and from 4 to 6 s (the spans before and after the
+    4 s stimulus in Figure 7C), and the rate from 0 to 2 s. Reproduced when the rate outside the
+    stimulus is higher in trial 5 than in trial 1 with a positive slope over the five trials, and
+    the 0 to 2 s rate is near zero; partially reproduced when one of the two holds. "No spikes"
+    can be read (a) strictly, or (b) as after the response latency, since Figure 7C itself shows
+    spikes up to about 0.5 s and a few between 1 and 1.5 s; (b) is met when the 0.5 to 2 s rate is
+    below 10% of the rate from -2 to 0 s, a limit that is an assumption.
+  depends_on:
+  - fig7-units-respond-differently
+- id: fig9-antagonistic-linalool
+  statement: The two units in the left hemisphere of bee n90127b respond to linalool in opposite
+    directions.
+  source: Results, paragraph 4; Figure 9 and legend
+  quote: The two units in Figure 9 are responding antagonistically towards the presentation of
+    linalool and octanone ... A decrease in the firing rate of unit2 to linalool stimulation (the
+    first 4 trials) is accompanied by an increase in unit1
+  criterion: Rate during the stimulus minus rate from -2 to 0 s, averaged over the four linalool
+    trials, under r1 (0 to 4 s) and r2 (0 to 0.5 s). Reproduced when, under one reading, unit 1
+    increases and unit 2 decreases, as the legend says; partially reproduced when the signs are
+    opposite the other way round, which fits "antagonistically" but not the legend. The histogram
+    of unit 2 over all trials (Figure 9B) shows a strong increase after onset, so the direction in
+    the legend may be in error or the unit numbers exchanged; both unit orders are shown. The
+    paper names no test.
+  depends_on:
+  - fig5-multiple-units
+- id: fig9-other-odours
+  statement: In the same two units of bee n90127b, both decrease their rate to heptanal and both
+    change in a similar way to hexanol; for octanone the paper describes the responses both as
+    antagonistic and as similar.
+  source: Results, paragraph 4; legend of Figure 9
+  quote: In the case of heptanal presentation, both units decrease their spike rate ...
+    Interestingly both units change their firing rate in a similar way in response to octanone and
+    hexanol stimulation
+  criterion: Changes in rate as in fig9-antagonistic-linalool, for two octanone, two heptanal and
+    one hexanol trials. Reproduced when, under r1 or r2, both units decrease to heptanal and
+    change with the same sign to hexanol; partially reproduced when one of the two holds. The
+    octanone result is reported and not judged, because the Results say antagonistic and the
+    legend says similar. The legend also says unit 1 was silent during the hexanol trial; if it
+    has no spikes from -2 to 6 s, hexanol cannot be judged and the claim rests on heptanal.
+  depends_on:
+  - fig5-multiple-units
+- id: fig9-unit2-lower-baseline-higher-peak
+  statement: Unit 2 of bee n90127b has a lower baseline firing rate than unit 1 and reaches higher
+    peak rates on stimulation.
+  source: Legend of Figure 9
+  quote: Unit2 (B) has a lower baseline firing rate and reaches higher peak spike rates due to
+    stimulation
+  criterion: From the histograms over all odour trials, -2 to 6 s in 0.1 s bins as in Figure 9.
+    Baseline is the mean rate from -2 to 0 s and peak the highest bin from 0 to 4 s. Reproduced
+    when unit 2 has the lower baseline and the higher peak; partially reproduced when one holds.
+  depends_on:
+  - fig5-multiple-units
+- id: fig10-unit2-multisensory
+  statement: Unit 2 of bee n90122b is multisensory, responding to light, sugar, odour and tactile
+    stimuli.
+  source: Results, paragraph 5 (its end, page 10); Figure 10B and legend
+  quote: Unit2 (B) spike rate increases over trials, responding to light, sugar, odor and tactile
+    stimuli
+  criterion: Traces 1 to 18 in the order of the legend, grouped as sugar water (1 to 3), touch
+    (4), odour (5 to 13), odour with light (14 and 15, shown apart) and light (16 to 18 as the
+    legend counts them, though it names only two light trials, so the list has 17 stimuli; the
+    group is the trials with light alone). Rate during the stimulus minus rate from -2 to 0 s,
+    averaged within a group, under r1 (0 to 4 s) and r2 (0 to 0.5 s); the legend notes variable
+    latencies. Reproduced when, under one reading, the rate rises in all four groups; partially
+    reproduced when it rises in two or three. The paper names no test, and touch has one trial.
+  depends_on:
+  - fig5-multiple-units
+- id: fig10-unit1-first-sugar-only
+  statement: Unit 1 of bee n90122b responds only to the first sugar water stimulation of the
+    ipsilateral antenna and fires very sparsely afterwards.
+  source: Results, paragraph 5 (its end, page 10); Figure 10A and legend
+  quote: Unit1 (A) is responding to the first ipsiantennal stimulation with sugar water.
+    Subsequent unit1 spikes are very sparse
+  criterion: Spikes of unit 1 from -2 to 6 s around each stimulus. Reproduced when its rate rises
+    from before (-2 to 0 s) to during the first sugar stimulus, under r1 (0 to 4 s) or r2 (0 to
+    0.5 s), and the first trial has more spikes than any later one; partially reproduced when one
+    holds. "Very sparse" is given no number; the rate in later trials is reported. Figure 10A also
+    shows spikes before onset in the second trial. The end of the recording, where Figure 5B shows
+    unit 1 firing at a high rate, lies outside the trials and is reported.
+  depends_on:
+  - fig5-multiple-units
+- id: fig10-opposite-rate-trends
+  statement: Over the recording of bee n90122b the activity of the two units changes in opposite
+    directions, one rising over trials while the other falls.
+  source: Results, paragraph 5 (its end, page 10); Figure 10 and legend
+  quote: Spontaneous activity as well as response to stimuli increased in unit1 but decreased in
+    unit2
+  criterion: Per trial, the rate from -2 to 0 s (spontaneous) and from 0 to 4 s (stimulus), and
+    the slope of each over the trials. The paper contradicts itself on which unit rises. The
+    Results say unit 1, while the legend of Figure 10 says the rate of unit 2 increases over
+    trials and later unit 1 spikes are sparse, and Figures 5B and 10 show that. The readings are
+    (a) unit 1 rises and unit 2 falls, and (b) unit 2 rises and unit 1 falls. Reproduced when both
+    rates have slopes of opposite sign in the two units under (a) or (b), and the notes say which;
+    partially reproduced when only one of the two rates does. The paper names no test.
+  depends_on:
+  - fig5-multiple-units
+- id: fig9-10-oscillatory-activity
+  statement: PCT units show oscillatory spiking after sensory stimulation, as in the second
+    linalool trial of unit 2 of bee n90127b and in bee n90122b.
+  source: Legends of Figures 9 and 10
+  quote: Oscillatory response characteristics are seen in panel B, unit2, second trace, after
+    linalool presentation. The oscillatory pattern is characterized by undulatory spiking activity
+    after one sensory stimulation (raster plots) ... Oscillatory activity patterns are visible as
+    well as variable latencies
+  criterion: The paper judges this by eye from raster plots and gives no frequency, measure or
+    test, and its text allows no particular one. The raster of the named trial and those of Figure
+    10 are to be drawn from -2 to 6 s. No outcome can be decided from the paper's methods, so the
+    claim is one for methods_underspecified unless the author finds a defensible measure and marks
+    it as an assumption.
+  depends_on:
+  - fig5-multiple-units
