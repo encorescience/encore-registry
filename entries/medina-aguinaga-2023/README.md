@@ -40,13 +40,14 @@ and the differences from the paper's method.
 
 The voided volume was not deposited for any sham, so the claims that need it are blocked, or tested on their other values. Volumes exist for 6 of the 9 transected rats. The
 paper gives no rules for detecting voids, bursts or non-voiding contractions; the rules here are in the helper, and the notebook shows
-other settings.
+other settings. The result of fig3b-sham-ici rests on how cycles that ended without a void enter the ICI, by a reading that the claims
+file does not list.
 
 Checks made on the data: SHA-256 of every file, gaps, duplicate recordings, units and ranges, the typed stimulation labels against
 the pulses, the length of the stimulus artifact, and the collected volume against the infused one. What did not agree is in the findings of the attempt record,
 [`attempts/medina-aguinaga-2023-01.yaml`](../../attempts/medina-aguinaga-2023-01.yaml).
 
-- `reproduce_medina_aguinaga_2023.ipynb`: the analysis. It takes a few minutes, most of it reading 17.8 GB. It needs
-  about 8 GB of memory, as three files are read at a time.
+- `reproduce_medina_aguinaga_2023.ipynb`: the analysis. It takes about three minutes, two of them reading 17.8 GB. It needs
+  up to about 11 GB of memory while it loads, as three files are read at a time.
 - `l3_cystometry.py`: reading the Spike2 files from the archive, the stimulation blocks and their labels, the measures of voids, bursts and
   pressure, and the mixed model. Other notebooks on this dataset can import it.
