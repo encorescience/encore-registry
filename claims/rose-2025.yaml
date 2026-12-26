@@ -48,7 +48,13 @@
 #   - EEG channel. The paper does not say which is used in cohort F. The code uses the channel it
 #     calls EEG2 for UsleepEEG and for all EEG power measures in cohort F, and the first channel
 #     (EEG1) in cohorts G and H.
+#     An earlier script (experiments/nt/pred.py) sums the probabilities of UsleepEEG over EEG1 and
+#     EEG2 in cohort F; that is a variant, shown and not deciding, as the script of Figure 2 uses
+#     EEG2 alone.
 #   - Epoch counts are summed over all recordings of a group into one confusion matrix (code).
+#   - Every script of Figure 2 and of the features skips a recording with the identifier "12". The
+#     paper does not mention it or say why. If the dataset has such a recording in cohort F, it is
+#     left out, as in the code, and the result with it is a variant.
 #
 # OPEN DETAILS of METHOD S that could change an outcome, with the readings the paper allows.
 #   - Which wild-type mice are the 11 of cohort F. The paper and the code give no identifiers.
@@ -70,15 +76,23 @@
 #   - L1-penalized logistic regression (LogisticRegressionCV, liblinear), leave one subject out,
 #     inner 5-fold cross-validation over 10 values spaced on a log scale from 1e-4 to 1e4, features
 #     standardized in each fold; NT1 is predicted above a probability of 0.5 (code). Recordings of
-#     one mouse are left out together (code). Seeds are 42 for shuffling and 0 for the model (code).
+#     one mouse are left out together (code). Seeds are 42 for shuffling, 0 for the cross-validated
+#     model and 1 for the final model (code). The code joins the predictions in the sorted order of
+#     the mice and compares them with labels in the order of the table; here each prediction is
+#     compared with the label of its own recording.
 #   - The final model is trained on all of cohort F with "the optimal value" of the penalty. The
 #     Methods do not say how one value is taken from the folds. The code takes the most frequent
-#     value over folds and, when values tie, the second of the tied ones.
+#     value over folds. When values tie, one copy of the script (exp_a.py) takes the second of the
+#     tied ones and the other (experiments/exp_a.py) one at random.
 #   - The held-out cohorts are standardized with their own mean and spread in the code. The Methods
 #     do not say; the reading that uses cohort F's mean and spread is a variant.
 #   - Unit of counting. The text speaks of 11 WT and 19 NT1 mice, while Figures 4B and 5B count 14
-#     WT and 19 NT1, and the code assigns eight of its rows to four mice recorded twice. Accuracies
-#     can be read (N1) over the 33 recordings, as the figures count, or (N2) over the 30 mice.
+#     WT and 19 NT1, and the code assigns eight of its rows to four mice recorded twice. By their
+#     position in the table (NT1 first) all eight are WT, which gives 10 WT mice and 29 in all, not
+#     the 11 and 30 of the text; the paper does not explain the difference. Accuracies can be read
+#     (N1) over the 33 recordings, as the figures count, or (N2) over the mice. How two recordings
+#     of a mouse become one outcome under N2 is not said; their mean probability is used, which is
+#     an assumption.
 schema_version: 2
 paper: doi:10.1093/sleepadvances/zpaf025
 claims:
@@ -277,9 +291,10 @@ claims:
     in NT1 mice and x2 the rest of its row; x3 and x4 are the same in WT mice (Data S3). The log-odds
     ratio is ln(x1 x4 / (x3 x2)) and its interval adds and subtracts 1.96 times the root of the sum
     of the four reciprocals (Methods, Statistics; the intervals in Table S1 are on the log scale, as
-    in the code, though the printed formula has an exponential). No correction for multiple
-    comparisons. Reproduced when both values are within tolerance, which is the half width of the
-    paper's interval. Partially reproduced when both intervals lie above zero.
+    in the code, though the printed formula has an exponential). The Methods print the ratio itself as
+    x1 x2 / (x3 x2), a misprint, since their interval formula and the code have x1 x4 / (x3 x2). No
+    correction for multiple comparisons (Methods, Statistics). Reproduced when both
+    values are within tolerance, which is the half width of the paper's interval. Partially reproduced when both intervals lie above zero.
 - id: fig2d-eeg-lor-misclassified
   statement: With UsleepEEG, wakefulness called NREM sleep or REM sleep (log-odds ratios 0.8 and 1.3),
     NREM sleep called wakefulness or REM sleep (0.6 and 1.0) and REM sleep called wakefulness (0.6)
@@ -416,25 +431,46 @@ claims:
     reported, so the direction of the means is judged. Reproduced when both differences have the
     stated sign in WT and in NT1 mice; partially reproduced when three of the four do, or when both
     do in WT mice and no NT1 mice are available.
+- id: fig3ab-misclassified-at-transitions
+  statement: In an NT1 mouse some misclassifications occur around transitions from wakefulness to sleep and
+    others around microevents such as microarousals.
+  source: Results, Misclassifications by UsleepEEG and UsleepEMG, paragraph 1; Figure 3A and 3B
+  quote: While some of the misclassifications occurred around transitions from wakefulness to sleep ( Figure
+    3A ), other misclassifications appeared around microevents such as microarousals
+  data: with_inputs
+  criterion: METHOD S with both models in the NT1 mice of cohort F. The paper shows one 120 s sequence of each
+    kind from one unnamed NT1 mouse, gives no count, and defines neither "around" nor "microarousal".
+    Figure 3A shows a transition from NREM sleep to wakefulness (its legend says so, the Results say
+    wakefulness to sleep), so transitions in both directions count. From Figure 3A and 3B, and as an
+    assumption, "around" is taken as an epoch next to the change of the manual stage, and a
+    microarousal as manual wakefulness of at most two epochs with NREM sleep before and after.
+    Reproduced when at least one mouse has misclassified epochs (by either model) of both kinds;
+    partially reproduced when only one kind is found. The share of all misclassified epochs of each
+    kind is reported.
 - id: fig3cd-both-models-sleep-in-scored-wake
   statement: In an NT1 mouse there are sequences the expert scored as wakefulness in which both models
-    predict sleep with high certainty, with high delta or theta power in the EEG and low EMG amplitude
-    when UsleepEMG predicts sleep.
+    predict sleep with high certainty, with high delta or theta power in the EEG, a low EMG amplitude
+    when UsleepEMG predicts sleep and a high one when it predicts wakefulness.
   source: Results, Misclassifications by UsleepEEG and UsleepEMG, paragraph 1; Figure 3C and 3D
   quote: there were sequences where both models predicted sleep with high certainty while the expert labeled
     it as wakefulness ... the power spectrum showed either high delta or high theta power during the
     periods of high certainty for sleep ... A low EMG amplitude was observed when UsleepEMG predicted
-    sleep
+    sleep ( Figure 3C ), whereas a high EMG amplitude was noted when UsleepEMG indicated wakefulness
   data: with_inputs
   criterion: The paper shows two 120 s sequences of one unnamed NT1 mouse and defines neither "high
     certainty" nor "high" power. The code elsewhere takes a stage as certain above a probability of 0.8
     (experiments_v2.py), which is used here as an assumption. In the NT1 mice of cohort F, epochs
     scored as wakefulness in which both models give NREM sleep or REM sleep a probability above 0.8
-    are collected. Reproduced when at least one mouse has such epochs, and their mean relative delta
-    or theta power (bands of Figure 2F and 2G) is above, and their mean EMG root mean square below,
-    those of the same mouse's correctly identified wakefulness.
+    are collected (set 1, as in Figure 3C). In Figure 3D only UsleepEEG predicts sleep and UsleepEMG
+    predicts wakefulness throughout, although the Results speak of both models; epochs of that kind,
+    with the same threshold for UsleepEEG, are set 2. Reproduced when at least one mouse has epochs of
+    both sets, the mean relative delta or theta power (bands of Figure 2F and 2G) of each set is above
+    that of the same mouse's correctly identified wakefulness, and the mean EMG root mean square of
+    set 1 is below that of correctly identified wakefulness and below that of set 2. Partially
+    reproduced when this holds for set 1 against correctly identified wakefulness only.
 - id: fig3e-delta-attacks-as-nrem
-  statement: Both models assign delta attacks a high probability of NREM sleep.
+  statement: Both models assign delta attacks a high probability of NREM sleep, and the signals have the
+    marks of NREM sleep, high delta power in the EEG and a low EMG amplitude.
   source: Results, Misclassifications by UsleepEEG and UsleepEMG, paragraph 2; Figure 3E
   quote: For delta attacks, both models predicted a high probability of NREM sleep, and the data exhibited
     the characteristics of NREM sleep
@@ -442,7 +478,10 @@ claims:
   criterion: Shown for one sequence of one unnamed NT1 mouse. Two readings, (a) that sequence, if it can be
     identified, and (b) all epochs of cohort F labeled as delta attack. Reproduced when, under a
     reading, NREM sleep has the highest mean probability of the three stages for UsleepEEG and for
-    UsleepEMG; partially reproduced when that holds for one model.
+    UsleepEMG, and the epochs have a higher mean relative delta power (band of Figure 2F) and a lower
+    mean EMG root mean square than correctly identified wakefulness of the same mice; partially
+    reproduced when NREM sleep is the most probable stage for at least one model but not all of this
+    holds. The paper defines neither "high" nor "low", so these comparisons are an assumption.
 - id: fig3f-cataplexy-by-model
   statement: UsleepEEG labels cataplexy as wakefulness, while UsleepEMG detects it as NREM sleep or REM
     sleep.
@@ -453,7 +492,9 @@ claims:
   criterion: Shown for one sequence of one unnamed NT1 mouse. Two readings, (a) that sequence, if it can be
     identified, and (b) all epochs of cohort F labeled as cataplexy. Reproduced when, under a reading,
     more than half of the epochs are predicted as wakefulness by UsleepEEG and more than half as NREM
-    sleep or REM sleep by UsleepEMG; partially reproduced when one of the two holds.
+    sleep or REM sleep by UsleepEMG; partially reproduced when one of the two holds. The paper gives no
+    share for the label of an attack, so more than half is an assumption. The rise in theta power that
+    the sentence mentions is reported and not judged.
 - id: fig4a-pca-separates-genotypes
   statement: The first two principal components of the extracted features separate wild-type from NT1 mice.
   source: Results, Feature extraction from each sleep stage, paragraph 1; Figure 4A
@@ -466,7 +507,8 @@ claims:
     no measure of separation, so Figure 4A is the yardstick, where by eye one straight line leaves one
     of the 33 points on the wrong side. Reproduced when, under a reading, a straight line in the plane
     of the two components leaves at most one recording on the wrong side. This measure is an
-    assumption.
+    assumption. Figure 4A draws 19 points as WT and 14 as NT, the reverse of Figure 4B and 5B (14 WT,
+    19 NT1), so its legend may be swapped; the measure does not depend on which group is which.
 - id: fig4b-nt1-classifier-accuracy
   statement: The NT1 classifier trained on features of both hypnograms (the ensemble pipeline) tells NT1
     from wild-type mice with a leave-one-subject-out accuracy of 0.97, one NT1 mouse being missed.
@@ -493,7 +535,8 @@ claims:
   data: with_inputs
   criterion: METHOD F, final model trained on all of cohort F, features ranked by the absolute value of
     their coefficient (exp_a.py). The penalty is the most frequent value over folds, and each tied
-    value is run, since the paper does not say how one was chosen. Figure 4C lists 15 features, with
+    value is run, since the paper does not say how one was chosen and the two copies of the script
+    break ties differently. Figure 4C lists 15 features, with
     importance 2.38 for the UsleepEEG average bout length of NREM sleep, 1.50 for UsleepEEG slow delta
     in REM sleep and 1.31 for the UsleepEEG average bout length of wakefulness. Reproduced when all
     three are among the 15 highest and both bout lengths are shorter on average in NT1 mice, as Figure
@@ -653,8 +696,11 @@ claims:
   - quantity: NT1 mice with artifacts classified correctly, of 3
     value: 2
     tolerance: 0
-  criterion: METHOD F, final ensemble model trained on cohort F, applied to cohort H (channel EEG1 and
-    experiments 4 and 5 of each mouse in the code). Tolerances are zero because these are counts of
+  criterion: METHOD F, final ensemble model trained on cohort F, applied to cohort H (channel EEG1 in the
+    code, which keeps the recordings numbered experiment 4 or 5 and standardizes the features over
+    them; cohort F's mean and spread are a variant). The code writes one prediction per recording. If a
+    mouse has both experiments, how they become one outcome is not said; readings are each experiment
+    alone and their mean probability. Tolerances are zero because these are counts of
     few mice. How mice were sorted into those with and without artifacts is not said; readings are (a)
     the paper's own list, if it comes with the data, and (b) sorting by eye on the power spectra and
     traces, as Figure 6C and 6D show them. Reproduced when all four counts match under a reading.
@@ -696,3 +742,26 @@ claims:
   depends_on:
   - fig6b-progression-cohort-g
   - fig6ef-artifacts-degrade
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, METHOD S. Added that every script skips a recording with the identifier "12" (aid[j]!='12' in misclassification_EEG_v2.py, misclassification_EMG_v2.py and experiments_v2.py). The paper does not mention it and the file did not, and it changes which recordings are counted.
+  - Header, METHOD S. Added as a variant that experiments/nt/pred.py sums UsleepEEG probabilities over EEG1 and EEG2 in cohort F, since the file said only that the code uses EEG2.
+  - Header, METHOD F. Reading N2 said 30 mice. The code's four pairs of recordings leave 29 mice (33 less 4), all pairs among the WT rows, against 11 WT and 30 in the text. The conflict is now stated, and how two recordings of a mouse are combined is named as open.
+  - Header, METHOD F, and fig4c-important-features. The tie between penalties was said to go to the second value; that holds for exp_a.py, while experiments/exp_a.py draws one at random. Both are now given.
+  - Header, METHOD F. Added seed 1 of the final model (exp_a.py), and that the code joins predictions in sorted mouse order but compares them with labels in table order.
+  - fig2b-emg-lor-wake-misclassified. Added that the Methods print the log-odds ratio with x1 x2 in place of x1 x4, a misprint shown by their interval formula and the code. The formula of the criterion was right and is unchanged.
+  - fig3ab-misclassified-at-transitions. Added. Figure 3A and 3B and their sentence in the Results had no claim. The definitions of "around" and of a microarousal are marked as assumptions.
+  - fig3cd-both-models-sleep-in-scored-wake. The statement and quote left out the second half of the sentence, a high EMG amplitude when UsleepEMG indicates wakefulness (Figure 3D); added, with a test. The criterion now says that in Figure 3D only UsleepEEG predicts sleep, although the Results say both models do.
+  - fig3e-delta-attacks-as-nrem. The quote says the data had the characteristics of NREM sleep, which the statement and criterion left out; added (high delta power, low EMG amplitude), the comparison marked as an assumption.
+  - fig3f-cataplexy-by-model. The rule of more than half of the epochs is not in the paper; now marked as an assumption. The rise in theta power is reported.
+  - fig4a-pca-separates-genotypes. Added that Figure 4A draws 19 WT and 14 NT points, the reverse of Figures 4B and 5B. The criterion does not depend on it.
+  - fig6ef-artifacts-degrade. "Experiments 4 and 5 of each mouse" said more than the code, which keeps recordings numbered 4 or 5 and writes one prediction per recording; reworded, with readings for a mouse that has both, and the standardization stated.
+  - tables3-pipelines-not-different. The checker does not find p = 0.29 and p = 0.18 because Table S3 is an image in the supplement. Read in that image, all ten p-values are as recorded. No change.
+  - Open. The identity of cohort F's 11 WT mice, and why 14 WT recordings come from 10 mice in the code and 11 in the text, cannot be settled from the paper or the code.
+  - Open. Which electrode is EEG2 in cohort F is not given in the paper or the code; readings E1 to E3 stand.
+  - Open. The direction of slow delta power in REM sleep differs between the Results (increased in NT1) and Figure 4C (decreased).
+  - Open. How cohort H's recordings were sorted into those with and without artifacts, and which mouse Figure 3 shows, are not given.
