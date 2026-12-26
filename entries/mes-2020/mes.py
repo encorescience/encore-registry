@@ -1,0 +1,220 @@
+"""Loading and statistics for Figshare 11447811 version 2, the data of Mes et al. (2020).
+
+The item is one workbook with two sheets, read into memory from Figshare. Where each choice comes from:
+
+- Two-way ANOVA on treatment and time, Student's t-test, Tukey-Kramer post hoc test: the paper's
+  Methods, "Statistical analyses", as the claims file gives them.
+- Type III sums of squares with sum-to-zero contrasts decide where types differ, as an assumption the
+  claims file makes (the paper names no type). Type II and sequential sums are shown beside them.
+- Outlier readings (a) to (e): the claims file. Squared deviation from the mean over the variance,
+  against chi-squared with 1 df at 95% (3.84), is its assumed form of the paper's "chi-squared test".
+  The variance is the sample variance (n - 1), a standard choice.
+- Relative expression: the deposited values, divided by the three-week control mean of the measure
+  (Methods, "Relative transcript abundance"). The scaling cannot change an F or a p.
+- SGR by the paper's definition: Methods, "Swimming exercise regime", (ln final - ln initial mass)
+  x 100 / t, with t in days. The text under paper/ lacks the equation line; the claims file gives this
+  form, as does the published PDF (https://edepot.wur.nl/517329), and the claims file gives 21 and 56
+  days for three and eight weeks.
+"""
+import hashlib
+import io
+import itertools
+
+import fsspec
+import numpy as np
+import openpyxl
+import pandas as pd
+import requests
+import statsmodels.api as sm
+from scipy import stats
+from statsmodels.formula.api import ols
+
+ARTICLE, VERSION = "11447811", "2"           # figshare:11447811/2
+API = f"https://api.figshare.com/v2/articles/{ARTICLE}/versions/"
+CHI2_CUT = stats.chi2.ppf(0.95, 1)
+READINGS = {"a": "as deposited", "b": "one per group", "c": "repeated per group",
+            "d": "one over all", "e": "repeated over all"}
+GENES, REGIONS = ["syt", "bdnf", "pcna", "neurod"], ["Dl", "Dm", "Vv"]
+
+
+def files(version=VERSION):
+    """The file list of a version of the item, from Figshare's public API."""
+    r = requests.get(API + str(version), timeout=60)
+    r.raise_for_status()
+    return r.json()["files"]
+
+
+def workbook(formulas=False):
+    """The pinned workbook, read into memory; `formulas` gives the formulas in place of their values."""
+    f = files()[0]
+    with fsspec.open(f"https://ndownloader.figshare.com/files/{f['id']}", block_size=2**20) as h:
+        raw = h.read()
+    if hashlib.md5(raw).hexdigest() != f["computed_md5"]:
+        raise ValueError("the file read does not have the MD5 Figshare lists")
+    return openpyxl.load_workbook(io.BytesIO(raw), data_only=not formulas)
+
+
+def start_masses(values, formulas):
+    """Columns A to C of the first sheet: every value under Weight, and whether its cell is a formula."""
+    a, b = values["Morphometric data"], formulas["Morphometric data"]
+    d = pd.DataFrame([{"row": i, "treatment": a.cell(i, 1).value.strip(), "mass": a.cell(i, 2).value,
+                       "formula": b.cell(i, 2).value if isinstance(b.cell(i, 2).value, str) else None}
+                      for i in range(2, a.max_row + 1) if a.cell(i, 2).value is not None])
+    return d
+
+
+def fish_table(values):
+    """Columns E to N of the first sheet: one row per fish, with its start and end measurements."""
+    names = ["fish", "pit", "treatment", "sex", "time", "length_start", "mass_start", "length_end",
+             "mass_end", "sgr_deposited"]
+    rows = [[c.value for c in r[4:14]] for r in values["Morphometric data"].iter_rows(min_row=2)]
+    d = pd.DataFrame([r for r in rows if r[0] is not None], columns=names)
+    d["sex"] = d.sex.str.upper()
+    d["sgr_definition"] = sgr(d, 21, 56)
+    return d
+
+
+def sgr(d, days3, days8):
+    """The paper's definition: (ln final - ln initial mass) x 100 / t, t in days."""
+    return 100 * np.log(d.mass_end / d.mass_start) / d.time.map({"3 weeks": days3, "8 weeks": days8})
+
+
+def expression_table(values):
+    """The second sheet, one row per fish. `Exercise` there is the `Exercised` of the first sheet."""
+    names = ["assay", "sample", "time", "treatment", "sex", "length", "mass"]
+    names += [f"{g}_{r}" for r in REGIONS for g in GENES]
+    d = pd.DataFrame([[c.value for c in r] for r in values["Gene expression data"].iter_rows(min_row=2)],
+                     columns=names)
+    d["treatment"] = d.treatment.replace({"Exercise": "Exercised"})
+    return d.astype({c: float for c in names[7:]})
+
+
+def relative(d, measure):
+    """Rows with a value, scaled so that the three-week control mean is 1."""
+    d = d[["treatment", "time", measure]].dropna().copy()
+    d[measure] /= d.loc[(d.treatment == "Control") & (d.time == "3 weeks"), measure].mean()
+    return d
+
+
+def drop_outliers(d, y, by, repeat):
+    """Remove the value farthest from the mean when its squared deviation over the variance exceeds
+    3.84, in each group of `by` (or over all values when `by` is None), once or until none exceeds it."""
+    dropped = []
+    for idx in ([list(g.index) for _, g in d.groupby(by)] if by else [list(d.index)]):
+        while len(idx) > 2:
+            v = d.loc[idx, y]
+            x = (v - v.mean()) ** 2 / v.var()
+            if x.max() <= CHI2_CUT:
+                break
+            dropped.append(x.idxmax())
+            idx.remove(x.idxmax())
+            if not repeat:
+                break
+    return d.drop(dropped)
+
+
+def readings(d, y, by=("treatment", "time")):
+    by = list(by)
+    return {"a": d, "b": drop_outliers(d, y, by, False), "c": drop_outliers(d, y, by, True),
+            "d": drop_outliers(d, y, None, False), "e": drop_outliers(d, y, None, True)}
+
+
+def anova(d, y, interaction, typ):
+    """Residual df and {effect: (F, p)}. `typ` is 3, 2, "treatment first" or "time first" (sequential)."""
+    a, b = "C(treatment, Sum)", "C(time, Sum)"
+    first, second = (b, a) if typ == "time first" else (a, b)
+    fit = ols(f"y ~ {first} {'*' if interaction else '+'} {second}", d.rename(columns={y: "y"})).fit()
+    t = sm.stats.anova_lm(fit, typ=typ if isinstance(typ, int) else 1)
+    names = {a: "treatment", b: "time", f"{a}:{b}": "interaction", f"{b}:{a}": "interaction"}
+    return int(fit.df_resid), {names[k]: (t.F[k], t["PR(>F)"][k]) for k in t.index if k in names}
+
+
+def effects(d, y, interaction):
+    """Exercised minus control and eight minus three weeks, each averaged over the other factor, with
+    95% confidence intervals, from the sum-to-zero model."""
+    fit = ols(f"y ~ C(treatment, Sum) {'*' if interaction else '+'} C(time, Sum)",
+              d.rename(columns={y: "y"})).fit()
+    out = {}
+    for name, term in (("treatment", "C(treatment, Sum)[S.Control]"), ("time", "C(time, Sum)[S.3 weeks]")):
+        lo, hi = fit.conf_int().loc[term]
+        out[name] = (-2 * fit.params[term], -2 * hi, -2 * lo)
+    return out
+
+
+def tukey(d, y):
+    """Tukey-Kramer p for every pair of the four groups (C3, C8, E3, E8)."""
+    g = {k[0][0] + k[1][0]: v[y].to_numpy() for k, v in d.groupby(["treatment", "time"]) if len(v) > 1}
+    p = stats.tukey_hsd(*g.values()).pvalue
+    names = list(g)
+    return {f"{names[i]}-{names[j]}": p[i, j] for i, j in itertools.combinations(range(len(names)), 2)}
+
+
+def group_means(d, y):
+    return {k[0][0] + k[1][0]: v[y].mean() for k, v in d.groupby(["treatment", "time"])}
+
+
+def analyse(d, y, interaction, paper_df):
+    """Every outlier reading and type of sums of squares, and the reading that decides: the first of (a)
+    to (e) with a residual df the paper prints (tried in the order given), else (a) as an assumption."""
+    sets = readings(d, y)
+    types = [3, 2] if interaction else [3, "treatment first", "time first"]
+    res = {k: {t: anova(q, y, interaction, t) for t in types} for k, q in sets.items()}
+    decides = next((k for df in paper_df for k in sets if res[k][3][0] == df), None)
+    return {"sets": sets, "res": res, "decides": decides or "a", "df_matched": decides is not None,
+            "y": y, "interaction": interaction, "paper_df": paper_df}
+
+
+def show(an, terms, paper, pairs=()):
+    """Print the readings for the effects a claim names, beside the paper's F and p."""
+    y = an["y"]
+    print(f"{y}: residual df the paper prints {' or '.join(map(str, an['paper_df']))}; deciding reading "
+          f"({an['decides']})" + ("" if an["df_matched"] else ", as no reading gives that df"))
+    for t in terms:
+        print(f"  paper, {t}: F = {paper[t][0]}, p {paper[t][1]}")
+    for k, by_type in an["res"].items():
+        q = an["sets"][k]
+        print(f"({k}) {READINGS[k]}: n = {len(q)}, dropped {len(an['sets']['a']) - len(q)}")
+        for typ, (df, eff) in by_type.items():
+            if not terms:
+                break
+            label = f"type {typ}" if isinstance(typ, int) else f"sequential, {typ}"
+            if not an["interaction"] and typ == 3:
+                label = "types II and III"
+            print(f"    {label:29s} " + "; ".join(
+                f"{t} F(1,{df}) = {eff[t][0]:.3f}, p = {eff[t][1]:.4g}" for t in terms))
+        size = effects(q, y, an["interaction"])
+        for t in terms:
+            if t in size:
+                e = size[t]
+                print(f"    {'exercised - control' if t == 'treatment' else '8 - 3 weeks':29s} "
+                      f"{e[0]:.4g} (95% CI {e[1]:.4g} to {e[2]:.4g})")
+        if pairs:
+            tk = tukey(q, y)
+            print("    Tukey-Kramer p                " + "; ".join(
+                f"{a} {tk[a]:.4g}" if a in tk else f"{a} not computed (a group of one)" for a in pairs))
+        print("    group means                   " + ", ".join(
+            f"{g} {v:.4g}" for g, v in group_means(q, y).items()))
+
+
+def deciding(an, typ=3):
+    """The deciding reading's data and its {effect: (F, p)}."""
+    return an["sets"][an["decides"]], an["res"][an["decides"]][typ][1]
+
+
+def show_definition(fish, days3=(19, 23), days8=(54, 58)):
+    """The growth-rate tests on SGR by the paper's definition, as a variant. The sampling days are given
+    only in weeks, so the last lines give the range of each p over a few days either side (a standard
+    robustness check, not a choice that decides anything)."""
+    an = analyse(fish, "sgr_definition", True, [203])
+    show(an, [], {}, ["C3-E3", "C8-E8"])
+    for k, by_type in an["res"].items():
+        df, eff = by_type[3]
+        print(f"({k}) type 3: " + "; ".join(f"{t} F(1,{df}) = {f:.3f}, p = {p:.4g}" for t, (f, p) in eff.items()))
+    grid = []
+    for a, b in itertools.product(range(days3[0], days3[1] + 1), range(days8[0], days8[1] + 1)):
+        d = fish.assign(z=sgr(fish, a, b))
+        eff, tk = anova(d, "z", True, 3)[1], tukey(d, "z")
+        grid.append({**{t: eff[t][1] for t in eff}, "C3-E3": tk["C3-E3"], "C8-E8": tk["C8-E8"]})
+    grid = pd.DataFrame(grid)
+    print(f"p over sampling days {days3[0]} to {days3[1]} and {days8[0]} to {days8[1]} (as deposited, type 3):")
+    print("  " + "; ".join(f"{c} {grid[c].min():.3g} to {grid[c].max():.3g}" for c in grid))
