@@ -18,7 +18,7 @@ conditioning, multi-unit signals of behaving locusts, and the authors' code.
 | PNs that switch between ON and OFF with valence (`fig2c-on-off-switching`) | Partially reproduced |
 | Few single PNs correlate with preference (4 ON, 2 OFF) (`fig2e-single-pn-valence-correlation`) | Partially reproduced |
 | Appetitive and unappetitive ON trajectories do not overlap (`fig3a-pca-on-trajectories`) | Reproduced |
-| ON responses cluster by valence (`fig3b-dendrogram-on`) | Reproduced (rests on an assumption) |
+| ON responses cluster by valence (`fig3b-dendrogram-on`) | Not reproduced |
 | ON activity predicts preference (R2 0.726) (`fig4b-on-regressor`) | Reproduced |
 | OFF activity predicts it less well (R2 0.489) (`fig4c-off-regressor`) | Reproduced |
 | Shuffled scores are not predicted (`fig4bc-shuffled-control`) | Reproduced |
@@ -30,8 +30,8 @@ conditioning, multi-unit signals of behaving locusts, and the authors' code.
 | OFF-conditioning (0.5 s) works for hexanol, not benzaldehyde (`fig5d-off-conditioning`) | Reproduced |
 | Palps open later after OFF-training (`supp4-off-training-slower`) | Reproduced |
 | No learning with a 4 s gap (`fig6a-no-learning-4s`) | Reproduced |
-| Cross-learning to hexanol and IAA (`fig6b-cross-learning`) | Reproduced (rests on an assumption) |
-| Learning only with gaps up to 2 s (`fig6cd-reward-timing`) | Reproduced (rests on an assumption) |
+| Cross-learning to hexanol and IAA (`fig6b-cross-learning`) | Partially reproduced |
+| Learning only with gaps up to 2 s (`fig6cd-reward-timing`) | Partially reproduced |
 | PN activity maps onto palp dynamics (`fig7-pn-activity-predicts-por-dynamics`) | Reproduced |
 | Six models with similar weights, 21 positive and 19 negative (`fig8ab-weights-similar`) | Partially reproduced |
 | Weights follow the tuning of the PNs (`fig8c-weights-follow-tuning`) | Reproduced |
@@ -48,8 +48,13 @@ conditioning, multi-unit signals of behaving locusts, and the authors' code.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 One problem in the data bears on the results. PNs 53 to 60 have nearly the same spike trains for
-hexanol and isoamyl acetate, trial by trial. The notebook runs the claims that use both odorants again
-without them, and the clustering of Figure 3b no longer holds.
+hexanol and isoamyl acetate, trial by trial. The notebook runs every claim on the PNs again without
+them. No outcome changes, but some values come closer to their limits or pass them.
+
+Two claims depend on the authors' code. The clustering of Figure 3b separates the odorants only when a
+baseline is subtracted, which the script does and the Methods do not say. The exact fractions of Figure
+6b to 6d appear only when palp responses are sought to the end of the recording, which the code does
+although its own comment says 4 s after the odor.
 
 Checks made on the data: the MD5 of the file; the numbers of odorants, locusts, PNs, trials and bins;
 that each locust had each odorant once; the time of the odor, from the PN response; missing values and
@@ -60,7 +65,7 @@ animal.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/chandak-2023-01.yaml`](../../attempts/chandak-2023-01.yaml).
 
-- `reproduce_chandak_2023.ipynb`: the analysis. It takes about seven minutes, most of it the regressions
+- `reproduce_chandak_2023.ipynb`: the analysis. It takes about ten minutes, most of it the regressions
   on random subsets of PNs.
 - `locust.py`: loads the deposit from Figshare into memory and holds the measures, each with the source
   of its parameters. Other notebooks on this deposit can import it.

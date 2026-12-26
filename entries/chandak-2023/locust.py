@@ -105,18 +105,27 @@ def smooth(x, n, axis=-1):
     return signal.filtfilt(np.ones(n) / n, [1.0], x, axis=axis, padlen=3 * (n - 1))
 
 
+def moving_average(x, n, axis=-1):
+    """Centred moving average over n points (Methods, Dimensionality reduction, "three-point moving
+    average"), over the points there are at the two ends (standard choice)."""
+    one = np.ones(x.shape[axis])
+    f = lambda v: np.convolve(v, np.ones(n), "same") / np.convolve(one, np.ones(n), "same")
+    return np.apply_along_axis(f, axis, x)
+
+
 def r_of(x, y):
     return stats.pearsonr(np.asarray(x, float), np.asarray(y, float))
 
 
 # ---------------------------------------------------------------- PN response classes
 
-def classify(spk, reading):
+def classify(spk, reading, skip_silent=False):
     """ON, OFF and inhibited, each odorant x PN (criterion, fig2d-responses-follow-valence).
 
     a: baseline mean and s.d. (2 s, 40 bins) of each trial. b: of all 400 baseline bins of the
     odorant's ten trials. In both a trial counts when its peak bin exceeds mean + 6.5 s.d., and
-    five of ten trials are needed (Methods). A baseline s.d. of 0 is used as it is.
+    five of ten trials are needed (Methods). A baseline s.d. of 0 is used as it is, so in (a) one spike
+    after a silent baseline passes; skip_silent=True leaves such trials out of the count.
     code: `Figure2/get_in_ex.m`. Trials smoothed forwards and backwards with five bins, baseline mean
     and s.d. of the trial-averaged trace, the trial average must also pass, and more than five trials
     are needed.
@@ -137,7 +146,7 @@ def classify(spk, reading):
         else:
             m = np.repeat(b.mean((2, 3))[..., None], 10, 2)
             s = np.repeat(b.reshape(*b.shape[:2], -1).std(-1, ddof=1)[..., None], 10, 2)
-        exc = (resp.max(-1) > m + 6.5 * s).sum(-1) >= 5
+        exc = ((resp.max(-1) > m + 6.5 * s) & ((s > 0) | (not skip_silent))).sum(-1) >= 5
         inh = ((resp.max(-1) <= m + 2 * s) & (resp.mean(-1) < m)).sum(-1) >= 5
         return exc, inh
     on, inh = one(ON)
