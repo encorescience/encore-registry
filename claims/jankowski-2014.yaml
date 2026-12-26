@@ -25,9 +25,13 @@
 # (an archive of NRe cells and histology, and a README). Neither file was opened.
 #
 # The paper's numbers do not all agree. The class counts add to 482, not 483. 13 of 483 is 2.7%, not
-# the printed 2.2%. The maps of Figure 1A cell 1 and Figure 2A light 1 carry the same peak (51.4 Hz)
-# but their polar plots carry 102.1 and 88.8 Hz; Figure 1A cell 16 and Figure 1D day 1 share a map
-# peak of 16.3 Hz with polar peaks of 22.7 and 25.7 Hz.
+# the printed 2.2%. The legend of Figure 1D says "each day of 16 days" and the panel shows 8 days.
+#
+# Panels that show one session twice. Figure 1A cell 1 has the map and both peaks (51.4 and 102.1 Hz)
+# of Figure 1D day 11 (light, circular). Figure 1A cell 2 has what looks like the map of Figure 2D
+# light 1, with slightly different peaks (32.2 and 41.3 Hz against 31.7 and 40.3 Hz). Figure 2A light
+# 1 (map peak 51.4 Hz) and Figure 1D day 1 (16.3 Hz) share a map peak with Figure 1A cells 1 and 16,
+# but the maps differ, so they are other sessions and not a contradiction.
 #
 # SHARED DEFINITIONS, named by letter in the criteria. "Methods" is Materials and methods.
 # A. Tuning curve (Methods, Head direction analyses). HD per tracker sample from the relative
@@ -36,7 +40,10 @@
 #    a visit is not defined, time is the main form and tracker samples per bin give the same curve
 #    up to a constant. Smoothing is not mentioned, though the plotted curves look smooth. OPEN;
 #    readings (a) no smoothing, as the Methods are written, (b) a light smoothing of the curve
-#    (width is not given; state the one used).
+#    (width is not given; state the one used). The peaks printed beside the polar plots are not the
+#    peaks of the line plots of the same sessions in Figure 2 (read by eye, about 120 against 109.8 Hz
+#    in 2A square, about 53 against 61.2 Hz in 2D dark), so the two were computed differently and
+#    the paper does not say how. In the polar plots of Figure 2, 0/360 degrees points down.
 # B. Preferred direction. The paper uses "mean head direction" and "peak head direction" without
 #    formulas. Peak head direction is the bin with the highest rate and peak firing rate is that
 #    rate. OPEN for the mean; readings (a) the circular mean of the tuning curve, bins weighted by
@@ -53,6 +60,12 @@
 #    single main lobe whose observed peak rate is well above the distributive prediction (C); in
 #    every plot of Figure 1A the observed peak is more than twice the largest predicted rate, and
 #    twice is used as the bound. That bound is read from the figure and not stated by the paper.
+# F. Units and sessions (Methods, Recording and statistical analysis, paragraph 1). A unit is active in
+#    all conditions with the same waveform (amplitude, height, duration) and has a clean refractory
+#    period (> 2 ms) in its inter-spike intervals; the rat explored at least 90% of the open field in
+#    a session. The paper does not say whether a unit followed over days enters the counts of 758 and
+#    483 once or once per day. OPEN; readings (a) once, units matched across days on spike amplitude,
+#    height and duration (Methods, Spatial analyses), (b) once per recording day.
 schema_version: 2
 paper: doi:10.7554/elife.03075
 claims:
@@ -95,9 +108,10 @@ claims:
   - {quantity: peak directional rate of cell 16, value: 22.7, tolerance: 2.3, unit: Hz}
   - {quantity: peak directional rate of cell 17, value: 25.1, tolerance: 2.5, unit: Hz}
   - {quantity: peak directional rate of cell 18, value: 15.1, tolerance: 1.5, unit: Hz}
-  criterion: The highest rate of the tuning curve (definition A) in the session plotted. The paper
-    does not name the session of each panel, so cells are matched only by the data's own labels
-    or by the panel's map and direction, never by the rate being tested. Both smoothing readings
+  criterion: The highest rate of the tuning curve (definition A) in the session plotted. The text
+    does not name the session of each panel (cell 1 is the session of Figure 1D day 11, as the
+    header says), so cells are matched only by the data's own labels or by the panel's map and
+    direction, never by the rate being tested. Both smoothing readings
     of definition A are run. Reproduced when, under one reading, all the cells that can be matched
     are within tolerance; partially reproduced when more than half are.
 - id: hd-cell-prevalence
@@ -111,9 +125,9 @@ claims:
   - {quantity: cells assigned to NRe, value: 483, tolerance: 48.3, unit: cells}
   - {quantity: HD cells as a share of NRe cells, value: 8.7, tolerance: 0.87, unit: "%"}
   criterion: Needs all the NRe units, not a selection of them. HD cells are counted by the two
-    readings of definition E. Units followed over days are one cell, matched on spike amplitude,
-    height and duration (Methods, Spatial analyses). Reproduced when the three values are within
-    tolerance under one reading. A count of labelled cells alone confirms the deposit and not
+    readings of definition E. Units followed over days are counted by both readings of
+    definition F. Reproduced when the three values are within
+    tolerance under one combination of readings. A count of labelled cells alone confirms the deposit and not
     the classification, and is to be reported as that.
 - id: theta-skipping-prevalence
   statement: Theta cycle skipping cells were 19 of the 483 NRe cells (3.9%).
@@ -127,8 +141,11 @@ claims:
     skipping. OPEN; readings (a) the authors' labels, where the data carry them, (b) a positive
     index TS from the fit described under theta-skipping-index, as the Methods (Autocorrelation
     histograms, paragraph 3) say a second peak larger than the first gives a positive TS, (c) the
-    rule of Brandon et al. (2013), whose index the paper adopts (TS above 0.1 and r2 of the fit
-    above 0.7). Reproduced when both values are within tolerance under one reading.
+    rule of Brandon et al. (2013), whose index the paper adopts (TS above 0.1, r2 of the fit
+    above 0.7, and theta power of the autocorrelation above 0.01, which is the mean square of the
+    oscillating term over that of the autocorrelation). Units followed over days are counted by
+    both readings of definition F. Reproduced when both values are within tolerance under one
+    combination of readings.
 - id: other-cell-classes
   statement: The other NRe cells were 55 theta modulated (11.3%), 23 fast firing (4.7%), 21 weakly
     theta modulated (4.3%), 13 other spatially tuned (2.2%) and 309 unidentified low firing units
@@ -145,9 +162,13 @@ claims:
   - {quantity: other spatially tuned cells, value: 13, tolerance: 1.3, unit: cells}
   - {quantity: unidentified low firing units, value: 309, tolerance: 30.9, unit: cells}
   - {quantity: unidentified units with maximum frequency below 1 Hz, value: 53, tolerance: 5.3, unit: cells}
-  criterion: The paper defines none of these classes beyond their names, so they can be counted only
-    from the authors' labels, on all the NRe units. Reproduced when all six counts are within
-    tolerance. The counts are used and not the percentages, as 13 of 483 is 2.7% and not the
+  criterion: The paper gives no rule for the theta modulated, weakly theta modulated, fast firing and
+    other spatially tuned classes, and describes the unidentified units only as having no particular
+    temporal or spatial properties or forming groups of fewer than four cells of similar phenotype,
+    so the classes can be counted only from the authors' labels, on all the NRe units. The
+    53 units are counted among those labelled unidentified; "maximum frequency" is not defined.
+    Units followed over days are counted by both readings of definition F. Reproduced when all six counts are within
+    tolerance under one reading. The counts are used and not the percentages, as 13 of 483 is 2.7% and not the
     printed 2.2%.
 - id: units-recorded
   statement: In total 758 well-isolated units were recorded in 3 rats in nucleus reuniens and the
@@ -157,7 +178,10 @@ claims:
     thalamic nucleus (AM).
   expected:
   - {quantity: well-isolated units, value: 758, tolerance: 75.8, unit: units}
-  - {quantity: rats, value: 3, tolerance: 0, unit: rats}
+  - {quantity: rats, value: 3, tolerance: 0.3, unit: rats}
+  criterion: Needs all the units of the 3 rats, NRe and AM together. Units followed over days are
+    counted by both readings of definition F. Reproduced when both values are within tolerance under
+    one reading.
 - id: fig1c-recording-sites
   statement: The electrode track and the estimated positions of the recorded HD cells lie in nucleus
     reuniens, predominantly in its lateral portion.
@@ -166,7 +190,8 @@ claims:
   criterion: Judged from histological sections, with cell positions estimated from the electrode depth
     of each session, the reconstructed track and the atlas of Paxinos and Watson (Methods,
     Histological analyses, paragraph 2). Reproduced when the sections and depths place the track
-    and the HD cells within the NRe borders. The paper gives no number for this and says that
+    and the HD cells within the NRe borders. Figure 1C marks the positions of cells 1 to 11 of
+    Figure 1A only, not of cells 12 to 18. The paper gives no number for this and says that
     tissue distortion was allowed for without saying how.
 - id: fig1-light-dark
   statement: Turning the lights off and on again (light, dark, light, 20 min each) did not change the
@@ -290,10 +315,12 @@ claims:
   - {quantity: share of HD cells with a separation angle, value: 50, tolerance: 10, unit: "%"}
   criterion: Tuning curves (definition A) from samples with angular head velocity at or above 120
     degrees/s in the clockwise direction, and the same counter-clockwise (Methods, Head direction
-    analyses). The tolerance is 10 points as the paper says "about". OPEN are (1) the offset, with
+    analyses). The tolerance is 10 points as the paper says "about". The paper words the offset
+    as one "in mean peak firing rate"; it is read as an offset in degrees, as it is called an angle
+    and Figure 2A and 2D show curves shifted along the direction axis. OPEN are (1) the offset, with
     readings (a) between the peak bins of the two curves, (b) between their mean directions
     (definition B); (2) when an offset counts as present, for which the paper gives no bound, with
-    the reading of at least one 5 degree bin, the resolution of the curves; (3) how angular
+    the reading of at least one 5 degree bin, the resolution of the curves, an assumption; (3) how angular
     velocity is computed, with readings (a) between successive tracker samples, (b) from smoothed
     head direction (state the width). Reproduced when the share is within tolerance under one
     combination of (1) and (3). As (2) decides the share and is not stated, the share is also
@@ -405,3 +432,22 @@ claims:
     and some NRe units are, not reproduced when any is. The Methods also use the co-localisation of
     HD and theta skipping cells to choose the animals for analysis, so within those animals the
     co-localisation is a selection rule and is not tested as a finding.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, numbers that disagree. Figure 2A light 1 and Figure 1D day 1 were listed as contradicting Figure 1A cells 1 and 16 because they share a map peak; the maps differ, so they are other sessions. Replaced by the panels that do show one session twice (cell 1 and Figure 1D day 11; cell 2 and, by its map, Figure 2D light 1).
+  - Definition A. Added that the peaks printed by the polar plots differ from the peaks of the line plots of the same sessions in Figure 2, which bears on the open smoothing, and that 0/360 degrees points down in those polar plots.
+  - Definition F added. The unit and session selection of Methods, Recording and statistical analysis, paragraph 1 (same waveform, refractory period above 2 ms, 90% of the field explored) was missing from the file.
+  - hd-cell-prevalence, theta-skipping-prevalence, other-cell-classes, units-recorded. The first said that a unit followed over days is one cell, which the paper does not say of its counts; both readings are now named (definition F) and apply to all four.
+  - fig1a-peak-rates. The criterion said no panel's session is named; cell 1 is the session of Figure 1D day 11, now said.
+  - theta-skipping-prevalence. Reading (c) left out the third condition of Brandon et al. (2013, Online Methods), theta power above 0.01; added.
+  - other-cell-classes. The criterion said no class is defined beyond its name; the Methods describe the unidentified units, now given, and "maximum frequency" is named as undefined.
+  - units-recorded. The tolerance of 0 on the 3 rats had no reason given; set to 10%, which still allows only 3. A criterion was added for the counting of units over days.
+  - fig1c-recording-sites. Added that Figure 1C marks cells 1 to 11 only.
+  - cw-ccw-separation-half. The paper words the offset as one in mean peak firing rate; the criterion now says why it is read in degrees, and calls the one bin bound an assumption.
+  - Checked without change. The values printed in Figures 1A, 1D, 2A, 2D and 3 against the images on the eLife site, the decision letter and author response, and the TS equation in Brandon et al. (2013).
+  - Not settled. The paper gives no rule for an HD cell, a theta skipping cell, an offset that counts as present, stability across days or spatial modulation; the bounds in the criteria are assumptions and are marked so.
+  - Not settled. How the printed polar peak rates were smoothed, and whether the unit counts are per day, cannot be told from the paper.
