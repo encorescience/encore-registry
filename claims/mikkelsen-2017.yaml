@@ -66,7 +66,9 @@
 # DETAILS THE PAPER LEAVES OPEN in the pipeline. Where readings are named, each is run and shown.
 # O1. The definitions of F1 to F6, F13 to F25, F27 and F28 (band limits, spectral edge fraction and
 #     so on) are not in the paper, which points to reference 15, and F26 is "Taken from" reference
-#     32. They are to be taken from those references.
+#     32. They are to be taken from those references. For F30 and F31 the paper counts 31 Welch
+#     segments per epoch (Appendix B), but 2 s segments with 1 s overlap give 29 in 30 s. The
+#     stated segment length and overlap are used, and the difference is recorded as a deviation.
 # O2. The filters' type and order are not given. A standard zero-phase filter is used, stated as a
 #     choice.
 # O3. F32 and F33. The order, bandwidth and centre frequency of the complex frequency B-spline
@@ -125,12 +127,17 @@ claims:
     Reproduced when all five values are within tolerance. The count per subject is shown beside
     Table 2's.
 - id: sleep-quality-reports
-  statement: All nine subjects fell asleep with the equipment on; one judged their sleep unchanged,
+  statement: All nine subjects fell asleep with the equipment on. One judged their sleep unchanged,
     five worse and three much worse than usual.
   source: Results, Measurements, paragraph 1
-  quote: When asked to judge their quality of sleep between the categories ... 1 subject reported
+  quote: All nine subjects managed to fall asleep wearing the PSG and ear-EEG equipment. ... When
+    asked to judge their quality of sleep between the categories ... 1 subject reported
     “unchanged”, 5 reported “worse” and 3 felt they slept much worse than usual.
   expected:
+  - quantity: subjects who fell asleep
+    value: 9
+    tolerance: 0
+    unit: subjects
   - quantity: subjects reporting unchanged sleep
     value: 1
     tolerance: 0
@@ -144,7 +151,10 @@ claims:
     tolerance: 0
     unit: subjects
   criterion: Counted from the subjects' answers. The tolerance is zero because these are counts of
-    nine people. It needs the questionnaire answers, which the signals and sleep scores do not give.
+    nine people. The three counts of reported quality need the questionnaire answers, which the
+    signals and sleep scores do not give, and the claim is not judged without them. The paper does
+    not say how falling asleep was established; the number of subjects with any epoch scored as
+    sleep is shown for it.
 - id: rejected-electrodes
   statement: A threshold on each electrode's median high-frequency power over its within-ear
     derivations rejects 14 ear electrodes.
@@ -167,7 +177,9 @@ claims:
     them; then the marked electrodes are counted, plus any other electrode above the threshold, and
     the notes say that the count rests on the marks. The denominator is a discrepancy in the paper,
     to be recorded and not judged. Twelve electrodes in nine subjects are 108, not 72, and Table 2's
-    useable electrodes add to 94, which is 108 less 14, a rate of 13%. The useable electrodes per
+    useable electrodes add to 94, which is 108 less 14, a rate of 13%. The 72 fits the "eight ear-EEG
+    channels" of Feature extraction, paragraph 1 (eight in nine subjects), but the derivations there
+    use twelve. Figure 7 shows 14 markers above the threshold. The useable electrodes per
     subject are shown beside Table 2's.
 - id: fig7-known-bad-electrodes
   statement: The power threshold finds almost all the electrodes that were expected to be bad from
@@ -309,6 +321,29 @@ claims:
     subjects pooled. Reproduced when all six values are within tolerance; partially reproduced when
     the five-stage kappa is and another value is not. Open details O1 to O4, O6 and O7, with their
     readings.
+- id: abstract-kappa-range
+  statement: Agreement between the manual scoring from the PSG and the automatic labels from ear-EEG
+    has kappa values in the range 0.5 to 0.8.
+  source: Abstract, Results; Figure 4
+  quote: Kappa values are in the range 0.5–0.8, making ear-EEG relevant for both scientific and
+    clinical applications.
+  depends_on:
+  - fig4-leave-one-out
+  - fig4-total
+  - fig4-individual
+  expected:
+  - quantity: lower end of the range of kappa
+    value: 0.5
+    tolerance: 0.05
+  - quantity: upper end of the range of kappa
+    value: 0.8
+    tolerance: 0.08
+  criterion: The abstract does not say which kappas it means. They are taken as the nine pooled kappas
+    of Figure 4, which run from about 0.45 to 0.79; the per-subject values of Table 2 go down to 0.03
+    and do not fit the range. Reproduced when all nine, rounded to two decimals, lie from 0.45 to
+    0.88, the range widened by 10% of each bound; partially reproduced when the five-stage, three-stage
+    and two-stage kappas do so in two of the three schemes. The relevance for applications is the
+    paper's judgement and is not tested.
 - id: fig4-kappa-ordering
   statement: Kappa rises as the number of stages falls, and as the classifier has more prior
     information about the subjects.
@@ -384,7 +419,7 @@ claims:
     the right ear.
 - id: fig5-subject-7
   statement: For subject 7, a classifier trained on the same subject's data predicts the transitions
-    between stable stages accurately, with a kappa of 0.765.
+    between stable stages accurately, with a kappa of 0.765 (printed as 0.76482).
   source: Results, Classification results, paragraph 4; Figure 5 (kappa printed above the lower trace)
   quote: Figure 5 shows sleep staging traces for subject 7, using the ‘Individual’ cross-validation
     method. We see that generally the transitions between stable stages are accurately predicted.
@@ -502,7 +537,9 @@ claims:
     averaged over subjects. The readings are (a) kappa pooled over epochs, as in Figure 4; (b) the
     mean of the subjects' kappas, as in Table 2; each with all cohort sizes the nine subjects allow.
     Also open is whether a cohort of 30 means 30 or 29 training subjects; both are shown.
-    Reproduced when the value is within tolerance under one reading.
+    Reproduced when, under one reading, the value is within tolerance and above the kappa the same
+    reading gives for the nine subjects, since the paper says "increased" and its own value for nine
+    (0.45) already lies at the edge of the tolerance.
 - id: fig8-feature-elimination
   statement: When features are removed one at a time, the best kappa is reached with roughly 20 to 60
     features, and kappa varies very little with their number.
@@ -521,3 +558,20 @@ claims:
     of Figure 4 (0.61). The readings are (a) contiguous parts, as in Total; (b) parts drawn at
     random. The paper says that the features chosen and their number depend on the subjects and the
     partition, so the set itself is not judged. Open details O1 to O7.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - abstract-kappa-range. Added. The abstract's headline result (kappa in the range 0.5 to 0.8) had no claim. The abstract does not say which kappas it means, so the criterion names the nine of Figure 4 and why.
+  - sleep-quality-reports. The statement says that all nine subjects fell asleep, but neither the quote nor the expected values held it. Both now do (Results, Measurements, paragraph 1), and the criterion says that the paper gives no method for it.
+  - cohort-of-30. The tolerance (0.45 to 0.55) admits the paper's own kappa for nine subjects, so no rise at all could have passed. The criterion now also asks for a value above that for nine subjects, as the paper says "increased" (Discussion, paragraph 1).
+  - rejected-electrodes. Added where the 72 may come from ("eight ear-EEG channels", Feature extraction, paragraph 1) and that Figure 7 shows 14 markers above the threshold, which supports the expected value.
+  - fig5-subject-7. The statement now gives the kappa as Figure 5 prints it (0.76482) beside the rounded value.
+  - Header O1. Added that the 31 Welch segments per epoch of Appendix B (F30, F31) do not follow from 2 s segments with 1 s overlap in 30 s, which give 29.
+  - No other claim changed. Figures 3, 4, 5, 7 and 8 were looked at again and agree with the values and descriptions in the file. The derivations of P2 match the displayed equation in the JATS XML from NCBI, and reference 29 matches its reference list. The sums and means of Table 2 agree with its totals.
+  - Open. Figure 6 could not be fetched (HTTP 503 from the publisher), so the per-stage sensitivities, the ranks used in fig6-nrem1-hardest and fig6-nrem2-nrem3-well-identified, and the class that the 0.52 and 0.94 of fig6-sleep-wake belong to were not checked against it.
+  - Open. References 15, 29 and 32, which hold most feature definitions and the extrapolation procedure, are not under paper/ and were not read. The staging claims rest on them (O1).
+  - Open. The rules for "clearly separated" (fig3a-stage-spectra), "very well" (fig6-nrem2-nrem3-well-identified) and "very low variation" (fig8-feature-elimination) are this file's own, since the paper gives none. The first and last were read from the images. Outcomes on them rest on that choice.
+  - Open. The Figure 3 legend's remark that stage signatures are not completely identical in ear-EEG, and the Appendix B remark that the chosen features depend on the subjects and partition, have no claim. The paper shows no measure for either.
