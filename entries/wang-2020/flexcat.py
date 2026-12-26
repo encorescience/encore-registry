@@ -566,10 +566,12 @@ STIM_P = np.array([[0.45, 0.02, 0.02, 0.45, 0.02, 0.02, 0.02], [0.02, 0.02, 0.02
 
 
 @nb.njit(cache=True, nogil=True)
-def _simulate(th, rng, mode, dc_low, nblocks, maxlen):
+def _simulate(th, rng, mode, dc_low, nblocks, maxlen, lead):
     """mode 0: whole session of alternating blocks; a block ends at >= 60 trials with >= 7 of the
-    last 10 SF4 trials correct, DC carried over, 0 at the start. mode 1: blocks of 15 trials, each
-    starting at DC = dc_low (low-boundary) or -dc_low. Returns signed codes and block ends."""
+    last 10 SF4 trials correct, DC carried over. mode 1: blocks of 15 trials. DC starts at dc_low
+    (low-boundary block) or -dc_low, at the first trial of the session (mode 0) or of every block
+    (mode 1). The first `lead` trials after a switch show SF4; with 0 every stimulus is drawn from
+    STIM_P. Returns signed codes and block ends."""
     cum = np.empty((2, 7))
     for b in range(2):
         c = 0.0
@@ -577,7 +579,7 @@ def _simulate(th, rng, mode, dc_low, nblocks, maxlen):
             c += STIM_P[b, i]; cum[b, i] = c
     code = np.empty(nblocks * maxlen, np.int64); n = 0; capped = 0
     b = 0 if rng.random() < 0.5 else 1
-    dc = 0.0; ends = np.empty(nblocks, np.int64); last = np.zeros(10)
+    dc = dc_low if b == 0 else -dc_low; ends = np.empty(nblocks, np.int64); last = np.zeros(10)
     for j in range(nblocks):
         if mode == 1:
             dc = dc_low if b == 0 else -dc_low
@@ -586,6 +588,8 @@ def _simulate(th, rng, mode, dc_low, nblocks, maxlen):
             u = rng.random(); s = 0
             while s < 6 and u >= cum[b, s]:
                 s += 1
+            if L < lead and (j > 0 or mode == 1):
+                s = 3
             S = (s - 3) / 3
             right = rng.random() < 1 / (1 + np.exp(-(th[3] * S - dc)))
             ok = right == ((s >= 3) if b == 0 else (s >= 4))
@@ -608,17 +612,21 @@ def _simulate(th, rng, mode, dc_low, nblocks, maxlen):
     return code[:n], ends, capped
 
 
-def simulate_session(par, rng, maxlen=2000):
+def simulate_session(par, rng, maxlen=2000, init="a", lead=0):
     """100 blocks as one session, first block type random; returns a trial table and the number of
-    blocks stopped at maxlen because 70% was never reached."""
-    code, _, capped = _simulate(np.asarray(par), rng, 0, 0.0, 100, maxlen)
+    blocks stopped at maxlen because 70% was never reached. DC at the first trial of the session is
+    0 (init 'a') or the value for 70% correct (init 'b'), as in design (S5). lead: number of trials
+    after each switch that show SF4. The paper describes none (0); the files have 2, which the
+    notebook runs as a variant."""
+    code, _, capped = _simulate(np.asarray(par), rng, 0, -LOGIT70 if init == "b" else 0.0, 100, maxlen, lead)
     return trial_table([code]), capped
 
 
-def simulate_period(par, rng, period, p_correct):
-    """50 low- and 50 high-boundary blocks of 15 trials, as the (D, blk, types) that design gives."""
+def simulate_period(par, rng, period, p_correct, lead=0):
+    """50 low- and 50 high-boundary blocks of 15 trials, as the (D, blk, types) that design gives.
+    lead: number of first trials of each block that show SF4 (see simulate_session)."""
     dc_low = -np.log(p_correct / (1 - p_correct))
-    code, ends, _ = _simulate(np.asarray(par), rng, 1, dc_low, 100, PERIOD)
+    code, ends, _ = _simulate(np.asarray(par), rng, 1, dc_low, 100, PERIOD, lead)
     block, stim, ok, right = decode(code)
     blk = np.repeat(np.arange(100), PERIOD); start = np.tile(np.arange(PERIOD) == 0, 100)
     D = np.c_[(stim - 4) / 3, right, ok, start, np.where(start, np.where(block == 1, dc_low, -dc_low), 0)].astype(float)
