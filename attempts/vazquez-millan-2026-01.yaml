@@ -1,0 +1,580 @@
+schema_version: 3
+id: vazquez-millan-2026-01
+datasets:
+- archive: osf
+  id: 6gnr5
+  version: '2025-07-23T09:27:25.108776'
+  relation: primary
+paper: doi:10.3758/s13428-026-03099-6
+date: '2026-12-26'
+entry: vazquez-millan-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51969825748
+inputs:
+- what: Data of Pool et al. (2022) as extracted by this paper's authors, FULL_DATABASE_POOL.txt, version
+    1, MD5 5d4fb48104eff143e9517649cce1a28d.
+  source: https://osf.io/ezbrh/
+- what: Data of Gera et al. (2023) as extracted by this paper's authors, FULL_DATABASE_GERA.txt, version
+    1, MD5 c3bd4fd7af6cfc0c3e8823837eaf4c4e.
+  source: https://osf.io/ezbrh/
+- what: Age and gender of participants 62 and 93, from RCode_Trico_Preprocessing_Data_Analysis.R (OSF
+    file fg453, MD5 beginning e6f2d890).
+  source: https://osf.io/4qb9k/
+outcomes:
+- claim: sample-link
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:sample-link
+  measured:
+  - 123
+  - 16
+  - 55
+  - 52
+  notes: 123 participants, 16 excluded, 55 and 52 kept. The counts use the contingency ratings of the
+    deposited table. In the raw files 122 participants have a contingency test, 16 fail it, and 55 and
+    51 pass; participant 30 has none, and the table repeats participant 28's values for them.
+  deviations:
+  - Participant 30 is kept, as in the paper's 107, though no contingency test is on file. The main analyses
+    without this participant are in the last section of the notebook.
+- claim: table1-groups-matched
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:table1-groups-matched
+  notes: Gender, chi-squared(1) = 0.474, p = 0.491; age, t(72.83) = -0.933, p = 0.354 (19.11 and 19.75
+    years). Without participants 62 and 93 the age test gives p = 0.382.
+  deviations:
+  - Age and gender of participants 62 and 93 are not in the dataset and are taken from the paper's preprocessing
+    code, as the criterion says.
+- claim: supp-a-questionnaires-matched
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:supp-a-questionnaires-matched
+  notes: None of the 15 scores differs (54 and 51 participants). The smallest p is 0.128, for work discontent.
+- claim: fig2-outcome-devalued-less-liked
+  outcome: partially_reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig2-outcome-devalued-less-liked
+  measured:
+  - 875.853
+  - 22.412
+  - 19.486
+  notes: On the raw ratings the devalued outcome is liked less in both groups (Tukey p below 0.001), but
+    all three values are above the tolerance, F = 875.85, t = 22.41 and 19.49. On the deposited table
+    they equal the paper's, F = 631.45, t = 19.46 and 16.13. The two sources differ in one participant,
+    33, whose valued and devalued ratings are swapped in the table. The effect is stronger than reported,
+    not weaker.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+  - ANOVA and Tukey-adjusted contrasts computed in Python (rstats.py) in place of afex and emmeans.
+- claim: fig2-fractal-devalued-less-liked
+  outcome: partially_reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig2-fractal-devalued-less-liked
+  measured:
+  - 419.467
+  - 15.872
+  - 13.133
+  notes: On the raw ratings the fractal of the devalued outcome is liked less in both groups (Tukey p
+    below 0.001). F = 419.47 is just above the upper limit of 416.4; t = 15.87 and 13.13 are within tolerance.
+    On the deposited table, F = 378.52, t = 15.15 and 12.41, as printed. The table's devalued-fractal
+    column holds outcome ratings for the 3-day group.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+  - ANOVA and Tukey-adjusted contrasts computed in Python (rstats.py) in place of afex and emmeans.
+- claim: fig2-liking-no-training-effect
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig2-liking-no-training-effect
+  notes: Main effect of training on outcome liking F = 1.80, p = 0.182, partial eta squared 0.017; on
+    fractal liking F = 0.13, p = 0.716, partial eta squared 0.001. On the table the fractal test gives
+    F = 0.03, p = 0.869, as printed.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+  - ANOVA and Tukey-adjusted contrasts computed in Python (rstats.py) in place of afex and emmeans.
+- claim: fig2-outcome-liking-interaction
+  outcome: not_reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig2-outcome-liking-interaction
+  measured: 2.734
+  notes: On the raw ratings F = 2.73, p = 0.101. The valued minus devalued difference is larger with minimal
+    training (9.29 against 8.31), and neither contrast between groups is significant (Tukey p = 0.374
+    and 0.777). On the deposited table F = 3.99, p = 0.048, as printed. Without participant 33, whose
+    ratings are swapped in the table, F = 2.87, p = 0.093.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+  - ANOVA and Tukey-adjusted contrasts computed in Python (rstats.py) in place of afex and emmeans.
+- claim: fig2-liking-bayes
+  outcome: not_reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig2-liking-bayes
+  measured:
+  - 1.07
+  - 1.271
+  - 3.559
+  - 5.955
+  notes: The interaction model over the main effects model gives 1.07 (outcome) and 1.27 (fractal) on
+    the raw ratings and 2.75 and 1.31 on the table, all above 1 where the text prints 0.36 and 0.77. The
+    inverse ratio, which the prereg code computes, gives 0.364 and 0.761 on the table, so the printed
+    numbers are the inverse of what the text says. On the raw ratings the inverse is 0.935 and 0.787.
+    Cue alone over cue and group gives 3.56 and 5.95 on the raw ratings (the first outside tolerance)
+    and 3.95 and 6.10 on the table. The outcome is the same on both sources.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+  - Bayes factors by numerical integration of the same model and default priors, in place of BayesFactor's
+    Monte Carlo sampling.
+- claim: fig3-no-cue-by-training-interaction
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig3-no-cue-by-training-interaction
+  notes: F(1, 105) = 1.94, p = 0.166, partial eta squared 0.018. The valued minus devalued change is 3.20
+    presses/s with minimal training and 3.81 with overtraining.
+  deviations:
+  - ANOVA and Tukey-adjusted contrasts computed in Python (rstats.py) in place of afex and emmeans.
+- claim: fig3-cue-effect
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig3-cue-effect
+  measured:
+  - 261.33
+  - 10.595
+  - 12.246
+  notes: F = 261.33, t = 10.60 and 12.25, all with p below 0.001, with higher change scores for the valued
+    cue.
+  deviations:
+  - ANOVA and Tukey-adjusted contrasts computed in Python (rstats.py) in place of afex and emmeans.
+- claim: fig3-training-effect
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig3-training-effect
+  measured: 6.966
+  notes: F = 6.97, p = 0.010; Tukey p = 0.161 (devalued) and 0.466 (valued); mean raw rate 3.68 presses/s
+    with overtraining and 3.38 with minimal training. The tested variable is a change score, and its mean
+    is lower with overtraining (-1.54 against -1.04), so the test shows a larger fall after overtraining
+    and not a higher overall rate.
+  deviations:
+  - ANOVA and Tukey-adjusted contrasts computed in Python (rstats.py) in place of afex and emmeans.
+- claim: fig3-bayes-no-interaction
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig3-bayes-no-interaction
+  measured: 1.659
+  notes: The main effects model over the interaction model gives 1.66, at two grid steps of the integration.
+  deviations:
+  - Bayes factors by numerical integration of the same model and default priors, in place of BayesFactor's
+    Monte Carlo sampling.
+- claim: fig3-response-pattern
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig3-response-pattern
+  measured:
+  - 3.865
+  - 3.941
+  - 4.431
+  - 1.303
+  - 4.448
+  - 4.447
+  - 4.813
+  - 1.002
+  notes: All eight means are within tolerance. The overtraining mean is higher in three cells (by 0.58,
+    0.51 and 0.38 presses/s) and lower for the devalued outcome after devaluation (by 0.30).
+- claim: table2-two-clusters
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:table2-two-clusters
+  measured:
+  - 339.073
+  - 311.022
+  - 317.674
+  - 329.637
+  - 343.973
+  seed_sensitive: true
+  notes: BIC 339.07, 311.02, 317.67, 329.64 and 343.97 for one to five clusters; two are best. Under the
+    seeds plus 1000, 2000, 3000 and 4000 the first four BICs are the same and the fifth is 343.97, 347.41,
+    343.97 and 343.97. The value 347.41 is outside the tolerance, so under the seed plus 2000 the outcome
+    would be partially reproduced. Two clusters are best under every seed. Only 0.2% of the 500 starts
+    reach the best five-cluster solution. By the AIC three clusters are best (288.27 against 292.31),
+    as in Table 2. Without group two clusters are still best (303.90).
+  deviations:
+  - Mixture model fitted by an EM algorithm in Python in place of FlexMix, with 500 random starts and
+    the registry's seeds in place of seed 110.
+- claim: fig4a-most-outcome-sensitive
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig4a-most-outcome-sensitive
+  measured:
+  - 71
+  - 36
+  - 66.355
+  notes: 71 outcome-sensitive and 36 outcome-insensitive participants (66.36%), with the same members
+    under all five seeds. For 4 participants the assignment probability is below 0.8.
+  deviations:
+  - Mixture model fitted by an EM algorithm in Python in place of FlexMix, with 500 random starts and
+    the registry's seeds in place of seed 110.
+- claim: fig4b-clusters-by-training
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig4b-clusters-by-training
+  measured:
+  - 31
+  - 40
+  notes: 31 of 55 (56.4%) and 40 of 52 (76.9%) are outcome-sensitive; chi-squared(1) = 4.18, p = 0.041
+    (5.06, p = 0.024 without the continuity correction).
+- claim: fig4a-insensitive-cluster-above-zero
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig4a-insensitive-cluster-above-zero
+  measured: 0.333
+  notes: 30 of 36 members have a BAI above 0 and 12 of 36 above 0.5.
+- claim: disc-insensitive-comparable-to-prior-sensitive
+  outcome: not_reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:disc-insensitive-comparable-to-prior-sensitive
+  assumed: true
+  notes: The mean BAI of this study's outcome-insensitive cluster is 0.336 (SD 0.414). The outcome-sensitive
+    clusters average 1.227 (SD 0.985, Pool) and 1.208 (SD 0.984, Gera), and the outcome-insensitive ones
+    0.041 and 0.015. Reading (a) fails in both datasets, since 0.336 is closer to the outcome-insensitive
+    means. Reading (b) holds in both, since 0.336 is within one SD of the outcome-sensitive means (lower
+    limits 0.243 and 0.224). The main study's cluster and the reanalyses' models match the paper's printed
+    values, so the difference comes from what is meant by comparable and not from either data source.
+    Question for the authors. The Discussion says the mean BAI of this cluster was comparable to the outcome-sensitive
+    group in prior replications, with no means, test or margin; which means were compared, and by what
+    rule?
+  deviations:
+  - Assumption. Comparable is read as closer to the earlier outcome-sensitive mean than to the outcome-insensitive
+    one (reading a), because the passage argues that this cluster does not resemble the earlier insensitive
+    participants. Reading (b) gives the opposite result.
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixture model fitted by an EM algorithm in Python in place of FlexMix, with 500 random starts and
+    the registry's seeds in place of seed 110.
+- claim: disc-misclassified-low-baseline
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:disc-misclassified-low-baseline
+  notes: Two outcome-insensitive participants, 17 and 79, never pressed for the devalued outcome in the
+    test. Their baseline rates are 1.03 and 0.71 (valued) and 1.31 and 0.74 presses/s (devalued), against
+    sample means of 4.15 and 4.19. In all, 33 participants never pressed for the devalued outcome.
+- claim: fig5-three-factors
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig5-three-factors
+  measured:
+  - 0.825
+  - 0.948
+  - 0.958
+  - 0.961
+  - 0.68
+  - 0.794
+  - 0.559
+  notes: Every subscale has its largest loading on the factor named. The validity coefficients match as
+    correlations of the scores with the factors (reading b, given as measured). As multiple R squares
+    (reading a) they are 0.680, 0.899 and 0.918, and impulsivity is outside tolerance. The parallel analysis
+    suggests four factors under all five seeds, where the paper sets three.
+  deviations:
+  - Factor analysis (maximum likelihood) and rotation in Python in place of psych's fa.
+  - The paper does not define the validity coefficient; two readings are shown and one matches in full.
+- claim: stress-factors-correlated
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:stress-factors-correlated
+  measured: 0.607
+  notes: The factor correlation of the oblique solution is 0.607 (reading a). The regression scores correlate
+    at r = 0.671 (reading b, within tolerance, p = 5e-15), and the square is 0.450 (reading c, outside
+    tolerance).
+  deviations:
+  - Factor analysis (maximum likelihood) and rotation in Python in place of psych's fa.
+  - The paper prints r2 without saying what is correlated; three readings are shown and two match.
+- claim: individual-differences-no-moderation
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:individual-differences-no-moderation
+  notes: Four-way interactions 0.196 (p = 0.397), 0.195 (p = 0.388) and 0.195 (p = 0.467) for socio-occupational
+    stress, affective stress and impulsivity. With ten Berge factor scores they are 0.180, 0.183 and 0.156
+    (p = 0.413, 0.398 and 0.481), the paper's printed values, so the paper's scores are not the regression
+    scores the Methods name.
+  deviations:
+  - Factor analysis (maximum likelihood) and rotation in Python in place of psych's fa.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+- claim: varimax-no-moderation
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:varimax-no-moderation
+  notes: Excessive demands at work loads 0.458 on socio-occupational and 0.442 on affective stress. Four-way
+    interactions 0.151 (p = 0.527), 0.152 (p = 0.513) and 0.188 (p = 0.483).
+  deviations:
+  - Factor analysis (maximum likelihood) and rotation in Python in place of psych's fa.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+- claim: supp-b3-ocir-bdi-no-moderation
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:supp-b3-ocir-bdi-no-moderation
+  notes: OCI-R (0.424) and BDI-II (0.783) load most on affective stress, and the 13 subscales keep their
+    factors. Four-way interactions 0.198 (p = 0.391), 0.197 (p = 0.384) and 0.210 (p = 0.430).
+  deviations:
+  - Factor analysis (maximum likelihood) and rotation in Python in place of psych's fa.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+- claim: liking-modulates-response-change
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:liking-modulates-response-change
+  measured: 0.667
+  notes: On the raw ratings the interaction is 0.667 (SE 0.213, p = 0.002). On the deposited table it
+    is 0.534 (SE 0.179, p = 0.003), as printed. The optimiser reports no convergence because its last
+    line search could not improve the deviance; one start and three starts give the same deviance, and
+    the fit is not singular.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+- claim: fig6b-liking-by-cluster
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig6b-liking-by-cluster
+  measured: 0.498
+  notes: On the raw ratings the interaction is 0.498 (table 0.439). Both clusters like the valued outcome
+    more (differences 1.50 and 2.00 SD), and the outcome-insensitive cluster likes the devalued outcome
+    more (0.42 SD), all with Tukey p below 0.001. With one row per rating the interaction is the same
+    and all three contrasts keep Tukey p below 0.001.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+  - Contrasts of marginal means use a REML refit with Satterthwaite degrees of freedom.
+- claim: fig6b-valued-liking-same
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig6b-valued-liking-same
+  notes: The difference is -0.080 SD, p = 0.113, on the raw ratings and -0.051, p = 0.320, on the table.
+    With one rating per participant and cue p = 0.305.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+  - Contrasts of marginal means use a REML refit with Satterthwaite degrees of freedom.
+- claim: fig6a-bai-dei-correlation
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig6a-bai-dei-correlation
+  measured: 0.34
+  notes: On the raw ratings rho = 0.340 (p = 0.0003) with the index of the Methods and 0.338 with that
+    of the code. On the table the index of the Methods gives 0.314 and that of the code 0.316, so the
+    printed 0.32 fits the code's index on the table. By group rho is 0.115 (minimal training) and 0.536
+    (overtraining). 86 of 107 participants have the largest index possible, so the ranks hold many ties.
+  deviations:
+  - Ratings are read from the raw task files, where the paper's code reads the deposited table. The Methods
+    (Manipulation check; Exploratory analyses) describe ratings of the valued and devalued outcome and
+    fractal, which the table does not hold for every participant. The table's result is shown beside it.
+- claim: reanalysis-hci-no-interaction
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:reanalysis-hci-no-interaction
+  notes: Pool 0.012 (p = 0.746), Gera 0.041 (p = 0.501).
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+- claim: reanalysis-pci-interaction
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:reanalysis-pci-interaction
+  measured:
+  - -0.0621
+  - -0.3333
+  notes: Pool -0.062 (p = 0.045), Gera -0.333 (p below 0.001), from 305 and 123 participants. The Gera
+    table holds session 3 only for the 3-day group, so its last session is used. In the Pool table 59
+    participants, as many as the site Caltech2 has, have 14 trials and the others 18.
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+- claim: fig7-hunger-by-cluster
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig7-hunger-by-cluster
+  measured:
+  - -0.1636
+  - 0.2636
+  notes: Interaction -0.164 (Pool) and 0.264 (Gera), both p below 0.001. Hunger falls in both clusters
+    (Pool 1.51 and 1.67 SD, Gera 1.30 and 1.04 SD in the outcome-insensitive and outcome-sensitive clusters),
+    Tukey p below 0.001. Clusters have 215 and 91 (Pool) and 73 and 50 (Gera) participants, the same members
+    under five seeds.
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+  - Contrasts of marginal means use a REML refit with Satterthwaite degrees of freedom.
+  - Mixture model fitted by an EM algorithm in Python in place of FlexMix, with 500 random starts and
+    the registry's seeds in place of seed 110. The clusters of the earlier datasets use 200 starts.
+- claim: fig7-hunger-clusters-same
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig7-hunger-clusters-same
+  notes: Between clusters, Pool p = 0.467 before and 0.101 after devaluation; Gera p = 0.747 and 0.096.
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+  - Contrasts of marginal means use a REML refit with Satterthwaite degrees of freedom.
+- claim: fig8a-pool-liking-by-cluster
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig8a-pool-liking-by-cluster
+  measured: 0.587
+  notes: Interaction 0.587, p below 0.001. After devaluation the outcome-insensitive cluster likes the
+    valued outcome less by 0.255 SD, p = 0.009 uncorrected and 0.149 with Tukey's correction. The optimiser
+    reports no convergence, but one start and two starts give the same deviance.
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+  - Contrasts of marginal means use a REML refit with Satterthwaite degrees of freedom.
+- claim: fig8b-gera-liking-by-cluster
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig8b-gera-liking-by-cluster
+  measured: 0.687
+  notes: Interaction 0.687, p below 0.001. After devaluation the outcome-insensitive cluster likes the
+    devalued outcome more by 0.611 SD, Tukey p = 0.006.
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+  - Contrasts of marginal means use a REML refit with Satterthwaite degrees of freedom.
+- claim: supp-c2-satiation-not-specific
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:supp-c2-satiation-not-specific
+  notes: All eight contrasts show lower liking after devaluation. For the valued outcome the falls are
+    0.34 and 0.70 SD (Pool) and 0.42 and 0.50 SD (Gera) in the outcome-sensitive and outcome-insensitive
+    clusters; the largest Tukey p is 0.010.
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+  - Contrasts of marginal means use a REML refit with Satterthwaite degrees of freedom.
+- claim: supp-c2-no-baseline-cluster-difference
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:supp-c2-no-baseline-cluster-difference
+  notes: Pool p = 0.104 (valued) and 0.478 (devalued); Gera p = 0.419 and 0.996.
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+  - Mixed model fitted in Python (rstats.py) in place of lme4 and lmerTest, by maximum likelihood with
+    Satterthwaite degrees of freedom.
+  - Contrasts of marginal means use a REML refit with Satterthwaite degrees of freedom.
+- claim: fig9a-bai-pci-correlation
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig9a-bai-pci-correlation
+  measured:
+  - 0.201
+  - 0.272
+  notes: Pool rho = 0.201 (Holm p = 0.0012, uncorrected 0.0004, n = 306), Gera rho = 0.272 (Holm p = 0.0070,
+    uncorrected 0.0023, n = 123). With values equal to six decimals treated as ties, Gera gives 0.277.
+    By site in Pool rho ranges from 0.007 to 0.289.
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+- claim: fig9b-bai-hci-no-correlation
+  outcome: reproduced
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: claim:fig9b-bai-hci-no-correlation
+  notes: Pool rho = 0.049 (Holm p = 0.797, uncorrected 0.398), Gera rho = -0.156 (Holm p = 0.170, uncorrected
+    0.085).
+  deviations:
+  - The authors' extracted tables (OSF component ezbrh) are used, not the original repositories.
+findings:
+- kind: metadata_error
+  statement: The table of ratings (HNT_CONTINGENCY_DATA) swaps the valued and devalued ratings of participant
+    33, for the outcomes and for the fractals. In the raw files of this participant the devalued outcome
+    is the diamond, rated -5, and gold is rated 5; the table gives diamond as the devalued outcome with
+    a devalued rating of 5 and a valued rating of -5. Participant 33 is the only one of the 3-day group
+    whose devalued outcome was the diamond. The swap alone makes the cue by training interaction in outcome
+    liking significant (p = 0.048 against 0.101).
+  severity: critical
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: finding-ratings-swapped
+- kind: metadata_error
+  statement: In the same table, LikingFractalDevalued holds the rating of the devalued outcome and not
+    of its fractal for the 3-day group. It equals the raw outcome rating in all 61 participants other
+    than 33, and differs from the raw fractal rating in 17 of them. The 1-day group is correct.
+  severity: critical
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: finding-fractal-column
+- kind: metadata_error
+  statement: Participant 30 has no contingency test in any raw file. The table gives this participant
+    the three values of participant 28, the one before in the list, and with them participant 30 passes
+    the exclusion test.
+  severity: major
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: finding-contingency-30
+- kind: metadata_error
+  statement: Session 1 of participant 52 is filed under ID 44 in the behaviour table, so 44 has 160 rows
+    for that session with repeated trial keys and 52 has none. The raw file of participant 52 carries
+    subject number 44 inside. The paper's tests use session 3 only and are not affected.
+  severity: major
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: finding-id-44
+- kind: other
+  statement: The outcome that was devalued is confounded with training. It was the diamond for all 61
+    participants of the 1-day group and gold for 61 of 62 in the 3-day group. The paper does not state
+    it, and any comparison of the groups by outcome value also compares the two outcomes.
+  about: data
+  severity: minor
+  notebook: reproduce_vazquez_millan_2026.ipynb
+  output: finding-outcome-confounded
+- kind: metadata_insufficient
+  statement: The dataset has no description of its columns, units or codes. They had to be read from the
+    raw files, the task code and the analysis code.
+  severity: minor
+- kind: paper_inconsistency
+  statement: The Bayes factors of 0.36 and 0.77 for liking are given as the interaction model over the
+    main effects model, but the published code computes the inverse, and the inverse gives the printed
+    numbers. The interaction model is favoured, weakly.
+- kind: methods_unavailable
+  statement: Question for the authors. The Discussion says the mean BAI of the outcome-insensitive cluster
+    was comparable to the outcome-sensitive group in prior replications, with no means, test or margin.
+    The means here are 0.34 against 1.23 and 1.21. Which values were compared, and by what rule?
+- kind: code_mismatch
+  statement: The Methods define the devaluation efficacy index as a difference of ratings, while the exploratory
+    code z-scores the valued rating only before subtracting.
+- kind: paper_inconsistency
+  statement: The validity coefficients printed as R2 (0.82, 0.95, 0.96) are correlations of the scores
+    with the factors; the multiple R squares are 0.68, 0.90 and 0.92. The r2 of 0.61 between the stress
+    factors is the factor correlation and not a squared one.
+- kind: paper_inconsistency
+  statement: The Methods name the regression method for factor scores, but the printed moderation coefficients
+    (0.179, 0.183, 0.156) are those of ten Berge scores. No conclusion changes.
+- kind: code_mismatch
+  statement: The internal consistency of the BDI-II (0.92) is computed on 40 columns of which 19 are STAI
+    items. The 21 BDI-II items alone give 0.87.
+- kind: paper_inconsistency
+  statement: The main effect of training in the response rate analysis is read as more frequent responding
+    overall after overtraining, but its variable is a change score, and it shows a larger fall after overtraining
+    (-1.54 against -1.04 presses/s).
