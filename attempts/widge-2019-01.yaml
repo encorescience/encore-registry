@@ -1,0 +1,838 @@
+schema_version: 3
+id: widge-2019-01
+datasets:
+- archive: openneuro
+  id: ds001784
+  version: 1.1.2
+  doi: 10.18112/openneuro.ds001784.v1.1.2
+  relation: primary
+paper: doi:10.1038/s41467-019-09557-4
+date: '2026-12-26'
+entry: widge-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51954232940
+inputs:
+- what: The paper's analysis code, read for parameters the Methods leave open (epochs, rejection, source
+    estimate, power, cluster test). No data and no results were taken from it.
+  source: https://github.com/mghneurotherapeutics/EMOTE-afMSIT at commit 16347125634f584175dcb16427db6a99740319fd
+- what: The source of MNE-Python 0.12.0, the version the paper's code pins, read to see how label signs
+    are aligned. It was not run.
+  source: https://pypi.org/project/mne/0.12.0/
+outcomes:
+- claim: fig1c-interference-slows-rt
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig1c-interference-slows-rt
+  measured: 223.9
+  notes: The interference coefficient of the gamma GLM is 223.9 ms (95% interval 215.8 to 231.9, t = 54.6)
+    and the difference of the means is 229.1 ms, both within 22.4 ms of 224. The slowing is present in
+    all 14 subjects (127 to 329 ms). It is 210.3 ms in the 10 subjects whose picture preceded the task
+    by 0.4 s, 232.7 ms when the outlier rule is read as a density below 0.005 and 232.9 ms with no outlier
+    rule. The inverse link gives t = -53.9.
+  deviations:
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 3821 trials are kept where the paper keeps 3785, with the outlier rule of the code (Preprocessing,
+    cell 1).
+- claim: fig1d-dbs-speeds-rt
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig1d-dbs-speeds-rt
+  measured: 36.9
+  notes: The DBS coefficient is -36.9 ms (95% interval -44.5 to -29.3, t = -9.48), within 3.4 ms of 34,
+    so reading (a) meets the criterion. The difference of the means, reading (b), is -41.0 ms and is outside.
+    With the density reading of the outlier rule the coefficient is -38.9 ms and with no outlier rule
+    -40.4 ms, both outside the tolerance, so the match in size depends on the outlier rule; the sign and
+    the test do not (t from -9.19 to -9.82). With ON, 10 of 14 subjects are faster, and two contribute
+    the largest changes (sub-09 -233 ms, sub-10 -148 ms). The inverse link gives t = 10.0 for faster responses.
+  deviations:
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 3821 trials are kept where the paper keeps 3785, with the outlier rule of the code (Preprocessing,
+    cell 1).
+- claim: figs1d-no-dbs-interference-interaction
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs1d-no-dbs-interference-interaction
+  notes: The DBS x Interference coefficient is -0.0138 (95% interval -0.0298 to 0.0023, t = -1.68, p =
+    0.092), close to the printed t = -1.68, p = 0.093 and interval -0.031 to 0.002. The ON minus OFF difference
+    of the means is -34.7 ms in control and -50.5 ms in interference trials. With the inverse link t =
+    -1.05, p = 0.29.
+  deviations:
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 3821 trials are kept where the paper keeps 3785, with the outlier rule of the code (Preprocessing,
+    cell 1).
+- claim: results-error-rate-unchanged
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:results-error-rate-unchanged
+  measured:
+  - 1.74
+  - 1.69
+  notes: Wrong responses are 35 of 2016 with ON (1.74%) and 34 of 2016 with OFF (1.69%), and the one-sided
+    binomial test gives p = 0.48 (two-sided p = 0.93), so reading (a) matches exactly. With missed responses
+    counted as errors, reading (b), the rates are 1.98% and 3.08% and differ (one-sided p = 0.0007), since
+    28 of the 33 missed responses were with OFF.
+- claim: figs1a-valence-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim is about the pictures as each subject rated them (Supplementary Figure 1 legend). The
+    snapshot holds only the published norms, one value per picture for all subjects, and the paper names
+    no other deposit. With the norms, shown for information, valence has a coefficient of -9.7 ms over
+    the range of the norms (t = -1.58, p = 0.11).
+- claim: figs1b-arousal-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim is about the pictures as each subject rated them (Supplementary Figure 1 legend). The
+    snapshot holds only the published norms, one value per picture for all subjects, and the paper names
+    no other deposit. With the norms, shown for information, arousal slows responses by 31.4 ms over the
+    range of the norms (t = 4.06), 5.9 ms per step.
+- claim: figs1c-model-selection
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim is about the pictures as each subject rated them (Supplementary Figure 1 legend). The
+    snapshot holds only the published norms, one value per picture for all subjects, and the paper names
+    no other deposit. With the norms and the identity link, shown for information, each main effect lowers
+    the AIC. Arousal x valence (AIC -3.07) and arousal x interference (-2.03) lower it with 95% intervals
+    that exclude zero, and DBS x interference (-0.83) with one that includes it.
+- claim: fig2b-eefrt-press-rate-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The snapshot has the tasks afmsit and rest only, no file of the EEfRT effort task, and the Data
+    availability statement names no other deposit.
+- claim: fig2c-eefrt-choice-rt-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The snapshot has the tasks afmsit and rest only, no file of the EEfRT effort task, and the Data
+    availability statement names no other deposit.
+- claim: fig2d-eefrt-every-subject-slower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The snapshot has the tasks afmsit and rest only, no file of the EEfRT effort task, and the Data
+    availability statement names no other deposit.
+- claim: figs2a-no-practice-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The recordings of the eight epilepsy patients are from another study. They are not in the snapshot,
+    and the paper names no deposit of them.
+- claim: fig3ab-task-theta-peak-fz
+  outcome: partially_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig3ab-task-theta-peak-fz
+  notes: Theta at Fz is above baseline in both windows, 2.44 dB after the MSIT onset and 2.37 dB around
+    the response, but Fz ranks third of the 46 channels that all subjects share. The maximum is at AF1
+    (3.12 dB) and AFz (2.94 dB) in the first window and at AFz (4.27 dB) and AF1 (3.29 dB) in the second.
+    Both are next to Fz.
+  deviations:
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - The channels the map uses are the 46 left in all eight subjects. The paper does not list its own.
+- claim: fig3cd-task-theta-aifg
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig3cd-task-theta-aifg
+  notes: Over all trials left aIFG theta is above baseline at all 114 samples from the MSIT onset to 1.1
+    s (0.24 to 1.89 dB), reading (a). Per state, reading (b), it is above baseline throughout with ON,
+    and with OFF it is below zero at three samples (8, 17 and 27 ms, lowest -0.06 dB). The coarser head
+    models give the same picture. Seven of the 8 subjects are above their own baseline on average (0.38
+    to 3.40 dB) and sub-02 is below (-0.51 dB). Open question. Does the statement that theta was above
+    baseline for the entire post-MSIT period (Results, Figure 3c) refer to all trials together or to each
+    DBS state? The first holds here, and the second fails at three samples with DBS OFF. The first was
+    assumed.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - Assumed that the sentence is about all trials together. The curve for OFF drawn in Figure 3c also
+    dips below zero just after the onset, so the per-state reading would contradict the paper's own figure.
+  assumed: true
+- claim: fig3c-dbs-theta-aifg-stim
+  outcome: partially_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig3c-dbs-theta-aifg-stim
+  notes: Left aIFG has one positive DBS theta cluster, from 365 to 664 ms after the MSIT onset (corrected
+    p = 0.028), which covers 41.2% of the decision period against the 90% asked for. All five seeds give
+    this cluster. With the power normalized as in the paper's code the cluster runs from 114 to 712 ms
+    (82.3%), and with coarser head models from 365 to 674 ms. Without the mapping to the template no cluster
+    is significant. Mean theta over the period is higher with ON in all 8 subjects (0.06 to 2.12 dB).
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: fig3d-dbs-theta-aifg-resp
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig3d-dbs-theta-aifg-resp
+  measured:
+  - -179
+  - 91
+  notes: Left aIFG has a positive DBS theta cluster from -179 to 91 ms around the response, within 50
+    ms of the paper's limits, with corrected p = 0.036. The p-value is close to the threshold. The limits
+    do not depend on the seed, but under the claim's five seeds the corrected p is 0.036, 0.042, 0.032,
+    0.053 and 0.053, so the last two give no significant cluster. Under the five seeds of fig3c-dbs-theta-aifg-stim,
+    which run the same test, it is 0.068, 0.049, 0.040, 0.053 and 0.036. The code's normalization (-189
+    to 101 ms, p = 0.042) and the coarser head models (-189 to 81 ms, p = 0.039) give the cluster, and
+    the version without the mapping to the template does not.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - A first version of the notebook used the seed of fig3c-dbs-theta-aifg-stim for every claim on these
+    tests, under which this claim is not reproduced (corrected p = 0.068). It was changed to the claim's
+    own seed, as the protocol asks, before the result under that seed was known. Both are shown.
+  seed_sensitive: true
+- claim: fig3ef-dbs-specific-to-theta
+  outcome: partially_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig3ef-dbs-specific-to-theta
+  notes: Labels with a DBS cluster, summed over the two time-locks, are 11 in theta, 4 in alpha and 4
+    in beta, so theta outnumbers the other bands together but these have 8 where the paper has 3. All
+    five seeds give this outcome (theta 9 to 12, alpha 3 to 4, beta 2 to 5). All beta effects and those
+    of alpha in right pMFG 1 are decreases with ON. With the normalization of the paper's code there are
+    5 theta clusters and none in alpha or beta, which would meet the criterion. The coarser head models
+    give 12, 4 and 5, and the version without the mapping to the template 3, 3 and 2. In left aIFG the
+    ON minus OFF difference after the MSIT onset is 0.72 dB in theta, 0.20 in alpha and -0.20 in beta.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: figs3-dbs-theta-left-favored
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs3-dbs-theta-left-favored
+  notes: Eight labels have a DBS theta cluster, five of them on the right, and the left labels hold 48.1%
+    of the summed duration, just under the half the criterion asks for. The outcome depends on the seed.
+    The other four seeds give 51.2, 54.2, 57.5 and 51.2%, above one half. Coarser head models give 48.1%
+    and the version without the mapping 47.4%. With the normalization of the paper's code the left share
+    is 86.0%, over three labels of which one is on the right.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - The clusters are those of the test run for fig3ef-dbs-specific-to-theta, under the seeds of that claim,
+    as the criterion says.
+  seed_sensitive: true
+- claim: discussion-dbs-theta-medial-lateral
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:discussion-dbs-theta-medial-lateral
+  notes: Positive DBS theta clusters are found in the cingulate (left and right rACC, right dACC, right
+    mCC), in dorsolateral PFC (left pMFG 1) and in ventrolateral PFC (left and right aIFG, right pIFG),
+    so each of the three groups has one under all five seeds and all variants. SFG has none, as in the
+    paper's figures, so with medial PFC read as SFG alone, reading (b), the claim would hold in part.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - The clusters are those of the test run for fig3ef-dbs-specific-to-theta, under the seeds of that claim,
+    as the criterion says.
+- claim: results-aifg-largest-theta-effects
+  outcome: partially_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:results-aifg-largest-theta-effects
+  notes: From 0 to 400 ms after the MSIT onset left aIFG has the largest ON minus OFF theta difference
+    of the 20 labels (0.79 dB over trials, 0.72 dB over subjects), but ranks 12th for the rise over baseline
+    (0.53 dB; left rACC, the largest, has 0.97 dB). The variants give the same first rank for DBS and
+    ranks 10 to 17 for the task. Around the response it ranks second for DBS (0.74 dB, left pMFG 1 0.75
+    dB) and ninth for the task (1.49 dB). Open question. How were the labels ranked to call anterior IFG
+    the area with the largest task and DBS theta effects (Results, biomarker section, paragraph 1)? Here
+    left aIFG is first for DBS and 12th of 20 for the task effect from 0 to 400 ms after the MSIT onset,
+    the window assumed, and second and ninth around the response.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - Assumed that the task effect is the theta power over baseline from 0 to 400 ms after the MSIT onset,
+    the window of Figure 3a, as the criterion does. The paper does not say how the labels were ranked.
+  assumed: true
+- claim: fig3g-theta-cluster-timing
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig3g-theta-cluster-timing
+  measured:
+  - 82.3
+  - 89.6
+  notes: Of the significant DBS theta cluster mass, 82.3% of the stimulus-locked part lies between the
+    MSIT onset and the mean response, and 89.6% of the response-locked part before the response, both
+    within tolerance of 79.93 and 87.73%. Reading (b), the code's mean over clusters, gives 81.8 and 87.4%.
+    Over the five seeds reading (a) gives 82.3 to 84.1% and 89.6 to 94.0%. The code's normalization gives
+    82.0 and 86.8%, the coarser head models 83.1 and 82.7%, and the version without the mapping 70.5 and
+    84.5%, where the first is out of tolerance.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - The clusters are those of the test run for fig3ef-dbs-specific-to-theta, under the seeds of that claim,
+    as the criterion says.
+- claim: figs2b-source-oscillations
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs2b-source-oscillations
+  notes: Between the picture onset and 1.4 s after the MSIT onset the mean time course of left aIFG changes
+    direction 43 times with OFF and 41 times with ON, and crosses zero 13 times in each. It ranges from
+    -0.137 to 0.061 dSPM with OFF and from -0.037 to 0.178 with ON, where it is positive at 90% of the
+    samples.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: figs2cd-theta-non-phase-locked
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs2cd-theta-non-phase-locked
+  notes: From the MSIT onset to the mean response the non-phase-locked theta increase in left aIFG is
+    1.118 dB and the phase-locked change 0.102 dB. With the median evoked response, as in the code, they
+    are 1.163 and 0.057 dB. The non-phase-locked part is the larger in 7 of the 8 subjects. In sub-05
+    it is about zero, and in sub-02 it is a decrease of 0.65 dB.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: figs4a-dbs-theta-fz
+  outcome: partially_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs4a-dbs-theta-fz
+  measured:
+  - -12
+  - 268
+  - 529
+  - 674
+  - -720
+  - -286
+  notes: Fz has a positive DBS theta cluster from -12 to 268 ms (corrected p = 0.024), whose end matches
+    and whose start is 212 ms later than the paper's, and one from -720 to -286 ms before the response
+    (corrected p below 0.001), whose start is 106 ms earlier. The second stimulus-locked cluster, 529
+    to 674 ms, has the paper's limits but does not survive the correction (p = 0.072, corrected 0.108).
+    One alpha cluster is significant (-459 to -305 ms from the response), where the paper has none. All
+    five seeds agree. With the normalization of the paper's code there are three theta clusters, -186
+    to 268 ms, 529 to 722 ms and -701 to -295 ms, and none in alpha or beta. Five of the six limits are
+    then within 50 ms.
+  deviations:
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - The measured limits of the second stimulus-locked cluster are those of a cluster that is not significant
+    after correction.
+- claim: figs4a-no-interference-theta-fz
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs4a-no-interference-theta-fz
+  notes: One theta cluster of the interference term is significant, from -1000 to -836 ms, at the start
+    of the response-locked window (corrected p = 0.023, and 0.023 to 0.037 over the five seeds). No stimulus-locked
+    theta cluster is. With the normalization of the paper's code the same cluster has a corrected p of
+    0.066, which would meet the criterion. In alpha there are response-locked clusters from 313 to 487
+    and 506 to 641 ms (corrected p = 0.010), and in beta stimulus-locked ones from 664 to 732 and 799
+    to 877 ms, close to those of the paper's figure, which do not survive the correction (corrected p
+    = 0.091 and 0.066).
+  deviations:
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: figs4b-resting-theta-unchanged
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs4b-resting-theta-unchanged
+  notes: With one value per subject the test gives U = 7, one-sided p = 0.148 and two-sided exact p =
+    0.310. The paper has U = 5, p = 0.072. The median is -88.69 dB with OFF and -89.71 dB with ON. With
+    the epochs of all subjects pooled, the other reading of the Methods, the difference is significant
+    (294 and 283 epochs, p = 4e-05), so the absence of a change rests on five values per state.
+  deviations:
+  - The recordings last 61 to 106 s where the paper says at least 2 min, so 54 to 60 clean epochs are
+    used per recording where the paper cut 60.
+- claim: figs4c-resting-theta-per-subject
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs4c-resting-theta-per-subject
+  measured:
+  - 4
+  - 1
+  notes: By the Mann-Whitney test of the epochs of each subject, theta is higher with OFF in four subjects
+    (sub-01 0.92 dB, sub-02 0.55, sub-04 1.76, sub-09 1.73) and lower in one (sub-14 -0.76 dB, p = 0.0005),
+    against two and none in the paper. By size, reading (b), OFF is higher by more than 1 dB in two subjects
+    and lower by that much in none, which are the paper's counts. With the epochs cut as in the paper's
+    code the test gives three and none. Open question. What counted as increased or essentially unchanged
+    resting theta in single subjects (Supplementary Figure 4C)? A test over epochs, assumed here, gives
+    OFF higher in four and lower in one of five. A difference of more than 1 dB gives the printed counts
+    of two and none.
+  deviations:
+  - Assumed that a change is one with p < 0.05 in a Mann-Whitney test of a subject's epochs, the only
+    test the Methods give for these data. The paper does not say what counts as increased or unchanged.
+  - 54 to 60 epochs per recording where the paper cut 60.
+  assumed: true
+- claim: fig3g-dbs-separate-from-interference
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig3g-dbs-separate-from-interference
+  notes: DBS has stimulus-locked theta clusters in five labels (left aIFG, left pMFG 1, left and right
+    rACC, right dACC), interference has none in theta, so no label has both, and DBS has no stimulus-locked
+    evoked potential cluster under the claim's seed. Interference has no evoked potential cluster either,
+    which the criterion asks for, so the claim's second half is not found. The five seeds and the variants
+    give the same outcome.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  - The clusters are those of the tests run for fig3ef-dbs-specific-to-theta and fig4g-interference-arousal-only,
+    under the seeds of those claims, as the criterion says.
+- claim: figs1-no-eeg-dbs-interference-interaction
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs1-no-eeg-dbs-interference-interaction
+  notes: No cluster of the DBS x Interference term has a corrected p < 0.05, among 54 clusters in band
+    power (smallest corrected p 0.175) and 17 in evoked potentials (0.063). The variants have none, nor
+    do Fz and FCz. The result for evoked potentials depends on the seed. Two of the five give one cluster,
+    in right aMFG 1 from -189 to 94 ms around the response (corrected p = 0.018 and 0.027).
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+  seed_sensitive: true
+- claim: fig4c-dacc-erp-interference
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig4c-dacc-erp-interference
+  notes: Left dACC has no interference cluster with corrected p < 0.05 under any of the five seeds or
+    variants. The two stimulus-locked clusters there before correction, 300 to 352 ms (p = 0.200) and
+    501 to 554 ms (p = 0.139), lie in and just after the paper's 291 to 473 ms, where the mean curves
+    differ in the paper's figure as well. Right dACC has one from 505 to 670 ms (p = 0.016, corrected
+    0.093). One of the five seeds gives a DBS cluster in left dACC, from 1237 to 1426 ms.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: fig4ef-no-dbs-effect-on-erp
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig4ef-no-dbs-effect-on-erp
+  notes: Six DBS clusters in four labels have a corrected p < 0.05, in left aIFG (-23 to 240 and 370 to
+    668 ms after the MSIT onset, -133 to 101 ms around the response), right rACC (500 to 999 ms), right
+    dACC (-133 to 86 ms) and right aMFG 1 (-177 to 138 ms). The five seeds give 6 to 14 clusters in 4
+    to 7 labels, and the variants 7 and 9 clusters. The differences are small, at most 0.25 of the standard
+    deviation of single trials in any label.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: fig4g-interference-arousal-only
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig4g-interference-arousal-only
+  notes: No label has a stimulus-locked interference or arousal cluster with corrected p < 0.05, so none
+    of dACC, mCC and SFG shows the effect. Valence has one, in left SFG (-27 to 211 ms, corrected p =
+    0.012). The five seeds agree. With the coarser head models interference has clusters in left and right
+    mCC, which would meet the criterion in part.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: figs5ab-interference-erp-fcz
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs5ab-interference-erp-fcz
+  notes: At FCz interference has two response-locked clusters with p < 0.05, both before the response,
+    from -708 to -572 ms (p = 0.011) and -462 to -226 ms (p below 0.001), close to the shading of the
+    paper's figure. No stimulus-locked cluster reaches 50 ms (largest |t| 2.65). The five seeds agree.
+  deviations:
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: figs5cd-dbs-erp-fcz
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs5cd-dbs-erp-fcz
+  notes: At FCz DBS has a cluster from 364 to 468 ms after the MSIT onset (p = 0.022) and one from 6 to
+    92 ms after the response (p = 0.022), both more positive with ON, at the times shaded in the paper's
+    figure (p = 0.024 for both). Over the five seeds p is 0.022 to 0.025 and 0.019 to 0.029.
+  deviations:
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: figs7-interference-alpha-beta-timing
+  outcome: partially_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs7-interference-alpha-beta-timing
+  notes: Of 14 stimulus-locked interference clusters in alpha and beta, 12 lie inside 0.5 to 1.1 s after
+    the MSIT onset, reading (a), and 11 overlap 0.527 to 0.927 s, reading (b). The two outside (a) are
+    in right dACC (alpha, 1128 to 1408 ms) and right SFG (beta, 1437 to 1523 ms), mostly beyond the end
+    of the axis of the paper's figure. Both readings give the same outcome, as do the five seeds and the
+    variants.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: figs6-theta-rt-correlation
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:figs6-theta-rt-correlation
+  measured: 10
+  notes: All ten left labels have a correlation above 0.25 in absolute size in one of the time-locks,
+    where the paper has five, and all are positive, so subjects with more theta were less quickened. In
+    left aIFG r is 0.53 and 0.46, and in left aMFG 2 0.66 and 0.63. With the normalization of the paper's
+    code four labels exceed 0.25 and r is negative in left aMFG 2 (-0.47, -0.35) and aIFG (-0.06, -0.17),
+    which would meet the criterion. With 8 subjects a correlation above 0.25 arises by chance in 55% of
+    tests.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: fig5c-theta-madrs-correlation
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig5c-theta-madrs-correlation
+  measured: -0.24
+  notes: Over the cluster of left aIFG (365 to 664 ms) r = -0.24 between the theta change and the MADRS
+    change (p = 0.58 by Fisher's Z, 0.57 by the t distribution), where the paper has r = 0.76. Over the
+    period of Figure 3c (-20 to 770 ms) r = -0.15. With the normalization of the paper's code r = 0.58
+    (p = 0.14) over its own cluster and 0.68 (p = 0.064) over the period of Figure 3c, positive as in
+    the paper but not significant. Leaving out one subject at a time, r stays between -0.42 and 0.03.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: fig5d-theta-response-auc
+  outcome: not_reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig5d-theta-response-auc
+  measured: 0.6
+  notes: The area under the curve is 0.60 (interval 0.5 to 1.0 under all five seeds) for five responders
+    and three others, where the paper has 0.87. With the normalization of the paper's code it is 0.867
+    (interval 0.57 to 1.0), the paper's values, with the larger theta change in non-responders. The coarser
+    head models and the version without the mapping give 0.53.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+  - 2148 trials of 8 subjects enter, after the behavioral exclusions and the 150 uV rejection. The paper
+    does not give its number.
+- claim: fig5ab-rt-change-not-clinical
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig5ab-rt-change-not-clinical
+  notes: Over 14 subjects r = 0.10 between the response time change and the MADRS change (p = 0.74), and
+    the area under the curve for response is 0.51 (interval 0.50 to 0.88). With all trials that have a
+    response r = 0.07 (p = 0.81) and the area is 0.53 (0.51 to 0.88), the area and interval printed in
+    the paper, so its means may include the excluded trials. Over the five seeds the interval runs from
+    0.50 or 0.51 to 0.85 or 0.88.
+  deviations:
+  - The Methods do not say which trials enter the means. Those kept for the GLM are used, and all trials
+    with a response are shown.
+- claim: fig5eh-hypomania-weak-association
+  outcome: reproduced
+  notebook: reproduce_widge_2019.ipynb
+  output: claim:fig5eh-hypomania-weak-association
+  notes: For the response time change r = -0.52 (p = 0.070, 13 subjects, area 0.86), close to the threshold
+    and to the paper's r = -0.49, p = 0.09. For the theta change r = -0.07 (p = 0.89, 7 subjects, area
+    0.58), where the paper has r = 0.14 and the same area. With the normalization of the paper's code
+    the theta change gives r = -0.09, and with coarser head models -0.16.
+  deviations:
+  - The head models and electrode coregistration of the paper are not in the dataset (README of derivatives/freesurfer).
+    They are replaced by three-shell models made from the deposited brain.mgz and defaced T1w image, with
+    an assumed skull 2 to 8 mm outside the brain mask, and by a fit of the digitized points to the scalp.
+    The template surface (fsaverage) is not in the dataset either and is built from the subjects' registration
+    spheres and mean normals. The software is MNE-Python 1.13 where the paper's code pins 0.12.
+  - While the source analysis was being prepared, three steps were corrected after results of earlier
+    versions had been seen (the mapping to the template, the patch statistics, and one common sign flip
+    per label). They follow the paper's code and its MNE version, and nothing was changed afterwards.
+    Only the version without the mapping is shown, as a variant.
+  - Valence and arousal enter the model as the published norms of the pictures, the only ratings in the
+    dataset, where the paper uses each subject's own ratings.
+findings:
+- kind: data_missing
+  statement: The subjects' own valence and arousal ratings of the pictures, which the paper uses in its
+    behavioral model and as covariates of every EEG regression, are not in the dataset. The columns valence
+    and arousal of the behavior tables hold the published norms, the same value for all 14 subjects, as
+    the sidecar says.
+  severity: major
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-ratings
+- kind: data_missing
+  statement: The source time courses that the paper's Data availability statement says are deposited are
+    not in the snapshot, nor are the head models and the electrode coregistration needed to compute them.
+    The README says that the head models can be shared on request. The source analysis can only be repeated
+    with substitutes. The data of the EEfRT effort task (Figure 2) are not in the snapshot either.
+  severity: major
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-missing-parts
+- kind: metadata_error
+  statement: The digitized fiducials of sub-01 in the concatenated task recording are wrong. The nasion
+    is 25 mm in front of the line between the ears, against 95 to 117 mm in the other seven recordings,
+    and after a fit of the remaining points to the scalp all three points lie on the forehead. A coregistration
+    that starts from the fiducials fails for this subject.
+  severity: major
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-fiducials
+- kind: metadata_error
+  statement: In four subjects (sub-06, sub-07, sub-08 and sub-10, all without task EEG) the MSIT stimulus
+    follows the picture by 0.716 s, against 0.416 s in the other ten and the 0.4 s given in the paper
+    and the README. Three of the four have response times above the 1.5 s that a trial is said to allow
+    (53 trials, up to 2.7 s). The two versions of the task are not described.
+  severity: major
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-picture-duration
+- kind: metadata_error
+  statement: In seven of the eight concatenated task recordings the extra head points are marked as EEG
+    electrodes, 168 to 229 points for 60 electrodes. Only sub-13 has them marked as extra points.
+  severity: minor
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-dig-kind
+- kind: metadata_error
+  statement: Missed trials are coded -1 in responseCorrect and responseTime, and x or -3 in responseKey,
+    where the sidecar says NaN. A mean response time that takes the column as it is comes out too low.
+  severity: minor
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-missing-codes
+- kind: metadata_insufficient
+  statement: The concatenated recording of sub-13 has 16 s set to exactly zero, which the README of the
+    derivatives does not mention. The paper's preprocessing code masks two stretches of about this length
+    in total.
+  severity: minor
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-blanked
+- kind: metadata_error
+  statement: Most FreeSurfer label files have zero in place of the vertex coordinates. The vertex numbers
+    are valid, so tools that read coordinates fail and tools that read vertices work.
+  severity: minor
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-label-coordinates
+- kind: data_missing
+  statement: The resting recordings last 61 to 106 s, where the paper says that each of the five subjects
+    had at least 2 min with DBS ON and OFF. In several of them fewer than 60 epochs of 1 s are free of
+    artifacts.
+  severity: minor
+  notebook: reproduce_widge_2019.ipynb
+  output: finding-rest-duration
+- kind: code_mismatch
+  statement: The published code normalizes power in a way the Methods do not describe. It divides each
+    trial by its own median over time before the baseline and takes the baseline as a median. The choice
+    changes outcomes here. With the code's version, shown as a variant, the DBS theta cluster in left
+    aIFG covers 82% of the decision period in place of 41%, alpha and beta have no DBS clusters, the area
+    under the curve for clinical response is 0.867 (0.87 in the paper) in place of 0.60, and the correlations
+    with response time have the paper's sign. Question for the authors. Was the version of the code used
+    for the published figures?
+- kind: methods_unavailable
+  statement: The rule for outlying response times (Methods, RT likelihood below 0.005) does not lead to
+    the paper's number of trials. Read as in the code, it keeps 3821 trials, and read as a density 3857,
+    where the paper keeps 3785. Question for the authors. Which rule and which order of exclusions give
+    3785? The size of the DBS effect on response time (37 to 40 ms here, 34 ms in the paper) depends on
+    it.
+- kind: paper_inconsistency
+  statement: The Methods say that resting data were collected in four subjects (Experimental protocol)
+    and analysed in five (resting-state data). Table 1, Supplementary Figure 4 and the dataset have five.
+- kind: paper_inconsistency
+  statement: The sizes printed in Supplementary Figure 1A and 1B (72 ms for the most positive or negative
+    pictures against neutral, 59 ms per step of arousal) do not fit the lines drawn there, which change
+    by about 0.08 s and 0.2 s over the whole scale. Question for the authors. On what scale are the two
+    values?
+- kind: methods_unavailable
+  statement: Question for the authors on fig3cd-task-theta-aifg. Does the statement that theta was above
+    baseline for the entire post-MSIT period (Results, Figure 3c) refer to all trials together or to each
+    DBS state? The first holds here, and the second fails at three samples with DBS OFF. The first was
+    assumed.
+- kind: methods_unavailable
+  statement: Question for the authors on results-aifg-largest-theta-effects. How were the labels ranked
+    to call anterior IFG the area with the largest task and DBS theta effects (Results, biomarker section,
+    paragraph 1)? Here left aIFG is first for DBS and 12th of 20 for the task effect from 0 to 400 ms
+    after the MSIT onset, the window assumed, and second and ninth around the response.
+- kind: methods_unavailable
+  statement: Question for the authors on figs4c-resting-theta-per-subject. What counted as increased or
+    essentially unchanged resting theta in single subjects (Supplementary Figure 4C)? A test over epochs,
+    assumed here, gives OFF higher in four and lower in one of five. A difference of more than 1 dB gives
+    the printed counts of two and none.
