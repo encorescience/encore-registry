@@ -34,8 +34,7 @@ paper's method.
 
 The staging rests on assumptions where the paper leaves its method open, above all which electrodes were left out, the
 definitions of the features taken from a reference that is not open access, and how the 20 subsets of the pooled scheme are cut.
-The notebook shows the results under the other readings. Checks made on the data: the count of epochs and stages against Table
-2, the channels' units and ranges, the sampling rate, the length of each file against its scoring, and the scoring's clock
+The notebook shows the results under the other readings. Checks made on the data: the count of epochs against Table 2, the channels' units and ranges, the sampling rate, the length of each file against its scoring, and the scoring's clock
 against the delta power of the scalp EEG. The attempt record is
 [`attempts/mikkelsen-2017-01.yaml`](../../attempts/mikkelsen-2017-01.yaml).
 
