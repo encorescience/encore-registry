@@ -1,0 +1,644 @@
+schema_version: 3
+id: bardsley-2018-01
+datasets:
+- archive: sparc
+  id: '139'
+  version: '3'
+  doi: 10.26275/6b53-usyr
+  relation: primary
+paper: doi:10.1038/s41598-018-26651-7
+date: '2026-12-26'
+entry: bardsley-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51971905725
+inputs:
+- what: Salmon quant.sf files of the eight samples, deposited by the paper's authors
+  source: >-
+    GEO GSE110197, GSE110197_RAW.tar, sha256 700375ef61a345d523a3562103b717de45b9df75b8b7fdb935ee01956c636ad3
+- what: Number of read pairs in each of the 16 runs, deposited by the paper's authors
+  source: NCBI SRA SRP132271, read through the ENA portal API
+- what: Rat GO annotation and RefSeq, Ensembl, Entrez and symbol mappings (org.Rn.eg.db 3.4.1)
+  source: >-
+    https://bioconductor.org/packages/3.5/data/annotation/src/contrib/org.Rn.eg.db_3.4.1.tar.gz, sha256
+    768e41e02f2d93efef98d891eb025d9627cef26e2b3a08979a3c001fa2c3d847
+- what: GO graph used by simplify (gotbl in GOSemSim 2.2.0)
+  source: >-
+    https://bioconductor.org/packages/3.5/bioc/src/contrib/GOSemSim_2.2.0.tar.gz, sha256 3dabe510c5d36eade5a2b3f003ddb24f9e18a0f94d28460a782c4d20be066329
+- what: Rat KEGG pathways as of 7 March 2017 (kegg.pathways in EGSEAdata 1.4.0)
+  source: >-
+    https://bioconductor.org/packages/3.5/data/experiment/src/contrib/EGSEAdata_1.4.0.tar.gz, sha256 1c4594285f01af8018e089e9f116ad714cbe8a1184781a28d3ffd00daa258492
+outcomes:
+- claim: sequencing-depth
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:sequencing-depth
+  measured:
+  - 345.6
+  - 21.6
+  notes: >-
+    The SRA holds 345.6 million read pairs for the eight samples, against 345 million. The 22 million
+    is the mean per sample and lane (21.6 million, reading b); the mean per sample is 43.2 million, so
+    the paper's "per sample" does not hold as written.
+  deviations:
+  - >-
+    The total is the number of read pairs in the SRA runs. The paper's "22 million reads per sample" holds
+    only per sample and lane (reading b of the criterion).
+- claim: table1-mapping-rate
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:table1-mapping-rate
+  measured: 74.75
+  assumed: true
+  notes: >-
+    The mean mapping rate is 74.75%, the paper's value. Wistar samples map 4.4 points higher than SHR
+    (95% CI -1.3 to 10.1), which is not significant in the t-test (p = 0.108), nor in the Mann-Whitney
+    test (p = 0.200), nor for the number of mapped reads (p = 0.271 and 0.343). The paper does not name
+    its test, so the outcome rests on the t-test being the one used, but every reading agrees. Question
+    for the authors: Which test compared the mapping rates of the strains?
+  deviations:
+  - >-
+    The rate is computed as the sum of NumReads in each quant.sf over the SRA's count of read pairs, following
+    the definition in the Table 1 legend. Salmon's own logs are not deposited.
+  - >-
+    Assumed: the comparison between strains was an unpaired two-tailed t-test, the default of the paper's
+    Statistical Analysis section. The paper names no test; the Mann-Whitney test and the tests on mapped
+    reads agree.
+- claim: figs1b-pca
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:figs1b-pca
+  measured:
+  - 50.0
+  - 24.3
+  notes: >-
+    With DESeq2's regularised log and its default of the 500 most variable genes, PC1 and PC2 explain
+    50.0% and 24.3%, the paper's 50% and 24%. The variance stabilising transformation gives 51.1% and
+    22.7%, also within tolerance. With log2 of counts plus one, or with all genes, at least one value
+    is outside. The strains differ along PC1 (p = 0.034) and less clearly along PC2 (p = 0.085); neither
+    component separates them alone, as SHR1 lies among the Wistar samples on PC1.
+  deviations:
+  - >-
+    Uses the Salmon quantifications the paper deposited in GEO; the dataset has no per-sample values.
+  - >-
+    The transformation is not stated. The regularised log and the variance stabilising transformation
+    were computed as DESeq2 1.16.1 does, blind to strain (its default), and log2 of counts plus one was
+    run too. The first two give the paper's values.
+  - >-
+    The test was not run in R. stellate.py follows the source code of the versions the Methods name (tximport
+    1.4.0, DESeq2 1.16.1); its statistics from the GEO counts correlate at 0.99995 with the dataset's.
+- claim: table2-sympathetic-markers-high
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:table2-sympathetic-markers-high
+  measured:
+  - 365271.6
+  - 299093.8
+  - 166746.7
+  - 192441.4
+  notes: >-
+    On normalised counts Dbh ranks 5th in Wistar and 6th in SHR, and Npy 14th and 13th, and the four means
+    are those of Table 2. The whole top 30 of each strain is Table 2's, in the same order. On raw counts
+    the ranks of both genes are the same and their means are also within tolerance.
+  deviations:
+  - >-
+    The scale of the counts is not stated (D2). Both were run: normalised counts, from the dataset, and
+    raw counts, from GEO.
+- claim: table2-markers-not-different
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:table2-markers-not-different
+  notes: >-
+    None of Dbh, Npy, Th and Snap25 differs between the strains (adjusted p 0.34 to 0.59, log2 fold changes
+    between -0.27 and 0.19). No other gene of Table 2 does either; the closest is Thy1 (adjusted p 0.062),
+    and Fth1 has no p-value, as DESeq2 flagged it as an outlier.
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The paper does not state the alpha given to DESeq2's independent filtering (claims file, D1). Both
+    readings were run and agree.
+- claim: adrenergic-genes-high
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:adrenergic-genes-high
+  notes: >-
+    Dbh, Th and Snap25 are among the 30 highest mean counts in Wistar (ranks 5, 30 and 26); in SHR only
+    Dbh is (Th 35, Snap25 34). Slc6a2 ranks 264th and 200th. All four are far above the median of the
+    detected genes in both strains, on both scales. Both readings hold.
+  deviations:
+  - >-
+    "High" has no threshold in the paper. Both readings of the criterion were run, on both scales (D2).
+- claim: deg-count
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:deg-count
+  measured: 768
+  notes: >-
+    The dataset's adjusted p-values give 768 genes. When its p-values are filtered again with DESeq2's
+    alpha set to 0.05, the count is 776, the paper's number. The test run again from the GEO counts gives
+    772 and 775. Reproduced under both readings.
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The alpha given to independent filtering is not stated (D1). The dataset's adjusted p-values used
+    0.1, DESeq2's default, and give 768; 0.05 gives 776.
+- claim: deg-direction
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:deg-direction
+  notes: >-
+    The genes split into 353 up and 423 down in SHR (alpha 0.05), exactly the counts of the Figure 2 legend;
+    with the dataset's own adjusted p-values the split is 350 and 418. The Results' "55% upregulated and
+    45% downregulated" is the reverse of the data. Grin2b, reported as upregulated in SHR, is higher in
+    SHR, so the sign is right. Reproduced under the legend's reading (a).
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The paper gives two opposite splits (Results, and the Figure 2 legend). The data match the legend.
+- claim: fig2c-strains-separate
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:fig2c-strains-separate
+  notes: >-
+    The first split puts the four Wistar samples in one branch and the four SHR samples in the other,
+    under all 12 combinations of transformation, scaling and distance. The genes were selected for differing
+    between the strains, so this is expected.
+  deviations:
+  - >-
+    Uses the Salmon quantifications the paper deposited in GEO; the dataset has no per-sample values.
+  - 760 of the 768 genes could be matched by symbol to the GEO table and were used.
+  - >-
+    Expression scale, distance and linkage are not stated. Twelve combinations were run with complete
+    linkage, a standard choice, and all agree.
+- claim: glial-fibroblast-markers
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:glial-fibroblast-markers
+  notes: >-
+    Vim (mean 22,001 in Wistar and 12,868 in SHR) and Gfap (261 and 448) are detected in both strains,
+    and in every sample (at least 4,968 and 197 reads). Reproduced under both readings.
+  deviations:
+  - Reading (b), at least one read in every sample, uses the paper's counts in GEO.
+- claim: go-extracellular-ligand-gated
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:go-extracellular-ligand-gated
+  measured: 15
+  notes: >-
+    GO:0005230 is the most significant molecular function group, with 15 genes and an adjusted p of 3.01e-05,
+    the paper's values, and the 15 genes of Supplementary Table 1. It is also first, with 15 genes and
+    an adjusted p below 0.001, when the background is the tested genes.
+  deviations:
+  - >-
+    enrichGO was not run in R. The tests follow the source code of clusterProfiler 3.4.4, DOSE 3.2.0 and
+    GOSemSim 2.2.0, and give the adjusted p-values of the deposited tables.
+  - >-
+    GO annotation release not named in the paper (D4). org.Rn.eg.db 3.4.1 (Bioconductor 3.5, the release
+    of the named DESeq2, tximport and clusterProfiler versions) is used, on Ensembl gene ids; its totals
+    of annotated genes are those in the deposited tables.
+  - >-
+    The background is not stated in the paper (D3). The default, recorded in the deposited table, and
+    the tested genes were both run and agree.
+  - >-
+    The gene list is the dataset's 768 genes at adjusted p < 0.05. The 776 genes that alpha = 0.05 gives
+    were also run.
+- claim: go-phosphoric-ester-hydrolase
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:go-phosphoric-ester-hydrolase
+  measured:
+  - 13
+  - 20
+  - 270
+  assumed: true
+  notes: >-
+    GO:0042578 is second of the simplified groups (adjusted p 1.72e-04) and has the most genes, 33, of
+    which 13 are up and 20 down. The paper's 270 unchanged genes are those of the group with an adjusted
+    p-value (reading b); all other annotated genes are 304, outside the tolerance. With the tested genes
+    as background the group still passes (adjusted p 0.009) but is third, so its rank rests on the default
+    background, which the deposited table records. Question for the authors: Was the default background
+    used in enrichGO, as the deposited tables indicate?
+  deviations:
+  - >-
+    enrichGO was not run in R. The tests follow the source code of clusterProfiler 3.4.4, DOSE 3.2.0 and
+    GOSemSim 2.2.0, and give the adjusted p-values of the deposited tables.
+  - >-
+    GO annotation release not named in the paper (D4). org.Rn.eg.db 3.4.1 (Bioconductor 3.5, the release
+    of the named DESeq2, tximport and clusterProfiler versions) is used, on Ensembl gene ids; its totals
+    of annotated genes are those in the deposited tables.
+  - >-
+    Assumed: the background is every annotated gene, the default of enrichGO (D3). The paper does not
+    state it; the deposited tables record its size (BgRatio), which the default gives exactly. The tested
+    genes as background were also run.
+  - >-
+    The gene list is the dataset's 768 genes at adjusted p < 0.05. The 776 genes that alpha = 0.05 gives
+    were also run.
+  - >-
+    "Unchanged" matches the paper's 270 for genes with an adjusted p-value (reading b), not for all annotated
+    genes (304).
+- claim: phosphatases-most-affected
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:phosphatases-most-affected
+  assumed: true
+  notes: >-
+    21 of the 33 genes (64%) are annotated to phosphatase activity in GO (reading a), and 16 of 33 (48%)
+    have "phosphatase" in their description (reading b), one short of more than half. The readings differ.
+    Reading (a) is adopted, as an assumption: the paper groups genes by GO throughout, and (b) misses
+    phosphatases whose names do not say so, such as Mtmr1 and Lpin2. Reproduced under (a). Question for
+    the authors: How were the genes classed as phosphatases (GO annotation or gene name)?
+  deviations:
+  - >-
+    enrichGO was not run in R. The tests follow the source code of clusterProfiler 3.4.4, DOSE 3.2.0 and
+    GOSemSim 2.2.0, and give the adjusted p-values of the deposited tables.
+  - >-
+    Assumed: a gene counts as a phosphatase when GO annotates it to phosphatase activity (reading a),
+    since the paper groups its genes by GO and the names of several phosphatases do not say so (Mtmr1,
+    Lpin2). Reading (b), the word in the gene's description, gives 16 of 33.
+- claim: go-other-mf-groups
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:go-other-mf-groups
+  measured:
+  - 20
+  - 7
+  - 27
+  - 19
+  assumed: true
+  notes: >-
+    All four groups pass at adjusted p < 0.01 with the paper's gene counts (20, 7, 27 and 19) and adjusted
+    p-values (0.0029, 0.0029, 0.0036 and 0.0049). None passes when the background is the tested genes
+    (adjusted p 0.017 to 0.056), so the finding rests on the default background, which the deposited table
+    records. Question for the authors: Was the default background used in enrichGO, as the deposited tables
+    indicate?
+  deviations:
+  - >-
+    enrichGO was not run in R. The tests follow the source code of clusterProfiler 3.4.4, DOSE 3.2.0 and
+    GOSemSim 2.2.0, and give the adjusted p-values of the deposited tables.
+  - >-
+    GO annotation release not named in the paper (D4). org.Rn.eg.db 3.4.1 (Bioconductor 3.5, the release
+    of the named DESeq2, tximport and clusterProfiler versions) is used, on Ensembl gene ids; its totals
+    of annotated genes are those in the deposited tables.
+  - >-
+    Assumed: the background is every annotated gene, the default of enrichGO (D3). The paper does not
+    state it; the deposited tables record its size (BgRatio), which the default gives exactly. The tested
+    genes as background were also run.
+  - >-
+    The gene list is the dataset's 768 genes at adjusted p < 0.05. The 776 genes that alpha = 0.05 gives
+    were also run.
+- claim: go-cellular-component
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:go-cellular-component
+  measured:
+  - 29
+  - 35
+  - 37
+  - 37
+  - 21
+  assumed: true
+  notes: >-
+    All five groups pass with the paper's gene counts (29, 35, 37, 37 and 21), and they are the five left
+    after simplify. With the tested genes as background only axon part passes, so the finding rests on
+    the default background, which the deposited table records. Question for the authors: Was the default
+    background used in enrichGO, as the deposited tables indicate?
+  deviations:
+  - >-
+    enrichGO was not run in R. The tests follow the source code of clusterProfiler 3.4.4, DOSE 3.2.0 and
+    GOSemSim 2.2.0, and give the adjusted p-values of the deposited tables.
+  - >-
+    GO annotation release not named in the paper (D4). org.Rn.eg.db 3.4.1 (Bioconductor 3.5, the release
+    of the named DESeq2, tximport and clusterProfiler versions) is used, on Ensembl gene ids; its totals
+    of annotated genes are those in the deposited tables.
+  - >-
+    Assumed: the background is every annotated gene, the default of enrichGO (D3). The paper does not
+    state it; the deposited tables record its size (BgRatio), which the default gives exactly. The tested
+    genes as background were also run.
+  - >-
+    The gene list is the dataset's 768 genes at adjusted p < 0.05. The 776 genes that alpha = 0.05 gives
+    were also run.
+- claim: go-no-biological-process
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:go-no-biological-process
+  notes: >-
+    None of the 4,484 biological process groups passes at adjusted p < 0.01; the lowest is 0.0116. The
+    result is the same with the other background (lowest 0.144) and the other gene list (0.0133). It depends
+    on the threshold: 15 groups pass at 0.05 with the default background.
+  deviations:
+  - >-
+    enrichGO was not run in R. The tests follow the source code of clusterProfiler 3.4.4, DOSE 3.2.0 and
+    GOSemSim 2.2.0, and give the adjusted p-values of the deposited tables.
+  - >-
+    GO annotation release not named in the paper (D4). org.Rn.eg.db 3.4.1 (Bioconductor 3.5, the release
+    of the named DESeq2, tximport and clusterProfiler versions) is used, on Ensembl gene ids; its totals
+    of annotated genes are those in the deposited tables.
+  - >-
+    The background is not stated in the paper (D3). The default, recorded in the deposited table, and
+    the tested genes were both run and agree.
+  - >-
+    The gene list is the dataset's 768 genes at adjusted p < 0.05. The 776 genes that alpha = 0.05 gives
+    were also run.
+- claim: ligand-gated-channel-genes-changed
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:ligand-gated-channel-genes-changed
+  notes: >-
+    All 15 genes are significant (adjusted p from 5e-12 to 0.049), and the ten with a stated direction
+    have it. P2rx3, P2rx4 and Gabra1 are up in SHR, P2rx6 and Gabra2 down. Gria3 (0.0491) and Grik2 (0.0478)
+    are close to the threshold.
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The paper does not state the alpha given to DESeq2's independent filtering (claims file, D1). Both
+    readings were run and agree.
+- claim: fig4b-qpcr-confirms-trends
+  outcome: blocked
+  blocked_by: data_missing
+  notes: >-
+    The dataset has only RNAseq results; its file list and its human_subject table (no rows) show no qRT-PCR
+    or human data. Also searched: the paper and its supplement, which give the qRT-PCR only in Figure
+    4; GEO GSE110197 and SRA SRP132271, RNAseq only; and the data descriptor of the same recordings (doi:10.1038/sdata.2018.123),
+    whose data citations are those two. The RNAseq side is there: all 15 genes are significant with the
+    stated directions (ligand-gated-channel-genes-changed). The CT values of the four ganglia per strain
+    are needed.
+- claim: fig4b-qpcr-four-significant
+  outcome: blocked
+  blocked_by: data_missing
+  notes: >-
+    The dataset has only RNAseq results; its file list and its human_subject table (no rows) show no qRT-PCR
+    or human data. Also searched: the paper and its supplement, which give the qRT-PCR only in Figure
+    4; GEO GSE110197 and SRA SRP132271, RNAseq only; and the data descriptor of the same recordings (doi:10.1038/sdata.2018.123),
+    whose data citations are those two. The CT values of the four ganglia per strain are needed.
+- claim: b2m-unchanged
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:b2m-unchanged
+  notes: >-
+    B2m is not significantly different (adjusted p 0.286), with a log2 fold change of 0.27, that is about
+    22% more in SHR by the strain means. Its unadjusted p is 0.0485.
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The paper does not state the alpha given to DESeq2's independent filtering (claims file, D1). Both
+    readings were run and agree.
+- claim: fig4c-human-expression
+  outcome: blocked
+  blocked_by: data_missing
+  notes: >-
+    The dataset has only RNAseq results; its file list and its human_subject table (no rows) show no qRT-PCR
+    or human data. Also searched: the paper and its supplement, which give the qRT-PCR only in Figure
+    4; GEO GSE110197 and SRA SRP132271, RNAseq only; and the data descriptor of the same recordings (doi:10.1038/sdata.2018.123),
+    whose data citations are those two. The CT values of the human samples, and of their controls without
+    reverse transcriptase, are needed.
+- claim: pde-genes-changed
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:pde-genes-changed
+  notes: >-
+    Pde6b is up (log2 fold change 0.91, adjusted p 0.031) and Pde2a (-0.50, 0.013) and Pde11a (-0.83,
+    0.013) are down in SHR.
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The paper does not state the alpha given to DESeq2's independent filtering (claims file, D1). Both
+    readings were run and agree.
+- claim: cgmp-pkg-genes-down
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:cgmp-pkg-genes-down
+  notes: >-
+    Gucy1a3 (log2 fold change -0.42, adjusted p 0.0075) and Prkg2 (-1.31, 1.8e-09) are down in SHR.
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The paper does not state the alpha given to DESeq2's independent filtering (claims file, D1). Both
+    readings were run and agree.
+- claim: prkar1a-down
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:prkar1a-down
+  notes: Prkar1a is down in SHR (log2 fold change -0.33, adjusted p 0.014).
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The paper does not state the alpha given to DESeq2's independent filtering (claims file, D1). Both
+    readings were run and agree.
+- claim: cvd-genes-changed
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:cvd-genes-changed
+  notes: >-
+    Grm7, Gnb3 and Cacna1c are significant (adjusted p 0.0043, 1.3e-05 and 8.5e-06), all lower in SHR,
+    and each is in at least two of the over-represented KEGG pathways.
+  deviations:
+  - >-
+    Judged on the dataset's DESeq2 table, the output of the paper's own run, and checked by running the
+    test again from the paper's counts in GEO.
+  - >-
+    The paper does not state the alpha given to DESeq2's independent filtering (claims file, D1). Both
+    readings were run and agree.
+- claim: kegg-pathways
+  outcome: partially_reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:kegg-pathways
+  measured:
+  - 14
+  - 16
+  - 14
+  - 13
+  - 23
+  assumed: true
+  notes: >-
+    With the March 2017 pathways and the default background, all five pathways pass under both cut-offs
+    when ids come from symbols (adjusted p 0.002 to 0.022), and four of the five gene counts are the paper's.
+    Retrograde endocannabinoid signalling has 14 genes, not 16 (tolerance 1.6), and it ties with circadian
+    entrainment and dopaminergic synapse for the lowest adjusted p. The annotation explains this: that
+    pathway had 104 genes in March 2017 and has 155 in the deposited table, and the two missing genes,
+    Ndufa4l2 and Ndufv3, are among those added. The deposited enrichKEGG table itself has all of the paper's
+    counts and adjusted p-values. With the tested genes as background three of the five pass (ids from
+    symbols) or none (ids from Ensembl). Partially reproduced, on the default background. Question for
+    the authors: On what date was enrichKEGG run, and how were genes converted to Entrez ids?
+  deviations:
+  - enrichKEGG was not run in R. The test follows the source code of DOSE 3.2.0.
+  - >-
+    The KEGG release is not named (D4), and KEGG keeps no old releases online. The rat pathways of 7 March
+    2017 in EGSEAdata 1.4.0 are the nearest dated release found. They have 8,189 genes against 8,326 in
+    the deposited table.
+  - >-
+    Assumed: the background is every annotated gene, the default of enrichKEGG (D3). The paper does not
+    state it; the deposited tables record its size (BgRatio), which is that of all KEGG genes, not of
+    the tested ones. The tested genes as background were also run.
+  - >-
+    The conversion of genes to Entrez ids is not stated. Symbols and Ensembl ids were both run; the outcome
+    is the same.
+  - Both cut-offs of D5 were run.
+- claim: fig6b-shared-glutamate-genes
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:fig6b-shared-glutamate-genes
+  measured: 10
+  notes: >-
+    The three pathways share 10 of their 22 differentially expressed genes, the ten of Supplementary Table
+    3, and Gria1, Gria2, Gria3 and Grin2b are among them.
+  deviations:
+  - The KEGG annotation is the release of 7 March 2017 (D4).
+- claim: glutamate-genes-most-represented
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:glutamate-genes-most-represented
+  notes: >-
+    Gria1, Gria2 and Gria3 are the only genes in all five pathways (reading a), and glutamate receptor
+    genes occur 25 times over the five, against at most 4 for any other receptor or channel family (reading
+    b). The deposited table gives the same.
+  deviations:
+  - The KEGG annotation is the release of 7 March 2017 (D4).
+  - >-
+    The paper gives no measure. Both readings of the criterion were run, with families defined by gene
+    symbol.
+- claim: geo-counts-link
+  outcome: reproduced
+  notebook: reproduce_bardsley_2018.ipynb
+  output: claim:geo-counts-link
+  notes: >-
+    All eight GEO samples match the dataset's samples by accession and strain, 99.5% of the dataset's
+    genes are matched by symbol, and both strain means agree within 1% for 100.0% of the matched genes
+    with counts, with a median error of 4e-05. The GEO counts are the data behind the dataset's table.
+  deviations:
+  - >-
+    RefSeq transcripts were mapped to gene symbols with org.Rn.eg.db 3.4.1; the paper does not name its
+    table. 86 of the dataset's 17,321 symbols are not found by it.
+findings:
+- kind: data_missing
+  statement: >-
+    The dataset has no qRT-PCR data, for the rat ganglia or the human ones, though the paper reports both
+    (Figure 4) and the readme says the dataset is complete. No other public source was found. Three claims
+    cannot be tested without the CT values.
+  severity: major
+  notebook: reproduce_bardsley_2018.ipynb
+  output: finding-no-qpcr
+- kind: data_missing
+  statement: >-
+    The dataset describes eight subjects and eight samples but holds no value for any single sample, only
+    means per strain and test results. The readme says so and points to GEO GSE110197, whose Salmon files
+    reproduce the strain means.
+  severity: minor
+  notebook: reproduce_bardsley_2018.ipynb
+  output: finding-no-samples
+- kind: metadata_error
+  statement: >-
+    25 gene symbols in Differential_expression_WistarVsSHR.csv were turned into dates by a spreadsheet
+    (Mar-01 to Mar-11, Sep-01 to Sep-14, for the March, Marc and Sept genes). Mar-01 and Mar-02 each stand
+    for two genes, and Marc2, a significant gene, is one of them. The ensembl and name columns tell the
+    genes apart. Average_per_strain.csv has the right symbols, so joining the two tables by symbol loses
+    these genes.
+  severity: minor
+  notebook: reproduce_bardsley_2018.ipynb
+  output: finding-date-symbols
+- kind: other
+  statement: >-
+    The adjusted p-values in the DESeq2 table give 768 genes at 0.05 (350 up, 418 down), not the paper's
+    776 (353 up, 423 down). They were filtered with DESeq2's default alpha of 0.1. The same p-values filtered
+    with alpha 0.05 give the paper's counts exactly; 15 genes are then gained and 7 lost.
+  about: data
+  severity: minor
+  notebook: reproduce_bardsley_2018.ipynb
+  output: finding-padj-768
+- kind: metadata_insufficient
+  statement: >-
+    The columns of the DESeq2 table have no description. The fold changes are of SHR relative to Wistar,
+    while the file name reads Wistar vs SHR, and they are shrunken: log2FoldChange of Grin2b is 1.13,
+    while the strain means give 2.38. FC is computed from the shrunken value. Comparison with the table
+    of strain means shows both.
+  severity: minor
+  notebook: reproduce_bardsley_2018.ipynb
+  output: finding-fold-change-undocumented
+- kind: metadata_error
+  statement: >-
+    Two gene symbols in the GO tables are wrong. The molecular function table lists Cyct where the significant
+    gene is Pde11a, and the biological process table lists Myh8 where it is Myh2. Neither listed gene
+    is significant in the DESeq2 table. Each pair shares one Ensembl id, and the conversion back to symbols
+    took the other gene.
+  severity: minor
+  notebook: reproduce_bardsley_2018.ipynb
+  output: finding-go-symbols
+- kind: metadata_insufficient
+  statement: >-
+    The GO and KEGG tables do not state the annotation release, the type of gene id, the background or
+    the cut-offs. The GO totals fit org.Rn.eg.db 3.4.1 with Ensembl ids. The KEGG table lists Entrez ids,
+    and its release could not be identified. The biological process table lists groups up to an adjusted
+    p of 0.043 although the paper's cut-off is 0.01, so it looks as if it contradicts the paper's finding
+    of none.
+  severity: minor
+  notebook: reproduce_bardsley_2018.ipynb
+  output: finding-enrichment-undocumented
+- kind: metadata_error
+  statement: >-
+    The strain of two of the four Wistar rats is spelled WIstar in subjects.xlsx and samples.xlsx, so
+    grouping by strain gives three groups.
+  severity: minor
+  notebook: reproduce_bardsley_2018.ipynb
+  output: sanity
+- kind: paper_inconsistency
+  statement: >-
+    The Results say about 55% of the 776 genes are upregulated and 45% downregulated in SHR; the Figure
+    2 legend counts 353 up and 423 down. The data give the legend's counts exactly, so the sentence in
+    the Results is reversed.
+- kind: paper_inconsistency
+  statement: >-
+    The enrichment tests were run on a list of 768 genes (DESeq2's default alpha), not on the 776 genes
+    the paper reports (alpha 0.05): the deposited GO tables have the query sizes and gene counts of the
+    768. Agtr2, in Supplementary Table 3, is not among the 776.
+- kind: paper_inconsistency
+  statement: >-
+    "~22 million reads per sample" is the depth of one sample on one lane. The SRA holds 43.2 million
+    read pairs per sample and 345.6 million in total.
+- kind: paper_inconsistency
+  statement: >-
+    Supplementary Table 1 lists "Cyct" among the phosphoric ester hydrolase genes and omits Pde11a, which
+    the text names. The two genes share the Ensembl id ENSRNOG00000024457, and Pde11a is the significant
+    one.
+- kind: methods_unavailable
+  statement: >-
+    The paper does not state the background of its GO and KEGG tests, and the groups go-other-mf-groups,
+    most of go-cellular-component and the KEGG pathways depend on it: they do not all pass when the background
+    is the genes DESeq2 tested. Were the defaults of enrichGO and enrichKEGG used, as the deposited tables
+    indicate?
+- kind: methods_unavailable
+  statement: >-
+    The paper names no KEGG release. When was enrichKEGG run, and how were genes converted to Entrez ids?
+    The retrograde endocannabinoid signalling pathway had 104 genes in March 2017 and 155 in the authors'
+    run.
+- kind: methods_unavailable
+  statement: >-
+    The paper does not name the test behind the statement that mapping rates did not differ between strains,
+    nor how genes were classed as phosphatases. Was the first an unpaired t-test, and the second based
+    on GO:0016791?
+- kind: methods_unavailable
+  statement: >-
+    The paper does not name the table that assigned RefSeq transcripts to genes for tximport. Which one
+    was used? The symbols of org.Rn.eg.db 3.4.1, used here, match 17,235 of the dataset's 17,321 genes.
