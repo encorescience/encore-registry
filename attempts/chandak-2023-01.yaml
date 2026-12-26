@@ -1,0 +1,688 @@
+schema_version: 3
+id: chandak-2023-01
+datasets:
+- archive: figshare
+  id: '22656154'
+  version: '1'
+  doi: 10.6084/m9.figshare.22656154.v1
+  relation: primary
+paper: doi:10.1038/s41467-023-40443-2
+date: 2026-12-26
+entry: chandak-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51907061215
+outcomes:
+- claim: fig1c-preference-classes
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig1c-preference-classes
+  measured:
+  - 0.311
+  - 0.311
+  - -0.112
+  - -0.227
+  notes: Under reading (b), the mean, the four indices are within tolerance and the binomial test gives
+    the paper's five appetitive and four unappetitive odorants. Hexanol 10% is highest (20 of 26 locusts)
+    and linalool lowest (3 of 26). Under reading (a), the median of the Methods, the indices are 0.365,
+    0.365, -0.058 and -0.173, 2-heptanone becomes appetitive, and neem and garlic (P = 0.102) become neutral.
+    The authors' script Figure1_code.m subtracts the mean.
+  deviations:
+  - The central value is the mean, as in the authors' script; the Methods say the median, which does not
+    give the printed values.
+- claim: supp1a-no-sex-difference
+  outcome: not_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:supp1a-no-sex-difference
+  notes: Only linalool falls at or below 0.1, with 0 of 13 males and 3 of 13 females (P = 0.070, 0.082
+    with unequal variances). This repeats the paper's own Supplementary Figure 1a, whose counts already
+    give 0.07, so the data agree with the figure and the sentence P > 0.1 for all odorants does not. The
+    next smallest are hexanal, 9 males and 5 females (P = 0.125), and garlic, 4 and 1 (P = 0.147). No
+    odorant has P below 0.05. The authors' script tests the two summed counts, one value per group, which
+    gives no p-value.
+- claim: fig1d-vapor-pressure
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig1d-vapor-pressure
+  measured:
+  - 0.101
+  notes: R2 is 0.101 (p = 0.21) over 17 odorants without ethyl acetate and 0.010 (p = 0.69) over all 18.
+    The vapor pressures are in the deposit's own workbook, so nothing was read from outside it.
+  deviations:
+  - The vapor pressures are the authors' values in POR_data.xlsx. They were not compared with The Good
+    Scents Company database.
+- claim: fig1e-no-fatigue
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig1e-no-fatigue
+  measured:
+  - 0.2355
+  notes: The number of locusts with a palp opening rises by 0.226 per trial, R2 = 0.2355, p = 0.022.
+- claim: fig1f-monte-carlo-converges
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig1f-monte-carlo-converges
+  notes: Under reading (b), one R2 for the index averaged over 100 subsets, R2 is at least 0.9996 for
+    every n above 18 and 0.9986 at n = 18; over the five seeds the lowest value from n = 18 up is 0.9978.
+    Under reading (a), the mean of the 100 values of R2, it is 0.921 at n = 18 (0.914 to 0.921 over the
+    seeds), at least 0.930 above 18 (0.924 to 0.930), and stays above 0.95 only from n = 21. The mean
+    correlation R, not squared, is 0.956 to 0.960 at n = 18. Averaging 100 subsets nearly restores the
+    full sample, so reading (b) says little about a single subset of 18.
+  deviations:
+  - The paper's order of averaging is open. The claim holds under the Methods' wording (b) and not under
+    the legend's (a).
+- claim: supp1d-repeated-presentation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 20 by 6 matrix of the naive locusts given hexanol six times is not in the zip. The paper's
+    Source Data file could hold it, but the publisher's site and Europe PMC did not return it during the
+    run (server errors and time-outs), so its content is not known.
+- claim: fig2d-responses-follow-valence
+  outcome: partially_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig2d-responses-follow-valence
+  notes: 'The number of ON and OFF responders rises with the palp-opening score under both baselines,
+    r = 0.70 and 0.56 under (a), 0.69 and 0.51 under (b), p below 0.02 for each. Appetitive against non-appetitive
+    odorants excite on average 24.0 against 14.2 PNs (ON) and 15.8 against 11.2 (OFF) under (a). The number
+    of inhibited PNs does not fall. It is small (0 to 6 of 89 per odorant under (a)) and tends to rise,
+    r = 0.30 (p = 0.18) and 0.24 (p = 0.28). With the authors'' own function, which applies the 2 s.d.
+    rule to the trial average only, all three parts hold (r = 0.75, 0.66 and -0.53, p = 0.012 for the
+    last). So the part on inhibition depends on a rule that the Methods do not describe. Question for
+    the authors: is inhibition judged in each trial, as the Methods say, or on the trial average, as get_in_ex.m
+    does?'
+  deviations: &id001
+  - A trial whose baseline has no spikes has an s.d. of 0, so any spike passes its threshold under reading
+    (a). The paper does not say how such trials are treated.
+  - The authors' function get_in_ex.m follows another rule than the Methods (smoothed trials, baseline
+    of the trial average, the average must also pass, more than five trials). The Methods are followed,
+    and the code is shown as a variant.
+- claim: fig2f-pn-selectivity
+  outcome: partially_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig2f-pn-selectivity
+  measured:
+  - 66
+  - 7
+  - 56
+  - 2
+  notes: Fewer PNs pass two odorants in the OFF than in the ON period, 56 against 66 under (a) and 55
+    against 57 under (b). The counts are not all within tolerance. Under (a) they are 66, 7, 56 and 2,
+    under (b) 57, 15, 55 and 9. The authors' function gives 85, 16, 69 and 3, near the paper's 84, 11,
+    70 and 3, and its count for more than ten ON odorants is 11, so the printed 11 seems to be for more
+    than ten, not ten or more.
+  deviations: *id001
+- claim: fig2c-on-off-switching
+  outcome: partially_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig2c-on-off-switching
+  measured:
+  - 7
+  - 6
+  notes: 'PN B is within one PN of the paper''s 8 under baseline (b) with one odorant of each kind (7).
+    PN C is 6 under (b) and 2 under (a), against 11, whichever set of odorants is meant. Under baseline
+    (a) PN B is 18 with one odorant and 2 with two. The authors'' function gives 11 for PN C with the
+    non-appetitive set, and 30 or 13 for PN B. Question for the authors: what rule decided that a PN is
+    tuned like PN B?'
+  deviations:
+  - A trial whose baseline has no spikes has an s.d. of 0, so any spike passes its threshold under reading
+    (a). The paper does not say how such trials are treated.
+  - The authors' function get_in_ex.m follows another rule than the Methods (smoothed trials, baseline
+    of the trial average, the average must also pass, more than five trials). The Methods are followed,
+    and the code is shown as a variant.
+  - The rule for similar tuning is not in the paper or its code; the criterion's readings are used.
+- claim: fig2e-single-pn-valence-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig2e-single-pn-valence-correlation
+  measured:
+  - 4
+  - 0
+  notes: With the mean spiking of the legend, 4 PNs correlate above 0.75 in the ON period, as in the paper,
+    and none in the OFF period (highest 0.664), against 2 with a tolerance of 1. Signed and absolute values
+    give the same counts. The authors' script uses the peak bin, not the mean, and then gives the paper's
+    4 and 2.
+  deviations:
+  - Follows the legend (mean over 4 s). The code's peak bin is shown as a variant, and matches the paper.
+- claim: fig3a-pca-on-trajectories
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig3a-pca-on-trajectories
+  measured:
+  - 32.02
+  notes: The first three components hold 32.0% of the variance. The net angle is positive for all five
+    appetitive odorants (17 to 50 degrees) and negative for all four unappetitive ones (-25 to -51), and
+    a plane separates the two sets of mean vectors. Neutral odorants fall on both sides, and no plane
+    separates the appetitive from all 17 non-appetitive means.
+  deviations:
+  - The paper gives no measure of direction or overlap; the criterion's two are used, and both hold.
+- claim: fig3b-dendrogram-on
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig3b-dendrogram-on
+  assumed: true
+  notes: 'With the 4 s before the odor subtracted, as in the authors'' script Figure_3_code.m, the top
+    split puts all five appetitive odorants in one branch and all four unappetitive ones in the other.
+    Of the neutral odorants 2-heptanone, L-carvone, eucalyptus, geraniol and 1-octen-3-ol join the appetitive
+    branch. The tree is sensitive. With the raw spike sums of the Methods 3 of the 9 are misplaced, with
+    a 2 s baseline 2, and without PNs 53 to 60 (see the repeated spike trains) 2. Question for the authors:
+    is a baseline subtracted before clustering, and which?'
+  deviations:
+  - 'Assumed: the mean of the 4 s before the odor is subtracted from the ON response. The Methods (Hierarchical
+    clustering analysis) sum the spikes and name no baseline; the script that draws the figure subtracts
+    it.'
+- claim: fig4b-on-regressor
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig4b-on-regressor
+  measured:
+  - 0.725
+  notes: R2 is 0.725 from zero weights after 10,000 steps, where the training error has stopped falling,
+    and 0.7253 to 0.7254 from small random weights under the five seeds. The predictions agree with the
+    ones the authors stored in nn.mat (R2 = 0.7266, correlation 1.0000). The value depends on when the
+    descent stops (0.826 at 100 steps, 0.761 at 1,000). The gradient of the squared error, which the Methods
+    name, gives 0.741. Trial averages without scaling give 0.474 (counts) and 0.477 (Hz), and z-scored
+    0.836.
+  deviations:
+  - Single trials as samples, z-scored inputs, the learning rate of 0.04 and the form of the step are
+    taken from SupplementaryFigure2/Fig_code.m, as the Methods do not give them. That script stops at
+    100 steps from weights between 0 and 1, which gives 0.467; the stored result needs about 10,000 steps.
+  - The script's step is the gradient of the cross-entropy, where the Methods name the mean squared error.
+    Both are run and both are within tolerance.
+- claim: fig4c-off-regressor
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig4c-off-regressor
+  measured:
+  - 0.49
+  notes: R2 is 0.490 at 10,000 steps, below the 0.725 of the ON-regressor, and the same under the five
+    seeds of small random weights. The authors' stored result is 0.4898. The gradient of the squared error
+    gives 0.515, also within tolerance.
+  deviations:
+  - Settings as in fig4b-on-regressor.
+- claim: fig4bc-shuffled-control
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig4bc-shuffled-control
+  measured:
+  - 0.386
+  notes: Over 1,000 shuffles the mean prediction is 0.386 for ON and 0.383 for OFF. The real R2 (0.725
+    and 0.490) is above the 95th percentile of the shuffled R2, taken against the true scores (0.168 and
+    0.204) or the shuffled ones (0.285 and 0.286). Over the five seeds the mean is 0.382 to 0.387 and
+    the percentiles are at most 0.302. The authors' stored single shuffles have means of 0.394 and 0.389.
+  deviations:
+  - The shuffled fits stop at 1,000 steps to keep the run short. The real R2 at the same number of steps
+    is 0.761 and 0.512, and the comparison holds with either.
+  - 200 shuffles, not 1,000, under each of the four additional seeds.
+- claim: fig4d-weights-stable
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig4d-weights-stable
+  notes: Within a period the 22 weight vectors correlate at 0.791 or more for ON and 0.774 or more for
+    OFF (median 0.942 for each). The highest ON against OFF correlation is 0.448. The authors' stored
+    weights give 0.794, 0.774 and 0.455.
+  deviations:
+  - The paper sets no threshold for stable; the criterion's is used.
+- claim: fig4e-on-off-weights-differ
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig4e-on-off-weights-differ
+  notes: ON and OFF weight vectors correlate at 0.278 on average (0.100 to 0.448), 7.7% of the variance,
+    and every such pair is below every within-period pair (lowest 0.774). The stored weights give a mean
+    of 0.285. With 100 steps the mean is 0.175.
+  deviations:
+  - The paper sets no threshold for weak; the criterion's 0.32 is used.
+- claim: supp2a-error-falls-with-pns
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:supp2a-error-falls-with-pns
+  notes: Averaged over 1,000 subsets the error on the left-out odorants falls from 0.0241 at 10 PNs to
+    0.0087 at 89 for ON, and from 0.0304 to 0.0188 for OFF, with a rank correlation of -1.000 with the
+    number of PNs. The training error falls in the same way (0.0146 to 0.0020 and 0.0200 to 0.0037). Under
+    the other four seeds the left-out error at 10 PNs is 0.0252 to 0.0276 (ON) and 0.0301 to 0.0322 (OFF),
+    and the rank correlations are -0.987 or lower. The error has not levelled off at 80. From 80 to 89
+    PNs it still falls by 7.5% (ON) and 3.5% (OFF). The paper's values (1 to 3.5 thousandths) are nearer
+    to the training error than to the left-out one.
+  deviations:
+  - Fitted with the 100 steps of the authors' script, from zero weights, not until the error stops falling,
+    because the 3.9 million fits at 10,000 steps would not fit the time limit.
+  - 50 subsets, not 1,000, under each of the four additional seeds.
+- claim: supp2bc-cross-period-prediction
+  outcome: partially_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:supp2bc-cross-period-prediction
+  measured:
+  - 0.298
+  - 0.278
+  notes: ON weights applied to OFF activity give 0.298, within tolerance of 0.291. OFF weights applied
+    to ON activity give 0.278, not 0.156. Both are below the same-period values (0.725 and 0.490), but
+    the second direction is not clearly poorer than the first. The values are the same under the five
+    seeds of small random weights. They depend on when the descent stops. After 100 steps from zero weights
+    they are 0.037 and 0.157. No setting gives both printed values, though 100 steps from weights between
+    0 and 1 (the script as it stands) come near for some seeds, 0.241 to 0.399 and 0.104 to 0.140.
+  deviations:
+  - Settings as in fig4b-on-regressor.
+- claim: fig5b-on-conditioning
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig5b-on-conditioning
+  measured:
+  - 0.632
+  - 0.625
+  - 0
+  - 0
+  notes: With the 8 s window (odor and 4 s after it), frames in all, 12 of 19 hexanol-trained locusts
+    respond to hexanol and 10 of 16 IAA-trained ones to IAA. None of 18 benzaldehyde-trained and none
+    of 10 citral-trained locusts respond to their own odorant. The 8 s window with frames in a row (0.579
+    for hexanol) and the authors' own code also pass. With the 4 s of odor alone the fractions are 0.526
+    and 0.500, too low.
+  deviations:
+  - The window is one of the criterion's two readings. The authors' notebook searches to the end of the
+    recording and gives the same four values.
+- claim: fig5d-off-conditioning
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig5d-off-conditioning
+  measured:
+  - 0.6
+  - 0
+  notes: With the 8 s window 12 of 20 hexanol-trained locusts respond to hexanol, the paper's count, and
+    none of the 20 benzaldehyde-trained ones to benzaldehyde. With the 4 s of odor alone it is 8 of 20.
+  deviations:
+  - The window is one of the criterion's two readings, as in fig5b-on-conditioning.
+- claim: supp4-off-training-slower
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:supp4-off-training-slower
+  notes: With latency measured on the separation above baseline, reading (b), and responders found in
+    the 4 s of odor, the OFF-trained locusts are later to hexanol (1.61 against 0.76 s, one-sided p =
+    0.011, 0.024 with unequal variances) and to IAA (1.85 against 1.05 s, p = 0.043 and 0.045). It also
+    holds with the 8 s window (p = 0.044 and 0.024). With responders found up to the end of the recording
+    the IAA test is at p = 0.064, and with the authors' code at 0.047 (0.051 with unequal variances),
+    so the IAA result is close to the threshold. On the raw separation, reading (a), no difference is
+    significant. The authors' code gives p = 0.044 for hexanol and 0.047 for IAA, the legend's two values
+    with the panels exchanged.
+  deviations:
+  - The zero of the 50% level is the baseline, one of the criterion's two readings.
+- claim: fig6a-no-learning-4s
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig6a-no-learning-4s
+  measured:
+  - 0
+  - 0
+  - 0.091
+  - 0.045
+  notes: Under every reading the fractions are within tolerance or lower, and no locust responds to benzaldehyde
+    or citral. With the 4 s window they are 0 and 0 of 21 (hexanol training) and 2 and 1 of 22 (benzaldehyde
+    training). With the authors' code they are the printed 0.095, 0, 0.136 and 0.045.
+  deviations:
+  - No test is reported in the paper; the criterion's tolerance of about one locust is used.
+- claim: fig6b-cross-learning
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig6b-cross-learning
+  assumed: true
+  measured:
+  - 0.632
+  - 0.562
+  - 0.389
+  - 0.389
+  - 0.6
+  - 0.6
+  notes: 'With frames counted from odor onset to the end of the recording all six fractions are within
+    tolerance, and at most one locust of any group responds to benzaldehyde or to citral. With the criterion''s
+    8 s window five of six are; the hexanol-trained response to IAA is 11 of 19 (0.579) against 0.68 with
+    a tolerance of 0.068. The authors'' code gives 13 of 19, the printed 0.68, because it cuts the threshold
+    to a whole number. With the 4 s window two of six pass. The order of the fractions (hexanol and IAA
+    above benzaldehyde and citral in every group) holds under all. Question for the authors: over which
+    frames are responses sought, and is the threshold meant to be cut to a whole number?'
+  deviations:
+  - 'Assumed: the 30 frames are sought from odor onset to the end of the recording, 9.9 s. The Methods
+    (Responsive locusts) give no window; the authors'' notebook Get_responsive_locusts.ipynb in the deposit
+    uses this one. The two windows the criterion names are shown as well.'
+- claim: fig6cd-reward-timing
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig6cd-reward-timing
+  assumed: true
+  measured:
+  - 0.6
+  - 0.562
+  - 0.75
+  - 0.45
+  - 0.65
+  - 0.429
+  - 0.286
+  notes: With frames counted to the end of the recording all seven fractions are within tolerance, and
+    each exceeds the one at the 4 s gap. With the criterion's 8 s window six of seven are; the benzaldehyde-trained
+    response to hexanol at the 2 s gap is 7 of 21 (0.333) against 0.43. With the 4 s window four of seven
+    pass. The comparison with the 4 s gap holds under all. The question for the authors is that of fig6b-cross-learning.
+  deviations:
+  - 'Assumed: the 30 frames are sought from odor onset to the end of the recording, 9.9 s. The Methods
+    (Responsive locusts) give no window; the authors'' notebook Get_responsive_locusts.ipynb in the deposit
+    uses this one. The two windows the criterion names are shown as well.'
+- claim: fig7-pn-activity-predicts-por-dynamics
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig7-pn-activity-predicts-por-dynamics
+  measured:
+  - 0.903
+  - 0.925
+  - 0.893
+  - 0.894
+  - 0.897
+  - 0.87
+  - 0.882
+  - 0.904
+  - 0.869
+  - 0.834
+  - 0.785
+  - 0.912
+  notes: With PN activity in Hz and the palp baseline subtracted all twelve correlations are within tolerance
+    (0.785 to 0.925, all p below 1e-21). With counts per 100 ms nine of twelve, and with mean counts per
+    50 ms, the unit of the authors' notebook, five of twelve are when the traces are correlated as they
+    are. Smoothed as in Figure7_code.m the last two units give twelve of twelve. The benzaldehyde and
+    citral correlations are low, -0.30 to 0.56 in Hz. All values are fits to the data they are evaluated
+    on.
+  deviations:
+  - PN activity in Hz and palps minus baseline is one of the criterion's readings. The authors' notebook
+    uses mean counts per 50 ms bin and reaches the printed values after smoothing both traces, which the
+    Methods do not say.
+- claim: fig8ab-weights-similar
+  outcome: partially_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig8ab-weights-similar
+  measured:
+  - 45
+  - 44
+  notes: The six weight vectors correlate at 0.780 or more in Hz and 0.681 or more in the authors' unit,
+    both with the palp baseline subtracted. The counts by sign do not match 21 and 19 under any reading.
+    They are 45 positive and 44 negative in Hz, 32 and 31 per 100 ms, and 24 and 22 per 50 ms, all with
+    the baseline subtracted. The per 50 ms weights equal the ones the authors stored. The printed 21 and
+    19 come from averaging the stored vectors `sortedw`, as Figure8_code.m does; for three of the six
+    models these are in another order of PNs, so that average mixes different PNs.
+  deviations:
+  - Weights are averaged PN by PN, as the Methods say. The authors' averaging of `sortedw` is shown as
+    a variant.
+- claim: fig8c-weights-follow-tuning
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig8c-weights-follow-tuning
+  notes: With the ON and OFF periods together, window (b), positively weighted PNs respond more to hexanol
+    and IAA and negatively weighted ones more to benzaldehyde and citral, +0.76 and -0.15 Hz (p = 0.002)
+    with the weights of the Hz models, and +1.52 and -0.36 Hz (p = 9e-05) with the authors' unit. In the
+    ON period alone the signs hold for these two, with p = 0.10 and 0.019. The paper's means are 1.9 and
+    -0.65 Hz.
+  deviations:
+  - The two odorants of a pair are averaged. The groups are those of this attempt, not the 21 and 19 PNs
+    of the paper.
+- claim: fig9ab-four-clusters
+  outcome: partially_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig9ab-four-clusters
+  notes: No cut is clean. With raw responses and complete linkage the two-cluster cut leaves 9 of 44 responses
+    on the wrong side, and in the four-cluster cut both OFF groups have their majority in the same cluster.
+    Subtracting the baseline or using the script's weighted linkage does not help (11 to 20 on the wrong
+    side). Within each of the four groups the mean correlation distance is smaller than to every other
+    group, raw and baseline subtracted, which is the criterion's partial outcome.
+  deviations:
+  - Complete linkage is taken from the Methods for Figure 3b. Fig9_code.m uses weighted linkage with the
+    4 s baseline subtracted, shown as a variant.
+- claim: fig9c-on-similarity
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig9c-on-similarity
+  notes: Both readings hold. With raw rates the net angle is positive for the five appetitive odorants
+    (0.4 to 6.2 degrees), negative for the four unappetitive ones (-6.1 to -8.7) and -4.7 on average over
+    the 17 non-appetitive ones. With the baseline subtracted they are 3.9 to 24.5, -10.4 to -12.3 and
+    -5.2. Of the neutral odorants 2 (raw) or 5 (baseline subtracted) are positive.
+  deviations:
+  - The baseline of reading (b) is the 2 s before the odor, as in Fig9_code.m.
+- claim: fig9d-off-similarity
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig9d-off-similarity
+  notes: Under reading (b), baseline subtracted, all five appetitive odorants are positive (6.1 to 19.5
+    degrees) and their mean, 13.2, exceeds that of the non-appetitive ones, 0.7. Citral and linalool are
+    positive too, as in the rebuttal figure. With raw rates, reading (a), IAA (-2.4) and hexanal (-3.3)
+    are negative, and only the order of the means holds (0.3 against -3.9).
+  deviations:
+  - The baseline of reading (b) is the 2 s before the odor, as in Fig9_code.m.
+- claim: supp5a-on-off-strength
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:supp5a-on-off-strength
+  assumed: true
+  measured:
+  - 0.418
+  notes: 'The printed 0.42 is a correlation R, not R2. The mean over the three component scores, reading
+    (b), gives R = 0.418, R2 = 0.174, p = 0.053, with MATLAB''s sign convention for the components. The
+    value depends on those arbitrary signs; other choices give R between -0.02 and 0.22. The norm that
+    the authors'' reply describes, reading (a), gives R = 0.138, and the first component alone R = 0.499.
+    With the first bin subtracted the norm gives R = 0.70. So the number is found again, but it is weak
+    support for the finding. Question for the authors: which measure of response strength was meant, and
+    is 0.42 R or R2?'
+  deviations:
+  - 'Assumed: the response is the mean of the three component scores, as in Fig9_code.m, with each component''s
+    largest coefficient positive, as MATLAB''s pca returns it. The paper names neither. The reply in the
+    peer review file names the norm, which does not give 0.42.'
+- claim: supp6-manifolds-in-behaving-locusts
+  outcome: partially_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:supp6-manifolds-in-behaving-locusts
+  assumed: true
+  measured:
+  - 27.6
+  - 15.05
+  - 28.64
+  - 19.73
+  notes: 'The four variances match the paper exactly. The separation (mean angle between groups minus
+    within) grows after training in the ON period, from -1.2 to 10.1 degrees, and falls in the OFF period,
+    from 2.5 to -10.7. With the baseline of the Methods the variances are 24.2, 15.7, 25.9 and 21.0%,
+    and the separations change in the same directions. Question for the authors: how was overlap of the
+    two subspaces measured?'
+  deviations:
+  - 'Assumed: overlap is measured by the net angle of Figure 9c, the criterion''s choice, as the paper
+    gives no measure.'
+  - Smoothing with five bins and the baseline of bins 11 to 20 are those of the authors' script; the Methods
+    give 1 s before the odor, shown as a variant.
+  - The files do not say which columns are hexanol-trained and which benzaldehyde-trained, so all 20 are
+    used together.
+- claim: fig10c-odor-ensembles
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig10c-odor-ensembles
+  assumed: true
+  notes: 'With the 10 s before the odor as baseline and PNs ranked by mean activity, 22 ensemble 1 and
+    12 ensemble 2 neurons respond to IAA, 10 and 15 to benzaldehyde, and 4 and 5 to citral. Ranked by
+    peak they are 21 and 13, 6 and 19, 4 and 5. The criterion is met by both. With a 2 s baseline citral
+    gives 6 and 6 and the criterion fails, so the result for citral rests on one neuron. Question for
+    the authors: how long is the pre-stimulus period of Figure 10c?'
+  deviations:
+  - 'Assumed: the pre-stimulus baseline is the 10 s before the odor, as in Fig10.m. The legend gives no
+    length.'
+  - The split puts 44 PNs in ensemble 1 and 45 in ensemble 2, as in Fig10.m. With the peak, 6 PNs are
+    tied at the split.
+- claim: fig10de-hebbian-model
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:fig10de-hebbian-model
+  notes: With the update as a mean over bins and activity as counts per bin, all 24 combinations of ranking,
+    baseline, threshold and output give no palp opening before learning and, after training with hexanol
+    or with benzaldehyde, openings to hexanol and IAA only. The settings of the authors' Fig10.m give
+    the same. With the update as a sum, or with activity in Hz, all 72 combinations give openings to all
+    four odorants after learning. The behavior of the model depends on the size of the update.
+  deviations:
+  - The mean update and counts per bin are among the criterion's readings and are those of Fig10.m. The
+    matrix form of Equations 6 and 7 suggests a sum, which fails.
+  - A binary output, which Fig10.m uses, was added to the criterion's two readings of the output.
+- claim: supp7-chemical-features
+  outcome: reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:supp7-chemical-features
+  notes: R2 is 0.045 for the NMR spectra (0.045 to 0.056 over the five seeds) and 0.0013 for the infrared
+    spectra (0.0002 to 0.0013), both below 0.1. The spectra are in the deposit, so nothing was read from
+    outside it. With the preference scores in the order of the authors' script NMR gives 0.051 to 0.068,
+    and z-scored infrared inputs 0.002 to 0.021. The NMR value is about ten times the paper's 0.0041,
+    and still far below 0.1; the infrared one is close to its 0.0009.
+  deviations:
+  - The odorant of each NMR row is taken from the list in Figure_NMR_code.m, as the file has no labels.
+    It holds 18 spectra, where the paper says 16.
+  - Weights from 0 to 1, 1,000 steps and the scaling of the inputs are those of the two scripts; the paper
+    does not give them.
+- claim: supp8-por-follows-neural-similarity
+  outcome: not_reproduced
+  notebook: reproduce_chandak_2023.ipynb
+  output: claim:supp8-por-follows-neural-similarity
+  measured:
+  - 0.579
+  - -0.398
+  - -0.177
+  - -0.208
+  notes: 'Only the first panel is positive. Under the eight combinations of baseline, bin and smoothing
+    hexanol-ON with hexanol gives 0.58 to 0.76, IAA-ON with hexanol -0.27 to -0.50, benzaldehyde-OFF with
+    IAA -0.19 to 0.16 and benzaldehyde-ON with IAA -0.26 to 0.02, against 0.73, 0.85, 0.82 and 0.55. Averaging
+    the correlation matrix over blocks of bins, as the authors'' script does, gives values near the printed
+    ones, but from a different block for each panel. Hexanol-ON gives 0.784 with the template of the legend.
+    IAA-ON gives 0.851 with a template of all bins of both odorants and the curve of IAA, the training
+    odorant. Benzaldehyde-OFF gives 0.823 with the same template and the curve of the test odorant. Benzaldehyde-ON
+    gives 0.555 with its ON template and its own curve. The template of all bins of both odorants with
+    the test odorant''s curve gives positive values in all four panels (0.84, 0.45, 0.82 and 0.81), but
+    it also contains the test odorant''s own response, so it does not measure similarity to the training
+    odorant alone, and two of the four values are not the paper''s. So the printed values for the second
+    and fourth panels appear to describe the training odorant, not the test odorant. Question for the
+    authors: what is the template in each panel, and which odorant''s curve is shown?'
+  deviations:
+  - The template is the training odorant's mean response in its trained period, reading (a) of the criterion.
+  - Subtraction of a baseline from the PN activity is not mentioned in the legend; it was run without
+    and with the 4 s baseline of the authors' script.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_chandak_2023.ipynb
+  output: finding-hex-iaa-same-spikes
+  statement: In 89_PNs_array_data.mat, PNs 53 to 60 have nearly the same spike trains for hexanol (hex)
+    and isoamyl acetate (iaa), trial by trial in 50 ms bins (correlations 0.858 to 0.995; 7 of 10 trials
+    of PN 56 and 3 of PN 53 are identical). No other PN and pair of odorants correlates above 0.254. Two
+    odorants given in separate trials cannot do this, so for these eight PNs one of the two arrays appears
+    to hold the other odorant's recording. The files do not show which is right, and no spike times of
+    these PNs are deposited. Hexanol and isoamyl acetate look more alike than they are in these PNs; without
+    them the clustering of Figure 3b no longer separates the appetitive odorants.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_chandak_2023.ipynb
+  output: finding-missing-tables
+  statement: The palp-opening scores of the 20 naive locusts given hexanol six times (Supplementary Figure
+    1d) are not in the deposit.
+- kind: identifier_missing
+  severity: major
+  notebook: reproduce_chandak_2023.ipynb
+  output: finding-missing-tables
+  statement: No file says which locust each of the 89 PNs comes from, or which of the 20 columns of the
+    behaving-locust files are the 10 hexanol-trained and the 10 benzaldehyde-trained animals. No result
+    on the PNs can be checked by animal, and the two training groups cannot be told apart.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_chandak_2023.ipynb
+  output: finding-baseline-rule
+  statement: The Methods keep PNs whose 4 s baseline rate in every trial is at least 15% of their maximum.
+    Only 2 of the 89 deposited PNs meet this as written; 73 do when the ten trials of an odorant are averaged
+    first.
+- kind: data_missing
+  severity: minor
+  notebook: reproduce_chandak_2023.ipynb
+  output: raw-spikes-check
+  statement: Spike times are deposited for three recordings only (17 of the 89 PNs, which agree with the
+    count array). The other PNs exist only as counts per 50 ms bin.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_chandak_2023.ipynb
+  output: finding-missing-tables
+  statement: The deposit has no description of its variables. The bin width, the time of the odor, the
+    frame rate, the order of the odorants and the meaning of the fields can be read only from the authors'
+    scripts, and the 18 rows of nmrdata.mat have no odorant names.
+- kind: code_mismatch
+  statement: Figure8_code.m averages the stored weight vectors `sortedw` over the six models. For three
+    models (benzaldehyde-ON, citral-ON and benzaldehyde-OFF, as far as the order can be recognized) `sortedw`
+    is not in the order of PNs of its own model's weights, so the average mixes different PNs. This gives
+    the paper's 21 positive and 19 negative PNs; the average PN by PN gives 24 and 22.
+- kind: code_mismatch
+  statement: The function that classifies PN responses, get_in_ex.m, does not follow the Methods. It smooths
+    the trials, takes the baseline from the trial average, requires the average to pass and more than
+    five trials, and applies the 2 s.d. rule for inhibition to the average only. With the Methods' rule
+    inhibition does not grow as odorants become less appetitive, and the counts of Figure 2f are not reached.
+- kind: code_mismatch
+  statement: The preference index in Figure1_code.m subtracts the mean over odorants, where the Methods
+    say the median. The printed indices and classes fit the mean.
+- kind: code_mismatch
+  statement: The Figure 2e legend correlates the mean spiking of each PN with preference; the script Figure_2_code_PN_analysis.m
+    uses the peak bin. The paper's count of two OFF neurons is obtained with the peak and not with the
+    mean (none).
+- kind: code_mismatch
+  statement: The regression script Fig_code.m stops after 100 steps from random weights between 0 and
+    1, which gives R2 = 0.467 for the ON-regressor. The paper's 0.726, and the stored results, need about
+    10,000 steps. Its step is the gradient of the cross-entropy, where the Methods name the mean squared
+    error.
+- kind: code_mismatch
+  statement: The notebook that finds responsive locusts, Get_responsive_locusts.ipynb, cuts the 6.5 s.d.
+    threshold to a whole number, which the Methods do not say. This decides one of the printed fractions
+    (hexanol-trained locusts responding to IAA, 13 of 19 against 12 of 19).
+- kind: code_mismatch
+  statement: The printed correlations of Supplementary Figure 8 come from different calculations in each
+    panel. Those for IAA-ON and benzaldehyde-ON training are obtained with the training odorant's own
+    similarity curve, not the test odorant's. With the template the legend describes, three of the four
+    correlations are near zero or negative.
+- kind: code_mismatch
+  statement: Figure_NMR_code.m pairs 14 of the 18 NMR spectra with the preference score of another odorant,
+    because its list of spectra and its list of scores are in different orders; the score of neem is kept
+    and that of linalool dropped. The conclusion does not change (R2 stays below 0.1). The deposit has
+    18 spectra, where the paper says 16.
+- kind: code_mismatch
+  statement: The test of a sex difference in Figure1_code.m compares two single numbers, the summed counts
+    of males and of females, which gives no p-value. A t-test on the 13 against 13 scores gives P = 0.070
+    for linalool, where the Results say P > 0.1 for all odorants.
+- kind: paper_inconsistency
+  statement: The Results count 11 PNs that respond to ten or more odorants in the ON period. With the
+    authors' function 11 PNs respond to more than ten and 16 to ten or more.
+- kind: paper_inconsistency
+  statement: Supplementary Figure 5a prints R2 = 0.42. The authors' calculation gives R = 0.418 and R2
+    = 0.174, and the value depends on the arbitrary signs of the principal components.
+- kind: paper_inconsistency
+  statement: The two p-values in the legend of Supplementary Figure 4 seem to be exchanged. The authors'
+    code gives 0.044 for hexanol and 0.047 for isoamyl acetate, where the legend has 0.047 and 0.043.
+- kind: methods_unavailable
+  statement: Question for the authors (Figure 2c, 2d and 2f). Is inhibition judged in each trial, as the
+    Methods say, or on the trial average, as get_in_ex.m does? Which rule decided that a PN is tuned like
+    PN B?
+- kind: methods_unavailable
+  statement: Question for the authors (Figures 5 and 6, Supplementary Figure 4). In which frames after
+    odor onset are the 30 frames of a palp-opening response sought, must they be consecutive, and is the
+    threshold meant to be cut to a whole number? The Methods do not say.
+- kind: methods_unavailable
+  statement: Question for the authors (Figure 3b). Is a baseline subtracted before the clustering, and
+    of what length? The Methods name none, the script subtracts 4 s, and the separation of the branches
+    holds only with that choice.
+- kind: methods_unavailable
+  statement: Question for the authors (Supplementary Figure 5a). Which measure of response strength was
+    used, the norm named in the reply to the reviewer or the mean of the three component scores computed
+    by the script?
+- kind: methods_unavailable
+  statement: Question for the authors (Supplementary Figure 6b). How was the overlap of the two subspaces
+    measured before and after training?
+- kind: methods_unavailable
+  statement: Question for the authors (Figure 10c). How long is the pre-stimulus period from which the
+    mean and s.d. are taken? With the 10 s of Fig10.m citral activates mainly ensemble 2, with 2 s it
+    does not.
+- kind: methods_unavailable
+  statement: Question for the authors (Supplementary Figure 8). What is the template in each panel, and
+    which odorant's similarity curve is correlated with the palp opening?
