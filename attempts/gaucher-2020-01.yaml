@@ -1,0 +1,597 @@
+schema_version: 3
+id: gaucher-2020-01
+datasets:
+- archive: dryad
+  id: 9ghx3ffd9
+  version: '68505'
+  doi: 10.5061/dryad.9ghx3ffd9
+  relation: primary
+paper: doi:10.7554/elife.53462
+date: 2026-12-26
+entry: gaucher-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51877045034
+outcomes:
+- claim: ferret-frequency-sensitive-fraction
+  outcome: reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:ferret-frequency-sensitive-fraction
+  measured: 19.78
+  notes: 713 of 3604 neurons (19.78%) carry the deposited sensitivity flag, against 693 (19.23%) in the
+    paper, within the accepted 17.31 to 21.15%. The share runs from 7.6% (Bender) to 42.0% (Harambe) across
+    the eight ferrets. This checks the authors' stored selection, not the ANOVA behind it. The variant
+    on the main effect of frequency alone cannot be shown.
+  deviations:
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - The kept fields are those whose neurons were nearly all inspected by eye. This gives the paper's 32
+    fields and 3604 neurons exactly.
+- claim: mouse-frequency-sensitive-fraction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak
+    counts. The 11 mouse files hold 2875 neurons, 1962 of them with a visual class, the paper's number.
+- claim: gcamp6m-more-sensitive-neurons
+  outcome: reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:gcamp6m-more-sensitive-neurons
+  measured:
+  - 32.72
+  - 11.45
+  notes: 462 of 1412 neurons (32.72%) are flagged in the GCaMP6m ferrets and 251 of 2192 (11.45%) in the
+    GCaMP6f ferrets, against 32.29% and 10.81% in the paper. Both are within tolerance. The denominators,
+    1412 and 2192, are those the claims file derived from the printed percentages.
+  deviations:
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - The indicator groups come from the deposited script (Fig 2-supp 2), which names four ferrets for each.
+    It settles which animals had which indicator, but not the ferret numbers of the paper.
+- claim: fig1cd-example-field
+  outcome: partially_reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig1cd-example-field
+  measured:
+  - 27.55
+  - 15.06
+  - 1.51
+  - 28.84
+  - 7.41
+  notes: In the example field 54 of 196 neurons (27.6%) are flagged and their mean BF is 15.06 kHz, both
+    within tolerance. The highest BF is 28.8 kHz, not 19.9, and 7.4% of BFs lie more than an octave from
+    the mean, not 9%; both are outside. The lowest BF is 1.51 kHz with the stored BFs and 2.19 kHz, as
+    in the paper, with the plotted ones. One neuron has the highest BF of 28.8 kHz; the next four are
+    at 20.0 kHz.
+  deviations:
+  - The field is identified without its results. Three ferrets have the tones of ferret 1 (Harambe, Coral,
+    Naja) and two of their fields lie at 120 um. Harambe field 6 has the larger of the two field widths
+    in the data (0.40 mm) and is taken as the 300 um field; the other, Naja field 8, has the smaller (0.32
+    mm). The width in the files is not the paper's 300 um.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+- claim: fig2c-local-variance-by-class
+  outcome: partially_reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig2c-local-variance-by-class
+  measured:
+  - 1.23
+  - 2.28
+  - 2.97
+  notes: 'Under all 72 readings single-peaked neurons vary least and both tests are significant (largest
+    p = 3.0e-05 against double-peaked and 5.4e-14 against complex neurons). No reading puts all three
+    means within tolerance. The authors'' own computation gives 1.23, 2.28 and 2.97 oct/mm, against 1.34,
+    2.16 and 3.05; the single-peaked mean misses its lower limit of 1.24 by 0.007. The sample is 259,
+    170 and 141 neurons in 22 fields, against 245, 163 and 133 in the paper. The scripts settle the P3
+    reading used later: own class, the neuron kept, the median, and division by the side of the field.
+    In plain octaves that reading gives 0.43, 0.78 and 1.06, so the values Figure 2C''s text calls octaves
+    are octaves per mm. The order holds in the GCaMP6m and GCaMP6f ferrets pooled, but not in every ferret
+    (Bender, Leela and Nala have 3 to 8 single-peaked neurons each).'
+  deviations:
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - Fields are recovered from the recorded depth and field widths from the authors' plotted curves, as
+    the files label neither.
+  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+- claim: fig2c-peak2-variance-comparable
+  outcome: reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig2c-peak2-variance-comparable
+  notes: Peak 2 varies by 2.61 oct/mm and BFd by 2.26 over 170 double-peaked neurons, a paired t of 1.35
+    with p = 0.18, so no difference is found. In octaves p = 0.16, and with the stored BFd p = 0.21. If
+    peak 2 is measured from the center of BFd instead, it varies much more (4.01, p = 3.2e-08). The supplement's
+    means are 2.166 and 2.695. The scripts measure peak 2 from the median of the peak 2 values, as the
+    criterion does.
+  deviations:
+  - Peak 2 (and the BFd paired with it) is decoded from the per-neuron points of two deposited vector
+    figures (ferretTonotopyDouble.svg and ferretTonotopyPeak2.svg), the only place where the deposit has
+    it.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - Fields are recovered from the recorded depth and field widths from the authors' plotted curves, as
+    the files label neither.
+- claim: fig2d-single-peaked-stronger
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig2d-double-complex-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig2e-fano-factor-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig2s2-both-indicators
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names. Response strength and Fano Factor cannot be computed. The third
+    measure holds in both groups: local BF variance of single-peaked, double-peaked and complex neurons
+    is 1.16, 2.29 and 3.03 oct/mm with GCaMP6m and 1.46, 2.23 and 2.89 with GCaMP6f.'
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+- claim: fig2f-microelectrodes-oversample-single
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The microelectrode data (toneDataMatEphys* in the scripts) are not in the deposit, although its
+    readme describes them.
+- claim: fig2s4-spike-rates-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The microelectrode data (toneDataMatEphys* in the scripts) are not in the deposit, although its
+    readme describes them.
+- claim: fig3a-signal-correlations-by-class
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig3ef-signal-correlation-distance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig3g-complex-no-distance-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig3b-noise-correlations-complex-lower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig3b-noise-single-double-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig3s1-noise-correlation-distance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig3cd-cross-class-correlations
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig4c1-global-gradient-single
+  outcome: partially_reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig4c1-global-gradient-single
+  measured: 0.455
+  notes: 'BF of single-peaked neurons rises toward the dorsal end (307 neurons, p = 4.1e-17 in Hz and
+    2.8e-29 in octaves), but the correlation is stronger than the paper''s 0.40: |r| = 0.455 in Hz and
+    0.582 in octaves, both above the accepted 0.44. Spearman''s correlation, which the script computes,
+    is 0.415 and would be within tolerance. With the plotted BFs |r| is 0.485 in Hz and 0.587 in octaves,
+    and Spearman''s 0.441. The gradient is mostly between animals, as each was imaged in part of the map;
+    within single ferrets r runs from -0.40 to 0.37.'
+  deviations:
+  - The authors' script computes Spearman's correlation, where the paper says Pearson's. Spearman's is
+    shown as a variant.
+  - Dorsal is taken as the top of the template (its outline narrows there like the ectosylvian gyrus,
+    and the script's color bar puts high frequencies there); the files do not label it.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+- claim: fig4c2-global-gradient-double
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig4c2-global-gradient-double
+  measured: 0.342
+  notes: 'BFd rises toward the dorsal end (208 neurons, p = 4.1e-07 in Hz). In Hz, the reading adopted,
+    |r| = 0.342, below the accepted 0.414; in octaves it is 0.438 (p = 3.7e-11), within tolerance. The
+    size of the correlation depends on the reading, its direction does not. With the plotted BFs |r| is
+    0.379 in Hz and 0.490 in octaves, so the readings disagree in the same way. In octaves the claim would
+    be reproduced. The paper prints r = +0.46 here and r = -0.40 for single-peaked neurons, though both
+    gradients run the same way in the data. Question for the authors: was Pearson''s r computed on BF
+    in Hz or in octaves, or are the printed values Spearman''s?'
+  deviations:
+  - ASSUMPTION. The paper does not say whether BF enters the correlation in Hz or octaves. Hz is adopted,
+    because the only Pearson correlation in the authors' script (a commented-out `corrcoef` line in the
+    Figure 4d cell) and their exponential fit both take BF in Hz. Both readings are shown.
+  - The authors' script computes Spearman's correlation, where the paper says Pearson's. Spearman's is
+    shown as a variant.
+  - Dorsal is taken as the top of the template (its outline narrows there like the ectosylvian gyrus,
+    and the script's color bar puts high frequencies there); the files do not label it.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+- claim: fig4c4-global-gradient-complex
+  outcome: partially_reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig4c4-global-gradient-complex
+  measured: 0.287
+  notes: BF of complex neurons rises toward the dorsal end (198 neurons, p = 4.1e-05 in Hz, 4.2e-04 in
+    octaves). |r| is 0.287 in Hz and 0.248 in octaves, both below the accepted 0.288, the first by 0.001.
+    With the plotted BFs |r| is 0.279 in Hz and 0.272 in octaves. No reading is within tolerance.
+  deviations:
+  - The authors' script computes Spearman's correlation, where the paper says Pearson's. Spearman's is
+    shown as a variant.
+  - Dorsal is taken as the top of the template (its outline narrows there like the ectosylvian gyrus,
+    and the script's color bar puts high frequencies there); the files do not label it.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+- claim: fig4c-double-more-variable-than-single
+  outcome: reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig4c-double-more-variable-than-single
+  measured:
+  - 0.781
+  - 0.96
+  notes: Double-peaked neurons lie farther from their gradient than single-peaked ones, 0.960 against
+    0.781 octaves with a least-squares fit in Hz (t = 2.62, p = 0.0091). Both means are within tolerance,
+    and this holds for all three fits and both sources of BF (largest p = 0.0091). Across the six variants
+    the single-peaked mean is 0.693 to 0.781 and the double-peaked mean 0.882 to 0.960.
+  deviations:
+  - The paper does not state the loss of the exponential fit. Least squares in Hz, the script's robust
+    fit in Hz and a line in octaves are all run, and all give the same outcome. The robust fit here follows
+    the authors' plotted curves to within 0.004%.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+- claim: fig4c-complex-most-variable
+  outcome: reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig4c-complex-most-variable
+  measured: 1.316
+  notes: Complex neurons lie 1.316 octaves from their gradient, farther than single-peaked (t = 7.02,
+    p = 7.2e-12) and double-peaked neurons (t = 3.81, p = 1.6e-04). The mean is within tolerance, and
+    all three fits and both sources of BF agree (1.246 to 1.316, largest p = 1.6e-04). Paper 1.300, with
+    t = 6.83 and 4.52.
+  deviations:
+  - The paper does not state the loss of the exponential fit. Least squares in Hz, the script's robust
+    fit in Hz and a line in octaves are all run, and all give the same outcome. The robust fit here follows
+    the authors' plotted curves to within 0.004%.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+- claim: fig4c3-peak2-not-ordered
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig4c3-peak2-not-ordered
+  notes: 'Peak 2 does not change systematically along the axis in Hz, the reading adopted: r = -0.064,
+    p = 0.36, over 208 neurons. In octaves it does, weakly (r = -0.161, p = 0.020). The script''s Spearman
+    correlation gives -0.077, p = 0.27. The outcome depends on the reading of BF; in octaves it would
+    be not reproduced. Over all 646 double-peaked neurons, sensitive or not, peak 2 is ordered in Hz too
+    (r = -0.155, p = 7.6e-05). Question for the authors: was Pearson''s r computed on frequency in Hz
+    or in octaves, or are the printed values Spearman''s?'
+  deviations:
+  - ASSUMPTION. The paper does not say whether BF enters the correlation in Hz or octaves. Hz is adopted,
+    because the only Pearson correlation in the authors' script (a commented-out `corrcoef` line in the
+    Figure 4d cell) and their exponential fit both take BF in Hz. Both readings are shown.
+  - The authors' script computes Spearman's correlation, where the paper says Pearson's. Spearman's is
+    shown as a variant.
+  - Peak 2 (and the BFd paired with it) is decoded from the per-neuron points of two deposited vector
+    figures (ferretTonotopyDouble.svg and ferretTonotopyPeak2.svg), the only place where the deposit has
+    it.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+- claim: fig4s2-peak-difference-not-ordered
+  outcome: not_reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig4s2-peak-difference-not-ordered
+  measured: 0.217
+  notes: 'The difference between the two peaks changes along the axis under both readings: signed r =
+    -0.200 (p = 0.0038) and absolute r = 0.217 (p = 0.0016), over 208 neurons. Both are larger than the
+    accepted 0.117 to 0.143. The confidence interval of the absolute reading, 0.083 to 0.343, includes
+    the paper''s 0.13. The paper calls the difference unordered although its own p is 0.046, below its
+    threshold, so its wording and its test disagree. The absolute difference, which the script uses, has
+    the paper''s positive sign and is given as measured. The effect comes largely from one ferret (Naja,
+    r = 0.42 over 65 neurons).'
+  deviations:
+  - Peak 2 (and the BFd paired with it) is decoded from the per-neuron points of two deposited vector
+    figures (ferretTonotopyDouble.svg and ferretTonotopyPeak2.svg), the only place where the deposit has
+    it.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+- claim: fig4s2d-peak-distance
+  outcome: partially_reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig4s2d-peak-distance
+  measured: 1.87
+  notes: The two peaks are 1.87 +- 0.07 octaves apart over 208 neurons, more than the paper's 1.74 +-
+    0.07. The distance does not depend on which peak is higher (1.95 octaves with BFd lower, 1.82 with
+    BFd higher; t = 0.89, p = 0.38).
+  deviations:
+  - Peak 2 (and the BFd paired with it) is decoded from the per-neuron points of two deposited vector
+    figures (ferretTonotopyDouble.svg and ferretTonotopyPeak2.svg), the only place where the deposit has
+    it.
+  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713
+    neurons where the paper has 693. The ANOVA could not be repeated, as the responses are not in the
+    deposit.
+- claim: fig4s3a-non-deconvolved-local-variance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no non-deconvolved traces, and no BFs computed from them.
+- claim: fig4s3b-non-deconvolved-response-strength
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no non-deconvolved traces, and no BFs computed from them.
+- claim: fig4s3c-non-deconvolved-fano
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no non-deconvolved traces, and no BFs computed from them.
+- claim: fig4s3de-non-deconvolved-global
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no non-deconvolved traces, and no BFs computed from them.
+- claim: fig4s4a-neuropil-shifts-bf
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no traces without neuropil correction, and no BFs computed from them.
+- claim: fig4s4b-neuropil-local-variance-trend
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no traces without neuropil correction, and no BFs computed from them.
+- claim: fig4s4d-neuropil-orders-peak2
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no traces without neuropil correction, and no BFs computed from them.
+- claim: fig4s4cd-neuropil-global-tonotopy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no traces without neuropil correction, and no BFs computed from them.
+- claim: fig5c-class-proportions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their
+    peak counts. The ferret half: 43.06% single-peaked, 29.17% double-peaked and 27.77% complex; the first
+    two are within tolerance and the third is above its limit of 27.46%.'
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+- claim: fig5s1c-mouse-complex-weaker
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig5s1d-mouse-complex-more-reliable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names.
+- claim: fig5s2a-single-bandwidth-broader-in-mice
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names. Bandwidth needs the frequency-response profile.
+- claim: fig5s2a-multipeaked-bandwidth-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names. Bandwidth needs the frequency-response profile.
+- claim: fig5s2bc-bandwidth-not-predictive
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The single-trial and trial-averaged responses (toneData_*.mat in the scripts) are not in the
+    deposit, nor anywhere the paper names. Bandwidth needs the frequency-response profile.
+- claim: fig5d-mouse-complex-most-variable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak
+    counts.
+- claim: fig5d-mouse-single-double-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak
+    counts.
+- claim: fig5d-mouse-peak2-variance-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak
+    counts.
+- claim: fig5s3ad-variance-independent-of-count
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their
+    peak counts. The ferret half agrees with the claim: r = -0.37, p = 0.09, over 22 fields.'
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+- claim: fig5s3-equal-count-controls
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their
+    peak counts. The ferret half agrees with the claim: with one value per field, 1.31, 2.11 and 2.37
+    oct/mm for single-peaked, double-peaked and complex neurons, single against complex p = 2.1e-04.'
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+- claim: fig5s4a-all-neurons-class-proportions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their
+    peak counts. The criterion compares all neurons with the sensitive ones in both species, and the mouse
+    half of that is missing. What can be computed agrees with the claim: over all neurons 45.06% of mouse
+    and 24.17% of ferret neurons are single-peaked (chi2 = 251.6, p = 1.2e-56), and complex neurons are
+    57.91% of all ferret neurons against 27.77% of the sensitive ones.'
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+- claim: fig5s4bc-all-neurons-local
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their
+    peak counts. The ferret half agrees with the claim: 2.18, 3.05 and 3.52 oct/mm for single-peaked,
+    double-peaked and complex neurons. The authors'' finished mouse curve is in the deposit (miceCumulativeDistribution.svg),
+    but it is a result, not data to test it with.'
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+- claim: fig5s4dg-all-neurons-global
+  outcome: reproduced
+  notebook: reproduce_gaucher_2020.ipynb
+  output: claim:fig5s4dg-all-neurons-global
+  notes: Over all 3604 ferret neurons the distance from the gradient rises with FRA complexity, 1.01,
+    1.30 and 1.47 octaves for single-peaked, double-peaked and complex neurons (least squares in Hz, stored
+    BFs). All three fits and both sources of BF give this order (largest p between neighboring classes
+    5.3e-04). BF correlates with position in every class (Pearson in Hz, stored BFs, r = -0.374, -0.297
+    and -0.160). The claims file makes this claim depend on fig5s4a-all-neurons-class-proportions, which
+    is blocked for its mouse half; this claim uses only the ferret classes, which are in the deposit,
+    so it is tested.
+  deviations:
+  - The paper does not state the loss of the exponential fit. Least squares in Hz, the script's robust
+    fit in Hz and a line in octaves are all run, and all give the same outcome. The robust fit here follows
+    the authors' plotted curves to within 0.004%.
+  - With the plotted BFs the nine neurons with more than three peaks are missing, as the authors' figure
+    leaves them out.
+- claim: fig5e-mouse-single-more-variable-per-mm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their
+    peak counts. The ferret half: 1.20 to 1.24 oct/mm depending on the fields used, against 1.33 +- 0.09
+    in the paper; the largest, 1.236, is just under the lower limit of 1.24.'
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+- claim: fig5f-class-effect-on-expected-range
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak
+    counts. The ferret percentages are in the notebook.
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+- claim: fig5f-no-species-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak
+    counts.
+- claim: discussion-expected-range-percentages
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak
+    counts. The ferret percentages depend on how the range is built. Over eight readings (stored BFs,
+    center and size of the range) the means are 54 to 91% for single-peaked, 40 to 73% for double-peaked
+    and 27 to 73% for complex neurons, lower for double-peaked than for single-peaked neurons in all eight.
+  notebook: reproduce_gaucher_2020.ipynb
+  output: blocked-parts
+findings:
+- kind: data_missing
+  statement: The neuronal responses are not in the deposit. Every analysis in the scripts loads toneData_<animal>_full.mat
+    (named 33 times), and no such file is there, though the readme says the deconvolved imaging data are
+    provided and the archive page says the code reproduces all the main figures. Without them there are
+    no mouse BFs or sensitivity flags, no response strength, reliability, bandwidth or pairwise correlations,
+    and no non-deconvolved or neuropil-contaminated data.
+  severity: major
+  versions: &id001
+  - '68502'
+  - '68505'
+  notebook: reproduce_gaucher_2020.ipynb
+  output: finding-missing-responses
+- kind: data_missing
+  statement: The microelectrode recordings of Figure 2F are not in the deposit, though the readme says
+    single-unit activity is provided. The scripts load toneDataMatEphys files that are absent.
+  severity: major
+  versions: *id001
+  notebook: reproduce_gaucher_2020.ipynb
+  output: finding-missing-responses
+- kind: metadata_insufficient
+  statement: The ferret BFs stored in utils/globalCoord/*_globalCoord.mat (April 2019) are not the ones
+    behind the authors' own 2020 figures. They differ for 1265 of 3595 neurons, in every field of Leela,
+    Nala, Elsa, Bender and Anna and in one field of Harambe, and agree in all others. Nothing in the files
+    says so. The scripts never use the stored BFs; they take BF from the missing toneData files.
+  severity: major
+  versions: *id001
+  notebook: reproduce_gaucher_2020.ipynb
+  output: finding-two-sets-of-bfs
+- kind: metadata_insufficient
+  statement: The flag idx of the globalCoord files, the only record of which neurons are frequency sensitive,
+    has no definition. It marks 713 of the 3604 neurons, where the paper has 693, and 307, 208 and 198
+    single-peaked, double-peaked and complex neurons, where the paper has 296, 220 and 173 or 177.
+  severity: major
+  versions: *id001
+  notebook: reproduce_gaucher_2020.ipynb
+  output: finding-undefined-flag
+- kind: identifier_missing
+  statement: No file says which imaging field a neuron belongs to, or the zoom or width of a field, though
+    goodAreas.m selects fields by number and local BF variance is divided by field width. For ferrets
+    the fields can be recovered from the recorded depth, and the widths from the deposited cumulative
+    curves. For mice neither can be recovered.
+  severity: major
+  versions: *id001
+  notebook: reproduce_gaucher_2020.ipynb
+  output: finding-no-field-labels
+- kind: metadata_insufficient
+  statement: The automatic peak count (Peaks in *_manualPeaks_allROI.mat) agrees with the final class
+    for 55.7% of the ferret neurons used and 53.7% of the sensitive ones, where the paper says 83%. The
+    files do not say how the count was made.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_gaucher_2020.ipynb
+  output: sanity
+- kind: metadata_insufficient
+  statement: Nothing links the ferret names in the files (Leela, Nala, ...) to the ferret numbers 1 to
+    8 of the paper. Table 1's tone ranges narrow them to groups of two or three.
+  severity: minor
+  versions: *id001
+  notebook: reproduce_gaucher_2020.ipynb
+  output: sanity
+- kind: code_mismatch
+  statement: The paper reports Pearson's correlations for the global gradients (Figure 4C), but the deposited
+    script computes Spearman's; its Pearson line is commented out.
+- kind: code_mismatch
+  statement: The Methods give fields of 200 x 200 to 300 x 300 um. The authors' cumulative curves divide
+    by field widths of 320 and 400 um, the values getPixelSize.m gives for zoom 3 and 2. Every value in
+    octaves per mm depends on this width.
+- kind: paper_inconsistency
+  statement: The printed correlations with position are negative for single-peaked neurons (-0.40) and
+    positive for double-peaked (0.46) and complex ones (0.32), while the text describes one gradient for
+    all. In the data all three have the same sign.
+- kind: paper_inconsistency
+  statement: The local BF variances of 1.34, 2.16 and 3.05 are given in octaves in the text on Figure
+    2C. The scripts divide by field width, and in octaves the same computation gives 0.43, 0.78 and 1.06,
+    so the printed values are octaves per mm.
+- kind: methods_unavailable
+  statement: Question for the authors. Were the correlations of BF and of peak 2 with position (Figure
+    4C) computed on frequency in Hz or in octaves, and are the printed values Pearson's or Spearman's?
+    Hz and Pearson's were assumed. In octaves fig4c2-global-gradient-double would be reproduced and fig4c3-peak2-not-ordered
+    would not.
