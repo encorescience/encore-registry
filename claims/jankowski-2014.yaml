@@ -1,0 +1,407 @@
+# Claims for Jankowski, Islam, Wright, Vann, Erichsen, Aggleton & O'Mara (2014), "Nucleus reuniens
+# of the thalamus contains head direction cells", eLife 3, e03075.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md.
+#
+# Text read. The version of record, all of it (main text, legends, Materials and methods), as
+# flattened from the PubMed Central XML (PMC4115655). No PDF was supplied, so Figures 1 to 3 were
+# read from the images on the eLife site (version 2), and so were the decision letter and author
+# response, which the supplied text leaves out. The paper refers to "online material (OM)" and to
+# "supplementary figures". The published XML lists no supplement apart from the dataset, and the
+# calculations the text sends to OM (the spatial analyses and the autocorrelation fit) are in the
+# Materials and methods, so nothing was taken to be missing. The Methods define the theta skipping
+# index by reference to equation 4 of Brandon et al. (2013, doi:10.1038/nn.3383); that equation was
+# read in that paper.
+#
+# Code. The paper links none ("Matlab scripts and Axona software").
+#
+# Data the paper describes. Male Lister-Hooded rats, eleven used, of which 3 gave the units counted
+# in nucleus reuniens (NRe) and the adjacent anteromedial nucleus. Tetrodes on a movable microdrive.
+# Pellet chasing in a circular arena (diameter 96 cm) and a square arena (60 x 60 cm), sessions of
+# typically 20 min, in sequences light-dark-light, circle-square-circle or circle-square, some units
+# followed over days (up to day 16). Variables are spike times and waveforms of sorted units and the
+# tracked positions of the head LEDs, which give position and head direction (HD). The dataset's
+# title and abstract on Dryad were read, and its two file names were seen in the registry's record
+# (an archive of NRe cells and histology, and a README). Neither file was opened.
+#
+# The paper's numbers do not all agree. The class counts add to 482, not 483. 13 of 483 is 2.7%, not
+# the printed 2.2%. The maps of Figure 1A cell 1 and Figure 2A light 1 carry the same peak (51.4 Hz)
+# but their polar plots carry 102.1 and 88.8 Hz; Figure 1A cell 16 and Figure 1D day 1 share a map
+# peak of 16.3 Hz with polar peaks of 22.7 and 25.7 Hz.
+#
+# SHARED DEFINITIONS, named by letter in the criteria. "Methods" is Materials and methods.
+# A. Tuning curve (Methods, Head direction analyses). HD per tracker sample from the relative
+#    position of the LEDs; 5 degree bins; rate is spikes over time in the bin; a session is used only
+#    if every bin was sampled. The same section later divides by the number of visits to the bin; as
+#    a visit is not defined, time is the main form and tracker samples per bin give the same curve
+#    up to a constant. Smoothing is not mentioned, though the plotted curves look smooth. OPEN;
+#    readings (a) no smoothing, as the Methods are written, (b) a light smoothing of the curve
+#    (width is not given; state the one used).
+# B. Preferred direction. The paper uses "mean head direction" and "peak head direction" without
+#    formulas. Peak head direction is the bin with the highest rate and peak firing rate is that
+#    rate. OPEN for the mean; readings (a) the circular mean of the tuning curve, bins weighted by
+#    rate, (b) the circular mean of the head directions at the spikes.
+# C. Distributive prediction (legend of Figure 1, green outline). The rates by direction expected
+#    from where the rat was and which way it faced there. The paper prints no formula. The standard
+#    form is, for each direction, the sum over pixels of pixel rate times time in that pixel facing
+#    that direction, divided by the total time facing that direction.
+# D. Rate map. Pixel size and smoothing are not in the text. The maps of Figure 1 are about 49 pixels
+#    across the 96 cm circle and about 31 across the 60 cm square, so pixels of about 2 cm, and look
+#    smoothed over a few pixels (about 5 x 5).
+# E. HD cell. The paper gives no threshold or test for calling a cell an HD cell. OPEN; readings
+#    (a) the authors' own labels, where the data carry them, (b) the comparison the paper displays, a
+#    single main lobe whose observed peak rate is well above the distributive prediction (C); in
+#    every plot of Figure 1A the observed peak is more than twice the largest predicted rate, and
+#    twice is used as the bound. That bound is read from the figure and not stated by the paper.
+schema_version: 2
+paper: doi:10.7554/elife.03075
+claims:
+- id: fig1a-hd-cells
+  statement: Nucleus reuniens of the freely moving rat contains cells that signal head direction in
+    the horizontal plane; 18 representative cells are shown, each with one preferred direction.
+  source: Figure 1A; Introduction, paragraph 1
+  quote: We have found an unexpected population of NRe cells signalling head direction (HD) in the
+    horizontal plane, independent of location within the test arena.
+  criterion: For each cell presented as an HD cell, the tuning curve (definition A, Methods, Head
+    direction analyses) of a light session in the circular arena, and the distributive prediction
+    (definition C, legend of Figure 1). The paper gives no test for directionality, so the
+    measure is the display of Figure 1A as definition E(b) states it. Reproduced when every cell
+    of Figure 1A that can be identified, or every labelled HD cell when the figure's cells
+    cannot be, has an observed peak rate more than twice the largest predicted rate. Partially
+    reproduced when more than half do. The bound comes from the figure, so the outcome rests on an
+    assumption. The mean vector length of each curve is reported beside it, without a threshold.
+- id: fig1a-peak-rates
+  statement: The peak directional firing rates of the 18 representative HD cells range from 5.3 to
+    102.1 Hz.
+  source: Figure 1A, numbers beside the polar plots
+  inferred: The rates are printed only in the figure, beside each polar plot; no sentence states
+    them.
+  expected:
+  - {quantity: peak directional rate of cell 1, value: 102.1, tolerance: 10.2, unit: Hz}
+  - {quantity: peak directional rate of cell 2, value: 41.3, tolerance: 4.1, unit: Hz}
+  - {quantity: peak directional rate of cell 3, value: 88.0, tolerance: 8.8, unit: Hz}
+  - {quantity: peak directional rate of cell 4, value: 54.0, tolerance: 5.4, unit: Hz}
+  - {quantity: peak directional rate of cell 5, value: 49.3, tolerance: 4.9, unit: Hz}
+  - {quantity: peak directional rate of cell 6, value: 46.7, tolerance: 4.7, unit: Hz}
+  - {quantity: peak directional rate of cell 7, value: 15.1, tolerance: 1.5, unit: Hz}
+  - {quantity: peak directional rate of cell 8, value: 30.6, tolerance: 3.1, unit: Hz}
+  - {quantity: peak directional rate of cell 9, value: 27.0, tolerance: 2.7, unit: Hz}
+  - {quantity: peak directional rate of cell 10, value: 9.6, tolerance: 0.96, unit: Hz}
+  - {quantity: peak directional rate of cell 11, value: 5.3, tolerance: 0.53, unit: Hz}
+  - {quantity: peak directional rate of cell 12, value: 19.8, tolerance: 2.0, unit: Hz}
+  - {quantity: peak directional rate of cell 13, value: 54.9, tolerance: 5.5, unit: Hz}
+  - {quantity: peak directional rate of cell 14, value: 92.6, tolerance: 9.3, unit: Hz}
+  - {quantity: peak directional rate of cell 15, value: 85.9, tolerance: 8.6, unit: Hz}
+  - {quantity: peak directional rate of cell 16, value: 22.7, tolerance: 2.3, unit: Hz}
+  - {quantity: peak directional rate of cell 17, value: 25.1, tolerance: 2.5, unit: Hz}
+  - {quantity: peak directional rate of cell 18, value: 15.1, tolerance: 1.5, unit: Hz}
+  criterion: The highest rate of the tuning curve (definition A) in the session plotted. The paper
+    does not name the session of each panel, so cells are matched only by the data's own labels
+    or by the panel's map and direction, never by the rate being tested. Both smoothing readings
+    of definition A are run. Reproduced when, under one reading, all the cells that can be matched
+    are within tolerance; partially reproduced when more than half are.
+- id: hd-cell-prevalence
+  statement: Of 483 cells assigned to nucleus reuniens after histology, 42 (8.7%) were head direction
+    cells.
+  source: Materials and methods, Recording and statistical analysis, paragraph 2
+  quote: After post-mortem histological verification, 483 cells were assigned to NRe. ... The numbers
+    and percentages of cells recorded in NRe were ... 42 HD cells (8.7%)
+  expected:
+  - {quantity: HD cells in NRe, value: 42, tolerance: 4.2, unit: cells}
+  - {quantity: cells assigned to NRe, value: 483, tolerance: 48.3, unit: cells}
+  - {quantity: HD cells as a share of NRe cells, value: 8.7, tolerance: 0.87, unit: "%"}
+  criterion: Needs all the NRe units, not a selection of them. HD cells are counted by the two
+    readings of definition E. Units followed over days are one cell, matched on spike amplitude,
+    height and duration (Methods, Spatial analyses). Reproduced when the three values are within
+    tolerance under one reading. A count of labelled cells alone confirms the deposit and not
+    the classification, and is to be reported as that.
+- id: theta-skipping-prevalence
+  statement: Theta cycle skipping cells were 19 of the 483 NRe cells (3.9%).
+  source: Materials and methods, Recording and statistical analysis, paragraph 2
+  quote: 19 theta cycle skipping cells (3.9%; these cells characteristically appeared in NRe,
+    electrophysiologically co-localised with HD cells)
+  expected:
+  - {quantity: theta cycle skipping cells in NRe, value: 19, tolerance: 1.9, unit: cells}
+  - {quantity: theta cycle skipping cells as a share of NRe cells, value: 3.9, tolerance: 0.39, unit: "%"}
+  criterion: Needs all the NRe units. The paper states no threshold for calling a cell theta
+    skipping. OPEN; readings (a) the authors' labels, where the data carry them, (b) a positive
+    index TS from the fit described under theta-skipping-index, as the Methods (Autocorrelation
+    histograms, paragraph 3) say a second peak larger than the first gives a positive TS, (c) the
+    rule of Brandon et al. (2013), whose index the paper adopts (TS above 0.1 and r2 of the fit
+    above 0.7). Reproduced when both values are within tolerance under one reading.
+- id: other-cell-classes
+  statement: The other NRe cells were 55 theta modulated (11.3%), 23 fast firing (4.7%), 21 weakly
+    theta modulated (4.3%), 13 other spatially tuned (2.2%) and 309 unidentified low firing units
+    (63.9%), of which 53 had a maximum frequency below 1 Hz.
+  source: Materials and methods, Recording and statistical analysis, paragraph 2
+  quote: 55 other theta modulated cells (11.3%); 23 fast firing cells (4.7%); 21 weakly-theta
+    modulated cells (4.3%); 13 other spatially-tuned cells (2.2%). 309 cells (63.9%) were classified
+    as unidentified low firing units ... Among unidentified low firing units 53 cells fired with
+    maximum frequency lower than 1 Hz.
+  expected:
+  - {quantity: other theta modulated cells, value: 55, tolerance: 5.5, unit: cells}
+  - {quantity: fast firing cells, value: 23, tolerance: 2.3, unit: cells}
+  - {quantity: weakly theta modulated cells, value: 21, tolerance: 2.1, unit: cells}
+  - {quantity: other spatially tuned cells, value: 13, tolerance: 1.3, unit: cells}
+  - {quantity: unidentified low firing units, value: 309, tolerance: 30.9, unit: cells}
+  - {quantity: unidentified units with maximum frequency below 1 Hz, value: 53, tolerance: 5.3, unit: cells}
+  criterion: The paper defines none of these classes beyond their names, so they can be counted only
+    from the authors' labels, on all the NRe units. Reproduced when all six counts are within
+    tolerance. The counts are used and not the percentages, as 13 of 483 is 2.7% and not the
+    printed 2.2%.
+- id: units-recorded
+  statement: In total 758 well-isolated units were recorded in 3 rats in nucleus reuniens and the
+    adjacent anteromedial thalamic nucleus.
+  source: Materials and methods, Recording and statistical analysis, paragraph 2
+  quote: In total, 758 well-isolated units were recorded in 3 rats in NRe and the adjacent anteromedial
+    thalamic nucleus (AM).
+  expected:
+  - {quantity: well-isolated units, value: 758, tolerance: 75.8, unit: units}
+  - {quantity: rats, value: 3, tolerance: 0, unit: rats}
+- id: fig1c-recording-sites
+  statement: The electrode track and the estimated positions of the recorded HD cells lie in nucleus
+    reuniens, predominantly in its lateral portion.
+  source: Figure 1C; Materials and methods, Recording and statistical analysis, paragraph 2
+  quote: Electrode tracks were localised predominantly in the lateral portion of NRe.
+  criterion: Judged from histological sections, with cell positions estimated from the electrode depth
+    of each session, the reconstructed track and the atlas of Paxinos and Watson (Methods,
+    Histological analyses, paragraph 2). Reproduced when the sections and depths place the track
+    and the HD cells within the NRe borders. The paper gives no number for this and says that
+    tissue distortion was allowed for without saying how.
+- id: fig1-light-dark
+  statement: Turning the lights off and on again (light, dark, light, 20 min each) did not change the
+    head directional activity of NRe cells, tested in 10 cells.
+  source: Results, Changing visual conditions from light to dark to light does not affect HD cells;
+    Results, Arena shape does not affect HD cells, paragraph 2 (the test); Figures 1D, 2A and 2D
+  quote: Lighting conditions were systematically varied across foraging sessions for 10 cells. The
+    animal foraged during light-dark-light sessions (each 20 min). Light removal did not affect NRe
+    head directional activity
+  criterion: A claim of absence, judged on the paper's test (Results, Arena shape does
+    not affect HD cells, paragraph 2), paired two-sample t-tests for means over cells with
+    Bonferroni correction. The measures are the five it lists, which are mean head direction, mean
+    head direction for clockwise and for counter-clockwise movement (split at 120 degrees/s,
+    Methods, Head direction analyses), peak head direction and peak firing rate, by definitions A
+    and B. The paper does not state the significance level; 0.05 is the standard choice.
+    Reproduced when no corrected test is significant, not reproduced when one is. OPEN are (1) the
+    family for the correction, with readings (a) the five measures within one pair of conditions,
+    (b) the five measures times all the pairs of conditions compared; and (2) the treatment of
+    angles, with readings (a) degrees as they stand, as a t-test for means is written, (b) the
+    difference between conditions taken the short way round the circle, needed for cells whose
+    preferred direction is near 0/360 (as in Figure 2D). All are run. The mean and the largest
+    change of each measure are reported either way.
+- id: fig2-arena-shape
+  statement: Changing the arena from circle to square (and back) had no effect on any of the 10 HD
+    cells tested.
+  source: Results, Arena shape does not affect HD cells, paragraphs 1 and 2; Figures 1D, 2A and 2D
+  quote: There was no effect of environmental shape changes on any HD cells (n = 10).
+  criterion: A claim of absence, judged as in fig1-light-dark, with the same test, measures, level
+    and open readings, on the circle and square sessions of the same cells. Pairs are circle
+    against square, and square against the second circle where there was one. When a cell has
+    several circle sessions before the square, the paper does not say which is compared; readings
+    (a) the last light session before the square, (b) the first light session of the sequence.
+    Not reproduced when a corrected test is significant.
+- id: fig2ad-example-peak-rates
+  statement: Two example HD cells keep their tuning through light, dark, light and square sessions,
+    with peak directional rates of 88.8, 91.4, 93.0 and 109.8 Hz in one and 40.3, 61.2, 49.5 and
+    47.8 Hz in the other.
+  source: Figure 2A and 2D, numbers beside the polar plots
+  inferred: The rates are printed only in the figure, beside each polar plot; no sentence states
+    them.
+  expected:
+  - {quantity: Figure 2A light 1 peak directional rate, value: 88.8, tolerance: 8.9, unit: Hz}
+  - {quantity: Figure 2A dark peak directional rate, value: 91.4, tolerance: 9.1, unit: Hz}
+  - {quantity: Figure 2A light 2 peak directional rate, value: 93.0, tolerance: 9.3, unit: Hz}
+  - {quantity: Figure 2A square peak directional rate, value: 109.8, tolerance: 11.0, unit: Hz}
+  - {quantity: Figure 2D light 1 peak directional rate, value: 40.3, tolerance: 4.0, unit: Hz}
+  - {quantity: Figure 2D dark peak directional rate, value: 61.2, tolerance: 6.1, unit: Hz}
+  - {quantity: Figure 2D light 2 peak directional rate, value: 49.5, tolerance: 5.0, unit: Hz}
+  - {quantity: Figure 2D square peak directional rate, value: 47.8, tolerance: 4.8, unit: Hz}
+  criterion: The highest rate of the tuning curve (definition A) in each session, under both smoothing
+    readings. The cells are matched by the data's labels or by the direction and map of the panel,
+    not by the rate. Reproduced when, under one reading, every value that can be matched is within
+    tolerance; partially reproduced when more than half are.
+- id: stable-across-days-counts
+  statement: 22 HD cells were recorded on at least 2 consecutive days, 15 of them on three or more days
+    and three on 14 or more days.
+  source: Results, HD cells do not remap across days
+  quote: 22 cells were recorded across at least 2 consecutive days (15 were recorded for three or more
+    days, and three were stably recorded for 14 or more days.
+  expected:
+  - {quantity: cells recorded on at least 2 consecutive days, value: 22, tolerance: 2.2, unit: cells}
+  - {quantity: cells recorded for three or more days, value: 15, tolerance: 1.5, unit: cells}
+  - {quantity: cells recorded for 14 or more days, value: 3, tolerance: 0.3, unit: cells}
+  criterion: Units on successive days are the same cell when their spike amplitude, height and duration
+    match (Methods, Spatial analyses); the paper gives no bound for a match, so the authors' own
+    matching is used where the data carry it. "Recorded for 14 or more days" can mean (a) days on
+    which the cell was recorded, (b) the span from first to last day, as Figure 1D shows 8 recording
+    days over a span of 16. Reproduced when the three counts are within tolerance under one reading.
+- id: no-remapping-across-days
+  statement: The preferred direction of NRe HD cells stayed stable across days, even in long
+    recordings.
+  source: Results, HD cells do not remap across days
+  quote: Initial head direction remained stable across days, even for extended recordings), indicating no
+    effect of time or sleep/wake cycle on their preferred directionality.
+  criterion: For each cell recorded on two or more days, the preferred direction (definition B) in
+    the first light, circular session of each day, and its change from the first day, taken the
+    short way round the circle. The paper names no test or bound for stability across days. OPEN;
+    readings (a) the paired t-test the paper uses between conditions, first against last day over
+    cells, not significant at 0.05, (b) every cell within 22.5 degrees of its first day, half the
+    45 degree extent that the legend of Figure 2 uses for one direction. Reproduced when both hold.
+    When they differ, the author adopts the reading the paper best supports. The bound in (b) is
+    borrowed from another analysis, so the outcome rests on an assumption.
+- id: fig1d-sixteen-day-cell
+  statement: One HD cell was recorded from day 1 to day 16, through light and dark sessions and
+    circular and square arenas, with the same waveform and the same preferred direction.
+  source: Figure 1D
+  quote: representative recordings showing multi-day stability of HD cells ... a representative cell
+    recorded on each day of 16 days (multiple transitions from light-dark-light, and environmental
+    transformations from circle to square to circle).
+  criterion: For the cell of Figure 1D (days 1, 2, 4, 11, 13, 14, 15 and 16 are shown), the preferred
+    direction (definition B) and the mean waveform of each session shown. Reproduced when every
+    session's preferred direction is within 22.5 degrees of day 1 (bound as in
+    no-remapping-across-days, reading b, an assumption) and the spike amplitude, height and
+    duration (the Methods' matching variables) are reported to be alike, with day 1 plus or minus
+    its SD, the spread drawn in the figure, as the comparison. The peak directional rates printed
+    in the figure vary widely (25.7, 80.8, 68.3, 102.1, 91.9, 15.4, 3.9 and 6.0 Hz) and are no
+    part of the claim.
+- id: fig2cf-first-minute
+  statement: Head directional firing is present from the first minute of exposure to the arena,
+    whatever its shape.
+  source: Results, Temporal development of HD cells; Figure 2C and 2F
+  quote: demonstrating head directional activity is present from the first minute of exposure to the
+    environment (irrespective of environment shape).
+  criterion: For the two cells of Figure 2, session light 1, with the windows of the legend, cumulative
+    (0-1, 0-2, 0-4, 0-8, 0-16 and 0-20 min) and independent (0-1, 1-2, 2-4, 4-8, 8-16 and 16-20
+    min). The paper shows trajectories and spikes and gives no measure. OPEN; readings (a) in the
+    window 0-1 min the rate while the head is within 22.5 degrees of the preferred direction of the
+    whole session (the 45 degree extent of the legend) is higher than the rate outside it, (b) the
+    circular mean of the directions at the spikes of 0-1 min lies within 22.5 degrees of that
+    preferred direction. The rule that all bins be sampled is not applied to single windows. Reproduced
+    when both hold for both cells. The share of all HD cells for which they hold, and the same for
+    first minutes in the square arena, are reported, as the text says "irrespective of environment
+    shape" while the panels show the circle only.
+- id: cw-ccw-separation-half
+  statement: A separation angle, an offset between the tuning for clockwise and counter-clockwise head
+    movements, is present in about 50% of the HD cells.
+  source: Results, Separation angle (clockwise vs counter-clockwise) is present
+  quote: Separation angle (the offset in mean peak firing rate for clockwise vs counter-clockwise head
+    movements) is present in about 50% of recorded HD cells.
+  expected:
+  - {quantity: share of HD cells with a separation angle, value: 50, tolerance: 10, unit: "%"}
+  criterion: Tuning curves (definition A) from samples with angular head velocity at or above 120
+    degrees/s in the clockwise direction, and the same counter-clockwise (Methods, Head direction
+    analyses). The tolerance is 10 points as the paper says "about". OPEN are (1) the offset, with
+    readings (a) between the peak bins of the two curves, (b) between their mean directions
+    (definition B); (2) when an offset counts as present, for which the paper gives no bound, with
+    the reading of at least one 5 degree bin, the resolution of the curves; (3) how angular
+    velocity is computed, with readings (a) between successive tracker samples, (b) from smoothed
+    head direction (state the width). Reproduced when the share is within tolerance under one
+    combination of (1) and (3). As (2) decides the share and is not stated, the share is also
+    shown as a function of the bound, and the outcome rests on an assumption.
+- id: cw-ccw-mean-direction
+  statement: Over the whole population of NRe HD cells the mean head direction did not differ between
+    clockwise and counter-clockwise movement.
+  source: Results, Separation angle (clockwise vs counter-clockwise) is present
+  quote: There were no significant differences between mean head direction measured in degrees for
+    clockwise and counter-clockwise movement in the t test for paired two samples for means in the
+    whole population of HD cells recorded in NRe.
+  criterion: A claim of absence, judged on the paper's test, a paired two-sample t-test for means over
+    all HD cells of mean head direction in degrees (definition B) for clockwise against
+    counter-clockwise movement, split at 120 degrees/s (Methods, Head direction analyses).
+    Reproduced when it is not significant at 0.05 (level not stated, standard choice), not
+    reproduced when it is. OPEN is the treatment of angles; readings (a) degrees as they stand, the
+    test as written, (b) the difference taken the short way round the circle. Angular velocity is
+    open as in cw-ccw-separation-half. The mean difference is reported either way.
+- id: fig2be-no-spatial-modulation
+  statement: No NRe HD cell showed spatial or place cell modulation of its firing.
+  source: Results, Spatial analyses; Figure 2B and 2E
+  quote: All described HD cells were analysed to test for spatial/place cell modulation (OM). In no case
+    was any spatial modulation of the HD cell signal detected
+  criterion: The measures are those of Methods, Spatial analyses, on rate maps by definition D, which
+    are spatial information in bits per spike, a place field as nine neighbouring pixels sharing a
+    side above 20% of the peak rate, its size in pixels, and selectivity as the peak pixel rate over
+    the mean rate. The eight maps of 45 degrees of head direction each (Figure 2B and 2E) are shown
+    too. The paper gives no bound or null distribution for any of these. As its field rule is also
+    met by a cell that fires all over the arena, the rule alone cannot decide. OPEN; readings
+    (a) no spatial modulation means that the largest field is not confined, covering more than half
+    of the visited pixels, after the author response, which says that the activity covers the
+    entire arena or most of it, in the whole-session map, (b) the same in the map restricted to the
+    45 degrees around the preferred direction, where the author response makes that argument. "More
+    than half" stands for "most" and is an assumption. Reproduced when no HD cell is modulated,
+    not reproduced when any is, with the number of cells given. If the readings differ and neither
+    is defensible, the claim is methods_underspecified. The reviewers judged several cells to be
+    place by HD cells, and the authors answered that a residual place representation is possible
+    but not detected.
+- id: fig3-theta-skipping-cells
+  statement: NRe contains cells that skip theta cycles, with autocorrelations in which low and high
+    peaks alternate at theta intervals; 12 are shown.
+  source: Figure 3A and 3B; Results, Theta-cycle skipping cells do not carry a head-directional signal
+  quote: found units firing in a fixed synchronous or anti-synchronous relationship with alternate theta
+    cycles. We find a similar population of cells in NRe
+  criterion: For each cell presented as theta skipping, the fit and index of theta-skipping-index.
+    Reproduced when the second peak after the centre peak is larger than the first (TS above 0, the
+    meaning the Methods give a positive index, Autocorrelation histograms, paragraph 3) in every
+    such cell. The values printed in Figure 3 for cells 1 to 12 are 0.36, 0.38, 0.41, 0.37, 0.42,
+    0.30, 0.32, 0.33, 0.33, 0.40, 0.14 and 0.12, and are compared where the cells can be matched.
+- id: theta-skipping-index
+  statement: In theta skipping cells the theta skipping index is always positive, 0.334 with SD 0.127,
+    and the jump factor is 0.367 with SD 0.075.
+  source: Results, Theta-cycle skipping cells do not carry a head-directional signal
+  quote: The theta skipping index is always positive ([mean ± SD] 0.334 ± 0.127; jump factor ... 0.367 ±
+    0.075
+  expected:
+  - {quantity: theta skipping index mean over cells, value: 0.334, tolerance: 0.127}
+  - {quantity: jump factor mean over cells, value: 0.367, tolerance: 0.075}
+  criterion: Per Methods, Autocorrelation histograms. The autocorrelogram of spike times at lags of
+    -1000 to +1000 ms in 1 ms bins, not normalised, fitted with Equation 1 inside the parameter
+    ranges given there (first frequency 12 pi to 24 pi, second 6 pi to 12 pi, which are 6 to 12 Hz
+    and 3 to 6 Hz in rad/s; decay constants in ms). TS is equation 4 of Brandon et al. (2013),
+    (p2 - p1) / max(p1, p2), where p1 and p2 are the fitted curve one and two theta cycles from the
+    centre peak. The jump factor is a2 / (a1 + a2). Tolerances are the SDs the paper gives.
+    Reproduced when both means are within tolerance and every cell has TS above 0; partially
+    reproduced when one of these three fails. OPEN are (1) where a theta cycle is read, with
+    readings (a) at the period of the fitted first frequency, as Brandon et al. do, (b) at the
+    first two side peaks of the fitted curve, as the Methods word it ("the second peak after the
+    centre peak"); (2) the cells averaged, with readings (a) all 19, (b) the 12 of Figure 3; (3)
+    the session, when a cell has several, with readings (a) its first light session, (b) all its
+    sessions pooled. The fitting routine and start values are not given; bounded nonlinear least
+    squares from several starts is a standard choice.
+- id: theta-skipping-frequencies
+  statement: The two oscillations fitted to theta skipping cells have a frequency ratio of 2.00 (SD
+    0.018), with a higher frequency of 8.670 Hz (SD 0.259) and a lower one of 4.334 Hz (SD 0.112).
+  source: Results, Theta-cycle skipping cells do not carry a head-directional signal
+  quote: frequency ratio ... of 2.00 ± 0.018). Frequencies (mean ± SD) of the higher and lower
+    oscillations were 8.670 ± 0.259 Hz and 4.334 ± 0.112 Hz, respectively.
+  expected:
+  - {quantity: frequency ratio mean over cells, value: 2.0, tolerance: 0.018}
+  - {quantity: higher frequency mean over cells, value: 8.67, tolerance: 0.259, unit: Hz}
+  - {quantity: lower frequency mean over cells, value: 4.334, tolerance: 0.112, unit: Hz}
+  criterion: From the fit of theta-skipping-index (Methods, Autocorrelation histograms), the two fitted
+    frequencies, free of each other as the Methods say Equation 1 does not assume that one is half
+    the other, and their ratio per cell. Tolerances are the SDs the paper gives. The cells and the
+    session are open as in theta-skipping-index. Reproduced when the three means are within
+    tolerance under one reading; partially reproduced when one or two are.
+  depends_on:
+  - theta-skipping-index
+- id: fig3a-skipping-cells-no-hd
+  statement: The theta cycle skipping cells of NRe do not carry a head direction signal.
+  source: Results, Theta-cycle skipping cells do not carry a head-directional signal; Figure 3A
+  quote: These cells, which do not carry a HD signal, are found only in NRe
+  criterion: A claim of absence for which the paper names no test; it shows polar plots of two cells
+    that follow the distributive prediction (green outline, Figure 3A). For each theta skipping
+    cell, the tuning curve (definition A) and the prediction (definition C), judged by the same
+    comparison as fig1a-hd-cells. Reproduced when no theta skipping cell has an observed peak rate
+    more than twice the largest predicted rate, not reproduced when any has. The bound is
+    definition E(b), so the outcome rests on an assumption. Mean vector lengths of theta skipping
+    and HD cells are reported side by side.
+- id: skipping-cells-only-in-nre
+  statement: Theta cycle skipping cells were found only in nucleus reuniens and not in the surrounding
+    nuclei, which makes them a marker of electrode depth.
+  source: Results, Theta-cycle skipping cells do not carry a head-directional signal; Materials and
+    methods, Recording and statistical analysis, paragraph 2
+  quote: are found only in NRe, providing a physiological marker for electrode depth.
+  criterion: Needs the units recorded outside NRe, such as the 275 of the 758 units not assigned to
+    it. Reproduced when none of them is theta skipping by the readings of theta-skipping-prevalence
+    and some NRe units are, not reproduced when any is. The Methods also use the co-localisation of
+    HD and theta skipping cells to choose the animals for analysis, so within those animals the
+    co-localisation is a selection rule and is not tested as a finding.
