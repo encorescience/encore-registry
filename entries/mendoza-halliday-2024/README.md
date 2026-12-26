@@ -72,12 +72,13 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 | In LPFC-p, the dissociation (test period inactivation lowers attentional modulation, delay period inactivation affects neither WM coding nor attentional modulation) also holds among neurons with a cue response and among neurons with delay activity (`figs6hi-lpfc-response-subsets`) | Reproduced |
 
 Checks made on the data: the paper's sample sizes against the file (most are reproduced to within one
-neuron, without the exclusions the Methods state; those for significant neurons in delay-opto trials are not), direction and laser effects before either could act (a common clock), pooled against
+neuron, without the exclusions the Methods state; in delay-opto trials the printed attention numbers need neurons without trials at 45
+degrees to be counted, and the printed WM numbers are those of the control trials), direction and laser effects before either could act (a common clock), pooled against
 single-direction conditions, the laser effect, sessions and directions per monkey and per session, and units with the same rates.
 
 The attempt record, with the reasons, the assumptions and the questions for the paper's authors, is
 [`attempts/mendoza-halliday-2024-01.yaml`](../../attempts/mendoza-halliday-2024-01.yaml).
 
-- `reproduce_mendoza_halliday_2024.ipynb`: the analysis. It takes about nine minutes and 5 GB of memory.
+- `reproduce_mendoza_halliday_2024.ipynb`: the analysis. It takes about eight minutes and 5 GB of memory.
 - `wmatt.py`: loading the file, the auROC, ANOVA, decoding and the comparisons, with the readings of each. Other
   notebooks on this dataset can import it.

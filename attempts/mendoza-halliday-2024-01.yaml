@@ -35,8 +35,12 @@ outcomes:
   deviations:
   - All LPFC-p neurons are used, without exclusions. With control rates of at least 2 spikes/s, or direction-selective
     neurons only, the stimulated periods are higher too.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
+    In delay-opto sessions the trials labelled opto give the paper's numbers of neurons with significant
+    attention (122, 307, 134 and 218) when neurons without opto trials at 45 degrees are counted too,
+    and the control trials do not. The paper's WM numbers for delay-opto (334, 237 and 96) are those of
+    the trials labelled control (cell tagged samples).
 - claim: fig1i-one-third-modulated
   outcome: partially_reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -51,8 +55,12 @@ outcomes:
   deviations:
   - Direction-selective neurons are those with a significant auROC in any period in control trials, or
     in the stimulated period of the opto trials.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
+    In delay-opto sessions the trials labelled opto give the paper's numbers of neurons with significant
+    attention (122, 307, 134 and 218) when neurons without opto trials at 45 degrees are counted too,
+    and the control trials do not. The paper's WM numbers for delay-opto (334, 237 and 96) are those of
+    the trials labelled control (cell tagged samples).
 - claim: fig1i-depth
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -72,10 +80,12 @@ outcomes:
   output: claim:fig2bc-sensory-decreases
   notes: From MT to LPFC-p, 84.0, 70.8, 54.4 and 47.2% of neurons are significant in the cue period and
     the mean auROC is 0.789, 0.776, 0.709 and 0.679, so both measures fall at every step. It holds with
-    either set of exclusions, in sample (b) and with shuffle P values under all five seeds. It fails only
-    when neurons with no significant pair are left out (MST 0.804 above MT 0.796), which is not what the
-    deposited code does. In monkey Sh alone the mean auROC is 0.778 in MST and 0.775 in MT, so MT is not
-    the highest there.
+    either set of exclusions, in sample (b) and with shuffle P values under all five seeds. The outcome
+    rests on how a neuron with two pairs of directions and neither significant is treated, which the Methods
+    leave open. As in the deposited code, it keeps the auROC of the pair with the higher value. This is
+    an assumption. With such neurons left out the claim is not reproduced (MST 0.804 above MT 0.796).
+    In monkey Sh alone the mean auROC is 0.778 in MST and 0.775 in MT, so MT is not the highest there.
+    The question is put to the paper's authors in the findings.
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -85,6 +95,10 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - Four-direction sessions of both monkeys are treated by the rule the Methods give for monkey Sh, as
     the file has such sessions for St too.
+  - Neurons with two pairs of directions and neither significant keep the auROC of the pair with the higher
+    value, as in MendozaHalliday_analysis1.m, since STAR Methods, "Electrophysiological data analysis",
+    does not say what their auROC is. This is an assumption. Leaving them out gives not reproduced.
+  assumed: true
 - claim: fig2bc-wm-increases
   outcome: reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -92,8 +106,11 @@ outcomes:
   notes: In the delay, 4.9, 33.5, 51.4 and 41.0% of MT, MST, LIP and LPFC-p neurons are significant and
     the mean auROC is 0.596, 0.657, 0.710 and 0.665. MT is lowest, then MST, with LIP and LPFC-p above,
     which is reading (b). Reading (a), an increase at every step, fails because LIP exceeds LPFC-p. Both
-    monkeys show the same order. Leaving out neurons with no significant pair puts LPFC-p (0.682) just
-    below MST (0.683).
+    monkeys show the same order. The outcome rests on how a neuron with two pairs of directions and neither
+    significant is treated, which the Methods leave open. As in the deposited code, it keeps the auROC
+    of the pair with the higher value. This is an assumption. With such neurons left out LPFC-p (0.682)
+    is just below MST (0.683) and the claim is partially reproduced. The question is put to the paper's
+    authors in the findings.
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -103,6 +120,10 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - Four-direction sessions of both monkeys are treated by the rule the Methods give for monkey Sh, as
     the file has such sessions for St too.
+  - Neurons with two pairs of directions and neither significant keep the auROC of the pair with the higher
+    value, as in MendozaHalliday_analysis1.m, since STAR Methods, "Electrophysiological data analysis",
+    does not say what their auROC is. This is an assumption. Leaving them out gives partially reproduced.
+  assumed: true
 - claim: fig2bc-attention-increases
   outcome: reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -160,8 +181,9 @@ outcomes:
   notes: The WM and the attention progressions have the same outcome in each monkey as in the pooled data.
     The sensory one does not, because in monkey Sh the mean cue auROC is 0.7776 in MST and 0.7755 in MT.
     The difference is 0.002, and all other steps are the same in both monkeys. In sample (b), or with
-    one pair per neuron, all three agree, so the outcome turns on a very small difference. It is also
-    reproduced with shuffle P values under one of the five seeds.
+    one pair per neuron, all three agree, so the outcome turns on a very small difference. When neurons
+    with no significant pair are left out, none of the three agrees and the claim is not reproduced. It
+    is also reproduced with shuffle P values under one of the five seeds.
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -242,18 +264,19 @@ outcomes:
     in LIP only. This is weak evidence for the claim, because the neurons are classed on the same trials
     that are decoded. With the directions shuffled between trials, so that no neuron carries a signal,
     the same procedure gives WM decoding of 0.96 to 1.00 and meets the criterion in 18 of 20 repeats.
-    When the neurons are classed on other trials than those decoded, the "WM-only" neurons decode the
-    attended direction too (0.57, 0.97 and 0.80 in LPFC-p, MST and LIP) and the criterion is never met.
-    That test is itself unkind to the claim, since a median of 6 or 7 trials per direction is left for
-    classing and many neurons with a weak attention signal then pass as "WM-only". The paper does not
-    say that other trials were used to class the neurons. The outcome also rests on reading (b), the two
-    directions all sessions share. With the directions of each neuron's own pair, attended decoding is
-    0.780, 0.791 and 0.576. With preferred and antipreferred labels, reading (a), both decodings fall
-    below 0.5 and the claim would not be reproduced. The label then puts the higher rate of every neuron
-    in the same class, so the signal is one offset common to all neurons, which a correlation removes.
-    With the mean over neurons left in, the same data give 1.000 in each area. Reading (a) therefore does
-    not suit this classifier, which is why (b) is adopted. The question is put to the paper's authors
-    in the findings.
+    When the neurons are classed on other trials than those decoded, the "WM-only" neurons of MST and
+    LIP decode the attended direction too (0.97 and 0.80) and the criterion, which needs all three areas,
+    is never met. In LPFC-p attended decoding stays near chance (0.57, range 0.36 to 0.78). That test
+    is itself unkind to the claim, since a median of 6 or 7 trials per direction is left for classing
+    and many neurons with a weak attention signal then pass as "WM-only". The paper does not say that
+    other trials were used to class the neurons. The outcome also rests on reading (b), the two directions
+    all sessions share. With the directions of each neuron's own pair, attended decoding is 0.780, 0.791
+    and 0.576. LPFC-p and MST are then closer to the WM value than to 0.5, and the claim is partially
+    reproduced. With preferred and antipreferred labels, reading (a), both decodings fall below 0.5 and
+    the claim would not be reproduced. The label then puts the higher rate of every neuron in the same
+    class, so the signal is one offset common to all neurons, which a correlation removes. With the mean
+    over neurons left in, the same data give 1.000 in each area. Reading (a) therefore does not suit this
+    classifier, which is why (b) is adopted. The question is put to the paper's authors in the findings.
   deviations:
   - Decoding uses one mean rate per trial in the delay (2101 to 4100 ms) and test (5001 to 5900 ms) windows
     in place of 400 ms bins at 100 ms steps, which the deposit does not allow. Performance is that of
@@ -266,7 +289,8 @@ outcomes:
   - Four-direction sessions enter with the two directions all sessions share, 45 and 225 degrees, reading
     (b). This is an assumption. Reading (a), preferred and antipreferred labels, does not give the claimed
     result. It makes the signal one offset common to all neurons, which the correlation classifier removes,
-    so it does not suit the method the paper names.
+    so it does not suit the method the paper names. The directions of each neuron's own pair give partially
+    reproduced.
   - Neurons are classed on the same control trials that are decoded. STAR Methods, Population decoding,
     does not say which trials set the classes. Classing on held-out trials, and shuffled directions with
     the selection repeated, are shown beside it (cell tagged figs4-selection).
@@ -281,8 +305,10 @@ outcomes:
     the outcome is the same. Reading (i) holds in no area. In LPFC-p the WM value is above 0.5 under all
     five seeds. The evidence is as weak as for figs4a-wm-only-decoding. Shuffled directions meet the criterion
     in 17 of 20 repeats. With neurons classed on held-out trials it is met in 1 of 20, and the WM decoding
-    of "attention-only" neurons is 0.65, 0.82 and 0.89. Reading (a) gives not reproduced, for the reason
-    given there. The question is put to the paper's authors in the findings.
+    of "attention-only" neurons is 0.65, 0.82 and 0.89. With the directions of each neuron's own pair,
+    WM decoding is 0.767, 0.757 and 0.632 and the claim is partially reproduced. Reading (a) gives not
+    reproduced, for the reason given under figs4a-wm-only-decoding. The question is put to the paper's
+    authors in the findings.
   deviations:
   - Decoding uses one mean rate per trial in the delay (2101 to 4100 ms) and test (5001 to 5900 ms) windows
     in place of 400 ms bins at 100 ms steps, which the deposit does not allow. Performance is that of
@@ -295,7 +321,8 @@ outcomes:
   - Four-direction sessions enter with the two directions all sessions share, 45 and 225 degrees, reading
     (b). This is an assumption. Reading (a), preferred and antipreferred labels, does not give the claimed
     result. It makes the signal one offset common to all neurons, which the correlation classifier removes,
-    so it does not suit the method the paper names.
+    so it does not suit the method the paper names. The directions of each neuron's own pair give partially
+    reproduced.
   - Neurons are classed on the same control trials that are decoded. STAR Methods, Population decoding,
     does not say which trials set the classes. Classing on held-out trials, and shuffled directions with
     the selection repeated, are shown beside it (cell tagged figs4-selection).
@@ -306,11 +333,12 @@ outcomes:
   output: claim:figs4c-combined-decoding
   notes: 'In the combined populations (401, 497 and 222 neurons) both decodings are 1.000 in LPFC-p, MST
     and LIP, above the other signal''s value in the single-class populations. All three ways to enter
-    the directions and all five seeds agree on the outcome. Shuffled directions meet the criterion in
-    20 of 20 repeats, so the comparison alone shows no signal. Here the held-out test supports the claim:
-    with neurons classed on other trials the combined populations still decode the direction in WM (0.98,
-    1.00 and 1.00) and the attended direction (0.90, 1.00 and 1.00), though the criterion''s comparison
-    with the single classes holds in 15 of 20 repeats.'
+    the directions and all five seeds agree on the outcome. Under reading (a) the decodings are not high
+    in LPFC-p (0.489 and 0.421), and the criterion is met there only because the single-class values are
+    lower still. Shuffled directions meet the criterion in 20 of 20 repeats, so the comparison alone shows
+    no signal. Here the held-out test supports the claim: with neurons classed on other trials the combined
+    populations still decode the direction in WM (0.98, 1.00 and 1.00) and the attended direction (0.90,
+    1.00 and 1.00), though the criterion''s comparison with the single classes holds in 15 of 20 repeats.'
   deviations:
   - Decoding uses one mean rate per trial in the delay (2101 to 4100 ms) and test (5001 to 5900 ms) windows
     in place of 400 ms bins at 100 ms steps, which the deposit does not allow. Performance is that of
@@ -327,9 +355,12 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
   output: claim:fig2g-lpfc-no-correlation
-  notes: Spearman's r is 0.029 (P = 0.30, 1272 neurons), the values the paper prints. Sample (b) gives
-    r = 0.002 (P = 0.96). Neither monkey alone shows a correlation (P 0.92 and 0.18). Only leaving out
-    neurons with no significant pair gives a significant one (r = 0.079, P = 0.037).
+  notes: Spearman's r is 0.029 (P = 0.30, 1272 neurons). The paper prints the same r and P, with 1271
+    neurons. Sample (b) gives r = 0.002 (P = 0.96). Neither monkey alone shows a correlation (P 0.92 and
+    0.18). The outcome rests on how a neuron with two pairs of directions and neither significant is treated,
+    which the Methods leave open. As in the deposited code, it keeps the auROC of the pair with the higher
+    value. This is an assumption. With such neurons left out there is a significant correlation (r = 0.079,
+    P = 0.037) and the claim is not reproduced. The question is put to the paper's authors in the findings.
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -339,6 +370,10 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - Four-direction sessions of both monkeys are treated by the rule the Methods give for monkey Sh, as
     the file has such sessions for St too.
+  - Neurons with two pairs of directions and neither significant keep the auROC of the pair with the higher
+    value, as in MendozaHalliday_analysis1.m, since STAR Methods, "Electrophysiological data analysis",
+    does not say what their auROC is. This is an assumption. Leaving them out gives not reproduced.
+  assumed: true
 - claim: fig2g-mt-mst-weak-correlation
   outcome: reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -367,8 +402,9 @@ outcomes:
   measured: 0.4029
   notes: r is 0.403 in LIP (P = 1.2e-23), the highest of the four areas (next MST, 0.155), against 0.40
     in the paper. It is highest in every variant. With the exclusions of analysis3.m (0.496), or without
-    neurons that have no significant pair (0.584), it is above the tolerance. It is 0.214 in monkey Sh
-    and 0.497 in St. The question is put to the paper's authors in the findings.
+    neurons that have no significant pair (0.584), it is above the tolerance, and with one pair per neuron
+    (0.323) below it. Each of the three gives partially reproduced. It is 0.214 in monkey Sh and 0.497
+    in St. The question is put to the paper's authors in the findings.
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -444,8 +480,8 @@ outcomes:
     and 217 against 218, delay 291, 612, 89 and 283). The other three readings are shown.
   - The file has one rate per trial and period, so the normalized rate of the period is that rate over
     the mean of control and opto, not an average over 50 ms bins.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
   - Only window (a), 5001 to 5900 ms, is tested. Window (b), the 2 s of laser light, cannot be formed,
     as the file has no rate for 5000 to 7000 ms. The rate of 5001 to 7700 ms is shown beside it for fig4i-lpfc-rate-decrease
     and fig4i-remote-rate-decrease.
@@ -463,8 +499,8 @@ outcomes:
     and 217 against 218, delay 291, 612, 89 and 283). The other three readings are shown.
   - The file has one rate per trial and period, so the normalized rate of the period is that rate over
     the mean of control and opto, not an average over 50 ms bins.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
   - Only window (a), 5001 to 5900 ms, is tested. Window (b), the 2 s of laser light, cannot be formed,
     as the file has no rate for 5000 to 7000 ms. The rate of 5001 to 7700 ms is shown beside it for fig4i-lpfc-rate-decrease
     and fig4i-remote-rate-decrease.
@@ -483,8 +519,8 @@ outcomes:
     and 217 against 218, delay 291, 612, 89 and 283). The other three readings are shown.
   - The file has one rate per trial and period, so the normalized rate of the period is that rate over
     the mean of control and opto, not an average over 50 ms bins.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
   - The criterion is taken to require a decrease in the areas compared. Taken as an order of signed numbers
     alone it would give reproduced. This is a choice made in this attempt, not in the claims file.
   - Only window (a), 5001 to 5900 ms, is tested. Window (b), the 2 s of laser light, cannot be formed,
@@ -530,8 +566,8 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
   assumed: true
 - claim: fig5k-fewer-attention-neurons-lpfc-mst
   outcome: not_reproduced
@@ -543,13 +579,16 @@ outcomes:
     one-tailed P 0.088, LPFC-p), and in MST the percentage is higher in every one. The deposited script
     for this panel first cuts both groups at an auROC of 0.76 and 6 spikes/s, and then gives 35.8 and
     26.7% in LPFC-p (P = 0.14) and 29.0 and 24.8% in MST (P = 0.25), lower in both areas without significance,
-    which would be partially reproduced. That version is not adopted. The Methods are not silent here:
-    they give the exclusions (2 spikes/s, 10 trials) and define the measure as the percentage of neurons
-    with a significant auROC, so they come before the code. The cut at 0.76 also changes the measure to
-    neurons with a strong effect. The result depends on the cut: in MST the difference is positive for
-    every auROC cut up to 0.70 and zero or negative above it, and no combination of cuts makes it significant
-    (smallest P 0.24). In LPFC-p a decrease is significant with cuts at 0.70 and 0.73 and not at 0.76.
-    The question is put to the paper''s authors in the findings.'
+    which would be partially reproduced. That version is not adopted. The Methods define the measure as
+    the percentage of neurons with a significant auROC and name neither cut, so they come before the code.
+    The cut at 0.76 changes the measure to neurons with a strong effect. The exclusions the Methods do
+    name (2 spikes/s, 10 trials) are not part of this argument, as the adopted analysis does not apply
+    them. With them the outcome is the same (LPFC-p 8.2 and 8.2%, MST 12.4 and 16.0%). With the script''s
+    own calculation at 2 spikes/s and no auROC cut, LPFC-p is lower without significance (35.8 and 32.3%,
+    P = 0.17) and MST is higher (29.0 and 32.6%). The result depends on the cut: in MST the difference
+    is positive for every auROC cut up to 0.70 and zero or negative above it, and no combination of cuts
+    makes it significant (smallest P 0.24). In LPFC-p a decrease is significant with cuts at 0.70 and
+    0.73 and not at 0.76. The question is put to the paper''s authors in the findings.'
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -559,12 +598,12 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
   - The cuts of analysis3.m (auROC 0.76, 6 spikes/s) are not in the paper and are not adopted. STAR Methods,
-    "Electrophysiological data analysis", gives the exclusions (2 spikes/s, 10 trials) and asks for the
-    percentage of neurons with a significant auROC, so the Methods are not silent and come before the
-    code. With the cuts the outcome would be partially reproduced.
+    "Electrophysiological data analysis", asks for the percentage of neurons with a significant auROC
+    and names neither cut, so the Methods come before the code. This is an assumption. With the cuts the
+    outcome would be partially reproduced.
   assumed: true
 - claim: fig5jk-attention-unchanged-mt-lip
   outcome: reproduced
@@ -582,8 +621,8 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
 - claim: fig5l-attention-only-reduced
   outcome: partially_reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -602,11 +641,11 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
   - An opto neuron is classed by the significance of its other signal in the opto trials themselves, reading
-    (a), as the counts the paper prints class each signal within its own trials. Classing by the control
-    trials is shown beside it.
+    (a), because STAR Methods, "Electrophysiological data analysis", say that the analysis was "independently
+    performed in control and opto trials". Classing by the control trials is shown beside it.
   assumed: true
 - claim: fig5l-wm-attention-unchanged
   outcome: reproduced
@@ -625,11 +664,11 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
   - An opto neuron is classed by the significance of its other signal in the opto trials themselves, reading
-    (a), as the counts the paper prints class each signal within its own trials. Classing by the control
-    trials is shown beside it.
+    (a), because STAR Methods, "Electrophysiological data analysis", say that the analysis was "independently
+    performed in control and opto trials". Classing by the control trials is shown beside it.
 - claim: fig4j-delay-opto-rate-decrease
   outcome: not_reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -644,8 +683,10 @@ outcomes:
     and 217 against 218, delay 291, 612, 89 and 283). The other three readings are shown.
   - The file has one rate per trial and period, so the normalized rate of the period is that rate over
     the mean of control and opto, not an average over 50 ms bins.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
 - claim: figs5i-no-persistence
   outcome: reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -660,8 +701,10 @@ outcomes:
     and 217 against 218, delay 291, 612, 89 and 283). The other three readings are shown.
   - The file has one rate per trial and period, so the normalized rate of the period is that rate over
     the mean of control and opto, not an average over 50 ms bins.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
   - The interval is tested as one rate per trial.
 - claim: fig4k-test-rates-unchanged
   outcome: reproduced
@@ -670,15 +713,20 @@ outcomes:
   notes: Test period rates after delay stimulation do not differ in LPFC-p (P = 0.43), MST (P = 0.61)
     or LIP (P = 0.64), in the neurons with modulated delay rates. The other readings of that selection
     agree. In monkey Sh alone MST is higher with the laser (P = 0.033). In reading (b), neurons chosen
-    for a change of the test period rate, LPFC-p is lower (P = 0.036).
+    for a change of the test period rate, LPFC-p is lower (P = 0.036). The claims file lets the first
+    selection decide. Across all LPFC-p neurons of delay-opto sessions, without a selection, the test
+    period rate is also lower after the laser (13.54 and 13.36 spikes/s, P = 2.6e-6, reported under fig1gh-lpfc-suppression-specific),
+    a fall of about 1%.
   deviations:
   - Modulated neurons are those with an effect of laser or interaction in either pair of opposite directions,
     in both monkeys. The Methods do not say this; it gives the printed sample sizes (test 211, 309, 77
     and 217 against 218, delay 291, 612, 89 and 283). The other three readings are shown.
   - The file has one rate per trial and period, so the normalized rate of the period is that rate over
     the mean of control and opto, not an average over 50 ms bins.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
 - claim: fig4k-mt-small-decrease
   outcome: partially_reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -699,8 +747,10 @@ outcomes:
     readings would make this claim reproduced.
   - The file has one rate per trial and period, so the normalized rate of the period is that rate over
     the mean of control and opto, not an average over 50 ms bins.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
   assumed: true
 - claim: fig6f-mst-wm-reduced
   outcome: blocked
@@ -722,12 +772,14 @@ outcomes:
   notes: Mean WM auROC of MST neurons with significant WM coding is 0.759 in 592 control and 0.754 in
     277 opto neurons (P = 0.165). It is lower with one pair per neuron (P = 0.015), and when the exclusions
     of the Methods are combined with control trials of the same sessions (P = 0.025). Neither of these
-    two choices alone gives P below 0.05 (0.072 and 0.057). In the same neurons, chosen for a significant
-    auROC in either condition, there is a decrease (P = 0.0002, cell tagged wm-control-selected). The
-    decrease is in monkey Sh (0.761 and 0.743, P = 0.0085) and not in St (P = 0.63). The 334 neurons the
-    paper prints for delay-opto are significant in the control trials. Their opto auROC is 0.650, but
-    the same selection gives as large a fall in LPFC-p and LIP, where the paper reports none, so it is
-    a selection effect and is not adopted. The question is put to the paper's authors in the findings.
+    two choices alone gives P below 0.05 (0.072 and 0.057). Control trials of the same sessions with neurons
+    without opto trials at 45 degrees counted too give P = 0.043 (cell tagged delay-opto-sample). In the
+    same neurons, chosen for a significant auROC in either condition, there is a decrease (P = 0.0002,
+    cell tagged wm-control-selected). The decrease is in monkey Sh (0.761 and 0.743, P = 0.0085) and not
+    in St (P = 0.63). The 334 neurons the paper prints for delay-opto are significant in the control trials.
+    Their opto auROC is 0.650, but the same selection gives as large a fall in LPFC-p and LIP, where the
+    paper reports none, so it is a selection effect and is not adopted. The question is put to the paper's
+    authors in the findings.
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -737,8 +789,10 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
   - The paper prints 334 MST neurons for delay-opto. That is the number significant in the control trials
     of the delay-opto sessions; 277 are significant in the opto trials.
   assumed: true
@@ -759,8 +813,10 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
 - claim: fig6eg-wm-unchanged-lpfc-lip
   outcome: blocked
   blocked_by: data_missing
@@ -789,13 +845,18 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
   output: claim:fig6j-mst-wm-only-reduced
-  notes: Among WM-only neurons of MST the mean auROC is 0.754 in 433 control and 0.749 in 210 opto neurons
-    (P = 0.16), and "WM & attention" neurons do not differ (P = 0.46). Classing opto neurons by their
-    control trials gives 0.754 and 0.744 (P = 0.042) for WM-only neurons, which would be reproduced, so
-    the outcome depends on a choice the paper does not state. Reading (a) is adopted because the Methods
-    analyse opto and control trials independently, and the numbers of attention neurons they print class
-    each signal within its own trials. The decrease is in monkey Sh (P = 0.0064) and not in St (P = 0.65).
-    The question is put to the paper's authors in the findings.
+  notes: 'Among WM-only neurons of MST the mean auROC is 0.754 in 433 control and 0.749 in 210 opto neurons
+    (P = 0.16), and "WM & attention" neurons do not differ (P = 0.46). The outcome is not firm. Reading
+    (a), the attention class of an opto neuron taken from its opto trials, is an assumption, and variants
+    within it would be reproduced: the exclusions the Methods state (0.739 and 0.730, P = 0.042) and one
+    pair per neuron (0.755 and 0.744, P = 0.032). "WM & attention" neurons are not lower in either (P
+    0.45 and 0.12). Control trials of the same sessions give P = 0.069, or 0.048 when neurons without
+    opto trials at 45 degrees are counted too (cell tagged delay-opto-sample). Reading (b), the class
+    taken from the control trials, gives 0.754 and 0.744 (P = 0.042), which would be reproduced too. Reading
+    (a) is adopted because the Methods analyse opto and control trials independently. The paper''s sample
+    sizes do not support it: the WM neurons it prints for delay-opto (334 in MST) are those significant
+    in control trials, which weakens the case for classing by opto trials. The decrease is in monkey Sh
+    (P = 0.0064) and not in St (P = 0.65). The question is put to the paper''s authors in the findings.'
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -805,11 +866,15 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
   - An opto neuron is classed by the significance of its other signal in the opto trials themselves, reading
-    (a), as the counts the paper prints class each signal within its own trials. Classing by the control
-    trials is shown beside it.
+    (a), because STAR Methods, "Electrophysiological data analysis", say that the analysis was "independently
+    performed in control and opto trials". Classing by the control trials is shown beside it. The paper's
+    sample sizes do not support this choice, as the WM neurons it prints for delay-opto are those significant
+    in control trials.
   assumed: true
 - claim: fig6j-lpfc-lip-no-effect
   outcome: partially_reproduced
@@ -829,11 +894,15 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
   - An opto neuron is classed by the significance of its other signal in the opto trials themselves, reading
-    (a), as the counts the paper prints class each signal within its own trials. Classing by the control
-    trials is shown beside it.
+    (a), because STAR Methods, "Electrophysiological data analysis", say that the analysis was "independently
+    performed in control and opto trials". Classing by the control trials is shown beside it. The paper's
+    sample sizes do not support this choice, as the WM neurons it prints for delay-opto are those significant
+    in control trials.
   assumed: true
 - claim: fig6k-delay-opto-attention-strength
   outcome: partially_reproduced
@@ -842,7 +911,11 @@ outcomes:
   notes: After delay stimulation the mean attentional auROC is not lower in MT (P = 0.68), MST (P = 0.76)
     or LPFC-p (P = 0.62), but it is in LIP (0.801 and 0.779, P = 0.027). The LIP difference comes from
     pooling. Against control trials of the same sessions it is gone (0.774 and 0.779, P = 0.67), because
-    LIP neurons of test-opto sessions have higher auROCs. That comparison would give reproduced.
+    LIP neurons of test-opto sessions have higher auROCs. That comparison would give reproduced, and so
+    would one pair per neuron (LIP P = 0.071). The pooled control sample is adopted as an assumption,
+    because it gives the numbers of control neurons the paper prints. With the paper's own delay-opto
+    numbers of neurons as well (122, 307, 134 and 218, cell tagged delay-opto-sample), LIP is lower too
+    (P = 0.026). The question is put to the paper's authors in the findings.
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -851,11 +924,16 @@ outcomes:
     are not applied, because the sample sizes the paper prints are obtained only without them (cell tagged
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
-    Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+    Control trials of the same sessions are shown as a variant. This is an assumption. The variant would
+    give reproduced.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
   - The numbers of delay-opto neurons are 119, 298, 125 and 210, against 122, 307, 134 and 218 in the
-    paper, which are obtained by counting neurons without delay-opto trials at 45 degrees too.
+    paper. The paper's numbers are obtained exactly when neurons without delay-opto trials at 45 degrees
+    are counted too (cell tagged samples), and the comparison with them is shown beside the adopted one.
+  assumed: true
 - claim: fig6l-delay-opto-attention-percentage
   outcome: reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -863,7 +941,12 @@ outcomes:
   notes: The percentage of neurons with significant attention is not lower after delay stimulation in
     MT (6.9 and 7.5%), MST (10.6 and 10.8%), LIP (16.7 and 15.8%, one-tailed P = 0.27) or LPFC-p (7.2
     and 7.4%). No reading of the test, denominator, exclusions or control sample gives P below 0.05 (smallest
-    0.083, LIP).
+    0.083, LIP). The sample matters for LIP. When neurons without opto trials at 45 degrees are counted
+    too, which gives the paper's 134 LIP neurons, one reading, the one-tailed test among direction-selective
+    neurons, finds a decrease in LIP (43.6 and 38.0%, P = 0.038, cell tagged delay-opto-sample) and would
+    give partially reproduced. The chi-square test, the paper's test for its other proportions, does not
+    (P = 0.17 and 0.076 with the two denominators). The question is put to the paper's authors in the
+    findings.
   deviations:
   - The P value of an auROC is that of a two-sided Wilcoxon rank sum test and the direction pair is chosen
     in each period and laser condition, as in the deposited MendozaHalliday_analysis1.m. The Methods leave
@@ -873,8 +956,15 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In delay-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (122, 307, 134 and 218) when neurons without opto trials
+    at 45 degrees are counted too, and the control trials do not. The paper's WM numbers for delay-opto
+    (334, 237 and 96) are those of the trials labelled control (cell tagged samples).
+  - The test of the percentages is not named in the paper. The chi-square test for proportions that the
+    paper uses for its other proportions is adopted as an assumption. The one-tailed test agrees in the
+    adopted sample. With neurons without opto trials at 45 degrees counted too it finds LIP lower among
+    direction-selective neurons and would give partially reproduced.
+  assumed: true
 - claim: figs6hi-lpfc-response-subsets
   outcome: reproduced
   notebook: reproduce_mendoza_halliday_2024.ipynb
@@ -902,8 +992,12 @@ outcomes:
     samples). The outcome with them is shown beside it.
   - The control sample pools both session types, which gives the numbers of neurons the paper prints.
     Control trials of the same sessions are shown as a variant.
-  - The laser labels are used as deposited. They give the paper's counts of significant neurons in test-opto
-    trials exactly, which exchanged labels do not.
+  - The laser labels are used as deposited. In test-opto sessions the trials labelled opto give the paper's
+    numbers of neurons with significant attention (110, 230, 193 and 221), and the control trials do not.
+    In delay-opto sessions the trials labelled opto give the paper's numbers of neurons with significant
+    attention (122, 307, 134 and 218) when neurons without opto trials at 45 degrees are counted too,
+    and the control trials do not. The paper's WM numbers for delay-opto (334, 237 and 96) are those of
+    the trials labelled control (cell tagged samples).
   - The claim depends on fig6eg-wm-unchanged-lpfc-lip, which is blocked for lack of time bins. It is tested
     all the same, because its criterion uses only that claim's second test, on period rates, which the
     deposit allows.
@@ -929,10 +1023,15 @@ findings:
     P < 0.05) 23 and 37% are lower, where the paper reports 93.5%. The effect starts with the laser, and
     the labels as deposited give the paper's counts of neurons with significant attention in test-opto
     trials (LPFC-p 221, MT 110, MST 230, LIP 193; the control trials of those sessions give 200, 95, 200
-    and 182), so an exchange of labels does not explain it. Exchanged labels, in all sessions or in those
-    where that favours a decrease, would leave 64 to 83% of the changed neurons lower. The rise is seen
-    in most sessions, and one delay-opto session, 2018-02-28, has the strong decrease the paper describes
-    (30 of 31 changed neurons lower). The cause is not settled.
+    and 182). In delay-opto sessions the labels give the paper's counts of attention neurons too (218,
+    122, 307 and 134, when neurons without opto trials at 45 degrees are counted), but the counts the
+    paper prints for WM in delay-opto trials are those of the trials labelled control. An exchange of
+    labels is not supported by the attention counts. Exchanged labels, in all sessions or in those where
+    that favours a decrease, would leave 64 to 83% of the changed neurons lower. The rise is seen in most
+    sessions, and one delay-opto session, 2018-02-28, has the strong decrease the paper describes (30
+    of 31 changed neurons lower). The cause is not settled. The counts by session and by label are in
+    the cells tagged sessions and samples, and the onset is in the sanity cell that follows the one tagged
+    sessions.
   notebook: reproduce_mendoza_halliday_2024.ipynb
   output: finding-laser-direction
 - kind: metadata_insufficient
@@ -953,8 +1052,8 @@ findings:
   severity: minor
   statement: The Methods give four cue directions to monkey Sh only. In the file 30 sessions of monkey
     2 have them (10 test-opto and 20 delay-opto), besides 16 of monkey 1. The file also has fewer sessions
-    with laser trials than the Results count, 37 against 44 test-opto for St and 25 against 30 delay-opto
-    for Sh, if monkey 1 is Sh.
+    with laser trials than the Results count, 37 against 44 test-opto and 38 against 39 delay-opto for
+    St, and 25 against 30 delay-opto for Sh, if monkey 1 is Sh.
   notebook: reproduce_mendoza_halliday_2024.ipynb
   output: finding-four-directions
 - kind: data_missing
@@ -993,14 +1092,17 @@ findings:
     tests the second pair of directions for laser modulation in monkey 1 only, which gives 197, 261, 65
     and 187 modulated neurons where the paper prints 211, 309, 77 and 218. MendozaHalliday_analysis3.m
     keeps neurons with 9 trials and 2 spikes/s, which gives other samples than those printed, and compares
-    WM in opto trials with control trials of the same sessions, where the printed control sample pools
-    both session types.
+    WM in opto trials with control trials of the same sessions (lines 151 and 152, printed in the cell
+    tagged cited-lines), where the printed control sample pools both session types.
   notebook: reproduce_mendoza_halliday_2024.ipynb
   output: samples
 - kind: code_mismatch
   statement: For Figure 5K, MendozaHalliday_analysis3.m counts only neurons with an auROC of at least
     0.76 and a rate of at least 6 spikes/s. Neither cut is in the paper. With them the percentages are
-    lower with the laser in LPFC-p and MST, not significantly; without them they are not lower.
+    lower with the laser in LPFC-p and MST, not significantly. In the script's own calculation without
+    the auROC cut and at 2 spikes/s, MST is higher (29.0 and 32.6%) and LPFC-p still lower, not significantly
+    (35.8 and 32.3%, P = 0.17). Under the measure the Methods define, the percentage of neurons with a
+    significant auROC, neither area is lower.
   notebook: reproduce_mendoza_halliday_2024.ipynb
   output: claim:fig5k-fewer-attention-neurons-lpfc-mst
 - kind: code_mismatch
@@ -1031,7 +1133,8 @@ findings:
   severity: minor
   statement: The paper made nine sessions in monkey St with the laser on one hemisphere only. No field
     of the file or line of the README says which sessions these are, or whether they are in the deposit,
-    so they cannot be separated from the bilateral test-opto sessions.
+    so they cannot be separated from the bilateral test-opto sessions. The cell searches the README and
+    the field names for one.
   notebook: reproduce_mendoza_halliday_2024.ipynb
   output: sessions
 - kind: methods_unavailable
@@ -1040,6 +1143,13 @@ findings:
     data give the reported pattern too. Do the 334, 237 and 96 WM neurons printed for delay-opto trials
     (Figure 6H) refer to neurons significant in control trials? Are the nine unilateral sessions in the
     deposit, and which are they?
+- kind: methods_unavailable
+  statement: Questions for the authors on neurons with two pairs of directions and on percentages. In
+    Figure 2, which auROC does a neuron get when neither of its two pairs is significant, that of the
+    pair with the higher value, or none? Three outcomes depend on it. Which test compares the percentages
+    of Figures 5K, 6I and 6L, and among which neurons? Which neurons are the 122, 307, 134 and 218 of
+    Figure 6K? The deposit gives these numbers only when neurons without delay-opto trials at 45 degrees
+    are counted.
 verifications:
 - date: '2026-12-25'
   kind: agent
@@ -1083,7 +1193,8 @@ verifications:
     reason: 84/71/54/47% and 0.789/0.776/0.709/0.679. It fails only when neurons without a significant
       pair are left out. (Problem 10, not affecting a conclusion) The paper's stated exclusions are not
       applied, because its sample sizes appear only without them. This is well supported and both versions
-      are shown.
+      are shown. (Problem 14, not affecting a conclusion) Eleven near-identical unit pairs (r > 0.95,
+      some near 500 spikes/s) are found and kept without a sensitivity check.
     response: No change to the outcome. A variant without the near-duplicate units (Problem 14) is added
       here and to the other claims of Figures 2, 4, 5 and 6 except the decoding, and gives the same outcomes.
   - claim: fig2bc-wm-increases
@@ -1201,23 +1312,35 @@ verifications:
     agrees: true
     outcome: blocked
     reason: No outcomes, reaction times or patch positions are in the fields the notebook lists. (Problem
-      11, not affecting a conclusion) Whether the nine unilateral sessions are included is never checked.
+      11, not affecting a conclusion) Monkey 2 has 30 four-direction sessions, although the Methods give
+      four directions only to Sh. This is not remarked on. Test-opto sessions for St number 37 against
+      44, and delay-opto for Sh 25 against 30. Whether the nine unilateral sessions are included is never
+      checked.
     response: Added a table of all sessions with date, monkey, laser and directions, and a finding. Nothing
-      in the file marks the unilateral sessions.
+      in the file marks the unilateral sessions. The four-direction sessions of monkey 2 and the session
+      counts are in the notebook and in finding 5.
   - claim: fig3a-unilateral-intermediate
     agrees: true
     outcome: blocked
     reason: No outcomes, reaction times or patch positions are in the fields the notebook lists. (Problem
-      11, not affecting a conclusion) Whether the nine unilateral sessions are included is never checked.
+      11, not affecting a conclusion) Monkey 2 has 30 four-direction sessions, although the Methods give
+      four directions only to Sh. This is not remarked on. Test-opto sessions for St number 37 against
+      44, and delay-opto for Sh 25 against 30. Whether the nine unilateral sessions are included is never
+      checked.
     response: Added a table of all sessions with date, monkey, laser and directions, and a finding. Nothing
-      in the file marks the unilateral sessions.
+      in the file marks the unilateral sessions. The four-direction sessions of monkey 2 and the session
+      counts are in the notebook and in finding 5.
   - claim: fig3b-unilateral-reaction-time
     agrees: true
     outcome: blocked
     reason: No outcomes, reaction times or patch positions are in the fields the notebook lists. (Problem
-      11, not affecting a conclusion) Whether the nine unilateral sessions are included is never checked.
+      11, not affecting a conclusion) Monkey 2 has 30 four-direction sessions, although the Methods give
+      four directions only to Sh. This is not remarked on. Test-opto sessions for St number 37 against
+      44, and delay-opto for Sh 25 against 30. Whether the nine unilateral sessions are included is never
+      checked.
     response: Added a table of all sessions with date, monkey, laser and directions, and a finding. Nothing
-      in the file marks the unilateral sessions.
+      in the file marks the unilateral sessions. The four-direction sessions of monkey 2 and the session
+      counts are in the notebook and in finding 5.
   - claim: fig3e-delay-opto-performance
     agrees: true
     outcome: blocked
@@ -1402,3 +1525,373 @@ verifications:
       are run. A dependency on a blocked claim is not missing data. The block is unjustified.
     response: Agreed. The outcome is changed from blocked to reproduced, with a section and conclusion
       of its own, values per monkey, and the dependence on the pooled control sample recorded as an assumption.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook with its conclusions and summary, the helper module, the claims
+    file, the README and the attempt record, with the paper's text. It reported no place where the claims
+    file misreads the paper. No finding was rated critical, so it had none to review, and it would raise
+    none to critical. Its report is transcripts/mendoza-halliday-2024/verifier-2-report.md.
+  results:
+  - claim: fig1gh-lpfc-suppression-specific
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56 outcomes. (Summary) "The laser labels reproduce the paper's counts ...
+      so they are the labels the paper used" is shown for test-opto trials only. For delay-opto, the paper's
+      WM counts match trials labelled control (334, 237, 96), not opto (277, 258, 124).
+    response: The Summary, finding 2 and the deviation now treat the two session types apart. New output
+      shows that the delay-opto attention counts do match the trials labelled opto when neurons without
+      opto trials at 45 degrees are counted, and that the WM counts do not.
+  - claim: fig1i-one-third-modulated
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig1i-depth
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: latency-broad-narrow
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig2bc-sensory-decreases
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. With no significant pair, left out, the variant gives not reproduced
+      (cell 22). Four outcomes change under an open reading and are not marked. The deposited code supports
+      the adopted choice of pair, so leaving these unmarked is defensible, but the Summary sentence that
+      says they are marked is untrue.
+    response: Marked as resting on an assumption, with a deviation, and the variant's outcome is stated.
+      The Summary sentence is corrected. A question to the paper's authors is added.
+  - claim: fig2bc-wm-increases
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. With no significant pair, left out, the variant gives partially
+      reproduced (cell 25). Four outcomes change under an open reading and are not marked. The deposited
+      code supports the adopted choice of pair, so leaving these unmarked is defensible, but the Summary
+      sentence that says they are marked is untrue.
+    response: Marked as resting on an assumption, with a deviation, and the variant's outcome is stated.
+  - claim: fig2bc-attention-increases
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig2bc-mt-attention-not-wm
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: disc-lip-stronger-than-lpfc
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: figs2-both-monkeys
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56 outcomes. Leaving out neurons with no significant pair gives not reproduced
+      (cell 37). This is not mentioned.
+    response: Now stated in the conclusion and the notes.
+  - claim: fig2f-both-is-minority
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig2f-lip-highest-overlap
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: figs3-same-preference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: figs4a-wm-only-decoding
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. With each neuron's own pair it is partially reproduced (cell
+      60). Cell 62 gives the numbers but not the outcome. "The 'WM-only' neurons decode the attended direction
+      too" is not supported for LPFC-p, which is 0.574, with a range of 0.360 to 0.778, near chance. The
+      failure comes from MST and LIP.
+    response: Both corrected. The own-pair outcome is stated, and the sentence on held-out trials now
+      names MST and LIP and gives the LPFC-p value as near chance.
+  - claim: figs4b-attention-only-decoding
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. With each neuron's own pair it is partially reproduced (cell
+      60), and cell 63 does not mention it.
+    response: The own-pair values and outcome are now stated.
+  - claim: figs4c-combined-decoding
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. "All three ways ... agree on the outcome" is true. Under reading
+      (a), however, LPFC-p decoding is 0.489 and 0.421, which is not "high" (cell 60).
+    response: Now stated.
+  - claim: fig2g-lpfc-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. With no significant pair, left out, the variant gives not reproduced
+      (cell 52). Four outcomes change under an open reading and are not marked. The deposited code supports
+      the adopted choice of pair, so leaving these unmarked is defensible, but the Summary sentence that
+      says they are marked is untrue. "The values the paper prints" is given for 1272 neurons, and the
+      paper prints 1271.
+    response: Marked as resting on an assumption, with a deviation. The number of neurons is corrected
+      in the text.
+  - claim: fig2g-mt-mst-weak-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig2g-lip-strong-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. Only the variants above tolerance are named. One pair per neuron
+      gives r 0.323, below tolerance and partially reproduced (cell 52).
+    response: Now stated.
+  - claim: fig3a-test-opto-performance
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig3b-test-opto-reaction-time
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig3d-distractor-responses
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig3cd-early-errors-unchanged
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig3cd-no-response-increase
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig3a-unilateral-contralateral
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes. (Finding 17) Cell 12 lists the sessions but does not show that
+      the README and file lack a marker. No cell searches the README for it.
+    response: The cell tagged sessions now searches the README and the field names and prints the result.
+  - claim: fig3a-unilateral-intermediate
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig3b-unilateral-reaction-time
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig3e-delay-opto-performance
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig3f-delay-opto-reaction-time
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig4i-lpfc-rate-decrease
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig4i-remote-rate-decrease
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig4i-lip-weaker-decrease
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56 outcomes. The criterion has a gap, as it does not foresee an increase.
+      The record departs from its literal wording openly, and I agree with that.
+    response: No change.
+  - claim: fig5fh-attention-reduced-lpfc-mst
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig5gi-attention-unchanged-mt-lip
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: figs6ac-attention-index-negative
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig5j-mean-attention-lower-lpfc-mst
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig5k-fewer-attention-neurons-lpfc-mst
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56 outcomes. Inconsistent argument. The record puts the Methods before the
+      code because "they give the exclusions (2 spikes/s, 10 trials)", but the adopted analysis does not
+      apply those exclusions. The outcome holds either way. (Finding 11) "Without them they are not lower"
+      is not supported for LPFC-p. With the script's own calculation and no auROC cut, it is still lower,
+      35.8 to 32.3%, P 0.17 (cell 98).
+    response: The argument now rests only on the measure the Methods define, and says that the exclusions
+      are not applied and that the outcome is the same with them. Finding 11 is corrected.
+  - claim: fig5jk-attention-unchanged-mt-lip
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig5l-attention-only-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig5l-wm-attention-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig4j-delay-opto-rate-decrease
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56 outcomes. (Statements) The record repeats the test-opto label argument
+      as a deviation on ten delay-opto claims, where it has no bearing.
+    response: The label deviation now rests on delay-opto counts. The trials labelled opto give the paper's
+      122, 307, 134 and 218 attention neurons when neurons without opto trials at 45 degrees are counted
+      too, which a cell now prints, and it says that the paper's WM counts are those of control trials.
+  - claim: figs5i-no-persistence
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. (Statements) The record repeats the test-opto label argument
+      as a deviation on ten delay-opto claims, where it has no bearing.
+    response: The label deviation now rests on delay-opto counts. The trials labelled opto give the paper's
+      122, 307, 134 and 218 attention neurons when neurons without opto trials at 45 degrees are counted
+      too, which a cell now prints, and it says that the paper's WM counts are those of control trials.
+  - claim: fig4k-test-rates-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. Across all LPFC-p neurons, test period rates after the delay
+      laser are lower (13.54 to 13.36, P 2.6e-6, cell 67). This appears under fig1gh only and should be
+      cross-referenced. (Statements) The record repeats the test-opto label argument as a deviation on
+      ten delay-opto claims, where it has no bearing.
+    response: Added to the conclusion and the notes. The label deviation now rests on delay-opto counts.
+      The trials labelled opto give the paper's 122, 307, 134 and 218 attention neurons when neurons without
+      opto trials at 45 degrees are counted too, which a cell now prints, and it says that the paper's
+      WM counts are those of control trials.
+  - claim: fig4k-mt-small-decrease
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56 outcomes. (Statements) The record repeats the test-opto label argument
+      as a deviation on ten delay-opto claims, where it has no bearing.
+    response: The label deviation now rests on delay-opto counts. The trials labelled opto give the paper's
+      122, 307, 134 and 218 attention neurons when neurons without opto trials at 45 degrees are counted
+      too, which a cell now prints, and it says that the paper's WM counts are those of control trials.
+  - claim: fig6f-mst-wm-reduced
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig6f-mst-effect-temporary
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: fig6h-mst-mean-wm-lower
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56 outcomes. Cell 120 says "(P = 0.0002, next cell)". The result is in cell
+      118, which comes before. The record cites it correctly by tag. (Statements) The record repeats the
+      test-opto label argument as a deviation on ten delay-opto claims, where it has no bearing.
+    response: The conclusion now cites the cell by its tag. The label deviation now rests on delay-opto
+      counts. The trials labelled opto give the paper's 122, 307, 134 and 218 attention neurons when neurons
+      without opto trials at 45 degrees are counted too, which a cell now prints, and it says that the
+      paper's WM counts are those of control trials.
+  - claim: fig6i-mst-fewer-wm-neurons
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. (Statements) The record repeats the test-opto label argument
+      as a deviation on ten delay-opto claims, where it has no bearing.
+    response: The label deviation now rests on delay-opto counts. The trials labelled opto give the paper's
+      122, 307, 134 and 218 attention neurons when neurons without opto trials at 45 degrees are counted
+      too, which a cell now prints, and it says that the paper's WM counts are those of control trials.
+  - claim: fig6eg-wm-unchanged-lpfc-lip
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: figs6eg-wm-index
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes.
+    response: No change.
+  - claim: figs6j-wm-decoding-unchanged
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56 outcomes. Still blocked. The reason for keeping it blocked is acceptable.
+    response: No change.
+  - claim: fig6j-mst-wm-only-reduced
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56 outcomes. Understated. Under the adopted reading (a), the Methods' own
+      exclusions give P 0.0418, and one pair per neuron gives P 0.0324. "WM & attention" neurons are not
+      lower in either case. Both variants would be reproduced, and neither the conclusion nor the notes
+      says so. The delay-opto WM counts the paper prints (334, 237, 96) are control-trial counts, which
+      weakens the supporting argument. (Statements) The record repeats the test-opto label argument as
+      a deviation on ten delay-opto claims, where it has no bearing.
+    response: Both variants are now stated with their outcome. The argument from the printed counts is
+      withdrawn, and the text says that they weaken reading (a), which now rests on the Methods analysing
+      opto and control trials independently. The label deviation now rests on delay-opto counts. The trials
+      labelled opto give the paper's 122, 307, 134 and 218 attention neurons when neurons without opto
+      trials at 45 degrees are counted too, which a cell now prints, and it says that the paper's WM counts
+      are those of control trials.
+  - claim: fig6j-lpfc-lip-no-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56 outcomes. (Statements) The record repeats the test-opto label argument
+      as a deviation on ten delay-opto claims, where it has no bearing.
+    response: The label deviation now rests on delay-opto counts. The trials labelled opto give the paper's
+      122, 307, 134 and 218 attention neurons when neurons without opto trials at 45 degrees are counted
+      too, which a cell now prints, and it says that the paper's WM counts are those of control trials.
+  - claim: fig6k-delay-opto-attention-strength
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56 outcomes. One pair per neuron, or same-session control, gives reproduced
+      (cell 110). Four outcomes change under an open reading and are not marked. The deposited code supports
+      the adopted choice of pair, so leaving these unmarked is defensible, but the Summary sentence that
+      says they are marked is untrue. The notes also omit the one-pair variant (LIP P 0.0705). The deviation
+      on neurons without delay-opto trials at 45 degrees is printed by no cell. (Statements) The record
+      repeats the test-opto label argument as a deviation on ten delay-opto claims, where it has no bearing.
+    response: Marked as resting on an assumption, and the one-pair variant is stated. The cell tagged
+      samples now prints the counts behind the deviation, and a new cell repeats the comparison with the
+      paper's numbers of delay-opto neurons (LIP P = 0.026). The label deviation now rests on delay-opto
+      counts. The trials labelled opto give the paper's 122, 307, 134 and 218 attention neurons when neurons
+      without opto trials at 45 degrees are counted too, which a cell now prints, and it says that the
+      paper's WM counts are those of control trials.
+  - claim: fig6l-delay-opto-attention-percentage
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. (Statements) The record repeats the test-opto label argument
+      as a deviation on ten delay-opto claims, where it has no bearing.
+    response: The label deviation now rests on delay-opto counts. The trials labelled opto give the paper's
+      122, 307, 134 and 218 attention neurons when neurons without opto trials at 45 degrees are counted
+      too, which a cell now prints, and it says that the paper's WM counts are those of control trials.
+      A new cell with that sample shows one reading in which LIP is lower (P = 0.038), so the choice of
+      test is marked as an assumption.
+  - claim: figs6hi-lpfc-response-subsets
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56 outcomes. I agree with the outcome, now reproduced.
+    response: No change to the outcome.
