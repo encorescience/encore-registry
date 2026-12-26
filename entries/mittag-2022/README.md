@@ -6,20 +6,24 @@ recording of one infant hearing the paper's stimulus, white noise modulated at a
 
 | Claim | Outcome |
 |---|---|
-| The noise evokes a reliable steady-state response in every infant | Reproduced in the one infant there is, on an assumption about the level |
+| The noise evokes a reliable steady-state response in every infant | Reproduced for the one deposited infant only, as a weak response, on an assumption about the level |
 | The other 20 claims (group difference at theta, cortical maps, language correlations, parents' scores, matching) | Blocked: data missing |
 
 The paper gives no measure of a reliable response. Here the response has to exceed the 95th percentile of averages in which the
-sign of half the epochs is changed at random.
+sign of half the epochs is changed at random. The response passes that level and lags the sound by 40 ms, but its power along the
+modulation rate is only 1.72 times that of noise, so the paper's "high signal-to-noise ratio" is not supported. The outcome also
+depends on taking the time-frequency response of the average over epochs. Taken of single epochs, it rests on the largest epochs.
 
 Checks made on the data: sampling rate and duration against the sidecar, events against the trigger channel, flat channels
-against the paper's limits, the response to the start and end of the sound against the triggers, and the time-frequency code
-against signals of known content.
+against the paper's limits, the response to the start and end of the sound against the triggers, the time-frequency code
+against signals of known content, false triggers and the empty-room recording as negative controls, and the lag of the response
+before and after tSSS. Before tSSS the recording holds a signal locked to the sound with a lag of 10 to 20 ms on all sensors,
+consistent with interference from the equipment.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/mittag-2022-01.yaml`](../../attempts/mittag-2022-01.yaml).
 
-- `reproduce_mittag_2022.ipynb`: the analysis. It takes about eight minutes and streams the 1.7 GB recording into memory (about
-  8 GB at its peak).
+- `reproduce_mittag_2022.ipynb`: the analysis. It takes about sixteen minutes and streams the 1.7 GB recording into memory (about
+  9 GB at its peak).
 - `amnoise.py`: loading the recording, tSSS with movement compensation in parallel pieces, the wavelet transform and the
   locking measures.

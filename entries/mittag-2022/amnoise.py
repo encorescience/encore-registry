@@ -24,6 +24,8 @@ Where each parameter comes from ("Methods" are the paper's):
 - Standard choices that cannot change a result: resampling to 400 Hz (then 200 Hz for the
   averages), as nothing above 80 Hz is analysed; removing the head position coil signals (83 to
   323 Hz) and the 60 Hz line by regression before tSSS; processing in padded pieces.
+- Not in the paper, added as controls: averages at false triggers, the empty-room recording, the match with
+  the modulation by lag, the power ratio to sign-flipped averages, and the detection rate of an added signal.
 - The calibration and cross-talk files deposited with the recording are applied. The paper does not
   mention them; MaxFilter uses them by default.
 """
@@ -216,18 +218,36 @@ def cardiac_projectors(raw):
     return [p for p in projs if "ECG" in p["desc"]], events
 
 
-def epochs_array(raw, onsets):
-    """Epochs (n, 306 sensors, time) from TMIN to TMAX around onsets in seconds, at 200 Hz.
+def sensor_data(raw):
+    """The 306 MEG channels at 200 Hz, and their info.
 
     In fT (magnetometers) and fT/cm (gradiometers), so that power does not underflow in float32."""
     low = raw.copy().pick("meg").resample(FS)
     data = low.get_data()
     data *= np.where([n.endswith("1") for n in low.ch_names], 1e15, 1e13)[:, None]
+    return data, low.info
+
+
+def epochs_array(data, onsets):
+    """Epochs (n, sensors, time) from TMIN to TMAX around onsets in seconds, of 200 Hz data."""
     n = int(round((TMAX - TMIN) * FS)) + 1
     starts = np.round((np.asarray(onsets) + TMIN) * FS).astype(int)
     keep = (starts >= 0) & (starts + n <= data.shape[1])
     epochs = np.stack([data[:, s:s + n] for s in starts[keep]])
-    return detrend(epochs, axis=-1).astype(np.float32), low.info, keep
+    return detrend(epochs, axis=-1).astype(np.float32), keep
+
+
+def empty_room(url, raw, cal, ctc):
+    """The empty-room recording, with the tSSS settings of the infant's and no movement to correct.
+
+    MNE-Python gives it the head position and the coils of the infant's recording (raw), so that the same
+    expansion is applied to both."""
+    empty = mne.preprocessing.maxwell_filter_prepare_emptyroom(load_raw(url), raw=_crop(raw, 0, 1)[0],
+                                                               emit_warning=False)
+    empty.notch_filter([60, 120, 180], picks="meg")
+    empty.pick("meg").resample(FS_SSS)
+    return mne.preprocessing.maxwell_filter(empty, st_duration=8.0, st_correlation=0.95,
+                                            calibration=cal, cross_talk=ctc)
 
 
 def epoch_noise(epochs):
@@ -434,3 +454,128 @@ def locking_null(epochs, hemis, count, seed):
     null = np.array([v for part in _parallel(_locking_piece, np.array_split(signs, WORKERS)) for v in part])
     _SHARED.clear()
     return locking_table(epochs.mean(0), stim, hemis), null
+
+
+def ridge_bands(line, rate):
+    """Mean along the ridge within each band: (..., sweep time) to (..., band)."""
+    return np.stack([line[..., (rate >= lo) & (rate <= hi)].mean(-1) for lo, hi in BANDS.values()], -1)
+
+
+def _pseudo_piece(onset_sets):
+    data, stim, sets = (_SHARED[k] for k in ("data", "stim", "sets"))
+    times = TIMES[::4]
+    out = []
+    for onsets in onset_sets:
+        power = tfr(epochs_array(data, onsets)[0].mean(0))
+        bands = {}
+        for label, window in BASELINES.items():
+            values = ridge_bands(*ridge(zscore(power, times, window), times))
+            bands.update({(label, name): values[index].mean(0) for name, index in sets.items()})
+        out.append((summarise(power, stim, sets, times), bands))
+    return out
+
+
+def pseudo_onsets(onsets, count, rng, last):
+    """The real onsets, each moved by its own random time of up to 5 s either way (the stimuli are 8.6
+    to 10.6 s apart), kept where a whole epoch fits."""
+    moved = np.asarray(onsets) + rng.uniform(-5, 5, (count, len(onsets)))
+    return np.clip(moved, -TMIN, last - TMAX - 0.01)
+
+
+def pseudo_test(data, onsets, sets, count, seed):
+    """The measures of evoked_test, and z per band, for the real onsets and for pseudo-triggers."""
+    stim = tfr(envelope(TIMES)[None])[0]
+    moved = pseudo_onsets(onsets, count, np.random.default_rng(seed), data.shape[1] / FS)
+    _SHARED.update(data=data, stim=stim, sets=sets)
+    real = _pseudo_piece([onsets])[0]
+    null = [row for part in _parallel(_pseudo_piece, np.array_split(moved, WORKERS)) for row in part]
+    _SHARED.clear()
+    return real, null, moved
+
+
+def _ridge_power_piece(signs):
+    x = _SHARED["epochs"]
+    return [ridge_bands(*ridge(tfr(np.tensordot(row, x, 1) / len(x)), TIMES[::4])) for row in signs]
+
+
+def ridge_snr(epochs, count, seed):
+    """Power of the average along the modulation rate, per sensor and band, over the mean power there of
+    sign-flipped averages: 1 is noise alone. Returns the ratio, and that of each sign-flipped average."""
+    signs = sign_flips(len(epochs), count, np.random.default_rng(seed))
+    real = ridge_bands(*ridge(tfr(epochs.mean(0)), TIMES[::4]))
+    _SHARED.update(epochs=epochs)
+    null = np.array([v for part in _parallel(_ridge_power_piece, np.array_split(signs, WORKERS)) for v in part])
+    _SHARED.clear()
+    return real / null.mean(0), null / null.mean(0)
+
+
+def detection_rate(epochs, wave, sizes, count, seed):
+    """How often evoked_test's rule finds a wave of a given size, in averages that hold no response.
+
+    Each of count sign-flipped averages gets the wave added at each size, and is compared with the 95th
+    percentile of count other sign-flipped averages."""
+    rng = np.random.default_rng(seed)
+    times, stim = TIMES[::4], tfr(envelope(TIMES)[None])[0]
+    sets = {"set": np.arange(epochs.shape[1])}
+    averages = lambda: np.tensordot(sign_flips(len(epochs), count, rng), epochs, 1) / len(epochs)
+    measure = lambda x: np.array([list(summarise(tfr(a), stim, sets, times).values()) for a in x])
+    level = np.quantile(measure(averages()), 0.95, axis=0)      # (baseline, reading)
+    hosts, rows = averages(), []
+    for size in sizes:
+        found = measure(hosts + (size * wave).astype(np.float32))
+        found = (found > level) & (found > 0)
+        rows.append(dict(size=size, **{f"({'ab'[k]}) {label}": found[:, b, k].mean()
+                                       for b, label in enumerate(BASELINES) for k in (0, 1)},
+                         all_four=found.all((1, 2)).mean()))
+    return pd.DataFrame(rows)
+
+
+def moved_reference(z, times, stim, sets):
+    """Both measures of each sensor set, and the same with the ridge and the stimulus TFR moved by 1 to
+    5 s within the sweep, wrapping round, in 0.25 s steps."""
+    f, on = band_mask(times, 4, 80)
+    t = np.arange(AM_START, AM_START + AM_LENGTH - 1e-9, 0.02)
+    use = modulation_rate(t) >= 4
+    fi = np.round((modulation_rate(t[use]) - FREQS[0]) / 0.5).astype(int)
+    part = stim[f][:, on]
+    step = times[1] - times[0]
+
+    def at(shift):
+        u = AM_START + (t[use] - AM_START + shift) % AM_LENGTH
+        line = z[:, fi, np.round((u + LAG - times[0]) / step).astype(int)]
+        other = stim.copy()
+        other[np.ix_(f, on)] = np.roll(part, int(round(shift / step)), axis=1)
+        return line.mean(1), correlation(z, other, f, on)
+    real, moved = at(0), [at(s) for s in np.arange(1, 5.01, .25)]
+    return {name: [(real[k][i].mean(), np.mean([m[k][i].mean() for m in moved]),
+                    np.max([m[k][i].mean() for m in moved])) for k in (0, 1)] for name, i in sets.items()}
+
+
+LAGS = np.arange(-0.2, 0.3001, 0.01)
+
+
+def chirp_match(averages, lags=LAGS):
+    """Power of each average (..., time) at the phase of the modulation, 4 to 80 Hz, by lag: (lag, ...).
+
+    The average is multiplied by the complex modulation (Methods 2.4) moved by the lag, and summed. The
+    rate changes by 13 Hz per second, so the match falls off within about 20 ms of the true lag, far
+    more sharply than the TFR. A constant phase between sound and response does not matter."""
+    u = TIMES - AM_START
+    use = np.where((u >= 0) & (u < AM_LENGTH) & (modulation_rate(TIMES) >= 4))[0]
+    wave = np.exp(-2j * np.pi * (2 * u[use] + 78 * u[use] ** 2 / (2 * AM_LENGTH))) * np.sqrt(np.hanning(len(use)))
+    out = []
+    for shift in np.round(np.asarray(lags) * FS).astype(int):
+        x = averages[..., use + shift]
+        out.append(np.abs((x - x.mean(-1, keepdims=True)) @ wave) ** 2)
+    return np.array(out)
+
+
+def lag_profile(epochs, groups, count, seed):
+    """chirp_match of the average, over the mean of sign-flipped averages (1 is noise alone), averaged over
+    the sensors of each group; and the 95th percentile of the largest value over lags when flipped."""
+    signs = sign_flips(len(epochs), count, np.random.default_rng(seed))
+    null = np.stack([chirp_match(np.tensordot(row, epochs, 1) / len(epochs)) for row in signs])
+    noise = null.mean((0, 1))
+    real = chirp_match(epochs.mean(0)) / noise
+    return {name: (real[:, i].mean(1), np.quantile((null[:, :, i] / noise[i]).mean(2).max(1), .95))
+            for name, i in groups.items()}
