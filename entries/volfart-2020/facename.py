@@ -62,7 +62,7 @@ def members(z, part, ext):
 
 
 def read_header(z, name):
-    """The Letswave header, without its `name` field (a path on the authors' computer, not used here)."""
+    """The parts of the Letswave header the analysis uses. header_differences() reads all of it."""
     h = scipy.io.loadmat(io.BytesIO(z.read(name)), struct_as_record=False, squeeze_me=True)["header"]
     events = np.atleast_1d(getattr(h, "events", []))
     return {
@@ -74,7 +74,32 @@ def read_header(z, name):
                          if "interpolate" in str(s.description)],
         "codes": np.array([int(e.code) for e in events], int),
         "latency": np.array([float(e.latency) for e in events]),
+        "epoch": np.array([int(e.epoch) for e in events], int),
     }
+
+
+def _flat(value, path=""):
+    if hasattr(value, "_fieldnames"):
+        return {k: v for f in value._fieldnames for k, v in _flat(getattr(value, f), f"{path}.{f}").items()}
+    if isinstance(value, np.ndarray) and value.dtype == object:
+        return {k: v for i, e in enumerate(value) for k, v in _flat(e, f"{path}[{i}]").items()}
+    return {path: value.tolist() if isinstance(value, np.ndarray) else value}
+
+
+def header_differences(folder):
+    """Compare every value of a participant's three condition headers: all fields, all history settings, all events.
+    Returns the number of values and the paths of those that differ. Only paths within the header are returned, as
+    the text fields hold paths on the authors' computers."""
+    with archive() as z:
+        a, b, c = [_flat(scipy.io.loadmat(io.BytesIO(z.read(members(z, f"{TOP}{folder}/{k}/", ".lw5")[0])),
+                                          struct_as_record=False, squeeze_me=True)["header"]) for k in CONDITIONS]
+    keys = a.keys() | b.keys() | c.keys()
+    return len(keys), [k for k in keys if not str(a.get(k)) == str(b.get(k)) == str(c.get(k))]
+
+
+def compare_headers(folders, workers=4):
+    with ProcessPoolExecutor(workers) as pool:
+        return list(pool.map(header_differences, folders))
 
 
 def amplitude(x):
@@ -90,7 +115,8 @@ def load_scalp(z, folder, condition=None):
     x = scipy.io.loadmat(io.BytesIO(z.read(mat[0])))["data"].squeeze().astype(float)
     assert list(x.shape) == [h["datasize"][1], h["datasize"][5]]
     scalp = x[:128]
-    h.update(amp=amplitude(scalp), sd=scalp.std(axis=1), first=scalp[:, :50].copy(),
+    s = np.linalg.svd(x[:, ::4], compute_uv=False)
+    h.update(rank=int((s > 1e-6 * s[0]).sum()), amp_eog=amplitude(x[128:]), amp=amplitude(scalp), sd=scalp.std(axis=1), first=scalp[:, :50].copy(),
              common_mean=np.abs(scalp.mean(0)).max(),
              finite=bool(np.isfinite(x).all()), key=folder.split("/")[-1], condition=condition or "FaceName")
     return h

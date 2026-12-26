@@ -27,7 +27,9 @@ outcomes:
   output: claim:exp1-scalp-harmonics
   notes: Harmonics 3 to 6 have Z of 4.52 to 6.02 with bins 1 to 11 (Za) and 4.45 to 5.38 with bins 2 to
     12 (Zb). Harmonics 1 and 2, which the paper does not list, are also above 1.65 (2.72 and 2.47; 2.41
-    and 2.27). Harmonics 3 and 4 are above the printed levels of p < 0.01 and p < 0.05.
+    and 2.27). Harmonics 3 and 4 are above the printed levels of p < 0.01 and p < 0.05. Whole-scalp Z-scores
+    with the four EOG channels added, or taken per channel or per participant and then averaged, do not
+    give all the printed levels either.
   deviations:
   - The files hold one average per participant and condition, so averaging over sequences and identities
     is the authors' (open detail A, reading a only) and the preprocessing is theirs (open detail P does
@@ -151,7 +153,9 @@ outcomes:
   notebook: reproduce_volfart_2020.ipynb
   output: claim:exp2-harmonic-range
   notes: Oddball harmonics 3 to 6 and all nine base harmonics have Z > 3.1 under both readings. The second
-    oddball harmonic has Z = 1.93 (Za) and 1.74 (Zb), above 1.65 but not at p < 0.001.
+    oddball harmonic has Z = 1.93 (Za) and 1.74 (Zb), above 1.65 but not at p < 0.001. Whole-scalp Z-scores
+    with the four EOG channels added, or taken per channel or per participant and then averaged, do not
+    give all the printed levels either (second harmonic 0.98 to 1.94).
   deviations:
   - The files hold one average per participant and condition, so averaging over sequences and identities
     is the authors' (open detail A, reading a only) and the preprocessing is theirs (open detail P does
@@ -169,7 +173,9 @@ outcomes:
     4 to 6 in Name Only, against 2 to 6, 5 and 6, and none in the paper. With bins 1 to 11 Face Only has
     2 to 6, as many as Face Name, which would be not_reproduced. Two Name Only values are close to the
     threshold (1.72 and 1.66). Question for the authors, does the scalp Z-score leave out the bin next
-    to the bin of interest? Over which channels was the average taken?
+    to the bin of interest? Over which channels was the average taken? Z-scores taken per channel and
+    then averaged, which the criterion does not ask for, leave one significant harmonic in Face Only (the
+    fifth) and none in Name Only.
   deviations:
   - 'Assumption: the scalp Z-score uses bins 2 to 12 on each side (open detail Z, reading b). The scalp
     Methods say "11 bins on either side" without saying whether the adjacent bin is used; the SEEG Methods
@@ -268,22 +274,26 @@ outcomes:
     is the authors' (open detail A, reading a only) and the preprocessing is theirs (open detail P does
     not arise).
 - claim: exp2-roi-noise-equal
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_volfart_2020.ipynb
   output: claim:exp2-roi-noise-equal
   assumed: true
-  notes: The readings disagree. In the summed chunk of the grand average with bins 2 to 12 the ANOVA p-values
-    are 0.553, 0.971 and 0.181 (Face Name, Face Only, Name Only), and with bins 1 to 11 they are 0.406
-    to 0.478. With participants' SDs averaged, bins 2 to 12 give no difference (smallest 0.063) and bins
-    1 to 11 one in Name Only (0.046). Around 0.571 Hz alone all four readings find a difference in Face
-    Only and Name Only (0.006 to 0.043). Three of eight readings show no difference in any condition.
-    None gives the printed range of 0.30 to 0.98. Question for the authors, was the noise taken on the
-    summed harmonics or around 0.571 Hz, in the grand average or per participant, and with which test?
+  notes: The readings disagree. Around 0.571 Hz alone, the reading adopted, all four versions find no
+    difference in Face Name (p = 0.190 to 0.346) and a difference in Face Only (0.006 to 0.043) and Name
+    Only (0.009 to 0.043). The absence holds in one condition of three, which is recorded as partial although
+    the criterion defines no partial outcome. In the chunk summed over six harmonics, three of four versions
+    find no difference in any condition (smallest p = 0.063) and the fourth finds one in Name Only (0.046),
+    so under that reading the claim would be reproduced in three versions. Face Name shows no difference
+    in all eight. None gives the printed range of 0.30 to 0.98. Question for the authors, was the noise
+    taken on the summed harmonics or around 0.571 Hz, in the grand average or per participant, and with
+    which test?
   deviations:
-  - 'Assumption: the noise is the SD of bins 2 to 12 on each side in the chunk summed over six harmonics,
-    in the grand average. The paper offers the noise check for the summed response (Results, Experiment
-    1, "This effect was not due to variations of the noise level") and its F(2,6) needs one value per
-    electrode. The bins are those of the Z-score assumption.'
+  - 'Assumption: the noise is the SD of the bins around 0.571 Hz alone. The paper defines it by "the bins
+    surrounding the identity-oddball frequency, i.e., 22 bins" (Results, Experiment 1), and the S1 Fig
+    legend says "around the identity-oddball frequency". In Experiment 1 this reading comes nearest to
+    the printed F (0.912 against 0.935). The summed chunk has support too, as the paper offers the noise
+    check for the summed response. Both sets of bins and both orders of averaging were run and give the
+    same outcome under the reading adopted.'
   - The test is a one-way ANOVA between the electrodes of the two ROIs, as the criterion says; a paired
     test over homologous electrodes is shown.
   - The files hold one average per participant and condition, so averaging over sequences and identities
@@ -439,21 +449,22 @@ outcomes:
   output: finding-event-condition
   notes: The event lists hold colour changes and key presses, but each condition file of a participant
     carries the same list of 12 sequences with no mark of the condition of each, so accuracy and response
-    time cannot be split by condition. The event codes are also undescribed.
+    time cannot be split by condition. The three headers are the same in every value, including the name
+    field, all history settings and the events' epoch field (1 throughout). The event codes are also undescribed.
 - claim: seeg-atl-responsive-contacts
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_volfart_2020.ipynb
   output: seeg-partial
   notes: The files of P1, P2, P4 and P5 hold no signal and those of P6 a quarter of each sequence. The
-    seven contacts the paper reports are in P1, P2, P5 and P6, so none can be tested. In the P6 files
-    TM'2 and TM'3 have Z = 1.19 and -0.55 in Face Name, which says nothing about the paper, as the 14.9
-    s hold 8.5 identity cycles and the frequency falls between two bins. The paper reports no ATL response
-    in P3 and P7. In P7 no contact of the P', TB' or TM' electrodes passes Z > 3.1. In P3 four contacts
-    of the temporal pole electrode (P'2 to P'5) and C'14 pass in Face Name, and the dataset does not say
-    whether the paper counted them as ventral ATL. The ATL membership of the 196 contacts is also not
-    given (metadata_insufficient). The criterion would call significant contacts in one patient a partial
-    reproduction; it is not applied because the patients the claim rests on are absent.
+    seven contacts the paper reports are in P1, P2, P5 and P6, so none can be tested. In P6 the 14.9 s
+    hold 8 whole identity cycles, so harmonics are 8 bins apart and the paper's 22 surrounding bins run
+    into the neighbouring harmonics. The paper reports no ATL response in P3 and P7. In P7 no contact
+    of the P', TB' or TM' electrodes passes Z > 3.1. In P3 four contacts of the temporal pole electrode
+    (P'2 to P'5) and C'14 pass in Face Name, and the dataset does not say whether the paper counted them
+    as ventral ATL. The ATL membership of the 196 contacts is also not given (metadata_insufficient).
+    The criterion would call significant contacts in one patient a partial reproduction; it is not applied
+    because the patients the claim rests on are absent.
 - claim: seeg-atl-condition-profiles
   outcome: blocked
   blocked_by: data_missing
@@ -483,7 +494,8 @@ outcomes:
     files). Only P3 has a signal. There F'1 responds in Name Only alone (Z = 3.40, Face Name 2.86, Face
     Only 0.84), as the paper says, and no other of the ten responds. The other seven significant contacts
     are in P2 and P4. The outcome is blocked because the counts are over four patients and three are absent;
-    what can be tested agrees with the paper.
+    what can be tested agrees with the paper. Read literally, the partial criterion would be met by this
+    one contact.
 - claim: seeg-ptl-no-pure
   outcome: blocked
   blocked_by: data_missing
@@ -531,7 +543,8 @@ findings:
 - kind: metadata_insufficient
   severity: major
   statement: In the scalp files of Experiment 2 each condition file of a participant carries the same
-    event list, with all 12 sequences and no mark of the condition of each. Behaviour cannot be split
+    event list, with all 12 sequences and no mark of the condition of each. The three headers are the
+    same in every value, so only the folder and file names give the condition. Behaviour cannot be split
     by condition. The list is also stored once per averaged epoch, so every event appears several times.
   notebook: reproduce_volfart_2020.ipynb
   output: finding-event-condition
@@ -580,7 +593,8 @@ findings:
   severity: minor
   statement: The headers of all 32 scalp participants list an ICA step, where the README names 3 in Experiment
     1 and 6 in Experiment 2 and the paper 3 in Experiment 1. The headers do not say for whom components
-    were removed.
+    were removed. The signals do not show it either, as none has fewer independent channels than the reference
+    and the interpolated channels explain.
   notebook: reproduce_volfart_2020.ipynb
   output: finding-ica-history
 - kind: paper_inconsistency
@@ -625,7 +639,8 @@ findings:
   statement: Question for the paper's authors. Over which electrodes were the significant base harmonics
     of each condition of Experiment 2a found, and over which the whole-scalp oddball harmonics? The averages
     over 128 channels give stronger low harmonics than printed (Face Only significant from the third and
-    Name Only from the fourth harmonic, against the fifth and none).
+    Name Only from the fourth harmonic, against the fifth and none). Z-scores with the EOG channels added,
+    or averaged after being taken per channel or per participant, do not give all the printed levels either.
   notebook: reproduce_volfart_2020.ipynb
   output: claim:exp2-scalp-harmonics-by-condition
 - kind: methods_unavailable
@@ -633,3 +648,270 @@ findings:
     count as a detection? The paper does not say. Windows of 1 to 3 s agree with the printed accuracy.
   notebook: reproduce_volfart_2020.ipynb
   output: claim:exp1-task-and-recognition
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module facename.py and the claims file, with the paper's full text. The verifier tested the
+    helper functions on synthetic inputs and checked the Dryad file list. It did not download the data
+    and had no attempt record, so "agrees" compares its outcome with the one recorded then. It reports
+    that cells 0 and 42 of the copy it read still held some of the author's statements on the blocked
+    claims. Cell numbers are those of that copy. Its report is transcripts/volfart-2020/verifier-1-report.md.
+  results:
+  - claim: exp1-scalp-harmonics
+    agrees: true
+    outcome: reproduced
+    reason: Harmonics 3 to 6 have Z of 4.45 or more under Za and Zb (cell 20). Harmonics 1 and 2 also
+      pass 1.65 (2.27 to 2.72), although the paper does not list them. (Problem 4) Most whole-scalp Z-scores
+      are higher than the paper's p levels imply. The notebook does not discuss this.
+    response: Added a cell with the Z-scores over all 132 channels, per channel and per participant, for
+      both experiments, and a discussion of the difference from the printed levels. No variant gives all
+      of them. Outcome unchanged.
+  - claim: exp1-topography
+    agrees: true
+    outcome: reproduced
+    reason: The largest left channel is PO11 and the largest right channel is PO12, under Ba and Bb (cell
+      21).
+    response: No change.
+  - claim: exp1-roi-harmonics
+    agrees: true
+    outcome: reproduced
+    reason: All 12 values exceed 1.65, and the smallest is 4.31 (cell 22).
+    response: No change.
+  - claim: exp1-roi-middle-lower
+    agrees: true
+    outcome: reproduced
+    reason: Bb gives F(2,22) = 13.95, post hoc p = 0.0083 and 0.0004, and means 1.088, 0.654 and 1.126
+      µV (cell 23). With the undoubled scale the means miss tolerance, which would be partial.
+    response: No change of outcome. The record marks the claim as resting on the doubled scale. The summary
+      now says that all 12 printed means fit that scale.
+  - claim: exp1-left-right-equal
+    agrees: true
+    outcome: reproduced
+    reason: Bonferroni p = 1; the difference is -0.038 µV [-0.26, +0.18] (cell 23).
+    response: No change.
+  - claim: exp1-roi-noise-equal
+    agrees: true
+    outcome: reproduced
+    reason: All eight readings have p of at least 0.060 (cell 24). None gives the printed F = 0.935 exactly;
+      the nearest is 0.912.
+    response: No change.
+  - claim: exp1-individual-significance
+    agrees: true
+    outcome: reproduced
+    reason: Zb gives 12 of 12 above 2.33 and a range of 2.589 to 11.600, matching the paper. Za gives
+      a maximum of 9.54, outside tolerance, which would be partial (cell 25).
+    response: No change. The readings differ, so the protocol asks for the best-supported one to be adopted
+      as an assumption, and the record says so for bins 2 to 12.
+  - claim: exp1-base-harmonics
+    agrees: true
+    outcome: reproduced
+    reason: All six Z-scores are at least 6.9 (cell 26).
+    response: No change.
+  - claim: exp1-base-roi
+    agrees: true
+    outcome: reproduced
+    reason: Bb gives F = 4.92, p = 0.017, the left ROI lowest, and means 2.205, 2.999 and 3.191 µV (cell
+      27). This depends on Sa.
+    response: No change of outcome. The record marks the claim as resting on the doubled scale. The summary
+      now says that all 12 printed means fit that scale.
+  - claim: exp1-task-and-recognition
+    agrees: true
+    outcome: partially_reproduced
+    reason: With windows of 1 s or more, accuracy is 97.6 to 98.1% and response time 489 to 492 ms, both
+      within tolerance (cell 28). The questionnaire value is not in the deposit.
+    response: No change.
+  - claim: exp2-harmonic-range
+    agrees: true
+    outcome: partially_reproduced
+    reason: All nine base harmonics exceed 3.1, but oddball harmonic 2 reaches only 1.93 (Za) or 1.74
+      (Zb) (cell 29). (Problem 4) Experiment 2a harmonic 2 is lower than printed. The paper's whole-scalp
+      spectrum was probably computed differently.
+    response: Added a cell with the Z-scores over all 132 channels, per channel and per participant, for
+      both experiments, and a discussion of the difference from the printed levels. No variant gives all
+      of them. Outcome unchanged.
+  - claim: exp2-scalp-harmonics-by-condition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under Zb the counts are 5, 4 and 3, against the paper's 5, 2 and 0 (cell 30). Under Za they
+      are 5, 5 and 3, so Face Name does not exceed Face Only and even the partial criterion fails. I weight
+      Zb because it recovers the printed range in cell 25. (Problem 3) The outcome changes between Za
+      (not reproduced) and Zb (partial).
+    response: Added a cell with the Z-scores over all 132 channels, per channel and per participant, for
+      both experiments, and a discussion of the difference from the printed levels. No variant gives all
+      of them. Outcome unchanged. It rests on bins 2 to 12, as the record says, and the notes give the
+      outcome with bins 1 to 11.
+  - claim: exp2-scalp-face-name-larger
+    agrees: true
+    outcome: reproduced
+    reason: Bb gives chi2 = 10.80, adjusted p = 0.0085 and 0.0058, and means 0.318, 0.122 and 0.086 µV
+      (cell 31). This depends on Sa.
+    response: No change of outcome. The record marks the claim as resting on the doubled scale. The summary
+      now says that all 12 printed means fit that scale.
+  - claim: exp2-scalp-controls-equal
+    agrees: true
+    outcome: reproduced
+    reason: Adjusted p is at least 0.995; raw p is 0.33 to 0.41 (cell 31).
+    response: No change.
+  - claim: exp2-roi-harmonics
+    agrees: true
+    outcome: reproduced
+    reason: 30 of 30 values exceed 1.65; the smallest is 1.73 (cell 32).
+    response: No change.
+  - claim: exp2-roi-face-name-larger
+    agrees: true
+    outcome: reproduced
+    reason: F is about 24.6 and both post hoc p are below 0.001 (cell 33). This F fits the paper's d =
+      2.27, not its printed F = 5.996.
+    response: No change.
+  - claim: exp2-roi-controls-equal
+    agrees: true
+    outcome: reproduced
+    reason: Bonferroni p = 0.966 (Ba) and 0.938 (Bb) (cell 33).
+    response: No change.
+  - claim: exp2-roi-no-side-effect
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.306 (Ba) and 0.320 (Bb) (cell 33).
+    response: No change.
+  - claim: exp2-face-only-right-lateralized
+    agrees: true
+    outcome: reproduced
+    reason: The interaction has p = 0.040, and Face Only has p = 0.028 under family reading (a), matching
+      the printed value. Under reading (b) it is 0.085, which would be partial (cell 33).
+    response: No change. The readings differ, and the uncorrected single pair is recorded as an assumption,
+      with the outcome of the other reading in the notes.
+  - claim: exp2-roi-noise-equal
+    agrees: false
+    outcome: partially_reproduced
+    reason: Test (a) finds no difference in all three conditions under only 3 of 8 noise readings (cell
+      34). Face Name passes in all eight; Face Only or Name Only fails in the other five. The criterion
+      defines no partial outcome, so this is my judgement. (Problem 2) The literal reading, bins around
+      0.571 Hz, fails in all four versions. None of the eight readings gives the printed p range of 0.30
+      to 0.98. The baseline-corrected variant finds no difference, but it is the author's own and is labelled
+      as outside the claims file. It should not decide the outcome.
+    response: Changed from reproduced to partially_reproduced. The first version rested on the summed
+      chunk of the grand average with bins 2 to 12. The literal reading, bins around 0.571 Hz, has better
+      support in the paper's wording and is now the assumption. It finds no difference in Face Name and
+      a difference in Face Only and Name Only in all four versions. The baseline-corrected variant is
+      still shown, and the text now says that it does not decide.
+  - claim: exp2-sum-not-lateralized
+    agrees: true
+    outcome: reproduced
+    reason: t = -1.20, p = 0.24 (cell 35).
+    response: No change.
+  - claim: exp2-subtraction-left-lateralized
+    agrees: true
+    outcome: reproduced
+    reason: Left is 0.34 µV and right 0.21 to 0.22 µV on the group map (cell 36). Left minus right over
+      participants has p = 0.27, and F6 ranks first or second, so this is weak evidence of lateralization.
+    response: No change.
+  - claim: exp2-face-name-exceeds-sum
+    agrees: true
+    outcome: reproduced
+    reason: F = 4.82, p = 0.041 (Ba); F = 5.01, p = 0.037 (Bb) (cell 35).
+    response: No change.
+  - claim: exp2-face-name-sum-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: ROI p is at least 0.31 and interaction p is 0.29 (cell 35).
+    response: No change.
+  - claim: exp2-face-name-exceeds-sum-left
+    agrees: true
+    outcome: reproduced
+    reason: Left p = 0.014 to 0.015; right p = 0.14 to 0.16 (cell 35).
+    response: No change.
+  - claim: exp2-unexplained-share
+    agrees: true
+    outcome: reproduced
+    reason: The ratio of means gives 68.0% and 79.5% (Bb) (cell 35). The mean of ratios gives 80% and
+      142%, but the criterion needs only one reading.
+    response: No change.
+  - claim: exp2-base-harmonics
+    agrees: true
+    outcome: reproduced
+    reason: Over 128 channels, 22 of 22 exceed 1.65 (cell 37). Over the ten ROI electrodes it is 21 of
+      22, which would be partial. I weight the 128-channel reading, the wording the paper uses in Experiment
+      1.
+    response: No change. The 128 channels are recorded as an assumption, with the outcome of the ROI electrodes
+      in the notes.
+  - claim: exp2-base-face-only-larger
+    agrees: true
+    outcome: reproduced
+    reason: Bb gives F(1.386, 26.340) = 8.561, p = 0.0035, post hoc p = 0.0033 and 0.0003, and all means
+      within tolerance under Sa (cell 38).
+    response: No change of outcome. The record marks the claim as resting on the doubled scale. The summary
+      now says that all 12 printed means fit that scale.
+  - claim: exp2-base-roi
+    agrees: true
+    outcome: reproduced
+    reason: ROI p = 0.009, condition p = 2e-5, and both Face Only comparisons have p below 0.001 (cell
+      39).
+    response: No change.
+  - claim: exp2-base-roi-absences
+    agrees: true
+    outcome: reproduced
+    reason: Face Name against Name Only has p = 1; the interaction has p = 0.42 to 0.43 (cell 39).
+    response: No change.
+  - claim: exp2-task-equal
+    agrees: true
+    outcome: blocked
+    reason: All 20 participants have the same 12-sequence event list in all three condition files, with
+      no condition mark shown (cell 8). (Problem 6) Cell 8 prints "code, latency, epoch" as fixed text,
+      but read_header keeps only code and latency. The block is reasonable but not fully demonstrated.
+    response: The cell printed fixed text on the event fields. It now compares every value of the three
+      headers of each participant, including the name field, all history settings and the events, and
+      finds none that differ. It also prints the epoch values (1 throughout) and the order of the 12 sequences.
+      Still blocked.
+  - claim: seeg-atl-responsive-contacts
+    agrees: true
+    outcome: blocked
+    reason: P1, P2, P4 and P5 have empty arrays and P6 is truncated (cells 10 and 11). There are no ATL
+      or grey-matter labels (cell 14). (Problem 1) The P6 Z-scores in cell 40 are at the wrong frequencies.
+      The code uses bin 34h, which assumes 512 Hz, but P6 was sampled at 2,048 Hz. The values quoted for
+      TM'2 and TM'3 do not test the identity response and should be removed or recomputed.
+    response: Still blocked. Removed the P6 table and the statement that TM'2 and TM'3 do not respond,
+      as those Z-scores were at the wrong frequencies. Added P6 at 2,048 Hz over 8 whole cycles, with
+      two substitute baselines, because the paper's 22 bins overlap the neighbouring harmonics there.
+      No statement on the paper's result is drawn from them.
+  - claim: seeg-atl-condition-profiles
+    agrees: true
+    outcome: blocked
+    reason: Five of the seven named contacts are in empty files and two are in truncated P6.
+    response: No change. The P6 values at the wrong frequencies were removed from the notebook.
+  - claim: seeg-pure-face-name
+    agrees: true
+    outcome: blocked
+    reason: The three named contacts are in P1, P2 and P6.
+    response: No change.
+  - claim: seeg-pure-share-antfg
+    agrees: true
+    outcome: blocked
+    reason: The pure contacts cannot be tested, and the deposit has no anatomical labels (metadata_insufficient
+      as well).
+    response: No change.
+  - claim: seeg-ptl-responsive-contacts
+    agrees: true
+    outcome: blocked
+    reason: Seven of the eight contacts are in P2 and P4, which are empty. In P3, F'1 responds in Name
+      Only alone (Z = 3.40), as the paper reports (cell 40). Read literally, the partial criterion is
+      met by this one contact, but the counts cannot be tested.
+    response: No change of outcome. The notes now say that the partial criterion, read literally, would
+      be met by this one contact.
+  - claim: seeg-ptl-no-pure
+    agrees: true
+    outcome: blocked
+    reason: No P3 F' contact is pure, but the two contacts at issue are in P2.
+    response: No change.
+  - claim: seeg-noise-equal
+    agrees: true
+    outcome: blocked
+    reason: Fourteen of the 15 significant contacts are in empty or truncated files.
+    response: No change.
+  - claim: seeg-task-equal
+    agrees: true
+    outcome: blocked
+    reason: The SEEG headers read for all seven patients hold no events, and there is no behavioural file
+      (cell 13).
+    response: No change.
