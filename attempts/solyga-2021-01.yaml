@@ -1,0 +1,1573 @@
+schema_version: 3
+id: solyga-2021-01
+datasets:
+- archive: dryad
+  id: 41ns1rnfg
+  version: '154016'
+  doi: 10.5061/dryad.41ns1rnfg
+  relation: primary
+paper: doi:10.7554/elife.72240
+date: '2026-12-25'
+entry: solyga-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51847256397
+inputs:
+- what: The authors' code (Code.zip, md5 f07f8d831ceba293bf8e4c3899237fc9), read as a source of methods.
+    It supplies windows, bins, the classes of the cluster indexes, the artifact and auditory tests of
+    Figure 5 and the decoder's settings. It is not run, and no measurement comes from it.
+  source: doi:10.5281/zenodo.5773734
+outcomes:
+- claim: fig1s1-a1-no-offset
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no A1 recording. Looked for in every file of the Dryad version and in the Zenodo
+    code record (doi:10.5281/zenodo.5773734). The AAF half is shown in the notebook; over all 342 AAF
+    units the offset rate after the 500 ms tone is 16.93/s against 3.29/s spontaneous (p = 6.7e-47).
+- claim: fig1s2-hit-above-chance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no licks or hit rates, for training or test sessions. The files of the laser
+    and ramp experiments hold PSTHs, peak-to-trough times and moving-average ODI series only. The decoder
+    files of Figure 3 mark trials as hit or miss, but name neither the laser nor the day, and hold no
+    late window for the chance level. The ODI cannot be turned back into a hit rate, as it mixes hits
+    and false alarms. Looked for in every file of the Dryad version and in the Zenodo code record (doi:10.5281/zenodo.5773734).
+- claim: fig1s2-learning
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no training sessions, hit rates or reaction times. Looked for in every file
+    of the Dryad version and in the Zenodo code record (doi:10.5281/zenodo.5773734).
+- claim: fig1f-laser-suppresses-offset
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig1f-laser-suppresses-offset
+  measured:
+  - 336
+  - 2249
+  notes: The 2249 other cells fire less with the laser at both ramps and in both windows; at 6 to 56
+    ms the rate falls from 5.72 to 1.04/s with the 10 ms ramp (p = 1.2e-267) and from 13.16 to 2.30/s
+    with the 0.01 ms ramp (p below 1e-300), and it is lower in 28 of 28 sessions. The counts are the
+    paper's, 336 PV+ and 2249 other cells. The rise in PV+ cells and part of the fall with the fast
+    ramp follow from how the cells are chosen. Without that choice, regular spiking cells (peak to trough
+    of 0.55 ms or more) fall from 12.91 to 3.97/s with the fast ramp and from 5.48 to 2.53/s with the
+    10 ms ramp.
+  deviations:
+  - PV+ cells are chosen by the code's rule, a higher rate with than without the laser in PSTH bins
+    250 to 270 of the fast ramp, which biases the fast-ramp test towards a reduction; the test on cells
+    chosen by waveform is added.
+  - The response window is open; 6 to 56 ms and 0 to 200 ms are both run and agree. The PSTHs have 10
+    ms bins, so the partly covered bins are weighted.
+- claim: fig1h-odi-laser-offset
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig1h-odi-laser-offset
+  measured: 0.235
+  notes: The ODI is higher without the laser by 0.235 on average (SEM 0.058, 28 sessions, 20 of them
+    above 0; 1 sample Wilcoxon p = 0.00097, paper 0.0005). No session ends on an infinite value, so
+    both readings of infinite ODI are the same test. The mean over the last 10 or 30 trials gives 0.233
+    and 0.224 (p = 0.0008 and 0.0014).
+  deviations:
+  - Starts from the deposited moving-average ODI, as the trials behind it are not in the dataset, so
+    the ODI itself could not be recomputed.
+- claim: fig1l-odi-laser-control
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig1l-odi-laser-control
+  notes: The mean difference is 0.137 (SEM 0.105, 14 sessions, 9 above 0; p = 0.19, paper 0.24). With
+    14 sessions the 95% interval of the mean, -0.089 to 0.365, includes the 0.23 found in PV-ChR2 mice,
+    so the test does not show that the effect is absent.
+  deviations:
+  - Starts from the deposited moving-average ODI.
+- claim: fig1j-control-neural
+  outcome: not_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig1j-control-neural
+  measured:
+  - 103
+  - 930
+  notes: By the test of the criterion the activity differs slightly with the laser, in both windows;
+    in the 200 ms after the 0.01 ms ramp regular spiking cells fire 0.30/s less (4.3%, p = 3.4e-7) and
+    fast spiking cells 0.21/s less (2.8%, p = 0.019). This is not evidence of a laser effect. Regular
+    spiking cells differ as much in the 200 ms before the laser (-0.21/s, p = 8.3e-8), with the 10 ms
+    ramp the sign is the opposite (+0.14/s at 6 to 56 ms, p = 0.027), and the laser in PV-ChR2 mice
+    changes the rate by -6.16/s. The paper says that the laser alone had no effect and names no test;
+    with 930 cells, differences of a few percent reach p < 0.05. Per session (14 values) one comparison
+    after the sound has p < 0.05 (regular spiking cells, 0.01 ms ramp, 0 to 200 ms, p = 0.011). The
+    counts are the paper's, 103 and 930 cells.
+  deviations:
+  - The paper names no test for this claim; the paired Wilcoxon test over cells is the criterion's.
+  - Both response windows, 6 to 56 ms and 0 to 200 ms, are run and give the same outcome.
+- claim: fig1n-sustained-laser-neural
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig1n-sustained-laser-neural
+  measured:
+  - 269
+  - 1414
+  notes: The 1414 other cells fall from 4.21 to 0.77/s with the 10 ms ramp (p = 8.1e-210) and from 4.12
+    to 0.73/s with the 0.01 ms ramp (p = 1.2e-220) during the laser, in 20 of 20 sessions. The counts
+    are the paper's, 269 PV+ and 1414 other cells. Without the choice of cells the median cell falls
+    by 1.29 and 1.24/s, while the mean over all 1683 cells does not change (3.84 against 3.82/s), as
+    the PV+ cells rise.
+  deviations:
+  - The window is the code's, PSTH bins 70 to 90, and PV+ cells are chosen in the same window, so their
+    rise is true by construction.
+- claim: fig1p-odi-laser-sustained
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig1p-odi-laser-sustained
+  notes: The mean difference is -0.014 (SEM 0.117, 20 sessions, 10 above 0; p = 0.81, paper 0.67). The
+    95% interval of the mean is -0.259 to 0.232, so an effect as large as the one of the laser at sound
+    end (0.235) is only just outside it.
+  deviations:
+  - Starts from the deposited moving-average ODI.
+- claim: fig1s3-hit-rate-laser-offset
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no hit rates with and without the laser, and no trials to compute them from.
+    The files of the laser experiments hold PSTHs, peak-to-trough times and moving-average ODI series
+    only, and the hits and misses in the decoder files of Figure 3 do not name the laser. Looked for
+    in every file of the Dryad version and in the Zenodo code record (doi:10.5281/zenodo.5773734).
+- claim: fig1s3-hit-rate-controls
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no hit rates with and without the laser, and no trials to compute them from
+    (see fig1s3-hit-rate-laser-offset). Looked for in every file of the Dryad version and in the Zenodo
+    code record (doi:10.5281/zenodo.5773734).
+- claim: fig1s4-reaction-time-laser
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no reaction times and no lick times. Looked for in every file of the Dryad
+    version and in the Zenodo code record (doi:10.5281/zenodo.5773734).
+- claim: fig1s4-reaction-time-ramps
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no reaction times and no lick times. Looked for in every file of the Dryad
+    version and in the Zenodo code record (doi:10.5281/zenodo.5773734).
+- claim: fig2ab-fast-ramp-larger-offset
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neither of the two recordings, passive with several ramps and 169 neurons in the ramp task,
+    is in the dataset; the file of the ramp task holds only ODI. Looked for in every file of the Dryad
+    version and in the Zenodo code record (doi:10.5281/zenodo.5773734). As a substitute that decides
+    nothing, the laser-off trials of the laser experiments have both ramps, and there the fast ramp
+    gives the larger offset response (12.99 against 5.47/s in 2585 cells of PV-ChR2 mice, 13.28 against
+    6.22/s in 1033 cells of wild-type mice). So does it in the 5076 cells of the decoder files, 11.24
+    against 4.83/s (decode_solyga_2021.ipynb, substitute-task-cells).
+- claim: fig2s1-ramp-effect-in-mgb
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no MGB recording with different fall-ramps. Looked for in every file of the
+    Dryad version and in the Zenodo code record (doi:10.5281/zenodo.5773734).
+- claim: fig2s2e-splatter-best-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The passive recordings with different fall-ramps are not in the dataset. Looked for in every
+    file of the Dryad version and in the Zenodo code record (doi:10.5281/zenodo.5773734). As a substitute
+    that decides nothing, the decoder files of Figure 3 give the best frequency of the task's cells
+    and their offset rates. There 2682 cells with a best frequency of 6 to 30 kHz have a larger offset
+    rate at the fast ramp than 2079 others (12.53 against 10.96/s, p = 0.0021; with each unit once 13.03
+    against 11.36/s, p = 0.0063). The difference is as large with the 10 ms ramp (ratio 1.16 against
+    1.14), so it is no sign of the splatter, and the 9 kHz tone lies in that range itself (decode_solyga_2021.ipynb,
+    substitute-task-cells).
+- claim: fig2s2f-ramp-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The passive recordings with the 0.01, 1 and 10 ms fall-ramps are not in the dataset. Looked
+    for in every file of the Dryad version and in the Zenodo code record (doi:10.5281/zenodo.5773734).
+    As a substitute that decides nothing, in the laser-off trials of the laser experiments the responses
+    to the 0.01 and 10 ms ramps have a Spearman rho of 0.64 to 0.69, by group and measure, and in the
+    cells of the decoder files one of 0.67.
+- claim: fig2s2g-onset-suppression
+  outcome: partially_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig2s2g-onset-suppression
+  notes: 'The first half holds and the second does not. In the 285 AAF onset-offset cells, the onset
+    response to 50 ms tones is 7.58/s at a 50 ms interval against 17.5/s at 2000 ms (p = 1.3e-25), suppressed
+    by the preceding onset. After 500 ms tones at the same 50 ms interval, where the last response is
+    an offset response, it is lower too, 13.1 against 17.4/s (p = 6.2e-10), though much less. That smaller
+    drop may not come from the offset response, as the preceding onset is 550 ms away; against 50 ms
+    tones at 500 ms, which have the same 550 ms between onsets, the drop is 9% (p = 0.055) in AAF and
+    31% (p = 3.8e-6) in the MGB. The 11 AAF cells without offset response show no drop after long tones
+    (9.09 against 9.09/s), but they are too few to weigh against this. The 248 MGB cells without offset
+    response show no significant drop after long tones (ratio 0.90, p = 0.40) or after short ones (0.85,
+    p = 0.15). In the MGB the onset-offset cells drop as much after long as after short tones (ratios
+    0.66 and 0.63). The response to the last sound runs into the onset window at 50 ms, so the drop
+    after an offset is underestimated. With that tail taken off, as measured at the 100 ms interval,
+    the onset response after long tones in AAF is 7.28 against 12.6/s (p = 2.0e-10), and against 9.97/s
+    with the same 550 ms between onsets (p = 8.1e-5). Question for the paper''s authors: which stimuli,
+    cells and measure does Figure 2 figure supplement 2g use?'
+  deviations:
+  - Assumption. The paper describes neither the stimuli nor the measure of this panel. The recordings
+    with tones of different duration and interval (Methods, Tone duration responses) are taken, since
+    successive repetitions there are the only sounds of the dataset that follow each other at 50 ms.
+    Short against long preceding tones and cells with and without offset response are both shown, as
+    the criterion names them.
+  - The reference without a preceding response is the 2000 ms interval. Leaving out the first repetition
+    of each condition changes none of the results quoted.
+  - The correction for the tail of the last response is added, by two estimates; the paper mentions
+    none.
+  assumed: true
+- claim: fig2e-odi-ramps-end
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig2e-odi-ramps-end
+  notes: The mean difference is -0.012 (SEM 0.054, 28 sessions, 18 above 0; p = 0.99, paper above 0.99).
+    The 95% interval of the mean is -0.123 to 0.098.
+  deviations:
+  - Starts from the deposited moving-average ODI.
+- claim: fig2d-odi-ramps-start
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig2d-odi-ramps-start
+  notes: By the criterion, the sign of the mean, the ODI is higher with the fast ramp at trial 20 (+0.304,
+    SEM 0.296, 25 sessions) and not at trial 300 (-0.013). The support is weak. Only 12 of 25 sessions
+    are above 0 at trial 20 (p = 0.59), no point from trial 20 to 300 reaches p < 0.05, and the mean
+    over trials 20 to 50 minus the mean over trials 270 to 300 is 0.454 with 15 of 28 sessions above
+    0 (p = 0.19). The other reading of the beginning, trial 10, cannot be tested, as no session has
+    a value for both ramps there.
+  deviations:
+  - The paper gives no test, and the criterion judges the sign of the mean; the per-session tests are
+    added.
+  - Of the two readings of the beginning, trial 10 has no defined value, so trial 20 decides.
+- claim: fig2i-odi-laser-offset-fast
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig2i-odi-laser-offset-fast
+  measured: 0.25
+  notes: The ODI is higher without the laser by 0.250 on average (SEM 0.092, 28 sessions, 20 above 0;
+    p = 0.0082, paper 0.0095). The mean over the last 10 or 30 trials gives 0.252 and 0.268 (p = 0.0071
+    and 0.0022).
+  deviations:
+  - Starts from the deposited moving-average ODI.
+- claim: fig2m-odi-laser-control-fast
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig2m-odi-laser-control-fast
+  notes: The mean difference is -0.051 (SEM 0.096, 14 sessions, 6 above 0; p = 0.46, paper 0.41). The
+    95% interval of the mean is -0.259 to 0.156.
+  deviations:
+  - Starts from the deposited moving-average ODI.
+- claim: fig2r-odi-laser-sustained-fast
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig2r-odi-laser-sustained-fast
+  notes: The mean difference is 0.092 (SEM 0.155, 20 sessions, 8 above 0; p = 0.76, paper 0.74). The
+    95% interval of the mean, -0.232 to 0.415, includes the 0.25 found with the laser at sound end,
+    so the test does not show that the effect is absent.
+  deviations:
+  - Starts from the deposited moving-average ODI.
+- claim: fig3b-decoding-above-shuffled
+  outcome: reproduced
+  notebook: decode_solyga_2021.ipynb
+  output: claim:fig3b-decoding-above-shuffled
+  notes: Over the 53 kept sessions the accuracy on the offset response is 66.7% for real and 54.3% for
+    shuffled labels, higher in 49 of 53 (paired Wilcoxon p = 4.3e-9). Shuffled labels exceed 50% because
+    C is chosen on the folds that give the accuracy. Over the five seeds the difference is 12.4 to 13.3
+    points with p of 6.9e-9 or less, and over all 59 sessions it is as clear (66.2 against 54.5%, p
+    = 1.1e-9). With the trials drawn at random in each repetition the difference is smaller and still
+    clear, 62.1 against 54.7% (p = 2.1e-6; 7.2 to 8.7 points and p of 3.0e-6 or less over the seeds).
+  deviations:
+  - The authors' own trial matrices are used, the better supported reading of the trials (criterion).
+    Their offset trials are the first hits and misses of each session. Laser-off trials alone, or 1
+    s tones alone, cannot be run, as no field of the Figure 3 files marks the laser or the duration
+    of a trial (the sanity cell lists the fields).
+  - Two readings of the 10 repetitions are run. The first reorders all the trials, as the code does.
+    The second draws the trials again each time (Methods, Decoding population activity, "the 10 repetitions
+    of trial subsampling"), from all the fast-ramp trials in peakAmp, and can be run for the offset
+    window only. They give the same outcome.
+  - The session test is the rank-sum test of 10 real against 10 shuffled accuracies that the code holds
+    commented out (criterion).
+  - Logistic regression is solved by Newton steps in place of scikit-learn's lbfgs, for speed. The objective
+    and folds are the same, and the accuracies equal those of scikit-learn run to a strict tolerance.
+- claim: fig3c-offset-late-decode-better
+  outcome: partially_reproduced
+  notebook: decode_solyga_2021.ipynb
+  output: claim:fig3c-offset-late-decode-better
+  measured:
+  - 62.2
+  - 64.4
+  - 62.5
+  - 66.6
+  - 79.2
+  notes: The late window decodes better than spontaneous and sustained activity (79.2% against 62.2
+    and 62.5%, p of 7.4e-10 or less), and the offset window (66.6%) does not significantly (p = 0.11
+    and 0.65). So two of the four comparisons hold, and two of the five means are within tolerance (onset
+    64.4% and offset 66.6%; spontaneous, sustained and late are 1.7 to 2.5 points above the paper's).
+    Over the five seeds the means are 61.6 to 62.2 (spontaneous), 64.1 to 64.8 (onset), 61.8 to 62.5
+    (sustained), 66.6 to 67.6 (offset) and 79.2 to 80.0% (late). The offset comparisons have p of 0.0091
+    to 0.16 against spontaneous and 0.047 to 0.65 against sustained; one seed of five gives all four,
+    with three means within tolerance, so the outcome is the same under every seed. The deposited accuracies
+    of the authors' 48 sessions give the paper's means and p-values (0.027 and 0.037 for the offset
+    window). Here 53 sessions (54 under two seeds) pass the session test, where the paper kept 48. The
+    59 sessions hold only 48 distinct sets of units; with each set once (42 kept sessions) the offset
+    comparisons have p = 0.49 and 0.62. On the 48 sessions matched to the authors' by their accuracies
+    they have p = 0.033 and 0.17, and all means but the late one are within tolerance. With the offset
+    trials drawn at random in each repetition, the offset window falls to 61.8% (61.8 to 62.8% over
+    the seeds), level with spontaneous and sustained activity (p = 1), and two of the four comparisons
+    hold, so the outcome is the same. That comparison is one-sided, as the other windows stay on the
+    deposited trials and their accuracies could fall with random draws too, which cannot be tested.
+  deviations:
+  - The authors' own trial matrices are used, the better supported reading of the trials (criterion).
+    Their offset trials are the first hits and misses of each session. Laser-off trials alone, or 1
+    s tones alone, cannot be run, as no field of the Figure 3 files marks the laser or the duration
+    of a trial (the sanity cell lists the fields).
+  - Two readings of the 10 repetitions are run. The first reorders all the trials, as the code does.
+    The second draws the trials again each time (Methods, Decoding population activity, "the 10 repetitions
+    of trial subsampling"), from all the fast-ramp trials in peakAmp, and can be run for the offset
+    window only. They give the same outcome.
+  - The session test is the rank-sum test of 10 real against 10 shuffled accuracies that the code holds
+    commented out (criterion).
+  - Logistic regression is solved by Newton steps in place of scikit-learn's lbfgs, for speed. The objective
+    and folds are the same, and the accuracies equal those of scikit-learn run to a strict tolerance.
+- claim: fig3c-offset-onset-similar
+  outcome: reproduced
+  notebook: decode_solyga_2021.ipynb
+  output: claim:fig3c-offset-onset-similar
+  notes: Offset exceeds onset by 2.2 points (66.6 against 64.4%, 53 sessions; Dunn p = 1 over ten comparisons).
+    Over the five seeds the difference is 2.0 to 3.2 points with p of 0.61 to 1. In the authors' deposited
+    accuracies it is 3.2 points, p = 1, and 0.17 without the correction for ten comparisons. With the
+    offset trials drawn at random, offset is 1.6 to 2.6 points below onset (p = 1).
+  deviations:
+  - The authors' own trial matrices are used, the better supported reading of the trials (criterion).
+    Their offset trials are the first hits and misses of each session. Laser-off trials alone, or 1
+    s tones alone, cannot be run, as no field of the Figure 3 files marks the laser or the duration
+    of a trial (the sanity cell lists the fields).
+  - Two readings of the 10 repetitions are run. The first reorders all the trials, as the code does.
+    The second draws the trials again each time (Methods, Decoding population activity, "the 10 repetitions
+    of trial subsampling"), from all the fast-ramp trials in peakAmp, and can be run for the offset
+    window only. They give the same outcome.
+  - The session test is the rank-sum test of 10 real against 10 shuffled accuracies that the code holds
+    commented out (criterion).
+  - Logistic regression is solved by Newton steps in place of scikit-learn's lbfgs, for speed. The objective
+    and folds are the same, and the accuracies equal those of scikit-learn run to a strict tolerance.
+- claim: fig4s1-nine-clusters
+  outcome: not_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig4s1-nine-clusters
+  notes: 'The two lowest values are at two and three clusters, in both time windows and under all five
+    seeds; at 25 to 75 ms the index is 1.29 for two, 1.41 for three, 1.71 for five and 1.69 for nine.
+    In the 20 to 100 ms window of the file the lowest are 1.43 and 1.70, with 1.82 at five and 1.89
+    at nine. Clustering the first two to four principal components does not bring five and nine out
+    either; two is always lowest or second lowest, and one of the six variants has nine among its two
+    lowest. Question for the paper''s authors: on what features, over what range of cluster numbers
+    and with what distance was the index computed?'
+  deviations:
+  - Assumption. The range of cluster numbers is not given; 2 to 10 is used (criterion). The outcome
+    depends on it in the 20 to 100 ms window. There a range from four up to nine or ten has four and
+    five lowest under all five seeds, which would be partially reproduced; a range of five to nine has
+    five and nine lowest under two seeds and one of five to ten under one, which would be reproduced.
+    At 25 to 75 ms, the window the paper names, a range from four never has five or nine among the two
+    lowest.
+  - The deposited PSTHs are already scaled to their maximum, so the reading with unscaled PSTHs cannot
+    be run.
+  - The paper clusters 25 to 75 ms, and the file holds an undescribed field window of 20 to 100 ms;
+    both are run.
+  - K-means with squared Euclidean distance and 50 starts, a standard choice (criterion).
+  assumed: true
+- claim: fig4b-onset-offset-aaf-mgb
+  outcome: partially_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig4b-onset-offset-aaf-mgb
+  measured:
+  - 83.2
+  - 40.2
+  notes: With the authors' cluster indexes onset-offset cells are 83.2% of AAF units, as printed, and
+    40.2% of MGB units, not 33.0%. The MGB value printed for onset-offset cells, 33.0%, is the share
+    of onset-only cells in the data (257 of 779), and the 40.1% printed for onset-only cells is that
+    of onset-offset cells (313 of 779), so the paper, in the Results and in the Figure 4b legend, appears
+    to swap the two. The later files agree with the data, with 307 of 757 MGB cells (40.6%) as onset-offset.
+    A new k-means gives 62.1% in AAF and 32.9% in MGB (over seeds and windows 58.4 to 63.9% and 26.1
+    to 32.9%), so AAF has the larger share but outside tolerance. Both readings give the same outcome,
+    and AAF has at least 1.8 times the MGB share in every run.
+  deviations:
+  - Reading 1 uses the authors' cluster indexes with the classes of the code. Reading 2 is a new k-means
+    with each cluster given the class of the authors' cluster whose mean PSTH it matches best, a rule
+    chosen here.
+  - README.txt has the region codes the wrong way round; region 1 is taken as MGB, which gives the paper's
+    779 units and the file's own cellNumberMGB.
+- claim: fig4b-other-classes
+  outcome: partially_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig4b-other-classes
+  measured:
+  - 33.0
+  - 10.1
+  - 4.4
+  - 12.3
+  - 3.2
+  - 6.1
+  - 7.5
+  - 0
+  notes: 'With the authors'' cluster indexes seven of the eight values are within tolerance; in the
+    MGB late-onset 10.1%, sustained 4.4% and suppressed 12.3%, and in AAF onset-only 3.2%, late-onset
+    6.1%, sustained 7.5% and no suppressed cell. The eighth, onset-only cells of the MGB, is 33.0% where
+    the paper prints 40.1%, the value that onset-offset cells have in the data (see fig4b-onset-offset-aaf-mgb).
+    A new k-means gives one of eight under the claim''s seed and none to two over seeds and windows,
+    which would be not reproduced. Question for the paper''s authors: how was k-means run (features,
+    scaling, starts), and how were clusters given a class?'
+  deviations:
+  - Assumption. The two readings give different outcomes. The authors' cluster indexes are adopted,
+    as they are the paper's own result (criterion of fig4b-onset-offset-aaf-mgb).
+  assumed: true
+- claim: fig4s2-anatomical-clusters
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The dataset does not say which experiment an MGB unit comes from, nor where its channel lies
+    on the electrode. The channel field runs from 1 to 32 where the paper describes 64 channels (16
+    x 4 sites), and no map from channel to site is given in the files, README.txt or the code. Without
+    both, no map per experiment can be drawn.
+- claim: fig5e-aaf-projecting-mgb-cells
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig5e-aaf-projecting-mgb-cells
+  measured:
+  - 81.8
+  - 9.1
+  - 9.1
+  notes: 'Of 11 auditory responsive MGB cells that pass the paper''s antidromic criteria, 9 are onset-offset
+    (81.8%), 1 sustained (9.1%) and 1 onset (9.1%). The shares are those of 9, 1 and 1 of 11 cells,
+    so the paper''s percentages fit the same number. All 18 columns that pass have latencies of 1.17
+    to 1.98 ms, so leaving out the latency limit changes nothing, and 17 are distinct cells. The outcome
+    rests on the rule that gives a cell its class. With thresholds of 3 to 4 SD the shares are the same,
+    with 2 or 2.5 SD they are 10, 1 and 0 cells, with 5 SD 8, 1 and 2, and with the code''s window mean
+    as offset criterion 8 of 11 cells (72.7%) have an offset response. The cell that changes class at
+    2 and 2.5 SD is column 2636, 2.84 SD above the end of the tone, and at 5 SD column 958, 4.09 SD
+    above the spontaneous level and 4.6 SD above the end of the tone. The field firstSpikeCluster has
+    261 different values up to 281, as unit numbers would, and is no class. Question for the paper''s
+    authors: which class did each antidromic cell have in the k-means of Figure 5 figure supplement
+    1?'
+  deviations:
+  - Assumption. The authors' classes are not in the file, so each cell's class is assigned from its
+    own PSTH against the patterns of Figure 5d, by a rule (3 SD above both the spontaneous level and
+    the level at the end of the tone) that was set after looking at the PSTHs. The outcomes of other
+    thresholds are shown.
+  assumed: true
+- claim: fig6b-mgb-duration
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig6b-mgb-duration
+  measured: 0.0546
+  notes: Spearman rho is 0.0546 (p = 0.019; 307 cells, 2000 ms interval), the paper's p-value. Over
+    all six intervals rho is 0.0449, just outside the tolerance of 0.045 to 0.055. The Dunn comparisons
+    do not match the paper's; here 150, 250, 350 and 500 ms differ from 50 ms (p = 0.0004 to 0.0052),
+    where the paper prints p of 0.032 for 250 ms and 0.08 or more for the others. For 500 ms the two
+    are 0.0004 and 0.91. A Dunn test on unpaired values does not match them either, so the outcome covers
+    the correlation and not these comparisons.
+  deviations:
+  - Of the two readings of the interval, 2000 ms alone is the one the criterion finds better supported;
+    rho is also within tolerance only there, and all six intervals would give partially reproduced.
+  - GraphPad Prism's Dunn formula with five comparisons is used; the paper does not say how many it
+    made.
+  assumed: true
+- claim: fig6e-aaf-duration
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig6e-aaf-duration
+  measured: 0.245
+  notes: Spearman rho is 0.245 (p = 7.6e-25; 285 cells, 2000 ms interval), and the rate after 500 ms
+    tones exceeds that after 50 ms tones, 18.17 against 9.79/s (Dunn p = 4.4e-34). Over all six intervals
+    rho is 0.212, outside the tolerance of 0.225 to 0.275. The other Dunn comparisons do not match the
+    paper's; here every duration from 100 ms differs from 50 ms (p of 0.0025 or less), where the paper
+    prints 0.57 for 100 ms and above 0.99 for 150 ms.
+  deviations:
+  - Of the two readings of the interval, 2000 ms alone is the better supported (criterion of fig6b-mgb-duration);
+    all six intervals would give partially reproduced.
+  - GraphPad Prism's Dunn formula with five comparisons is used; the paper does not say how many it
+    made.
+  assumed: true
+- claim: fig6cf-p2t-distributions
+  outcome: partially_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig6cf-p2t-distributions
+  measured: 0.459
+  notes: The MGB histogram has one main peak at 0.6 ms, and the AAF histogram has two peaks, but its
+    lowest bin between them is centred on 0.459 ms, outside 0.495 to 0.605. The gap is flat and thinly
+    filled. Of 342 AAF units only 7 have times from 0.41 to 0.61 ms, and none at 0.451 or at 0.573 ms,
+    in steps of the 0.041 ms sample. Only 4 units lie between 0.459 and 0.55 ms, so the two borders
+    split the cells almost alike. Smoothed with a Gaussian of 0.05 to 0.10 ms the minimum lies at 0.480
+    to 0.505 ms, within tolerance for two of four widths. In the MGB 38.4% of units have times below
+    0.55 ms, against 9.6% in AAF; the main MGB peak lies across the border, so one peak does not mean
+    that no MGB unit falls below it.
+  deviations:
+  - Assumption. The histogram has 40 bins with the edges MATLAB would pick, unsmoothed, and small local
+    bumps are not counted as peaks. Smoothing with SD 0.06 or 0.08 ms would put the AAF minimum within
+    tolerance.
+  assumed: true
+- claim: fig6g-duration-layers
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig6g-duration-layers
+  measured:
+  - 0.257
+  - 0.242
+  notes: Spearman rho is 0.257 in L2/3 (87 cells, p = 2.6e-9) and 0.242 in L4 (198 cells, p = 2.5e-17),
+    the paper's cell counts. Depths come in steps of 50 um. A border at 350 um, and one at 300 um with
+    300 in L2/3, are the same split; with 300 in L4 the values are 0.252 (53 cells) and 0.246 (232 cells),
+    within tolerance too. The Figure 6 script takes < 350 and > 350 um, which leaves out the 43 cells
+    at 350 um and gives 0.245 in L4 (155 cells), also within tolerance. That the claims file gives one
+    code border is asked in questions/solyga-2021.yaml.
+  deviations:
+  - The layer border is 300 um in the text and 350 um in the code, where the Figure 6 script leaves
+    out the cells at 350 um (Fig6ephysDurationAAF.m, lines 206 and 207) and the Figure 7 script puts
+    them in L4, which gives the paper's counts. All are run and agree.
+- claim: fig6h-duration-fs-rs
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig6h-duration-fs-rs
+  measured:
+  - 0.292
+  - 0.242
+  notes: Spearman rho is 0.292 in fast spiking (28 cells, p = 0.00012) and 0.242 in regular spiking
+    cells (257 cells, p = 5.0e-22), with the paper's cell counts. With the border at 0.45 or 0.65 ms
+    the values are 0.298 and 0.284 for fast and 0.244 for regular spiking cells.
+- claim: fig7c-mgb-tone-offset
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7c-mgb-tone-offset
+  notes: In 307 onset-offset cells the rate after the tone is 7.32/s, against 3.41/s spontaneous (Dunn
+    p = 0.0079) and 4.37/s after white noise (p = 0.0037), the paper's p-values.
+  deviations:
+  - Interval of 2000 ms, as in the code.
+- claim: fig7c-mgb-no-noise-offset
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7c-mgb-no-noise-offset
+  notes: The rate after white noise is 4.37/s, 0.96/s above spontaneous in the mean, with no difference
+    in ranks (Dunn p = 1, paper above 0.99). The other five intervals do not show a rise in ranks either;
+    there the mean rank is lower after noise than in spontaneous activity by 0.19 to 0.36, with p <
+    0.05 at four of them.
+  deviations:
+  - Interval of 2000 ms, as in the code; the other intervals are a variant.
+- claim: fig7d-aaf-tone-noise-offset
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7d-aaf-tone-noise-offset
+  notes: In 285 onset-offset cells the rate is 18.17/s after the tone, 10.46/s after white noise and
+    3.45/s spontaneous, and all three Dunn comparisons have p below 1e-9 (paper below 0.0001).
+  deviations:
+  - Interval of 2000 ms, as in the code.
+- claim: fig7e-noise-sustained-l4
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7e-noise-sustained-l4
+  notes: With the code's measure, the normalized PSTH from bin 60 to 140, L4 is at 0.109 and L2/3 at
+    0.070 (198 and 87 cells, Mann-Whitney p = 0.0003, the paper's value). As a rate from 100 to 500
+    ms it is 7.60 against 5.11/s (p = 0.00055). With cells at 300 um counted as L4 both measures still
+    differ (p = 0.0035 and 0.0084).
+  deviations:
+  - Both the code's normalized PSTH and a spike rate are run and agree.
+- claim: fig7f-noise-offset-layers
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7f-noise-offset-layers
+  notes: The offset rate is 10.16/s in L2/3 and 10.60/s in L4 (Mann-Whitney p = 0.72), and with the
+    code's normalized PSTH 0.141 and 0.157 (p = 0.30, the paper's value).
+  deviations:
+  - Both the rate of the Methods and the code's normalized PSTH are run and agree.
+- claim: fig7s1-fs-larger-faster-tone
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7s1-fs-larger-faster-tone
+  notes: At the 2000 ms interval fast spiking cells fire at 29.7/s against 16.9/s (28 and 257 cells,
+    Mann-Whitney p = 0.0056) with a mean latency of 22.5 against 30.9 ms (p = 4.7e-5). Over the 500
+    to 2000 ms intervals the p-values are 6.1e-5 for rate and 1.2e-5 for latency. The paper prints below
+    0.0001 and 0.0006. With latency search windows of 50, 150 or 200 ms the latency difference holds
+    too (p of 0.00022 or less).
+  deviations:
+  - The latency is taken from Methods, Tuning receptive fields, the only place that defines one. The
+    search window of 100 ms after the sound is borrowed from Methods, Sound rise- to fall-time study,
+    which is about another recording; other windows are shown. Cells without a spike there have no latency
+    (9 RS and 1 FS at 2000 ms).
+  - Both readings of the interval are run and agree.
+- claim: fig7s1-fs-rs-similar-noise
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7s1-fs-rs-similar-noise
+  notes: At the 2000 ms interval fast spiking cells have a mean rate of 14.3/s against 10.1/s (medians
+    7 and 8; Mann-Whitney p = 0.67) and a mean latency of 43.7 against 40.6 ms (p = 0.70). Over the
+    500 to 2000 ms intervals the p-values are 0.80 and 0.67. With latency search windows of 50, 150
+    or 200 ms p is 0.45 or more.
+  deviations:
+  - The latency is defined as in fig7s1-fs-larger-faster-tone.
+  - Both readings of the interval are run and agree.
+- claim: fig7i-offset-onset-ratio
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7i-offset-onset-ratio
+  notes: The ratio is 0.37 in 28 fast spiking and 0.82 in 246 regular spiking cells (Mann-Whitney p
+    = 0.021, paper 0.020, with the paper's cell counts). Eleven cells without an onset spike have no
+    ratio. For tones the ratio does not differ (1.24 against 1.52, p = 0.87).
+  deviations:
+  - Cells without onset spikes are left out, which gives the paper's 246 regular spiking cells.
+- claim: fig7j-rate-before-offset
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7j-rate-before-offset
+  notes: Regular spiking cells fire at 8.0/s during noise against 2.9/s during tones (257 cells, Wilcoxon
+    p = 2.3e-20), and fast spiking cells at 13.4 against 2.5/s (28 cells, p = 0.00056, paper 0.0013).
+- claim: fig7-noise-rebound
+  outcome: partially_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7-noise-rebound
+  measured: 282.5
+  notes: The sequence is there, but the first rebound is highest at 283 ms and not around 200 ms, with
+    both scalings. The normalized PSTH peaks at 22.5 ms, falls to its lowest at 137.5 ms, rises to 282.5
+    ms, falls again until 362.5 ms and rises to a second rebound at 457.5 ms. Under five smoothings
+    the first rebound peaks at 272.5 to 287.5 ms and the second at 457.5 to 472.5 ms. The first rebound
+    is broad, above half its height from 172.5 to 307.5 ms, so the activity is up again by around 200
+    ms, which may be what the paper means. The criterion asks for a local peak within tolerance. There
+    are small ones within 180 to 220 ms without smoothing (187.5, 197.5 and, normalized, 207.5 ms),
+    with a 3-bin mean (192.5 ms, both scalings) and with the Methods' Hann kernel (187.5 ms, normalized
+    only). Spike counts drawn from a smooth PSTH without a peak there give one as high in 38 to 77%
+    of draws without smoothing, 24 to 46% with the 3-bin mean and 19 to 24% with the Hann kernel, over
+    five seeds, so they are no larger than noise gives. The first local peak that stands out from this
+    noise is at 222.5 ms (as high in at most 1% of draws), just outside the tolerance. The criterion
+    does not name the case of a full sequence with the first rebound outside its tolerance; a stricter
+    reading would be not reproduced.
+  deviations:
+  - Assumption. The time of the rebound is that of its highest bin. If any local peak counted, as the
+    letter of the criterion allows, there would be one within 180 to 220 ms without smoothing, with
+    the 3-bin mean and, for the normalized PSTH, with the Hann kernel, and the claim would be reproduced.
+    These peaks are not counted, as noise alone gives peaks as high. No smoothing and four smoothings
+    are shown.
+  assumed: true
+- claim: fig7s2-noise-no-duration-increase
+  outcome: not_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig7s2-noise-no-duration-increase
+  measured:
+  - -0.093
+  - 0.022
+  notes: 'Over all six intervals and every cell, duration and interval, rho is -0.093 in MGB (tolerance
+    -0.088 to -0.072) and +0.022 in AAF (tolerance 0.005 to 0.015; p = 0.027), so both are out of tolerance
+    and the AAF correlation is positive at p < 0.05. That pooled correlation is small, a tenth of the
+    0.212 that tones give, because it averages intervals that differ in sign. In AAF rho is 0.109, 0.090,
+    0.010, 0.064, 0.071 and -0.212 at 50, 100, 250, 500, 1000 and 2000 ms, so the rate rises with duration
+    at four of the six intervals (p of 0.0079 or less) and falls at 2000 ms (p = 8e-19). In MGB rho
+    is negative at every interval (-0.154 to -0.075). The three other readings give no positive correlation
+    at p < 0.05, which would be partially reproduced (MGB -0.135, -0.103 and -0.137; AAF -0.018, -0.026
+    and -0.070). At the 2000 ms interval alone rho is -0.077 and -0.212. The two readings with one mean
+    per cell do not fit the paper''s own p, as rho of -0.08 with 1842 values has p = 0.0006 and the
+    paper prints p < 0.0001. Question for the paper''s authors: over which intervals and values was
+    the correlation computed?'
+  deviations:
+  - Assumption. The readings of across all ISI give different outcomes, one not reproduced and three
+    partially reproduced. Every value over all six intervals is adopted, as the plain meaning of the
+    legend, the way the code correlates values for Figure 6g and 6h, and a reading that fits the printed
+    p-value for the MGB.
+  assumed: true
+- claim: fig8g-mgb-components
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig8g-mgb-components
+  notes: In 275 onset-offset cells the rates after removal of the 20, 14 and 9 kHz components are 5.13,
+    6.58 and 6.98/s against 3.44/s spontaneous (Dunn p = 0.0022, 4.1e-12 and 9.6e-14). The paper prints
+    0.0011 for the first and below 0.0001 for the others. These p-values are corrected for six comparisons;
+    corrected for the three with spontaneous activity only, the first is 0.0011, as printed.
+- claim: fig8h-aaf-components
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig8h-aaf-components
+  notes: In 284 onset-offset cells the rates after removal of the 20, 14 and 9 kHz components are 11.78,
+    20.23 and 15.77/s against 3.47/s spontaneous (all Dunn p below 1e-22).
+- claim: fig8gh-component-order
+  outcome: reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig8gh-component-order
+  notes: The mean rates have the paper's order in both regions, 5.13, 6.58 and 6.98/s for 20, 14 and
+    9 kHz in MGB and 11.78, 20.23 and 15.77/s in AAF. The 20 kHz removal is lowest in all of 10,000
+    bootstrap samples of cells in both regions, and the 14 kHz removal is highest in all of them in
+    AAF. In MGB the 9 kHz removal is highest in 83.4 to 83.9% of samples over five seeds, and it does
+    not differ from the 14 kHz removal (Dunn p = 1), so that part is weak.
+  deviations:
+  - The order is judged on the mean rates; the bootstrap is added.
+- claim: fig8-single-neuron-components
+  outcome: partially_reproduced
+  notebook: reproduce_solyga_2021.ipynb
+  output: claim:fig8-single-neuron-components
+  notes: 'With a threshold of the spontaneous mean plus 2 SD over 5 ms bins, 93 of 284 AAF cells (32.7%)
+    respond to all three removals, not most of them, while in MGB 74 of 275 cells respond to one or
+    two and 8 to all three, so one half holds. Most MGB cells, 193, respond to none. The outcome depends
+    on the SD. With an SD over trials 9.9% of AAF cells respond to all three and the MGB half holds,
+    which is partially reproduced too. With the deposited SD, over 1 ms bins, 58.8% of AAF cells respond
+    to all three, and in MGB 102 cells respond to one or two and 70 to all three, which would be reproduced.
+    With 5 ms bins the AAF half fails at every threshold from 1 to 3 SD (48.2 to 19.0%). Changed from
+    reproduced after verification round 1. Question for the paper''s authors: when does a single cell
+    count as encoding a removal?'
+  deviations:
+  - 'Assumption. The threshold is the spontaneous mean plus 2 SD, borrowed from the code of Figure 5
+    (criterion). The SD is taken over 5 ms bins of the 150 to 50 ms before the sound, as the Methods
+    bin spontaneous activity (Tuning receptive fields, "150-50 ms, binning size: 5 ms") and as the Figure
+    5 rule does. The readings with an SD over trials and with the deposited spontRateSD (1 ms bins,
+    tuning recording) are shown.'
+  assumed: true
+- claim: fig8s1-offset-tuning-width
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The tuning recordings and the offset tuning fields are not in the dataset. The three-component
+    files hold only the onset and offset best frequency of each unit (BF and BFoff), with no bandwidth.
+    The decoder files of Figure 3 give a BWat60 per AAF cell, which README.txt does not explain, and
+    nothing for the MGB or marked as offset tuning. Looked for in every file of the Dryad version and
+    in the Zenodo code record (doi:10.5281/zenodo.5773734).
+findings:
+- kind: metadata_error
+  severity: major
+  statement: README.txt says that region 1 is AAF and 2 is MGB in Figure4/kmeansResults.mat, and the
+    data have it the other way round. Region 1 has 779 units and region 2 has 346, the paper's counts
+    for MGB and AAF, and the units per cluster match the file's own cellNumberMGB and cellNumberAAF
+    only that way. Cluster 6 of region 1 has 184 labels, where cellNumberMGB and signalMGB have 183.
+  notebook: reproduce_solyga_2021.ipynb
+  output: finding-region-codes
+- kind: metadata_error
+  severity: major
+  statement: README.txt says that the PSTHs of the task files are aligned to the end of the sound. In
+    dataEphysBehPvChR2_sustainedLaser.mat (Figure 1 and Figure 2 folders) they are aligned to sound
+    onset, at bin 51 of 300. The response starts there (3.84 to 7.74/s), and the laser, given 200 to
+    400 ms after onset, acts in bins 71 to 90, where 245 cells rise by 20.45/s and the other 1438 fall
+    by 3.52/s. The mean over all cells hides this (-0.03/s; median -1.34/s). Tones of 1, 1.5 and 2 s
+    then end at bins 151, 201 and 251, and the rate rises at each, so bin 251 mixes the end of 2 s tones
+    with silence after shorter ones.
+  notebook: reproduce_solyga_2021.ipynb
+  output: finding-sustained-alignment
+- kind: data_missing
+  severity: major
+  statement: The behavior is deposited only as moving-average ODI series and trial matrices for the
+    decoder. There are no licks, hit rates or reaction times, no trials that name the laser, the tone
+    duration or the time, and no training sessions, so the hit rate, reaction time and learning results
+    (six claims) cannot be tested and the ODI cannot be recomputed.
+  notebook: reproduce_solyga_2021.ipynb
+  output: finding-no-trials
+- kind: data_missing
+  severity: major
+  statement: The A1 recordings, the AAF and MGB recordings with several fall-ramps (Figure 2a and 2b,
+    Figure 2 figure supplements 1 and 2) and the tuning recordings (Figure 8 figure supplement 1) are
+    not in the dataset, which blocks six claims. No file of the dataset is for a figure supplement.
+  notebook: reproduce_solyga_2021.ipynb
+  output: sanity
+- kind: identifier_missing
+  severity: major
+  statement: Only the antidromic file names the animal of a cell. No file names a recording, so the
+    cells of Figures 4 and 6 to 8 cannot be grouped by animal or experiment, or matched between files,
+    and no result can be checked per animal. The channel field of Figures 6 and 7 runs from 1 to 32
+    with no map to the 64-channel electrode of Figure 4 figure supplement 2.
+  notebook: reproduce_solyga_2021.ipynb
+  output: finding-no-animal-ids
+- kind: other
+  about: data
+  severity: critical
+  statement: The 59 sessions of the Figure 3 files hold 48 distinct sets of units. Eleven consecutive
+    pairs of sessions have the same units (same peak-to-trough times and spontaneous rates, at most
+    one unit more in one of the two), and no short trial in common in the six pairs with equal counts.
+    The 5076 cells of the files and the paper count these units twice (4050 when each is counted once),
+    and README.txt does not mention it.
+  notebook: decode_solyga_2021.ipynb
+  output: finding-decoder-sessions
+- kind: other
+  about: data
+  severity: major
+  statement: MGBantidromicData.mat has 2729 columns, where the paper has 1548 units. Only 1297 distinct
+    tone spike trains are among them, each present one to five times, and 109 columns have no tone spike.
+    README.txt does not say that units repeat, and nothing marks the repeats, so counting columns counts
+    most units more than once.
+  notebook: reproduce_solyga_2021.ipynb
+  output: finding-antidromic-repeats
+- kind: metadata_insufficient
+  severity: minor
+  statement: README.txt does not describe several fields or describes them wrongly. In the Figure 4
+    file, window (PSTHs from 20 to 100 ms, where the paper clusters 25 to 75 ms) and Latent are not
+    described. For Figures 6 and 7 it gives durations of 50 to 2000 ms and intervals of 500 to 1000
+    ms, where the data have durations of 50 to 500 ms and intervals of 50 to 2000 ms. The Figure 7 PSTHs
+    pool the intervals of 500 ms and more, which is not said.
+  notebook: reproduce_solyga_2021.ipynb
+  output: finding-readme-fields
+- kind: paper_inconsistency
+  statement: The Results and the Figure 4b legend both give onset-offset cells as 33.0% and onset-only
+    cells as 40.1% of MGB units. In the authors' cluster indexes the shares are 40.2% (313 of 779) and
+    33.0% (257), and the 307 onset-offset MGB cells of Figure 6 fit the first. The two numbers appear
+    to be swapped in both places.
+- kind: paper_inconsistency
+  statement: Figure 7 figure supplement 2f prints rho = 0.01 with p < 0.0001 for AAF. With 285 cells
+    and 36 conditions a rho of 0.01 has a p of about 0.3. Over all intervals rho is 0.022 with p = 0.027
+    here.
+- kind: paper_inconsistency
+  statement: The p-values of the Dunn comparisons printed for Figure 6b and 6e do not follow from the
+    deposited rates by a Friedman or a Kruskal-Wallis test with Dunn's comparisons against 50 ms, while
+    the correlations do. In AAF, 100 ms against 50 ms has p = 0.0025 here and 0.57 in the paper.
+- kind: methods_unavailable
+  statement: Question for the authors, Figure 4 and its figure supplement 1. How was k-means run (features
+    and time window, scaling, distance, starts), over which numbers of clusters was the Davies-Bouldin
+    index computed, and how was each cluster given a class? With the window of the Results the index
+    is lowest at two and three clusters and not at five and nine.
+- kind: methods_unavailable
+  statement: Question for the authors, Figure 2 figure supplement 2g. Which stimuli, which cells and
+    which measure does the panel on suppression of onset responses use, and what is the response compared
+    with?
+- kind: methods_unavailable
+  statement: Question for the authors, Figure 5e. Which cells are the ones counted, how many are they,
+    and which class did each have? The rule used here gives 9, 1 and 1 of 11 cells.
+- kind: methods_unavailable
+  statement: Question for the authors, Figure 7 figure supplement 2. Over which intervals and which
+    values (each interval, or a mean per cell) is the correlation across all ISI computed?
+- kind: methods_unavailable
+  statement: Question for the authors, Figure 8. When does a single neuron count as encoding the removal
+    of a component? An SD over 5 ms bins, an SD over trials and the deposited spontaneous SD give 32.7,
+    9.9 and 58.8% of AAF cells that encode all three.
+- kind: methods_unavailable
+  statement: Question for the authors, Figure 3. How were the 48 of 59 sessions chosen (the deposited
+    code has the test commented out), and which trials did the printed accuracies use, a new random
+    subsample in each of the 10 repetitions, as the Methods say, or the deposited ones, whose offset
+    trials are the first hits and misses of each session? With random draws the offset window decodes
+    at about 62% and not 66 to 67%. The other windows cannot be drawn again from the files.
+- kind: methods_unavailable
+  statement: Question for the authors, Figure 1j. On what test or measure does the statement rest that
+    the laser alone had no effect on neural activity in wild-type mice?
+- kind: methods_unavailable
+  statement: Question for the authors, Figure 6c and 7b. Was the histogram of peak-to-trough times smoothed
+    to find its minimum at 0.55 ms, and how was the rebound at around 200 ms read from the PSTH? Unsmoothed,
+    the lowest bin is at 0.459 ms and the first rebound is highest at 283 ms, with a first clear local
+    peak at 222.5 ms.
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: The decoder's trial matrices for the offset window (Figure 3) hold the first n hits and
+    the first n misses of each session, in the order of peakAmp, and not a random subsample; all 2498
+    trials fit this. README.txt does not say so, and the Methods describe repeated trial subsampling.
+    The choice changes the result. With random draws from peakAmp the accuracy over the 59 sessions
+    falls from 66.2 to 61.8%. The first and the last n misses of a session can be told apart with 83.4%
+    accuracy, so the activity changes over the order of the trials.
+  notebook: decode_solyga_2021.ipynb
+  output: finding-decoder-trials
+- kind: metadata_insufficient
+  severity: minor
+  statement: README.txt calls peakAmp in the Figure 3 files the peak amplitude of responses. It holds
+    the offset rates (multiples of 20/s, one spike in 50 ms) of all trials, the same in all five files,
+    and its fields shortHit, shortMiss, longHit and longMiss are not explained; short is the fast ramp.
+    The fields of cellParams (such as Thr and BWat60) are not explained either. spikesAll is called
+    spike rates and is scaled to each cell's highest rate, which is not said.
+  notebook: decode_solyga_2021.ipynb
+  output: finding-decoder-trials
+- kind: code_mismatch
+  statement: The script of Figure 6g (Fig6ephysDurationAAF.m) takes depths under 350 um for L2/3 and
+    over 350 um for L4, which leaves out the 43 onset-offset cells at 350 um and gives 155 cells in
+    L4. The paper prints 198, the count with 350 um and deeper, as in the script of Figure 7. Rho is
+    within tolerance either way.
+verifications:
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The executed notebooks with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier read the stored outputs and did not
+    re-run the notebooks or download the dataset. It tested helper functions on synthetic input, checked
+    citations against the authors' code and checked the file list on Dryad. Whether it agreed is judged
+    against the outcomes the attempt had at the time. Its report is transcripts/solyga-2021/verifier-1-report.md.
+    The cell numbers in its reasons follow the numbering of the notebooks it read; cells added since
+    have moved them ([83] is now [114]).
+  results:
+  - claim: fig1s1-a1-no-offset
+    agrees: true
+    outcome: blocked
+    reason: No A1 unit is in the archive. The AAF half holds (16.9 against 3.3/s, [37]).
+    response: No change.
+  - claim: fig1s2-hit-above-chance
+    agrees: true
+    outcome: blocked
+    reason: '[12] Behaviour files hold only ODI series: no licks, trials, hit rates or reaction times.'
+    response: No change.
+  - claim: fig1s2-learning
+    agrees: true
+    outcome: blocked
+    reason: '[12] Behaviour files hold only ODI series: no licks, trials, hit rates or reaction times.'
+    response: No change.
+  - claim: fig1f-laser-suppresses-offset
+    agrees: true
+    outcome: reproduced
+    reason: '[15] Counts are 336 and 2249, as in the paper. Other cells are lower with the laser for
+      both ramps and windows (p ≤ 1e-267), in 28 of 28 sessions. It also holds without the biased selection.'
+    response: No change.
+  - claim: fig1h-odi-laser-offset
+    agrees: true
+    outcome: reproduced
+    reason: '[22] Mean 0.235 (paper 0.23 ± 0.06), p = 0.00097.'
+    response: No change.
+  - claim: fig1l-odi-laser-control
+    agrees: true
+    outcome: reproduced
+    reason: '[26] p = 0.19.'
+    response: No change.
+  - claim: fig1j-control-neural
+    agrees: true
+    outcome: not_reproduced
+    reason: '[17] Counts match. In the preferred 0–200 ms window at the 0.01 ms ramp, FS p = 0.0185
+      and RS p = 3.4e-7. The 6–56 ms window also has p < 0.05. Effects are small (−0.2 to −0.3/s), and
+      RS cells already differ before the laser (p = 8e-8). (Problem 12, does not affect a conclusion)
+      Cells 15–19 and 50–91. Tests treat cells as independent although many share a session. Per-session
+      results are shown only for the task data. For fig1j, only RS at 0.01 ms survives over sessions
+      (p = 0.011).'
+    response: (Problem 12) The summary now says that tests over cells treat them as independent and
+      that the files of Figures 4 and 6 to 8 name no session. The results per session of this claim
+      were already in the notes. Outcome unchanged.
+  - claim: fig1n-sustained-laser-neural
+    agrees: true
+    outcome: reproduced
+    reason: '[19] Counts are 269 and 1414. Other cells are suppressed for both ramps (p ≤ 1e-209), in
+      20 of 20 sessions.'
+    response: No change.
+  - claim: fig1p-odi-laser-sustained
+    agrees: true
+    outcome: reproduced
+    reason: '[30] p = 0.81.'
+    response: No change.
+  - claim: fig1s3-hit-rate-laser-offset
+    agrees: true
+    outcome: blocked
+    reason: '[12] Behaviour files hold only ODI series: no licks, trials, hit rates or reaction times.'
+    response: No change.
+  - claim: fig1s3-hit-rate-controls
+    agrees: true
+    outcome: blocked
+    reason: '[12] Behaviour files hold only ODI series: no licks, trials, hit rates or reaction times.'
+    response: No change.
+  - claim: fig1s4-reaction-time-laser
+    agrees: true
+    outcome: blocked
+    reason: '[12] Behaviour files hold only ODI series: no licks, trials, hit rates or reaction times.'
+    response: No change.
+  - claim: fig1s4-reaction-time-ramps
+    agrees: true
+    outcome: blocked
+    reason: '[12] Behaviour files hold only ODI series: no licks, trials, hit rates or reaction times.'
+    response: No change.
+  - claim: fig2ab-fast-ramp-larger-offset
+    agrees: true
+    outcome: blocked
+    reason: The passive ramp recordings and the 169-cell set are absent. The task half can be tested
+      only on other cells, and there it holds (13.0 against 5.5/s, [37]).
+    response: No change.
+  - claim: fig2s1-ramp-effect-in-mgb
+    agrees: true
+    outcome: blocked
+    reason: No passive recording with varied fall-ramps. In the task cells, 0.01 against 10 ms gives
+      rho 0.64–0.69, but the legend's comparison is with 1 ms.
+    response: No change.
+  - claim: fig2s2e-splatter-best-frequency
+    agrees: true
+    outcome: blocked
+    reason: No passive recording with varied fall-ramps. In the task cells, 0.01 against 10 ms gives
+      rho 0.64–0.69, but the legend's comparison is with 1 ms.
+    response: No change.
+  - claim: fig2s2f-ramp-correlation
+    agrees: true
+    outcome: blocked
+    reason: No passive recording with varied fall-ramps. In the task cells, 0.01 against 10 ms gives
+      rho 0.64–0.69, but the legend's comparison is with 1 ms.
+    response: No change.
+  - claim: fig2s2g-onset-suppression
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[83] A preceding onset suppresses (AAF ratio 0.43, p = 1e-25). After a preceding offset
+      at 50 ms the onset is also lower than the 2000 ms reference (ratio 0.76, p = 6e-10; MGB 0.66).
+      Only the AAF comparison matched for 550 ms between onsets is non-significant (p = 0.055). (Problem
+      4, does not affect a conclusion) Cell 83, fig2s2g-onset-suppression. At a 50 ms gap the previous
+      offset response is still running (15.7/s just before the tone) and spills into the onset window.
+      This raises the measured onset rate, so the suppression after an offset is probably underestimated.'
+    response: (Problem 4) The spikes in the 50 ms before the onset are now subtracted per cell, as asked,
+      and also the tail measured at the 100 ms interval, since the first removes too much. Both make
+      the suppression after an offset larger, and the comparison with 550 ms between onsets then has
+      p = 8.1e-5 in AAF. Outcome unchanged.
+  - claim: fig2e-odi-ramps-end
+    agrees: true
+    outcome: reproduced
+    reason: '[34] Mean −0.012, p = 0.99.'
+    response: No change.
+  - claim: fig2d-odi-ramps-start
+    agrees: true
+    outcome: reproduced
+    reason: By sign only. [36] +0.304 at trial 20 against −0.013 at trial 300. Trial 10 has no defined
+      session. No time point reaches p < 0.05, and 12 of 25 sessions are above 0 at trial 20.
+    response: No change.
+  - claim: fig2i-odi-laser-offset-fast
+    agrees: true
+    outcome: reproduced
+    reason: '[24] Mean 0.250, p = 0.008.'
+    response: No change.
+  - claim: fig2m-odi-laser-control-fast
+    agrees: true
+    outcome: reproduced
+    reason: '[28] p = 0.46.'
+    response: No change.
+  - claim: fig2r-odi-laser-sustained-fast
+    agrees: true
+    outcome: reproduced
+    reason: '[32] p = 0.76.'
+    response: No change.
+  - claim: fig3b-decoding-above-shuffled
+    agrees: true
+    outcome: reproduced
+    reason: '[D15] About 67% against 54%, p < 1e-8 for all five seeds. (Problem 6, does not affect a
+      conclusion) `decode` and `cv_accuracy`. C is chosen on the folds that give the accuracy, and z-scoring
+      uses all trials. This follows the authors'' code. Shuffled accuracy is therefore about 54–56%,
+      not 50%, so real accuracies should be compared with that.'
+    response: (Problem 6) The conclusion compares with shuffled labels and says why they exceed 50%.
+      The reading with trials drawn at random is added and gives 62.1 against 54.7%. Outcome unchanged.
+  - claim: fig3c-offset-late-decode-better
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[D11] Both late comparisons always hold. Both offset comparisons hold in only 1 of 5 seeds.
+      One to three of the five means are within tolerance, and late is always outside (79–80 against
+      76.7). The authors'' deposited accuracies do give the printed statistics. (Problem 1, affects
+      a conclusion) D9–D11, fig3c-offset-late-decode-better. The criterion names several open readings:
+      laser-off trials, 1 s tones only, and repeated trial subsampling. Only the authors'' matrices
+      with trial reordering were run, and the notebook does not say the others were skipped or impossible.
+      `peakAmp` holds separate short hit and miss trials, so some subsampling might have been possible.
+      (Problem 5, does not affect a conclusion) D9 `kept`. The session filter is weak because the 10
+      repetitions reuse the same trials. On pure noise (200 simulated sessions, 40 trials × 80 cells)
+      it kept 23.5%. It keeps 53–54 sessions here against the paper''s 48. (Problem 7, does not affect
+      a conclusion) D7. Eleven pairs of sessions share the same units, so the 59 sessions are not independent.
+      The variant using each set once still gives two of the four comparisons.'
+    response: (Problem 1) The conclusion said that the other readings could not be run. For the subsampling
+      that was wrong. peakAmp holds all the fast-ramp trials of the offset window, so the Methods' random
+      draws are now run there; the offset window falls to 61.8% and two of the four comparisons hold,
+      as before. The other windows have no such pool, and no field marks the laser or the tone duration,
+      so those readings stay out, and the notebook says why. The check also showed that the deposited
+      offset trials are the first hits and misses of each session, which is a new finding. (Problem
+      5) A cell now gives the share of sessions the test keeps with permuted labels, 19.0%, and lists
+      every session with its accuracies beside the authors'. Their 48 sessions are matched by accuracy;
+      the choice of sessions explains most of the gap in the first four windows and not the one in the
+      late window. (Problem 7) The variant with each set of units once is kept, and the summary says
+      that sessions are treated as independent. Outcome unchanged.
+  - claim: fig3c-offset-onset-similar
+    agrees: true
+    outcome: reproduced
+    reason: '[D13] p from 0.61 to 1 in all seeds; difference +2.0 to +3.2 points.'
+    response: The reading with offset trials drawn at random is added; offset is then 1.6 to 2.6 points
+      below onset, with p = 1. Outcome unchanged.
+  - claim: fig4s1-nine-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: '[40] The two lowest Davies-Bouldin values are at 2 and 3 clusters, for both windows and
+      all five seeds.'
+    response: No change.
+  - claim: fig4b-onset-offset-aaf-mgb
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[42] AAF is 83.2%. MGB is 40.2% against 33.0 ± 3.3. The new k-means gives AAF about 60%
+      and MGB 26–33%, which is also partial. (Problem 10, does not affect a conclusion) Cell 42. The
+      paper''s MGB shares (40.1% onset-only, 33.0% onset-offset) are almost exactly the reverse of the
+      deposited ones (33.0% and 40.2%). The text probably swaps them. The notebook prints both sets
+      without pointing this out.'
+    response: (Problem 10) The conclusion, which the verifier did not have, and a finding say that the
+      text appears to swap the two values. The output now prints it too. Outcome unchanged.
+  - claim: fig4b-other-classes
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[44] 7 of 8 values are within tolerance on the authors'' indexes. MGB onset-only is 33.0%
+      against 40.1%.'
+    response: No change.
+  - claim: fig4s2-anatomical-clusters
+    agrees: true
+    outcome: blocked
+    reason: '[11] MGB channels run 1–32 (the paper maps 64 sites), and there is no experiment identifier.'
+    response: No change.
+  - claim: fig5e-aaf-projecting-mgb-cells
+    agrees: true
+    outcome: reproduced
+    reason: '[47] 9, 1 and 1 of 11 cells (81.8, 9.1 and 9.1%). The plotted PSTHs support the assignment
+      by eye. (Problem 3, does not affect a conclusion) Cell 47 and `tone_class`. The class rule and
+      its 3 SD threshold are the author''s own. The 82/9/9 split holds at 3 to 4 SD, but not at 2, 2.5
+      or 5 SD, so it turns on one cell (column 2636). The rule is called an assumption only in the helper''s
+      docstring; the notebook should say so. On synthetic PSTHs the rule classified all three patterns
+      correctly at 3 SD.'
+    response: (Problem 3) The cell now says that the rule and its threshold are this attempt's assumption,
+      as the conclusion did, and the conclusion names the cell on which the split turns. firstSpikeCluster
+      is printed for the 11 cells; it has 261 different values up to 281, as unit numbers would, and
+      is no class. Outcome unchanged.
+  - claim: fig6b-mgb-duration
+    agrees: true
+    outcome: reproduced
+    reason: '[52] rho = 0.0546 (limit 0.055), p = 0.0191, as printed. (Problem 8, does not affect a
+      conclusion) Cells 50 and 52. The Dunn p-values disagree strongly with the paper''s (MGB 500 against
+      50 ms: 0.0004 here, 0.91 printed). Neither the Friedman nor the Kruskal-Wallis version recovers
+      them. This should be stated beside the "reproduced" outcomes.'
+    response: (Problem 8) The conclusion and the notes now say, beside the outcome, that it covers the
+      correlation and not the Dunn comparisons, and give 0.0004 against 0.91 for 500 ms. The range of
+      p-values quoted there was wrong at its lower end (0.0021) and is corrected to 0.0004. Outcome
+      unchanged.
+  - claim: fig6e-aaf-duration
+    agrees: true
+    outcome: reproduced
+    reason: '[50] rho = 0.245; 500 against 50 ms Dunn p = 4e-34.'
+    response: (Problem 8) The mismatch of the other Dunn comparisons stays stated, and the conclusion
+      now says which parts the outcome rests on. Outcome unchanged.
+  - claim: fig6cf-p2t-distributions
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[58] AAF has two peaks, but the lowest bin is centred at 0.459 ms, outside 0.495–0.605.
+      Smoothed minima are 0.48–0.505. MGB has one main peak.'
+    response: No change.
+  - claim: fig6g-duration-layers
+    agrees: true
+    outcome: reproduced
+    reason: '[54] rho 0.257 and 0.242, with 87 and 198 cells. (Problem 11, does not affect a conclusion)
+      Cell 54 and the claims file. Both say the code splits layers at 350 µm. The Figure 6 script actually
+      uses `< 350` and `> 350`, which drops the 43 cells at 350 µm. Only the Figure 7 script uses `>=
+      350`, which gives the paper''s 198.'
+    response: (Problem 11) Confirmed in the scripts. The Figure 6 script's split is now run (155 cells
+      in L4, rho 0.245), the text is corrected, and a finding and a question to a reader on the claims
+      file are added. Outcome unchanged.
+  - claim: fig6h-duration-fs-rs
+    agrees: true
+    outcome: reproduced
+    reason: '[56] rho 0.293 and 0.242, with 28 and 257 cells.'
+    response: No change.
+  - claim: fig7c-mgb-tone-offset
+    agrees: true
+    outcome: reproduced
+    reason: '[61] p = 0.0079 and 0.0037, identical to the paper.'
+    response: No change.
+  - claim: fig7c-mgb-no-noise-offset
+    agrees: true
+    outcome: reproduced
+    reason: '[63] p = 1, mean difference +0.96/s.'
+    response: No change.
+  - claim: fig7d-aaf-tone-noise-offset
+    agrees: true
+    outcome: reproduced
+    reason: '[65] All p < 1e-9; tone is larger than noise.'
+    response: No change.
+  - claim: fig7e-noise-sustained-l4
+    agrees: true
+    outcome: reproduced
+    reason: '[67] p = 0.0003 on the code''s measure; every reading is p < 0.01.'
+    response: No change.
+  - claim: fig7f-noise-offset-layers
+    agrees: true
+    outcome: reproduced
+    reason: '[69] p = 0.72; the code''s measure gives 0.297 (paper 0.30).'
+    response: No change.
+  - claim: fig7s1-fs-larger-faster-tone
+    agrees: true
+    outcome: reproduced
+    reason: '[71] Rate p = 0.0056 and latency p = 5e-5; the other interval reading agrees. (Problem
+      13, does not affect a conclusion) `offset_latency`. The 100 ms search window is borrowed from
+      the rise/fall-time study, and this is said only in the docstring.'
+    response: (Problem 13) The conclusion now says that the window is borrowed from a study of another
+      recording, and windows of 50, 150 and 200 ms are shown; the latency difference holds in each.
+      Outcome unchanged.
+  - claim: fig7s1-fs-rs-similar-noise
+    agrees: true
+    outcome: reproduced
+    reason: '[73] All p ≥ 0.67.'
+    response: Latency windows of 50, 150 and 200 ms are added, with no difference in any. Outcome unchanged.
+  - claim: fig7i-offset-onset-ratio
+    agrees: true
+    outcome: reproduced
+    reason: '[75] p = 0.021, with 28 and 246 cells.'
+    response: No change.
+  - claim: fig7j-rate-before-offset
+    agrees: true
+    outcome: reproduced
+    reason: '[77] RS p = 2e-20, FS p = 0.0006.'
+    response: No change.
+  - claim: fig7-noise-rebound
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[79] The full sequence is present, but the first rebound''s maximum is at 272–288 ms, not
+      180–220. The criterion does not name this case; a strict reader could say not_reproduced.'
+    response: The conclusion and the notes now say that the criterion does not name this case and that
+      a stricter reading would be not reproduced. Outcome unchanged.
+  - claim: fig7s2-noise-no-duration-increase
+    agrees: false
+    outcome: partially_reproduced
+    reason: '[81] No reading puts either rho within tolerance. Three of four readings show no positive
+      correlation. The most literal one (every value, all intervals) gives AAF rho +0.022, p = 0.027,
+      which would be not_reproduced.'
+    response: Outcome kept, and the disagreement recorded. The readings differ, so the outcome is that
+      of the reading the paper best supports, not of the majority. Every value over all six intervals
+      is what the legend says, is how the code correlates values, and comes closest to both printed
+      values. The criterion makes a positive AAF correlation at p < 0.05 not reproduced. A new output
+      shows that the two readings with one mean per cell do not fit the printed p < 0.0001 for the MGB.
+      The notes say that the AAF correlation is very small and that the other three readings would give
+      partially reproduced.
+  - claim: fig8g-mgb-components
+    agrees: true
+    outcome: reproduced
+    reason: '[85] p = 0.0022, 4e-12 and 1e-13. (Problem 9, does not affect a conclusion) Cell 85. Dunn''s
+      test is corrected for six comparisons. The paper''s 0.0011 matches a correction for three (0.00217
+      / 2).'
+    response: (Problem 9) The p-values corrected for three comparisons are added; the first is then
+      0.0011, as printed. Outcome unchanged.
+  - claim: fig8h-aaf-components
+    agrees: true
+    outcome: reproduced
+    reason: '[87] All p ≤ 2e-23.'
+    response: No change.
+  - claim: fig8gh-component-order
+    agrees: true
+    outcome: reproduced
+    reason: '[89] All four orderings hold. MGB 9 kHz against 14 kHz is weak (6.98 against 6.58, Dunn
+      p = 1, highest in 83% of bootstraps).'
+    response: No change.
+  - claim: fig8-single-neuron-components
+    agrees: false
+    outcome: partially_reproduced
+    reason: '[91] Both parts hold only with the deposited SD (AAF 58.8% respond to all three). With
+      the SD over 5 ms bins or trials, AAF falls to 32.7% or 9.9%. MGB "one or two" outnumbers "three"
+      throughout, but the largest MGB group responds to none. (Problem 2, affects a conclusion) Cell
+      91, fig8-single-neuron-components. The outcome depends on which SD is used. The deposited SD is
+      over 1 ms bins, while the paper bins spontaneous activity at 5 ms and the borrowed Figure 5 rule
+      also uses 5 ms bins. The favourable row should not be presented as the main one.'
+    response: (Problem 2) Agreed, and the outcome is changed from reproduced to partially reproduced.
+      The Methods bin spontaneous activity at 5 ms and the borrowed Figure 5 rule does the same, so
+      the SD over 5 ms bins is now the main reading. The deposited SD is a variant. Thresholds from
+      1 to 3 SD are shown for the 5 ms bins too.
+  - claim: fig8s1-offset-tuning-width
+    agrees: true
+    outcome: blocked
+    reason: Best frequencies are present, but no tuning fields or bandwidths.
+    response: No change.
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebooks with their conclusions and summary, the helper module, the claims
+    file and this record, with the paper's full text. The verifier read the stored outputs only; it
+    did not re-run the notebooks or download the dataset. It checked the sentences of the conclusions
+    against the outputs and said which of its round-1 points are resolved. Its cell numbers follow the
+    numbering of the notebooks it read. Its report is transcripts/solyga-2021/verifier-2-report.md.
+  results:
+  - claim: fig1s1-a1-no-offset
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1s2-hit-above-chance
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: The verifier raised nothing here. The notes now say that the Figure 3 files mark hits
+      and misses, without what this claim needs. Outcome unchanged.
+  - claim: fig1s2-learning
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1f-laser-suppresses-offset
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1h-odi-laser-offset
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1l-odi-laser-control
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1j-control-neural
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1n-sustained-laser-neural
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1p-odi-laser-sustained
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1s3-hit-rate-laser-offset
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: The verifier raised nothing here. The notes now say that the Figure 3 files mark hits
+      and misses, without what this claim needs. Outcome unchanged.
+  - claim: fig1s3-hit-rate-controls
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: The verifier raised nothing here. The notes now say that hit rates with and without the
+      laser are what is missing. Outcome unchanged.
+  - claim: fig1s4-reaction-time-laser
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig1s4-reaction-time-ramps
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig2ab-fast-ramp-larger-offset
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: The verifier raised nothing here. The cells of the Figure 3 files are added to the substitute
+      in the notes. Outcome unchanged.
+  - claim: fig2s1-ramp-effect-in-mgb
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig2s2e-splatter-best-frequency
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: The verifier raised nothing here. In listing the fields of the Figure 3 files, this revision
+      found the best frequency and offset rates of the task's cells, and shows them as a substitute
+      that decides nothing. Outcome unchanged.
+  - claim: fig2s2f-ramp-correlation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: The verifier raised nothing here. The cells of the Figure 3 files are added to the substitute
+      in the notes. Outcome unchanged.
+  - claim: fig2s2g-onset-suppression
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[115] (an omission): it discusses the 11 AAF cells without an offset response but not the
+      248 MGB onset-only cells in [114]. Those show no significant drop after long tones (ratio 0.90,
+      p = 0.40) or after short ones (0.85, p = 0.15). The outcome does not change.'
+    response: The 248 MGB onset-only cells are added to the conclusion and the notes. As they show no
+      drop after short tones either, they cannot tell the two kinds of preceding response apart. Outcome
+      unchanged.
+  - claim: fig2e-odi-ramps-end
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig2d-odi-ramps-start
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig2i-odi-laser-offset-fast
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig2m-odi-laser-control-fast
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig2r-odi-laser-sustained-fast
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig3b-decoding-above-shuffled
+    agrees: true
+    outcome: reproduced
+    reason: '[D4], [D16], [D19], [D22] and the notes of the three decoder claims: "no field marks the
+      laser or the duration of a trial." No output lists the fields of the Figure 3 files.'
+    response: The sanity cell of the decoder notebook now lists every field of the five files, and none
+      marks the laser or the tone duration. Outcome unchanged.
+  - claim: fig3c-offset-late-decode-better
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[D13]: "so the choice of sessions explains most of their gap", for the first four windows.
+      The record''s response on fig3c-offset-late-decode-better repeats it. The claim holds for sustained,
+      is about half for onset, fails for spontaneous, and is reversed for offset. [D16]: "the advantage
+      of the offset window rests on which trials were deposited." Only the offset window was drawn again.
+      If those trials carry the same slow drift, their accuracies could fall too. The comparison is
+      one-sided, and the text should say so. No output lists the fields of the Figure 3 files.'
+    response: The distance of each mean from the paper, before and after the matching, is now printed
+      under the five seeds and stated per window; it replaces the sentence, and the round-1 response,
+      which repeats it, overstates it too. The conclusion says that the comparison with random draws
+      is one-sided and what it does not show. The fields of the Figure 3 files are listed. Outcome unchanged.
+  - claim: fig3c-offset-onset-similar
+    agrees: true
+    outcome: reproduced
+    reason: '"no field marks the laser or the duration of a trial." No output lists the fields of the
+      Figure 3 files.'
+    response: The fields are now listed. Outcome unchanged.
+  - claim: fig4s1-nine-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: A range starting at four clusters puts five among the two lowest values in the 20–100 ms
+      window under all five seeds [51]. That would be partially reproduced. The note says only that
+      such a range "would not give five and nine either".
+    response: The two lowest values are now printed for five other ranges under the five seeds, and
+      the assumption says which ranges would give partially reproduced or reproduced. The range of 2
+      to 10 is the one the criterion names, so the outcome is unchanged.
+  - claim: fig4b-onset-offset-aaf-mgb
+    agrees: true
+    outcome: partially_reproduced
+    reason: '[128]: "the text of the Results swaps the MGB shares." This is stated as fact, while [55]
+      and the finding say "appears to". The Figure 4b legend prints the same assignment as the Results,
+      so the finding should mention it.'
+    response: The summary now says "appear to swap", and the conclusion, the notes and the finding name
+      the legend too. Outcome unchanged.
+  - claim: fig4b-other-classes
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig4s2-anatomical-clusters
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig5e-aaf-projecting-mgb-cells
+    agrees: true
+    outcome: reproduced
+    reason: 'The rule was set after looking at the PSTHs, and this is disclosed. [62]: "The split turns
+      on one cell, column 2636" (also in the notes). This holds for the 2 and 2.5 SD thresholds. At
+      5 SD the cell that changes is column 958 (4.09 and 4.6 SD) [61].'
+    response: 'Corrected: the conclusion and the notes name the cell that changes at each threshold.
+      Outcome unchanged.'
+  - claim: fig6b-mgb-duration
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig6e-aaf-duration
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig6cf-p2t-distributions
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig6g-duration-layers
+    agrees: true
+    outcome: reproduced
+    reason: I found one misreading, already known from round 1. The header and fig6g say "the code"
+      splits layers at 350 µm, but the Figure 6 script leaves out the cells at 350 µm. The record reports
+      this and does not correct the claims file.
+    response: The question for a reader is in questions/solyga-2021.yaml since round 1. The claims file
+      is unchanged. Outcome unchanged.
+  - claim: fig6h-duration-fs-rs
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7c-mgb-tone-offset
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7c-mgb-no-noise-offset
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7d-aaf-tone-noise-offset
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7e-noise-sustained-l4
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7f-noise-offset-layers
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7s1-fs-larger-faster-tone
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7s1-fs-rs-similar-noise
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7i-offset-onset-ratio
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7j-rate-before-offset
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig7-noise-rebound
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The outcome rests on taking the highest bin, while the criterion asks for "a local peak
+      within tolerance". [108] also prints such peaks after smoothing: 192.5 ms with the 3-bin mean
+      in both scalings, and 187.5 ms with the Methods'' Hann kernel (normalized). No output tests them
+      against noise. A literal reading of the criterion could give reproduced.'
+    response: The peaks after smoothing are now stated, and a new output tests them. Spike counts drawn
+      from a smooth PSTH without a peak give one as high within 180 to 220 ms in 19% of draws or more,
+      so they are not counted, and the first clear local peak is at 222.5 ms, outside the tolerance.
+      The text says that a literal reading would give reproduced. No change of outcome is proposed.
+  - claim: fig7s2-noise-no-duration-increase
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I now agree. The legend says "across all ISI", and the Methods give six intervals. Readings
+      with one mean per cell do not fit the printed p-value [111]. On the adopted reading, AAF rho is
+      +0.022 with p = 0.027, which the criterion makes not reproduced. [112] and the notes: "so the
+      data support what the claim says even though the criterion is not met." Four of the six are positive
+      at p < 0.01. The small pooled rho averages these with the negative value at 2000 ms. The sentence
+      should go, and the per-interval values should be stated.'
+    response: The sentence is removed. The rho and p of each interval are printed and stated; in AAF
+      four of the six are positive at p < 0.01, as the verifier calculated. Outcome unchanged.
+  - claim: fig8g-mgb-components
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig8h-aaf-components
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig8gh-component-order
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 52 outcomes.
+    response: No change.
+  - claim: fig8-single-neuron-components
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. With the SD over 5 ms bins, 32.7% of AAF cells respond to all three removals, and
+      the MGB half holds [126].
+    response: No change.
+  - claim: fig8s1-offset-tuning-width
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 52 outcomes.
+    response: The verifier raised nothing here. The notes now mention the BWat60 field of the AAF cells
+      in the Figure 3 files. Outcome unchanged.
+  findings:
+  - finding: 1
+    agrees: false
+    severity: major
+    reason: 'The outputs show it: [8] shows every part. Is critical right? No, I would rate it major.
+      The data are consistent and only README.txt is wrong. The same file exposes the error through
+      cellNumberMGB, cellNumberAAF and the unit counts. Following README.txt would swap the regions
+      in the main Figure 4 result, but a user would notice.'
+    response: Severity changed to major, the verifier's rating. The file's own counts show the error.
+  - finding: 6
+    agrees: false
+    severity: critical
+    reason: A finding I would rate higher (now major). [D7] shows 11 pairs of sessions with the same
+      units, and no trial in common in the six pairs that could be compared. This fits the definition's
+      "one recording, session or unit deposited as two". By the record, README.txt does not mention
+      it, so I would rate it critical. The case for major is that the variant with each set of units
+      once gives the same outcome [D15].
+    response: Severity changed to critical, the verifier's rating. Nothing in the files or README.txt
+      says that units repeat, and counting cells or sessions as independent counts them twice.
