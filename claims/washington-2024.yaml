@@ -1,0 +1,1097 @@
+# Claims for Washington, ... & Keliris (2024), "Auditory cortical
+# regions show resting-state functional connectivity with the default mode-like network in
+# echolocating bats", PNAS, doi:10.1073/pnas.2306029121, tested on OpenNeuro ds005233.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record, open access JATS from Europe PMC (PMC11228507), in
+# paper/10.1073-pnas.2306029121.txt (Results, Discussion, Materials and Methods, legends of Figures 1
+# to 4), and its supplement, SI Appendix (39 pages, Figures S1 to S33, Tables S1 to S3), in the same
+# file. The figures S1, S2, S6 to S10, S12 to S14, S20, S23 to S26 and S29 to S31 were read as images
+# from the supplement's PDF. No PDF of the main text was supplied, so main Figures 1 to 4 were read
+# from their legends only; the values of Figure 3 are in the table of Figure S19. The reference list
+# is empty in the text supplied, so methods given only by citation (refs. 26, 27, 45, 49, 50) were
+# not followed to the papers cited.
+#
+# Code. The paper links no analysis code. It names the software: SPM12, the Geodesic Shooting
+# Toolbox in SPM, and GIFT (https://icatb.sourceforge.net/) under MATLAB R2022b with default
+# parameters. The GIFT version is not given.
+#
+# The dataset. OpenNeuro ds005233, "Bat rsfMRI", by its archive description holds resting-state and
+# ultrasonic noise scans of the pale spear-nosed bat. The paper cites a different accession,
+# OpenNeuro ds005229 (doi:10.18112/openneuro.ds005229.v1.0.0). This reader opened no data file. While
+# confirming the target it did read the registry's own match note
+# (papers/match/openneuro-ds005233.yaml), which says that ds005233 lacks some of the nine bats' scans
+# and has no echolocation run. No criterion below was changed or set by that note.
+#
+# Data the paper used, as it reports them.
+# - Nine pale spear-nosed bats (Phyllostomus discolor), five female, 40 plus or minus 3 g, under
+#   medetomidine (0.025 mg/kg bolus, 0.050 mg/kg/h infusion). Bats 1 to 4 are male and 5 to 9 female
+#   (Figure S20 legend). 7 T scanner.
+# - Resting state, one run per bat. Gradient echo EPI, TR 2 s, TE 18 ms, 64 x 64 matrix, 30 x 30 mm
+#   field of view, 10 slices of 0.8 mm with a 0.3 mm gap, 300 volumes, 10 min.
+# - Ultrasonic noise ripples, one run per bat. Same sequence, 816 volumes, 27.2 min; 50 blocks of
+#   noise (20 to 130 kHz, 10 ms on, 10 ms off, 70 dB SPL) of 16 s, each followed by 16 s of silence.
+# - T2-weighted 3D RARE scans, 256 x 256 x 32; the study template is made from those of 13 bats.
+# - Echolocation signals, block design, eight of the nine bats (Figure S31), acquisition not
+#   described; the paper reserves the full analysis for later studies.
+# - Delineations of cortex, subcortical structures and auditory cortex subfields, drawn by the
+#   authors on the template after the atlas of Radtke-Schuller et al. (ref. 13). The paper does not
+#   say where these masks can be had. Every claim on overlap with a named region needs them.
+#
+# Method details used throughout, cited by letter in the criteria.
+# - P, preprocessing (Methods, Preprocessing and Registration). First five volumes removed; two-pass
+#   realignment, to the first image and then to the mean; the mean image coregistered to the bat's
+#   T2 scan; nonlinear normalization to the study template of 13 bats with SPM's Geodesic Shooting,
+#   with a 0.8 mm FWHM Gaussian kernel. The voxel size of the normalized images is open; it cannot
+#   be fixed from the paper, and the resolution of the template is a standard choice. Regression of
+#   motion parameters is not mentioned, so none is applied.
+# - I, networks (same section). Spatial group ICA in GIFT, Infomax, 15 components, default
+#   parameters, voxel time courses detrended by the mean, the slope and period pi, 2 pi and 4 pi
+#   sines and cosines, no other temporal filter. The random seed is a standard choice; since an
+#   Infomax solution can depend on it, results from several seeds are shown. How a component gets its
+#   label is only described ("labeled based on their spatial overlap", Results, paragraph 1;
+#   "that best allowed them to be distinguished", Figure 2 legend). Open, with two readings.
+#   (I-a) each label goes to the component whose per-region overlap best matches the bars of Figures
+#   S1 to S15; (I-b) each label goes to the component whose peak lies where Figure 2A and the slice
+#   planes of the Figure 4 legend put it. For I-a the left non-cortical bars of Figures S9 (LAPC) and
+#   S11 (L-Hpc-MGB) are left out, since the two panels are identical and one must be a copy. Labels are assigned one to one and before any time course
+#   correlation is looked at.
+# - T, extent of a network (Results, paragraph 1; Figure 2 and 4 legends). The percentage of a
+#   region's voxels that the thresholded map covers, per hemisphere. The threshold behind the
+#   percentages in Figures S1 to S15 is not given. Open, with two readings, the only thresholds the
+#   paper prints for these maps. (T-a) Z = 2.0 (Figure 2B legend); (T-b) 1 (Figure 4 legend, "All ICA
+#   maps and contrast maps are thresholded at T = 1").
+# - F, correlations between networks (Results, paragraph 3; Figure 3; Figure S19). Pearson's r
+#   between two components' time courses in each bat, Fisher transformed to Z, averaged over bats.
+#   The test is not named. The table of Figure S19 fixes it. Its mean Z, variance and nine bats give
+#   its printed P-values under a two-sided one-sample t test against zero (0.3029 with variance 0.074
+#   gives 0.010; 0.2803 with 0.026 gives 0.0008). The FDR procedure is given by citation (ref. 26);
+#   Benjamini-Hochberg at 0.05 over the 105 pairs keeps exactly the 16 starred correlations when
+#   applied to the printed P-values, so it is used.
+# - S, seed analysis (Results, paragraph 6; legends of Figures S23 and S24). Spherical ROIs of 4 mm
+#   diameter centred on the peak voxels of the group maps; each bat's connectivity of the ACC ROI with
+#   a target ROI and with control ROIs in the left and right cochlear nucleus (S23) or lateral
+#   occipital cortex (S24). "Specific" means Z of 2.3 or more in the target and below 2.3 in the
+#   control. No vascular or ventricle signal regression. Both legends say that the procedures follow
+#   Grandjean et al. (2020) but for that regression and the control region; that paper was not supplied. How the individual Z is computed is open,
+#   with two readings. (S-a) voxelwise regression of each bat's data on the mean time course of the
+#   ACC ROI, the statistic converted to Z and averaged in the target ROI; (S-b) correlation of the
+#   two ROI mean time courses, Fisher transformed and multiplied by the square root of the number of
+#   volumes minus 3. Both give a Z for which 2.3 is p < 0.01 one-tailed, as the legend says.
+# - G, block design (Results, paragraph 12; Figure 4 legend; Methods, Stimuli). SPM12, voxelwise
+#   contrast of 50 noise blocks against 50 silence blocks, preprocessing P, cluster-level FWE
+#   correction. The haemodynamic model, high-pass filter and noise model are not given; SPM12's
+#   defaults are a standard choice. Two details are open. The group model: (G-a) a one-sample t test
+#   over bats of the first-level contrast; (G-b) one fixed-effects model of all bats. The voxel
+#   threshold that forms clusters: (V-a) p < 0.001 uncorrected, SPM12's default; (V-b) T = 1, the
+#   threshold the Figure 4 legend prints for the contrast maps. The 816 volumes last 32 s longer than
+#   100 blocks of 16 s. Methods, Stimuli, puts noise first in each pair; whether the extra 32 s comes
+#   before or after the blocks is not said, and is taken from the recorded onsets if there are any,
+#   otherwise both are run. Onsets are shifted by the five volumes removed.
+# - Tolerances. For a mean correlation, the half width of the 95% interval that its printed variance
+#   implies with nine bats (2.306 times the square root of variance over 9, rounded to two
+#   decimals). For means over jack-knife runs, the printed SD. Everything else 10%.
+#
+# Inconsistencies in the paper, named in the claims they touch.
+# - Methods, Preprocessing, says eight bats were used for rsfMRI; Animals, Results and every figure
+#   say nine. Nine is taken as the paper's sample.
+# - Results say Te-OC-IC falls below the seed threshold in 6 of 9 bats; Figure S23D shows 7.
+# - Results say PCC-RSC-IC-Hpc is more connected to ACC than the cochlear nucleus is in all bats;
+#   Figure S23A shows one bat at about -2.9, below its cochlear nucleus values.
+# - The bats listed for Far-Left-AC are 1, 3, 4 and 9 in the Results; the Figure S28 legend repeats
+#   the list of Quasi-Left-AC. For the three added networks the Results call the listed bats a
+#   "required inclusion", but the counts (five bats listed, 5 of 9 runs) and the legend's "exclusion of
+#   Bats 1 and 3" and "exclusion of Bat 4" show that they are the bats left out of the runs in which
+#   the network appears.
+# - The Results list LAPC, L-Hpc-MGB and CG-CN-LL among the ten networks with more than 5% of the
+#   cingulate cortex on both sides. The bars of Figures S9, S11 and S15 put the right side at about 4%,
+#   0% and 0%, and those of Figures S10 and S14 put Te-OC-IC and MGB-Dien, which are not listed, above
+#   20% on both sides.
+# - The left non-cortical panels of Figures S9 and S11 are identical, bar for bar.
+# - Results cite Figure S19 for the penetrance of LAPC and RAPC; the penetrance maps are Figure S18.
+schema_version: 2
+paper: doi:10.1073/pnas.2306029121
+claims:
+- id: fig2a-fifteen-networks
+  statement: >-
+    Group ICA of resting-state data from nine bats gives 15 networks, which cover cortical and
+    subcortical structures; the two with the highest peak Z are midline cingulate networks, ACC
+    (11.7) and PCC-RSC-IC-Hpc (11), followed by MidCC-Amy (6.8).
+  source: Figure 2A and its legend; Results, paragraph 1
+  quote: >-
+    Fifteen maps of BOLD signal resulting from group independent component analysis (ICA) presented in
+    order of peak voxel-wise Z-score ... 1. cingulate cortex–anterior (ACC; Z = 11.7); 2. cingulate
+    cortex–posterior, retrosplenial cortex, inferior colliculus, and hippocampus (PCC-RSC-IC-Hpc; Z =
+    11); 3. cingulate cortex–middle and amygdala (MidCC-Amy; Z = 6.8)
+  expected:
+  - quantity: peak voxel-wise Z of ACC
+    value: 11.7
+    tolerance: 1.17
+  - quantity: peak voxel-wise Z of PCC-RSC-IC-Hpc
+    value: 11
+    tolerance: 1.1
+  - quantity: peak voxel-wise Z of MidCC-Amy
+    value: 6.8
+    tolerance: 0.68
+  criterion: >-
+    Preprocessing P and networks I (header). The number of components is set to 15 by the method and is
+    not a result. The networks are reproduced when each of the 15 labels can be given to a component
+    of its own under reading I-a or I-b, with a map that reaches the regions, on the side, that name it
+    (labels are "based on the anatomical regions and/or combinations of regions intersected", Figure 2
+    legend).
+    Reproduced when that holds and the three peak Z values are within tolerance; partially reproduced
+    when ACC and PCC-RSC-IC-Hpc are found and have the two highest peaks, but other labels find no
+    component or the values are outside tolerance; not reproduced otherwise. The paper gives no
+    measure of a match, so the spatial match of every pair is shown.
+- id: results-top-three-midline-bilateral
+  statement: >-
+    The three networks with the greatest statistical weights (ACC, PCC-RSC-IC-Hpc and MidCC-Amy) are
+    largely bilateral and lie along the midline.
+  source: Results, paragraph 2; Figures S1 to S3
+  quote: >-
+    The three networks with the greatest statistical weights (ACC, PCC-RSC-IC-Hpc, and MidCC-Amy) are
+    notable for being largely bilateral and situated along the midline.
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I, extent T. The paper judges this from the maps and gives no measure of bilaterality. For
+    each of the three networks, the share of suprathreshold voxels in each hemisphere and the distance
+    of the peak from the midline are computed, and set beside the same values for LAPC and RAPC, the
+    networks the paper calls lateralized. Reproduced when, under readings T-a and T-b, each of the
+    three has a smaller left to right imbalance and a peak nearer the midline than both LAPC and RAPC.
+    That comparison is this file's operational form of the sentence and the outcome rests on it.
+- id: results-hippocampus-most-networks
+  statement: >-
+    More networks intersect the hippocampus than any other structure; 12 of the 15 cover more than 5%
+    of its voxels in both hemispheres.
+  source: Results, paragraph 1; Figures S1 to S15
+  quote: >-
+    More networks intersected the hippocampus than any other structure. Specifically, greater than 5%
+    of hippocampal voxels in both hemispheres were intersected by 12 of the 15 networks
+  expected:
+    quantity: networks covering more than 5% of hippocampal voxels in both hemispheres
+    value: 12
+    tolerance: 1.2
+    unit: networks
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I, extent T, with the authors' delineations (Figure 1). For each non-cortical structure,
+    count the networks that cover more than 5% of its voxels in both hemispheres (Results, paragraph
+    1). Reproduced when, under T-a or T-b, the count for the hippocampus is within tolerance and higher
+    than that of every other non-cortical structure. The paper mostly keeps "structure" for non-cortical
+    delineations and "region" for cortical ones (Results, paragraph 1); the counts of the cortical
+    regions, whose highest is 10 in the paper, are shown beside it.
+- id: results-cingulate-most-cortical
+  statement: >-
+    Among cortical regions the cingulate cortex is included most often, with more than 5% bilateral
+    overlap in 10 of the 15 networks, followed by parietal (eight) and occipital cortex (seven).
+  source: Results, paragraph 2; Figures S1 to S15
+  quote: >-
+    ICA networks included the cingulate cortex most often, having >5% bilateral overlap with 10 out of
+    15 networks ... Other cortical regions commonly included in resting-state networks were the
+    parietal (eight networks: ... occipital (seven networks:
+  expected:
+  - quantity: networks with more than 5% bilateral overlap with cingulate cortex
+    value: 10
+    tolerance: 1
+    unit: networks
+  - quantity: networks with more than 5% bilateral overlap with parietal cortex
+    value: 8
+    tolerance: 0.8
+    unit: networks
+  - quantity: networks with more than 5% bilateral overlap with occipital cortex
+    value: 7
+    tolerance: 0.7
+    unit: networks
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I, extent T, with the authors' delineations (Figure 1), counting networks that cover more
+    than 5% of a cortical region in both hemispheres. Reproduced when, under T-a or T-b, the three
+    counts are within tolerance and cingulate cortex has the highest count; partially reproduced when
+    cingulate cortex has the highest count but a count is outside tolerance. Which networks are counted is
+    shown and does not decide, as the paper's list and its bars disagree for cingulate cortex (header,
+    inconsistencies).
+- id: fig2b-dmln-node-overlap
+  statement: >-
+    ACC covers more than 60% of the cingulate cortex and at least 20% of the retrosplenial cortex in
+    both hemispheres, and PCC-RSC-IC-Hpc overlaps the retrosplenial, posterior parietal, occipital and
+    cingulate cortices, which with their midline position suggests to the authors that the two together
+    are the bat's equivalent of a default mode-like network.
+  source: Results, paragraph 5; Figure 2B; Figures S1 and S2
+  quote: >-
+    Bilaterally, ACC overlaps with > 60% of voxels in the cingulate cortex and ≥ 20% of voxels in the
+    retrosplenial cortex, with the remaining voxels largely residing in adjacent areas.
+    PCC-RSC-IC-Hpc overlaps the retrosplenial, posterior parietal, occipital, and cingulate cortices.
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I, extent T, with the authors' delineations (Figure 1). Reproduced when, under T-a or T-b,
+    ACC covers more than 60% of cingulate and at least 20% of retrosplenial voxels in each hemisphere,
+    and PCC-RSC-IC-Hpc covers more than 5% (the cut the Results use for an overlap) of each of the four
+    regions named, in each hemisphere. Each bound is widened by 10% of itself. Partially reproduced
+    when only one of the two networks meets its part.
+- id: figs18-penetrance
+  statement: >-
+    All nine bats contribute to the peak loci of 10 of the 15 networks; eight contribute to IC-SC,
+    Te-OC-IC, RAPC and MGB-Dien, and seven to CG-CN-LL.
+  source: Results, paragraph 2; Figure S18
+  quote: >-
+    the time courses of prominent loci in all bats (9/9) contributed to the prominent loci of BOLD
+    signal in 10 out of 15 networks, with the exceptions being IC-SC (N = 8/9 contributing bats),
+    Te-OC-IC (N = 8/9 contributing bats), RAPC (N = 8/9 contributing bats), MGB-Dien (N = 8/9
+    contributing bats), and CG-CN-LL (N = 7/9 contributing bats)
+  expected:
+    quantity: networks whose peak locus has a contribution from every bat
+    value: 10
+    tolerance: 1
+    unit: networks
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I. The penetrance map counts, at each voxel, the bats whose own map of the network passes a
+    threshold (Figure S18 legend). That threshold is not given. Open, with the readings of T applied to
+    each bat's back-reconstructed map, Z = 2.0 (T-a) and 1 (T-b). The value of a network is the maximum
+    of its penetrance map at the peak locus of the group map. Reproduced when, under T-a or T-b, the
+    number of networks reached by every bat is within tolerance and no network is reached by fewer than
+    seven of nine bats.
+- id: tables1-tsnr
+  statement: >-
+    The temporal signal-to-noise ratio over the whole brain averages 139.74 across the nine bats (SD
+    26.00), from 98.56 in Bat 9 to 166.18 in Bat 1.
+  source: Table S1, column brainmask; cited in Results, paragraph 2
+  inferred: >-
+    Numbers from Table S1; the Results only say that the table shows the tSNR of the whole brain and of
+    each network.
+  expected:
+    quantity: whole-brain tSNR of the resting-state data, mean over bats
+    value: 139.74
+    tolerance: 26.0
+  criterion: >-
+    Results, paragraph 2, says the whole-brain tSNR is taken "in raw data signal". For each bat, the
+    mean over time divided by the SD over time at each voxel of the raw resting-state series, averaged
+    over a brain mask. The formula is the standard definition of tSNR, which the paper does not write
+    out. Open is whether the first five volumes are left out; both are run. The tolerance is the
+    printed SD over bats. Reproduced when the mean is within tolerance under both. Per-bat values are
+    shown beside the table's.
+- id: fig3-correlation-counts
+  statement: >-
+    Among the 105 pairs of networks, 24 time course correlations are positive and 13 negative at
+    uncorrected P < 0.05, and 10 positive and six negative survive FDR correction.
+  source: Results, paragraph 3; Figure 3; Figure S19
+  quote: >-
+    At an uncorrected 95% CI ( P < 0.05), there are 24 positive and 13 negative correlations between
+    network time courses. Following previously outlined statistical correction procedures ( 26 ), 10
+    positive ... and six negative ... correlations are reported as significant based on FDR correction.
+  expected:
+  - quantity: positive correlations at P < 0.05 uncorrected
+    value: 24
+    tolerance: 2.4
+    unit: pairs
+  - quantity: negative correlations at P < 0.05 uncorrected
+    value: 13
+    tolerance: 1.3
+    unit: pairs
+  - quantity: positive correlations surviving FDR
+    value: 10
+    tolerance: 1
+    unit: pairs
+  - quantity: negative correlations surviving FDR
+    value: 6
+    tolerance: 0.6
+    unit: pairs
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F on the networks of I. Reproduced when all four counts are within tolerance; partially
+    reproduced when positive correlations outnumber negative ones at both levels but a count is outside
+    tolerance. How many of the paper's 16 starred pairs are found again is shown.
+- id: fig3-acc-pcc-rsc-connectivity
+  statement: >-
+    The two midline networks proposed as the anterior and posterior nodes of the bat's default mode-like
+    network, ACC and PCC-RSC-IC-Hpc, are positively correlated (Z = 0.3029, P = 0.01 uncorrected), a
+    correlation that does not survive FDR correction.
+  source: Results, paragraphs 4 and 5; Figure 3; Figure S19, entry +3
+  quote: >-
+    some mean correlations with relatively high magnitudes do not survive FDR due to population variance.
+    Indeed, mean time course correlations with one of the strongest positive (ACC↔PCC-RSC-IC-Hpc, Z =
+    0.3029; P = 0.01)
+  statistics:
+  - test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.0103
+    n: 9 bats
+  expected:
+    quantity: mean Fisher Z, ACC with PCC-RSC-IC-Hpc
+    value: 0.3029
+    tolerance: 0.21
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. Reproduced when the mean Z is positive and within tolerance and P < 0.05 uncorrected.
+    Partially reproduced when the mean is positive and within tolerance but P is 0.05 or more. Whether
+    the pair survives FDR is shown and does not decide.
+- id: fig3-acc-lapc-connectivity
+  statement: >-
+    ACC, the anterior node, is positively correlated with the left auditory and parietal network LAPC (Z
+    = 0.2803, P = 0.0008), and the correlation survives FDR correction.
+  source: Results, paragraph 8; Figure 3; Figure S19, entry +4
+  quote: >-
+    the highly significant ACC time course correlation with LAPC (ACC↔LAPC, Z = 0.2803; P = 0.0008*)
+    makes LAPC’s lack of a correlation with RAPC all the more surprising
+  statistics:
+  - test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0008
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  expected:
+    quantity: mean Fisher Z, ACC with LAPC
+    value: 0.2803
+    tolerance: 0.12
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. Reproduced when the mean Z is within tolerance and the pair survives FDR over the 105
+    pairs. Partially reproduced when the mean is positive with P < 0.05 uncorrected but either
+    condition fails.
+- id: fig3-rapc-no-connectivity
+  statement: >-
+    The right auditory and parietal network RAPC is not correlated with its left counterpart LAPC (Z =
+    0.0109, P = 0.84), nor with either node of the default mode-like network (ACC, Z = 0.0512, P = 0.56;
+    PCC-RSC-IC-Hpc, Z = 0.0337, P = 0.57).
+  source: Results, paragraph 8; Figure 3
+  quote: >-
+    makes LAPC’s lack of a correlation with RAPC all the more surprising (RAPC↔LAPC, Z = 0.0109; P =
+    0.84). Likewise, RAPC correlates with neither ACC (ACC↔RAPC, Z = 0.0512; P = 0.56) nor
+    PCC-RSC-IC-Hpc (RAPC↔PCC-RSC-IC-Hpc, Z = 0.0337; P = 0.57).
+  statistics:
+  - about: RAPC with LAPC
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.84
+    n: 9 bats
+  - about: RAPC with ACC
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.56
+    n: 9 bats
+  - about: RAPC with PCC-RSC-IC-Hpc
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.57
+    n: 9 bats
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    A claim of absence, judged on the paper's test, correlations F at uncorrected P < 0.05. Reproduced when
+    none of the three pairs is significant; not reproduced when any is. The mean Z of each pair and its
+    95% interval are given either way.
+- id: fig3-dmln-left-over-right
+  statement: >-
+    The anterior node's connectivity favours the left auditory and parietal network, since ACC correlates
+    with LAPC and not with its near homologue RAPC.
+  source: Discussion, paragraph 4; Results, paragraph 8; Figure 3
+  quote: >-
+    A more revelatory finding was the ACC network’s preferential connectivity to the LAPC network relative
+    to RAPC.
+  depends_on:
+  - fig2a-fifteen-networks
+  - fig3-acc-lapc-connectivity
+  - fig3-rapc-no-connectivity
+  criterion: >-
+    The paper rests the preference on one correlation being significant and the other not, and reports no
+    test of the difference. Correlations F. Reproduced when ACC with LAPC has P < 0.05 uncorrected and a
+    higher mean Z than ACC with RAPC, which has P of 0.05 or more. A paired two-sided t test over bats of
+    the two Z values is shown as a variant and does not decide, as the paper does not make it.
+- id: fig3-strongest-correlations
+  statement: >-
+    The strongest positive correlation between networks is that of PCC-RSC-IC-Hpc with IC-SC (Z = 0.4838),
+    followed by ACC with PCC-PPC-RAC (Z = 0.4086); both survive FDR correction.
+  source: Results, paragraph 7; Figure 3; Figure S19, entries +1 and +2
+  quote: >-
+    The strongest positive internetwork connection observed in our study was PCC-RSC-IC-Hpc↔IC-SC (Z =
+    0.4838; P = 0.0008*) followed by ACC↔PCC-PPC-RAC (Z = 0.4086; P = 0.0004*).
+  statistics:
+  - about: PCC-RSC-IC-Hpc with IC-SC
+    test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0008
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  - about: ACC with PCC-PPC-RAC
+    test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0004
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  expected:
+  - quantity: mean Fisher Z, PCC-RSC-IC-Hpc with IC-SC
+    value: 0.4838
+    tolerance: 0.21
+  - quantity: mean Fisher Z, ACC with PCC-PPC-RAC
+    value: 0.4086
+    tolerance: 0.16
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. Reproduced when these are the two highest mean Z values of the 105 pairs, both within
+    tolerance and surviving FDR. Partially reproduced when both are within tolerance with P < 0.05
+    uncorrected but the ranking or FDR fails.
+- id: fig3-dmln-auditory-networks
+  statement: >-
+    Both nodes of the default mode-like network are positively correlated with the other networks that hold
+    temporal and parietal-temporal cortex. PCC-RSC-IC-Hpc correlates with PCC-PPC-RAC (0.2782) and
+    BG-Hpc-LAC (0.2631), and ACC with BG-Hpc-LAC (0.1881), all surviving FDR; ACC with IC-SC (0.1284)
+    is significant uncorrected.
+  source: Results, paragraph 7; Figure 3; Figure S19, entries +6, +8, +16 and +21
+  quote: >-
+    The PCC-RSC-IC-Hpc↔PCC-PPC-RAC (Z = 0.2782; P = 0.0044*) and PCC-RSC-IC-Hpc↔BG-Hpc-LAC (Z = 0.2631; P
+    = 0.0052*) underscore the posterior DMLN node’s connectivity with networks containing both left- and
+    right-lateralized posterior-temporal cortices. Likewise, ACC↔IC-SC (Z = 0.1284; P = 0.01) and
+    ACC↔BG-Hpc-LAC (Z = 0.1881; P = 0.0028*)
+  statistics:
+  - about: PCC-RSC-IC-Hpc with PCC-PPC-RAC
+    test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0044
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  - about: PCC-RSC-IC-Hpc with BG-Hpc-LAC
+    test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0052
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  - about: ACC with BG-Hpc-LAC
+    test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0028
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  - about: ACC with IC-SC
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.0119
+    n: 9 bats
+  expected:
+  - quantity: mean Fisher Z, PCC-RSC-IC-Hpc with PCC-PPC-RAC
+    value: 0.2782
+    tolerance: 0.16
+  - quantity: mean Fisher Z, PCC-RSC-IC-Hpc with BG-Hpc-LAC
+    value: 0.2631
+    tolerance: 0.16
+  - quantity: mean Fisher Z, ACC with BG-Hpc-LAC
+    value: 0.1881
+    tolerance: 0.1
+  - quantity: mean Fisher Z, ACC with IC-SC
+    value: 0.1284
+    tolerance: 0.09
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. Reproduced when all four means are within tolerance with P < 0.05 uncorrected, and the
+    three starred pairs survive FDR. Partially reproduced when at least two of the four are positive with
+    P < 0.05 uncorrected.
+- id: fig3-pcc-rsc-lapc
+  statement: >-
+    The posterior node PCC-RSC-IC-Hpc has a moderate correlation with LAPC (Z = 0.1296, P = 0.039
+    uncorrected).
+  source: Results, paragraph 8; Figure 3; Figure S19, entry +20
+  quote: >-
+    MidCC-Amy spatially overlaps the likely posterior DMLN node PCC-RSC-IC-Hpc, which has a moderate degree
+    of connectivity with LAPC (PCC-RSC-IC-Hpc↔LAPC, Z = 0.1296; P = 0.039).
+  statistics:
+  - test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.039
+    n: 9 bats
+  expected:
+    quantity: mean Fisher Z, PCC-RSC-IC-Hpc with LAPC
+    value: 0.1296
+    tolerance: 0.12
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. Reproduced when the mean Z is within tolerance and P < 0.05 uncorrected. Partially
+    reproduced when the mean is positive and within tolerance but P is 0.05 or more.
+- id: fig3-midcc-amy-correlations
+  statement: >-
+    MidCC-Amy correlates positively with LAPC (0.1823, surviving FDR), more weakly with RAPC (0.1451) and
+    BG (0.1185), and negatively with IC-SC (-0.1856, surviving FDR).
+  source: Results, paragraph 8; Figure 3; Figure S19, entries +17, +19, +22 and -5
+  quote: >-
+    LAPC positively correlates with MidCC-Amy (MidCC-Amy↔LAPC, Z = 0.1823; P = 0.0019*), a midline network
+    which had only moderate positive correlations with RAPC (MidCC-Amy↔RAPC, Z = 0.1451; P = 0.028) and BG
+    (MidCC-Amy↔BG, Z = 0.1185; P = 0.038) and a strong negative correlation with IC-SC (MidCC-Amy↔IC-SC, Z
+    = −0.1856; P = 0.0018*).
+  statistics:
+  - about: MidCC-Amy with LAPC
+    test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0019
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  - about: MidCC-Amy with RAPC
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.028
+    n: 9 bats
+  - about: MidCC-Amy with BG
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.038
+    n: 9 bats
+  - about: MidCC-Amy with IC-SC
+    test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0018
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  expected:
+  - quantity: mean Fisher Z, MidCC-Amy with LAPC
+    value: 0.1823
+    tolerance: 0.09
+  - quantity: mean Fisher Z, MidCC-Amy with RAPC
+    value: 0.1451
+    tolerance: 0.12
+  - quantity: mean Fisher Z, MidCC-Amy with BG
+    value: 0.1185
+    tolerance: 0.11
+  - quantity: mean Fisher Z, MidCC-Amy with IC-SC
+    value: -0.1856
+    tolerance: 0.09
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. Reproduced when all four means are within tolerance with P < 0.05 uncorrected, and the
+    pairs with LAPC and IC-SC survive FDR. Partially reproduced when the pairs with LAPC and IC-SC have
+    the paper's signs with P < 0.05 uncorrected but another condition fails.
+- id: fig3-left-networks-not-interconnected
+  statement: >-
+    The right-lateralized PCC-PPC-RAC is more strongly correlated with the left-lateralized BG-Hpc-LAC
+    (0.2336) and LAPC (0.1897) than those two are with each other (-0.0196, P = 0.80).
+  source: Results, paragraph 7; Figure 3
+  quote: >-
+    the right lateralized PCC-PPC-RAC network displays greater connectivity to both the BG-Hpc-LAC
+    (PCC-PPC-RAC↔BG-Hpc-LAC, Z = 0.2336; P = 0.02) and LAPC (PCC-PPC-RAC↔LAPC, Z = 0.1897; P = 0.03)
+    networks than these left-lateralized networks show with each other (BG-Hpc-LAC↔LAPC, Z = −0.0196; P =
+    0.80).
+  statistics:
+  - about: PCC-PPC-RAC with BG-Hpc-LAC
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.02
+    n: 9 bats
+  - about: PCC-PPC-RAC with LAPC
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.03
+    n: 9 bats
+  - about: BG-Hpc-LAC with LAPC
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.8
+    n: 9 bats
+  expected:
+  - quantity: mean Fisher Z, PCC-PPC-RAC with BG-Hpc-LAC
+    value: 0.2336
+    tolerance: 0.18
+  - quantity: mean Fisher Z, PCC-PPC-RAC with LAPC
+    value: 0.1897
+    tolerance: 0.17
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. Reproduced when both PCC-PPC-RAC pairs are within tolerance with P < 0.05 uncorrected,
+    BG-Hpc-LAC with LAPC has P of 0.05 or more, and its mean Z is below both. Partially reproduced when
+    only the ordering of the three means holds.
+- id: fig3-icsc-bghpclac-connectivity
+  statement: >-
+    The left-lateralized networks IC-SC and BG-Hpc-LAC are positively correlated with each other (Z =
+    0.2305, P = 0.0012), and the correlation survives FDR correction.
+  source: Results, paragraph 7; Figure 3; Figure S19, entry +12
+  quote: >-
+    The left-lateralized IC-SC and BG-Hpc-LAC networks are highly and positively correlated
+    (IC-SC↔BG-Hpc-LAC Z = 0.2305; P = 0.0012*).
+  statistics:
+  - test: test of the mean Fisher Z over bats against zero (not named)
+    p: 0.0012
+    corrected: survives FDR at Q < 0.05; the P-value is uncorrected
+    n: 9 bats
+  expected:
+    quantity: mean Fisher Z, IC-SC with BG-Hpc-LAC
+    value: 0.2305
+    tolerance: 0.11
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. Reproduced when the mean Z is within tolerance and the pair survives FDR over the 105
+    pairs. Partially reproduced when the mean is positive with P < 0.05 uncorrected but either
+    condition fails.
+- id: fig3-cgcn-mgb-negative
+  statement: >-
+    Correlations that involve the CG-CN-LL or MGB-Dien networks are, on average, negative.
+  source: Results, paragraph 4; Figure 3; Figure S19
+  quote: >-
+    any correlations that include the CG-CN-LL or MGB-Dien component networks are, on average, negative
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Correlations F. The sentence speaks of "all 37 correlations", those at P < 0.05 uncorrected, and
+    can be read as (a) the mean of the correlations with P < 0.05 that involve each network, or (b) the
+    mean over all 14 pairs of each network. (In the table of Figure S19 one significant pair of
+    MGB-Dien, with RAPC, is positive, so the sentence is about the average.) Reproduced when, under (a) or
+    (b), the mean is below zero for both networks; partially reproduced when it is for one.
+- id: figs23a-seed-pcc-rsc
+  statement: >-
+    In a seed-based analysis PCC-RSC-IC-Hpc is specifically connected with the peak of ACC in five of nine
+    bats (average Z = 2.83), more strongly than the cochlear nucleus is.
+  source: Results, paragraph 6; Figure S23A
+  quote: >-
+    PCC-RSC-IC-Hpc has consistently stronger connectivity with an ROI centered on the peak voxel location
+    of ACC than with a subcortical, auditory-stimulus-driven structure (i.e., cochlear nucleus, see below)
+    in all bats and passes the “specific functional connectivity threshold” (Z thresh =2.3) established for
+    anterior–posterior DMLN node connectivity in ref. 27 in 5/9 bats (average Z PCC-RSC-IC-Hpc =2.83
+  expected:
+  - quantity: average Z between the ACC and PCC-RSC-IC-Hpc ROIs
+    value: 2.83
+    tolerance: 0.283
+  - quantity: bats with specific connectivity
+    value: 5
+    tolerance: 0.5
+    unit: of 9 bats
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Seed analysis S, control in the left and right cochlear nucleus. Reproduced when, under S-a or S-b, the
+    average Z and the count of bats are within tolerance. Partially reproduced when the average Z is 2.3
+    or more, with the mean of the cochlear nucleus below 2.3, but a value is outside tolerance. "In all
+    bats" is shown per bat and does not decide, as Figure S23A itself has one bat (target about -2.9)
+    where it fails.
+- id: figs23b-seed-midcc-amy
+  statement: >-
+    MidCC-Amy is specifically connected with the ROI at the peak of ACC in seven of nine bats (average Z =
+    4.03), although its network time course does not correlate with that of ACC.
+  source: Results, paragraph 6; Figure S23B; Figure 3
+  quote: >-
+    its time course significantly correlates with the ROI centered on ACC’s peak voxel location in 7/9 bats
+    (average Z MidCC-Amy = 4.03; SI Appendix , Fig. S23 B ). However, MidCC-Amy shows no correlation with
+    voxels across the entire ACC network
+  expected:
+  - quantity: average Z between the ACC and MidCC-Amy ROIs
+    value: 4.03
+    tolerance: 0.403
+  - quantity: bats with specific connectivity
+    value: 7
+    tolerance: 0.7
+    unit: of 9 bats
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Seed analysis S, control in the cochlear nucleus, and correlations F for the pair ACC with MidCC-Amy.
+    Reproduced when, under S-a or S-b, the average Z and the count are within tolerance and the network
+    correlation has P of 0.05 or more. Partially reproduced when the average Z is 2.3 or more but another
+    condition fails.
+- id: figs23cd-seed-below-threshold
+  statement: >-
+    PCC-PPC-RAC and Te-OC-IC fall below the threshold for specific connectivity with the peak of ACC in
+    most bats (average Z = 0.66 and 1.32).
+  source: Results, paragraph 6; Figure S23C and S23D
+  quote: >-
+    its connectivity with the ROI centered on ACC’s peak voxel location falls below the anterior–posterior
+    DMLN connectivity threshold in the seed-based analysis in 8/9 bats (average Z PCC-PPC-RAC = 0.66 ...
+    Te-OC-IC’s connectivity to an ROI in ACC also falls below the anterior–posterior DMLN connectivity
+    threshold in the seed-based analysis in 6/9 bats (average Z Te-OC-IC = 1.32
+  expected:
+  - quantity: average Z between the ACC and PCC-PPC-RAC ROIs
+    value: 0.66
+    tolerance: 0.066
+  - quantity: average Z between the ACC and Te-OC-IC ROIs
+    value: 1.32
+    tolerance: 0.132
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Seed analysis S, control in the cochlear nucleus. Bats below 2.3 are 8 of 9 for PCC-PPC-RAC. For
+    Te-OC-IC the readings are 6 of 9 (Results) and 7 of 9 (the points of Figure S23D). Reproduced when,
+    under S-a or S-b, both averages are within tolerance and the counts are 8, and 6 or 7. Partially
+    reproduced when both averages are below 2.3 and most bats are below it for both networks, but a
+    value differs.
+- id: figs23e-seed-overlap
+  statement: >-
+    Among ROIs placed where posterior networks overlap, the one between MidCC-Amy and PCC-RSC-IC-Hpc is the
+    most specifically connected with ACC, passing the threshold in seven of nine bats (average Z = 4.25).
+  source: Results, paragraph 6; Figure S23E to S23H
+  quote: >-
+    The most specific connectivity between ACC and overlapping posterior networks was between MidCC-Amy and
+    PCC-RSC-IC-Hpc passes the specific connectivity threshold in 7/9 bats (average Z
+    MidCC-Amy/PCC-RSC-IC-Hpc = 4.25
+  expected:
+  - quantity: average Z between the ACC ROI and the MidCC-Amy and PCC-RSC-IC-Hpc overlap ROI
+    value: 4.25
+    tolerance: 0.425
+  - quantity: bats with specific connectivity
+    value: 7
+    tolerance: 0.7
+    unit: of 9 bats
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Seed analysis S, with 4 mm ROIs "centered on the overlaps" (Figure S23 legend) of networks 2 and 3, 2
+    and 7, 3 and 7, and 2, 3 and 7. How the centre of an overlap is found is open, with two readings: the
+    centre of mass of the voxels in all the thresholded maps (T-a and T-b), or the voxel where their
+    lowest Z is highest. Reproduced when, under one combination of readings, the average Z and count for
+    networks 2 and 3 are within tolerance and that average is the highest of the four. Partially
+    reproduced when it is 2.3 or more but a condition fails.
+- id: figs24-seed-occipital-control
+  statement: >-
+    The seed-based result is much the same when the control ROI is in lateral occipital (visual) cortex and
+    not in the cochlear nucleus.
+  source: Results, paragraph 6; Figure S24
+  quote: >-
+    Comparable levels of connectivity emerge in all of the ROIs above when we replace our subcortical
+    control structure (i.e., cochlear nucleus) with a cortical one (i.e., lateral visual cortex
+  depends_on:
+  - figs23a-seed-pcc-rsc
+  - figs23b-seed-midcc-amy
+  - figs23cd-seed-below-threshold
+  - figs23e-seed-overlap
+  criterion: >-
+    Seed analysis S with controls in the left and right lateral occipital cortex, clear of every network
+    (Figure S24 legend). The exact position of the control ROI is not given, so results for the centre of
+    the region's lateral part are shown with neighbouring positions. The Figure S24 legend counts bat and
+    side comparisons, 18 per network. Reproduced when at least 9 of the 18 comparisons are specific for
+    PCC-RSC-IC-Hpc, for MidCC-Amy and for the overlap of the two (the legend's 9, 13 and 13 of 18), and
+    fewer than 9 are for PCC-PPC-RAC and Te-OC-IC. Partially reproduced when that holds for at least three
+    of these five ROIs. The other three overlap ROIs (9, 9 and 13 of 18 in the legend) are shown.
+- id: figs6-s7-s12-lateralized-networks
+  statement: >-
+    IC-SC and BG-Hpc-LAC contain more of the left than of the right parietal-temporal cortex (BG-Hpc-LAC
+    also more of the left temporal cortex), and PCC-PPC-RAC more of the right.
+  source: Results, paragraph 7; Figures S6, S7 and S12
+  quote: >-
+    The IC-SC contains left more so than right parietal-temporal cortex ( SI Appendix , Fig. S6 ), whereas
+    PCC-PPC-RAC contains the right parietal-temporal cortex to a greater extent than its left homologue (
+    SI Appendix , Fig. S7 ). The BG-Hpc-LAC network contains both parietal-temporal and temporal cortices
+    on the left more so than those on the right
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I, extent T, with the authors' delineations (Figure 1). Compare the percentage of the left and
+    right parietal-temporal cortex each network covers, and of the temporal cortex for BG-Hpc-LAC.
+    Reproduced when all four differences have the paper's direction under T-a and T-b. Partially reproduced
+    when at least three do.
+- id: figs9-s13-homologous-networks
+  statement: >-
+    LAPC and RAPC hold largely homologous parts of the parietal, posterior parietal and parietal-temporal
+    cortices in the left and right hemispheres, yet each contains more of the medial geniculate body (MGB)
+    of the opposite side.
+  source: Results, paragraph 8; Figures S9 and S13
+  quote: >-
+    LAPC and RAPC contain largely homologous portions of the parietal, posterior parietal, and
+    parietal-temporal cortices in the left and right hemispheres, respectively. Surprisingly, LAPC and RAPC
+    each contained a greater portion of the MGB contralateral to their predominant cortical representations
+    (i.e., more right MGB in LAPC and more left MGB in RAPC).
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I, extent T, with the authors' delineations (Figure 1). Reproduced when, under T-a and T-b,
+    LAPC covers more of the left than the right and RAPC more of the right than the left for each of the
+    three cortical regions, LAPC covers more of the right than the left MGB, and RAPC more of the left
+    than the right. Partially reproduced when the cortical part or the MGB part holds alone.
+- id: figs25-auditory-subfields
+  statement: >-
+    LAPC covers over 35 percentage points more of the posterior dorsal field (PDF) of the auditory cortex
+    on the left than on the right, and RAPC covers little of the left anterior and posterior dorsal
+    fields.
+  source: Results, paragraph 9; Figure S25B and S25C
+  quote: >-
+    LAPC intersects >35% more voxels within PDF on the left than on the right. RAPC intersects relatively
+    few ADF or PDF voxels on the left
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I, extent T, with the authors' auditory subfields (Figure 1; Figure S25A). ">35% more" is read
+    as a difference in the percentage of PDF covered, since the bars of Figure S25B are at about 54% on the
+    left and 19% on the right. Reproduced when, under T-a or T-b, that difference is above 31.5 points (35
+    less 10%) and RAPC covers less of ADF and of PDF on the left than on the right. Partially reproduced
+    when only one part holds.
+- id: figs26-icsc-pdf
+  statement: >-
+    IC-SC contains about twice as much of the left as of the right posterior dorsal field of the auditory
+    cortex.
+  source: Results, paragraph 9; Figure S26, bottom
+  quote: >-
+    the IC-SC component contains more of auditory cortex subregion PDF in the left than right hemisphere by
+    a factor of two
+  expected:
+    quantity: percentage of left PDF over percentage of right PDF covered by IC-SC
+    value: 2
+    tolerance: 0.4
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Networks I, extent T, with the authors' auditory subfields. The bars of Figure S26 are at about 32% and
+    13.5%, a ratio of 2.4, which the text rounds to two; the tolerance is widened to include it.
+    Reproduced when the ratio is within tolerance under T-a or T-b; partially reproduced when the left
+    share is larger but the ratio is outside.
+- id: figs27-jackknife-eleven-networks
+  statement: >-
+    Eleven of the 15 networks emerge in all nine jack-knife runs of the ICA, each leaving out one bat.
+  source: Results, paragraph 10; Figure S27; Methods, Iterative Jack-Knife Independent Components Analysis
+  quote: >-
+    Over 70% (11/15) of the ICA networks emerged across all nine jack-knife iterations
+  expected:
+    quantity: networks that emerge in all nine runs
+    value: 11
+    tolerance: 1.1
+    unit: of 15 networks
+  depends_on:
+  - fig2a-fifteen-networks
+  criterion: >-
+    Nine further ICAs, each without one bat, with the procedure of I (Methods, Iterative Jack-Knife). The
+    paper does not say what counts as a network emerging. Open, with two readings: (a) the run has a
+    component that gets the network's label by rule I-a or I-b; (b) the run has a component whose
+    thresholded map (T-a, T-b) covers the peak locus of the nine-bat map, as the penetrance maps of
+    Figure S27 count it. Reproduced when, under one reading, the count is within tolerance and ACC,
+    PCC-RSC-IC-Hpc, LAPC and BG-Hpc-LAC are among the networks. Partially reproduced when the count is
+    outside tolerance but ACC, PCC-RSC-IC-Hpc and LAPC emerge in every run.
+- id: figs28-jackknife-unstable-networks
+  statement: >-
+    Four networks do not emerge in every jack-knife run, L-Hpc-MGB (7 of 9), RAPC (7), IC-SC (6) and
+    PCC-PPC-RAC (6), and three others appear in some runs, two of them left auditory (Quasi-Left-AC, 5;
+    Far-Left-AC, 4) and Hpc-OC (1).
+  source: Results, paragraph 10; Figure S28
+  quote: >-
+    the four networks that did not emerge in each ICA iteration were L-Hpc-MGB (7/9; required inclusion of
+    Bats 1 and 4), RAPC (7/9; required inclusion of Bats 3 and 4), IC-SC (6/9; required inclusion of Bats 3,
+    5, and 6), and PCC-PPC-RAC (6/9; required inclusion of Bats 1, 2, and 9) ... We have named these
+    networks Quasi-Left-AC (5/9; ... Far-Left-AC (4/9; ... and Hpc-OC (1/9;
+  expected:
+  - quantity: runs with L-Hpc-MGB
+    value: 7
+    tolerance: 0.7
+    unit: of 9 runs
+  - quantity: runs with RAPC
+    value: 7
+    tolerance: 0.7
+    unit: of 9 runs
+  - quantity: runs with IC-SC
+    value: 6
+    tolerance: 0.6
+    unit: of 9 runs
+  - quantity: runs with PCC-PPC-RAC
+    value: 6
+    tolerance: 0.6
+    unit: of 9 runs
+  depends_on:
+  - figs27-jackknife-eleven-networks
+  criterion: >-
+    The runs and the two readings of "emerge" of figs27-jackknife-eleven-networks. Reproduced when, under one
+    reading, the four counts are within tolerance and at least one left-lateralized auditory network that
+    is not among the 15 appears in a run without RAPC, IC-SC, PCC-PPC-RAC or L-Hpc-MGB. Partially
+    reproduced when each of the four is missing from at least one run but a count differs. The three
+    added networks are identified from the maps of Figure S28, and which runs they appear in is shown.
+- id: tables3-jackknife-dmln-lapc-robust
+  statement: >-
+    Two connections are significant (P < 0.05 uncorrected) in every jack-knife run, ACC with PCC-RSC-IC-Hpc
+    (mean Z = 0.320, mean P = 0.014) and ACC with LAPC (mean Z = 0.271, mean P = 0.003).
+  source: Results, paragraph 11; Table S3
+  quote: >-
+    two had mean p-values that never exceeded P < 0.05 across all nine “jack knife” iterations (i.e.,
+    significant across all exclusions): ACC↔PCC-RSC-IC-Hpc (mean Z-Score = 0.320 ± 0.044; mean P = 0.014 ±
+    0.010) and ACC↔LAPC (mean Z-Score = 0.271 ± 0.038; mean P = 0.003 ± 0.002)
+  statistics:
+  - about: ACC with PCC-RSC-IC-Hpc, mean P over nine runs
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.014
+    n: 8 bats per run, 9 runs
+  - about: ACC with LAPC, mean P over nine runs
+    test: test of the mean Fisher Z over bats against zero (not named; uncorrected)
+    p: 0.003
+    n: 8 bats per run, 9 runs
+  expected:
+  - quantity: mean over runs of the mean Fisher Z, ACC with PCC-RSC-IC-Hpc
+    value: 0.32
+    tolerance: 0.044
+  - quantity: mean over runs of the mean Fisher Z, ACC with LAPC
+    value: 0.271
+    tolerance: 0.038
+  depends_on:
+  - figs27-jackknife-eleven-networks
+  criterion: >-
+    Correlations F in each of the nine jack-knife runs. Reproduced when both connections have P < 0.05
+    uncorrected in every run and both means are within tolerance. Partially reproduced when that holds for
+    one connection, or when both are significant in every run but a mean is outside tolerance.
+- id: tables3-acc-lapc-survives-fdr
+  statement: >-
+    ACC with LAPC is the only connection that survives FDR correction in every jack-knife run.
+  source: Table S3 legend
+  quote: >-
+    LAPC alone survived FDR correction (Q<0.05, FDR) across all jack-knife iteration
+  depends_on:
+  - figs27-jackknife-eleven-networks
+  criterion: >-
+    Correlations F in each of the nine jack-knife runs, with FDR at 0.05 within each run. The pairs that
+    enter the correction are not stated. Open, with two readings: the 55 pairs of the 11 stable networks
+    (the matrix of Figure S29), or all 105 pairs of the run's 15 components. Reproduced when, under one
+    reading, ACC with LAPC survives in all nine runs and no other of the eight connections of Table S3
+    does. Partially reproduced when ACC with LAPC survives in all nine but another of the eight does too.
+- id: figs29-jackknife-eight-connections
+  statement: >-
+    Across the 11 stable networks the eight strongest connections over the jack-knife runs join the default
+    mode-like nodes with one another, with left auditory and parietal networks and, for PCC-RSC-IC-Hpc, with
+    the subcortical network SC-CG-Hpc; only MidCC-Amy with LAPC and PCC-RSC-IC-Hpc with SC-CG-Hpc miss P < 0.05 in more than one run.
+  source: Results, paragraph 11; Figure S29; Table S3
+  quote: >-
+    The strongest, most significant eight correlations across the consistent 11/15 ICA networks included
+    connections between potential DMLN nodes ... and connections between DMLN nodes and left
+    auditory/parietal cortical networks ... The P -values of only two out of eight connections exceeded a P
+    < 0.05 threshold in more than one jack-knife iteration
+  depends_on:
+  - figs27-jackknife-eleven-networks
+  criterion: >-
+    Correlations F in each jack-knife run, for the 55 pairs of the 11 networks, with Z and P averaged over
+    runs (Figure S29 and Table S3 legends). The eight are the pairs with mean P < 0.05 in Figure S29, listed in Table S3.
+    Reproduced when at least seven of the paper's eight pairs have mean P < 0.05, no more than one other
+    pair does, and at most two of the eight reach P of 0.05 or more in more than one run. Partially
+    reproduced when at least four of the eight have mean P < 0.05. The allowance of one pair is 10% of
+    eight, rounded up; the bound of four is this file's choice.
+- id: fig4c-noise-activation
+  statement: >-
+    Ultrasonic noise ripples raise BOLD signal over silence in a cluster that peaks in the auditory
+    brainstem (cluster P = 5.27e-5, FWE corrected) and covers the cerebellum, inferior colliculus, lateral
+    lemniscus, central gray, superior colliculus and cochlear nucleus.
+  source: Results, paragraph 12; Figure 4C; Figure S30A
+  quote: >-
+    BOLD activation elicited by the presentation of ultrasonic noise ripples (NOISE>SILENCE) peaked within
+    the auditory brainstem (cluster-level: P = 5.27 × 10 −5 , FWE correction, k E = 7,613). Ultrasonic
+    noise ripples primarily drove activation in the cerebellum, inferior colliculus, lateral lemniscus,
+    central gray, superior colliculus, and cochlear nucleus
+  statistics:
+  - test: SPM12 voxelwise contrast, noise over silence, cluster level
+    p: 5.27e-05
+    corrected: FWE
+    n: 9 bats, 50 blocks each of noise and silence
+  criterion: >-
+    Block design G, contrast noise over silence. Reproduced when the same combination of group model (G-a or
+    G-b) and voxel threshold (V-a or V-b) gives a cluster with P < 0.05 FWE at cluster level whose peak
+    lies in the auditory brainstem (cochlear nucleus, superior olivary complex, lateral lemniscus or
+    inferior colliculus) and which reaches the inferior colliculus and cochlear nucleus. Partially
+    reproduced when such a cluster exists but only with a peak elsewhere in the brainstem, midbrain or
+    cerebellum. The size of 7,613 voxels and the peak T of 5.57 (Figure 4 legend) are shown beside the
+    values found and do not decide, because the paper gives neither the voxel size of the normalized
+    images nor the voxel threshold.
+- id: fig4d-noise-deactivation
+  statement: >-
+    The noise lowers BOLD signal mainly in the cortex, in a largely bilateral cluster over parietal, insular,
+    cingulate, posterior parietal, temporal and parietal-temporal cortices (cluster P = 2.08e-9, FWE
+    corrected).
+  source: Results, paragraph 12; Figure 4D; Figure S30B
+  quote: >-
+    Noise ripple presentation also elicited BOLD deactivation predominantly within the cortex ( SI Appendix
+    , Fig. S30 B ). Peak deactivation (SILENCE>NOISE) pervaded parietal, insula, cingulate,
+    posterior-parietal, temporal, and parietal-temporal cortices (cluster-level: P = 2.08 × 10 −9 , FWE
+    correction, k E = 17,452).
+  statistics:
+  - test: SPM12 voxelwise contrast, silence over noise, cluster level
+    p: 2.08e-09
+    corrected: FWE
+    n: 9 bats, 50 blocks each of noise and silence
+  criterion: >-
+    Block design G, contrast silence over noise. Reproduced when one combination of G-a or G-b with V-a or
+    V-b gives a cluster with P < 0.05 FWE at cluster level that has more voxels in cortex than in any other
+    delineated structure (Figure S30B) and reaches the parietal, temporal and parietal-temporal cortices.
+    Partially reproduced when a significant cortical cluster exists but misses one of the three. The size
+    of 17,452 voxels and the peak T of 9.48 (Figure 4 legend) are shown and do not decide, for the reason
+    given in fig4c-noise-activation.
+- id: figs30c-deactivation-right-larger
+  statement: >-
+    The noise deactivates over twice as many voxels in the right as in the left parietal-temporal cortex.
+  source: Results, paragraph 12; Figure S30C
+  quote: >-
+    ultrasonic noise ripples deactivated over twice as many voxels within the right parietal-temporal cortex
+    than in the left parietal-temporal cortex
+  depends_on:
+  - fig4d-noise-deactivation
+  criterion: >-
+    The silence over noise cluster of fig4d-noise-deactivation and the authors' delineation of
+    parietal-temporal cortex. Figure S30C gives the share of the cluster in each region, about 5.2% on the
+    right and 1.75% on the left. Count the cluster's voxels in each side. Reproduced when the right count
+    is over 1.8 times the left (two less 10%) under a combination of readings that gives the cluster;
+    partially reproduced when the right count is larger but by less.
+- id: fig4d-networks-overlap-deactivation
+  statement: >-
+    LAPC, RAPC, BG-Hpc-LAC and PCC-PPC-RAC overlap cortex that the noise deactivates, including subfields of
+    the auditory cortex.
+  source: Results, paragraph 12; Figure 4D
+  quote: >-
+    Some of the areas overlapped by the LAPC, RAPC, BG-Hpc-LAC, and PCC-PPC-RAC networks and the cortical
+    areas deactivated by ultrasonic noise were identifiable as auditory cortex subregions
+  depends_on:
+  - fig2a-fifteen-networks
+  - fig4d-noise-deactivation
+  criterion: >-
+    Network maps and the silence over noise contrast map, both thresholded at 1 (Figure 4 legend), with the
+    authors' auditory subfields. The paper shows overlap on slices and gives no amount or test. Reproduced
+    when each of the four networks shares voxels with the deactivated area inside at least one auditory
+    cortex subfield; partially reproduced when two or three do. The number of shared voxels, and the number
+    expected if the deactivated voxels were spread evenly over cortex, are shown.
+- id: figs31-noise-deactivates-auditory-cortex
+  statement: >-
+    In an ROI in the auditory cortex the ultrasonic noise lowers BOLD signal in each of eight bats.
+  source: Results, paragraph 13; Figure S31, right columns
+  quote: >-
+    the BOLD signal within an ROI located in the auditory cortex displays cortical deactivation in response
+    to the ultrasonic noise stimuli
+  criterion: >-
+    Block-averaged percent signal change in the ROI from 2 s before to 16 s after noise onset; the value of a
+    bat is the mean from 6 to 12 s (the red lines of Figure S31). The ROI is not located in the paper.
+    Open, with two readings: the auditory cortex subfields of Figure S25A together, or a 4 mm sphere (the
+    paper's ROI size elsewhere) at the peak of the silence over noise contrast inside auditory cortex, for
+    which the choice is circular and is said to be. The baseline is not written out, but Figure S31 shows
+    it. The bars equal the mean of the curve from 6 to 12 s less its value at 0 s (Bat 2, noise, about
+    -0.09 less -0.015, bar -0.07; echolocation, 0.025 less -0.05, bar 0.07; Bats 1 and 3 agree), so the
+    time point at onset is the baseline. Reproduced when the value is negative
+    in at least seven of the eight bats (all eight are in Figure S31) and on average, under one reading.
+    Partially reproduced when only the average is negative.
+- id: figs31-echolocation-activates-auditory-cortex
+  statement: >-
+    In the same auditory cortex ROI, each bat's own echolocation signals raise BOLD signal in the bats in
+    which the noise lowers it.
+  source: Results, paragraph 13; Figure S31
+  quote: >-
+    displays cortical deactivation in response to the ultrasonic noise stimuli while showing cortical
+    activation in response to each bat’s own echolocation signal
+  depends_on:
+  - figs31-noise-deactivates-auditory-cortex
+  criterion: >-
+    The ROI and measure of figs31-noise-deactivates-auditory-cortex, applied to the echolocation block
+    design of Bats 1 to 8 (Bat 9 was left out for motion, Figure S31 legend). Reproduced when the value for
+    echolocation is positive in at least seven of the eight bats and on average, and that for noise
+    negative on average. The paper does not describe the timing of the echolocation blocks beyond the time
+    axis of Figure S31, so the test needs the recorded onsets.
+- id: figs33-epi-noise-below-hearing
+  statement: >-
+    The gradient noise of the EPI sequence has its main harmonics below 3 kHz, near or below the lower edge
+    of the bat's hearing (about 4 to 142 kHz).
+  source: Discussion, paragraph 10; Figure S33
+  quote: >-
+    The EPI sequence used to acquire these data produced gradient noise with predominant harmonics that fell
+    below 3 kHz ( SI Appendix , Fig. S33 ) and thus near or below the lower edge of the pale spear-nosed
+    bat’s range of hearing (~4 to 142 kHz).
+  criterion: >-
+    Power spectrum of the sound recorded with a high-frequency microphone in the waveguide during the EPI
+    sequence, beside a recording with no sequence running (Figure S33 legend). Reproduced when the highest
+    peak present during the sequence and not without it lies below 3 kHz (2.6 kHz in Figure S33, where
+    weaker peaks lie above 3 kHz). The paper names no deposit for these sound recordings.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header I. Reading I-a now leaves out the left non-cortical bars of Figures S9 and S11. The two panels are identical, so one is a copy and cannot identify its network.
+  - Header S. Added that the legends of Figures S23 and S24 say the procedures follow Grandjean et al. (2020), with two stated differences. The file did not name this source of the method.
+  - Header, inconsistencies. The bats listed for the three added jack-knife networks were described as needed for them. The counts and the Figure S28 legend show they are the bats left out. Corrected.
+  - Header, inconsistencies. Added that the list of networks covering cingulate cortex in the Results disagrees with the bars of Figures S9 to S11, S14 and S15, and that a panel is duplicated in Figures S9 and S11.
+  - fig2a-fifteen-networks, criterion. It required each peak to lie in the region that names the network, which the paper does not say. Labels rest on the regions a map intersects (Figure 2 legend), and the criterion now says so.
+  - fig2b-dmln-node-overlap, statement. The last clause now gives the authors' inference as they word it (Results, paragraph 5).
+  - results-hippocampus-most-networks, criterion. It allowed a tie, while the paper says more networks than any other structure. The hippocampus must now have the highest count alone, and cortical counts are shown.
+  - results-cingulate-most-cortical, criterion. Added that which networks are counted is shown and does not decide, since the paper's text and bars disagree.
+  - figs24-seed-occipital-control, criterion and depends_on. The paper's sentence covers all the ROIs, overlaps included, but only four networks were judged. Added the overlap of MidCC-Amy and PCC-RSC-IC-Hpc (13 of 18, Figure S24 legend).
+  - figs29-jackknife-eight-connections. The statement left out the subcortical network SC-CG-Hpc as a partner, which Results, paragraph 11, names. The criterion now points to Table S3 for the eight pairs and says which bounds are this file's.
+  - figs31-noise-deactivates-auditory-cortex, criterion (also used by figs31-echolocation-activates-auditory-cortex). The baseline was called open with the run mean as standard choice. The bars of Figure S31 match the curve from 6 to 12 s less its value at 0 s in Bats 1 to 3, so the baseline is the onset time point.
+  - figs33-epi-noise-below-hearing, criterion. It asked for the highest peaks below 3 kHz, but Figure S33 shows weaker ones above. It now asks for the highest peak (2.6 kHz).
+  - fig3-icsc-bghpclac-connectivity. Added. Results, paragraph 7, reports this FDR-surviving correlation in the text and it had no claim.
+  - tables3-acc-lapc-survives-fdr. Added. The Table S3 legend reports it, and the Discussion (paragraph 4) rests on this connection being the most consistent one.
+  - Checked without change. A two-sided one-sample t test on the means and variances of the Figure S19 table gives its 37 P-values to within rounding, and Benjamini-Hochberg over 105 pairs keeps the 16 starred ones. The tolerances of the correlation claims follow from the same variances.
+  - Open. Main Figures 1 to 4 were not supplied as images, so fig4d-networks-overlap-deactivation rests on the text and legend alone.
+  - Open. The map threshold behind Figures S1 to S15, the penetrance threshold, the rule for a network emerging, the individual seed Z, the block-design group model and the cluster-forming threshold are not in the paper. The criteria give readings.
+  - Open. Grandjean et al. (2020) was not supplied, so its seed procedure (any filtering or nuisance regression) could not be checked against readings S-a and S-b.
+  - Open. The measure in results-top-three-midline-bilateral and the bounds for partial reproduction are this file's own, not the paper's.
+  - Open. Results, paragraph 12, says the peaks of "these two components" lie in parietal regions that respond to sound, after naming three networks. Which two is unclear, so no claim was added.
