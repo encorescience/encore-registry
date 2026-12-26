@@ -26,7 +26,8 @@
 #  P3 (Table 1) the features. Table 1 gives 27; the 29 of the Methods are reached with MVN (entropy of the
 #     multivariate normal) and Katz (fractal dimension), which Fig 1 shows. "minute" and removed_pct are
 #     also in Fig 1 but are not among the 29. PSD by Welch's method at 0.1 cpm resolution; BP1 to BP3 are
-#     3 to 8, 8 to 11 and 11 to 15 cpm. PFD is by the Appendix.
+#     3 to 8, 8 to 11 and 11 to 15 cpm (relative or mean power, see O12). PMMP is the percentage of the
+#     PSD above DP/4 (Table 1 legend). PFD is by the Appendix.
 #  P4 (Feature selection, Table 2, Fig 8) ANOVA F-value, mutual information, L1 and L2 linear SVC, RFE
 #     with Random Forest, backward and forward sequential selection, Random Forest permutation importance
 #     (each in 5-fold cross validation) and variance threshold (on all data, weight 1/number selected).
@@ -60,17 +61,25 @@
 #  O8 Random Forest parameters. (a) defaults; (b) tuned with Optuna, whose search space is not given.
 #  O9 how the plotted scores were "bootstrapped" (axis labels of Figs 3 and 5, S2, S4, S8 and S9 Figs; the
 #     text speaks only of 5-fold cross validation). (a) samples resampled with replacement and the 5-fold
-#     mean score taken each time, copies of a sample kept in one fold (a precaution
-#     the paper does not mention); (b) the five fold scores resampled
-#     and averaged each time. The KS statistics 0.872 and 0.948 cannot come from five values against five.
+#     mean score taken each time; the paper does not say whether copies of a sample may fall in both
+#     training and test folds, which can raise the AUC, so both are shown, with copies kept in one fold as
+#     the main one; (b) the five fold scores resampled and averaged each time; (c) no bootstrap, as the
+#     Methods (Model evaluation) are written, the five fold scores of the true labels against the fold
+#     scores of the 1000 label shuffles (for random features, of 1000 draws, by analogy). The KS statistics
+#     0.872 and 0.948 cannot come from five values against five, but can from five against many.
 #     The number of resamples is not given; 1000 is taken from the label shuffles of P6.
 #  O10 the estimator, step and target size inside the sequential and recursive selectors, the variance
 #     cut-off and any feature scaling, not given. Use library defaults, with features standardised for the
-#     linear SVCs, and say so.
+#     linear SVCs, and say so. Also open is what each method contributes to the vote. (a) its importances
+#     scaled to sum to one ("assign a weight to each feature", Methods); (b) its ranks, normalised
+#     ("normalized ranking", Fig 8). How the sequential selectors, which give no importance themselves, are
+#     ranked is not said; the order in which features enter or leave is one way, and is an assumption.
 #  O11 "significance, as established by the Random Forest classifier" (Figs 2 and 4). (a) impurity
 #     importance; (b) permutation importance. The bars of Fig 2 sum to about 1.46 and those of Fig 4 to
 #     about 1.42, so they are not the impurity importances of one forest as they come, which sum to 1;
 #     only their order is used.
+#  O12 band power. (a) relative band power (Table 1 legend); (b) the mean of the signal power in the band
+#     (Methods, Frequency domain features). It can change BP1 to BP3, and so Fig 1 and the selected sets.
 # Windows of one animal and session fall in both training and test folds in the paper's scheme. A split
 # that keeps each animal in one fold is worth showing as a variant; it is not the paper's test.
 #
@@ -137,7 +146,7 @@ claims:
     and BP2. Reproduced when every one of these pairs has the sign shown in the 10 Hz scenario, and the
     30 Hz heatmap also has groups of positive and of negative correlation. Pairs are not compared by name
     with Fig 1b, whose labels appear to be wrong (opening comment). The linkage method is not given and is
-    open; average linkage is used, and it affects only the order of the rows. O4, O5 and O6 apply.
+    open; average linkage is used, and it affects only the order of the rows. O4, O5, O6 and O12 apply.
 - id: fig1a-removed-pct-amplitude
   statement: In the 10 Hz scenario the percentage of removed signal is positively correlated with the
     variance and the RMS of the signal.
@@ -157,7 +166,7 @@ claims:
     Mean Square (RMS) was identified as the second most important attribute.
   criterion: Features selected by P4 for the 10 Hz scenario, ranked by a Random Forest trained on them
     (Figure 2 legend). Reproduced when SmEn ranks first and RMS second; partially reproduced when both
-    are selected in another order. Open details with readings are O4, O5, O7, O8, O10 and O11. The
+    are selected in another order. Open details with readings are O4 to O8 and O10 to O12. The
     ranking is averaged over random seeds, a standard choice, and its spread is reported.
 - id: fig2-selected-set-10hz
   statement: The voting algorithm selects ten features for baseline against VNS at 10 Hz, namely SmEn,
@@ -171,7 +180,7 @@ claims:
   criterion: P4 on the 10 Hz scenario, with cumulative weight 0.9. Reproduced when the number selected is
     within tolerance and at least nine of the ten named features are among them (the 10% tolerance
     applied to the set); partially reproduced when more than half are. The paper gives no measure of
-    agreement between sets. O4, O5, O7 and O10 apply.
+    agreement between sets. O4 to O7, O10 and O12 apply.
 - id: fig2-amplitude-features-10hz
   statement: Most of the features selected for VNS at 10 Hz pertain to the amplitude of the signal.
   source: Results, paragraph 2; Figure 2; S1 Fig
@@ -214,7 +223,7 @@ claims:
     features, and shuffled labels. Reproduced when the three means are within tolerance and the KS test
     gives p < 0.05 (Methods, Model evaluation) for both comparisons with the selected features higher;
     partially reproduced when the tests hold but a mean is outside tolerance. The KS statistics are
-    reported but not required. In Fig 3 the shuffled-label values lie wholly below the selected-feature
+    reported but not required. In Fig 3, by the whiskers, the shuffled-label values lie wholly below the selected-feature
     values while the random-feature values overlap them, so 1.0 may belong to shuffled labels and 0.872
     to random features, the reverse of the text's order. Whether one random draw of features or many was
     used is open; the readings are (a) a new draw per resample and (b) one draw. O7, O8 and O9 apply.
@@ -241,7 +250,7 @@ claims:
     originally introduced for the quantitative interpretation of epileptic EEG recordings
   criterion: Features selected by P4 for the 30 Hz scenario, ranked by a Random Forest trained on them
     (Figure 4 legend); PFD by the Appendix. Reproduced when PFD ranks first; partially reproduced when
-    it is selected but not first. O4, O5, O7, O8, O10 and O11 apply; the ranking is averaged over random
+    it is selected but not first. O4 to O8 and O10 to O12 apply; the ranking is averaged over random
     seeds, a standard choice.
 - id: fig4-selected-set-30hz
   statement: The voting algorithm selects eleven features for baseline against VNS at 30 Hz, namely PFD,
@@ -255,7 +264,7 @@ claims:
   criterion: P4 on the 30 Hz scenario, with cumulative weight 0.9. Reproduced when the number selected is
     within tolerance and at least ten of the eleven named features are among them (the 10% tolerance
     applied to the set); partially reproduced when more than half are. The paper gives no measure of
-    agreement between sets. O4, O5, O7 and O10 apply.
+    agreement between sets. O4 to O7, O10 and O12 apply.
 - id: fig4-entropy-frequency-features-30hz
   statement: Most of the features selected for VNS at 30 Hz are based on entropy or frequency, unlike
     those selected for 10 Hz.
@@ -264,11 +273,11 @@ claims:
     second scenario, baseline vs. VNS at 30 Hz, are entropy and frequency based.
   criterion: Of the features selected in fig4-selected-set-30hz, the share that are entropies (ApEn, SmEn,
     PrEn, SVDEn, SpEn, MVN, by the names in Table 1 and the Figure 2 legend) or in the frequency domain
-    column of Table 1. Reproduced when this is more than half at 30 Hz and the amplitude group of
-    fig2-amplitude-features-10hz is not more than half at 30 Hz; partially reproduced when only the first
+    column of Table 1. Reproduced when this is more than half of the set at 30 Hz and not more than half
+    of the set of fig2-selected-set-10hz ("Contrary to the first scenario"); partially reproduced when only the first
     holds. Whether LZ and PFD, which the Methods call measures of complexity, count as entropy based is open;
     the readings are (a) not counted and (b) counted.
-  depends_on: [fig4-selected-set-30hz, fig2-amplitude-features-10hz]
+  depends_on: [fig4-selected-set-30hz, fig2-selected-set-10hz]
 - id: fig5-auc-selected-30hz
   statement: A Random Forest trained on the selected features separates baseline from VNS at 30 Hz with a
     mean AUC of 0.74, and its AUC values differ from those obtained with randomly chosen features (0.62)
@@ -311,9 +320,10 @@ claims:
   statement: The features that best characterise VNS depend on its frequency. Features selected for one
     stimulation frequency classify the other less well (mean AUC 0.60 against 0.71 at 10 Hz, and 0.60
     against 0.74 at 30 Hz).
-  source: Figures 3 and 5, first and second boxes (values printed in the figures); Results, last paragraph
-  quote: Furthermore, the frequency of VNS may modulate the alterations observed in EGG, manifesting either
-    as changes in signal amplitude and energy, or as shifts in signal complexity and frequency contents.
+  source: Figures 3 and 5, first and second boxes (values printed in the figures); Abstract (quote);
+    Results, last paragraph
+  quote: Our results indicated that the electrophysiological changes induced by VNS were optimally
+    characterized by a distinct set of features for each classification scenario.
   expected:
   - {quantity: mean AUC at 10 Hz with the features selected for 30 Hz, value: 0.60, tolerance: 0.06}
   - {quantity: mean AUC at 30 Hz with the features selected for 10 Hz, value: 0.60, tolerance: 0.06}
@@ -450,3 +460,34 @@ claims:
     stated; both are shown. The logistic regression the Methods also name has no reported score and is
     reported only. O7, O8 and O9 apply, and the F-score readings of figs2-other-metrics-10hz.
   depends_on: [fig3-auc-selected-10hz, fig5-auc-selected-30hz]
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment, P3 and new O12. The Table 1 legend calls BP1 to BP3 relative band power, the Methods
+    text says mean signal power in the band. The conflict was not named; both are now readings. The
+    definition of PMMP (Table 1 legend) was added.
+  - Opening comment, O9. Added the reading the Methods describe, true-label fold scores against those of
+    1000 label shuffles without a bootstrap, which was missing. Keeping copies of a resampled sample in one
+    fold is not from the paper and can change the AUC, so both ways are now shown.
+  - Opening comment, O10. Added that the vote can use importances (Methods) or normalised ranks (Fig 8), and
+    that the paper does not say how the sequential selectors are ranked.
+  - fig1-feature-clusters, fig2-top-features-10hz, fig2-selected-set-10hz, fig4-top-feature-30hz and
+    fig4-selected-set-30hz. O12 added to the open details; O6 added to the last four, since DP, DF, BP2, MF
+    and SpEn depend on the PSD settings.
+  - fig4-entropy-frequency-features-30hz. The criterion tested the amplitude share at 30 Hz, but the
+    statement and the quote contrast the 30 Hz set with the 10 Hz set. It now tests the entropy and
+    frequency share in both sets, and depends_on names fig2-selected-set-10hz.
+  - fig3-fig5-features-frequency-specific. The quote spoke of how the EGG changes, not of the features that
+    characterise them; replaced by the sentence of the Abstract that states the finding, and the source
+    says so. The values are still those of Figs 3 and 5.
+  - fig3-auc-selected-10hz. The overlap of the distributions is read from the whiskers of Fig 3, which is
+    now said.
+  - Not settled. Which comparison has KS statistic 1.0 and which 0.872 (text order against Fig 3), and to
+    which comparison the single 0.948 of the second scenario belongs. Neither is required by a criterion.
+  - Not settled. The window counts (147 and 153 kept plus discarded) fit no reading of the window overlap,
+    and 19.2% discarded does not fit 77 of 300 samples. The paper gives no way to resolve either.
+  - Not settled. No code is linked, so the entropy parameters, Welch settings, selector settings, bootstrap
+    and Optuna search space stay open, as O4 to O11 say. Outcomes that rest on them rest on assumptions.
