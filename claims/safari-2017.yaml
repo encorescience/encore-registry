@@ -28,7 +28,8 @@
 # - Unitary IPSCs (uIPSC): single interneuron spikes evoked by current steps (below 250 pA, 5 ms).
 #   In vivo 8 PV-Pyr and 8 SOM-Pyr pairs; slices 15 PV-Pyr and 13 SOM-Pyr pairs.
 # - Population IPSCs (pIPSC): 1 ms, 473 nm light. In vivo 12 PV, 11 SOM and 13 VGAT mouse Pyr
-#   cells (18 mW/mm2, about 200 x 200 x 400 um); slices 15 PV and 13 SOM (LED, 20 mW/mm2).
+#   cells (18 mW/mm2, 20 in part of the experiments,
+#   about 200 x 200 x 400 um); slices 15 PV and 13 SOM (LED, 20 mW/mm2).
 # - Visual responses in vivo, current clamp: square-wave gratings moving in 12 directions (30
 #   degree steps; 0.05 cycle/degree, 10-20 degree/s), 2 s before, 2 s during, 2 s after, 4-6 times
 #   in shuffled order, before, during and after the interneuron was suppressed or activated by
@@ -49,7 +50,13 @@
 #   charge (see fig5-pipsc-not-different).
 # - The Methods give in vivo light as 1 ms pulses at 10 Hz for 2 s; Figure S1 shows pairs of pulses
 #   500 ms apart at 0.16 Hz.
-# - Trials per direction are 4-6 in the Methods and 15 responses per orientation in Figure 7c.
+# - Trials per direction are 4-6 in Methods, Visual stimulation, 5-12 for averaged depolarizations in
+#   Methods, Evaluation of effects, and 15 responses per orientation in Figure 7c.
+# - The Discussion (paragraph 5) says the rising slopes of pIPSCs were much slower than those of
+#   uIPSCs in all four data sets, but every mean in the Results is steeper for pIPSCs (in vivo 97.4
+#   against 18.5 and 102.6 against 1.4 pA/ms; slices 241 against 112.9 and 86.6 against 7.3 pA/ms).
+# - The Discussion (paragraph 2) says neighboring interneurons did not change during hyperpolarizing or
+#   depolarizing currents; the Results and Figure S5 describe hyperpolarizing currents only.
 # - The mean charge for all GABAergic neurons is 87.4 pC in the Results and 87.5 pC in Figure S4.
 # - Resting potentials are printed without a minus sign (70.2 and 66.6 mV).
 schema_version: 2
@@ -253,11 +260,15 @@ claims:
     tolerance: 5.5
     unit: pC
   criterion: The values are those of the two example Pyr cells in the figure panels, measured as Methods,
-    Recordings of uIPSCs, defines the four parameters. Tolerance is 10% of each value, as no spread
-    is given for one cell. The paper gives no identifier for the cells, so they can be tested only
-    if the data name them or a recording is matched to the panels. Reproduced when all sixteen values
-    are within tolerance; partially reproduced when at least eight are and the uIPSC of the SOM pair
-    is smaller than that of the PV pair; not reproduced otherwise.
+    Recordings of uIPSCs, defines the four parameters. The details the Methods leave open (baseline
+    window, onset, limits of the decay fit, end of the charge integral, light pulse measured) are
+    read as in the group claims for the same measures (fig1c to fig1f and fig2c to fig2f). Tolerance
+    is 10% of each value, as no spread is given for one cell. The paper gives no identifier for the
+    cells, so they can be tested only if the data name them or a recording is matched to the panels.
+    Reproduced when all sixteen values are within tolerance; partially reproduced when at least eight
+    are and the uIPSC of the SOM pair is smaller than that of the PV pair; not reproduced otherwise.
+    Where readings give different outcomes, the author adopts the one the paper best supports as an
+    assumption.
 - id: figs1-light-selective-spikes
   statement: A 1 ms blue laser pulse evokes phase-locked single spikes in every ChR2-expressing PV
     and SOM neuron tested (12 and 11) and none in ChR2-negative neurons (8 PV-negative, 7 SOM-negative
@@ -283,19 +294,21 @@ claims:
     tolerance: 0
     unit: neurons
   criterion: Per neuron, spikes after each 1 ms pulse at 18 mW/mm2, the intensity the paper found
-    optimal (Results, paragraph 2). A ChR2 neuron counts when each pulse evokes exactly one spike.
-    The counts are "all" and "none", so the tolerance is zero. The spike threshold is open and is
-    a standard choice, as spikes are far above it. The window after the pulse is also open; 10 ms
-    is a standard choice, since the latencies in Figure S1l are all below 2 ms. Reproduced when every
-    ChR2 neuron follows every pulse and no ChR2-negative cell spikes; partially reproduced when only
-    one of the two holds.
+    optimal, or at 20 mW/mm2, which it used in part of the experiments without evoking multiple spikes
+    (Results, paragraph 2). A ChR2 neuron counts when each pulse evokes exactly one spike. The counts
+    are "all" and "none", so the tolerance is zero. The spike threshold is open and is a standard
+    choice, as spikes are far above it. The window after the pulse is also open; 10 ms is a standard
+    choice, since the latencies in Figure S1l are all below 2 ms. Reproduced when every ChR2 neuron
+    follows every pulse and no ChR2-negative cell spikes; partially reproduced when only one of the
+    two holds.
 - id: figs1l-light-spike-latency
   statement: The spike latency from the onset of the laser pulse is short and shows no notable jitter,
     with means of 1.24 ms in PV and 1.58 ms in SOM neurons.
   source: Supplementary Figure S1h, S1j and S1l; Results, Difference in IPSCs between PV → Pyr and
     SOM → Pyr cell connections in vivo, paragraph 2
-  quote: Latencies of 12 PV and 11 SOM neurons from the onset of laser pulse to the peak of action
-    potentials. The means ± SEM are 1.24 ± 0.03 and 1.58 ± 0.03 ms for PV and SOM neurons, respectively
+  quote: There was no notable jitter in the latency from laser pulse to action potential ... Latencies
+    of 12 PV and 11 SOM neurons from the onset of laser pulse to the peak of action potentials. The
+    means ± SEM are 1.24 ± 0.03 and 1.58 ± 0.03 ms for PV and SOM neurons, respectively
   expected:
   - quantity: mean latency, PV neurons
     value: 1.24
@@ -314,9 +327,10 @@ claims:
 - id: figs2ef-chr2-expression-specific
   statement: ChR2-YFP is expressed in almost all PV or SOM neurons of the respective mouse line and
     in almost no other cells.
-  source: Supplementary Figure S2e and S2f; Discussion, paragraph 6
-  quote: 96–97% of ChR2-YFP expressing interneurons were immunoreactive for SOM, as shown in Supplementary
-    Fig. S2
+  source: Supplementary Figure S2e and S2f; Results, Difference in IPSCs between PV → Pyr and SOM
+    → Pyr cell connections in vivo, paragraph 3; Discussion, paragraph 6
+  quote: almost all interneurons of the same subtype expressed ChR2 ... 96–97% of ChR2-YFP expressing
+    interneurons were immunoreactive for SOM, as shown in Supplementary Fig. S2
   expected:
   - quantity: YFP-positive cells that are PV-positive
     value: 98.1
@@ -461,26 +475,29 @@ claims:
     sweeps averaged is not given, and all are used. One value per Pyr cell, PV against SOM connections
     by unpaired t-test (figure legend). Reproduced when both means are within tolerance, the SOM group
     is higher and p < 0.05; partially reproduced when the direction and p < 0.05 hold but a mean is
-    outside its tolerance or p is not below 0.05; not reproduced otherwise. Where readings give different
-    outcomes, the author adopts the one the paper best supports as an assumption.
+    outside its tolerance; not reproduced otherwise. Where readings give different outcomes, the author
+    adopts the one the paper best supports as an assumption.
 - id: pipsc-saturated
-  statement: The pIPSCs evoked in vivo are saturated, as light at about 60% of the maximal intensity
-    evokes 95 to 100% of the maximal response in the 14 cells tested.
+  statement: The pIPSCs evoked in vivo seem to be saturated, as weaker light, down to about 60% of
+    the maximal intensity, evokes around 95 to 100% of the maximal response in the 14 cells tested.
   source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
     3
   quote: These pIPSCs seemed to be saturated because blue light at the slightly weaker intensity (until
     about 60% of the maximal) generated almost the same size of responses (around 95–100% of the maximal
     response) in 14 cells tested
   expected:
-    quantity: pIPSC at about 60% of maximal light intensity, as a share of the maximal response
+    quantity: pIPSC at light intensities down to about 60% of the maximal, as a share of the maximal
+      response
     value: 97.75
     tolerance: 12.25
     unit: '%'
   criterion: The tolerance is the reported range, 95 to 100%, widened by 10% of each bound (85.5 to
     110%). The measure of response size is open; the readings are (a) peak amplitude and (b) total
-    charge, the two sizes the paper reports for pIPSCs. Whether the range is over cells or of the
-    mean is also open. Reproduced when, under one size measure, the mean over cells is within the
-    widened range; the share of cells within it is reported too.
+    charge, the two sizes the paper reports for pIPSCs. Which intensities the range covers is open
+    ("until about 60% of the maximal"); the readings are (c) the one nearest 60% and (d) all tested
+    from about 60% up to below the maximal. Whether the range is over cells or of the mean is also
+    open. Reproduced when, under one size measure and one reading of the intensities, the mean over
+    cells is within the widened range; the share of cells within it is reported too.
 - id: figs3-ttx-blocks-pipsc
   statement: Tetrodotoxin at 1 µM abolishes light-evoked pIPSCs in slices (mean peak amplitude 667
     pA before and 5.75 pA after, 8 Pyr cells).
@@ -498,11 +515,12 @@ claims:
     tolerance: 0.7
     unit: pA
   criterion: Peak amplitude from baseline (Methods, Recordings of uIPSCs) of the pIPSC to a 1 ms light
-    pulse, per cell, before and after TTX. The paper reports no test. How a peak is taken once the
-    response is gone is open; the readings are (a) the largest value after the pulse and (b) the value
-    at the time of the control peak. Reproduced when both means are within tolerance under either
-    reading; partially reproduced when the control mean is within tolerance and the TTX mean is below
-    the 10 pA amplitude the paper says it could measure reliably (Discussion, paragraph 1).
+    pulse, per cell, before and after TTX. The paper reports no test, and does not say which mouse
+    line the 8 cells come from. How a peak is taken once the response is gone is open; the readings
+    are (a) the largest value after the pulse and (b) the value at the time of the control peak. Reproduced
+    when both means are within tolerance under either reading; partially reproduced when the control
+    mean is within tolerance and the TTX mean is below the 10 pA amplitude the paper says it could
+    measure reliably (Discussion, paragraph 1).
 - id: fig3-charge-ratio-in-vivo
   statement: In vivo, the ratio of pIPSC to uIPSC charge, an estimate of how many interneurons converge
     on a Pyr cell, is about 14 for PV neurons and several times larger for SOM neurons (mean 14.2
@@ -653,11 +671,11 @@ claims:
     back at baseline and (b) from 90 to 10% of the peak on the falling phase; both are run. One value
     per Pyr cell, PV against SOM connections by unpaired t-test (figure legend). Reproduced when both
     means are within tolerance, the SOM group is higher and p < 0.05; partially reproduced when the
-    direction and p < 0.05 hold but a mean is outside its tolerance or p is not below 0.05; not reproduced
-    otherwise. The Figure 4 legend gives three asterisks (p < 0.001) and one (p < 0.05) without saying
-    which panel has which; the reported means and SEMs give a t near 2.1 for this panel only, so the
-    single asterisk is read as its own. Where readings give different outcomes, the author adopts
-    the one the paper best supports as an assumption.
+    direction and p < 0.05 hold but a mean is outside its tolerance; not reproduced otherwise. The
+    Figure 4 legend gives three asterisks (p < 0.001) and one (p < 0.05) without saying which panel
+    has which; the reported means and SEMs give a t near 2.1 for this panel only, so the single asterisk
+    is read as its own. Where readings give different outcomes, the author adopts the one the paper
+    best supports as an assumption.
 - id: fig4f-uipsc-charge-slices
   statement: In slices, uIPSCs evoked in Pyr cells by single PV neurons have a larger total charge
     than those evoked by single SOM neurons (mean 3.17 against 0.55 pC).
@@ -770,11 +788,14 @@ claims:
     tolerance: 3.4
     unit: pC
   criterion: The values are those of the two example Pyr cells in the figure panels, measured as Methods,
-    Recordings of uIPSCs, defines the four parameters. Tolerance is 10% of each value, as no spread
+    Recordings of uIPSCs, defines the four parameters. The details the Methods leave open (baseline
+    window, onset, limits of the decay fit, end of the charge integral) are read as in the group claims
+    for the same measures (fig4c to fig4f and fig5cf). Tolerance is 10% of each value, as no spread
     is given for one cell. The paper gives no identifier for the cells, so they can be tested only
     if the data name them or a recording is matched to the panels. Reproduced when all sixteen values
     are within tolerance; partially reproduced when at least eight are and the uIPSC of the SOM pair
-    is smaller than that of the PV pair; not reproduced otherwise.
+    is smaller than that of the PV pair; not reproduced otherwise. Where readings give different outcomes,
+    the author adopts the one the paper best supports as an assumption.
 - id: fig5cf-pipsc-means-slices
   statement: In slices, diffuse light evokes large pIPSCs in both connections, of a magnitude similar
     to those evoked by laser in vivo.
@@ -890,12 +911,15 @@ claims:
   criterion: For the pair of Figure 7, the number of Pyr spikes in the 2 s of the grating per direction,
     mean ± SEM over trials, before and during suppression (Figure 7c legend; Methods, Visual stimulation).
     The legend counts 15 responses per orientation and the Methods 4 to 6 presentations of each of
-    12 directions, so the trials used are open; the readings are (a) each of the 12 directions apart
-    and (b) opposite directions merged into 6 orientations, with every trial available. The paper
-    prints no test for this pair; the per-pair test of Figure 8c is used (t-test, or Mann-Whitney
-    U test when values are not normal), over all trials, at 0.05. Reproduced when the response summed
-    over directions is higher during suppression with p < 0.05; partially reproduced when it is higher
-    without reaching 0.05; not reproduced otherwise. The paper gives no identifier for the pair.
+    12 directions, and 5 to 12 trials for averaged depolarizations, so the trials used are open; the
+    readings are (a) each of the 12 directions apart and (b) opposite directions merged into 6 orientations,
+    with every trial available. The paper prints no test for this pair; the per-pair test of Figure
+    8c is used (t-test, or Mann-Whitney U test when values are not normal), at 0.05, with the two
+    samples formed under readings (a) and (b) of fig8c-pv-suppression. Reproduced when the response
+    summed over directions is higher during suppression with p < 0.05; partially reproduced when it
+    is higher without reaching 0.05; not reproduced otherwise. The paper gives no identifier for the
+    pair. Where readings give different outcomes, the author adopts the one the paper best supports
+    as an assumption.
 - id: fig8a-fs-activation-example
   statement: In an example pair, activating a single fast-spiking (FS) neuron by depolarizing current
     suppresses the visual responses of its postsynaptic Pyr cell.
@@ -909,10 +933,12 @@ claims:
     above the mean baseline of the pre-stimulus period (Methods, Evaluation of effects; 2 s before
     the stimulus, Methods, Visual stimulation). The paper prints no test for this pair; the per-pair
     test of Figure 8c is used (t-test, or Mann-Whitney U test when values are not normal), before
-    against during activation, over all trials, at 0.05. Reproduced when the mean response is lower
-    during activation with p < 0.05; partially reproduced when it is lower without reaching 0.05;
-    not reproduced otherwise. The paper gives no identifier for the pair, and no latency for the uIPSC
-    of Figure 8b, which is reported if it can be measured.
+    against during activation, at 0.05, with the two samples formed under readings (a) and (b) of
+    fig8c-pv-suppression. Reproduced when the mean response is lower during activation with p < 0.05;
+    partially reproduced when it is lower without reaching 0.05; not reproduced otherwise. The paper
+    gives no identifier for the pair, and no latency for the uIPSC of Figure 8b, which is reported
+    if it can be measured. Where readings give different outcomes, the author adopts the one the paper
+    best supports as an assumption.
 - id: fig8c-pv-suppression
   statement: Suppressing single PV/FS neurons significantly enhances the visual responses of the postsynaptic
     Pyr cell in two of three pairs (mean ratio to control 1.8).
@@ -933,21 +959,23 @@ claims:
     cell does not spike to visual stimuli, the area of depolarization above the mean baseline of the
     pre-stimulus period (Methods, Evaluation of effects; 2 s before the stimulus, Methods, Visual
     stimulation). Which responses form the two samples is open. The readings are (a) every trial of
-    all 12 directions, pooled, the closest to "the mean number of spikes"; (b) the trial average for
-    each direction, 12 values per condition, as the Methods average depolarization by direction; and
-    (c) as (a), but only for directions whose averaged control response passes the 2 SD rule by which
-    the Methods call a cell visually responsive. Per pair, responses during the manipulation against
-    those before it, by t-test when the values are normal by the Kolmogorov-Smirnov test and by Mann-Whitney
-    U test when they are not (Figure 8c legend; Methods, Statistical analysis), unpaired as the Methods
-    state, two-sided at 0.05, the weakest level the paper marks (sidedness and the level for this
-    figure are not stated). The parameters of the normality test are open; a normal distribution with
-    the sample mean and SD at 0.05 is a standard choice, and the other test is shown when it changes
-    a pair. The ratio of a pair is its mean response during the manipulation over that before it (Figure
-    8c legend). The count has zero tolerance, as 10% is less than one pair. Reproduced when exactly
-    two pairs change significantly, both upward, and the mean ratio is within tolerance; partially
-    reproduced when at least two pairs are significantly enhanced but either number is off; not reproduced
-    otherwise. The outcome is the one all readings give. Where they differ, the author adopts the
-    one the paper best supports as an assumption and shows the others.
+    all 12 directions, pooled, the closest to "the mean number of spikes"; and (b) the trial average
+    for each direction, 12 values per condition, as the Methods average depolarization by direction.
+    The Methods apply the 2 SD rule for a visual response to cells, not directions, so (a) limited
+    to directions that pass it in the control is a variant, shown without deciding the outcome. Per
+    pair, responses during the manipulation against those before it, by t-test when the values are
+    normal by the Kolmogorov-Smirnov test and by Mann-Whitney U test when they are not (Figure 8c
+    legend; Methods, Statistical analysis), unpaired, as the only t-test the Methods name is unpaired
+    (stated there for groups of cells) and the Mann-Whitney U test is too, two-sided at 0.05, the
+    weakest level the paper marks (sidedness and the level for this figure are not stated). The parameters
+    of the normality test are open; a normal distribution with the sample mean and SD at 0.05 is a
+    standard choice, and the other test is shown when it changes a pair. The ratio of a pair is its
+    mean response during the manipulation over that before it (Figure 8c legend). The count has zero
+    tolerance, as 10% is less than one pair. Reproduced when exactly two pairs change significantly,
+    both upward, and the mean ratio is within tolerance; partially reproduced when at least two pairs
+    are significantly enhanced but either number is off; not reproduced otherwise. The outcome is
+    the one all readings give. Where they differ, the author adopts the one the paper best supports
+    as an assumption and shows the others.
 - id: fig8c-pv-activation
   statement: Activating single PV/FS neurons significantly changes the visual responses of the postsynaptic
     Pyr cell in all four pairs, reducing them to a mean of 0.4 of control.
@@ -968,22 +996,24 @@ claims:
     cell does not spike to visual stimuli, the area of depolarization above the mean baseline of the
     pre-stimulus period (Methods, Evaluation of effects; 2 s before the stimulus, Methods, Visual
     stimulation). Which responses form the two samples is open. The readings are (a) every trial of
-    all 12 directions, pooled, the closest to "the mean number of spikes"; (b) the trial average for
-    each direction, 12 values per condition, as the Methods average depolarization by direction; and
-    (c) as (a), but only for directions whose averaged control response passes the 2 SD rule by which
-    the Methods call a cell visually responsive. Per pair, responses during the manipulation against
-    those before it, by t-test when the values are normal by the Kolmogorov-Smirnov test and by Mann-Whitney
-    U test when they are not (Figure 8c legend; Methods, Statistical analysis), unpaired as the Methods
-    state, two-sided at 0.05, the weakest level the paper marks (sidedness and the level for this
-    figure are not stated). The parameters of the normality test are open; a normal distribution with
-    the sample mean and SD at 0.05 is a standard choice, and the other test is shown when it changes
-    a pair. The ratio of a pair is its mean response during the manipulation over that before it (Figure
-    8c legend). The count has zero tolerance, as 10% is less than one pair. The tolerance of the ratio
-    is 0.05, the rounding of the printed 0.4, as the printed SEM (0.01) is finer than the mean. Reproduced
-    when all four pairs change significantly and the mean ratio is within tolerance; partially reproduced
-    when at least three change significantly with a mean ratio below 1; not reproduced otherwise.
-    The outcome is the one all readings give. Where they differ, the author adopts the one the paper
-    best supports as an assumption and shows the others.
+    all 12 directions, pooled, the closest to "the mean number of spikes"; and (b) the trial average
+    for each direction, 12 values per condition, as the Methods average depolarization by direction.
+    The Methods apply the 2 SD rule for a visual response to cells, not directions, so (a) limited
+    to directions that pass it in the control is a variant, shown without deciding the outcome. Per
+    pair, responses during the manipulation against those before it, by t-test when the values are
+    normal by the Kolmogorov-Smirnov test and by Mann-Whitney U test when they are not (Figure 8c
+    legend; Methods, Statistical analysis), unpaired, as the only t-test the Methods name is unpaired
+    (stated there for groups of cells) and the Mann-Whitney U test is too, two-sided at 0.05, the
+    weakest level the paper marks (sidedness and the level for this figure are not stated). The parameters
+    of the normality test are open; a normal distribution with the sample mean and SD at 0.05 is a
+    standard choice, and the other test is shown when it changes a pair. The ratio of a pair is its
+    mean response during the manipulation over that before it (Figure 8c legend). The count has zero
+    tolerance, as 10% is less than one pair. The tolerance of the ratio is 0.05, the rounding of the
+    printed 0.4, as the printed SEM (0.01) is finer than the mean. Reproduced when all four pairs
+    change significantly and the mean ratio is within tolerance; partially reproduced when at least
+    three change significantly with a mean ratio below 1; not reproduced otherwise. The outcome is
+    the one all readings give. Where they differ, the author adopts the one the paper best supports
+    as an assumption and shows the others.
 - id: fig8c-som-suppression
   statement: Suppressing single SOM neurons does not significantly change the visual responses of
     the postsynaptic Pyr cell in three of five pairs (mean ratio to control 0.8).
@@ -1004,22 +1034,24 @@ claims:
     cell does not spike to visual stimuli, the area of depolarization above the mean baseline of the
     pre-stimulus period (Methods, Evaluation of effects; 2 s before the stimulus, Methods, Visual
     stimulation). Which responses form the two samples is open. The readings are (a) every trial of
-    all 12 directions, pooled, the closest to "the mean number of spikes"; (b) the trial average for
-    each direction, 12 values per condition, as the Methods average depolarization by direction; and
-    (c) as (a), but only for directions whose averaged control response passes the 2 SD rule by which
-    the Methods call a cell visually responsive. Per pair, responses during the manipulation against
-    those before it, by t-test when the values are normal by the Kolmogorov-Smirnov test and by Mann-Whitney
-    U test when they are not (Figure 8c legend; Methods, Statistical analysis), unpaired as the Methods
-    state, two-sided at 0.05, the weakest level the paper marks (sidedness and the level for this
-    figure are not stated). The parameters of the normality test are open; a normal distribution with
-    the sample mean and SD at 0.05 is a standard choice, and the other test is shown when it changes
-    a pair. The ratio of a pair is its mean response during the manipulation over that before it (Figure
-    8c legend). The count has zero tolerance, as 10% is less than one pair. Two pairs with a change
-    is the complement of the three the paper reports without one. Reproduced when exactly two of the
-    five pairs change significantly and the mean ratio is within tolerance; partially reproduced when
-    at most two change but either number is off; not reproduced when three or more change. The outcome
-    is the one all readings give. Where they differ, the author adopts the one the paper best supports
-    as an assumption and shows the others.
+    all 12 directions, pooled, the closest to "the mean number of spikes"; and (b) the trial average
+    for each direction, 12 values per condition, as the Methods average depolarization by direction.
+    The Methods apply the 2 SD rule for a visual response to cells, not directions, so (a) limited
+    to directions that pass it in the control is a variant, shown without deciding the outcome. Per
+    pair, responses during the manipulation against those before it, by t-test when the values are
+    normal by the Kolmogorov-Smirnov test and by Mann-Whitney U test when they are not (Figure 8c
+    legend; Methods, Statistical analysis), unpaired, as the only t-test the Methods name is unpaired
+    (stated there for groups of cells) and the Mann-Whitney U test is too, two-sided at 0.05, the
+    weakest level the paper marks (sidedness and the level for this figure are not stated). The parameters
+    of the normality test are open; a normal distribution with the sample mean and SD at 0.05 is a
+    standard choice, and the other test is shown when it changes a pair. The ratio of a pair is its
+    mean response during the manipulation over that before it (Figure 8c legend). The count has zero
+    tolerance, as 10% is less than one pair. Two pairs with a change is the complement of the three
+    the paper reports without one. Reproduced when exactly two of the five pairs change significantly
+    and the mean ratio is within tolerance; partially reproduced when at most two change but either
+    number is off; not reproduced when three or more change. The outcome is the one all readings give.
+    Where they differ, the author adopts the one the paper best supports as an assumption and shows
+    the others.
 - id: fig8c-som-activation
   statement: Activating single SOM neurons significantly changes the visual responses of the postsynaptic
     Pyr cell in only one of six pairs (mean ratio to control 0.9).
@@ -1041,21 +1073,23 @@ claims:
     cell does not spike to visual stimuli, the area of depolarization above the mean baseline of the
     pre-stimulus period (Methods, Evaluation of effects; 2 s before the stimulus, Methods, Visual
     stimulation). Which responses form the two samples is open. The readings are (a) every trial of
-    all 12 directions, pooled, the closest to "the mean number of spikes"; (b) the trial average for
-    each direction, 12 values per condition, as the Methods average depolarization by direction; and
-    (c) as (a), but only for directions whose averaged control response passes the 2 SD rule by which
-    the Methods call a cell visually responsive. Per pair, responses during the manipulation against
-    those before it, by t-test when the values are normal by the Kolmogorov-Smirnov test and by Mann-Whitney
-    U test when they are not (Figure 8c legend; Methods, Statistical analysis), unpaired as the Methods
-    state, two-sided at 0.05, the weakest level the paper marks (sidedness and the level for this
-    figure are not stated). The parameters of the normality test are open; a normal distribution with
-    the sample mean and SD at 0.05 is a standard choice, and the other test is shown when it changes
-    a pair. The ratio of a pair is its mean response during the manipulation over that before it (Figure
-    8c legend). The count has zero tolerance, as 10% is less than one pair. Reproduced when exactly
-    one of the six pairs changes significantly and the mean ratio is within tolerance; partially reproduced
-    when at most two change but either number is off; not reproduced when three or more change. The
-    outcome is the one all readings give. Where they differ, the author adopts the one the paper best
-    supports as an assumption and shows the others.
+    all 12 directions, pooled, the closest to "the mean number of spikes"; and (b) the trial average
+    for each direction, 12 values per condition, as the Methods average depolarization by direction.
+    The Methods apply the 2 SD rule for a visual response to cells, not directions, so (a) limited
+    to directions that pass it in the control is a variant, shown without deciding the outcome. Per
+    pair, responses during the manipulation against those before it, by t-test when the values are
+    normal by the Kolmogorov-Smirnov test and by Mann-Whitney U test when they are not (Figure 8c
+    legend; Methods, Statistical analysis), unpaired, as the only t-test the Methods name is unpaired
+    (stated there for groups of cells) and the Mann-Whitney U test is too, two-sided at 0.05, the
+    weakest level the paper marks (sidedness and the level for this figure are not stated). The parameters
+    of the normality test are open; a normal distribution with the sample mean and SD at 0.05 is a
+    standard choice, and the other test is shown when it changes a pair. The ratio of a pair is its
+    mean response during the manipulation over that before it (Figure 8c legend). The count has zero
+    tolerance, as 10% is less than one pair. Reproduced when exactly one of the six pairs changes
+    significantly and the mean ratio is within tolerance; partially reproduced when at most two change
+    but either number is off; not reproduced when three or more change. The outcome is the one all
+    readings give. Where they differ, the author adopts the one the paper best supports as an assumption
+    and shows the others.
 - id: fig8-pv-solo-som-chorus
   statement: Taken together, manipulating a single PV/FS neuron modifies the visual responses of the
     postsynaptic Pyr cell in most pairs (6 of 7), while manipulating a single SOM neuron has no significant
@@ -1138,3 +1172,44 @@ claims:
     and (b) the mean potential over periods with no stimulus, injected current or spikes, both uncorrected.
     The paper does not say which 28 cells these are. Reproduced when the mean is within tolerance
     under either reading; not reproduced otherwise.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. Added the third trial count (5-12, Methods, Evaluation of effects), the use of 20 mW/mm2
+    in part of the in vivo experiments (Results, paragraph 2), and two inconsistencies the file had
+    missed (Discussion paragraph 5 on pIPSC slopes, Discussion paragraph 2 on depolarizing currents).
+  - fig1ab-2ab-example-pairs-in-vivo, fig4ab-5ab-example-pairs-slices. The criteria named none of
+    the details the Methods leave open for the four measures; they now take the readings of the group
+    claims.
+  - figs1-light-selective-spikes. The criterion allowed only 18 mW/mm2; the paper also used 20 mW/mm2
+    in part of the experiments (Results, paragraph 2).
+  - figs1l-light-spike-latency. The statement says there was no notable jitter but the quote did not;
+    added the sentence of Results, paragraph 2.
+  - figs2ef-chr2-expression-specific. The quote covered only the SOM line; added the sentence of Results,
+    paragraph 3, that covers both subtypes, and its source.
+  - pipsc-saturated. The paper says "seemed to be saturated" and "until about 60%"; the statement
+    said "are saturated" and "at about 60%". Statement and expected quantity corrected, and the intensities
+    covered are named as open with two readings.
+  - figs3-ttx-blocks-pipsc. Added that the paper does not say which mouse line the 8 cells come from.
+  - fig2f-pipsc-charge-in-vivo, fig4e-uipsc-decay-slices. The rule for a partial reproduction required
+    p < 0.05 and also allowed p not below 0.05; the second part is removed.
+  - fig7-pv-suppression-example, fig8a-fs-activation-example. The samples were fixed as all trials,
+    while the Figure 8c claims treat the same choice as open; both now use the same two readings.
+    Figure 7 also names the 5 to 12 trials of Methods, Evaluation of effects.
+  - fig8c-pv-suppression, fig8c-pv-activation, fig8c-som-suppression, fig8c-som-activation. Reading
+    (c) kept only directions that pass the 2 SD rule; the Methods apply that rule to cells and nothing
+    in the paper limits the comparison to some directions, so it is now a variant that does not decide.
+  - Same four claims. "Unpaired as the Methods state" said more than the Methods, which name the unpaired
+    t-test for groups of cells; the reason for an unpaired test is now given.
+  - Open. The main figures were not available as images, so panel assignments rest on the legends
+    and the text. The single asterisk of Figure 4 is given to panel e from the reported means and
+    SEMs, not from the figure.
+  - Open. The paper contradicts itself on whether slice pIPSCs differ (fig5-pipsc-not-different against
+    fig5cf-pipsc-means-slices); both are kept as printed.
+  - Open. The Discussion remark that pIPSC slopes were slower than uIPSC slopes has no claim, as it
+    is a side remark that the reported means contradict; it is listed in the header.
+  - Open. How the samples of the per-pair tests of Figure 8c were formed is not in the paper; only
+    its authors can settle it.
