@@ -42,11 +42,12 @@ method, is [`attempts/holtze-2022-01.yaml`](../../attempts/holtze-2022-01.yaml).
 
 Checks made on the data: the counts of participants, sexes, ages, attended sides and selected blocks; that every
 selected block fits inside its recording without a break; that no recording is deposited twice; that beep markers
-and block markers line up with the EEG response and the envelopes; and that two stored envelopes equal those
-computed from the audio of snapshot 1.0.1.
+and block markers line up with the EEG response and the envelopes for the group (14 of the 36 participants do not
+pass the check against the envelopes individually); and that two stored envelopes agree with those computed from the
+audio of snapshot 1.0.1 (r = 1.000000, differences up to 0.0006).
 
-- `reproduce_holtze_2022.ipynb`: the analysis. It takes about 51 minutes on four CPUs, 32 of them the nested
-  cross-validation.
+- `reproduce_holtze_2022.ipynb`: the analysis. It runs in under an hour on four CPUs, about two thirds of it the
+  nested cross-validation, and prints both times.
 - `ceegrid.py`: reading the recordings, and Python versions of the parts of clean_rawdata 2.4 (artifact subspace
   reconstruction), EEGLAB's filters, the mTRF-Toolbox 2.1 and MATLAB's pmtm that the paper uses, with
   correlated component analysis. Other notebooks on this dataset can import it.

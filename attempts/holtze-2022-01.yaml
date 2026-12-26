@@ -244,9 +244,12 @@ outcomes:
   output: claim:figs2-patterns-similar
   assumed: true
   notes: Judged by eye under reading (a), components of the same rank. Correlations over the 16 channels
-    between components of the same rank are 0.70 to 0.92 in absolute value, and each component's best
-    match in another set has its own rank; with the code's filter order 0.69 to 0.97. Component 2 differs
-    most, with a stronger left ear part in left-attending participants. Question for the paper's authors.
+    between components of the same rank are 0.70 to 0.92 in absolute value, and the best one-to-one assignment
+    pairs components of the same rank; with the code's filter order 0.69 to 0.97. Component 2 agrees least.
+    Component 2 of all participants correlates more strongly with component 1 of the left group (0.82)
+    than with its component 2 (0.70), and with the code's filter order the two tie at 0.74. In the left
+    group its positive part on the right ear is weaker and its left ear part is strongest at the upper
+    front. Left and right groups match rank by rank at 0.84 to 0.87. Question for the paper's authors.
     By which measure, if any, were the patterns judged not to differ strongly.
   deviations:
   - Assumed that agreement by eye of sign-aligned maps is what the paper means, since it gives no measure
@@ -518,7 +521,8 @@ verifications:
     module and the claims file, with the paper's text. The verifier compared ceegrid.py with the paper's
     code, mTRF-Toolbox 2.1 and clean_rawdata, tested the cross-validation, ISC, signed rank and ASR helpers
     on synthetic data, and checked the file list of the snapshot. It did not download recordings or re-run
-    the notebook, and it had no attempt record. Its report is transcripts/holtze-2022/verifier-1-report.md.
+    the notebook, and it had no attempt record. Its report is transcripts/holtze-2022/verifier-1-report.md. The cell
+    numbers in the reasons below are those of the round-1 notebook and do not match the present one.
   results:
   - claim: fig2a-decoding-above-chance
     agrees: true
@@ -663,8 +667,10 @@ verifications:
     outcome: not_reproduced
     reason: 'Cell 57: rho = 0.077, one-sided p = 0.33 (paper 0.3, p = 0.04). It is positive but not significant,
       so it also misses the partial criterion. The code''s filter order gives 0.144, p = 0.20. Only 1
-      of 16 printed combinations meets the criterion. (Problem 2) "''Not reproduced'' stands." The conclusion
-      should add that the interval for a rho of 0.3 with 36 participants, -0.04 to 0.58, includes the
+      of 16 printed combinations meets the criterion. (Problem 2) "''Not reproduced'' stands." "The one combination meeting the criterion
+      (rho = 0.327, p = 0.026) joins D1 (b), the code''s filter order and 512 MB of ASR memory. D1 (b)
+      is the less supported reading, and 512 MB is not the version 2.4 default." The conclusion should
+      add that the interval for a rho of 0.3 with 36 participants, -0.04 to 0.58, includes the
       value found. "This is a failure to recover the correlation and does not show it is absent." It asked
       for a table of gain, chosen hyperparameters and ISC effect per participant.'
     response: The conclusion now calls the result a failure to recover the correlation, beside the interval
@@ -688,4 +694,152 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: 'Cell 63: rho = 0.051, p = 0.77 (paper 0.06, p = 0.73). All variants give p ≥ 0.56.'
+    response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook with its conclusions and summary, the README, the claims file and the attempt
+    record. The verifier did not download data or re-run the notebook. It found no place where the claims file
+    misreads the paper. No finding is rated critical, it would raise none to critical, and it found the four rated
+    findings supported by their cells. It noted that "two stored envelopes equal those computed from the audio"
+    in the README should say "agree", since cell 9 shows differences up to 0.0006, and that the round-1 cell numbers
+    no longer match; both are corrected. Cell numbers in the reasons are 0-based positions in the round-2 notebook.
+    Its report is transcripts/holtze-2022/verifier-2-report.md.
+  results:
+  - claim: fig2a-decoding-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 17: 72.41%, above 64.1%. On the README sentence that beep markers and block markers line up
+      with the EEG response and the envelopes: "Cell 14 supports this for the group, and 14 participants do not
+      pass individually. The notebook says so and the README does not." Agreement with the MATLAB sources "to
+      rounding error" has no printed output. "The text discloses that the comparison is not run there."'
+    response: The README now says that the check holds for the group and that 14 of 36 participants do not pass
+      it individually. Cells 12 and 87 now say that no output shows the Octave comparison. It cannot be printed,
+      because Octave is not part of the entry's locked environment, so the ASR port still has no printed comparison.
+  - claim: fig2a-asr-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 20: Z = 0.79, p = 0.43.'
+    response: No change.
+  - claim: fig2b-group-hyperparameters
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Outcome given as "partially reproduced (assumed)". Cell 23: 95 to 140 ms, lambda 0.001; the paper''s
+      pair is one segment lower. The assumption (D1 (a)) is stated and reasonable. Cell 6 shows nine markers exactly
+      54.0 ms after the last sample in four Jaeger recordings, and cell 7 the N1 trough at 106 ms in both studies.
+      "For the Holtze study only the N1 supports it, and the record says so." D1 is still an inference, and "only
+      the authors can settle it".'
+    response: No change. The question to the authors stands in the findings.
+  - claim: figs1-asr-power-change
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: 73.03 and 5.67%.'
+    response: No change.
+  - claim: fig2c-individual-hyperparameters-better
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: 82.87 against 72.41%, p = 3.1e-07.'
+    response: No change.
+  - claim: fig2d-nested-cv-group-better
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 32: p ≤ 0.0051 in five seeds. The README gives about 51 minutes for the notebook, and cell 85
+      prints 47.6 min. The 32 minutes for the nested cross-validation is correct.'
+    response: The README now says that the notebook runs in under an hour, about two thirds of it the nested cross-validation,
+      and the entry file gives 48 minutes.
+  - claim: fig3a-isc-same-higher
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: t = 7.70.'
+    response: No change.
+  - claim: fig3a-isc-same-higher-33-of-36
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40: 32 of 36.'
+    response: No change.
+  - claim: fig3c-components-1-2-higher
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43: t = 7.78 and 5.22.'
+    response: No change.
+  - claim: fig3c-component-3-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced, fragile". Cell 46: p = 0.07; one variant p = 0.021. It depends on ASR
+      memory, which is disclosed.'
+    response: No change.
+  - claim: fig3c-components-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced under (a) and (c)". Cell 49: both filter orders, five seeds.'
+    response: No change.
+  - claim: fig3b-classify-left
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 52: 92.26%.'
+    response: No change.
+  - claim: fig3b-classify-right
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 55: 78.64%.'
+    response: No change.
+  - claim: figs2-patterns-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced (assumed), with less margin than stated". The assumption is stated and
+      reasonable, because the paper gives no measure. Cell 59 and the notes say that each component''s best match
+      has its own rank. Cell 58 prints, for all against left, component 2: [-0.82, 0.7, 0.22], so component 2
+      of all participants matches the left group''s component 1 (0.82) better than its component 2 (0.70). "The
+      statement holds only for the one-to-one assignment that the code computes." With the code''s filter order
+      the two values tie at 0.74. Cell 59 also says that component 2 sets the left ear against the front of the
+      right ear, but its strongest positive electrodes on the right ear are at the top and outer side, which is
+      the upper back. "My round-1 report said the maps agree rank by rank and missed this." "The outcome can stand
+      as a judgement by eye, but the all-against-left match for component 2 is weaker than the text says."'
+    response: Outcome unchanged. Cell 59 and the notes are corrected on both points and say that component 2 is
+      the weak point. Cell 58 now also prints the best matches without the one-to-one restriction and the five
+      strongest electrodes of every map with their positions. They show the same mismatch from the other side,
+      since component 1 of the left group correlates more with component 2 of all participants (0.82) than with
+      their component 1 (0.76), and the text says so.
+  - claim: disc-isc-less-above-chance-than-cap
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: 32/36 and 2 of 3, against 41/41 and 3 of 3.'
+    response: No change.
+  - claim: fig4b-entropy-decreases
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 67: rho = -0.826.'
+    response: No change.
+  - claim: figs3-entropy-individual
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced under reading (b), the figure''s counts". Cell 70: 13, 3, 20.'
+    response: No change.
+  - claim: fig4c-alpha-increases
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 73: rho = 0.818.'
+    response: No change.
+  - claim: fig5-gain-isc-correlate
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 76: rho = 0.077, one-sided p = 0.33. It depends on filter order, ASR memory and D1 (rho from
+      -0.013 to 0.327), which is disclosed. In the round-1 reasons "the record omits my remark that the one significant
+      version relies on the less supported D1 reading and a non-default memory setting".'
+    response: The remark is added to the round-1 reason, quoted from that report. Outcome unchanged.
+  - claim: figs4a-gain-entropy-none
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced, near threshold". Cell 79: p = 0.070.'
+    response: No change.
+  - claim: results-gain-entropy-none-within
+    agrees: true
+    outcome: reproduced
+    reason: 'Outcome given as "reproduced (assumed)". Cell 82: 0 of 36 under (a); 1 or 2 under (b). The assumption
+      (D1 (a)) is stated and reasonable. D1 decides this claim, and "only the authors can settle it".'
+    response: No change. The question to the authors stands in the findings.
+  - claim: figs4b-isc-entropy-none
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 85: p = 0.77.'
     response: No change.
