@@ -40,12 +40,13 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The deposited CPM follow from the raw counts and TMM, and the deposited statistics from limma with sex alone. Chromosome Y genes
 agree with the sex labels of the expression columns. Copies of a table in several files hold the same values. The runs in SRA
-follow the order of the expression columns (r = 0.976 between pairs sequenced and reads counted). The first reads of each file map at the
-same rate as reads from its middle. The HPLC workbook has no comment, exclusion note or detection limit.
+follow the order of the expression columns (r = 0.976 between pairs sequenced and reads counted). When the same
+bases are unknown in both, the first reads of the files map at the rate of reads from their middle (83.6% and 83.5% over the 12 libraries); read in full, the
+first reads map at 97.2%. The HPLC workbook has no comment, exclusion note or detection limit.
 
 ## Problems in the dataset
 
-- `sub-Female-Rat-1` is listed as male, and all rats as Wistar with the RRID of the Wistar strain, where the paper has Wistar Kyoto.
+- `sub-Female-Rat-1` is listed as male, and all rats as Wistar with the RRID of the Wistar strain, where the paper and the dataset's title have Wistar Kyoto.
 - Six female right atria are deposited and none is marked as excluded; the paper's NE and ACh differences need one left out.
 - qPCR values, densitometry and body weights are not in the dataset. qPCR is there as images of two figures.
 - Seven heart samples have DHPG above zero, where the paper says none was detected.
@@ -55,7 +56,7 @@ same rate as reads from its middle. The HPLC workbook has no comment, exclusion 
 ## Files
 
 - `reproduce_bayles_2019.ipynb`: every claim but one. About a minute.
-- `reads_bayles_2019.ipynb`: depth, mapping rate and lanes, from the reads in SRA PRJNA505849. About eight minutes, much of it waiting for the read archive.
+- `reads_bayles_2019.ipynb`: depth, mapping rate and lanes, from the reads in SRA PRJNA505849. Five to ten minutes, depending on how fast the read archive answers.
 - `wky.py`: loading, statistics, limma, MDS and densitometry. `reads.py`: reads and alignment.
 
 The record, with reasons and differences from the paper's method, is

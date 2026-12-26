@@ -17,6 +17,7 @@ import base64
 import hashlib
 import io
 import json
+import time
 import urllib.parse
 
 import docx
@@ -55,7 +56,8 @@ def _get(dataset, path, version_id):
         return f.read()
 
 
-MANIFEST = {f["path"]: f for f in json.loads(_get(DATASET_ID, "manifest.json", MANIFEST_VERSION_ID))["files"]}
+_ABOUT = json.loads(_get(DATASET_ID, "manifest.json", MANIFEST_VERSION_ID))
+TITLE, MANIFEST = _ABOUT["name"], {f["path"]: f for f in _ABOUT["files"]}
 
 
 def read(path):
@@ -304,6 +306,24 @@ def bardsley():
     return pd.read_csv(io.BytesIO(data), index_col=0)
 
 
+def mouse_report():
+    """The text of the authors' analysis report on the mouse data (SPARC dataset 208, version 4)."""
+    data = _get(MOUSE_ID, "files/derivative/DiffExp_Gender.pdf", "rVFR5DtzPb7_iCs28gwcYshoghh2dRFn")
+    if base64.b64encode(hashlib.sha256(data).digest()).decode() != "b9pQgnteFa406dKQ3yjDQEigRh8xtb7TpiiJO0VGi30=":
+        raise ValueError("mouse report: SHA-256 differs from the archive's")
+    return "\n".join(page.get_text() for page in pymupdf.open(stream=data))
+
+
+def ask(url, tries=5):
+    """The JSON answer of a public catalogue (a search, not data of the analysis), or None when it does not answer."""
+    for k in range(tries):
+        try:
+            with fsspec.open(url) as f:
+                return json.loads(f.read())
+        except Exception:
+            time.sleep(1 + k)
+
+
 def mouse():
     data = _get(MOUSE_ID, MOUSE_PATH, MOUSE_VERSION_ID)
     if base64.b64encode(hashlib.sha256(data).digest()).decode() != MOUSE_SHA256:
@@ -314,33 +334,35 @@ def mouse():
 
 
 def panel_marks(path):
-    """What a deposited bar chart holds. A panel is the dark shape made of the axes and the black (male) bar. Returned
-    per panel: the grey (female) bars in it, the share of the bar's inside that is not plain grey, the same for the
-    black bar, and the number of separate dark marks within the axes (an error bar, asterisks, or points)."""
+    """What a deposited bar chart holds, at the full resolution of the image. A panel is the dark shape made of the axes
+    and the black (male) bar with its error bar. Returned per panel: the size in pixels of the error bar above the black
+    bar, the number of grey (female) bars, the share of the inside of each bar that is not of its plain tone, and the
+    size of every separate dark mark within the axes, however small (an error bar, asterisks, or points)."""
     page = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.Pixmap(read(path)))
-    image = np.frombuffer(page.samples, np.uint8).reshape(page.h, page.w)[::4, ::4]
-    dark, n = ndimage.label(image < 60)
-    boxes, grey = ndimage.find_objects(dark), (image > 100) & (image < 200)
-    rows = []
+    image = np.frombuffer(page.samples, np.uint8).reshape(page.h, page.w)
+    dark, n = ndimage.label(image < 60, np.ones((3, 3)))
+    boxes, rows = ndimage.find_objects(dark), []
     for k, box in enumerate(boxes, 1):
         h, w = (b.stop - b.start for b in box)
         if h < 0.15 * image.shape[0] or w < 0.1 * image.shape[1]:
             continue
-        frame = dark[box] == k
+        frame, inside = dark[box] == k, image[box]
         columns = np.flatnonzero(frame.sum(0) > 0.1 * h)            # the axis line, then the black bar
-        bar = columns[columns > columns[0] + 8]
+        bar = columns[columns > columns[0] + 32]
         top = np.flatnonzero(frame[:, bar].mean(1) > 0.9)[0]
         base = h - 1 - np.flatnonzero(frame[::-1].mean(1) > 0.8)[0]
-        black = frame[top + 3:base - 3, bar[3]:bar[-1] - 2]
-        shapes, m = ndimage.label(ndimage.binary_opening(grey[box], iterations=4))
-        females = [b for b in ndimage.find_objects(shapes)]
-        inside = [1 - grey[box][b[0].start + 6:b[0].stop - 6, b[1].start + 6:b[1].stop - 6].mean() for b in females]
-        marks = [b for j, b in enumerate(boxes, 1) if j != k and (dark[b] == j).sum() > 8
-                 and b[0].start >= box[0].start and b[0].stop <= box[0].start + base and b[1].start >= box[1].start + columns[0]
-                 and b[1].stop <= box[1].stop]
-        rows.append({"row": box[0].start, "column": box[1].start, "grey bars": m, "grey bar, not grey": max(inside, default=np.nan),
-                     "black bar, not black": 1 - black.mean(), "separate marks": len(marks),
-                     "their sizes": [f"{b[1].stop - b[1].start}x{b[0].stop - b[0].start}" for b in marks]})
+        above = np.argwhere(frame[:top - 2, bar[0]:bar[-1] + 1])
+        black = frame[top + 12:base - 12, bar[12]:bar[-1] - 8]
+        shapes, m = ndimage.label((inside > 100) & (inside < 200))
+        greys = [(shapes == j, b) for j, b in enumerate(ndimage.find_objects(shapes), 1)
+                 if b[0].stop - b[0].start > 100 and b[1].stop - b[1].start > 100]
+        plain = [np.mean(np.abs(inside[b][24:-24, 24:-24].astype(int) - np.median(inside[b])) > 5) for _, b in greys]
+        marks = [b for j, b in enumerate(boxes, 1) if j != k and b[0].start >= box[0].start and b[0].stop <= box[0].start + base
+                 and b[1].start >= box[1].start + columns[0] and b[1].stop <= box[1].stop]
+        size = lambda b: f"{b[1].stop - b[1].start}x{b[0].stop - b[0].start}"
+        rows.append({"row": box[0].start, "column": box[1].start, "male error bar": "%dx%d" % tuple(np.ptp(above, axis=0)[::-1] + 1),
+                     "grey bars": len(greys), "grey, not plain": max(plain, default=np.nan), "black, not plain": 1 - black.mean(),
+                     "separate marks": len(marks), "their sizes": [size(b) for b in marks]})
     return pd.DataFrame(rows)
 
 
