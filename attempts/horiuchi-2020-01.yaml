@@ -1,0 +1,374 @@
+schema_version: 3
+id: horiuchi-2020-01
+datasets:
+- archive: figshare
+  id: '11378433'
+  version: '1'
+  doi: 10.6084/m9.figshare.11378433.v1
+  relation: primary
+paper: doi:10.1038/s41467-020-14571-y
+date: 2026-12-26
+entry: horiuchi-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51898420722
+outcomes:
+- claim: fig1-sensor-specifications
+  outcome: partially_reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig1-sensor-specifications
+  notes: All maps are 128 x 32 pixels. The time courses of Supplementary Fig. 4b have 348 frames, with
+    the stimulus edges 87 frames apart. With a 2 s stimulus this is 43.5 frames/s (43.0 or 44.0 if an
+    edge is off by one frame), outside 45 to 55, and the whole trace is then the 8 s the legend describes.
+    The pixel pitch is not in the files and is not tested. The rate is that of the deposited traces; the
+    sensor's own rate cannot be seen from them.
+  deviations:
+  - 'The frame rate is inferred from the 2 s stimulus (Methods, Visual stimulation: ''a 2 s presentation
+    of one of the drifting gratings'') and the 2, 2 and 4 s windows (Methods, Data analysis, last paragraph),
+    as the traces have no time axis.'
+  - The pixel pitch is not tested.
+- claim: suppfig1a-ph-sensitivity
+  outcome: not_reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:suppfig1a-ph-sensitivity
+  measured: 43.9
+  notes: On the calibration of Supplementary Fig. 1c (pH 4.01, 6.86, 9.18), five central pixels give 43.9
+    mV/pH (43.4 to 45.0 over three placements) and the average of all pixels 38.9, both below 46.44. The
+    median of all pixels gives 43.2. The voltages behind the printed 51.6 (Supplementary Fig. 1a) are
+    not deposited. They are from another recording, 2.30 V at pH 4.01 against 1.42 V here. The result
+    says that 51.6 does not hold for the sensor deposited, not that it was computed wrongly. The readings
+    with a pH 10.01 buffer could not be run. The central pixels are above the 32.8 mV/pH of the previous
+    sensor.
+  deviations:
+  - Tested on the calibration of Supplementary Fig. 1c, not on that of Supplementary Fig. 1a.
+  - The paper does not say which five central pixels are meant; three placements at the center are shown
+    and give the same outcome.
+  - Only the buffers of the Methods (reading (a)) are in the dataset.
+- claim: suppfig1b-defective-pixels
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'Neither the voltage maps of the 12 sensors nor that of Supplementary Fig. 1b is in the dataset,
+    which was searched sheet by sheet. The one calibration map there is (Supplementary Fig. 1c) is of
+    another recording. The paper also gives no threshold for a dark pixel, a second reason (methods underspecified).
+    Question for the authors: how was a defective pixel defined, and over which sensors was 2.89% averaged?'
+- claim: suppfig1c-ph-levels-distinct
+  outcome: partially_reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:suppfig1c-ph-levels-distinct
+  assumed: true
+  notes: 'The ANOVA and all Tukey pairs have p < 0.001 in every version. The ranges overlap with all pixels
+    (0.016-1.863, 0.017-1.898 and 0.020-1.990 V) and with dark pixels left out at five thresholds from
+    0.02 to 0.2 V below the median, or as the darkest 2.89%, because other pixels read too high. At the
+    midpoints between levels, 460, 425 and 107 of 4096 pixels are on the wrong side. The levels separate
+    only when pixels more than 0.05 V from the median on either side are left out, 14.0% of the sensor.
+    Question for the authors: were pixels left out of Supplementary Fig. 1c, and by what rule?'
+  deviations:
+  - Assumed that a defective pixel is one that reads low, from 'The dark pixels at the bottom mean defective
+    pixels' (Supplementary Fig. 1b legend). No threshold is given; several are run and agree. Leaving
+    out pixels that read high as well, which the paper does not describe, would change the outcome to
+    reproduced.
+- claim: suppfig1d-inter-pixel-variation
+  outcome: reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:suppfig1d-inter-pixel-variation
+  measured:
+  - 0.0063
+  - 0.0046
+  - 0.0214
+  notes: Means 0.0063, 0.0046 and 0.0214; medians 0.0061, 0.0037 and 0.0171, which are the printed values.
+    Both readings match and are below 0.027. The printed ± matches the SD over 12 sensors (0.0012, 0.0027,
+    0.0117). Two of 12 sensors are above 0.027 at pH 4.01 (0.0407 and 0.0497).
+  deviations:
+  - The SD of each sensor is used as given, as the voltages of the 12 sensors are not in the dataset.
+    The one voltage map there is has an SD of 0.11 to 0.13 over all pixels, so the SDs given must leave
+    out aberrant pixels by a rule the paper does not state.
+  - The paper does not say whether the central value is a mean or a median; both are shown and both match.
+- claim: suppfig2-insertion-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The voltages before and during white light are not in the dataset, nor is the brain border drawn
+    in Figs. 2c and 5a. The paper names no public archive for them (Data availability, 'available from
+    the author upon request').
+- claim: suppfig3-histology-v1
+  outcome: reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:suppfig3-histology-v1
+  assumed: true
+  notes: 'Judged by eye on the deposited image. A narrow tract runs from the dorsal surface of the posterior
+    cortex to the white matter above the hippocampus, 1.7 mm in front of the caudal end of the cortex;
+    its lower part is a slit brighter than the tissue beside it. The tract is about 1.1 mm long from surface
+    to tip, against 2.0 mm of insertion in the paper; the plane of the section and shrinkage could account
+    for part of this. Question for the authors: how was the area identified as V1 on this section?'
+  deviations:
+  - Assumed that this part of the posterior dorsal cortex, above the posterior hippocampus, is V1. The
+    image has no landmark or atlas plate; the craniotomy was centered 3.0 mm posterior and 2.5 mm lateral
+    to Bregma (Methods, Insertion of the proton image sensor, paragraph 2).
+- claim: fig2c-direction-specific-patterns
+  outcome: reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig2c-direction-specific-patterns
+  assumed: true
+  notes: 'Both parts hold. The mouse map shifts to alkaline for 3 or 4 directions and to acidic for the
+    others, by mean, median or counts. More mouse than saline pixels are outside the interval for all
+    eight directions, under intervals (a), (b) and (c) and three pixel sets; with (a), 13.3% to 22.5%
+    against 5.0%. The rule is weak, as values that sum to zero must shift both ways. The maps of two directions
+    are about as unlike each other in saline (median rank correlation -0.131) as in the mouse (-0.137).
+    Question for the authors: how was it judged that the patterns are distinct?'
+  deviations:
+  - Assumed that the two parts of the criterion stand for 'distinct', as the paper gives no measure.
+  - The saline interval comes from the one saline map in the dataset (Fig. 2d); the paper computes it
+    from three saline experiments (Fig. 3 legend). Averaging or pooling the three, and the interval over
+    experiments, could not be run.
+  - The brain border is not in the dataset. All pixels are used, with the last 85 rows (2.0 mm, Results,
+    Visualized pH changes, paragraph 2) and the last 70 rows (about the number of brain pixels drawn in
+    Supplementary Fig. 4a) as stand-ins for the brain.
+- claim: fig2d-no-change-in-saline
+  outcome: reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig2d-no-change-in-saline
+  assumed: true
+  notes: By the counts of Fig. 5b, 0.60%, 0.66% and 0.47% of the pixels of the three saline experiments
+    are significant, so the outcome is the same whichever is the representative one. By direction the
+    mean is 0.49% to 0.64%. The 5% limit does not separate saline from brain, as all nine mice are below
+    it (0.48% to 1.46%). The counts are far below the 152 to 205 pixels per direction that the test described
+    would pass by chance; see the finding on this. Variant (b), saline pixels outside their own interval,
+    gives 5.0% with (a) and 0.7% with (b).
+  deviations:
+  - The trials are not in the dataset, so the t-test was not run; the paper's own counts of significant
+    pixels (Fig. 5b sheet) are used. That sheet's test is the one of Fig. 5a (Fig. 5 legend).
+  - Assumed, as the criterion states, that the t-test decides and that 5% of pixels is the limit.
+- claim: fig3-more-large-changes-in-brain
+  outcome: reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig3-more-large-changes-in-brain
+  assumed: true
+  notes: With interval (a), 543 to 921 mouse pixels are outside against 206 saline pixels, higher for
+    all eight directions (ratio of sums 3.07). Also higher for all eight with (b) (ratio 8.76) and (c)
+    (ratio 1.03, where nearly all pixels of both maps are outside), in the last 85 and 70 rows, and without
+    the aberrant end rows. The largest count is at 90 degrees, 1.70 times the smallest.
+  deviations:
+  - The saline interval comes from the one saline map in the dataset (Fig. 2d); the paper computes it
+    from three saline experiments (Fig. 3 legend). Averaging or pooling the three, and the interval over
+    experiments, could not be run. With reading (a), 5% of the saline pixels are outside by construction.
+  - The brain border is not in the dataset. All pixels are used, with the last 85 rows (2.0 mm, Results,
+    Visualized pH changes, paragraph 2) and the last 70 rows (about the number of brain pixels drawn in
+    Supplementary Fig. 4a) as stand-ins for the brain.
+  - Assumed that the mouse and saline maps of Fig. 2 are the representative experiments of Fig. 3.
+- claim: fig3a-direction-of-shift
+  outcome: partially_reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig3a-direction-of-shift
+  assumed: true
+  notes: 'By the median and by counts with interval (a), four of six directions agree (0 and 90 alkaline,
+    45 and 180 acidic) and two are reversed (135 alkaline, 270 acidic), for all pixels, the last 85 and
+    70 rows and without the end rows. At 0 degrees over all pixels the count is a near tie (+0.02%). The
+    mean over all pixels gives three of six, and four without the end rows. Counts with interval (b) give
+    two and with (c) three or four. No reading gives six. Question for the authors: how was the shift
+    judged, and is the mouse of Fig. 3a that of Fig. 2c?'
+  deviations:
+  - Assumed that the median, or the counts with interval (a), measure the shift. The mean over all pixels,
+    which would give not reproduced, is dominated by the aberrant rows at the ends of the sensor; interval
+    (b) is widened by the same pixels.
+  - Assumed that the mouse of Fig. 3a is that of Fig. 2c, the only mouse map in the dataset; the paper
+    calls both representative.
+  - The saline interval comes from the one saline map in the dataset (Fig. 2d); the paper computes it
+    from three saline experiments (Fig. 3 legend). Averaging or pooling the three, and the interval over
+    experiments, could not be run.
+  - The brain border is not in the dataset. All pixels are used, with the last 85 rows (2.0 mm, Results,
+    Visualized pH changes, paragraph 2) and the last 70 rows (about the number of brain pixels drawn in
+    Supplementary Fig. 4a) as stand-ins for the brain.
+- claim: fig3b-no-shift-in-saline
+  outcome: reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig3b-no-shift-in-saline
+  assumed: true
+  notes: The saline medians are at most 0.26e-4 pH from zero and inside interval (a) for all eight directions
+    (narrowest side 4.66e-4). The limit is lenient, as the mouse medians are inside it too. Mean size
+    of the median 0.094e-4 in saline and 0.723e-4 in the mouse. All eight inside with (b), seven with
+    (c).
+  deviations:
+  - Assumed, as the criterion states, that the median is the center and the interval its limit.
+  - The saline interval comes from the one saline map in the dataset (Fig. 2d); the paper computes it
+    from three saline experiments (Fig. 3 legend). Averaging or pooling the three, and the interval over
+    experiments, could not be run.
+- claim: fig4-more-pixels-beyond-threshold
+  outcome: reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig4-more-pixels-beyond-threshold
+  assumed: true
+  notes: Median proportions 5.9% to 8.4% in mice and 3.6% to 4.6% in saline, higher in mice for all eight
+    directions; for the alkaline side alone in eight, for the acid side in seven. Mice 1 and 3 are below
+    every saline experiment. With one value per experiment the difference is not significant (Mann-Whitney
+    p = 0.28; the paper reports no test).
+  deviations:
+  - The proportions are used as given; how the interval was computed is not checked.
+  - The acid and alkaline tables are added, as a pixel counts when it exceeds the interval on either side
+    (Fig. 4 legend).
+  - Assumed, as the criterion states, that a higher median for every direction is what the figure shows.
+- claim: fig5a-significant-pixels-differ-by-direction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The trial values and the significance map are not in the dataset. The Fig. 5b sheet gives counts
+    per experiment without sign or position. Those counts are below 5% of the sensor for every mouse (0.48%
+    to 1.46%), so the first part of the criterion would fail for the test the paper used if the count
+    is over the whole sensor, but the other readings of the test cannot be run. Question for the authors:
+    what was each pixel compared with, and was the test corrected?'
+- claim: fig5b-anova-brain-vs-saline
+  outcome: reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig5b-anova-brain-vs-saline
+  measured: 8.32
+  notes: Group effect F(1, 80) = 8.32, p = 0.0050 with an interaction term, and F(1, 87) = 8.91, p = 0.0037
+    without; mean count 44.1 in mice and 23.6 in saline. The printed 95 is the total degrees of freedom.
+    The interaction is F(7, 80) = 0.18, p = 0.99. Relative abundance gives the same F. Leaving out one
+    mouse gives F from 6.99 to 10.48 and p of 0.01 or below.
+  deviations:
+  - The counts are used as given.
+  - Several readings are open (model, effect, measure). The group effect matches in both models; the interaction
+    the Results name does not. Inside against outside the brain cannot be run, as counts by region are
+    not in the dataset.
+- claim: fig5c-pooled-brain-vs-saline
+  outcome: partially_reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:fig5c-pooled-brain-vs-saline
+  notes: Student's t-test gives p = 0.0034 over 72 against 24 values and p = 0.032 over 9 against 3 experiments,
+    with the brain higher (44.1 against 23.6). Welch's version gives 3e-06 and 0.0025. The workbook's
+    Fig. 5c rows are means over experiments, one per direction; a t-test of those 8 against 8 gives p
+    = 3.5e-05, which would explain the printed p < 0.001. It is not a reading of the criterion, and it
+    takes directions as the replicates where the legend gives n = 9 and 3.
+  deviations:
+  - The counts are used as given.
+  - Pooling is open in the paper; both readings of the criterion give the same outcome.
+- claim: suppfig4a-three-response-types
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The trial values and pixel time courses of the representative experiment are not in the dataset.
+    The Supplementary Fig. 4b sheet has one median trace per mouse and response type, all present for
+    the nine mice, without the number of pixels in each.
+- claim: suppfig4b-time-constants
+  outcome: partially_reproduced
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:suppfig4b-time-constants
+  measured:
+  - 9.1
+  - 0.47
+  - 5.0
+  - 0.52
+  assumed: true
+  notes: 'No combination of the criterion''s readings gives the four constants, and none of the 32 single
+    values is within tolerance. The fast constant is below 1 s in all 16 fits (5 to 332 ms), and shorter
+    than one frame (23 ms) in 12. The slow one is 0.45 to 100 s and poorly constrained. The values given
+    are for the first combination (stimulus end, median over mice, from zero); the acidic fast value is
+    the lower limit of the search. About 70% of the final level is reached within 115 ms. At 50 frames/s
+    all constants would be 0.87 times these. With amplitudes of either sign, 3 of 16 fits have a fast
+    constant above 1 s, which would give not reproduced. Two plain exponentials fitted up to the peak
+    give 0.13 to 0.38 s, with slow constants of 4 to 15 s. The response types were selected on the same
+    trials, which can by itself give a step at the stimulus edges; not tested. Question for the authors:
+    what were the exact equation, the fitted interval, the trace and the frame rate?'
+  deviations:
+  - Assumed that both components of 'a sum of two rising exponentials' go in the direction of the response.
+  - Time is set at 43.5 frames/s from the 2 s stimulus (Methods, Visual stimulation), not the 50 frames/s
+    of the paper.
+  - The search range of the constants, 5 ms to 100 s, is a standard choice.
+findings:
+- kind: metadata_insufficient
+  severity: major
+  statement: The time courses of Supplementary Fig. 4b have a frame number and no time or frame rate.
+    The edges of the 2 s stimulus are 87 frames apart and the 8 s trace has 348 frames, so they run at
+    43.5 frames/s, where the paper gives 50. Taking 50 makes every time constant 13% too short and puts
+    the stimulus onset 13 frames late.
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-frame-rate
+- kind: data_missing
+  severity: major
+  statement: The item holds processed source data only. Trial values, the significance map of Fig. 5a,
+    the brain border, the voltages of Supplementary Figs. 1a and 1b, the light response of Supplementary
+    Fig. 2 and the pixel time courses of Supplementary Fig. 4a are not in it, and the paper offers them
+    on request. Four claims cannot be tested and the pixel statistics cannot be repeated.
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-not-deposited
+- kind: metadata_error
+  severity: major
+  statement: The item's title says the data were measured 'in the awake brain', and its description does
+    not mention anesthesia. The paper says that the mice were anesthetized with urethane for the recordings
+    (Methods, Insertion of the proton image sensor, paragraph 2).
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-title-awake
+- kind: metadata_insufficient
+  severity: minor
+  statement: Aberrant pixels are not flagged. In the mouse map of Fig. 2c, 10 of the first 29 rows and
+    13 of the last 17 vary more than 5 times as much as a typical row, and in the calibration map 9% to
+    12.5% of pixels are more than 0.05 V from the median. They decide the sign of the mean pH change for
+    two directions (0 and 315 degrees). The paper reports 2.89% of defective pixels without a rule.
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-aberrant-pixels
+- kind: identifier_missing
+  severity: minor
+  statement: Experiments are 'sample1' to 'sample9' in Fig. 4 and 'Mouse1' to 'Mouse9' in Fig. 5 with
+    nothing that ties them, and the experiments of the Fig. 2 maps are not named. No set of thresholds
+    makes the Fig. 2 maps give any pair of Fig. 4 rows.
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-experiment-ids
+- kind: paper_inconsistency
+  statement: The ANOVA of Fig. 5b is printed as an interaction with F(1, 95) = 8.32. The source data give
+    F = 8.32 for the main effect of brain against saline, with 1 and 80 degrees of freedom; 95 is the
+    total. The interaction is F(7, 80) = 0.18, p = 0.99. The Results also describe the groups as inside
+    and outside the brain, where the data and legend have mice and saline.
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-anova-df
+- kind: paper_inconsistency
+  statement: The p < 0.001 of Fig. 5c is not reached with experiments, or with experiments and directions,
+    as the values (Student p = 0.032 and 0.0034). It is reached with the eight means per direction that
+    the workbook gives for this panel (p = 3.5e-05), which are not the n = 9 and 3 of the legend.
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-fig5c-n
+- kind: paper_inconsistency
+  statement: Supplementary Fig. 1d is said to show the minimum and maximum over 12 sensors, but its axis
+    ends at 0.03 and two sensors have an SD of 0.0407 and 0.0497 at pH 4.01, above the 0.027 the paper
+    compares with. The printed central values are medians, which the text does not say.
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-sd-outliers
+- kind: paper_inconsistency
+  statement: The voltages of Supplementary Fig. 1c give 43 to 45 mV/pH at the center of the sensor, while
+    Supplementary Fig. 1a and the text give 51.6 mV/pH. The two panels are from different recordings,
+    with outputs near 1.4 and 2.3 V at pH 4.01, and the paper does not say how representative either is.
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-sensitivity
+- kind: methods_unavailable
+  statement: 'The counts of significant pixels in Fig. 5b (mean 24 in saline, 44 in mice, of 4096) are
+    far below the 152 to 205 per direction that a one-sample t-test at p < 0.05 would pass by chance over
+    independent trials. Question for the authors: which reference and which trial values were used, was
+    there a correction for multiple comparisons or a minimum size, and which pixels were counted?'
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: finding-counts-below-chance
+- kind: methods_unavailable
+  statement: 'The 95% confidence interval from saline that sets the thresholds of Figs. 3 and 4 is not
+    defined. Question for the authors: is it the range of the central 95% of pixels, the mean plus and
+    minus 1.96 SD, or the interval of the mean; are the three saline experiments averaged or pooled; how
+    were the shifts of Fig. 3a and the distinct patterns of Fig. 2c judged; and is the mouse of Fig. 3a
+    that of Fig. 2c?'
+- kind: methods_unavailable
+  statement: 'The two-component exponential fit of Supplementary Fig. 4b is not specified, and the printed
+    constants were not recovered under eight combinations. Question for the authors: what were the equation
+    and the signs of its components, the fitted interval, the trace and the frame rate?'
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:suppfig4b-time-constants
+- kind: methods_unavailable
+  statement: 'The rule for a defective pixel is not given, nor whether such pixels were left out of Supplementary
+    Fig. 1c and 1d. Question for the authors: what was the rule, and which panels and analyses leave them
+    out?'
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:suppfig1c-ph-levels-distinct
+- kind: methods_unavailable
+  statement: 'The paper does not say how the tract in Supplementary Fig. 3 was placed in the primary visual
+    cortex. Question for the authors: which atlas plate or landmark was used?'
+  notebook: reproduce_horiuchi_2020.ipynb
+  output: claim:suppfig3-histology-v1
