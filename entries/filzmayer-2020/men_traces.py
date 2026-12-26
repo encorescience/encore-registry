@@ -11,12 +11,13 @@ Where each parameter comes from:
 - Burst frequency: paper, Methods, "Data analysis and statistics" ("number of action potentials divided
   by overall duration of spike discharge"). The duration runs from the first to the last spike, the
   reading of the claims file (fig1b-compression-burst-by-region). It needs two spikes.
-- Spike detection: the paper gives no rule, and neither does the dataset's protocol
-  (doi:10.17504/protocols.io.btv3nn8n). Everything in `standardise` and `spikes` is this attempt's
+- Spike detection: the paper gives no rule, and neither do the dataset's two protocols
+  (doi:10.17504/protocols.io.bpcamise and its fork btv3nn8n, whose steps are the same). Everything in `standardise` and `spikes` is this attempt's
   ASSUMPTION, not the paper's: slow signals are removed with a running median, and a spike is an upward
   peak of 2 to 20 frames (1.6 to 16 ms) above a multiple of the noise. The noise is the larger of the whole
-  trace's and the local one, because tissue vibration during stretch otherwise passes for spikes. The
-  notebook varies the filter and the threshold.
+  trace's and the local one, because tissue vibration during stretch otherwise passes for spikes. Movement
+  during a compression still passes for spikes, so burst frequencies from this rule are not measurements.
+  The notebook varies the filter and the threshold, and leaves out detections near the stimulus.
 """
 
 import base64

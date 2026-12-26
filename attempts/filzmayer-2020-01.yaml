@@ -30,14 +30,18 @@ outcomes:
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: Which files are from the proximal and which from the distal colon is not stated in any sheet,
-    file name or workbook. The traces are there, but they cannot be assigned to a region. Whether a trace
-    is from the first or the second application is not stated either, and each neuron has one trace.
+    file name, workbook, readme or metadata record. The readme and dataset_description.xlsx name the two
+    regions only for the study as a whole. The traces are there, but they cannot be assigned to a region.
+    Each neuron has one trace, and whether it is from the first or the second application is not stated,
+    so data_missing is a second reason, for the second application.
 - claim: fig1b-compression-burst-by-region
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: Which files are from the proximal and which from the distal colon is not stated in any sheet,
-    file name or workbook. The traces are there, but they cannot be assigned to a region. Whether a trace
-    is from the first or the second application is not stated either, and each neuron has one trace.
+    file name, workbook, readme or metadata record. The readme and dataset_description.xlsx name the two
+    regions only for the study as a whole. The traces are there, but they cannot be assigned to a region.
+    Each neuron has one trace, and whether it is from the first or the second application is not stated,
+    so data_missing is a second reason, for the second application.
 - claim: fig2-stretch-reproducible
   outcome: blocked
   blocked_by: data_missing
@@ -47,14 +51,18 @@ outcomes:
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: Which files are from the proximal and which from the distal colon is not stated in any sheet,
-    file name or workbook. The traces are there, but they cannot be assigned to a region. Whether a trace
-    is from the first or the second application is not stated either, and each neuron has one trace.
+    file name, workbook, readme or metadata record. The readme and dataset_description.xlsx name the two
+    regions only for the study as a whole. The traces are there, but they cannot be assigned to a region.
+    Each neuron has one trace, and whether it is from the first or the second application is not stated,
+    so data_missing is a second reason, for the second application.
 - claim: fig2b-stretch-burst-by-region
   outcome: blocked
   blocked_by: metadata_insufficient
   notes: Which files are from the proximal and which from the distal colon is not stated in any sheet,
-    file name or workbook. The traces are there, but they cannot be assigned to a region. Whether a trace
-    is from the first or the second application is not stated either, and each neuron has one trace.
+    file name, workbook, readme or metadata record. The readme and dataset_description.xlsx name the two
+    regions only for the study as a whole. The traces are there, but they cannot be assigned to a region.
+    Each neuron has one trace, and whether it is from the first or the second application is not stated,
+    so data_missing is a second reason, for the second application.
 - claim: compression-sensitive-percent
   outcome: blocked
   blocked_by: data_missing
@@ -168,28 +176,46 @@ outcomes:
   notes: The criterion tests (a) within each region and (b) with regions pooled, and both verdicts need
     (a). The files do not label the region, so (a) cannot be run. Reading (b) was run. Responsive neurons
     per ganglion do not differ between 24 weeks and 7 to 12 weeks under compression (medians 2 and 3,
-    16 and 13 ganglia, p = 0.133) or stretch (2 and 2, 11 and 13 ganglia, p = 0.927). Burst frequency
-    under compression does not differ at any of 14 spike detector settings (p from 0.062 to 0.973 per
-    neuron, 0.168 to 0.955 per ganglion). Under stretch the medians are higher at 24 weeks at all 14 settings,
-    with p < 0.05 at 3 of 14 per neuron (0.013 to 0.790) and 1 of 14 per ganglion (0.048 to 0.967). The
-    outcome under (b) thus depends on the detector, which the paper leaves open, so methods_underspecified
-    is a second reason. Questions for the authors are the region of each ganglion, the application each
-    trace is from, and the rule for detecting a spike and bounding its burst.
+    16 and 13 ganglia, p = 0.133) or stretch (2 and 2, 11 and 13 ganglia, p = 0.927), taking every trace
+    as a responsive neuron. Counting only traces with a detected spike, p is 0.077 to 0.253 and 0.631
+    to 1.000 over 14 spike detector settings. Burst frequency under compression does not differ at any
+    of the 14 settings (p from 0.062 to 0.973 per neuron, 0.168 to 0.955 per ganglion). Under stretch
+    the medians are higher at 24 weeks at all 14 settings, with p < 0.05 at 3 of 14 per neuron (0.013
+    to 0.790) and 1 of 14 per ganglion (0.048 to 0.967), all with the 41-frame filter, so the pooled data
+    do not show that age has no effect on it. The detector also responds to movement during compression
+    (68 detections in inverted traces against 363 upright at window 25, threshold 5, against 5 and 131
+    under stretch), so its burst frequencies are not measurements. Without detections in the first 25
+    to 400 ms, compression still differs at no setting; without those within 50 or 100 ms of the mark's
+    start or end it differs at 4 and 3 of 14 per neuron (p from 0.021 and 0.014) and none per ganglion.
+    Stretch stays at 3 or 4 of 14 per neuron and 1 or 2 of 14 per ganglion. Without the two misnamed files,
+    stretch is at 3 and 0 of 14, and the count of compression traces with a spike differs at 2 of 14 (p
+    from 0.043). At window 25, threshold 5, 21 of 97 compression and 29 of 60 stretch traces have fewer
+    than two spikes and have no burst frequency. The outcome under (b) thus depends on the detector, which
+    the paper leaves open, so methods_underspecified is a second reason. Questions for the authors are
+    the region of each ganglion, the application each trace is from, and the rule for detecting a spike,
+    leaving out artefacts and bounding its burst.
   notebook: reproduce_filzmayer_2020.ipynb
   output: claim:no-age-effect-responsiveness
   deviations:
   - Regions pooled only; the comparison within regions cannot be run.
-  - The paper and the dataset's protocol give no spike detection rule. Spikes were taken as upward peaks
-    of 2 to 20 frames above a multiple of the noise, after removing a running median; the 14 settings
+  - The paper and the dataset's two protocols give no spike detection rule. Spikes were taken as upward
+    peaks of 2 to 20 frames above a multiple of the noise, after removing a running median; the 14 settings
     are a window of 25 or 41 frames with thresholds of 4 to 8. Settings with a window of 25 and of 41
     were both looked at while preparing, with and without a local noise estimate; the local estimate was
     added because tissue vibration under stretch passed for spikes.
   - Burst frequency is the number of spikes over the time from the first to the last (Methods, Data analysis
     and statistics, "number of action potentials divided by overall duration of spike discharge"; first
     to last is the claims file's reading), so neurons with fewer than two detected spikes are left out.
-  - Every deposited trace is taken as one responsive neuron, which the files do not state.
+  - Every deposited trace is taken as one responsive neuron, which the files do not state. The paper's
+    percentages and neuron totals give about 89 compression and 64 stretch responders, against 97 and
+    60 distinct traces. Counting only traces with a detected spike is shown as a second reading.
   - The trace filed under two subjects is counted once, as 20190912_G2.
   - Ganglia are treated as independent, although some share a pig.
+  - The Figure 4 legend says that "the first deflection after the compression stimulus is the mechanical
+    artefact due to the stimulus", and the paper does not say how such artefacts were left out. The main
+    run keeps all detections after the start of the stimulus; variants leave out those within 25 to 400
+    ms after it, or within 25 to 100 ms of its start or end. The windows were chosen after looking at
+    when the inverted detections fall.
 - claim: no-age-effect-chemical-code
   outcome: blocked
   blocked_by: data_missing
@@ -199,56 +225,56 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: human-stretch-spikes
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: human-efs-calcium
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: fig7b-human-stretch-calcium
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: human-stretch-ganglion-area
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: fig7b-human-second-stretch
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: fig7b-human-peak-similar
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: human-time-to-peak-similar
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: human-slowly-adapting
   outcome: blocked
   blocked_by: data_missing
   notes: The dataset has pig recordings only. The paper says its data are within the paper and its supplement,
-    and the supplement holds two figures of the stretching tool and a video legend. A search of the SPARC
-    portal found no dataset with these recordings.
+    and the supplement holds two figures of the stretching tool and a video legend. Searches of the SPARC
+    portal, shown in the notebook, found no dataset with these recordings.
 - claim: pig-human-comparable
   outcome: blocked
   blocked_by: data_missing
@@ -272,9 +298,9 @@ findings:
   versions: *id001
   notebook: reproduce_filzmayer_2020.ipynb
   output: finding-missing-variables
-  statement: No sheet, file name or workbook says whether a ganglion is from the proximal or the distal
-    colon, the comparison the readme gives as the purpose of the study. samples.xlsx gives "Colon, inner
-    submucosal plexus" for every sample. None of the region comparisons can be repeated.
+  statement: No sheet, file name, workbook, readme or metadata record says whether a ganglion is from
+    the proximal or the distal colon, the comparison the readme gives as the purpose of the study. samples.xlsx
+    gives "Colon, inner submucosal plexus" for every sample. None of the region comparisons can be repeated.
 - kind: data_missing
   severity: major
   versions: *id001
@@ -309,15 +335,20 @@ findings:
   output: finding-compression-mark
   statement: The compression mark covers frames 200 to 699 in all 29 files, 400 ms at the paper's 1.25
     kHz. The paper and the readme give an injection of 500 ms, which is 625 frames; 500 frames are 500
-    ms at 1 kHz. The frame rate is only in the readme. Either the end of the mark or the stated duration
-    is wrong.
+    ms at 1 kHz. The traces fit the mark's length in frames (in sub-20180911_G5 the intensity falls and
+    recovers 463 and 506 frames later), so either the injections were shorter or the frame rate was lower
+    than stated. The length of the recordings, 2000 frames, fits 1.25 kHz (1.6 s, as the legend of Supplementary
+    Video 1 gives). The frame rate is only in the readme.
 - kind: metadata_error
   severity: minor
   versions: *id001
   notebook: reproduce_filzmayer_2020.ipynb
-  output: sanity
+  output: finding-file-names
   statement: Two files are named for another date than their subject folder. sub-20191010_G1 holds ISP_20181010_G1.xlsx
-    and sub-20190912_2_G1 holds ISP_20190916_2_G1.xlsx; subjects.xlsx follows the folder names.
+    and sub-20190912_2_G1 holds ISP_20190916_2_G1.xlsx. The workbooks record that they were last saved
+    in folders named 20181010_G1 and 20190916_2_G1, and their rows in subjects.xlsx stand where these
+    dates would put them, so the subject ids are probably mistyped. subjects.xlsx gives log file names
+    that follow the subject ids and match no file.
 - kind: data_missing
   severity: minor
   versions: *id001
@@ -343,13 +374,294 @@ findings:
     intensities, from about 630 to 3740. All pigs are listed as adult, where the paper calls them juvenile
     (Results, first section, "the juvenile pigs were between 7 and 24 weeks old").
 - kind: methods_unavailable
-  statement: 'The paper gives no rule for detecting an action potential or for bounding the duration of
-    spike discharge, and does not say which of the two applications defines a mechanosensitive neuron.
-    In this dataset the pooled comparison of burst frequency between age groups under stretch is significant
-    at some detector settings and not at others. Question for the authors: how were spikes identified,
-    from when to when does the discharge last, and which application do the deposited traces come from?'
+  statement: 'The paper gives no rule for detecting an action potential, for leaving out the mechanical
+    artefact its Figure 4 legend describes, or for bounding the duration of spike discharge, and does
+    not say which of the two applications defines a mechanosensitive neuron. The two protocols linked
+    to the dataset have the same steps and say nothing of the analysis. In this dataset the pooled comparison
+    of burst frequency between age groups under stretch is significant at some detector settings and not
+    at others. Question for the authors: how were spikes identified and artefacts left out, from when
+    to when does the discharge last, and which application do the deposited traces come from?'
 - kind: paper_inconsistency
   statement: The Figure 6 legend calls the share of NOS-positive neurons in the distal colon numerically
     higher, and the Discussion calls it significantly higher without a test. The mean stretch index of
     the proximal neurons is 16.3% in the Results and 15.88% in the Figure 3 legend. The human length-change
     index is printed as 7.8 [5.3/1.0]%, with an upper quartile below the median.
+- kind: data_missing
+  severity: minor
+  versions: *id001
+  notebook: reproduce_filzmayer_2020.ipynb
+  output: finding-incomplete-deposit
+  statement: The deposit describes itself as unfinished. The readme of both versions says the dataset
+    "is currently undergoing image registration and will be updated once this process is complete" and
+    gives a size of about 1 GB, where the files make 22.8 MB. dataset_description.xlsx gives its completeness
+    as "hasNEXT", which the sheet defines as more data on different subjects to come. It does not say
+    what is still missing.
+- kind: metadata_error
+  severity: minor
+  versions: *id001
+  notebook: reproduce_filzmayer_2020.ipynb
+  output: finding-workbook-contents
+  statement: The legend sheets of sub-20190912_G1 and sub-20190912_G2 describe four neurons each, and
+    each file holds the trace of one. In the other 52 files the legend and the traces agree. Either the
+    legends are wrong or traces are missing.
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The status table was left in the notebook's
+    first cell, so the verifier saw the 39 statuses before judging, and says its view was not fully independent.
+    It also queried the archive's API and read the readme, the metadata records and the sheets, not the
+    trace workbooks. It listed ten problems, none affecting a conclusion. Its report is transcripts/filzmayer-2020/verifier-1-report.md.
+    In reply to its problem 6, the notebook now shows the signs that the deposit is incomplete, except
+    the parent dataset it mentions, since the identifier it saw is the example in the sheet's template
+    and the dataset's own field is empty.
+  results:
+  - claim: fig1-compression-reproducible
+    agrees: true
+    outcome: blocked
+    reason: data_missing. One trace per neuron (cells 3, 6). Both readings need a second injection.
+    response: No change of outcome. The notebook now prints the sheets, headers and legend of every workbook;
+      no column was dropped as empty and none names an application.
+  - claim: fig1a-compression-count-by-region
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. No region or application label (cell 5; confirmed in the archive metadata).
+    response: No change of outcome. (Problem 10) The notes and the notebook's tables now give data_missing
+      as a second reason, for the second application. (Problem 5) The search for a region label now reads
+      every row of every sheet, dataset_description.xlsx, the readme and the metadata records, looks for
+      parts of words, and prints each match; none gives a region for a sample.
+  - claim: fig1b-compression-burst-by-region
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. As fig1a. Burst frequency can be computed but not split by region.
+    response: No change of outcome. (Problem 10) The notes and the notebook's tables now give data_missing
+      as a second reason, for the second application. (Problem 5) The search for a region label now reads
+      every row of every sheet, dataset_description.xlsx, the readme and the metadata records, looks for
+      parts of words, and prints each match; none gives a region for a sample.
+  - claim: fig2-stretch-reproducible
+    agrees: true
+    outcome: blocked
+    reason: data_missing. One trace per neuron, no second stretch.
+    response: No change of outcome. The notebook now prints the sheets, headers and legend of every workbook;
+      no column was dropped as empty and none names an application.
+  - claim: fig2a-stretch-count-by-region
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. No region or application label.
+    response: No change of outcome. (Problem 10) The notes and the notebook's tables now give data_missing
+      as a second reason, for the second application. (Problem 5) The search for a region label now reads
+      every row of every sheet, dataset_description.xlsx, the readme and the metadata records, looks for
+      parts of words, and prints each match; none gives a region for a sample.
+  - claim: fig2b-stretch-burst-by-region
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. As fig2a.
+    response: No change of outcome. (Problem 10) The notes and the notebook's tables now give data_missing
+      as a second reason, for the second application. (Problem 5) The search for a region label now reads
+      every row of every sheet, dataset_description.xlsx, the readme and the metadata records, looks for
+      parts of words, and prints each match; none gives a region for a sample.
+  - claim: compression-sensitive-percent
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No count of all neurons per ganglion, and no region.
+    response: No change of outcome. The wider search of all text finds no neuron total and no trace described
+      as not responding. (Problem 4) The notebook now prints the responders the paper's percentages imply,
+      89 and 64, beside the 97 and 60 distinct traces.
+  - claim: stretch-sensitive-percent
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The wider search of all text finds no neuron total and no trace described
+      as not responding. (Problem 4) The notebook now prints the responders the paper's percentages imply,
+      89 and 64, beside the 97 and 60 distinct traces.
+  - claim: stretch-area-change
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No neuron areas or images, and no region.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig3a-stretch-spikes-proximal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Spikes can be counted, but there is no stretch index and no region.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig3b-stretch-spikes-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: similar-distortion-nonresponders
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No areas, and no neurons labelled as non-responding.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig4-paired-percent-burst
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No ganglion has both stimuli (cell 5 prints 0).
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig4-paired-overlap
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig4-both-burst
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: neurons-per-ganglion
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No immunohistochemistry counts.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: nos-proportion-overall
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No immunohistochemistry.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig6a-compression-code-proximal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No staining result per neuron.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig6a-compression-code-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig6b-stretch-code-proximal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig6b-stretch-code-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: sp-only-with-chat
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig6-majority-chat
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: fig6-nos-men-higher-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No staining, no region.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: nos-men-significant-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: chat-sp-no-region-difference
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: nos-men-reflect-overall
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: no-age-effect-responsiveness
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. Either verdict needs grouping (a), within region, which cannot be formed.
+      Grouping (b), pooled, gives counts p = 0.133 and 0.927. Burst p < 0.05 occurs in 0 of 28 compression
+      tests and 4 of 28 stretch tests (cell 13). Inverted compression traces give 68 detections against
+      363 upright, compared with 5 against 131 for stretch, and compression burst frequencies should not
+      be quoted as measurements (problem 1). Any summary should not say that the pooled data show no age
+      effect on stretch burst frequency (problem 2). None of the problems affects a conclusion.
+    response: No change of outcome. (Problem 1) The tests are repeated without detections near the stimulus,
+      the time of upright and inverted detections is printed, all 157 distinct traces are drawn with their
+      detections, and the text says the burst frequencies are not measurements. (Problem 2) The conclusion
+      now says that the pooled data do not show an absence of an age effect on burst frequency under stretch,
+      and that all four significant settings use the 41-frame filter. (Problem 3) The traces that drop
+      out are stated. (Problem 4) Counting only traces with a detected spike is run at all 14 settings.
+      (Problem 7) Both protocols are cited and their steps printed; they are identical and give no spike
+      rule. (Problem 8) The notebook says that one other frame rate would not change the tests, and shows
+      that the traces fit the 500 frames of the mark. (Problem 9) The two doubtful file names were traced
+      to the folder saved in each workbook, which agrees with the file name, and the tests are also run
+      without these files.
+  - claim: no-age-effect-chemical-code
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Ages are present, staining is not.
+    response: No change of outcome. The search of the files now covers every sheet, the readme and the
+      metadata records, and finds none of what the claim needs.
+  - claim: human-compression-sensitive
+    agrees: true
+    outcome: blocked
+    reason: data_missing. All 54 samples are Sus scrofa.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: human-stretch-spikes
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No human recordings.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: human-efs-calcium
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No human or Ca data.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: fig7b-human-stretch-calcium
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: human-stretch-ganglion-area
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: fig7b-human-second-stretch
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: fig7b-human-peak-similar
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: human-time-to-peak-similar
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: human-slowly-adapting
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Same.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+  - claim: pig-human-comparable
+    agrees: true
+    outcome: blocked
+    reason: data_missing. The human side is absent. The criterion also gives no decision rule.
+    response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
