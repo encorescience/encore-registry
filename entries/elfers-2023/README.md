@@ -36,7 +36,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 "On an assumption" marks an outcome that rests on a method detail the paper leaves open. The two that matter most are
 whether the amplitude is corrected for drift, as the dataset's Legend sheets describe and the Methods do not, and whether a drug is
-compared with the same tissue or with another tissue of the same patient. The notebook shows every reading. The attempt record,
+compared with the same tissue or with another tissue of the same patient. Figure 3A and the correlation with pressure rest on one or two
+tissues at each pressure other than 20 mmHg, and the durations rest on the depositors' own marks for the end of a response. The notebook shows every reading. The attempt record,
 with the reasons and the questions for the paper's authors, is [`attempts/elfers-2023-01.yaml`](../../attempts/elfers-2023-01.yaml).
 
 Data checks made in the notebook:
@@ -45,6 +46,9 @@ Data checks made in the notebook:
 - the sampling step, and the pressure channel against the labelled pressure and duration;
 - the clock of the comments against the pressure steps, with the comments shifted as a control;
 - the depositors' "max" marks against a maximum found without them;
+- every comment that is not a stimulus, mark or drug, and tissues with a response near zero, for filter recordings without a label;
+- drug concentrations, and the channel each comment names;
+- the deciding tests without the distensions of low pressure, without the viability rule, and with one value per patient;
 - electrical stimulation responses (viability), the interval between distensions, and recordings deposited twice (none found);
 - every file's SHA-256 against the manifest.
 

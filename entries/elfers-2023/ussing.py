@@ -19,6 +19,10 @@ Where each parameter comes from:
 - Standard choices that cannot matter much: 1 s bins; Isc at a mark is the mean of the 3 s around it; A2 is
   the mean of seconds 55 to 60; the automatic maximum is taken on a 5 s running mean, up to the marked end or
   600 s or the next stimulus or drug.
+- Duration without the depositors' marks (`back0`, `back5`, `back10`): the time from the onset until the 10 s running mean
+  of Isc, after its maximum in the first 600 s, is back at the value before the onset plus 0, 5 or 10% of the
+  amplitude. The Methods speak of "basal Isc values" and give no threshold, so three are shown. It is infinite when Isc is not
+  back before the next stimulus, drug or buffer change. No outcome rests on it.
 - Conditions are read from the comments in order. A buffer change back to Krebs or a washout removes the drugs,
   but a tissue is only "naive" (drug-free, the control of open B) before its first drug or buffer change.
 """
@@ -86,9 +90,11 @@ def load_recording(entry):
     if not named_pressure:  # one file leaves the pressure column's header out: it is the third column
         chan[8] = 2
     ncol = max(chan.values()) + 1
+    main = next(j for k, j in chan.items() if k != 8)
     num = (int, float)
     body = [r for r in rows if isinstance(r[0], num) and not isinstance(r[0], bool)]
     nonnumeric = len(rows) - len(body)
+    units = [str(r[main]).strip() for r in rows if str(r[0]).strip() == "UnitName="]
     x = np.array([[v if isinstance(v, num) else np.nan for v in r[:ncol]] for r in body], float)
     comments = [(i, str(c).strip()) for i, r in enumerate(body) for c in r[ncol:]
                 if isinstance(c, str) and c.strip()]
@@ -100,12 +106,11 @@ def load_recording(entry):
         sec = lambda j: np.nanmean(x[: n * 10, j].reshape(n, 10), axis=1).astype("f4")
         isc = {k: sec(j) for k, j in chan.items() if k != 8}
         pmax = np.nanmax(x[: n * 10, chan[8]].reshape(n, 10), axis=1).astype("f4")
-    main = next(k for k in chan if k != 8)
     p = entry["path"].split("/")
     return dict(path=entry["path"], subject=p[2], sample=p[3], isc=isc, pressure=sec(chan[8]), pmax=pmax,
                 comments=comments, breaks=[int(b) for b in breaks], step=float(np.median(step)), header=header,
-                nonnumeric=nonnumeric, named_pressure=named_pressure, seconds=n,
-                trace_hash=hashlib.md5(np.nan_to_num(x[:, chan[main]]).tobytes()).hexdigest())
+                nonnumeric=nonnumeric, units=units, named_pressure=named_pressure, seconds=n,
+                trace_hash=hashlib.md5(np.nan_to_num(x[:, main]).tobytes()).hexdigest())
 
 
 def load_all(files, workers=4):
@@ -149,16 +154,18 @@ def classify(text):
         if re.search(rx, t):
             dose = re.search(r"(\d+)\s*(nm|µm|mm)\b", t)
             return "drug", {"drug": name, "dose": dose.group(0).replace(" ", "") if dose else ""}
+    if "filt" in t:  # no comment of version 1 names a filter; kept apart from a new mount
+        return "filter", {}
     if re.search(r"mount|insert|remov", t):
         return "mount", {}
-    m = re.search(r"(-?\d+) ?mm?hg", t)
+    m = re.search(r"(-?\d+(?:[.,]\d+)?) ?mm?hg", t)
     if m:
         side = "serosal" if re.search(r"\bser", t) else "mucosal" if re.search(r"\bmuc", t) else ""
         mode = ("pulse" if "puls" in t else "fast" if "fast" in t or "5000" in t else
                 "slow" if "slow" in t or re.search(r"\b(500|250)\b", t) else "standard")
         # codes run into the pressure in one comment ("n320mmHg" is n3, 20 mmHg)
         run_in = re.search(r"\b[a-z](\d)(\d\d)mmhg", t)
-        return "pressure", {"mmHg": int(run_in.group(2)) if run_in else int(m.group(1)), "side": side, "mode": mode}
+        return "pressure", {"mmHg": float(run_in.group(2) if run_in else m.group(1).replace(",", ".")), "side": side, "mode": mode}
     return "other", {}
 
 
@@ -175,6 +182,19 @@ def parse(rec):
 
 def _running(x, w=5):
     return pd.Series(x).rolling(w, center=True, min_periods=1).mean().to_numpy()
+
+
+def _back(isc, t0, stop, base):
+    """Seconds from the onset until Isc is back at base plus 0, 5 and 10% of the amplitude; no comment is used but the next event's."""
+    w = _running(isc[int(t0):int(stop)], 10)
+    if len(w) < 60 or not np.isfinite(w).any() or not np.nanmax(w[:600]) > base:
+        return [np.nan] * 3
+    j = int(np.nanargmax(w[:600]))
+    out = []
+    for f in (0, 0.05, 0.1):
+        below = np.where(w[j:] <= base + f * (w[j] - base))[0]
+        out.append(float(j + below[0]) if len(below) else np.inf)
+    return out
 
 
 def responses(rec):
@@ -223,6 +243,8 @@ def responses(rec):
                 # first rise: Isc leaves the baseline by 3 SD of the 10 s before (5 s mean), a stated assumption
                 sd = np.nanstd(isc[max(0, int(t0) - 10):max(1, int(t0))])
                 up = np.where(w > base + max(3 * sd, 0.3))[0]
+                back = _back(isc, t0, stop, base)
+            marks = [e[1] for e in (mx, en, co) if e]
             rows.append(dict(
                 subject=rec["subject"], sample=rec["sample"], tissue=f"{rec['sample']}/{tissue}", channel=channel,
                 order=len(rows), kind="PGE2" if kind == "drug" else kind, text=text, t0=t0,
@@ -232,7 +254,8 @@ def responses(rec):
                 rise=float(up[0]) if len(up) else np.nan, base=base, d_a1=peak - base, d_a2=a2 - base,
                 d_a1auto=w[j] - base, d_a1corr=peak - base - drift, corr_lead=t0 - co[0] / 10 if co else np.nan,
                 p_level=np.nanmedian(p) - p0 if len(p) else np.nan, p_seconds=float((over > 5).sum()),
-                turned_later=row < turned, has_max=mx is not None, has_end=en is not None))
+                back0=back[0], back5=back[1], back10=back[2],
+                marks_elsewhere=sum(c not in (ch, "*") for c in marks), turned_later=row < turned, has_max=mx is not None, has_end=en is not None))
         if kind == "drug":
             label = det["drug"] + ("" if det["drug"] not in ("neostigmine", "conotoxin") else ":" + det["dose"])
             active, naive = active + [label], False
