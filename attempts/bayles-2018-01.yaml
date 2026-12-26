@@ -23,7 +23,8 @@ provenance:
 inputs:
 - what: The number and names of the genes in the annotation the reads were counted on, for gene-filter-counts
     and sry-not-detected.
-  source: Ensembl release 86, Mus_musculus.GRCm38.86.gtf.gz, https://ftp.ensembl.org/pub/release-86/gtf/mus_musculus/
+  source: Ensembl release 86, Mus_musculus.GRCm38.86.gtf.gz,
+    https://ftp.ensembl.org/pub/release-86/gtf/mus_musculus/
     (SHA-256 53c1cbc4d1029304f83e0bef88a4cdd5aadd92462a9e3daa5ca128b270a9bb69)
 - what: The run table of the paper's raw reads (reads per run and library names), for the check of the
     sample identifiers and the notes of rnaseq-depth-and-mapping. No outcome rests on it.
@@ -32,14 +33,15 @@ outcomes:
 - claim: body-weight-sex
   outcome: blocked
   blocked_by: data_missing
-  notes: No file of the dataset has body weights. The subject sheet gives age, sex and strain only, and
-    the authors' report says weights were collected but does not list them.
+  notes: No file of the dataset has body weights. The body mass column of the subject sheet is empty,
+    and the authors' report says weights were collected but does not list them.
 - claim: rnaseq-depth-and-mapping
   outcome: blocked
   blocked_by: too_large
   notes: The mapping rates come from the STAR alignment, whose logs are not in the dataset. The raw reads
     are public (SRA SRP130366), so the numbers could be had only by aligning 928 million reads (57.2 GB
-    of compressed fastq). STAR needs about 30 GB of memory for the mouse genome, and the runner has 16.
+    of compressed fastq). STAR's documentation asks for at least 16 GB of memory for a mammalian genome
+    and ideally 32, and the runner has 16, shared with other programs.
     One of the three numbers can be compared. SRA lists 69.8 million reads per stellate run on average
     (71.4 with the SCG pool), more than the paper's 60 million and its tolerance of 6. If the paper's
     raw reads are the reads in SRA, the first of the three values fails under both readings. Aligning a
@@ -103,7 +105,8 @@ outcomes:
   deviations:
   - limma, voom and TMM are run in a Python port in the helper module. It gives the deposited log2FC,
     p and FDR of all 19638 genes to about five digits.
-  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report (DiffExp_Gender.pdf,
+  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report
+    (DiffExp_Gender.pdf,
     p. 2) says they were computed with the SCG pool and that the 12 samples were tested, which is reading
     (a) of O1. Reading (b) cannot be run without the pool's counts.
   - Benjamini-Hochberg adjustment (O2), as named in the dataset's report (p. 7).
@@ -159,7 +162,8 @@ outcomes:
   deviations:
   - limma, voom and TMM are run in a Python port in the helper module. It gives the deposited log2FC,
     p and FDR of all 19638 genes to about five digits.
-  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report (DiffExp_Gender.pdf,
+  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report
+    (DiffExp_Gender.pdf,
     p. 2) says they were computed with the SCG pool and that the 12 samples were tested, which is reading
     (a) of O1. Reading (b) cannot be run without the pool's counts.
   - Benjamini-Hochberg adjustment (O2), as named in the dataset's report (p. 7).
@@ -175,7 +179,8 @@ outcomes:
   deviations:
   - limma, voom and TMM are run in a Python port in the helper module. It gives the deposited log2FC,
     p and FDR of all 19638 genes to about five digits.
-  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report (DiffExp_Gender.pdf,
+  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report
+    (DiffExp_Gender.pdf,
     p. 2) says they were computed with the SCG pool and that the 12 samples were tested, which is reading
     (a) of O1. Reading (b) cannot be run without the pool's counts.
   - Benjamini-Hochberg adjustment (O2), as named in the dataset's report (p. 7).
@@ -213,7 +218,8 @@ outcomes:
   deviations:
   - limma, voom and TMM are run in a Python port in the helper module. It gives the deposited log2FC,
     p and FDR of all 19638 genes to about five digits.
-  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report (DiffExp_Gender.pdf,
+  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report
+    (DiffExp_Gender.pdf,
     p. 2) says they were computed with the SCG pool and that the 12 samples were tested, which is reading
     (a) of O1. Reading (b) cannot be run without the pool's counts.
   - Benjamini-Hochberg adjustment (O2), as named in the dataset's report (p. 7).
@@ -230,7 +236,8 @@ outcomes:
   deviations:
   - limma, voom and TMM are run in a Python port in the helper module. It gives the deposited log2FC,
     p and FDR of all 19638 genes to about five digits.
-  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report (DiffExp_Gender.pdf,
+  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report
+    (DiffExp_Gender.pdf,
     p. 2) says they were computed with the SCG pool and that the 12 samples were tested, which is reading
     (a) of O1. Reading (b) cannot be run without the pool's counts.
   - Benjamini-Hochberg adjustment (O2), as named in the dataset's report (p. 7).
@@ -244,7 +251,8 @@ outcomes:
   deviations:
   - limma, voom and TMM are run in a Python port in the helper module. It gives the deposited log2FC,
     p and FDR of all 19638 genes to about five digits.
-  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report (DiffExp_Gender.pdf,
+  - TMM factors are the authors', read from the deposited normalized CPM. The dataset's report
+    (DiffExp_Gender.pdf,
     p. 2) says they were computed with the SCG pool and that the 12 samples were tested, which is reading
     (a) of O1. Reading (b) cannot be run without the pool's counts.
 - claim: no-pathway-enrichment
@@ -334,8 +342,11 @@ outcomes:
     be not reproduced. When the ACh of male mouse 3 is left out as well, the
     male mean and SD become those of Table 1 (5.67 and 1.70) and ACh differs (p = 0.040), which would
     be reproduced. That value (11.13 pmol/mg) is the highest of the males. The workbook does not mark
-    it, so the paper's significant ACh difference depends on a removal it does not disclose. Whether note
-    O6 of the claims file should stand is asked in questions/bayles-2018.yaml. The question which values were left out of Table 1, and why, is put to the authors.
+    it, so the paper's significant ACh difference depends on a removal it does not disclose. The cardiac
+    table deposited in the dataset marks only ACh as different (*), where the paper's Table 1 marks DHPG
+    too. Whether note
+    O6 of the claims file should stand is asked in questions/bayles-2018.yaml. The question which values
+    were left out of Table 1, and why, is put to the authors.
   deviations:
   - The three DHPG values that the workbook marks in red ("RED text = outlier") are left out, as an assumption.
     The claims file's note O6, written without seeing the data, says to use all values present; the result
@@ -343,8 +354,8 @@ outcomes:
     marked them, and the DHPG means and SDs of Table 1 are near those obtained without them (3.08 and 0.91,
       6.11 and 1.88) and far from those of all values.
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
-    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
-    t test".
+    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says
+    "unpaired t test".
 - claim: dhpg-right-over-left-atrium-females
   outcome: reproduced
   notebook: reproduce_bayles_2018.ipynb
@@ -361,12 +372,13 @@ outcomes:
     marked them, and the DHPG means and SDs of Table 1 are near those obtained without them (3.08 and 0.91,
       6.11 and 1.88) and far from those of all values.
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
-    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
-    t test".
+    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says
+    "unpaired t test".
 - claim: table1-other-cardiac-no-sex-difference
   outcome: reproduced
   notebook: reproduce_bayles_2018.ipynb
   output: claim:table1-other-cardiac-no-sex-difference
+  assumed: true
   measured:
   - 4.94
   - 6.84
@@ -391,11 +403,12 @@ outcomes:
   notes: None of the ten comparisons has p < 0.05 (smallest 0.083, NE in the left ventricle, 3.20 in males
     and 2.93 in females). All 20 means are within the SDs of Table 1. None of the marked values enters.
     The result holds without the ventricles that share a catecholamine measurement (p = 0.289 or more),
-    and without male mouse 3 for right atrial NE (p = 0.143).
+    and without male mouse 3 for right atrial NE (p = 0.143). Welch's t-test and the Mann-Whitney test
+    find no difference either (smallest p 0.089 and 0.093).
   deviations:
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
-    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
-    t test".
+    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says
+    "unpaired t test".
   - The right ventricle of female mouse 1 has no tissue weight and is not used.
 - claim: dhpg-ne-ratio-atria-ventricles
   outcome: reproduced
@@ -416,8 +429,8 @@ outcomes:
     marked them, and the DHPG means and SDs of Table 1 are near those obtained without them (3.08 and 0.91,
       6.11 and 1.88) and far from those of all values.
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
-    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
-    t test".
+    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says
+    "unpaired t test".
   - How the two sides are treated is open; three readings are run, unpaired and paired.
 - claim: combined-atria-higher-in-females
   outcome: reproduced
@@ -429,7 +442,9 @@ outcomes:
     only NE is (0.039, 0.081, 0.096). With all values DHPG does not differ (p = 0.76 or more), which would
     be partially reproduced. The result is weak. DHPG in (b) and (c) rests on five males and four females,
     as leaving out a right atrium also leaves out the left one of that mouse; if a mouse with
-    one value left out is represented by its other atrium, its p is 0.25 and 0.30. How the atria were
+    one value left out is represented by its other atrium, its p is 0.25 and 0.30. In its favour,
+    reading (b) also holds when the ACh and NE of male mouse 3 in the right atrium are left out as well
+    (0.041, 0.0065, 0.0012); under (c) NE then has p = 0.058. How the atria were
     combined, and which values were left out, is put to the authors.
   deviations:
   - The three DHPG values that the workbook marks in red ("RED text = outlier") are left out, as an assumption.
@@ -438,8 +453,8 @@ outcomes:
     marked them, and the DHPG means and SDs of Table 1 are near those obtained without them (3.08 and 0.91,
       6.11 and 1.88) and far from those of all values.
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
-    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
-    t test".
+    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says
+    "unpaired t test".
   - Readings (b) and (c) use only animals with values for both atria, as an assumption.
 - claim: heart-no-dopamine-dopac
   outcome: blocked
@@ -450,6 +465,7 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_bayles_2018.ipynb
   output: claim:table2-stellate-no-differences
+  assumed: true
   measured:
   - 55.17
   - 19.7
@@ -471,12 +487,13 @@ outcomes:
     and none does paired by animal (smallest 0.072, NE of females). 15 of the 16 means are within the
     SDs of Table 2. The other is left NE of males, 55.2 against 61.1 pmol per ganglion; it becomes 61.1
     without male mouse 4, and the comparisons it enters stay without a difference (p = 0.678 and 0.118).
-    Without the left ganglia of female mice 3 and 5, which repeat the right ones' measurement, the smallest
-    p is 0.151.
+    The left and right NE, DA and DOPAC of female mice 3 and 5 are one measurement. Without the left
+    ones the smallest p is 0.151, and without the right ones 0.231.
   deviations:
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
-    as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
-    t test".
+    as the claims file assumes (O4). The legend of the dataset's Table_2_stellate.docx names no test;
+    that of its cardiac table says "unpaired t test". Welch's t-test and the Mann-Whitney test find no
+    difference either (smallest p 0.186 and 0.200).
   - All values present are used (O6); none is marked in this sheet.
   - Right ACh of males has five values, where the paper says n = 6.
 - claim: stellate-dopamine-dopac-detected
@@ -513,7 +530,9 @@ findings:
     the left ventricle of female mouse 5, to more than nine digits, while tissue weights and ACh differ.
     The left stellate NE, DOPAC and DA of female mice 3 and 5 are the right stellate's times one factor
     (0.9973 and 0.9941). The files do not say which sample of each pair was measured. The outcomes here
-    do not change without them.
+    do not change without them (cells claim:table1-other-cardiac-no-sex-difference,
+    claim:dhpg-ne-ratio-atria-ventricles and claim:table2-stellate-no-differences; for the stellates
+    without either side).
   versions: &id001
   - '1'
   - '2'
@@ -524,7 +543,8 @@ findings:
 - kind: metadata_error
   severity: major
   statement: Table_3.docx gives six genes the fold difference of a neighbouring row. Xist and Ddx3y, Ntrk3
-    and Mitf, and 5530601H04Rik and Tcfl5 are exchanged in pairs, against Sheet 1 of Mouse_transcriptome_data.xlsx,
+    and Mitf, and 5530601H04Rik and Tcfl5 are exchanged in pairs, against Sheet 1 of
+    Mouse_transcriptome_data.xlsx,
     whose values are repeated here from the raw counts. Xist, Ddx3y, 5530601H04Rik and Tcfl5 get the wrong
     sign. Sheet 1 is right and should be used.
   versions: *id001
@@ -538,7 +558,8 @@ findings:
     pmol). Without them the means and SDs are those of the tables. The right atrial NE of
     male mouse 3 may have been left out too (4.73 with SD 2.28 without it, 4.94 with SD 2.10 with it,
     4.8 with SD 2.3 printed). The ACh value decides whether
-    right atrial ACh differs between the sexes (p = 0.132 with it, 0.040 without). The marked outliers are shown only
+    right atrial ACh differs between the sexes (p = 0.132 with it, 0.040 without, in cell
+    claim:table1-right-atrium-dhpg-ach). The marked outliers are shown only
     by font colour, which is lost when the sheet is read as a table.
   versions: *id001
   notebook: reproduce_bayles_2018.ipynb
@@ -546,21 +567,24 @@ findings:
 - kind: data_missing
   severity: major
   statement: The per-animal qPCR values behind Figures 3 and 4 are not in the dataset, which has only
-    the figures as images. Nine claims cannot be tested.
+    the figures as images. Nine claims cannot be tested. By checksum, versions 1 to 3 hold no data file
+    that version 4 lacks.
   versions: *id001
   notebook: reproduce_bayles_2018.ipynb
   output: finding-not-in-dataset
 - kind: data_missing
   severity: minor
   statement: The dataset has no body weights, no dopamine or DOPAC entries for the heart, and no counts
-    for the 29157 genes removed by the filter or for the pooled SCG library. The right ventricle of female
-    mouse 1 has no tissue weight, so its values are division errors.
+    for the 29157 genes removed by the filter or for the pooled SCG library. The right ventricle of
+    female mouse 1 has no tissue weight, so its values are division errors. By checksum, versions 1 to 3
+    hold no data file that version 4 lacks.
   versions: *id001
   notebook: reproduce_bayles_2018.ipynb
   output: finding-not-in-dataset
 - kind: data_missing
   severity: minor
-  statement: The readme names a gene ontology analysis among the contents, and no file holds one.
+  statement: The readme and the dataset description name a gene ontology analysis among the contents,
+    and no file holds one.
   versions:
   - '4'
   notebook: reproduce_bayles_2018.ipynb
@@ -577,10 +601,11 @@ findings:
   output: finding-sample-link
 - kind: metadata_error
   severity: minor
-  statement: The subject sheet gives the age of every mouse as 19 weeks, where the readme and the paper
-    say 16 to 19 weeks.
-  versions:
-  - '4'
+  statement: The subject sheet gives the age of every mouse as 19 weeks, where the paper and the readme
+    of version 4 say 16 to 19 weeks.
+  versions: *id001
+  notebook: reproduce_bayles_2018.ipynb
+  output: finding-subject-age
 - kind: paper_inconsistency
   statement: Table 3 of the paper exchanges the fold differences of three pairs of rows (Xist and Ddx3y,
     Ntrk3 and Mitf, 5530601H04Rik and Tcfl5), each tied on the adjusted p-value. With the pairs set right,
@@ -598,7 +623,8 @@ findings:
 - kind: methods_unavailable
   statement: The paper does not say which values were left out of the neurochemistry tables or by what
     rule. Which values were left out of Tables 1 and 2, and why? Was the ACh of male mouse 3 left out
-    of the test in the right atrium? The outcomes of table1-right-atrium-dhpg-ach, dhpg-right-over-left-atrium-females,
+    of the test in the right atrium? The outcomes of table1-right-atrium-dhpg-ach,
+    dhpg-right-over-left-atrium-females,
     dhpg-ne-ratio-atria-ventricles and combined-atria-higher-in-females depend on it.
 - kind: methods_unavailable
   statement: The paper does not say how the left and right atria were combined, or how the sides were
@@ -612,6 +638,15 @@ findings:
 - kind: methods_unavailable
   statement: The pathway analysis is reported without its gene list, background, annotation sets, thresholds
     or results. Which were used, and what was found?
+- kind: metadata_error
+  severity: minor
+  statement: The legend and marks of Table_1_atria_ventricles.docx differ from Table 1 of the paper, though
+    the means and SDs are the same. It has no asterisk on the DHPG of the right atrium in females, which
+    the paper marks as different from males, and it gives n = 5-6 where the paper gives 4 to 6. That
+    DHPG mean and SD come from four values. The legend also explains "***", which no entry carries.
+  versions: *id001
+  notebook: reproduce_bayles_2018.ipynb
+  output: finding-table1-deposited
 verifications:
 - date: '2026-12-26'
   kind: agent
@@ -623,7 +658,11 @@ verifications:
     noted that the checksums were compared across versions for five of nine files, and that two looser
     pairs of matching samples were not printed; the notebook now compares all nine and prints the pairs.
     It also found that note O6 of the claims file fits poorly with n = 4 to 6 in Table 1, which is put
-    to a reader in questions/bayles-2018.yaml. Its report is transcripts/bayles-2018/verifier-1-report.md.
+    to a reader in questions/bayles-2018.yaml. On the four pairs of samples that share a catecholamine
+    measurement it said (problem 6) that this "is a real data-integrity problem", and that the affected
+    ventricle, ratio and stellate tests "were repeated without them and hold under at least one
+    reading". Cell numbers in its reasons are those of the stripped copy it was given and do not match
+    the present notebook. Its report is transcripts/bayles-2018/verifier-1-report.md.
   results:
   - claim: body-weight-sex
     agrees: true
@@ -641,7 +680,8 @@ verifications:
     response: The notebook and notes now say that the first value fails under both readings if the raw
       reads are those in SRA. The subsample was not run. By a rough estimate the sparse index takes about
       12 GB, the most an attempt may use, and it would have to
-        be built within the notebook's hour with a program that the entry's lock file cannot pin. Outcome unchanged.
+        be built within the notebook's hour with a program that the entry's lock file cannot pin.
+        Outcome unchanged.
   - claim: gene-filter-counts
     agrees: false
     outcome: partially_reproduced
@@ -871,3 +911,252 @@ verifications:
     reason: All six directions match, but Enc1 has p = 0.064, so 5 of 6 pass (cell 48). Log-CPM would
       give 6 of 6, but the criterion specifies normalized counts.
     response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision, with the README, the helper module,
+    the claims file and the attempt record. The verifier did not re-run the notebook or download data. Cell
+    numbers in its reasons are those of that notebook; the notebook now has four more cells after cell 19,
+    so later cells have moved up by four. Beyond the points under the claims, it listed sentences the outputs
+    did not support or only partly. In reply the notebook now prints the legends of the deposited Tables 1
+    and 2, the readme checksum the API gives for each version, the files of every version that differ from
+    version 4, the readme's text on ages, and a search of the text of every file except the images for ontology,
+    qPCR, body weight and dopamine. The run time in the README is corrected, the notebook's summary marks the
+    outcomes that rest on assumptions, and the findings name the other cells they draw on. It also asked that
+    the record keep what round 1 said of the shared measurements and say that the cell numbers of round 1 no
+    longer match, which is done. A minor finding on the deposited cardiac table was added in this revision
+    and was not seen by the verifier. Its report is transcripts/bayles-2018/verifier-2-report.md.
+  results:
+  - claim: body-weight-sex
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: Outcome unchanged. The notes now say that the subject sheet has a body mass column and that it
+      is empty.
+  - claim: rnaseq-depth-and-mapping
+    agrees: true
+    outcome: blocked
+    reason: Blocked is acceptable. If "raw reads" means the SRA reads, the claim cannot come out as reproduced,
+      and the record says so. The STAR memory figures (30 GB and 12 GB) are not outputs. The 12 GB is labelled
+      a rough estimate.
+    response: Outcome unchanged. The 30 GB is replaced by the figures of STAR's documentation (at least 16
+      GB for a mammalian genome, ideally 32), and the notebook says that the memory figures are not its outputs.
+  - claim: gene-filter-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: figs1-scg-normalization
+    agrees: true
+    outcome: reproduced
+    reason: Bound of 0.022. Stated, and reasonable. It comes from the claims file.
+    response: No change to the outcome. The notebook's summary now marks it as resting on an assumption.
+  - claim: fig1-sympathetic-genes-high
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cut at 100 genes. Stated, and reasonable, but the outcome depends on it: 9 of 10 pass at 200 and
+      10 of 10 at 400 (cell 30).'
+    response: No change to the outcome; the notes give both counts. The notebook's summary now marks it as
+      resting on an assumption.
+  - claim: noradrenergic-genes-no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: top100-genes-same-in-sexes
+    agrees: true
+    outcome: reproduced
+    reason: Overlap of at least 90. Stated, and reasonable. The overlap is 94.
+    response: No change to the outcome. The notebook's summary now marks it as resting on an assumption.
+  - claim: expression-matches-younger-mice
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: sry-not-detected
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: fig2-mds-separates-sexes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: de-counts-fdr05
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: de-counts-fdr20
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: table3-gene-list
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: table3-sex-chromosomes-and-autosomes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: top8-largest-fold
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: no-pathway-enrichment
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: fig3-qpcr-higher-in-females
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: fig3-qpcr-higher-in-males
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: fig3-th-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: discussion-tcfl5-twofold-male
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: qpcr-agrees-with-rnaseq
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: fig4-scg-sex-differences
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: fig4-scg-no-difference-others
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: fig4-scg-lower-expression
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: slc18a1-ntrk3-similar-in-ganglia
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: table1-right-atrium-dhpg-ach
+    agrees: true
+    outcome: partially_reproduced
+    reason: The three red-marked DHPG values are left out. Stated, with the all-values result, and reasonable.
+      The workbook says "RED text = outlier", and leaving them out gives Table 1's DHPG means and SDs (cell
+      14). The outcome does not follow note O6 ("All values present in the dataset are used"). Followed literally,
+      O6 gives not reproduced. I accept the departure because O6 fits poorly with the paper's n = 4–6. It is
+      disclosed, but a reader of the claims file still has to settle it. The paper's significant ACh difference
+      needs an undisclosed removal (p = 0.132 with the value, 0.040 without).
+    response: Outcome unchanged. The question on O6 is in questions/bayles-2018.yaml, which the verifier was
+      not given, and waits for a reader. The notebook's summary now marks the outcome as assumed and gives
+      the outcome under O6. The notebook now prints the deposited cardiac table, which marks only ACh as different.
+  - claim: dhpg-right-over-left-atrium-females
+    agrees: true
+    outcome: reproduced
+    reason: The three red-marked DHPG values are left out. Stated, with the all-values result, and reasonable.
+      The workbook says "RED text = outlier", and leaving them out gives Table 1's DHPG means and SDs (cell
+      14). The outcome does not follow note O6 ("All values present in the dataset are used"). Followed literally,
+      O6 gives not reproduced. I accept the departure because O6 fits poorly with the paper's n = 4–6. It is
+      disclosed, but a reader of the claims file still has to settle it.
+    response: Outcome unchanged. The question on O6 is in questions/bayles-2018.yaml, which the verifier was
+      not given, and waits for a reader. The notebook's summary now marks the outcome as assumed and gives
+      the outcome under O6.
+  - claim: table1-other-cardiac-no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Unflagged assumption. The claim uses Student''s t-test, which O4 calls an assumption, and has
+      no `assumed: true`. It is stated under deviations and is reasonable. In the result text, "With four to
+      six animals per group" is a slip: the ten comparisons have 5 or 6 per group (cell 70). Four occurs only
+      after the shared samples are dropped.'
+    response: 'Outcome unchanged. It is now marked `assumed: true`. The sentence on group sizes is corrected.
+      The notebook adds Welch''s t-test and the Mann-Whitney test, which find no difference either.'
+  - claim: dhpg-ne-ratio-atria-ventricles
+    agrees: true
+    outcome: reproduced
+    reason: The three red-marked DHPG values are left out. Stated, with the all-values result, and reasonable.
+      The workbook says "RED text = outlier", and leaving them out gives Table 1's DHPG means and SDs (cell
+      14). The outcome does not follow note O6 ("All values present in the dataset are used"). Followed literally,
+      O6 gives partially reproduced. I accept the departure because O6 fits poorly with the paper's n = 4–6.
+      It is disclosed, but a reader of the claims file still has to settle it.
+    response: Outcome unchanged. The question on O6 is in questions/bayles-2018.yaml, which the verifier was
+      not given, and waits for a reader. The notebook's summary now marks the outcome as assumed and gives
+      the outcome under O6.
+  - claim: combined-atria-higher-in-females
+    agrees: true
+    outcome: reproduced
+    reason: The three red-marked DHPG values are left out. Stated, with the all-values result, and reasonable.
+      The workbook says "RED text = outlier", and leaving them out gives Table 1's DHPG means and SDs (cell
+      14). The outcome does not follow note O6 ("All values present in the dataset are used"). Followed literally,
+      O6 gives partially reproduced. I accept the departure because O6 fits poorly with the paper's n = 4–6.
+      It is disclosed, but a reader of the claims file still has to settle it. Also, only mice with both atria
+      are used. Acceptable, but weak. DHPG p is 0.25 and 0.30 if one atrium is allowed (cell 76). It rests
+      on five males and four females. In its favour, reading (b) also passes when male mouse 3's ACh and NE
+      are dropped (p = 0.041, 0.0065 and 0.0012, cell 76). Cell 77 does not mention this.
+    response: Outcome unchanged. The result text and the notes now give the reading without male mouse 3, and
+      that under reading (c) NE then has p = 0.058. The question on O6 is in questions/bayles-2018.yaml, which
+      the verifier was not given, and waits for a reader. The notebook's summary now marks the outcome as assumed
+      and gives the outcome under O6.
+  - claim: heart-no-dopamine-dopac
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: table2-stellate-no-differences
+    agrees: true
+    outcome: reproduced
+    reason: 'Unflagged assumption. The claim uses Student''s t-test, which O4 calls an assumption, and has
+      no `assumed: true`. It is stated under deviations and is reasonable. The support cited is the legend
+      of the cardiac table; `Table_2_stellate.docx` was not consulted. The tests were repeated without the
+      left ganglia of female mice 3 and 5, but not without the right ones. I estimated this from the printed
+      means and SDs. Dropping the right values gives p from 0.32 to 0.77 for the unpaired comparisons they
+      enter, so the outcome holds.'
+    response: 'Outcome unchanged. It is now marked `assumed: true`. The notebook prints the legend of Table_2_stellate.docx,
+      which names no test, and the deviation says so. The tests are now run without the right values too, which
+      gives p from 0.319 to 0.763 for the comparisons they enter and 0.231 or more over all 16. Welch''s t-test
+      and the Mann-Whitney test find no difference either.'
+  - claim: stellate-dopamine-dopac-detected
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: stellate-no-dhpg
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  - claim: figs2-subtype-genes
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 35 outcomes.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: '`critical` is right. One measurement is deposited as two samples, in two cases across animals
+      of different sex, and no note or mark in the notebook''s outputs flags it. An analysis that takes the
+      values as given counts it twice. The small effect on this paper''s outcomes does not change that. The
+      named cell shows it, and cell 7 shows the same workbook checksum in versions 1 to 4. "The outcomes here
+      do not change without them" is supported by cells 70, 73 and 79, not by cell 10. For the stellates only
+      the left side was dropped.'
+    response: Rating unchanged. The statement now names the cells that show the outcomes do not change, and
+      the stellate tests are run without either side.

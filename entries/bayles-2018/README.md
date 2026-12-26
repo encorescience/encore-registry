@@ -34,11 +34,11 @@ values of 12 other mice.
 | slc18a1-ntrk3-similar-in-ganglia | Blocked: data missing |
 | table1-right-atrium-dhpg-ach | Partially reproduced, on an assumption |
 | dhpg-right-over-left-atrium-females | Reproduced, on an assumption |
-| table1-other-cardiac-no-sex-difference | Reproduced |
+| table1-other-cardiac-no-sex-difference | Reproduced, on an assumption |
 | dhpg-ne-ratio-atria-ventricles | Reproduced, on an assumption |
 | combined-atria-higher-in-females | Reproduced, on an assumption |
 | heart-no-dopamine-dopac | Blocked: data missing |
-| table2-stellate-no-differences | Reproduced |
+| table2-stellate-no-differences | Reproduced, on an assumption |
 | stellate-dopamine-dopac-detected | Reproduced |
 | stellate-no-dhpg | Reproduced |
 | figs2-subtype-genes | Partially reproduced |
@@ -48,13 +48,14 @@ the paper's method.
 
 The differential expression analysis repeats the authors' table to about five digits, from raw counts to FDR. Table 3 of the paper exchanges
 the fold differences of three pairs of genes. In the neurochemistry workbook, four pairs of samples share one catecholamine
-measurement, and four outcomes rest on leaving out the values the authors marked as outliers.
+measurement. Four outcomes rest on leaving out the values the authors marked as outliers, and all six comparisons of the
+neurochemistry on Student's t-test, as the paper names no test for them.
 
 Checks that passed: the sex of each expression sample by Xist and Ddx3y, whole-number counts, the normalized CPM against the
-counts, unique gene ids, no repeated expression profile, and the same workbooks, report and Tables 1 and 3 in all four versions of the dataset.
+counts, unique gene ids, no repeated expression profile, and the same data files in all four versions of the dataset, by checksum.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bayles-2018-01.yaml`](../../attempts/bayles-2018-01.yaml).
 
-- `reproduce_bayles_2018.ipynb`: the analysis. It takes under a minute.
+- `reproduce_bayles_2018.ipynb`: the analysis. It takes one to two minutes.
 - `stellate.py`: loading the files, and Python versions of TMM, voom with limma, and plotMDS. Other notebooks on this dataset can import it.
