@@ -1,0 +1,1140 @@
+# Claims for Safari, Mirnajafi-Zadeh, Hioki & Tsumoto (2017), Scientific Reports 7,
+# doi:10.1038/s41598-017-12958-4.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md (pilot-20), Reader, steps 1 to 4.
+#
+# Text read: the version of record, full text with Methods and figure legends (PubMed Central
+# JATS XML, PMC5630625), and its supplement (Supplementary Figures S1 to S5, text and the images
+# of S1, S2 and S4 in the PDF). The main figures were not available as images, so nothing here is
+# read from them beyond their legends.
+#
+# Code: the paper links none. The Methods name custom LabView acquisition, MATLAB (in vivo) and
+# Igor 4.01 (slices), with no repository. No criterion below rests on code.
+#
+# Before writing, the reader also saw the registry's record that matched this paper to
+# FIGSHARE:6739514 and quotes the archive's description (whole-cell recordings in vivo, mV, 20
+# kHz), and one file name (Demo.zip) in the registry's listing. No data file was opened. The claims cover the
+# paper's findings whether or not that dataset can test them.
+#
+# Data the paper used, as it reports them:
+# - Mice of either sex: PV-ChR2-YFP, SOM-ChR2-YFP and VGAT-ChR2-YFP. In vivo at P45-70 under
+#   urethane, primary visual cortex of the left hemisphere; slices (300 um, coronal, visual
+#   cortex) at P25-35 from PV-ChR2-YFP and SOM-ChR2-YFP mice, recorded at 23-25 C with APV and
+#   CNQX in the bath.
+# - Paired whole-cell recordings in layer 2/3 of a YFP-positive interneuron (current clamp) and a
+#   nearby pyramidal (Pyr) cell. IPSCs in voltage clamp at 0 mV with a Cs-based solution;
+#   membrane potentials and spikes in current clamp with a K-gluconate solution. In vivo sampled
+#   at 20 kHz, slices digitized at 10 kHz, both filtered at 2-5 kHz.
+# - Unitary IPSCs (uIPSC): single interneuron spikes evoked by current steps (below 250 pA, 5 ms).
+#   In vivo 8 PV-Pyr and 8 SOM-Pyr pairs; slices 15 PV-Pyr and 13 SOM-Pyr pairs.
+# - Population IPSCs (pIPSC): 1 ms, 473 nm light. In vivo 12 PV, 11 SOM and 13 VGAT mouse Pyr
+#   cells (18 mW/mm2, about 200 x 200 x 400 um); slices 15 PV and 13 SOM (LED, 20 mW/mm2).
+# - Visual responses in vivo, current clamp: square-wave gratings moving in 12 directions (30
+#   degree steps; 0.05 cycle/degree, 10-20 degree/s), 2 s before, 2 s during, 2 s after, 4-6 times
+#   in shuffled order, before, during and after the interneuron was suppressed or activated by
+#   injected current. 18 mice (4 PV-, 3 VGAT-, 11 SOM-ChR2-YFP) gave 18 pairs, namely 3 PV/FS and
+#   5 SOM suppressed, 4 PV/FS and 6 SOM activated. Fast-spiking (FS) cells of VGAT-ChR2-YFP mice
+#   are counted with PV cells.
+#
+# Exclusions the paper states, which apply to every claim. In vivo, series resistance above 25
+# MOhm or changing by more than 20%. Slices, resting potential more positive than -50 mV, series
+# resistance above 25 MOhm, or a 20% change in any of these.
+#
+# Tolerances are the paper's SEM where it gives one, otherwise 10% of the value; any other is
+# explained in the criterion.
+#
+# Inconsistencies in the paper, kept as printed:
+# - The Discussion says the slice pIPSCs of PV and SOM connections did not differ significantly,
+#   but the slice means and SEMs in the Results are far apart for amplitude, rising slope and
+#   charge (see fig5-pipsc-not-different).
+# - The Methods give in vivo light as 1 ms pulses at 10 Hz for 2 s; Figure S1 shows pairs of pulses
+#   500 ms apart at 0.16 Hz.
+# - Trials per direction are 4-6 in the Methods and 15 responses per orientation in Figure 7c.
+# - The mean charge for all GABAergic neurons is 87.4 pC in the Results and 87.5 pC in Figure S4.
+# - Resting potentials are printed without a minus sign (70.2 and 66.6 mV).
+schema_version: 2
+paper: doi:10.1038/s41598-017-12958-4
+claims:
+- id: fig1c-uipsc-amplitude-in-vivo
+  statement: In vivo, uIPSCs evoked in Pyr cells by single PV neurons have a larger peak amplitude
+    than those evoked by single SOM neurons (mean 67.5 against 19.2 pA).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    1; Figure 1c
+  quote: The mean peak amplitude of uIPSCs of 8 PV → Pyr cell pairs was 67.5 ± 7.0 (SEM) pA while
+    that of another 8 SOM → Pyr cell pairs was 19.2 ± 4.0 pA
+  statistics:
+  - test: unpaired t-test
+    p: 0.001
+    p_relation: <
+    n: 8 PV-Pyr and 8 SOM-Pyr pairs
+  expected:
+  - quantity: mean uIPSC peak amplitude, PV to Pyr
+    value: 67.5
+    tolerance: 7.0
+    unit: pA
+  - quantity: mean uIPSC peak amplitude, SOM to Pyr
+    value: 19.2
+    tolerance: 4.0
+    unit: pA
+  criterion: As in Methods, Recordings of uIPSCs, on the average of 15 to 30 consecutive responses
+    to single presynaptic spikes, peak amplitude is measured from the baseline to the peak. The baseline
+    window is open; a short window just before the stimulus is a standard choice. One value per Pyr
+    cell, PV against SOM connections by unpaired t-test (figure legend). Reproduced when both means
+    are within tolerance, the PV group is higher and p < 0.001; partially reproduced when the direction
+    and p < 0.05 hold but a mean is outside its tolerance or p is not below 0.001; not reproduced
+    otherwise.
+- id: fig1d-uipsc-slope-in-vivo
+  statement: In vivo, uIPSCs evoked in Pyr cells by single PV neurons have a steeper rising slope
+    than those evoked by single SOM neurons (mean 18.5 against 1.4 pA/ms).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    1; Figure 1d
+  quote: The mean rising slope, decay tau and total charge of uIPSCs of the 8 PV → Pyr cell pairs
+    were 18.5 ± 2.3 pA/ms, 24.1 ± 3.5 ms and 2.0 ± 0.1 pC, respectively while those of the 8 SOM →
+    Pyr cell pairs were 1.4 ± 0.3 pA/ms, 54.5 ± 4.2 ms and 0.9 ± 0.2 pC
+  statistics:
+  - test: unpaired t-test
+    p: 0.001
+    p_relation: <
+    n: 8 PV-Pyr and 8 SOM-Pyr pairs
+  expected:
+  - quantity: mean uIPSC rising slope, PV to Pyr
+    value: 18.5
+    tolerance: 2.3
+    unit: pA/ms
+  - quantity: mean uIPSC rising slope, SOM to Pyr
+    value: 1.4
+    tolerance: 0.3
+    unit: pA/ms
+  criterion: As in Methods, Recordings of uIPSCs, on the average of 15 to 30 consecutive responses
+    to single presynaptic spikes, rising slope is the slope of a line fitted from 10 to 90% of the
+    rise after onset. How the onset is detected is open; a line fitted by least squares to the samples
+    between 10 and 90% of the peak is a standard choice. One value per Pyr cell, PV against SOM connections
+    by unpaired t-test (figure legend). Reproduced when both means are within tolerance, the PV group
+    is higher and p < 0.001; partially reproduced when the direction and p < 0.05 hold but a mean
+    is outside its tolerance or p is not below 0.001; not reproduced otherwise.
+- id: fig1e-uipsc-decay-in-vivo
+  statement: In vivo, uIPSCs evoked in Pyr cells by single PV neurons have a faster decay than those
+    evoked by single SOM neurons (mean 24.1 against 54.5 ms).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    1; Figure 1e
+  quote: The mean rising slope, decay tau and total charge of uIPSCs of the 8 PV → Pyr cell pairs
+    were 18.5 ± 2.3 pA/ms, 24.1 ± 3.5 ms and 2.0 ± 0.1 pC, respectively while those of the 8 SOM →
+    Pyr cell pairs were 1.4 ± 0.3 pA/ms, 54.5 ± 4.2 ms and 0.9 ± 0.2 pC
+  statistics:
+  - test: unpaired t-test
+    p: 0.001
+    p_relation: <
+    n: 8 PV-Pyr and 8 SOM-Pyr pairs
+  expected:
+  - quantity: mean uIPSC decay tau, PV to Pyr
+    value: 24.1
+    tolerance: 3.5
+    unit: ms
+  - quantity: mean uIPSC decay tau, SOM to Pyr
+    value: 54.5
+    tolerance: 4.2
+    unit: ms
+  criterion: As in Methods, Recordings of uIPSCs, on the average of 15 to 30 consecutive responses
+    to single presynaptic spikes, decay tau comes from a single exponential fitted to the decay phase.
+    The limits of the decay fit are open. The readings are (a) from the peak until the current is
+    back at baseline and (b) from 90 to 10% of the peak on the falling phase; both are run. One value
+    per Pyr cell, PV against SOM connections by unpaired t-test (figure legend). Reproduced when both
+    means are within tolerance, the SOM group is higher and p < 0.001; partially reproduced when the
+    direction and p < 0.05 hold but a mean is outside its tolerance or p is not below 0.001; not reproduced
+    otherwise. Where readings give different outcomes, the author adopts the one the paper best supports
+    as an assumption.
+- id: fig1f-uipsc-charge-in-vivo
+  statement: In vivo, uIPSCs evoked in Pyr cells by single PV neurons have a larger total charge than
+    those evoked by single SOM neurons (mean 2.0 against 0.9 pC).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    1; Figure 1f
+  quote: The mean rising slope, decay tau and total charge of uIPSCs of the 8 PV → Pyr cell pairs
+    were 18.5 ± 2.3 pA/ms, 24.1 ± 3.5 ms and 2.0 ± 0.1 pC, respectively while those of the 8 SOM →
+    Pyr cell pairs were 1.4 ± 0.3 pA/ms, 54.5 ± 4.2 ms and 0.9 ± 0.2 pC
+  statistics:
+  - test: unpaired t-test
+    p: 0.001
+    p_relation: <
+    n: 8 PV-Pyr and 8 SOM-Pyr pairs
+  expected:
+  - quantity: mean uIPSC total charge, PV to Pyr
+    value: 2.0
+    tolerance: 0.1
+    unit: pC
+  - quantity: mean uIPSC total charge, SOM to Pyr
+    value: 0.9
+    tolerance: 0.2
+    unit: pC
+  criterion: As in Methods, Recordings of uIPSCs, on the average of 15 to 30 consecutive responses
+    to single presynaptic spikes, total charge is the integral of the current until the trace is completely
+    back at baseline. How the return to baseline is judged is open. The readings are (a) the first
+    return of the averaged trace to the baseline mean and (b) its return to within the baseline noise
+    (2 SD); both are run. One value per Pyr cell, PV against SOM connections by unpaired t-test (figure
+    legend). Reproduced when both means are within tolerance, the PV group is higher and p < 0.001;
+    partially reproduced when the direction and p < 0.05 hold but a mean is outside its tolerance
+    or p is not below 0.001; not reproduced otherwise. Where readings give different outcomes, the
+    author adopts the one the paper best supports as an assumption.
+- id: fig1ab-2ab-example-pairs-in-vivo
+  statement: In the example pairs in vivo, a single PV neuron evokes a large, fast uIPSC and a single
+    SOM neuron a very small one, while light on the whole population evokes a huge pIPSC in the same
+    Pyr cells.
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraphs
+    1 and 3; Figures 1a, 1b, 2a and 2b
+  quote: The peak amplitude, the rising slope, the decay tau and the total charge of currents were
+    84 pA, 27 pA/ms, 25 ms and 1.9 pC, respectively. On the other hand, action potentials of SOM interneurons
+    induced very small uIPSCs in postsynaptic Pyr cells. In the pair shown in Fig. 1b the values were
+    14 pA, 0.6 pA/ms, 49.4 ms and 0.6 pC, respectively ... the peak amplitude, the rising slope, decay
+    tau and total charge of the pIPSCs was 636 pA, 102 pA/ms, 42 ms and 31 pC, respectively ... the
+    peak amplitude, rising slope, decay tau and total charge of currents were 520 pA, 67 pA/ms, 101
+    ms and 55 pC, respectively
+  expected:
+  - quantity: peak amplitude, uIPSC of the example PV to Pyr connection
+    value: 84
+    tolerance: 8.4
+    unit: pA
+  - quantity: rising slope, uIPSC of the example PV to Pyr connection
+    value: 27
+    tolerance: 2.7
+    unit: pA/ms
+  - quantity: decay tau, uIPSC of the example PV to Pyr connection
+    value: 25
+    tolerance: 2.5
+    unit: ms
+  - quantity: total charge, uIPSC of the example PV to Pyr connection
+    value: 1.9
+    tolerance: 0.19
+    unit: pC
+  - quantity: peak amplitude, uIPSC of the example SOM to Pyr connection
+    value: 14
+    tolerance: 1.4
+    unit: pA
+  - quantity: rising slope, uIPSC of the example SOM to Pyr connection
+    value: 0.6
+    tolerance: 0.06
+    unit: pA/ms
+  - quantity: decay tau, uIPSC of the example SOM to Pyr connection
+    value: 49.4
+    tolerance: 4.94
+    unit: ms
+  - quantity: total charge, uIPSC of the example SOM to Pyr connection
+    value: 0.6
+    tolerance: 0.06
+    unit: pC
+  - quantity: peak amplitude, pIPSC of the example PV to Pyr connection
+    value: 636
+    tolerance: 63.6
+    unit: pA
+  - quantity: rising slope, pIPSC of the example PV to Pyr connection
+    value: 102
+    tolerance: 10.2
+    unit: pA/ms
+  - quantity: decay tau, pIPSC of the example PV to Pyr connection
+    value: 42
+    tolerance: 4.2
+    unit: ms
+  - quantity: total charge, pIPSC of the example PV to Pyr connection
+    value: 31
+    tolerance: 3.1
+    unit: pC
+  - quantity: peak amplitude, pIPSC of the example SOM to Pyr connection
+    value: 520
+    tolerance: 52.0
+    unit: pA
+  - quantity: rising slope, pIPSC of the example SOM to Pyr connection
+    value: 67
+    tolerance: 6.7
+    unit: pA/ms
+  - quantity: decay tau, pIPSC of the example SOM to Pyr connection
+    value: 101
+    tolerance: 10.1
+    unit: ms
+  - quantity: total charge, pIPSC of the example SOM to Pyr connection
+    value: 55
+    tolerance: 5.5
+    unit: pC
+  criterion: The values are those of the two example Pyr cells in the figure panels, measured as Methods,
+    Recordings of uIPSCs, defines the four parameters. Tolerance is 10% of each value, as no spread
+    is given for one cell. The paper gives no identifier for the cells, so they can be tested only
+    if the data name them or a recording is matched to the panels. Reproduced when all sixteen values
+    are within tolerance; partially reproduced when at least eight are and the uIPSC of the SOM pair
+    is smaller than that of the PV pair; not reproduced otherwise.
+- id: figs1-light-selective-spikes
+  statement: A 1 ms blue laser pulse evokes phase-locked single spikes in every ChR2-expressing PV
+    and SOM neuron tested (12 and 11) and none in ChR2-negative neurons (8 PV-negative, 7 SOM-negative
+    and 11 GAD-positive ChR2-negative cells).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    2; Supplementary Figure S1
+  quote: phase-locked single action potentials were evoked by each emission in all of the 12 PV and
+    11 SOM neurons tested ... none of the 8 PV- or 7 SOM-negative neurons that were presumed to be
+    interneurons on the basis of their soma shape generated action potentials in response to blue
+    laser. Also we confirmed that none of the 11 GAD-positive but ChR2-negative cells showed action
+    potentials to photoactivation
+  expected:
+  - quantity: PV neurons with a single spike to every pulse, of 12
+    value: 12
+    tolerance: 0
+    unit: neurons
+  - quantity: SOM neurons with a single spike to every pulse, of 11
+    value: 11
+    tolerance: 0
+    unit: neurons
+  - quantity: ChR2-negative cells with a light-evoked spike, of 26
+    value: 0
+    tolerance: 0
+    unit: neurons
+  criterion: Per neuron, spikes after each 1 ms pulse at 18 mW/mm2, the intensity the paper found
+    optimal (Results, paragraph 2). A ChR2 neuron counts when each pulse evokes exactly one spike.
+    The counts are "all" and "none", so the tolerance is zero. The spike threshold is open and is
+    a standard choice, as spikes are far above it. The window after the pulse is also open; 10 ms
+    is a standard choice, since the latencies in Figure S1l are all below 2 ms. Reproduced when every
+    ChR2 neuron follows every pulse and no ChR2-negative cell spikes; partially reproduced when only
+    one of the two holds.
+- id: figs1l-light-spike-latency
+  statement: The spike latency from the onset of the laser pulse is short and shows no notable jitter,
+    with means of 1.24 ms in PV and 1.58 ms in SOM neurons.
+  source: Supplementary Figure S1h, S1j and S1l; Results, Difference in IPSCs between PV → Pyr and
+    SOM → Pyr cell connections in vivo, paragraph 2
+  quote: Latencies of 12 PV and 11 SOM neurons from the onset of laser pulse to the peak of action
+    potentials. The means ± SEM are 1.24 ± 0.03 and 1.58 ± 0.03 ms for PV and SOM neurons, respectively
+  expected:
+  - quantity: mean latency, PV neurons
+    value: 1.24
+    tolerance: 0.03
+    unit: ms
+  - quantity: mean latency, SOM neurons
+    value: 1.58
+    tolerance: 0.03
+    unit: ms
+  criterion: Latency is the time from the onset of the laser pulse to the peak of the spike (Figure
+    S1l legend), averaged over pulses for each neuron and then over 12 PV and 11 SOM neurons. The
+    paper gives no measure or threshold for jitter, so the standard deviation of latency within each
+    neuron is reported and does not decide the outcome. Whether both pulses of a pair are used is
+    open; the readings are (a) all pulses and (b) the first of each pair. Reproduced when both means
+    are within tolerance under either reading; partially reproduced when one is.
+- id: figs2ef-chr2-expression-specific
+  statement: ChR2-YFP is expressed in almost all PV or SOM neurons of the respective mouse line and
+    in almost no other cells.
+  source: Supplementary Figure S2e and S2f; Discussion, paragraph 6
+  quote: 96–97% of ChR2-YFP expressing interneurons were immunoreactive for SOM, as shown in Supplementary
+    Fig. S2
+  expected:
+  - quantity: YFP-positive cells that are PV-positive
+    value: 98.1
+    tolerance: 0.7
+    unit: '%'
+  - quantity: PV-positive cells that are YFP-positive
+    value: 96.1
+    tolerance: 0.7
+    unit: '%'
+  - quantity: YFP-positive cells that are SOM-positive
+    value: 97.0
+    tolerance: 0.9
+    unit: '%'
+  - quantity: SOM-positive cells that are YFP-positive
+    value: 95.9
+    tolerance: 1.2
+    unit: '%'
+  criterion: The percentages are printed in the bars of Figure S2e and S2f, with counts 1425/1452,
+    1425/1482, 1146/1182 and 1146/1196. Neurons are counted across cortical layers in double-stained
+    sections (Methods, Double immunofluorescence staining), 9 sections of three mice per line (Figure
+    S2 legend). Whether the mean and SEM are over sections or mice is open; the readings are (a) sections,
+    (b) mice and (c) the pooled counts. Reproduced when all four percentages are within tolerance
+    under one reading; partially reproduced when two or three are.
+- id: fig2c-pipsc-amplitude-in-vivo
+  statement: In vivo, the peak amplitude of pIPSCs evoked by light does not differ significantly between
+    SOM and PV connections (mean 706 against 632 pA).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    3; Figure 2c
+  quote: the mean peak amplitude and rising slope of pIPSCs of the 11 SOM → Pyr connections (706 ±
+    65 pA and 102.6 ± 9.8 pA/ms, respectively) were not significantly different from those of the
+    12 PV → Pyr connections (632 ± 28 pA and 97.4 ± 7.3 pA/ms, respectively)
+  expected:
+  - quantity: mean pIPSC peak amplitude, PV to Pyr
+    value: 632
+    tolerance: 28
+    unit: pA
+  - quantity: mean pIPSC peak amplitude, SOM to Pyr
+    value: 706
+    tolerance: 65
+    unit: pA
+  criterion: The Methods define the measures for uIPSCs only; the paper reports the same four for
+    pIPSCs, so the same definition is used (peak amplitude is measured from the baseline to the peak;
+    Methods, Recordings of uIPSCs). The baseline window is open; a short window just before the stimulus
+    is a standard choice. Which light pulse is measured is open, as the Methods describe trains (10
+    Hz for 2 s) and Figure S1 pairs 500 ms apart. The readings are (a) the first pulse of each train
+    or pair and (b) every pulse; the number of sweeps averaged is not given, and all are used. One
+    value per Pyr cell, 12 PV and 11 SOM connections, by unpaired t-test (Figure 2 legend) at 0.05,
+    the weakest level the paper marks. A claim of absence, so it is reproduced when p is 0.05 or more
+    and not reproduced when p < 0.05. The two means and their difference are reported either way,
+    and whether they are within tolerance. Where readings give different outcomes, the author adopts
+    the one the paper best supports as an assumption.
+- id: fig2d-pipsc-slope-in-vivo
+  statement: In vivo, the rising slope of pIPSCs evoked by light does not differ significantly between
+    SOM and PV connections (mean 102.6 against 97.4 pA/ms).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    3; Figure 2d
+  quote: the mean peak amplitude and rising slope of pIPSCs of the 11 SOM → Pyr connections (706 ±
+    65 pA and 102.6 ± 9.8 pA/ms, respectively) were not significantly different from those of the
+    12 PV → Pyr connections (632 ± 28 pA and 97.4 ± 7.3 pA/ms, respectively)
+  expected:
+  - quantity: mean pIPSC rising slope, PV to Pyr
+    value: 97.4
+    tolerance: 7.3
+    unit: pA/ms
+  - quantity: mean pIPSC rising slope, SOM to Pyr
+    value: 102.6
+    tolerance: 9.8
+    unit: pA/ms
+  criterion: The Methods define the measures for uIPSCs only; the paper reports the same four for
+    pIPSCs, so the same definition is used (rising slope is the slope of a line fitted from 10 to
+    90% of the rise after onset; Methods, Recordings of uIPSCs). How the onset is detected is open;
+    a line fitted by least squares to the samples between 10 and 90% of the peak is a standard choice.
+    Which light pulse is measured is open, as the Methods describe trains (10 Hz for 2 s) and Figure
+    S1 pairs 500 ms apart. The readings are (a) the first pulse of each train or pair and (b) every
+    pulse; the number of sweeps averaged is not given, and all are used. One value per Pyr cell, 12
+    PV and 11 SOM connections, by unpaired t-test (Figure 2 legend) at 0.05, the weakest level the
+    paper marks. A claim of absence, so it is reproduced when p is 0.05 or more and not reproduced
+    when p < 0.05. The two means and their difference are reported either way, and whether they are
+    within tolerance. Where readings give different outcomes, the author adopts the one the paper
+    best supports as an assumption.
+- id: fig2e-pipsc-decay-in-vivo
+  statement: In vivo, pIPSCs decay more slowly in SOM than in PV connections (mean decay tau 68.0
+    against 35.9 ms).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    3; Figure 2e
+  quote: The mean decay tau of the pIPSCs of SOM → Pyr connections (68.0 ± 7.4 ms) was significantly
+    ( p < 0.01, unpaired t -test) longer than that of the PV → Pyr connections (35.9 ± 2.7 ms)
+  statistics:
+  - test: unpaired t-test
+    p: 0.01
+    p_relation: <
+    n: 12 PV-Pyr and 11 SOM-Pyr connections
+  expected:
+  - quantity: mean pIPSC decay tau, PV to Pyr
+    value: 35.9
+    tolerance: 2.7
+    unit: ms
+  - quantity: mean pIPSC decay tau, SOM to Pyr
+    value: 68.0
+    tolerance: 7.4
+    unit: ms
+  criterion: The Methods define the measures for uIPSCs only; the paper reports the same four for
+    pIPSCs, so the same definition is used (decay tau comes from a single exponential fitted to the
+    decay phase; Methods, Recordings of uIPSCs). The limits of the decay fit are open. The readings
+    are (a) from the peak until the current is back at baseline and (b) from 90 to 10% of the peak
+    on the falling phase; both are run. Which light pulse is measured is open, as the Methods describe
+    trains (10 Hz for 2 s) and Figure S1 pairs 500 ms apart. The readings are (a) the first pulse
+    of each train or pair and (b) every pulse; the number of sweeps averaged is not given, and all
+    are used. One value per Pyr cell, PV against SOM connections by unpaired t-test (figure legend).
+    Reproduced when both means are within tolerance, the SOM group is higher and p < 0.01; partially
+    reproduced when the direction and p < 0.05 hold but a mean is outside its tolerance or p is not
+    below 0.01; not reproduced otherwise. Where readings give different outcomes, the author adopts
+    the one the paper best supports as an assumption.
+- id: fig2f-pipsc-charge-in-vivo
+  statement: In vivo, pIPSCs carry more total charge in SOM than in PV connections (mean 53.1 against
+    30.9 pC).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    3; Figure 2f
+  quote: the total charge of currents of the SOM → Pyr connections (53.1 ± 8.3 pC) was significantly
+    ( p < 0.05, unpaired t -test) larger than that of the PV → Pyr connections (30.9 ± 2.3 pC)
+  statistics:
+  - test: unpaired t-test
+    p: 0.05
+    p_relation: <
+    n: 12 PV-Pyr and 11 SOM-Pyr connections
+  expected:
+  - quantity: mean pIPSC total charge, PV to Pyr
+    value: 30.9
+    tolerance: 2.3
+    unit: pC
+  - quantity: mean pIPSC total charge, SOM to Pyr
+    value: 53.1
+    tolerance: 8.3
+    unit: pC
+  criterion: The Methods define the measures for uIPSCs only; the paper reports the same four for
+    pIPSCs, so the same definition is used (total charge is the integral of the current until the
+    trace is completely back at baseline; Methods, Recordings of uIPSCs). How the return to baseline
+    is judged is open. The readings are (a) the first return of the averaged trace to the baseline
+    mean and (b) its return to within the baseline noise (2 SD); both are run. Which light pulse is
+    measured is open, as the Methods describe trains (10 Hz for 2 s) and Figure S1 pairs 500 ms apart.
+    The readings are (a) the first pulse of each train or pair and (b) every pulse; the number of
+    sweeps averaged is not given, and all are used. One value per Pyr cell, PV against SOM connections
+    by unpaired t-test (figure legend). Reproduced when both means are within tolerance, the SOM group
+    is higher and p < 0.05; partially reproduced when the direction and p < 0.05 hold but a mean is
+    outside its tolerance or p is not below 0.05; not reproduced otherwise. Where readings give different
+    outcomes, the author adopts the one the paper best supports as an assumption.
+- id: pipsc-saturated
+  statement: The pIPSCs evoked in vivo are saturated, as light at about 60% of the maximal intensity
+    evokes 95 to 100% of the maximal response in the 14 cells tested.
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    3
+  quote: These pIPSCs seemed to be saturated because blue light at the slightly weaker intensity (until
+    about 60% of the maximal) generated almost the same size of responses (around 95–100% of the maximal
+    response) in 14 cells tested
+  expected:
+    quantity: pIPSC at about 60% of maximal light intensity, as a share of the maximal response
+    value: 97.75
+    tolerance: 12.25
+    unit: '%'
+  criterion: The tolerance is the reported range, 95 to 100%, widened by 10% of each bound (85.5 to
+    110%). The measure of response size is open; the readings are (a) peak amplitude and (b) total
+    charge, the two sizes the paper reports for pIPSCs. Whether the range is over cells or of the
+    mean is also open. Reproduced when, under one size measure, the mean over cells is within the
+    widened range; the share of cells within it is reported too.
+- id: figs3-ttx-blocks-pipsc
+  statement: Tetrodotoxin at 1 µM abolishes light-evoked pIPSCs in slices (mean peak amplitude 667
+    pA before and 5.75 pA after, 8 Pyr cells).
+  source: Supplementary Figure S3b; Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell
+    connections in vivo, paragraph 3
+  quote: Peak amplitude of IPSCs of 8 Pyr cells before (control) and after the application of TTX
+    (+TTX). The means ± SEM are 667 ± 33 and 5.75 ± 0.7 pA for Control and +TTX conditions, respectively
+  expected:
+  - quantity: mean pIPSC peak amplitude, control
+    value: 667
+    tolerance: 33
+    unit: pA
+  - quantity: mean pIPSC peak amplitude, with TTX
+    value: 5.75
+    tolerance: 0.7
+    unit: pA
+  criterion: Peak amplitude from baseline (Methods, Recordings of uIPSCs) of the pIPSC to a 1 ms light
+    pulse, per cell, before and after TTX. The paper reports no test. How a peak is taken once the
+    response is gone is open; the readings are (a) the largest value after the pulse and (b) the value
+    at the time of the control peak. Reproduced when both means are within tolerance under either
+    reading; partially reproduced when the control mean is within tolerance and the TTX mean is below
+    the 10 pA amplitude the paper says it could measure reliably (Discussion, paragraph 1).
+- id: fig3-charge-ratio-in-vivo
+  statement: In vivo, the ratio of pIPSC to uIPSC charge, an estimate of how many interneurons converge
+    on a Pyr cell, is about 14 for PV neurons and several times larger for SOM neurons (mean 14.2
+    against 63.8).
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    4; Figure 3
+  quote: The values of the 8 PV → Pyr connections were densely distributed near the mean of 14.2 ±
+    1.8, while those of the 8 SOM → Pyr connections were distributed in a scattered manner from 29
+    to 122 with the mean of 63.8 ± 11.4
+  statistics:
+  - test: unpaired t-test
+    p: 0.01
+    p_relation: <
+    n: 8 PV-Pyr and 8 SOM-Pyr pairs
+  depends_on:
+  - fig1f-uipsc-charge-in-vivo
+  - fig2f-pipsc-charge-in-vivo
+  expected:
+  - quantity: mean pIPSQ/uIPSQ, PV to Pyr
+    value: 14.2
+    tolerance: 1.8
+  - quantity: mean pIPSQ/uIPSQ, SOM to Pyr
+    value: 63.8
+    tolerance: 11.4
+  criterion: For each Pyr cell with both recordings, the total charge of its pIPSC divided by that
+    of its uIPSC (Results, paragraph introducing the ratio), each the integral until the current is
+    back at baseline (Methods, Recordings of uIPSCs), under the readings of the charge claims this
+    one depends on. PV against SOM connections by unpaired t-test (figure legend). Reproduced when
+    both means are within tolerance and the SOM ratio is higher at p < 0.01; partially reproduced
+    when the SOM ratio is higher at p < 0.05 but a mean is outside its tolerance or p is not below
+    0.01; not reproduced otherwise. The range of the SOM ratios (29 to 122 in the paper) is reported.
+    Where readings give different outcomes, the author adopts the one the paper best supports as an
+    assumption.
+- id: figs4-pv-som-most-inhibition
+  statement: Light on all GABAergic neurons evokes pIPSCs whose mean charge is close to the sum of
+    the PV and SOM means (87.4 against 84.0 pC, 96%), which suggests that other interneurons contribute
+    little.
+  source: Results, Difference in IPSCs between PV → Pyr and SOM → Pyr cell connections in vivo, paragraph
+    5; Supplementary Figure S4
+  quote: The mean total charge of pIPSCs evoked by the activation of all GABAergic neurons was 87.4
+    ± 5.0 pC. The sum of the mean values of the PV- and SOM neuron-induced pIPSCs (53.1 + 30.9 = 84.0
+    pC) was 96% of that value
+  depends_on:
+  - fig2f-pipsc-charge-in-vivo
+  expected:
+  - quantity: mean pIPSC total charge, all GABAergic neurons (VGAT-ChR2-YFP mice)
+    value: 87.4
+    tolerance: 5.0
+    unit: pC
+  - quantity: sum of the PV and SOM mean charges over the mean for all GABAergic neurons
+    value: 96
+    tolerance: 9.6
+    unit: '%'
+  criterion: Mean total charge of pIPSCs over the 13 Pyr cells of VGAT-ChR2-YFP mice (Figure S4 legend),
+    measured as in fig2f-pipsc-charge-in-vivo and under the same readings, and the sum of that claim's
+    two means divided by it. Reproduced when both values are within tolerance; partially reproduced
+    when one is. The supplement prints 87.5 pC for the same mean, which is inside the tolerance. Where
+    readings give different outcomes, the author adopts the one the paper best supports as an assumption.
+- id: fig4c-uipsc-amplitude-slices
+  statement: In slices, uIPSCs evoked in Pyr cells by single PV neurons have a larger peak amplitude
+    than those evoked by single SOM neurons (mean 155.1 against 18.8 pA).
+  source: Results, Activation of interneurons in a large area of the cortex in slice preparations,
+    paragraph 1; Figure 4c
+  quote: The mean values of the peak amplitudes, rising slope, decay tau and total charge of currents
+    were 155.1 ± 7.7 pA, 112.9 ± 6.2 pA/ms, 18.4 ± 1.4 ms and 3.17 ± 0.14 pC, respectively for the
+    15 PV → Pyr cell connections and 18.8 ± 1.9 pA, 7.3 ± 1.9 pA/ms, 27.3 ± 3.9 ms and 0.55 ± 0.07
+    pC, respectively for the 13 SOM → Pyr cell connections
+  statistics:
+  - test: unpaired t-test
+    p: 0.001
+    p_relation: <
+    n: 15 PV-Pyr and 13 SOM-Pyr connections
+  expected:
+  - quantity: mean uIPSC peak amplitude, PV to Pyr
+    value: 155.1
+    tolerance: 7.7
+    unit: pA
+  - quantity: mean uIPSC peak amplitude, SOM to Pyr
+    value: 18.8
+    tolerance: 1.9
+    unit: pA
+  criterion: As in Methods, Recordings of uIPSCs, on the average of 15 to 30 consecutive responses
+    to single presynaptic spikes, peak amplitude is measured from the baseline to the peak. The baseline
+    window is open; a short window just before the stimulus is a standard choice. One value per Pyr
+    cell, PV against SOM connections by unpaired t-test (figure legend). Reproduced when both means
+    are within tolerance, the PV group is higher and p < 0.001; partially reproduced when the direction
+    and p < 0.05 hold but a mean is outside its tolerance or p is not below 0.001; not reproduced
+    otherwise. The Figure 4 legend gives three asterisks (p < 0.001) and one (p < 0.05) without saying
+    which panel has which; the reported means and SEMs give p below 0.001 for this panel.
+- id: fig4d-uipsc-slope-slices
+  statement: In slices, uIPSCs evoked in Pyr cells by single PV neurons have a steeper rising slope
+    than those evoked by single SOM neurons (mean 112.9 against 7.3 pA/ms).
+  source: Results, Activation of interneurons in a large area of the cortex in slice preparations,
+    paragraph 1; Figure 4d
+  quote: The mean values of the peak amplitudes, rising slope, decay tau and total charge of currents
+    were 155.1 ± 7.7 pA, 112.9 ± 6.2 pA/ms, 18.4 ± 1.4 ms and 3.17 ± 0.14 pC, respectively for the
+    15 PV → Pyr cell connections and 18.8 ± 1.9 pA, 7.3 ± 1.9 pA/ms, 27.3 ± 3.9 ms and 0.55 ± 0.07
+    pC, respectively for the 13 SOM → Pyr cell connections
+  statistics:
+  - test: unpaired t-test
+    p: 0.001
+    p_relation: <
+    n: 15 PV-Pyr and 13 SOM-Pyr connections
+  expected:
+  - quantity: mean uIPSC rising slope, PV to Pyr
+    value: 112.9
+    tolerance: 6.2
+    unit: pA/ms
+  - quantity: mean uIPSC rising slope, SOM to Pyr
+    value: 7.3
+    tolerance: 1.9
+    unit: pA/ms
+  criterion: As in Methods, Recordings of uIPSCs, on the average of 15 to 30 consecutive responses
+    to single presynaptic spikes, rising slope is the slope of a line fitted from 10 to 90% of the
+    rise after onset. How the onset is detected is open; a line fitted by least squares to the samples
+    between 10 and 90% of the peak is a standard choice. One value per Pyr cell, PV against SOM connections
+    by unpaired t-test (figure legend). Reproduced when both means are within tolerance, the PV group
+    is higher and p < 0.001; partially reproduced when the direction and p < 0.05 hold but a mean
+    is outside its tolerance or p is not below 0.001; not reproduced otherwise. The Figure 4 legend
+    gives three asterisks (p < 0.001) and one (p < 0.05) without saying which panel has which; the
+    reported means and SEMs give p below 0.001 for this panel.
+- id: fig4e-uipsc-decay-slices
+  statement: In slices, uIPSCs evoked in Pyr cells by single PV neurons have a faster decay than those
+    evoked by single SOM neurons (mean 18.4 against 27.3 ms).
+  source: Results, Activation of interneurons in a large area of the cortex in slice preparations,
+    paragraph 1; Figure 4e
+  quote: The mean values of the peak amplitudes, rising slope, decay tau and total charge of currents
+    were 155.1 ± 7.7 pA, 112.9 ± 6.2 pA/ms, 18.4 ± 1.4 ms and 3.17 ± 0.14 pC, respectively for the
+    15 PV → Pyr cell connections and 18.8 ± 1.9 pA, 7.3 ± 1.9 pA/ms, 27.3 ± 3.9 ms and 0.55 ± 0.07
+    pC, respectively for the 13 SOM → Pyr cell connections
+  statistics:
+  - test: unpaired t-test
+    p: 0.05
+    p_relation: <
+    n: 15 PV-Pyr and 13 SOM-Pyr connections
+  expected:
+  - quantity: mean uIPSC decay tau, PV to Pyr
+    value: 18.4
+    tolerance: 1.4
+    unit: ms
+  - quantity: mean uIPSC decay tau, SOM to Pyr
+    value: 27.3
+    tolerance: 3.9
+    unit: ms
+  criterion: As in Methods, Recordings of uIPSCs, on the average of 15 to 30 consecutive responses
+    to single presynaptic spikes, decay tau comes from a single exponential fitted to the decay phase.
+    The limits of the decay fit are open. The readings are (a) from the peak until the current is
+    back at baseline and (b) from 90 to 10% of the peak on the falling phase; both are run. One value
+    per Pyr cell, PV against SOM connections by unpaired t-test (figure legend). Reproduced when both
+    means are within tolerance, the SOM group is higher and p < 0.05; partially reproduced when the
+    direction and p < 0.05 hold but a mean is outside its tolerance or p is not below 0.05; not reproduced
+    otherwise. The Figure 4 legend gives three asterisks (p < 0.001) and one (p < 0.05) without saying
+    which panel has which; the reported means and SEMs give a t near 2.1 for this panel only, so the
+    single asterisk is read as its own. Where readings give different outcomes, the author adopts
+    the one the paper best supports as an assumption.
+- id: fig4f-uipsc-charge-slices
+  statement: In slices, uIPSCs evoked in Pyr cells by single PV neurons have a larger total charge
+    than those evoked by single SOM neurons (mean 3.17 against 0.55 pC).
+  source: Results, Activation of interneurons in a large area of the cortex in slice preparations,
+    paragraph 1; Figure 4f
+  quote: The mean values of the peak amplitudes, rising slope, decay tau and total charge of currents
+    were 155.1 ± 7.7 pA, 112.9 ± 6.2 pA/ms, 18.4 ± 1.4 ms and 3.17 ± 0.14 pC, respectively for the
+    15 PV → Pyr cell connections and 18.8 ± 1.9 pA, 7.3 ± 1.9 pA/ms, 27.3 ± 3.9 ms and 0.55 ± 0.07
+    pC, respectively for the 13 SOM → Pyr cell connections
+  statistics:
+  - test: unpaired t-test
+    p: 0.001
+    p_relation: <
+    n: 15 PV-Pyr and 13 SOM-Pyr connections
+  expected:
+  - quantity: mean uIPSC total charge, PV to Pyr
+    value: 3.17
+    tolerance: 0.14
+    unit: pC
+  - quantity: mean uIPSC total charge, SOM to Pyr
+    value: 0.55
+    tolerance: 0.07
+    unit: pC
+  criterion: As in Methods, Recordings of uIPSCs, on the average of 15 to 30 consecutive responses
+    to single presynaptic spikes, total charge is the integral of the current until the trace is completely
+    back at baseline. How the return to baseline is judged is open. The readings are (a) the first
+    return of the averaged trace to the baseline mean and (b) its return to within the baseline noise
+    (2 SD); both are run. One value per Pyr cell, PV against SOM connections by unpaired t-test (figure
+    legend). Reproduced when both means are within tolerance, the PV group is higher and p < 0.001;
+    partially reproduced when the direction and p < 0.05 hold but a mean is outside its tolerance
+    or p is not below 0.001; not reproduced otherwise. The Figure 4 legend gives three asterisks (p
+    < 0.001) and one (p < 0.05) without saying which panel has which; the reported means and SEMs
+    give p below 0.001 for this panel. Where readings give different outcomes, the author adopts the
+    one the paper best supports as an assumption.
+- id: fig4ab-5ab-example-pairs-slices
+  statement: In the example pairs in slices, a single PV neuron evokes a large, fast uIPSC and a single
+    SOM neuron a very small one, while light on the whole population evokes a huge pIPSC in the same
+    Pyr cells.
+  source: Results, Activation of interneurons in a large area of the cortex in slice preparations,
+    paragraphs 1 and 2; Figures 4a, 4b, 5a and 5b
+  quote: The peak amplitude, the rising slope, the decay tau and the total charge of currents of uIPSC
+    shown in Fig. 4a were 182 pA, 106 pA/ms, 23.1 ms and 3.2 pC, respectively. The respective values
+    of uIPSC shown in Fig. 4b were 19.9 pA, 2.6 pA/ms, 46.6 ms and 1.1 pC ... The peak amplitude,
+    the rising slope, decay tau and total charge of the pIPSCs of the PV → Pyr cell connection was
+    916 pA, 169 pA/ms, 42 ms and 41 pC, respectively (Fig. 5a ). Those of the SOM → Pyr cell connection
+    was 392 pA, 43 pA/ms, 69 ms and 34 pC, respectively
+  expected:
+  - quantity: peak amplitude, uIPSC of the example PV to Pyr connection
+    value: 182
+    tolerance: 18.2
+    unit: pA
+  - quantity: rising slope, uIPSC of the example PV to Pyr connection
+    value: 106
+    tolerance: 10.6
+    unit: pA/ms
+  - quantity: decay tau, uIPSC of the example PV to Pyr connection
+    value: 23.1
+    tolerance: 2.31
+    unit: ms
+  - quantity: total charge, uIPSC of the example PV to Pyr connection
+    value: 3.2
+    tolerance: 0.32
+    unit: pC
+  - quantity: peak amplitude, uIPSC of the example SOM to Pyr connection
+    value: 19.9
+    tolerance: 1.99
+    unit: pA
+  - quantity: rising slope, uIPSC of the example SOM to Pyr connection
+    value: 2.6
+    tolerance: 0.26
+    unit: pA/ms
+  - quantity: decay tau, uIPSC of the example SOM to Pyr connection
+    value: 46.6
+    tolerance: 4.66
+    unit: ms
+  - quantity: total charge, uIPSC of the example SOM to Pyr connection
+    value: 1.1
+    tolerance: 0.11
+    unit: pC
+  - quantity: peak amplitude, pIPSC of the example PV to Pyr connection
+    value: 916
+    tolerance: 91.6
+    unit: pA
+  - quantity: rising slope, pIPSC of the example PV to Pyr connection
+    value: 169
+    tolerance: 16.9
+    unit: pA/ms
+  - quantity: decay tau, pIPSC of the example PV to Pyr connection
+    value: 42
+    tolerance: 4.2
+    unit: ms
+  - quantity: total charge, pIPSC of the example PV to Pyr connection
+    value: 41
+    tolerance: 4.1
+    unit: pC
+  - quantity: peak amplitude, pIPSC of the example SOM to Pyr connection
+    value: 392
+    tolerance: 39.2
+    unit: pA
+  - quantity: rising slope, pIPSC of the example SOM to Pyr connection
+    value: 43
+    tolerance: 4.3
+    unit: pA/ms
+  - quantity: decay tau, pIPSC of the example SOM to Pyr connection
+    value: 69
+    tolerance: 6.9
+    unit: ms
+  - quantity: total charge, pIPSC of the example SOM to Pyr connection
+    value: 34
+    tolerance: 3.4
+    unit: pC
+  criterion: The values are those of the two example Pyr cells in the figure panels, measured as Methods,
+    Recordings of uIPSCs, defines the four parameters. Tolerance is 10% of each value, as no spread
+    is given for one cell. The paper gives no identifier for the cells, so they can be tested only
+    if the data name them or a recording is matched to the panels. Reproduced when all sixteen values
+    are within tolerance; partially reproduced when at least eight are and the uIPSC of the SOM pair
+    is smaller than that of the PV pair; not reproduced otherwise.
+- id: fig5cf-pipsc-means-slices
+  statement: In slices, diffuse light evokes large pIPSCs in both connections, of a magnitude similar
+    to those evoked by laser in vivo.
+  source: Results, Activation of interneurons in a large area of the cortex in slice preparations,
+    paragraph 2; Figure 5c to 5f
+  quote: It induced large pIPSCs of the similar magnitude in both connections to those induced by
+    blue laser in the in vivo cortex ... The mean peak amplitude, rising slope, decay tau and total
+    charge of pIPSCs were 913 ± 57 pA, 241 ± 18 pA/ms, 32.8 ± 5.6 ms and 36.7 ± 2.3 pC for the 15
+    PV → Pyr connections, respectively and 447 ± 47 pA, 86.6 ± 15.7 pA/ms, 43.1 ± 4.2 ms and 24.3
+    ± 2.0 pC, respectively for the 13 SOM → Pyr connections
+  expected:
+  - quantity: mean pIPSC peak amplitude in slices, PV to Pyr
+    value: 913
+    tolerance: 57
+    unit: pA
+  - quantity: mean pIPSC rising slope in slices, PV to Pyr
+    value: 241
+    tolerance: 18
+    unit: pA/ms
+  - quantity: mean pIPSC decay tau in slices, PV to Pyr
+    value: 32.8
+    tolerance: 5.6
+    unit: ms
+  - quantity: mean pIPSC total charge in slices, PV to Pyr
+    value: 36.7
+    tolerance: 2.3
+    unit: pC
+  - quantity: mean pIPSC peak amplitude in slices, SOM to Pyr
+    value: 447
+    tolerance: 47
+    unit: pA
+  - quantity: mean pIPSC rising slope in slices, SOM to Pyr
+    value: 86.6
+    tolerance: 15.7
+    unit: pA/ms
+  - quantity: mean pIPSC decay tau in slices, SOM to Pyr
+    value: 43.1
+    tolerance: 4.2
+    unit: ms
+  - quantity: mean pIPSC total charge in slices, SOM to Pyr
+    value: 24.3
+    tolerance: 2.0
+    unit: pC
+  criterion: The four measures are those of Methods, Recordings of uIPSCs, which defines them for
+    uIPSCs only. The limits of the decay fit are open, read as (a) from the peak to baseline and (b)
+    from 90 to 10% of the peak; the end of the charge integral is open, read as (a) the first return
+    to the baseline mean and (b) the return to within 2 SD of baseline noise. The number of sweeps
+    averaged is not given, and all are used. Reproduced when all eight means are within tolerance;
+    partially reproduced when at least four are; not reproduced otherwise. The paper gives no test
+    or threshold for "similar magnitude" to the in vivo pIPSCs, so the ratios of the slice means to
+    the in vivo means are reported and do not decide the outcome. Where readings give different outcomes,
+    the author adopts the one the paper best supports as an assumption.
+- id: fig5-pipsc-not-different
+  statement: In slices, the light-evoked pIPSCs of PV and SOM connections do not differ significantly
+    from each other, although their uIPSCs do.
+  source: Discussion, paragraph 3; Figure 5c to 5f
+  quote: In spite of the notable differences in the four parameters of uIPSCs between PV → Pyr and
+    SOM → Pyr cell connections, optically induced pIPSCs were not significantly different from each
+    other in the slice preparations
+  criterion: The four measures are those of Methods, Recordings of uIPSCs, which defines them for
+    uIPSCs only. The limits of the decay fit are open, read as (a) from the peak to baseline and (b)
+    from 90 to 10% of the peak; the end of the charge integral is open, read as (a) the first return
+    to the baseline mean and (b) the return to within 2 SD of baseline noise. The number of sweeps
+    averaged is not given, and all are used. Each of the four, 15 PV against 13 SOM connections, by
+    unpaired t-test, the test of the other figures and of Methods, Statistical analysis, at 0.05,
+    the weakest level the paper marks. The paper prints no test for Figure 5. A claim of absence,
+    so it is reproduced when none of the four differs at p < 0.05 and not reproduced when any does;
+    the differences are reported either way. The means and SEMs in the Results (913 ± 57 against 447
+    ± 47 pA, for one) imply differences in amplitude, rising slope and charge, so the statement and
+    the reported numbers disagree within the paper. Where readings give different outcomes, the author
+    adopts the one the paper best supports as an assumption.
+- id: fig6-charge-ratio-slices
+  statement: In slices, the ratio of pIPSC to uIPSC charge, an estimate of how many interneurons converge
+    on a Pyr cell, is about 14 for PV neurons and several times larger for SOM neurons (mean 13.5
+    against 51.6).
+  source: Results, Activation of interneurons in a large area of the cortex in slice preparations,
+    paragraph 2; Figure 6
+  quote: The mean ratio of the 15 PV → Pyr connections was 13.5 ± 0.7 while that of the 13 SOM → Pyr
+    connections was 51.6 ± 7.6 (Fig. 6 ). These values were very close to those obtained in the in
+    vivo preparations
+  statistics:
+  - test: unpaired t-test
+    p: 0.01
+    p_relation: <
+    n: 15 PV-Pyr and 13 SOM-Pyr connections
+  depends_on:
+  - fig4f-uipsc-charge-slices
+  - fig5cf-pipsc-means-slices
+  expected:
+  - quantity: mean pIPSQ/uIPSQ, PV to Pyr
+    value: 13.5
+    tolerance: 0.7
+  - quantity: mean pIPSQ/uIPSQ, SOM to Pyr
+    value: 51.6
+    tolerance: 7.6
+  criterion: For each Pyr cell with both recordings, the total charge of its pIPSC divided by that
+    of its uIPSC (Results, paragraph introducing the ratio), each the integral until the current is
+    back at baseline (Methods, Recordings of uIPSCs), under the readings of the charge claims this
+    one depends on. PV against SOM connections by unpaired t-test (figure legend). Reproduced when
+    both means are within tolerance and the SOM ratio is higher at p < 0.01; partially reproduced
+    when the SOM ratio is higher at p < 0.05 but a mean is outside its tolerance or p is not below
+    0.01; not reproduced otherwise. The paper gives no test for "very close" to the in vivo ratios;
+    the two sets are reported side by side. Where readings give different outcomes, the author adopts
+    the one the paper best supports as an assumption.
+- id: fig7-pv-suppression-example
+  statement: In an example pair, suppressing a single PV neuron by hyperpolarizing current enhances
+    the visual responses of its postsynaptic Pyr cell.
+  source: Results, Activation/suppression of single PV neurons modifies visual responses of Pyr cells,
+    paragraph 1; Figure 7
+  quote: In response to this suppression of the presynaptic PV neuron, visual responses of the postsynaptic
+    Pyr cell were enhanced (third row). This was confirmed in the raster plot of spikes of the Pyr
+    cell (Fig. 7b ) and the tuning curve of visual responses
+  criterion: For the pair of Figure 7, the number of Pyr spikes in the 2 s of the grating per direction,
+    mean ± SEM over trials, before and during suppression (Figure 7c legend; Methods, Visual stimulation).
+    The legend counts 15 responses per orientation and the Methods 4 to 6 presentations of each of
+    12 directions, so the trials used are open; the readings are (a) each of the 12 directions apart
+    and (b) opposite directions merged into 6 orientations, with every trial available. The paper
+    prints no test for this pair; the per-pair test of Figure 8c is used (t-test, or Mann-Whitney
+    U test when values are not normal), over all trials, at 0.05. Reproduced when the response summed
+    over directions is higher during suppression with p < 0.05; partially reproduced when it is higher
+    without reaching 0.05; not reproduced otherwise. The paper gives no identifier for the pair.
+- id: fig8a-fs-activation-example
+  statement: In an example pair, activating a single fast-spiking (FS) neuron by depolarizing current
+    suppresses the visual responses of its postsynaptic Pyr cell.
+  source: Results, Activation/suppression of single PV neurons modifies visual responses of Pyr cells,
+    paragraph 2; Figure 8a and 8b
+  quote: Then we found that activation of a single presynaptic FS cell suppressed visual responses
+    of a postsynaptic Pyr cell (Fig. 8a ). The monosynaptic connection of these cells was confirmed
+    by generation of short-latency uIPSC of the Pyr cell following an action potential of the FS cell
+  criterion: For the pair of Figure 8a. The response is the number of Pyr spikes during the 2 s of
+    the grating or, when the Pyr cell does not spike to visual stimuli, the area of depolarization
+    above the mean baseline of the pre-stimulus period (Methods, Evaluation of effects; 2 s before
+    the stimulus, Methods, Visual stimulation). The paper prints no test for this pair; the per-pair
+    test of Figure 8c is used (t-test, or Mann-Whitney U test when values are not normal), before
+    against during activation, over all trials, at 0.05. Reproduced when the mean response is lower
+    during activation with p < 0.05; partially reproduced when it is lower without reaching 0.05;
+    not reproduced otherwise. The paper gives no identifier for the pair, and no latency for the uIPSC
+    of Figure 8b, which is reported if it can be measured.
+- id: fig8c-pv-suppression
+  statement: Suppressing single PV/FS neurons significantly enhances the visual responses of the postsynaptic
+    Pyr cell in two of three pairs (mean ratio to control 1.8).
+  source: Results, Activation/suppression of single PV neurons modifies visual responses of Pyr cells,
+    paragraph 2; Figure 8c
+  quote: In the suppression experiments the significant enhancement of visual responses was observed
+    in two of the three PV/FS and Pyr cell pairs ... The mean for the PV/FS → Pyr cell pairs was 1.8
+    ± 0.4 in the suppression experiment and 0.4 ± 0.01 for the activation experiment
+  expected:
+  - quantity: PV/FS pairs with a significant change during suppression, of 3
+    value: 2
+    tolerance: 0
+    unit: pairs
+  - quantity: mean ratio of response during suppression to control, PV/FS pairs
+    value: 1.8
+    tolerance: 0.4
+  criterion: The response is the number of Pyr spikes during the 2 s of the grating or, when the Pyr
+    cell does not spike to visual stimuli, the area of depolarization above the mean baseline of the
+    pre-stimulus period (Methods, Evaluation of effects; 2 s before the stimulus, Methods, Visual
+    stimulation). Which responses form the two samples is open. The readings are (a) every trial of
+    all 12 directions, pooled, the closest to "the mean number of spikes"; (b) the trial average for
+    each direction, 12 values per condition, as the Methods average depolarization by direction; and
+    (c) as (a), but only for directions whose averaged control response passes the 2 SD rule by which
+    the Methods call a cell visually responsive. Per pair, responses during the manipulation against
+    those before it, by t-test when the values are normal by the Kolmogorov-Smirnov test and by Mann-Whitney
+    U test when they are not (Figure 8c legend; Methods, Statistical analysis), unpaired as the Methods
+    state, two-sided at 0.05, the weakest level the paper marks (sidedness and the level for this
+    figure are not stated). The parameters of the normality test are open; a normal distribution with
+    the sample mean and SD at 0.05 is a standard choice, and the other test is shown when it changes
+    a pair. The ratio of a pair is its mean response during the manipulation over that before it (Figure
+    8c legend). The count has zero tolerance, as 10% is less than one pair. Reproduced when exactly
+    two pairs change significantly, both upward, and the mean ratio is within tolerance; partially
+    reproduced when at least two pairs are significantly enhanced but either number is off; not reproduced
+    otherwise. The outcome is the one all readings give. Where they differ, the author adopts the
+    one the paper best supports as an assumption and shows the others.
+- id: fig8c-pv-activation
+  statement: Activating single PV/FS neurons significantly changes the visual responses of the postsynaptic
+    Pyr cell in all four pairs, reducing them to a mean of 0.4 of control.
+  source: Results, Activation/suppression of single PV neurons modifies visual responses of Pyr cells,
+    paragraph 2; Figure 8c
+  quote: In the activation experiments, the significant change was obtained in all of the four PV/FS
+    and Pyr cell pairs ... The mean for the PV/FS → Pyr cell pairs was 1.8 ± 0.4 in the suppression
+    experiment and 0.4 ± 0.01 for the activation experiment
+  expected:
+  - quantity: PV/FS pairs with a significant change during activation, of 4
+    value: 4
+    tolerance: 0
+    unit: pairs
+  - quantity: mean ratio of response during activation to control, PV/FS pairs
+    value: 0.4
+    tolerance: 0.05
+  criterion: The response is the number of Pyr spikes during the 2 s of the grating or, when the Pyr
+    cell does not spike to visual stimuli, the area of depolarization above the mean baseline of the
+    pre-stimulus period (Methods, Evaluation of effects; 2 s before the stimulus, Methods, Visual
+    stimulation). Which responses form the two samples is open. The readings are (a) every trial of
+    all 12 directions, pooled, the closest to "the mean number of spikes"; (b) the trial average for
+    each direction, 12 values per condition, as the Methods average depolarization by direction; and
+    (c) as (a), but only for directions whose averaged control response passes the 2 SD rule by which
+    the Methods call a cell visually responsive. Per pair, responses during the manipulation against
+    those before it, by t-test when the values are normal by the Kolmogorov-Smirnov test and by Mann-Whitney
+    U test when they are not (Figure 8c legend; Methods, Statistical analysis), unpaired as the Methods
+    state, two-sided at 0.05, the weakest level the paper marks (sidedness and the level for this
+    figure are not stated). The parameters of the normality test are open; a normal distribution with
+    the sample mean and SD at 0.05 is a standard choice, and the other test is shown when it changes
+    a pair. The ratio of a pair is its mean response during the manipulation over that before it (Figure
+    8c legend). The count has zero tolerance, as 10% is less than one pair. The tolerance of the ratio
+    is 0.05, the rounding of the printed 0.4, as the printed SEM (0.01) is finer than the mean. Reproduced
+    when all four pairs change significantly and the mean ratio is within tolerance; partially reproduced
+    when at least three change significantly with a mean ratio below 1; not reproduced otherwise.
+    The outcome is the one all readings give. Where they differ, the author adopts the one the paper
+    best supports as an assumption and shows the others.
+- id: fig8c-som-suppression
+  statement: Suppressing single SOM neurons does not significantly change the visual responses of
+    the postsynaptic Pyr cell in three of five pairs (mean ratio to control 0.8).
+  source: Results, Activation/suppression of single PV neurons modifies visual responses of Pyr cells,
+    paragraph 2; Figure 8c
+  quote: the significant change was not observed in three of the five SOM and Pyr cell pairs ... The
+    mean for the SOM → Pyr cell pairs was 0.8 ± 0.1 in the suppression experiment and 0.9 ± 0.1 for
+    the activation experiment
+  expected:
+  - quantity: SOM pairs with a significant change during suppression, of 5
+    value: 2
+    tolerance: 0
+    unit: pairs
+  - quantity: mean ratio of response during suppression to control, SOM pairs
+    value: 0.8
+    tolerance: 0.1
+  criterion: The response is the number of Pyr spikes during the 2 s of the grating or, when the Pyr
+    cell does not spike to visual stimuli, the area of depolarization above the mean baseline of the
+    pre-stimulus period (Methods, Evaluation of effects; 2 s before the stimulus, Methods, Visual
+    stimulation). Which responses form the two samples is open. The readings are (a) every trial of
+    all 12 directions, pooled, the closest to "the mean number of spikes"; (b) the trial average for
+    each direction, 12 values per condition, as the Methods average depolarization by direction; and
+    (c) as (a), but only for directions whose averaged control response passes the 2 SD rule by which
+    the Methods call a cell visually responsive. Per pair, responses during the manipulation against
+    those before it, by t-test when the values are normal by the Kolmogorov-Smirnov test and by Mann-Whitney
+    U test when they are not (Figure 8c legend; Methods, Statistical analysis), unpaired as the Methods
+    state, two-sided at 0.05, the weakest level the paper marks (sidedness and the level for this
+    figure are not stated). The parameters of the normality test are open; a normal distribution with
+    the sample mean and SD at 0.05 is a standard choice, and the other test is shown when it changes
+    a pair. The ratio of a pair is its mean response during the manipulation over that before it (Figure
+    8c legend). The count has zero tolerance, as 10% is less than one pair. Two pairs with a change
+    is the complement of the three the paper reports without one. Reproduced when exactly two of the
+    five pairs change significantly and the mean ratio is within tolerance; partially reproduced when
+    at most two change but either number is off; not reproduced when three or more change. The outcome
+    is the one all readings give. Where they differ, the author adopts the one the paper best supports
+    as an assumption and shows the others.
+- id: fig8c-som-activation
+  statement: Activating single SOM neurons significantly changes the visual responses of the postsynaptic
+    Pyr cell in only one of six pairs (mean ratio to control 0.9).
+  source: Results, Activation/suppression of single PV neurons modifies visual responses of Pyr cells,
+    paragraph 2; Figure 8c
+  quote: In the activation experiments, the significant change was obtained in all of the four PV/FS
+    and Pyr cell pairs whereas in only one of the six SOM and Pyr cell pairs ... The mean for the
+    SOM → Pyr cell pairs was 0.8 ± 0.1 in the suppression experiment and 0.9 ± 0.1 for the activation
+    experiment
+  expected:
+  - quantity: SOM pairs with a significant change during activation, of 6
+    value: 1
+    tolerance: 0
+    unit: pairs
+  - quantity: mean ratio of response during activation to control, SOM pairs
+    value: 0.9
+    tolerance: 0.1
+  criterion: The response is the number of Pyr spikes during the 2 s of the grating or, when the Pyr
+    cell does not spike to visual stimuli, the area of depolarization above the mean baseline of the
+    pre-stimulus period (Methods, Evaluation of effects; 2 s before the stimulus, Methods, Visual
+    stimulation). Which responses form the two samples is open. The readings are (a) every trial of
+    all 12 directions, pooled, the closest to "the mean number of spikes"; (b) the trial average for
+    each direction, 12 values per condition, as the Methods average depolarization by direction; and
+    (c) as (a), but only for directions whose averaged control response passes the 2 SD rule by which
+    the Methods call a cell visually responsive. Per pair, responses during the manipulation against
+    those before it, by t-test when the values are normal by the Kolmogorov-Smirnov test and by Mann-Whitney
+    U test when they are not (Figure 8c legend; Methods, Statistical analysis), unpaired as the Methods
+    state, two-sided at 0.05, the weakest level the paper marks (sidedness and the level for this
+    figure are not stated). The parameters of the normality test are open; a normal distribution with
+    the sample mean and SD at 0.05 is a standard choice, and the other test is shown when it changes
+    a pair. The ratio of a pair is its mean response during the manipulation over that before it (Figure
+    8c legend). The count has zero tolerance, as 10% is less than one pair. Reproduced when exactly
+    one of the six pairs changes significantly and the mean ratio is within tolerance; partially reproduced
+    when at most two change but either number is off; not reproduced when three or more change. The
+    outcome is the one all readings give. Where they differ, the author adopts the one the paper best
+    supports as an assumption and shows the others.
+- id: fig8-pv-solo-som-chorus
+  statement: Taken together, manipulating a single PV/FS neuron modifies the visual responses of the
+    postsynaptic Pyr cell in most pairs (6 of 7), while manipulating a single SOM neuron has no significant
+    effect in most (8 of 11).
+  source: Introduction, paragraph 2; Results, Activation/suppression of single PV neurons modifies
+    visual responses of Pyr cells, paragraph 2; Figure 8c
+  quote: The activation/inactivation of single PV neurons modified visual responses of postsynaptic
+    Pyr cells in 6 of the 7 pairs whereas that of single SOM neurons did not induce such a modification
+    in 8 of the 11 pairs
+  depends_on:
+  - fig8c-pv-suppression
+  - fig8c-pv-activation
+  - fig8c-som-suppression
+  - fig8c-som-activation
+  expected:
+  - quantity: PV/FS pairs with a significant change, of 7
+    value: 6
+    tolerance: 0
+    unit: pairs
+  - quantity: SOM pairs without a significant change, of 11
+    value: 8
+    tolerance: 0
+    unit: pairs
+  criterion: The per-pair results of the four Figure 8c claims, summed over suppression and activation
+    as the paper sums them, under the same readings. The counts have zero tolerance, as 10% is less
+    than one pair. The paper reports no test between the two proportions. Reproduced when both counts
+    match; partially reproduced when more than half of the PV/FS pairs change and more than half of
+    the SOM pairs do not; not reproduced otherwise. The outcome is the one all readings give. Where
+    they differ, the author adopts the one the paper best supports as an assumption and shows the
+    others.
+- id: figs5-no-effect-on-neighbor-pv
+  statement: Hyperpolarizing one PV neuron by current injection does not detectably change the membrane
+    potential of a neighboring PV neuron (three pairs).
+  source: Results, No significant effect of changes in membrane potentials of interneurons on neighboring
+    interneurons, paragraph 1; Supplementary Figure S5
+  quote: No detectable change was observed in the neighboring PV cells during injection of currents
+    (Supplementary Fig. S5 ). The same results were obtained in three pairs tested in the present
+    study
+  criterion: Mean membrane potential of the uninjected cell during the injection (40 pA hyperpolarizing
+    for 20 s in the example, Figure S5 legend) against that before it, in each of the three pairs.
+    The paper names no test or threshold for "detectable". The readings are (a) within each pair,
+    a change larger than 2 SD of the baseline signal, the paper's rule for a visual response (Methods,
+    Evaluation of effects), and (b) over the pairs, a t-test or Mann-Whitney U test of before against
+    during at 0.05 (Methods, Statistical analysis), which has little power with three pairs. A claim
+    of absence, so it is reproduced when no change is found and not reproduced when one is; the size
+    of the change is reported either way. The length of the baseline is open; the recording before
+    the injection is a standard choice. Where readings give different outcomes, the author adopts
+    the one the paper best supports as an assumption.
+- id: pyr-resting-potential-in-vivo
+  statement: The mean resting membrane potential of Pyr cells recorded in vivo is -70.2 mV (16 cells).
+  source: Methods, In vivo electrophysiology, paragraph 2
+  quote: The mean resting membrane potential of Pyr cells was 70.2 ± 1.8 mV (n = 16)
+  expected:
+    quantity: mean resting membrane potential of Pyr cells in vivo
+    value: -70.2
+    tolerance: 1.8
+    unit: mV
+  criterion: Mean over Pyr cells of the resting membrane potential, after the exclusions of the Methods
+    (series resistance at most 25 MOhm and changing by no more than 20%). The paper prints the value
+    without a minus sign; it is read as negative. How the resting potential was measured, and whether
+    it was corrected for the liquid junction potential, is not stated. The readings are (a) the potential
+    at the start of the recording with no injected current and (b) the mean potential over periods
+    with no stimulus, injected current or spikes, both uncorrected. The paper does not say which 16
+    cells these are. Reproduced when the mean is within tolerance under either reading; not reproduced
+    otherwise.
+- id: pyr-resting-potential-slices
+  statement: The mean resting membrane potential of Pyr cells recorded in slices is -66.6 mV (28 cells).
+  source: Methods, In slice electrophysiology
+  quote: The mean resting membrane potentials of Pyr cells were 66.6 ± 1.3 mV (n = 28)
+  expected:
+    quantity: mean resting membrane potential of Pyr cells in slices
+    value: -66.6
+    tolerance: 1.3
+    unit: mV
+  criterion: Mean over Pyr cells of the resting membrane potential, after the exclusions of the Methods
+    (resting potential no more positive than -50 mV, series resistance at most 25 MOhm, neither changing
+    by 20%). The paper prints the value without a minus sign; it is read as negative. How the resting
+    potential was measured, and whether it was corrected for the liquid junction potential, is not
+    stated. The readings are (a) the potential at the start of the recording with no injected current
+    and (b) the mean potential over periods with no stimulus, injected current or spikes, both uncorrected.
+    The paper does not say which 28 cells these are. Reproduced when the mean is within tolerance
+    under either reading; not reproduced otherwise.
