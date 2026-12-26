@@ -37,7 +37,12 @@
 #     The figures draw a voltage drop as a positive response, in microvolts.
 #   Normalized EAG: within each IAA level, each bee's amplitude divided by its amplitude to that level
 #     without geosmin. For IAA 0 (MO), 1 is added to all values first. As the amplitudes are in
-#     microvolts (axis of Supplementary Fig. 1a), 1 means 1 microvolt.
+#     microvolts (axis of Supplementary Fig. 1a), 1 means 1 microvolt. One bee's MO amplitude in
+#     Supplementary Fig. 1a is about -1.9, so its divisor stays negative after adding 1, yet
+#     Supplementary Fig. 1d shows no negative normalized value. How the paper treated it is open.
+#     Readings at IAA 0 are (a) the formula as written, (b) for the test, the ranks of the amplitudes
+#     themselves (what any positive divisor gives, as the Friedman test ranks within a bee) and, for
+#     the means, that bee left out. Both are shown.
 #   EAG test: a Friedman test over the five stimuli of one IAA level, then Dunn's multiple comparisons
 #     of each of the four geosmin concentrations with the stimulus without geosmin (Figure 2 legend).
 #     Supplementary Fig. 1a to 1c shows a repeated-measures ANOVA with Bonferroni comparisons on the
@@ -67,10 +72,16 @@
 #     response to 10^-6. Expected t values are therefore given as magnitudes, and the direction is
 #     taken from the text and the figure.
 #   Threshold for calling a glomerulus responding, tonic, phasic or inhibited: not stated.
-#   Model: the seeds, odours and Hill exponents of the published run are not in the repository. The
+#   Model: the seeds, odours and Hill exponents of the published run are not in the repository. Its
+#     notebooks keep printed output of a run of 2021-07-22, whose receptor neuron counts match Figure
+#     4b. experiment2.py and experiment3.py load the Hill exponents experiment1.py saved. The
 #     Hill exponent n is not given in the Methods; the code draws it uniformly from 0.95 to 1.05 per
 #     receptor type. k2 of "Geosmin" is 0.003 kHz in the Methods and the code and 0.03 kHz in the
 #     Results (where the ratio to IAA is "roughly 1:3").
+#   Averaging window of the model's SDF: the paper averages over the odour presentation (Figure 4d
+#     legend; Supplementary Fig. 6 legend), which is used here. In figure3.ipynb the slice 3000:6000
+#     of an array that starts 600 ms before the trial (300 ms padded there, 300 ms in helper.py)
+#     runs from 0.6 s before odour onset to 2.4 s after it. That window is a variant, to be shown.
 schema_version: 2
 paper: doi:10.1038/s41598-023-30796-5
 claims:
@@ -308,11 +319,11 @@ claims:
     expected from a purely additive interaction (Supplementary Fig. 1 legend). How the expected value
     treats the solvent response is open. Readings are (a) (IAA + Geo) / IAA from each bee's
     amplitudes, (b) (IAA + Geo - MO) / IAA. Reproduced when the mixture mean is below the expected
-    mean at all four concentrations; partially reproduced at three. The dashed lines read from
+    mean at all four concentrations; partially reproduced at three (this file's bound). The dashed lines read from
     Supplementary Fig. 1f are at about 1.01, 1.02, 1.07 and 1.14, given for comparison only.
 - id: fig3a-geosmin-low-response-map
-  statement: Geosmin at 10^-6 evokes responses in many of the imaged glomeruli, with tonic excitation in
-    19, 28 and 36, phasic excitation in 25, 29, 35 and 49, and inhibition in 42, 48 and 60.
+  statement: Geosmin at 10^-6 evokes responses in various imaged glomeruli, with tonic excitation in 19,
+    28 and 36, phasic excitation in 25, 29, 35 and 49, and inhibition in at least 42, 48 and 60.
   source: Results, Projection neuron responses, paragraph 2; Figure 3a
   quote: It shows tonic excitatory responses in 3 glomeruli (19, 28, 36), phasic excitatory responses in
     other 4 (25, 29, 35, 49), and inhibition in at least 3 glomeruli (42, 48, 60)
@@ -403,7 +414,7 @@ claims:
   criterion: The imaging test of the header. Reproduced when the mean response of glomerulus 28 is larger
     for Geo 10^-6 and the paired t-test has p of 0.05 or more without correction (it then has under
     any FDR family). Not reproduced when the corrected test is significant under readings (b) and
-    (c). When only the uncorrected test is significant, all are shown and the outcome is partial.
+    (c). Otherwise partial, with all p-values shown.
 - id: fig3b-iaa-glomeruli-also-geosmin
   statement: All imaged glomeruli that respond to isoamyl acetate also respond to geosmin at 10^-6.
   source: Results, Projection neuron responses, paragraph 3; Discussion, PN responses, paragraph 1;
@@ -545,7 +556,7 @@ claims:
     concentration while “IAA” is essentially monotonic
   data: elsewhere
   where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
-    rerun; the published run's output is not deposited)
+    rerun; of the published run only values printed in the notebooks are deposited)
   criterion: Run experiment1.py with ino 0 and connectivity hom, the settings of figure3.ipynb (100
     odours, 25 concentrations from 10^-7 to 10^-1, 3 s each). The response is the SDF (Gaussian, 100 ms)
     averaged over the 5 projection neurons of the strongest glomerulus and over the 3 s (Figure 4d
@@ -563,7 +574,7 @@ claims:
     responses strongly correlates with the width of the odour profile
   data: elsewhere
   where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
-    rerun; the published run's output is not deposited)
+    rerun; of the published run only values printed in the notebooks are deposited)
   expected:
   - quantity: Pearson R of odour width and monotonicity, maximal SDF
     value: -0.802
@@ -578,8 +589,10 @@ claims:
     Readings are (i) sigma of the profile (axis of Supplementary Fig. 6, where "Geosmin" is at 10),
     (ii) the standard deviation over receptor types of the profile divided by its maximum
     (figure3.ipynb). The notebook defines m with the opposite sign. Reproduced when, under one
-    combination, both R values are within tolerance of the mean over ten seeds; partially reproduced
-    when both are negative with p < 0.05. As "Geosmin" lies far from the other odours, R without it
+    combination, the mean over ten seeds of each R is within tolerance of its expected value; partially
+    reproduced when both are negative with p < 0.05 in most seeds (this file's bound). The output
+    kept in figure3.ipynb, with (a) and (ii), is 0.775 and 0.783 in the notebook's sign, not the
+    legend's values. As "Geosmin" lies far from the other odours, R without it
     is reported.
 - id: figs3-breadth-decisive
   statement: Of sensitivity, breadth and activation, the breadth of an odour's receptor profile decides
@@ -591,7 +604,7 @@ claims:
     response-concentration relationships in the PN
   data: elsewhere
   where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
-    rerun; the published run's output is not deposited)
+    rerun; of the published run only values printed in the notebooks are deposited)
   criterion: Run scan_geo_breadth.py with ino 0 and connectivity hom. It crosses three sensitivities (eta
     4.4 minus 1, 4.4, plus 1), three activations (k2 0.003 halved, as is, doubled) and eleven breadths
     (sigma 1 to 100), the grid of Supplementary Fig. 5. m of the averaged SDF of the strongest
@@ -602,13 +615,14 @@ claims:
     first part holds in at least five combinations. These bounds are this file's.
 - id: fig4b-model-orn-mixture-suppression
   statement: In the model, when "Geosmin" activates receptors less than "IAA" does, the summed receptor
-    neuron spikes to their mixtures show suppression effects like those of the EAG.
+    neuron spikes to their mixtures show suppression effects that have commonalities with the EAG,
+    without fully reproducing it.
   source: Results, Computational modelling, paragraph 3; Figure 4b
   quote: the responses exhibited suppression effects that showed commonalities with the experimental
     observations
   data: elsewhere
   where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
-    rerun; the published run's output is not deposited)
+    rerun; of the published run only values printed in the notebooks are deposited)
   criterion: Run experiment3.py (receptor neurons only, the 15 stimuli of the EAG, peaks 30 receptor
     types apart) and sum the spikes of all receptor neurons per stimulus, as in figure2.ipynb. k2 of
     "Geosmin" is open. Readings are (a) 0.003 kHz (Methods; code), (b) 0.03 kHz (Results). The paper
@@ -616,7 +630,9 @@ claims:
     single responses (Results, antennae, paragraph 4). Reproduced when, under one reading, at IAA
     10^-1 all four mixtures are below the sum of the single responses less the count without odour,
     and "Geosmin" alone rises with concentration. Whether any mixture falls below IAA alone is
-    reported; in Figure 4b none does at IAA 10^-1.
+    reported; in Figure 4b none does at IAA 10^-1. figure2.ipynb prints the counts behind Figure 4b.
+    There the mixture with Geo 10^-6 is below the sum by under 1% (787936 against 792680), so the
+    outcome at that concentration is that of the majority of ten runs with different seeds.
 - id: figs7-overlap-sets-interaction
   statement: In the model, geosmin suppresses the receptor neurons' response to IAA when the two receptor
     profiles overlap strongly, and the responses are more additive when they overlap little.
@@ -625,7 +641,7 @@ claims:
     large distances (small overlap) the responses are more additive
   data: elsewhere
   where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
-    rerun; the published run's output is not deposited)
+    rerun; of the published run only values printed in the notebooks are deposited)
   criterion: experiment3.py run with the distance between the peaks (geo_shift) at 5, 10, 20, 30, 50 and
     80 receptor types (Supplementary Fig. 7), spikes summed as in fig4b-model-orn-mixture-suppression,
     with both readings of k2. Reproduced when, under one reading, at IAA 10^-1 the mixture with Geo
@@ -642,7 +658,7 @@ claims:
     profile somewhat
   data: elsewhere
   where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
-    rerun; the published run's output is not deposited)
+    rerun; of the published run only values printed in the notebooks are deposited)
   criterion: Judged by eye in the paper, so measures are fixed here. Run experiment1.py, then
     experiment2.py for odours 0 and 1, with ino 0 and connectivity hom (figure2.ipynb), and take the
     SDF averaged over the 5 projection neurons of each glomerulus and the 3 s. Reproduced when (i) the
@@ -651,3 +667,23 @@ claims:
     Geo 10^-3 the strongest tenth of the glomeruli of IAA alone gain on average more than the other
     responding ones (above zero to IAA). Partially reproduced when two hold. The bounds are this
     file's.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, normalized EAG. Added that one bee's MO amplitude in Supplementary Fig. 1a is near -1.9, so adding 1 leaves a negative divisor, which reverses that bee's ranks, while Supplementary Fig. 1d shows no negative value. Two readings are named for the claims at IAA 0.
+  - Header, model averaging window. Added that the slice in figure3.ipynb runs from 0.6 s before odour onset to 2.4 s after it (helper.py padding), while the legends say the average is over the odour presentation. The paper's window is kept and the code's is a variant.
+  - Header and the where field of the six model claims. They said the published run's output is not deposited; the notebooks keep printed values, and the counts in figure2.ipynb match Figure 4b. Also added that experiment2.py and experiment3.py need the Hill exponents from experiment1.py.
+  - fig3a-geosmin-low-response-map, statement. "Many" is now "various" and inhibition is "in at least" 42, 48 and 60, as the Results say.
+  - fig3a-glomerulus-28-not-significant, criterion. The outcome was undefined when the mean is not larger or when only one of readings (b) and (c) is significant; now partial.
+  - figs1f-mixture-below-sum, criterion. Marked the bound for a partial outcome as this file's, since the paper gives none.
+  - fig4b-model-orn-mixture-suppression, statement. "Like those of the EAG" said more than the paper, which reports commonalities and says the constant responses of Fig. 2d were not fully reproduced (Computational modelling, paragraph 3).
+  - fig4b-model-orn-mixture-suppression, criterion. Added the printed counts, which put the 10^-6 mixture under 1% below the sum, and a majority over ten seeds, as one run could fall either way.
+  - figs6-monotonicity-width-correlation, criterion. Reworded the comparison, which set R against the mean over seeds and not against the expected value; said how p is judged over seeds; added the R values printed in figure3.ipynb, which differ from the legend.
+  - Open. The Methods give 48 bees per group and the legend 48 dyads; the paper does not settle it, and the header keeps 48 dyads with the reason.
+  - Open. The printed stinging p-values equal uncorrected ones although the Methods and the Figure 1 legend say FDR; the three readings stand.
+  - Open. The FDR family of the imaging tests and the sign of the printed t for geosmin 10^-6 against 10^-3 cannot be settled from the paper.
+  - Open. The paper gives no threshold for a responding glomerulus. In fig3a-geosmin-broader-than-floral the bar is the weakest of the ten listed geosmin responses, which may be close to zero for a brief phasic one and would then count many floral responses.
+  - Open. Several bounds (half, 0.5, 0.95, eight of ten) are this file's and marked so; the paper judges these findings by eye.
