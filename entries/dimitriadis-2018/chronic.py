@@ -471,7 +471,13 @@ def spread_analysis(session):
         add(f"average, over {m} x own noise", (depth > m * sigma) & works, np.where(works, depth, -1).argmax(1))
     add("average, over the paper's 12 uV", depth > 12 / PAPER_COUNT, depth.argmax(1))
     apart = np.linalg.norm(positions[depth.argmax(1)] - positions[low.argmin(1)], axis=1)
+    # The noise reading again, on the units whose average waveform peaks where the template does.
+    same = apart <= 50
+    sizes = group_sizes(((depth > sigma) & works)[same], np.where(works, depth, -1).argmax(1)[same], positions, 50)
+    part = weight[same] / weight[same].sum()
     return rows, dict(session=session, units=len(kept), electrodes=len(sigma), without_signal=int((~works).sum()),
                       noise_counts=np.median(sigma[works]), noise_uV_at_gain_1000=np.median(sigma[works]) * 1.2e6 / 1023 / 1000,
                       noise_uV_paper_scale=np.median(sigma[works]) * PAPER_COUNT,
-                      same_peak_within_50_um=float((apart <= 50).mean()))
+                      same_peak_within_50_um=float(same.mean()),
+                      same_peak_40_or_more=part[sizes >= 40].sum(),
+                      same_peak_9_to_55=part[(sizes >= 9) & (sizes <= 55)].sum())

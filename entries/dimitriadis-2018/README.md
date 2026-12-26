@@ -15,7 +15,7 @@ Figure 1, and `reproduce_dimitriadis_2018.ipynb` those on the chronic sessions.
 | The survey has 18 recordings, four penetrations, five regions | Reproduced |
 | 255 electrodes in the area of 20 CMOS electrodes | Reproduced |
 | One neuron is seen on several adjacent electrodes | Reproduced |
-| Amplitudes and places of the four example neurons | Partially reproduced |
+| Amplitudes and places of the four example neurons | Partially reproduced, weak evidence |
 | Noise with 2 and with 12 groups powered | Reproduced, in the paper's scale |
 | Noise with the external and the internal reference | Reproduced, in the paper's scale |
 | Noise in the brain, CMOS against passive probe | Reproduced, in the paper's scale |
@@ -43,6 +43,11 @@ differences from the paper's method.
 
 The noise of the CMOS probe matches the paper only with the scale factor of the authors' workflow. With the gain of 1000
 that their own document states, the values are about 15% lower and outside the tolerance.
+
+The survey notebook sorts ten recordings and takes 50 to 80 minutes, depending on the machine. One cell does most of
+this, so on a slow machine `tools/entry.py` needs `--timeout 7200 --max-minutes 100`. The sorting repeats exactly on one
+machine, but a few units differ between types of processor. Two or three of the four example neurons are matched, depending on
+the run, and the outcome is the same for both.
 
 Checks made on the data: the electrode map against the correlation of neighbours, the packet counter and the channel order
 of the CMOS files, the authors' electrode lists, the refractory periods of the sorted units, and the deposited labels against

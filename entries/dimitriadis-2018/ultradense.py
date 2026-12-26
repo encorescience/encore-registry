@@ -23,8 +23,8 @@ github.com/georgedimitriadis/themeaningofbrain at commit f138cf5):
   samples, for speed.
 - Kilosort's own diagnostic figures are switched off (they took about half of the time and are not used).
   The clustering seed is the claim's. The instruction set of PyTorch, MKL and OpenBLAS is held at AVX2, so
-  that rounding differs less between machines: an earlier run of the same code on another machine gave a
-  few units more or fewer.
+  that rounding differs less between machines. The result repeats exactly on one machine, but a few units
+  still differ from one type of processor to another.
 - Stretch sorted: SORT_SECONDS from the middle of each recording. ASSUMPTION: the paper does not say
   which spikes were averaged.
 """
