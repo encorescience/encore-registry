@@ -13,6 +13,14 @@ Sources of the parameters.
   between -1 to -0.5 s and -0.5 to 0 s, kept between the 5th and 95th percentile; visual units not noise and
   shallower than 1,500 um; peak, latency and width for units with visual AUC above 0.6, 0 to 0.2 s, on 1-ms
   bins smoothed with `smooth(x, 10)`, values over 3 scaled MAD dropped; LFP and spectra over 0 to 1 mm.
+  What the stored fields are, from the same code (`dependencies/`). `sensory.AUCs` compares spikes 0 to 35 ms after
+  onset with the first 35 ms of the trial (pC_passiveFRcomparisonSOM_SM.m, `visRange`), but the
+  stored values follow the response over 0 to 200 ms and not that window (electrophysiology.ipynb). `pulse.delays` is the median
+  time of the spikes from -5 to 5 ms around the laser pulses (`pulseWindow`), so it is not a response latency. The
+  spectra compare 1 s before with 1 s after onset (pC_checkVisualGamma_SM.m, `winSize`). The CSD is smoothed with a
+  Gaussian of 0.08 mm (pC_SplineCSD.m), where the Methods say 0.1 mm.
+- The test: the preprint's legends name a rank-sum test over neurons, which decides. The current code (LME_compare_groups.m,
+  LME_compare.m) tests with a mixed model, `value ~ group + (1|animal)`; `compare` gives its p beside the other.
 - "assumption" is said where neither fixes a value.
 """
 import hashlib
@@ -25,6 +33,7 @@ import pandas as pd
 import requests
 import scipy.io
 import scipy.stats as ss
+from scipy.optimize import minimize_scalar
 
 ARTICLE, VERSION = "31245388", 2
 LFP_HZ, LFP_ONSET = 2500.0, 1250
@@ -84,21 +93,47 @@ def percentiles(v, lo, hi):
     return (v >= a) & (v <= b)
 
 
+def mixed_p(x, group, animal):
+    """p of the group in x ~ group + (1|animal), by maximum likelihood with n - 2 degrees of freedom (MATLAB's fitlme)."""
+    n, D = len(x), np.column_stack([np.ones(len(x)), group])
+    idx = [np.where(animal == a)[0] for a in np.unique(animal)]
+
+    def fit(ratio):  # variance of the animals over that of the residuals; V^-1 = I - ratio / (1 + n_a ratio) within an animal
+        A, b, yy, logdet = D.T @ D, D.T @ x, x @ x, 0.0
+        for i in idx:
+            f, d, t = ratio / (1 + len(i) * ratio), D[i].sum(0), x[i].sum()
+            A, b, yy, logdet = A - f * np.outer(d, d), b - f * d * t, yy - f * t * t, logdet + np.log1p(len(i) * ratio)
+        beta = np.linalg.solve(A, b)
+        s2 = (yy - b @ beta) / n
+        return n * np.log(s2) + logdet, beta, s2 * np.linalg.inv(A)
+
+    grid = np.r_[0, np.logspace(-6, 3, 200)]
+    j = int(np.argmin([fit(q)[0] for q in grid]))
+    best = grid[j]
+    if j:
+        best = minimize_scalar(lambda q: fit(q)[0], bounds=(grid[j - 1], grid[min(j + 1, 200)]), method="bounded").x
+    _, beta, cov = fit(best)
+    return 2 * ss.t.sf(abs(beta[1]) / np.sqrt(cov[1, 1]), n - 2)
+
+
 def compare(U, v, keep, trim=None, mad=False, digits=3):
-    """Ctrl against KO by the rank-sum test (paper's legends). Returns the row printed for one reading."""
+    """Ctrl against KO by the rank-sum test (paper's legends), and by the code's mixed model. Returns the row of one reading."""
     v = np.asarray(v, float)
-    out = []
+    out, animals = [], []
     for g in ("Ctrl", "KO"):
-        x = v[np.asarray(keep) & (U.g == g).values & ~np.isnan(v)]
+        m = np.asarray(keep) & (U.g == g).values & ~np.isnan(v)
+        x, who = v[m], U.animal.values[m]
+        ok = np.ones(len(x), bool)
         if trim:
-            x = x[percentiles(x, *trim)]
+            ok = percentiles(x, *trim)
         if mad:
-            m = np.median(x)
-            x = x[np.abs(x - m) <= 3 * 1.4826 * np.median(np.abs(x - m))]
-        out.append(x)
+            ok = np.abs(x - np.median(x)) <= 3 * 1.4826 * np.median(np.abs(x - np.median(x)))
+        out.append(x[ok])
+        animals.append(who[ok])
     a, b = out
     return {"n Ctrl": len(a), "n KO": len(b), "median Ctrl": round(np.median(a), digits), "median KO": round(np.median(b), digits),
-            "p": float(f"{ss.ranksums(a, b)[1]:.2g}")}
+            "p": float(f"{ss.ranksums(a, b)[1]:.2g}"),
+            "mixed model p": float(f"{mixed_p(np.r_[a, b], np.repeat([0.0, 1.0], [len(a), len(b)]), np.concatenate(animals)):.2g}")}
 
 
 def table(rows):

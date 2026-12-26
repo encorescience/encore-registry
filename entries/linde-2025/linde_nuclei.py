@@ -13,7 +13,13 @@ Sources of the parameters.
   github.com/cxnby/PV_glia at commit 09df25d (seurat_preprocess_population_analysis, cellchat_pnn).
 - CellChat: a port of CellChat 1.6.1 (github.com/sqjin/CellChat at commit e4f6862, R/modeling.R and
   R/utilities.R) with the settings of the authors' script cellchat_pnn (triMean, defaults otherwise).
-- Cluster names: rules on the marker genes of Figure 4b (an assumption; the paper names clusters by hand).
+- Cluster names: rules on the marker genes of Figure 4b. The genes and which cluster is high or low in them are
+  the figure's; the cutoffs are an assumption, since the paper names clusters by hand and gives no value
+  (Methods: markers "were cross-referenced with established cell type-specific markers"). They were set on the gaps
+  between clusters. The three that divide the excitatory neurons of layers 2 to 5 by Rorb are varied in the notebook.
+- To give the same clusters on every machine (standard choices): exact neighbours in place of approximate ones, one Harmony
+  thread, and rounding of the components (1e-4), the Harmony coordinates and the graph weights (1e-3). Without
+  these the last bits of the arithmetic, which differ between processors, changed the Leiden clusters.
 """
 import gzip
 import hashlib
@@ -127,19 +133,24 @@ def embed(a):
     b = a[:, a.var.highly_variable].copy()
     sc.pp.scale(b, max_value=10)
     sc.tl.pca(b, n_comps=27, random_state=s)
-    z = np.asarray(harmonypy.run_harmony(b.obsm["X_pca"], b.obs, "sample", random_state=s % 2**31, verbose=False).Z_corr)  # its seed is a signed integer
-    a.obsm["Z"] = z if z.shape[0] == a.n_obs else z.T
-    sc.pp.neighbors(a, use_rep="Z", n_neighbors=20, metric="cosine", random_state=s)
+    pca = np.round(b.obsm["X_pca"].astype(float), 4) + 0.0
+    z = np.asarray(harmonypy.run_harmony(pca, b.obs, "sample", random_state=s % 2**31, verbose=False, ncores=1).Z_corr)  # its seed is a signed integer
+    a.obsm["Z"] = np.round((z if z.shape[0] == a.n_obs else z.T).astype(float), 3) + 0.0
+    sc.pp.neighbors(a, use_rep="Z", n_neighbors=20, metric="cosine", random_state=s, transformer="sklearn")
+    graph = a.obsp["connectivities"]
+    graph.data = np.round(graph.data.astype(float), 3)
 
 
 MARKERS = ("Snap25 Slc17a7 Gad1 Cux2 Satb2 Rorb Fezf2 Tle4 Foxp2 Tshz2 Pvalb Sst Vip Reln Pdgfra Anln Mbp Mog Opalin "
            "Enpp6 Aqp4 Cx3cr1 P2ry12 Pecam1 Flt1 Vtn Foxc1 Dcn Col1a1").split()
 
 
-def name_cluster(m):
+def name_cluster(m, low=0.5, high=2.0, deep=1.5):
     """A cell type from a cluster's mean log-normalised expression of the marker genes of Figure 4b.
 
-    The paper's "Layer 5a IT" is high in Cux2 and low in Rorb there, and its "Layer 2/3 IT" has both.
+    The paper's "Layer 5a IT" is high in Cux2 and low in Rorb there, and its "Layer 2/3 IT" has both. `low` and
+    `high` are the Rorb cutoffs between layers 5a and 2/3 and between 2/3 and 4 in clusters high in Cux2, and `deep`
+    the one between layers 5/6 IT and 4 in clusters low in Cux2.
     """
     if m.Slc17a7 >= 0.2 and m.Gad1 < 0.2:
         if m.Tshz2 >= 2.5 and m.Satb2 >= 1.5:
@@ -149,8 +160,8 @@ def name_cluster(m):
         if m.Fezf2 >= 0.12:
             return "Deep ET"
         if m.Cux2 >= 1.2:
-            return "L4 sensory" if m.Rorb >= 2 else "L2/3 IT" if m.Rorb >= 0.5 else "L5a IT"
-        return "L4 sensory" if m.Rorb >= 1.5 else "L5/6 IT"
+            return "L4 sensory" if m.Rorb >= high else "L2/3 IT" if m.Rorb >= low else "L5a IT"
+        return "L4 sensory" if m.Rorb >= deep else "L5/6 IT"
     if m.Gad1 >= 0.8:
         return "PV" if m.Pvalb >= 0.3 else "SST" if m.Sst >= 0.3 else "VIP"
     if m.Aqp4 >= 0.5:
@@ -169,7 +180,7 @@ def name_cluster(m):
 
 
 def cluster(a, k=0, resolution=0.8):
-    """Leiden clusters under seed k, those under 0.3% dropped, and their names."""
+    """Leiden clusters under seed k, those under 0.3% dropped: the name of each nucleus, the table of clusters, the clusters."""
     import scanpy as sc
 
     sc.tl.leiden(a, resolution=resolution, random_state=seed("fig4ab-cell-types", k), flavor="igraph", n_iterations=2,
@@ -180,7 +191,13 @@ def cluster(a, k=0, resolution=0.8):
     small = size.index[size < 0.003 * a.n_obs]
     names = {c: "dropped" if c in small else name_cluster(means.loc[c]) for c in size.index}
     table = means.assign(n=size, name=pd.Series(names)).sort_values("n", ascending=False)
-    return np.array([names[c] for c in lab]), table
+    return np.array([names[c] for c in lab]), table, lab
+
+
+def rename(table, lab, **cutoffs):
+    """The names of the nuclei under other cutoffs of `name_cluster`."""
+    names = {c: "dropped" if table.name[c] == "dropped" else name_cluster(table.loc[c], **cutoffs) for c in table.index}
+    return np.array([names[c] for c in lab]).astype(object)
 
 
 def prop_test(x, n):
@@ -294,8 +311,11 @@ def _trimean(D, labels, groups):
     return np.stack([np.percentile(D[labels == g], [25, 50, 50, 75], axis=0).mean(0) for g in groups], 1)
 
 
-def cellchat(X, names, labels, groups, db, rng, nboot=100):
-    """CellChat 1.6.1 on one genotype: probabilities of the pairs, set to 0 where the permutation p is 0.05 or more."""
+def cellchat(X, names, labels, groups, db, rng, nboot=100, watch=("PTPRM_PTPRM", "NEGR1_NEGR1", "CADM1_CADM1")):
+    """CellChat 1.6.1 on one genotype: probabilities of the pairs, set to 0 where the permutation p is 0.05 or more.
+
+    Second, for the pairs in `watch`, the probability before that filter and its permutation p.
+    """
     inter, complexes, cofactor, _ = db
     where = {g: i for i, g in enumerate(names)}
     unit = lambda g: [g] if g in where else complexes.get(g, [g])  # noqa: E731
@@ -327,8 +347,9 @@ def cellchat(X, names, labels, groups, db, rng, nboot=100):
     above = np.zeros(P.shape)
     for _ in range(nboot):
         above += _probability(_trimean(D, rng.permutation(labels), groups), pairs, plan) > P
+    seen = {n: (P[i].copy(), above[i] / nboot) for i, n in enumerate(pairs.interaction_name) if n in watch}
     P[(above / nboot >= 0.05)] = 0
-    return dict(zip(pairs.interaction_name, P))
+    return dict(zip(pairs.interaction_name, P)), seen
 
 
 def compare(ko, wt, groups):
@@ -359,7 +380,10 @@ def _one_genotype(job):
 
 
 def cellchat_ko_minus_ctrl(X, ko, names, labelings, db, seeds):
-    """CellChat per genotype for each labelling and its seed, three processes at a time; groups need 10 nuclei in both."""
+    """CellChat per genotype for each labelling and its seed, three processes at a time; groups need 10 nuclei in both.
+
+    One tuple per labelling: `compare`'s two tables, and {pair: {genotype: (probability, permutation p)}} of the watched pairs.
+    """
     jobs, groups = [], []
     for labels, s in zip(labelings, seeds):
         g = [x for x in sorted(set(labels) - {"dropped"}) if min((ko & (labels == x)).sum(), (~ko & (labels == x)).sum()) >= 10]
@@ -369,4 +393,10 @@ def cellchat_ko_minus_ctrl(X, ko, names, labelings, db, seeds):
             jobs.append((X[m], names, labels[m], g, db, s))
     with ProcessPoolExecutor(3) as pool:
         out = list(pool.map(_one_genotype, jobs))
-    return [compare(out[2 * i], out[2 * i + 1], g) for i, g in enumerate(groups)]
+    frame = lambda x, g: pd.DataFrame(x, index=g, columns=g)  # noqa: E731
+    tables = []
+    for i, g in enumerate(groups):
+        (k, k_seen), (c, c_seen) = out[2 * i], out[2 * i + 1]
+        seen = {n: {t: tuple(frame(x, g) for x in w[n]) for t, w in (("Ctrl", c_seen), ("KO", k_seen)) if n in w} for n in set(k_seen) | set(c_seen)}
+        tables.append((*compare(k, c, g), seen))
+    return tables

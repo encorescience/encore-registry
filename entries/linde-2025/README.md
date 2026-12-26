@@ -22,7 +22,7 @@ the task on [FIGSHARE:29432525](https://doi.org/10.6084/m9.figshare.29432525.v1)
 | The visually evoked LFP is smaller in KO mice in all layers (Figure 1h) | Reproduced |
 | The rebound after the LFP response is absent in KO mice (Figure 1h) | Reproduced |
 | Visually evoked gamma power is reduced in KO mice (Figure 1i, j) | Reproduced |
-| Visually evoked oscillations are in the gamma band in control and below 20 Hz in KO mice (Figure 1i, j) | Reproduced |
+| Visually evoked oscillations are in the gamma band in control and below 20 Hz in KO mice (Figure 1i, j) | Reproduced (assumption) |
 | S1 responds to whisker stimulation mostly in layer 5, with a rebound (Extended Data Figure 1d, e) | Blocked, data missing |
 | The S1 response is weaker, less precise and prolonged in KO mice (Extended Data Figure 1d, e) | Blocked, data missing |
 | Activating PV cells suppresses the S1 response in control mice only (Extended Data Figure 1f) | Blocked, data missing |
@@ -52,14 +52,14 @@ the task on [FIGSHARE:29432525](https://doi.org/10.6084/m9.figshare.29432525.v1)
 | KO mice approach food faster in the home cage (Figure 3f) | Reproduced |
 | Weight loss and food eaten after deprivation are similar (Extended Data Figure 6) | Reproduced |
 | Clustering of nuclei yields the expected cell types (Figure 4a, b) | Reproduced (assumption) |
-| KO cortex has more layer 2/3 and layer 4 and fewer layer 5/6 IT neurons (Extended Data Figure 7) | Partially reproduced (assumption) |
+| KO cortex has more layer 2/3 and layer 4 and fewer layer 5/6 IT neurons (Extended Data Figure 7) | Partially reproduced (assumption) (depends on the seed) |
 | Expression changes are prominent in excitatory neurons of layers 4 to 6 (Figure 4c) | Reproduced (assumption) |
 | Genes changed in layer 4 neurons are enriched for synaptic terms (Figure 4d) | Reproduced (assumption) |
 | Signaling from PV cells rises most toward layer 4 (Figure 4e, f) | Not reproduced (assumption) (depends on the seed) |
-| Signaling from several excitatory types to PV cells falls (Figure 4e, f) | Reproduced (assumption) (depends on the seed) |
+| Signaling from several excitatory types to PV cells falls (Figure 4e, f) | Reproduced (assumption) |
 | Pdgfc-positive newly mature oligodendrocytes are fewer in KO cortex (Figure 5a) | Reproduced (assumption) |
 | Perineuronal oligodendrocytes express less of six stress and matrix genes in KO mice (Extended Data Figure 8) | Partially reproduced (assumption) |
-| Signaling between PV cells and OPCs falls in both directions (Figure 5b) | Reproduced (assumption) |
+| Signaling between PV cells and OPCs falls in both directions (Figure 5b) | Reproduced (assumption) (depends on the seed) |
 | Signaling changes are more extensive toward PV cells than from them (Figure 5d, e) | Reproduced (assumption) |
 | From PV cells to OPCs NRXN2-NLGN1 rises and CNTN1-NRCAM falls (Figure 5d) | Reproduced (assumption) |
 | NRG1-ERBB4 signaling from OPCs to PV cells falls, as the text states (Figure 5e) | Not reproduced (assumption) |
@@ -70,9 +70,11 @@ the task on [FIGSHARE:29432525](https://doi.org/10.6084/m9.figshare.29432525.v1)
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 "Assumption" marks an outcome that rests on a choice the paper leaves open. Several outcomes are
-fragile, and the attempt record says where: the missing LFP rebound depends on two KO recordings
-without an evoked response, and some tests of behaviour and histology count repeated measurements of
-the same animals as independent. The record, with the reasons, the differences from the paper's
+fragile, and the attempt record says where. The firing rates of Figures 1b to 1d depend on units from
+all depths of the probe, the missing LFP rebound depends on two KO recordings without an evoked
+response, the shares of cell types and two CellChat results change with the seed of the clustering,
+and some tests of behaviour and histology count repeated measurements of the same animals as
+independent. The record, with the reasons, the differences from the paper's
 method and the questions for its authors, is
 [`attempts/linde-2025-01.yaml`](../../attempts/linde-2025-01.yaml).
 
@@ -84,4 +86,4 @@ lowers rates in control cortex.
 - `behaviour_histology.ipynb` (`linde_behaviour.py`): behaviour, hormones and histology, about a
   minute.
 - `single_nucleus.ipynb` (`linde_nuclei.py`): clustering, expression and a Python port of CellChat,
-  about eleven minutes.
+  about seven minutes. Its clusters no longer depend on the processor.

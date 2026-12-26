@@ -45,6 +45,11 @@ class Workbook:
     def sheet(self, start):
         return next(v for k, v in self.sheets.items() if k.startswith(start))
 
+    def header(self, start, first, last, header=3):
+        """The workbook's own column names, which `table` replaces with short ones."""
+        a, b = column_index_from_string(first) - 1, column_index_from_string(last)
+        return (self.sheet(start)[header - 1] + [None] * b)[a:b]
+
     def table(self, start, first, last, names=None, header=3):
         a, b = column_index_from_string(first) - 1, column_index_from_string(last)
         rows = [(r + [None] * b)[a:b] for r in self.sheet(start)[header - 1:]]
