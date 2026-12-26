@@ -4,6 +4,17 @@ Tests the findings of [Mes et al. (2020)](https://doi.org/10.1098/rsos.191640) o
 [Figshare 11447811, version 2](https://doi.org/10.6084/m9.figshare.11447811.v2), the workbook of body
 measurements and qPCR values of exercised and control Atlantic salmon.
 
+**Read the four growth rate (SGR) results with care.** They are reproduced on the deposited SGR column,
+which is not the paper's SGR: it uses 21 days for the eight-week fish as well as the three-week ones.
+With SGR as the paper defines it, and 21 and 56 days, exercised fish still grow faster overall and there
+is still no interaction, but there is no time effect, and the treatments differ at three weeks and not at
+eight. The last three results depend on the exact sampling days, which the paper does not give. The
+notebook shows both.
+
+Each treatment was one tank, so no result here separates exercise from tank. Several of the gene
+expression results depend on which values are taken as outliers; the notebook's robustness table shows
+every claim under every reading.
+
 | Claim | Outcome |
 |---|---|
 | At the start of the experiment the exercise and control groups did not differ in body size | Reproduced |
@@ -43,14 +54,8 @@ measurements and qPCR values of exercised and control Atlantic salmon.
 | Genes downregulated by exercise are overrepresented in several GO categories related to apoptosis | Blocked: data missing |
 | The expression of selected neuroplasticity-related genes groups the samples by treatment | Blocked: data missing |
 
-Read the four growth rate (SGR) results with care. They are reproduced on the deposited SGR column,
-which uses 21 days for the eight-week fish as well as the three-week ones. With SGR as the paper
-defines it, and 21 and 56 days, exercised fish still grow faster overall, but there is no time effect,
-and the treatments differ at three weeks and not at eight. The last three results depend on the exact
-sampling days, which the paper does not give. The notebook shows both.
-
-Checks made: both versions of the item hold the same file; masses and lengths agree with the paper's
-start values in grams and millimetres; 207 fish have end measurements, as the paper's degrees of freedom
+Checks made: both versions of the item hold the same file; mean start mass and length agree with
+the paper's in grams and millimetres, though lengths spread more than it states (SD 6.5 against 5 mm); 207 fish have end measurements, as the paper's degrees of freedom
 imply; no fish number or tag repeats; each expression group has 10 fish.
 
 The attempt record, with the reasons, the assumptions and the differences from the paper's method, is
