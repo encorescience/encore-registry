@@ -1,0 +1,565 @@
+schema_version: 3
+id: ewell-2019-01
+datasets:
+- archive: dryad
+  id: c89124p
+  version: '23836'
+  doi: 10.5061/dryad.c89124p
+  relation: primary
+paper: doi:10.7554/elife.42148
+date: 2026-12-26
+entry: ewell-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51881264026
+outcomes:
+- claim: fig1d-amplitude-variability
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig1d-amplitude-variability
+  measured:
+  - 0.312
+  - 0.512
+  notes: Mean coefficient of variation 0.31 in 4 control and 0.51 in 11 epileptic sessions. Rank-sum test of the legend
+    p = 0.037; unpaired t-test of the Results t = -2.0, p = 0.065. The outcome rests on the legend's test and is close
+    to the bound. With a 50 ms window the t-test gives p = 0.046; over the whole 500 ms the rank-sum p is 0.050; with
+    positive peaks only the epileptic mean is 0.41, out of tolerance (rank-sum p = 0.013).
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 11 epileptic sessions with 20 events or more, where the paper has 12. The twelfth is the CA3 session, whose events
+    are not deposited.
+  - The peak is the largest absolute value of the filtered trace within the event. The end of each event was found with
+    the detection threshold recovered from the segments, and set to 30 ms, the median duration, for the 112 of 4823 candidate
+    events where that failed.
+- claim: fig1s2b-no-hfo-in-radiatum
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig1s2b-no-hfo-in-radiatum
+  notes: Sessions 5, 12 and 18 have no radiatum detection at any of 42, 182 and 49 cell layer pHFOs under all six thresholds.
+    In session 18 the interictal spike is larger in radiatum than in the cell layer (3519 against 3017 uV), as in the
+    paper's example; in 5 and 12 it is smaller. In sessions 6, 14 and 15 a radiatum detection overlaps 84 to 93%, 43
+    to 48% and 23 to 43% of pHFOs, so the finding does not hold for every recording. Question for the authors, how often
+    did radiatum detections occur, with the threshold of the radiatum recording itself.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - Assumed the detection threshold in radiatum. M1 takes it from the whole radiatum recording, which is not deposited.
+    It was set to the recovered cell layer threshold of the same period, as such or scaled by the ratio of background
+    RMS in the two layers, with a peak threshold of 0.5, 0.88 or 1 times it. All six give the same outcome.
+  - Session 16 is left out, as its deposited radiatum trace is a copy of the cell layer.
+  assumed: true
+- claim: fig1s2cd-simulated-artifacts
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig1s2cd-simulated-artifacts
+  notes: With mean and SD from the trace that holds the artifact, reading (a), neither artifact is detected in any of
+    100 stretches of 0.23, 1 or 2 s; the step gives a median of 0, 2.5 and 3 cycles above 3 SD, where five are needed.
+    In joined traces of 4 s the step is detected in 69%, and in 10 s in all, with every biphasic artifact but the one-sample
+    one. With the threshold of the recording without the artifact, reading (b), the step is detected in all stretches
+    and the biphasic artifacts in 76 to 100%. The answer is the same under all five seeds (largest range of a share 0.13).
+    Question for the authors, how long was the trace and which mean and SD were used.
+  deviations:
+  - Assumed a trace of 2 s or less with statistics from that trace. The Figure 1 supplement 2 legend gives neither the
+    length nor the source of the mean and SD, and longer traces or the recording's own statistics reverse the outcome.
+    The figure shows single traces, and the legend speaks of an artifact added to the second half of a trace.
+  - Stretches are the 230 ms before an event in which the RMS stays under the recovered threshold; longer traces join
+    stretches of one period, as no continuous LFP is deposited.
+  - In reading (b) the RMS threshold is the one recovered from the events, and the peak threshold is 0.5, 0.88 or 1 times
+    it.
+  assumed: true
+- claim: fig2ab-two-event-clusters
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig2ab-two-event-clusters
+  notes: One density peak for control events (184 Hz, 180 uV) and two for epileptic events (180 Hz and 230 uV; 236 Hz
+    and 480 uV), each inside the paper's interquartile ranges. The counts hold for kernels of 0.75 to 1.5 times Scott's
+    width and for the envelope recomputed over 500 ms. A kernel half as wide gives four epileptic peaks, and five of
+    six smoothed histograms give three or four, as the ripple-like cluster splits. Question for the authors, what bins
+    and smoothing Figure 2A and 2B use.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 1266 ripple-like events and 862 pHFOs are used, where the paper has 1616 and 923. The CA3 session (215 and 58) is
+    not deposited, and the second rest period of session 6 (135 and 3) is a copy of the first and is left out.
+  - O4 is read as (a), the 500 ms segment. The deposited spectra are of that segment, and the ends of the events are
+    not deposited.
+  - Assumed a Gaussian kernel density with Scott's bandwidth and a floor of 10% of the highest peak, the standard choice,
+    as the paper names no bin or smoothing. Finer smoothing would change the outcome.
+  assumed: true
+- claim: fig2ce-ripple-like-overlap
+  outcome: partially_reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig2ce-ripple-like-overlap
+  measured:
+  - 185.8
+  - 244.9
+  - 182.9
+  - 279.4
+  notes: Both frequency medians and the control envelope are within tolerance. The ripple-like envelope median is 279.4
+    uV against an upper bound of 279.2, and 281 to 304 uV under the other readings. n = 1414 control ripples, as in the
+    paper, and 1266 ripple-like events. Interquartile ranges are 166.6 to 199.1 Hz and 142.8 to 398.4 uV for ripple-like
+    events. The 350 missing events could account for the near miss. k-means here agrees with the deposited classes in
+    96 to 98% of events; from random starts it settles on another split under two of the claim's five seeds, which is
+    not the paper's procedure.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 1266 ripple-like events and 862 pHFOs are used, where the paper has 1616 and 923. The CA3 session (215 and 58) is
+    not deposited, and the second rest period of session 6 (135 and 3) is a copy of the first and is left out.
+  - O4 is read as (a), the 500 ms segment. The deposited spectra are of that segment, and the ends of the events are
+    not deposited.
+  - Both normalizing maxima of O5 were run, with starts at the two density peaks; they are the same here, as the epileptic
+    events hold both maxima.
+  - The deposited classes and the deposited envelope amplitude are the first reading. The deposited envelope is smaller
+    than the largest value over 500 ms (M2) in 27% of events; both were run.
+- claim: fig2ce-phfo-values
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig2ce-phfo-values
+  measured:
+  - 243.8
+  - 533.8
+  notes: Both medians are within tolerance under every reading (243.8 to 245.9 Hz, 533.8 to 554.2 uV) and above the control
+    medians. n = 862, interquartile ranges 233.7 to 261.7 Hz and 428.2 to 651.4 uV. Session medians of the envelope run
+    from 80 to 3017 uV.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 1266 ripple-like events and 862 pHFOs are used, where the paper has 1616 and 923. The CA3 session (215 and 58) is
+    not deposited, and the second rest period of session 6 (135 and 3) is a copy of the first and is left out.
+  - O4 is read as (a), the 500 ms segment. The deposited spectra are of that segment, and the ends of the events are
+    not deposited.
+  - Both normalizing maxima of O5 were run, with starts at the two density peaks; they are the same here, as the epileptic
+    events hold both maxima.
+  - The deposited classes and envelope amplitude are the first reading.
+- claim: fig2df-roc-phfo
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig2df-roc-phfo
+  notes: Areas under the curve 0.965 on peak frequency and 0.853 on envelope amplitude (0.830 with the envelope over
+    500 ms), above 0.8. The network gives 0.966 to 0.978 and 0.842 to 0.880 over the five seeds. By rat 0.86 to 1.00
+    and 0.83 to 0.90.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 1266 ripple-like events and 862 pHFOs are used, where the paper has 1616 and 923. The CA3 session (215 and 58) is
+    not deposited, and the second rest period of session 6 (135 and 3) is a copy of the first and is left out.
+  - For reading (b) of O6 a network of ten hidden units trained on 70% of the events, patternnet's defaults, stands in
+    for patternnet; its area is measured on the other 30%. The paper gives neither size nor split. Both readings give
+    the same outcome.
+- claim: fig2df-roc-ripple-like
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig2df-roc-ripple-like
+  notes: Areas under the curve 0.443 on peak frequency and 0.491 on envelope amplitude, 0.057 and 0.009 from 0.5. The
+    network gives 0.574 to 0.621 and 0.624 to 0.653 over the five seeds, all under 0.8. Within single rats the areas
+    lie between 0.23 and 0.74.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 1266 ripple-like events and 862 pHFOs are used, where the paper has 1616 and 923. The CA3 session (215 and 58) is
+    not deposited, and the second rest period of session 6 (135 and 3) is a copy of the first and is left out.
+  - For reading (b) of O6 a network of ten hidden units trained on 70% of the events, patternnet's defaults, stands in
+    for patternnet; its area is measured on the other 30%. The paper gives neither size nor split. Both readings give
+    the same outcome.
+- claim: fig2s1d-both-types-each-rat
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig2s1d-both-types-each-rat
+  notes: Sessions with both types are 3 of 3 in rat 443, 4 of 5 in rat 485, 2 of 2 in rat 488 and 3 of 3 in rat 524,
+    with the deposited classes and with k-means run here. Session 8 has one event.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The files do not name the tetrode of an event; one cell layer trace per event is deposited, taken as one tetrode
+    per session.
+  - 1266 ripple-like events and 862 pHFOs are used, where the paper has 1616 and 923. The CA3 session (215 and 58) is
+    not deposited, and the second rest period of session 6 (135 and 3) is a copy of the first and is left out.
+- claim: fig3a-phfo-all-speeds
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig3a-phfo-all-speeds
+  measured:
+  - 4.79
+  - 0.84
+  notes: Median speed 4.8 cm/s at 462 pHFOs and 0.84 cm/s at 691 control ripples. Kruskal-Wallis H = 362, p = 2.5e-79;
+    pHFO against control p below 1e-10. The same outcome holds with speed over 500 ms and with k-means run here. pHFOs
+    occur in every speed bin up to 28.6 cm/s.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 462 pHFOs and 239 ripple-like events in foraging, where the paper has 490 and 293. The others are from the CA3 session.
+- claim: fig3a-ripple-like-immobility
+  outcome: not_reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig3a-ripple-like-immobility
+  notes: The Tukey-Kramer comparison finds ripple-like events at a lower speed than control ripples (medians 0.34 and
+    0.84 cm/s), p = 0.0006, and p = 0.0001 to 0.041 under the other readings. Both medians are low, so ripple-like events
+    are tied to immobility as the claim says; the absence of a difference is what fails. The 54 ripple-like events of
+    the CA3 session are missing. If all of them were faster than every other event, p would be 0.081. 189 of the 239
+    events are from rat 443; the medians of the other three rats are 3.5 to 5.1 cm/s.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 239 of the paper's 293 ripple-like events in foraging are in the files.
+- claim: fig3-foraging-speed-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Speed is deposited only for 3 s before and after each event. No positions or speed over a foraging period are
+    in the dataset.
+- claim: fig3b-event-rates-by-state
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The speed at each event is deposited, but not the time spent at each speed or in the rest box, so no rate can
+    be computed. The notebook gives the counts per speed bin.
+- claim: fig3d-theta-before-phfo
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs 2 s of stratum radiatum LFP before each pHFO. The dataset has 250 ms on each side.
+- claim: fig3d-theta-suppressed-after-phfo
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs stratum radiatum LFP from 2 s before to 0.6 s after each pHFO. The dataset has 250 ms on each side.
+- claim: fig3d-speed-unchanged-around-phfo
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig3d-speed-unchanged-around-phfo
+  measured:
+  - 0.42
+  - -0.04
+  notes: Median change 0.42 cm/s [-1.76, 2.81] before and -0.04 cm/s [-3.63, 2.66] after, for 222 pHFOs at 5 cm/s or
+    faster. Speed over 500 ms gives the same medians with 224 events. By rat the medians run from -0.69 to 1.74 before
+    and -3.25 to 0.65 after.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - 222 pHFOs, where the paper has 231. The CA3 session is not deposited.
+- claim: fig3s1c-layer-coherence-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the continuous LFP of both layers in foraging. The dataset has only 500 ms around each event.
+- claim: fig3s1e-phase-preference-differs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs 2 s of stratum radiatum LFP before each pHFO, for the threshold and the filter. The dataset has 250 ms,
+    less than two theta cycles beyond the interictal spike.
+- claim: fig4c-control-ripple-modulated
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig4c-control-ripple-modulated
+  measured: 91.4
+  notes: 32 of 35 neurons, all with a higher rate during ripples, as in the paper. Every reading gives 32. The recomputed
+    p-values equal the deposited ones. 21 neurons are from rat 347 and none from rat 393.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - M3 is run on the deposited 20 ms bins, so spikes cannot be counted directly in the 100 ms (O9, a). Bins 23 to 27,
+    which the README names, are the first reading, and the six bins centred from -50 to 50 ms the second.
+- claim: fig4d-fewer-ripple-like-modulated
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig4d-fewer-ripple-like-modulated
+  measured: 46.5
+  notes: 59 of 127 against 32 of 35, chi-square 22.5, p = 2.1e-6, as printed. Lower than in controls with p below 1e-5
+    under every reading. The share is 48.8% in sessions with a period of 10 events or more, 40.9% counting rises only
+    and 37.8% with six bins, the last two out of tolerance.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - M3 is run on the deposited 20 ms bins, so spikes cannot be counted directly in the 100 ms (O9, a). Bins 23 to 27,
+    which the README names, are the first reading, and the six bins centred from -50 to 50 ms the second.
+- claim: fig4e-sparser-in-phfo
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig4e-sparser-in-phfo
+  measured: 22.2
+  notes: 34 of 153 (22.2%), as printed, against 46.5% for ripple-like events. 20.9% counting rises only; 16.3 to 17.6%
+    with six bins, out of tolerance. Below the ripple-like share under every reading.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - M3 is run on the deposited 20 ms bins, so spikes cannot be counted directly in the 100 ms (O9, a). Bins 23 to 27,
+    which the README names, are the first reading, and the six bins centred from -50 to 50 ms the second.
+- claim: fig5d-distinct-subnetworks
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig5d-distinct-subnetworks
+  measured:
+  - 59.7
+  - 11.9
+  - 28.4
+  notes: Of 127 neurons, 67 are modulated by at least one type, 40 by ripple-like events only, 8 by pHFOs only and 19
+    by both. The Results give 59 as the total. The other readings give 13.3 to 19.6% for pHFOs only, out of tolerance,
+    with more than two thirds on one type only.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - M3 is run on the deposited 20 ms bins, so spikes cannot be counted directly in the 100 ms (O9, a). Bins 23 to 27,
+    which the README names, are the first reading, and the six bins centred from -50 to 50 ms the second.
+- claim: fig4s1c-l-ratio-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the waveforms of all spikes of each tetrode. The dataset has no waveforms and no value of the measure.
+- claim: fig4s1d-isolation-distance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the waveforms of all spikes of each tetrode. The dataset has no waveforms and no value of the measure.
+- claim: fig4s1f-waveform-stability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs average waveforms in the two rest periods. The dataset has no waveforms.
+- claim: fig6-exploration-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the time spent in each spatial bin. The dataset has rate maps without occupancy or positions. The authors'
+    coverage flags give 10 control periods, as the paper's 2560 bins imply.
+- claim: fig6c-fewer-active-neurons
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig6c-fewer-active-neurons
+  measured:
+  - 41.2
+  - 85.7
+  notes: 73 of 177 against 30 of 35, chi-square 23.1, p = 1.5e-6, as printed. Bounds of 1 and 3 Hz give 53.1 against
+    94.3% and 35.6 against 80.0%.
+  deviations:
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - Only the foraging periods the authors found to cover the arena have maps, so reading (b) of O12 is not run.
+  - The rate maps are the authors', as positions are not deposited.
+- claim: fig6d-lower-spatial-information
+  outcome: partially_reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig6d-lower-spatial-information
+  measured:
+  - 0.54
+  - 1.91
+  notes: With the map of the highest peak rate, medians 0.54 bits in 73 epileptic and 1.91 bits in 30 control neurons,
+    z = 5.26, p = 1.4e-7. The control median is above its tolerance (1.87). With the map of the highest mean rate (0.48
+    and 1.65), or the mean (0.54 and 1.77) or median (0.54 and 1.76) over a neuron's maps, both medians are within tolerance;
+    the mean gives z = 5.55 and p = 2.9e-8, close to the printed 5.5 and 3.0e-8. Question for the authors, how one value
+    per neuron was taken for Figure 6D.
+  deviations:
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - Information and sparsity are the authors' deposited values, as occupancy is not in the dataset. O11 and the smoothing
+    readings of O12 cannot be varied. Equal occupancy of all bins is shown as a variant for information.
+  - Only the foraging periods the authors found to cover the arena have maps, so reading (b) of O12 is not run.
+  - Assumed that the highest rate the criterion names is the highest peak rate, as the legend of Figure 6C speaks of
+    the distributions of peak rates, for which 'foraging sessions with highest rates were selected'. The legend of Figure
+    6D does not say how a map was chosen, and other choices would make the claim reproduced.
+  assumed: true
+- claim: fig6e-information-by-modulation
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig6e-information-by-modulation
+  notes: Kruskal-Wallis H = 59.7, p = 1.1e-13 (paper 59.1, 1.4e-13). Medians 1.57 bits in 87 control maps, 0.50 in 36
+    of neurons modulated only by ripple-like events and 0.54 in 46 of pHFO neurons; both lower than control with adjusted
+    p below 1e-7. The outcome holds under every reading and with one value per neuron.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - M3 is run on the deposited 20 ms bins, so spikes cannot be counted directly in the 100 ms (O9, a). Bins 23 to 27,
+    which the README names, are the first reading, and the six bins centred from -50 to 50 ms the second.
+  - Information and sparsity are the authors' deposited values, as occupancy is not in the dataset. O11 and the smoothing
+    readings of O12 cannot be varied. Equal occupancy of all bins is shown as a variant for information.
+  - Only the foraging periods the authors found to cover the arena have maps, so reading (b) of O12 is not run.
+- claim: fig6f-stability-by-modulation
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig6f-stability-by-modulation
+  notes: H = 80.2, p = 3.8e-18 (paper 66.2, 4.2e-15). Median correlations 0.87, 0.34 and 0.34; both epileptic groups
+    lower than control with adjusted p below 1e-8. The outcome holds under every reading and with one value per neuron.
+    The deposited correlations equal those recomputed from the deposited half maps.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - M3 is run on the deposited 20 ms bins, so spikes cannot be counted directly in the 100 ms (O9, a). Bins 23 to 27,
+    which the README names, are the first reading, and the six bins centred from -50 to 50 ms the second.
+  - Only the foraging periods the authors found to cover the arena have maps, so reading (b) of O12 is not run.
+- claim: fig6g-dispersion-by-modulation
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig6g-dispersion-by-modulation
+  notes: H = 50.0, p = 1.4e-11 (paper 53.0, 3.9e-12). Median sparsity 0.22, 0.53 and 0.50; both epileptic groups higher
+    than control with adjusted p below 1e-6. The outcome holds under every reading and with one value per neuron.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - M3 is run on the deposited 20 ms bins, so spikes cannot be counted directly in the 100 ms (O9, a). Bins 23 to 27,
+    which the README names, are the first reading, and the six bins centred from -50 to 50 ms the second.
+  - Information and sparsity are the authors' deposited values, as occupancy is not in the dataset. O11 and the smoothing
+    readings of O12 cannot be varied. Equal occupancy of all bins is shown as a variant for information.
+  - Only the foraging periods the authors found to cover the arena have maps, so reading (b) of O12 is not run.
+- claim: fig6efg-similar-across-event-types
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig6efg-similar-across-event-types
+  notes: Neurons modulated only by ripple-like events against pHFO neurons, information 0.50 and 0.54 bits (p = 0.99),
+    correlation 0.34 and 0.34 (p = 0.80), sparsity 0.53 and 0.50 (p = 0.99). The smallest p over all readings is 0.69.
+  deviations:
+  - Events, features and inclusion are the authors' deposited ones, as the continuous LFP needed to run the detection
+    is not in the dataset. This settles O1 to O3 as the authors chose.
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - M3 is run on the deposited 20 ms bins, so spikes cannot be counted directly in the 100 ms (O9, a). Bins 23 to 27,
+    which the README names, are the first reading, and the six bins centred from -50 to 50 ms the second.
+  - Information and sparsity are the authors' deposited values, as occupancy is not in the dataset. O11 and the smoothing
+    readings of O12 cannot be varied. Equal occupancy of all bins is shown as a variant for information.
+  - Only the foraging periods the authors found to cover the arena have maps, so reading (b) of O12 is not run.
+- claim: fig7c-phfo-locations-random
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the position of the animal at each pHFO and through the period. Neither is in the dataset. The numbers
+    of pHFOs give 10 foraging periods with more than 15 in CA1 and one in the CA3 session, 11 in all as in the paper.
+- claim: fig7d-no-difference-with-phfos
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig7d-no-difference-with-phfos
+  notes: 0.53 bits in 83 maps with pHFOs and 0.49 in 59 without, adjusted p = 0.99; 0.53 in 33 maps with more than 15
+    pHFOs, p = 1.00.
+  deviations:
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - Information and sparsity are the authors' deposited values, as occupancy is not in the dataset. O11 and the smoothing
+    readings of O12 cannot be varied. Equal occupancy of all bins is shown as a variant for information.
+  - Only the foraging periods the authors found to cover the arena have maps, so reading (b) of O12 is not run.
+- claim: fig7d-epileptic-below-control
+  outcome: reproduced
+  notebook: reproduce_ewell_2019.ipynb
+  output: claim:fig7d-epileptic-below-control
+  measured:
+  - 1.66
+  - 0.53
+  - 0.49
+  notes: H = 87.4, p = 1.1e-19, with 93, 83 and 59 maps, as printed. Medians 1.66, 0.53 and 0.49 bits; both epileptic
+    groups lower than control with adjusted p below 1e-12. With more than 15 pHFOs as the bound the outcome is the same.
+  deviations:
+  - The authors' own selection of neurons is used (O10). It gives the paper's 35 and 177.
+  - Information and sparsity are the authors' deposited values, as occupancy is not in the dataset. O11 and the smoothing
+    readings of O12 cannot be varied. Equal occupancy of all bins is shown as a variant for information.
+  - Only the foraging periods the authors found to cover the arena have maps, so reading (b) of O12 is not run.
+- claim: fig7f-targeted-beats-random-removal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the position of each spike to compute the maps again. The dataset has spike times and the times of spikes
+    in pHFOs, without positions. The selection matches the paper, with 21 maps and a median of 14 spikes [8, 20] in pHFOs.
+- claim: fig7g-information-rises-after-removal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the maps after removal of spikes, as fig7f-targeted-beats-random-removal, which is blocked.
+- claim: fig7h-improvement-scales-with-spikes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the maps after removal of spikes, as fig7f-targeted-beats-random-removal, which is blocked. The share
+    of spikes in pHFOs can be computed; the gain cannot.
+findings:
+- kind: metadata_error
+  statement: The second rest period of session 6 (rat 443) is a copy of the first. Every trace, feature and class in
+    LFP Data/6/sleep2 equals that of LFP Data/6/sleep1 (98 events). SessionDetails gives sleep2 3 pHFOs and 135 ripple-like
+    events, where the files hold 38 and 51, so the events of sleep2 are lost and those of sleep1 count twice.
+  about: data
+  severity: critical
+  notebook: reproduce_ewell_2019.ipynb
+  output: finding-copied-period
+- kind: metadata_error
+  statement: Some LFP layers are copies of another layer in every event. In session 16 (rat 524) the stratum radiatum
+    trace (raw_R) equals the cell layer trace. In sessions 4 (rat 491) and 14 (rat 488) the stratum oriens trace (raw_OR)
+    equals the cell layer, and in session 1 (rat 347) it equals stratum radiatum. The README describes them as recordings
+    from each layer.
+  about: data
+  severity: critical
+  notebook: reproduce_ewell_2019.ipynb
+  output: finding-copied-channels
+- kind: data_missing
+  statement: The events of session 13, recorded in CA3, are not in the files, while the paper's counts include them.
+    SessionDetails lists 58 pHFOs and 215 ripple-like events for it. With them the epileptic totals are the paper's 923
+    and 1616 (490 and 293 in foraging, 12 sessions with 20 events or more); without them they are 865 and 1401. Figures
+    1 to 3 cannot be repeated on the paper's events.
+  about: data
+  severity: major
+  notebook: reproduce_ewell_2019.ipynb
+  output: finding-ca3-events
+- kind: data_missing
+  statement: The dataset has 500 ms of LFP around each event, and no continuous LFP, positions, occupancy or spike waveforms.
+    The detection code cannot be run, and the analyses of theta, coherence, event rates, exploration, pHFO locations,
+    spike removal and cluster quality cannot be repeated.
+  about: data
+  severity: major
+  notebook: reproduce_ewell_2019.ipynb
+  output: finding-missing-recordings
+- kind: metadata_error
+  statement: The README describes sigModPHFO and sigModSWR as 1 if p < 0.05 by a rank-sum test. They hold the p-value
+    itself, of a signed-rank test as the paper's Methods say. A value of 1 marks a neuron with no change, the opposite
+    of the description (33 of 162 neurons in sigModSWR). The README also describes active as a mean binned rate of 2
+    Hz or more; it follows the peak rate.
+  about: data
+  severity: major
+  notebook: reproduce_ewell_2019.ipynb
+  output: finding-stored-p
+- kind: data_missing
+  statement: SessionDetails marks session 2 (control rat 393) as having single units, but N2019.mat has none, so the
+    35 control neurons come from three rats. The paper says units were isolated in one session of each of four control
+    rats, and in 3, 5, 2 and 3 sessions of the epileptic rats, where the files have units from 1, 5, 2 and 3. In session
+    3 behCode has two values for three foraging periods, without saying which period is left out.
+  about: data
+  severity: minor
+  notebook: reproduce_ewell_2019.ipynb
+  output: finding-unit-sessions
+- kind: metadata_error
+  statement: The README gives a sampling rate of 2 kHz. The deposited frequency axes imply 2034 Hz in 11 sessions and
+    2000 Hz in 6. slowWavePeak is below the largest absolute value of its 500 ms trace, the measure the Methods describe,
+    in 27% of events (control median 244.9 against 266.8 uV), and the README does not say how it was taken. Three events,
+    none of them included, have a trace of zeros.
+  about: data
+  severity: minor
+  notebook: reproduce_ewell_2019.ipynb
+  output: finding-trace-details
+- kind: paper_inconsistency
+  statement: The paper describes its high-frequency oscillations as recorded in CA1, and the dataset's README says that
+    session 13, recorded in CA3, is not in the study. The printed counts of ripple-like events and pHFOs (1616 and 923,
+    293 and 490 in foraging) and the 12 epileptic sessions of Figure 1D match the authors' session table only when session
+    13 is included. The 177 neurons do not include it.
+  about: paper
+- kind: code_mismatch
+  statement: The deposited detection code differs from the Methods. It uses an RMS window of 6 samples (the Methods say
+    5 points), merges events within 10 ms (6 ms), and drops periods shorter than 6 ms, which the Methods do not mention.
+    The deposited segments fit the 6-sample window (a median of 96% of a period's events start where one common RMS value
+    is crossed, against 84% for 5). They also show that the mean and SD were taken for each rest or foraging period,
+    which the paper does not say.
+  about: paper
+- kind: paper_inconsistency
+  statement: The Results say that 59 neurons were modulated by at least one event type (Figure 5D). The deposited data
+    give 67, of which 40, 8 and 19 are the printed 60, 12 and 28%. 59 is the number modulated by ripple-like events.
+  about: paper
+- kind: methods_unavailable
+  statement: How was one value of spatial information per neuron taken for Figure 6D? The map with the highest peak rate
+    gives a control median of 1.91 bits, out of tolerance of the printed 1.7. The mean over a neuron's maps gives 1.77
+    and the printed z and nearly the printed p.
+  about: paper
+- kind: methods_unavailable
+  statement: For the simulated artifacts of Figure 1, figure supplement 2C and 2D, how long was the trace, and were the
+    mean and SD of the threshold taken from it or from the whole recording? With short traces the artifacts are not detected.
+    With 10 s, or with the recording's own threshold, the step always is.
+  about: paper
+- kind: methods_unavailable
+  statement: For Figure 1, figure supplement 2B, were the mean and SD of the threshold those of the stratum radiatum
+    recording, and how often did radiatum detections overlap cell layer pHFOs? They are absent in some sessions here
+    and overlap most pHFOs in session 6.
+  about: paper
+- kind: methods_unavailable
+  statement: Which bins and smoothing were used for the density plots of Figure 2A and 2B? The number of clusters in
+    epileptic rats depends on them (two with a standard kernel, three or more with finer smoothing).
+  about: paper
