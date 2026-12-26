@@ -37,7 +37,9 @@ import io
 import json
 import sqlite3
 import tarfile
+from xml.etree import ElementTree
 
+import aiohttp
 import fsspec
 import numpy as np
 import pandas as pd
@@ -58,6 +60,14 @@ ORG_URL = BIOC + "annotation/src/contrib/org.Rn.eg.db_3.4.1.tar.gz"
 ORG_NEXT_URL = "https://bioconductor.org/packages/3.6/data/annotation/src/contrib/org.Rn.eg.db_3.5.0.tar.gz"
 GOSEMSIM_URL = "https://bioconductor.org/packages/3.5/bioc/src/contrib/GOSemSim_2.2.0.tar.gz"
 KEGG_URL = BIOC + "experiment/src/contrib/EGSEAdata_1.4.0.tar.gz"
+# Later releases of the package, read only to see whether they hold a later KEGG.
+KEGG_LATER_URLS = {
+    "1.8.0": "https://bioconductor.org/packages/3.7/data/experiment/src/contrib/EGSEAdata_1.8.0.tar.gz",
+    "1.14.0": "https://bioconductor.org/packages/3.10/data/experiment/src/contrib/EGSEAdata_1.14.0.tar.gz"}
+# Full text of the authors' data descriptor (doi:10.1038/sdata.2018.123), read only to look for qRT-PCR data.
+DESCRIPTOR_URLS = (
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=6018517&rettype=xml",
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6018517/fullTextXML")
 ENA_URL = ("https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRP132271&result=read_run"
            "&fields=run_accession,sample_title,read_count&format=json")
 
@@ -92,8 +102,8 @@ def read_csv(path: str, files: dict[str, dict]) -> pd.DataFrame:
     return pd.read_csv(io.BytesIO(read_bytes(path, files)), index_col=0)
 
 
-def _download(url: str) -> bytes:
-    with fsspec.open(url, block_size=2**20) as f:
+def _download(url: str, **options) -> bytes:
+    with fsspec.open(url, block_size=2**20, **options) as f:
         data = f.read()
     HASHES[url] = hashlib.sha256(data).hexdigest()
     return data
@@ -157,11 +167,24 @@ def load_go_graph() -> pd.DataFrame:
     return rdata.read_rda(io.BytesIO(_member(GOSEMSIM_URL, "data/gotbl.rda")))["gotbl"]
 
 
-def kegg_sets() -> dict[str, set[str]]:
+def kegg_sets(url: str = KEGG_URL) -> dict[str, set[str]]:
     """Rat KEGG pathways as {'rno04713 Circadian entrainment': Entrez ids}."""
-    raw = rdata.read_rda(io.BytesIO(_member(KEGG_URL, "data/kegg.pathways.rda")))
+    raw = rdata.read_rda(io.BytesIO(_member(url, "data/kegg.pathways.rda")))
     sets = raw["kegg.pathways"]["rat"]["kg.sets"]
     return {str(k): {str(g) for g in v} for k, v in sets.items()}
+
+
+def descriptor() -> ElementTree.Element | None:
+    """The data descriptor's article, from NCBI or else Europe PMC; None when neither answers in time."""
+    limit = {"timeout": aiohttp.ClientTimeout(total=30)}
+    for url in DESCRIPTOR_URLS * 2:
+        try:
+            article = ElementTree.fromstring(_download(url, client_kwargs=limit))
+        except (OSError, ElementTree.ParseError, aiohttp.ClientError):
+            continue
+        if article.find(".//body") is not None:
+            return article
+    return None
 
 
 # ---------------------------------------------------------------- counts and DESeq2

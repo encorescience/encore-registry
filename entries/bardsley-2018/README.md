@@ -48,6 +48,6 @@ Checks made on the data: the strain means, base means, fold changes and p-values
 the sign of the fold changes is that of the strain means; the samples match those in GEO by accession, name and strain; the DESeq2 table and the GO
 tables are reproduced from the GEO counts and the annotation of April 2017.
 
-- `reproduce_bardsley_2018.ipynb`: the analysis. It takes about a minute.
+- `reproduce_bardsley_2018.ipynb`: the analysis. It takes about a minute, and prints the time at its end.
 - `stellate.py`: loading the files, and Python versions of the steps used from tximport 1.4.0, DESeq2 1.16.1 (two
   groups, with transcript length offsets) and clusterProfiler 3.4.4. Other notebooks can import it.
