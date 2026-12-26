@@ -12,7 +12,9 @@
 # the supplied text file ends with that file's contents, one row per fish. The reader therefore saw
 # the individual lifespans when reading the text. Nothing was computed from them, and no statement,
 # expected value, reading or criterion below was taken from them. Everything here is cited to the
-# article itself. Counts per group are left out because the article does not give them.
+# article itself, except the key to the codes printed beside the data (sex 1 male, 2 female;
+# selection 0 small-brained, 1 large-brained; lifespan in days), which is the supplement's own
+# description of its variables. Counts per group are left out because the article does not give them.
 #
 # Data the paper describes: guppies (Poecilia reticulata) of the F4 generation from lines selected
 # artificially for large or small relative brain size. There are three replicates, each with one
@@ -64,9 +66,10 @@ claims:
   criterion: >-
     The final model of the Methods (Statistical analyses) and Table 1, fitted to all fish left after
     the exclusion the Methods describe: a mixed-effects Cox regression with sex and selection regime
-    as fixed effects, without their interaction. The coding of the regime is not stated; the
-    coefficient is taken as large relative to small, since it is positive and the Results say that
-    large-brained fish die earlier. The tolerance is the coefficient's own standard error in Table 1.
+    as fixed effects, without their interaction. The article does not state the coding of the regime.
+    The coefficient is taken as large relative to small, since it is positive and the Results say
+    that large-brained fish die earlier; the key in the supplement's data file (0 small-brained, 1
+    large-brained) agrees. The tolerance is the coefficient's own standard error in Table 1.
     Reproduced when the coefficient is within tolerance and its Wald z test gives p < 0.05.
     Partially reproduced when the coefficient is positive and only one of these two holds. Not
     reproduced otherwise. The paper leaves open the random effects, readings (a), (b) and (c), and
@@ -142,7 +145,7 @@ claims:
   quote: >-
     males and females did not differ in lifespan ... sex: z = 0.13, p = 0.900
   statistics:
-  - about: sex, males against females
+  - about: sex (males/females; the reference sex is not stated)
     test: proportional hazards-based mixed-effects Cox regression (coxme)
     statistic: z = 0.13, coefficient = 0.025, s.e. = 0.195, Exp(coefficient) = 1.025
     p: 0.9
@@ -152,8 +155,8 @@ claims:
     model of Table 1, which has sex and selection regime as fixed effects and the random effects of
     reading (a), on lifespan in days (reading (i) of the opening comment). Reproduced when p is 0.05
     or more, and not reproduced when p < 0.05. The coefficient, its standard error and the hazard
-    ratio are given either way. The paper does not say which sex is the reference, so the sign is not
-    compared. The other readings of the random effects and of the survival variable are shown as
+    ratio are given either way. The paper does not say which sex is the reference in the model, so the
+    sign is not compared. The other readings of the random effects and of the survival variable are shown as
     variants and do not decide the outcome.
 - id: selection-effect-similar-in-both-sexes
   statement: The effect of brain size selection on lifespan is similar in males and females; the
@@ -209,3 +212,15 @@ claims:
     regime agrees. Not reproduced otherwise. The tolerance is one day in place of 10%, because the
     paper gives the exact age of a single fish, and one day allows for counting the day of birth or
     of death.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - large-brained-higher-death-hazard. The criterion said the coding of the regime is not stated. The article does not state it, but the key in the supplement's data file does (0 small-brained, 1 large-brained), and it agrees with the direction already used. The criterion now cites it. The expected value is unchanged.
+  - no-sex-difference-in-lifespan. The statistics entry said "males against females", a direction the paper does not give. It now says the reference sex is not stated, and the criterion says this of the model.
+  - Header. The key to the codes in the supplement is now given and named as the one thing cited from outside the article itself.
+  - Not settled. The random effects differ between the Methods (replicate nested in brain size) and Table 1 (which adds replicate and individual), and the article does not explain the individual term. The readings stay as the header lists them.
+  - Not settled. The article does not say whether the 60 fish are counted before or after the two exclusions, nor whether the group means and their standard errors are taken over fish or controlled for replicate.
+  - Exposure. The supplied text file ends with the supplement's data sheet, so this checker also saw the individual lifespans. Nothing was computed from them, and no change rests on them.
