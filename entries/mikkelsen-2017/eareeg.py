@@ -169,7 +169,8 @@ def derivations(x, good):
 # features use the 2 to 32 Hz signal (claims P3).
 MAIN = dict(delta=(2, 4), theta=(4, 8), alpha=(8, 13), beta=(13, 30), edge=0.95, smooth=False)
 # Second set, to show whether the outcome rests on them: other limits in common use, a 90% edge and
-# the 9 point moving average that Imtiaz 2014 applies to F26 across epochs.
+# the 9 point moving average that Imtiaz 2014 applies to F26 across epochs. The average crosses the
+# borders of the folds, so in this set alone a little of F26 is shared between training and test epochs.
 ALT = dict(delta=(2, 4), theta=(4, 7), alpha=(7, 12), beta=(12, 32), edge=0.90, smooth=True)
 
 FEATURES = [f"F{k}" for k in range(1, 34)]
@@ -322,6 +323,7 @@ def reduce_subject(files, sub):
     for name, starts in (("whole", whole), ("scored", scored)):
         parts = [pair_power(x[s], starts) for s in (slice(0, 6), slice(6, 12))]
         out["m_" + name] = np.concatenate([electrode_m(p[0]) for p in parts])
+        out["median_" + name] = np.concatenate([electrode_m(p[1]) for p in parts])
     # delta power each second in C4-A1, for the check of the scoring's clock
     k = {c: j for j, c in enumerate(EAR + SCALP)}
     c4a1, c3a2 = x[k["C4"]] - x[k["A1"]], x[k["C3"]] - x[k["A2"]]
@@ -438,21 +440,22 @@ def _fit(job):
     return forest(x[tr], y[tr], x[te], seed, mtry)
 
 
-def crossval(ex, y, subj, key, scheme, seed, mtry="sqrt", scatter=False):
-    """The held-out label of every epoch under one scheme."""
-    js = jobs(scheme, subj, seed, scatter)
-    out = np.full(len(y), -1)
-    for (_, te, _), p in zip(js, ex.map(_fit, [(key, mtry) + j for j in js])):
-        out[te] = p
+def crossvals(ex, y, subj, runs):
+    """The held-out label of every epoch, for each of `runs`: (features, scheme, seed, mtry, scatter).
+    The folds of all runs share one queue, so that no worker waits between runs."""
+    js = [(k, te, (r[0], r[3], tr, te, s)) for k, r in enumerate(runs) for tr, te, s in jobs(r[1], subj, r[2], r[4])]
+    out = np.full((len(runs), len(y)), -1)
+    for (k, te, _), p in zip(js, ex.map(_fit, [j[2] for j in js])):
+        out[k, te] = p
     assert (out >= 0).all()
-    return out
+    return list(out)
 
 
 # ---------------------------------------------------------------- larger cohorts
 
 def cohort_curve(ex, y, subj, seed, reps=5):
     """Leave-one-out with k = 1 to 8 training subjects, drawn at random `reps` times for each test
-    subject. Returns {k: (mean pooled kappa, mean of the subjects' mean kappa)}.
+    subject. Returns the pooled kappa and the mean of the subjects' kappas, each of shape (8, reps).
     `reps` is an assumption (the paper gives none)."""
     rng = np.random.default_rng(seed)
     js, tag = [], []
@@ -466,10 +469,10 @@ def cohort_curve(ex, y, subj, seed, reps=5):
     res = {}
     for t, j, p in zip(tag, js, ex.map(_fit, js)):
         res.setdefault(t, np.full(len(y), -1))[j[3]] = p
-    pooled = {k: np.mean([kappa(y, res[k, r]) for r in range(reps)]) for k in range(1, 9)}
-    mean = {k: np.mean([kappa(y[subj == s], res[k, r][subj == s]) for r in range(reps) for s in range(9)])
-            for k in range(1, 9)}
-    return pooled, mean
+    pooled = [[kappa(y, res[k, r]) for r in range(reps)] for k in range(1, 9)]
+    mean = [[np.mean([kappa(y[subj == s], res[k, r][subj == s]) for s in range(9)]) for r in range(reps)]
+            for k in range(1, 9)]
+    return np.array(pooled), np.array(mean)
 
 
 def fit_power_law(x, y):
