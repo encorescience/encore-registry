@@ -11,12 +11,16 @@ notebook's data check):
   timely rewarded, timely unrewarded and premature 8-lick trials. The events are port entry, eighth lick, port exit.
 - A bin is 80 ms (the known number of rewarded trials gives 0.0800 s), so 400 bins span 16 s on each side. Bin 200
   is labelled 0; the authors' own response matrix is reproduced with windows of these labels.
-- `PSTHbyITI_*` (13 x 400 x 3) groups trials by the waiting time before the trial and `PSTHbyITIp_*` by the one
-  before the next trial; index 1 is below 451 ms and indices 2 to 11 are the ten intervals of the Methods. `_entrada`
-  is aligned to port entry and `_salida` to port exit. The last dimension is all trials (divided by the session's
-  number of trials, and not by the interval's), 8-lick trials and other trials.
+- `PSTHbyITI_*` (13 x 400 x 3) groups trials by the waiting time before the trial. Index 1 is below 451 ms and indices
+  2 to 11 are the ten intervals of the Methods (0 and 12 are empty). `_entrada` is aligned to port entry and `_salida`
+  to port exit. The last dimension is all trials (divided by the session's number of trials, and not by the
+  interval's), 8-lick trials and other trials. In `PSTHbyITIp_*` only the 8-lick layer is grouped by the wait before
+  the next trial; its other two layers are grouped by the trial's own wait (notebook, finding-iti-histograms).
 - The neuron IDs of `Ephys_data_Revised.xlsx` are positions in the list of .mat files, and not the `Neuron ID` column
   of neuronID.xlsx, which counts 14 rows that have no file.
+
+The authors' MATLAB scripts are not in the deposit. Dryad links them as related software, doi:10.5281/zenodo.5649232
+(17 files, one version). They were read and not run. `code_histogram` follows histfinalITIdraft_SC.m.
 
 Where the parameters come from:
 
@@ -196,6 +200,17 @@ def wait_histogram(w, top: float = 12.0, span: int = 4):
     return edges[:-1] + 0.05, h / h.max()
 
 
+def code_histogram(w, top: float = 12.0, span: int = 4):
+    """The histogram of waiting times as histfinalITIdraft_SC.m makes it: 100 ms bins centred on 0.5, 0.6 ... 30 s, of
+    which the first and the last also take everything beyond them, divided by the highest bin (the last one left out),
+    and then smoothed. Returns centres and heights, smoothed and not, without the first bin and up to `top`."""
+    x = np.round(np.arange(0.5, 30.01, 0.1), 1)
+    h = np.histogram(w, np.r_[-np.inf, (x[:-1] + x[1:]) / 2, np.inf])[0].astype(float)
+    h = h / h[:-1].max()
+    k = (x > 0.55) & (x < top)
+    return x[k], smooth(h, span)[k], h[k]
+
+
 def wait_share(w, eight, top: float = 12.0, span: int = 4):
     """Percentage of trials with 8 licks per 100 ms bin, from smoothed counts, peak 1."""
     edges = np.arange(0, top + 0.05, 0.1)
@@ -239,7 +254,7 @@ class Units:
                        (re.search(r"R(\d+)_S(\d+)_E(\d+)_C(\d+)\.mat$", n) for n in z.namelist()) if m}
             self.n_files = len(present)
             self.matrix = sio.loadmat(io.BytesIO(z.read("NeuronsMatFiles/MatrizRespuestas.mat")))["MatrizRespuestas"]
-            self.stored = set()
+            self.stored, self.intervals = set(), set()
             for r in ids.dropna().itertuples(index=False):
                 key = tuple(int(x) for x in (r.rat, r.session, r.electrode, r.cluster))
                 if key not in present:
@@ -253,6 +268,7 @@ class Units:
                     continue
                 m = sio.loadmat(io.BytesIO(z.read(present[key])))
                 self.stored.add((int(m["MiBIN"][0, 0]), int(m["tiempoPSTH"][0, 0]), tuple(m["miEVENTO"].ravel().tolist())))
+                self.intervals.add(tuple(map(tuple, m["MisIntervalos"].tolist())))
                 data.append(([m[n].astype("f4") for n in last], [m[n][1:12].astype("f4") for n in iti],
                              float(m["MiM"].ravel()[k]), float(m["MiSTD"].ravel()[k])))
         self.meta = pd.DataFrame(rows)
@@ -265,7 +281,9 @@ class Units:
         self.all, self.rewarded, self.unrewarded, self.premature = (np.stack([d[0][i] for d in data]) for i in range(4))
         self.iti = {n[6:]: np.stack([d[1][i] for d in data]) for i, n in enumerate(iti)}
         self.mean, self.sd = np.array([d[2] for d in data]), np.array([d[3] for d in data])
-        both = (self.rewarded + self.unrewarded) / 2              # correct trials, z-scored again over the 400 bins
+        # Correct trials, z-scored again over the 400 bins. The two count alike whatever their trial numbers; weighting
+        # them by trials leaves 99.5% of the adult classes as they are (notebook, data check).
+        both = (self.rewarded + self.unrewarded) / 2
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             self.correct = (both - np.nanmean(both, 1, keepdims=True)) / np.nanstd(both, 1, ddof=1, keepdims=True)
@@ -289,8 +307,12 @@ class Units:
         self.share = np.where(f1 + f2 > 1e-4, f1 + f2, np.nan)      # intervals 0 (< 451 ms) to 10
         self.zero = zero[:, 0, 0]
 
-    def by_wait(self, event: str, groups=None) -> np.ndarray:
-        """Units x groups x bins, all trials by their own waiting time. `groups` lists interval indices to pool."""
+    def by_wait(self, event: str, groups=None, trials: str = "all") -> np.ndarray:
+        """Units x groups x bins by the trial's own waiting time. `groups` lists interval indices to pool, weighted by
+        trials. `trials` is `all` (first layer) or `8-lick` (second layer, as deposited)."""
+        if trials == "8-lick":
+            e, n = self.iti[f"ITI_{event}"][:, 1:, :, 1].astype(float), self.counts(f"ITI_{event}", 1)
+            return e if groups is None else np.stack([pool(e[:, [i - 1 for i in g]], n[:, [i - 1 for i in g]]) for g in groups], 1)
         x = self.iti[f"ITI_{event}"][..., 0].astype(float) - self.zero[:, None, None]
         groups = groups or [[k] for k in range(1, 11)]
         out = []
@@ -299,23 +321,26 @@ class Units:
             out.append(np.nansum(x[:, g], 1) / np.where(w > 0, w, np.nan)[:, None] + self.zero[:, None])
         return np.stack(out, 1)
 
-    def by_next_wait(self, event: str = "entrada") -> dict[str, np.ndarray]:
-        """Units x 10 x bins by the waiting time before the next trial: 8-lick trials, other trials, and all trials
-        (the two weighted by their trial numbers, read from the size of one spike). In these arrays, unlike in
-        `PSTHbyITI_*`, the 8-lick layer holds 8-lick trials (notebook, finding-iti-histograms)."""
-        e = self.iti[f"ITIp_{event}"].astype(float)[:, 1:]
-        n = np.zeros((len(e), 10, 2))
+    def counts(self, name: str, layer: int) -> np.ndarray:
+        """Trials per unit and interval (ten) in layer 1 (8-lick) or 2 (other), read from the size of one spike."""
+        e = self.iti[name][:, 1:, :, layer].astype(float)
+        n = np.zeros((len(e), 10))
         for _, idx in self.meta.groupby(["rat", "session"]).groups.items():
             use = [i for i in idx if 0.05 < self.mean[i] < 4][:8] or list(idx)[:8]
             for k in range(10):
-                for j in (0, 1):
-                    n[list(idx), k, j] = max([trials_from_step(e[i, k, :, j + 1], self.sd[i]) for i in use] + [0])
-        eight, other = e[..., 1], e[..., 2]
-        a, b = np.where(np.isfinite(eight).any(2), n[..., 0], 0), np.where(np.isfinite(other).any(2), n[..., 1], 0)
-        tot = np.where(a + b > 0, a + b, np.nan)[..., None]
-        both = (np.nan_to_num(eight) * a[..., None] + np.nan_to_num(other) * b[..., None]) / tot
-        pool = lambda x, w: np.nansum(np.nan_to_num(x) * w[..., None], 1) / np.where(w.sum(1) > 0, w.sum(1), np.nan)[:, None]
-        return {"8-lick": eight, "all": both, "pooled 8-lick": pool(eight, a), "pooled other": pool(other, b)}
+                n[list(idx), k] = max([trials_from_step(e[i, k], self.sd[i]) for i in use] + [0])
+        return n
+
+    def by_next_wait(self, event: str = "entrada") -> np.ndarray:
+        """Units x 10 x bins, 8-lick trials by the waiting time before the next trial. No other layer of the deposit is
+        grouped by the next wait (notebook, finding-iti-histograms)."""
+        return self.iti[f"ITIp_{event}"][:, 1:, :, 1].astype(float)
+
+    def by_sequence(self, event: str) -> tuple[np.ndarray, np.ndarray]:
+        """Units x bins, 8-lick and other trials, each pooled over the ten intervals, weighted by trials. In
+        `PSTHbyITIp_*`, unlike in `PSTHbyITI_*`, the 8-lick layer holds 8-lick trials (finding-iti-histograms)."""
+        name = f"ITIp_{event}"
+        return tuple(pool(self.iti[name][:, 1:, :, j].astype(float), self.counts(name, j)) for j in (1, 2))
 
     # populations
     def pop(self, name: str) -> np.ndarray:
@@ -333,13 +358,21 @@ class Units:
                 "adults 2.5 s and 2.5-5 s": adult & ((standard & m.rat.isin(ADULT_2_5)) | cut),
                 "adolescents": m.adolescent == 1}[name].to_numpy()
 
-    def classes(self, trials: str = "correct") -> pd.DataFrame:
-        """The Methods' rules for port entry, port exit and inside port, on correct or on all trials."""
-        x = {"correct": self.correct, "all": self.all}[trials]
+    def classes(self, trials="correct") -> pd.DataFrame:
+        """The Methods' rules for port entry, port exit and inside port, on `correct` or `all` trials, or on the
+        histograms (units x bins x events) given."""
+        x = {"correct": self.correct, "all": self.all}[trials] if isinstance(trials, str) else trials
         d = pd.DataFrame({"entry": window(x[..., 0], -640, -80) > 1, "exit": window(x[..., 2], -240, 320) > 1,
                           "inside": window(x[..., 0], 400, 1520) > 1})
         d["cls"] = np.select([d.entry & d.exit, d.entry, d.exit, d.inside], ["both", "entry only", "exit only", "inside"], "none")
         return d
+
+
+def pool(x: np.ndarray, n: np.ndarray) -> np.ndarray:
+    """Mean of units x groups x bins over groups, weighted by trials n (units x groups), without the empty groups."""
+    n = np.where(np.isfinite(x).any(2), n, 0)
+    s = n.sum(1)
+    return np.nansum(np.nan_to_num(x) * n[..., None], 1) / np.where(s > 0, s, np.nan)[:, None]
 
 
 def trials_from_step(x, sd) -> float:
@@ -358,6 +391,39 @@ def window(x: np.ndarray, lo_ms: float, hi_ms: float) -> np.ndarray:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         return np.nanmean(x[..., bins(lo_ms, hi_ms)], -1)
+
+
+def interval_tables() -> dict[str, np.ndarray]:
+    """The authors' tables of activity by waiting time ("Ant Act" sheets): neurons x ten columns, by table."""
+    d = sheets("Ephys_data_Revised.xlsx")
+    out = {}
+    for name, sheet, c in (("adults, 2.5 s", "Ant Act 2.5 vs WT Adults", 26), ("adults, 2.5 to 5 s", "Ant Act 2.5-5 vs WT Adults", 25),
+                           ("adolescents", "Ant Act 2.5 vs. WT Adults and A", 1), ("adolescents, NEW DATA", "Ant Act 2.5 vs. WT Adults and A", 41)):
+        b = d[sheet].iloc[2:, c:c + 10].apply(number)
+        out[name] = b[b.notna().sum(axis=1) > 5].to_numpy(float)
+    return out
+
+
+def interval_header() -> list[float]:
+    """The waiting times (s) those tables give their ten columns."""
+    return sheets("Ephys_data_Revised.xlsx")["Ant Act 2.5 vs WT Adults"].iloc[1, 26:36].astype(float).round(2).tolist()
+
+
+def interval_rows(u: "Units") -> tuple[np.ndarray, pd.DataFrame]:
+    """Mean z from -640 to 0 ms before port entry in the 8-lick layer of PSTHbyITI_entrada, for every cluster (single
+    or not) that the authors' response matrix has as port entry: clusters x 13 rows, and the clusters."""
+    who = u.every[u.every.entry_m == 1].reset_index(drop=True)
+    with zipfile.ZipFile(ROOT / "NeuronsMatFiles.zip") as z:
+        x = [window(sio.loadmat(io.BytesIO(z.read(f)), variable_names=["PSTHbyITI_entrada"])["PSTHbyITI_entrada"][..., 1], -640, 0) for f in who.file]
+    return np.stack(x), who
+
+
+def match_rows(table: np.ndarray, x: np.ndarray, first: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    """For each row of a table of ten columns, the cluster whose array rows `first` to `first` + 9 are nearest, and the
+    largest difference over the columns both have."""
+    d = np.abs(table[:, None] - x[None, :, first:first + 10])
+    d = np.where(np.isfinite(d).sum(2) > 5, np.nanmax(np.nan_to_num(d, nan=0.0), 2), np.inf)
+    return d.argmin(1), d.min(1)
 
 
 def entry_exit_table(as_labelled: bool = False) -> pd.DataFrame:
