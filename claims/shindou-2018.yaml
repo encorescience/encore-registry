@@ -1,0 +1,801 @@
+# Claims for Shindou, Shindou, Watanabe & Wickens, "A silent eligibility trace enables
+# dopamine-dependent synaptic plasticity for reinforcement learning in the mouse striatum",
+# Eur J Neurosci, doi:10.1111/ejn.13921.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-26, protocol as stated in docs/protocol.md.
+#
+# Text read: the open access full text of the published article (PMC6585681, Europe PMC JATS,
+# flattened), with Materials and methods, Results and all figure legends, and the one
+# supplement supplied, EJN-49-726-s001.pdf. That supplement is the peer review history
+# (decision letter, reviews, authors' response); it holds no extra methods or results beyond
+# what the article prints. The article lists two supporting files and only this one was
+# supplied. No PDF of the article was supplied, so the figures themselves were not seen; no
+# claim rests on a value read off a plot. The paper links no analysis code. It says only
+# "Data files were uploaded with manuscript". The dataset's data were not looked at; its title,
+# its description and the file names quoted in papers/match/figshare-6121766.yaml were seen.
+#
+# Data the paper used. Male drd1a-EGFP and drd2-EGFP mice, 2 to 4 months; oblique striatal
+# slices; 132 whole-cell recorded neurons, each in its own slice, from 71 mice, identified as
+# D1 or D2 medium spiny neurons (MSNs) by EGFP; voltammetry in 29 slices from 7 mice.
+#   Plasticity (Figures 1, 3, 4): EPSPs of about 3 mV evoked from the corpus callosum in current
+#     clamp; 10 min baseline at 0.05 Hz; 60 pairings at 10 s intervals of one EPSP with three
+#     action potentials at 100 Hz. Pre-post: first action potential 10 ms after EPSP onset.
+#     Post-pre: EPSP 10 ms after the last action potential.
+#     Groups without uncaging (cells): D1 pre-post 10; D2 pre-post 6; D1 post-pre 8;
+#     D2 post-pre 6; then D1 pre-post with nimodipine 8, APV 8, SKF 81297 7, SKF + nimodipine 7,
+#     SKF + nimodipine + APV 4, SKF + nimodipine + NAS 7.
+#     Groups with dopamine uncaged at -2, 0, +2, +4 s from pairing: with nimodipine 5, 4, 7, 4;
+#     without nimodipine no n is printed, and the degrees of freedom against the 10 control
+#     cells give 4, 6, 6, 5.
+#   Calcium imaging (Figures 2 and 3e): one spine per cell, 6 D1 and 6 D2 cells, signals for
+#     uEPSP alone, spikes alone, post-pre and pre-post, as delta R / R max; D1 with nimodipine 7
+#     and with APV 6.
+#   Rectification index (Figure 4a): 8 D1 cells at -2, +2 and +4 s.
+#   Uncaged dopamine (Figure 4b, 4c): voltammetry, and dopamine neurons of the substantia nigra
+#     (9 control, 5 with sulpiride).
+#   Dopamine release by stimulation protocols (Figure 5): intrastriatal theta stimulation 5 to
+#     30 uA (n = 10 at 20 uA); cortical stimulation in control, bicuculline (7) and bicuculline
+#     + APV (7).
+#
+# Methods fixed by the paper and used throughout (Experimental design and statistical analysis):
+#   M1 change in EPSP: the average EPSP amplitude from 10 to 20 min after the end of the pairing
+#      period relative to baseline, one value per cell, as percentage change; group mean and SEM.
+#   M2 within-cell test: paired t-test of the EPSPs before and after pairing.
+#   M3 between-group test: independent samples t-test. The printed degrees of freedom are
+#      n1 + n2 - 2 (equal variances) and, except in fig4e (see that claim), the printed P is the
+#      two-sided P of the printed t. So tests are two-sided Student's tests.
+#   M4 significance at P < 0.05; no correction for multiple comparisons is mentioned.
+#
+# Details the paper leaves open, with the readings its text allows:
+#   O1 values entering the paired t-test. (a) EPSP amplitudes in mV, baseline average against 10
+#      to 20 min average ("to compare EPSPs before and after pairing"); (b) the same normalised
+#      to baseline, against 100%. (a) is the reading the text best supports, and the printed t
+#      values are not mean / SEM of the printed percentages (6.49 against 7.02 for D1 pre-post).
+#   O2 values entering the independent t-test. (a) each cell's percentage change (M1); (b) each
+#      cell's change in mV. (a) is best supported, as group averages are percentage changes. The
+#      printed means, SEMs and n do not give back several printed t values under (a): 3.30
+#      against 3.81 (control vs. SKF), 3.39 against 4.448 (control vs. nimo, with 9 nimodipine
+#      cells), 5.64 against 5.23 (control vs. SKF + nimo), 3.76 against 3.34 (SKF vs. SKF +
+#      nimo), 3.38 against 2.96 (nimo vs. SKF + nimo, 9 nimodipine cells), 1.78 against 2.23
+#      (SKF + nimo vs. NAS). The paper does not explain this.
+#   O3 the baseline average. The paper records 10 min of baseline and names no subset, so all of
+#      it is used. How the EPSP amplitude is measured from a trace is not described; this
+#      matters only if the dataset holds traces and no amplitudes.
+#   O4 the nimodipine control group. Text n = 8 (paired test, t(7)); the Figure 3d legend's
+#      t(17) and t(14) imply 9 cells; the Figure 4e and 4g tests imply 7. Whether these are the
+#      same cells is not said. Readings: the group the dataset gives with the figure concerned,
+#      or the 8 cells of Figure 3a.
+# Where O1 or O2 apply, both readings are run; the outcome is the one both give, or that of (a),
+# marked as resting on an assumption, when they differ.
+# Expected values take the printed SEM as tolerance unless the claim says otherwise.
+#
+# Also noted: the Discussion says APV reduced dopamine release evoked by theta glass stimulation;
+# the Results and Figure 5 report the APV test only for cortical stimulation in bicuculline, and
+# the claim here follows the Results.
+schema_version: 2
+paper: doi:10.1111/ejn.13921
+claims:
+- id: fig1c-d1-prepost-ltd
+  statement: Pre-post pairing causes spike-timing-dependent long-term depression of EPSPs in D1
+    MSNs (-32.3 +/- 4.6%, n = 10).
+  source: Results, paragraph 2; Figure 1c, top
+  quote: >-
+    Pre–post spike pairing caused spike‐timing‐dependent depression (t‐LTD, Fig. 1 c) of EPSPs in
+    D1 MSNs (−32.3 ± 4.6%, n = 10, t (9) = 6.49, P = 0.00011, paired t ‐test)
+  statistics:
+  - test: paired t-test
+    statistic: t(9) = 6.49
+    p: 0.00011
+    n: 10 D1 MSNs
+  expected:
+    quantity: change in EPSP amplitude, D1 pre-post
+    value: -32.3
+    tolerance: 4.6
+    unit: "%"
+  criterion: Change in EPSP as M1 and paired t-test as M2, under both readings of O1 (Methods,
+    Experimental design and statistical analysis). Reproduced when the mean change is within
+    tolerance and the test gives P < 0.05 with EPSPs smaller after pairing; partially reproduced
+    when the depression is significant but the mean is outside tolerance; not reproduced
+    otherwise.
+- id: fig1c-d2-prepost-no-change
+  statement: Pre-post pairing does not cause significant depression in D2 MSNs (-12.8 +/- 7.4%,
+    n = 6, P = 0.13).
+  source: Results, paragraph 2; Figure 1c, bottom
+  quote: >-
+    but not in D2 MSNs (−12.8 ± 7.4%, n = 6, t (5) = 1.82, P = 0.13, paired t ‐test)
+  statistics:
+  - test: paired t-test
+    statistic: t(5) = 1.82
+    p: 0.13
+    n: 6 D2 MSNs
+  expected:
+    quantity: change in EPSP amplitude, D2 pre-post
+    value: -12.8
+    tolerance: 7.4
+    unit: "%"
+  criterion: A claim of absence, judged on the paper's test, the paired t-test of M2 on the EPSPs
+    in mV (O1 a); O1 b is shown as a variant. Not reproduced when P < 0.05. When P >= 0.05,
+    reproduced if the mean change (M1) is within tolerance and partially reproduced if it is not.
+    The paper compares D1 and D2 only through these separate tests and reports no direct test
+    between them.
+- id: fig1c-d1-postpre-no-change
+  statement: Post-pre pairing induces no change of EPSPs in D1 MSNs (-3.9 +/- 13.7%, n = 8, P =
+    0.76).
+  source: Results, paragraph 2; Figure 1c, top
+  quote: >-
+    Conversely, post–pre protocols induced no change in either D1 (−3.9 ± 13.7%, n = 8, t (7) =
+    0.32, P = 0.76, paired t ‐test)
+  statistics:
+  - test: paired t-test
+    statistic: t(7) = 0.32
+    p: 0.76
+    n: 8 D1 MSNs
+  expected:
+    quantity: change in EPSP amplitude, D1 post-pre
+    value: -3.9
+    tolerance: 13.7
+    unit: "%"
+  criterion: A claim of absence, judged on the paper's test, the paired t-test of M2 on the EPSPs
+    in mV (O1 a); O1 b is shown as a variant. Not reproduced when P < 0.05. When P >= 0.05,
+    reproduced if the mean change (M1) is within tolerance and partially reproduced if it is not.
+- id: fig1c-d2-postpre-no-change
+  statement: Post-pre pairing induces no change of EPSPs in D2 MSNs (-3.8 +/- 9.8%, n = 6, P =
+    0.57).
+  source: Results, paragraph 2; Figure 1c, bottom
+  quote: >-
+    Conversely, post–pre protocols induced no change in either D1 ... or D2 (−3.8 ± 9.8%, n = 6,
+    t (5) = 0.61, P = 0.57, paired t ‐test) MSNs
+  statistics:
+  - test: paired t-test
+    statistic: t(5) = 0.61
+    p: 0.57
+    n: 6 D2 MSNs
+  expected:
+    quantity: change in EPSP amplitude, D2 post-pre
+    value: -3.8
+    tolerance: 9.8
+    unit: "%"
+  criterion: A claim of absence, judged on the paper's test, the paired t-test of M2 on the EPSPs
+    in mV (O1 a); O1 b is shown as a variant. Not reproduced when P < 0.05. When P >= 0.05,
+    reproduced if the mean change (M1) is within tolerance and partially reproduced if it is not.
+- id: fig2b-d1-supralinear-calcium
+  statement: In dendritic spines of D1 MSNs the calcium signal evoked by pre-post pairing (0.39)
+    exceeds the sum of the signals evoked by the uEPSP (0.13) and by spikes (0.18) alone, and
+    that evoked by post-pre pairing (0.25) does not.
+  source: Results, paragraph 3; Figure 2b
+  quote: >-
+    Supralinear increases in [Ca 2+ ] i in dendritic spines (Fig. 2 b) of D1 MSNs occurred
+    uniquely with pre–post pairing (uEPSP = 0.13 ± 0.04; spikes = 0.18 ± 0.02; post–pre uEPSP +
+    spikes, 0.25 ± 0.04; pre–post spikes + uEPSP, 0.39 ± 0.04, n = 6)
+  expected:
+  - quantity: spine calcium signal, D1, uEPSP alone
+    value: 0.13
+    tolerance: 0.04
+    unit: delta R / R max
+  - quantity: spine calcium signal, D1, spikes alone
+    value: 0.18
+    tolerance: 0.02
+    unit: delta R / R max
+  - quantity: spine calcium signal, D1, post-pre pairing
+    value: 0.25
+    tolerance: 0.04
+    unit: delta R / R max
+  - quantity: spine calcium signal, D1, pre-post pairing
+    value: 0.39
+    tolerance: 0.04
+    unit: delta R / R max
+  criterion: The signal is the peak amplitude of the fluorescence transient as delta R / R max,
+    taken from a dual exponential fit to the average of three to five trials (Methods, Calcium
+    imaging; the Results print no unit). Supralinear means that the pairing signal exceeds the
+    algebraic sum of the uEPSP and spike signals evoked separately (Results, paragraph 3). The
+    paper reports no test of this within D1 cells and does not say whether the comparison is made
+    on (a) the group means or (b) each spine's own values, all protocols having been applied to
+    each spine. With every protocol in every spine the mean difference is the same under both, so
+    the outcome is judged on the means, and the number of spines that follow the pattern is
+    reported for (b). Reproduced when the four means are within tolerance, the mean pre-post
+    signal exceeds the sum and the mean post-pre signal does not. Partially reproduced when that
+    pattern holds but a mean is outside tolerance.
+- id: fig2b-d2-no-supralinear-calcium
+  statement: In spines of D2 MSNs neither pairing order gives a supralinear calcium increase
+    (uEPSP 0.09, spikes 0.34, post-pre 0.41, pre-post 0.42).
+  source: Results, paragraph 3; Figure 2
+  quote: >-
+    Supralinear increases did not occur with either protocol in D2 MSNs (uEPSP, 0.09 ± 0.01;
+    spikes 0.34 ± 0.06; post–pre uEPSP + spikes, 0.41 ± 0.07; pre–post spikes + uEPSP, 0.42 ±
+    0.05; n = 6)
+  expected:
+  - quantity: spine calcium signal, D2, uEPSP alone
+    value: 0.09
+    tolerance: 0.01
+    unit: delta R / R max
+  - quantity: spine calcium signal, D2, spikes alone
+    value: 0.34
+    tolerance: 0.06
+    unit: delta R / R max
+  - quantity: spine calcium signal, D2, post-pre pairing
+    value: 0.41
+    tolerance: 0.07
+    unit: delta R / R max
+  - quantity: spine calcium signal, D2, pre-post pairing
+    value: 0.42
+    tolerance: 0.05
+    unit: delta R / R max
+  criterion: Signals, definition of supralinearity and readings (a) and (b) as in
+    fig2b-d1-supralinear-calcium. The paper names no test for this absence, only the definition
+    that a supralinear signal exceeds the algebraic sum (Results, paragraph 3). Reproduced when
+    the four means are within tolerance and the mean pre-post and post-pre signals do not exceed
+    the sum of the uEPSP and spike signals; partially reproduced when that pattern holds but a
+    mean is outside tolerance. The size of any excess is reported.
+- id: fig2c-nonlinearity-anova
+  statement: The nonlinearity of the pre-post calcium increase in D1 MSNs is greater than that of
+    post-pre pairing in D1 or D2 MSNs and of pre-post pairing in D2 MSNs (two-way ANOVA, F(1,20)
+    = 20.17, P = 0.00022).
+  source: Figure 2c legend; Results, paragraph 3
+  quote: >-
+    Plot shows significantly greater nonlinearity of pre–post [Ca 2+ ] i increase in D1 MSN s,
+    relative to post–pre in D1 or D2 MSN s, of pre–post in D2 MSN s ( F 1,20 = 20.17, P =
+    0.00022, two‐way anova )
+  statistics:
+  - test: two-way ANOVA
+    statistic: F(1,20) = 20.17
+    p: 0.00022
+    n: 6 D1 and 6 D2 cells, two pairing orders
+  criterion: Nonlinearity is the pairing signal over the algebraic sum of the uEPSP and spike
+    signals, per spine. The paper gives no formula; the ratio is inferred from the D1 group means
+    (0.39 / 0.31 = 1.26) and the control nonlinearity of 1.25 in Results, paragraph 8. A two-way
+    ANOVA (Figure 2c legend) with factors cell type and pairing order, 6 values per cell treated
+    as independent, as the 20 error degrees of freedom require although both orders were applied
+    to each spine. The legend does not say which effect F(1,20) is. The readings are (a) the
+    interaction, best supported as the finding is that one of four groups stands out, (b) the main
+    effect of cell type and (c) the main effect of pairing order; all are shown, with the one that
+    equals 20.17 named. Reproduced when D1 pre-post has the highest mean of the four groups and
+    either the interaction has P < 0.05 or a main effect gives the printed F(1,20) of 20.17, which
+    would show it to be the test the paper reports; partially reproduced when D1 pre-post is
+    highest and only a main effect with another F has P < 0.05. The Methods mention post hoc tests
+    "where appropriate" without naming one for this figure; pairwise LSD comparisons, the only
+    post hoc test the paper names (Results, paragraph 9), are shown as a variant.
+- id: fig3a-nimodipine-blocks-ltd
+  statement: The L-type calcium channel antagonist nimodipine blocks t-LTD in D1 MSNs (-4.2 +/-
+    7.1%, P = 0.74), a significant difference from control (P = 0.00035).
+  source: Results, paragraph 4; Figure 3a and Figure 3d legend
+  quote: >-
+    in D1 MSNs the L‐type voltage‐sensitive calcium (VSCC) antagonist nimodipine (10 μ m )
+    blocked t‐LTD (−4.2 ± 7.1%, n = 8, t (7) = 0.34, P = 0.74, paired t ‐test) ... control vs.
+    nimo: t (17) = 4.448, P = 0.00035
+  statistics:
+  - about: EPSPs before against after pairing, with nimodipine
+    test: paired t-test
+    statistic: t(7) = 0.34
+    p: 0.74
+    n: 8 D1 MSNs
+  - about: control against nimodipine
+    test: independent samples t-test
+    statistic: t(17) = 4.448
+    p: 0.00035
+    n: 10 control and, from the degrees of freedom, 9 nimodipine cells
+  expected:
+    quantity: change in EPSP amplitude, D1 pre-post with nimodipine
+    value: -4.2
+    tolerance: 7.1
+    unit: "%"
+  criterion: Two parts. (i) No change with nimodipine, judged on the paired t-test of M2 on the
+    EPSPs in mV (O1 a), P >= 0.05. (ii) The change (M1) is less negative than in the D1 pre-post
+    control group of Figure 1c by the independent samples t-test of M3, P < 0.05, under both
+    readings of O2. The nimodipine group is 8 cells in the text and 9 by the degrees of freedom
+    of (ii) (O4); both groupings are run if the dataset gives both. Reproduced when both parts
+    hold and the mean is within tolerance; partially reproduced when only one part holds, or
+    both hold with the mean outside tolerance.
+- id: fig3a-apv-spares-ltd
+  statement: The NMDA receptor antagonist APV does not block t-LTD in D1 MSNs (-24.8 +/- 4.3%, n
+    = 8, P = 0.00066).
+  source: Results, paragraph 4; Figure 3a
+  quote: >-
+    In contrast, the NMDAR antagonist APV (50 μ m ) did not block t‐LTD (−24.8 ± 4.3%, n = 8, t
+    (7) = 5.81, P = 0.00066, paired t ‐test)
+  statistics:
+  - test: paired t-test
+    statistic: t(7) = 5.81
+    p: 0.00066
+    n: 8 D1 MSNs
+  expected:
+    quantity: change in EPSP amplitude, D1 pre-post with APV
+    value: -24.8
+    tolerance: 4.3
+    unit: "%"
+  criterion: The paper shows that t-LTD persists by a significant depression in APV. Change as M1,
+    paired t-test as M2, under both readings of O1. Reproduced when the mean is within tolerance
+    and P < 0.05 with EPSPs smaller after pairing; partially reproduced when the depression is
+    significant but the mean is outside tolerance.
+- id: fig3b-skf-reduces-ltd
+  statement: The D1 agonist SKF 81297 applied during pre-post pairing reduces t-LTD relative to
+    control (-12.1 +/- 3.1%, n = 7, P = 0.002) but does not turn it into potentiation.
+  source: Results, paragraph 5; Figure 3b and 3d
+  quote: >-
+    The D1 agonist reversed t‐LTD (−12.1 ± 3.1%, n = 7, t (15) = 3.81, P = 0.002, independent
+    samples t ‐test, SKF vs. control, Fig. 3 b, d) but did not switch LTD into LTP
+  statistics:
+  - about: SKF 81297 against control
+    test: independent samples t-test
+    statistic: t(15) = 3.81
+    p: 0.002
+    n: 7 SKF and 10 control D1 MSNs
+  expected:
+    quantity: change in EPSP amplitude, D1 pre-post with SKF 81297
+    value: -12.1
+    tolerance: 3.1
+    unit: "%"
+  criterion: Change as M1; SKF group against the D1 pre-post control group of Figure 1c by the
+    independent samples t-test of M3, under both readings of O2. Reproduced when the mean is
+    within tolerance, so still below zero, and the SKF group is less depressed than control at
+    P < 0.05; partially reproduced when the difference is significant in that direction, the
+    mean is not above zero and it lies outside tolerance. The paper says "reversed", but its
+    mean remains negative, so the claim is of a reduction.
+- id: fig3b-skf-nimodipine-ltp
+  statement: With t-LTD blocked by nimodipine, pre-post pairing in the presence of SKF 81297
+    causes t-LTP in D1 MSNs (+53.2 +/- 17.1%, n = 7, P = 0.016), greater than control, SKF alone
+    and nimodipine alone.
+  source: Results, paragraph 5; Figure 3b and Figure 3d legend
+  quote: >-
+    control vs. SKF + nimo: t (15) = 5.23, P = 0.0001; SKF vs. SKF + nimo: t (12) = 3.34, P =
+    0.006; nimo vs. SKF + nimo: t (14) = 2.96, P = 0.01 ...
+    Under these conditions, t‐LTP induction was observed in D1 MSNs (+53.2 ± 17.1%, n = 7, t (6)
+    = 3.31, P = 0.016, paired t ‐test, Fig. 3 b, d)
+  statistics:
+  - about: EPSPs before against after pairing
+    test: paired t-test
+    statistic: t(6) = 3.31
+    p: 0.016
+    n: 7 D1 MSNs
+  - about: control against SKF + nimodipine
+    test: independent samples t-test
+    statistic: t(15) = 5.23
+    p: 0.0001
+    n: 10 and 7 cells
+  - about: SKF against SKF + nimodipine
+    test: independent samples t-test
+    statistic: t(12) = 3.34
+    p: 0.006
+    n: 7 and 7 cells
+  - about: nimodipine against SKF + nimodipine
+    test: independent samples t-test
+    statistic: t(14) = 2.96
+    p: 0.01
+    n: 7 SKF + nimodipine and, from the degrees of freedom, 9 nimodipine cells
+  expected:
+    quantity: change in EPSP amplitude, D1 pre-post with SKF 81297 and nimodipine
+    value: 53.2
+    tolerance: 17.1
+    unit: "%"
+  criterion: Change as M1. The paired t-test of M2, under both readings of O1, and the three
+    independent samples t-tests of the Figure 3d legend (M3), under both readings of O2, with the
+    nimodipine group as in O4. Reproduced when the mean is within tolerance, the paired test has
+    P < 0.05 with larger EPSPs after pairing, and the group exceeds each of the other three at P
+    < 0.05. Partially reproduced when the paired test holds but a group comparison or the
+    tolerance does not. SKF 81297 was 1 uM alone and 0.5 uM with nimodipine (Results, paragraph
+    5), which the comparison of those two groups does not separate.
+- id: fig3c-apv-spares-ltp
+  statement: The NMDA receptor antagonist APV does not block the t-LTP seen with SKF 81297 and
+    nimodipine (+70.2 +/- 56.2%, n = 4, P = 0.73 against the group without APV).
+  source: Results, paragraph 6; Figure 3c and 3d
+  quote: >-
+    the NMDA receptor antagonist APV (50 μM) did not block t‐LTP (+70.2 ± 56.2%, n = 4, t (9) =
+    0.36, P = 0.73, independent samples t ‐test, vs. nimodipine & SKF 81297 condition, Fig. 3 c,
+    d)
+  statistics:
+  - about: APV + SKF + nimodipine against SKF + nimodipine
+    test: independent samples t-test
+    statistic: t(9) = 0.36
+    p: 0.73
+    n: 4 and 7 D1 MSNs
+  expected:
+    quantity: change in EPSP amplitude, D1 pre-post with APV, SKF 81297 and nimodipine
+    value: 70.2
+    tolerance: 56.2
+    unit: "%"
+  criterion: A claim of absence, judged on the paper's test, the independent samples t-test of M3
+    against the SKF + nimodipine group on percentage changes (O2 a); O2 b is shown as a variant.
+    Not reproduced when P < 0.05. When P >= 0.05, reproduced if the mean change (M1) is within
+    tolerance and partially reproduced if it is not. The paper reports no test that the APV group
+    is itself potentiated; the paired t-test of M2 on its 4 cells is reported for information.
+- id: fig3c-nas-blocks-ltp
+  statement: The Ca2+-permeable AMPA receptor antagonist NAS blocks the t-LTP seen with SKF 81297
+    and nimodipine (16.0 +/- 12.0%, n = 7, P = 0.23), a significant difference from the group
+    without NAS (P = 0.046).
+  source: Results, paragraph 7; Figure 3c and Figure 3d legend
+  quote: >-
+    SKF + nimo vs. NAS + SKF + nimo: t (12) = 2.23, P = 0.046 ...
+    We found that t‐LTP was blocked by the Ca 2+ ‐permeable AMPA receptor antagonist,
+    1‐naphthylacetyl spermine (NAS, 16.0 ± 12.0%, n = 7, t (6) = 1.34, P = 0.23, paired t ‐test,
+    Fig. 3 c, d)
+  statistics:
+  - about: EPSPs before against after pairing, with NAS
+    test: paired t-test
+    statistic: t(6) = 1.34
+    p: 0.23
+    n: 7 D1 MSNs
+  - about: SKF + nimodipine against NAS + SKF + nimodipine
+    test: independent samples t-test
+    statistic: t(12) = 2.23
+    p: 0.046
+    n: 7 and 7 cells
+  expected:
+    quantity: change in EPSP amplitude, D1 pre-post with NAS, SKF 81297 and nimodipine
+    value: 16.0
+    tolerance: 12.0
+    unit: "%"
+  criterion: Two parts. (i) No significant potentiation with NAS, judged on the paired t-test of
+    M2 on the EPSPs in mV (O1 a), P >= 0.05. (ii) Smaller change than in the SKF + nimodipine
+    group by the independent samples t-test of M3, P < 0.05, under both readings of O2. Reproduced
+    when both hold and the mean is within tolerance; partially reproduced when only one part
+    holds, or both hold with the mean outside tolerance. The printed means and SEMs give t(12) =
+    1.78 (P = 0.10) for (ii) on percentage changes, not the printed 2.23, so the two readings of
+    O2 may differ.
+- id: fig3e-nimodipine-blocks-supralinearity
+  statement: Nimodipine blocks the supralinear spine calcium increase with pre-post pairing in D1
+    MSNs (nonlinearity 1.25 +/- 0.05 in control, 1.03 +/- 0.07 with nimodipine, P = 0.026).
+  source: Results, paragraph 8; Figure 3e
+  quote: >-
+    Supralinear spine [Ca 2+ ] i increases (nonlinearity 1.25 ± 0.05 in control, n = 6) were
+    blocked by the L‐type voltage‐sensitive calcium (VSCC) antagonist nimodipine (10 μ m )
+    (decreased to 1.03 ± 0.07 with nimodipine, n = 7, t (11) = 2.57, P = 0.026, independent
+    samples t ‐test vs. control)
+  statistics:
+  - about: nimodipine against control
+    test: independent samples t-test
+    statistic: t(11) = 2.57
+    p: 0.026
+    n: 7 nimodipine and 6 control D1 cells
+  expected:
+  - quantity: nonlinearity, D1 pre-post, control
+    value: 1.25
+    tolerance: 0.05
+  - quantity: nonlinearity, D1 pre-post, nimodipine
+    value: 1.03
+    tolerance: 0.07
+  criterion: Nonlinearity as in fig2c-nonlinearity-anova, the ratio of the pre-post signal to the
+    sum of the uEPSP and spike signals, averaged over the spines' own ratios, which the
+    printed SEM and t-test require. The paper does not say whether the 6 control cells are the 6
+    D1 cells of Figure 2, whose group means give a similar value (1.26); the control group the
+    dataset gives with Figure 3e is used, or the Figure 2 cells if it gives none, as an
+    assumption. Independent samples t-test as M3. Reproduced when both means
+    are within tolerance and nimodipine is lower at P < 0.05; partially reproduced when the test
+    holds but a mean is outside tolerance.
+- id: fig3e-apv-spares-supralinearity
+  statement: APV does not block the supralinear spine calcium increase with pre-post pairing in D1
+    MSNs (nonlinearity 1.36 +/- 0.09, n = 6, P = 0.34 against control).
+  source: Results, paragraph 8; Figure 3e
+  quote: >-
+    The NMDA receptor antagonist, APV (50 μ m ), did not block the supralinear [Ca 2+ ] i increase
+    (1.36 ± 0.09, n = 6) seen with pre–post pairing in D1 MSNs ( t (10) = 1.008, P = 0.34,
+    independent samples t ‐test, vs. control, Fig. 3 e)
+  statistics:
+  - about: APV against control
+    test: independent samples t-test
+    statistic: t(10) = 1.008
+    p: 0.34
+    n: 6 APV and 6 control D1 cells
+  expected:
+    quantity: nonlinearity, D1 pre-post, APV
+    value: 1.36
+    tolerance: 0.09
+  criterion: A claim of absence, judged on the paper's test, the independent samples t-test of M3
+    on the nonlinearity (as in fig3e-nimodipine-blocks-supralinearity) of APV against control
+    spines. Not reproduced when P < 0.05. When P >= 0.05, reproduced if the mean is within
+    tolerance and partially reproduced if it is not.
+- id: fig4a-rectification-increase
+  statement: The inward rectification index of EPSCs in D1 MSNs increases at 2 s (122.2% of
+    baseline) and 4 s (109.7%) after pre-post stimulation.
+  source: Results, paragraph 9; Figure 4a
+  quote: >-
+    We found a significant increase in inward rectification index at 2s and 4s after pre–post
+    stimulation ( F 2,6 = 18.39, P = 0.003, repeated measures anova baseline vs +2s, 122.2 ±
+    31.5%, n = 8, t (7) = 2.51, P = 0.04, pairwise comparison with LSD; baseline vs +4s, 109.7 ±
+    6.8%, n = 8, t (7) = 4.11, P = 0.005, pairwise comparison with LSD, Fig. 4 a)
+  statistics:
+  - about: effect of time (-2, +2, +4 s)
+    test: repeated measures ANOVA
+    statistic: F(2,6) = 18.39
+    p: 0.003
+    n: 8 D1 MSNs
+  - about: baseline against +2 s
+    test: pairwise comparison with LSD
+    statistic: t(7) = 2.51
+    p: 0.04
+    n: 8 D1 MSNs
+  - about: baseline against +4 s
+    test: pairwise comparison with LSD
+    statistic: t(7) = 4.11
+    p: 0.005
+    n: 8 D1 MSNs
+  expected:
+  - quantity: rectification index at +2 s, normalized to baseline
+    value: 122.2
+    tolerance: 11.1
+    unit: "%"
+  - quantity: rectification index at +4 s, normalized to baseline
+    value: 109.7
+    tolerance: 2.4
+    unit: "%"
+  criterion: The index is the peak EPSC amplitude at -80 mV over that at +40 mV, at -2, +2 and +4
+    s (Methods, Electrophysiology); -2 s is the baseline. The Methods give data as mean +/- SEM,
+    but the printed spreads are closer to the printed t(7) as standard deviations. At +4 s, 9.7 /
+    (6.8 / sqrt 8) = 4.03 against the printed 4.11, and 1.43 if 6.8 is an SEM. At +2 s, 22.2 /
+    (31.5 / sqrt 8) = 1.99 (two-sided P = 0.09) against the printed 2.51, and 0.70 if 31.5 is an
+    SEM. So the tolerance is the spread over sqrt 8, the narrower reading, and the +2 s test may
+    not have been run on the normalized values. Open is what the tests were run on, (a) the index
+    normalized to each cell's baseline, as plotted, or (b) its absolute values, as the authors'
+    response in the supplement describes for the original figure. Open too is the form of the
+    ANOVA. F(2,6) with 8 cells and 3 times is (c) the multivariate test of the repeated measures
+    procedure in SPSS, the software the Methods name; the univariate test (d) would have F(2,14).
+    LSD comparisons are paired t-tests with 7 degrees of freedom. All are run. Reproduced when
+    both normalized means are within tolerance and, under (a) or (b), the ANOVA in form (c) and
+    both comparisons have P < 0.05 with the index higher than baseline. Partially reproduced when
+    only one time point is significantly raised, or a mean is outside tolerance.
+- id: fig4b-uncaged-dopamine-profile
+  statement: UV flash photolysis of caged dopamine produces a phasic dopamine signal in the slice
+    with a peak of about 0.5 uM at 400 ms after the flash.
+  source: Results, paragraph 11; Figure 4b
+  quote: >-
+    peak concentration approximately 0.5 μ m occurred 400 ms after the UV flash, Fig. 4 b, d
+  expected:
+  - quantity: peak concentration of uncaged dopamine
+    value: 0.5
+    tolerance: 0.05
+    unit: uM
+  - quantity: time of the peak after the UV flash
+    value: 400
+    tolerance: 100
+    unit: ms
+  criterion: Dopamine by background-subtracted voltammetry at 10 Hz, the dopamine component
+    isolated by principal components regression (Methods, Voltammetry). The tolerance on the time
+    is one voltammetry sample, 100 ms. The paper gives no n and does not say whether the values
+    are (a) of the trace shown in Figure 4b or (b) an average over flashes or slices. Reproduced
+    when both values are within tolerance under one of these readings; partially reproduced when
+    only one value is.
+- id: fig4c-uncaged-dopamine-hyperpolarizes
+  statement: Uncaged dopamine hyperpolarizes dopamine neurons of the substantia nigra (-14.8 +/-
+    2.0 mV, n = 9), and the D2 receptor antagonist sulpiride blocks this (-0.22 +/- 0.54 mV, n =
+    5, P = 0.00019).
+  source: Results, paragraph 11; Figure 4c
+  quote: >-
+    Phasic dopamine release by evoked by UV flash uncaging of caged dopamine elicited
+    hyperpolarizations (−14.8 ± 2.0 mV amplitude, n = 9), which were blocked by the application
+    of D2R antagonist, sulpiride (0.5 μ m , −0.22 ± 0.54 mV, n = 5, t (12) = 5.30, P = 0.00019,
+    independent samples t ‐test vs. control)
+  statistics:
+  - about: sulpiride against control
+    test: independent samples t-test
+    statistic: t(12) = 5.30
+    p: 0.00019
+    n: 5 sulpiride and 9 control dopamine neurons
+  expected:
+  - quantity: membrane potential change after uncaging, control
+    value: -14.8
+    tolerance: 2.0
+    unit: mV
+  - quantity: membrane potential change after uncaging, sulpiride
+    value: -0.22
+    tolerance: 0.54
+    unit: mV
+  criterion: Amplitude of the hyperpolarization per neuron, and the independent samples t-test of
+    M3. Reproduced when both means are within tolerance and the control response is more negative
+    at P < 0.05; partially reproduced when the test holds but a mean is outside tolerance. How the
+    amplitude is measured from the trace is not described, which matters only if the dataset
+    holds traces and no amplitudes.
+- id: fig4e-dopamine-2s-ltp
+  statement: With t-LTD blocked by nimodipine, dopamine uncaged 2 s after pre-post activity causes
+    t-LTP in D1 MSNs (27.2 +/- 8.81%, n = 7), a significant difference from the nimodipine
+    control without uncaging.
+  source: Results, paragraphs 13 and 16; Figure 4e and 4g
+  quote: >-
+    phasic dopamine release by uncaging 2s after pre–post conjunction of activity caused t‐LTP in
+    D1 MSNs, in the presence of nimodipine, in contrast to control conditions (no uncaging) in
+    which no change is seen (27.2 ± 8.81%, n = 7, t (12) = 2.16, P = 0.009)
+  statistics:
+  - about: uncaging at +2 s against no uncaging, both with nimodipine
+    test: t-test; the between-groups test of the Methods is the independent samples t-test
+    statistic: t(12) = 2.16
+    p: 0.009
+    n: 7 cells and, from the degrees of freedom, 7 control cells
+  expected:
+    quantity: change in EPSP amplitude, D1 pre-post with nimodipine, dopamine at +2 s
+    value: 27.2
+    tolerance: 8.81
+    unit: "%"
+  criterion: Change as M1, against the nimodipine control without uncaging (O4) by the two-sided
+    independent samples t-test of M3, under both readings of O2. The printed t and P disagree,
+    as t(12) = 2.16 has a two-sided P of 0.052 and P = 0.009 needs t(12) of about 3.12; the paper
+    does not say which is right, and names no one-sided test. Reproduced when the mean is within
+    tolerance and the group exceeds control at two-sided P < 0.05. Partially reproduced when the
+    group mean exceeds control but the test does not reach P < 0.05, or the test holds with the
+    mean outside tolerance. The t and P found are set beside the printed pair and the
+    disagreement is recorded as a deviation. The one-sided P and the paired t-test of M2 are
+    shown as variants, as is the control group's own change, which the paper states as none
+    without a number for this group.
+- id: fig4f-dopamine-2s-reverses-ltd
+  statement: Without nimodipine, dopamine uncaged 2 s after pre-post activity abolishes the t-LTD
+    seen in control cells (P = 0.004 against control), leaving no change.
+  source: Results, paragraph 14; Figure 4f
+  quote: >-
+    However, when dopamine was uncaged at +2s, there was a significant difference from control (
+    t (14) = 3.38, P = 0.004) and instead of t‐LTD normally seen in these conditions, there was
+    no change
+  statistics:
+  - about: uncaging at +2 s against control, both without nimodipine
+    test: t-test; the between-groups test of the Methods is the independent samples t-test
+    statistic: t(14) = 3.38
+    p: 0.004
+    n: 10 control and, from the degrees of freedom, 6 uncaging cells
+  criterion: Two parts. (i) The change (M1) at +2 s is less negative than in the D1 pre-post
+    no-nimodipine control group (Results, paragraph 14) by the independent samples t-test of M3,
+    P < 0.05, under both readings of O2. (ii) No change at +2 s itself. The paper reports neither
+    a mean nor a test for this; the Methods' within-cell test, the paired t-test of M2 on the
+    EPSPs in mV (O1 a), P >= 0.05, is used. Reproduced when both hold; partially reproduced when
+    only (i) holds; not reproduced when (i) fails. The legend calls the result t-LTP relative to
+    control, which is part (i).
+- id: fig4f-dopamine-other-times-no-effect
+  statement: Without nimodipine, dopamine uncaged at -2 s, 0 s or +4 s from pre-post activity does
+    not change the outcome relative to control (P = 0.71, 0.82 and 0.96).
+  source: Results, paragraph 14; Figure 4f
+  quote: >-
+    there was no significant difference in the changes in EPSPs between control (D1 pre–post
+    no‐nimodipine) and uncaging of dopamine at −2s, 0s or +4s (−2s, t (12) = 0.38, P = 0.71; 0s,
+    t (14) = 0.24, P = 0.82; 4s, t (13) = 0.05, P = 0.96)
+  statistics:
+  - about: uncaging at -2 s against control
+    test: t-test; the between-groups test of the Methods is the independent samples t-test
+    statistic: t(12) = 0.38
+    p: 0.71
+    n: 10 control and, from the degrees of freedom, 4 uncaging cells
+  - about: uncaging at 0 s against control
+    test: t-test; the between-groups test of the Methods is the independent samples t-test
+    statistic: t(14) = 0.24
+    p: 0.82
+    n: 10 control and, from the degrees of freedom, 6 uncaging cells
+  - about: uncaging at +4 s against control
+    test: t-test; the between-groups test of the Methods is the independent samples t-test
+    statistic: t(13) = 0.05
+    p: 0.96
+    n: 10 control and, from the degrees of freedom, 5 uncaging cells
+  criterion: A claim of absence, judged on the paper's test, the independent samples t-test of M3
+    on the changes in EPSP (O2 a, with O2 b as a variant), each time point against the D1
+    pre-post no-nimodipine control group. Reproduced when all three have P >= 0.05; partially
+    reproduced when one or two do; not reproduced when none does. The group means, for which the
+    paper prints no numbers, are reported.
+- id: fig4g-dopamine-other-times-no-ltp
+  statement: With nimodipine, dopamine uncaged at -2 s (-8.2%), 0 s (6.0%) or +4 s (4.7%) from
+    pre-post activity causes no t-LTP relative to the nimodipine control (P = 0.64, 0.58 and
+    0.65).
+  source: Results, paragraph 16; Figure 4g
+  quote: >-
+    but no t‐LTP when dopamine release was induced at earlier or later time points (−2 s: −8.2 ±
+    20.4%, n = 5, t (10) = 0.48, P = 0.64; 0s: 6.0 ± 15.2%, n = 4, t (9) = 0.58, P = 0.58; ... +4
+    s: 4.7 ± 14.1%, n = 4, t (9) = 0.46, P = 0.65, Fig. 4 g)
+  statistics:
+  - about: uncaging at -2 s against nimodipine control
+    test: t-test; the between-groups test of the Methods is the independent samples t-test
+    statistic: t(10) = 0.48
+    p: 0.64
+    n: 5 cells and, from the degrees of freedom, 7 control cells
+  - about: uncaging at 0 s against nimodipine control
+    test: t-test; the between-groups test of the Methods is the independent samples t-test
+    statistic: t(9) = 0.58
+    p: 0.58
+    n: 4 cells and, from the degrees of freedom, 7 control cells
+  - about: uncaging at +4 s against nimodipine control
+    test: t-test; the between-groups test of the Methods is the independent samples t-test
+    statistic: t(9) = 0.46
+    p: 0.65
+    n: 4 cells and, from the degrees of freedom, 7 control cells
+  expected:
+  - quantity: change in EPSP amplitude, nimodipine, dopamine at -2 s
+    value: -8.2
+    tolerance: 20.4
+    unit: "%"
+  - quantity: change in EPSP amplitude, nimodipine, dopamine at 0 s
+    value: 6.0
+    tolerance: 15.2
+    unit: "%"
+  - quantity: change in EPSP amplitude, nimodipine, dopamine at +4 s
+    value: 4.7
+    tolerance: 14.1
+    unit: "%"
+  criterion: A claim of absence, judged on the paper's test, the independent samples t-test of M3
+    on the changes in EPSP (O2 a, with O2 b as a variant), each time point against the nimodipine
+    control without uncaging (Figure 4g legend; O4). Reproduced when all three have P >= 0.05 and
+    the means are within tolerance; partially reproduced when all three have P >= 0.05 but a mean
+    is outside tolerance, or when only one or two have P >= 0.05; not reproduced when none does.
+- id: fig5d-theta-stimulation-releases-dopamine
+  statement: Intrastriatal theta burst stimulation through a theta glass electrode, as used by
+    Shen et al. (2008), causes phasic dopamine release (peak 138.4 +/- 30.0 nM at 20 uA, n = 10).
+  source: Results, paragraph 17; Figure 5a to 5d
+  quote: >-
+    Intrastriatal stimulation via theta glass electrodes, at an intensity which induced
+    NMDA‐dependent t‐LTD in previous studies (Shen et al ., 2008 ), caused phasic dopamine
+    release ([DA]peak = 138.4 ± 30.0 n m at 20 μA, n = 10; Fig. 5 a–d)
+  expected:
+    quantity: peak dopamine concentration, theta stimulation at 20 uA
+    value: 138.4
+    tolerance: 30.0
+    unit: nM
+  criterion: Peak concentration per recording from voltammetry with principal components regression
+    (Methods, Voltammetry), averaged over the 10 recordings at 20 uA; the paper does not say what
+    one n is. It reports no test. Reproduced when the mean is within tolerance; partially
+    reproduced when it is above zero but outside tolerance. The means at the
+    other currents of Figure 5d (5 to 30 uA), for which no numbers are printed, are reported.
+- id: fig5f-cortical-stimulation-bicuculline
+  statement: Cortical stimulation in bicuculline, as used by Pawlak & Kerr (2008), induces
+    dopamine release in the striatum (peak 11.6 +/- 9.2 nM at 0.5 mA, n = 7).
+  source: Results, paragraph 17; Figure 5e and 5f
+  quote: >-
+    cortical stimulation with a bipolar stimulating electrode (Fig. 5 e) at an intensity reported
+    to induce NMDA‐dependent t‐LTD in the presence of bicuculline (Pawlak & Kerr, 2008 ) also
+    induced dopamine release ([DA]peak = 11.6 ± 9.2 n m at 0.5 mA, n = 7)
+  expected:
+    quantity: peak dopamine concentration, cortical stimulation at 0.5 mA in bicuculline
+    value: 11.6
+    tolerance: 9.2
+    unit: nM
+  criterion: Peak concentration per recording from voltammetry with principal components regression
+    (Methods, Voltammetry), averaged over the 7 recordings. The paper reports no test and no
+    detection limit. Reproduced when the mean is within tolerance and above zero. The number of
+    recordings with any release is reported, since the SEM is close to the mean.
+- id: fig5f-apv-reduces-dopamine
+  statement: APV reduces the dopamine release evoked by cortical stimulation in bicuculline by
+    53.3% (to 5.4 +/- 5.4 nM, n = 7).
+  source: Results, paragraph 17; Figure 5f
+  quote: >-
+    Conversely, the NMDA receptor antagonist APV reduced dopamine release by 53.3% ([DA] peak =
+    5.4 ± 5.4 n m at 0.5 mA, n = 7, Fig. 5 f)
+  expected:
+  - quantity: peak dopamine concentration, cortical stimulation at 0.5 mA in bicuculline and APV
+    value: 5.4
+    tolerance: 5.4
+    unit: nM
+  - quantity: reduction of peak dopamine by APV
+    value: 53.3
+    tolerance: 5.33
+    unit: "%"
+  criterion: The reduction can be read as (a) one minus the ratio of the group means, which the
+    printed means give (1 - 5.4 / 11.6 = 53.4%), or (b) the mean of each recording's own
+    reduction, if the same slices were used, which the paper does not say. Reproduced when the
+    mean in APV and the reduction, under one reading, are within tolerance; partially reproduced
+    when the mean in APV is lower than in bicuculline but a value is outside tolerance. The paper
+    reports no test of the reduction, so none is required.
+- id: fig5f-own-protocol-no-dopamine
+  statement: No dopamine release is detected with the cortical stimulation used in the paper's own
+    plasticity experiments (0.01 to 0.5 mA, 0.2 ms, no bicuculline).
+  source: Results, paragraph 17; Figure 5f; Methods, Synaptic plasticity
+  quote: >-
+    In contrast, no‐dopamine release was detected during stimulation with the protocol used in the
+    present experiments (cortical stimulation, 0.01–0.5 mA, 0.2 ms, no bicuculline, Fig. 5 f)
+  criterion: A claim of absence for which the paper names no test, no detection limit and no n.
+    Peak dopamine per recording in the control condition of Figure 5f, by voltammetry with
+    principal components regression (Methods, Voltammetry). "No release was detected" can be read
+    as (a) a peak of zero in every recording, or (b) a mean peak that does not differ from zero,
+    taken here as zero lying within the mean +/- SEM. The Methods report that spread, but its use
+    as a limit is this file's choice, not the paper's, and it is a weak one, since the printed 5.4
+    +/- 5.4 nM in APV, which the paper counts as reduced release, would pass it. Both are shown,
+    beside the bicuculline values. Reproduced when (a) holds; if only (b) holds the outcome is
+    reproduced on an assumption; not reproduced when neither holds. If the control values cover
+    only part of the current range, the currents covered are stated.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header O2. The t recomputed for control vs. SKF from the printed means, SEMs and n is 3.30, not 3.31; corrected. The two nimodipine comparisons that also fail to give back the printed t (3.39 against 4.448, 3.38 against 2.96) were missing; added.
+  - fig2b-d1-supralinear-calcium. The criterion left out how the peak is obtained; added the dual exponential fit and the averages of three to five trials (Methods, Calcium imaging).
+  - fig2b-d1-supralinear-calcium. The criterion treated the group mean and per-spine readings as two tests, but their mean difference is the same number when every spine has every protocol; the outcome now rests on the means and the per-spine count is reported.
+  - fig2c-nonlinearity-anova. The legend does not say which effect F(1,20) is, yet a main effect equal to the printed 20.17 would have counted as partial only; it now counts as the paper's test (protocol, Reader, step 3, readings of a reported number).
+  - fig3b-skf-nimodipine-ltp, fig3c-nas-blocks-ltp. The quotes did not hold the group comparisons that the statements give; added from the Figure 3d legend.
+  - fig3e-nimodipine-blocks-supralinearity. Whether the 6 control cells are the D1 cells of Figure 2 is not said; named as open, with the group to use.
+  - fig4a-rectification-increase. The criterion said the printed spreads fit t(7) as standard deviations but showed only +4 s; at +2 s that reading gives 1.99 against the printed 2.51. Both are now given and the wording is weakened. Expected values and tolerances are unchanged.
+  - fig5d-theta-stimulation-releases-dopamine. Had no criterion; added the measure (Methods, Voltammetry), the outcomes, and a report of the other currents of Figure 5d.
+  - fig5f-own-protocol-no-dopamine. The mean +/- SEM limit in reading (b) read as if it came from the Methods; it is now marked as this file's choice, with its weakness.
+  - Open. The size of the nimodipine control group (8 in the text, 9 and 7 by degrees of freedom) cannot be settled from the paper (O4).
+  - Open. Several printed t values do not follow from the printed means, SEMs and n (O2, fig4a-rectification-increase); the paper does not explain it.
+  - Open. For uncaging at +2 s with nimodipine, t(12) = 2.16 and P = 0.009 disagree (two-sided P is 0.052); both are printed twice, so the text does not show which is wrong.
+  - Open. The paper gives no detection limit, test or n for the absence of dopamine release with its own protocol.
+  - Open. No PDF of the article was supplied, so nothing was checked against the figures themselves.
