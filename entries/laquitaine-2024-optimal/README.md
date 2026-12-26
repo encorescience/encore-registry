@@ -65,6 +65,6 @@ Checks made. The trial counts of all 7 patients equal Table S3, RTs are within t
 
 The attempt record is [`attempts/laquitaine-2024-optimal-01.yaml`](../../attempts/laquitaine-2024-optimal-01.yaml).
 
-- `reproduce_laquitaine_2024_optimal.ipynb`: the analysis, about 13 minutes, most of it model fits.
+- `reproduce_laquitaine_2024_optimal.ipynb`: the analysis, about 9 minutes, most of it model fits.
 - `switching.py`: loading, cluster tests and peak and onset measures.
 - `ddm.py`: the hierarchical drift diffusion model and its sampler.

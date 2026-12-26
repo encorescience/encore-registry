@@ -17,11 +17,15 @@ Where each part comes from:
   all parameters for the group only" (shared="all"), with shared="regressor" as the second reading;
 - first-passage density: Navarro and Fuss (2009), as in HDDM, truncation error 1e-4;
 - chain length: shorter than the paper's 150000 samples, because each sweep here updates a subject's
-  parameters jointly. Convergence is shown by comparing chains from five seeds. A seed fixes a chain on one
-  machine. On another processor rounding can differ in the last digit and the chain then takes another path, so
-  results move between machines by about as much as between seeds.
+  parameters jointly. Convergence is shown by comparing chains from five seeds;
+- the same chain on every machine. A chain takes another path when one number differs in its last digit, and the
+  linear algebra library rounds differently from one processor to another. The sampler therefore uses its own Cholesky
+  factor and is compiled for a generic processor, so that a seed gives the same numbers wherever it runs.
 """
 import math
+import os
+
+os.environ["NUMBA_CPU_NAME"] = "generic"  # before numba is imported
 
 import numpy as np
 from numba import njit
@@ -135,7 +139,16 @@ def sd_lp(p, ls):
 
 @njit
 def chol(C):
-    return np.linalg.cholesky(C)
+    """Lower Cholesky factor, written out so that it rounds in the same way on every processor."""
+    n = len(C)
+    L = np.zeros((n, n))
+    for i in range(n):
+        for j in range(i + 1):
+            s = C[i, j]
+            for k in range(j):
+                s -= L[i, k] * L[j, k]
+            L[i, j] = math.sqrt(s) if i == j else s / L[j, j]
+    return L
 
 
 @njit

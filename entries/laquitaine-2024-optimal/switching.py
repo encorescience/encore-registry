@@ -25,7 +25,8 @@ Where the parameters come from:
 - 5000 sign flips for band time courses, 2000 for maps, all 2^n for n of 14 or less: a standard choice.
 """
 import io
-import urllib.request
+import json
+import re
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
@@ -50,6 +51,12 @@ def file_list():
     with fsspec.open(API) as f:
         meta = pd.read_json(io.BytesIO(f.read()), typ="series")
     return pd.DataFrame(meta["files"])[["id", "name", "size", "computed_md5"]]
+
+
+def description():
+    """The item's description on the archive, as text."""
+    with fsspec.open(API) as f:
+        return re.sub("<[^>]+>", " ", json.load(f)["description"]).strip()
 
 
 def load_all():
