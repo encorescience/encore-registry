@@ -206,8 +206,9 @@ def analyse_channel(x, onsets, cond, do_mua=True, do_notch=False, notch_too=Fals
     peak time [P], taken from its high gamma averaged over all trials; hg50, the maximum of high
     gamma during the stimulus, and hg50_b2, the same against the second baseline; the same r20 and
     rpk for thresholded activity [M](b); and silent5, the share of trials in which high gamma
-    exceeds 5 in a 50 ms window of silence, 150 to 200 ms after onset. notch_too: also avg_n,
-    bln_mean and bln_sd, computed after the 60 Hz notch of the code."""
+    exceeds 5 in a 50 ms window of silence, 150 to 200 ms after onset; and hgt, the time course of high
+    gamma from -5 to 55 ms averaged over each of eight successive blocks of 600 trials. notch_too: also
+    avg_n, bln_mean and bln_sd, computed after the 60 Hz notch of the code."""
     n = fast_length(len(x))
     m = int(round(n * FR / FS))
     df = FS / n
@@ -240,7 +241,8 @@ def analyse_channel(x, onsets, cond, do_mua=True, do_notch=False, notch_too=Fals
     pk = PRE + int(hg.mean(0).argmax())
     out = dict(bl_mean=mu, bl_sd=sd, bl2_mean=mu2, bl2_sd=sd2, hg50_b2=hg2.max(1),
                silent5=float((quiet.max(1) > 5).mean()), avg=avg, r20=C[:, PRE + 4:PRE + 9].max(1),
-               rpk=C[:, pk - 2:pk + 3].mean(1), hg50=hg.max(1), pk=pk - PRE, sd_raw=sd_raw)
+               rpk=C[:, pk - 2:pk + 3].mean(1), hg50=hg.max(1), pk=pk - PRE, sd_raw=sd_raw,
+               hgt=np.stack([b.mean(0) for b in np.array_split(C[:, :, 2], 8)]))
     # SE over the trials of each tone at that tone's own peak time, for the best tones
     out["se"] = np.zeros((240, 54), "f4")
     pc = PRE + avg[:, PRE:PRE + 21][:, :, CIDX[2]].mean(2).argmax(1)
