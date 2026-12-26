@@ -44,19 +44,21 @@ is not in the dataset. It is rerun from a rewrite of the paper's code
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences
 from the paper's method.
 
-Two partial outcomes depend on a choice the paper does not settle. Glomerulus 19 has the printed t when frame 30 is added
-to the README's stimulus frames. In the model, adding "Geosmin" 10^-3 sharpens the response to "IAA" in the five strongest
-glomeruli but not in the strongest tenth, the claims file's measure; `questions/scarano-2023.yaml` asks a reader about it.
+Three partial outcomes depend on a choice the paper does not settle. Glomerulus 19 has the printed t when frame 30 is added
+to the README's stimulus frames. Geosmin activates more glomeruli than each floral odour, but whether the floral odours
+stay at 4 or fewer depends on the response threshold, which the paper does not give; a bar of 1.79% would meet the claim. In
+the model, adding "Geosmin" 10^-3 sharpens the response to "IAA" in the five strongest
+glomeruli but not on average in the strongest tenth, the claims file's measure; `questions/scarano-2023.yaml` asks a reader about it.
 
-**Checks made.** File MD5s against the archive; stinging totals against the scores of the two bees; missing values and
-repeated traces; units of the EAG; the baseline and stimulus frames of the imaging curves; bees per glomerulus against the
+**Checks made.** File MD5s against the archive; stinging totals against the scores of the two bees; missing values;
+repeated imaging traces, EAG rows and stinging rows; dyads per group on each day; units of the EAG; the baseline and stimulus frames of the imaging curves; bees per glomerulus against the
 paper's degrees of freedom; the simulator's receptor neuron counts against those the authors' notebook printed, and its
 noise table against numbers drawn one by one.
 
 The attempt record is [`attempts/scarano-2023-01.yaml`](../../attempts/scarano-2023-01.yaml).
 
 - `data_scarano_2023.ipynb`: the 26 claims on the deposited data. Under a minute.
-- `model_odours_scarano_2023.ipynb`: ten runs of the model with 100 odours, three claims. About 35 minutes.
-- `model_scans_scarano_2023.ipynb`: breadth scan and receptor neurons, three claims. About 20 minutes.
+- `model_odours_scarano_2023.ipynb`: ten runs of the model with 100 odours, three claims. About 50 minutes.
+- `model_scans_scarano_2023.ipynb`: breadth scan and receptor neurons, three claims. About 35 minutes.
 - `bees.py`: loading the three files, and the stinging model, EAG tests and imaging tests.
 - `alsim.py`: the antennal lobe model in numba.

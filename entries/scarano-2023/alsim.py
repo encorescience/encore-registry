@@ -16,6 +16,8 @@ counts against those printed in figure2.ipynb, and the simulator against slower 
 - The white noise comes from a table of 2**20 standard normal numbers read at a random place in each
   step (`exact_noise=True` draws every number). Neurons are in single precision, the code in double.
 - All-to-all inhibition is summed per glomerulus, which is the same arithmetic as the dense matrix.
+The neurons are stepped in blocks that fit the processor's first-level cache. This changes only the speed: the
+responses were identical, bit for bit, to those of an earlier version without blocks.
 """
 import numpy as np
 from numba import njit, prange
@@ -119,15 +121,50 @@ def _sum(x):
 
 
 @njit(fastmath=False)
-def _receptors(rb, ra, r0, tot, k1, k2):
+def _receptors(rb, ra, r0, tot, k1, k2, used):
     """OR.py, two odour channels, k_-1 = k_-2 = 0.025 kHz, with the code's clipping."""
+    for c in range(2):
+        if not used[c]:       # a channel without an odour stays at zero
+            continue
+        b_, a_, k1_, k2_ = rb[c], ra[c], k1[c], k2[c]
+        for g in range(NGLO):
+            x = b_[g] + DT * (k1_[g] * r0[g] - 0.025 * b_[g] + 0.025 * a_[g] - k2_[g] * b_[g])
+            b_[g] = x if x < 1.0 else 1.0
+        for g in range(NGLO):
+            x = a_[g] + DT * (k2_[g] * b_[g] - 0.025 * a_[g])
+            a_[g] = x if x < 1.0 else 1.0
+    b0, b1, a0, a1 = rb[0], rb[1], ra[0], ra[1]
     for g in range(NGLO):
-        for c in range(2):
-            rb[c, g] = min(1.0, rb[c, g] + DT * (k1[c, g] * r0[g] - 0.025 * rb[c, g] + 0.025 * ra[c, g]
-                                                  - k2[c, g] * rb[c, g]))
-            ra[c, g] = min(1.0, ra[c, g] + DT * (k2[c, g] * rb[c, g] - 0.025 * ra[c, g]))
-        tot[g] = min(1.0, ra[0, g] + ra[1, g])
-        r0[g] = max(0.0, 1.0 - min(1.0, rb[0, g] + rb[1, g]) - tot[g])
+        x = a0[g] + a1[g]
+        x = x if x < 1.0 else 1.0
+        y = b0[g] + b1[g]
+        y = 1.0 - (y if y < 1.0 else 1.0) - x
+        tot[g] = x
+        r0[g] = y if y > 0.0 else 0.0
+
+
+@njit(fastmath=True)
+def _orn(V, a, tot, noise, nA, fired, inp, zeros, s):
+    """_lif for the receptor neurons, which have no conductance and one input per glomerulus, in blocks of 8
+    glomeruli (480 neurons), so that the arrays stay in the first-level cache. Puts the numbers of the neurons
+    that spike in `fired` and returns how many there are."""
+    m = 0
+    for q in range(0, NGLO, 8):
+        for g in range(8):
+            x = np.float32(tot[q + g])
+            y = inp[g * NORN:(g + 1) * NORN]
+            for i in range(NORN):
+                y[i] = x
+        b, e = q * NORN, (q + 8) * NORN
+        n = _lif(V[b:e], a[b:e], inp, zeros, np.float32(0.0015), np.float32(10.0), noise[b:e], nA, s)
+        if n:
+            for j in range(0, 480, 32):
+                if _sum(s[j:j + 32]) != 0:
+                    for i in range(j, j + 32):
+                        if s[i] != 0:
+                            fired[m] = b + i
+                            m += 1
+    return m
 
 
 @njit(fastmath=True)
@@ -149,11 +186,12 @@ def _run(k1, k2, table, seed, start, trg, state, t_pre, t_on, t_post, with_al, e
     steps = int(round((t_pre + t_on + t_post) / DT))
     per_bin = int(round(BIN / DT))
     lng = np.zeros(NGLO, np.float32)
+    used = np.array([k1[c].max() > 0 for c in range(2)])
+    cL, kL = np.zeros(NGLO, np.float32), np.zeros(NGLO, np.float32)
+    wG, wI, gLN = np.empty(507, np.float32), np.empty(507, np.float32), np.empty(500, np.float32)
+    fired, s_orn = np.empty(n_orn, np.int64), np.empty(8 * NORN, np.float32)
+    buf, zeros = np.empty(8 * NORN, np.float32), np.zeros(8 * NORN, np.float32)
     for t in range(steps):
-        for g in range(NGLO):
-            x = np.float32(tot[g])
-            for i in range(g * NORN, (g + 1) * NORN):
-                I[i] = x
         if exact_noise:
             for i in range(n_all):
                 noise[i] = np.random.normal()
@@ -161,8 +199,7 @@ def _run(k1, k2, table, seed, start, trg, state, t_pre, t_on, t_post, with_al, e
         else:
             o = np.random.randint(0, table.size - n_all)
             z = table[o:o + n_all]
-        n = _lif(V[:n_orn], a[:n_orn], I[:n_orn], G[:n_orn], np.float32(0.0015), np.float32(10.0),
-                 z[:n_orn], nA, spk[:n_orn])
+        n = _orn(V[:n_orn], a[:n_orn], tot, z[:n_orn], nA, fired, buf, zeros, s_orn)
         orn_count[0] += int(n)
         if with_al:
             tI = np.float32(0.0)
@@ -175,28 +212,39 @@ def _run(k1, k2, table, seed, start, trg, state, t_pre, t_on, t_post, with_al, e
                     G[n_orn + i] = gE[i] + gp
                     I[n_orn + i] = np.float32(-80.0) * gp
                 e = np.float32(0.001) * sPL[g]
-                for i in range(g * NLN, (g + 1) * NLN):
-                    G[n_orn + n_pn + i] = gE[n_pn + i] + e + gl
-                    I[n_orn + n_pn + i] = np.float32(-80.0) * gl
+                cL[g], kL[g] = e + gl, np.float32(-80.0) * gl
             p0, l0 = n_orn, n_orn + n_pn
             np_ = _lif(V[p0:l0], a[p0:l0], I[p0:l0], G[p0:l0], np.float32(0.0), np.float32(1.0),
                        z[p0:l0], nA, spk[p0:l0])
-            nl_ = _lif(V[l0:n_all], a[l0:n_all], I[l0:n_all], G[l0:n_all], np.float32(0.0005), np.float32(1.0),
-                       z[l0:n_all], nA, spk[l0:n_all])
+            nl_ = np.float32(0.0)
+            # Blocks of 20 glomeruli (500 local neurons). Each glomerulus writes 32 inputs, 7 more than it has
+            # neurons, as a multiple of the vector length is fast; the next glomerulus overwrites them.
+            for q in range(0, NGLO, 20):
+                for g in range(20):
+                    c, k = cL[q + g], kL[q + g]
+                    for i in range(32):
+                        wG[g * NLN + i] = c
+                    for i in range(32):
+                        wI[g * NLN + i] = k
+                b, e_ = q * NLN, (q + 20) * NLN
+                x_ = gE[n_pn + b:n_pn + e_]
+                for i in range(500):
+                    gLN[i] = x_[i] + wG[i]
+                nl_ += _lif(V[l0 + b:l0 + e_], a[l0 + b:l0 + e_], wI[:500], gLN, np.float32(0.0005), np.float32(1.0),
+                            z[l0 + b:l0 + e_], nA, spk[l0 + b:l0 + e_])
             for i in range(n_pn + n_ln):
-                gE[i] *= dE
+                x = gE[i] * dE     # below 1e-30 set to 0: such numbers make the processor slow and change no sum
+                gE[i] = x if x > np.float32(1e-30) else np.float32(0.0)
             for g in range(NGLO):
-                sPL[g] *= dE
-                sI[g] *= dI
+                x = sPL[g] * dE
+                sPL[g] = x if x > np.float32(1e-30) else np.float32(0.0)
+                x = sI[g] * dI
+                sI[g] = x if x > np.float32(1e-30) else np.float32(0.0)
             if n:
-                for q in range(0, n_orn, 60):       # blocks of 60, most of them without a spike
-                    if _sum(spk[q:q + 60]) == 0:
-                        continue
-                    for i in range(q, q + 60):
-                        if spk[i] == 0:
-                            continue
-                        for j in range(start[i], start[i + 1]):
-                            gE[trg[j]] += np.float32(0.008)
+                for q in range(n):
+                    i = fired[q]
+                    for j in range(start[i], start[i + 1]):
+                        gE[trg[j]] += np.float32(0.008)
             if np_:
                 b = t // per_bin
                 for i in range(n_pn):
@@ -214,9 +262,9 @@ def _run(k1, k2, table, seed, start, trg, state, t_pre, t_on, t_post, with_al, e
             tot[:] = 0.0
             r0[:] = 1.0
         if on <= t < off:
-            _receptors(rb, ra, r0, tot, k1, k2)
+            _receptors(rb, ra, r0, tot, k1, k2, used)
         else:
-            _receptors(rb, ra, r0, tot, zero, k2)
+            _receptors(rb, ra, r0, tot, zero, k2, used)
 
 
 def _rest(with_al):
@@ -237,7 +285,9 @@ def _batch(k1, k2, table, seeds, start, trg, s0, t_pre, t_on, t_post, with_al, e
     nb = int(round((t_pre + t_on + t_post) / BIN))
     mean, mx = np.zeros((n, wins.shape[0], NGLO)), np.zeros((n, NGLO))
     h = kernel.size // 2
-    for k in prange(n):
+    order = np.array([k for i in range(16) for k in range(i, n, 16)])     # spreads slow and fast trials over the threads
+    for j in prange(n):
+        k = order[j]
         st = (s0[0].copy(), s0[1].copy(), s0[2].copy(), s0[3].copy(), s0[4].copy())
         bins = np.zeros((nb if with_al else 1, NGLO), np.float32)
         c = np.zeros(1, np.int64)
