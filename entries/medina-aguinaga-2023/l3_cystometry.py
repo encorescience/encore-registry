@@ -12,9 +12,12 @@ Where the parameters come from
   infused": Methods, "Statistical analysis". Infused = fill rate x ICI: the claims file.
 - Opening pressure, readings (a) first expelled fluid and (b) onset of phasic EUS activity: the claims file.
 - ASSUMPTIONS, as the paper gives no detection rules (each is varied in the notebook):
-  a void is a run of drops (gaps up to 10 s) at a bladder contraction; a non-voiding contraction is
+  a void is a run of drops (gaps up to 10 s) at a bladder contraction, and where the volume was recorded it
+  collects half a drop or more (MIN_VOL); a non-voiding contraction is
   a rise of at least NVC_PROM mmHg without a drop; an EUS burst is a bout of the EMG envelope between two
   silent periods, at intervals of 50 to 350 ms (see `bursts`).
+- A block that ended before a void: overflow is the "leak of multiple drops without detrusor contraction"
+  (Methods, "Mapping procedure"; `leaks`); the readings of its ICI are in `condition_table`.
 - Standard choices that do not change a result: 100-3000 Hz EMG band, 1 ms bins, 100 Hz pressure and volume.
 - Blanking of -0.5 to 1.5 ms round each stimulus: the artifact seen in the raw traces lasts about 1 ms, and
   the compound response of the muscle starts at about 2 ms (notebook, data check).
@@ -36,9 +39,11 @@ MANIFEST = BUCKET + "manifest.json?versionId=A_84QSrgHRpDBRMHWvL0WXXLQVpK_EQG"
 FILL = 0.25 / 60          # ml/s
 FREQS = [5, 10, 30, 45, 60]
 AMPS = [50, 75, 100, 150, 300]
+RAW_S = 400               # seconds of unfiltered EMG kept from before the first stimulation block
 FE, FP = 1000, 100        # rates of the reduced EMG and of pressure, volume, leaks
 VOID_GAP = 10.0
 NVC_PROM = 5.0
+MIN_VOL = 0.02            # ml, half of the 0.044 ml of one drop: ringing that collects less is no void
 DROP_RING = 0.6           # ml on the volume channel: drops ring at 0.75 or more, noise stays below 0.5
 SHAM = ["IF13", "IF14", "IF16", "IF19", "IF20", "IF21", "IF22", "IF23"]
 SCI = ["STxF14", "STxF21", "STxF22", "STxF23", "STxF24", "STxF26", "STxF27", "STxF29", "STxF30"]
@@ -176,6 +181,9 @@ def reduce_recording(args):
             r["shape_t"] = np.array([q / fs for q, _ in shape])
             r["shape"] = np.array([z for _, z in shape], np.float32)
         r[k], r["missing"][k] = v.astype(np.float32), miss
+    c, t0 = _roles(r["table"])["E"], first_stim(r) - RAW_S     # the EMG as recorded, for the zooms
+    fs = 1 / (f.ChannelDivide(c) * tb)
+    r["raw"] = t0, fs, np.array(f.ReadFloats(c, int(RAW_S * fs), int(t0 / tb), int((t0 + RAW_S) / tb)), np.float32)
     del f
     os.close(fd)
     return r
@@ -303,12 +311,23 @@ def voids(r):
         if len(near) == 0:
             continue
         i0, i1 = int(max(0, (g[0] - 6)) * FP), int((g[-1] + 3) * FP)
+        vol = volume_step(r, g[0], g[-1]) if "V" in r else np.nan
+        if abs(vol) < MIN_VOL:
+            continue
         pk = i0 + int(np.argmax(p[i0:i1])) if i1 > i0 else i0
         out.append(dict(t=g[0], end=g[-1], n=len(g), pk=pk / FP, p=float(p[pk]), drops=g,
-                        p_first=float(r["P"][int(g[0] * FP)]),
-                        vol=volume_step(r, g[0], g[-1]) if "V" in r else np.nan))
+                        p_first=float(r["P"][int(g[0] * FP)]), vol=vol))
     r["voids"] = out
     return out
+
+
+def leaks(r, multiple=True):
+    """Leaks without a detrusor contraction, as (time, drops): the runs of drops that `voids` leaves out.
+    multiple=True keeps those of two drops or more, as in "leak of multiple drops without detrusor
+    contraction" (Methods, Mapping procedure)."""
+    d, t = drops(r), {v["t"] for v in voids(r)}
+    g = np.split(d, np.flatnonzero(np.diff(d) > VOID_GAP) + 1) if len(d) else []
+    return [(q[0], len(q)) for q in g if q[0] not in t and len(q) >= 1 + multiple]
 
 
 def drip_voids(r):
@@ -450,7 +469,7 @@ def cycle(r, prev, v, prom=NVC_PROM, **kw):
     on = b[:, 0] if len(b) else []
     return dict(ici=ici, volume=v["vol"], ratio=v["vol"] / (FILL * ici), p_open=v["p_first"],
                 p_phasic=float(r["P"][int(b[0, 0] * FP)]) if len(b) else np.nan,
-                burst_s=b[-1, 1] - b[0, 0] if len(b) else np.nan, bursts=len(b),
+                burst_s=b[-1, 1] - b[0, 0] if len(b) else np.nan, burst0_s=b[-1, 1] - b[0, 0] if len(b) else 0.0, bursts=len(b),
                 burst_hz=1 / np.median(np.diff(on)) if len(b) > 2 else np.nan,
                 silent_s=float(np.median(b[1:, 0] - b[:-1, 1])) if len(b) > 2 else np.nan,
                 nvc=int(fill.sum()), nvc_mmHg=float(np.mean(h[fill])) if fill.any() else np.nan,
@@ -472,7 +491,9 @@ def stimulated(r, b, which="full", **kw):
     under stimulation, that is, it starts no more than 20 s before the block and voids in it (or within
     2 s of its end). which="full" gives all such cycles, for blocks of a fixed 2 min hold several, and
     the first void of the block when there is none; which="first" always the first void of the block.
-    Without a void in the block: void=False and the time to the next expelled fluid as its ICI."""
+    Without a void in the block: void=False and, from the void before it, the time to the next void (ici), to
+    the end of the stimulation (ici_off), and to the first leak without a contraction under the stimulation
+    (ici_leak for two drops or more, ici_drop for any), nan when there was none."""
     v = voids(r)
     i = [k for k in range(1, len(v)) if b["on"] + .5 < v[k]["t"] <= b["off"] + 2]
     full = [k for k in i if v[k - 1]["t"] >= b["on"] - 20]
@@ -482,7 +503,9 @@ def stimulated(r, b, which="full", **kw):
     k = next((k for k in range(1, len(v)) if v[k]["t"] > b["off"]), None)
     if k is None:
         return []
-    return [dict(ici=v[k]["t"] - v[k - 1]["t"], void=False, latency=v[k]["t"] - b["on"])]
+    t0 = v[k - 1]["t"]
+    leak = [next((t - t0 for t, _ in leaks(r, m) if b["on"] < t <= b["off"] + 2), np.nan) for m in (True, False)]
+    return [dict(ici=v[k]["t"] - t0, void=False, latency=v[k]["t"] - b["on"], ici_off=b["off"] - t0, ici_leak=leak[0], ici_drop=leak[1])]
 
 
 # ---------------------------------------------------------------- alignment to the stimulus trains
@@ -493,7 +516,7 @@ def follow(r, b):
     the last time the train average exceeds its level before the train by a tenth of its peak.
     eus_frac: trains with twice the RMS of the interval after them. p_rise: peak to trough of
     the train-averaged pressure, less the straight line between successive onsets, and p_lag the time of its
-    peak; p_frac: trains whose own swing exceeds the 95th centile of the same measure at sham onsets in the
+    peak; p_up and p_down: how far it goes above and below the level at onset; p_frac: trains whose own swing exceeds the 95th centile of the same measure at sham onsets in the
     baseline, both away from voids (15 s) where there are enough.
     drop_r, drop_p: vector strength of the drops at the train period, and Rayleigh's p."""
     t, per = b["t"], float(np.median(np.diff(b["t"])))
@@ -527,7 +550,7 @@ def follow(r, b):
     return dict(eus_ratio=float(np.median(inn / gap)), eus_frac=float(np.mean(inn > 2 * gap)),
                 eus_s=(above.max() - above.min()) / 1e3 if len(above) else np.nan, train_s=tr, period=per,
                 p_rise=float(avg.max() - avg.min()), p_lag=float(np.argmax(avg) / FP),
-                p_frac=float(np.mean(own > np.percentile(base, 95))), n_drops=len(d), drop_r=rr,
+                p_up=float(avg.max()), p_down=float(avg.min()), p_frac=float(np.mean(own > np.percentile(base, 95))), n_drops=len(d), drop_r=rr,
                 drop_p=float(np.exp(-len(d) * rr ** 2)) if len(d) else np.nan, eus_avg=(x / 1e3, e), p_avg=avg)
 
 
@@ -608,18 +631,23 @@ def friedman_dunn(tab, value, conds):
                 dunn={c: float(min(1, 2 * stats.norm.sf(abs(z[c])) * (k - 1))) for c in w if c != "base"})
 
 
-def condition_table(D, rats, which="full", novoid="overflow", **kw):
+def condition_table(D, rats, which="full", novoid="next", **kw):
     """One value per rat and condition: means of the 5 baseline cycles and of the stimulated cycles.
-    novoid="overflow": a block without a void gives the time to the next fluid as its ICI; "drop": nothing."""
+    novoid says what a block without a void gives as its ICI. "next": the time to the next void, by the paper's
+    "time between two voids"; "end": the time to the end of the stimulation, the least it can have been; "leak"
+    and "leak1": the time to the first contraction-free leak under the stimulation, of two drops or more, or
+    of any; "out": nothing. burst0_s is burst_s with 0 for a void without phasic activity."""
     import pandas as pd
     out = []
-    keys = ["ici", "volume", "ratio", "p_open", "p_phasic", "burst_s", "bursts", "drops", "latency"]
+    keys = ["ici", "volume", "ratio", "p_open", "p_phasic", "burst_s", "burst0_s", "bursts", "drops", "latency"]
+    alt = dict(end="ici_off", leak="ici_leak", leak1="ici_drop")
     for s in rats:
         r = D[s]
         out.append(dict(rat=s, cond="base", freq=0, amp=0, novoid=0,
                         **{k: np.nanmean([c.get(k, np.nan) for c in baseline(r, **kw)] or [np.nan]) for k in keys}))
         for (f, a), b in conditions(r).items():
-            q = [c for c in stimulated(r, b, which, **kw) if c["void"] or novoid == "overflow"]
+            q = [c for c in stimulated(r, b, which, **kw) if c["void"] or novoid != "out"]
+            q = [c if c["void"] or novoid == "next" else dict(c, ici=c[alt[novoid]]) for c in q]
             if q:
                 out.append(dict(rat=s, cond=(f, a), freq=f, amp=a, novoid=int(not q[0]["void"]),
                                 **{k: np.nanmean([c.get(k, np.nan) for c in q]) for k in keys}))

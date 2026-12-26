@@ -6,18 +6,18 @@ and 9 transected rats, with epidural stimulation at the L3 level.
 
 | Claim | Outcome |
 |---|---|
-| baseline-sham-cystometry | blocked: data missing |
+| baseline-sham-cystometry | partially reproduced (on an assumption) |
 | baseline-sham-phasic-eus | reproduced |
 | fig2ef-burst-frequency | partially reproduced |
 | sci-three-patterns | partially reproduced |
-| sci-filling-phase | reproduced |
+| sci-filling-phase | partially reproduced |
 | baseline-partial-burst-values | partially reproduced |
 | baseline-dsd-values | partially reproduced (on an assumption) |
 | baseline-overflow-values | partially reproduced |
 | fig3a-sham-void-volume | blocked: data missing |
 | fig3b-sham-ici | reproduced (on an assumption) |
 | discussion-ici-parameter-dependent | reproduced |
-| fig3c-sham-burst-duration-ns | reproduced |
+| fig3c-sham-burst-duration-ns | reproduced (on an assumption) |
 | fig3d-sham-in-out-ratio-ns | blocked: data missing |
 | fig3cd-sham-high-parameters-reduce | blocked: data missing |
 | discussion-frequency-dependent-increase | blocked: data missing |
@@ -38,7 +38,7 @@ and 9 transected rats, with epidural stimulation at the L3 level.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-The voided volume was not deposited for any sham, so the claims on it are blocked. Volumes exist for 6 of the 9 transected rats. The
+The voided volume was not deposited for any sham, so the claims that need it are blocked, or tested on their other values. Volumes exist for 6 of the 9 transected rats. The
 paper gives no rules for detecting voids, bursts or non-voiding contractions; the rules here are in the helper, and the notebook shows
 other settings.
 
