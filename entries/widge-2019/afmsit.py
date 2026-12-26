@@ -383,9 +383,10 @@ def subject(sub,beh,anat,tmpl,reg,first=None):
     """Everything the notebook needs from one subject's task EEG. `reg`: the registration (register, or register_to_caps); `first`: another one to show beside it.
     Models: 'main' (5120 triangles per shell), 'unmapped' (no template smoothing) and, on shells of 1280 triangles, those of HEADS: 'coarse' (as main), a skull of 3 or 9 mm
     in place of 6, the scalp cut at 0.35 of the brain's intensity in place of 0.2 (and registered again), the cap turned 10 degrees to the front or back, the covariance shrunk
-    in the rank space, and the other registration. The variants are kept in half precision (steps below 0.01 dB and 0.004 dSPM)."""
+    in the rank space, and the other registration. The variants are kept in half precision (steps below 0.01 dB and 0.004 dSPM).
+    'first registration main mesh' is the other registration on the shells of 'main', so that it differs from 'main' in the registration alone."""
     from scipy.spatial.transform import Rotation
-    M=reg["M"]; fine=forward(reg["info"],anat["src"],reg["S"],M)     # first, as it needs most memory
+    M=reg["M"]; fine=forward(reg["info"],anat["src"],reg["S"],M); other=None if first is None else forward(reg["info"],anat["src"],reg["S"],first)     # first, as they need most memory
     ep=stimulus_epochs(sub,beh); tr=ep["trials"]; info=ep["info"]; n=info["ch_names"]; fine=mne.pick_channels_forward(fine,n,ordered=True); R,_=response_epochs(ep); m=mris(sub)
     out=dict(trials=tr,log=ep["log"],soa=ep["soa"],onsets=ep["onsets"],offsets=ep["offsets"],zeros=ep["zeros"],channels=n,shrinkage=(shrunk_covariance(ep)[1],shrunk_covariance(ep,"rank")[1]),amp=float(np.median(ep["data"].std(-1))*1e6))
     out["topo"]=topography(ep)[0]; z,c=n.index("FZ"),n.index("FCZ")
@@ -394,6 +395,7 @@ def subject(sub,beh,anat,tmpl,reg,first=None):
     def measures(Y,Yr,norm="methods"): return [power(Y[:,j],Yr[:,j],tr,norm) for j in range(len(tmpl))]
     k=source_kernels(ep,fine,anat,(25,0)); del fine; j=ROIS.index("dlpfc_5-lh")
     Y=courses(k[25]); out["main"]=dict(methods=measures(*Y),code=measures(*Y,"code"),erp=lowpass(*Y)); out["phase"]={"mean":phase_split(Y[0][:,j],tr),"median":phase_split(Y[0][:,j],tr,np.median)}
+    if other is not None: Y=courses(source_kernels(ep,mne.pick_channels_forward(other,n,ordered=True),anat)[25]); out["first registration main mesh"]=dict(methods=measures(*Y),erp=lowpass(*Y)); del other
     Y=courses(k[0]); out["unmapped"]=dict(methods=measures(*Y),erp=lowpass(*Y)); S=head_surfaces(m,3); T=head_surfaces(m,3,scalp=.35)
     models={"coarse":(S,M),"thin skull":(head_surfaces(m,3,skull=(2.,5.)),M),"thick skull":(head_surfaces(m,3,skull=(2.,11.)),M),"scalp threshold":(T,coregister(info,T,Rotation.from_matrix(M[:3,:3]).as_rotvec() if first is not None else None)[0]),
         "cap to front":(S,_tilt(M,S,-10)),"cap to back":(S,_tilt(M,S,10)),"rank covariance":(S,M)}

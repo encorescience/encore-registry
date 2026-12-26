@@ -3,7 +3,8 @@
 Tests the findings of [Widge et al. (2019)](https://doi.org/10.1038/s41467-019-09557-4) on
 [OpenNeuro ds001784](https://openneuro.org/datasets/ds001784/versions/1.1.2), snapshot 1.1.2, which
 holds the Multi-Source Interference Task of 14 people with deep brain stimulation of the internal
-capsule (ON and OFF), the task EEG and MRI of eight of them and resting EEG of five.
+capsule (ON and OFF), the anatomical MRI of ten of them, the task EEG and FreeSurfer files of eight and
+resting EEG of five.
 
 | Claim | Outcome |
 |---|---|
@@ -53,7 +54,8 @@ The paper's head models and source time courses are not in the dataset. The clai
 use head models made here from the deposited MRI. The notebook also shows the power normalization of
 the paper's code beside that of its Methods, because several outcomes depend on it, and a table of the
 outcomes under other head models, registrations and tests. The cap of sub-01 is registered with the
-help of the other subjects' caps, because its fiducials are unusable. The reasons, the
+help of the other subjects' caps, because its fiducials are unusable, and the outcomes of
+`figs3-dbs-theta-left-favored` and `fig4g-interference-arousal-only` rest on that choice. The reasons, the
 differences from the paper's method and the problems found in the data are in
 [`attempts/widge-2019-01.yaml`](../../attempts/widge-2019-01.yaml).
 
@@ -62,6 +64,6 @@ against the participants file, the EEG triggers against the behavior tables of t
 other DBS state, amplitudes, the fit of the digitized points to the scalp, the place of each cap
 against the other caps, and repeated files.
 
-- `reproduce_widge_2019.ipynb`: the analysis. It takes about 40 minutes.
+- `reproduce_widge_2019.ipynb`: the analysis. It takes about 30 minutes.
 - `afmsit.py`: loading the files from OpenNeuro, the behavioral model, the EEG epochs, the substitute
   head models and source estimate, power, and the cluster tests.
