@@ -25,7 +25,7 @@ plotting scripts for parts of the main figures.
 | figs4c-lfp-rf-larger-inside | Blocked, data missing |
 | text-modulation-stronger-near-rf-center | Blocked, data missing |
 | figs5-probes-do-not-affect-behavior | Blocked, data missing |
-| fig4-arousal-does-not-explain-enhancement | Reproduced, on an assumption |
+| fig4-arousal-does-not-explain-enhancement | Partially reproduced |
 | fig3c-fs-probe-response-inside-rf | Reproduced, on an assumption |
 | fig3d-rs-probe-response-inside-rf | Reproduced, on an assumption |
 | fig3cd-no-change-outside-rf | Not reproduced, on an assumption |
@@ -37,17 +37,17 @@ plotting scripts for parts of the main figures.
 | figs10-lfp-contrast-gain | Blocked, data missing |
 | figs7-no-firing-increase-on-blanks | Blocked, data missing |
 | figs8-blank-rates-inside-vs-outside | Blocked, data missing |
-| text-noise-correlations-reduced | Reproduced |
-| fig5a-noise-correlation-rs-rs | Reproduced |
-| fig5b-noise-correlation-fs-fs | Reproduced |
-| fig5c-noise-correlation-fs-rs | Reproduced |
+| text-noise-correlations-reduced | Reproduced, on an assumption |
+| fig5a-noise-correlation-rs-rs | Reproduced, on an assumption |
+| fig5b-noise-correlation-fs-fs | Reproduced, on an assumption |
+| fig5c-noise-correlation-fs-rs | Reproduced, on an assumption |
 | fig6b-l4-low-frequency-power | Not reproduced |
 | fig6b-l56-low-frequency-power | Reproduced |
 | text-l23-low-frequency-power | Reproduced |
 | text-gamma-not-modulated-across-trials | Blocked, methods underspecified |
 | text-gamma-larger-inside-rf | Blocked, methods underspecified |
 | fig7a-vm-predicted-from-lfp | Blocked, data missing |
-| fig7c-vm-depolarization | Reproduced, on an assumption |
+| fig7c-vm-depolarization | Partially reproduced, on an assumption |
 | fig7d-vm-transient-percent | Reproduced, on an assumption |
 | fig7d-vm-sd-increases | Partially reproduced, on an assumption |
 | fig7d-lfp-inside-vs-outside | Not reproduced, on an assumption |
@@ -64,10 +64,14 @@ Outcomes marked "on an assumption" rest on a choice the paper does not make, mos
 response or the sample of a test. The attempt record gives each choice, the results under the
 others, and the problems found: [`attempts/speed-2020-01.yaml`](../../attempts/speed-2020-01.yaml).
 
+The printed numbers of Fig. 1f and of the decision criterion are what the authors' script `Fig1f.m` gives on the
+deposited counts, but the script sums over trial positions, so its "trials 1 to 3" and "4 to 6" are two groups of
+mice. The behaviour claims are tested here over trial positions (cell `finding-behaviour` of the notebook).
+
 Checks made on the data: the MD5 of the file, every variable's shape and range, the pre-stimulus baseline of
 the LFP, gaps in the trial positions, sessions that share trials, artefact-sized traces, and the rows of each
-array against the counts in the paper.
+array against the counts in the paper, and which dimension of the behavioural counts is the mice.
 
-- `reproduce_speed_2020.ipynb`: the analysis. It takes less than a minute.
+- `reproduce_speed_2020.ipynb`: the analysis. It takes about a minute.
 - `speed2020.py`: loading the files, and the LFP, spike, behaviour and membrane potential measures. Other
   notebooks on this dataset can import it.

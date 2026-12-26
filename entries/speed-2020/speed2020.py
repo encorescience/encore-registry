@@ -24,7 +24,11 @@ Where the parameters come from:
   late 0.15 to 0.3 s (legend of Fig. 3e).
 - Membrane potential: sample 1 is probe onset and samples are 1 ms (axis of Fig. 7c against the
   sample numbers plotted by F7/Fig7.m). The sample ranges in `vm_components` are those of Fig7.m.
-- Behaviour: the rates, the leave-one-mouse-out samples, d' and the criterion follow F1/Fig1f.m.
+- Behaviour: the arrays are trial position x mouse (the script's own comment, and every column has one
+  total at all 15 positions, as whole blocks give). The rates over all trials, d' and the criterion are the
+  formulas of F1/Fig1f.m. `fig1f_script` is that script line by line; it sums over the 15 rows, so the
+  first index of its rates is a mouse, although it is plotted and tested as the trial number.
+  `leave_one_out` is the same resampling with the sum taken over mice at each trial position.
 """
 
 from __future__ import annotations
@@ -165,8 +169,23 @@ def behaviour() -> dict:
 
 
 def leave_one_out(x: np.ndarray) -> np.ndarray:
-    """Sums over all mice but one, trial position x mouse left out (Fig1f.m)."""
-    return x.sum(axis=1, keepdims=True) - x
+    """Sums over all mice but one, trial position x mouse left out."""
+    return x.sum(axis=-1, keepdims=True) - x
+
+
+def fig1f_script() -> dict:
+    """Port of F1/Fig1f.m as written: 14 columns kept x 15 columns left out, summed over the rows.
+
+    nchoosek(1:15,14) lists the kept columns with column 15 left out first and column 1 last. MATLAB's sum
+    runs down the rows, which are trial positions, so entry k is one mouse pooled over all positions.
+    """
+    counts = behaviour()
+    total = sum(counts.values()).sum(axis=0)
+    kept = np.array([[c for c in range(15) if c != left] for left in range(14, -1, -1)])
+    rate = lambda x: (x.sum(axis=0) / total)[kept].T
+    hit, miss, fa = rate(counts["hit"]), rate(counts["late"] + counts["nolick"]), rate(counts["fa"])
+    zh, zf = stats.norm.ppf(hit), stats.norm.ppf(fa)
+    return {"hit": hit, "miss": miss, "false alarm": fa, "d'": zh - zf, "criterion": -(zh + zf) / 2, "column": kept.T + 1}
 
 
 # --- membrane potential -------------------------------------------------------
@@ -179,7 +198,7 @@ def vm_rows(side: str) -> np.ndarray:
 
 def vm_components(inside: np.ndarray, outside: np.ndarray) -> dict:
     """Port of F7/Fig7.m: leave-one-row-out values of the tonic and transient components."""
-    dc, tr, t_in, t_out = [], [], [], []
+    dc, tr, t_in, t_out, by_time = [], [], [], [], []
     for left in range(len(inside)):
         keep = np.arange(len(inside)) != left
         i, o = np.nanmean(inside[keep], axis=0), np.nanmean(outside[keep], axis=0)
@@ -188,9 +207,18 @@ def vm_components(inside: np.ndarray, outside: np.ndarray) -> dict:
         tr.append((diff.max(), diff[:20].mean()))
         t_in.append((i[99:200] - i[99])[:50].max())
         t_out.append((o[99:200] - o[99])[:50].max())
-    tr = np.array(tr)
+        by_time.append(((i[99:200] - i[99])[:50], (o[99:200] - o[99])[:50]))
+    tr, by_time = np.array(tr), np.array(by_time)
+    # Fig7.m calls nanmax without a dimension in its last signrank, so that test runs over 50 time points.
+    p_script = stats.wilcoxon(by_time[:, 0].max(axis=0), by_time[:, 1].max(axis=0)).pvalue
     return {"tonic": np.array(dc), "transient": tr[:, 0].mean() - tr[:, 1].mean(), "transient_sd": tr[:, 0].std(ddof=1),
-            "transient_max": tr[:, 0], "peak_in": np.array(t_in), "peak_out": np.array(t_out)}
+            "transient_max": tr[:, 0], "peak_in": np.array(t_in), "peak_out": np.array(t_out), "p_script_peak": p_script}
+
+
+def transient(diff: np.ndarray, start: int = 99) -> float:
+    """The transient of Fig7.m on an inside minus outside trace: maximum in 101 ms minus the mean of its first 20 ms."""
+    w = diff[start:start + 101]
+    return w.max() - w[:20].mean()
 
 
 # --- power --------------------------------------------------------------------
