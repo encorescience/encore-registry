@@ -34,8 +34,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 differences from the paper's method.
 
 The Methods correct the recordings for delays of 54 and 70 ms, and neither the dataset nor the code says whether
-the archived markers are already corrected. The notebook takes them as corrected, which the response to the beeps
-supports, and shows the other reading. The attempt record, with the reasons and the differences from the paper's
+the archived markers are already corrected. The notebook takes them as corrected. Markers that lie exactly 54 ms
+after the end of four Jaeger recordings and the response to the beeps in both studies support this. With the other
+reading, which is shown too, the group hyperparameters and the absence of a relation of gain and entropy within
+participants would not be reproduced. The attempt record, with the reasons and the differences from the paper's
 method, is [`attempts/holtze-2022-01.yaml`](../../attempts/holtze-2022-01.yaml).
 
 Checks made on the data: the counts of participants, sexes, ages, attended sides and selected blocks; that every
@@ -43,7 +45,7 @@ selected block fits inside its recording without a break; that no recording is d
 and block markers line up with the EEG response and the envelopes; and that two stored envelopes equal those
 computed from the audio of snapshot 1.0.1.
 
-- `reproduce_holtze_2022.ipynb`: the analysis. It takes about 42 minutes on four CPUs, 28 of them the nested
+- `reproduce_holtze_2022.ipynb`: the analysis. It takes about 51 minutes on four CPUs, 32 of them the nested
   cross-validation.
 - `ceegrid.py`: reading the recordings, and Python versions of the parts of clean_rawdata 2.4 (artifact subspace
   reconstruction), EEGLAB's filters, the mTRF-Toolbox 2.1 and MATLAB's pmtm that the paper uses, with

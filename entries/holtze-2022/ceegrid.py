@@ -44,7 +44,7 @@ FS = 500                   # Hz
 N_REC = 18                 # channels in the files, float32, interleaved
 PRE, POST = 5, 605         # s around the block onset (01_AAD_01)
 BLOCK = (PRE + POST) * FS  # samples per block
-DELAY_MS = {"jaeger2020": 54, "holtze2021": 70}  # Methods, Preprocessing; used only for reading (b) of D1
+DELAY_MS = {"jaeger2020": 54, "holtze2021": 70}  # Methods, Preprocessing; for reading (b) of D1
 STUDIES = {"jaeger2020": "Jaeger", "holtze2021": "Holtze"}
 
 
@@ -688,6 +688,27 @@ def isc_same_other(r, side):
         out[0, s] = isc_scores(r, s, np.flatnonzero(side == side[s]), w)
         out[1, s] = isc_scores(r, s, np.flatnonzero(side != side[s]), w)
     return out
+
+
+_SHAM = None        # data and sides for the processes of isc_chance, which inherit them
+
+
+def _sham_scores(shifts):
+    with threadpool_limits(1):
+        return isc_same_other(isc_covariance(_SHAM[0], shifts), _SHAM[1])[..., :3]
+
+
+def isc_chance(data, side, rng, repeats=100):
+    """Chance levels: each participant's data shifted circularly by a random amount, all channels together.
+
+    Returns the 95th percentile over participants and repeats of the three component scores (same or other by
+    components) and of their sum (same or other), as in 02_ISC_05_plot_ISC_figure."""
+    global _SHAM
+    _SHAM = data, side
+    shifts = [rng.integers(1, data.shape[2] + 1, len(data)) for _ in range(repeats)]
+    sham = np.stack(run_pool(_sham_scores, shifts))
+    _SHAM = None
+    return np.percentile(sham, 95, axis=(0, 2)), np.percentile(sham.sum(-1), 95, axis=(0, 2))
 
 
 def isc_by_story(r, side, story):
