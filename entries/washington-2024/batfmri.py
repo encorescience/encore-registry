@@ -14,21 +14,23 @@ Where the method comes from (letters as in the header of claims/washington-2024.
   rigid realignment, to the first image and then to the mean; normalization to the study template;
   0.8 mm (8 smm) FWHM Gaussian smoothing. The realignment is written here (least squares, as SPM's),
   since SPM needs MATLAB.
-  Assumption: the study template is not in the dataset, so the nonlinear step to it cannot be made. Its
-  space is there: the noise runs were deposited on its 2 smm grid with its brain mask, and the rest runs'
-  headers put them in the same space. The main analysis, `norm="N1"`, places each rest run by its header
-  alone, the state in which the authors deposited their normalized noise runs. The variant, `norm="N2"`,
-  adds a nonlinear step to the group mean EPI in that space (ANTs SyN, a diffeomorphic registration like
-  the paper's geodesic shooting). A mean EPI with 1.1 mm slices is a poor target for such a step.
+  Three normalizations. `N3`, the main analysis, follows the paper's route. The template is not deposited, but the
+  T2 scans of all 13 bats it was made from are, so it is made again (`build_template`), each mean EPI is
+  coregistered to its own bat's T2 scan (`coregister`), and the two steps are applied in one interpolation
+  (`template_warp`). ANTs SyN stands in for SPM's geodesic shooting; both are diffeomorphic. Assumption: the
+  rebuilt template is put in the authors' coordinates by fitting it to the average mean EPI, which the rest
+  runs' headers put there. `N2` has no T2 step: SyN of each mean EPI to the group mean EPI. `N1` has no normalization:
+  each run stays where its header puts it.
 - I, networks (same section): spatial group ICA, Infomax, 15 components, GIFT's defaults. The defaults
   of GIFT written here are from its manual and code: removal of the mean at each time point, 23
   (1.5 x 15) and then 15 principal components with whitening, runica's Infomax settings, GICA3 back
   reconstruction, Z scaling. The mask is GIFT's default (voxels above the mean of the volume in every
   bat), inside the authors' brain mask.
-- Labels by reading I-b: `EXPECTED_PEAKS`, from the Figure 4 legend, the Figure S26 legend and the
-  slices of Figures S1 to S15. Assumption: a label is "found" by the rule in `found`.
-- Detrending of time courses (same section): mean, slope, sines and cosines of period pi, 2 pi, 4 pi
-  "over the full time course", as GIFT's detrend option 3.
+- Labels by reading I-b: `EXPECTED_PEAKS`, from the Figure 4 legend and the slices of
+  Figures S1 to S15 (`figure_positions` shows the scaling). Assumption: a label is "found" by the rule in `found`.
+- Detrending (same section, "voxelwise time course detrending"): from every voxel before the ICA, and again from the
+  component time courses, which changes little; mean, slope, sines and cosines of period pi, 2 pi, 4 pi
+  "over the full time course", as GIFT's detrend option 3. A variant leaves out the voxelwise step.
 - F, correlations: Pearson, Fisher Z, two-sided one-sample t test over bats, Benjamini-Hochberg at 0.05.
 - S, seed analysis: spheres of 4 mm diameter (Results, paragraph 6; Figure S23 legend). Assumption: 4 mm
   in the units of the files' headers and the paper's coordinates, 0.4 mm of tissue. 4 mm of tissue is run
@@ -71,19 +73,41 @@ NCOMP, NPC1 = 15, 23
 
 NETWORKS = ["ACC", "PCC-RSC-IC-Hpc", "MidCC-Amy", "BG", "Cb-IC-LL", "IC-SC", "PCC-PPC-RAC", "SC-CG-Hpc",
             "LAPC", "Te-OC-IC", "L-Hpc-MGB", "BG-Hpc-LAC", "RAPC", "MGB-Dien", "CG-CN-LL"]
-# smm. "legend": printed in the Figure 4 or S26 legend. "slices": read from the slices of Figures S1 to
-# S15 by scaling them to the printed peaks; good to about 10 smm (1 mm).
+# smm. "legend": printed as a peak in the Figure 4 legend. "slices": read from the slices of Figures S1 to S15,
+# good to about 10 smm (1 mm); `figure_positions` shows the scaling. The Figure S26 legend prints (-34, -62, 33) for
+# IC-SC, but as the plane where the network meets auditory field PDF, "at the fringes, as opposed to the loci, of
+# network activity", so its peak is read from Figure S6.
 EXPECTED_PEAKS = {
     "ACC": ((0, -12, 41), "slices"), "PCC-RSC-IC-Hpc": ((0, -49, 35), "slices"),
     "MidCC-Amy": ((0, -28, 50), "slices"), "BG": ((22, -3, 25), "slices"),
-    "Cb-IC-LL": ((30, -60, 5), "slices"), "IC-SC": ((-34, -62, 33), "legend"),
+    "Cb-IC-LL": ((30, -60, 5), "slices"), "IC-SC": ((-21, -66, 33), "slices"),
     "PCC-PPC-RAC": ((24, -41, 44), "legend"), "SC-CG-Hpc": ((8, -33, 18), "slices"),
     "LAPC": ((-28, -18, 43), "legend"), "Te-OC-IC": ((31, -66, 19), "slices"),
     "L-Hpc-MGB": ((-37, -52, -5), "slices"), "BG-Hpc-LAC": ((-43, -37, 18), "legend"),
     "RAPC": ((28, -22, 44), "legend"), "MGB-Dien": ((17, -38, -6), "slices"),
     "CG-CN-LL": ((0, -72, 18), "slices"),
 }
-BILATERAL = {"BG"}    # two peaks of near equal height in Figure S4: either side may hold the maximum
+BILATERAL = {"BG", "Te-OC-IC"}    # two lateral peaks of near equal height in Figures S4 and S10: either may be the maximum
+
+# Pixel readings in Figures S1 to S15, from the supplement's PDF drawn at 288 dpi, inside each black box: centre of the
+# brightest spot as (sagittal column, sagittal row, coronal column, axial column). None: two spots, or not separable.
+FIGURE_PIXELS = {
+    "ACC": (337, 140, 295, None), "PCC-RSC-IC-Hpc": (232, 153, 304, 306), "MidCC-Amy": (292, 108, None, 303),
+    "BG": (358, 194, None, None), "Cb-IC-LL": (194, 295, 400, 401), "IC-SC": (176, 186, 236, 242),
+    "PCC-PPC-RAC": (236, 142, 358, 375), "SC-CG-Hpc": (281, 221, 336, 337), "LAPC": (328, 137, 209, 207),
+    "Te-OC-IC": (156, 253, 375, 408), "L-Hpc-MGB": (258, 277, 182, 174), "BG-Hpc-LAC": (315, 209, 157, 156),
+    "RAPC": (314, None, 393, 395), "MGB-Dien": (250, 297, 364, 359), "CG-CN-LL": (149, 228, 293, 310)}
+
+
+def figure_positions():
+    """Positions from FIGURE_PIXELS. A box is 601 pixels for the grid's 101 columns of 2 smm, 0.336 smm a pixel, with
+    the midline at its centre. The offsets of y and z are the mean over the peaks printed in the Figure 4 legend."""
+    k = 202 / 601
+    raw = {n: (np.mean([v for v in p[2:] if v is not None] or [np.nan]) * k - 101, p[0] * k, np.nan if p[1] is None else -p[1] * k)
+           for n, p in FIGURE_PIXELS.items()}
+    cal = [n for n in NETWORKS if EXPECTED_PEAKS[n][1] == "legend"]
+    off = [np.nanmean([EXPECTED_PEAKS[n][0][i] - raw[n][i] for n in cal]) for i in (1, 2)]
+    return {n: (r[0], r[1] + off[0], r[2] + off[1]) for n, r in raw.items()}
 
 
 def seed_for(claim, extra=0):
@@ -254,17 +278,239 @@ def group_normalize(means, covs, brain, workers=4):
     return warps, fix, fcov
 
 
-def resample_series(x, aff, mats, warp, box, smooth=True):
-    """Volumes on the template grid in one interpolation (cubic), smoothed, inside the bounding box."""
+def resample_series(x, aff, mats, warp, box, smooth=True, brain=None):
+    """Volumes on the template grid in one interpolation (cubic), smoothed, inside the bounding box. With `brain`,
+    points over 5 voxels (three SD of the smoothing kernel) from it are left at zero, to save time."""
     w = np.r_[warp[(slice(None),) + box].reshape(3, -1), np.ones((1, int(np.prod([b.stop - b.start for b in box]))))]
     w = np.where(np.isfinite(w), w, -9999)
     ai, shape = np.linalg.inv(aff), tuple(b.stop - b.start for b in box)
     out = np.zeros(shape + (x.shape[-1],), "f4")
+    use = np.ones(shape, bool)
+    if brain is not None:
+        from scipy.ndimage import distance_transform_edt
+        use = distance_transform_edt(~brain[box]) <= 5
+    w = w[:, use.ravel()]
     for t, m in enumerate(mats):
-        v = map_coordinates(spline_filter(x[..., t].astype("f8"), 3), (ai @ m @ w)[:3], order=3, prefilter=False,
-                            mode="constant", cval=0).reshape(shape)
+        v = np.zeros(shape)
+        v[use] = map_coordinates(spline_filter(x[..., t].astype("f8"), 3), (ai @ m @ w)[:3], order=3, prefilter=False,
+                                 mode="constant", cval=0)
         out[..., t] = gaussian_filter(v, FWHM / 2.3548 / 2) if smooth else v
     return out
+
+
+# ---------------------------------------------------------------- the study template, from the T2 scans
+# The paper's route (Methods, Preprocessing and Registration): a template from the T2 scans of 13 bats; each
+# bat's mean EPI coregistered to its own T2 scan; the T2 scan normalized to the template without rigidity.
+T2_SUBS = [11, 2, 6, 9, 12, 13, 14, 1, 10, 4, 5, 7, 15]      # the first only sets the starting pose
+
+
+def t2_path(sub):
+    """The scan with the paper's geometry (30 x 30 x 18 mm). It is labelled axial, but coronal for sub-2 (labels
+    swapped). For sub-6 both files are the other scan, the only one there is."""
+    return f"sub-{sub}/ses-1/anat/sub-{sub}_ses-1_acq-{'coronal' if sub == 2 else 'axial'}_T2w.nii"
+
+
+class Grid:
+    """A regular grid of world points (smm)."""
+    def __init__(self, origin, n, step):
+        self.o, self.n, self.d = np.array(origin, float), tuple(n), float(step)
+        self.w = np.stack(np.meshgrid(*[np.arange(k) * step + q for k, q in zip(n, origin)], indexing="ij"), 0).astype("f4")
+
+    def sample(self, img, pts):
+        v = (np.asarray(pts).reshape(3, -1) - self.o[:, None]) / self.d
+        return map_coordinates(img, np.where(np.isfinite(v), v, -99), order=1, cval=0).reshape(np.shape(pts)[1:])
+
+    def ants(self, x):
+        import ants
+        return ants.from_numpy(np.asarray(x, "f4"), origin=self.o.tolist(), spacing=[self.d] * 3)
+
+    def ellipsoid(self, radii, centre=(0, -15, 0)):
+        return np.linalg.norm((self.w - np.array(centre)[:, None, None, None]) / np.array(radii)[:, None, None, None], axis=0) < 1
+
+
+G4 = Grid((-84, -134, -74), (43, 58, 39), 4)         # for poses
+G3 = Grid((-78, -130, -66), (53, 82, 46), 3)         # for the nonlinear step; an EPI voxel is 4.7 x 4.7 x 11
+_RAMP = Grid((-160, -200, -140), (41, 51, 36), 8)
+
+
+def _apply(m, pts):
+    pts = np.asarray(pts)
+    return (m[:3, :3] @ pts.reshape(3, -1) + m[:3, 3:]).reshape(pts.shape)
+
+
+def _sample_world(d, aff, pts):
+    v = _apply(np.linalg.inv(aff), pts)
+    return map_coordinates(d, np.where(np.isfinite(v), v, -99), order=1, cval=0)
+
+
+def load_t2(url):
+    """A T2 scan with the slow shading divided out and light smoothing, its affine, and its centre."""
+    im = load_nifti(url)
+    d, z = np.asarray(im.dataobj, "f4"), np.sqrt((im.affine[:3, :3] ** 2).sum(0))
+    d = d / (gaussian_filter(d, 25 / z) + 0.1 * np.percentile(d, 99))
+    d = gaussian_filter(d, np.maximum(0, 3 / z - 0.3))
+    centre = np.eye(4)
+    centre[:3, 3] = (im.affine @ np.r_[(np.array(d.shape) - 1) / 2, 1])[:3]
+    return np.clip(d, 0, 3), im.affine, centre
+
+
+def _affine(p):
+    """12 parameters of order one: shift (10 smm), rotation (10 deg), log zoom (0.1), shear (0.1)."""
+    m = np.eye(4)
+    m[0, 0], m[1, 1], m[2, 2] = np.exp(p[6:9] / 10)
+    m[0, 1], m[0, 2], m[1, 2] = p[9:12] / 10
+    return _rigid(np.r_[p[:3] * 10, np.radians(p[3:6] * 10)]) @ m
+
+
+def fit_affine(args):
+    """Pose of a T2 scan on a reference by Gauss-Newton on the correlation inside a mask, with a weak pull towards
+    unit size and no shear, as in SPM. The best of several starts. Returns (correlation, parameters)."""
+    (d, aff, centre), ref, mask, starts, npar = args
+    pts, y = G4.w[:, mask], ref[mask]
+    y = (y - y.mean()) / y.std()
+    prior = np.r_[np.zeros(3), np.full(3, .05), np.full(3, .6), np.full(3, 1.2)]
+    lam = prior[:npar] * len(y) * .02
+    f = lambda q: _sample_world(d, aff, _apply(centre @ _affine(q), pts))
+    cost = lambda q: 1 - np.corrcoef(f(q), y)[0, 1] + .02 * (prior * q * q).sum()
+    best = None
+    for p in starts:
+        p, mu = np.array(p, float), .01
+        c = cost(p)
+        for _ in range(25):
+            v = f(p)
+            jac = np.stack([(f(p + e) - f(p - e)) / .1 for e in np.eye(12)[:npar] * .05], 1)
+            sd = v.std() + 1e-6
+            jac = (jac - jac.mean(0)) / sd
+            h, g = jac.T @ jac + np.diag(lam), jac.T @ (y - (v - v.mean()) / sd) - lam * p[:npar]
+            for _ in range(6):
+                q = p.copy()
+                q[:npar] += np.linalg.solve(h + mu * np.diag(np.diag(h)), g)
+                cq = cost(q)
+                if cq < c:
+                    break
+                mu *= 5
+            else:
+                break
+            done = c - cq < 1e-5
+            p, c, mu = q, cq, mu / 3
+            if done:
+                break
+        if best is None or 1 - c > best[0]:
+            best = (1 - c, p)
+    return best
+
+
+def _syn3(args):
+    """SyN of one scan to the average on G3: for each point of the average, the point of the scan."""
+    import ants
+    ants.config.set_ants_deterministic(True, 1)
+    mov, fix, mask = args
+    tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR"))
+    r = ants.registration(G3.ants(fix), G3.ants(mov), "SyN", mask=G3.ants(mask), outprefix=tmp + "/r", syn_metric="CC",
+                          syn_sampling=2, reg_iterations=(40, 20, 0), flow_sigma=3, total_sigma=0.5, grad_step=0.15)
+    w = np.stack([ants.apply_transforms(G3.ants(fix), _RAMP.ants(_RAMP.w[i] + 1000), r["fwdtransforms"],
+                                        interpolator="linear", defaultvalue=0).numpy() - 1000 for i in range(3)])
+    w[:, (w < -500).any(0)] = np.nan
+    for f in os.listdir(tmp):
+        os.remove(os.path.join(tmp, f))
+    os.rmdir(tmp)
+    return w.astype("f4")
+
+
+def build_template(urls, workers=4):
+    """The 13-bat template: poses from the image centres (tilt and front to back starts), then the average is
+    refined three times with 12-parameter poses and twice with SyN. The mean displacement is removed each time."""
+    start = [np.r_[0, y, z, t, np.zeros(8)] for t in (-2.5, 0, 2.5) for y in (-2, 0, 2) for z in (-.8, .8)]
+    mask, mask3 = G4.ellipsoid((58, 78, 42)), G3.ellipsoid((68, 92, 52))
+    with ProcessPoolExecutor(workers) as p:
+        t2 = list(p.map(load_t2, urls))
+        at = lambda t, q, g: _sample_world(t[0], t[1], _apply(t[2] @ _affine(q), g.w)).reshape(g.n)
+        ref = at(t2[0], np.zeros(12), G4)
+        fits = list(p.map(fit_affine, [(t, ref, mask, start, 7) for t in t2], chunksize=1))
+        for k in range(3):
+            c = np.array([f[0] for f in fits])
+            ref = np.mean([at(t, f[1], G4) for t, f in zip(t2, fits) if k or f[0] >= np.sort(c)[4]], 0)
+            fits = list(p.map(fit_affine, [(t, ref, mask, [f[1]], 12) for t, f in zip(t2, fits)], chunksize=1))
+        img = [at(t, f[1], G3) for t, f in zip(t2, fits)]
+        average = np.mean(img, 0)
+        for _ in range(2):
+            w = list(p.map(_syn3, [(x, average, mask3) for x in img], chunksize=1))
+            shift = np.mean([[np.nanmean((v - G3.w)[i][mask3]) for i in range(3)] for v in w], 0)
+            w = [v - shift[:, None, None, None].astype("f4") for v in w]
+            average = np.mean([G3.sample(x, v) for x, v in zip(img, w)], 0)
+    cc = lambda a: float(np.corrcoef(a[mask3], average[mask3])[0, 1])
+    return dict(average=average, t2=t2, warp=w, pose=[t[2] @ _affine(f[1]) for t, f in zip(t2, fits)],
+                r_affine=[cc(x) for x in img], r_syn=[cc(G3.sample(x, v)) for x, v in zip(img, w)],
+                zoom=[np.exp(f[1][6:9] / 10) for f in fits])
+
+
+_PIVOT = np.array([0, -40, 5.])
+
+
+def _turn(p):
+    """Rigid motion about the middle of the EPI slab; parameters in 4 smm and 4 degrees."""
+    c = np.eye(4)
+    c[:3, 3] = _PIVOT
+    return c @ _rigid(np.r_[p[:3] * 4, np.radians(np.asarray(p[3:]) * 4)]) @ np.linalg.inv(c)
+
+
+def _unshade(e, brain):
+    top = np.percentile(e[brain], 95)
+    return e / (gaussian_filter(e, 10) + .08 * top)
+
+
+def coregister(args):
+    """Rigid transform (6 parameters) from template-space coordinates, where a mean EPI sits, to a T2 image, about a
+    first guess. Correlation of the two, both with the shading divided out: cortex is the bright rim in both.
+    `sample(points)` gives the T2 image. Returns transform, correlation, and the spread (smm) over seven starts."""
+    from scipy.ndimage import distance_transform_edt
+    from scipy.optimize import minimize
+    e, cov, brain, kind, target, first, wide = args
+    pts = np.stack(np.meshgrid(np.arange(-72, 73, 4.), np.arange(-100, 24, 4.), np.arange(-60, 70, 4.), indexing="ij"), 0).reshape(3, -1)
+    on = lambda a: map_coordinates(a, (pts - AFF[:3, 3:]) / 2, order=1, cval=0)
+    near = (distance_transform_edt(~brain) <= 2) & cov
+    pts_in = on(near.astype("f4")) > .5
+    v = on(gaussian_filter(_unshade(e, brain), 1))[pts_in]
+    pts = pts[:, pts_in]
+    v = np.minimum(v, np.percentile(v, 99.5))
+    sample = (lambda q: _sample_world(target[0], target[1], q)) if kind == "scan" else (lambda q: G3.sample(target, q))
+    f = lambda p: -np.corrcoef(v, np.clip(sample(_apply(first @ _turn(p), pts)), 0, 2.2))[0, 1]
+    starts = [np.zeros(6)] + [np.eye(6)[i] * s for i, s in ((1, 2.5), (1, -2.5), (2, 2), (2, -2), (3, 2.5), (3, -2.5))]
+    if wide:
+        starts = [np.r_[0, y / 4, z / 4, t / 4, 0, 0] for y in (-15, 0, 15) for z in (-12, 0, 12) for t in (-10, 5)]
+    r = [minimize(f, s, method="Powell", options=dict(xtol=.02, ftol=1e-6, maxiter=12)) for s in starts]
+    best = min(r, key=lambda q: q.fun)
+    corner = np.array([[x, y, z] for x in (-50, 50) for y in (-80, 0) for z in (-20, 45)], float).T
+    far = [np.linalg.norm(_apply(_turn(q.x), corner) - _apply(_turn(best.x), corner), axis=0).mean() for q in r]
+    return first @ _turn(best.x), -best.fun, float(np.median(far)), best.x
+
+
+def anchor_template(tmpl, means, covs, brain, workers=4):
+    """Rigid transform from the authors' space to the rebuilt template: the average of the mean EPIs, which their
+    headers put in the authors' space, is fitted to the template. So the group stays where the authors put it. The
+    first guess (3 cm range in tilt and shift searched) is the fit of the brain mask of the noise runs."""
+    m = np.mean([_unshade(e, brain) for e in means], 0)
+    first = _turn(np.r_[0, 6.4, -2.4, -1.3, 0, 0])      # found by fitting the authors' brain mask to the template's brain
+    return coregister((m, np.all(covs, 0), brain, "grid", tmpl["average"], first, True))
+
+
+def template_warp(tmpl, i, anchor, epi_to_t2):
+    """For each voxel of the authors' grid, the point of the mean EPI (header coordinates) that belongs there:
+    authors' space -> rebuilt template -> this bat's T2 scan (nonlinear) -> its EPI (rigid)."""
+    q = _apply(anchor, grid_world()[:3])
+    v = (q - G3.o[:, None]) / G3.d
+    disp = np.nan_to_num(tmpl["warp"][i] - G3.w)
+    q = q + np.stack([map_coordinates(disp[k], v, order=1, mode="nearest") for k in range(3)])
+    return _apply(np.linalg.inv(epi_to_t2), _apply(tmpl["pose"][i], q)).reshape(3, *SHAPE).astype("f4")
+
+
+def nearest_rigid(m):
+    """The rigid transform closest to an affine one, exact at the middle of the EPI slab."""
+    u, _, vt = np.linalg.svd(m[:3, :3])
+    r = np.eye(4)
+    r[:3, :3] = u @ vt
+    r[:3, 3] = (_apply(m, _PIVOT[:, None]) - r[:3, :3] @ _PIVOT[:, None])[:, 0]
+    return r
 
 
 # ---------------------------------------------------------------- group ICA (GIFT's defaults)
@@ -348,13 +594,22 @@ def group_ica(reduced, seed, ncomp=NCOMP):
     return dict(maps=maps, tcs=np.array(tcs), mean=maps.mean(0), group=s, steps=steps, change=change)
 
 
+def _drifts(n):
+    ph = np.linspace(0, 2 * np.pi, n)
+    return np.c_[np.ones(n), np.linspace(-1, 1, n), *[f(k * ph) for k in (2, 1, 0.5) for f in (np.sin, np.cos)]]
+
+
+def detrend_voxels(y):
+    """detrend3 for voxels x time, with each voxel's mean put back."""
+    q = np.linalg.qr(_drifts(y.shape[1]))[0].astype("f4")
+    m = y.mean(1, keepdims=True)
+    return y - (y @ q) @ q.T + m
+
+
 def detrend3(tc):
     """GIFT's detrend option 3: mean, slope, sines and cosines of period pi, 2 pi and 4 pi over the run,
     where the run spans 2 pi (two cycles, one cycle and half a cycle)."""
-    n = len(tc)
-    t = np.linspace(-1, 1, n)
-    ph = np.linspace(0, 2 * np.pi, n)
-    d = np.c_[np.ones(n), t, *[f(k * ph) for k in (2, 1, 0.5) for f in (np.sin, np.cos)]]
+    d = _drifts(len(tc))
     return tc - d @ np.linalg.lstsq(d, tc, rcond=None)[0]
 
 
@@ -508,6 +763,26 @@ def first_level(url, brain, first_onsets=(0.0, 16.0, 32.0), n_vols=816):
     return out
 
 
+def warp_first_level(fit, brain, warp, first_onsets=(0.0, 16.0, 32.0)):
+    """The first-level maps of one noise run carried to the rebuilt template (linear interpolation)."""
+    go = lambda v: warp_image(_unmask(np.asarray(v, "f4"), brain), warp)[brain]
+    out = {"ok": go(fit["ok"].astype("f4")) > .99, "avg": np.stack([go(v) for v in fit["avg"].T], 1)}
+    for f in first_onsets:
+        out[f] = dict(fit[f], con=go(fit[f]["con"]), s2=np.maximum(go(fit[f]["s2"]), 1e-9))
+    return out
+
+
+def null_clusters(args):
+    """Smallest cluster P of smooth pure noise in `mask`, for a T field of `df`, at two heights: a check of cluster_table."""
+    seed, n, mask, df, fwhm = args
+    rng, out = np.random.default_rng(seed), []
+    for _ in range(n):
+        z = np.array([gaussian_filter(rng.standard_normal(mask.shape), np.asarray(fwhm) / 2.3548)[mask] for _ in range(df + 1 if df < 30 else 1)])
+        t = z.mean(0) / (z.std(0, ddof=1) / np.sqrt(len(z))) if df < 30 else z[0] / z[0].std()
+        out.append([min([c["p_fwe"] for c in cluster_table(t, mask, df, fwhm, u)[0]] or [1.0]) for u in (stats.t.isf(.001, df), 1.0)])
+    return out
+
+
 def _unmask(v, mask, fill=0):
     out = np.full(mask.shape, fill, dtype=np.asarray(v).dtype)
     out[mask] = v
@@ -595,6 +870,8 @@ def prepare_rest(args):
         r = y[inside].astype("f8")
         sd = r.std(1, ddof=1)
         tsnr[name] = float((r.mean(1)[sd > 0] / sd[sd > 0]).mean())
+    r = raw[inside].astype("f8")
+    tsnr["drift removed (variant)"] = float(np.mean(r.mean(1) / np.maximum((r - r @ (q := np.linalg.qr(_drifts(r.shape[1]))[0]) @ q.T).std(1, ddof=1), 1e-6)))
     sm = np.stack([gaussian_filter(raw[..., t], FWHM / 2.3548 / np.array(im.header.get_zooms()[:3]))
                    for t in range(raw.shape[-1])], -1)[inside]             # a variant: smoothed as in P
     tsnr["smoothed (variant)"] = float((sm.mean(1) / np.maximum(sm.std(1, ddof=1), 1e-6)).mean())
@@ -609,7 +886,7 @@ def normalized_series(args):
     x = im.get_fdata(dtype="f4")[..., N_DROP:]
     warp = grid_world()[:3].reshape(3, *SHAPE) if warp is None else warp
     box = bounding_box(brain)
-    return resample_series(x, im.affine, prep["mats"], warp, box)[brain[box]]
+    return resample_series(x, im.affine, prep["mats"], warp, box, brain=brain)[brain[box]]
 
 
 def gift_mask(series):
@@ -618,15 +895,16 @@ def gift_mask(series):
     return np.all([y[:, 0] > y[:, 0].sum() / np.prod(SHAPE) for y in series], 0)
 
 
-_SERIES = {}      # shared with forked workers: bat -> brain voxels x time
+_SERIES = {}      # shared with forked workers: normalization -> bat -> brain voxels x time
 
 
 def ica_run(args):
-    """Group ICA of the bats in `bats` (from _SERIES), with GIFT's mask for those bats."""
-    bats, seed, brain_xyz = args
-    s = [_SERIES[b] for b in bats]
+    """Group ICA of the bats in `bats` (from _SERIES[norm]), with GIFT's mask for those bats. Each voxel's slope, sines
+    and cosines are removed first ("voxelwise time course detrending", Methods) unless `detrend` is False."""
+    norm, bats, seed, brain_xyz, detrend = args
+    s = [_SERIES[norm][b] for b in bats]
     m = gift_mask(s)
-    g = group_ica([reduce_subject(np.asarray(y[m])) for y in s], seed)
+    g = group_ica([reduce_subject(detrend_voxels(y[m]) if detrend else np.asarray(y[m])) for y in s], seed)
     g.update(mask=m, xyz=brain_xyz[m], z=fnc(g["tcs"]), bats=list(bats), seed=seed,
              rez=(g["mean"].max(1) - g["mean"].mean(1)) / g["mean"].std(1))
     g["labels"] = {r: assign_labels(g["mean"], g["xyz"], r) for r in ("peak", "value")}
@@ -654,6 +932,84 @@ def all_pairs(g, comps=None):
     v = g["z"][:, comps[i], comps[j]]
     p = stats.ttest_1samp(v, 0).pvalue
     return comps[i], comps[j], v.mean(0), p, bh(p)
+
+
+CLAIM_PAIRS = {      # pairs of each correlation claim, with the paper's mean and the claims file's tolerance
+    "fig3-acc-pcc-rsc-connectivity": [("ACC", "PCC-RSC-IC-Hpc", .3029, .21)],
+    "fig3-acc-lapc-connectivity": [("ACC", "LAPC", .2803, .12)],
+    "fig3-strongest-correlations": [("PCC-RSC-IC-Hpc", "IC-SC", .4838, .21), ("ACC", "PCC-PPC-RAC", .4086, .16)],
+    "fig3-dmln-auditory-networks": [("PCC-RSC-IC-Hpc", "PCC-PPC-RAC", .2782, .16), ("PCC-RSC-IC-Hpc", "BG-Hpc-LAC", .2631, .16),
+                                    ("ACC", "BG-Hpc-LAC", .1881, .1), ("ACC", "IC-SC", .1284, .09)],
+    "fig3-pcc-rsc-lapc": [("PCC-RSC-IC-Hpc", "LAPC", .1296, .12)],
+    "fig3-midcc-amy-correlations": [("MidCC-Amy", "LAPC", .1823, .09), ("MidCC-Amy", "RAPC", .1451, .12),
+                                    ("MidCC-Amy", "BG", .1185, .11), ("MidCC-Amy", "IC-SC", -.1856, .09)],
+    "fig3-left-networks-not-interconnected": [("PCC-PPC-RAC", "BG-Hpc-LAC", .2336, .18), ("PCC-PPC-RAC", "LAPC", .1897, .17),
+                                              ("BG-Hpc-LAC", "LAPC", -.0196, 9.)],
+    "fig3-icsc-bghpclac-connectivity": [("IC-SC", "BG-Hpc-LAC", .2305, .11)]}
+
+
+def judge(g, claim, limit=15.0, supply=None):
+    """The outcomes the claim's criterion allows for one ICA run. A pair whose network was not found is unknown: it is
+    given the paper's value and a strong opposite one in turn, and every outcome that can follow is returned. With
+    `supply` (pair -> values of (mean z, P, survives FDR) from runs that find both networks), those are tried instead."""
+    import itertools
+    l, (ci, cj, m, p, f) = g["labels"]["peak"], all_pairs(g)
+    look = {frozenset((int(a), int(b))): (z, q, bool(k)) for a, b, z, q, k in zip(ci, cj, m, p, f)}
+    spec, known, top = CLAIM_PAIRS[claim], [], sorted(m)[-2]
+    for a, b, v, t in spec:
+        ok = found(l[a], limit) and found(l[b], limit)
+        known.append([look[frozenset((l[a]["comp"], l[b]["comp"]))]] if ok else (supply or {}).get((a, b)) or [(v, 1e-4, True), (-np.sign(v) * .5, 1e-4, True), (v, .5, False), (-.5, .5, False), (.5, .5, False)])
+    out = set()
+    for r in itertools.product(*known):
+        z, q, k = map(np.array, zip(*r))
+        v, t = np.array([s[2] for s in spec]), np.array([s[3] for s in spec])
+        near, sig = np.abs(z - v) <= t, q < .05
+        if claim == "fig3-acc-pcc-rsc-connectivity" or claim == "fig3-pcc-rsc-lapc":
+            full, part = near[0] and z[0] > 0 and sig[0], near[0] and z[0] > 0
+        elif claim in ("fig3-acc-lapc-connectivity", "fig3-icsc-bghpclac-connectivity"):
+            full, part = near[0] and k[0], z[0] > 0 and sig[0]
+        elif claim == "fig3-strongest-correlations":
+            full, part = near.all() and k.all() and (z >= top).all(), near.all() and sig.all()
+        elif claim == "fig3-dmln-auditory-networks":
+            full, part = near.all() and sig.all() and k[:3].all(), ((z > 0) & sig).sum() >= 2
+        elif claim == "fig3-midcc-amy-correlations":
+            ends = [0, 3]
+            full, part = near.all() and sig.all() and k[ends].all(), (np.sign(z) == np.sign(v))[ends].all() and sig[ends].all()
+        else:
+            order = z[2] < min(z[0], z[1])
+            full, part = near[:2].all() and sig[:2].all() and not sig[2] and order, order
+        out.add("reproduced" if full else "partial" if part else "not reproduced")
+    return sorted(out), sum(found(l[a], limit) and found(l[b], limit) for a, b, _, _ in spec)
+
+
+def supplied(runs, claim):
+    """For `judge`: each pair of the claim in every run that finds both of its networks."""
+    out = {}
+    for g in runs:
+        l, (ci, cj, m, p, f) = g["labels"]["peak"], all_pairs(g)
+        look = {frozenset((int(a), int(b))): (float(z), float(q), bool(k)) for a, b, z, q, k in zip(ci, cj, m, p, f)}
+        for a, b, _, _ in CLAIM_PAIRS[claim]:
+            if found(l[a]) and found(l[b]):
+                out.setdefault((a, b), []).append(look[frozenset((l[a]["comp"], l[b]["comp"]))])
+    return out
+
+
+def judge_negative(g, limit=15.0, runs=()):
+    """fig3-cgcn-mgb-negative: the mean of each network's correlations over (a) its pairs with P < 0.05, (b) all 14.
+    A network that was not found may have either sign, or, with `runs`, the means it has in those that find it."""
+    import itertools
+    l, (ci, cj, m, p, _) = g["labels"]["peak"], all_pairs(g)
+    r = {}
+    for n in ("CG-CN-LL", "MGB-Dien"):
+        k = (ci == l[n]["comp"]) | (cj == l[n]["comp"])
+        s = k & (p < .05)
+        r[n] = dict(found=found(l[n], limit), a=float(m[s].mean()) if s.any() else np.nan, n=int(s.sum()), b=float(m[k].mean()))
+    names = {0: "not reproduced", 1: "partial", 2: "reproduced"}
+    others = [judge_negative(q, limit)[1] for q in runs]
+    options = [[(v["a"], v["b"])] if v["found"] else [(o[n]["a"], o[n]["b"]) for o in others if o[n]["found"]] or [(-1, -1), (1, 1)]
+               for n, v in r.items()]
+    out = {max(sum(v[k] < 0 for v in combo) for k in (0, 1)) for combo in itertools.product(*options)}
+    return [names[i] for i in sorted(out)], r
 
 
 # ---------------------------------------------------------------- seed analysis

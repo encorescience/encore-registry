@@ -25,30 +25,28 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig2a-fifteen-networks
-  measured:
-  - 13.0
-  - 13.7
-  - 8.14
   assumed: true
-  notes: ACC and PCC-RSC-IC-Hpc are found and have the two highest peaks of the 15 components, on the midline. Their
-    order is reversed (13.70 for PCC-RSC-IC-Hpc, 13.00 for ACC). Nine of the 15 labels find a component. Cb-IC-LL,
-    Te-OC-IC, L-Hpc-MGB, BG-Hpc-LAC, RAPC and MGB-Dien do not; the paper itself says L-Hpc-MGB and RAPC are lost
-    without Bat 4. The three peak values are outside tolerance, whether taken from the Z-scored mean map (13.00,
-    13.70, 8.14) or as the mean of the bats' Z maps (9.01, 8.72, 5.39). All five seeds give the same labels. The
-    variant N2 also finds nine labels and has PCC-RSC-IC-Hpc and ACC highest (11.80 and 10.24), but not MidCC-Amy;
-    it would be partial too. For the paper's authors, which GIFT version and settings were used, what the peak Z
-    is the maximum of, and what rule gave a component its label?
-  deviations:
+  notes: ACC and PCC-RSC-IC-Hpc are found and have the two highest peaks of the 15 components, on the midline, in
+    reversed order (15.56 for PCC-RSC-IC-Hpc, 12.71 for ACC). ACC is within tolerance of 11.7, PCC-RSC-IC-Hpc is above
+    11. Nine of the 15 labels find a component. MidCC-Amy, IC-SC, Te-OC-IC, BG-Hpc-LAC, RAPC and CG-CN-LL do not,
+    so there is no peak value for MidCC-Amy. As the mean of the bats' Z maps the two peaks are 8.49 and 10.82. All
+    five seeds give the same labels. The posterior component may be a blend of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks
+    1.4 mm from the paper's position for the first and 1.3 mm from the second, and its time course resembles both
+    of the components that N1 finds for them (r 0.69 and 0.52). The variants find 7 to 10 labels, and only ACC, BG
+    and LAPC are found in every one. For the paper's authors, which GIFT version and settings were used, what the
+    peak Z is the maximum of, and what rule gave a component its label?
+  deviations: &id001
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
   - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
   - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
     not give. Realignment is written in Python, not run in SPM12.
 - claim: results-top-three-midline-bilateral
@@ -56,22 +54,23 @@ outcomes:
   notebook: reproduce_washington_2024.ipynb
   output: claim:results-top-three-midline-bilateral
   assumed: true
-  notes: Each of the three networks has a smaller left to right imbalance than LAPC (0.25, 0.26 and 0.22 against
-    1.00 at Z = 2; 0.21, 0.08 and 0.15 against 0.47 at 1) and a peak nearer the midline (0.2 mm against 2.4 mm).
-    The comparison with RAPC, the other half of the criterion, cannot be made, because RAPC does not emerge here;
-    the paper says it is lost without Bat 4. The part that can be tested holds in full. In N2 ACC and PCC-RSC-IC-Hpc
-    compare with LAPC in the same way, and MidCC-Amy is not found.
+  notes: ACC and PCC-RSC-IC-Hpc peak 0.2 mm from the midline, LAPC 1.8 mm. At Z = 2 both have a smaller left to right
+    imbalance than LAPC (0.36 and 0.32 against 0.75). At Z = 1 PCC-RSC-IC-Hpc does (0.21 against 0.30) and ACC does
+    not (0.40). MidCC-Amy and RAPC were not found, so the third network and half of the comparison are untested. In
+    N1, which finds MidCC-Amy, all three networks pass against LAPC at both thresholds. The criterion defines no partial
+    result. The outcome says that the finding holds in part.
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
   - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
   - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
     not give. Realignment is written in Python, not run in SPM12.
   - Compared with LAPC alone, since RAPC was not found.
@@ -89,8 +88,8 @@ outcomes:
   notebook: reproduce_washington_2024.ipynb
   output: finding-missing-runs
   notes: Needs the authors' delineations of the cortical regions on the study template. The dataset holds no masks,
-    labels or template. The atlas the paper cites (ref. 13, on G-Node, doi:10.12751/g-node.8bbcxy) is deposited
-    as plates in PDF, with no label volume.
+    labels or template. The atlas the paper cites (ref. 13, on G-Node, doi:10.12751/g-node.8bbcxy) is deposited as
+    plates in PDF, with no label volume.
 - claim: fig2b-dmln-node-overlap
   outcome: blocked
   blocked_by: data_missing
@@ -103,365 +102,405 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:figs18-penetrance
-  measured: 8
+  measured: 10
   assumed: true
-  notes: With each bat's map thresholded at Z = 2 (T-a), 8 of 15 components are reached by all eight bats at their
-    peak, and the least common by 6 of 8. At 1 (T-b), 12 of 15 are, and the least common by 7 of 8. The paper has
-    10 of 15 (tolerance 1) and a lowest count of 7 of 9. The two readings fall on either side of the paper's number,
-    and neither is within tolerance. All five seeds agree. N2 gives 9 and 14, with a lowest count of 4 and 7, so
-    neither reading passes there either. For the paper's authors, what threshold was applied to each bat's map in
-    Figure S18?
-  deviations:
-  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
-  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
-  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
-    not give. Realignment is written in Python, not run in SPM12.
+  notes: With each bat's map thresholded at Z = 2 (T-a), 10 of 15 components are reached by all eight bats at their
+    peak, and at 1 (T-b) 11 of 15, both within tolerance of 10. The second condition fails under both, since the least
+    common component is reached by 3 of 8 bats, against the paper's lowest of 7 of 9. The nine labelled networks are
+    each reached by at least 7 of 8, so the failure lies in components that match none of the paper's networks. All
+    five seeds fail in the same way, and no variant meets both conditions. For the paper's authors, what threshold
+    was applied to each bat's map in Figure S18?
+  deviations: *id001
 - claim: tables1-tsnr
   outcome: not_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:tables1-tsnr
   measured: 46.2
   notes: Whole-brain tSNR averages 46.20 over eight bats with all volumes and 46.29 without the first five, against
-    139.74 (tolerance 26.0). It is lower by a factor of about three in every bat. The order of the bats is similar
-    (Pearson 0.77, rank correlation 0.69 with Table S1), and Bat 9 is lowest in both. Smoothing by 0.8 mm first,
-    a variant, raises the mean to 77.16. For the paper's authors, how was tSNR computed, and on which images?
+    139.74 (tolerance 26.0). It is lower by a factor of 2.4 to 3.7 in every bat. The order of the bats is similar
+    (Pearson 0.77, rank correlation 0.69 with Table S1), and Bat 9 is lowest in both. Two variants do not close the
+    gap. Removing slow drifts gives 50.08 and smoothing by 0.8 mm gives 77.16. The difference is not explained. For
+    the paper's authors, how was tSNR computed, and on which images?
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
   - The brain mask is the one the authors' noise runs carry, carried to each rest run's own voxels.
 - claim: fig3-correlation-counts
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig3-correlation-counts
   measured:
-  - 8
-  - 3
-  - 0
+  - 26
+  - 4
+  - 1
   - 0
   assumed: true
-  notes: At P < 0.05, 8 pairs are positive and 3 negative, against 24 and 13. No pair survives FDR, against 10 and
-    6. Positive pairs outnumber negative ones at the uncorrected level only, so the condition for partial reproduction
-    fails. All five seeds agree. Nine of the paper's 16 starred pairs have both networks here, and only ACC with
-    LAPC and PCC-RSC-IC-Hpc with PCC-PPC-RAC have the paper's sign at P < 0.05. N2 gives 19 positive and 6 negative,
-    with 2 and 0 after FDR, which would be partial.
-  deviations:
-  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
-  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
-  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
-    not give. Realignment is written in Python, not run in SPM12.
+  notes: At P < 0.05, 26 pairs are positive and 4 negative, against 24 and 13. After FDR 1 and 0 are left, against
+    10 and 6. Positive pairs outnumber negative ones at both levels, the condition for partial reproduction, but one
+    surviving pair is a thin basis for the second. Only the first count is within tolerance. Four seeds give the same
+    counts and the fifth gives 27 and 4. Eight of the paper's 16 starred pairs have both networks here, and four of
+    them have the paper's sign at P < 0.05. In the variants positive pairs range from 8 to 26 and pairs surviving
+    FDR from 0 to 13.
+  deviations: *id001
 - claim: fig3-acc-pcc-rsc-connectivity
   outcome: reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig3-acc-pcc-rsc-connectivity
-  measured: 0.2563
+  measured: 0.3506
   assumed: true
-  notes: Mean Fisher Z 0.256 (95% half width 0.234), P = 0.036 uncorrected, against 0.3029 (tolerance 0.21) and
-    P = 0.01. It does not survive FDR, as in the paper. Six of eight bats are positive. The paper's own run without
-    Bat 4, which has the same eight bats, gives 0.318 and P = 0.016 (Table S3). Five seeds give Z 0.2559 to 0.2563.
-    The P-value is close to the threshold. In N2, where both networks are found, Z is 0.193 and P is 0.21, which
-    would be partial, so the outcome rests on N1. Leaving out one more bat gives P below 0.05 in 3 of 8 runs, and
-    exactly 0.050 in a fourth.
-  deviations:
-  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
-  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
-  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
-    not give. Realignment is written in Python, not run in SPM12.
+  notes: Mean Fisher Z 0.351 (95% half width 0.305), P = 0.030 uncorrected, against 0.3029 (tolerance 0.21) and P
+    = 0.01. It does not survive FDR, as in the paper. Seven of eight bats are positive. The paper's own run without
+    Bat 4, which has the same eight bats, gives 0.318 and P = 0.016 (Table S3). Five seeds agree. The posterior component
+    may be a blend of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks 1.4 mm from the paper's position for the first and 1.3
+    mm from the second, and its time course resembles both of the components that N1 finds for them (r 0.69 and 0.52).
+    N1, which finds the two networks apart, also meets the criterion (Z 0.258, P = 0.023, and Z 0.256, P = 0.036 without
+    voxelwise detrending). N2 without voxelwise detrending gives Z 0.193 and P = 0.21, which would be partial, and
+    the other two variants do not find PCC-RSC-IC-Hpc. The other label rule, by map value, picks another component
+    for it, with Z 0.049. Leaving out one more bat gives P below 0.05 in about half of the eight runs.
+  deviations: *id001
 - claim: fig3-acc-lapc-connectivity
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig3-acc-lapc-connectivity
-  measured: 0.2576
+  measured: 0.2476
   assumed: true
-  notes: Mean Fisher Z 0.258 (95% half width 0.118), P = 0.0013 uncorrected, against 0.2803 (tolerance 0.12) and
-    P = 0.0008. The mean is within tolerance and no bat is negative. It does not survive FDR over the 105 pairs,
-    whose smallest P must be below 0.00048 when it stands alone. The paper's run on the same eight bats gives 0.238
-    and P = 0.002 (Table S3). Five seeds give Z 0.2572 to 0.2576. In N2, where both networks are found, Z is 0.209
-    and the pair survives FDR, which would be reproduced, so the outcome rests on N1.
-  deviations:
-  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
-  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
-  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
-    not give. Realignment is written in Python, not run in SPM12.
+  notes: Mean Fisher Z 0.248 (95% half width 0.141), P = 0.0043 uncorrected, against 0.2803 (tolerance 0.12) and P
+    = 0.0008. The mean is within tolerance and every bat is positive. It does not survive FDR over the 105 pairs.
+    The paper's run on the same eight bats gives 0.238 and P = 0.002 (Table S3). Five seeds agree. Both networks are
+    found in all five variants, with P below 0.015 in each, and in three of them the pair survives FDR, which would
+    be reproduced.
+  deviations: *id001
 - claim: fig3-rapc-no-connectivity
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_washington_2024.ipynb
   output: pairs-without-a-network
-  notes: RAPC does not emerge in the ICA of the eight bats deposited. The paper says it needs Bat 4 (Results, paragraph
-    10), whose resting-state run is missing. The nearest component peaks 8.1 mm from the paper's position. Correlations
-    of that component are shown and are not results.
+  notes: RAPC does not emerge in the ICA of the eight bats deposited, in the main analysis or in any variant. The
+    paper says it needs Bat 4 (Results, paragraph 10), whose resting-state run is missing. The nearest component left
+    for it peaks 8.6 mm from the paper's position. Correlations of that component are shown and are not results.
 - claim: fig3-dmln-left-over-right
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_washington_2024.ipynb
   output: pairs-without-a-network
-  notes: RAPC does not emerge in the ICA of the eight bats deposited. The paper says it needs Bat 4 (Results, paragraph
-    10), whose resting-state run is missing. The nearest component peaks 8.1 mm from the paper's position. The half
-    that concerns LAPC is in fig3-acc-lapc-connectivity.
+  notes: RAPC does not emerge in the ICA of the eight bats deposited, in the main analysis or in any variant. The
+    paper says it needs Bat 4 (Results, paragraph 10), whose resting-state run is missing. The half that concerns
+    LAPC is in fig3-acc-lapc-connectivity.
 - claim: fig3-strongest-correlations
   outcome: not_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig3-strongest-correlations
-  measured:
-  - 0.1201
-  - 0.0984
   assumed: true
-  notes: PCC-RSC-IC-Hpc with IC-SC has mean Z 0.120 and P = 0.12, against 0.4838 (tolerance 0.21). ACC with PCC-PPC-RAC
-    has 0.098 and P = 0.11, against 0.4086 (tolerance 0.16). Both are positive, outside tolerance and not significant,
-    and neither is among the six highest of the 105 pairs. All five seeds agree. In N2 they have Z 0.158 and 0.237,
-    still outside tolerance, and IC-SC and PCC-PPC-RAC are not found.
+  notes: ACC with PCC-PPC-RAC has mean Z 0.171 and P = 0.0053, against 0.4086 (tolerance 0.16). It is positive and
+    outside tolerance, which decides the claim. IC-SC was not found, so the pair with PCC-RSC-IC-Hpc cannot be read.
+    N1 finds all three networks and has PCC-RSC-IC-Hpc with IC-SC within tolerance and surviving FDR (Z 0.317, against
+    0.4838), but ACC with PCC-PPC-RAC at 0.158, so the claim fails there too. All five seeds agree.
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
   - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
   - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
     not give. Realignment is written in Python, not run in SPM12.
+  - No measured values are recorded, since one of the two pairs could not be read.
 - claim: fig3-dmln-auditory-networks
-  outcome: blocked
-  blocked_by: other
-  notebook: reproduce_washington_2024.ipynb
-  output: pairs-without-a-network
-  notes: BG-Hpc-LAC finds no component here, so two of the four pairs cannot be tested. The other two are PCC-RSC-IC-Hpc
-    with PCC-PPC-RAC, Z 0.261, P = 0.006 (paper 0.2782), and ACC with IC-SC, Z 0.103, P = 0.053 (paper 0.1284).
-    Both are within tolerance. The first does not survive FDR, so the claim could not be fully reproduced; whether
-    it is partially reproduced depends on the missing pairs. The paper says BG-Hpc-LAC survives without Bat 4, so
-    its absence is this attempt's and not shown to be the dataset's. N2 finds BG-Hpc-LAC but not PCC-PPC-RAC or
-    IC-SC. There PCC-RSC-IC-Hpc with BG-Hpc-LAC has Z 0.202 and ACC with BG-Hpc-LAC 0.231 (P = 0.002), which on
-    their own would meet the condition for partial reproduction.
-- claim: fig3-pcc-rsc-lapc
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
-  output: claim:fig3-pcc-rsc-lapc
-  measured: 0.1011
+  output: pairs-without-a-network
   assumed: true
-  notes: Mean Fisher Z 0.101 (95% half width 0.232), within tolerance of 0.1296, but P = 0.34. Two bats (3 and 9)
-    carry the mean; five of eight are negative. All five seeds agree. In N2, where both networks are found, Z is
-    0.280 with P = 0.027, above the tolerance, which would be not reproduced.
+  notes: PCC-RSC-IC-Hpc with PCC-PPC-RAC has Z 0.249 and P = 0.0029, within tolerance of 0.2782, and does not survive
+    FDR, so the claim is not fully reproduced. BG-Hpc-LAC and IC-SC were not found, and the criterion needs one more
+    pair. ACC with BG-Hpc-LAC is positive and significant in both variants that find them, N2 with Z 0.188 and P =
+    0.013 and N2 without voxelwise detrending with Z 0.231 and P = 0.002. The latter also has PCC-RSC-IC-Hpc with
+    BG-Hpc-LAC at Z 0.202 and P = 0.0004. ACC with IC-SC is 0.124 (P = 0.068) and 0.140 (P = 0.044) in N1. The outcome
+    rests on N2, whose set of labels changed between runs made while preparing. The posterior component may be a blend
+    of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks 1.4 mm from the paper's position for the first and 1.3 mm from the second,
+    and its time course resembles both of the components that N1 finds for them (r 0.69 and 0.52).
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
   - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
   - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
     not give. Realignment is written in Python, not run in SPM12.
+  - Assumption. BG-Hpc-LAC and IC-SC were not found in the main analysis. What needs it is taken from the variants
+    that find it, and what the main analysis can read stays as it is. The rule to use the variants was set before
+    the outcomes were seen, and this way of applying it afterwards.
+- claim: fig3-pcc-rsc-lapc
+  outcome: reproduced
+  notebook: reproduce_washington_2024.ipynb
+  output: claim:fig3-pcc-rsc-lapc
+  measured: 0.1391
+  assumed: true
+  notes: Mean Fisher Z 0.139 (95% half width 0.131), P = 0.0405, against 0.1296 (tolerance 0.12) and P = 0.039. The
+    criterion is met, with P just below the threshold. Five seeds give P 0.0399 to 0.0405. No variant agrees. N1 gives
+    Z 0.045 and 0.101 with P = 0.53 and 0.34, which would be partial, and N2 without voxelwise detrending Z 0.280
+    with P = 0.027, above the tolerance. The other two do not find PCC-RSC-IC-Hpc. The posterior component may be
+    a blend of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks 1.4 mm from the paper's position for the first and 1.3 mm from
+    the second, and its time course resembles both of the components that N1 finds for them (r 0.69 and 0.52).
+  deviations: *id001
 - claim: fig3-midcc-amy-correlations
   outcome: not_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig3-midcc-amy-correlations
   assumed: true
-  notes: MidCC-Amy with LAPC has the paper's sign and a mean within tolerance (Z 0.113 against 0.1823) but P = 0.25.
-    MidCC-Amy with IC-SC has the opposite sign (Z 0.102, P = 0.19, against -0.1856). With BG, Z is 0.046, P = 0.31.
-    RAPC was not found, so that pair is not tested; the outcome does not depend on it. All five seeds agree. In
-    N2 MidCC-Amy is not found.
+  notes: MidCC-Amy was not found in the main analysis. Three variants find it, and none meets the condition for partial
+    reproduction. With LAPC, Z is 0.101, 0.100 and 0.113 with P = 0.15, 0.053 and 0.25. With IC-SC, found in the two
+    N1 variants, Z is -0.044 and -0.020, against -0.1856. RAPC is found nowhere, and the outcome does not depend on
+    it.
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
   - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
   - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
     not give. Realignment is written in Python, not run in SPM12.
-  - The pair with RAPC is not tested, since RAPC was not found. No measured values are recorded for that reason;
-    the other three are in the notes.
+  - Assumption. MidCC-Amy was not found in the main analysis. What needs it is taken from the variants that find it,
+    and what the main analysis can read stays as it is. The rule to use the variants was set before the outcomes were
+    seen, and this way of applying it afterwards.
+  - No measured values are recorded, since the values come from variants and the pair with RAPC is not tested.
 - claim: fig3-left-networks-not-interconnected
-  outcome: blocked
-  blocked_by: other
+  outcome: not_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: pairs-without-a-network
-  notes: BG-Hpc-LAC finds no component here, and two of the three correlations need it. The third, PCC-PPC-RAC with
-    LAPC, has Z -0.134 and P = 0.16, against 0.1897 in the paper, so the claim could not be fully reproduced. N2
-    finds BG-Hpc-LAC but not PCC-PPC-RAC.
+  assumed: true
+  notes: PCC-PPC-RAC with LAPC has Z -0.153 and P = 0.040, against 0.1897 (tolerance 0.17), so the claim is not fully
+    reproduced. For a partial result BG-Hpc-LAC with LAPC would have to be lower than that. BG-Hpc-LAC was not found
+    here. In the two variants that find it with LAPC, Z is -0.010 and -0.032, so the paper's ordering does not hold.
+    No analysis finds all three networks.
+  deviations:
+  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
+  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
+  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
+    not give. Realignment is written in Python, not run in SPM12.
+  - Assumption. BG-Hpc-LAC was not found in the main analysis. What needs it is taken from the variants that find
+    it, and what the main analysis can read stays as it is. The rule to use the variants was set before the outcomes
+    were seen, and this way of applying it afterwards.
+  - No measured values are recorded, since only one of the two expected pairs could be read.
 - claim: fig3-icsc-bghpclac-connectivity
   outcome: blocked
   blocked_by: other
   notebook: reproduce_washington_2024.ipynb
   output: pairs-without-a-network
-  notes: BG-Hpc-LAC finds no component here, though IC-SC does. In N2 it is the other way round, so neither analysis
-    has both.
+  notes: Neither IC-SC nor BG-Hpc-LAC finds a component in the main analysis. N1 finds the first and N2 the second,
+    and no analysis finds both. The paper says BG-Hpc-LAC survives without Bat 4, so its absence is this attempt's
+    and not shown to be the dataset's.
 - claim: fig3-cgcn-mgb-negative
-  outcome: blocked
-  blocked_by: other
+  outcome: not_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: pairs-without-a-network
-  notes: MGB-Dien finds no component here. CG-CN-LL does, and its correlations are not negative on average (mean
-    0.043 over 14 pairs; its one pair with P < 0.05 has Z 0.189), so the claim could not be fully reproduced. Whether
-    it is partially reproduced depends on MGB-Dien. In N2 both networks are found and both means are positive under
-    either reading (0.092 and 0.018 over all pairs; 0.236 and 0.109 over the significant ones), which would be not
-    reproduced.
+  assumed: true
+  notes: MGB-Dien is found, with a mean of 0.051 over its 14 pairs and 0.144 over its three pairs with P < 0.05, neither
+    negative. CG-CN-LL was not found here. In the four variants that find it its mean is positive under both readings
+    (0.043 to 0.108 over all pairs, 0.189 to 0.268 over the significant ones). N1 alone has a negative mean for MGB-Dien,
+    and judged by itself would be partial.
+  deviations:
+  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
+  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
+  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
+    not give. Realignment is written in Python, not run in SPM12.
+  - Assumption. CG-CN-LL was not found in the main analysis. What needs it is taken from the variants that find it,
+    and what the main analysis can read stays as it is. The rule to use the variants was set before the outcomes were
+    seen, and this way of applying it afterwards.
 - claim: figs23a-seed-pcc-rsc
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:figs23a-seed-pcc-rsc
   measured:
-  - 3.59
+  - 3.9
   - 5
   assumed: true
-  notes: With 0.4 mm ROIs the average Z is 3.59 (S-a) and 3.68 (S-b), against 2.83 (tolerance 0.283), and 5 of 8
-    bats reach 2.3 with both cochlear nuclei below it, against 5 of 9. The average in the cochlear nucleus is 0.17
-    on the left and 0.24 on the right. The count matches and the average is too high. Six of eight bats are above
-    both cochlear nuclei. One bat is negative (Bat 7, -3.7), as one is in Figure S23A. With 4 mm of tissue the average
-    is 4.73 (S-a), also partial, or 10.48 (S-b), where the left cochlear nucleus is above 2.3. For the paper's authors,
-    is the 4 mm diameter in tissue or in header units, and how was each bat's Z computed?
+  notes: With 0.4 mm ROIs the average Z is 3.90 (S-a) and 4.00 (S-b), against 2.83 (tolerance 0.283), and 5 of 8 bats
+    reach 2.3 with both cochlear nuclei below it, against 5 of 9. The average in the cochlear nucleus is 1.21 on the
+    left and 0.28 on the right. The count matches and the average is too high. One bat is negative (Bat 8, -0.99),
+    as one is in Figure S23A. With 4 mm of tissue the average is 5.59 (S-a), also partial, or 12.82 (S-b), where the
+    left cochlear nucleus is above 2.3. The three variants that find the network give 3.24 to 4.35 in 5 or 6 bats,
+    partial too. The posterior component may be a blend of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks 1.4 mm from the
+    paper's position for the first and 1.3 mm from the second, and its time course resembles both of the components
+    that N1 finds for them (r 0.69 and 0.52). For the paper's authors, is the 4 mm diameter in tissue or in header
+    units, and how was each bat's Z computed?
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
   - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
   - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
     not give. Realignment is written in Python, not run in SPM12.
-  - Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file headers and of the
-    paper's coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of tissue span about
-    a third of the brain's width; they were run too.
-  - The seed analysis was run on N1 only. The cochlear nucleus is not delineated in the dataset. Its ROIs sit at
-    the strongest response to the noise in the ventrolateral brainstem of each side.
+  - Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file headers and of the paper's
+    coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of tissue span about a third
+    of the brain's width; they were run too.
+  - The cochlear nucleus is not delineated in the dataset. Its ROIs sit at the strongest response to the noise in
+    the ventrolateral brainstem of each side.
 - claim: figs23b-seed-midcc-amy
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:figs23b-seed-midcc-amy
-  measured:
-  - 2.97
-  - 4
   assumed: true
-  notes: With 0.4 mm ROIs the average Z is 2.97 (S-a) and 3.06 (S-b), against 4.03 (tolerance 0.403), and 4 of 8
-    bats reach 2.3 (3 with both cochlear nuclei below it), against 7 of 9. The average passes 2.3 and the other
-    conditions fail. The network correlation of ACC with MidCC-Amy is significant here (Z 0.225, P = 0.017), where
-    the paper has none. With 4 mm of tissue the average is 5.34 in 7 of 8 bats. For the paper's authors, is the
-    4 mm diameter in tissue or in header units, and how was each bat's Z computed?
+  notes: MidCC-Amy was not found in the main analysis. In the three variants that find it the average Z passes 2.3
+    (S-a 3.33 in N1, 2.97 in N1 and 3.90 in N3 without voxelwise detrending, against 4.03 with tolerance 0.403), and
+    3, 3 and 5 of 8 bats are specific, against 7 of 9. All three are partial. In the last the component given this
+    label peaks where the main analysis has PCC-RSC-IC-Hpc. The network correlation of ACC with MidCC-Amy has P =
+    0.051, 0.017 and 0.036, where the paper has none. For the paper's authors, is the 4 mm diameter in tissue or in
+    header units, and how was each bat's Z computed?
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
   - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
   - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
     not give. Realignment is written in Python, not run in SPM12.
-  - Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file headers and of the
-    paper's coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of tissue span about
-    a third of the brain's width; they were run too.
-  - The seed analysis was run on N1 only. The cochlear nucleus is not delineated in the dataset. Its ROIs sit at
-    the strongest response to the noise in the ventrolateral brainstem of each side.
+  - Assumption. MidCC-Amy was not found in the main analysis. What needs it is taken from the variants that find it,
+    and what the main analysis can read stays as it is. The rule to use the variants was set before the outcomes were
+    seen, and this way of applying it afterwards.
+  - Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file headers and of the paper's
+    coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of tissue span about a third
+    of the brain's width; they were run too.
+  - The cochlear nucleus is not delineated in the dataset. Its ROIs sit at the strongest response to the noise in
+    the ventrolateral brainstem of each side.
 - claim: figs23cd-seed-below-threshold
   outcome: blocked
   blocked_by: other
   notebook: reproduce_washington_2024.ipynb
   output: seed-ppc-rac
-  notes: Te-OC-IC finds no component here, so its ROI cannot be placed. For PCC-PPC-RAC the average Z is 2.28 (S-a)
-    or 2.37 (S-b), against 0.66 (tolerance 0.066), with 5 of 8 bats below 2.3, so the claim could not be fully reproduced.
+  notes: Te-OC-IC finds no component in the main analysis or in any variant, also when a mirrored peak is allowed,
+    so its ROI cannot be placed. For PCC-PPC-RAC the average Z is 1.56 (S-a) or 1.61 (S-b), below 2.3 as in the paper
+    but outside tolerance of 0.66 (0.066), with 6 of 8 bats below 2.3. The claim could therefore not be fully reproduced,
+    and whether it is partially reproduced depends on Te-OC-IC. The component nearest to Te-OC-IC averages 1.95, which
+    is not a result.
 - claim: figs23e-seed-overlap
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:figs23e-seed-overlap
-  measured:
-  - 3.84
-  - 5
   assumed: true
-  notes: With 0.4 mm ROIs the overlap of MidCC-Amy and PCC-RSC-IC-Hpc has the highest average Z of the four overlaps
-    under every reading (3.73 to 3.96, against 4.25 with tolerance 0.425; 3.84 for the first reading). It reaches
-    2.3 in 5 of 8 bats, against 7 of 9. With 4 mm of tissue it is not the highest of the four. For the paper's authors,
-    is the 4 mm diameter in tissue or in header units, and how was each bat's Z computed?
+  notes: MidCC-Amy was not found in the main analysis. Two variants, N1 with and without voxelwise detrending, find
+    it with PCC-RSC-IC-Hpc. In both, with 0.4 mm ROIs, their overlap has the highest average Z of the four overlaps
+    wherever its centre is put (3.90 to 3.91 and 3.73 to 3.84, against 4.25 with tolerance 0.425). It reaches 2.3
+    in 5 of 8 bats, against 7 of 9, so both are partial. For the paper's authors, is the 4 mm diameter in tissue or
+    in header units, and how was each bat's Z computed?
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
-  - Assumption. The study template is not deposited, so the paper's nonlinear normalization (Methods, Preprocessing
-    and Registration) cannot be repeated. The main analysis (N1) places each rest run in template space by its header
-    alone, the state in which the authors deposited their normalized noise runs. A variant (N2) adds a nonlinear
-    step to the group mean EPI. Both were run while preparing, N2 first, and N1 was adopted after both had been
-    seen. N1 involves no registration, while N2 found 7 and 10 labels in two preparatory runs whose registration
-    was not seeded (not run here). Its seed is now fixed. Each finds nine labels here, five of them the same.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
   - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
-    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Reading
-    I-a needs the authors' region delineations, which are not deposited.
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
   - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
     not give. Realignment is written in Python, not run in SPM12.
-  - Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file headers and of the
-    paper's coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of tissue span about
-    a third of the brain's width; they were run too.
-  - The seed analysis was run on N1 only. The cochlear nucleus is not delineated in the dataset. Its ROIs sit at
-    the strongest response to the noise in the ventrolateral brainstem of each side.
+  - Assumption. MidCC-Amy was not found in the main analysis. What needs it is taken from the variants that find it,
+    and what the main analysis can read stays as it is. The rule to use the variants was set before the outcomes were
+    seen, and this way of applying it afterwards.
+  - Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file headers and of the paper's
+    coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of tissue span about a third
+    of the brain's width; they were run too.
+  - The cochlear nucleus is not delineated in the dataset. Its ROIs sit at the strongest response to the noise in
+    the ventrolateral brainstem of each side.
 - claim: figs24-seed-occipital-control
-  outcome: blocked
-  blocked_by: other
+  outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:figs24-seed-occipital-control
-  notes: Depends on figs23cd-seed-below-threshold, which is blocked, and Te-OC-IC, one of its five ROIs, did not
-    emerge. For the other four, over candidate control positions in lateral occipital cortex, at least half of the
-    16 bat and side comparisons are specific for PCC-RSC-IC-Hpc (median 9) and for the overlap with MidCC-Amy (median
-    9), but not for MidCC-Amy (median 7), and fewer than half are for PCC-PPC-RAC (median 5). Three of five ROIs
-    would then agree with the paper, which the criterion alone would call partial.
+  assumed: true
+  notes: Over candidate control positions in lateral occipital cortex, at least half of the 16 bat and side comparisons
+    are specific for PCC-RSC-IC-Hpc (median 10) and fewer than half for PCC-PPC-RAC (median 4), as in the paper. The
+    overlap of PCC-RSC-IC-Hpc with MidCC-Amy, which needs a network the main analysis did not find, agrees in both
+    variants that find the two (N1, median 8, and N1 without voxelwise detrending, median 9). Three of the five ROIs
+    agree, which the criterion calls partial. Each of those variants, judged alone, has three as well. MidCC-Amy itself
+    falls short in both and passes only in N3 without voxelwise detrending, where its component is the one the main
+    analysis labels PCC-RSC-IC-Hpc. Te-OC-IC was found nowhere, so a full result cannot be shown.
+  deviations:
+  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
+  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. A mirrored peak is allowed for BG and Te-OC-IC, which Figures
+    S4 and S10 show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
+  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
+    not give. Realignment is written in Python, not run in SPM12.
+  - Assumption. MidCC-Amy was not found in the main analysis. What needs it is taken from the variants that find it,
+    and what the main analysis can read stays as it is. The rule to use the variants was set before the outcomes were
+    seen, and this way of applying it afterwards.
+  - Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file headers and of the paper's
+    coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of tissue span about a third
+    of the brain's width; they were run too.
+  - The control positions are this attempt's, since the paper gives none. They cover the outer 0.6 mm of the posterior
+    dorsolateral brain, clear of every network found.
 - claim: figs6-s7-s12-lateralized-networks
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_washington_2024.ipynb
   output: finding-missing-runs
   notes: Needs the authors' delineations of the parietal-temporal and temporal cortex, which are not in the dataset
-    or public elsewhere (see results-hippocampus-most-networks). BG-Hpc-LAC also did not emerge.
+    or public elsewhere (see results-hippocampus-most-networks). IC-SC and BG-Hpc-LAC also did not emerge in the main
+    analysis.
 - claim: figs9-s13-homologous-networks
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_washington_2024.ipynb
   output: finding-missing-runs
-  notes: Needs the authors' delineations of the parietal cortices and the medial geniculate body, which are not
-    in the dataset or public elsewhere (see results-hippocampus-most-networks). RAPC also needs the missing run
-    of Bat 4.
+  notes: Needs the authors' delineations of the parietal cortices and the medial geniculate body, which are not in
+    the dataset or public elsewhere (see results-hippocampus-most-networks). RAPC also needs the missing run of Bat
+    4.
 - claim: figs25-auditory-subfields
   outcome: blocked
   blocked_by: data_missing
@@ -482,31 +521,33 @@ outcomes:
   notebook: reproduce_washington_2024.ipynb
   output: jackknife
   notes: Eight of the nine jack-knife runs include Bat 4, whose resting-state run is missing. The one that can be
-    formed, without Bat 4, is the main analysis here. It finds 9 of the 15 labels. As a stand-in, eight runs without
-    Bat 4 and one more bat were made; ACC, PCC-RSC-IC-Hpc, MidCC-Amy and BG are found in all of them.
+    formed, without Bat 4, is the main analysis here. It finds 9 of the 15 labels, seven of them among the paper's
+    eleven. MidCC-Amy, Te-OC-IC, BG-Hpc-LAC and CG-CN-LL are the four it lacks. As a stand-in, eight runs without
+    Bat 4 and one more bat were made. ACC, PCC-RSC-IC-Hpc and BG are found in all of them.
 - claim: figs28-jackknife-unstable-networks
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_washington_2024.ipynb
   output: jackknife
   notes: Eight of the nine jack-knife runs include Bat 4, whose resting-state run is missing. The one that can be
-    formed, without Bat 4, is the main analysis here. In it RAPC and L-Hpc-MGB are absent and IC-SC and PCC-PPC-RAC
-    present, as the paper says of its run without Bat 4.
+    formed, without Bat 4, is the main analysis here. In it RAPC is absent and PCC-PPC-RAC present, as the paper says
+    of its run without Bat 4. L-Hpc-MGB is present and IC-SC absent, the reverse of what the paper says.
 - claim: tables3-jackknife-dmln-lapc-robust
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_washington_2024.ipynb
   output: jackknife
   notes: Eight of the nine jack-knife runs include Bat 4, whose resting-state run is missing. The one that can be
-    formed, without Bat 4, is the main analysis here. It has ACC with PCC-RSC-IC-Hpc at Z 0.256, P = 0.036 (Table
-    S3 0.318, 0.016) and ACC with LAPC at Z 0.258, P = 0.0013 (0.238, 0.002).
+    formed, without Bat 4, is the main analysis here. It has ACC with PCC-RSC-IC-Hpc at Z 0.351, P = 0.030 (Table
+    S3 0.318, 0.016) and ACC with LAPC at Z 0.248, P = 0.0043 (0.238, 0.002).
 - claim: tables3-acc-lapc-survives-fdr
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_washington_2024.ipynb
   output: jackknife
   notes: Eight of the nine jack-knife runs include Bat 4, whose resting-state run is missing. The one that can be
-    formed, without Bat 4, is the main analysis here. In it ACC with LAPC does not survive FDR over 105 pairs.
+    formed, without Bat 4, is the main analysis here. In it ACC with LAPC does not survive FDR over 105 pairs. Over
+    the 55 pairs of the 11 stable networks it does, but four of those networks were not found here.
 - claim: figs29-jackknife-eight-connections
   outcome: blocked
   blocked_by: data_missing
@@ -520,46 +561,53 @@ outcomes:
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig4c-noise-activation
   assumed: true
-  notes: With a 16 s silent start, noise raises the signal in a midbrain cluster with peak T 9.73 at (16, -60, 8),
-    cluster P = 3.0e-7 FWE (G-b, V-a, k 1060), and one on the left at (-18, -62, 6), P = 1.9e-5. At T = 1 (G-b,
-    V-b) one cluster of 15580 voxels with the same peak, P = 3.0e-4, reaches the midbrain and the cochlear nucleus
-    on both sides; the paper has 7613 voxels, P = 5.27e-5 and T 5.57. The peak lies where the paper puts the inferior
-    colliculus in its Cb-IC-LL network, but without delineations it can only be called midbrain, so the outcome
-    is partial. A one-sample test over six bats (G-a) has no significant cluster at V-a. With noise at scan 0 or
-    after 32 s of silence, the placements the claims file names, the sign is reversed and the outcome would be not
-    reproduced. For the paper's authors, when did the first noise block start, and what filled the 32 s of the run
-    beyond the 100 blocks?
+  notes: With a 16 s silent start, noise raises the signal in two midbrain clusters placed alike on the two sides
+    (G-b, V-a), with peak T 8.2 at (-20, -62, 6), k 667 and cluster P = 2.1e-5 FWE, and T 7.1 at (22, -60, 6), k 500
+    and P = 1.8e-4. The left one reaches the cochlear nucleus ROI of its side. The paper has 7613 voxels, P = 5.27e-5
+    and T 5.57. On the rebuilt T2 template the peaks lie in the upper back part of the midbrain, but without delineations
+    they cannot be called inferior colliculus, so the outcome is partial. N2 and N1 give the same picture. A one-sample
+    test over six bats (G-a) has no significant cluster at V-a. At T = 1 (G-b, V-b) one cluster of 13095 voxels, P
+    = 6.6e-4, reaches the midbrain and the cochlear nucleus on both sides, but P-values at that height are not valid,
+    since smooth noise gave a significant cluster in 78% of maps (4% at V-a). The outcome does not use it. With noise
+    at scan 0 or after 32 s of silence, the placements the claims file names, the sign is reversed and the outcome
+    would be not reproduced. For the paper's authors, when did the first noise block start, and what filled the 32
+    s of the run beyond the 100 blocks?
   deviations:
-  - Six of nine bats (1, 2, 4, 5, 6 and 8). The noise runs were deposited realigned, resampled to the template and
-    masked, and are used as they are, then smoothed by 0.8 mm. The block model is written in Python with SPM12's
-    defaults.
+  - Six of nine bats (1, 2, 4, 5, 6 and 8). The noise runs were deposited realigned, resampled and masked. They are
+    as rough as unsmoothed rest runs and still sit where each bat's header puts them, so they are taken to be neither
+    smoothed nor normalized. They are smoothed by 0.8 mm, fitted, and the first-level maps carried to the rebuilt
+    template like the rest runs (N3). The block model is written in Python with SPM12's defaults.
   - Assumption. The dataset has no stimulus onsets. The first noise block is taken to start after 16 s of silence,
     so that the 32 s left over fall 16 s before and 16 s after the blocks. The data favour this over the two placements
     the claims file names (all 32 s after or before the blocks), by log likelihood gains of 9.9 and 17.1 with the
     standard high-pass filter. The fit uses where the 32 s cycle starts and stops, not the direction of the response.
-    Under either of the other two the sign of every contrast is reversed.
+    Under either of the other two the sign of every contrast is reversed. The third placement was tried after the
+    first two had been seen to reverse the paper's contrasts.
   - Regions are named by position, since the delineations are not deposited.
 - claim: fig4d-noise-deactivation
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig4d-noise-deactivation
   assumed: true
-  notes: With a 16 s silent start, noise lowers the signal in lateral cortex on both sides (G-b, V-a), with peak
-    T 7.0 at (52, -6, 14), k 3792, P = 6.8e-17, and at (-40, -22, -2), k 1743, P = 4.4e-10. Of the voxels in significant
-    clusters 46% lie in the outer 1 mm of the forebrain, which holds 14% of the voxels tested. Whether the clusters
-    reach the parietal, temporal and parietal-temporal cortices as the authors drew them cannot be said without
-    the delineations, so the outcome is partial. The paper has 17452 voxels, P = 2.08e-9 and T 9.48. With noise
-    at scan 0 or after 32 s of silence the sign is reversed and these clusters are activations. For the paper's
-    authors, when did the first noise block start, and what filled the 32 s of the run beyond the 100 blocks?
+  notes: With a 16 s silent start, noise lowers the signal in lateral cortex on both sides (G-b, V-a), with peak T
+    6.9 at (54, 0, 14), k 3500, P = 3.8e-16, and T 6.5 at (-52, -8, 6), k 1728, P = 4.1e-10. Of the voxels in significant
+    clusters 41% lie in the outer 1 mm of the forebrain, which holds 12% of the voxels tested. Whether the clusters
+    reach the parietal, temporal and parietal-temporal cortices as the authors drew them cannot be said without the
+    delineations, so the outcome is partial. The paper has 17452 voxels, P = 2.08e-9 and T 9.48. N2 and N1 give the
+    same picture. With noise at scan 0 or after 32 s of silence the sign is reversed and these clusters are activations.
+    For the paper's authors, when did the first noise block start, and what filled the 32 s of the run beyond the
+    100 blocks?
   deviations:
-  - Six of nine bats (1, 2, 4, 5, 6 and 8). The noise runs were deposited realigned, resampled to the template and
-    masked, and are used as they are, then smoothed by 0.8 mm. The block model is written in Python with SPM12's
-    defaults.
+  - Six of nine bats (1, 2, 4, 5, 6 and 8). The noise runs were deposited realigned, resampled and masked. They are
+    as rough as unsmoothed rest runs and still sit where each bat's header puts them, so they are taken to be neither
+    smoothed nor normalized. They are smoothed by 0.8 mm, fitted, and the first-level maps carried to the rebuilt
+    template like the rest runs (N3). The block model is written in Python with SPM12's defaults.
   - Assumption. The dataset has no stimulus onsets. The first noise block is taken to start after 16 s of silence,
     so that the 32 s left over fall 16 s before and 16 s after the blocks. The data favour this over the two placements
     the claims file names (all 32 s after or before the blocks), by log likelihood gains of 9.9 and 17.1 with the
     standard high-pass filter. The fit uses where the 32 s cycle starts and stops, not the direction of the response.
-    Under either of the other two the sign of every contrast is reversed.
+    Under either of the other two the sign of every contrast is reversed. The third placement was tried after the
+    first two had been seen to reverse the paper's contrasts.
   - Cortex is approximated by the outer 1 mm of the forebrain, since the delineations are not deposited.
 - claim: figs30c-deactivation-right-larger
   outcome: blocked
@@ -567,7 +615,7 @@ outcomes:
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig4d-noise-deactivation
   notes: Needs the authors' delineation of parietal-temporal cortex, which is not in the dataset (see results-hippocampus-most-networks).
-    The significant deactivation as a whole has 3763 voxels on the right and 2421 on the left (G-b, V-a).
+    The significant deactivation as a whole has 3485 voxels on the right and 2768 on the left (G-b, V-a).
 - claim: fig4d-networks-overlap-deactivation
   outcome: blocked
   blocked_by: data_missing
@@ -581,24 +629,28 @@ outcomes:
   output: claim:figs31-noise-deactivates-auditory-cortex
   assumed: true
   notes: With a 16 s silent start and a 0.4 mm sphere at the lateral peak of silence over noise, a circular choice
-    that the criterion allows, the mean is -0.129% and 5 of 6 bats are negative, below the criterion's seven of
-    eight. At the paper's BG-Hpc-LAC peak it is -0.039% with 4 of 6 bats negative, and at its mirror -0.033% with
-    3 of 6. A sphere of 4 mm of tissue there gives +0.024%, so the result depends on where and how large the ROI
-    is. For the paper's authors, where was the ROI of Figure S31? For the paper's authors, when did the first noise
-    block start, and what filled the 32 s of the run beyond the 100 blocks?
+    that the criterion allows, the mean is -0.148% and 4 of 6 bats are negative. At the paper's BG-Hpc-LAC peak it
+    is -0.025% with 3 of 6 bats negative, and at its mirror -0.031% with 3 of 6. A sphere of 4 mm of tissue there
+    gives +0.031%, so the result depends on where and how large the ROI is. The criterion asks for seven of eight
+    bats and gives no equivalent for six. Four of six falls short under any reading. For the paper's authors, where
+    was the ROI of Figure S31, when did the first noise block start, and what filled the 32 s of the run beyond the
+    100 blocks?
   deviations:
-  - Six of nine bats (1, 2, 4, 5, 6 and 8). The noise runs were deposited realigned, resampled to the template and
-    masked, and are used as they are, then smoothed by 0.8 mm. The block model is written in Python with SPM12's
-    defaults.
+  - Six of nine bats (1, 2, 4, 5, 6 and 8). The noise runs were deposited realigned, resampled and masked. They are
+    as rough as unsmoothed rest runs and still sit where each bat's header puts them, so they are taken to be neither
+    smoothed nor normalized. They are smoothed by 0.8 mm, fitted, and the first-level maps carried to the rebuilt
+    template like the rest runs (N3). The block model is written in Python with SPM12's defaults.
   - Assumption. The dataset has no stimulus onsets. The first noise block is taken to start after 16 s of silence,
     so that the 32 s left over fall 16 s before and 16 s after the blocks. The data favour this over the two placements
     the claims file names (all 32 s after or before the blocks), by log likelihood gains of 9.9 and 17.1 with the
     standard high-pass filter. The fit uses where the 32 s cycle starts and stops, not the direction of the response.
-    Under either of the other two the sign of every contrast is reversed.
-  - The ROI is not located in the paper and the auditory subfields are not deposited, so only the sphere reading
-    was run. Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file headers and
-    of the paper's coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of tissue span
-    about a third of the brain's width; they were run too.
+    Under either of the other two the sign of every contrast is reversed. The third placement was tried after the
+    first two had been seen to reverse the paper's contrasts.
+  - The ROI is not located in the paper and the auditory subfields are not deposited, so only the sphere reading was
+    run, at positions this attempt chose. The peak of the contrast at (54, -2, 14) is lateral, and is not shown to
+    lie in auditory cortex. Assumption. The 4 mm ROI diameter (Results, paragraph 6) is read in the units of the file
+    headers and of the paper's coordinates, which are ten times too large, so 0.4 mm of tissue. Spheres of 4 mm of
+    tissue span about a third of the brain's width; they were run too.
 - claim: figs31-echolocation-activates-auditory-cortex
   outcome: blocked
   blocked_by: data_missing
@@ -615,10 +667,10 @@ findings:
 - kind: data_missing
   about: data
   severity: major
-  statement: The resting-state run of one of the paper's nine bats (Bat 4, sub-10) and the ultrasonic noise runs
-    of three (Bats 3, 7 and 9; sub-9, sub-13 and sub-1) are not in the dataset. The README does not say so. The
-    echolocation runs of Figure S31 are absent too. Without Bat 4 the group ICA cannot be made on the paper's sample,
-    and eight of its nine jack-knife runs cannot be formed.
+  statement: The resting-state run of one of the paper's nine bats (Bat 4, sub-10) and the ultrasonic noise runs of
+    three (Bats 3, 7 and 9; sub-9, sub-13 and sub-1) are not in the dataset. The README does not say so. The echolocation
+    runs of Figure S31 are absent too. Without Bat 4 the group ICA cannot be made on the paper's sample, and eight
+    of its nine jack-knife runs cannot be formed.
   notebook: reproduce_washington_2024.ipynb
   output: finding-missing-runs
   versions:
@@ -629,8 +681,9 @@ findings:
   about: data
   severity: major
   statement: The study template and the authors' delineations of cortical regions, subcortical structures and auditory
-    subfields are not in the dataset. Every result on overlap with a named region needs them, nine of the 40 claims
-    tested here, and so does a repeat of the normalization. The paper does not say where they are.
+    subfields are not in the dataset. Every result on overlap with a named region needs the delineations, nine of
+    the 40 claims tested here. The template can be made again only approximately, from the T2 scans. The paper does
+    not say where they are.
   notebook: reproduce_washington_2024.ipynb
   output: finding-missing-runs
   versions:
@@ -640,10 +693,10 @@ findings:
 - kind: metadata_insufficient
   about: data
   severity: major
-  statement: The ultrasonic noise runs have no events files, and their JSON files give no onsets. The runs last
-    32 s longer than the 100 blocks of 16 s, and neither the dataset nor the paper says where the extra time falls.
-    Noise and silence last equally long, so the choice reverses the sign of every contrast. The data fit a first
-    noise block after 16 s of silence best.
+  statement: The ultrasonic noise runs have no events files, and their JSON files give no onsets. The runs last 32
+    s longer than the 100 blocks of 16 s, and neither the dataset nor the paper says where the extra time falls. Noise
+    and silence last equally long, so the choice reverses the sign of every contrast. The data fit a first noise block
+    after 16 s of silence best.
   notebook: reproduce_washington_2024.ipynb
   output: finding-noise-sign
   versions:
@@ -653,10 +706,10 @@ findings:
 - kind: metadata_error
   about: data
   severity: major
-  statement: The noise runs are not raw, although dataset_description.json gives DatasetType raw. They are on an
-    81 x 101 x 71 grid with the header text 'spm - realigned', where the acquisition was 64 x 64 x 10, and all six
-    are masked with one brain mask. No file says which steps were applied. The resting-state runs are in their acquired
-    form.
+  statement: The noise runs are not raw, although dataset_description.json gives DatasetType raw. They are on an 81
+    x 101 x 71 grid with the header text 'spm - realigned', where the acquisition was 64 x 64 x 10, and all six are
+    masked with one brain mask. No file says which steps were applied. The images show no nonlinear normalization
+    and no smoothing. The resting-state runs are in their acquired form.
   notebook: reproduce_washington_2024.ipynb
   output: finding-noise-resampled
   versions:
@@ -667,8 +720,8 @@ findings:
   about: data
   severity: major
   statement: The axial and coronal labels of the T2 scans of sub-2 are swapped against all other subjects. Its file
-    labelled axial has the slice thickness of the others' coronal files (0.375 mm), and its coronal file that of
-    their axial ones (0.5625 mm).
+    labelled axial has the slice thickness of the others' coronal files (0.375 mm), and its coronal file that of their
+    axial ones (0.5625 mm).
   notebook: reproduce_washington_2024.ipynb
   output: finding-t2-labels
   versions:
@@ -700,8 +753,8 @@ findings:
 - kind: paper_inconsistency
   about: paper
   statement: The paper's data statement names OpenNeuro ds005229 (doi:10.18112/openneuro.ds005229.v1.0.0). On 2026-12-26
-    OpenNeuro refused anonymous access to it, and the public dataset that describes itself as this paper's data
-    is ds005233.
+    OpenNeuro refused anonymous access to it, and the public dataset that describes itself as this paper's data is
+    ds005233.
 - kind: paper_inconsistency
   about: paper
   statement: Methods, Preprocessing and Registration, counts eight bats used for rsfMRI. Animals, the Results and
@@ -710,8 +763,8 @@ findings:
   about: paper
   statement: Question for the authors. When did the first noise block start in the 816-volume runs, and what filled
     the 32 s beyond the 100 blocks of 16 s? Methods, Stimuli, puts noise before silence in each pair, and the Figure
-    4B legend says the 100 blocks last 27.2 min, the length of the whole run, though the recorded signal cycles
-    at 32.0 s and not at 32.64 s.
+    4B legend says the 100 blocks last 27.2 min, the length of the whole run, though the recorded signal cycles at
+    32.0 s and not at 32.64 s.
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. Where can the study template and the region delineations be had, and at what
@@ -719,8 +772,8 @@ findings:
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. Which version of GIFT was used, with what mask, data reduction and back reconstruction,
-    what is the peak Z of a network the maximum of, and what rule gave a component its label and decided whether
-    a network emerged in a jack-knife run?
+    what is the peak Z of a network the maximum of, and what rule gave a component its label and decided whether a
+    network emerged in a jack-knife run?
 - kind: methods_unavailable
   about: paper
   statement: Question for the authors. What thresholds lie behind the overlap percentages of Figures S1 to S15 and
@@ -732,10 +785,311 @@ findings:
     S31?
 - kind: methods_unavailable
   about: paper
-  statement: Question for the authors. What group model and cluster-forming threshold gave the cluster P-values
-    of Figure 4, and what haemodynamic model was used? The response recorded here is several seconds faster than
-    SPM's default.
+  statement: Question for the authors. What group model and cluster-forming threshold gave the cluster P-values of
+    Figure 4, and what haemodynamic model was used? The response recorded here is several seconds faster than SPM's
+    default.
 - kind: methods_unavailable
   about: paper
-  statement: Question for the authors. How was the tSNR of Table S1 computed, and on which images? The deposited
-    raw runs give about a third of its values.
+  statement: Question for the authors. How was the tSNR of Table S1 computed, and on which images? The deposited raw
+    runs give about a third of its values, and neither smoothing nor removing drifts makes up the difference.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. At what stage were the ultrasonic noise runs normalized to the template and
+    smoothed? The deposited ones are realigned, resampled and masked, and show neither step.
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper module
+    batfmri.py and the claims file, with the paper. The verifier read the code, ran the helpers on synthetic data
+    and simulations, and checked the OpenNeuro file list. It did not run the analysis on the real data. Its report
+    is transcripts/washington-2024/verifier-1-report.md.
+  results:
+  - claim: fig2a-fifteen-networks
+    agrees: true
+    outcome: partially_reproduced
+    reason: ACC and PCC-RSC have the two highest peaks in N1 and N2. Only 9 of 15 labels are found in each. N1 peaks
+      of 13.00, 13.70 and 8.14 are all outside tolerance (cells 17, 20). (Problem 1) N1 leaves out a required step
+      and was chosen after seeing results (cells 14–16). (Problem 3) Labelling uses only a single peak, and probably
+      mislabels a component (`assign_labels`, `found`, cells 17–18). (Problem 4) The 15 scaled mm limit is the attempt's
+      own.
+    response: Outcome unchanged. The main analysis now follows the paper's normalization route (N3), with N1 and N2
+      as variants. It also detrends voxel by voxel. The notebook now shows the maps of all components on the T2 template,
+      the distance of every component from every label with mirrored peaks, distance limits of 1.0, 1.5 and 2.0 mm,
+      and the scaling behind the hand-read positions. A mirrored peak is allowed for Te-OC-IC as for BG. The position
+      used for IC-SC was wrong and is now read from Figure S6. Nine labels are found, not the same nine as before.
+  - claim: results-top-three-midline-bilateral
+    agrees: true
+    outcome: partially_reproduced
+    reason: In N1 all three are less lateralized and nearer the midline than LAPC under T-a and T-b (cell 22). The
+      required comparison with RAPC cannot be made.
+    response: Outcome unchanged. The main analysis now follows the paper's normalization route (N3), with N1 and N2
+      as variants. MidCC-Amy is no longer found in the main analysis and ACC fails the comparison at the lower threshold,
+      so the result is weaker than in round 1. The N1 result the verifier cites is shown.
+  - claim: results-hippocampus-most-networks
+    agrees: true
+    outcome: blocked
+    reason: No region delineations in the archive.
+    response: No change.
+  - claim: results-cingulate-most-cortical
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: fig2b-dmln-node-overlap
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: figs18-penetrance
+    agrees: true
+    outcome: not_reproduced
+    reason: 'N1 T-a: 8 of 15 networks reached by every bat, with a minimum of 6 of 8 bats. N1 T-b: 12 of 15. N2: 9
+      with a minimum of 4, or 14. No reading meets both conditions (cell 24).'
+    response: Outcome unchanged. The main analysis now follows the paper's normalization route (N3), with N1 and N2
+      as variants. The count now agrees with the paper and the second condition fails. All variants are shown.
+  - claim: tables1-tsnr
+    agrees: true
+    outcome: not_reproduced
+    reason: 46.20 and 46.29 against 139.74 ± 26. Bats keep a similar rank order (rho 0.69) (cell 26). (Problem 12)
+      The tSNR gap is not explained (cell 26).
+    response: Outcome unchanged. Added a variant with slow drifts removed and the ratio to Table S1 for each bat.
+      The gap stays unexplained and the text says so.
+  - claim: fig3-correlation-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'N1: 8 positive and 3 negative, and 0 and 0 after FDR. N2: 19 and 6, then 2 and 0, which would be partial.
+      No count is within tolerance in either (cell 29). (Problem 1) N1 leaves out a required step and was chosen after
+      seeing results (cells 14–16). (Problem 11) Detrending is applied to component time courses, not voxels (`fnc`).'
+    response: Changed from not reproduced to partially reproduced. The main analysis now follows the paper's normalization
+      route (N3), with N1 and N2 as variants. It gives 26 positive and 4 negative pairs, and 1 and 0 after FDR, which
+      meets the condition for a partial result. Voxelwise detrending is now done before the ICA, as the paper describes.
+  - claim: fig3-acc-pcc-rsc-connectivity
+    agrees: false
+    outcome: partially_reproduced
+    reason: N1 meets the full criterion (Z 0.256, P 0.036). N2 gives Z 0.193, P 0.21, which is only partial. The full
+      result depends on the N1 choice (cell 31). (Problem 1) N1 leaves out a required step and was chosen after seeing
+      results (cells 14–16).
+    response: Kept as reproduced, and the disagreement is recorded. The main analysis now follows the paper's normalization
+      route (N3), with N1 and N2 as variants. The criterion is met in N3 (Z 0.351, P 0.030), so the outcome no longer
+      depends on the choice of N1. N2 without voxelwise detrending is still only partial, and with it does not find
+      the network. The notes now also say that the posterior component may blend two networks and that the P-value
+      is fragile.
+  - claim: fig3-acc-lapc-connectivity
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'N1: Z 0.258, P 0.0013, fails FDR. N2: Z 0.209, survives FDR, which would be a full reproduction (cell
+      33). This is the most robust correlation here. (Problem 1) N1 leaves out a required step and was chosen after
+      seeing results (cells 14–16).'
+    response: Outcome unchanged. The main analysis now follows the paper's normalization route (N3), with N1 and N2
+      as variants. The pair is found in all six preparations and survives FDR in three of them.
+  - claim: fig3-rapc-no-connectivity
+    agrees: true
+    outcome: blocked
+    reason: RAPC is not found. The paper says it is lost without Bat 4 (Figure S28), and Bat 4's rest run is absent.
+    response: Outcome unchanged. RAPC is not found in N3 or in any variant either.
+  - claim: fig3-dmln-left-over-right
+    agrees: true
+    outcome: blocked
+    reason: The ACC–LAPC half holds. The RAPC half cannot be tested.
+    response: Outcome unchanged. RAPC is not found in N3 or in any variant either.
+  - claim: fig3-strongest-correlations
+    agrees: true
+    outcome: not_reproduced
+    reason: 'N1: Z 0.120 and 0.098, both outside tolerance and not significant, and not the top two (cell 35).'
+    response: Outcome unchanged. The main analysis now follows the paper's normalization route (N3), with N1 and N2
+      as variants. One of the two pairs can now be read, and it is outside tolerance.
+  - claim: fig3-dmln-auditory-networks
+    agrees: false
+    outcome: partially_reproduced
+    reason: Testable, not blocked. In N2, BG-Hpc-LAC is found and correlates with PCC-RSC (0.202, P 0.0004) and ACC
+      (0.231, P 0.002), which meets "at least two of four" (cell 63). N1 alone supports one pair with both networks
+      found. (Problem 2) Four claims are called blocked although the notebook's own outputs bear on them (cells 0,
+      50, 63).
+    response: Changed from blocked to partially reproduced, as the verifier proposed. The notebook now states a rule
+      for networks the main analysis does not find and applies it to every correlation claim. The second pair comes
+      from N2.
+  - claim: fig3-pcc-rsc-lapc
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'N1: Z 0.101, within tolerance, P 0.34. N2: Z 0.280, P 0.027, but outside tolerance (cell 37).'
+    response: Changed from partially reproduced to reproduced. The main analysis now follows the paper's normalization
+      route (N3), with N1 and N2 as variants. The criterion is met in N3 (Z 0.139, P 0.0405). No variant agrees and
+      P is just below the threshold, and the notes say so.
+  - claim: fig3-midcc-amy-correlations
+    agrees: true
+    outcome: not_reproduced
+    reason: The IC-SC pair has the wrong sign (+0.102), and the LAPC pair has P 0.25 (cell 39).
+    response: Outcome unchanged. The main analysis now follows the paper's normalization route (N3), with N1 and N2
+      as variants. MidCC-Amy is not found in N3, so the claim is judged on the three variants that find it, which
+      agree.
+  - claim: fig3-left-networks-not-interconnected
+    agrees: false
+    outcome: not_reproduced
+    reason: PCC-PPC-RAC and LAPC are both found in N1, with Z −0.134 against +0.190 ± 0.17, so full reproduction is
+      excluded. The ordering also fails in N1 and N2, though each needs one forced label (cell 63). (Problem 2) Four
+      claims are called blocked although the notebook's own outputs bear on them (cells 0, 50, 63).
+    response: Changed from blocked to not reproduced, as the verifier proposed. The pair of PCC-PPC-RAC with LAPC
+      is negative in N3 too, and the missing value comes from the two variants that find BG-Hpc-LAC, not from a forced
+      label.
+  - claim: fig3-icsc-bghpclac-connectivity
+    agrees: true
+    outcome: blocked
+    reason: No version finds both networks. Forced values are about zero (−0.006 and +0.019), which gives no support.
+    response: Outcome unchanged. N3 finds neither network, and no variant finds both.
+  - claim: fig3-cgcn-mgb-negative
+    agrees: false
+    outcome: not_reproduced
+    reason: Testable, not blocked. N2 finds both networks, and their means are positive under reading (a) (+0.236,
+      +0.109) and reading (b) (+0.092, +0.018) (cell 63). (Problem 2) Four claims are called blocked although the
+      notebook's own outputs bear on them (cells 0, 50, 63). (Problem 3) Labelling uses only a single peak, and probably
+      mislabels a component (`assign_labels`, `found`, cells 17–18).
+    response: Changed from blocked to not reproduced, as the verifier proposed. MGB-Dien is found in N3 with a positive
+      mean, and CG-CN-LL has a positive mean in all four variants that find it.
+  - claim: figs23a-seed-pcc-rsc
+    agrees: true
+    outcome: partially_reproduced
+    reason: Mean Z is 3.59 to 3.96, above 2.83 ± 0.283. Five of 8 bats are specific, and the control mean is below
+      2.3 (cell 44). (Problem 7) The seed claims were run in N1 only (cells 40–50). (Problem 8) ROI size is ambiguous
+      (cells 42–48).
+    response: Outcome unchanged. The seed analysis is now run on N3 and on every variant that finds the networks.
+      Both ROI sizes are shown.
+  - claim: figs23b-seed-midcc-amy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Mean Z is 2.97 to 3.91, but only 3 or 4 of 8 bats are specific. The networks do correlate in N1 (P 0.017)
+      (cell 46). (Problem 7) The seed claims were run in N1 only (cells 40–50). (Problem 8) ROI size is ambiguous
+      (cells 42–48).
+    response: Outcome unchanged. The seed analysis is now run on every variant. MidCC-Amy is not found in N3, so the
+      claim is judged on the three variants that find it. The network correlation is shown for each, and the outcome
+      is partial in all three.
+  - claim: figs23cd-seed-below-threshold
+    agrees: true
+    outcome: blocked
+    reason: 'No component is labelled Te-OC-IC. Full reproduction is already excluded: PCC-PPC-RAC averages 2.28 against
+      0.66 ± 0.066 (cell 64). See problem 3. (Problem 3) Labelling uses only a single peak, and probably mislabels
+      a component (`assign_labels`, `found`, cells 17–18). (Problem 7) The seed claims were run in N1 only (cells
+      40–50).'
+    response: Outcome unchanged. A mirrored peak is now allowed for Te-OC-IC. No component of N3 or of any variant
+      meets the rule for it, component 11 of the first version included. The seed results of the component nearest
+      to it are shown.
+  - claim: figs23e-seed-overlap
+    agrees: true
+    outcome: partially_reproduced
+    reason: Overlap 2+3 is the highest of the four for 0.4 mm ROIs, with means of 3.73 to 3.96, some within tolerance.
+      Only 5 of 8 bats pass (cell 48). (Problem 7) The seed claims were run in N1 only (cells 40–50). (Problem 8)
+      ROI size is ambiguous (cells 42–48).
+    response: Outcome unchanged. The overlaps are now shown for every variant. The claim is judged on the two that
+      find both networks. Both ROI sizes are shown.
+  - claim: figs24-seed-occipital-control
+    agrees: false
+    outcome: partially_reproduced
+    reason: Testable. The criterion gives partial when three of five ROIs behave. PCC-RSC (median 9 of 16), overlap
+      2+3 (9) and PCC-PPC-RAC (5) do; MidCC-Amy (7) does not (cell 50). (Problem 2) Four claims are called blocked
+      although the notebook's own outputs bear on them (cells 0, 50, 63). (Problem 3) Labelling uses only a single
+      peak, and probably mislabels a component (`assign_labels`, `found`, cells 17–18).
+    response: Changed from blocked to partially reproduced, as the verifier proposed. The count of agreeing ROIs is
+      now printed for every preparation. In N3 two of the five agree, and the third, the overlap, comes from the variants
+      that find both networks.
+  - claim: figs6-s7-s12-lateralized-networks
+    agrees: true
+    outcome: blocked
+    reason: No delineations.
+    response: No change.
+  - claim: figs9-s13-homologous-networks
+    agrees: true
+    outcome: blocked
+    reason: No delineations, and no RAPC.
+    response: No change.
+  - claim: figs25-auditory-subfields
+    agrees: true
+    outcome: blocked
+    reason: No subfield masks.
+    response: No change.
+  - claim: figs26-icsc-pdf
+    agrees: true
+    outcome: blocked
+    reason: No subfield masks.
+    response: No change.
+  - claim: figs27-jackknife-eleven-networks
+    agrees: true
+    outcome: blocked
+    reason: Eight of the nine runs need Bat 4. In the one available run, Cb-IC-LL, Te-OC-IC, BG-Hpc-LAC and MGB-Dien
+      are not found in N1 (cell 61). (Problem 3) Labelling uses only a single peak, and probably mislabels a component
+      (`assign_labels`, `found`, cells 17–18).
+    response: Outcome unchanged. The notes now name the four of the eleven networks that the one available run lacks
+      in N3.
+  - claim: figs28-jackknife-unstable-networks
+    agrees: true
+    outcome: blocked
+    reason: 'Same. The one run agrees on all four: RAPC and L-Hpc-MGB absent, IC-SC and PCC-PPC-RAC present (N1).'
+    response: Outcome unchanged. In N3 the one run no longer agrees on all four networks. L-Hpc-MGB is present and
+      IC-SC absent, and the notes say so.
+  - claim: tables3-jackknife-dmln-lapc-robust
+    agrees: true
+    outcome: blocked
+    reason: Same. In that run both pairs have P < 0.05 in N1.
+    response: Outcome unchanged. Both pairs have P < 0.05 in N3 too.
+  - claim: tables3-acc-lapc-survives-fdr
+    agrees: true
+    outcome: blocked
+    reason: Same. In that run the pair fails FDR over 105 pairs in N1 and survives in N2.
+    response: Outcome unchanged. Added FDR over the 55 pairs of the 11 stable networks, which the verifier asked for.
+      The pair survives there in N3 and fails over the 105 pairs.
+  - claim: figs29-jackknife-eight-connections
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: fig4c-noise-activation
+    agrees: true
+    outcome: partially_reproduced
+    reason: With 16 s of silence first, G-b V-b gives a cluster peaking at (16, −60, 8), P 3.0e-4, reaching both cochlear
+      nucleus ROIs (cell 55). The peak's structure cannot be named. With the start at 0 or 32 s, the claims file's
+      two placements, the direction reverses. (Problem 5) The direction of the noise response rests on a timing chosen
+      after the fact (cells 51–53). (Problem 6) Cluster P values at height T = 1 are not valid (`cluster_table`, V-b,
+      cells 55, 57). (Problem 10) The noise runs may be smoothed twice (`first_level`).
+    response: Outcome unchanged. The timing assumption stays, and the notes say it was tried after the other two.
+      A check on smooth noise was added and finds the same fault in cluster P-values at T = 1, so the outcome now
+      rests on V-a alone. Headers, mean images and smoothness of the noise runs are shown. They are not smoothed already,
+      so smoothing is not done twice, and they are not normalized, so their maps are now carried to the template.
+      The clusters are drawn on the T2 template.
+  - claim: fig4d-noise-deactivation
+    agrees: true
+    outcome: partially_reproduced
+    reason: With the same timing, G-b V-a gives a lateral cluster (k 3792, P 6.8e-17). Coverage of the three named
+      cortices cannot be shown, and the direction reverses at 0 or 32 s (cell 57). (Problem 5) The direction of the
+      noise response rests on a timing chosen after the fact (cells 51–53). (Problem 6) Cluster P values at height
+      T = 1 are not valid (`cluster_table`, V-b, cells 55, 57). (Problem 10) The noise runs may be smoothed twice
+      (`first_level`).
+    response: Outcome unchanged. The same changes as for fig4c-noise-activation. The outcome already used V-a.
+  - claim: figs30c-deactivation-right-larger
+    agrees: true
+    outcome: blocked
+    reason: No delineations.
+    response: No change.
+  - claim: fig4d-networks-overlap-deactivation
+    agrees: true
+    outcome: blocked
+    reason: No subfield masks, and no RAPC.
+    response: No change.
+  - claim: figs31-noise-deactivates-auditory-cortex
+    agrees: true
+    outcome: partially_reproduced
+    reason: With 16 s of silence first, the circular ROI averages −0.129%, negative in 5 of 6 bats. The left 0.4 mm
+      ROI is negative in 4 of 6 (cell 59). Two of the paper's eight bats have no noise run. (Problem 5) The direction
+      of the noise response rests on a timing chosen after the fact (cells 51–53). (Problem 9) The auditory ROIs in
+      cell 59 are partly the author's own. (Problem 10) The noise runs may be smoothed twice (`first_level`).
+    response: Outcome unchanged. The text now says that the ROI positions are this attempt's and that the contrast
+      peak is not shown to lie in auditory cortex. In N3 4 of 6 bats are negative. The criterion has no equivalent
+      for six bats, which the notes state, and the outcome does not depend on it.
+  - claim: figs31-echolocation-activates-auditory-cortex
+    agrees: true
+    outcome: blocked
+    reason: No echolocation runs.
+    response: No change.
+  - claim: figs33-epi-noise-below-hearing
+    agrees: true
+    outcome: blocked
+    reason: No sound recordings.
+    response: No change.
