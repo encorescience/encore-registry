@@ -29,7 +29,7 @@ other.
 
 The tracking claims are tested on the deposited envelopes, as the paper's analysis was. These are not
 low-passed at 15 Hz as the Methods describe. With envelopes that are, tracking still exceeds the
-control and still rises after the name, but five other results change (see the notebook's summary).
+control and still rises after the name, but six outcomes would change (see the notebook's summary).
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/holtze-2021-01.yaml`](../../attempts/holtze-2021-01.yaml).
@@ -41,7 +41,7 @@ montage; no recording deposited twice; the control order pairs no segment with i
 and envelopes share a clock with no shift, checked against the paper's lags and, without them, against
 the response to the start of the sound in each block. What did not pass is in the record's findings.
 
-- `reproduce_holtze_2021.ipynb`: the analysis. It takes about six minutes, most of it streaming
-  the 21 recordings (6.7 GB), filtering them, and making envelopes from the audio of version 1.1.0.
+- `reproduce_holtze_2021.ipynb`: the analysis. It takes about five minutes (its last cell prints the
+  time), most of it streaming the 21 recordings (6.7 GB), filtering them, and making envelopes from the audio of version 1.1.0.
 - `ownname.py`: loading, cleaning, filtering, ERPs, cross-correlation and the signed-rank test.
   Other notebooks on this dataset can import it.
