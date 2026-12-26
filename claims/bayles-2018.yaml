@@ -44,9 +44,9 @@
 #      kept through voom as its own group, with the male against female contrast tested.
 #   O2 FDR method. Named by reference only. Benjamini-Hochberg, the limma default, is used. Table 3
 #      agrees with it over 19638 genes (Uty, 8.98E-17 x 19638 = 1.76E-12).
-#   O3 "Fold difference" in Table 3. Methods define log2FC and use "fold difference" for the linear
-#      ratio, but Table 3 holds negative values and values between -1 and 1, which a linear ratio
-#      cannot take. Read as log2FC.
+#   O3 "Fold difference" in Table 3. Methods (Bioinformatics, paragraph 3) use the term both for
+#      log2FC ("in log2 scale (fold difference)") and for the linear ratio ("fold difference of 2").
+#      Table 3 holds negative values, which a linear ratio cannot take. Read as log2FC.
 #   O4 Test for neurochemistry, body weight and stellate against SCG. Statistics names Student's
 #      t-test for qPCR male against female only. It is the only test named in the main text and is
 #      used here, unpaired, as an assumption. No correction for multiple comparisons is described,
@@ -55,11 +55,15 @@
 #      given. The readings are (a) the ratio, 2 to the power of minus delta Ct; (b) delta Ct.
 #   O6 Animals left out of Table 1. n is 4 to 6 per group with no reason given. All values present
 #      in the dataset are used.
+#   O7 Detection limit. "~0.05 pmol" is an amount, and the paper does not say whether it is per
+#      injected aliquot or per tissue sample. Table 1 is in pmol/mg, so comparing a heart value with
+#      the limit needs the tissue weight, which the paper does not give.
 #
 # Inconsistencies in the paper.
 #   (1) Table 3 prints Xist (X, female specific) as 12.06 and Ddx3y (Y) as -9.49, against its own
-#       sign convention. Their p-values are also out of order (1.98E-14 above 1.84E-14). The two
-#       rows' values may have been exchanged. See table3-gene-list.
+#       sign convention. The two rows' fold differences may have been exchanged. The order of
+#       their p-values (1.98E-14 above 1.84E-14) is no evidence of it, as the table is sorted by the
+#       FDR adjusted p-value and theirs are tied, as are those of 5530601H04Rik and Tcfl5. See table3-gene-list.
 #   (2) Tcfl5 is higher in females in Table 3 (-0.45) and higher in males by qPCR (Results, and
 #       Discussion, "more than twice as much"), while the text calls the agreement strong.
 #   (3) Tcfl5 is lower in the SCG by about 2000-fold in the Results, about 1000-fold in the
@@ -110,11 +114,12 @@ claims:
   - {quantity: genes retained, value: 19638, tolerance: 1963.8, unit: genes}
   criterion: A gene is removed when it has no more than 0.2 CPM in at least 7 of the 12 stellate
     samples (Methods, Bioinformatics, paragraph 1). CPM is taken from raw library sizes, as the
-    filter precedes normalization in the Methods. Reproduced when both counts are within tolerance.
+    filter precedes normalization in the Methods. The paper says 0.2 CPM is a count of 8 to 9 in the
+    smallest library, which serves as a check on the library sizes. Reproduced when both counts are within tolerance.
     The exact difference is reported, as the same counts and rule should give the same number.
 - id: figs1-scg-normalization
-  statement: Including the pooled SCG reference sample did not materially change the normalization
-    factors of the 12 stellate samples.
+  statement: Including the pooled SCG reference sample did not significantly affect the
+    normalization of the 12 stellate samples.
   source: Figure S1; Methods, RNAseq
   quote: The SCG reference sample did not significantly affect the normalization of the 12 stellate
     ganglia samples
@@ -125,18 +130,18 @@ claims:
     more than 0.022 (0.02 widened by 10%), as an assumption. The counts of the pool are needed.
 - id: fig1-sympathetic-genes-high
   statement: Genes for noradrenergic synthesis, storage, uptake and catabolism (Th, Ddc, Gch1, Dbh,
-    Slc18a2, Slc6a2, Maoa), Npy and the NGF receptor genes Ngfr and Ntrk1 were among the most highly
-    expressed genes in left stellate ganglia of both sexes.
+    Slc18a2, Slc6a2, Maoa) and Npy were among the most highly expressed genes in left stellate ganglia
+    of both sexes, and the NGF receptor genes Ngfr and Ntrk1 were likewise expressed abundantly.
   source: Figure 1; Results, paragraph 1
   quote: The genes most closely associated with sympathetic neuron function were among the most highly
     expressed genes in both male and female left stellate ganglia
   criterion: Mean normalized log10 CPM per sex (Figure 1 legend), genes ranked within each sex among
-    the genes kept by the filter. "Among the most highly expressed" is not defined. The readings are
-    (a) within the 100 most highly expressed genes, the only cut the paper names (Results, paragraph
-    1); (b) within the top 10% of retained genes, a conventional bound that is not in the paper.
-    Reproduced when all ten genes meet one reading in both sexes, partially reproduced when more
-    than half do. Each gene's rank is reported, with Actb, Tubb3 and Gapdh for reference as in
-    Figure 1.
+    the genes kept by the filter. "Among the most highly expressed" is not defined. It is
+    read as within the 100 most highly expressed genes, the only cut the paper names (Results,
+    paragraph 1, on another finding), and the outcome rests on this assumption. Reproduced when all
+    ten genes are within it in both sexes, partially reproduced when more than half are. Each gene's
+    rank and its percentile among the retained genes are reported, unjudged, with Actb, Tubb3 and
+    Gapdh for reference as in Figure 1.
 - id: noradrenergic-genes-no-sex-difference
   statement: The genes associated with noradrenergic function, including Th, were expressed at similar
     levels in male and female stellate ganglia.
@@ -163,7 +168,8 @@ claims:
     the overlap is at least 90 under one reading. The overlap is reported under both.
 - id: expression-matches-younger-mice
   statement: The relative abundance of sympathetic marker genes, and of other gene classes relevant to
-    sympathetic nerve function, matched earlier RNAseq data from younger mice.
+    sympathetic nerve function, matched earlier RNAseq data from younger mice
+    whose sympathetic neurons were heterozygous for Hand2 or Gata3.
   source: Results, paragraph 1 (citing Supplementary data, Sheet 4, and Figures S3 to S9)
   quote: The relative abundance of genes encoding sympathetic markers matched the patterns of
     expression reported in previous RNAseq analyses carried out in younger mice whose sympathetic
@@ -190,7 +196,7 @@ claims:
   criterion: MDS of the 12 samples' normalized log-CPM values in two dimensions, distances in log2 fold
     difference (Figure 2 legend). The paper gives no measure of separation. The literal reading is
     used, that a straight line in the two-dimensional plot puts all males on one side and all females
-    on the other. Reproduced when one exists. The function and the number of genes behind the
+    on the other. Reproduced when one exists under one reading of the distances. The function and the number of genes behind the
     distances are not given. The readings are (a) limma plotMDS with its default of the 500 genes with
     the largest differences per pair, as limma is the package used; (b) all retained genes. The
     legend names only stellate samples, so the SCG pool is left out. Whether one dimension alone
@@ -356,11 +362,13 @@ claims:
     that each gene chosen from the RNAseq result at FDR adjusted p < 0.2 (Results, paragraph 4)
     differs in the same direction by qPCR. For Slc18a1, Ntrk3, Kcna2, Ntng1, Tcfl5, Ret and Kcnn4,
     the sign of the RNAseq log2FC is compared with the sign of the qPCR difference. Reproduced when
-    all seven agree and all have FDR adjusted p < 0.2; partially reproduced when more than half
-    agree. By the paper's own numbers Tcfl5 disagrees. The outcome rests on this reading.
+    at least six of the seven agree, since the paper calls the agreement strong although Tcfl5
+    disagrees by its own numbers (-0.45 in Table 3, higher in males by qPCR); partially reproduced
+    when four or five agree. The RNAseq FDR adjusted p of each gene is reported against 0.2, which
+    the paper used to select genes and not to measure agreement. The outcome rests on this reading.
 - id: fig4-scg-sex-differences
-  statement: In the SCG, Slc18a1 (VMAT1), Ret and Ntng1 (Netrin G1) differed between the sexes, in the
-    same direction as in the stellate.
+  statement: In the SCG, Slc18a1 (VMAT1), Ret and Ntng1 (Netrin G1) differed between the sexes, as
+    they did in the stellate, with a consistent difference for Ntng1 and Ret.
   source: Figure 4; Results, paragraph 5; Discussion, paragraph 5
   quote: the only genes that exhibited differential expression in male vs female SCG were the genes encoding
     VMAT1, Ret and Netrin G1
@@ -391,18 +399,20 @@ claims:
     for Tcfl5 has two readings, (a) 2000 (Results, paragraph 5) and (b) 1000 (Discussion, paragraph
     6), each within 10%. The sexes to use are not given, so the ratio is taken (i) over both sexes
     pooled, (ii) in males and (iii) in females. "Much lower" has no size for Ntng1 and Ret; it is
-    judged on the direction, with Student's t-test at p < 0.05 (O4), and the ratio is reported.
+    judged on the direction, with Student's t-test at p < 0.05 (O4; the Discussion, paragraph 5, calls
+    the difference between the ganglia significant for "some genes"), and the ratio is reported.
     Reproduced when all three genes are lower in the SCG at p < 0.05 and the Tcfl5 ratio matches one
     reading; partially reproduced when only the direction holds for all three.
 - id: slc18a1-ntrk3-similar-in-ganglia
   statement: Slc18a1 and Ntrk3 were expressed at similar levels in the stellate and the SCG.
-  source: Discussion, paragraph 5; Figure 4
+  source: Discussion, paragraph 5; Figures 3 and 4; also Results, paragraph 5 ("similar ... for most genes")
   quote: The expression of Slc18a1 (VMAT1) and Ntrk3 (TrkC) was similar in the stellate and SCG
   criterion: A claim of absence for which the paper names no test. The only one it names, Student's
     t-test at p < 0.05, is used on the ratio to Gapdh, stellate against SCG (O4), as an assumption. The
     comparison is made within each sex, as Figures 3 and 4 show the sexes apart, and pooled over the
     sexes as a variant. Reproduced when neither gene differs at p < 0.05 in either sex; not
-    reproduced when any does. The ratios are given either way.
+    reproduced when any does. The ratios are given either way, and also for Th, Kcna2 and Kcnn4,
+    unjudged, as the Results say "most genes" were similar without naming them.
 - id: table1-right-atrium-dhpg-ach
   statement: Females had higher levels of DHPG and ACh in the right atrium than males.
   source: Table 1; Results, paragraph 2
@@ -483,8 +493,9 @@ claims:
   source: Discussion, paragraph 2; Results, paragraph 2
   quote: In contrast, we did not detect dopamine or DOPAC in the heart
   criterion: Reproduced when no atrial or ventricular sample has a dopamine or DOPAC value above the detection
-    limit of about 0.05 pmol (Methods, HPLC analysis). An entry marked as not detected counts as below
-    it. If the dataset has no such measurements for the heart, their absence alone is not a test.
+    limit of about 0.05 pmol (Methods, HPLC analysis; O7). An entry marked as not detected counts as
+    below it. Without tissue weights the limit cannot be applied to pmol/mg, and the outcome rests on
+    how the entries are marked, as an assumption. If the dataset has no such measurements for the heart, their absence alone is not a test.
 - id: table2-stellate-no-differences
   statement: NE, ACh, dopamine and DOPAC in the stellate ganglia did not differ between the sexes or between
     the left and right ganglion.
@@ -519,14 +530,14 @@ claims:
   quote: we found readily detectable levels of dopamine and its primary metabolite DOPAC in stellates from both
     sexes
   criterion: Reproduced when dopamine and DOPAC are above the detection limit of about 0.05 pmol (Methods, HPLC
-    analysis) in every stellate sample measured. Samples below it are counted and reported; partially
+    analysis; O7) in every stellate sample measured. Samples below it are counted and reported; partially
     reproduced when more than half of the samples in each sex are above it.
 - id: stellate-no-dhpg
   statement: DHPG was not detected in the stellate ganglia.
   source: Results, paragraph 2; Discussion, paragraph 2
   quote: DHPG was not detected in the stellate ganglia
   criterion: Reproduced when no stellate sample has a DHPG value above the detection limit of about 0.05 pmol
-    (Methods, HPLC analysis). An entry marked as not detected counts as below it. If the dataset has no
+    (Methods, HPLC analysis; O7). An entry marked as not detected counts as below it. If the dataset has no
     DHPG entry for the stellate, its absence alone is not a test.
 - id: figs2-subtype-genes
   statement: At least six genes that mark neuronal subtypes in single-cell data differed between the sexes in
@@ -548,3 +559,27 @@ claims:
     partially reproduced when more than half do. The unadjusted and FDR adjusted limma p-values are
     shown as variants, as the stars of the figure may come from them. The subtype of each gene is a
     label from Furlan et al. (ref 4), printed on the figure, and is not tested.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header O3. It said the Methods use "fold difference" for the linear ratio only; Bioinformatics, paragraph 3, uses it for log2FC as well. Reading unchanged.
+  - Header O7, added, and cited in heart-no-dopamine-dopac, stellate-dopamine-dopac-detected and stellate-no-dhpg. The detection limit is an amount in pmol of unstated basis, while the heart values are per mg, so the limit cannot be applied to them without tissue weights.
+  - Header, inconsistency 1. The order of the Xist and Ddx3y p-values was given as a sign that their rows were exchanged; Table 3 is sorted by adjusted p and theirs are tied, so the order shows nothing.
+  - gene-filter-counts. Added the paper's own check on the threshold, a count of 8 to 9 in the smallest library (Bioinformatics, paragraph 1).
+  - figs1-scg-normalization. Statement said "materially"; the paper says "significantly".
+  - fig1-sympathetic-genes-high. Removed the reading "top 10% of retained genes", which the file itself said is not in the paper; the percentile is now reported unjudged. Statement now gives Ngfr and Ntrk1 as "likewise expressed abundantly", the paper's words.
+  - expression-matches-younger-mice. Statement now says the younger mice were heterozygous for Hand2 or Gata3, as in Results, paragraph 1.
+  - fig2-mds-separates-sexes. The criterion listed two readings of the distances without saying how they combine; now reproduced under one.
+  - qpcr-agrees-with-rnaseq. The criterion asked for all seven genes to agree, which the paper's own numbers fail (Tcfl5); now six of seven. FDR < 0.2 was a condition of agreement, but the paper uses it to select genes (Results, paragraph 4); now reported only.
+  - fig4-scg-sex-differences. Statement gave the same direction as in the stellate for all three genes; the text says so only for Ntng1 and Ret (Discussion, paragraph 5).
+  - fig4-scg-lower-expression. Cited the Discussion sentence that calls differences between the ganglia significant, in support of using a test.
+  - slc18a1-ntrk3-similar-in-ganglia. Added the Results sentence that most genes were similar in the two ganglia, with the ratios of Th, Kcna2 and Kcnn4 reported unjudged.
+  - Checked without change. All values of Tables 1 to 3 in expected and statistics, the counts by sign and chromosome from Table 3, and the points, directions and stars of the images of Figures S1 and S2.
+  - Open. The cut of 100 genes in fig1-sympathetic-genes-high is borrowed from another sentence of the paper; a gene outside it may still be what the authors call highly expressed.
+  - Open. The images of Figures 1 to 4 and the Supplementary Dataset were not supplied, so the stars per gene in Figures 3 and 4, the direction for Slc18a1 in the SCG and the comparison of Sheet 4 could not be checked.
+  - Open. The test for the neurochemistry, body weight and stellate against SCG comparisons is not named in the paper; Student's t-test is an assumption (O4).
+  - Open. The signs of Xist and Ddx3y in Table 3 and the size for Tcfl5 in the SCG (2000-fold or 1000-fold) cannot be settled from the text; the readings are named in the claims.
+  - Open. The text does not say what the correction of 6/26/2019 changed.
