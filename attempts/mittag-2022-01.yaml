@@ -1,0 +1,285 @@
+schema_version: 3
+id: mittag-2022-01
+datasets:
+  - archive: openneuro
+    id: ds004229
+    version: 1.0.3
+    doi: 10.18112/openneuro.ds004229.v1.0.3
+    relation: primary
+paper: doi:10.3390/ijerph19031180
+date: 2026-12-26
+entry: mittag-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51931402832
+outcomes:
+  - claim: sec32-reliable-assr
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_mittag_2022.ipynb
+    output: claim:sec32-reliable-assr
+    notes: Tested on the one infant in the dataset, so it says nothing about the other 52. A reading is
+      taken to hold when its value is above zero and above the 95th percentile of 200 averages with the
+      sign of half the epochs changed. In the average of 110 epochs over all 78 temporal sensors, z along
+      the modulation rate (4 to 80 Hz, 40 ms lag) is 10.91 with the -0.2 to 0 s baseline (95th percentile
+      7.18) and 1.87 with -1 to 0 s (0.95), and r with the stimulus TFR is 0.036 (0.017) and 0.065 (0.024).
+      All four hold under all five seeds, with p of 0.005; the values do not depend on the seed, and the
+      95th percentiles range over 7.18 to 7.67, 0.91 to 0.98, 0.016 to 0.018 and 0.023 to 0.026. They
+      hold in 20 of 20 tests on all temporal sensors, which cover the main analysis, the cleanest 60 epochs,
+      no cardiac projectors, amplitude in place of power, and wavelets 1 s long in all. The mean r is
+      largest at the 40 ms lag (0.068) and 0.002 at 0.5 s. At MEG2421, the sensor of Figure 2B, three
+      of four hold (r with the short baseline is 0.016, p of 0.41). z above zero alone does not separate
+      a response from noise, as it is above zero in every sign-flipped average. The single-epoch reading
+      (O1b) does not fully agree. Over all 110 epochs z and r are positive and r is above that of any
+      moved stimulus, but over the cleanest 60 epochs r is -0.006 and -0.008 and z is -0.04 with the longer
+      baseline. The locking of all sensors of a hemisphere is above the 95th percentile of 40 sign-flipped
+      averages in 5 of 12 hemisphere and band pairs with the whole sweep and 3 of 12 with cropped times.
+      High signal-to-noise ratio is not settled, as the paper gives no level. Question for the paper's
+      authors. How was a reliable response judged in each infant, and was the TFR taken of the average
+      or of single epochs?
+    deviations:
+      - One infant of 53. The dataset does not say whether this infant is in the final sample.
+      - Assumption. The level that counts as reliable is the 95th percentile of sign-flipped averages,
+        over all temporal sensors. The paper gives no level (Results 3.2, paragraph 1), and an average
+        of noise can also be above zero, so a reference for noise is the least that reliable can mean.
+        The rule was fixed during development on a faulty version of the time-frequency code and not changed
+        after that code was corrected.
+      - Assumption. The TFR is taken of the average over epochs (O1a), as the claim is about an evoked
+        steady-state response (Results 3.2). The TFR of single epochs is shown, and gives a different
+        answer on the cleanest 60 epochs.
+      - Assumption. The fixed duration of 1 s of the wavelets (Methods 2.6, paragraph 4) is read as cycles
+        divided by frequency, a standard deviation of 0.159 s. Wavelets 1 s long in all give the same
+        outcome.
+      - Assumption. The stimulus envelope is made from Methods 2.4 as a full-depth sinusoid that starts
+        at its maximum, as the sound is not in the dataset and the paper gives neither depth nor phase.
+      - Assumption. Temporal sensors beyond MEG2421 are the left and right temporal Vectorview selections
+        of MNE-Python.
+      - The baselines are -0.2 to 0 s (Methods 2.6, paragraph 3, given there for the noise covariance)
+        and -1 to 0 s. The silence before a stimulus is at least 2.03 s here, and the second window is
+        the shortest silence the paper states (Methods 2.4).
+      - z and r are taken from 4 Hz up, as the paper leaves out 2 to 3 Hz (Methods 2.6, paragraph 4).
+      - tSSS and movement compensation are both done in MNE-Python 1.13.2, where the paper used version
+        0.19.2 and MaxFilter. The calibration and cross-talk files of the dataset are applied, which the
+        paper does not mention.
+      - The ECG channel holds no heartbeats, so the cardiac projectors are computed from beats found in
+        the magnetometers, at 76 per minute, which is low for an infant. The outcome is the same without
+        them.
+      - No epoch is rejected, as the paper describes no rejection. The cleanest 60 epochs, the paper's
+        minimum (Methods 2.1), are a variant.
+      - Head position coil signals and the 60 Hz line are removed by regression, and data are resampled
+        to 400 and then 200 Hz, before the wavelets (standard choices, as nothing above 80 Hz is analysed).
+  - claim: fig2c-auditory-cortex-maximum
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim is about the average map over infants, and the dataset has one infant. The FreeSurfer
+      files that its README describes for source imaging are in no snapshot, and the paper's 14-month
+      template MRI is not in the dataset. For this infant, without deciding the claim, the sensors with
+      the largest 3 to 5 Hz correlation with the stimulus are both temporal and not (3 of the top 8 temporal),
+      with a mean r of 0.290 over temporal and 0.176 over other sensors. The paper says the data are available
+      on request from a University of Washington server. Searches of Zenodo, figshare and OSF on 2026-12-26
+      found no public deposit.
+  - claim: fig3-theta-reduced-at-risk
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs locking values of at-risk and control infants. The dataset has one infant, and does not
+      say which group. The notebook gives this infant's locking per hemisphere and band. At theta it is
+      r2 of 0.956 (left) and 0.976 (right), against means of 0.944 and 0.956 for sign-flipped averages.
+      The paper says the data are available on request from a University of Washington server. Searches
+      of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: disc41-theta-reduced-at-both-ages
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs locking values of at-risk and control infants. The dataset has one infant, and does not
+      say which group. It does not give the infant's age group either. The paper says the data are available
+      on request from a University of Washington server. Searches of Zenodo, figshare and OSF on 2026-12-26
+      found no public deposit.
+  - claim: table2-alpha-beta-no-group-difference
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs locking values of at-risk and control infants. The dataset has one infant, and does not
+      say which group. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: table2-gamma-no-group-difference
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs locking values of at-risk and control infants. The dataset has one infant, and does not
+      say which group. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: disc41-no-hemisphere-effect
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim is judged on the hemisphere term of the model over all infants of both groups. One
+      infant, of unknown group, gives one value per hemisphere and band. The paper says the data are available
+      on request from a University of Washington server. Searches of Zenodo, figshare and OSF on 2026-12-26
+      found no public deposit.
+  - claim: fig4-at-risk-left-theta-words-understood
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: fig4-control-right-theta-words-understood
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: fig4-control-theta-gestures
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: fig4-at-risk-left-theta-late-gestures
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: disc43-gesture-correlation-counts
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: disc43-gesture-means-similar
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the CDI gesture scores of both groups. The dataset has no CDI score. The paper says the
+      data are available on request from a University of Washington server. Searches of Zenodo, figshare
+      and OSF on 2026-12-26 found no public deposit.
+  - claim: fig4-control-left-theta-combined-words
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: fig4-at-risk-left-theta-combined-words
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: disc43-words-understood-by-age
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: disc43-gestures-by-age
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: disc43-combined-words-by-age
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs theta locking and later CDI scores of a group of infants. The dataset has one infant
+      and no CDI score. The paper says the data are available on request from a University of Washington
+      server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public deposit.
+  - claim: table1-parents-with-dyslexia-poorer
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset has no data on the parents. The paper says the data are available on request from
+      a University of Washington server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public
+      deposit.
+  - claim: table1-parents-matched
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The dataset has no data on the parents. The paper says the data are available on request from
+      a University of Washington server. Searches of Zenodo, figshare and OSF on 2026-12-26 found no public
+      deposit.
+  - claim: methods-infant-groups-matched
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the age, sex and socioeconomic index of all infants. The dataset has one infant, with
+      no sex or index and an age of 15 years that cannot be right. The paper says the data are available
+      on request from a University of Washington server. Searches of Zenodo, figshare and OSF on 2026-12-26
+      found no public deposit.
+findings:
+  - kind: data_missing
+    severity: major
+    versions:
+      - 1.0.0
+      - 1.0.1
+      - 1.0.2
+      - 1.0.3
+    statement: The dataset holds the recording of one infant, where the paper's final sample has 53, without
+      the infant's risk group or age group. It has no other infant, no CDI score, no socioeconomic index
+      and no parent data, so 20 of the paper's 21 claims cannot be tested. The README says that it holds
+      a single infant.
+    notebook: reproduce_mittag_2022.ipynb
+    output: finding-one-infant
+  - kind: data_missing
+    severity: major
+    versions:
+      - 1.0.0
+      - 1.0.1
+      - 1.0.2
+      - 1.0.3
+    statement: The README in derivatives/freesurfer describes FreeSurfer files for source imaging, but
+      no snapshot holds any. The README names a 6-month template (ANTS6-0Months3T), where the paper used
+      the MRI of a 14-month-old.
+    notebook: reproduce_mittag_2022.ipynb
+    output: finding-freesurfer-missing
+  - kind: metadata_error
+    severity: minor
+    versions:
+      - 1.0.0
+      - 1.0.1
+      - 1.0.2
+      - 1.0.3
+    statement: participants.tsv gives the infant's age as 15, in years by participants.json, where the
+      README says the subject is an infant and the paper's infants were 6 or 12 months old. The real age
+      group is not given anywhere in the dataset.
+    notebook: reproduce_mittag_2022.ipynb
+    output: finding-age
+  - kind: other
+    about: data
+    severity: minor
+    versions:
+      - 1.0.0
+      - 1.0.1
+      - 1.0.2
+      - 1.0.3
+    statement: Stimuli start 8.63 to 10.62 s apart, which leaves 2.03 to 4.02 s of silence after a 6.6
+      s stimulus. The paper gives 1 to 1.2 s (Methods 2.4). None of the 109 intervals fits the paper's
+      value.
+    notebook: reproduce_mittag_2022.ipynb
+    output: finding-onset-interval
+  - kind: metadata_error
+    severity: minor
+    versions:
+      - 1.0.0
+      - 1.0.1
+      - 1.0.2
+      - 1.0.3
+    statement: The channel typed as ECG (ECG063) holds no heartbeats. In 17.8 minutes it has 8 upward
+      and 5 downward peaks above 6 times its median amplitude. Heartbeats have to be found in the MEG
+      sensors.
+    notebook: reproduce_mittag_2022.ipynb
+    output: finding-ecg
+  - kind: methods_unavailable
+    statement: The paper says that every infant had a reliable response with high signal-to-noise ratio
+      (Results 3.2) and that three infants were excluded for lack of a reliable dipole signal (Methods
+      2.1), but gives no measure or level for either. Question for the authors. How was reliability judged,
+      and was the TFR taken of the average over epochs or of single epochs?
+  - kind: methods_unavailable
+    statement: The locking measure is not fixed by the Methods, and no code is linked. Open are the sensor
+      types used, the baseline of the z-score, whether times are cropped with the band, and whether the
+      value is r or r2. In this infant, the variance of the stimulus TFR explained at theta by all sensors
+      of a hemisphere is 0.96 (left) and 0.98 (right), while sign-flipped averages give 0.94 and 0.96,
+      so nearly all of it comes from the number of sensors. Question for the authors. How was the number
+      of sensors accounted for, and which of these choices were made?
+  - kind: paper_inconsistency
+    statement: Methods 2.1 gives 48 infants at 12 months less 17 excluded, which is 31, but a final 12-month
+      sample of 29. The difference is not explained.
