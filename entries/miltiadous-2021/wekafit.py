@@ -11,8 +11,8 @@ M6 of the claims file (settings of Section 4, paragraph 8; everything else is We
 
 kNN is computed here as IBk does it (`knn_guess`), and checked against IBk in the notebook, because it is faster.
 Weka's MultilayerPerceptron needs about 20 minutes per fit here, so `mlp_fit` is a compiled port of it: same
-random numbers, order, normalisation and updates. In double precision it gives Weka's probabilities (the notebook
-checks this); the runs use single precision for speed.
+random numbers, order, normalisation and updates. In double precision it gives Weka's probabilities after 5 passes;
+the runs use single precision for speed. The notebook checks both, and compares the answers after all 500 passes.
 """
 import concurrent.futures
 import hashlib
@@ -266,29 +266,34 @@ def pairs_p2(table):
     return [(a[k % len(a)], b[k % len(b)]) for k in range(n)]
 
 
+def _slowest_first(name):
+    """The order in which fits are started, so that the four workers finish together. It changes no result."""
+    return ["ANN", "RF", "SVM", "J48", "kNN", "NB"].index(name.split(" ")[0])
+
+
 def lopo(table, names, pairs, seeds, epochs=500):
     """{(name, seed): confusion counts, iterations x 2 x 2 (truth, answer)}, all epochs of the pair held out."""
     everyone = range(len(table.blocks))
 
-    def one(pair):
+    def one(job):
+        name, seed, pair = job
         rest = [k for k in everyone if k not in pair]
-        train, test, out = table.join(rest), table.join(pair), {}
-        (X, y), (Xt, yt) = table.arrays(rest), table.arrays(pair)
-        for name in names:
-            for seed in seeds[name]:
-                if name in ("ANN", "kNN", "kNN k=3", "kNN k=5"):
-                    out[name, seed] = _array_confusion(name, X, y, Xt, yt, seed, epochs)
-                else:
-                    out[name, seed] = _confusion(name, train, test, seed)
-        return out
+        if name.startswith(("ANN", "kNN")):
+            return _array_confusion(name, *table.arrays(rest), *table.arrays(pair), seed, epochs)
+        return _confusion(name, table.join(rest), table.join(pair), seed)
+    jobs = [(n, s, pair) for n in sorted(names, key=_slowest_first) for s in seeds[n] for pair in pairs]
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-        done = list(pool.map(one, pairs))
-    return {key: np.stack([d[key] for d in done]) for key in done[0]}
+        done = list(pool.map(one, jobs))
+    out = {}
+    for (n, s, _), m in zip(jobs, done):
+        out.setdefault((n, s), []).append(m)
+    return {(n, s): np.stack(out[n, s]) for n in names for s in seeds[n]}
 
 
 def kfold(table, names, seeds, epochs=500, folds=10, use=None):
-    """Weka's stratified cross-validation over epochs; confusion counts pooled over folds. `use` gives the folds to
-    run for a classifier (all by default)."""
+    """Weka's stratified cross-validation over epochs, with the folds and shuffles of its crossValidateModel (the
+    notebook checks this); confusion counts pooled over folds. `use` gives the folds to run for a classifier (all by
+    default)."""
     J = jpype.JClass
 
     def split(seed):
@@ -296,26 +301,27 @@ def kfold(table, names, seeds, epochs=500, folds=10, use=None):
         rng = J("java.util.Random")(java_seed(seed))
         data.randomize(rng)
         data.stratify(folds)
-        return data, rng
+        return data, [data.trainCV(folds, k, rng) for k in range(folds)]   # one generator, continued over the folds
 
     shuffled = {seed: split(seed) for seed in sorted({s for n in names for s in seeds[n]})}
 
     def one(job):
         name, seed, k = job
-        data, _ = shuffled[seed]
-        train, test = data.trainCV(folds, k, J("java.util.Random")(java_seed(seed) + k)), data.testCV(folds, k)
+        data, trains = shuffled[seed]
+        train, test = trains[k], data.testCV(folds, k)
         if name in ("ANN", "kNN", "kNN k=3", "kNN k=5"):
             get = lambda d: np.array([np.array(d.attributeToDoubleArray(i)) for i in range(d.numAttributes())]).T
             a, b = get(train), get(test)
             return _array_confusion(name, a[:, :-1], a[:, -1], b[:, :-1], b[:, -1], seed, epochs)
         return _confusion(name, train, test, seed)
     jobs = [(n, s, k) for n in names for s in seeds[n] for k in (use or {}).get(n, range(folds))]
+    jobs.sort(key=lambda job: _slowest_first(job[0]))
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
         done = list(pool.map(one, jobs))
     out = {}
     for (n, s, _), m in zip(jobs, done):
         out[n, s] = out.get((n, s), 0) + m
-    return out
+    return {(n, s): out[n, s] for n in names for s in seeds[n]}
 
 
 def scores(counts):
@@ -335,6 +341,13 @@ def summary(counts):
     return {"n": len(acc), "mean": acc.mean(), "sd": acc.std(), "min": acc.min(), "max": acc.max(),
             "sens_a": sens.mean(), "spec_a": spec.mean(), "sens_b": pooled[1], "spec_b": pooled[2],
             "larger": larger.mean()}
+
+
+def rotated(table, shifts):
+    """Pairs of held-out participants for an estimate of p1: the k-th participant of the first class with the
+    (k + shift)-th of the second, for each shift. Each shift adds pairs that no other one has."""
+    a, b = np.flatnonzero(table.y == 0), np.flatnonzero(table.y == 1)
+    return [(a[k], b[(k + s) % len(b)]) for s in shifts for k in range(len(a))]
 
 
 def spread(pairs, n):

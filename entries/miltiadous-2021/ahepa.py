@@ -117,8 +117,8 @@ def features(x, length, step, fs=FS_OUT):
     return np.stack(out, -1)
 
 
-def load_subject(files, subject, derivative=False):
-    """Features of one recording for every epoch setting, and a description of the file."""
+def load_subject(files, subject, derivative=False, settings=tuple(EPOCHS)):
+    """Features of one recording for the epoch settings asked for ("figure1_order" is 5 s, filtered before resampling), and a description of the file."""
     m, ok = read_set(files, subject, derivative)
     names = [str(c.labels).strip() for c in m["chanlocs"]]
     data = np.asarray(m["data"], float)
@@ -133,15 +133,15 @@ def load_subject(files, subject, derivative=False):
             "max_uv": float(np.abs(data).max()), "nan": int(np.isnan(data).sum()),
             "flat_channels": int((data.std(1) < 0.1).sum()), "bipolar_sd_uv": float(np.median(x.std(1))),
             "head": data[:, 5000:5000 + 500].astype("float32")}
-    feats = {k: features(x, *EPOCHS[k]) for k in EPOCHS}
-    if not derivative:
+    feats = {k: features(x, *EPOCHS[k]) for k in settings if k in EPOCHS}
+    if "figure1_order" in settings:
         feats["figure1_order"] = features(preprocess(bipolar, fs, True), *EPOCHS["5s"])
     return info, feats
 
 
-def load_all(files, subjects, derivative=False, workers=4):
+def load_all(files, subjects, derivative=False, settings=tuple(EPOCHS), workers=4):
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-        got = list(pool.map(lambda s: load_subject(files, s, derivative), subjects))
+        got = list(pool.map(lambda s: load_subject(files, s, derivative, settings), subjects))
     return pd.DataFrame([g[0] for g in got]), {s: g[1] for s, g in zip(subjects, got)}
 
 
