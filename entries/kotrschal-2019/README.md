@@ -28,12 +28,14 @@ Checks made on the data: the file's MD5 against the archive's list, the number o
 sex, missing and repeated IDs, the range of lifespans, tied lifespans, and the key against the codes. The
 Cox regression was checked against statsmodels without random effects, and against the R package coxme with
 them. Proportional hazards were tested. The meaning of sex code 0 (female) is assumed, as the file's key does
-not define it.
+not define it. Every lifespan is taken as a death, as the file has no censoring column and the paper reports
+the death of the last fish.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/kotrschal-2019-01.yaml`](../../attempts/kotrschal-2019-01.yaml).
 
-- `reproduce_kotrschal_2019.ipynb`: the analysis. It takes about a minute, part of it to install R.
+- `reproduce_kotrschal_2019.ipynb`: the analysis. `tools/entry.py run` timed it at 49 s on a
+  GitHub Actions runner, part of it to install R.
 - `guppy_lifespan.py`: loading the file, and a mixed-effects Cox regression by the method of the R
   package coxme.
 - `coxme_fits.R`: the same models fitted by coxme, and the tests of proportional hazards.

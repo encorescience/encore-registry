@@ -147,7 +147,8 @@ def cox_mixed(fish, fixed, random, time="lifespan", variances=None):
 
 
 def coxme_fits(fish):
-    """The models fitted by coxme itself: its versions, the fits and the tests of proportional hazards."""
+    """The models fitted by coxme itself: its versions, the fits, the tests of proportional hazards, and how
+    cox.zph ends on a coxme fit."""
     url, sha256 = MICROMAMBA
     with tempfile.TemporaryDirectory(prefix="kotrschal-r-") as tmp:
         tmp = Path(tmp)
@@ -167,4 +168,4 @@ def coxme_fits(fish):
         run(tmp / "micromamba", "create", "-y", "-q", "-p", tmp / "r", "--file", Path("r-environment.txt").resolve())
         fish.to_csv(tmp / "fish.csv", index=False)
         versions = run(tmp / "r/bin/Rscript", "coxme_fits.R", tmp / "fish.csv", tmp).strip()
-        return versions, pd.read_csv(tmp / "fits.csv"), pd.read_csv(tmp / "ph.csv")
+        return versions, *(pd.read_csv(tmp / name) for name in ("fits.csv", "ph.csv", "zph_on_coxme.csv"))

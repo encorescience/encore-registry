@@ -35,14 +35,14 @@ outcomes:
     within selection, 0.064 for replicate and 0.017 for individual (Table 1 has 0.0004, 0.0106 and
     0.4809). With the variances set to those of Table 1 the coefficient is 0.979 (s.e. 0.369). Holding only the
     individual variance at 0.4809 lowers twice the log likelihood by 0.86, so the data allow it, and gives
-    1.019. No value from 0 to 4 brings the coefficient within tolerance. The R package coxme 2.2.22, run in the
+    1.019. None of the eight values tried from 0 to 4 brings the coefficient within tolerance. The R package coxme 2.2.22, run in the
     notebook, gives the same outcome in all 16 fits (coefficient 0.765 to 0.844, p from 0.0035 to 0.0068).
     Tests on scaled Schoenfeld residuals find no departure from proportional hazards for selection (p from
-    0.477 to 0.880), in models without random effects.
+    0.477 to 0.880), in models without random effects, as cox.zph ends in a segmentation fault on each coxme fit.
     Table 1's s.e. of 0.196 is below the smallest possible with 58 deaths and a covariate coded 0 and 1,
     2 / sqrt(58) = 0.263, so its coefficient is either on another scale or not from one death for each of
     these 58 fish. Coded -0.707 and 0.707, R's contrast for an ordered factor, the main model prints
-    0.595 (s.e. 0.206), and random effects (b) print 0.541 (s.e. 0.199), with z and p unchanged, and
+    0.595 (s.e. 0.206), and random effects (b) print 0.541 (s.e. 0.199, and 0.200 in coxme), with z and p unchanged, and
     readings (a), (b) and (c) on days would all be within tolerance. This is a likely explanation of the miss, and
     the paper's hazard ratio of large to small would then be 2.16. It is an inference, as the paper does not
     state its coding, and it does not decide the outcome. Question for the paper's authors, how were regime and sex coded, how
@@ -64,6 +64,10 @@ outcomes:
   - >-
     The handling of ties is not stated. Efron's approximation, the default of coxme, is used as a
     standard choice.
+  - >-
+    Every lifespan is taken as a death, with no fish censored. The file has no censoring column, and the
+    Results report the death of the last fish ("The last individual, a small-brained male, died over 5 years
+    (1952 days) after it was born").
 - claim: small-brained-live-22-percent-longer
   outcome: reproduced
   notebook: reproduce_kotrschal_2019.ipynb
@@ -112,6 +116,10 @@ outcomes:
     below the smallest possible with these fish and a 0 and 1 coding (0.263), as for the regime.
   deviations:
   - The estimates given are from a Python implementation of coxme's method. coxme 2.2.22 was also run and gives the same outcome.
+  - >-
+    Every lifespan is taken as a death, with no fish censored. The file has no censoring column, and the
+    Results report the death of the last fish ("The last individual, a small-brained male, died over 5 years
+    (1952 days) after it was born").
 - claim: selection-effect-similar-in-both-sexes
   outcome: reproduced
   notebook: reproduce_kotrschal_2019.ipynb
@@ -123,6 +131,10 @@ outcomes:
     interaction is large, so a sizeable difference between the sexes is not excluded.
   deviations:
   - The estimates given are from a Python implementation of coxme's method. coxme 2.2.22 was also run and gives the same outcome.
+  - >-
+    Every lifespan is taken as a death, with no fish censored. The file has no censoring column, and the
+    Results report the death of the last fish ("The last individual, a small-brained male, died over 5 years
+    (1952 days) after it was born").
   - The paper does not say how the p-value was obtained; the Wald test is used, as the criterion says, and a likelihood ratio test is shown.
 - claim: overall-mean-lifespan
   outcome: reproduced
@@ -158,8 +170,9 @@ findings:
   severity: minor
   statement: >-
     The IDs run from 2 to 65, and seven numbers between 1 and 65 are absent (1, 5, 22, 23, 33, 39, 61). The
-    paper excluded two fish that jumped out of their tanks, and the 58 fish listed are its 60 less those
-    two. The file does not say which IDs were excluded or whether the other five were ever used.
+    paper used 60 fish and excluded two that jumped out of their tanks. The 58 fish listed are likely its 60
+    less those two, an inference, as the paper does not say whether 60 was counted before or after the
+    exclusions. The file does not say which IDs were excluded or whether the other five were ever used.
   notebook: reproduce_kotrschal_2019.ipynb
   output: finding-absent-ids
 - kind: paper_inconsistency
@@ -204,7 +217,9 @@ verifications:
       to 0.841) fall outside 0.348 to 0.740. The main model gives 0.841, s.e. 0.292, z = 2.88, p = 0.004. Only one
       of the two conditions holds, under every reading. Table 1's coefficient may not be on the 0/1 scale the criterion
       assumes (problem 1). The criterion fixes the coefficient as large relative to small, so the outcome stays partial.
-      The contrast is the notebook's inference, and the notebook should present it as a likely explanation, not a
+      The miss probably reflects a scale difference in the paper, not a different effect in the data. The claims
+      file's one weak point is the scale assumption. The positive sign and the data key support the direction, but
+      not a one-unit distance between regimes. The contrast is the notebook's inference, and the notebook should present it as a likely explanation, not a
       finding. The helper is not an exact copy of coxme's default, whose sparse setting zeroes some off-diagonal information
       terms (problem 2). The comparison with coxme 2.2.22 is asserted without output (problem 3). The variances do
       not match Table 1, and the individual term is weakly identified (problem 4). Proportional hazards are never
@@ -264,3 +279,80 @@ verifications:
       the claim would drop to partially reproduced (problem 5).
     response: Outcome kept. The assumption about code 0 is now a deviation, and the notebook and the notes say what
       a swap would do. The reading of code 1 as male comes from the file's own key.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 2. The full executed notebook of the first revision with its conclusions and summary, the helper module, the
+    README, the claims file, the attempt record and the paper's text. The verifier did not re-run the notebook or
+    download the dataset, and did not have coxme_fits.R, r-environment.txt or docs/protocol.md, so it checked the coxme
+    results as printed and not the R code behind them. Its report is transcripts/kotrschal-2019/verifier-2-report.md.
+    It agreed with all 8 outcomes and found no misreading in the claims file that changes an outcome. No finding is
+    rated critical, and it would not rate any of the five so. It counted its round-1 points as resolved, the scale of
+    Table 1 as far as the data allow and the absent IDs apart from the Summary's wording. It listed four sentences that
+    go further than the outputs, none of which affects an outcome. Two are answered under the first claim. The other
+    two concern the dataset. The Summary said that seven IDs are absent "without explanation", where the paper explains
+    two exclusions, and now says so. Finding 2, cell 4 and the Summary said that the 58 fish are the paper's 60 less the
+    two excluded, and now call this an inference. The README's run time, which no output showed, is now the time that
+    tools/entry.py reported. The verifier also noted two points missing from the round-1 reason of the first claim, and
+    they have been added there.
+  results:
+  - claim: large-brained-higher-death-hazard
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Coefficient 0.841, s.e. 0.292, p = 0.0040. It is positive and significant in all six readings, and outside 0.348
+      to 0.740 in all six (11). The same holds in all 16 coxme fits (13). No output shows that the test of proportional
+      hazards "crashes on coxme fits here". "No value from 0 to 4 brings the coefficient within tolerance" goes further
+      than cell 17, which tests eight values, though the steady rise with the variance makes the broader statement
+      likely. Every lifespan being a death is reasonable, but is not a deviation in the record. Only the coding, the
+      number of rows and deaths, and the definition of the individual term behind Table 1 remain. These bear on why the
+      claim is partial, not on its outcome under the criterion, and only the authors can settle them.
+    response: >-
+      Outcome kept. Cell proportional-hazards now runs cox.zph on the coxme fits of readings (a), (b) and (c), each in
+      its own R process, and prints how it ends, a segmentation fault (exit status 139) in all three. The notes now say
+      that none of the eight values tried brings the coefficient within tolerance. Taking every lifespan as a death is
+      now a deviation, here and on the two other claims that use the Cox model. The questions to the authors stay in
+      the notes and in finding 4.
+  - claim: small-brained-live-22-percent-longer
+    agrees: true
+    outcome: reproduced
+    reason: 21.99% under one of four readings; the criterion accepts any (25).
+    response: No change.
+  - claim: group-mean-lifespans
+    agrees: true
+    outcome: reproduced
+    reason: 1044.26 and 1273.89 days; both readings pass (22).
+    response: No change.
+  - claim: fig1b-effect-in-all-replicates
+    agrees: true
+    outcome: reproduced
+    reason: Lower mean and median in 3 of 3 replicates (28).
+    response: No change.
+  - claim: no-sex-difference-in-lifespan
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.785 (31).
+    response: Outcome kept. Taking every lifespan as a death is now a deviation.
+  - claim: selection-effect-similar-in-both-sexes
+    agrees: true
+    outcome: reproduced
+    reason: Wald p = 0.552 (34).
+    response: Outcome kept. Taking every lifespan as a death is now a deviation.
+  - claim: overall-mean-lifespan
+    agrees: true
+    outcome: reproduced
+    reason: 1151.16 days (37).
+    response: No change.
+  - claim: last-survivor-small-brained-male
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      ID 29, 1952 days, small-brained, sex code 1 (40). The sex code is the one assumption that could change an outcome.
+      Code 1 as male comes from the file's key, and code 0 as female is assumed. It is stated in cells 6 and 41, the
+      README and the claim's deviations, with the effect of a swap. It is reasonable. If the protocol wants such cases
+      flagged, this is the one to flag.
+    response: >-
+      Outcome kept, and not marked as assumed. The protocol keeps that mark for an assumption about a method the paper
+      leaves open, and this one is about a code in the data file. The last survivor has code 1, which the key defines. The
+      assumption stays as a deviation, and finding 1 reports the mismatch.
