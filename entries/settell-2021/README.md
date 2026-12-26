@@ -10,7 +10,7 @@ three cadaver pigs, the scanner's videos of the cadavers and four histology slid
 | Two groupings of fascicles in ultrasound and in the paired slide (Figure 1) | Reproduced |
 | Two groupings visible along the cervical nerve in all six subjects | Partially reproduced (3 of 6) |
 | Sensory grouping traced from the nodose ganglion to the cuff | Partially reproduced (2 of 3 cadavers, 1 of 3 live in part) |
-| 3-D reconstruction shows the ganglion, its branch and the trunks (Figure 1I, 1J) | Reproduced |
+| 3-D reconstruction shows the ganglion, its branch and the trunks (Figure 1I, 1J) | Partially reproduced (sympathetic trunk followed only to the ganglion) |
 | Nodose ganglion is a large round dark region (Figure 2) | Reproduced |
 | That region holds the pseudo-unipolar cells in the slide (Figure 2) | Reproduced |
 | Resolution does not depend on live or post-mortem state | Partially reproduced |
@@ -30,11 +30,11 @@ that had seen the paper's figures judged them. Numbers beside them do not decide
 for the best contact location.
 
 Checks made on the data: file sizes against the volume headers, the grey range and the channels of each
-volume, the scale bars of the slides, the video frames against the volume planes, the subject numbers
+volume, the wire artifact near the cuff planes, the side of the laryngeal branch in each scan, the scale bars of the slides, the video frames against the volume planes, the subject numbers
 and dates in the sheets against the files, and the handedness of the slides. What they found is in the
 attempt record, [`attempts/settell-2021-01.yaml`](../../attempts/settell-2021-01.yaml).
 
-- `reproduce_settell_2021.ipynb`: the analysis. It takes about five minutes, most of it streaming.
+- `reproduce_settell_2021.ipynb`: the analysis. It takes about seven minutes, most of it streaming.
 - `vagotopy.py`: reads the v3draw volumes, videos and slides by range from the archive, turns the slides
   to the paper's orientation, traces a patch from plane to plane, and segments the fascicles. Its
   docstring says where each parameter comes from. Other notebooks on this dataset can import it.

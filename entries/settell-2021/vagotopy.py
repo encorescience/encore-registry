@@ -13,10 +13,13 @@ Where the parameters come from
   317 matching SIFT keypoints for each slide), so a position on the slide can be given in the
   panel's pixels. The registration was made once while preparing and only its result is used here.
 * CUFF. The plane of wire fiducial two. It is the deposited plane that best matches the printed panels
-  5B, 6B and 7B (correlation 0.97, 0.82 and 0.92 over the planes near the wire).
+  5B, 6B and 7B (correlation 0.97, 0.82 and 0.92 over the planes near the wire), a comparison made while
+  preparing. The notebook cannot repeat it, because it may not read the paper's figures. It shows the
+  wire artifact in the planes around each choice instead (section "Cuff planes").
 * US_CLOCK_FACE. The clock face of the lower panel of Figure 7B, on the plane above.
-* GANGLION, MOTOR, LIVE1_MARKS, SLN_ROI, VAGUS_ROI, NERVE_ROI, SLN_LEAVES and the planes shown. Marks put by eye on the deposited images. The
-  paper gives no coordinates and judged its images by eye, so these are the attempt's observations.
+* GANGLION, MOTOR, LIVE1_MARKS, MARKS, SYMPATHETIC, WIRE, BRANCH, SLN_ROI, VAGUS_ROI, MUSCLE_ROI, BESIDE_VAGUS,
+  NERVE_ROI, SLN_LEAVES and the planes shown. Marks put by eye on the deposited images. The paper gives no
+  coordinates and judged its images by eye, so these are the attempt's observations.
 * Smoothing widths, the tracer and the fascicle detector are standard choices of this attempt. They
   give numbers to show beside a judgement by eye and do not decide one, except in
   table1-best-location, where the segmented fascicles are the input and the sensitivity is shown.
@@ -105,6 +108,36 @@ MOTOR = {"Cadaver 1": (480, 265), "Cadaver 2": (330, 175), "Cadaver 3": (500, 33
 # The sensory grouping of Live 1 marked by eye in successive planes: plane, x, y. The tracer lags it there.
 LIVE1_MARKS = [(110, 105, 110), (125, 120, 120), (140, 145, 135), (155, 190, 155), (170, 215, 165),
                (200, 230, 168), (230, 242, 175), (260, 240, 178), (300, 235, 182)]
+# The same for the cadavers and Live 2, in closely spaced planes (video frames for Cadaver 2), as far as a
+# grouping, or in Live 2 a darker deep zone, could be made out by eye.
+MARKS = {"Cadaver 1": [(152, 385, 305), (161, 392, 305), (170, 395, 302), (177, 398, 308), (184, 390, 310),
+                       (191, 395, 310), (198, 405, 318), (203, 408, 318)],
+         "Cadaver 2": [(540, 285, 190), (564, 285, 170), (588, 255, 165), (612, 250, 145), (636, 250, 110),
+                       (660, 260, 110), (684, 270, 108), (708, 275, 108), (744, 290, 100)],
+         "Cadaver 3": [(65, 330, 380), (75, 390, 370), (85, 430, 360), (92, 420, 365)],
+         "Live 2": [(10, 385, 500), (20, 385, 480), (35, 390, 470), (55, 385, 440), (75, 390, 435), (95, 385, 445),
+                    (110, 380, 440), (130, 375, 440)]}
+# Planes of the same subjects past the last mark, where no grouping could be made out.
+UNMARKED = {"Cadaver 3": (99, 106, 113, 120, 140, 170), "Live 2": (170, 210, 320, 520, 700, 880)}
+# Cadaver 1: the superior cervical ganglion and the sympathetic trunk that leaves it (plane, x, y).
+SYMPATHETIC = [(25, 395, 330), (33, 375, 350), (41, 345, 362), (49, 335, 370), (57, 335, 380), (65, 330, 385), (73, 325, 385),
+               (81, 320, 395), (90, 330, 405), (105, 340, 415), (115, 345, 420), (130, 345, 415), (140, 360, 415),
+               (150, 375, 410), (160, 390, 410), (165, 390, 405)]
+# Cadaver 2, frame 744: the body labelled ST in Figure 1F and the one labelled ST in Figure 6B. Read from the
+# printed panels, which were placed on the frame while preparing (correlation 0.99 and 0.85).
+SYMPATHETIC_PRINTED = ((88, 65), (350, 272))
+# Cadaver 1, beside the sympathetic trunk: centre x of the vagal trunk cranial to the nodose ganglion, then of the pseudo-unipolar cell region.
+VAGUS_X = {49: 560, 57: 540, 65: 520, 130: 365, 140: 365, 150: 375, 160: 390}
+# Bright streak of the wire near the cuff: subject -> planes (frames for Cadaver 2) shown and the box.
+WIRE = {"Cadaver 1": ((184, 190, 194, 198, 200, 203, 206, 212), (0, 623, 200, 570)),
+        "Cadaver 2": ((660, 700, 720, 730, 736, 740, 744, 750), (0, 616, 0, 500)),
+        "Cadaver 3": ((235, 241, 244, 246, 247, 250, 256, 265), (350, 984, 120, 520))}
+# A branch leaving the ganglion: scan, plane, a point on the ganglion side and one along the branch.
+BRANCH = [("Cadaver 1", 128, (300, 260), (90, 175)), ("Cadaver 3", 100, (400, 250), (200, 165)),
+          ("Live 1", 110, (230, 110), (430, 165)), ("Live 2", 30, (480, 300), (680, 200)), ("Live 3", 60, (270, 160), (400, 80))]
+# Live 3: tissue under the vagus with no nerve in it, and two unlabelled bodies beside the vagus (planes, ellipse).
+MUSCLE_ROI = (75, 350, 50, 22)
+BESIDE_VAGUS = {"A": ((610, 625, 640, 655, 670), (388, 192, 24, 24)), "B": ((770, 780, 790, 795), (322, 230, 26, 16))}
 # Live 3, planes 335 to 400: superior laryngeal nerve (polygon) and vagal trunk (ellipse), volume pixels.
 SLN_ROI = [(318, 212), (345, 172), (380, 132), (412, 100), (420, 140), (395, 178), (372, 205), (345, 238)]
 VAGUS_ROI = (225, 195, 68, 58)
@@ -199,6 +232,14 @@ def video_frame(name, frame):
         for i, f in enumerate(c.decode(video=0)):
             if i == frame:
                 return f.to_ndarray(format="rgb24")
+
+
+def video_info(name):
+    """What the video file says about itself: container and stream tags, frame size, count and rate."""
+    with av.open(io.BytesIO(read(VIDEOS[name]))) as c:
+        t = c.streams.video[0]
+        return {**dict(c.metadata), **dict(t.metadata), "size": (t.codec_context.width, t.codec_context.height),
+                "frames": t.frames, "frames per second": float(t.average_rate)}
 
 
 def display(plane, sigma=1.0, gamma=0.7):
