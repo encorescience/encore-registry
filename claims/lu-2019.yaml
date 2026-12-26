@@ -39,7 +39,10 @@
 # Details the paper leaves open, for every claim that uses them. Each is a deviation to record.
 #   O1 Greenhouse-Geisser. "in light of violations of sphericity" names no sphericity test.
 #      Readings: (a) adjusted only when sphericity is rejected at 0.05; (b) always adjusted.
-#      No sphericity test is named; Mauchly's test is the standard choice for (a).
+#      Mauchly's test is the standard choice for (a). The printed p-values fit (a) better. Most
+#      equal the unadjusted p of the printed F (N2 latency, F = 0.14, p = 0.87), while P2 latency
+#      (F = 0.06, printed 0.91, unadjusted 0.94) and P2 amplitude (F = 5.46, printed 0.008,
+#      unadjusted 0.007) do not. The degrees of freedom are printed unadjusted throughout.
 #   O2 Post-hoc test. Not named. The reading is a two-sided paired t-test per pair, times 3.
 #   O3 Artifact handling. The rule for calling a channel bad or a component ocular or movement is
 #      not given, nor any trial rejection. Readings: (a) components that show eyeblinks or movements
@@ -67,6 +70,10 @@
 # gives F = 0.06, p = 0.91. (2) F(2,58) = 11.32 is printed with p = 0.003, but gives p = 0.00007
 # unadjusted and 0.002 at the strongest possible Greenhouse-Geisser adjustment. (3) The Figure 3 bars
 # (P2 about 7.4, 6.2 and 6.3 uV) differ a little from the means in Table 2 (7.19, 5.93, 5.93).
+# (4) The Abstract says P2 is smaller with music or white noise than in silence, with no
+# qualification; the Results (p = 0.053) and the Discussion call the noise difference a trend and
+# marginally significant. The claims follow the Results. (5) Skin temperature, F(3,87) = 0.43, gives
+# a partial eta squared of 0.01, printed as 0.02.
 schema_version: 2
 paper: doi:10.2147/jpr.s212080
 claims:
@@ -487,7 +494,8 @@ claims:
     Partial eta squared is given either way.
 - id: fig4-prestimulus-cluster
   statement: Without baseline correction, one time-frequency cluster before the laser stimulus
-    differs among the three conditions, from -207 to 0 ms and 4 to 15 Hz.
+    differs among the three conditions, from -207 to 0 ms and 4 to 15 Hz, dominant at alpha
+    frequencies.
   source: Results, EEG Results (Time-Frequency Domain), paragraph 1; Figure 4
   quote: one time-frequency cluster (dominant at the alpha frequency band) in the prestimulus
     interval was significantly different among the three conditions (−207 ms – 0 ms, 4–15 Hz; maximal
@@ -514,14 +522,18 @@ claims:
     trials, at Cz (Figure 4). As in Statistical Analysis, paragraph 3, a repeated-measures ANOVA
     at each point, points with p <= 0.05 joined into clusters, clusters of more than 200 points
     kept, and each tested by its summed F against 5000 permutations of the condition labels within
-    participants, at p <= 0.05. The paper calls this p two-tailed without saying how; for a summed F
+    participants, at p <= 0.05. In each permutation the F-values are summed over the points of the
+    cluster identified in the observed data, giving each cluster its own null distribution; the
+    paper does not form new clusters or take the largest one per permutation. The paper calls this p two-tailed without saying how; for a summed F
     the share of permutations at or above the observed sum is the standard choice, and doubling the
     smaller tail is the other reading. Open details are O3, O4, O6, O7 and O8. The tolerance of
     the end is that of the start, as 10% of 0 is 0; that of 4 Hz is one frequency step. Reproduced
     when one significant prestimulus cluster is found with its bounds within tolerance; partially
     reproduced when a significant cluster overlaps the paper's window but its bounds or the number
-    of clusters do not match; not reproduced when none overlaps it. The cluster p-value is not
-    printed in the paper.
+    of clusters do not match; not reproduced when none overlaps it. The paper gives neither a measure
+    of the alpha dominance nor the limits of the band, so the frequency of the largest F in the
+    cluster is reported and does not decide the outcome. The cluster p-value is not printed in the
+    paper.
 - id: fig4-cluster-central
   statement: The prestimulus condition effect is maximal at central electrodes; Figure 4 marks three
     electrodes as significant, Cz and its two lateral neighbours.
@@ -586,8 +598,8 @@ claims:
     O7. Reproduced when the condition effect has p < 0.05 and music is lower than both noise and
     silence at corrected p < 0.05. The scale of the magnitude is not given (O6), so the three means
     are reported under each scale and a mismatch in them alone is a deviation, not a failure.
-    Partially reproduced when the condition effect holds with music lowest but only one
-    comparison is significant.
+    Partially reproduced when the condition effect holds with music lowest but one or both
+    comparisons are not significant.
   depends_on:
   - fig4-prestimulus-cluster
 - id: fig4-prestimulus-magnitude-noise-silence
@@ -605,7 +617,7 @@ claims:
   - fig4-prestimulus-magnitude-music-lower
 - id: tfd-baseline-corrected-no-cluster
   statement: With baseline correction, no time-frequency cluster differs significantly among the
-    three conditions, so no effect on the laser-elicited oscillations is found.
+    three conditions.
   source: Results, EEG Results (Time-Frequency Domain), paragraph 1, last sentence
   quote: In contrast, no significant time-frequency cluster was identified for TFDs with baseline
     correction
@@ -613,7 +625,8 @@ claims:
   criterion: A claim of absence, judged on the paper's cluster test as in fig4-prestimulus-cluster,
     on spectrograms with the mean of -400 to -100 ms subtracted at each frequency (Time-Frequency
     Analysis), at every EEG channel (Statistical Analysis, paragraph 3). No correction over channels
-    is described. Reproduced when no cluster of more than 200 points has p <= 0.05 at any channel;
+    is described. The sentence in the Results names no channel; all channels are used because the
+    Methods say the same analysis was performed on all of them. Reproduced when no cluster of more than 200 points has p <= 0.05 at any channel;
     not reproduced when any does. The result at Cz alone is shown as a variant, and the size,
     position and p-value of the largest cluster are given either way. Open details are O3, O4, O6,
     O7 and O8; O7 matters here, as part of the reference interval lies within 150 ms of the epoch
@@ -628,3 +641,20 @@ claims:
     the Results describe it. The main text does not fix the test, the measures or the threshold, so
     no criterion is set here. Until the supplement is supplied and this claim is amended, it is
     methods_underspecified.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - fig4-prestimulus-cluster, criterion (also used by tfd-baseline-corrected-no-cluster). It left out how the permuted statistic is formed. Statistical Analysis, paragraph 3, computes it "at every time-frequency point of the identified clusters", so the F-values are summed over the observed cluster and no new clusters are formed. Added, as this can change the p-value.
+  - fig4-prestimulus-cluster, statement and criterion. Added that the cluster is dominant at alpha frequencies (Results, Time-Frequency Domain, and Discussion). The paper gives no measure of it, so it is reported and not judged.
+  - tfd-baseline-corrected-no-cluster, statement. Removed "so no effect on the laser-elicited oscillations is found", an inference the Results do not state.
+  - tfd-baseline-corrected-no-cluster, criterion. Said that the Results sentence names no channel, and that the use of all channels comes from the Methods.
+  - fig4-prestimulus-magnitude-music-lower, criterion. The outcome was undefined when the condition effect holds with music lowest and neither comparison is significant; it is now partially reproduced, as in the other post-hoc claims.
+  - Header O1. Added that the printed p-values fit reading (a), adjustment only where sphericity is violated, from recomputing p from the printed F-values. Removed a repeated sentence.
+  - Header, inconsistencies. Added (4), the Abstract states the noise effect on P2 without the qualification of the Results and Discussion, and (5), the partial eta squared of skin temperature does not follow from its F.
+  - Open. The figures are not under paper/ and could not be fetched in this run (Europe PMC timed out, then returned HTTP 500). What was read from images alone is therefore unchecked. This covers the "n.s." brackets behind fig2-unpleasantness-noise-silence and fig4-prestimulus-magnitude-noise-silence, the three marked electrodes in fig4-cluster-central, and the Figure 3 bar heights in the header.
+  - Open. Supplementary Tables 1 and 2 were not supplied, so gender-no-influence has no criterion and stays methods_underspecified.
+  - Open. fig3-p2-amplitude-noise-trend uses corrected p < 0.10 as one reading of a trend. The bound is conventional and not in the paper, as the criterion says; the paper gives only p = 0.053 and "marginally significant".
+  - Open. The scale and normalisation of the magnitude in uV/Hz (O6) cannot be settled from the text, so the three means of fig4-prestimulus-magnitude-music-lower may not be comparable.
