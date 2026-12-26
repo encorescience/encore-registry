@@ -1,0 +1,749 @@
+schema_version: 3
+id: laquitaine-2024-optimal-01
+datasets:
+- archive: figshare
+  id: '26363740'
+  version: '1'
+  doi: 10.6084/m9.figshare.26363740.v1
+  relation: primary
+paper: doi:10.1038/s41467-024-52290-w
+date: 2026-12-26
+entry: laquitaine-2024-optimal
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51920620600
+inputs:
+- what: The priors, outlier mixture and group-level options that the HDDM module uses by default, read
+    from its source code. No data.
+  source: https://github.com/hddm-devs/hddm at commit 19feaa9849619931d306094b48d9803ef9c8d0bd
+outcomes:
+- claim: fig1b-interaction-rt
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig1b-interaction-rt
+  notes: Two-way ANOVA on the 28 cell means, F(1,24) = 15.13, p = 0.0007 (paper 15.12). Repeated measures
+    ANOVA, F(1,6) = 27.31, p = 0.002.
+  deviations:
+  - The paper names a repeated measures ANOVA but its degrees of freedom are those of a two-way ANOVA.
+    Both are run and agree.
+- claim: fig1b-switch-cost-rt
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig1b-switch-cost-rt
+  measured: 98.7
+  notes: 98.7 ± 10.8 ms, t(6) = 9.14, p = 9.66e-5, the printed values. All 7 patients are slower on correct
+    switches.
+- claim: fig1b-error-rt
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig1b-error-rt
+  measured: -85.6
+  notes: -85.6 ± 27.9 ms, t(6) = -3.07, p = 0.022. Five of 7 patients show it; epi-1 (2.5 ms) and epi-2
+    (-1.8 ms) do not.
+- claim: fig1b-switch-cost-errors
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig1b-switch-cost-errors
+  measured: 26.2
+  notes: 26.2 ± 3.2 points, t(6) = 8.09, p = 1.91e-4. The paper prints p = 1.09e-4 for the same t.
+- claim: fig1b-healthy-controls
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig1b-healthy-controls
+  measured:
+  - 84.5
+  - -26.1
+  - -59.6
+  notes: Over 10 controls, RT of hits 84.5 ± 12.4 ms (p = 7.61e-5), hit rate -26.1 ± 3.7 points (p = 5.73e-5),
+    RT of errors -59.6 ± 21.8 ms (p = 0.0229). The p-values are the printed ones.
+- claim: tables3-each-patient
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:tables3-each-patient
+  measured:
+  - 85.8
+  - 130.6
+  - 71.8
+  - 142.6
+  - 70.1
+  - 84.5
+  - 105.7
+  - -25.3
+  - -21.8
+  - -14.8
+  - -27.7
+  - -39.1
+  - -35.0
+  - -19.6
+  notes: All three tests have p < 0.05 in all 7 patients (F 6.53 to 68.2, T 4.57 to 10.8, chi-square 23.2
+    to 103), and all 14 costs are within tolerance. The RT difference on errors is significant in all
+    but epi-1 and epi-2, as in Table S3.
+  deviations:
+  - The chi-square test has no continuity correction, a standard choice that gives the values of Table
+    S3.
+- claim: fig2a-dmpfc-theta-rule
+  outcome: not_reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2a-dmpfc-theta-rule
+  notes: No positive theta cluster that overlaps -156 to 664 ms is significant under any reading. The
+    smallest corrected p is 0.118 (t, map), and the others are 0.132, 0.210 and 0.250; over five seeds
+    the range is 0.113 to 0.268. The largest cluster runs from 0.195 to 0.625 s, inside the printed window
+    and in the direction of the claim, but it is not significant. Mean theta T in the window is -0.15,
+    0.31 and 0.43 in epi-1, epi-2 and epi-3. Part of the difference may come from the null, since the
+    paper's own cannot be built from T-values. The deposited dmPFC T maps also do not match 13 of the
+    14 deposited theta time courses.
+  deviations:
+  - The null distribution flips the sign of whole contact-pairs, where the paper shuffles trial labels
+    within contact-pairs (Methods, 150 permutations within and 50000 between contacts). The deposit has
+    T-values and no single trials.
+  - Both group statistics (t across contact-pairs, mean T) and both cluster domains (map, band average)
+    of the claims file's M3 are run.
+- claim: fig3a-stn-theta-rule
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig3a-stn-theta-rule
+  notes: A positive theta cluster is significant under all four readings, 0.26 to 1.02 s (t, band, p =
+    0.011) and 0.13 to 1.08 s (t, map, p = 0.0005). Over five seeds p stays at 0.015 or below.
+  deviations:
+  - 18 STN contact-pairs from 3 patients, where the paper has 24 from 4. The T maps of the fourth patient
+    are not in the deposit.
+  - The null distribution flips the sign of whole contact-pairs, where the paper shuffles trial labels
+    within contact-pairs (Methods, 150 permutations within and 50000 between contacts). The deposit has
+    T-values and no single trials.
+  - Both group statistics (t across contact-pairs, mean T) and both cluster domains (map, band average)
+    of the claims file's M3 are run.
+- claim: fig2a-dmpfc-highgamma-rule
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2a-dmpfc-highgamma-rule
+  notes: A positive high-gamma cluster is significant under all four readings, 0.16 to 0.64 s (t, band,
+    p = 0.0014) and 0.14 to 0.88 s (t, map, p = 0.005). Over five seeds p stays at 0.005 or below.
+  deviations:
+  - The null distribution flips the sign of whole contact-pairs, where the paper shuffles trial labels
+    within contact-pairs (Methods, 150 permutations within and 50000 between contacts). The deposit has
+    T-values and no single trials.
+  - Both group statistics (t across contact-pairs, mean T) and both cluster domains (map, band average)
+    of the claims file's M3 are run.
+- claim: fig3a-stn-highgamma-rule
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig3a-stn-highgamma-rule
+  notes: A positive high-gamma cluster before and around rule onset is significant under all four readings,
+    -0.54 to -0.11 s (t, band, p = 0.005) and -0.64 to 0.15 s (t, map, p = 0.0065). Over five seeds p
+    stays at 0.025 or below. Larger positive clusters follow after about 0.4 s.
+  deviations:
+  - 18 STN contact-pairs from 3 patients, where the paper has 24 from 4. The T maps of the fourth patient
+    are not in the deposit.
+  - The null distribution flips the sign of whole contact-pairs, where the paper shuffles trial labels
+    within contact-pairs (Methods, 150 permutations within and 50000 between contacts). The deposit has
+    T-values and no single trials.
+  - Both group statistics (t across contact-pairs, mean T) and both cluster domains (map, band average)
+    of the claims file's M3 are run.
+- claim: fig2a-3a-response-locked
+  outcome: partially_reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2a-3a-response-locked
+  assumed: true
+  notes: On the maps, 3 of the 4 region and band pairs have a significant positive cluster in the window
+    (dmPFC high-gamma p = 0.012, STN theta p = 0.0005, STN high-gamma p = 0.0005), and dmPFC theta has
+    none. On band averages only STN high-gamma has one (p = 0.0002; dmPFC high-gamma 0.28, STN theta 0.081).
+    The STN theta part, 0.23 to 0.66 s after the response, belongs to a cluster that spans up to high-gamma.
+    Every seed gives the same count. Question for the authors, is a band's cluster taken from the time-frequency
+    map or from the band average.
+  deviations:
+  - Assumed. The map decides, since Figures 2a and 3a are maps and the Methods compute T 'for every frequency
+    (4-200 Hz)'. On band averages the claim would be not reproduced.
+  - 18 STN contact-pairs from 3 patients, where the paper has 24 from 4. The T maps of the fourth patient
+    are not in the deposit.
+  - The null distribution flips the sign of whole contact-pairs, where the paper shuffles trial labels
+    within contact-pairs (Methods, 150 permutations within and 50000 between contacts). The deposit has
+    T-values and no single trials.
+  - Both group statistics (t across contact-pairs, mean T) and both cluster domains (map, band average)
+    of the claims file's M3 are run.
+- claim: fig2a-dmpfc-beta-response
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2a-dmpfc-beta-response
+  notes: A positive beta cluster around the response is significant under all four readings, -0.10 to
+    0.27 s (t, band, p = 0.0076) and -0.16 to 0.29 s (t, map, p = 0.011). Over five seeds p stays at 0.014
+    or below. A negative beta cluster, -1.24 to -0.36 s (p = 0.0002), covers the first part of the printed
+    window of -631 to 229 ms, so the increase holds only for its later part.
+  deviations:
+  - The null distribution flips the sign of whole contact-pairs, where the paper shuffles trial labels
+    within contact-pairs (Methods, 150 permutations within and 50000 between contacts). The deposit has
+    T-values and no single trials.
+  - Both group statistics (t across contact-pairs, mean T) and both cluster domains (map, band average)
+    of the claims file's M3 are run.
+- claim: fig2b-dmpfc-responsive-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. The deposit holds the
+    paper's selection, 14 theta and 9 high-gamma time courses, where the legend gives 8 high-gamma pairs;
+    the paper's own selection does not test the claim.
+- claim: fig2c-dmpfc-theta-peak-timing
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2c-dmpfc-theta-peak-timing
+  measured: -271
+  assumed: true
+  notes: Reading b, hits -272 ± 41 ms, errors -1 ± 31 ms, difference -271 ± 55 ms, t(13) = -4.90, p =
+    0.0003. Reading a, -60 ± 107 ms, p = 0.58. The result holds for search starts from -1.0 to -0.5 s
+    and search ends up to 0.8 s (p at most 0.011), and is lost with an end of 1 s. Question for the authors,
+    over what interval the peak was searched.
+  deviations:
+  - Assumed. The peak is searched from the 95% interval of rule onset to the printed end of the error
+    against hit cluster (reading b of M5). The paper states no interval. A search over the whole range
+    (reading a) puts some peaks at its edges, more than 0.8 s from the response, and reading b gives the
+    paper's printed means, SEM and t almost exactly.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+  - Incorrect switch trials are the columns headed nswe, which the notebook shows to be mislabelled.
+- claim: fig2e-dmpfc-highgamma-peak-timing
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2e-dmpfc-highgamma-peak-timing
+  measured:
+  - -129
+  - 90
+  - -219
+  assumed: true
+  notes: Reading b, hits -129 ± 25 ms, errors 90 ± 40 ms, difference -219 ± 42 ms, t(8) = -5.23, p = 7.93e-4,
+    the printed values. Reading a, hits -21 ± 121 ms, difference -111 ± 126 ms, p = 0.40, because one
+    contact-pair has its largest value at 933 ms. The result is lost with a search end of 0.8 s or later.
+    Question for the authors as for fig2c-dmpfc-theta-peak-timing.
+  deviations:
+  - Assumed. The peak is searched from the 95% interval of rule onset to the printed end of the error
+    against hit cluster (reading b of M5). The paper states no interval. A search over the whole range
+    (reading a) puts some peaks at its edges, more than 0.8 s from the response, and reading b gives the
+    paper's printed means, SEM and t almost exactly.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+  - Incorrect switch trials are the columns headed nswe, which the notebook shows to be mislabelled.
+- claim: fig2ce-gamma-follows-theta
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2ce-gamma-follows-theta
+  measured: -143
+  assumed: true
+  notes: Reading b, theta minus high-gamma -143 ms, t(21) = -2.59, p = 0.017. Reading a, -133 ms, p =
+    0.55. Question for the authors as for fig2c-dmpfc-theta-peak-timing.
+  deviations:
+  - Assumed. The peak is searched from the 95% interval of rule onset to the printed end of the error
+    against hit cluster (reading b of M5). The paper states no interval. A search over the whole range
+    (reading a) puts some peaks at its edges, more than 0.8 s from the response, and reading b gives the
+    paper's printed means, SEM and t almost exactly.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+- claim: fig2c-dmpfc-theta-error-higher
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2c-dmpfc-theta-error-higher
+  notes: Incorrect above correct from -279 to 522 ms, p = 0.0002, and the difference in the printed window
+    is positive or 0.00 in all 14 contact-pairs. Every sign flip is used, so no seed matters.
+  deviations:
+  - The point statistic is a one-sample t across contact-pairs on differences of mean normalized power,
+    where the paper uses each contact-pair's T-value across trials. All sign flips of the contact-pairs
+    form the null.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+  - Incorrect switch trials are the columns headed nswe, which the notebook shows to be mislabelled.
+- claim: fig2e-dmpfc-highgamma-error-higher
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig2e-dmpfc-highgamma-error-higher
+  notes: Incorrect above correct from -25 to 386 ms, p = 0.0039, with a positive difference in all 9 contact-pairs.
+    A cluster of the other sign precedes it, -397 to -123 ms, p = 0.012. Every sign flip is used, so no
+    seed matters.
+  deviations:
+  - The point statistic is a one-sample t across contact-pairs on differences of mean normalized power,
+    where the paper uses each contact-pair's T-value across trials. All sign flips of the contact-pairs
+    form the null.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+  - Incorrect switch trials are the columns headed nswe, which the notebook shows to be mislabelled.
+- claim: figs4a-coupling-hit
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    already averaged by patient, theta and high-gamma correlate at 0.20, 0.07 and 0.33 on switch hits
+    and 0.36, -0.03 and 0.06 on switch errors in the 3 patients. This does not decide the claim.
+- claim: figs4a-coupling-error-absent
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    already averaged by patient, theta and high-gamma correlate at 0.20, 0.07 and 0.33 on switch hits
+    and 0.36, -0.03 and 0.06 on switch errors in the 3 patients. This does not decide the claim.
+- claim: figs4a-coupling-hit-above-error
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    already averaged by patient, theta and high-gamma correlate at 0.20, 0.07 and 0.33 on switch hits
+    and 0.36, -0.03 and 0.06 on switch errors in the 3 patients. This does not decide the claim.
+- claim: figs4b-stn-coupling-absent
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    averaged by patient, the correlation is -0.08, 0.01, 0.80 and -0.04 on switch hits in the 4 patients.
+    This does not decide the claim.
+- claim: fig3c-stn-theta-error-higher
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig3c-stn-theta-error-higher
+  notes: Incorrect above correct from -50 to 386 ms, p = 0.039, with a positive difference in all 8 contact-pairs.
+    Every sign flip is used, so no seed matters.
+  deviations:
+  - The point statistic is a one-sample t across contact-pairs on differences of mean normalized power,
+    where the paper uses each contact-pair's T-value across trials. All sign flips of the contact-pairs
+    form the null.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+  - Incorrect switch trials are the columns headed nswe, which the notebook shows to be mislabelled.
+- claim: fig3c-stn-theta-peak-timing
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig3c-stn-theta-peak-timing
+  measured:
+  - -76
+  - 169
+  assumed: true
+  notes: Reading b, hits -76 ± 42 ms, errors 169 ± 50 ms, difference -245 ± 45 ms, t(7) = -5.41, p = 0.001.
+    Reading a, hits 45 ± 111 ms, errors 172 ± 51 ms, p = 0.41, because one contact-pair has its largest
+    value at 777 ms. The difference is near the -248 ms of the two printed means and not the printed -219
+    ms. The result is lost with a search end of 0.8 s or later. Question for the authors as for fig2c-dmpfc-theta-peak-timing.
+  deviations:
+  - Assumed. The peak is searched from the 95% interval of rule onset to the printed end of the error
+    against hit cluster (reading b of M5). The paper states no interval. A search over the whole range
+    (reading a) puts some peaks at its edges, more than 0.8 s from the response, and reading b gives the
+    paper's printed means, SEM and t almost exactly.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+  - Incorrect switch trials are the columns headed nswe, which the notebook shows to be mislabelled.
+- claim: fig3e-stn-highgamma-no-accuracy-effect
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig3e-stn-highgamma-no-accuracy-effect
+  notes: No significant cluster includes time up to the response, nor time before -0.1 s. The one before
+    the response with the smallest p is -0.59 to -0.55 s, p = 0.45. After the response, high-gamma is
+    lower on incorrect switches, 87 to 288 ms, p = 0.0625. The mean difference from -1.5 to 0 s is between
+    -0.08 and 0.03 by contact-pair.
+  deviations:
+  - The point statistic is a one-sample t across contact-pairs on differences of mean normalized power,
+    where the paper uses each contact-pair's T-value across trials. All sign flips of the contact-pairs
+    form the null.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+  - Incorrect switch trials are the columns headed nswe, which the notebook shows to be mislabelled.
+- claim: figs5b-stn-highgamma-laterality
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The side of the response is in no file.
+- claim: figs6-stn-theta-ipsilateral
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The side of the response is in no file.
+- claim: figs7-theta-onset-dmpfc-before-stn
+  outcome: not_reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:figs7-theta-onset-dmpfc-before-stn
+  measured:
+  - -0.032
+  - -0.305
+  notes: No reading finds an earlier onset in the dmPFC. With the peak searched in -0.5 to 1.5 s, dmPFC
+    -0.032 and STN -0.305 s (p = 0.146). With the windows of M4, -0.257 and -0.117 s (p = 0.474). Searched
+    from -0.5 s, p = 0.145 and 0.488. The paper has -0.419 and -0.234 s. With M4 windows the two regions
+    differ from a proportion of 0.5 of the maximum upward (p = 0.035 to 0.0004). Question for the authors,
+    how the time at proportion 0 was found.
+  deviations:
+  - The time at proportion 0 is the last crossing of zero before the peak, with a search start of -0.5
+    s as the second reading. One contact-pair in each region never crosses zero in the deposited range
+    and is left out of the first.
+  - The deposited courses start at -1 s, so they are used as normalized in the deposit and not normalized
+    again.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+- claim: figs7-theta-peak-dmpfc-before-stn
+  outcome: partially_reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:figs7-theta-peak-dmpfc-before-stn
+  measured:
+  - 0.209
+  - 0.653
+  assumed: true
+  notes: With the windows of M4, dmPFC 0.209 ± 0.064 s and STN 0.653 ± 0.080 s, p = 0.0004; the dmPFC
+    value is within tolerance and the STN value is above 0.575 ± 0.052. With -0.5 to 1.5 s, 0.417 and
+    0.493 s, p = 0.67. One window for both regions gives p = 0.006 (0 to 1.1 s), 0.005 (-0.15 to 1.1 s),
+    0.020 (0 to 1 s, STN 0.575 s) and 0.062 (-0.15 to 0.56 s). Question for the authors, over what interval
+    the peak was searched.
+  deviations:
+  - Assumed. The peak is searched in the windows of significant theta increase that the Methods print
+    (dmPFC -150 to 560 ms, STN 0 to 1100 ms). Over -0.5 to 1.5 s the claim would be not reproduced. Windows
+    that differ by region could make the difference, but it remains with 0 to 1.1 s for both.
+  - The contact-pairs are the paper's own selection, as deposited (claims file, M4, a selection given
+    in the dataset comes first). The claim that tests the selection is blocked, but this one does not
+    need it repeated.
+- claim: figs8a-dmpfc-beta-anticipation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: It needs single-trial beta power by contact-pair. The deposit has no beta power, only T maps
+    of the switch contrast.
+- claim: figs8bc-switch-cost-anticipation
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:figs8bc-switch-cost-anticipation
+  measured:
+  - -34.1
+  - -37.2
+  - -20.3
+  - -8.9
+  notes: Reading a, -34.1, -37.2, -20.3 and -8.9 points after 2, 3, 5 and 6 non-switch trials. Reading
+    b, -43.1, -36.6, -26.1 and -3.0, close to the printed -43, -37, -17 and 3.4. All are within tolerance.
+    With 3 patients the paired tests are significant only after 3 under reading b (p = 0.029; after 2,
+    p = 0.087).
+  deviations:
+  - The number of preceding non-switch trials is counted from the order of the rows. Excluded trials are
+    absent and sessions are not marked, so some counts are off (19 of 275 switch trials have a count below
+    2 or above 6, which the task does not allow).
+  - Both readings of the comparison trials are run and agree.
+- claim: figs9-s10-lme-switch
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. The per-trial file
+    has one value per trial and patient and an unstated window.
+- claim: figs9-s10-lme-error
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    theta is higher on switch errors than on switch hits by 0.50, 0.50 and 0.99 SD in the 3 epileptic
+    patients and 0.47, 0.17, -0.03 and 0.11 in the 4 OCD patients. This does not decide the claim.
+- claim: figs11-baseline-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. The time courses are
+    means over trials, so trials cannot be split by baseline.
+- claim: fig2d-dmpfc-theta-hit-switch
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    averaged by patient, the slopes of hit rate on theta percentile are -0.40, -0.40 and -0.67 (p = 0.032
+    over 3 patients). This does not decide the claim, whose test is across contact-pairs.
+- claim: fig3d-stn-theta-hit-switch
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    averaged by patient, the slopes of hit rate on theta percentile are -0.36, -0.11, -0.05 and -0.08
+    (p = 0.13 over 4 patients). This does not decide the claim, whose test is across contact-pairs.
+- claim: fig2d-dmpfc-theta-hit-nonswitch
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    averaged by patient, the slopes of hit rate on theta percentile are -0.22, -0.12 and -0.26 (p = 0.043
+    over 3 patients). This does not decide the claim, whose test is across contact-pairs.
+- claim: fig3d-stn-theta-hit-nonswitch-absent
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    averaged by patient, the slopes of hit rate on theta percentile are -0.01, -0.01, 0.01 and -0.05 (p
+    = 0.31 over 4 patients). This does not decide the claim, whose test is across contact-pairs.
+- claim: fig2f-dmpfc-highgamma-hit-switch
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    averaged by patient, the slopes of hit rate on high-gamma percentile are 0.46, 0.25 and 0.13 (p =
+    0.10 over 3 patients). This does not decide the claim, whose test is across contact-pairs.
+- claim: fig2f-dmpfc-highgamma-hit-nonswitch
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: blocked-proxies
+  notes: It needs single-trial power by contact-pair, which is not in the deposit. In the per-trial file,
+    averaged by patient, the slopes of hit rate on high-gamma percentile are -0.15, -0.09 and -0.16 (p
+    = 0.032 over 3 patients). This does not decide the claim, whose test is across contact-pairs.
+- claim: figs12a-dmpfc-beta-hit
+  outcome: blocked
+  blocked_by: data_missing
+  notes: It needs single-trial beta power by contact-pair, and no beta power is in the deposit.
+- claim: fig4b-starting-point-best
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig4b-starting-point-best
+  notes: DIC is lowest for z under all five seeds (-1825.1 for z, -1741.1 for v, -1567.6 for t, -1338.9
+    for a; z ranges from -1825.1 to -1813.4), and switch lowers z (coefficient -0.219, 95% interval -0.262
+    to -0.176). As a variant, models of two parameters fit better than z alone (z and t -1989.7, z and
+    v -1905.0), which the review file cited in the claims file says they did not.
+  deviations:
+  - The hierarchical model is written out here with the likelihood, priors and 5% outlier mixture that
+    are the defaults of the HDDM module (commit 19feaa98), and sampled with another sampler, 12000 sweeps
+    with the first 4000 discarded, where the paper has 150000 and 100000. The module needs PyMC 2 and
+    was not installed. The paper does not state priors or outlier handling.
+- claim: fig4c-starting-point-lower
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig4c-starting-point-lower
+  measured:
+  - 0.226
+  - 0.445
+  notes: Group z is 0.226 on switch and 0.445 on non-switch trials, and the means over patients are the
+    same. The share of samples with switch at or above non-switch is 0.0005 (0 to 0.0005 over five seeds).
+    z is lower on switch trials in all 7 patients.
+  deviations:
+  - The hierarchical model is written out here with the likelihood, priors and 5% outlier mixture that
+    are the defaults of the HDDM module (commit 19feaa98), and sampled with another sampler, 12000 sweeps
+    with the first 4000 discarded, where the paper has 150000 and 100000. The module needs PyMC 2 and
+    was not installed. The paper does not state priors or outlier handling.
+- claim: figs13-healthy-starting-point
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:figs13-healthy-starting-point
+  notes: DIC is lowest for z under all five seeds (-2287.8 for z, -2230.9 for v, -2158.3 for t, -2001.2
+    for a; z ranges from -2287.8 to -2264.4). z is 0.250 on switch and 0.497 on non-switch trials, lower
+    on switch in every sample.
+  deviations:
+  - The hierarchical model is written out here with the likelihood, priors and 5% outlier mixture that
+    are the defaults of the HDDM module (commit 19feaa98), and sampled with another sampler, 12000 sweeps
+    with the first 4000 discarded, where the paper has 150000 and 100000. The module needs PyMC 2 and
+    was not installed. The paper does not state priors or outlier handling.
+- claim: figs14-s15-posterior-predictive
+  outcome: reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:figs14-s15-posterior-predictive
+  notes: The mean simulated values show slower switch hits (39.5 to 113.1 ms), lower hit rates (-10.4
+    to -21.3 points) and faster switch errors (-66.7 to -146.5 ms) in all 7 patients, under all five seeds.
+    The simulated costs on hit rate are smaller than the observed ones in every patient.
+  deviations:
+  - The hierarchical model is written out here with the likelihood, priors and 5% outlier mixture that
+    are the defaults of the HDDM module (commit 19feaa98), and sampled with another sampler, 12000 sweeps
+    with the first 4000 discarded, where the paper has 150000 and 100000. The module needs PyMC 2 and
+    was not installed. The paper does not state priors or outlier handling.
+  - 500 simulated data sets per patient, a standard choice.
+- claim: fig4e-dmpfc-theta-model
+  outcome: not_reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig4e-dmpfc-theta-model
+  assumed: true
+  notes: Relative to noise, high-gamma -35.7, theta -25.2, sum -54.7, product -53.3. Theta beats noise
+    but not high-gamma, and the sum is 29.5 below theta. All five seeds agree (theta -25.2 to -26.6, high-gamma
+    -35.7 to -37.2). The outcome depends on the choice. With subject-level a, v and t it is reproduced
+    (theta -19.9, high-gamma -13.6, sum -31.6), and with the power as deposited it is partially reproduced
+    (theta -56.5, high-gamma -33.8, sum -81.9) or, with subject-level parameters too, reproduced (-42.5,
+    -17.1, -54.4). The deposited DIC table has -23.6, -72.6, -83.5 and -88.8. Question for the authors,
+    how the power was normalized and which parameters had a subject level.
+  deviations:
+  - Assumed. Power is normalized again per patient and trial type, z has a logistic link, and every parameter
+    is group-level only. The Methods give the normalization and say the posteriors were calculated 'for
+    the group only'. They give no link, and the choice of link does not change the outcome. These choices
+    were made from the wording of the Methods after exploratory fits with the power as deposited, and
+    before any fit with the power normalized per trial type. The deposited power is normalized per patient
+    only.
+  - The hierarchical model is written out here with the likelihood, priors and 5% outlier mixture that
+    are the defaults of the HDDM module (commit 19feaa98), and sampled with another sampler, 12000 sweeps
+    with the first 4000 discarded, where the paper has 150000 and 100000. The module needs PyMC 2 and
+    was not installed. The paper does not state priors or outlier handling.
+  - The product model has theta, high-gamma and their product, each by trial type. The product alone does
+    not beat noise by more than 3.
+- claim: fig4g-stn-theta-model
+  outcome: partially_reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig4g-stn-theta-model
+  notes: Relative to noise, high-gamma -0.9, theta -15.2, sum -26.9, product -23.7. Theta beats noise
+    and high-gamma, but both combined models are lower still, under all eight readings and all five seeds.
+    The deposited table has theta lowest (-57.4, against -53.1 and -54.6).
+  deviations:
+  - The hierarchical model is written out here with the likelihood, priors and 5% outlier mixture that
+    are the defaults of the HDDM module (commit 19feaa98), and sampled with another sampler, 12000 sweeps
+    with the first 4000 discarded, where the paper has 150000 and 100000. The module needs PyMC 2 and
+    was not installed. The paper does not state priors or outlier handling.
+  - The file of per-trial power lacks 129 trials of ocd-3.
+  - Normalization of the power, link of z and subject level are run in all eight combinations and agree.
+- claim: fig4f-dmpfc-theta-z-negative
+  outcome: partially_reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig4f-dmpfc-theta-z-negative
+  assumed: true
+  notes: The switch coefficient is -0.231 and below zero in 99.9 to 100% of samples over five seeds. It
+    is below the non-switch coefficient (-0.148) in 87.1% (85.2 to 87.4%), short of 99.9%. Over the eight
+    readings the first share is 99.4% or more and the second 55.7 to 99.9%. It reaches 99.9% only with
+    the power as deposited, an identity link and no subject level. Question for the authors as for fig4e-dmpfc-theta-model.
+  deviations:
+  - Assumed. Power is normalized again per patient and trial type, z has a logistic link, and every parameter
+    is group-level only. The Methods give the normalization and say the posteriors were calculated 'for
+    the group only'. They give no link, and the choice of link does not change the outcome. These choices
+    were made from the wording of the Methods after exploratory fits with the power as deposited, and
+    before any fit with the power normalized per trial type. The deposited power is normalized per patient
+    only.
+  - The hierarchical model is written out here with the likelihood, priors and 5% outlier mixture that
+    are the defaults of the HDDM module (commit 19feaa98), and sampled with another sampler, 12000 sweeps
+    with the first 4000 discarded, where the paper has 150000 and 100000. The module needs PyMC 2 and
+    was not installed. The paper does not state priors or outlier handling.
+- claim: fig4h-stn-theta-z-negative
+  outcome: partially_reproduced
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: claim:fig4h-stn-theta-z-negative
+  assumed: true
+  notes: The switch coefficient is -0.112 and below zero in 99.6% of samples (99.4 to 99.6% over five
+    seeds). It is below the non-switch coefficient (-0.086) in 69.0% (66.4 to 71.3%). With the power as
+    deposited the coefficients are -0.285 and -0.102 and the second share is 99.8 to 100%, so the claim
+    is reproduced with an identity link and partially reproduced with a logistic one. With the normalization
+    of the Methods and subject-level parameters neither part holds (97.4 to 98.8% and 56.1 to 83.9%).
+    Question for the authors as for fig4e-dmpfc-theta-model.
+  deviations:
+  - Assumed. Power is normalized again per patient and trial type, z has a logistic link, and every parameter
+    is group-level only. The Methods give the normalization and say the posteriors were calculated 'for
+    the group only'. They give no link, and the choice of link does not change the outcome. These choices
+    were made from the wording of the Methods after exploratory fits with the power as deposited, and
+    before any fit with the power normalized per trial type. The deposited power is normalized per patient
+    only.
+  - The hierarchical model is written out here with the likelihood, priors and 5% outlier mixture that
+    are the defaults of the HDDM module (commit 19feaa98), and sampled with another sampler, 12000 sweeps
+    with the first 4000 discarded, where the paper has 150000 and 100000. The module needs PyMC 2 and
+    was not installed. The paper does not state priors or outlier handling.
+  - The file of per-trial power lacks 129 trials of ocd-3.
+- claim: figs16-pre-rule-theta
+  outcome: blocked
+  blocked_by: data_missing
+  notes: It needs single-trial theta before rule onset. The per-trial file has one theta value per trial,
+    and the DIC table names it Theta_rule.
+- claim: figs17-insula-gamma-beta
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording or T map of the anterior insula is in the deposit.
+- claim: figs17-insula-no-theta
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording or T map of the anterior insula is in the deposit.
+- claim: figs17-insula-error-after-response
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording or T map of the anterior insula is in the deposit.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: The columns headed nswe in the eight files of theta and high-gamma time courses, which read
+    as non-switch error, hold incorrect switch trials. Their response-locked peaks are 171.6 ± 51.2 ms
+    (STN theta) and 90.0 ± 39.6 ms (dmPFC high-gamma), the values the paper prints for incorrect switches
+    (172 ± 51 and 90 ± 40). Nothing in the files says so.
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: finding-condition-label
+- kind: data_missing
+  severity: major
+  statement: The STN T maps, rule-locked and response-locked, hold 18 contact-pairs from 3 patients. The
+    paper has 24 from 4. The STN time courses hold 8 contact-pairs, as the paper does, so they include
+    the fourth patient.
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: finding-stn-patient-missing
+- kind: data_missing
+  severity: major
+  statement: The deposit has no single-trial power by contact-pair, no side of the response, no session
+    labels, no beta power, no pre-rule power and nothing from the anterior insula. 22 of the paper's 53
+    claims cannot be tested.
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: finding-missing-data
+- kind: other
+  about: data
+  severity: major
+  statement: The dmPFC time courses do not match the dmPFC T maps. The difference of the correct switch
+    and non-switch courses should follow the band's T map of the same contact-pair, and does so with r
+    above 0.98 for 6 of 8 STN high-gamma and 4 of 8 STN theta courses, but for only 1 of 14 dmPFC theta
+    and 1 of 9 dmPFC high-gamma courses. The courses carry no contact-pair identifier. The two sets may
+    come from different trials, contact-pairs or normalizations; the files do not say.
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: finding-stn-patient-missing
+- kind: other
+  about: data
+  severity: major
+  statement: The theta power in the per-trial files is normalized per patient over all trials and not
+    per patient and trial type, as the Methods state. Its mean on switch trials is 0.28 to 0.61 in the
+    epileptic patients and 0.08 to 0.25 in the OCD patients, where it would be 0. The strength of the
+    theta effects in the neural models depends on it.
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: finding-hddm-trials
+- kind: data_missing
+  severity: minor
+  statement: The per-trial power file of the STN has 828 trials of ocd-3 where the behavior file has 957.
+    The other patients are complete.
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: finding-hddm-trials
+- kind: metadata_insufficient
+  severity: minor
+  statement: The deposit has no README, and its description is the paper's abstract. Columns such as BBG,
+    pow_meanGrpr, presstemporL and nswe are not defined, nor are the units, the window of the per-trial
+    power or the contact-pairs of the time courses. In the DIC tables of the neural models the columns
+    z(nsw) and z(sw) hold regression coefficients, some negative, and not starting points.
+  notebook: reproduce_laquitaine_2024_optimal.ipynb
+  output: finding-missing-data
+- kind: paper_inconsistency
+  statement: The deposited DIC values of the behavioral models, which match Figure 4b, fit a model of
+    all 17 subjects better than one of the 7 patients the paper names. The deposit has -4177, -4060, -3835
+    and -3410 for z, v, t and a. A refit gives -4093, -3967, -3733 and -3336 with the 10 controls included
+    and -1825, -1741, -1568 and -1339 without. Which subjects were in the model of Figure 4b and 4c.
+- kind: paper_inconsistency
+  statement: The deposited fits of the neural models have a negative drift rate (-4.07 in the dmPFC and
+    -7.72 in the STN theta model) with negative theta coefficients. With hits at the upper boundary, as
+    the Methods state, a refit has a positive drift (2.40 and 2.74), and with hits at the lower boundary
+    the theta coefficients are positive. The deposited DIC values (851 and 3361) are also far from a refit
+    (-58 and -1143). The refit does support a negative theta coefficient. How were responses coded in
+    these models.
+- kind: methods_unavailable
+  statement: The interval over which peak latencies were searched is not stated. The four response-locked
+    timing claims hold when the search ends with the error against hit cluster, which gives the printed
+    values almost exactly, and fail over -1.5 to 1 s. The peak of Figure S7 depends on it in the same
+    way. Which interval was used.
+- kind: methods_unavailable
+  statement: The Methods do not say how the theta onset of Figure S7 was found, that is, the time at proportion
+    0 of the maximum. No reading tried gives an earlier dmPFC onset. How was it found.
+- kind: methods_unavailable
+  statement: The cluster test is not fully described. The Methods average T-values across contacts while
+    the Results print t(32) and t(23), and whether a band's cluster comes from the time-frequency map
+    or the band average is not said. The response-locked result depends on it. Which statistic and which
+    domain were used.
+- kind: methods_unavailable
+  statement: The neural models are not fully described. The Methods do not give a link function for z,
+    priors or outlier handling, or say whether a, v and t had a subject level, and they state a normalization
+    that the deposited power does not have. Four claims depend on these. The code is available only on
+    request. Which settings were used.
+- kind: paper_inconsistency
+  statement: The difference of STN theta peaks is printed as -219 ± 39 ms with t(7) = -5.37, but the printed
+    means give -248 ms and the deposit -245 ms. The -219 ms is the value of dmPFC high-gamma.
+- kind: paper_inconsistency
+  statement: The switch cost on errors, t(6) = 8.09, is printed with p = 1.09e-4 in the Results and the
+    Figure 1 legend. That t has p = 1.91e-4.
