@@ -259,7 +259,8 @@ def roi_table(d, rois):
     """Per cell: pixel count of the ROI labelled with its cell number, of the ROI of the same rank, and its centroid.
 
     In most fields the label in `rois` is the cell number and the pixel count matches cell_area; in some it is not.
-    The centroid uses the label when the areas agree for at least half of the field's cells, otherwise the rank."""
+    In each field the centroid uses the label or the rank, whichever gives more cells an ROI of their area. A cell
+    whose ROI still has another area gets no position, and neither does a field where fewer than half its cells match."""
     px = np.median(d["cell_area"][d["field"] == 100] / np.maximum(1, [
         (rois[:, :, 99] == n).sum() for n in d["cell"][d["field"] == 100]]))
     n = len(d["cell"])
@@ -271,10 +272,14 @@ def roi_table(d, rois):
         for i, k in zip(idx, labels):
             by_rank[i] = (r == k).sum()
         area = d["cell_area"][idx] / px
-        good = (np.abs(by_label[idx] - area) < 0.5).mean() >= 0.5 or len(labels) < len(idx)
-        for i, k in zip(idx, d["cell"][idx] if good else labels):
-            y, x = np.where(r == k)
-            if len(y):
+        ok_label, ok_rank = np.abs(by_label[idx] - area) < 0.5, np.abs(by_rank[idx] - area) < 0.5
+        use_label = ok_label.sum() >= ok_rank.sum()
+        ok = ok_label if use_label else ok_rank
+        if ok.mean() < 0.5:
+            continue
+        for i, k, fits in zip(idx, d["cell"][idx] if use_label else labels, ok):
+            if fits:
+                y, x = np.where(r == k)
                 centre[i] = y.mean(), x.mean()
     return by_label, by_rank, (centre - 31.5) * FIELD_UM / 64, px
 

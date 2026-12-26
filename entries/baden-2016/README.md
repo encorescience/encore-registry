@@ -59,6 +59,6 @@ mean traces, tuning p-values and the ON-OFF index recomputed from the repeats; r
 traces and stimuli; somata and receptive field centres on the same axes, for placing fields. Those that failed are the findings of the attempt record,
 [`attempts/baden-2016-01.yaml`](../../attempts/baden-2016-01.yaml).
 
-- `reproduce_baden_2016.ipynb`: the analysis. It takes about 18 minutes, nearly all of it the clustering.
+- `reproduce_baden_2016.ipynb`: the analysis. It takes 35 to 45 minutes, nearly all of it the clustering.
 - `rgc.py`: loading the file, and the paper's measures: tuning, sparse PCA features, mixture model, soma positions. Other notebooks on this
   dataset can import it. Dryad files need a token, so it reads them where the registry stages them (`docs/archives/dryad.md`).
