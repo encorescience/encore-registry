@@ -1,0 +1,473 @@
+schema_version: 3
+id: rose-2025-01
+datasets:
+  - archive: openneuro
+    id: ds006366
+    version: 1.0.1
+    doi: 10.18112/openneuro.ds006366.v1.0.1
+    relation: primary
+paper: doi:10.1093/sleepadvances/zpaf025
+date: 2026-12-26
+entry: rose-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51937248159
+inputs:
+  - what: Trained weights of UsleepEEG (models/usleep_EEG, epoch 938) and UsleepEMG (models/usleep_EMG,
+      epoch 569), their hyperparameters, and the evaluation and label scripts followed here (misclassification_EEG_v2.py,
+      misclassification_EMG_v2.py, nt/pred.py, correct_labels.py).
+    source: https://github.com/laulaurose/usleep-mouse at commit 4e4d5dde55627632f5816e76a40bdd683f3c19b7
+  - what: Definition of the USleep network, rewritten in the entry's helper, and the order of preprocessing
+      used for a variant. Read from the packages utime 1.1.7 and psg-utils 0.1.7, which the entry does
+      not install.
+    source: https://pypi.org/project/utime/1.1.7/ and https://pypi.org/project/psg-utils/0.1.7/
+outcomes:
+  - claim: fig2a-emg-recall-wt
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:fig2a-emg-recall-wt
+    measured:
+      - 92.92
+      - 86.92
+      - 43.49
+      - 53.86
+      - 10.36
+    assumed: true
+    notes: Recall is 92.9% for wakefulness, 86.9% for NREM sleep and 43.5% for REM sleep; 53.9% of REM
+      sleep is called NREM sleep and 10.4% of NREM sleep REM sleep. Three of five values are within tolerance;
+      the recall of REM sleep and NREM sleep called REM sleep are not. The pattern of the criterion holds
+      (wakefulness has the highest recall, REM sleep is more often called NREM than REM, in 20 of 32 mice).
+      With the order of psg_utils the values are 96.3, 89.7, 42.6, 53.8 and 6.7%, four of five within
+      tolerance, the same outcome. Of 2,000 random sets of 11 mice 0.6% to 0.9% meet all five values,
+      over five seeds. Question for the authors, which mice of laboratory 3 are the 11 of cohort F.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The recording the paper's scripts skip, identifier "12", cannot be identified in the dataset and
+        is not left out. Leaving out any one recording does not bring all values within tolerance.
+  - claim: figs1c-emg-precision-wt
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:figs1c-emg-precision-wt
+    measured:
+      - 97.65
+      - 83.76
+      - 36.58
+    assumed: true
+    notes: Precision is 97.6% for wakefulness, 83.8% for NREM sleep and 36.6% for REM sleep; the last
+      is outside the tolerance (40.95 to 50.05%). The outcome depends on the order of preprocessing. With
+      the order of psg_utils the values are 97.0, 87.0 and 49.0%, all within tolerance, which would make
+      the claim reproduced; the claims file fixes the order of the Methods. Of 2,000 random sets of 11
+      mice 11% to 12% meet all three values, over five seeds. Questions for the authors, in which order
+      the signals were filtered, clipped and scaled for the published models, and which mice of laboratory
+      3 are cohort F.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The recording the paper's scripts skip, identifier "12", cannot be identified in the dataset and
+        is not left out. Leaving out any one recording does not bring all values within tolerance.
+  - claim: fig2c-eeg-recall-wt
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:fig2c-eeg-recall-wt
+    measured:
+      - 91.67
+      - 91.72
+      - 84.37
+      - 7.45
+      - 8.18
+    assumed: true
+    notes: Recall is 91.7% for wakefulness, 91.7% for NREM sleep and 84.4% for REM sleep, all within tolerance.
+      REM sleep is called wakefulness in 7.4% and NREM sleep in 8.2% of epochs, both below the paper's
+      values by more than the tolerance. The order of psg_utils gives the same outcome (92.7, 93.9, 83.2,
+      7.4, 9.4%). On EEG1 the recall of REM sleep is 73.1%. Without the three recordings with a poor EEG2
+      (sub-045, sub-066) it is 86.6%, above the tolerance. Of 2,000 random sets of 11 mice under 1% meet
+      all five values, over five seeds. Question for the authors, which mice of laboratory 3 are the 11
+      of cohort F.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The dataset keeps the channel name EEG2, so reading E1 is used. EEG1 and the sum of both channels
+        are shown as variants.
+      - The recording the paper's scripts skip, identifier "12", cannot be identified in the dataset and
+        is not left out. Leaving out any one recording does not bring all values within tolerance.
+  - claim: figs1a-eeg-precision-wt
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:figs1a-eeg-precision-wt
+    measured:
+      - 96.18
+      - 92.43
+      - 57.9
+    assumed: true
+    notes: Precision is 96.2% for wakefulness and 92.4% for NREM sleep, within tolerance, and 57.9% for
+      REM sleep, outside (72.63 to 88.77%). It is higher than for UsleepEMG (36.6%). The two recordings
+      of sub-045, whose EEG2 is poor, hold 18,156 of the 32,544 epochs wrongly called REM sleep. Without
+      the three recordings with a poor EEG2 the values are 97.9, 93.2 and 75.6%, all within tolerance.
+      With the order of psg_utils the precision of REM sleep is 69.9%, on EEG1 57.8%, on the sum of both
+      channels 80.2%. Of 2,000 random sets of 11 mice about 46% meet all three values, over five seeds,
+      so knowing cohort F could change the outcome. Question for the authors, which mice of laboratory
+      3 are the 11 of cohort F.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The dataset keeps the channel name EEG2, so reading E1 is used. EEG1 and the sum of both channels
+        are shown as variants.
+      - The recording the paper's scripts skip, identifier "12", cannot be identified in the dataset and
+        is not left out. Leaving out any one recording does not bring all values within tolerance.
+  - claim: fig2-rem-hardest-stage
+    outcome: reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:fig2-rem-hardest-stage
+    assumed: true
+    notes: REM sleep has the lowest recall and the lowest precision for UsleepEMG (43.5% and 36.6%) and
+      for UsleepEEG on EEG2 (84.4% and 57.9%), and in every variant of channel and order. By mouse, on
+      EEG2 REM sleep has the lowest recall in 23 of 32 and the lowest precision in 31 of 32; for UsleepEMG
+      both in 32 of 32.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The dataset keeps the channel name EEG2, so reading E1 is used. EEG1 and the sum of both channels
+        are shown as variants.
+  - claim: tables4-eeg-state-of-the-art
+    outcome: reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:tables4-eeg-state-of-the-art
+    assumed: true
+    notes: UsleepEEG on EEG2 has precision 96.2% and recall 91.7% for wakefulness, and 92.4% and 91.7%
+      for NREM sleep. The ratios to the printed values are 0.922 to 0.969 for SPINDLE and 0.934 to 1.000
+      for Grieger et al., all within 10%. REM sleep, not judged, has precision 57.9% and recall 84.4%,
+      below both models. On EEG1 the recall of NREM sleep (88.7%) is more than 10% below SPINDLE's.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The dataset keeps the channel name EEG2, so reading E1 is used. EEG1 and the sum of both channels
+        are shown as variants.
+      - The margin of 10% is the claims file's assumption; the paper names no measure of similarity.
+  - claim: fig2b-emg-lor-wake-misclassified
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions.
+  - claim: fig2d-eeg-lor-misclassified
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions.
+  - claim: fig2e-emg-amplitude-misclassified-wake
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:fig2e-emg-amplitude-misclassified-wake
+    assumed: true
+    notes: In wild-type mice the mean EMG root mean square is 0.658 for wakefulness called NREM sleep
+      and 0.630 for wakefulness called REM sleep, against 1.412 for correct wakefulness (units of the
+      interquartile range). Both are lower in every recording (53 of 53 and 52 of 52). The criterion also
+      asks for NT1 mice, which the dataset does not hold, so the claim is at most partially reproduced.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - Wild-type mice only; the paper shows both genotypes.
+  - claim: fig2f-delta-wake-as-nrem
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:fig2f-delta-wake-as-nrem
+    assumed: true
+    notes: In wild-type mice the mean relative delta power (0.5 to 4 Hz, EEG2) is 0.425 for wakefulness
+      called NREM sleep and 0.326 for correct wakefulness, higher in 49 of 53 recordings and 30 of 32
+      mice. The criterion also asks for NT1 mice, which the dataset does not hold, so the claim is at
+      most partially reproduced.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The dataset keeps the channel name EEG2, so reading E1 is used. EEG1 and the sum of both channels
+        are shown as variants.
+      - Wild-type mice only; the paper shows both genotypes.
+  - claim: fig2f-delta-nrem-as-wake
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:fig2f-delta-nrem-as-wake
+    assumed: true
+    notes: In wild-type mice the mean relative delta power is 0.411 for NREM sleep called wakefulness
+      and 0.454 for correct NREM sleep, lower in 45 of 53 recordings and 28 of 32 mice. The criterion
+      also asks for NT1 mice, which the dataset does not hold, so the claim is at most partially reproduced.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The dataset keeps the channel name EEG2, so reading E1 is used. EEG1 and the sum of both channels
+        are shown as variants.
+      - Wild-type mice only; the paper shows both genotypes.
+  - claim: fig2g-theta-wake-as-rem-unchanged
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:fig2g-theta-wake-as-rem-unchanged
+    assumed: true
+    notes: In wild-type mice the mean relative theta power (6 to 10 Hz, EEG2) is 0.277 for wakefulness
+      called REM sleep (95% interval 0.257 to 0.296) and 0.266 for correct wakefulness (0.248 to 0.282),
+      a difference of 0.011 or 4.2%. Each mean lies inside the other's interval under all five seeds and
+      in every variant. Within recordings theta power is higher in wakefulness called REM sleep in 38
+      of 53; with the order of psg_utils in 22 of 53. The criterion also asks for NT1 mice, which the
+      dataset does not hold, so the claim is at most partially reproduced.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The dataset keeps the channel name EEG2, so reading E1 is used. EEG1 and the sum of both channels
+        are shown as variants.
+      - Wild-type mice only; the paper shows both genotypes.
+      - That the bootstrap intervals of Figure 2G are the yardstick is the claims file's assumption.
+  - claim: fig2g-theta-nrem-rem-misclassified
+    outcome: partially_reproduced
+    notebook: reproduce_rose_2025.ipynb
+    output: claim:fig2g-theta-nrem-rem-misclassified
+    assumed: true
+    notes: In wild-type mice the mean relative theta power is 0.295 for NREM sleep called REM sleep against
+      0.192 for correct NREM sleep (higher in 52 of 53 recordings), and 0.237 for REM sleep called wakefulness
+      against 0.367 for correct REM sleep (lower in 51 of 51). The criterion also asks for NT1 mice, which
+      the dataset does not hold, so the claim is at most partially reproduced.
+    deviations:
+      - Assumption (claims file, reading C2). The dataset does not mark the 11 wild-type mice of cohort
+        F, so all 32 wild-type mice of laboratory 3 (53 recordings, cohorts C and F together) stand for
+        them. Most of them trained the models, so this is not a held-out test.
+      - Order of preprocessing as the claims file fixes it from the Methods (Data preprocessing, scaling,
+        clipping, then band-pass). psg_utils, which the supplement lists (Data S2), filters first, then
+        clips and scales; shown as a variant.
+      - The network is a rewrite of the USleep class of utime 1.1.7 with the published weights; the code
+        names utime 1.1.8, which is not on PyPI.
+      - The dataset keeps the channel name EEG2, so reading E1 is used. EEG1 and the sum of both channels
+        are shown as variants.
+      - Wild-type mice only; the paper shows both genotypes.
+  - claim: fig3ab-misclassified-at-transitions
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions.
+  - claim: fig3cd-both-models-sleep-in-scored-wake
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions.
+  - claim: fig3e-delta-attacks-as-nrem
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. The dataset has no label for delta attacks.
+  - claim: fig3f-cataplexy-by-model
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. The dataset has no label for cataplexy.
+  - claim: fig4a-pca-separates-genotypes
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. Without them the NT1 classifier cannot be trained or tested.
+  - claim: fig4b-nt1-classifier-accuracy
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. Without them the NT1 classifier cannot be trained or tested.
+  - claim: fig4c-important-features
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. Without them the NT1 classifier cannot be trained or tested.
+  - claim: fig5b-global-pipeline-drop
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. Without them the NT1 classifier cannot be trained or tested.
+  - claim: fig5b-single-modality-pipelines
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. Without them the NT1 classifier cannot be trained or tested.
+  - claim: fig5b-multichannel-pipeline
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. Without them the NT1 classifier cannot be trained or tested.
+  - claim: tables3-pipelines-not-different
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs the 19 NT1 (DTA) mice of cohort F. The dataset holds wild-type mice only, the paper offers
+      its data on request and names no other deposit, and its code repository holds no recordings, features
+      or predictions. Without them the NT1 classifier cannot be trained or tested.
+  - claim: fig6b-progression-cohort-g
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs an NT1 classifier trained on the NT1 mice of cohort F, and the recordings of cohort G
+      (laboratory 6). Neither is in the dataset, and the paper names no deposit.
+  - claim: fig6ef-artifacts-degrade
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs an NT1 classifier trained on the NT1 mice of cohort F, and the recordings of cohort H
+      (laboratory 7). Neither is in the dataset, and the paper names no deposit.
+  - claim: disc-held-out-accuracy
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs an NT1 classifier trained on the NT1 mice of cohort F, and the recordings of cohorts
+      G and H. Neither is in the dataset, and the paper names no deposit.
+findings:
+  - kind: data_missing
+    statement: The dataset holds only the wild-type mice of laboratories 1 to 5. The 19 NT1 (DTA) mice
+      of cohort F, with their cataplexy and delta attack labels, and cohorts G and H (laboratories 6 and
+      7) are not in it. The README says the dataset has healthy mice only. Sixteen of the paper's 27 claims
+      cannot be tested, among them all on the NT1 classifier.
+    about: data
+    severity: major
+    notebook: reproduce_rose_2025.ipynb
+    output: finding-nt1-mice-missing
+  - kind: metadata_insufficient
+    statement: Nothing says which of the 32 mice of laboratory 3 belong to cohort F, which the paper held
+      out from training, and which to cohort C, which trained the models. participants.tsv has only the
+      laboratory. The published models can therefore not be tested on held-out mice of this dataset.
+    about: data
+    severity: major
+    notebook: reproduce_rose_2025.ipynb
+    output: finding-cohort-not-marked
+  - kind: metadata_insufficient
+    statement: The EEG channels are named EEG1 to EEG4 with no electrode position. There is no electrodes.tsv,
+      and neither the README nor labs.tsv says which channel is parietal and which frontal, as the paper's
+      Table 1 describes them.
+    about: data
+    severity: major
+    notebook: reproduce_rose_2025.ipynb
+    output: finding-electrodes-not-described
+  - kind: metadata_error
+    statement: The start dates and times in the EDF headers are those of writing the files (17 June and
+      21 August 2025, often seconds to minutes apart for recordings of up to 24 h), not of the recordings.
+      The README says the recordings cover dark and light phases, but no file gives the time of day or
+      when lights were on.
+    about: data
+    severity: major
+    notebook: reproduce_rose_2025.ipynb
+    output: finding-start-times
+  - kind: other
+    statement: Some recordings of laboratory 3 have a poor channel that no file mentions. EEG2 of sub-045
+      (both runs) is several times larger than in other mice with about two thirds of its power at 0.5
+      to 4 Hz, EEG2 of sub-066 is weak, EEG1 of sub-050 run 2 is nearly flat (below 1 microvolt), and
+      the EMG of sub-041 run 2, sub-042 runs 1 and 3, sub-046 run 3 and sub-048 run 3 hardly falls from
+      wakefulness to NREM sleep. The two recordings of sub-045 hold more than half of the epochs UsleepEEG
+      wrongly calls REM sleep.
+    about: data
+    severity: minor
+    notebook: reproduce_rose_2025.ipynb
+    output: finding-channel-quality
+  - kind: metadata_error
+    statement: The dataset has 92 mice where the paper's Table 1 gives 94 wild-type mice in cohorts A
+      to F. Laboratory 3 has 32 and not 34, laboratory 4 has 27 and not 28, laboratory 5 has 6 and not
+      5.
+    about: data
+    severity: minor
+    notebook: reproduce_rose_2025.ipynb
+    output: finding-mouse-counts
+  - kind: metadata_error
+    statement: The last epoch of all 148 events files has a duration of 3 s, while the epochs are 4 s
+      and the signal covers the full epoch. The dataset's own code (code/write_bids_dataset.py) sets it
+      to 3.
+    about: data
+    severity: minor
+    notebook: reproduce_rose_2025.ipynb
+    output: finding-last-epoch
+  - kind: methods_unavailable
+    about: paper
+    statement: The paper and its code do not identify the 11 wild-type mice of cohort F. Question for
+      the authors, which subjects of laboratory 3 in ds006366 are they? All 32 mice of the laboratory
+      were used here, as an assumption. For the precision of UsleepEEG about 46% of random sets of 11
+      mice meet the paper's three values and the full set does not, so the answer could change outcomes.
+  - kind: code_mismatch
+    about: paper
+    statement: The Methods describe scaling, clipping and then band-pass filtering. psg_utils, the package
+      listed in the supplement (versions 0.1.6 and 0.1.7 read), filters first, then clips and then scales,
+      so the filtered signal has an interquartile range of one. This matters for the EMG. The precision
+      of UsleepEMG for REM sleep is 36.6% with the order of the Methods and 49.0% with that of psg_utils,
+      against 45.5% in the paper. Question for the authors, which order was used for the published models?
+  - kind: methods_unavailable
+    about: paper
+    statement: The paper does not say which electrode is the channel EEG2 that its scripts use in cohort
+      F. Question for the authors, is EEG2 the frontal or the parietal electrode in laboratory 3, and
+      is it the channel named EEG2 in ds006366? The channel of that name was used here.
+  - kind: selection_undocumented
+    about: paper
+    statement: The scripts of Figure 2 and of the feature extraction skip a recording with the identifier
+      "12". The paper does not mention it. Question for the authors, which recording is it and why was
+      it left out?

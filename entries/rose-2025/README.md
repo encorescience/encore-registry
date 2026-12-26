@@ -1,0 +1,40 @@
+# Rose et al. (2025) from OpenNeuro ds006366
+
+Tests the findings of [Rose et al. (2025)](https://doi.org/10.1093/sleepadvances/zpaf025) that can be tested on
+[OPENNEURO:ds006366](https://openneuro.org/datasets/ds006366/versions/1.0.1), which holds EEG, EMG and manual sleep
+scores of 92 wild-type mice from five laboratories. The published weights of UsleepEEG and UsleepEMG are run on the
+32 mice (53 recordings) of laboratory 3.
+
+| Claim | Outcome |
+|---|---|
+| Recall of UsleepEMG by stage | Partially reproduced |
+| Precision of UsleepEMG by stage | Partially reproduced |
+| Recall of UsleepEEG by stage | Partially reproduced |
+| Precision of UsleepEEG by stage | Partially reproduced |
+| REM sleep is the stage both models predict worst | Reproduced |
+| UsleepEEG is on a scale similar to SPINDLE and Grieger et al. | Reproduced |
+| Lower EMG amplitude in wakefulness called sleep | Partially reproduced (wild-type mice only) |
+| More delta power in wakefulness called NREM sleep | Partially reproduced (wild-type mice only) |
+| Less delta power in NREM sleep called wakefulness | Partially reproduced (wild-type mice only) |
+| Theta power alike in wakefulness and wakefulness called REM sleep | Partially reproduced (wild-type mice only) |
+| Theta power in misclassified NREM and REM sleep | Partially reproduced (wild-type mice only) |
+| Misclassification in NT1 mice, the NT1 classifier, cohorts G and H (16 claims) | Blocked: data missing |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences
+from the paper's method.
+
+Every tested claim rests on an assumption. The paper tests on 11 held-out wild-type mice of laboratory 3, and the
+dataset does not say which they are, so all 32 are used. Most of them trained the models.
+
+Checks made on the data: the scores and signals are equally long and share a clock (agreement of prediction and score
+peaks at no shift), no recording is deposited twice, score codes and units are as described, and the files of
+laboratory 3 are the same in snapshots 1.0.0 and 1.0.1. The rewritten network was compared, outside the notebook, with
+the original `USleep` class of utime 1.1.7 on random input; the probabilities differ by less than 0.00001.
+
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/rose-2025-01.yaml`](../../attempts/rose-2025-01.yaml).
+
+- `reproduce_rose_2025.ipynb`: the analysis. It takes about eleven minutes, most of it reading and staging the
+  recordings.
+- `mouse_sleep.py`: reading the EDF and events files into memory, the preprocessing, the network and the measures per
+  epoch. Other notebooks on this dataset can import it.
