@@ -52,7 +52,7 @@
 #    the aperiodic exponent (FOOOF); LZC; PermEn (Methods, Feature Engineering; README). From the
 #    code: 250 Hz sampling, scipy Welch with 1000-sample segments, frequencies strictly between
 #    4 and 40 Hz, relative power as the trapezoid integral over the band divided by that over
-#    4 to 40 Hz, specparam with aperiodic mode fixed, peak width limits 1 to 12 Hz, minimum peak
+#    4 to 40 Hz (band edges included on both sides), specparam (version not listed) with aperiodic mode fixed, peak width limits 1 to 12 Hz, minimum peak
 #    height 0 and no limit on peaks; LZC on the signal binarised at its mean, normalised; PermEn
 #    with embedding dimension 3 and delay 1. The Methods say PermEn came from Antropy and LZC
 #    from EntropyHub; the code does the opposite (EntropyHub PermEn, last element of its
@@ -103,7 +103,10 @@
 # Inconsistencies in the paper, for the author. The genetic difference is called significant at
 # P = 0.055. Tables S7 and S8 are captioned mean and standard error, but the values are of the
 # size of the SDs of Table S6. Table S5 prints the same CH spread (22.33) for K-Means and DBSCAN.
-# The README describes PD-0 as "intermediate", where the paper puts it at one extreme.
+# The README describes PD-0 as "intermediate", where the paper puts it at one extreme. The legend
+# of Figure S8 says lower ARI means higher stability, the reverse of the index and of the text. The
+# text calls the exponent of PD-2 higher than or comparable to HC in both conditions, while Table S9
+# gives 0.57 against 0.73 during walking.
 schema_version: 2
 paper: doi:10.1002/mds.70348
 claims:
@@ -261,7 +264,11 @@ claims:
     log-likelihood of the left-out patient (Supplement, Clustering Analysis). For vanilla and
     PCA DBSCAN the grid of Table S3 does not suit the scale of the space, so the code's eps
     ranges are used (Euclidean, 10 to 16 and 11 to 20), as are the code's rules for a valid
-    DBSCAN solution (2 to 4 clusters of 10 or more, at most 20% noise). The code scores GMM by
+    DBSCAN solution (2 to 4 clusters of 10 or more, at most 20% noise, any other solution scored
+    -1, noise left out of the silhouette). For PCA before DBSCAN the code's grid of components
+    (0.8, 0.85, 0.9, 0.95) differs from Table S2, which is followed; the code's grid is a
+    variant, as is its search with cosine distance, which the paper does not mention. K-Means and
+    GMM vanilla have no reduction to tune. The code scores GMM by
     the default log-likelihood in tuning, as the supplement says. Reproduced when the best UMAP
     pipeline has the higher mean score than the best PCA and vanilla pipelines for all three
     algorithms; partially reproduced when it does for two. Scores taken in spaces of different
@@ -685,10 +692,13 @@ claims:
     Neurophysiological Profile) in each condition. Table S6 marks no cognitive measure as
     different between the two. The first half is a claim of absence and holds when no cognitive
     pair has p < 0.05. How many EEG features must differ is not stated. The readings are (a) all
-    seven features differ in at least one condition; (b) the features the Discussion names for
-    the contrast (theta, alpha and beta power, complexity and exponent) differ at rest.
-    Reproduced when the first half holds and either reading does; not reproduced when a
-    cognitive pair differs.
+    seven features differ in at least one condition; (b) the features whose direction the paper
+    contrasts between the two clusters (theta, beta and gamma power, LZC, PermEn and exponent;
+    Results, Neurophysiological Profiles; Discussion, Neuropsychological Characteristics) differ
+    at rest. Alpha is left out of (b) because the paper calls it reduced in both clusters.
+    Reproduced when the first half holds and either reading does; partially reproduced when the
+    first half holds and only some of the features of (b) differ; not reproduced when a
+    cognitive pair differs or no feature does.
 - id: genetic-composition-differs
   statement: Genetic composition (idiopathic, LRRK2, GBA1) differs between the K-Means clusters
     (chi-squared 9.22, P = 0.055), which the paper calls significant.
@@ -708,11 +718,13 @@ claims:
   - kmeans-three-clusters
   criterion: >-
     Chi-squared test on the 3 by 3 table of cluster by genetic status (M6), on the K-Means
-    clusters (M4, M7). The counts of Table S6 give the printed 9.22 with 4 degrees of freedom.
+    clusters (M4, M7). The counts of Table S6 give the printed 9.22 with 4 degrees of freedom,
+    and p = 0.0558, which the paper prints as 0.055.
     The paper's own p-value is above its threshold of 0.05, so what counts as differing is open.
-    The readings are (a) p at or below the printed 0.055; (b) p < 0.05. Reproduced when (a)
-    holds; the notes say whether (b) does. Partially reproduced when p is above 0.055 but the
-    statistic is within tolerance.
+    The readings are (a) p below 0.056, the printed value with its cut third decimal allowed for;
+    (b) p < 0.05. Reproduced when (a) holds; the notes say whether (b) does. Partially reproduced
+    when p is 0.056 or more but the statistic is within tolerance. Table S6 marks PD-1 against
+    PD-2, with no test named for the pair; this is reported only.
 - id: lrrk2-highest-in-pd2
   statement: The proportion of LRRK2 mutation carriers is highest in PD-2, intermediate in PD-0
     and lowest in PD-1 (37.1%, 19.5% and 10%).
@@ -923,7 +935,8 @@ claims:
     All-electrode mean exponent per participant (M2), compared between the clusters (M4, M5) and
     HC with Tukey HSD after a one-way ANOVA on the four groups (M6), per condition. The paper
     does not say how comparable is judged; it is read as not significantly lower than HC by that
-    test. Reproduced when in both conditions the PD-0 mean is below HC and neither PD-1 nor PD-2
+    test. During walking Table S9 puts PD-2 (0.57) below HC (0.73), so the means alone would
+    contradict the sentence. Reproduced when in both conditions the PD-0 mean is below HC and neither PD-1 nor PD-2
     is significantly below HC, with the two HC means within tolerance; partially reproduced when
     this holds in one condition, or in both with an HC mean outside. Whether PD-0 is
     significantly below HC is reported.
@@ -1233,3 +1246,19 @@ claims:
     clusters without using these features. No test is reported. Reproduced when the six
     differences (three measures, two conditions) have the stated direction; partially reproduced
     when four or five do.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - genetic-composition-differs. Reading (a) asked for p at or below 0.055, but the counts of Table S6 give chi-squared 9.2207 and p = 0.0558, so an exact match with the paper would have failed it. The bound is now p below 0.056. The PD-1 against PD-2 mark of Table S6 is noted.
+  - pd0-pd1-same-cognition-distinct-eeg. Reading (b) listed alpha and left out gamma. The paper calls alpha reduced in both PD-0 and PD-1 and gives PD-0 elevated gamma (Results, Neurophysiological Profiles, paragraph 1; Discussion, Neuropsychological Characteristics), so (b) now has gamma and not alpha. The case where only some or no features differ had no outcome and now has one.
+  - umap-best-reduction. The code's PCA grid for DBSCAN (0.8, 0.85, 0.9, 0.95) differs from Table S2 and was not named; Table S2 is followed and the code's grid is a variant. The score of an invalid DBSCAN solution (-1), the noise left out of its silhouette and the code's cosine search are now stated (DBSCAN notebook).
+  - exponent-pd0-below-hc. The criterion now says that Table S9 puts PD-2 below HC during walking (0.57 against 0.73), which bears on the reading of "comparable".
+  - Header M2. Added that the band edges are included on both sides (FrequencyAnalysis.get_powerbands) and that requirements.txt lists no version of specparam.
+  - Header, inconsistencies. Added the legend of Figure S8, which reverses the meaning of the ARI, and the PD-2 exponent during walking.
+  - Open. Whether Table 1 prints raw or corrected p-values. From the printed means and SDs with full groups, age gives a raw p of 0.0066, near the printed 0.006, while MoCA, CTT1 and CTT2 give raw values below the printed ones. The table may mix the two, or values may be missing.
+  - Open. The paper gives no rule to match new clusters to PD-0, PD-1 and PD-2 (M5), and the version of UMAP is not known. Every cluster claim rests on both.
+  - Open. The number of permutation trials, what the printed spreads of the feature importance are over, and the measure behind "global" and "broadly similar" scalp maps are not given. The criteria say so, and the thresholds used there are the reader's.
+  - Open. Main Figures 1 to 4 were not available, so claims read from them rest on the text and legends.
