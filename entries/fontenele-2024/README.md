@@ -55,8 +55,12 @@ the paper's 19 recordings from mouse motor cortex. `recordings_fontenele_2024.ip
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Most outcomes rest on one assumption. The paper does not say which exponents its power-law fit allowed, and without bounds the fit
-accepts data that are not power laws. The bounds are taken from a later routine by the same authors, `plfit2023.m`. Those of ref. 38, which the paper built on, change
-fig1g, fig1ef-rest, fig1k and figs3-discard-20-percent. The notebooks show each result with these and other bounds, and those of the recordings with a port of the authors' routine.
+accepts data that are not power laws. The bounds are taken from a later routine by the same authors, `plfit2023.m`. With those of ref. 38, which the paper built on, seven outcomes
+would change: fig1g, fig1ef-rest, fig2gj, figs3-discard-half and figs6 to reproduced, fig1k to partially reproduced, and figs3-discard-20-percent would fall one recording
+short. The notebooks repeat with ref. 38's bounds the claims on the fit (with the critical dimension of the main fit held) and those that take only the critical dimension
+at 50 ms. The critical subspace lines of the figs5 claims are not repeated; the full population sum gives those outcomes by itself. For the recordings, the claims on the fit itself are also shown
+with no bounds and with a port of the authors' routine. The model claims are shown with no bounds, on the paper's own lattice only for figs7. A few ranges in the variant fits move with the
+rounding of the computer that runs them, where a fit lies at the edge of the goodness-of-fit rule.
 
 The deposit is not the paper's sample. 8 recordings are missing, and an unstated limit on units (at least 100 spikes, none above 10.0007 Hz) seems to apply, so the
 descriptive claims that failed (recordings-and-units, mean-firing-rate, fig1c, cv-spike-count-range) are not clean evidence against the paper.

@@ -248,7 +248,8 @@ def lattice_job(args):
     rec = as_recording(t, u, patch, spikes / rate)
     c = crit.Counts(rec, 30 * rec["isi"])
     out = []
-    for b in ("authors", "ref38"):
+    # no bounds only on the paper's own lattice, as that curve seldom stops early
+    for b in ("authors", "ref38") + (("literal",) if reading == "a" and not periodic and not self_connections else ()):
         curve = crit.removal_curve(c, 100, stop_below=True, bounds=b)
         dc = len(curve) - 1 if curve[-1] < crit.CUTOFF and len(curve) > 1 else np.nan
         out.append(dict(seed=seed_no, side=side, periodic=periodic, self=self_connections, mu=reading, fit=b,

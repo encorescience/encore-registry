@@ -583,6 +583,28 @@ def bin_job(args):
     return pca, rows
 
 
+def engaged_job(args):
+    """Units correlated above 0.2 with the critical population sum (fig2b-engaged-neurons), as in bin_job,
+    with dc held at `d` and found again at this bin with the given bounds; raw is by the units' original
+    counts, reb by their rebuilt ones."""
+    rec, ms, d, bounds = args
+    c = Counts(rec, ms / 1000)
+    lam, V = c.pca()
+    curve = removal_curve(c, stop_below=True, bounds=bounds)
+    found = len(curve) - 1 if curve[-1] < CUTOFF and len(curve) > 1 else np.nan
+    out = dict(rec=rec["rec"], ms=ms)
+    for name, k in (("held", d), ("found", found)):
+        out[f"raw_{name}"] = out[f"reb_{name}"] = np.nan
+        if np.isfinite(k):
+            k = int(k)
+            w = c.weights(1, k)
+            var = w @ c.cov @ w
+            Cr = (V[:, :k] * lam[:k]) @ V[:, :k].T
+            out[f"raw_{name}"] = int(((c.cov @ w) / np.sqrt(np.diag(c.cov) * var) > 0.2).sum())
+            out[f"reb_{name}"] = int(((Cr @ w) / np.sqrt(np.diag(Cr).clip(1e-300) * var) > 0.2).sum())
+    return out
+
+
 def run_jobs(func, jobs, workers=4):
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
@@ -602,6 +624,7 @@ def dimension_job(rec):
     out["removed", "grid10"] = removal_curve(c, grid=10)
     out["rest duration", "grid10"] = fit_power_law(avalanches(c.psum(6, c.N))[1], True, grid=10)["range"]
     out["removed", "plfit2023"] = removal_curve(c, fit=plfit2023)
+    out["kept", "plfit2023"] = np.array([plfit2023(avalanches(c.psum(1, d))[0])["range"] for d in range(1, c.N + 1)])
     # every pair of observed values as cut-offs, as the Methods say, up to the first range below 1.5 decades
     out["removed", "all pairs"] = removal_curve(c, stop_below=True, grid=None)
     out["all pairs"] = [dict(r, fit="all pairs" + r["fit"].replace("main", "").replace("cont", " cont"), signal=s, rec=rec["rec"], at=50, grid="ms", pct="8")
