@@ -45,7 +45,7 @@ paper's method and the findings about the dataset are in
 [`attempts/bardsley-2018-01.yaml`](../../attempts/bardsley-2018-01.yaml).
 
 Checks made on the data: the strain means, base means, fold changes and p-values of the tables agree with each other;
-the sign of the fold changes is that of the strain means; the samples match those in GEO; the DESeq2 table and the GO
+the sign of the fold changes is that of the strain means; the samples match those in GEO by accession, name and strain; the DESeq2 table and the GO
 tables are reproduced from the GEO counts and the annotation of April 2017.
 
 - `reproduce_bardsley_2018.ipynb`: the analysis. It takes about a minute.

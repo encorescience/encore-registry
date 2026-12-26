@@ -52,7 +52,10 @@ MANIFEST_VERSION = "qBXFwE4Wq19Cegz5PzYDmIBkpIYHYIEJ"
 
 GEO_URL = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110197/suppl/GSE110197_RAW.tar"
 BIOC = "https://bioconductor.org/packages/3.5/data/"
+GEO_MATRIX_URL = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110197/matrix/GSE110197_series_matrix.txt.gz"
 ORG_URL = BIOC + "annotation/src/contrib/org.Rn.eg.db_3.4.1.tar.gz"
+# The next release (Bioconductor 3.6, Entrez Gene of 6 November 2017), read only for its gene names.
+ORG_NEXT_URL = "https://bioconductor.org/packages/3.6/data/annotation/src/contrib/org.Rn.eg.db_3.5.0.tar.gz"
 GOSEMSIM_URL = "https://bioconductor.org/packages/3.5/bioc/src/contrib/GOSemSim_2.2.0.tar.gz"
 KEGG_URL = BIOC + "experiment/src/contrib/EGSEAdata_1.4.0.tar.gz"
 ENA_URL = ("https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRP132271&result=read_run"
@@ -97,14 +100,28 @@ def _download(url: str) -> bytes:
 
 
 def geo_quant() -> dict[str, pd.DataFrame]:
-    """Salmon's quant.sf of each sample, from the paper's GEO deposit."""
+    """Salmon's quant.sf of each sample, from the paper's GEO deposit; `attrs` holds the file's accession."""
     out = {}
     with tarfile.open(fileobj=io.BytesIO(_download(GEO_URL))) as tar:
         for member in tar.getmembers():
             name = member.name.split("_")[1].split("quant")[0]
             text = gzip.decompress(tar.extractfile(member).read())
             out[name] = pd.read_csv(io.BytesIO(text), sep="\t", index_col=0)
+            out[name].attrs["accession"] = member.name.split("_")[0]
     return {s: out[s] for s in SAMPLES}
+
+
+def geo_records() -> pd.DataFrame:
+    """GEO's own record of each sample (title and strain), by accession, from the series matrix."""
+    rows = [line.split("\t") for line in gzip.decompress(_download(GEO_MATRIX_URL)).decode().splitlines()
+            if line.startswith("!Sample_")]
+
+    def values(key, start=""):
+        return next(v for k, *v in ([x.strip('"') for x in r] for r in rows) if k == key and v[0].startswith(start))
+
+    return pd.DataFrame({"title": values("!Sample_title"),
+                         "strain": [x.removeprefix("strain: ") for x in values("!Sample_characteristics_ch1", "strain: ")]},
+                        index=values("!Sample_geo_accession"))
 
 
 def ena_reads() -> pd.DataFrame:
@@ -131,8 +148,8 @@ def _sqlite(url: str, wanted: str) -> sqlite3.Connection:
     return db
 
 
-def load_org() -> sqlite3.Connection:
-    return _sqlite(ORG_URL, "org.Rn.eg.sqlite")
+def load_org(url: str = ORG_URL) -> sqlite3.Connection:
+    return _sqlite(url, "org.Rn.eg.sqlite")
 
 
 def load_go_graph() -> pd.DataFrame:
