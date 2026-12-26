@@ -11,7 +11,7 @@ the paper's 19 recordings from mouse motor cortex. `recordings_fontenele_2024.ip
 | mean-firing-rate | not reproduced |
 | fig1c-pcs-for-95-percent | not reproduced |
 | fig1ef-power-law-avalanches | reproduced |
-| fig1g-crackling-noise | not reproduced, rests on an assumption |
+| fig1g-crackling-noise | partially reproduced, rests on an assumption |
 | fig1ei-five-pcs-keep-criticality | reproduced, rests on an assumption |
 | fig1ef-rest-not-power-law | not reproduced, rests on an assumption |
 | fig1j-first-pcs-carry-power-law | reproduced, rests on an assumption |
@@ -23,7 +23,7 @@ the paper's 19 recordings from mouse motor cortex. `recordings_fontenele_2024.ip
 | figs2-unrelated-to-running | reproduced, rests on an assumption |
 | figs3-discard-20-percent | reproduced, rests on an assumption, depends on the seed |
 | figs3-discard-half | not reproduced, rests on an assumption, depends on the seed |
-| figs3-discard-top-loadings | reproduced, rests on an assumption |
+| figs3-discard-top-loadings | partially reproduced, rests on an assumption |
 | fig2a-variance-first-five-pcs | reproduced |
 | fig2b-engaged-neurons | reproduced, rests on an assumption |
 | fig2c-correlation-with-population-sum | reproduced |
@@ -37,7 +37,7 @@ the paper's 19 recordings from mouse motor cortex. `recordings_fontenele_2024.ip
 | figs5-power-law-with-coarse-graining | reproduced |
 | figs5-lognormal | reproduced, rests on an assumption |
 | fig3gh-experiments-in-isi-units | reproduced, rests on an assumption |
-| fig3gh-isi-units-more-consistent | reproduced, rests on an assumption |
+| fig3gh-isi-units-more-consistent | partially reproduced, rests on an assumption |
 | fig3c-model-critical-at-one | reproduced, depends on the seed |
 | fig3dg-model-power-law-near-criticality | reproduced, rests on an assumption |
 | fig3f-model-exponents-match | reproduced, rests on an assumption |
@@ -50,14 +50,19 @@ the paper's 19 recordings from mouse motor cortex. `recordings_fontenele_2024.ip
 | fig4e-autocorrelation | reproduced, rests on an assumption |
 | fig4f-pairwise-correlations | reproduced, rests on an assumption |
 | fig4g-wheel-speed | reproduced, rests on an assumption |
-| tables1-previous-studies | blocked |
+| tables1-previous-studies | partially reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Most outcomes rest on one assumption. The paper does not say which exponents its power-law fit allowed, and without bounds the fit
-accepts data that are not power laws. The bounds are taken from a later routine by the same authors, and the notebooks show each result with
-other bounds too.
+accepts data that are not power laws. The bounds are taken from a later routine by the same authors, `plfit2023.m`. Those of ref. 38, which the paper built on, change
+fig1g, fig1ef-rest, fig1k and figs3-discard-20-percent. The notebooks show each result with these and other bounds, and those of the recordings with a port of the authors' routine.
+
+The deposit is not the paper's sample. 8 recordings are missing, and an unstated limit on units (at least 100 spikes, none above 10.0007 Hz) seems to apply, so the
+descriptive claims that failed (recordings-and-units, mean-firing-rate, fig1c, cv-spike-count-range) are not clean evidence against the paper.
+
+`table_s1.py` reads Table S1 of the supplement, which exists only as a picture, by character recognition, for tables1-previous-studies.
 
 Checks made: file sizes and MD5, sorting and sampling grid of the spike times, wheel sampling rate, missing values, recordings deposited
-twice, units that share spikes, alignment of wheel speed and spikes, the fit on synthetic data, the grid of cut-offs against all pairs,
+twice, units that share spikes, alignment of wheel speed and spikes at shifts up to 30 s, the fit on synthetic data, the grid of cut-offs against all pairs,
 PCA against numpy, and the simulator against a port of the paper's code.

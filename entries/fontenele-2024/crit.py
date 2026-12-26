@@ -238,10 +238,9 @@ def _fit_disc(mlog, m, M):
 
 
 @njit(cache=True)
-def _search(x, cum, los, his, discrete, tol, need, per_decade, tlo, thi, nmin):
+def _search(x, cum, los, his, discrete, tol, need, per_decade, tlo, thi, nmin, best):
     """Largest log10(xM/xm) over the candidate pairs whose fit passes. x sorted; los and his are
-    candidate values, ascending. Returns range, tau, xm, xM, n, F."""
-    best = (0.0, np.nan, np.nan, np.nan, 0, np.nan)
+    candidate values, ascending. `best` is the fit to beat. Returns range, tau, xm, xM, n, F."""
     n = len(x)
     for a in range(len(los)):
         xm = los[a]
@@ -306,8 +305,63 @@ def fit_power_law(x, discrete=False, grid=40, bounds="authors", tol=0.03, need=0
     if len(x) < 2 or x[0] == x[-1]:
         return dict(range=0.0, tau=np.nan, xm=np.nan, xM=np.nan, n=0, F=np.nan)
     cum = np.concatenate([[0.0], np.cumsum(np.log(x))])
-    v = candidates(x, grid)
-    r = _search(x, cum, v, v, discrete, tol, need, per_decade, *BOUNDS[bounds], MIN_EVENTS[bounds])
+    r = (0.0, np.nan, np.nan, np.nan, 0, np.nan)
+    for g in ((40, None) if grid is None else (grid,)):      # all pairs start from the grid's fit, to skip shorter ranges
+        v = candidates(x, g)
+        r = _search(x, cum, v, v, discrete, tol, need, per_decade, *BOUNDS[bounds], MIN_EVENTS[bounds], r)
+    return dict(zip(("range", "tau", "xm", "xM", "n", "F"), r))
+
+
+@njit(cache=True)
+def _plfit2023(x, cum, edges, whole, need, nmin):
+    best = (0.0, np.nan, np.nan, np.nan, 0, np.nan)
+    for a in range(len(edges) - 1):
+        i = np.searchsorted(x, edges[a])
+        for c in range(a + 1, len(edges)):
+            xm, xM = edges[a], edges[c]
+            j = np.searchsorted(x, xM, side="right")
+            k = j - i
+            if k < nmin or x[i] == x[j - 1]:
+                continue
+            if whole:
+                xm, xM = x[i], x[j - 1]
+            r10 = np.log10(xM / xm)
+            if r10 <= best[0]:
+                continue
+            mlog, R = (cum[j] - cum[i]) / k, np.log(xM / xm)
+            tau = _fit_disc(mlog, int(xm), int(xM)) if whole else 1 - _fit_cont(mlog - np.log(xm), R)
+            tau = np.round(min(max(tau, 0.9), 3.5), 2)          # its list of exponents, 0.9:0.01:3.5
+            if not whole and tau == 1:
+                tau = 1 + 1e-9
+            lo, hi = np.log(x[i]), np.log(x[j - 1])             # it resamples from the smallest to the largest event kept
+            p = int(10 * r10 + 1e-9)
+            if p < 1:
+                continue
+            tot = _sums(tau, int(xm), int(xM))[0] if whole else np.expm1((1 - tau) * R)
+            ok = 0
+            for q in range(p):
+                v = np.exp(hi if q == p - 1 else lo + (hi - lo) * q / (p - 1)) * (1 + 1e-12)
+                th = _sums(tau, int(xm), int(v))[0] / tot if whole else np.expm1((1 - tau) * np.log(v / xm)) / tot
+                ok += abs((np.searchsorted(x, v, side="right") - i) / k - th) <= 0.03
+            if ok / p >= need:
+                best = (r10, tau, xm, xM, k, ok / p)
+    return best
+
+
+def plfit2023(x):
+    """A port of plfit2023.m itself (commit above), all its choices together: cut-offs on a grid of 10
+    log-spaced values per decade, exponents 0.9 to 3.5 in steps of 0.01, more than 20 events, and a discrete
+    likelihood when the data are whole numbers. The share of points needed is the Methods' F >= 0.8."""
+    x = np.sort(x[x > 0])
+    none = dict(range=0.0, tau=np.nan, xm=np.nan, xM=np.nan, n=0, F=np.nan)
+    if len(x) < 2 or x[0] == x[-1]:
+        return none
+    n = int(10 * np.log10(x[-1] / x[0]) + 1e-9)
+    if n < 2:
+        return none
+    edges = np.logspace(np.log10(x[0]), np.log10(x[-1]), n)
+    edges[0], edges[-1] = x[0], x[-1]                           # free of rounding
+    r = _plfit2023(x, np.concatenate([[0.0], np.cumsum(np.log(x))]), edges, bool(np.all(x == np.round(x))), 0.8, 21)
     return dict(zip(("range", "tau", "xm", "xM", "n", "F"), r))
 
 
@@ -432,12 +486,12 @@ def aic_table(x, discrete):
 # The fits run on every signal: label -> (bounds, likelihood of durations, likelihood of sizes).
 # "main" is reading (a) of [D], sizes continuous and durations discrete, with the authors' bounds;
 # "cont" is reading (b), both continuous; "auto" takes sizes as discrete when they are whole numbers, as
-# plfit2023.m does; the last three change the bounds.
-FITS = {"main": ("authors", True, False), "cont": ("authors", False, False), "auto": ("authors", True, None),
+# plfit2023.m does; "plfit2023" is a port of that routine with all its choices; the last three change the bounds.
+FITS = {"main": ("authors", True, False), "cont": ("authors", False, False), "auto": ("authors", True, None), "plfit2023": ("port", None, None),
         "ref38": ("ref38", True, False), "wide": ("wide", True, False), "literal": ("literal", True, False)}
 
 
-def fit_all(X, pct=THETA, theta=None, fits=FITS, max_avalanches=None):
+def fit_all(X, pct=THETA, theta=None, fits=FITS, max_avalanches=None, grid=40):
     """One row per entry of FITS: number of avalanches, size and duration ranges, exponents, events in
     the fits, and the two slopes [E]."""
     S, T = avalanches(X, pct, theta)
@@ -449,9 +503,9 @@ def fit_all(X, pct=THETA, theta=None, fits=FITS, max_avalanches=None):
         bounds, disc_t, disc_s = FITS[name]
         ks, kt = ("S", bounds, whole if disc_s is None else disc_s), ("T", bounds, disc_t)
         if ks not in done:
-            done[ks] = fit_power_law(S, ks[2], bounds=bounds)
+            done[ks] = plfit2023(S) if bounds == "port" else fit_power_law(S, ks[2], grid, bounds)
         if kt not in done:
-            f = fit_power_law(T, disc_t, bounds=bounds)
+            f = plfit2023(T) if bounds == "port" else fit_power_law(T, disc_t, grid, bounds)
             f["one"] = f["avg"] = np.nan
             if f["n"]:
                 k = (T >= f["xm"]) & (T <= f["xM"])
@@ -465,12 +519,12 @@ def fit_all(X, pct=THETA, theta=None, fits=FITS, max_avalanches=None):
     return rows
 
 
-def removal_curve(counts, upto=None, pct=THETA, stop_below=False, **kw):
+def removal_curve(counts, upto=None, pct=THETA, stop_below=False, fit=fit_power_law, **kw):
     """Size range after removing PCs 1..d for d = 0..upto (default N - 1)."""
     upto = counts.N - 1 if upto is None else upto
     out = []
     for d in range(upto + 1):
-        out.append(fit_power_law(avalanches(counts.psum(d + 1, counts.N), pct)[0], **kw)["range"])
+        out.append(fit(avalanches(counts.psum(d + 1, counts.N), pct)[0], **kw)["range"])
         if stop_below and out[-1] < CUTOFF:
             break
     return np.array(out)
@@ -507,7 +561,7 @@ def bin_job(args):
         for r in fit_all(X, pct, theta, fits):
             rows.append(dict(base, signal=signal, pct=pct if tag is None else tag, **r))
 
-    few = ("main", "cont", "ref38", "literal")
+    few = ("main", "cont", "plfit2023", "ref38", "literal")
     add("full", c.X)
     add("PC1-5", c.psum(1, 5))
     add("PC6-N", c.psum(6, N))
@@ -547,4 +601,10 @@ def dimension_job(rec):
     # the candidate grid of plfit2023.m itself, 10 log-spaced cut-offs per decade
     out["removed", "grid10"] = removal_curve(c, grid=10)
     out["rest duration", "grid10"] = fit_power_law(avalanches(c.psum(6, c.N))[1], True, grid=10)["range"]
+    out["removed", "plfit2023"] = removal_curve(c, fit=plfit2023)
+    # every pair of observed values as cut-offs, as the Methods say, up to the first range below 1.5 decades
+    out["removed", "all pairs"] = removal_curve(c, stop_below=True, grid=None)
+    out["all pairs"] = [dict(r, fit="all pairs" + r["fit"].replace("main", "").replace("cont", " cont"), signal=s, rec=rec["rec"], at=50, grid="ms", pct="8")
+                        for s, X in (("full", c.X), ("PC1-5", c.psum(1, 5)), ("PC6-N", c.psum(6, c.N)))
+                        for r in fit_all(X, fits=("main", "cont"), grid=None)]
     return out

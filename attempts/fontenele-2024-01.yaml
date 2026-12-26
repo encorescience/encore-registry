@@ -27,11 +27,13 @@ inputs:
 - what: getLocCon.m, the lattice connectivity of Fig. S7, added in version 2 of the same deposit
   source: doi:10.6084/m9.figshare.24530434.v2
 - what: plfit2023.m, a later power-law fitting routine by the same authors, for the assumed bounds on
-    the exponent and the number of events
+    the exponent and the number of events; ported whole as a variant fit
   source: https://github.com/jorge89/hidden-criticality-2026 at commit 007fafe69c1649a9a0d1218e3664b0e78d14d836
 - what: PLfitPLrange.m, the fitting code of ref. 38, for the bounds of the variant fit
   source: doi:10.6084/m9.figshare.21954389.v1
-- what: The paper's supplement and figures, read for method details
+- what: The paper's supplement and figures, read for method details; Table S1 of the supplement (sciadv.adj9303_sm.pdf,
+    md5 a9918d40131da1dea2396a4248d808bb) and the reference list of the article's XML, read by the notebook
+    for tables1-previous-studies
   source: https://pmc-oa-opendata.s3.amazonaws.com/PMC11051676.1/
 outcomes:
 - claim: recordings-and-units
@@ -41,8 +43,9 @@ outcomes:
   notes: The number of recordings decides the outcome (11 against 19). Largest number of units 189 against
     247, mean units 113.7 against 148 (133.2 to 162.8), mean duration 40.9 min against 44 (within tolerance).
     The number of mice and the split of single and multi-units cannot be tested, as the files have no
-    label for either. This shows that the deposit is a part of the paper's data; it says nothing against
-    the paper.
+    label for either. The criterion supposes that the same recordings are counted, which is not so for
+    this deposit. This shows that the deposit is a part of the paper's data; it says nothing against the
+    paper.
   deviations:
   - Only the recordings in the deposit can be counted; the paper's other 8 are not public.
   - Single and multi-units are compared as a sum, as the criterion provides.
@@ -54,7 +57,9 @@ outcomes:
   notes: (a) 1.79 Hz over 1251 units, (b) 1.74 Hz over recording means (0.42 to 2.40 Hz); 2.7 to 3.3 expected.
     Every unit has at least 100 spikes and none fires above 10.0007 Hz, which looks like a selection the
     paper and the README do not mention. Units above 10 Hz, if they were left out, would raise the mean.
-    Whether the paper's figure of about 3 Hz was computed on these units cannot be told.
+    Whether the paper's figure of about 3 Hz was computed on these units cannot be told. The deposit is
+    not the paper's sample (8 recordings missing, and an apparent filter on units), so this is not clean
+    evidence against the paper.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Taken over all units, as single units are not labelled.
@@ -66,7 +71,9 @@ outcomes:
   notes: Mean 51.0% (SD 6.6, 41.7 to 65.0 per recording) against 45 +- 4.5%. Recording 10, whose units
     fire at 0.42 Hz, is at 65%; without it the mean is 49.6%. 5 of 11 recordings lie within 40.5 to 49.5%.
     The qualitative part, that activity is high-dimensional but well below N, holds in every recording.
-    The missing recordings and the apparent 10 Hz limit on units may account for the difference.
+    The missing recordings and the apparent 10 Hz limit on units may account for the difference. The deposit
+    is not the paper's sample (8 recordings missing, and an apparent filter on units), so this is not
+    clean evidence against the paper.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
 - claim: fig1ef-power-law-avalanches
@@ -84,36 +91,45 @@ outcomes:
     for whole-number sizes are shown as variants.
   - The example recording with 208 units is not in the dataset.
 - claim: fig1g-crackling-noise
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: recordings_fontenele_2024.ipynb
   output: claim:fig1g-crackling-noise
   assumed: true
-  notes: 'Main fit, reading (a) of [E], tau 1.42 against 1.67 predicted (17%), tau_t 1.85 against 1.54
-    (16%); reading (b) of [E] 19% and 18%. Neither is within 15%. The two readings of [D] disagree. With
-    both likelihoods continuous the differences are 13% and 13% (reading b of [E] 15% and 14%), which
-    would be reproduced; with sizes discrete, as plfit2023.m would treat them, 14% and 14% for reading
-    (a) of [E]; with ref. 38''s bounds 2% and 2%. The misfit comes mostly from recordings 3 and 9, where
-    tau is 0.96 and 0.99. In 0, 2, 4, 7 and 8 the two slopes of Figure 1G are 1.19 to 1.46 against 1.23
-    to 1.38. Question for the authors: were sizes and durations fitted with a discrete or a continuous
-    likelihood?'
+  notes: 'Main fit, reading (a) of [D], tau 1.42 against 1.67 predicted (17%), tau_t 1.85 against 1.54
+    (16%) for reading (a) of [E], and 19% and 18% for reading (b). Neither is within 15%, nor with every
+    pair of cut-offs (18% and 17%). Reading (b) of [D], both likelihoods continuous, gives 13% and 13%
+    (15% and 14% for reading (b) of [E]), which would be reproduced. The sizes of the full sum are whole
+    numbers too. With a discrete likelihood for them, as plfit2023.m has, the differences are 14% and
+    14% for reading (a) of [E], and 15% and 14% in a port of that routine, and over 15% for reading (b).
+    With ref. 38''s bounds they are 2% and 2%. The outcome was not reproduced in round 1 and is changed
+    because the allowed readings split and the paper supports neither better. The misfit comes mostly
+    from recordings 3 and 9, where tau is 0.96 and 0.99. Question for the authors: were sizes and durations
+    fitted with a discrete or a continuous likelihood?'
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
-  - Assumption. Reading (a) of [D], sizes continuous and durations discrete, is the main fit, as durations
-    are whole numbers of bins. It was fixed before the results were seen; reading (b) and a discrete likelihood
-    for whole-number sizes are shown as variants.
+  - Assumption. The likelihood is open and its readings give different outcomes, so the claim is taken
+    as partially reproduced. Reading (a) of [D], sizes continuous and durations discrete, is the main
+    fit, as durations are whole numbers of bins; the sizes of the full sum are whole numbers as well.
+    It was fixed before the results were seen; reading (b) and a discrete likelihood for whole-number
+    sizes are shown as variants.
   - Assumption. The Methods give no bounds on the fitted exponent and no least number of events, and without
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig1ei-five-pcs-keep-criticality
   outcome: reproduced
   notebook: recordings_fontenele_2024.ipynb
   output: claim:fig1ei-five-pcs-keep-criticality
   assumed: true
   notes: The example recording (208 units) is absent, so the test is made on all recordings, as the criterion
-    says. Ranges hold in 11 of 11; ranges and the 10% rule in 6 of 11 (needed, 6). With slopes from the
-    mean size at each duration it is 3 of 11, and with both likelihoods continuous 2 of 11, either of
+    says. Ranges hold in 11 of 11; ranges and the 10% rule in 6 of 11 (needed, 6). The sixth, recording
+    8, is at 9.94% (ratio 1.6978, slope 1.5444). The count is 6 with every pair of cut-offs and 7 with
+    a port of plfit2023.m. With slopes from the mean size at each duration it is 3 of 11 (2 with every
+    pair, 3 with the port), and with both likelihoods continuous 2 of 11 (3 with every pair), each of
     which would be partially reproduced. Averaged over recordings, tau is 1.47 against 1.54 predicted
     and tau_t 1.71 against 1.62.
   deviations:
@@ -121,7 +137,8 @@ outcomes:
   - Tested on every recording, not on the paper's example.
   - Assumption. The slope is fitted to single avalanches, reading (a) of [E], as the Methods describe
     'a linear best fit to log(S) versus log(T) plot (like those in Fig. 1, G and I)', which plots single
-    avalanches.
+    avalanches. Durations get a discrete likelihood and the rebuilt sizes, which are not whole numbers,
+    a continuous one, as plfit2023.m does.
   - Reading (a) of [D], sizes continuous and durations discrete, is the main fit, as durations are whole
     numbers of bins. It was fixed before the results were seen; reading (b) and a discrete likelihood
     for whole-number sizes are shown as variants.
@@ -129,7 +146,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig1ef-rest-not-power-law
   outcome: not_reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -137,11 +157,13 @@ outcomes:
   assumed: true
   notes: Judged on all recordings, as the 208-unit example is absent. Main fit, size range below 1.5 in
     4 of 11 (mean 1.51, 1.27 to 1.77), duration range in 10 (mean 1.32), both in 4. The recordings lie
-    so close to the cut-off that small changes of the fit decide. With ref. 38's bounds both are below
-    in 7 of 11, and with cut-offs on the 10 per decade grid of plfit2023.m in 6 of 11, which would be
-    reproduced. With no bounds the size range is 2.88 on average and below 1.5 in none. In every recording
-    the size range is smaller than for the full sum. The paper states this for one recording, which could
-    not be tested.
+    so close to the cut-off that small changes of the fit decide. With every pair of cut-offs it is still
+    4 (ranges at most 0.060 decades longer than with the grid; recordings 0 and 3 have 1.584 and 1.519).
+    With ref. 38's bounds both are below in 7 of 11, with a port of plfit2023.m, all its choices together,
+    in 7 of 11, and with only its grid of 10 cut-offs per decade in 6 of 11, each of which would be reproduced.
+    That grid is coarser than the pairs the Methods describe. With no bounds the size range is 2.88 on
+    average and below 1.5 in none. In every recording the size range is smaller than for the full sum.
+    The paper states this for one recording, which could not be tested.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Tested on every recording, not on the paper's example.
@@ -152,7 +174,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig1j-first-pcs-carry-power-law
   outcome: reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -170,7 +195,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig1k-critical-dimension
   outcome: not_reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -179,12 +207,13 @@ outcomes:
   assumed: true
   notes: 'dc 6, 6, 17, 4, 8, 1, 1, 4, 1, 2, 4 for recordings 0 to 10. The largest is 17 (11.7 to 14.3
     expected) and 7 of 11 exceed 3. Reading (b) of [F] gives no dc in any recording. With ref. 38''s bounds
-    the largest is 17 and 4 of 11 exceed 3, which would be partially reproduced; with plfit2023.m''s own
-    grid 16 and 6 of 11; with no bounds no recording has a dc. dc is sensitive to small changes, as the
-    range lingers near 1.5; a cut-off of 1.7 decades gives 4 of 11 above 3 and one of 1.4 gives 8. Leaving
-    out the smaller unit of each duplicate pair changes two dc values and not the counts. The subset of
-    11 recordings may differ from the 19. Questions for the authors: which exponents did the fit allow,
-    and is dc the first drop below 1.5 decades or a lasting one?'
+    the largest is 17 and 4 of 11 exceed 3, which would be partially reproduced; with plfit2023.m''s grid
+    16 and 6 of 11, and with a port of the whole routine 15 and 6 of 11; with every pair of cut-offs recording
+    4 has 11, and the largest (17) and the count (7) stay; with no bounds no recording has a dc. dc is
+    sensitive to small changes, as the range lingers near 1.5; a cut-off of 1.7 decades gives 4 of 11
+    above 3 and one of 1.4 gives 8. Leaving out the smaller unit of each duplicate pair changes two dc
+    values and not the counts. The subset of 11 recordings may differ from the 19. Questions for the authors:
+    which exponents did the fit allow, and is dc the first drop below 1.5 decades or a lasting one?'
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Assumption. dc is by reading (a) of [F], the first number of PCs removed that takes the size range
@@ -197,7 +226,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: figs1-subspace-stable
   outcome: partially_reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -241,7 +273,8 @@ outcomes:
     with 0.42 Hz per unit, has the highest mean (1.02) and recording 6 is at 0.70. Fewer units and lower
     rates raise this measure through counting noise, so the missing units may matter. No recording mean
     is near the value of about 2 that the paper gives for synchronized states. Question for the authors:
-    over what are the minimum and maximum taken?'
+    over what are the minimum and maximum taken? The deposit is not the paper''s sample (8 recordings
+    missing, and an apparent filter on units), so this is not clean evidence against the paper.'
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Windows step by 1 s, a standard choice.
@@ -281,7 +314,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: figs3-discard-20-percent
   outcome: reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -291,7 +327,8 @@ outcomes:
   seed_sensitive: true
   notes: Above 0.9 in 10 of 11 recordings (91%; 18 of 19 with tolerance 1.8 is 85% or more). Under the
     five seeds 10, 10, 9, 11 and 10. The exception under the claim's seed is recording 3 (0.882). With
-    the dc of ref. 38's bounds it is 9 of 11, below what is needed.
+    the dc of ref. 38's bounds it is 9 of 11, below what is needed, so the outcome also rests on the assumed
+    bounds.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - A count out of 19 is judged as a share of the 11 recordings.
@@ -309,7 +346,8 @@ outcomes:
   notes: Mean over recordings 0.7980 under the claim's seed, and 0.8056, 0.8030, 0.8001 and 0.8024 under
     the other four, against more than 0.8. The outcome is that of the claim's seed, as the protocol asks.
     Recordings range from 0.663 to 0.870. With 80% dropped the mean is 0.549. With the dc of ref. 38's
-    bounds the mean is 0.807.
+    bounds the mean is 0.807. The mean of the five values is 0.802, so the difference from the paper is
+    within the random draw.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - dc is by reading (a) of [F], the first number of PCs removed that takes the size range below 1.5 decades.
@@ -318,20 +356,26 @@ outcomes:
   - dc rests on the assumed bounds of the power-law fit (see fig1k-critical-dimension). The result was
     repeated with the dc that ref. 38's bounds give.
 - claim: figs3-discard-top-loadings
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: recordings_fontenele_2024.ipynb
   output: claim:figs3-discard-top-loadings
   assumed: true
   notes: 'Rounded down, 0.840 (absolute loadings) and 0.834 (signed); rounded up, 0.740 and 0.726; to
     the nearest, 0.782 and 0.773. For N near 100 rounding decides between dropping 1 and 2 units per PC.
-    Recordings 2, 3 and 10 are lowest (0.61, 0.75 and 0.57 rounded down). Question for the authors: how
-    many units per PC were dropped? The Fig. S3 legend says the top 4 for each of 5 PCs in a recording
-    of 208 units (2% is 4.16) and also 23 units in all, which 4 per PC cannot reach and 5 per PC can.'
+    With the opposite sign for signed loadings the mean is 0.889, 0.874 and 0.877. The outcome was reproduced
+    in round 1, on rounding down, and is changed because the readings the claims file allows fall on both
+    sides of 0.8. Recordings 2, 3 and 10 are lowest (0.61, 0.75 and 0.57 rounded down). Question for the
+    authors: how many units per PC were dropped? The Fig. S3 legend says the top 4 for each of 5 PCs in
+    a recording of 208 units (2% is 4.16) and also 23 units in all, which 4 per PC cannot reach and 5
+    per PC can.'
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
-  - Assumption. 2% of N is rounded down, which gives the 4 units per PC that the Fig. S3 legend states
-    for 208 units; rounding up gives 5. The legend's total of 23 units fits 5 better, so the paper does
-    not settle it.
+  - Assumption. The number of units per PC is open and decides the result, so the claim is taken as partially
+    reproduced. The legend's 4 units per PC for 208 units (2% is 4.16) fits rounding down and rounding
+    to the nearest; its total of 23 units fits only rounding up.
+  - The sign of a PC is arbitrary. For the signed reading each PC is oriented so that its loadings sum
+    to a positive value, a rule of this attempt that the paper does not state; the opposite orientation
+    is shown.
   - dc is by reading (a) of [F], the first number of PCs removed that takes the size range below 1.5 decades.
     Reading (b) gives no dc in any recording, and the 208-unit recording that would decide between them
     is not in the dataset.
@@ -376,9 +420,9 @@ outcomes:
   notebook: recordings_fontenele_2024.ipynb
   output: claim:fig2d-range-needs-coarse-graining
   assumed: true
-  notes: Full sum at most 1.96 decades below 10 ms and 3.32 at 200 ms; PCs 1 to 5 at most 1.84 and 3.46
-    at 100 ms. It holds for both signals under every bounded fit and both likelihoods. With no bounds
-    the range of PCs 1 to 5 is 5.15 decades below 10 ms and only the full sum holds.
+  notes: Full sum at most 1.96 decades below 10 ms (close to the limit of 2) and 3.32 at 200 ms; PCs 1
+    to 5 at most 1.84 and 3.46 at 100 ms. It holds for both signals under every bounded fit and both likelihoods.
+    With no bounds the range of PCs 1 to 5 is 5.15 decades below 10 ms and only the full sum holds.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Reading (a) of [D], sizes continuous and durations discrete, is the main fit, as durations are whole
@@ -388,7 +432,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig2d-remaining-pcs-never-two-decades
   outcome: reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -408,7 +455,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig2f-threshold-dependence
   outcome: reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -430,7 +480,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: figs4-zero-threshold-misses-power-law
   outcome: reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -451,10 +504,13 @@ outcomes:
   notes: 'Critical subspace, main fit. (a) mean above 10 ms 1.52 and (b) 1.47 at 50 ms, both within 1.35
     to 1.65. The exponent is 1.93 at 1 ms, 2.45 at 3 ms and 1.63 at 10 ms, and spans 0.48 above 10 ms
     (1.28 at 200 ms to 1.76 at 15 ms). At 1 ms single recordings run from one bound to the other (0.90
-    to 3.5). With an upper bound of 5 the value at 1 ms is 2.63 and the claim would be reproduced; Figure
-    2G shows about 3.7 there, read by eye, above plfit2023.m''s bound of 3.5, so the paper''s fit allowed
-    larger exponents. The full population sum does show the course (3.50, 2.04 and a spread of 0.47).
-    Question for the authors: which exponents, and which least number of events, did the fit allow?'
+    to 3.5), and 3 of 11 sit on one. Without fits on a bound the exponent is 2.00 at 1 ms and 1.70 at
+    10 ms, with the same spread above, so the course still does not hold. With an upper bound of 5 the
+    value at 1 ms is 2.63 and the claim would be reproduced (2.80 without fits on a bound); Figure 2G
+    shows about 3.7 there, read by eye, above plfit2023.m''s bound of 3.5, so the paper''s fit allowed
+    larger exponents. The full population sum shows the course (3.50, 2.04 and a spread of 0.47), but
+    all 4 of its fits at 1 ms sit on a bound. Question for the authors: which exponents, and which least
+    number of events, did the fit allow?'
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - dc is by reading (a) of [F], the first number of PCs removed that takes the size range below 1.5 decades.
@@ -467,7 +523,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig2gj-scaling-law-above-10-ms
   outcome: partially_reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -477,9 +536,11 @@ outcomes:
     above 10 ms, 8% and 11% below. Agreement above 10 ms holds in every bounded variant of this signal.
     The size of the disagreement below depends on the readings. With the slope from mean sizes it is 31%
     and 21%, with dc found at each bin 16% and 16%, and with ref. 38''s bounds 41% and 41%, each of which
-    would be reproduced. For the full population sum the main fit shows no contrast (8% and 9% below,
-    10% and 10% above). Question for the authors: was 1/(sigma nu z) fitted to single avalanches or to
-    mean sizes?'
+    would be reproduced. Below 10 ms up to 7 of 11 recordings per bin have an exponent on a bound. Without
+    them the main gaps are again 8% and 11%, those with the slope from mean sizes 25% and 17%, those with
+    dc found at each bin 16% and 16%, and those with ref. 38''s bounds 23% and 24%. For the full population
+    sum the main fit shows no contrast (8% and 9% below, 10% and 10% above). Question for the authors:
+    was 1/(sigma nu z) fitted to single avalanches or to mean sizes?'
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Assumption. dc is held at its 50 ms value, as the Figure 2 legend calls the subspace critical only
@@ -494,7 +555,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: figs5-exponential-without-coarse-graining
   outcome: reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -504,7 +568,8 @@ outcomes:
     sizes get a discrete likelihood). Critical subspace, sizes 11, durations discrete 11, continuous 2,
     both 11 with discrete durations. The result depends on the likelihood, since most avalanches at this
     bin last one bin and a continuous density that starts at the smallest value then favours a steep power
-    law.
+    law. Between 39% and 46% of durations equal one bin, so the continuous result for whole-number data
+    is read as an artefact.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - A count out of 19 is judged as a share of the 11 recordings.
@@ -553,7 +618,8 @@ outcomes:
   notes: Full sum, sizes 1.96 decades at one interval and 2.13 (at 100) to 3.43 (at 20) from 15 up; durations
     1.26 and 1.90 to 2.56. Critical subspace, 1.83 and 2.26 or more; 1.37 and 1.92 or more. The margin
     at one interval is small for the full sum. It holds in every variant for the full sum; for the critical
-    subspace the size range at one interval is 2.16 with ref. 38's bounds and 3.92 with none.
+    subspace the size range at one interval is 2.16 with ref. 38's bounds and 3.92 with none, and with
+    a port of plfit2023.m the lowest range from 15 up is 1.96, so the size part fails there.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Reading (a) of [D], sizes continuous and durations discrete, is the main fit, as durations are whole
@@ -566,28 +632,37 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig3gh-isi-units-more-consistent
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: recordings_fontenele_2024.ipynb
   output: claim:fig3gh-isi-units-more-consistent
   assumed: true
   notes: 'Reading (b), same multiples of the recording''s own and of the mean interval, SD 0.630 against
-    0.775 (sizes) and 0.467 against 0.494 (durations); the critical subspace and the other fits agree,
-    as does leaving out recording 10. Reading (a), the whole axes of the two figures, gives the reverse,
-    0.630 against 0.594 and 0.467 against 0.394, which would not be reproduced. The duration difference
-    is small. Question for the authors: how was consistency across recordings judged?'
+    0.775 (sizes) and 0.467 against 0.494 (durations); the critical subspace and the other fits agree.
+    Reading (a), the whole axes of the two figures, gives the reverse, 0.630 against 0.594 and 0.467 against
+    0.394, and still does with only the bins in ms inside the span of the other axis (0.572 and 0.436).
+    Without recording 10, with the mean interval recomputed over the other ten (5.26 ms in place of 7.49),
+    reading (b) holds for sizes (0.628 against 0.680) and not for durations (0.454 against 0.453). The
+    outcome was reproduced in round 1, on reading (b), and is changed because the readings disagree and
+    the reason given for (b), that small bins in ms cause the reversal in (a), did not hold. Question
+    for the authors: how was consistency across recordings judged?'
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
-  - Assumption. The measure, the SD over recordings, is the claims file's. Reading (b) is adopted because
-    it compares equal bins on average; in (a) the 1 to 500 ms axis includes bins of 1 to 3 ms, below the
-    span of the other axis (0.5 mean intervals is 3.7 ms on average), where every range is small and so
-    is the spread.
+  - Assumption. The measure, the SD over recordings, is the claims file's. The paper does not settle which
+    bins to compare. Reading (a) compares the axes of the paper's figures and reading (b) equal bins on
+    average; both are weighed, and they disagree.
   - Assumption. The Methods give no bounds on the fitted exponent and no least number of events, and without
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig3c-model-critical-at-one
   outcome: reproduced
   notebook: model_fontenele_2024.ipynb
@@ -617,14 +692,18 @@ outcomes:
     mu of 6 per unit both models stay below 1.4 decades at every bin.
   deviations:
   - mu is reading (a), 6 shared by all units, because the paper's code (mhpSim.m) divides its rate argument
-    by N. Reading (b), 6 per unit as the equation is written, was run too.
+    by N. Reading (b), 6 per unit as the equation is written, was run too. The code rules reading (b)
+    out, so its results do not count against the claim.
   - The Hawkes process is drawn as the equivalent Poisson cluster process, not event by event as in mhpSim.m,
     which is too slow here; the two agree on a network of 100 units.
   - Assumption. The Methods give no bounds on the fitted exponent and no least number of events, and without
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
   - The threshold for the model is not stated; 8% is taken, as for the recordings.
 - claim: fig3f-model-exponents-match
   outcome: reproduced
@@ -639,7 +718,8 @@ outcomes:
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - mu is reading (a), 6 shared by all units, because the paper's code (mhpSim.m) divides its rate argument
-    by N. Reading (b), 6 per unit as the equation is written, was run too.
+    by N. Reading (b), 6 per unit as the equation is written, was run too. The code rules reading (b)
+    out, so its results do not count against the claim.
   - The Hawkes process is drawn as the equivalent Poisson cluster process, not event by event as in mhpSim.m,
     which is too slow here; the two agree on a network of 100 units.
   - Reading (a) of [D], sizes continuous and durations discrete, is the main fit, as durations are whole
@@ -649,7 +729,10 @@ outcomes:
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig3gh-experiments-match-near-critical-model
   outcome: reproduced
   notebook: model_fontenele_2024.ipynb
@@ -663,14 +746,18 @@ outcomes:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Assumption. The measure of agreement is the claims file's, as the paper gives none.
   - mu is reading (a), 6 shared by all units, because the paper's code (mhpSim.m) divides its rate argument
-    by N. Reading (b), 6 per unit as the equation is written, was run too.
+    by N. Reading (b), 6 per unit as the equation is written, was run too. The code rules reading (b)
+    out, so its results do not count against the claim.
   - The Hawkes process is drawn as the equivalent Poisson cluster process, not event by event as in mhpSim.m,
     which is too slow here; the two agree on a network of 100 units.
   - Assumption. The Methods give no bounds on the fitted exponent and no least number of events, and without
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig3i-model-one-dimensional
   outcome: reproduced
   notebook: model_fontenele_2024.ipynb
@@ -682,14 +769,18 @@ outcomes:
     unit the range starts at 1.1.
   deviations:
   - mu is reading (a), 6 shared by all units, because the paper's code (mhpSim.m) divides its rate argument
-    by N. Reading (b), 6 per unit as the equation is written, was run too.
+    by N. Reading (b), 6 per unit as the equation is written, was run too. The code rules reading (b)
+    out, so its results do not count against the claim.
   - The Hawkes process is drawn as the equivalent Poisson cluster process, not event by event as in mhpSim.m,
     which is too slow here; the two agree on a network of 100 units.
   - Assumption. The Methods give no bounds on the fitted exponent and no least number of events, and without
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
   - The bin of this panel is not stated; both readings were run and agree.
 - claim: figs6-model-subsampling
   outcome: partially_reproduced
@@ -706,14 +797,18 @@ outcomes:
   deviations:
   - Assumption. The measure of sensitivity is the claims file's, as the paper gives none.
   - mu is reading (a), 6 shared by all units, because the paper's code (mhpSim.m) divides its rate argument
-    by N. Reading (b), 6 per unit as the equation is written, was run too.
+    by N. Reading (b), 6 per unit as the equation is written, was run too. The code rules reading (b)
+    out, so its results do not count against the claim.
   - The Hawkes process is drawn as the equivalent Poisson cluster process, not event by event as in mhpSim.m,
     which is too slow here; the two agree on a network of 100 units.
   - Assumption. The Methods give no bounds on the fitted exponent and no least number of events, and without
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: figs7-local-connectivity-higher-dimension
   outcome: reproduced
   notebook: model_fontenele_2024.ipynb
@@ -730,14 +825,18 @@ outcomes:
   - The patch is the 15 x 15 sites at the centre, and the run is not cut to a number of avalanches, as
     the Fig. S7 legend states neither.
   - mu is reading (a), 6 shared by all units, because the paper's code (mhpSim.m) divides its rate argument
-    by N. Reading (b), 6 per unit as the equation is written, was run too.
+    by N. Reading (b), 6 per unit as the equation is written, was run too. The code rules reading (b)
+    out, so its results do not count against the claim.
   - The Hawkes process is drawn as the equivalent Poisson cluster process, not event by event as in mhpSim.m,
     which is too slow here; the two agree on a network of 100 units.
   - Assumption. The Methods give no bounds on the fitted exponent and no least number of events, and without
     them the goodness-of-fit rule also passes exponential data over 4 decades. The bounds of the authors'
     later routine plfit2023.m are used (exponent 0.9 to 3.5, more than 20 events), whose steps are those
     of the Methods; it is in the repository of a later paper by the same authors, not linked by this one.
-    Variants use the bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), and none.
+    The bounds of ref. 38, the method the paper says it built on (0.7 to 2.0), are as well supported by
+    the text, but Figures 2G and 2J show mean exponents above 2 at small bins (read by eye), which they
+    could not give. Variants use those bounds, none, and, for the recordings, a port of plfit2023.m with
+    all its choices.
 - claim: fig4cd-variance
   outcome: reproduced
   notebook: recordings_fontenele_2024.ipynb
@@ -760,9 +859,10 @@ outcomes:
   output: claim:fig4d-skewness
   assumed: true
   notes: Median 1.47 against 0.20 (below 0.5), larger absolute value in 9 of 11. Unfiltered 1.39 and 0.23.
-    The desynchronized subspace has absolute skewness above 0.8 in recordings 5, 6, 8, 9 and 10, which
-    have dc of 1, 1, 1, 2 and 4, and a median excess kurtosis of 2.71, so in those it is not close to
-    Gaussian.
+    The median of 0.20 averages out opposite signs. The median absolute skewness of the desynchronized
+    subspace is 0.78, and 7 of 11 recordings are at 0.5 or more, so close to Gaussian is not supported
+    for most recordings. It has absolute skewness above 0.8 in recordings 5, 6, 8, 9 and 10, which have
+    dc of 1, 1, 1, 2 and 4, and a median excess kurtosis of 2.71.
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - The filter is a zero-phase Butterworth high pass at 0.1 Hz of order 2, a standard choice.
@@ -814,8 +914,10 @@ outcomes:
     correlation of a size that matters, 0.17 to 0.30 in recordings 0, 6, 7, 8 and 9, and there the median
     exceeds that of wheel speed shifted in time (95% below +0.018). Under (a) and (b) the medians are
     too small to support ''correlated with wheel speed''. Figure 4G shows a median near 0.4, read by eye.
-    That wheel speed and spikes share a clock was not established in recordings 1 and 2. Question for
-    the authors: was the activity filtered before it was correlated with wheel speed?'
+    The outcome''s support is therefore (c); the paper''s filter removes the effect. Correlations at shifts
+    from -30 to +30 s do not support an offset of the wheel by the 18.9 s that its files end early, but
+    a shared clock was not established in recordings 1 and 2. Question for the authors: was the activity
+    filtered before it was correlated with wheel speed?'
   deviations:
   - 11 recordings, all that are deposited, where the paper has 19.
   - Wheel speed, sampled at 8 Hz, is interpolated linearly to the 50 ms bins, which are shorter than its
@@ -827,14 +929,20 @@ outcomes:
   - dc rests on the assumed bounds of the power-law fit (see fig1k-critical-dimension). The result was
     repeated with the dc that ref. 38's bounds give.
 - claim: tables1-previous-studies
-  outcome: blocked
-  blocked_by: data_unreadable
-  notes: Table S1 exists only as a picture in the supplement's PDF; its text layer holds the legend alone
-    and the PubMed Central deposit has no other copy. The entry may not read figures or carry typed-in
-    values, so no notebook can test it. Read by eye, the table agrees with the claims file's account.
-    Leaving out references 30 to 35 gives 10 rows, among them Fontenele et al. 2019 with a bin of 3 ms;
-    the rows not shaded yellow or orange number 12, all with bins of 16 ms or more. By the criterion that
-    would be partially reproduced, a reading not tested here.
+  outcome: partially_reproduced
+  notebook: recordings_fontenele_2024.ipynb
+  output: claim:tables1-previous-studies
+  notes: Table S1 has 23 rows. (a) The rows not from references 30 to 35 are 10, with bins of 470, 300,
+    250, 50, 40, 30, 30, 30, 14 to 31 and 3 ms; the last is Fontenele et al. 2019. (b) The rows not shaded
+    are 12, all with bins of 16 ms or more. One reading gives 10 cases and the other has every bin above
+    10 ms, and neither both. The claim was blocked in round 1 because the table is only a picture; it
+    is legible, and is now read by character recognition (lowest confidence of a text used 0.96).
+  deviations:
+  - The table is a picture in the supplement's PDF. Its text is read by character recognition and its
+    shading from the colours of the picture.
+  - Rows are matched to references 30 to 35 by year and first author, allowing for the table's spelling
+    Ribiero for Ribeiro.
+  - A bin given as a range counts as above 10 ms when its smallest value is.
 findings:
 - kind: data_missing
   statement: The deposit holds 11 recordings. The paper analysed 19 and says its spike data and analysis
@@ -853,7 +961,9 @@ findings:
 - kind: selection_undocumented
   statement: Every one of the 1251 units has at least 100 spikes and none fires above 10.0007 Hz (19 units
     lie between 9 and 10 Hz, one at 10.0007). This looks like a cut at 100 spikes and 10 Hz that neither
-    the README nor the paper mentions. The mean rate is 1.79 Hz where the paper gives about 3 Hz.
+    the README nor the paper mentions. The mean rate is 1.79 Hz where the paper gives about 3 Hz. The
+    deposit is then not the sample the paper describes, and the rate, the unit counts and measures that
+    depend on them cannot be compared with the paper's cleanly.
   about: data
   severity: major
   notebook: recordings_fontenele_2024.ipynb
@@ -871,8 +981,10 @@ findings:
   output: finding-duplicate-units
 - kind: metadata_insufficient
   statement: Wheel speed has no unit, and each wheel file ends 18.8 to 18.9 s before the last spike without
-    explanation. Its alignment with the spikes is supported by a correlation in 9 recordings, weakly in
-    3 and 4, and could not be established in recordings 1 and 2.
+    explanation. Every file starts at 0.0625 s, and correlations with the spike count at shifts from -30
+    to +30 s do not support an offset start of that size, so the wheel appears to stop early. The correlation
+    is largest within 2 s of no shift in 8 recordings (weakly in 3 and 4) and at -6.88 s in recording
+    8. Alignment could not be established in recordings 1 and 2.
   severity: minor
   notebook: recordings_fontenele_2024.ipynb
   output: finding-wheel-ends-early
@@ -882,7 +994,8 @@ findings:
     then has a critical dimension. Question for the authors: what were the bounds on the exponent and
     the least number of events? This attempt assumes 0.9 to 3.5 and more than 20, from plfit2023.m, a
     later routine by the same authors. Figures 2G and 2J show mean exponents above 3.5, read by eye, so
-    the upper bound was probably higher.'
+    the upper bound was probably higher. The bounds of ref. 38 (0.7 to 2.0) change the outcome of fig1ef-rest-not-power-law,
+    fig1k-critical-dimension and figs3-discard-20-percent.'
 - kind: methods_unavailable
   statement: Questions for the authors on the same analysis. Were avalanche sizes and durations fitted
     with a discrete or a continuous likelihood (fig1g-crackling-noise, figs5-lognormal)? Was 1/(sigma
@@ -911,3 +1024,329 @@ findings:
     to give the simulations of Fig. S7 as deposited. This is from reading the code; it was not run. The
     function it calls, getLocCon.m, is missing from version 1 of the deposit, which the paper cites, and
     present in version 2.
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The handover of the first run (commit 26dbed9c), the executed notebooks with the conclusions
+    and summary removed, the helper modules and the claims file, with the paper under paper/. Report in
+    transcripts/fontenele-2024/verifier-1-report.md. The verifier did not have docs/protocol.md. R and
+    M in the reasons are cells of the recordings and the model notebook, counted from 0, in the handover.
+  results:
+  - claim: recordings-and-units
+    agrees: true
+    outcome: not_reproduced
+    reason: 11 recordings, not 19; largest has 189 units, not 247; mean 113.7 units (133.2 to 162.8 needed).
+      Only the duration matches (40.9 min). Mice and the single/multi split are untestable (R16). Problem
+      5, the three failed descriptive claims are not clean evidence against the paper. Problem 13, the
+      premise that "the same recordings are counted" is false for this deposit.
+    response: No change of outcome. The conclusion, the notes and the summary now say that the deposit
+      is not the paper's sample and that this is not clean evidence against the paper. The false premise
+      is stated. No question is put to a reader, as it is not a misreading of the paper.
+  - claim: mean-firing-rate
+    agrees: true
+    outcome: not_reproduced
+    reason: 1.79 and 1.74 Hz, against 2.7 to 3.3 (R18). Problem 5, no unit fires above 10.0007 Hz or has
+      fewer than 100 spikes, which suggests a rate and count filter the paper does not describe. This
+      could explain the low rate and unit counts.
+    response: No change of outcome. The conclusion, the notes and the summary now say that the deposit
+      is not the paper's sample and that this is not clean evidence against the paper.
+  - claim: fig1c-pcs-for-95-percent
+    agrees: true
+    outcome: not_reproduced
+    reason: 51.0%, against 40.5 to 49.5. Without rec 10 it is 49.6%, still just outside (R20). Problem
+      5, the deposit is not the paper's sample, which may affect the PC share.
+    response: No change of outcome. The conclusion, the notes and the summary now say that the deposit
+      is not the paper's sample and that this is not clean evidence against the paper.
+  - claim: fig1ef-power-law-avalanches
+    agrees: true
+    outcome: reproduced
+    reason: Size range is at least 1.5 decades in 11 of 11, duration in 10 of 11, and similar under every
+      bound (R22).
+    response: No change of outcome. Two fits were added, a port of plfit2023.m and every pair of cut-offs;
+      both give 10 of 11.
+  - claim: fig1g-crackling-noise
+    agrees: false
+    outcome: partially_reproduced
+    reason: Main misses both exponents (16 to 19% off). Both pass with a continuous duration likelihood,
+      which [D] allows, with ref. 38 bounds, and with discrete sizes under slope (a). The result turns
+      on an open reading (R24). Problem 1, ref. 38's bounds are at least as well supported, and the choice
+      changes this claim. Problem 2, auto and grid10 each change one choice of plfit2023.m but are never
+      combined.
+    response: Outcome changed from not reproduced to partially reproduced, as the allowed likelihoods
+      split and the paper supports neither better. A port of plfit2023.m with all its choices was added
+      (15% and 14% under slope (a), within the cut-off, and 17% and 16% under slope (b)), and every pair
+      of cut-offs (18% and 17%). The conclusion names each reading and the effect of ref. 38's bounds.
+  - claim: fig1ei-five-pcs-keep-criticality
+    agrees: false
+    outcome: partially_reproduced
+    reason: Ranges hold in 11 of 11. The law holds in 6 of 11 under main with slope (a), but in only 3,
+      2 and 2 under the other named readings (R26). Section C, the unrounded ratio and slope for recording
+      8, which prints as 1.70 against 1.54, would show how close the sixth recording is to the 10% limit.
+    response: Outcome kept, and the disagreement recorded. The Methods describe the slope as a fit to
+      log(S) against log(T) plots like Figure 1G and 1I, which show single avalanches, and a discrete
+      likelihood for durations with a continuous one for the rebuilt sizes is what plfit2023.m does, so
+      the adopted readings are the better supported ones. New outputs give 6 of 11 with every pair of
+      cut-offs and 7 of 11 with the port of that routine. Recording 8 is at 9.94% (ratio 1.6978, slope
+      1.5444), so the margin is thin, and the conclusion says so with the counts under the other readings.
+  - claim: fig1ef-rest-not-power-law
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main: size below 1.5 in only 4 of 11, both below in 4. It would be reproduced with ref. 38
+      bounds (7 of 11) or a 10-per-decade cut-off grid (6 of 11) (R28). Problems 1 and 2, the bounds and
+      the grid of cut-offs change this claim, and two size ranges sit at 1.52. Section C, the all-pairs
+      check on PCs 6 to N for recordings 0 and 3 would show whether they stay above 1.5.'
+    response: No change of outcome. The all-pairs fit was run on all recordings. It gives 1.584 and 1.519
+      for recordings 0 and 3 and still 4 of 11 below. The port of plfit2023.m gives 7 of 11. The conclusion
+      says that ref. 38's bounds, that routine and its grid would each give reproduced.
+  - claim: fig1j-first-pcs-carry-power-law
+    agrees: true
+    outcome: reproduced
+    reason: PCs 1 to d stay at 1.5 or more in 11 of 11; PCs d+1 to N fall below by d = 13 in 10 of 11.
+      Fails with no bounds (R30).
+    response: No change of outcome.
+  - claim: fig1k-critical-dimension
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Reading (a): largest dc 17 (11.7 to 14.3 needed), above 3 in 7 of 11. Reading (b) is undefined
+      everywhere. Ref. 38 bounds give 4 of 11 above 3, which would be partial (R32). Problem 1, the choice
+      of bounds changes this claim, and the conclusions should say so.'
+    response: No change of outcome. The conclusion now says what the bounds change. The port of plfit2023.m
+      gives a largest dc of 15 with 6 of 11 above 3, and every pair of cut-offs 17 with 7.
+  - claim: figs1-subspace-stable
+    agrees: true
+    outcome: partially_reproduced
+    reason: The best combination has 9 of 11 above 0.9 (500 ms, whole-recording dc); 10 are needed (R34).
+    response: No change of outcome.
+  - claim: figs1-stability-needs-coarse-graining
+    agrees: true
+    outcome: reproduced
+    reason: Median 0.65 at 5 ms, against 0.91 and 0.97. Below 0.9 in 10 of 11, or 10 of 10 with dc found
+      at 5 ms (R36).
+    response: No change of outcome.
+  - claim: cv-spike-count-range
+    agrees: true
+    outcome: not_reproduced
+    reason: All three readings leave 0.315 to 0.605; recording means run 0.297 to 1.019 (R38). Problem
+      5, the deposit is not the paper's sample, which may affect the CV.
+    response: No change of outcome. The conclusion, the notes and the summary now say that the deposit
+      is not the paper's sample and that this is not clean evidence against the paper.
+  - claim: cv-isi-range
+    agrees: true
+    outcome: reproduced
+    reason: For the merged train, recording means are 1.02 to 1.25 and time means 1.07 to 1.27, both inside
+      (R40).
+    response: No change of outcome.
+  - claim: figs2-unrelated-to-running
+    agrees: true
+    outcome: reproduced
+    reason: No p below 0.0125 under main (smallest 0.33). With n = 11 the intervals are very wide, so
+      this is weak support (R42).
+    response: No change of outcome. The conclusion now calls the support weak.
+  - claim: figs3-discard-20-percent
+    agrees: true
+    outcome: reproduced
+    reason: '10 of 11 above 0.9 with the claim''s seed. Fragile: one of five seeds gives 9, and so does
+      ref. 38''s dc (R45, R92). Problem 1, the choice of bounds changes this claim through dc.'
+    response: No change of outcome. The conclusion now says that ref. 38's bounds give 9 of 11.
+  - claim: figs3-discard-half
+    agrees: false
+    outcome: reproduced
+    reason: Marginal. The five seeds give 0.798, 0.806, 0.803, 0.800 and 0.802, mean 0.802. The claim's
+      own seed is below 0.8 (R46).
+    response: Outcome kept, and the disagreement recorded. The verifier did not have docs/protocol.md,
+      which says that the outcome is the one under the claim's own seed (Author, step 3); that seed gives
+      0.798. The outcome is marked as depending on the seed, and the notes now give the mean of the five,
+      0.802, and say the difference is within the random draw.
+  - claim: figs3-discard-top-loadings
+    agrees: false
+    outcome: partially_reproduced
+    reason: 0.840 and 0.834 rounding 2% down, 0.740 and 0.726 rounding up. The two allowed readings disagree
+      (R48). Problem 11, signed loadings are oriented so that each PC sums to a positive value, which
+      is the author's own rule and is not declared.
+    response: Outcome changed from reproduced to partially reproduced, as the two allowed roundings disagree
+      and the legend does not settle them. The orientation of signed loadings is declared as a deviation,
+      and the opposite orientation is shown (0.874 to 0.889).
+  - claim: fig2a-variance-first-five-pcs
+    agrees: true
+    outcome: reproduced
+    reason: 24.1% at 10 ms, 51.8% at 500 ms; the rise per decade is 16.3 against 1.0 points (R50).
+    response: No change of outcome.
+  - claim: fig2b-engaged-neurons
+    agrees: true
+    outcome: reproduced
+    reason: 'Original counts: 5.0%, 18.6% and 40.5% at 3, 50 and 500 ms. Fails for rebuilt counts (R52).'
+    response: No change of outcome.
+  - claim: fig2c-correlation-with-population-sum
+    agrees: true
+    outcome: reproduced
+    reason: 0.520, 0.758 and 0.907 at 1, 10 and 50 ms (R54).
+    response: No change of outcome.
+  - claim: fig2d-range-needs-coarse-graining
+    agrees: true
+    outcome: reproduced
+    reason: Highest means below 10 ms are 1.96 and 1.84; above, 3.32 and 3.46. The 1.96 is close to the
+      limit (R56).
+    response: No change of outcome. The conclusion now says that 1.96 is close to the limit.
+  - claim: fig2d-remaining-pcs-never-two-decades
+    agrees: true
+    outcome: reproduced
+    reason: Highest mean 1.73. Single recordings exceed 2 in 7 of 143 cases (R58).
+    response: No change of outcome.
+  - claim: fig2f-threshold-dependence
+    agrees: true
+    outcome: reproduced
+    reason: (i) and (ii) both hold under main, cont and ref38 (R60).
+    response: No change of outcome.
+  - claim: figs4-zero-threshold-misses-power-law
+    agrees: true
+    outcome: reproduced
+    reason: Zero is below 8% at every bin from 50 ms, for sizes and durations (R62).
+    response: No change of outcome.
+  - claim: fig2g-size-exponent
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The value holds (1.52 and 1.47). The course fails: 0.30 change from 1 to 10 ms, against a
+      0.48 spread above 10 ms (R64). Problem 3, at 1 ms several recordings have tau at or near 0.9 or
+      3.5, and the full sum averages exactly 3.50, so the course partly measures the bounds.'
+    response: No change of outcome. A count per bin of fits on a bound and the means without them were
+      added. At 1 ms 3 of 11 are on a bound; without them the exponent is 2.00 at 1 ms and 1.70 at 10
+      ms, and the course still does not hold.
+  - claim: fig2gj-scaling-law-above-10-ms
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main agreement above 10 ms is good (5 to 9%). Disagreement below 10 ms depends on the reading:
+      only 8% and 11% for fixed dc, slope (a) (R66). Problem 3, the gaps below 10 ms partly measure the
+      bounds.'
+    response: No change of outcome. The gaps without recordings on a bound were added. In the main fit
+      they are again 8% and 11% below 10 ms.
+  - claim: figs5-exponential-without-coarse-graining
+    agrees: true
+    outcome: reproduced
+    reason: 11 of 11 with discrete likelihoods on the full sum, and for sizes in the critical subspace
+      (R70). Problem 9, the continuous duration results favour the power law by about 50,000 AIC units,
+      which I read as an artefact of ties at the minimum.
+    response: No change of outcome. The share of durations equal to one bin (39% to 46%) is printed, and
+      the conclusion reads the continuous result as an artefact.
+  - claim: figs5-power-law-with-coarse-graining
+    agrees: true
+    outcome: reproduced
+    reason: 'Full sum: 11 (continuous durations) or 10 (discrete) of 11, with 10 needed. Critical subspace:
+      10 or 9 (R72).'
+    response: No change of outcome.
+  - claim: figs5-lognormal
+    agrees: true
+    outcome: reproduced
+    reason: With discrete durations, 11 of 11 for both at one ⟨ISI⟩ and 11 of 11 for sizes at 30. With
+      continuous durations only 2 of 11 pass at one ⟨ISI⟩ (R74).
+    response: No change of outcome. The conclusion now gives the continuous result and why it is a poor
+      test.
+  - claim: fig3gh-experiments-in-isi-units
+    agrees: true
+    outcome: reproduced
+    reason: Size range 1.96 at one ⟨ISI⟩ and at least 2.13 from 15 up; durations also larger (R76).
+    response: No change of outcome. The conclusion now says that 1.96 is close to the limit and which
+      variants fail for the critical subspace.
+  - claim: fig3gh-isi-units-more-consistent
+    agrees: false
+    outcome: partially_reproduced
+    reason: Smaller spread for both ranges under reading (b), larger for both under (a), the comparison
+      of the paper's own axes (R78). Problem 10, the "without rec 10" lines still use a mean interval
+      of 7.49 ms, which includes rec 10.
+    response: Outcome changed from reproduced to partially reproduced. The lines without recording 10
+      now use bins from the mean interval of the other ten (5.26 ms), and there the smaller spread holds
+      for sizes (0.628 against 0.680) and not for durations (0.454 against 0.453). Reading (a) was also
+      run on only the bins inside the span of the other axis and still gives the reverse, so the reason
+      first given for preferring (b) is withdrawn.
+  - claim: fig3c-model-critical-at-one
+    agrees: true
+    outcome: reproduced
+    reason: Holds for all units with the claim's seed and 3 of 4 others. With 200 units the lag is flat
+      from 0.85 to 0.90 (M9).
+    response: No change of outcome.
+  - claim: fig3dg-model-power-law-near-criticality
+    agrees: true
+    outcome: reproduced
+    reason: 'mu (a): 5 of 5 seeds under main and ref38. mu (b) fails (M11). Problem 12, mhpSim.m sets
+      muMax = muMaxN/N, which supports reading (a). Failures under (b) should not count against the model
+      claims.'
+    response: No change of outcome. The notebook and the deviations now say that the paper's code rules
+      reading (b) out and that its failures do not count against the claim.
+  - claim: fig3f-model-exponents-match
+    agrees: true
+    outcome: reproduced
+    reason: 'mu (a), main: all three exponents inside, ratio off by 2 to 8% (slope a) or 1 to 9% (slope
+      b) (M13).'
+    response: No change of outcome. The notebook and the deviations now say that the paper's code rules
+      reading (b) out and that its failures do not count against the claim.
+  - claim: fig3gh-experiments-match-near-critical-model
+    agrees: true
+    outcome: reproduced
+    reason: 'mu (a): size difference 0.37 against 1.45, duration 0.20 against 1.12, in 5 of 5 seeds (M15).'
+    response: No change of outcome. The notebook and the deviations now say that the paper's code rules
+      reading (b) out and that its failures do not count against the claim.
+  - claim: fig3i-model-one-dimensional
+    agrees: true
+    outcome: reproduced
+    reason: 'mu (a): 3.19 falls to 1.13 at 15 ⟨ISI⟩ and 3.53 to 1.15 at 30, in 5 of 5 seeds (M17).'
+    response: No change of outcome. The notebook and the deviations now say that the paper's code rules
+      reading (b) out and that its failures do not count against the claim.
+  - claim: figs6-model-subsampling
+    agrees: true
+    outcome: partially_reproduced
+    reason: Spread 0.82 at 0.99, against 1.30 and 0.60, so it is not smallest. The 200-unit part holds
+      in 5 of 5 seeds (M19).
+    response: No change of outcome. The notebook and the deviations now say that the paper's code rules
+      reading (b) out and that its failures do not count against the claim.
+  - claim: figs7-local-connectivity-higher-dimension
+    agrees: true
+    outcome: reproduced
+    reason: 'mu (a), main: dc falls from 18 to 34 at side 3 to 1 to 5 at side 9, in all 20 runs (M21).'
+    response: No change of outcome. The notebook and the deviations now say that the paper's code rules
+      reading (b) out and that its failures do not count against the claim.
+  - claim: fig4cd-variance
+    agrees: true
+    outcome: reproduced
+    reason: 11 of 11, median ratio 30 (R82).
+    response: No change of outcome.
+  - claim: fig4d-skewness
+    agrees: true
+    outcome: reproduced
+    reason: Medians 1.47 and 0.20. See problem 7 (R84). Problem 7, by my calculation from the printed
+      values, the median absolute skewness is 0.78, and 7 of 11 are at 0.5 or more. "Close to Gaussian"
+      is not supported for most recordings, though the criterion as written passes.
+    response: No change of outcome. The median absolute skewness (0.78) and the count at 0.5 or more (7
+      of 11) are printed, and the conclusion says that close to Gaussian is not supported for most recordings.
+  - claim: fig4e-autocorrelation
+    agrees: true
+    outcome: reproduced
+    reason: 0.25 s against 0.05 s; longer in 8 of 11, tied in 3 (R86).
+    response: No change of outcome.
+  - claim: fig4f-pairwise-correlations
+    agrees: true
+    outcome: reproduced
+    reason: 11 of 11, medians 0.348 and 0.054. For absolute correlations, 8 of 11, with ties where dc
+      = 1 (R88).
+    response: No change of outcome.
+  - claim: fig4g-wheel-speed
+    agrees: true
+    outcome: reproduced
+    reason: The criterion is met, but trivially with the paper's filter (+0.003 and +0.001). Only the
+      unfiltered result has substance (+0.096 and +0.037, 9 of 11) (R90). Problem 6, wheel and spike alignment
+      is not established; a constant gap could mean an offset start, and the check covers lags within
+      3 s and beyond 30 s, so it skips 19 s. Problem 8, the conclusion should rest on the unfiltered variant
+      and say that the paper's filter removes the effect.
+    response: No change of outcome. The conclusion rests on the unfiltered variant and says that the paper's
+      filter removes the effect. The first wheel sample and the correlations at all shifts from -30 to
+      +30 s were added. The largest lies within 2 s of no shift in 8 recordings and at -6.88 s in recording
+      8, the correlation at the 18.9 s gap is lower than at no shift in recordings 0 and 5 to 10, and
+      recordings 1 and 2 stay not established.
+  - claim: tables1-previous-studies
+    agrees: false
+    outcome: partially_reproduced
+    reason: Marked blocked, but testable. The 12 rows not shaded all have bins of 16 ms or more, but there
+      are 12, not 10. Reading (a) gives 10 rows and includes a 3 ms bin. Problem 4, wrongly blocked. "Exists
+      only as a picture" is not a reason to block it, because all 23 rows are legible.
+    response: Outcome changed from blocked to partially reproduced. The notebook now reads Table S1 from
+      the supplement's PDF by character recognition, with the shading from its colours. (a) gives 10 rows
+      with one bin of 3 ms, and (b) 12 rows, all with bins of 16 ms or more.
