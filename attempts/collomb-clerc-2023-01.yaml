@@ -1,0 +1,332 @@
+schema_version: 3
+id: collomb-clerc-2023-01
+datasets:
+- archive: figshare
+  id: '23659896'
+  version: '1'
+  doi: 10.6084/m9.figshare.23659896.v1
+  relation: primary
+paper: doi:10.1038/s41467-023-42380-6
+date: '2026-12-26'
+entry: collomb-clerc-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51911564324
+outcomes:
+- claim: fig1d-slower-punishment
+  outcome: partially_reproduced
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: claim:fig1d-slower-punishment
+  notes: Per-patient means average 1679 +/- 276 ms (reward) and 2180 +/- 345 ms (punishment), paired t(7)
+    = -3.06, p = 0.018. The test holds and both means are outside tolerance, for trials pooled and for
+    the mean of session means alike. Per-patient medians average 1172 +/- 164 and 1726 +/- 292 ms, t(7)
+    = -3.09, p = 0.018, which match the paper's 1173 +/- 164, 1726 +/- 291 and t = -3.10. The criterion
+    admits means only. A reader is asked (questions/collomb-clerc-2023.yaml) whether medians should count.
+  measured:
+  - 1679
+  - 2180
+  deviations:
+  - The two readings of the criterion (all trials pooled, mean of session means) were run and agree to
+    the millisecond. The median, which the paper does not name, is a variant.
+- claim: fig1e-above-chance
+  outcome: reproduced
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: claim:fig1e-above-chance
+  notes: Rates 0.654 +/- 0.037 (t(7) = 4.23, p = 0.0039) and 0.603 +/- 0.020 (t(7) = 5.13, p = 0.0014),
+    the paper's values.
+  measured:
+  - 0.654
+  - 0.603
+- claim: fig1e-accuracy-no-difference
+  outcome: reproduced
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: claim:fig1e-accuracy-no-difference
+  notes: Reward minus punishment 0.051, paired t(7) = 1.68, p = 0.137.
+- claim: fig1g-last-four-trials
+  outcome: reproduced
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: claim:fig1g-last-four-trials
+  notes: Last four trials of each pair, 0.709 (t(7) = 3.78, p = 0.0069) and 0.680 (t(7) = 4.96, p = 0.0016).
+    The other reading, the last four trials of each condition per session, gives 0.711 (p = 0.024) and
+    0.706 (p = 0.0011) and also matches.
+  measured:
+  - 0.709
+  - 0.68
+  deviations:
+  - The legend and the Results describe the trials differently; both readings were run and both match.
+- claim: fig1h-ql-better-than-random
+  outcome: reproduced
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: claim:fig1h-ql-better-than-random
+  notes: AIC 636.6 +/- 39.9 for the Q-learning model and 732.0 +/- 35.6 for random choices, t(7) = -3.23,
+    p = 0.014, lower for the model in all 8 patients. The printed labels are swapped (reading a). Patients
+    1, 3 and 6 have learning rates below 0.01, and patients 3 and 6 a temperature at the lower limit of
+    the search.
+  measured:
+  - 636.6
+  - 732.0
+  deviations:
+  - The paper gives no search ranges. Learning rate 0 to 1 and temperature 0.001 to 20 are a standard
+    choice; the limit is reached in two patients.
+  - AIC is 2k minus twice the log-likelihood with k = 2 and k = 0, as the criterion states.
+- claim: fig2c-qp-after-cue
+  outcome: partially_reproduced
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: claim:fig2c-qp-after-cue
+  notes: A positive cluster covers the reported window (it spans the whole epoch, -0.42 to 2.47 s, sum
+    of t 120.3, pc < 0.0001 under all five seeds). The mean estimate in the window is 0.054 against 0.39.
+    With signed losses the effect is negative (-0.082, or -0.045 with the z-score within the condition),
+    and the claim would not be reproduced. The estimates are positive before the cue (mean 0.042, t 2.0
+    to 2.9). Patient means range from -0.128 to 0.257, and across 8 patients p = 0.23. Questions for the
+    paper's authors are whether losses enter the regressions as -1 or +1, over which trials Q and R were
+    z-scored, and in what units the LFO was regressed.
+  measured: 0.054
+  deviations:
+  - Assumption on the sign of losses, which the paper does not state. A loss is counted as +1 and Qp as
+    the expected loss (reading b of O2), because the Results (Electrophysiological results, paragraph
+    3) speak of "the magnitude of the outcome" and attribute the negative estimates to "stronger decrease
+    of LFO when winning or losing money compared to neutral outcomes". The signed reading is shown.
+  - Q and R are z-scored over all of a patient's trials (reading a of O4), after Methods, Behavioral analysis
+    and modeling, "Expected values, outcomes, and prediction errors for each patient were then z-scored
+    across trials". The z-score within the condition is shown.
+  - Q is that of the chosen cue, the reading of O1 in the claims file. The sum over the pair is shown
+    as a variant.
+  - The LFO is the deposited 4 to 12 Hz series, z-scored across trials at each site and time point, in
+    steps of 0.078 s. The Methods describe a trial-wise z-score over 10 s.
+  - No trials are excluded. The Methods exclude trials with power above 5 SD, which the files do not mark.
+    Leaving out trials above 5 SD of the deposited values is shown as a variant.
+  - The null takes the largest absolute cluster sum of each combination, a standard choice for a two-sided
+    test; the paper says maximal cluster-level statistics.
+  assumed: true
+- claim: fig2c-no-qr-after-cue
+  outcome: not_reproduced
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: claim:fig2c-no-qr-after-cue
+  notes: Clusters of positive estimates overlap 0.85 to 1.56 s, -0.42 to 1.22 s (pc 0.0010 to 0.0013 over
+    five seeds) and 1.45 to 2.47 s (pc 0.0024 to 0.0028). All four readings of O2 and O4 have an overlapping
+    cluster with pc < 0.05. With the z-score within the condition it overlaps by one time point (1.53
+    to 2.47 s, pc 0.0038), so that reading is marginal. The mean estimate in the window is 0.026. It is
+    0.029 before the cue. Across 8 patients p = 0.28. Questions for the paper's authors are whether losses
+    enter the regressions as -1 or +1, over which trials Q and R were z-scored, and in what units the
+    LFO was regressed.
+  deviations:
+  - Both signs of losses (O2) were run. They enter this test only through the z-score over all trials,
+    and give the same outcome.
+  - Q and R are z-scored over all of a patient's trials (reading a of O4), after Methods, Behavioral analysis
+    and modeling, "Expected values, outcomes, and prediction errors for each patient were then z-scored
+    across trials". The z-score within the condition is shown.
+  - Q is that of the chosen cue, the reading of O1 in the claims file. The sum over the pair is shown
+    as a variant.
+  - The LFO is the deposited 4 to 12 Hz series, z-scored across trials at each site and time point, in
+    steps of 0.078 s. The Methods describe a trial-wise z-score over 10 s.
+  - No trials are excluded. The Methods exclude trials with power above 5 SD, which the files do not mark.
+    Leaving out trials above 5 SD of the deposited values is shown as a variant.
+  - The null takes the largest absolute cluster sum of each combination, a standard choice for a two-sided
+    test; the paper says maximal cluster-level statistics.
+- claim: fig2c-qp-above-qr-after-cue
+  outcome: not_reproduced
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: claim:fig2c-qp-above-qr-after-cue
+  notes: The mean difference in the window is 0.033 against 0.41. The one cluster that overlaps it, 0.59
+    to 0.83 s, has pc 0.137 to 0.139 over five seeds (0.22 with the z-score within the condition). With
+    signed losses the difference is significant the other way (-0.136, pc < 0.0001). No reading gives
+    a significant cluster with Qp above Qr. Questions for the paper's authors are whether losses enter
+    the regressions as -1 or +1, over which trials Q and R were z-scored, and in what units the LFO was
+    regressed.
+  measured: 0.033
+  deviations:
+  - Both signs of losses (O2) were run, with the same outcome. The main result counts a loss as +1.
+  - Q and R are z-scored over all of a patient's trials (reading a of O4), after Methods, Behavioral analysis
+    and modeling, "Expected values, outcomes, and prediction errors for each patient were then z-scored
+    across trials". The z-score within the condition is shown.
+  - Q is that of the chosen cue, the reading of O1 in the claims file. The sum over the pair is shown
+    as a variant.
+  - The LFO is the deposited 4 to 12 Hz series, z-scored across trials at each site and time point, in
+    steps of 0.078 s. The Methods describe a trial-wise z-score over 10 s.
+  - No trials are excluded. The Methods exclude trials with power above 5 SD, which the files do not mark.
+    Leaving out trials above 5 SD of the deposited values is shown as a variant.
+  - The null takes the largest absolute cluster sum of each combination, a standard choice for a two-sided
+    test; the paper says maximal cluster-level statistics.
+- claim: figs2-s3-no-nucleus-side
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, choice- and outcome-locked LFO of all trials; also the dipole to nucleus
+    and side mapping. The choice-locked and outcome-locked files hold trial 1 of each patient only. The
+    dipole numbers are also not mapped to side or nucleus (metadata_insufficient). For the cue-locked
+    estimates alone, 40 unpaired tests over two z-score scopes, the side grouping 1-3 against 4-6 and
+    four possible nucleus groupings give no cluster with pc < 0.05 (smallest 0.18), in line with the paper
+    for one of three epochs.
+- claim: fig2ab-expected-value-lfo
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, power by frequency, and choice-locked LFO of all trials. The choice-locked
+    and outcome-locked files hold trial 1 of each patient only. The cue-locked 4 to 12 Hz average is there
+    and is tested in the fig2c claims.
+- claim: fig2d-qr-before-choice
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, choice-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only. Re-aligning the cue-locked LFO to the choice is possible
+    for 49% of trials and from -1.25 s only. There Qr has a positive cluster from -0.62 to 0 s (pc 0.003,
+    mean estimate 0.036). This is not the paper's measure and decides nothing.
+- claim: fig2d-qp-before-choice
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, choice-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only. In the 49% of trials whose cue-locked LFO can be re-aligned
+    to the choice, Qp has a positive cluster from -0.94 to 0 s (pc < 0.0001, mean estimate 0.062). This
+    is not the paper's measure and decides nothing.
+- claim: fig2d-qp-above-qr-before-choice
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, choice-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only. In the 49% of trials whose cue-locked LFO can be re-aligned
+    to the choice, Qp exceeds Qr from -0.94 to -0.39 s (pc 0.017 to 0.018, mean difference 0.025), or
+    with pc 0.060 to 0.063 when regressors are z-scored within the condition. This is not the paper's
+    measure and decides nothing.
+- claim: fig3ab-opposite-components
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, power by frequency, and outcome-locked LFO of all trials. The choice-locked
+    and outcome-locked files hold trial 1 of each patient only.
+- claim: fig3c-qr-after-outcome
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: fig3c-no-qp-after-outcome
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: fig3c-no-condition-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: fig3d-reward-outcome
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: fig3d-punishment-outcome
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: fig3d-similar-outcome-encoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: figs5-outcome-against-neutral
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: figs6-seven-of-eight
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: fig4-lfo-prediction-errors
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked LFO of all trials. The choice-locked and outcome-locked
+    files hold trial 1 of each patient only.
+- claim: fig4-other-bands-none
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked delta, beta and gamma power. The files hold 4 to 12
+    Hz power only, and one outcome-locked trial per patient.
+- claim: fig4-delta-punishment
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked delta power. The files hold 4 to 12 Hz power only, and
+    one outcome-locked trial per patient.
+- claim: bms-lfo-only
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Missing from the dataset, outcome-locked power in all four bands. The files hold 4 to 12 Hz power
+    only, and one outcome-locked trial per patient.
+- claim: figs4-cortex-similar
+  outcome: blocked
+  blocked_by: other
+  notes: Missing from the dataset, the cortical recordings, which are not public, and outcome-locked LFO
+    of all trials. The choice-locked and outcome-locked files hold trial 1 of each patient only. The paper
+    names no archive for the cortical data. Its reference 13 is taken to be Gueguen et al. 2021 (doi:10.1038/s41467-021-23704-w),
+    whose data statement says raw data cannot be shared and processed data are available on request.
+findings:
+- kind: data_missing
+  severity: major
+  statement: LFOs_CHOICE_locked.csv and LFOs_OUTCOME_locked.csv hold only trial 1 of each patient (1,824
+    rows each, 48 sites by 38 times). LFOs_CUE_locked.csv holds all 384 to 576 trials per patient (963,072
+    rows). No regression across trials can be run on choice- or outcome-locked activity, which blocks
+    most of the paper's findings.
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: finding-one-trial
+- kind: data_missing
+  severity: major
+  statement: Only power averaged over 4 to 12 Hz is deposited. The power by frequency behind Figures 2a,
+    2b, 3a and 3b and the delta, beta and gamma power behind Figure 4 and the model comparison are not
+    in the dataset.
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: finding-one-trial
+- kind: other
+  about: data
+  severity: major
+  statement: In patient 3 the cue-locked LFO of all six dipoles is nearly the same (pairwise correlations
+    0.89 to 0.99), between dipoles 1-3 and 4-6 (mean 0.94) as much as within them (0.95). In patients
+    1 and 2 the correlation between the two groups is 0.09 and 0.04. The files do not say why; a signal
+    common to all channels is one possible cause. The six sites are not independent samples.
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: finding-shared-signal
+- kind: metadata_insufficient
+  severity: major
+  statement: The Dipole column (1 to 6) has no description, so sites cannot be assigned to the left or
+    right side or to the anterior or dorsomedial nucleus. Correlations are higher within 1-3 and 4-6 than
+    between them in every patient, which is consistent with one electrode each.
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: finding-shared-signal
+- kind: metadata_insufficient
+  severity: major
+  statement: The LFO values are z-scored across trials at each site and time point (mean 0, SD 1 at all
+    1,824 points). The dataset does not say so, and the Methods describe a trial-wise z-score over a 10
+    s window. The scale of the paper's power cannot be recovered, so regression estimates cannot be compared
+    in size.
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: finding-scaling
+- kind: metadata_insufficient
+  severity: minor
+  statement: The paper excluded on average 6.1% of trials per patient for power above 5 SD. The cue-locked
+    file holds every trial and does not mark the excluded ones.
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: finding-exclusions
+- kind: metadata_error
+  severity: minor
+  statement: In Behavior.csv the header of the cue pair column says 1/2/3/4, but the values run from 1
+    to 24 through a patient's sessions. One trial (patient 6, session 5) has a reaction time of 0.
+  notebook: reproduce_collomb_clerc_2023.ipynb
+  output: finding-behaviour-labels
+- kind: methods_unavailable
+  statement: The Results give reaction times of 1173 +/- 164 and 1726 +/- 291 ms without saying how trials
+    were summarised per patient. Per-patient medians give these values (1172 +/- 164 and 1726 +/- 292
+    ms); means give 1679 and 2180 ms. Can the authors confirm that medians were used?
+- kind: paper_inconsistency
+  statement: The Results print an AIC of 642 for random responding and 732 for the Q-learning model, in
+    a sentence that says the model has the lower AIC. On the deposited choices random responding gives
+    732.0 and the model 636.6, so the two labels are swapped.
+- kind: methods_unavailable
+  statement: The paper does not state several details of the regressions of LFO on Q and R. Do losses
+    enter as -1 or as +1 (and Qp as a negative or a positive number)? Were Q and R z-scored over all of
+    a patient's trials or within each condition? Which Q was used, that of the chosen cue? In what units
+    was LFO regressed, given estimates of 0.39 to 0.43 where the deposited z-scored LFO gives 0.05? The
+    sign of every punishment estimate depends on the first.
