@@ -28,8 +28,10 @@ outcomes:
   output: finding-one-condition
   notes: The test compares the silence, music and noise blocks within participants. The snapshot holds
     one block of 16 laser pulses for each of 26 participants, and no file says which condition it is (cells
-    finding-one-condition and finding-condition-unnamed). No unpleasantness rating is in the files either;
-    the one rating per trial is of pain intensity by the README. The other blocks were not found elsewhere.
+    finding-one-condition and finding-condition-unnamed). No file holds a rating described as unpleasantness
+    either. The one rating per trial has no description in the files, and is read as pain intensity from
+    the README's sentence that participants rated "the intensity of pain". If it were unpleasantness,
+    the claim would still be blocked, as the conditions are missing. The other blocks were not found elsewhere.
     The paper has no data statement and links no data, ds005284 has a single snapshot, the lab's other
     public OpenNeuro datasets with accession numbers ds005280 to ds005293 describe other experiments,
     and a DataCite search for the paper's DOI returned only ds005284 and its NEMAR copy (searches made
@@ -41,11 +43,14 @@ outcomes:
   output: finding-one-condition
   notes: The test compares the silence, music and noise blocks within participants. The snapshot holds
     one block of 16 laser pulses for each of 26 participants, and no file says which condition it is (cells
-    finding-one-condition and finding-condition-unnamed). No unpleasantness rating is in the files either.
-    The other blocks were not found elsewhere. The paper has no data statement and links no data, ds005284
-    has a single snapshot, the lab's other public OpenNeuro datasets with accession numbers ds005280 to
-    ds005293 describe other experiments, and a DataCite search for the paper's DOI returned only ds005284
-    and its NEMAR copy (searches made while preparing, not in the notebook).
+    finding-one-condition and finding-condition-unnamed). No file holds a rating described as unpleasantness
+    either. The one rating per trial has no description in the files, and is read as pain intensity from
+    the README's sentence that participants rated "the intensity of pain". If it were unpleasantness,
+    the claim would still be blocked, as the conditions are missing. The other blocks were not found elsewhere.
+    The paper has no data statement and links no data, ds005284 has a single snapshot, the lab's other
+    public OpenNeuro datasets with accession numbers ds005280 to ds005293 describe other experiments,
+    and a DataCite search for the paper's DOI returned only ds005284 and its NEMAR copy (searches made
+    while preparing, not in the notebook).
 - claim: fig2-intensity-no-effect
   outcome: blocked
   blocked_by: data_missing
@@ -53,14 +58,14 @@ outcomes:
   output: finding-one-condition
   notes: The test compares the silence, music and noise blocks within participants. The snapshot holds
     one block of 16 laser pulses for each of 26 participants, and no file says which condition it is (cells
-    finding-one-condition and finding-condition-unnamed). The files hold intensity ratings for this one
-    block, for 348 of 416 trials. Their mean over participants is 5.41 (SD 1.42), against 5.57, 5.11 and
-    5.52 in the paper for silence, music and noise. This does not identify the condition, as 4 participants
-    and 68 trials are missing from it. The other blocks were not found elsewhere. The paper has no data
-    statement and links no data, ds005284 has a single snapshot, the lab's other public OpenNeuro datasets
-    with accession numbers ds005280 to ds005293 describe other experiments, and a DataCite search for
-    the paper's DOI returned only ds005284 and its NEMAR copy (searches made while preparing, not in the
-    notebook).
+    finding-one-condition and finding-condition-unnamed). The files hold one rating per trial for this
+    one block, for 348 of 416 trials. It has no description, and is read as pain intensity from the README.
+    The mean rating over participants is 5.41 (SD 1.42), against 5.57, 5.11 and 5.52 in the paper for
+    silence, music and noise. This does not identify the condition, as 4 participants and 68 trials are
+    missing from it. The other blocks were not found elsewhere. The paper has no data statement and links
+    no data, ds005284 has a single snapshot, the lab's other public OpenNeuro datasets with accession
+    numbers ds005280 to ds005293 describe other experiments, and a DataCite search for the paper's DOI
+    returned only ds005284 and its NEMAR copy (searches made while preparing, not in the notebook).
 - claim: skin-temperature-no-change
   outcome: blocked
   blocked_by: data_missing
@@ -226,28 +231,32 @@ outcomes:
   notes: The claims file sets no criterion, as the test is only in Supplementary Tables 1 and 2, which
     were not supplied, and the main text describes neither the test nor its measures. The data are missing
     too. Sex is given for the 26 participants (18 F, 8 M), but the findings it is said not to influence
-    compare conditions, and the files hold one block per participant. Question for the authors. Which
-    test, on which measures and with which threshold, supports the statement that the findings are not
-    influenced by gender?
+    compare conditions, and the files hold one block per participant, with its condition not named. Supplying
+    the supplement alone is therefore not expected to unblock the claim, which would then be blocked as
+    data_missing. Question for the authors. Which test, on which measures and with which threshold, supports
+    the statement that the findings are not influenced by gender?
 findings:
 - kind: data_missing
   about: data
   severity: major
   statement: Two of the paper's three blocks are missing. Each of the 26 participants has one recording
     with 16 laser pulses (416 in all), where the paper describes a silence, a music and a noise block
-    of 16 pulses each (1248 for these participants). The derivatives hold the same single block. Every
-    comparison between conditions, which is every finding of the paper on ratings of pain and on EEG,
-    is blocked.
+    of 16 pulses each (1248 for these participants). The derivatives hold the same single block (all 78
+    .set files name only the participant's own raw file as their origin, in cell finding-condition-unnamed).
+    Every comparison between conditions, which is every finding of the paper on ratings of pain and on
+    EEG, is blocked.
   notebook: reproduce_lu_2019.ipynb
   output: finding-one-condition
 - kind: metadata_insufficient
   about: data
   severity: major
   statement: Nothing says which condition the deposited block is. The laser code is the same (condition
-    54) in all 26 participants, the EEGLAB condition, group and session fields are empty, and of the 111
-    text files only the README and dataset_description.json contain the word music, in the citation of
-    the paper. The README describes the task without any sound, which would fit the silence block but
-    does not state it, nor that the recordings are a part of the experiment.
+    54) in all 26 participants, the condition, group and session fields of the 78 EEGLAB .set files are
+    empty and their names, comments and history name no condition, the patient and recording fields of
+    the BDF headers are blank, and of the 111 text files only the README and dataset_description.json
+    contain the word music, in the citation of the paper. The README describes the task without any sound,
+    which would fit the silence block but does not state it, nor that the recordings are a part of the
+    experiment.
   notebook: reproduce_lu_2019.ipynb
   output: finding-condition-unnamed
 - kind: data_missing
@@ -255,7 +264,8 @@ findings:
   severity: major
   statement: The ratings of pain unpleasantness, the skin temperatures, and the ratings of arousal, valence,
     liking and attention that the paper reports are in no file. The only behavioural measure is one rating
-    per trial, of pain intensity by the README.
+    per trial, which no sidecar describes. That it is of pain intensity is an inference from the README,
+    which says that participants rated the intensity of pain.
   notebook: reproduce_lu_2019.ipynb
   output: finding-measures-missing
 - kind: data_missing
@@ -272,7 +282,10 @@ findings:
   about: data
   severity: minor
   statement: 26 participants are deposited, where the paper has 30. There are 18 women and 8 men, against
-    18 women and 12 men in the paper. The dataset does not say who was left out or why.
+    18 women and 12 men in the paper. If these are 26 of the paper's 30, all four missing participants
+    are men. The dataset does not say who was left out or why, nor whether these are the paper's participants.
+    The numbers at acquisition (Pre_ID) run from 1 to 16 and from 125 to 158, with no explanation of the
+    gap.
   notebook: reproduce_lu_2019.ipynb
   output: finding-participants
 - kind: metadata_error
@@ -316,3 +329,190 @@ findings:
     = 11.32 is given with p = 0.003, but it gives p = 0.00007 unadjusted and 0.002 at the strongest Greenhouse-Geisser
     adjustment. For skin temperature, F(3,87) = 0.43 gives a partial eta squared of 0.01, printed as 0.02.
     Table 2 prints 0.91 in the F column for P2 latency, where the text has F = 0.06 and p = 0.91.
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's text. The verifier had no attempt record. It checked
+    the archive's file list, the BDF headers and the text fields of some .set files, and tested the average
+    and n2_p2 helpers and the filter on synthetic input. It did not download the BDF signals or re-run
+    the notebook. Its report is transcripts/lu-2019/verifier-1-report.md.
+  results:
+  - claim: fig2-unpleasantness-music-lower
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10). There is also only one `rating` per trial (cell 11), and the README
+      describes it as pain intensity (cell 14). (Problem 2) The notebook says there are no unpleasantness
+      ratings, but `rating` has no description in the deposit's metadata files. That it is intensity rests
+      on the README sentence printed in cell 14, and this should be stated as an inference. If it were
+      unpleasantness, both claims would still be blocked by R1. (Problem 1) Incomplete condition search,
+      cell 10. It searches text files and three EEGLAB fields, but not the `setname`, `comments` and `history`
+      fields or the BDF header ID fields. `prefetch` also skips `session_merged_data`, and the notebook
+      does not say so. My check of these found nothing. (Problem 6) Sample overlap is an inference. The
+      notebook does not mention that 18 females among 26 would make all four missing participants male,
+      nor discuss the gap in `Pre_ID` (1 to 16, then 125 to 158). (Problem 7) The opening table still
+      shows the author's status and reason for every claim, so this round was not fully blind.
+    response: The outcome is unchanged. The notebook's header, blocked list and summary, the README, the
+      notes and finding 3 now say that the rating has no description and is read as intensity from the
+      README. Cell finding-measures-missing prints the variables the sidecars describe and every sentence
+      of the README and the code on the rating. Problem 1. Cell finding-condition-unnamed now searches
+      the names, comments, history and other text fields of all 78 .set files in the three derivative
+      folders, and the patient and recording fields of the 26 BDF headers, and prints them. None names
+      a condition. It also shows that every .set file names only its participant's own raw file, and that
+      each session_merged_data file has as many samples as that recording. prefetch now reads session_merged_data,
+      and the notebook says that the .fdt signals are not read. Problem 6. The notebook says the overlap
+      with the paper's participants is possible and not shown. Cell finding-participants gives what it
+      would imply for the four others (all men) and describes the two Pre_ID ranges, and finding 5 has
+      both. Problem 7. The opening table is kept, because the protocol requires the header to say which
+      claims are tested and which blocked (Author, step 3), and the handover removes only the conclusion
+      cells and the summary. The limit on blindness is recorded here.
+  - claim: fig2-unpleasantness-noise-silence
+    agrees: true
+    outcome: blocked
+    reason: Same as above. Every criterion marked R1 compares silence, music and noise within participants.
+      The deposit has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against
+      1248 in the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session
+      field names the condition (cell 10). There is also only one `rating` per trial (cell 11), and the
+      README describes it as pain intensity (cell 14). (Problem 2) The notebook says there are no unpleasantness
+      ratings, but `rating` has no description in the deposit's metadata files. That it is intensity rests
+      on the README sentence printed in cell 14, and this should be stated as an inference. If it were
+      unpleasantness, both claims would still be blocked by R1.
+    response: The outcome is unchanged. The notebook's header, blocked list and summary, the README, the
+      notes and finding 3 now say that the rating has no description and is read as intensity from the
+      README. Cell finding-measures-missing prints the variables the sidecars describe and every sentence
+      of the README and the code on the rating.
+  - claim: fig2-intensity-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10). Intensity ratings exist for one block only, 348 of 416 trials (cell
+      12). The mean of 5.41 cannot be assigned to a condition, and the claim is about a difference.
+    response: No change to the outcome. The notes now say that reading the rating as intensity is an inference
+      from the README (Problem 2).
+  - claim: skin-temperature-no-change
+    agrees: true
+    outcome: blocked
+    reason: No temperature variable in `participants.tsv`, the events or the derivative event fields (cell
+      11).
+    response: No change to the outcome.
+  - claim: table1-music-relaxing-pleasant-liked
+    agrees: true
+    outcome: blocked
+    reason: No arousal, valence or liking ratings (cell 11).
+    response: No change to the outcome.
+  - claim: table1-attention-no-difference
+    agrees: true
+    outcome: blocked
+    reason: No attention ratings (cell 11).
+    response: No change to the outcome.
+  - claim: table2-n1-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10). N1 could be measured in one unnamed block, but the condition ANOVA
+      cannot be run.
+    response: No change to the outcome.
+  - claim: fig3-n2-amplitude-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10).
+    response: No change to the outcome.
+  - claim: fig3-p2-amplitude-music-smaller
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10).
+    response: No change to the outcome.
+  - claim: fig3-p2-amplitude-noise-trend
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10). It also depends on the claim above.
+    response: No change to the outcome.
+  - claim: table2-n2-p2-latency-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10). Grand-average peaks at 201 and 335 ms (cell 5) are near the paper's
+      values, but they do not test a condition effect. (Problem 4) Moving events 6 s earlier falls in
+      the period when participants may be speaking their ratings, and the reference trace drifts by over
+      20 uV. The peaks at 201 and 335 ms are better evidence of alignment than "22 of 26". (Problem 5)
+      There is no channel interpolation or ICA, and some peaks sit at the window edge (sub-009, sub-010,
+      sub-012, sub-022). This is disclosed, and no claim uses it.
+    response: No change to the outcome. Problem 4. The timing check now rests on the peak latencies. The
+      main reference has the events moved 1 s earlier, after the ratings by the paper's trial timing.
+      P2 minus N2 of the grand average is 15.0 uV at the events and 4.4 uV there, and it is larger at
+      the events in 23 of 26 recordings. References 2, 3 and 6 s earlier are shown with their drift. A
+      second check finds the shift at which each recording best matches the mean of the others. Both checks
+      hold in 21 of 26 recordings, and the five others are named (sub-009, sub-010, sub-012, sub-016,
+      sub-022). Problem 5. The simpler preprocessing is kept, because no claim uses it. The table now
+      marks the recordings with a peak at the edge of the window, and the text names them.
+  - claim: fig4-prestimulus-cluster
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10). The point-by-point ANOVA and label permutation need three conditions
+      per participant.
+    response: No change to the outcome.
+  - claim: fig4-cluster-central
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10). It also depends on the cluster.
+    response: No change to the outcome.
+  - claim: fig4-prestimulus-magnitude-music-lower
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10). The fixed-rectangle reading needs no cluster but still needs the
+      three conditions.
+    response: No change to the outcome.
+  - claim: fig4-prestimulus-magnitude-noise-silence
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10).
+    response: No change to the outcome.
+  - claim: tfd-baseline-corrected-no-cluster
+    agrees: true
+    outcome: blocked
+    reason: Every criterion marked R1 compares silence, music and noise within participants. The deposit
+      has one raw recording and 16 laser pulses for each of 26 participants, 416 pulses against 1248 in
+      the paper's design (cell 9). No text file, event code, or EEGLAB condition, group or session field
+      names the condition (cell 10).
+    response: No change to the outcome.
+  - claim: gender-no-influence
+    agrees: true
+    outcome: blocked
+    reason: The claims file sets no criterion because the test is only in Supplementary Tables 1 and 2.
+      Sex is deposited (18 F, 8 M, cell 13), but the condition effects it would be tested against are
+      not, so data_missing would remain even with the supplement. (Problem 3) The table gives only methods_underspecified.
+      It should add that the condition data are also missing, so that supplying the supplement is not
+      expected to unblock the claim.
+    response: The outcome is unchanged. The notebook's two tables, the README and the notes now give the
+      second reason and say that the supplement alone would not unblock the claim.

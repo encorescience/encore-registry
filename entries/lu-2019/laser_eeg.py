@@ -80,18 +80,26 @@ def eeglab(folder, subject):
 
 
 def prefetch(workers=8):
-    """Read the small files (text files, and the .set files of the two cleaned derivatives) together, for speed.
-    Every function here reads what it needs without it."""
-    names = [n for n in files() if n.endswith((".tsv", ".json", ".m")) or n in ("README", "CHANGES")
-             or (n.endswith(".set") and "session_merged_data" not in n)]
+    """Read the small files (text files, and the .set files of the three derivative folders, 0.2 to 5.5 MB each)
+    together, for speed. The .fdt files, which hold the derivatives' signals, are not read. Every function here
+    reads what it needs without it."""
+    names = [n for n in files() if n.endswith((".tsv", ".json", ".m", ".set")) or n in ("README", "CHANGES")]
     with ThreadPoolExecutor(workers) as pool:
         _small.update(zip(names, pool.map(read, names)))
+
+
+def eeglab_text(folder, subject):
+    """The text a .set file carries about itself: names, comments, history, and the condition, group and session."""
+    eeg = eeglab(folder, subject)
+    return {k: "\n".join(str(line).rstrip() for line in np.atleast_1d(eeg[k])) if np.size(eeg[k]) else ""
+            for k in ("setname", "filename", "filepath", "comments", "history", "subject", "condition", "group", "session")}
 
 
 def bdf_header(data):
     n = int(data[252:256])
     h = data[256:256 * (n + 1)]
-    return {"start": data[168:184].decode(), "records": int(data[236:244]), "record_s": float(data[244:252]),
+    return {"patient": data[8:88].decode("latin-1").strip(), "recording": data[88:168].decode("latin-1").strip(),
+            "start": data[168:184].decode(), "records": int(data[236:244]), "record_s": float(data[244:252]),
             "n": n, "labels": [h[16 * k:16 * (k + 1)].decode().strip() for k in range(n)],
             "units": h[96 * n:96 * n + 8].decode().strip(), "per_record": int(h[216 * n:216 * n + 8]),
             "gain": (float(h[112 * n:112 * n + 8]) - float(h[104 * n:104 * n + 8]))
@@ -144,6 +152,17 @@ def average(rec, signal, onsets):
     e = np.stack([np.interp(o + t, clock, signal) for o in onsets])
     e -= e[:, t < 0].mean(1, keepdims=True)
     return e.mean(0)
+
+
+def lag(rec, signal, onsets, template):
+    """The shift (ms, -500 to 500) at which a recording's mean response best matches a template, an average() waveform
+    of other recordings, by correlation over 100 to 600 ms; and the correlations at that shift and at no shift. The
+    window holds N2 and P2; it and the range of shifts are choices for this check, which no claim uses."""
+    clock = np.arange(len(signal)) / rec["fs"]
+    t = np.arange(-400, 1101) / 1000
+    wave = np.mean([np.interp(o + t, clock, signal) for o in onsets], 0)
+    r = [np.corrcoef(template[600:1101], wave[500 + k:1001 + k])[0, 1] for k in range(-500, 501)]
+    return {"lag_ms": int(np.argmax(r)) - 500, "r_at_lag": max(r), "r_unshifted": r[500]}
 
 
 def n2_p2(wave):
