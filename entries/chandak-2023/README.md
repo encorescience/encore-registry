@@ -39,7 +39,7 @@ conditioning, multi-unit signals of behaving locusts, and the authors' code.
 | ON responses are more alike within a valence group (`fig9c-on-similarity`) | Reproduced |
 | The same for OFF responses (`fig9d-off-similarity`) | Reproduced |
 | ON and OFF strength go together (0.42) (`supp5a-on-off-strength`) | Reproduced (rests on an assumption) |
-| Manifolds in behaving locusts overlap less after training (`supp6-manifolds-in-behaving-locusts`) | Partially reproduced (rests on an assumption) |
+| Manifolds in behaving locusts overlap less after training (`supp6-manifolds-in-behaving-locusts`) | Partially reproduced (rests on an assumption); change to not reproduced proposed |
 | Two encoding ensembles (`fig10c-odor-ensembles`) | Reproduced (rests on an assumption) |
 | Hebbian model of cross-learning (`fig10de-hebbian-model`) | Reproduced |
 | NMR and infrared spectra do not predict preference (`supp7-chemical-features`) | Reproduced |
@@ -49,12 +49,24 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 One problem in the data bears on the results. PNs 53 to 60 have nearly the same spike trains for
 hexanol and isoamyl acetate, trial by trial. The notebook runs every claim on the PNs again without
-them. No outcome changes, but some values come closer to their limits or pass them.
+them. One outcome would change: the variance of Figure 3a rises from 32.0 to 33.3%, above the limit of
+33%, and the claim would be partially reproduced. Some other values come closer to their limits or pass
+them, with no change of outcome.
 
-Two claims depend on the authors' code. The clustering of Figure 3b separates the odorants only when a
-baseline is subtracted, which the script does and the Methods do not say. The exact fractions of Figure
-6b to 6d appear only when palp responses are sought to the end of the recording, which the code does
-although its own comment says 4 s after the odor.
+A change of one outcome is proposed and awaits a further round of verification. For Supplementary
+Figure 6 the four variances match only with the smoothing and baseline of the authors' script. With the
+1 s baseline of the Methods neither part of the criterion holds, which would make the claim not
+reproduced.
+
+Several printed results appear only with the authors' code or stored values, where these depart from the
+Methods:
+
+- the clustering of Figure 3b, which separates the odorants only when a baseline is subtracted;
+- the exact fractions of Figure 6b to 6d, which need palp responses sought to the end of the recording
+  and a threshold cut to a whole number (the longer window alone brings every fraction within tolerance);
+- the fall in inhibited PNs with valence in Figure 2d, the 11 PNs like PN C in Figure 2c, and the two OFF
+  neurons of Figure 2e;
+- the 21 positive and 19 negative weights of Figure 8a and 8b.
 
 Checks made on the data: the MD5 of the file; the numbers of odorants, locusts, PNs, trials and bins;
 that each locust had each odorant once; the time of the odor, from the PN response; missing values and
