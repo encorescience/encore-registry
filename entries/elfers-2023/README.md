@@ -14,7 +14,7 @@ samples from 95 patients. The paper's porcine recordings, distension volumes and
 | Serosal pressure evokes more than mucosal in ascending, transverse and sigma/rectum (`fig2a-pser-larger-than-pmuc`) | Reproduced, on an assumption |
 | No difference between the sides in descending colon (`fig2a-descending-no-difference`) | Reproduced |
 | The response is largest in transverse colon (`fig2a-transverse-largest`) | Partially reproduced, on an assumption |
-| Response grows over 10, 20 and 60 mmHg (4.9, 18.8, 69.9 uA/cm2) (`fig3a-pressure-dependence`) | Partially reproduced, on an assumption (change to not reproduced proposed) |
+| Response grows over 10, 20 and 60 mmHg (4.9, 18.8, 69.9 uA/cm2) (`fig3a-pressure-dependence`) | Not reproduced, on an assumption |
 | Response correlates with pressure (r = 0.99), from 2 mmHg up (`human-pressure-correlation`) | Partially reproduced |
 | Three distensions 30 min apart do not differ (`fig4a-human-reproducible`) | Reproduced |
 | Cl-free buffer reduces the response by 71% (`fig5a-human-cl-free`) | Reproduced |
@@ -38,8 +38,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 open, or without the depositors' marks. A reading that the criterion fixes is exempt. The two that matter most are
 whether the amplitude is corrected for drift, as the dataset's Legend sheets describe and the Methods do not, and whether a drug is
 compared with the same tissue or with another tissue of the same patient. Figure 3A and the correlation with pressure rest on one or two
-tissues at each pressure other than 20 mmHg. For Figure 3A the criterion's condition for a partial result is not met with one value per tissue (20 against 10 mmHg, p = 0.12); it gives
-not reproduced, which is proposed for a third verification round. The durations rest on the depositors' own marks for the end of a response. The notebook shows every reading. The attempt record,
+tissues at each pressure other than 20 mmHg. For Figure 3A with one value per tissue, 20
+against 10 mmHg has p = 0.12, so the criterion gives not reproduced. With two tissues at 10 mmHg that test could hardly have
+passed (smallest possible p = 0.042), so the outcome is not evidence against the paper's finding. Counting every distension
+would give reproduced. The durations rest on the depositors' own marks for the end of a response. The notebook shows every reading. The attempt record,
 with the reasons and the questions for the paper's authors, is [`attempts/elfers-2023-01.yaml`](../../attempts/elfers-2023-01.yaml).
 
 Data checks made in the notebook:
