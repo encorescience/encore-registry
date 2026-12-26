@@ -27,6 +27,10 @@ at commit 6f8f897ce1989ac1465deb5d3c63f2d8d5c32447; "code" below).
 - Spherical spline interpolation of a bad channel: order m = 4 and 7 Legendre terms, the values of
   EEGLAB's eeg_interp, with the textbook cosine (Perrin et al., 1989). A standard choice; it
   touches only the few epochs with one or two bad channels.
+- "15 Hz envelope" variant: the envelope as the Methods describe it (absolute Hilbert transform,
+  15 Hz low-pass, first derivative, half-wave rectified, 500 Hz), made from the audio of version
+  1.1.0. The Methods give no filter length; a zero-phase Hamming windowed sinc of 0.66 s with its
+  -6 dB point at 15 Hz is used, an assumption that touches this variant only.
 """
 
 from __future__ import annotations
@@ -56,6 +60,9 @@ MAXLAG = 500
 LAGS = np.arange(-MAXLAG, MAXLAG + 1) * 1000 / FS
 SEG = 5 * FS
 SHIFTS = {"none": 0, "+102 ms": 51, "-102 ms": -51}   # variant: events moved by 102 ms (header)
+# tracking variants: shift of the events in samples, and which envelopes
+TRACKS = {k: (v, "env") for k, v in SHIFTS.items()} | {"15 Hz envelope": (0, "env15")}
+SPLICE = "filter at splices"    # variant: filters stop 51 samples before each boundary event
 MAX_BAD = {"methods": 2, "code": 1, "none": 49}       # most bad channels a kept epoch may have
 
 _files: dict[str, dict] = {}
@@ -119,6 +126,12 @@ def stimuli() -> dict:
     return s
 
 
+def audio(block: int) -> tuple[int, np.ndarray]:
+    """Rate and samples x (left, right) of a block's audio, which only version 1.1.0 holds."""
+    from scipy.io import wavfile
+    return wavfile.read(io.BytesIO(read(f"stimuli/Block_{block}_32k.wav", "1.1.0")))
+
+
 def recording(sub: str) -> tuple[np.ndarray, pd.DataFrame, np.ndarray, list[str]]:
     """EEG (channels x samples, uV), events (0-based `sample`), channel positions and names."""
     base = f"sub-{sub[-3:]}/eeg/sub-{sub[-3:]}_{TASK}_eeg"
@@ -150,9 +163,20 @@ def windowed_sinc(order: int, cutoff: float, highpass: bool = False) -> np.ndarr
     return b
 
 
-def segments(ev: pd.DataFrame, n: int) -> list[tuple[int, int]]:
+def splices(x: np.ndarray, ev: pd.DataFrame) -> list[int]:
+    """Where the recording jumps near each boundary event, in samples from the first sample after
+    the event: the largest sample-to-sample change, summed over channels, within 200 samples."""
+    out = []
+    for a, _ in segments(ev, x.shape[1])[1:]:
+        if a >= 201:
+            jump = np.abs(np.diff(x[:, a - 201:a + 200].astype(float), axis=1)).sum(0)
+            out.append(int(jump.argmax()) - 200)
+    return out
+
+
+def segments(ev: pd.DataFrame, n: int, move: int = 0) -> list[tuple[int, int]]:
     """Continuous stretches between boundary events (half samples round up, as in firfilt)."""
-    cut = np.floor(ev.loc[ev.type == "boundary", "sample"].to_numpy(float) + 0.5).astype(int)
+    cut = np.floor(ev.loc[ev.type == "boundary", "sample"].to_numpy(float) + 0.5).astype(int) + move
     edges = np.unique(np.r_[0, cut[(cut > 0) & (cut < n)], n])
     return list(zip(edges[:-1], edges[1:]))
 
@@ -237,9 +261,11 @@ def participant(sub: str, order_index: int, attended: int, stim: dict) -> dict:
     out = {"sub": sub, "labels": labels, "xyz": xyz, "n_samples": raw.shape[1], "badcomps": len(bad),
            "raw_sd": float(np.median(raw[:, ::50].std(1))),
            "ica_error": float(np.abs(winv @ w - np.eye(len(w))).max())}
+    out["splices"] = splices(raw, ev)                            # the calibration's end, then the five blocks
+    out["first_boundary"] = segments(ev, raw.shape[1])[0][1]     # samples before the first boundary event
     x = clean(raw, winv, w, bad)
     del raw
-    segs = segments(ev, x.shape[1])
+    cuts = {"boundary": segments(ev, x.shape[1]), "splice": segments(ev, x.shape[1], -51)}
     starts = ev.loc[ev.type == "StartTrigger", "sample"].to_numpy(int)
     names = ev[ev.type.isin(CONDS)]
     nm, cond = names["sample"].to_numpy(int), names.type.to_numpy(str)
@@ -253,25 +279,34 @@ def participant(sub: str, order_index: int, attended: int, stim: dict) -> dict:
     ctl_cond = np.array(["c_" + c for c in cond])     # same condition per block of ten
 
     # P3
-    y = filt(filt(x, windowed_sinc(660, 11.25), segs), windowed_sinc(16500, 0.05, True), segs)
     types = np.r_[cond, ctl_cond]
     out["erp"], out["erp_info"] = {}, {}
-    for label, shift in SHIFTS.items():
+    lp, hp = windowed_sinc(660, 11.25), windowed_sinc(16500, 0.05, True)
+
+    def word_erps(y, label, shift, rules):
         at = np.r_[nm, ctl] + shift
         ep = np.stack([y[:, t + EPOCH[0]:t + EPOCH[1]] for t in at]).astype(float)
         ep -= ep[:, :, TIMES <= 0].mean(2, keepdims=True)     # -500 to 0 ms, both ends included
-        for rule in (MAX_BAD if shift == 0 else ("methods",)):
+        for rule in rules:
             out["erp"][label, rule], out["erp_info"][label, rule] = erps(ep, types, xyz, rule)
+
+    y = filt(filt(x, lp, cuts["splice"]), hp, cuts["splice"])
+    word_erps(y, SPLICE, 0, ("methods",))
+    # response to the start of the sound, at the five block starts (no rejection)
+    ep = np.stack([y[:, t + EPOCH[0]:t + EPOCH[1]] for t in starts]).astype(float)
+    base = (TIMES >= -90) & (TIMES <= 0)                      # after the splice at -102 ms
+    out["block_onset"] = (ep - ep[:, :, base].mean(2, keepdims=True)).astype("f4")
+    y = filt(filt(x, lp, cuts["boundary"]), hp, cuts["boundary"])
+    for label, shift in SHIFTS.items():
+        word_erps(y, label, shift, MAX_BAD if shift == 0 else ("methods",))
     del y
 
     # tracking
     x -= x.mean(0, keepdims=True)
-    y = filt(filt(x, windowed_sinc(440, 16.875), segs), windowed_sinc(1650, 0.5, True), segs)
-    del x
-    env = stim["env"]
+    lp, hp = windowed_sinc(440, 16.875), windowed_sinc(1650, 0.5, True)
     order = stim["control_order"][order_index] - 1    # segments x blocks
     out["track"], out["name_track"] = {}, {}
-    for label, shift in SHIFTS.items():
+    def track(y, label, shift, env):
         blocks = {k: [] for k in ("attended", "ignored", "control")}
         for b in range(5):
             t0 = starts[b] + shift
@@ -282,7 +317,7 @@ def participant(sub: str, order_index: int, attended: int, stim: dict) -> dict:
             for k in blocks:
                 blocks[k].append(cc[k]["all"])
         out["track"][label] = {k: np.stack(v).astype("f4") for k, v in blocks.items()}
-        for offset in (0, 1) if shift == 0 else (0,):
+        for offset in (0, 1) if label == "none" else (0,):
             res = {}
             for when, first in (("before", -SEG), ("after", 300)):
                 e = np.stack([y[:, t + shift + first:t + shift + first + SEG] for t in nm])
@@ -295,7 +330,38 @@ def participant(sub: str, order_index: int, attended: int, stim: dict) -> dict:
                     for g in cc[role]:
                         res[role, g, when] = cc[role][g].astype("f4")
             out["name_track"][label, offset] = res
+
+    y = filt(filt(x, lp, cuts["splice"]), hp, cuts["splice"])
+    track(y, SPLICE, 0, stim["env"])
+    y = filt(filt(x, lp, cuts["boundary"]), hp, cuts["boundary"])
+    del x
+    for label, (shift, which) in TRACKS.items():
+        track(y, label, shift, stim[which])
     return out
+
+
+def block_envelopes(block: int) -> dict:
+    """Envelopes made from a block's audio (1.1.0), one per side: with the order 4 filter of the
+    code's extract_envelope.m ("code") and with a true 15 Hz low-pass ("env15"); and when the sound
+    starts, in ms (first sample above 1% of the side's largest)."""
+    fs, w = audio(block)
+    out = {"code": {}, "env15": {}, "sound_start": {}}
+    for k in (1, 2):
+        x = w[:, k - 1].astype(float)
+        out["code"][k, block] = envelope(x, fs, sinc_lowpass(4, 15, fs))
+        out["env15"][k, block] = envelope(x, fs, sinc_lowpass(21120, 15, fs))
+        out["sound_start"][k, block] = float(np.argmax(np.abs(x) > 0.01 * np.abs(x).max()) / fs * 1000)
+    return out
+
+
+def audio_envelopes(workers: int = 4) -> dict:
+    """`block_envelopes` of the five blocks, in parallel processes (up to 2 GB each)."""
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+
+    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+        parts = list(pool.map(block_envelopes, range(1, 6)))
+    return {name: {k: v for p in parts for k, v in p[name].items()} for name in parts[0]}
 
 
 def load_all(subs: list[str], attended: dict[str, int], stim: dict, workers: int = 4) -> list[dict]:
@@ -387,5 +453,6 @@ def sinc_lowpass(order: int, cutoff: float, fs: float) -> np.ndarray:
 def envelope(audio: np.ndarray, fs: int, b: np.ndarray) -> np.ndarray:
     """The steps of the code's extract_envelope.m, with low-pass filter b, centred."""
     from scipy.signal import fftconvolve, hilbert, resample_poly
-    d = np.r_[np.diff(fftconvolve(np.abs(hilbert(audio)), b, "same")), 0]
+    n = sfft.next_fast_len(len(audio))
+    d = np.r_[np.diff(fftconvolve(np.abs(hilbert(audio, n)[:len(audio)]), b, "same")), 0]
     return resample_poly(np.maximum(d, 0), FS, fs)
