@@ -16,26 +16,26 @@ An asterisk marks an outcome that rests on an assumption about a method the pape
 | Clustering gives four enhanced and two suppressed response types | Reproduced* |
 | 63% of enhanced V1 neurons respond to the stimulus only | Reproduced |
 | In PPC 48% respond to stimulus and response, 11% in the delay | Partially reproduced* |
-| In fMC 47% respond only at the response, 33% through the delay | Partially reproduced |
+| In fMC 47% respond only at the response, 33% through the delay | Reproduced* |
 | Response types differ between regions | Reproduced* |
 | Sustained delay activity, mostly in PPC and fMC, follows the delay's length | Reproduced |
 | Delay activity is steady-state, not sequential | Reproduced* |
 | Enhanced neurons are more selective than suppressed ones | Partially reproduced |
-| Suppressed neurons have latencies above 400 ms | Not reproduced* |
+| Suppressed neurons have latencies above 400 ms | Partially reproduced* |
 | Enhanced and suppressed latencies differ in V1 and PPC | Reproduced* |
 | Enhanced and suppressed latencies do not differ in fMC | Reproduced* |
 | Delay modulation rises from V1 to PPC to fMC, and is high in suppressed neurons | Partially reproduced |
 | PPC and fMC neurons strongly prefer go trials, V1 moderately | Reproduced |
 | V1 is active in the stimulus, fMC most in the delay | Reproduced* |
 | Latency rises from V1 (89 ms) to PPC (244 ms) to fMC (827 ms) | Partially reproduced* |
-| Hit and miss responses correlate in V1, not in PPC and fMC | Reproduced* |
+| Hit and miss responses correlate in V1, not in PPC and fMC | Partially reproduced* |
 | Hit and false alarm responses are more alike in PPC and fMC than in V1 | Partially reproduced* |
-| V1 decodes the stimulus perfectly, from 0.2 to 9.2 s | Partially reproduced* |
-| V1 encodes choice weakly, peaking at the response | Not reproduced* |
+| V1 decodes the stimulus perfectly, from 0.2 to 9.2 s | Reproduced* |
+| V1 encodes choice weakly, peaking at the response | Partially reproduced* |
 | PPC decodes the stimulus moderately, early in the trial | Not reproduced* |
 | PPC decodes choice from 1.4 s to the end of the trial | Not reproduced* |
 | fMC decodes the stimulus only in the response epoch | Partially reproduced* |
-| fMC decodes choice best, from 3 s on | Not reproduced* |
+| fMC decodes choice best, from 3 s on | Partially reproduced* |
 | The V1 population principally encodes the stimulus | Reproduced |
 | The PPC population encodes stimulus and choice | Partially reproduced |
 | The fMC population encodes choice through all epochs | Partially reproduced |
@@ -51,10 +51,14 @@ Checks made on the data: trial and neuron counts against the paper, recordings d
 the authors' lists of neurons against the traces, and each session's performance against the
 paper's criterion.
 
+The files do not say when the stimulus starts. The traces fit sample 4 (counting from 0) better than
+sample 5, and the notebook runs every claim on neural data under both; four outcomes depend on it.
+The decoding of the stimulus in V1 and in PPC also depends on the random seed.
+
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/goard-2016-01.yaml`](../../attempts/goard-2016-01.yaml).
 
-- `reproduce_goard_2016.ipynb`: the analysis. It takes about six minutes on 4 CPUs, most of it the
+- `reproduce_goard_2016.ipynb`: the analysis. It takes about seven minutes on 4 CPUs, most of it the
   decoding under every reading and five seeds.
 - `goard.py`: loading the files, the trial epochs, and the paper's measures (selection, selectivity,
   latency, clustering, decoding, targeted dimensionality reduction). Other notebooks on this dataset

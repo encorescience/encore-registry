@@ -24,11 +24,20 @@ ZIP = "/tmp/dryad/km140/464/Goard_DFF_data.zip"  # staged from Dryad, version 46
 REGIONS = ("V1", "PPC", "fMC")
 DELAYS = (0, 3, 6)
 DT = 0.2  # s per sample: "stack rate of 5 Hz" (Methods, 2-Photon imaging)
-ONSET = 5  # index of the sample at stimulus onset. Not in the files: read from the data (tag
-#            `sanity`); it leaves the 1 s baseline of the Methods before it
+ONSET = 4  # index of the sample at stimulus onset. Not in the files: an assumption read from the data
+#            (cell `finding-trial-timing`): V1 is raised at sample 5 in every session and its rise
+#            extrapolates to 4.4 samples, so a stimulus at sample 5 would follow its own response
+N_BASE = 5  # samples of baseline, 0 to 4: "the 1 s before stimulus onset" (Methods) at 5 Hz. The last
+#             of them is the sample at onset, which is not raised yet in any region
 STIM = 2.0  # s, Results, paragraph 1
 RESP = 1.5  # s, Results, paragraph 1
 NSAMP = {0: 38, 3: 53, 6: 68}
+
+
+def set_onset(sample):
+    """Move stimulus onset to another sample, to run every measure under the other reading."""
+    global ONSET, LAST
+    ONSET, LAST = sample, sample + 50
 
 
 def times(delay):
@@ -38,9 +47,10 @@ def times(delay):
 
 def epoch(delay, name):
     """Boolean mask of the samples of an epoch (Results, paragraph 1)."""
+    if name == "baseline":
+        return np.arange(NSAMP[delay]) < N_BASE
     t = times(delay) + 1e-9
     lo, hi = {
-        "baseline": (-1.0, 0.0),
         "stim": (0.0, STIM),
         "delay": (STIM, STIM + delay),
         "resp": (STIM + delay, STIM + delay + RESP),
@@ -142,7 +152,10 @@ def _signrank_crit(n, alpha=0.05):
 
 
 def signed_rank_sign(x, alpha=0.05):
-    """Two-sided Wilcoxon signed-rank test over the last axis: +1, -1 or 0 (not significant)."""
+    """Two-sided Wilcoxon signed-rank test over the last axis: +1, -1 or 0 (not significant).
+
+    Ties are ranked in arbitrary order. The deposited dF/F has almost none (cell of
+    fig1-responsive-neurons)."""
     n = x.shape[-1]
     if n < 6:  # no two-sided p can be below 0.05
         return np.zeros(x.shape[:-1], "i1")
@@ -173,6 +186,11 @@ def significance(s, pairing):
     return out
 
 
+def ranksum(a, b):
+    """Two-sided Wilcoxon rank-sum p, normal approximation corrected for ties (many latencies are 0)."""
+    return stats.mannwhitneyu(a, b, alternative="two-sided", method="asymptotic").pvalue
+
+
 def _count(mask, consecutive):
     if not consecutive:
         return mask.sum(1)
@@ -200,14 +218,17 @@ def select(sig, consecutive, window, need=10, delays_needed=2):
 # ---------------------------------------------------------------- neurons
 
 
-def neuron_table(sessions):
+def neuron_table(sessions, flip=None):
     """Per region: trial-averaged traces of every listed neuron, with its group and session.
 
     The groups are the authors' lists deposited with the data ("only neurons with significant
     enhanced/suppressed responses were included in anlayses in paper", README). A neuron on both
     lists is put in one: enhanced when its response to its preferred trial type, integrated from
-    stimulus onset to the end of the trial, is positive. That rule gives nearly the paper's counts
-    (cell `sanity`); it concerns 62 of 2957 neurons.
+    stimulus onset to the end of the trial, is positive. This is an assumption (the paper does not
+    say how such neurons were assigned); it concerns 62 of 2957 neurons.
+
+    With `flip`, a generator, the sign of every trial's baseline-subtracted trace is drawn at random
+    before averaging, which removes the response and keeps the noise and its correlation in time.
     """
     tab = {}
     for region in REGIONS:
@@ -222,6 +243,9 @@ def neuron_table(sessions):
                 for kind in TYPES:
                     x = s["dff"][d][idx][:, :, trials(s, d, kind)].astype(float)
                     k = x.shape[-1]
+                    if flip is not None and k:
+                        x = x - x[:, epoch(d, "baseline")].mean(1, keepdims=True)
+                        x = x * flip.choice([-1.0, 1.0], k)[None, None]
                     p["n", d, kind] = np.full(idx.size, k)
                     p["raw", d, kind] = x.mean(-1) if k else np.full(x.shape[:2], np.nan)
                     b = x[:, epoch(d, "baseline")]
@@ -472,7 +496,7 @@ def population(sessions, table, region, enhanced=True, rule="experiment", signal
             continue
         x = s["dff"][6][t["cell"][sel]][:, : LAST + 1].transpose(2, 0, 1)  # trials, neurons, samples
         if signal == "norm":
-            x = (x - x[:, :, :ONSET].mean(2, keepdims=True)) / norm_scale[sel][None, :, None]
+            x = (x - x[:, :, :N_BASE].mean(2, keepdims=True)) / norm_scale[sel][None, :, None]
         kind = np.full(x.shape[0], "    ", dtype="<U4")
         for k in TYPES:
             kind[trials(s, 6, k)] = k
@@ -676,10 +700,10 @@ def decode_task(pop, variable, claim, offset, how, size=100, n_iter=1000):
     return a.mean(0), {q: np.percentile(b, q, axis=0) for q in BOUNDS}
 
 
-def decode_claim(pops, region, variable, claim):
+def decode_claim(pops, region, variable, claim, seeds=SEEDS, n_iter=1000):
     """{(rule, signal, draw, pooling, bound, seed offset): dict(auc, bound, runs, peak, t_peak)}."""
-    keys = [(r, s, h, o) for r in RULES for s in SIGNALS for h in DRAWS for o in SEEDS]
-    res = parallel(decode_task, [(pops[region, r, s], variable, claim, o, h) for r, s, h, o in keys])
+    keys = [(r, s, h, o) for r in RULES for s in SIGNALS for h in DRAWS for o in seeds]
+    res = parallel(decode_task, [(pops[region, r, s], variable, claim, o, h, 100, n_iter) for r, s, h, o in keys])
     out = {}
     t = times(6)[: LAST + 1]
     for (r, s, h, o), (mean, bounds) in zip(keys, res):
