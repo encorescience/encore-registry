@@ -236,7 +236,7 @@ def load_neurochemistry() -> pd.DataFrame:
 READINGS = {
     "all": "all values present (note O6 of the claims file)",
     "marked": "without the values the workbook marks as outliers (used for the outcome)",
-    "table1": "also without NE and ACh of male mouse 3 in the right atrium, as the means of Table 1 imply",
+    "table1": "also without ACh and NE of male mouse 3 in the right atrium, as Table 1 implies for ACh and may imply for NE",
 }
 
 

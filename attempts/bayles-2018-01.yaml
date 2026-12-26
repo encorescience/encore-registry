@@ -41,28 +41,34 @@ outcomes:
     are public (SRA SRP130366), so the numbers could be had only by aligning 928 million reads (57.2 GB
     of compressed fastq). STAR needs about 30 GB of memory for the mouse genome, and the runner has 16.
     One of the three numbers can be compared. SRA lists 69.8 million reads per stellate run on average
-    (71.4 with the SCG pool), more than the paper's 60 million and its tolerance of 6. The alignment may
-    have started from fewer reads, after trimming.
+    (71.4 with the SCG pool), more than the paper's 60 million and its tolerance of 6. If the paper's
+    raw reads are the reads in SRA, the first of the three values fails under both readings. Aligning a
+    sample of the reads to a sparse index was not tried. By a rough estimate that index takes about 12
+    GB in memory, the most an attempt may use, and it would have to
+        be built within the notebook's hour with a program that the entry's lock file cannot pin.
   notebook: reproduce_bayles_2018.ipynb
   output: partial:rnaseq-depth-and-mapping
 - claim: gene-filter-counts
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_bayles_2018.ipynb
   output: claim:gene-filter-counts
-  assumed: true
   measured:
   - 48795
   - 19638
-  notes: The deposited table has 19638 genes, and Ensembl release 86, on which the reads were counted,
-    has 48795; both are exactly the paper's numbers. All deposited genes pass the filter (at most 6 samples
-    at or below 0.2 CPM), and 0.2 CPM is a count of 8.02 in the smallest library, where the paper says
-    8 to 9.
+  notes: Ensembl release 86, on which the reads were counted, has 48795 genes, exactly the paper's number.
+    The 19638 is the number of rows of the deposited table, which was filtered before it was deposited,
+    so it equals the paper's number without being a recount. The table does show the paper's rule. The
+    sixth highest CPM of a gene, which decides whether it is kept, stops just above the limit of 0.2, at
+    0.2007, with 242 genes between 0.20 and 0.22 and none below. 0.2 CPM is a count of 8.02 in the smallest
+    library, where the paper says 8 to 9.
   deviations:
-  - The raw counts of the 29157 removed genes are not deposited, so the filter was not run on them. It
-    is assumed that the deposited table is the filter's output.
+  - The raw counts of the 29157 removed genes are not deposited, so the filter was not run on them, and
+    the number of genes it keeps was not recomputed.
   - The number of genes with raw counts is taken from the annotation the Methods name (Bioinformatics,
-    paragraph 1), as STAR reports a count for every annotated gene.
-  - Library sizes are the sums over the retained genes.
+    paragraph 1), as STAR reports a count for every annotated gene. The dataset's report (DiffExp_Gender.pdf,
+    p. 2) gives the same number of genes.
+  - Library sizes are the sums over the retained genes. They could be 0.37% larger before a deposited
+    gene failed the filter.
 - claim: figs1-scg-normalization
   outcome: reproduced
   notebook: reproduce_bayles_2018.ipynb
@@ -107,7 +113,8 @@ outcomes:
   output: claim:top100-genes-same-in-sexes
   assumed: true
   notes: 94 of 100 genes are in both lists, under mean CPM and under mean log CPM. The authors' own lists
-    (Sheet 2) have 101 and 102 genes, 96 of them in both.
+    (Sheet 2) are ranks 1 to 101 and 1 to 102 by mean CPM, with 96 genes in both; their first 100 share
+    94, as here.
   deviations:
   - The bound of 90 genes for "almost identical" is the assumption of the criterion.
 - claim: expression-matches-younger-mice
@@ -324,14 +331,17 @@ outcomes:
   notes: DHPG is higher in females (6.11 against 3.08 pmol/mg, n 4 and 5, p = 0.015). ACh is higher by
     2.68 pmol/mg without reaching p < 0.05 (9.25 against 6.58, p = 0.132). All four means are within the
     SDs of Table 1. With all values neither differs (DHPG 18.09 against 21.58, p = 0.867), which would
-    be not reproduced. When the ACh of male mouse 3 is left out as well, which the workbook does not mark,
-    the male mean and SD become those of Table 1 (5.67 and 1.70) and ACh differs (p = 0.040), which would
-    be reproduced. The question which values were left out of Table 1, and why, is put to the authors.
+    be not reproduced. When the ACh of male mouse 3 is left out as well, the
+    male mean and SD become those of Table 1 (5.67 and 1.70) and ACh differs (p = 0.040), which would
+    be reproduced. That value (11.13 pmol/mg) is the highest of the males. The workbook does not mark
+    it, so the paper's significant ACh difference depends on a removal it does not disclose. Whether note
+    O6 of the claims file should stand is asked in questions/bayles-2018.yaml. The question which values were left out of Table 1, and why, is put to the authors.
   deviations:
   - The three DHPG values that the workbook marks in red ("RED text = outlier") are left out, as an assumption.
     The claims file's note O6, written without seeing the data, says to use all values present; the result
     with all values is shown and given in the notes. The marked values are preferred because the authors
-    marked them and the means, SDs and n of 4 to 6 in Table 1 can only be had without them.
+    marked them, and the DHPG means and SDs of Table 1 are near those obtained without them (3.08 and 0.91,
+      6.11 and 1.88) and far from those of all values.
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
     as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
     t test".
@@ -348,7 +358,8 @@ outcomes:
   - The three DHPG values that the workbook marks in red ("RED text = outlier") are left out, as an assumption.
     The claims file's note O6, written without seeing the data, says to use all values present; the result
     with all values is shown and given in the notes. The marked values are preferred because the authors
-    marked them and the means, SDs and n of 4 to 6 in Table 1 can only be had without them.
+    marked them, and the DHPG means and SDs of Table 1 are near those obtained without them (3.08 and 0.91,
+      6.11 and 1.88) and far from those of all values.
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
     as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
     t test".
@@ -396,12 +407,14 @@ outcomes:
     agree, except the right side of females paired (p = 0.072). With all values the males are not significant
     when pooled (2.36 against 0.14, p = 0.159) and the females are (p = 0.030), which would be partially
     reproduced. The result holds without the ventricles that share a measurement (pooled p 0.00013 and
-    5.1e-05). The question which values were left out of Table 1, and why, is put to the authors.
+    5.1e-05). The ratio the workbook marks in red belongs to male mouse 3, right atrium, one of the three
+    samples left out. The question which values were left out of Table 1, and why, is put to the authors.
   deviations:
   - The three DHPG values that the workbook marks in red ("RED text = outlier") are left out, as an assumption.
     The claims file's note O6, written without seeing the data, says to use all values present; the result
     with all values is shown and given in the notes. The marked values are preferred because the authors
-    marked them and the means, SDs and n of 4 to 6 in Table 1 can only be had without them.
+    marked them, and the DHPG means and SDs of Table 1 are near those obtained without them (3.08 and 0.91,
+      6.11 and 1.88) and far from those of all values.
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
     as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
     t test".
@@ -414,14 +427,16 @@ outcomes:
   notes: NE, DHPG and ACh are higher in females under reading (b), the mean of the two atria (p = 0.029,
     0.0065, 0.010), and (c), content over weight (0.048, 0.0066, 0.040). With sides pooled, reading (a),
     only NE is (0.039, 0.081, 0.096). With all values DHPG does not differ (p = 0.76 or more), which would
-    be partially reproduced. DHPG in (b) and (c) rests on five males and four females; if a mouse with
+    be partially reproduced. The result is weak. DHPG in (b) and (c) rests on five males and four females,
+    as leaving out a right atrium also leaves out the left one of that mouse; if a mouse with
     one value left out is represented by its other atrium, its p is 0.25 and 0.30. How the atria were
     combined, and which values were left out, is put to the authors.
   deviations:
   - The three DHPG values that the workbook marks in red ("RED text = outlier") are left out, as an assumption.
     The claims file's note O6, written without seeing the data, says to use all values present; the result
     with all values is shown and given in the notes. The marked values are preferred because the authors
-    marked them and the means, SDs and n of 4 to 6 in Table 1 can only be had without them.
+    marked them, and the DHPG means and SDs of Table 1 are near those obtained without them (3.08 and 0.91,
+      6.11 and 1.88) and far from those of all values.
   - The paper names no test for the neurochemistry. Student's t-test, two-sided and unpaired, is used
     as the claims file assumes (O4). The legend in the dataset's Table_1_atria_ventricles.docx says "unpaired
     t test".
@@ -520,8 +535,10 @@ findings:
   severity: major
   statement: Tables 1 and 2 leave out two values that the neurochemistry workbook does not mark as outliers,
     the right atrial ACh of male mouse 3 (11.13 pmol/mg) and the left stellate NE of male mouse 4 (25.7
-    pmol). Without them the means and SDs are those of the tables. The first decides whether right atrial
-    ACh differs between the sexes (p = 0.132 with it, 0.040 without). The marked outliers are shown only
+    pmol). Without them the means and SDs are those of the tables. The right atrial NE of
+    male mouse 3 may have been left out too (4.73 with SD 2.28 without it, 4.94 with SD 2.10 with it,
+    4.8 with SD 2.3 printed). The ACh value decides whether
+    right atrial ACh differs between the sexes (p = 0.132 with it, 0.040 without). The marked outliers are shown only
     by font colour, which is lost when the sheet is read as a table.
   versions: *id001
   notebook: reproduce_bayles_2018.ipynb
@@ -595,3 +612,262 @@ findings:
 - kind: methods_unavailable
   statement: The pathway analysis is reported without its gene list, background, annotation sets, thresholds
     or results. Which were used, and what was found?
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module stellate.py and the claims file, with the paper. The verifier tested the helper functions
+    on synthetic inputs and listed the version 4 files through the Pennsieve API. It did not re-run the
+    notebook, download a data file, or see the attempt record. Beyond the points under the claims, it
+    noted that the checksums were compared across versions for five of nine files, and that two looser
+    pairs of matching samples were not printed; the notebook now compares all nine and prints the pairs.
+    It also found that note O6 of the claims file fits poorly with n = 4 to 6 in Table 1, which is put
+    to a reader in questions/bayles-2018.yaml. Its report is transcripts/bayles-2018/verifier-1-report.md.
+  results:
+  - claim: body-weight-sex
+    agrees: true
+    outcome: blocked
+    reason: No weight file is listed. Cell 19 says no sheet holds weights.
+    response: No change.
+  - claim: rnaseq-depth-and-mapping
+    agrees: true
+    outcome: blocked
+    reason: Partly testable. ENA lists single-end runs averaging 69.8 M reads over 12 and 71.4 M over
+      13, both outside 60 ± 6. If "raw reads" means the SRA reads, the claim's first value already fails.
+      The 82% and 11% need an alignment. (Problem 9) The block for size considers only a full alignment.
+      A read subsample with a sparse STAR index might estimate the 82% and 11% within the runner's memory;
+      the verifier did not test this.
+    response: The notebook and notes now say that the first value fails under both readings if the raw
+      reads are those in SRA. The subsample was not run. By a rough estimate the sparse index takes about
+      12 GB, the most an attempt may use, and it would have to
+        be built within the notebook's hour with a program that the entry's lock file cannot pin. Outcome unchanged.
+  - claim: gene-filter-counts
+    agrees: false
+    outcome: partially_reproduced
+    reason: Ensembl 86 has 48795 genes, an exact match (cell 24). The 19638 is the row count of a table
+      that was already filtered. The filter removes 0 of those rows, which is consistent but does not
+      recompute the number. The removed genes' counts are not deposited. (Problem 3) The retained-gene
+      count is circular, and the "0.1 CPM keeps 19638" line cannot come out otherwise and is not evidence.
+    response: Outcome changed from reproduced (assumed) to partially_reproduced, as the retained number
+      was not recomputed. The 0.1 CPM line is removed. The notebook now prints the edge of the filter
+      (the sixth highest CPM of a gene is at least 0.2007) and, as asked, how far the library sizes could
+      grow before a retained gene fails (0.37%).
+  - claim: figs1-scg-normalization
+    agrees: true
+    outcome: reproduced
+    reason: The largest factor difference is 0.0177, against a bound of 0.022 (cell 26). The 12 factor
+      pairs match the points in the Figure S1 image. The bound is an assumption of the claims file. (Problem
+      7) The output contains an unstated finding. Factors computed without the pool, but with sMST5 as
+      TMM reference, match the deposited ones to 0.0003, so the with/without difference is almost entirely
+      a change of reference sample.
+    response: No change. The result text and the notes already state the sMST5 finding; the result text
+      was removed from the copy the verifier was given.
+  - claim: fig1-sympathetic-genes-high
+    agrees: true
+    outcome: partially_reproduced
+    reason: 8 of 10 genes are in the top 100 in both sexes. Gch1 (ranks 329 and 264) and Npy (155 and
+      135) are not (cell 28). This rests on the assumed cut of 100.
+    response: No change.
+  - claim: noradrenergic-genes-no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: None of the 7 genes has FDR < 0.05. The smallest is 0.385 (cell 30).
+    response: No change.
+  - claim: top100-genes-same-in-sexes
+    agrees: true
+    outcome: reproduced
+    reason: The overlap is 94 of 100 under both readings, against an assumed threshold of 90 (cell 32).
+      (Problem 8) Sheet 2 lists 101 and 102 genes for a "top 100", with 96 shared, against 94 computed,
+      and the notebook does not explain this.
+    response: The notebook now shows that the lists of Sheet 2 are ranks 1 to 101 and 1 to 102 by mean
+      CPM, and that their first 100 share 94, as computed.
+  - claim: expression-matches-younger-mice
+    agrees: true
+    outcome: blocked
+    reason: Methods underspecified. Sheet 4 is shown unjudged, as the claims file allows.
+    response: No change.
+  - claim: sry-not-detected
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) holds. Sry is in the annotation and absent from the retained table (cell 34).
+      Reading (a), zero reads, cannot be tested, and the counts per sample cannot be reported.
+    response: No change; the notes already say so.
+  - claim: fig2-mds-separates-sexes
+    agrees: true
+    outcome: reproduced
+    reason: A line separates the sexes under both readings, and neither dimension does so alone (cell
+      36). Only 1.3% and 1.9% of six-and-six splits are separable.
+    response: No change.
+  - claim: de-counts-fdr05
+    agrees: true
+    outcome: reproduced
+    reason: 12 and 9 genes, exact (cell 38).
+    response: No change.
+  - claim: de-counts-fdr20
+    agrees: true
+    outcome: reproduced
+    reason: 70 and 34 genes, exact (cell 40).
+    response: No change.
+  - claim: table3-gene-list
+    agrees: true
+    outcome: partially_reproduced
+    reason: All 21 genes are significant, but only 15 of 19 values are within tolerance. Ntrk3/Mitf and
+      5530601H04Rik/Tcfl5 are exchanged in the printed table. Xist/Ddx3y fit reading (b) (cell 42).
+    response: No change.
+  - claim: table3-sex-chromosomes-and-autosomes
+    agrees: true
+    outcome: reproduced
+    reason: 12 genes are on X or Y and 9 on autosomes. The ten smallest p-values are all on X or Y (cell
+      44).
+    response: No change.
+  - claim: top8-largest-fold
+    agrees: true
+    outcome: reproduced
+    reason: The same eight genes appear under both readings (cell 46).
+    response: No change.
+  - claim: no-pathway-enrichment
+    agrees: true
+    outcome: blocked
+    reason: No enrichment output is deposited. The optional unjudged Panther test was not run.
+    response: The notebook now says the optional test was not run, as it could not decide the claim.
+  - claim: fig3-qpcr-higher-in-females
+    agrees: true
+    outcome: blocked
+    reason: There are no per-animal values. Bars and SEMs could be read from Figure_3.tif, but that only
+      re-reads the published figure.
+    response: Not read from the figure, as that would repeat the published result and not test it; the
+      notebook now says so.
+  - claim: fig3-qpcr-higher-in-males
+    agrees: true
+    outcome: blocked
+    reason: There are no per-animal values. Bars and SEMs could be read from Figure_3.tif, but that only
+      re-reads the published figure.
+    response: Not read from the figure, as that would repeat the published result and not test it; the
+      notebook now says so.
+  - claim: fig3-th-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: There are no per-animal values. Bars and SEMs could be read from Figure_3.tif, but that only
+      re-reads the published figure.
+    response: Not read from the figure, as that would repeat the published result and not test it; the
+      notebook now says so.
+  - claim: discussion-tcfl5-twofold-male
+    agrees: true
+    outcome: blocked
+    reason: A ratio of bar heights could be read from Figure_3.tif, with the same limit (it only re-reads
+      the published figure).
+    response: Not read from the figure, as that would repeat the published result and not test it; the
+      notebook now says so.
+  - claim: qpcr-agrees-with-rnaseq
+    agrees: true
+    outcome: blocked
+    reason: Only the RNAseq half could be tested. Its signs match the text's qPCR directions in 7 of 7
+      genes (cell 72).
+    response: No change.
+  - claim: fig4-scg-sex-differences
+    agrees: true
+    outcome: blocked
+    reason: As for Figure 3, using Figure_4.tif (no per-animal values; reading the bars only re-reads
+      the published figure).
+    response: Not read from the figure, as that would repeat the published result and not test it; the
+      notebook now says so.
+  - claim: fig4-scg-no-difference-others
+    agrees: true
+    outcome: blocked
+    reason: As for Figure 3, using Figure_4.tif (no per-animal values; reading the bars only re-reads
+      the published figure).
+    response: Not read from the figure, as that would repeat the published result and not test it; the
+      notebook now says so.
+  - claim: fig4-scg-lower-expression
+    agrees: true
+    outcome: blocked
+    reason: As for Figure 3, using Figure_4.tif (no per-animal values; reading the bars only re-reads
+      the published figure).
+    response: Not read from the figure, as that would repeat the published result and not test it; the
+      notebook now says so.
+  - claim: slc18a1-ntrk3-similar-in-ganglia
+    agrees: true
+    outcome: blocked
+    reason: As for Figure 3, using Figure_4.tif (no per-animal values; reading the bars only re-reads
+      the published figure).
+    response: Not read from the figure, as that would repeat the published result and not test it; the
+      notebook now says so.
+  - claim: table1-right-atrium-dhpg-ach
+    agrees: true
+    outcome: partially_reproduced
+    reason: Without the red-marked values, DHPG p = 0.015 and ACh p = 0.132, with all four means within
+      tolerance (cell 51). (Problem 1) The outcome depends on exclusions. It is not_reproduced with all
+      values, partially_reproduced without the marked ones, and reproduced if male mouse 3's unmarked
+      ACh is also dropped (p = 0.040). That value is the highest among males, and the paper's significance
+      depends on its undisclosed removal. This belongs in the outcome's reason. The choice to drop the
+      marked values is reasonable.
+    response: The result text and the notes now give the three outcomes and say that the paper's ACh difference
+      depends on a removal it does not disclose. The notebook prints the ACh of each mouse and the p-value
+      with each animal left out. Outcome unchanged.
+  - claim: dhpg-right-over-left-atrium-females
+    agrees: true
+    outcome: reproduced
+    reason: Unpaired p = 0.0095 without the marked values (4 against 6 mice); paired p = 0.09. With all
+      values, p = 0.108 and 0.137, which is not_reproduced (cell 53). The outcome depends on the exclusion,
+      which the verifier finds reasonable.
+    response: No change; the outcome is marked as assumed and the notes give both results.
+  - claim: table1-other-cardiac-no-sex-difference
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 10 comparisons have p < 0.05, the smallest being 0.083. All means are within the SD of
+      Table 1 (cell 55). None of these cells is red-marked. (Problem 5) The notebook says Table 1 implies
+      male mouse 3's right atrial NE was left out, but cell 14 shows this only for ACh. A back-calculation
+      supports it, about 4.74 ± 2.28 without the mouse, against 4.8 ± 2.3 printed and 4.95 ± 2.10 with
+      all six.
+    response: The notebook now prints the right atrial NE of males with each mouse left out. The text
+      no longer says that Table 1 implies the removal for NE, only that it may, since the SD fits and
+      the mean is 0.07 too low.
+  - claim: dhpg-ne-ratio-atria-ventricles
+    agrees: true
+    outcome: reproduced
+    reason: Without the marked values, readings (a) and (b) hold in both sexes, paired and unpaired. With
+      all values only females pass (male p = 0.159), which is partially_reproduced (cell 57). (Problem
+      4) The introduction says four cells are red, including one ratio, but the output lists three. If
+      the fourth belongs to a sample other than the three excluded, the ratio test ignores an author-marked
+      outlier.
+    response: The notebook now lists all four red cells with their address and sample. The fourth, D9
+      of the atria sheet, is the ratio of male mouse 3, right atrium, one of the three samples already
+      excluded, so the test is unchanged.
+  - claim: combined-atria-higher-in-females
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) gives NE 0.029, DHPG 0.0065, ACh 0.010, and reading (c) also passes. Reading (a)
+      fails. With all values DHPG fails, which is partially_reproduced (cell 59). (Problem 2) The result
+      also depends on complete cases. Dropping a mouse's marked right atrium also discards its left atrium,
+      leaving DHPG n = 5 and 4. With one atrium allowed, DHPG p is 0.247 and 0.298. The criterion's wording
+      supports using both atria, but the result is weak.
+    response: The result text and the notes now say that the result is weak and why. Outcome unchanged,
+      marked as assumed.
+  - claim: heart-no-dopamine-dopac
+    agrees: true
+    outcome: blocked
+    reason: The heart sheets have no such column. The criterion says absence alone is not a test.
+    response: No change.
+  - claim: table2-stellate-no-differences
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 16 comparisons have p < 0.05, the smallest being 0.185. Left NE in males is 55.2, outside
+      61.1 ± 3.7, but the criterion decides on p (cell 61).
+    response: No change.
+  - claim: stellate-dopamine-dopac-detected
+    agrees: true
+    outcome: reproduced
+    reason: All 24 values of each are far above 0.05 pmol, with a minimum of 3.48 (cell 63).
+    response: No change.
+  - claim: stellate-no-dhpg
+    agrees: true
+    outcome: reproduced
+    reason: All 24 entries read "ND" (cell 65).
+    response: No change.
+  - claim: figs2-subtype-genes
+    agrees: true
+    outcome: partially_reproduced
+    reason: All six directions match, but Enc1 has p = 0.064, so 5 of 6 pass (cell 48). Log-CPM would
+      give 6 of 6, but the criterion specifies normalized counts.
+    response: No change.

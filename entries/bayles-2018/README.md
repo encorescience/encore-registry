@@ -9,7 +9,7 @@ values of 12 other mice.
 |---|---|
 | body-weight-sex | Blocked: data missing |
 | rnaseq-depth-and-mapping | Blocked: too large |
-| gene-filter-counts | Reproduced, on an assumption |
+| gene-filter-counts | Partially reproduced |
 | figs1-scg-normalization | Reproduced, on an assumption |
 | fig1-sympathetic-genes-high | Partially reproduced, on an assumption |
 | noradrenergic-genes-no-sex-difference | Reproduced |
@@ -46,12 +46,12 @@ values of 12 other mice.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from
 the paper's method.
 
-The differential expression analysis repeats the authors' table exactly, from raw counts to FDR. Table 3 of the paper exchanges
+The differential expression analysis repeats the authors' table to about five digits, from raw counts to FDR. Table 3 of the paper exchanges
 the fold differences of three pairs of genes. In the neurochemistry workbook, four pairs of samples share one catecholamine
 measurement, and four outcomes rest on leaving out the values the authors marked as outliers.
 
 Checks that passed: the sex of each expression sample by Xist and Ddx3y, whole-number counts, the normalized CPM against the
-counts, unique gene ids, no repeated expression profile, and the same data files in all four versions of the dataset.
+counts, unique gene ids, no repeated expression profile, and the same workbooks, report and Tables 1 and 3 in all four versions of the dataset.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bayles-2018-01.yaml`](../../attempts/bayles-2018-01.yaml).
