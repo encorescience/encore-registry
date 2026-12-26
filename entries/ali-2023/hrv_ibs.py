@@ -182,13 +182,16 @@ def sdnn_index(rr, t, remainder=False):
     return np.mean([rr[k == i].std(ddof=1) for i in range(last + 1) if (k == i).sum() > 30])
 
 
-def measures(rr, t, width=0.05, spectral="dB", remainder=False):
-    """The 15 parameters of the paper's Table 1."""
-    d = np.diff(rr)
+def measures(rr, t, width=0.05, spectral="dB", remainder=False, adjacent=False):
+    """The 15 parameters of the paper's Table 1. As in the script, successive differences are taken
+    between the intervals that are kept, also across a removed one. adjacent=True uses only pairs of
+    intervals that follow each other in the recording (a variant)."""
+    ok = np.abs(np.diff(t) - rr[1:]) < 1 if adjacent else np.ones(len(rr) - 1, bool)
+    d = np.diff(rr)[ok]
     o = {"SI": sympathetic_index(rr, width), "RMSSD": np.sqrt(np.mean(d**2)),
          "SDSD": d.std(ddof=1), "pNN50": 100 * np.mean(np.abs(d) > 50), "SDNN": rr.std(ddof=1),
          "SDNNI": sdnn_index(rr, t, remainder), "SD1": d.std(ddof=1) / np.sqrt(2),
-         "SD2": (rr[:-1] + rr[1:]).std(ddof=1) / np.sqrt(2)}
+         "SD2": (rr[:-1] + rr[1:])[ok].std(ddof=1) / np.sqrt(2)}
     hf, lf = script_spectrum(rr) if spectral.startswith("script") else spectrum(rr)
     o["RSA"] = np.log(script_spectrum(rr)[0])
     if spectral.endswith("dB"):
@@ -264,6 +267,14 @@ def worksheet_pages(ar, path):
         a = np.frombuffer(x.samples, np.uint8).reshape(x.height, x.stride)[:, :x.width].copy()
         out.append(cv2.rotate(a, cv2.ROTATE_90_COUNTERCLOCKWISE) if a.shape[0] > a.shape[1] else a)
     return out
+
+
+def form_crop(ar, path, page, top, bottom, dpi=80):
+    """A strip of a scanned case report form, between two heights given as fractions of the page.
+    Used for the parts with times and file names, which hold no names of persons."""
+    x = list(pymupdf.open(stream=ar.read(path), filetype="pdf"))[page].get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY)
+    a = np.frombuffer(x.samples, np.uint8).reshape(x.height, x.stride)[:, :x.width]
+    return a[int(top * len(a)):int(bottom * len(a))]
 
 
 def register(a, ref):

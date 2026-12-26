@@ -10,7 +10,7 @@ variability (HRV) parameters between baseline and rectal distension in five visi
 | Tolerated pressure 46.48 mmHg and distension of 9.21 min | Reproduced |
 | Visit 1, SI rises by 80.98% | Reproduced (rests on an assumption) |
 | Visit 1, SDNN falls by 19.58% | Partially reproduced (rests on an assumption) |
-| Visit 1, SDNN Index falls by 14.94% | Partially reproduced |
+| Visit 1, SDNN Index falls by 14.94% | Partially reproduced (rests on an assumption) |
 | Visit 1, SD2 falls by 21.67% and SD2/SD1 by 22.23% | Partially reproduced (rests on an assumption) |
 | Visit 1, SI changes most of all parameters | Reproduced |
 | Visit 2, SI rises by 43.51%, less than in visit 1 | Partially reproduced (rests on an assumption) |
@@ -29,20 +29,26 @@ variability (HRV) parameters between baseline and rectal distension in five visi
 | No baseline difference among visits | Reproduced |
 | No difference among visits during distension | Reproduced |
 | Visit means within two SD, SI visit 1 farthest | Partially reproduced (rests on an assumption) |
-| Baseline varies little (SI below 10%, SDNN 8.56%) | Not reproduced |
+| Baseline varies little (SI below 10%, SDNN 8.56%) | Not reproduced (rests on an assumption) |
 | Visit 1 baseline farthest from the mean | Partially reproduced |
 | Pain correlates only with frequency-domain parameters | Blocked: methods underspecified |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The dataset has no HRV values, so all parameters are recomputed from the ECG. "Rests on an assumption" means
-that another plausible choice for a detail the paper leaves open gives another outcome. The notebook shows
-the result under each. The attempt record, with the reasons and the differences from the paper's method, is
+that another plausible choice for a detail the paper leaves open, or two such choices together, gives another
+outcome. The notebook shows the result under each choice and under all their combinations. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/ali-2023-01.yaml`](../../attempts/ali-2023-01.yaml).
+
+Some outcomes are fragile. "Response largest in visit 1" depends on one patient (1016), and "SI changes more than any
+parasympathetic parameter" on a margin of 0.2 points in visit 4. SI also rises when a recording is shorter, and the
+distension is shorter than the baseline. With periods of equal length the rise of SI is smaller, and not significant in visit 2 or on
+average.
 
 Checks made on the data: sampling rate against heart rate, recording lengths against the paper and the
 barostat logs, the ECG filter against the authors' intermediate file RD_A.mat, copies by SHA-256, and pain
-scores against pressure. The ECG and the barostat log could not be put on one clock.
+scores against pressure and, by eye, against the scans, the noise of each recording, and the order of recordings and
+stimulation in a case report form. The ECG and the barostat log could not be put on one clock.
 
 - `reproduce_ali_2023.ipynb`: the analysis. It takes about two minutes.
 - `hrv_ibs.py`: reading the files, R peaks, the 15 HRV parameters, the tests, the barostat logs and the pain

@@ -52,10 +52,13 @@ outcomes:
       - 88.0
     assumed: true
     notes: SI 27.78 to 52.24 s^-2 (+88.0%), Wilcoxon p = 3.1e-05, n = 16, higher in 16 of 16 patients
-      (paper p = 0.0131). Readings that agree 5 of 7. Artifacts removed (33.07 to 60.47, +82.9%, p = 0.001)
-      and inflations only (27.78 to 61.38, +120.9%, p = 0.0003) are partially reproduced, as only the
-      test holds. The test holds in every reading and variant. One patient, 1016, rises from 35.6 to 236.2;
-      without 1016 the rise is 46.7% (p = 6.1e-05), and the median change over patients is 38.8%.
+      (paper p = 0.0131). Readings that agree 6 of 8, and 32 of 96 when readings are combined (the other
+      64 partially reproduced). Artifacts removed (33.07 to 60.47, +82.9%, p = 0.001) and inflations only
+      (27.78 to 61.38, +120.9%, p = 0.0003) are partially reproduced, as only the test holds. The test
+      holds in every reading. One patient, 1016, rises from 35.6 to 236.2; without 1016 the rise is 46.7%
+      (p = 6.1e-05), and the median change over patients is 38.8%. Part of the rise comes from the shorter
+      distension recording, as SI grows when a recording is shorter. With the baseline cut to the length
+      of the distension it is 55.6% (p = 0.044, last part) or 34.1% (p = 0.21, first part).
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -66,13 +69,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -80,6 +86,10 @@ outcomes:
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: visit1-sdnn-decrease
     outcome: partially_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -90,8 +100,9 @@ outcomes:
       - -22.2
     assumed: true
     notes: SDNN 88.88 to 69.14 ms (-22.2%), t-test p = 0.0004, n = 16, lower in 15 of 16 patients. The
-      means are within tolerance and the change misses it by 0.7 points. Readings that agree 6 of 7. Inflations
-      only gives -21.0% (p = 0.0018), reproduced. The test holds in every reading and variant.
+      means are within tolerance and the change misses it by 0.7 points. Readings that agree 7 of 8, and
+      64 of 96 combined (the other 32 reproduced). Inflations only gives -21.0% (p = 0.0018), reproduced.
+      The test holds in every reading and variant.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -102,18 +113,25 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: visit1-sdnn-index-decrease
     outcome: partially_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -123,8 +141,10 @@ outcomes:
       - 65.37
       - -18.2
     notes: SDNN Index 79.93 to 65.37 ms (-18.2%), t-test p = 0.0095, n = 16. The means are within tolerance
-      and the change is not (-14.94%, tolerance 1.49). All 7 readings agree, with changes of -17.1 to
-      -18.7%.
+      and the change is not (-14.94%, tolerance 1.49). All 8 readings agree one at a time, and 84 of 96
+      combined; the other 12 (such as no RR limits with inflations only) are reproduced, so the outcome
+      is marked as assumed. With the baseline cut to the length of the distension the fall is 9.9% (p
+      = 0.15, last part) or 23.9% (p = 0.006, first part).
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -135,13 +155,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O5). The SDNN Index uses full 5 min segments, and a recording shorter than 5 min counts
@@ -149,6 +172,11 @@ outcomes:
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
+    assumed: true
   - claim: visit1-sd2-and-ratio-decrease
     outcome: partially_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -162,10 +190,11 @@ outcomes:
       - -7.5
     assumed: true
     notes: SD2 115.60 to 89.80 ms (-22.3%), t-test p = 0.0005; SD2/SD1 2.79 to 2.58 (-7.5%), Wilcoxon
-      p = 0.23, n = 16. SD2 meets test and values, the ratio meets neither. Readings that agree 6 of 7.
-      Artifacts removed gives SD2 -24.0% and is not reproduced. The ratio is significant with inflations
-      only (-13.2%, p = 0.015) but far from the paper's value. In a diagnostic that clips the R peaks
-      of the distension ECG, as in the deposited RD_A.mat, the ratio falls to 2.09 (paper 2.12).
+      p = 0.23, n = 16. SD2 meets test and values, the ratio meets neither. Readings that agree 7 of 8,
+      and 84 of 96 combined (the other 12 not reproduced). Artifacts removed gives SD2 -24.0% and is not
+      reproduced. The ratio is significant with inflations only (-13.2%, p = 0.015) but far from the paper's
+      value. In a diagnostic that clips the R peaks of the distension ECG, as in the deposited RD_A.mat,
+      the ratio falls to 2.09 (paper 2.12).
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -176,25 +205,33 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: visit1-si-largest-change
     outcome: reproduced
     notebook: reproduce_ali_2023.ipynb
     output: claim:visit1-si-largest-change
-    notes: SI +88.0%, then pNN50 -22.6%, SD2 -22.3% and SDNN -22.2%, n = 16. SI is first in all 6 readings
-      and all variants. The percentages of different measures are not on one scale, so the ranking shows
-      size of change and not sensitivity in a statistical sense.
+    notes: SI +88.0%, then pNN50 -22.6%, SD2 -22.3% and SDNN -22.2%, n = 16. SI is first in all 7 readings,
+      all 48 combined readings, all variants and without any one patient. The percentages of different
+      measures are not on one scale, so the ranking shows size of change and not sensitivity in a statistical
+      sense.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -205,13 +242,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -222,6 +262,10 @@ outcomes:
         of the deposited script as a variant.
       - Assumption (O5). The SDNN Index uses full 5 min segments, and a recording shorter than 5 min counts
         as one segment so that the patient is kept.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: visit2-si-increase
     outcome: partially_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -233,8 +277,10 @@ outcomes:
     assumed: true
     notes: SI 34.02 to 55.58 s^-2 (+63.4%), Wilcoxon p = 0.0026, n = 17, higher in 13 of 17 patients,
       and smaller than the 88.0% of visit 1. The means are within tolerance and the change is not. All
-      7 readings agree. The outcome is marked as assumed because the variant with the script's fixed peak
-      threshold, which loses 4 patients, gives p = 0.08 (not reproduced).
+      8 readings and all 96 combined ones agree. The outcome is marked as assumed because the variant
+      with the script's fixed peak threshold, which loses 4 patients, gives p = 0.08 (not reproduced).
+      With the baseline cut to the length of the distension the rise is 31.0% (p = 0.11, last part) or
+      32.0% (p = 0.0505, first part), not significant.
     deviations:
       - The two excluded patients are identified as 1008 and 1004 by the baseline SI values the paper
         prints (Results, paragraph 1; O9). Recomputed, 1008 has a mean of 357.6 (paper 355.82) and 1004
@@ -243,18 +289,25 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
         which settles O4. Bins of 25 and 100 ms are variants.
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: visit2-sd2-and-ratio-decrease
     outcome: not_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -268,9 +321,11 @@ outcomes:
       - 2.8
     assumed: true
     notes: SD2 97.37 to 84.52 ms (-13.2%), t-test p = 0.0527; SD2/SD1 2.57 to 2.64 (+2.8%), p = 0.67,
-      n = 17. The three SD2 values are within tolerance and only its test misses, narrowly. Readings that
-      agree 5 of 7. Artifacts removed (p = 0.039) and inflations only (p = 0.018) give partially reproduced.
-      The ratio does not fall in any of these.
+      n = 17. The three SD2 values are within tolerance and only its test misses, narrowly. The outcome
+      is fragile. Readings that agree 5 of 8, and 16 of 96 combined. No RR limits (p = 0.046), artifacts
+      removed (p = 0.039) and inflations only (p = 0.018) give partially reproduced, as do 80 of the 96.
+      The main reading is kept because the authors' script and the reported duration support it. The ratio
+      does not fall significantly in any reading.
     deviations:
       - The two excluded patients are identified as 1008 and 1004 by the baseline SI values the paper
         prints (Results, paragraph 1; O9). Recomputed, 1008 has a mean of 357.6 (paper 355.82) and 1004
@@ -279,16 +334,23 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: visits3to5-si-not-significant
     outcome: reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -300,7 +362,8 @@ outcomes:
     assumed: true
     notes: Changes +18.6% (p = 0.2285, n = 17), +15.3% (p = 0.2435, n = 17) and +21.7% (p = 0.2979, n
       = 16). None is within tolerance of the paper's changes, which the criterion reports without judging.
-      Readings that agree 5 of 6. Inflations only gives p = 0.018 in visit 5, not reproduced. A p-value
+      Readings that agree 6 of 7. Inflations only gives p = 0.018 in visit 5, not reproduced, as do all
+      24 of the 48 combined readings that use inflations only, with artifacts removed or not. A p-value
       above 0.05 with 16 or 17 patients does not show that there is no rise.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
@@ -312,13 +375,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -326,6 +392,10 @@ outcomes:
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: parasympathetic-only-sdnn-visit1
     outcome: partially_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -333,8 +403,8 @@ outcomes:
     notes: Visit 1, SDNN p = 0.0004 and SDNN Index p = 0.0095, both lower. RMSSD, SDSD and SD1 (-19.7%,
       p = 0.013) and HF (-6.1%, p = 0.031) also fall significantly in visit 1. The other 39 tests have
       p of 0.05 or more, the closest being SDNN in visit 2 (p = 0.0523). RMSSD, SDSD and SD1 measure one
-      thing, so the four extra results are nearly two. All 6 readings agree, though the extra parameters
-      vary (with inflations only it is SDNN in visit 2 alone).
+      thing, so the four extra results are nearly two. All 7 readings and all 48 combined ones agree,
+      though the extra parameters vary (with inflations only it is SDNN in visit 2 alone).
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -345,13 +415,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O5). HF and LF are taken in decibels from a Welch spectrum of the RR series resampled
@@ -363,6 +436,10 @@ outcomes:
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: visits3to5-sd2-sd1-ratio
     outcome: not_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -371,10 +448,10 @@ outcomes:
       - -4.0
       - -9.6
     notes: SD2/SD1 -4.0% (p = 0.35) in visit 3, +7.9% (p = 0.36) in visit 4 and -9.6% (p = 0.31) in visit
-      5. All 7 readings agree. In the diagnostic that clips the R peaks of the distension ECG, as in the
-      deposited RD_A.mat, the changes are -19.9% (p = 0.0008), -9.0% (p = 0.26) and -24.6% (p = 0.018),
-      the paper's pattern. This suggests, and does not show, that the ratio falls came from how R peaks
-      were found during distension.
+      5. All 8 readings and all 96 combined ones agree. In the diagnostic that clips the R peaks of the
+      distension ECG, as in the deposited RD_A.mat, the changes are -19.9% (p = 0.0008), -9.0% (p = 0.26)
+      and -24.6% (p = 0.018), the paper's pattern. This suggests, and does not show, that the ratio falls
+      came from how R peaks were found during distension.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -385,27 +462,36 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: si-increase-every-visit
     outcome: reproduced
     notebook: reproduce_ali_2023.ipynb
     output: claim:si-increase-every-visit
     assumed: true
     notes: SI rises in 5 of 5 visits; 28 of 45 parasympathetic changes are decreases (paper 31), per visit
-      9, 8, 1, 2 and 8. All 6 readings agree. The variant with a 20% artifact rule has SI falling by 1.4%
-      in visit 4 (not reproduced), so the outcome is marked as assumed. Autonomic balance is reported
-      only. LF/HF changes by +3.7, +0.1, +0.4, +4.3 and +1.4%, SD2/SD1 by -7.5, +2.8, -4.0, +7.9 and -9.6%.
+      9, 8, 1, 2 and 8. All 7 readings and all 48 combined ones agree. The variant with a 20% artifact
+      rule has SI falling by 1.4% in visit 4 (not reproduced), so the outcome is marked as assumed. With
+      the baseline cut to its first part, as long as the distension, SI rises in 3 of 5 visits. Autonomic
+      balance is reported only. LF/HF changes by +3.7, +0.1, +0.4, +4.3 and +1.4%, SD2/SD1 by -7.5, +2.8,
+      -4.0, +7.9 and -9.6%.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -416,13 +502,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -433,15 +522,22 @@ outcomes:
         of the deposited script as a variant.
       - Assumption (O5). The SDNN Index uses full 5 min segments, and a recording shorter than 5 min counts
         as one segment so that the patient is kept.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: si-change-exceeds-parasympathetic
     outcome: reproduced
     notebook: reproduce_ali_2023.ipynb
     output: claim:si-change-exceeds-parasympathetic
     assumed: true
     notes: SI change against the largest parasympathetic change, 88.0 and 22.6 (visit 1), 63.4 and 16.6,
-      18.6 and 9.0, 15.3 and 15.1, 21.7 and 14.4%. Readings that agree 4 of 6. Artifacts removed (visit
-      4, 4.5 against 13.9) and linear power (visit 4, 15.3 against 68.3 for HF) are partially reproduced.
-      The paper gives no test, and none is made here.
+      18.6 and 9.0, 15.3 and 15.1, 21.7 and 14.4%. The outcome is fragile, as the margin in visit 4 is
+      0.2 points. Readings that agree 4 of 7, and 16 of 48 combined (the other 32 partially reproduced).
+      No RR limits (visit 4, 13.6 against 179.8), artifacts removed (visit 4, 4.5 against 13.9) and linear
+      power (visit 4, 15.3 against 68.3 for HF) are partially reproduced, and so is leaving out any one
+      of 12 patients or the poor recording 1010-D. With the baseline cut to the length of the distension
+      SI leads in visits 1 and 2 only. The paper gives no test, and none is made here.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -452,13 +548,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -469,6 +568,10 @@ outcomes:
         of the deposited script as a variant.
       - Assumption (O5). The SDNN Index uses full 5 min segments, and a recording shorter than 5 min counts
         as one segment so that the patient is kept.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: response-habituates
     outcome: reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -490,12 +593,12 @@ outcomes:
       - 15.1
       - -3.0
     notes: SI +88.0, +63.4, +18.6, +15.3 and +21.7%; SDNN -22.2, -13.3, +1.9, +8.8 and -8.3%; SDNN Index
-      -18.2, -6.7, +7.6, +15.1 and -3.0% in visits 1 to 5. Each is largest in visit 1, in all 6 readings
-      and in the 15 patients with all distension recordings. It is not robust to one patient. Without
-      1016 (SI 35.6 to 236.2 in visit 1) SI rises by 46.7% in visit 1 and 52.2% in visit 2, which would
-      be not reproduced; leaving out any other patient keeps the outcome. Most values are outside the
-      expected tolerances, which do not decide the outcome. The paper gives no test across visits. Habituation
-      as the cause is not tested, as each visit also included a stimulation treatment.
+      -18.2, -6.7, +7.6, +15.1 and -3.0% in visits 1 to 5. Each is largest in visit 1, in all 7 readings,
+      all 48 combined ones and in the 15 patients with all distension recordings. It is not robust to
+      one patient. Without 1016 (SI 35.6 to 236.2 in visit 1) SI rises by 46.7% in visit 1 and 52.2% in
+      visit 2, which would be not reproduced; leaving out any other patient keeps the outcome. Most values
+      are outside the expected tolerances, which do not decide the outcome. The paper gives no test across
+      visits. Habituation as the cause is not tested, as each visit also included a stimulation treatment.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -506,13 +609,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -522,6 +628,10 @@ outcomes:
       - Every visit ended with one of five stimulation treatments after the first distension (dataset
         metadata), which the paper does not mention. Visits 2 to 5 therefore follow earlier stimulation,
         and this cannot be separated from repetition.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: average-si-increase
     outcome: partially_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -532,9 +642,11 @@ outcomes:
       - 37.2
     assumed: true
     notes: SI 35.89 to 49.26 s^-2 (+37.2%), Wilcoxon p = 0.0008, n = 17, higher in 14 of 17. The means
-      are within tolerance and the change is not. All 7 readings agree. The variant with the script's
-      fixed peak threshold (14 patients) gives +45.0% and is reproduced, so the outcome is marked as assumed.
-      The 15 patients with all ten recordings give +39.6% (p = 0.0096).
+      are within tolerance and the change is not. All 8 readings and all 96 combined ones agree. The variant
+      with the script's fixed peak threshold (14 patients) gives +45.0% and is reproduced, so the outcome
+      is marked as assumed. The 15 patients with all ten recordings give +39.6% (p = 0.0096). With the
+      baseline cut to the length of the distension the rise is 16.7% (p = 0.11, last part) or 5.6% (p
+      = 1.0, first part), not significant.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -545,13 +657,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -559,6 +674,10 @@ outcomes:
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: average-sdnn-decrease
     outcome: not_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -569,9 +688,13 @@ outcomes:
       - -7.5
     assumed: true
     notes: SDNN 78.25 to 72.39 ms (-7.5%), t-test p = 0.1361, n = 17, lower in 11 of 17. The means are
-      within tolerance. The direction agrees with the paper and the test does not. Readings that agree
-      6 of 7. Artifacts removed gives -10.1% (p = 0.041), partially reproduced, as do the variants with
-      a 20% rule (p = 0.046) and the script's threshold (p = 0.042).
+      within tolerance. The direction agrees with the paper and the test does not. The outcome is sensitive
+      to how artifacts are handled. Readings that agree 7 of 8, and 80 of 96 combined (the other 16 partially
+      reproduced). Artifacts removed gives -10.1% (p = 0.041), partially reproduced, as do the variants
+      with a 20% rule (p = 0.046) and the script's threshold (p = 0.042). The poorest recording, 1010-D
+      during distension (SDNN 218.9 ms, 139.7 after cleaning), adds to the difference. Without it the
+      fall is 9.6% (p = 0.0595). Leaving out one patient at a time gives falls of 4.6 to 9.1% and p of
+      0.076 to 0.32.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -582,26 +705,34 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: average-other-parasympathetic-unchanged
     outcome: reproduced
     notebook: reproduce_ali_2023.ipynb
     output: claim:average-other-parasympathetic-unchanged
     notes: Changes and p-values, RMSSD -3.7% (0.82), SDSD -3.7% (0.82), pNN50 -12.3% (0.10), SDNN Index
       -1.9% (0.73), HF -1.5% (0.43), HFn -0.8% (0.31), RSA +0.2% (0.94), SD1 -3.7% (0.82), n = 17. All
-      6 readings and all variants agree. This is absence of a significant change in 17 patients, not evidence
-      of no change.
+      7 readings and all 48 combined ones agree. Without patient 1014 or 1020 pNN50 has p = 0.049 or 0.036,
+      and with the baseline cut to its last part, as long as the distension, HFn has p = 0.046. This is
+      absence of a significant change in 17 patients, not evidence of no change.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -612,13 +743,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O5). HF and LF are taken in decibels from a Welch spectrum of the RR series resampled
@@ -630,6 +764,10 @@ outcomes:
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: average-sd2-and-ratio-decrease
     outcome: not_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -643,10 +781,13 @@ outcomes:
       - -2.2
     assumed: true
     notes: SD2 101.25 to 92.90 ms (-8.2%), Wilcoxon p = 0.0714; SD2/SD1 2.64 to 2.58 (-2.2%), p = 0.85,
-      n = 17. All 7 readings agree. SD2 is significant with artifacts removed (-10.0%, p = 0.045), but
-      its change is outside tolerance. The variant with the script's fixed threshold (14 patients) gives
-      SD2 -12.8% (p = 0.016) and is partially reproduced, so the outcome is marked as assumed. The clipping
-      diagnostic gives a ratio of 2.12 during distension (paper 2.21, p = 0.0017).
+      n = 17. All 8 readings and all 96 combined ones agree. SD2 is significant with artifacts removed
+      (-10.0%, p = 0.045), but its change is outside tolerance. The variant with the script's fixed threshold
+      (14 patients) gives SD2 -12.8% (p = 0.016) and is partially reproduced, so the outcome is marked
+      as assumed. The clipping diagnostic gives a ratio of 2.12 during distension (paper 2.21, p = 0.0017).
+      Without visit 4 of 1010 SD2 falls by 9.7% (p = 0.0504). Leaving out patient 1009 or 1010 makes the
+      fall of SD2 significant (p = 0.025 and 0.034) but outside tolerance, and no patient changes the
+      outcome.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -657,18 +798,25 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: frequency-domain-unchanged
     outcome: not_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -676,9 +824,12 @@ outcomes:
     assumed: true
     notes: Two of 36 tests below 0.05, HF in visit 1 (-6.1%, p = 0.031) and LF in visit 4 (+5.7%, p =
       0.049); 1.8 are expected by chance with no correction. None is below 0.05 in the five-visit average.
-      Readings that agree 5 of 6. Inflations only has none, reproduced. Linear power has HF in visit 1
+      Readings that agree 6 of 7. Inflations only has none, reproduced, and so do all 24 of the 48 combined
+      readings that use inflations only, with artifacts removed or not. Linear power has HF in visit 1
       (-41.0%, p = 0.025) and LF/HF in visit 1 (+22.1%, p = 0.018). The criterion makes the outcome not
-      reproduced, but the data are not in strong conflict with the paper.
+      reproduced, but the data are not in strong conflict with the paper. HF and LF at baseline are 15.4
+      and 17.1 dB below the paper's values, which does not change a test on either but does change their
+      percentages and HFn, LFn and LF/HF.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -689,13 +840,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Assumption (O5). HF and LF are taken in decibels from a Welch spectrum of the RR series resampled
@@ -705,14 +859,18 @@ outcomes:
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: baseline-no-difference-among-visits
     outcome: reproduced
     notebook: reproduce_ali_2023.ipynb
     output: claim:baseline-no-difference-among-visits
-    notes: Smallest p of 15 is 0.203 (SD2, ANOVA), n = 17 per visit. All 6 readings and all variants of
-      the paper's test agree. A Friedman test, which uses that the visits are of the same patients, gives
-      p = 0.041 for RSA and 0.050 for SD2. As no overall test is below 0.05, Dunn's test has nothing to
-      follow.
+    notes: Smallest p of 15 is 0.203 (SD2, ANOVA), n = 17 per visit. All 7 readings, all 48 combined ones
+      and all variants of the paper's test agree. A Friedman test, which uses that the visits are of the
+      same patients, gives p = 0.041 for RSA and 0.050 for SD2. As no overall test is below 0.05, Dunn's
+      test has nothing to follow.
     deviations:
       - The two excluded patients are identified as 1008 and 1004 by the baseline SI values the paper
         prints (Results, paragraph 1; O9). Recomputed, 1008 has a mean of 357.6 (paper 355.82) and 1004
@@ -721,10 +879,12 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -738,12 +898,16 @@ outcomes:
       - Assumption (O6). An ordinary one-way ANOVA or Kruskal-Wallis test treats the visits as independent,
         as Methods 2.4 is written, though the same patients return. A Friedman test on the patients with
         all visits is shown as a variant.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: rd-no-difference-among-visits
     outcome: reproduced
     notebook: reproduce_ali_2023.ipynb
     output: claim:rd-no-difference-among-visits
-    notes: Smallest p of 15 is 0.589 (LF, ANOVA), n = 16, 17, 17, 17 and 16. All 6 readings and all variants
-      agree. The smallest Friedman p (15 patients) is 0.178.
+    notes: Smallest p of 15 is 0.589 (LF, ANOVA), n = 16, 17, 17, 17 and 16. All 7 readings, all 48 combined
+      ones and all variants agree. The smallest Friedman p (15 patients) is 0.178.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -754,13 +918,16 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -774,6 +941,10 @@ outcomes:
       - Assumption (O6). An ordinary one-way ANOVA or Kruskal-Wallis test treats the visits as independent,
         as Methods 2.4 is written, though the same patients return. A Friedman test on the patients with
         all visits is shown as a variant.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: visit-means-within-two-sd
     outcome: partially_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -786,8 +957,9 @@ outcomes:
     assumed: true
     notes: Baseline SI in visits 1 to 5 lies 1.60, 0.30, 0.88, 0.32 and 0.69 SD from the mean. Mean and
       SD of the visit means are 35.49 and 4.96 at baseline and 49.35 and 4.88 during distension. The means
-      are within tolerance and the SDs are not. Readings that agree 5 of 6. Artifacts removed puts visit
-      4 at 1.02 SD, not reproduced. All parameters lie within two SD, as any five values must.
+      are within tolerance and the SDs are not. Readings that agree 6 of 7, and 32 of 48 combined. Artifacts
+      removed puts visit 4 at 1.02 SD, not reproduced. All parameters lie within two SD, as any five values
+      must.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -798,17 +970,24 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
         which settles O4. Bins of 25 and 100 ms are variants.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: baseline-percent-variation
     outcome: not_reproduced
     notebook: reproduce_ali_2023.ipynb
@@ -819,10 +998,14 @@ outcomes:
       - 4.08
     notes: SDNN 6.35% (paper 8.56), SDNN Index 4.79% (5.68), SD1 4.08% (4.28, within tolerance), SI 10.59%
       (below 10 in the paper). HFn is lowest of HF, HFn and RSA. RMSSD is not lowest under reading (a),
-      where SDSD is lower beyond the second decimal, nor under (b), where SDNN Index is. All 6 readings
-      agree. The SI limit is missed narrowly. SDNN and SDNN Index vary less here than in the paper, which
-      supports its general point that baselines are stable. A 100 ms bin for SI, which the authors' script
-      does not use, gives 9.17% and partially reproduced.
+      where SDSD is lower beyond the second decimal, nor under (b), where SDNN Index is. All 7 readings
+      agree one at a time. Artifacts removed (SI 8.11%) together with the remainder segment (which brings
+      the SDNN Index within tolerance) gives partially reproduced in all 8 of the 48 combined readings
+      that have both, so the outcome is marked as assumed. The paper's 8.56% rests on a visit 2 baseline
+      of 67.52 ms that Table 3 also prints for the SDNN Index; with the 75.26 ms found here the paper's
+      other values give 6.82%. The SI limit is missed narrowly. SDNN and SDNN Index vary less here than
+      in the paper, which supports its general point that baselines are stable. A 100 ms bin for SI, which
+      the authors' script does not use, gives 9.17% and partially reproduced.
     deviations:
       - The two excluded patients are identified as 1008 and 1004 by the baseline SI values the paper
         prints (Results, paragraph 1; O9). Recomputed, 1008 has a mean of 357.6 (paper 355.82) and 1004
@@ -831,10 +1014,12 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -845,12 +1030,19 @@ outcomes:
         of the deposited script as a variant.
       - Assumption (O5). The SDNN Index uses full 5 min segments, and a recording shorter than 5 min counts
         as one segment so that the patient is kept.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
+    assumed: true
   - claim: baseline-visit1-farthest-from-mean
     outcome: partially_reproduced
     notebook: reproduce_ali_2023.ipynb
     output: claim:baseline-visit1-farthest-from-mean
     notes: Visit 1 is farthest for 11 of 15 parameters; visit 5 is farthest for HFn, LFn, LF/HF and SD2/SD1.
-      All 6 readings agree (11 or 12 of 15). The claims file finds 11 in the paper's Table 8 too.
+      All 7 readings and all 48 combined ones agree. The lowest count the criterion accepts is 11, and
+      leaving out any one of 6 patients gives not reproduced. The claims file finds 11 in the paper's
+      Table 8 too.
     deviations:
       - The two excluded patients are identified as 1008 and 1004 by the baseline SI values the paper
         prints (Results, paragraph 1; O9). Recomputed, 1008 has a mean of 357.6 (paper 355.82) and 1004
@@ -859,10 +1051,12 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - SI uses the 50 ms histogram, the mode and the range of the authors' script in the dataset (files/code/HRV_Heal_Study.m),
@@ -873,20 +1067,26 @@ outcomes:
         of the deposited script as a variant.
       - Assumption (O5). The SDNN Index uses full 5 min segments, and a recording shorter than 5 min counts
         as one segment so that the patient is kept.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
   - claim: pain-correlates-frequency-domain-only
     outcome: blocked
     blocked_by: methods_underspecified
     notebook: reproduce_ali_2023.ipynb
     output: claim:pain-correlates-frequency-domain-only
     notes: Main reading, 7 of 24 combinations of HRV period, pain score, unit and coefficient match (only
-      frequency-domain parameters below 0.05), and 3 to 9 of 24 under the other readings. Examples that
+      frequency-domain parameters below 0.05), and 3 to 10 of 24 under the other readings. Examples that
       match are RSA (Spearman rho -0.52, p = 0.034) and LF (-0.52, p = 0.034) during distension against
       the mean score summed per patient. Pearson's r on the same data does not match, as SDNN and SD2
       correlate too. With pain permuted among the 17 patients, at least one combination matches in 62.9%
       of 1000 permutations under the claim's seed and in 61.2, 64.4, 65.0 and 62.7% under the other four.
-      A match is thus expected by chance and no passage favours a combination, so no choice has a defensible
-      basis. The question for the paper's authors is which pain score, which unit (patients or visits),
-      which HRV period and which coefficient were used.
+      With 21 misread rows corrected by eye 5 of 24 match, and 7 when unanswered steps are filled in,
+      with a chance of at least one match of 62.9 and 63.7%. A match is thus expected by chance and no
+      passage favours a combination, so no choice has a defensible basis. The question for the paper's
+      authors is which pain score, which unit (patients or visits), which HRV period and which coefficient
+      were used.
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -897,17 +1097,22 @@ outcomes:
         The paper does not describe the detector (Methods 2.3). The deposited script has a fixed 0.2 of
         full scale, which lies above the R peaks of 41 of 203 files, so it cannot have been used for all
         of them. The fixed threshold is shown as a variant.
-      - Assumption (O3). The main reading keeps all RR intervals of 400 to 1400 ms, the only rule in the
-        deposited script. The reading with artifacts removed (Table 1, "RR intervals after removing artifacts")
-        drops intervals more than 30% from the median of 11 neighbours, a rule chosen here because the
-        paper gives none, with 20% as a variant.
+      - Assumption (O3). The main reading keeps the RR intervals of 400 to 1400 ms, the only rule in the
+        deposited script. Every detected interval with no limits, reading (a) as the claims file words
+        it, is run as another reading; in the noisiest recording (1010-D, distension) it gives an SDNN
+        of 2014 ms, so it is not the main one. The reading with artifacts removed (Table 1, "RR intervals
+        after removing artifacts") drops intervals more than 30% from the median of 11 neighbours, a rule
+        chosen here because the paper gives none, with 20% as a variant.
       - Assumption (O2). The main reading uses the whole distension recording, rests included, as the
         claims file finds the reported 9.21 min supports it. The reading with inflations only has to assume
-        that the ECG starts with the first inflation, as the files carry no start time.
+        that the ECG starts with the first inflation, as the files carry no start time and the case report
+        forms give it only to the minute.
       - Visit A of patient 1007 is used as visit 1. The dataset also has a visit F, which performances.xlsx
         calls a repeat of 1007-A, and this is run as another reading.
       - Pain scores are read by image analysis from the scanned worksheets, as the dataset has no table
-        of them. The number of answers equals the number of steps in 93 of 102 visits.
+        of them. The number of answers equals the number of steps in 93 of 102 visits. For the 17 analysed
+        patients every sheet was compared by eye, and the 21 of 803 rows misread by 0.3 or more are shown
+        and corrected in a second test.
       - Assumption (O5). HF and LF are taken in decibels from a Welch spectrum of the RR series resampled
         at 4 Hz, in the bands of Table 1. The software that produced them (MedHRV) is not in the dataset
         and the paper gives no estimator or unit. Linear power is run as a second reading and the spectrum
@@ -915,6 +1120,10 @@ outcomes:
       - Assumption (O1). The Shapiro-Wilk test at 0.05 is run on the values of each condition, and the
         t-test is used when both pass (Methods 2.4, "performed on each HRV parameter before each comparison").
         Normality of the differences is the other reading.
+      - Added to the paper's method. The outcome is also computed under every combination of the readings,
+        without each patient in turn, without the noisiest recording (1010-D, distension), with successive
+        differences only between adjacent beats, and with the baseline cut to the length of the distension.
+        These are variants and decide nothing.
 findings:
   - kind: data_missing
     severity: major
@@ -922,8 +1131,9 @@ findings:
     output: finding-distension-ecg-missing
     statement: The ECG during the first distension is missing for 1003-E, 1008-E and 1020-A, and that
       of 1004-E lasts 16 s, while the barostat logs show distensions of 4.4 to 11.5 min in these visits.
-      The paper reports a missing recording for one excluded patient only and gives n = 17 in every visit;
-      the dataset allows 16 in visits 1 and 5.
+      The case report forms of the three visits name a distension recording, so the files seem to have
+      existed. The paper reports a missing recording for one excluded patient only and gives n = 17 in
+      every visit; the dataset allows 16 in visits 1 and 5.
   - kind: data_missing
     severity: major
     notebook: reproduce_ali_2023.ipynb
@@ -939,24 +1149,26 @@ findings:
     statement: The paper does not mention that each visit included one of five stimulation treatments
       (four of transcutaneous electrical acustimulation and a sham), which the dataset metadata list.
       Visits 2 to 5 follow earlier treatments, so the smaller response in later visits cannot be put down
-      to repeated distension alone. Were the treatments given after the recordings the paper analyses,
-      and could they have carried over between visits?
+      to repeated distension alone. The case report form puts the first distension before the stimulation,
+      so the recordings analysed here precede that day's treatment. Could an earlier visit's treatment
+      have carried over?
   - kind: data_missing
     severity: major
     notebook: reproduce_ali_2023.ipynb
     output: finding-hrv-values-missing
     statement: The dataset is described as holding HRV analysis, but it has no HRV values, and the MedHRV
-      software its README names is absent. The paper's parameters cannot be compared per patient, and
-      those from MedHRV (SDSD, SDNN, SDNN Index, HF, LF, HFn, LFn, LF/HF) cannot be computed as the authors
-      did.
+      software its README names is absent. The only .medhrv file (1022-D) holds a 31 byte header. The
+      paper's parameters cannot be compared per patient, and those from MedHRV (SDSD, SDNN, SDNN Index,
+      HF, LF, HFn, LFn, LF/HF) cannot be computed as the authors did.
   - kind: metadata_insufficient
     severity: major
     notebook: reproduce_ali_2023.ipynb
     output: finding-no-ecg-start-times
     statement: The ECG files have no start time, and the date fields of performances.xlsx are empty, while
-      the barostat logs have clock times. The inflations cannot be placed in the ECG, so responses to
-      single pressures cannot be analysed. ECG and barostat log differ in length by more than 1.5 min
-      in 9 visits (cell tagged sanity).
+      the barostat logs have clock times. The scanned case report forms give start times written by hand,
+      only to the minute. The inflations cannot be placed in the ECG, so responses to single pressures
+      cannot be analysed. ECG and barostat log differ in length by more than 1.5 min in 9 visits (cell
+      tagged sanity).
   - kind: selection_undocumented
     about: data
     severity: minor
@@ -1014,3 +1226,222 @@ findings:
       the unit (patients or visits), the HRV period, the coefficient and its values are not given. The
       claim is blocked for this, as some of 24 plausible combinations match by chance in about 63% of
       permutations.
+  - kind: other
+    about: data
+    severity: minor
+    notebook: reproduce_ali_2023.ipynb
+    output: finding-noisy-recording
+    statement: The distension ECG of 1010-D (010-D-2.wav) has noise as large as its R peaks, and nothing
+      in the dataset flags it. 14.4% of its RR intervals lie outside 400 to 1400 ms, and SDNN is 218.9
+      ms, or 139.7 ms after artifact removal. The distension ECG of 1012-C loses 14.3% of its intervals
+      to the same rules. The other 168 recordings of the 17 patients lose at most 7.6%.
+  - kind: other
+    about: paper
+    notebook: reproduce_ali_2023.ipynb
+    output: finding-si-length
+    statement: The paper compares a baseline of about 15 min with a distension of about 9 min, and the
+      Sympathetic Index depends on the length of the recording, since it divides by the range of the RR
+      intervals. With the baseline cut to the length of the distension, the rise of SI goes from 88.0
+      to 55.6 or 34.1% in visit 1 (last or first part of the baseline, p = 0.044 and 0.21), from 63.4
+      to 31.0 or 32.0% in visit 2 (p = 0.11 and 0.0505), and from 37.2 to 16.7 or 5.6% on average (p =
+      0.11 and 1.0). Part of the reported rise may come from the unequal lengths.
+  - kind: paper_inconsistency
+    notebook: reproduce_ali_2023.ipynb
+    output: claim:baseline-percent-variation
+    statement: The 8.56% variation of baseline SDNN depends on a visit 2 mean of 67.52 ms, which Table
+      3 prints for both SDNN and the SDNN Index. The five visit means in Table 8 average 77.33 ms, while
+      Table 7 prints 79.60 ms. Is 67.52 the right SDNN for visit 2? With the 75.26 ms computed here the
+      variation would be 6.82%.
+verifications:
+  - date: 2026-12-26
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: 'Round 1: the executed notebook with the conclusion cells and the summary removed, the helper
+      module and the claims file. The verifier checked the archive''s version 1 file list (the data for
+      the blocked claim exist; 1003-E, 1008-E and 1020-A have no distension ECG under any name) and tried
+      the measures and the peak finder on synthetic series. It found no misreading of the paper in the
+      claims file. Points answered here and not under one claim. Problem 4: RR intervals without limits,
+      the claims file''s reading (a) of O3, are now a reading of their own. Problem 8: traces with detected
+      peaks are plotted for the three noisiest recordings and one ordinary one; in 1019-A the limits remove
+      real slow beats. The lines of the authors'' script that set the RR limits, SI bins, filter, RSA
+      and spectrum are now printed in the notebook. A case report form shown in the notebook puts file
+      2 under "Rectal Distention One without Stimulation", before the stimulation. Findings 16 to 18 are
+      new, and findings 1, 3, 4 and 5 are more precise.'
+    results:
+      - claim: rd-pressure-and-duration
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 21: 47.76 mmHg and 9.40 min (ECG) or 9.02 min (log). All are within tolerance for
+          17 and 19 patients. The pressure SD is 9.8, against 12.60 in the paper.'
+        response: No change.
+      - claim: visit1-si-increase
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 23: 27.78 to 52.24, +88.0% (limit 89.08), p 3e-5. Only partial with artifacts removed
+          or inflations only. Patient 1016 drives the size: +46.7% without them.'
+        response: 'No change of outcome. The combined readings (problem 2) are now run for this claim
+          (32 of 96 agree). Problem 7: with the baseline cut to the length of the distension the rise
+          is 55.6 or 34.1%, a larger effect than the 12% the verifier estimated, and it is recorded as
+          finding 17.'
+      - claim: visit1-sdnn-decrease
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 25: p 0.0004 and both means fit, but the change is -22.2% and the limit is -21.54%.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim (64
+          of 96 agree).
+      - claim: visit1-sdnn-index-decrease
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 27: p 0.009 and both means fit. The change is -18.2%, outside -14.94 ± 1.49.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim.
+          12 of 96 are reproduced, so the outcome is now marked as assumed.
+      - claim: visit1-sd2-and-ratio-decrease
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 29: SD2 meets test and values (-22.3%, p 0.0005). SD2/SD1 does not (-7.5%, p 0.23).'
+        response: 'No change of outcome. The combined readings (problem 2) are now run for this claim
+          (84 of 96 agree). Problem 6: with differences only between adjacent beats the result is the
+          same (SD2 -22.4%, SD2/SD1 -7.5%).'
+      - claim: visit1-si-largest-change
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 31: SI +88.0%; next is pNN50 at -22.6%. It holds in every reading.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 48 agree.
+      - claim: visit2-si-increase
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 33: p 0.003 and smaller than visit 1. The change is +63.4%, not 43.51%, and the
+          RD mean fits.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 96 agree. With periods of equal length the rise is about half and not significant.
+      - claim: visit2-sd2-and-ratio-decrease
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 35: SD2 p 0.0527; SD2/SD1 rises 2.8%, p 0.67. Two readings give partial through
+          SD2 alone.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim.
+          Only 16 of 96 agree and 80 are partial, and the new reading without RR limits is partial too
+          (SD2 p = 0.046). The conclusion and notes now call the outcome fragile.
+      - claim: visits3to5-si-not-significant
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 37: p 0.23, 0.24 and 0.30. The changes (+18.6, +15.3, +21.7%) all miss the expected
+          values. "Inflations only" fails (visit 5, p 0.018).'
+        response: 'No change of outcome. Problem 2: inflations only with artifacts removed is now run
+          and also fails, as do all 24 of 48 combined readings with inflations only.'
+      - claim: parasympathetic-only-sdnn-visit1
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 39: SDNN and SDNN Index hold in visit 1, but RMSSD, SDSD, SD1 and HF are also significant
+          there.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 48 agree.
+      - claim: visits3to5-sd2-sd1-ratio
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 41: visit 3 p 0.35, visit 5 p 0.31. No reading differs.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 96 agree.
+      - claim: si-increase-every-visit
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 43: SI is up in 5 of 5 visits, with 28 of 45 parasympathetic decreases. Visits 3
+          and 4 have only 1 and 2 of 9.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 48 agree.
+      - claim: si-change-exceeds-parasympathetic
+        agrees: true
+        outcome: reproduced
+        reason: 'Reproduced, fragile. Cell 45: visit 4 is 15.3% against 15.1% for SDNN Index. Two of six
+          readings give partial. It rests on a 0.2-point margin in visit 4 and should not be reported
+          as robust.'
+        response: No change of outcome. The conclusion, notes, summary and README now call it fragile.
+          32 of 48 combined readings, and leaving out any one of 12 patients, give partially reproduced.
+      - claim: response-habituates
+        agrees: true
+        outcome: reproduced
+        reason: 'Reproduced, fragile. Cell 47: holds in all readings, but not without patient 1016 (SI
+          +46.7% in visit 1, +52.2% in visit 2). It should not be reported as robust.'
+        response: No change of outcome. The conclusion, notes, summary and README now say that it is not
+          robust to this patient.
+      - claim: average-si-increase
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 49: p 0.0008 and both means fit. The change is +37.2%, outside 47.24 ± 4.72.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 96 agree. With periods of equal length the rise is 16.7 or 5.6% and not significant.
+      - claim: average-sdnn-decrease
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 51: -7.5%, p 0.136. With artifacts removed it is partial (-10.1%, p 0.041). No leave-one-out
+          was run for this claim. It should be called sensitive to artifact handling.'
+        response: 'No change of outcome. Problem 1: a new cell gives the intervals removed per recording
+          and traces with the detected peaks. It confirms that the three observations are one file, 010-D-2.wav.
+          The claim is now called sensitive to artifact handling, and leave-one-out is shown (p of 0.076
+          to 0.32; without that recording -9.6%, p = 0.0595).'
+      - claim: average-other-parasympathetic-unchanged
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 53: smallest p is 0.104. It holds in every reading.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 48 agree. Without patient 1014 or 1020 pNN50 falls just below 0.05, which the notes now
+          say.
+      - claim: average-sd2-and-ratio-decrease
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 55: SD2 p 0.071; SD2/SD1 -2.2%, p 0.85.'
+        response: No change of outcome. Leave-one-out is now shown, as asked. No patient changes the outcome,
+          though SD2 is significant without 1009 or 1010.
+      - claim: frequency-domain-unchanged
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 57: 2 of 36 tests are below 0.05 (HF visit 1, p 0.031; LF visit 4, p 0.049). About
+          1.8 are expected by chance. "Inflations only" gives 0 of 36.'
+        response: 'No change of outcome. Problem 2: inflations only with artifacts removed is now run
+          and is also reproduced (24 of 48 combined readings). Problem 5: the offset of HF and LF from
+          the paper (15.4 and 17.1 dB) and its effect are now shown and described.'
+      - claim: baseline-no-difference-among-visits
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 59: smallest p is 0.203. As a variant, Friedman gives RSA p 0.041.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 48 agree.
+      - claim: rd-no-difference-among-visits
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 61: smallest p is 0.589.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 48 agree.
+      - claim: visit-means-within-two-sd
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 63: the SI pattern holds (1.60, then all ≤ 0.88 SD). The SDs are 4.96 and 4.88,
+          not 4.08 and 1.91.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim (32
+          of 48 agree).
+      - claim: baseline-percent-variation
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 65: SI 10.59%, above 10%. SD1 fits (4.08%); SDNN (6.35%) and SDNN Index (4.79%)
+          do not. "6 of 6 readings agree" overstates robustness, as artifact removal and the remainder
+          segment together could give partially reproduced.'
+        response: 'No change of outcome. The verifier was right about the combination. All 8 combined
+          readings with both changes are partially reproduced, so the outcome is now marked as assumed.
+          Problem 10: the effect of the repeated 67.52 ms is computed in the cell and recorded as finding
+          18.'
+      - claim: baseline-visit1-farthest-from-mean
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 67: visit 1 is farthest for 11 of 15, exactly the cut-off.'
+        response: No change of outcome. The combined readings (problem 2) are now run for this claim and
+          all 48 agree. The notes say that leaving out any one of 6 patients would drop it below the cut-off.
+      - claim: pain-correlates-frequency-domain-only
+        agrees: true
+        outcome: blocked
+        reason: 'Cell 71: 7 of 24 combinations match, so the literal criterion could be met. At least
+          one match arises in 61 to 65% of permutations, and at least 7 in 13 to 16%. The claims file
+          allows the block, and I agree with it.'
+        response: 'No change of outcome. Problem 9: the 21 misread rows are now listed and shown with
+          corrected scores, and the test is repeated on them, and once more with unanswered steps filled
+          in (5 and 7 of 24 match).'
