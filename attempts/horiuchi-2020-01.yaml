@@ -29,7 +29,8 @@ outcomes:
     the stimulus edges 87 frames apart. With a 2 s stimulus this is 43.5 frames/s (43.0 or 44.0 if an
     edge is off by one frame), outside 45 to 55, and the whole trace is then the 8 s the legend describes.
     The pixel pitch is not in the files and is not tested. The rate is that of the deposited traces; the
-    sensor's own rate cannot be seen from them.
+    sensor's own rate cannot be seen from them. The criterion has no rule for a partial result, so this
+    grade is a judgment, as the pixel counts match and the rate of the deposited traces does not.
   deviations:
   - 'The frame rate is inferred from the 2 s stimulus (Methods, Visual stimulation: ''a 2 s presentation
     of one of the drifting gratings'') and the 2, 2 and 4 s windows (Methods, Data analysis, last paragraph),
@@ -70,13 +71,15 @@ outcomes:
     (0.016-1.863, 0.017-1.898 and 0.020-1.990 V) and with dark pixels left out at five thresholds from
     0.02 to 0.2 V below the median, or as the darkest 2.89%, because other pixels read too high. At the
     midpoints between levels, 460, 425 and 107 of 4096 pixels are on the wrong side. The levels separate
-    only when pixels more than 0.05 V from the median on either side are left out, 14.0% of the sensor.
-    Question for the authors: were pixels left out of Supplementary Fig. 1c, and by what rule?'
+    only when pixels more than 0.03 or 0.05 V from the median on either side are left out, 17.5% or 14.0%
+    of the sensor, and not with a cut of 0.1 V. Question for the authors: were pixels left out of Supplementary
+    Fig. 1c, and by what rule?'
   deviations:
   - Assumed that a defective pixel is one that reads low, from 'The dark pixels at the bottom mean defective
     pixels' (Supplementary Fig. 1b legend). No threshold is given; several are run and agree. Leaving
     out pixels that read high as well, which the paper does not describe, would change the outcome to
-    reproduced.
+    reproduced only with a cut of 0.03 or 0.05 V from the median (17.5% or 14.0% of the sensor). With
+    a cut of 0.1 V, or with the 2.89% furthest from the median left out, the ranges still overlap.
 - claim: suppfig1d-inter-pixel-variation
   outcome: reproduced
   notebook: reproduce_horiuchi_2020.ipynb
@@ -90,8 +93,9 @@ outcomes:
     0.0117). Two of 12 sensors are above 0.027 at pH 4.01 (0.0407 and 0.0497).
   deviations:
   - The SD of each sensor is used as given, as the voltages of the 12 sensors are not in the dataset.
-    The one voltage map there is has an SD of 0.11 to 0.13 over all pixels, so the SDs given must leave
-    out aberrant pixels by a rule the paper does not state.
+    The one voltage map there is has an SD of 0.11 to 0.13 over all pixels, so the SDs given probably
+    leave out aberrant pixels by a rule the paper does not state. This is inferred from that map, which
+    is not shown to be of one of the 12 sensors.
   - The paper does not say whether the central value is a mean or a median; both are shown and both match.
 - claim: suppfig2-insertion-depth
   outcome: blocked
@@ -107,9 +111,10 @@ outcomes:
   notes: 'Judged by eye on the deposited image. A narrow tract runs from the dorsal surface of the posterior
     cortex to the white matter above the hippocampus, 1.7 mm in front of the caudal end of the cortex;
     its lower part is a slit brighter than the tissue beside it. The tract is about 1.1 mm long from surface
-    to tip, against 2.0 mm of insertion in the paper; this is not explained (an oblique section plane
-    and shrinkage are possible reasons, not tested). Question for the authors: how was the area identified
-    as V1 on this section?'
+    to tip, against 2.0 mm of insertion in the paper; this is not explained (an oblique section plane,
+    shrinkage, or a visible tract that is mainly the 1.0 mm deep microknife incision made before insertion
+    are possible reasons, not tested). Question for the authors: how was the area identified as V1 on
+    this section?'
   deviations:
   - Assumed that this part of the posterior dorsal cortex, above the posterior hippocampus, is V1. The
     basis is the craniotomy over V1, centered 3.0 mm posterior and 2.5 mm lateral to Bregma (Methods,
@@ -125,9 +130,10 @@ outcomes:
     eight directions, under intervals (a), (b) and (c) and three pixel sets; with (a), 13.3% to 22.5%
     against 5.0%. The rule is weak, as values that sum to zero must shift both ways. The maps of two directions
     are about as unlike each other in saline (median rank correlation -0.131) as in the mouse (-0.137),
-    which gives no support for distinct patterns. The aberrant end rows inflate the mouse counts; without
-    them part (b) still holds for all eight directions. Question for the authors: how was it judged that
-    the patterns are distinct?'
+    which gives no support for distinct patterns. The aberrant end rows inflate the mouse counts; part
+    (b) still holds for all eight directions in rows 25 to 110, which leave out most of them (27 and 29
+    remain), and in rows 44 to 111 and 59 to 111, which hold none. Question for the authors: how was it
+    judged that the patterns are distinct?'
   deviations:
   - Assumed that the two parts of the criterion stand for 'distinct', as the paper gives no measure.
   - The saline interval comes from the one saline map in the dataset (Fig. 2d); the paper computes it
@@ -158,9 +164,9 @@ outcomes:
   assumed: true
   notes: With interval (a), 543 to 921 mouse pixels are outside against 206 saline pixels, higher for
     all eight directions (ratio of sums 3.07). Also higher for all eight with (b) (ratio 8.76) and (c)
-    (ratio 1.03, where nearly all pixels of both maps are outside), in the last 85 and 70 rows, and in
-    three row ranges without the aberrant end rows. The largest count is at 90 degrees, 1.70 times the
-    smallest.
+    (ratio 1.03, where nearly all pixels of both maps are outside), in the last 85 and 70 rows, in rows
+    25 to 110, without most of the aberrant end rows, and in rows 44 to 111 and 59 to 111, without any.
+    The largest count is at 90 degrees, 1.70 times the smallest.
   deviations:
   - The saline interval comes from the one saline map in the dataset (Fig. 2d); the paper computes it
     from three saline experiments (Fig. 3 legend). Averaging or pooling the three, and the interval over
@@ -185,7 +191,7 @@ outcomes:
   deviations:
   - Assumed that the median, or the counts with interval (a), measure the shift. The mean over all pixels,
     which would give not reproduced, is dominated by the aberrant rows at the ends of the sensor; interval
-    (b) is widened by the same pixels.
+    (b) is widened by outlying values in the saline map itself (aberrant rows 1, 3 and 24).
   - Assumed that the mouse of Fig. 3a is that of Fig. 2c, the only mouse map in the dataset; the paper
     calls both representative.
   - The saline interval comes from the one saline map in the dataset (Fig. 2d); the paper computes it
@@ -255,8 +261,9 @@ outcomes:
     and 0.0025, so the outcome depends on the pooling and on the version of the test. The eight directions
     of one animal are not independent, so 9 against 3 is the sounder test. The workbook's Fig. 5c rows
     are means over experiments, one per direction; a t-test of those 8 against 8 gives p = 3.5e-05, which
-    would explain the printed p < 0.001. It is not a reading of the criterion, and it takes directions
-    as the replicates where the legend gives n = 9 and 3.
+    is one possible origin of the printed p < 0.001; Welch's test on 72 against 24 is another. The test
+    on the eight means is not a reading of the criterion, and it takes directions as the replicates where
+    the legend gives n = 9 and 3.
   deviations:
   - The counts are used as given.
   - Pooling is open in the paper; both readings of the criterion give the same outcome.
@@ -264,9 +271,9 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: The trial values and pixel time courses of the representative experiment are not in the dataset.
-    The Supplementary Fig. 4b sheet has one median trace per mouse and response type, all present for
-    the nine mice, without the number of pixels in each. So all three types occur in every mouse over
-    the directions together, but not how many pixels each has.
+    The Supplementary Fig. 4b sheet has one trace per mouse and response type, all present for the nine
+    mice, without the number of pixels in each and without a label for the statistic over pixels. So all
+    three types occur in every mouse over the directions together, but not how many pixels each has.
 - claim: suppfig4b-time-constants
   outcome: partially_reproduced
   notebook: reproduce_horiuchi_2020.ipynb
@@ -283,16 +290,21 @@ outcomes:
     The values given are for the first combination (stimulus end, median over mice, from zero); the acidic
     fast value is the lower limit of the search. About 70% of the final level is reached within 115 ms.
     At 50 frames/s all constants would be 0.87 times these. With amplitudes of either sign, 3 of 16 fits
-    have a fast constant above 1 s, which would give not reproduced. Two plain exponentials fitted up
-    to the peak give 0.13 to 0.38 s, with slow constants of 4 to 15 s. The printed constants are not excluded.
-    With a free constant term their residual sum of squares is within 3% of the best up to the peak and
-    3% to 15% above it up to the stimulus end; from zero it is 2.8 times the best or more. Time zero one
-    or two frames earlier does not change the outcome (5 to 332 ms). The traces are weak evidence of a
-    real time course. Pixels were selected on the same trials that are averaged, and noise without a response
-    sorted that way (97% white, 3% slow with 3.2 s, both fitted here) gives a trace that accounts for
-    98.6% of the variance of the deposited one, with a sub-second fast constant. This does not show that
-    there is no response. Question for the authors: what were the exact equation, the fitted interval,
-    the trace and the frame rate?'
+    have a fast constant above 1 s, which would give not reproduced. The sum of two plain exponentials
+    (MATLAB''s two-term exponential), which the criterion does not list, gives 0.13 to 0.38 s up to the
+    peak, with slow constants of -4.1 to -15.1 s, where the minus sign means growth. Up to the stimulus
+    end its first constant is 0.84, 2.16, 2.27 and 2.53 s, above 1 s in three of four. The printed constants
+    are not excluded. With a free constant term their residual sum of squares is within 3% of the best
+    up to the peak and 3% to 15% above it up to the stimulus end; from zero it is 2.8 times the best or
+    more. The two-term exponential at the printed pair, with a growing slow part, is 2% to 13% above its
+    best up to the peak and 5% to 40% up to the stimulus end. Time zero one or two frames earlier does
+    not change the outcome (5 to 332 ms). The traces are weak evidence of a real time course. Pixels were
+    selected on the same trials that are averaged, and noise without a response sorted that way (97% white,
+    3% slow with 3.2 s, both fitted here) gives a trace that accounts for 98.6% of the variance of the
+    deposited one, with a sub-second fast constant. This does not show that there is no response, as nearly
+    nine in ten pixels pass the sorting test in Supplementary Fig. 4a (read by eye) where this noise would
+    pass 0.8% if independent between pixels and trials. Question for the authors: what were the exact
+    equation, the fitted interval, the trace and the frame rate?'
   deviations:
   - Assumed that both components of 'a sum of two rising exponentials' go in the direction of the response.
   - Time is set at 43.5 frames/s from the 2 s stimulus (Methods, Visual stimulation), not the 50 frames/s
@@ -327,8 +339,9 @@ findings:
   severity: minor
   statement: Aberrant pixels are not flagged. In the mouse map of Fig. 2c, 10 of the first 29 rows and
     13 of the last 17 vary more than 5 times as much as a typical row, and in the calibration map 9% to
-    12.5% of pixels are more than 0.05 V from the median. They decide the sign of the mean pH change for
-    two directions (0 and 315 degrees). The paper reports 2.89% of defective pixels without a rule.
+    12.5% of pixels are more than 0.05 V from the median. They decide the sign of the mean pH change at
+    0 and 315 degrees, and at 135 degrees too when all aberrant rows are left out (rows 44 to 111 or 59
+    to 111). The paper reports 2.89% of defective pixels without a rule.
   notebook: reproduce_horiuchi_2020.ipynb
   output: finding-aberrant-pixels
 - kind: identifier_missing
@@ -346,9 +359,10 @@ findings:
   notebook: reproduce_horiuchi_2020.ipynb
   output: finding-anova-df
 - kind: paper_inconsistency
-  statement: The p < 0.001 of Fig. 5c is not reached with experiments, or with experiments and directions,
-    as the values (Student p = 0.032 and 0.0034). It is reached with the eight means per direction that
-    the workbook gives for this panel (p = 3.5e-05), which are not the n = 9 and 3 of the legend.
+  statement: The p < 0.001 of Fig. 5c is not reached by Student's t-test with experiments, or with experiments
+    and directions, as the values (p = 0.032 and 0.0034). It is reached by Welch's test on experiments
+    and directions (3e-06), and by Student's test with the eight means per direction that the workbook
+    gives for this panel (p = 3.5e-05), which are not the n = 9 and 3 of the legend.
   notebook: reproduce_horiuchi_2020.ipynb
   output: finding-fig5c-n
 - kind: paper_inconsistency
@@ -379,9 +393,9 @@ findings:
 - kind: methods_unavailable
   statement: 'The two-component exponential fit of Supplementary Fig. 4b is not specified, and the printed
     constants were not recovered as the best fit under eight combinations. They fit about as well as the
-    best when the equation has a constant term, and badly when it starts from zero. Question for the authors:
-    what were the equation and the signs of its components, the fitted interval, the trace and the frame
-    rate?'
+    best when the equation has a constant term, or is a two-term exponential whose slow part grows, and
+    badly when it starts from zero. Question for the authors: what were the equation and the signs of
+    its components, the fitted interval, the trace and the frame rate?'
   notebook: reproduce_horiuchi_2020.ipynb
   output: claim:suppfig4b-time-constants
 - kind: methods_unavailable
@@ -409,8 +423,10 @@ findings:
     pixels were chosen as alkaline or acidic. Noise without any response, sorted that way, is expected
     to jump at the onset and fall at the end of the stimulus. A noise model with two fitted values accounts
     for 98.6% of the variance of the deposited trace, so the trace and its sub-second time constant do
-    not by themselves show a response. Choosing pixels on half of the trials and averaging the other half
-    would settle it, and needs the trials.
+    not by themselves show a response. The noise model does not explain how many pixels pass, nearly nine
+    in ten in Supplementary Fig. 4a (read by eye) against 0.8% for this noise if independent between pixels
+    and trials. Choosing pixels on half of the trials and averaging the other half would settle it, and
+    needs the trials.
   notebook: reproduce_horiuchi_2020.ipynb
   output: finding-selection-trace
 verifications:
@@ -569,12 +585,156 @@ verifications:
     outcome: partially_reproduced
     reason: 0 of 8 combinations match, and no single constant is within tolerance. Every fast constant
       is below 1 s (5 to 332 ms, cell 42), which meets the partial rule. Problems 4 to 7, the "sub-second"
-      result is nearly empty (12 of 16 fast constants are shorter than one frame), slow constants are
-      not identified, time zero is fixed and not varied, the printed constants are not shown to be excluded,
-      and sorting pixels on the same trials that are plotted can alone produce steps at 0 and 2 s.
+      result is nearly empty (12 of 16 fast constants are shorter than one frame), with free amplitude
+      signs only 13 of 16 fast constants are below 1 s, slow constants are not identified, time zero is
+      fixed and not varied (a zero set late pushes the fast constant down), the printed constants are
+      not shown to be excluded, and sorting pixels on the same trials that are plotted can alone produce
+      steps at 0 and 2 s.
     response: No change to the outcome. Added the residuals at the printed constants beside the best fit
       (within 3% with a constant term up to the peak, so they are not excluded), time zero one and two
       frames earlier, the pre-stimulus mean of each mouse (subtracted, to within 0.33e-4), and the expected
       trace of noise sorted as the paper sorts pixels, which accounts for 98.6% of the variance of the
       deposited one. The conclusion now calls the sub-second result weak, and the selection effect is
       a finding.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary,
+    the helper module, the claims file, the README and the attempt record. Cell numbers in the reasons
+    are 0-based indices in that notebook. No finding is rated critical, and the verifier would raise none
+    to it; it called major right for findings 1 and 2 and defensible for finding 3. Its report is transcripts/horiuchi-2020/verifier-2-report.md.
+  results:
+  - claim: fig1-sensor-specifications
+    agrees: true
+    outcome: partially_reproduced
+    reason: Not flagged as assumed. The criterion has no "partial" rule, so this grade is a judgment.
+      Only the verification entry says so; cell 15 and the claim's notes should too.
+    response: No change to the outcome. The conclusion and the notes now say that the grade is a judgment,
+      and why.
+  - claim: suppfig1a-ph-sensitivity
+    agrees: true
+    outcome: not_reproduced
+    reason: Not flagged as assumed, fine. The limits (another recording, half the combinations) are stated.
+    response: No change.
+  - claim: suppfig1b-defective-pixels
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 18 outcomes.
+    response: No change.
+  - claim: suppfig1c-ph-levels-distinct
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumption is stated and reasonable, but the last sentence of the deviation is too strong.
+      Cell 20 shows that leaving out pixels that read high as well would change the outcome only for cuts
+      of 0.03 and 0.05 V. The ranges still overlap with a two-sided cut of 0.1 V, and with the 2.89% furthest
+      from the median left out. Minor, cell 21 says "largest p 5.7e-12 or lower in every version", and
+      cell 20 prints 9.54e-12 for the 0.1 V two-sided variant.
+    response: No change to the outcome. The deviation, the notes and the conclusion now limit the sentence
+      to the 0.03 and 0.05 V cuts, and the largest p is corrected to 9.5e-12.
+  - claim: suppfig1d-inter-pixel-variation
+    agrees: true
+    outcome: reproduced
+    reason: No assumption flag needed. The claims file says the ± at pH 4.01 "cannot be an SD or an SEM",
+      and cell 23 shows that it is the SD over 12 sensors (0.0117); the outcome is unaffected. Minor,
+      that the SDs given "must leave out aberrant pixels" is inferred from one sensor map that is not
+      shown to be one of the 12; "probably" would be right.
+    response: No change to the outcome. The conclusion and the deviation now say probably, and on what
+      it rests. The point on the claims file was already asked in questions/horiuchi-2020.yaml after round
+      1.
+  - claim: suppfig2-insertion-depth
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 18 outcomes.
+    response: No change.
+  - claim: suppfig3-histology-v1
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, weak. The assumption is stated, with its basis, and is reasonable. Optional, the Methods
+      describe a 1.0 mm microknife incision made before insertion. That is close to the 1.10 mm tract,
+      and is another possible reason for the short length that the text does not mention.
+    response: No change to the outcome. The incision is added to the conclusion and the notes as a possible
+      reason, not tested.
+  - claim: fig2c-direction-specific-patterns
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, weak. The assumption is stated. The rule is weak, and the text says so. Minor, rows
+      25 to 110 are described as "without the aberrant end rows", and cell 7 lists rows 27 and 29 as aberrant,
+      both inside that range. Rows 44 to 111 and 59 to 111 are clean and give the same 8 of 8.
+    response: No change to the outcome. The text and the printed labels now say that rows 25 to 110 leave
+      out most of the aberrant rows, and that the other two ranges hold none.
+  - claim: fig2d-no-change-in-saline
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated. The limit is lenient, and the text says so.
+    response: No change.
+  - claim: fig3-more-large-changes-in-brain
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable. Minor, rows 25 to 110 are described as "without the
+      aberrant end rows", and rows 27 and 29 are aberrant and inside that range.
+    response: No change to the outcome. Corrected in the conclusion and the notes, as for fig2c-direction-specific-patterns.
+  - claim: fig3a-direction-of-shift
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumption is stated. The less favorable readings are disclosed. Minor, the deviation
+      says that interval (b) "is widened by the same pixels". The interval comes from the saline map,
+      whose aberrant rows are 1, 3 and 24 (cell 7). They do not include the mouse map's tip rows.
+    response: No change to the outcome. The deviation is corrected. The notebook now prints the mean half-width
+      of interval (b), 12.7e-4 pH over all rows of saline and 5.4e-4 in rows 25 to 110, and the conclusion
+      gives it.
+  - claim: fig3b-no-shift-in-saline
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated. The test does not discriminate, and the text says so.
+    response: No change.
+  - claim: fig4-more-pixels-beyond-threshold
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable.
+    response: No change.
+  - claim: fig5a-significant-pixels-differ-by-direction
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 18 outcomes.
+    response: No change.
+  - claim: fig5b-anova-brain-vs-saline
+    agrees: true
+    outcome: reproduced
+    reason: No assumption flag needed.
+    response: No change.
+  - claim: fig5c-pooled-brain-vs-saline
+    agrees: true
+    outcome: partially_reproduced
+    reason: No assumption flag needed. The Summary and the Fig. 5c finding hold only for Student's test
+      and should say so, as cell 52 prints Welch p = 3e-06 for 72 against 24. Cell 53 and the claim's
+      notes are correct. Welch on 72 against 24 is therefore a second possible origin of the printed p,
+      beside the 8 against 8 test.
+    response: No change to the outcome. The Summary and the finding now name Student's test, and they,
+      the conclusion and the notes give Welch's test as a second possible origin.
+  - claim: suppfig4a-three-response-types
+    agrees: true
+    outcome: blocked
+    reason: Minor, cell 12 and the notes say "medians per mouse" and "one median trace per mouse". No
+      label in cell 3 says what statistic the per-mouse traces are. The legend's median is taken over
+      animals.
+    response: No change to the outcome. The text now says one trace per mouse, with no label for the statistic.
+  - claim: suppfig4b-time-constants
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees, weak. The assumption is stated, and the notes say that amplitudes of either sign would
+      give "not reproduced". The slow constants of the two plain exponentials are negative in cell 56
+      (growth), and the text drops the sign. The same form fitted to the stimulus end gives T1 of 0.844,
+      2.157, 2.273 and 2.530 s, three of four above 1 s, and neither text reports them. "So the paper
+      probably fitted a form with a constant" is too strong, as the two-term exponential fitted to the
+      peak also gives constants of the printed order; "may have" is what the outputs support. The criterion's
+      equations leave out this form, an omission and not a misreading, so the outcome stays partial. Far
+      more pixels pass in Supplementary Fig. 4a (about 87%) than the noise model would pass (about 0.8%
+      by the verifier's calculation), and the README, the Summary and the selection finding leave this
+      caveat out.
+    response: No change to the outcome. The conclusion and the notes give the sign and the stimulus-end
+      fits, and say may have. Added the residuals of the two-term exponential at the printed constants
+      (2% to 13% above its best up to the peak if the slow part grows) and the share of the noise that
+      would pass the sorting test, 0.8%, which agrees with the verifier's. The caveat is now in the README,
+      the Summary, the notes and the finding. The omitted equation is not asked of a reader, as the verifier
+      calls it an omission and not a misreading; the question on the equation is already put to the paper's
+      authors.

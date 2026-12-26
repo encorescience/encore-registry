@@ -23,7 +23,8 @@ Where the parameters come from:
   constants, 5 ms to 100 s, is a standard choice that brackets the printed values.
 - `selection_trace` is a check of this attempt and not a method of the paper: the trace that the
   paper's sorting of pixels (stimulus against pre-stimulus over the same trials, Methods, Data analysis,
-  last paragraph) gives for noise without any response. Its noise model is an assumption.
+  last paragraph) gives for noise without any response. Its noise model is an assumption. `selection_pass_rate` is the
+  share of such noise that would pass the sorting test.
 """
 
 from __future__ import annotations
@@ -202,6 +203,24 @@ def selection_trace(n, on, off, rate, white, tau):
     return s / s[on:off].mean()
 
 
+def selection_pass_rate(on, off, rate, white, tau, trials=30, alpha=0.05, n=400):
+    """Share of pixels of the noise of `selection_trace` that a two-sample t-test would call changed.
+
+    The test is the paper's sorting test: pre-stimulus against stimulus means over the trials, p < alpha.
+    Pixels and trials are taken as independent. The two means of a trial correlate by r, so with u and v
+    their scaled sum and difference (variances 1 + r and 1 - r, independent), t^2 is
+    trials * 2 * mean(v)^2 / (var(u) + var(v)). Integrated over n quantiles of each variance.
+    """
+    i = np.arange(off)
+    c = (1 - white) * np.exp(-abs(i[:, None] - i[None]) / rate / tau) + white * np.eye(off)
+    a, b = slice(0, on), slice(on, off)
+    r = c[a, b].mean() / np.sqrt(c[a, a].mean() * c[b, b].mean())
+    q = stats.chi2.ppf((np.arange(n) + 0.5) / n, trials - 1) / (trials - 1)
+    pooled = (1 + r) * q[:, None] + (1 - r) * q[None]
+    crit = stats.t.ppf(1 - alpha / 2, 2 * trials - 2)
+    return float(2 * stats.norm.sf(crit * np.sqrt(pooled / (2 * (1 - r)))).mean())
+
+
 def _varpro(design, y, starts):
     res = lambda p: y - design(p) @ np.linalg.lstsq(design(p), y, rcond=None)[0]
     return min((least_squares(res, s) for s in starts), key=lambda r: r.cost)
@@ -221,3 +240,9 @@ def fit_exp2(t, y):
     r = _varpro(lambda p: np.exp(t[:, None] * np.clip(p, -500, 20)[None]), y,
                 itertools.product([-20, -4, -1.5], [-.4, -.05, .1]))
     return tuple(-1 / np.sort(r.x))
+
+
+def rss_exp2_at(t, y, t1, t2):
+    """Residual sum of squares of the model of `fit_exp2` with its two constants held fixed."""
+    x = np.exp(-t[:, None] / np.array([[t1, t2]]))
+    return float(((y - x @ np.linalg.lstsq(x, y, rcond=None)[0]) ** 2).sum())

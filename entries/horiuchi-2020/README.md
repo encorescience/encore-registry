@@ -41,7 +41,9 @@ rows, and the frame rate from the edges of the stimulus. The last one failed: th
 
 The time courses of Supplementary Fig. 4b average pixels over the same trials they were selected on. The
 notebook shows that noise without a response, sorted that way, can give nearly the same trace, so the
-sub-second time constants are weak evidence of a real time course.
+sub-second time constants are weak evidence of a real time course. This does not show that there is no
+response: in Supplementary Fig. 4a nearly nine in ten pixels pass the sorting test (read by eye), where
+such noise would pass 0.8% if it were independent between pixels and trials.
 
 The attempt record is [`attempts/horiuchi-2020-01.yaml`](../../attempts/horiuchi-2020-01.yaml).
 
