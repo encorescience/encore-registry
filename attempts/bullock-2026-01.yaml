@@ -1,0 +1,606 @@
+schema_version: 3
+id: bullock-2026-01
+datasets:
+- archive: figshare
+  id: '32209947'
+  version: '1'
+  doi: 10.6084/m9.figshare.32209947.v1
+  relation: primary
+paper: doi:10.1038/s41467-026-77937-8
+date: 2026-12-26
+entry: bullock-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51921637219
+inputs:
+- what: The DBS target (STN or GPi) of each participant, and the counts of channels, runs and trials used
+    to check the link, from 20230524-subctx-lfp-group-PLB/A01_00_subject-metadata.tsv.
+  source: https://github.com/Brain-Modulation-Lab/Paper_Lombard-ambient-noise-GP-STN at commit 5172e0b5b8eff14d8dfb3c2a7d528e1679ef6320
+outcomes:
+- claim: fig1d-lombard-intensity
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig1d-lombard-intensity
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Voice intensity is the deposited column acousticspectrum_intensity, which has no description. It is
+    used as it is.
+  notes: One-sided paired t-test t = 5.89, p = 0.0138, n = 3. Means QUIET and NOISE 0.262 and 0.348 (DM1015),
+    0.104 and 0.154 (DM1033), 0.147 and 0.236 (DM1037), in the deposit's normalized units. The difference
+    in the silent gap is 0.004 to 0.008.
+- claim: fig1e-lombard-every-participant
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig1e-lombard-every-participant
+  measured: 100
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - The claim is about 23 of 23 participants. Only 3 can be checked.
+  - Both readings of the criterion, pooled runs and single runs, are shown and agree.
+  notes: 100% under both readings. Pooled runs 3 of 3 participants (p = 9e-40, 3e-24, 1e-30), single runs
+    4 of 4.
+- claim: lombard-spl-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The echo-cancelled audio and its calibration beeps are not in the deposit. Its intensity column
+    is normalized (0.01 to 0.99), with no dB scale. Looked for in the deposit the paper names (DABI U01NS117836),
+    which gives an anonymous request an empty page, and in the paper's code repository, which does not
+    hold these data.
+- claim: figs1-f0-increase
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:figs1-f0-increase
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Vowel onsets are not deposited, so F0 is averaged over every speech sample with a pitch above 0, voiced
+    consonants included, and not over vowels (criterion, B01).
+  notes: One-sided paired t-test t = 5.15, p = 0.0179, n = 3. Means 127.5 and 134.3, 82.6 and 87.7, 112.5
+    and 122.5 Hz. 62% to 84% of speech samples have a pitch value.
+- claim: figs1-vowel-duration-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No vowel timing in the deposit. The code repository has a sentence acoustics table of one participant
+    only, and a paired test needs more. Looked for in the deposit the paper names (DABI U01NS117836),
+    which gives an anonymous request an empty page, and in the paper's code repository, which does not
+    hold these data.
+- claim: figs1-vowel-space-expansion
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No formants or vowel labels in the deposit. Looked for in the deposit the paper names (DABI U01NS117836),
+    which gives an anonymous request an empty page, and in the paper's code repository, which does not
+    hold these data.
+- claim: figs2-respiration-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No respiration signal in the deposit. Looked for in the deposit the paper names (DABI U01NS117836),
+    which gives an anonymous request an empty page, and in the paper's code repository, which does not
+    hold these data.
+- claim: epoch-durations
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:epoch-durations
+  measured:
+  - 1.981
+  - 0.998
+  - 1.968
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Epochs are read from the deposit's gap, stimulus and speech marks at 10 ms resolution. One DM1033
+    trial has no marked speech and is left out, and one has speech cut by the end of its window.
+  notes: Means over 4 runs 1.981, 0.998 and 1.968 s. All are within tolerance (0.21, 0.26, 0.38). SPEECH
+    is the furthest off, 0.33 s short. Over participants 1.981, 0.960 and 2.030 s.
+- claim: fig1f-warping-aligns-intensity
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig1f-warping-aligns-intensity
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Slopes are searched within 1 s of the mean event time, and computed with and without the samples outside
+    the four epochs and with 50 ms bins or the 51-point filter. The paper gives none of these choices,
+    and all combinations agree.
+  notes: Steeper after warping in both conditions, at both events, in every variant. 50 ms bins, all samples,
+    QUIET rise 0.435 to 1.885 and fall -0.209 to -0.588 per s, NOISE rise 0.487 to 2.604 and fall -0.408
+    to -0.974 per s.
+- claim: figs4-updrs-off-no-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A claim of absence that 3 participants cannot test. The smallest exact two-sided p of a Spearman
+    correlation with n = 3 is 0.33, so it could only come out as reproduced. The scores are in the code
+    repository's subject table. The voice data of the other participants are not in the deposit, nor open
+    in the one the paper names (DABI U01NS117836), which gives an anonymous request an empty page.
+- claim: figs4-updrs-medication-no-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As figs4-updrs-off-no-correlation. 3 participants cannot give p < 0.05, and the others' voice
+    data are not public.
+- claim: figs5-targets-similar-behavior
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A claim of absence with 1 GP and 2 STN participants. The smallest rank-sum p is 0.67, so it could
+    only come out as reproduced. Looked for in the deposit the paper names (DABI U01NS117836), which gives
+    an anonymous request an empty page, and in the paper's code repository, which does not hold these
+    data.
+- claim: figs7-beta-desynchronization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Only high-gamma power is deposited, with no raw LFP and no beta band. Looked for in the deposit
+    the paper names (DABI U01NS117836), which gives an anonymous request an empty page, and in the paper's
+    code repository, which does not hold these data.
+- claim: fig2b-lfp-positive-only
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig2b-lfp-positive-only
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  notes: 0 DEC sites among 5 to 8 task-active ones, under both model readings, s1 and s2, and all five
+    seeds. INC are 2 to 3 under s1 and 4 to 8 under s2. The most negative coefficient is -0.026 log10
+    units.
+- claim: fig2c-su-inc-dec-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 54 of the paper's 58 units are not in the deposit. With 4, the shares can only be multiples of
+    25%, none of which is within tolerance. The 4 units are 1 INC and 3 unmodulated under s1, 2 INC, 1
+    DEC and 1 unmodulated under s2. Looked for in the deposit the paper names (DABI U01NS117836), which
+    gives an anonymous request an empty page, and in the paper's code repository, which does not hold
+    these data.
+- claim: fig2d-lfp-speech-activation
+  outcome: partially_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig2d-lfp-speech-activation
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Two readings of the sites are run. Reading (b), all fitted sites, gives the outcome.
+  notes: Reading (b), n = 10, PREP +0.0027 (p = 0.61), middle +0.047 (p = 0.017), last +0.035 (p = 0.030)
+    log10 units. This meets the criterion for a partial outcome. Reading (a) does not under any model
+    reading. GP (one participant, 4 site-runs) PREP -0.013 (p = 0.037), middle +0.088 (p = 0.039), last
+    +0.066 (p = 0.073). STN PREP +0.013 (p = 0.036), middle +0.019 (p = 0.16), last +0.014 (p = 0.21).
+- claim: fig2d-stimulus-no-lfp-response
+  outcome: not_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig2d-stimulus-no-lfp-response
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - The bootstrap resamples as many sites as the region has (A04v5, bootstrap_diff), 500 times.
+  notes: STN interval above 0 for a longest run of 6 bins from 0.20 s (model b, s2, 5 sites, 18 of 40
+    bins), 5 to 6 bins (model a, s2), 10 bins (s1, 2 sites), under all seeds. The limit is 5. The mean
+    STN rise over the epoch is 0.004 to 0.012 log10 units by site. GP at most 2 bins in a row (2 to 3
+    sites), and too few sites for a bootstrap under the other readings. With 5 sites from 2 participants
+    the bootstrap interval is narrow.
+- claim: fig2d-stn-gp-divergence
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig2d-stn-gp-divergence
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Assumption on the channel model that selects task-active sites. The Methods judge the coefficient
+    (reading a), the Results, the Fig. 3 legend and A04v5 the F-statistic (reading b). Reading (b) is
+    adopted. Under (a) no more than one GP site is INC and there is no test.
+  - Assumption on the sliding-window test. The Methods compare "average activity within a 250 ms window"
+    and do not say what one observation is. A04v5, which made the figures, takes every 10 ms sample of
+    every trial (reading s2), and this is adopted, as the code settles what the Methods leave open. Under
+    s1, one mean per trial, one GP site at most is INC and there is no test.
+  - 500 bootstrap samples (Methods for the peak times), A04v5 draws 100 here.
+  notes: Reading (b) STN above GP in 15 of 20 bins from 0 to 1 s, first at 0.20 s, GP never above. Reading
+    (a) 7 of 20, first at 0.25 s, a partial result. By seed, reading (b) 15, 14, no test, 16 and 16 of
+    20. At seed +2000 one GP site is selected and no bootstrap is possible. STN is above GP in 3 of 10
+    bins before the offset too. The two GP sites are one contact of one participant (DM1015 Lc) in two
+    runs, against 5 STN sites of 2 participants.
+- claim: fig2d-lfp-peak-times
+  outcome: partially_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig2d-lfp-peak-times
+  measured:
+  - 0.38
+  - 0.8
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Assumption on the channel model that selects task-active sites. The Methods judge the coefficient
+    (reading a), the Results, the Fig. 3 legend and A04v5 the F-statistic (reading b). Reading (b) is
+    adopted. Under (a) one GP site at most is INC and there is no test.
+  - Assumption on the sliding-window test. The Methods compare "average activity within a 250 ms window"
+    and do not say what one observation is. A04v5, which made the figures, takes every 10 ms sample of
+    every trial (reading s2), and this is adopted, as the code settles what the Methods leave open. Under
+    s1, one mean per trial, one GP site at most is INC and there is no test.
+  - measured gives reading (b), the only one for which both means are of A04v5's kind. Both readings fail
+    on the same points.
+  - A variant draws as many sites as each region has. A04v5 notes that its 20 "should be set according
+    number of channels in each group".
+  notes: Reading (b) STN 0.38 [0.34, 0.42], GP 0.80 [0.60, 1.05] s. Reading (a) STN 0.39 [0.30, 0.50],
+    GP 0.77 [0.30, 1.30] s. Tolerated are 0.57 to 1.13 and 1.12 to 1.48 s. All intervals are above 0.
+    The criterion names no partial outcome. It is partial here because the sentence quoted, that both
+    nuclei peak after speech onset, holds and the two times do not. GP means over seeds 0.80, 0.80, no
+    test, 0.63, 0.62 (b). STN 0.38 in each. GP rests on one contact (DM1015 Lc) in two runs, with peaks
+    at 1.3 and 0.3 s.
+- claim: fig2d-gp-lfp-peaks-later
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig2d-gp-lfp-peaks-later
+  measured: 0.42
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Assumption on the channel model that selects task-active sites. The Methods judge the coefficient
+    (reading a), the Results, the Fig. 3 legend and A04v5 the F-statistic (reading b). Reading (b) is
+    adopted. Under (a) one GP site at most is INC and there is no test.
+  - Assumption on the sliding-window test. The Methods compare "average activity within a 250 ms window"
+    and do not say what one observation is. A04v5, which made the figures, takes every 10 ms sample of
+    every trial (reading s2), and this is adopted, as the code settles what the Methods leave open. Under
+    s1, one mean per trial, one GP site at most is INC and there is no test.
+  - A sample of reading (b) is the mean of 20 sites, as in A04v5 and the criterion, although the deposit
+    has 2 GP and 5 STN sites of this kind.
+  notes: Reading (b) 0.42 s [0.20, 0.66], tolerated 0.17 to 0.87. Seeds +1000, +3000 and +4000 give 0.42
+    [0.21, 0.65], 0.25 [0.06, 0.47] and 0.24 [0.04, 0.47], and +2000 leaves one GP site and no test. Reading
+    (a) 0.38 [-0.20, 1.00], a partial result. The variant with as many draws as sites 0.39 [-0.12, 0.98],
+    also partial. The GP sites are one contact (DM1015 Lc) in two runs, peaking at 1.3 and 0.3 s, so the
+    interval of reading (b) reflects 20 draws from two values. The outcome follows the criterion as written
+    and should not be read as good evidence for the finding.
+- claim: fig2c-su-stimulus-modulation
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig2c-su-stimulus-modulation
+  assumed: true
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Assumption on the sliding-window test. The Methods compare "average activity within a 250 ms window"
+    and do not say what one observation is. A04v5, which made the figures, takes every 10 ms sample of
+    every trial (reading s2), and this is adopted, as the code settles what the Methods leave open. Under
+    s1, one mean per trial, no unit changes and the outcome would be not reproduced.
+  - Windows are those that lie within 0 to 2 s, ending every 100 ms from 0.3 to 2.0 s.
+  notes: s2 gives 1 INC and 1 DEC of 4 units (50%) and 1 INC and 1 DEC of 10 LFP site-runs (20%). s1 gives
+    none of either. Both drift removals agree. s2 treats successive 10 ms samples as independent, which
+    makes it liberal.
+- claim: fig2e-su-peak-times
+  outcome: blocked
+  blocked_by: data_missing
+  notes: There is no GP unit. The two GP unit columns are empty. Looked for in the deposit the paper names
+    (DABI U01NS117836), which gives an anonymous request an empty page, and in the paper's code repository,
+    which does not hold these data.
+- claim: fig2e-su-peak-no-region-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: There is no GP unit to compare with STN. Also depends on fig2e-su-peak-times, blocked. Looked
+    for in the deposit the paper names (DABI U01NS117836), which gives an anonymous request an empty page,
+    and in the paper's code repository, which does not hold these data.
+- claim: fig2f-lfp-not-clustered
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The electrode coordinates are not in the deposit. Looked for in the deposit the paper names (DABI
+    U01NS117836), which gives an anonymous request an empty page, and in the paper's code repository,
+    which does not hold these data.
+- claim: fig2g-su-clustered
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The electrode coordinates are not in the deposit. Looked for in the deposit the paper names (DABI
+    U01NS117836), which gives an anonymous request an empty page, and in the paper's code repository,
+    which does not hold these data.
+- claim: fig2g-stn-su-centroid
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The electrode coordinates are not in the deposit. Looked for in the deposit the paper names (DABI
+    U01NS117836), which gives an anonymous request an empty page, and in the paper's code repository,
+    which does not hold these data.
+- claim: fig2g-gp-su-centroid
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The electrode coordinates are not in the deposit. Looked for in the deposit the paper names (DABI
+    U01NS117836), which gives an anonymous request an empty page, and in the paper's code repository,
+    which does not hold these data.
+- claim: fig3a-lfp-no-loudness-scaling
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A claim of absence. A two-sided paired Wilcoxon test cannot go below p = 0.5 with 2 runs or 0.125
+    with 4 channel-runs, which is all the deposit has for GP (one participant), so p < 0.05 is out of
+    reach. It could only come out as reproduced. Looked for in the deposit the paper names (DABI U01NS117836),
+    which gives an anonymous request an empty page, and in the paper's code repository, which does not
+    hold these data.
+- claim: fig3a-gp-inverted-u
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A two-sided paired Wilcoxon test cannot go below p = 0.5 with 2 runs or 0.125 with 4 channel-runs,
+    which is all the deposit has for GP (one participant), so p < 0.05 is out of reach. None of the 4
+    GP channel-runs has the order middle, loud, soft (printed, not decisive). Looked for in the deposit
+    the paper names (DABI U01NS117836), which gives an anonymous request an empty page, and in the paper's
+    code repository, which does not hold these data.
+- claim: fig3b-su-no-loudness-scaling
+  outcome: blocked
+  blocked_by: data_missing
+  notes: There is no GP unit, and 4 STN units cannot give p < 0.05 in a paired Wilcoxon test. Looked for
+    in the deposit the paper names (DABI U01NS117836), which gives an anonymous request an empty page,
+    and in the paper's code repository, which does not hold these data.
+- claim: figs10-gp-loudness-mid-sentence
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A two-sided paired Wilcoxon test cannot go below p = 0.5 with 2 runs or 0.125 with 4 channel-runs,
+    which is all the deposit has for GP (one participant), so p < 0.05 is out of reach. Loud minus soft
+    is positive in all 4 GP channel-runs (0.028 to 0.103 log10 units) and mixed in STN (-0.011 to 0.012),
+    the paper's direction, not tested. Looked for in the deposit the paper names (DABI U01NS117836), which
+    gives an anonymous request an empty page, and in the paper's code repository, which does not hold
+    these data.
+- claim: fig3c-gp-noise-baseline
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A two-sided paired Wilcoxon test cannot go below p = 0.5 with 2 runs or 0.125 with 4 channel-runs,
+    which is all the deposit has for GP (one participant), so p < 0.05 is out of reach. NOISE minus QUIET
+    is positive in all 4 GP channel-runs (0.013 to 0.028 log10 units), the paper's direction, not tested.
+    Looked for in the deposit the paper names (DABI U01NS117836), which gives an anonymous request an
+    empty page, and in the paper's code repository, which does not hold these data.
+- claim: fig3c-gp-noise-speech
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A two-sided paired Wilcoxon test cannot go below p = 0.5 with 2 runs or 0.125 with 4 channel-runs,
+    which is all the deposit has for GP (one participant), so p < 0.05 is out of reach. NOISE minus QUIET
+    is at or below 0 in all 4 GP channel-runs (-0.009 to -0.0001 log10 units), not the paper's direction,
+    not tested. Looked for in the deposit the paper names (DABI U01NS117836), which gives an anonymous
+    request an empty page, and in the paper's code repository, which does not hold these data.
+- claim: fig3c-stn-no-noise-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A claim of absence judged on run averages. STN has 2 runs, and the smallest p is 0.5, so it could
+    only come out as reproduced. Looked for in the deposit the paper names (DABI U01NS117836), which gives
+    an anonymous request an empty page, and in the paper's code repository, which does not hold these
+    data.
+- claim: figs11-shuffled-labels-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3c-gp-noise-baseline, blocked. A two-sided paired Wilcoxon test cannot go below
+    p = 0.5 with 2 runs or 0.125 with 4 channel-runs, which is all the deposit has for GP (one participant),
+    so p < 0.05 is out of reach. A shuffle could only come out as no effect. Looked for in the deposit
+    the paper names (DABI U01NS117836), which gives an anonymous request an empty page, and in the paper's
+    code repository, which does not hold these data.
+- claim: fig3d-su-no-group-noise-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A claim of absence in both regions. There is no GP unit, and 4 STN units cannot give p < 0.05.
+    Looked for in the deposit the paper names (DABI U01NS117836), which gives an anonymous request an
+    empty page, and in the paper's code repository, which does not hold these data.
+- claim: fig3e-lfp-proportions
+  outcome: not_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig3e-lfp-proportions
+  measured:
+  - 60
+  - 0
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Both readings of the statistic are run and neither matches. measured gives reading (a).
+  - The 10 are site-runs. DM1015's two contacts are counted in each of two runs, as the paper counts sites
+    by run.
+  notes: Reading (a) SPEECH 60%, NOISE 0%, reading (b) 70% and 0%, against 44 +/- 4.4 and 10 +/- 1. Over
+    seeds (a) SPEECH 60, 50, 50, 50, 60 and (b) 70, 70, 60, 80, 80, NOISE 0 throughout. Code settings
+    (a) 50% and 0%, (b) 90% and 20%. At the paper's rates, taking the sites as independent, 10 sites give
+    no NOISE site with probability 0.35 and both percentages within tolerance with about 0.09, so the
+    result says little about the cohort.
+- claim: fig3e-lfp-independent
+  outcome: blocked
+  blocked_by: other
+  notes: Under the claim's own channel model no LFP site is NOISE-modulated (fig3e-lfp-proportions), so
+    one row of the 2 by 2 table is empty and Barnard's test is not defined.
+- claim: fig3f-su-proportions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 51 of the paper's 55 units are not in the deposit. With 4, the shares can only be multiples of
+    25%, none within tolerance. One of the 4 units is SPEECH-modulated and another NOISE-modulated, under
+    both readings. Looked for in the deposit the paper names (DABI U01NS117836), which gives an anonymous
+    request an empty page, and in the paper's code repository, which does not hold these data.
+- claim: noise-coding-more-common-in-units
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-su-proportions, blocked. In the deposit 1 of 4 units and 0 of 10 LFP site-runs
+    are NOISE-modulated under both readings, the paper's direction, resting on one unit. Looked for in
+    the deposit the paper names (DABI U01NS117836), which gives an anonymous request an empty page, and
+    in the paper's code repository, which does not hold these data.
+- claim: figs9-su-noise-both-signs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-su-proportions, blocked. One unit is NOISE-modulated (lower rate in NOISE),
+    and two are needed. Looked for in the deposit the paper names (DABI U01NS117836), which gives an anonymous
+    request an empty page, and in the paper's code repository, which does not hold these data.
+- claim: fig3f-su-anticorrelated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3f-su-proportions, blocked. 4 units are too few for the test. Looked for in the
+    deposit the paper names (DABI U01NS117836), which gives an anonymous request an empty page, and in
+    the paper's code repository, which does not hold these data.
+- claim: fig4-first-component-condition-independent
+  outcome: partially_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig4-first-component-condition-independent
+  measured:
+  - 47.0
+  - 57.7
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - The paper's lambda values and the code's drift removal are shown as variants. The number of lambda
+    values in the search (28) is a standard choice.
+  - The variance explained is computed as in A06, which passes no noise covariance to dpca. The Methods
+    say only "standard parameters".
+  - With 4 units at most 8 components exist, not 10.
+  notes: LFP 47.0, 47.0, 61.7, 61.7, 61.7% over the seeds (lambda 0.464 or 0.215) and units 57.7% in each
+    (lambda 0.00464). Code drift removal 47.0 or 61.6 and 55.9%. Paper's lambda 64.8 and 71.2%. The top
+    component is condition-independent throughout. The LFP cross-validation error hardly depends on lambda
+    (0.927 at its minimum, 0.928 at 1e-7).
+- claim: fig4-secondary-components
+  outcome: partially_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig4-secondary-components
+  measured:
+  - 2.1
+  - 0.7
+  - 2.5
+  - 1.2
+  seed_sensitive: true
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - The paper's lambda values and the code's drift removal are shown as variants. The number of lambda
+    values in the search (28) is a standard choice.
+  - The variance explained is computed as in A06, which passes no noise covariance to dpca. The Methods
+    say only "standard parameters".
+  - With 4 units at most 8 components exist, not 10.
+  notes: LFP 2.1 and 0.7, units 2.5 and 1.2%. Paper 3.0, 2.1, 10.4 and 4.6. Units higher in both at seeds
+    +0 and +1000. At +2000, +3000 and +4000 LFP is 5.6 and 2.3% and units 2.5 and 1.2%, which would be
+    not reproduced. Paper's lambda LFP 9.1 and 5.0, units 9.5 and 4.4%.
+- claim: fig4a-lfp-component-time-course
+  outcome: partially_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig4a-lfp-component-time-course
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - The paper's lambda values and the code's drift removal are shown as variants. The number of lambda
+    values in the search (28) is a standard choice.
+  notes: (1) stimulus mean -0.024 of the peak, holds. (2) last upward crossing at 2.88 s, outside 2.25
+    to 2.75 s. (3) peak at 4.66 s, outside 3.77 to 4.53 s. (4) last third 0.61 and middle third 0.72 of
+    the peak, holds. The same two parts hold under all seeds, both drift removals and the paper's lambda.
+- claim: fig4-noise-component-variance
+  outcome: not_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig4-noise-component-variance
+  measured:
+  - 9.9
+  - 4.7
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - The paper's lambda values and the code's drift removal are shown as variants. The number of lambda
+    values in the search (28) is a standard choice.
+  - The variance explained is computed as in A06, which passes no noise covariance to dpca. The Methods
+    say only "standard parameters".
+  - With 4 units at most 8 components exist, not 10.
+  notes: LFP 9.9, 9.9, 15.1, 15.1, 15.1% over the seeds, units 4.7% in each. Code drift removal 10.0 or
+    15.2 and 5.0%. Paper's lambda 15.5 and 12.9%. Units are never higher. Four STN units of two participants
+    stand for the paper's 55 from both nuclei.
+- claim: fig4-noise-component-stable
+  outcome: not_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig4-noise-component-stable
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - The paper's lambda values and the code's drift removal are shown as variants. The number of lambda
+    values in the search (28) is a standard choice.
+  - The variance explained is computed as in A06, which passes no noise covariance to dpca. The Methods
+    say only "standard parameters".
+  - With 4 units at most 8 components exist, not 10.
+  notes: Bins with the majority sign 71 (LFP) and 60 (units) of 100, 68 and 60 at seeds +2000 to +4000,
+    63 and 59 with the paper's lambda. Standard deviation over time divided by the mean 1.77 and 88.8.
+    The criterion asks for 100 of 100.
+- claim: fig4-su-noise-decoding
+  outcome: not_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig4-su-noise-decoding
+  measured: 52.5
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Lambda is the one found for the whole data set, as in A06.
+  - The paper's lambda values and the code's drift removal are shown as variants. The number of lambda
+    values in the search (28) is a standard choice.
+  notes: Mean accuracy 52.5, 52.7, 53.1, 52.5 and 53.4% over the seeds. Bins above the 97.5th percentile
+    5, 6, 8, 5, 7 of 100, above the 95th 11, 9, 18, 6, 13. Code drift removal 51.8 to 52.6%. Shuffles
+    average 49.6 to 50.4%. With 4 units this tests the cohort's result weakly.
+- claim: fig4c-lfp-noise-decoding-weak
+  outcome: partially_reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig4c-lfp-noise-decoding-weak
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - Lambda is the one found for the whole data set, as in A06.
+  notes: Bins above 50% 70, 69, 64, 65, 74 of 100 over the seeds (the criterion asks for 90). Bins above
+    the 97.5th percentile 4, 5, 4, 3, 4, above the 95th 5, 9, 9, 5, 10. Mean accuracy 51.1, 51.0, 51.0,
+    50.6, 52.0%.
+- claim: fig4-su-encoding-independent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: A claim of absence at p < 0.001. The smallest Kendall p with 4 units is 0.083, so it could only
+    come out as reproduced. Looked for in the deposit the paper names (DABI U01NS117836), which gives
+    an anonymous request an empty page, and in the paper's code repository, which does not hold these
+    data.
+- claim: fig4e-lfp-encoding-independent
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:fig4e-lfp-encoding-independent
+  measured: 17
+  deviations:
+  - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
+  - The paper's lambda values and the code's drift removal are shown as variants. The number of lambda
+    values in the search (28) is a standard choice.
+  notes: Tau 0.64, p = 0.0091, angle 17 degrees at seeds +0 and +1000, tau -0.47, p = 0.073, angle 156
+    degrees at the others. Code drift removal p = 0.0047 and 0.047. Paper's lambda p = 0.60, angle 138.
+    All are at or above 0.001. The angle is outside 67 +/- 6.7 and its mirror 113, and does not decide.
+- claim: participant-target-link
+  outcome: reproduced
+  notebook: reproduce_bullock_2026.ipynb
+  output: claim:participant-target-link
+  notes: 3 of 3 identifiers match. LFP channels 4, 3, 3, runs 2, 1, 1 and trials 144, 77, 79 all equal
+    the table. Units agree for DM1033 (2 units, 59 trials) and DM1037 (2 units, 55 trials). DM1015 has
+    no unit data in the deposit against 1 run and 31 trials in the table, so no GP unit can be tested.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_bullock_2026.ipynb
+  output: finding-three-participants
+  statement: The item holds 3 of the paper's 23 participants (1 of 11 GP, 2 of 12 STN), 10 LFP site-runs
+    of 100 and 4 usable units of 58. It has no electrode coordinates, vowel timing, formants, respiration,
+    raw LFP or audio. The archive description says 3 subjects and does not say that this is a part of
+    the paper's data. 29 of 51 findings of the paper cannot be tested for want of data.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_bullock_2026.ipynb
+  output: finding-empty-units
+  statement: Both unit columns of DM1015's firing-rate file hold no value in any of 72000 rows. The file
+    and its run_id are run 2, and the columns are named run03. The paper's subject table has one run of
+    31 trials for these two units, so the units appear to belong to run 3, whose rates are not deposited.
+    They are the only GP units, so no finding on GP units can be tested.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_bullock_2026.ipynb
+  output: finding-no-region
+  statement: No file, column or description says which nucleus (STN or GP) a participant's contacts and
+    units are in. It can be learned only from a table in the paper's code repository. Every comparison
+    of the two nuclei needs it.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_bullock_2026.ipynb
+  output: finding-time-zero
+  statement: time_t0 is 0 at the annotated stimulus onset in the LFP files. In the firing-rate files,
+    which are named as locked to the stimulus, the annotated onset is at -0.045 to -0.025 s, so their
+    zero is 25 to 45 ms late and varies between trials. The annotation column shows it, and time_GTC is
+    shared by both kinds of file.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_bullock_2026.ipynb
+  output: finding-overlapping-windows
+  statement: No column has a description, including the units of LFP power, whether the rates are smoothed,
+    and what the suffixes of the channel names mean. Each table is a stack of windows around stimulus
+    onsets that overlap, so 1695 to 3377 rows of each file repeat a run, trial and time, and 11042 to
+    41924 rows of each belong to a neighbouring trial. Grouping by trial_id without knowing this counts
+    samples twice.
+- kind: methods_unavailable
+  statement: Question for the authors. In the sliding-window t-test, is one observation the mean of a
+    trial's 250 ms window (the Methods' "average activity within a 250 ms window") or one 10 ms sample
+    (A04v5)? The second was assumed. It types 9 of 10 LFP site-runs as increasing against 4 under the
+    first, and decides fig2c-su-stimulus-modulation. Under the first no unit changes during the stimulus.
+- kind: methods_unavailable
+  statement: Question for the authors. Was a site called significant by its coefficient outside the 2.5
+    to 97.5 percentile of the null (Methods, Permutation tests) or by its F-statistic above the null (Results,
+    paragraph on Figure 3E, and A04v5)? The second was assumed. The two disagree on 3 of 10 LFP site-runs
+    here and change which sites enter Figure 2D.
+- kind: methods_unavailable
+  statement: Question for the authors. For the times of peak in Figure 2D, was a bootstrap sample one
+    channel (Methods), or the mean of 20 (A04v5, whose comment says the number "should be set according
+    number of channels in each group"), and what number gave the printed intervals? The width of the interval
+    depends on it, and with these data so does whether it includes 0.
+- kind: code_mismatch
+  statement: The published code differs from the Methods in settings of the tests. The Methods search
+    dPCA's lambda from 1e-7 to 1e2, and A06_dpca.m from 1e-4 to 10, which does not contain the 6.95e-5
+    the paper reports for units. The Methods permute residuals 1000 times within noise blocks and then
+    across blocks, and A04v5 as published sets 500 permutations for the channel model.
