@@ -13,6 +13,7 @@
 # analysed, named by bee and hemisphere (ri right, le left). Units and total time from Figure 5:
 #   A n90127ble 2 units, 238 s; B n90122bri 2 units, 381 s; C n90127le 2 units, 184 s;
 #   D n90122ri 3 units, time not printed; E n90120ri 4 units, time not printed;
+#   (rho and p of the 1 s bins in Table 1 imply about 450 bins for D and 212 for E);
 #   F n90127ri 5 units, 136 s; G n80108 (N80108ri in Table 1) 5 units, 546 s.
 # An eighth recording is of one singly stained PCT neuron without calycal arborizations (Figures 2
 # and 11). Stimuli: odours and light for 4 s, touch and sugar water on the antennae; the order in each
@@ -42,8 +43,9 @@
 #   of the four recordings with 3 to 5 units within 0.02; the lowest rho possible is -0.75, which is
 #   the lowest printed (three times); and the printed p-values imply one sample size per recording
 #   (about 920 for N90127ri, 4800 for N90120ri, 5500 for N80108ri, 800 for N90122ri), far below the
-#   number of 1 ms bins. This is an inference of the reader, not a statement of the paper. s1 is
-#   the reading the paper best supports; s2 is run and shown. If s1 is what was done, the short
+#   number of 1 ms bins. The counts that fit also rank the units as the rates in Figure 5E, 5F and
+#   5G do (for N80108ri u4, u1, u3, u2, u5). This is an inference of the reader, not a statement of
+#   the paper. s1 is the reading the paper best supports; s2 is run and shown. If s1 is what was done, the short
 #   timescale values measure differences in spike count and not simultaneous spiking, which the
 #   notebook should say.
 # - Classes in Table 1: "no tendency" is not defined. It is not significance, as pairs with p = 0.0018
@@ -53,9 +55,11 @@
 #   negative values on both scales, and the Results call them antisynchronous on both: a misprint.
 # - Responses to stimuli are judged in the paper by eye from peri stimulus time histograms; no test,
 #   window or threshold is given. The figures show 2 s before to 6 s after onset in 0.1 s bins, and
-#   stimuli last 4 s (Methods), so the rate before is taken from -2 to 0 s. Readings of the rate during:
-#   (r1) 0 to 4 s, the whole stimulus; (r2) the first 0.5 s, the phasic period the Introduction cites
-#   from earlier work on these neurons.
+#   odours and light last 4 s (Methods), so the rate before is taken from -2 to 0 s. Readings of the
+#   rate during: (r1) 0 to 4 s, the whole stimulus; (r2) 0.1 to 0.6 s, the 500 ms phasic period after
+#   a latency of 75 to 128 ms that the Introduction cites from earlier work on these neurons, with the
+#   latency rounded to the 0.1 s bins of the figures. Sugar water and touch were one short touch
+#   (Methods, for sugar), so for them r1 is a span after the contact and not the stimulus itself.
 #
 # The proposal that gap junctions cause these patterns is the paper's interpretation and has no claim.
 schema_version: 2
@@ -371,12 +375,14 @@ claims:
   - quantity: N90122ri u1u2, Spearman's rho, 1 s bins
     value: 0.26
     tolerance: 0.026
-  criterion: Spearman's Rho between the 1 s binned spike counts of each pair of units over the
-    whole recording (Methods, Spike sorting and statistics; Figure 5). Tolerance is 10% of the
-    value, and at least 0.01 as values are printed to two decimals. The bin origin is open; the
-    start of the recording is used. Reproduced when all 32 values are within tolerance; partially
-    reproduced when at least 17 of the 32 (more than half) are within tolerance. The number of
-    pairs with the printed sign is reported either way.
+  criterion: Spearman's Rho between the 1 s binned spike counts of each pair of units over the whole
+    recording (Methods, Spike sorting and statistics; Figure 5). Tolerance is 10% of the value, and
+    at least 0.01 as values are printed to two decimals. The bin origin is open; the start of the
+    recording is used. The printed rho and p of N90127le (-0.1, 0.3) imply about 110 bins, at most
+    about 150 with rounding, and not the 184 s of Figure 5C, so that value may come from part of the
+    recording; which part is not said, and the whole recording is used. Reproduced when all 32
+    values are within tolerance; partially reproduced when at least 17 of the 32 (more than half)
+    are within tolerance. The number of pairs with the printed sign is reported either way.
   depends_on:
   - fig5-multiple-units
 - id: table1-short-timescale-rho
@@ -743,10 +749,11 @@ claims:
     only at the very beginning of the recording, due to tickle induced noise, which is confirmed
     by a principal component analysis
   criterion: The recording of the singly stained neuron, filtered and sorted as in the opening
-    comment. Reproduced when it has one unit that fires through the recording, and any other unit
-    is confined to its beginning. The end of "the very beginning" is not given; Figure 11A shows
-    the blue unit mainly in the first 50 s, with some events near 130 s, of about 650 s, so its
-    events are to lie within the first 150 s.
+    comment. Reproduced when it has one unit that fires through the recording, and any other unit is
+    confined to its beginning. The likeness of the spikes is shown by overlaying them and is not
+    judged, as the paper gives no measure of "uniformly shaped". The end of "the very beginning" is
+    not given; Figure 11A shows the blue unit mainly in the first 50 s, with some events near 130 s,
+    of about 650 s, so its events are to lie within the first 150 s.
 - id: fig6-no-odour-response
   statement: Neither unit of the left-hemisphere recording of bee n90127 responds clearly to
     linalool, alone or with white light.
@@ -754,11 +761,12 @@ claims:
   quote: Neither unit1 (panel A) nor unit2 (panel B) show clear alterations in the spike rate due
     to the stimulation
   criterion: A claim of absence for which the paper names no test; it is judged by eye from the
-    histograms over five trials (three linalool, two linalool with white light), -2 to 6 s in 0.1
-    s bins. The histograms are drawn for both units. As an assumption, reproduced when, for both
+    histograms over five trials (three linalool, two linalool with white light), -2 to 6 s in 0.1 s
+    bins. The histograms are drawn for both units. As an assumption, reproduced when, for both
     units, the mean rate during the stimulus lies within the range of the five single-trial rates
-    before it (-2 to 0 s), under both r1 (0 to 4 s) and r2 (0 to 0.5 s); not reproduced when
-    either unit falls outside under both. The change in rate is reported either way.
+    before it (-2 to 0 s), under both r1 (0 to 4 s) and r2 (0.1 to 0.6 s); not reproduced when
+    either unit falls outside under both; partially reproduced in every other case. The change in
+    rate is reported either way.
   depends_on:
   - fig5-multiple-units
 - id: fig6-unit2-rate-increases
@@ -780,12 +788,12 @@ claims:
     during the odor stimulation (5× linalool) ... The response of unit3 to linalool stimulation is
     seen as a decrease in spike rate ... Unit4 did not respond to the odor presentations
   criterion: Rate during the stimulus minus rate from -2 to 0 s, averaged over the five linalool
-    trials, under r1 (0 to 4 s) and r2 (0 to 0.5 s). Reproduced when, under one reading, the
+    trials, under r1 (0 to 4 s) and r2 (0.1 to 0.6 s). Reproduced when, under one reading, the
     change is positive for units 1, 2 and 5 and negative for unit 3, and unit 4 has no spikes
     during the stimulus; partially reproduced when three or four of the five units behave as
     stated. Unit 4 is judged on absence of spikes because the paper contradicts itself ("did not
     respond", then "Unit4 activity decreases after the onset") and Figure 7D shows spikes only
-    before onset, in one trial. The paper names no test.
+    before onset, a group in trial 1 and a single spike in trial 4. The paper names no test.
   depends_on:
   - fig5-multiple-units
 - id: fig7-response-trends-over-trials
@@ -797,8 +805,8 @@ claims:
     constant along trials with an additional peak in spike rate for the offset of stimulation
     (Figure 7B). Unit5’s response increased in strength from trial 1-5 and is purely phasic
   criterion: Response strength per trial is not defined; the readings are the spike rate during
-    the stimulus, and that rate minus the rate from -2 to 0 s, each under r1 (0 to 4 s) and r2 (0
-    to 0.5 s). The trend is the slope of a line through the five trials relative to the unit's
+    the stimulus, and that rate minus the rate from -2 to 0 s, each under r1 (0 to 4 s) and r2 (0.1
+    to 0.6 s). The trend is the slope of a line through the five trials relative to the unit's
     mean response. Reproduced when, under one reading, the slope is negative for unit 1 and
     positive for unit 5, and that of unit 2 is smaller in size than both; partially reproduced
     when only the signs for units 1 and 5 hold. The paper names no test or trend measure, so the
@@ -823,6 +831,39 @@ claims:
     below 10% of the rate from -2 to 0 s, a limit that is an assumption.
   depends_on:
   - fig7-units-respond-differently
+- id: fig7-phasic-tonic
+  statement: In the right hemisphere of bee n90127 the linalool responses of units 1 and 2 have a
+    phasic and a tonic component, unit 2 with an additional peak at stimulus offset, while that of
+    unit 5 is purely phasic.
+  source: Results, paragraph 5; Figure 7A, 7B and 7E and legend
+  quote: The unit1 response, with a phasic and a tonic component, decreases from trial 1–5 (Figure
+    7A). Unit2 also had a phasic and tonic component but the response strength was more or less
+    constant along trials with an additional peak in spike rate for the offset of stimulation
+    (Figure 7B). Unit5’s response increased in strength from trial 1-5 and is purely phasic
+  criterion: The paper names no test and does not define the components. As an assumption, from the
+    histograms over the five trials, the phasic part is the rate from 0.1 to 0.6 s (r2) and the
+    tonic part the rate from 0.6 to 4 s, each minus the rate from -2 to 0 s. The conditions are (1)
+    both parts are positive for units 1 and 2; (2) the phasic part of unit 5 is positive and its
+    tonic part, as a share of its phasic part, is smaller than in units 1 and 2 (the legend says
+    "almost pure phasic"); (3) unit 2 fires more from 4 to 5 s, where Figure 7B shows the peak, than
+    from 3 to 4 s. Reproduced when all three hold; partially reproduced when one or two do.
+  depends_on:
+  - fig7-units-respond-differently
+- id: fig7d-unit4-when-others-quiet
+  statement: Unit 4 in the right hemisphere of bee n90127 is active only in periods where the other
+    units show decreased spiking.
+  source: Results, paragraph 5; Figure 7D
+  quote: Unit4 activity decreases after the onset of odor presentations and is restricted to periods
+    where the other units show decreased spiking activity
+  criterion: The paper names no test and does not define "decreased". As an assumption, in the 1 s
+    bins of the Methods over the whole recording, the summed rate of units 1, 2, 3 and 5 is
+    compared between the bins where unit 4 fires and those where it does not. Reproduced when its
+    mean is lower where unit 4 fires and no bin with unit 4 spikes has a summed rate above the mean
+    of the other bins ("restricted"); partially reproduced when only the mean is lower. The rho of
+    unit 4 with each other unit is shown beside it; Table 1 has it negative with units 1, 2 and 5
+    and without tendency with unit 3.
+  depends_on:
+  - fig5-multiple-units
 - id: fig9-antagonistic-linalool
   statement: The two units in the left hemisphere of bee n90127b respond to linalool in opposite
     directions.
@@ -831,7 +872,7 @@ claims:
     linalool and octanone ... A decrease in the firing rate of unit2 to linalool stimulation (the
     first 4 trials) is accompanied by an increase in unit1
   criterion: Rate during the stimulus minus rate from -2 to 0 s, averaged over the four linalool
-    trials, under r1 (0 to 4 s) and r2 (0 to 0.5 s). Reproduced when, under one reading, unit 1
+    trials, under r1 (0 to 4 s) and r2 (0.1 to 0.6 s). Reproduced when, under one reading, unit 1
     increases and unit 2 decreases, as the legend says; partially reproduced when the signs are
     opposite the other way round, which fits "antagonistically" but not the legend. The histogram
     of unit 2 over all trials (Figure 9B) shows a strong increase after onset, so the direction in
@@ -852,7 +893,11 @@ claims:
     change with the same sign to hexanol; partially reproduced when one of the two holds. The
     octanone result is reported and not judged, because the Results say antagonistic and the
     legend says similar. The legend also says unit 1 was silent during the hexanol trial; if it
-    has no spikes from -2 to 6 s, hexanol cannot be judged and the claim rests on heptanal.
+    has no spikes from -2 to 6 s, hexanol cannot be judged and the claim rests on heptanal. Figure
+    9B does not fit the text. In the order of the legend its traces 7 and 8 are heptanal, and there
+    unit 2 fires more after onset, while trace 9 (hexanol) shows a decrease. The stimulus of each
+    trial is taken from the recording's own markers where they exist, and the text is what is
+    judged.
   depends_on:
   - fig5-multiple-units
 - id: fig9-unit2-lower-baseline-higher-peak
@@ -876,7 +921,7 @@ claims:
     (4), odour (5 to 13), odour with light (14 and 15, shown apart) and light (16 to 18 as the
     legend counts them, though it names only two light trials, so the list has 17 stimuli; the
     group is the trials with light alone). Rate during the stimulus minus rate from -2 to 0 s,
-    averaged within a group, under r1 (0 to 4 s) and r2 (0 to 0.5 s); the legend notes variable
+    averaged within a group, under r1 (0 to 4 s) and r2 (0.1 to 0.6 s); the legend notes variable
     latencies. Reproduced when, under one reading, the rate rises in all four groups; partially
     reproduced when it rises in two or three. The paper names no test, and touch has one trial.
   depends_on:
@@ -888,8 +933,8 @@ claims:
   quote: Unit1 (A) is responding to the first ipsiantennal stimulation with sugar water.
     Subsequent unit1 spikes are very sparse
   criterion: Spikes of unit 1 from -2 to 6 s around each stimulus. Reproduced when its rate rises
-    from before (-2 to 0 s) to during the first sugar stimulus, under r1 (0 to 4 s) or r2 (0 to
-    0.5 s), and the first trial has more spikes than any later one; partially reproduced when one
+    from before (-2 to 0 s) to during the first sugar stimulus, under r1 (0 to 4 s) or r2 (0.1 to
+    0.6 s), and the first trial has more spikes than any later one; partially reproduced when one
     holds. "Very sparse" is given no number; the rate in later trials is reported. Figure 10A also
     shows spikes before onset in the second trial. The end of the recording, where Figure 5B shows
     unit 1 firing at a high rate, lies outside the trials and is reported.
@@ -912,16 +957,41 @@ claims:
   - fig5-multiple-units
 - id: fig9-10-oscillatory-activity
   statement: PCT units show oscillatory spiking after sensory stimulation, as in the second
-    linalool trial of unit 2 of bee n90127b and in bee n90122b.
-  source: Legends of Figures 9 and 10
-  quote: Oscillatory response characteristics are seen in panel B, unit2, second trace, after
-    linalool presentation. The oscillatory pattern is characterized by undulatory spiking activity
-    after one sensory stimulation (raster plots) ... Oscillatory activity patterns are visible as
-    well as variable latencies
-  criterion: The paper judges this by eye from raster plots and gives no frequency, measure or
-    test, and its text allows no particular one. The raster of the named trial and those of Figure
+    linalool trial of unit 2 of bee n90127b, in bee n90122b, and in unit 2 of the right hemisphere
+    of bee n90127.
+  source: Legends of Figures 7, 9 and 10
+  quote: Unit2 phasic-tonic activity is oscillating, but almost constant over trials ... Oscillatory
+    response characteristics are seen in panel B, unit2, second trace, after linalool presentation.
+    The oscillatory pattern is characterized by undulatory spiking activity after one sensory
+    stimulation (raster plots) ... Oscillatory activity patterns are visible as well as variable
+    latencies
+  criterion: The paper judges this by eye from raster plots and gives no frequency, measure or test,
+    and its text allows no particular one. The raster of the named trial and those of Figures 7B and
     10 are to be drawn from -2 to 6 s. No outcome can be decided from the paper's methods, so the
     claim is one for methods_underspecified unless the author finds a defensible measure and marks
     it as an assumption.
   depends_on:
   - fig5-multiple-units
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment and all response claims. Reading r2 was 0 to 0.5 s, but the Introduction gives the 500 ms phasic period after a latency of 75 to 128 ms. It is now 0.1 to 0.6 s in every criterion that uses it.
+  - Opening comment. It said all stimuli last 4 s. The Methods say so for odours and light only, and sugar was one short touch. For sugar and touch r1 is now called a span after the contact.
+  - Opening comment. Added the number of 1 s bins that Table 1 implies for the two recordings with no printed duration (about 450 for n90122ri, 212 for n90120ri).
+  - Opening comment, reading s1. Recomputed from the printed values and confirmed (29 values within about 0.01, lowest possible rho -0.75, one sample size per recording). Added that the fitted counts rank the units as Figure 5 does.
+  - table1-long-timescale-rho. Added that rho and p of N90127le imply about 110 bins, not the 184 s of Figure 5C.
+  - fig11-single-neuron-one-unit. The statement says the spikes are uniform but the criterion was silent on it. It now says this is shown and not judged, as the paper gives no measure.
+  - fig6-no-odour-response. The criterion had no outcome when a unit falls outside the range under one reading only. That is now partially reproduced.
+  - fig7-units-respond-differently. The criterion said Figure 7D has spikes in one trial. It shows a group in trial 1 and a single spike in trial 4.
+  - fig9-other-odours. Added that Figure 9B, in the order of the legend, shows unit 2 rising in the heptanal trials, against the text.
+  - fig9-10-oscillatory-activity. Added unit 2 of n90127ri, which the legend of Figure 7 calls oscillating.
+  - Added fig7-phasic-tonic, a finding of Results paragraph 5 (phasic and tonic components, offset peak) that no claim tested.
+  - Added fig7d-unit4-when-others-quiet, a finding of Results paragraph 5 with no claim.
+  - Checked without change. All 64 rho and p values and the 64 expected values and tolerances agree with Table 1, and so do the class counts and the 0.15 limit.
+  - Open. The paper does not say how unbinned spike lists of different length were paired. s1 is an inference from Table 1, and an outcome under it rests on an assumption.
+  - Open. The paper gives no test, window or threshold for any response to a stimulus, so the rules in the claims on Figures 6, 7, 9 and 10 are this file's assumptions.
+  - Open. The paper contradicts itself on which unit of n90122b rises, on octanone in n90127b, on the response of unit 4 of n90127ri, and on five or seven dye-coupled recordings. The criteria name each.
+  - Open. The legend of Figure 10 announces 18 traces and names 17 stimuli, so the stimulus of one trace is unknown.
