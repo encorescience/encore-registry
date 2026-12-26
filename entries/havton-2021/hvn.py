@@ -12,8 +12,9 @@ Where each choice comes from:
   the Methods (estimate of total fiber numbers), except in 008-3, where it is an irregular outline.
 - Exact p: the opening comment of the claims file (exact Kruskal-Wallis for two groups is the exact two-sided
   Mann-Whitney test).
-- NUCLEUS_GAP_UM: an assumption. The paper does not say how a Schwann cell nucleus is judged "associated with a
-  myelinated axon" (Methods, estimate of total fiber numbers). See the notebook, claim fig5f.
+- ASSOCIATED, DOUBTFUL: judgements by eye, as the criterion of fig5f asks ("a nucleus whose cell forms a myelin sheath
+  is left out, judged on the image"). The files have no such label. How they were made is in the notebook, claim fig5f.
+- NUCLEUS_GAP_UM: a distance rule run as a variant of those judgements. The value is an assumption.
 """
 import base64
 import functools
@@ -21,12 +22,15 @@ import hashlib
 import io
 import json
 import multiprocessing
+import re
+import struct
 from concurrent.futures import ProcessPoolExecutor
 
 import fsspec
 import imagecodecs
 import numpy as np
 import openpyxl
+import shapely
 import tifffile
 from lxml import etree
 from scipy import stats
@@ -41,6 +45,26 @@ MANIFEST_VERSION = "ANMTNLJIC7RXlkamMx4KSgr_dbpiV8Qf"
 NS = "{http://www.mbfbioscience.com}"
 KINDS = {"Fiber": "fiber", "Axon": "axon", "Unmyelinated axon": "um", "Schwann cell nucleus": "nucleus"}
 NUCLEUS_GAP_UM = 0.2
+
+# Schwann cell nuclei judged on the image, by their order in the contour file. ASSOCIATED: the nucleus lies in the
+# cytoplasm of a cell that forms a myelin sheath, clearly ("yes") or more likely than not ("probable"). DOUBTFUL: the
+# image does not decide, and the nucleus is counted as not associated. All other nuclei were judged not associated.
+ASSOCIATED = {
+    "013-1": {"yes": [1, 2, 5, 6, 7, 8, 12, 13, 15, 16, 17, 18, 19, 20, 24, 25, 34], "probable": [4]},
+    "021-1": {"yes": [7, 12, 14], "probable": []},
+    "018-2": {"yes": [5, 10, 13, 33, 51, 55], "probable": [19, 47]},
+    "022-2": {"yes": [3, 12, 13, 14, 17, 20, 23, 26, 35, 36, 39, 42, 46], "probable": [15, 44]},
+    "025-1": {"yes": [0, 4, 8, 10, 17], "probable": []},
+    "025-2": {"yes": [2, 4, 11, 26, 27, 31, 42], "probable": [9, 17, 23, 32, 37]},
+    "027-2": {"yes": [0, 3, 4, 17], "probable": [1, 6, 15]},
+    "008-3": {"yes": [12, 33, 43, 63, 88, 100, 106], "probable": [15]},
+    "013-3": {"yes": [28], "probable": []},
+    "026-4": {"yes": [0, 2, 4, 12, 39, 47], "probable": []},
+    "011-3": {"yes": [2, 9, 10, 18, 37], "probable": []},
+    "012-4": {"yes": [24, 40, 53], "probable": []},
+}
+DOUBTFUL = {"021-1": [19], "018-2": [0, 21, 26, 30, 52, 54, 57], "022-2": [27], "025-2": [13, 33], "027-2": [12],
+            "008-3": [80, 92, 105], "012-4": [46, 61]}
 
 # Table 1 of the paper, used only as reference values: sex, age, site, myelinated, unmyelinated, UM:M, UM:nuclei.
 TABLE1 = {
@@ -229,33 +253,84 @@ def scale_bar(image):
     return int(best)
 
 
-def windows(s, n_myelinated, n_um, step=0.5):
-    """Every axis-parallel rectangle on a `step` um grid inside the ROI's bounds, 8 to 60 um wide and 0.4 to 2.5
-    times as high, that holds `n_myelinated` fibers and `n_um` unmyelinated axons within 10%, by centroid. Returns the
-    count of each, the percent of area of each (whole contours) and the mean SAE diameters under S1 and S2."""
+WINDOW_COLUMNS = ["area", "myelinated", "unmyelinated", "myelinated %", "unmyelinated %"] + [
+    f"{q} {r}" for r in ("S1", "S2") for q in ("fiber", "axon", "myelin", "G", "UM")]
+
+
+def windows(s, n_myelinated, n_um, cut, step=0.5, least=5):
+    """Every axis-parallel rectangle on a `step` um grid inside the ROI's bounds, `least` to 60 um wide and 0.4 to 2.5
+    times as high, that holds `n_myelinated` fibers and `n_um` unmyelinated axons within 10%, as WINDOW_COLUMNS.
+    `cut` is the claims file's reading for contours at the edge. "whole": a contour counts, with its whole area, where
+    its centroid is inside. "clipped": every contour whose bounding box meets the window counts, with the part of its
+    area that is inside. Sizes are the means over the contours counted."""
     lo, hi = s["roi"].min(0), s["roi"].max(0)
     edges = [np.arange(lo[k], hi[k] + step, step) for k in (0, 1)]
+    shape = np.array([len(e) - 1 for e in edges])
+    cumulate = lambda t: np.pad(t.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    cell_of = lambda xy: np.clip(((xy - lo) // step).astype(int), 0, shape - 1)
 
-    def table(kind, weights=None):
-        c = s[kind]["centroid"]
-        h = np.histogram2d(c[:, 0], c[:, 1], bins=edges, weights=weights)[0]
-        return np.pad(h.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
-    d = {r: diameters(s, r) for r in SAE}
-    tables = [table("fiber"), table("um"), table("fiber", s["fiber"]["area"]), table("um", s["um"]["area"])]
+    def total(kind, weights):
+        """Four tables whose combination over a window sums the weights of the contours counted in it."""
+        if cut == "whole":
+            first = last = cell_of(s[kind]["centroid"])
+        else:
+            first = cell_of(np.array([p.min(0) for p in s[kind]["xy"]]))
+            last = cell_of(np.array([p.max(0) for p in s[kind]["xy"]]))
+        out = []
+        for a, b in ((first, first), (last, first), (first, last), (last, last)):
+            t = np.zeros(shape)
+            np.add.at(t, (a[:, 0], b[:, 1]), weights)
+            out.append(cumulate(t))
+        return out
+
+    def area(kind):
+        if cut == "whole":
+            return total(kind, s[kind]["area"])
+        t = np.zeros(shape)
+        for p in s[kind]["xy"]:
+            (i0, j0), (i1, j1) = cell_of(p.min(0)), cell_of(p.max(0))
+            i, j = np.meshgrid(np.arange(i0, i1 + 1), np.arange(j0, j1 + 1), indexing="ij")
+            x, y = edges[0][i], edges[1][j]
+            t[i, j] += shapely.area(shapely.intersection(Polygon(p).buffer(0), shapely.box(x, y, x + step, y + step)))
+        return [cumulate(t)] * 4
+
+    ones = {k: np.ones(len(s[k]["area"])) for k in ("fiber", "um")}
+    tables = [total("fiber", ones["fiber"]), total("um", ones["um"]), area("fiber"), area("um")]
     for r in SAE:
-        tables += [table("fiber", d[r]["fiber"]), table("fiber", d[r]["axon"]), table("um", d[r]["um"])]
-    nx, ny = len(edges[0]) - 1, len(edges[1]) - 1
+        d = diameters(s, r)
+        f, a = d["fiber"], d["axon"]
+        tables += [total("fiber", f), total("fiber", a), total("fiber", (f - a) / 2), total("fiber", a / f),
+                   total("um", d["um"])]
     out = []
-    for w in range(int(8 / step), min(nx, int(60 / step)) + 1):
-        for h in range(max(int(.4 * w), 1), min(ny, int(2.5 * w)) + 1):
-            box = [t[w:, h:] - t[:-w, h:] - t[w:, :-h] + t[:-w, :-h] for t in tables]
-            ok = (box[0].round() == n_myelinated) & (abs(box[1] - n_um) <= .1 * n_um)
+    for w in range(int(least / step), min(shape[0], int(60 / step)) + 1):
+        for h in range(max(int(.4 * w), 1), min(shape[1], int(2.5 * w)) + 1):
+            box = lambda t: t[0][w:, h:] - t[1][:-w, h:] - t[2][w:, :-h] + t[3][:-w, :-h]
+            m, u = box(tables[0]), box(tables[1])
+            ok = (m.round() == n_myelinated) & (abs(u - n_um) <= .1 * n_um)
             if ok.any():
-                v = [b[ok] for b in box]
-                a = w * h * step**2
-                out.append(np.c_[np.full(ok.sum(), a), v[0], v[1], 100 * v[2] / a, 100 * v[3] / a,
-                                 v[4] / v[0], v[5] / v[0], v[6] / v[1], v[7] / v[0], v[8] / v[0], v[9] / v[1]])
-    return np.vstack(out) if out else np.empty((0, 11))
+                v, a = [box(t)[ok] for t in tables], w * h * step**2
+                out.append(np.c_[(np.full(ok.sum(), a), v[0], v[1], 100 * v[2] / a, 100 * v[3] / a,
+                                  *(v[i] / (v[1] if i in (8, 13) else v[0]) for i in range(4, 14)))])
+    return np.vstack(out) if out else np.empty((0, len(WINDOW_COLUMNS)))
+
+
+def recorded_scale(sample):
+    """What the primary TIFF records about its scale and history: its resolution tag, software and description, the
+    pixel width in its XMP block, and the measurement scale Photoshop stored (name, pixels, length, unit)."""
+    with fsspec.open(url(file_of(sample, "primary", "tif")), block_size=2**18) as f:
+        tags = {t.name: t.value for t in tifffile.TiffFile(f).pages[0].tags.values()
+                if t.name in ("XMP", "ImageDescription", "XResolution", "Software", "ImageResources")}
+    xmp, res = bytes(tags.get("XMP", b"")).decode("utf8", "replace"), bytes(tags.get("ImageResources", b""))
+    x = tags["XResolution"]
+    out = {"sample": sample, "dpi": x[0] / x[1], "software": tags.get("Software"), "description": tags.get("ImageDescription")}
+    for name in ("PixelWidth", "OrigPixelWidth"):
+        m = re.search(f"<xmp:{name}>([^<]*)", xmp)
+        out[f"XMP {name}"] = m and float(m.group(1))
+    m = re.search(rb"Nm  TEXT(.{4})(.*?)\0\0\0\0\0\x0bpixelLengthlong(.{4}).*?logicalLengthdoub(.{8}).*?logicalUnitsTEXT.{4}(.*?)\0\0", res, re.S)
+    text = lambda b: b.replace(b"\0", b"").decode()
+    out["Photoshop scale"] = m and (f"'{text(m.group(2))}': {struct.unpack('>i', m.group(3))[0]} px = "
+                                    f"{struct.unpack('>d', m.group(4))[0]:g} {text(m.group(5))}")
+    return out
 
 
 def _bar_and_image(sample):

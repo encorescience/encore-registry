@@ -39,6 +39,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 **Checks made.** Sex, age and site against Table 1; the ratio of the fiber counts against Table 1 (equal in 12 of 12 samples); pairing of axons and fibers; contours inside the region of interest; the stated scale against the burned-in scale bar and against the size of nuclei and axons; region areas against the Methods; the SHA-256 of every file read whole.
 
-**Problems found.** The scale of sample 008-3 makes every structure two to three times too small. The cervical region areas do not give the paper's mean. The contour file of 025-2 is not valid XML. The light micrographs, perineurium outlines and whole-nerve areas are not in the dataset, and the areas of Figure 4 are not marked.
+**Problems found.** The scale of sample 008-3 makes every structure two to three times too small. It is a Photoshop preset that ten of the 12 images share. The cervical region areas do not give the paper's mean. The contour file of 025-2 is not valid XML. The light micrographs, perineurium outlines and whole-nerve areas are not in the dataset, and the areas of Figure 4 are not marked.
 
-`hvn.py` loads the contours and image windows and computes the shape-adjusted ellipse diameters. The notebook takes about two minutes.
+**Judged by eye.** Which Schwann cell nuclei belong to a myelin-forming cell (fig5f) and which structures are seen (fig2, fig3kl). The answers for the nuclei are in `hvn.py`, and the notebook shows a panel for each of the 628.
+
+`hvn.py` loads the contours and image windows and computes the shape-adjusted ellipse diameters. The notebook takes about four minutes.
