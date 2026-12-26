@@ -23,6 +23,10 @@ in the opening comment of claims/bonnevie-2013.yaml, which cite M.
   adaptive smoothing for the border score: a circle grows around each bin until
     radius >= 10000 / (samples * sqrt(spikes)), with the radius in bins and 50 samples per s, the usual
     form of the method; the paper leaves its parameters to ref. 28. Assumption.
+  the kernel's weights, the overlap rule, the LED and the adaptive smoothing's constant are varied in the notebook
+    (`variants`, `border_variant`).
+  LED 1 gives the position. The paper says only "one of the LEDs" (M, Spike sorting and rate maps). The files leave out
+    a lost sample for both LEDs at once, so neither is tracked more completely, and LED 2 is run as a variant.
 """
 import io
 import math
@@ -43,6 +47,7 @@ from numba import njit
 
 DATASET, VERSION = "bk3j9kd6d", "41436"
 ZIP = Path("/", "tmp", "dryad", DATASET, VERSION, "Bonnevie_data_for_Almog_et_al.zip")
+FIGURES = ZIP.with_name("DB_MUSC_MEC_all.pdf")
 BIN = 2.5
 FS = 50.0
 KERNEL = np.outer([1, 5, 8, 5, 1], [1, 5, 8, 5, 1]) / 400.0  # 0.0025 at the corners, 0.16 at the centre
@@ -115,11 +120,89 @@ def load_cell(name):
     return out
 
 
+# --- what the files hold ---------------------------------------------------------
+def _fields(o, pre=""):
+    if hasattr(o, "_fieldnames"):
+        return {q for f in o._fieldnames for q in {pre + f} | _fields(getattr(o, f), pre + f + ".")}
+    if isinstance(o, np.ndarray) and o.dtype == object:
+        return {q for x in o.ravel() for q in _fields(x, pre)}
+    return set()
+
+
+def survey(name):
+    """Every field name of one file, and how its fields A (separate recordings) and B (joined by phase) relate:
+    whether they hold the same samples and spikes, and for each recording after infusion its start in B (s) and
+    the start written in the field `time` (h.mm.ss)."""
+    d = load_mat(name, "db")
+    has = lambda a: hasattr(a, "pos_data") and hasattr(a.pos_data, "_fieldnames")
+    A, B = ([a for a in np.atleast_1d(v) if has(a)] for v in (d.A, d.B))
+    x = lambda q: np.concatenate([np.atleast_1d(a.pos_data.x1) for a in q])
+    n = lambda q: sum(np.size(a.spike_data.ts) for a in q)
+    starts, at, tb = [], np.size(A[0].pos_data.t), np.concatenate([np.atleast_1d(b.pos_data.t).astype(float) for b in B])
+    for a in A[1:]:
+        h, m, s = (int(q) for q in str(a.time).split("."))
+        k, t = at, np.atleast_1d(a.pos_data.t).astype(float)
+        if at < sum(np.size(b.pos_data.t) for b in B[:2]):
+            starts.append((round(float(tb[k] - t[0])), 3600 * h + 60 * m + s))
+        at += len(t)
+    return dict(file=name, fields=_fields(d), recordings=len(A), phases=len(B), same_positions=np.array_equal(x(A), x(B)),
+                spikes_apart=n(A) - n(B), starts=starts, types={str(a.pos_data.trial_type) for a in A})
+
+
+def led_table(row):
+    """Samples of each phase, how many lack a value of either LED or have both at one place, and their distance."""
+    out = []
+    for ph, p in enumerate(load_cell(row["file"])):
+        if p is not None:
+            d = np.hypot(p["x1"] - p["x2"], p["y1"] - p["y2"])
+            out.append(dict(session=row["session"], phase=ph, samples=len(p["t"]), no_led1=int((~np.isfinite(p["x1"] + p["y1"])).sum()),
+                            no_led2=int((~np.isfinite(p["x2"] + p["y2"])).sum()), same_place=int((d == 0).sum()), median_cm=np.nanmedian(d), p99_cm=np.nanpercentile(d, 99)))
+    return out
+
+
+SHIFTS = (-10, -5, -2, -1, -0.5, 0, 0.5, 1, 2, 5, 10)
+
+
+def clock_check(row):
+    """Coherence of a cell's map in each phase with its spikes moved by SHIFTS (s)."""
+    c, out = Cell(row), []
+    for ph, pa in enumerate(c.path):
+        if pa is None:
+            continue
+        m, ts = np.zeros(pa.n, bool), c.phase[ph]["spikes"]
+        for s, e in c.blocks[ph]:
+            m[max(0, int(round(s * FS)) - pa.k0): int(round(e * FS)) - pa.k0] = True
+        occ = occupancy(pa, m)
+        out.append((row["session"], ph, *[coherence(raw_rate(counts(pa, pa.idx(ts + d)), occ)) for d in SHIFTS]))
+    return out
+
+
+def figure_pages(lo, hi):
+    """Pages lo to hi of the deposit's figure file: one row per map, with the cell, the minutes written over it (None
+    for the first map, the baseline, and the last, the recovery) and the grid score written beside it; and the words."""
+    import re
+    import pypdf
+    rows, words = [], set()
+    pypdf.overwrite_configuration(stream_parsing_work_maximum_count=10 ** 9)  # some pages are long drawings
+    doc = pypdf.PdfReader(FIGURES)
+    for p in range(lo, min(hi, len(doc.pages))):
+        t = doc.pages[p].extract_text().replace("\u2212", "-")
+        words |= set(re.findall(r"[A-Za-z]{2,}", t))
+        lines, span, n = t.split("\n"), None, 0
+        for x in lines[1:]:
+            if m := re.match(r"\s*(\d+)-(\d+) min", x):
+                span = int(m[1]), int(m[2])
+            if m := re.match(r"\s*gridness = (\S+)", x):
+                rows.append(dict(page=p, cell="_".join(lines[0].split()), panel=n, minutes=span, grid=float(m[1])))
+                span, n = None, n + 1
+    return rows, words
+
+
 # --- path ---------------------------------------------------------------------
 class Path2:
-    """The smoothed path of one phase on its 50 Hz clock, with lost samples left out."""
+    """The smoothed path of one phase on its 50 Hz clock, with lost samples left out; `led` gives the position."""
 
-    def __init__(self, p, half, limits=(2.5, 100.0)):
+    def __init__(self, p, half, limits=(2.5, 100.0), led=1):
         self.half, self.nb = half, int(round(2 * half / BIN))
         t = p["t"]
         k = np.round(t * FS).astype(int)
@@ -132,8 +215,8 @@ class Path2:
             X[i, k - self.k0] = p[c]
         w = np.ones(21)
         cnt = np.convolve(ok.astype(float), w, "same")
-        self.x = np.where(ok, np.convolve(X[0], w, "same") / np.maximum(cnt, 1), np.nan)
-        self.y = np.where(ok, np.convolve(X[1], w, "same") / np.maximum(cnt, 1), np.nan)
+        self.x = np.where(ok, np.convolve(X[2 * led - 2], w, "same") / np.maximum(cnt, 1), np.nan)
+        self.y = np.where(ok, np.convolve(X[2 * led - 1], w, "same") / np.maximum(cnt, 1), np.nan)
         v = np.full(n, np.nan)
         v[1:-1] = np.hypot(self.x[2:] - self.x[:-2], self.y[2:] - self.y[:-2]) * FS / 2
         self.speed, self.tracked = v, ok
@@ -620,11 +703,11 @@ class Cell:
     clock after infusion, "late" all of T30-T160 (intervals 3 to 15, claims B), ("q", k) the k-th block after
     infusion cut from the recordings' own starts, ("r", k) and "r20" the blocks 6 h or 24 h later."""
 
-    def __init__(self, row):
+    def __init__(self, row, led=1, phase=None):
         self.row, (self.half, self.width) = row, geometry(row)
         self.rmax = (self.width - 10) / BIN
-        self.phase = load_cell(row["file"])
-        self.path = [None if p is None else Path2(p, self.half) for p in self.phase]
+        self.phase = load_cell(row["file"]) if phase is None else phase
+        self.path = [None if p is None else Path2(p, self.half, led=led) for p in self.phase]
         self.blocks = [[] if p is None else phase_blocks(p, k) for k, p in enumerate(self.phase)]
         self.clock = dict(clock_blocks(self.phase[1]))
         self.late = [k for k in self.clock if 3 <= k < 16]
@@ -781,6 +864,56 @@ def shuffle_base(row, claim, k, what, idx, n=NSHUF):
     return out
 
 
+FLAT, NARROW = np.ones((5, 5)) / 25, np.outer([1, 4, 6, 4, 1], [1, 4, 6, 4, 1]) / 256.0
+VARIANTS = {"as adopted": {}, "flat 5 x 5 kernel": dict(kernel=FLAT), "narrower kernel (1 4 6 4 1)": dict(kernel=NARROW),
+            "overlap of 10 bins or more": dict(overlap=10), "overlap of 50 bins or more": dict(overlap=50), "position from LED 2": dict(led=2)}
+
+
+def variants(row, claim, idx, n=50):
+    """Grid scores of the baseline, its first block and the blocks up to T160, and of `n` shuffles of the baseline,
+    with one of the choices taken from memory changed at a time."""
+    global KERNEL, MIN_OVERLAP
+    keep, out, phase = (KERNEL, MIN_OVERLAP), [], load_cell(row["file"])  # read once, as each read by inflate64 keeps memory
+    try:
+        for name, v in VARIANTS.items():
+            KERNEL, MIN_OVERLAP = v.get("kernel", keep[0]), v.get("overlap", keep[1])
+            c = Cell(row, v.get("led", 1), phase)
+            val = {}
+            for key in ["b20", ("b", 0)] + [("p", k) for k in c.clock if k < 16]:
+                pa, m, ts, _ = c.epoch(key)
+                occ = occupancy(pa, m)
+                ac = Autocorr(occ > 0)(smooth_rate(counts(pa, pa.idx(ts)), occ))
+                val[key] = grid_score(ac, c.rmax)[0] if ac is not None else np.nan
+            rng = np.random.default_rng([seed(claim), idx])
+            pa, m, ts, _ = c.epoch("b20")
+            occ, sp = occupancy(pa, m), c.spans("b20")[1]
+            A, so = Autocorr(occ > 0), _smooth(occ, pa.nb, KERNEL)
+            sh = [grid_score(ac, c.rmax)[0] if (ac := A(smooth_rate(counts(pa, pa.idx(shifted(ts, sp, rng))), occ, so))) is not None else np.nan for _ in range(n)]
+            late = [val[k] for k in val if k != "b20" and k[0] == "p" and k[1] >= 3]
+            out.append(dict(cell=row["name"], variant=name, base=val["b20"], first=val["b", 0], T10=val.get(("p", 1), np.nan), T20=val.get(("p", 2), np.nan),
+                            late=np.nanmean(late) if np.isfinite(late).any() else np.nan, shuffled=sh))
+    finally:
+        KERNEL, MIN_OVERLAP = keep
+    return out
+
+
+def border_variant(row, claim, idx, alphas=(5000.0, 10000.0, 20000.0), n=50):
+    """Border scores of the baseline and of the T30-T160 blocks (mean), and of `n` shuffles of the baseline, with other
+    constants of the adaptive smoothing."""
+    c, out = Cell(row), []
+    for al in alphas:
+        def f(key, ts=None):
+            pa, m, t, _ = c.epoch(key)
+            q = counts(pa, pa.idx(t if ts is None else ts))
+            return border_score(adaptive_map(q, occupancy(pa, m), al)) if q.sum() else np.nan
+        rng = np.random.default_rng([seed(claim), idx])
+        ts, sp = c.epoch("b20")[2], c.spans("b20")[1]
+        late = [f(("p", k)) for k in c.late]
+        out.append(dict(cell=row["name"], alpha=al, base=f("b20"), late=np.nanmean(late) if np.isfinite(late).any() else np.nan,
+                        shuffled=[f("b20", shifted(ts, sp, rng)) for _ in range(n)]))
+    return out
+
+
 def shuffle_radii(row, claim, idx, n=60):
     """Shuffled grid scores of the baseline taken at single outer radii of 40, 50, ... 80 cm, at the radius that gives
     the cell's own score, and as their largest value over radii (the score of M)."""
@@ -924,7 +1057,7 @@ def downsample(row, claim, k, idx, rates=(2, 1.5, 1, 0.5, 0.1)):
 def pmap(fn, args, workers=4):
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(fn, *zip(*args), chunksize=1))
+        return list(ex.map(fn, *zip(*args, strict=True), chunksize=1))
 
 
 # --- readings ----------------------------------------------------------------------------------------
@@ -950,8 +1083,8 @@ class Values:
         middle is in lo-hi, "start" those that start in it."""
         m = self.M[self.M.key == ("p" if rule == "clock" else "q")]
         slot = m.k * 10
-        k = {"clock": (slot >= lo) & (slot + 10 <= hi), "inside": (m.start >= lo) & (m.end <= hi + 0.01),
-             "mid": (m.mid >= lo) & (m.mid < hi), "start": (m.start >= lo) & (m.start < hi)}[rule]
+        k = {"clock": (slot >= lo) & (slot + 10 <= hi), "inside": (m.start >= lo - 0.01) & (m.end <= hi + 0.01),
+             "mid": (m.mid >= lo) & (m.mid < hi), "start": (m.start >= lo - 0.01) & (m.start < hi - 0.01)}[rule]
         return m[k & (m.used >= need)][["cell", "k", "start", col]]
 
     def late(self, col, how="a", need=0):

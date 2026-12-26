@@ -4,7 +4,7 @@ tau ds_i/dt + s_i = g [I + alpha v cos(theta - theta_i) + sum_j W_ij s_j]+ , wit
 W_ij = W0 heaviside(R - |x_i - x_j - l (cos theta_i, sin theta_i)|) on an N x N sheet with periodic boundaries.
 alpha = 1, W0 = -0.015, l = 2, g = 1, R = 25, N = 128 and the 1-ms step are the paper's. Equation 1 prints s_i in the
 recurrent sum, read as s_j (the claim's criterion). tau is not printed: "As in ref. 31" (Couey et al. 2013), whose
-value, 10 ms, is taken from memory of that paper, which was not supplied. Assumption.
+value, 10 ms, is taken from memory of that paper, which was not supplied. Assumption; 5 and 20 ms are variants.
 """
 import math
 
@@ -51,7 +51,7 @@ def _disc(s, out, P, half):
 
 
 @njit(cache=True, fastmath=True, error_model="numpy")
-def simulate(s, drive, speed, theta, pref, per, pick, keep):
+def simulate(s, drive, speed, theta, pref, per, pick, keep, tau=TAU):
     """Integrate with 1-ms steps; `speed` (m/s) and `theta` hold for `per` steps each. Returns the mean rate of the
     picked neurons in every sample; `s` is advanced in place. `pref` is each neuron's preferred direction / (pi/2)."""
     n = s.shape[0]
@@ -60,7 +60,7 @@ def simulate(s, drive, speed, theta, pref, per, pick, keep):
     D = np.zeros((n, n), np.float32)
     dx, dy = np.array([L, 0, -L, 0]), np.array([0, L, 0, -L])
     out = np.zeros((speed.size if keep else 1, pick.shape[0]), np.float32)
-    a = np.float32(0.001 / TAU)
+    a, tiny = np.float32(0.001 / tau), np.float32(1e-20)  # smaller rates are set to 0: subnormal numbers are slow
     vel, w0 = np.zeros(4, np.float32), np.float32(W0)
     s1, d1, drv, k1 = s.ravel(), D.ravel(), np.zeros(n * n, np.float32), pref.ravel()
     at = np.zeros(n * n, np.int64)
@@ -77,7 +77,8 @@ def simulate(s, drive, speed, theta, pref, per, pick, keep):
             _disc(s, D, P, half)
             for q in range(n * n):
                 x = drv[q] + w0 * d1[at[q]]
-                s1[q] += a * (max(x, np.float32(0)) - s1[q])
+                v = s1[q] + a * (max(x, np.float32(0)) - s1[q])
+                s1[q] = v if v > tiny else np.float32(0)
             if keep:
                 for q in range(pick.shape[0]):
                     out[t, q] += s[pick[q, 0], pick[q, 1]] / per
@@ -108,12 +109,13 @@ def hexagonal(rng, drive=6.0, settle=2.0):
 HEX = (4, 4)  # spots 32 neurons apart in rows 32 apart, the spacing the network settles to by itself
 
 
-def run_model(row, drive, heading, directions, idx, sd, n_pick=250):
+def run_model(row, drive, heading, directions, idx, sd, tau=TAU, start=0, n_pick=250):
     """One 10-min simulation on the first baseline block of a cell's session; grid score and mean vector length of
     `n_pick` random neurons, measured as in the experiment (gridmusc).
 
     `heading` is "head direction" (from the two LEDs, as M words it; a constant offset between the LEDs' axis and the
-    nose turns the pattern's path as a whole and changes nothing) or "movement" (direction of the smoothed path)."""
+    nose turns the pattern's path as a whole and changes nothing) or "movement" (direction of the smoothed path).
+    `start` k draws another start pattern and other neurons, from the claim's seed plus 1000 k."""
     import gridmusc as G
     import pandas as pd
     c = G.Cell(row)
@@ -124,9 +126,9 @@ def run_model(row, drive, heading, directions, idx, sd, n_pick=250):
     vx, vy = np.gradient(x) * G.FS / 100, np.gradient(y) * G.FS / 100
     speed = np.hypot(vx, vy)
     th = np.arctan2(vy, vx) if heading == "movement" else pd.Series(pa.hd[:n]).ffill().bfill().to_numpy()
-    rng = np.random.default_rng([sd, idx])
+    rng = np.random.default_rng([sd + 1000 * start, idx])
     s = hexagonal(rng)
-    out = simulate(s, float(drive), speed, th, preferences(directions), 20, rng.integers(0, N, (n_pick, 2)), True)
+    out = simulate(s, float(drive), speed, th, preferences(directions), 20, rng.integers(0, N, (n_pick, 2)), True, tau)
     m = np.zeros(pa.n, bool)
     m[:n] = True
     occ = G.occupancy(pa, m)
@@ -139,5 +141,5 @@ def run_model(row, drive, heading, directions, idx, sd, n_pick=250):
         r = out[k, q] / G.FS
         ac = A(G.smooth_rate(np.bincount(b[k], r, minlength=pa.nb ** 2).reshape(pa.nb, pa.nb), occ))
         res.append((G.grid_score(ac, c.rmax)[0] if ac is not None else np.nan, G.tuning_from(np.bincount(h[k], r, minlength=120), hocc)[0]))
-    return pd.DataFrame(res, columns=["grid", "mvl"]).assign(session=row["session"], drive=drive, heading=heading, directions=directions,
+    return pd.DataFrame(res, columns=["grid", "mvl"]).assign(session=row["session"], drive=drive, heading=heading, directions=directions, tau=tau, start=start,
                                                             pick=np.arange(n_pick), mean_rate=float(out.mean()))
