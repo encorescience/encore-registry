@@ -14,7 +14,7 @@ implant. The paper's other experiments (vagus and sciatic nerves, impedance, ben
 | fig3d-group2-rises | Reproduced | +5.65 spikes/s, p = 0.0005 |
 | fig3d-group2-recovers | Reproduced | -3.99 spikes/s, p = 0.00049 |
 | fig3d-group2-above-baseline | Partially reproduced (assumption) | +0.71 spikes/s, p = 0.063 |
-| fig3-hypoxia-repeatable-days | Reproduced | 3 of 3 days, 11 of 11 events |
+| fig3-hypoxia-repeatable-days | Reproduced (assumption) | 3 of 3 days, 11 of 11 events |
 | table1-refractory-below-017 | Not reproduced (assumption) | 2 of 6 fractions below 0.17 |
 | table2-group1-more-undetected | Reproduced (assumption) | 3 of 3 days |
 | table2-few-censored-overlapping | Partially reproduced (assumption) | 8 of 12 fractions within limits |
@@ -25,9 +25,10 @@ implant. The paper's other experiments (vagus and sciatic nerves, impedance, ben
 | snr-above-10db | Partially reproduced | one nerve only, all above 10 dB |
 | 14 claims on other experiments | Blocked, data missing | |
 
-"Assumption" marks an outcome that rests on a choice the paper leaves open, most often the spike threshold, which the paper
-calls "user-specified" and does not give. The claims on Figure 4 and Tables 1 and 2 also rest on
-the fuzzy c-means clusters, while the paper may have used clusters separated by hand. A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+"Assumption" marks an outcome that rests on a choice the paper leaves open, and the attempt record names it for each claim. For 8
+claims it is the spike threshold, which the paper calls "user-specified" and does not give. For 7 (fig3c-two-groups and the claims on Figure 4 and Tables 1 and 2) it is the use of
+the fuzzy c-means clusters, while the paper may have used clusters separated by hand. Three comparisons (fig3d-group1-recovers, fig3d-group1-returns-to-baseline and fig3d-group2-above-baseline) also rest on where the 5 s recovery interval lies, the second of
+them on how the rate is measured, and the third on whether the recordings of a day are clustered together and on the place of the 2 s window. A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Checks made on the data: the number of events per day (11 in all, as in the paper), the recovery time after each event (only
 recordings 1 and 2 are too short, as the paper says of its experiments 1 and 2), the sampling rate, bandwidth and timestamps, which
@@ -36,6 +37,6 @@ channel holds the nerve, whether the response follows the trigger, whether spike
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/mccallum-2017-01.yaml`](../../attempts/mccallum-2017-01.yaml).
 
-- `reproduce_mccallum_2017.ipynb`: the analysis. It takes about three minutes.
+- `reproduce_mccallum_2017.ipynb`: the analysis. It takes two to three minutes, and prints its time at the end.
 - `cnt_rhd.py`: reads the Intan files from the archive, as a stream.
 - `cnt_sort.py`: filtering, spike detection, fuzzy c-means, firing rates, and the UltraMegaSort2000 quality measures.
