@@ -1,0 +1,176 @@
+schema_version: 3
+id: kotrschal-2019-01
+datasets:
+- archive: figshare
+  id: '8052488'
+  version: '1'
+  doi: 10.6084/m9.figshare.8052488.v1
+  relation: primary
+paper: doi:10.1098/rsbl.2019.0137
+date: 2026-12-26
+entry: kotrschal-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51893767691
+outcomes:
+- claim: large-brained-higher-death-hazard
+  outcome: partially_reproduced
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:large-brained-higher-death-hazard
+  measured: 0.841
+  notes: >-
+    Large-brained fish have the higher hazard of death, with p < 0.05, under all six readings of the
+    random effects and the survival variable, and the coefficient is outside 0.348 to 0.740 in all of
+    them. Main model, random effects (a) on lifespan in days, 58 fish and 58 deaths: coefficient 0.841,
+    s.e. 0.292, hazard ratio 2.32, z = 2.88, p = 0.0040. Over the readings the coefficient runs from
+    0.765 to 0.841 and p from 0.0035 to 0.0067. The variances in the main model are 0 for replicate
+    within selection, 0.064 for replicate and 0.017 for individual (Table 1 has 0.0004, 0.0106 and
+    0.4809). With the variances set to those of Table 1 the coefficient is 0.979 (s.e. 0.369).
+    Table 1's s.e. of 0.196 is below the smallest possible with 58 deaths and a covariate coded 0 and 1,
+    2 / sqrt(58) = 0.263, so its coefficient is either on another scale or not from one death for each of
+    these 58 fish. Coded -0.707 and 0.707, R's contrast for an ordered factor, the main model prints
+    0.595 (s.e. 0.206), and random effects (b) print 0.541 (s.e. 0.199), with z and p unchanged. That is
+    close to Table 1, but the paper does not state its coding, so it is a possible explanation only and
+    does not decide the outcome. Question for the paper's authors, how were regime and sex coded, how
+    many rows and deaths did the model have, and how was the individual random effect defined?
+  deviations:
+  - >-
+    Fitted with a Python implementation of coxme's method (Laplace approximation of the integrated
+    partial likelihood, maximised over the variances), not with the R package coxme that the Methods
+    name, because R cannot be pinned in the entry's environment.
+  - >-
+    The Methods give "replicate nested in brain size" as the random effects and Table 1 lists
+    replicate (selection), replicate and individual. Readings (a), (b) and (c) of the claims file were
+    run and give the same outcome.
+  - >-
+    The Methods use presence or absence "at every census" and do not say how the census enters the
+    model. Lifespan in days and in weekly censuses (days divided by 7, rounded up) were run and give the
+    same outcome.
+  - >-
+    The handling of ties is not stated. Efron's approximation, the default of coxme, is used as a
+    standard choice.
+- claim: small-brained-live-22-percent-longer
+  outcome: reproduced
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:small-brained-live-22-percent-longer
+  measured: 21.99
+  notes: >-
+    With means over fish and the large-brained mean as the denominator, small-brained fish live 21.99%
+    longer (229.6 days). This is the only one of the four readings within tolerance. Over the
+    small-brained mean the difference is 18.03%, and with means of line means it is 24.22% and 19.50%.
+  deviations:
+  - >-
+    The paper leaves open the denominator (longer in the Results, shorter in the Abstract) and how the
+    means are taken. The four readings are shown, and one matches.
+- claim: group-mean-lifespans
+  outcome: reproduced
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:group-mean-lifespans
+  measured:
+  - 1044.26
+  - 1273.89
+  notes: >-
+    Over fish, large-brained 1044.3 days (s.e. 68.1, n = 31) and small-brained 1273.9 days (s.e. 94.6,
+    n = 27), the paper's values after rounding. The means of line means, 1025.5 (s.e. 92.9) and 1273.9
+    (s.e. 67.6), are also within tolerance. The standard errors show that the paper averaged over fish.
+  deviations:
+  - The paper does not say whether the averages are over fish or controlled for replicate; both readings were run and both match.
+- claim: fig1b-effect-in-all-replicates
+  outcome: reproduced
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:fig1b-effect-in-all-replicates
+  notes: >-
+    The large-brained line has the lower mean in replicates 1, 2 and 3, by 238.8, 200.8 and 305.5 days,
+    and the lower median, by 242.5, 339 and 417.5 days. The numbers of fish, large and small, are 10 and
+    9, 13 and 9, and 8 and 9. No replicate shows the difference on its own (Mann-Whitney p = 0.079, 0.350
+    and 0.167), and the paper does not say that one does.
+  deviations:
+  - The paper names no summary for the comparison within replicates; the mean and the median were run and agree.
+- claim: no-sex-difference-in-lifespan
+  outcome: reproduced
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:no-sex-difference-in-lifespan
+  notes: >-
+    Main model, male against female, coefficient -0.074, s.e. 0.273, hazard ratio 0.93 (95% CI 0.54 to
+    1.58), z = -0.27, p = 0.785, for 30 males and 28 females. The other readings give p from 0.767 to
+    0.814. The interval is wide, so a moderate difference is not excluded. Table 1's s.e. of 0.195 is
+    below the smallest possible with these fish and a 0 and 1 coding (0.263), as for the regime.
+  deviations:
+  - Fitted with a Python implementation of coxme's method, not with the R package coxme.
+- claim: selection-effect-similar-in-both-sexes
+  outcome: reproduced
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:selection-effect-similar-in-both-sexes
+  notes: >-
+    Interaction in the main model -0.332, s.e. 0.559, Wald p = 0.552 (paper 0.56). The other readings
+    give Wald p from 0.547 to 0.689, and likelihood ratio tests p from 0.551 to 0.688. The selection
+    effect is 1.016 (s.e. 0.420) in females and 0.684 (s.e. 0.386) in males. The standard error of the
+    interaction is large, so a sizeable difference between the sexes is not excluded.
+  deviations:
+  - Fitted with a Python implementation of coxme's method, not with the R package coxme.
+  - The paper does not say how the p-value was obtained; the Wald test is used, as the criterion says, and a likelihood ratio test is shown.
+- claim: overall-mean-lifespan
+  outcome: reproduced
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:overall-mean-lifespan
+  measured: 1151.16
+  notes: The mean over the 58 fish is 1151.2 days (s.e. 58.6), 0.8 days from the paper's value.
+- claim: last-survivor-small-brained-male
+  outcome: reproduced
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:last-survivor-small-brained-male
+  measured: 1952
+  notes: >-
+    The longest-lived fish is ID 29, 1952 days (5.34 years), of the small-brained line of replicate 2, with
+    sex code 1, which the file's key gives as male.
+findings:
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: >-
+    The key beside the data gives sex as 1 male and 2 female, but the sex column holds 1 (30 fish) and 0
+    (28 fish). Code 0 is not defined. It is read here as female, and code 1 as male fits the paper's last
+    survivor, a small-brained male.
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: finding-sex-code
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: >-
+    The IDs run from 2 to 65, and seven numbers between 1 and 65 are absent (1, 5, 22, 23, 33, 39, 61). The
+    paper excluded two fish that jumped out of their tanks, and the 58 fish listed are its 60 less those
+    two. The file does not say which IDs were excluded or whether the other five were ever used.
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: finding-absent-ids
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    Table 1's standard errors (0.196 for selection regime, 0.195 for sex) are smaller than a Cox
+    regression on the 58 deposited fish can give for covariates coded 0 and 1, which is at least
+    2 / sqrt(58) = 0.263. Either the covariates were coded further apart, in which case 1.723 is not the
+    hazard ratio of large-brained to small-brained fish, or the model was not fitted to one death per fish.
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: finding-table1-standard-error
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    The Cox model cannot be repeated exactly from the text, and no code is linked. The Methods name
+    replicate nested in brain size as the random effects, while Table 1 also lists replicate and
+    individual, and the coding of the factors, the use of the census in the model and the version of
+    coxme are not given. Questions for the authors, how were regime and sex coded, how many rows and deaths
+    did the model of Table 1 have, and how was the individual random effect defined?
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    The Abstract says large-brained animals live 22% shorter, and the Results that small-brained animals
+    live 22% longer. The deposited lifespans give 22.0% longer, which is 18.0% shorter.
+  notebook: reproduce_kotrschal_2019.ipynb
+  output: claim:small-brained-live-22-percent-longer

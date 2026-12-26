@@ -1,0 +1,126 @@
+"""Loading and Cox regression for the guppy lifespans of Kotrschal et al. (2019), FIGSHARE:8052488 version 1.
+
+Where the choices come from:
+
+- Codes: the key beside the data (selection 0 small-brained, 1 large-brained; sex 1 male, 2 female). The sex
+  column holds 0 and 1, so 1 is male by the key and 0 is taken as female, the only other sex.
+- Model: the claims file, from the paper's Methods ("proportional hazards-based mixed-effects Cox regression",
+  fitted with coxme in R) and Table 1 (its three random effects). Every fish has died, so no fish is censored.
+- Random effects: the readings (a), (b) and (c) of the claims file.
+- Survival variable: the readings (i) days and (ii) weekly censuses of the claims file. A death is put in the
+  census that ends its week, the lifespan divided by 7 and rounded up (a standard choice).
+- Ties: Efron's approximation, the default of coxme (claims file).
+- Estimation: that of coxme. Random effects are normal. For given variances the penalised partial likelihood is
+  maximised over fixed and random effects; the variances maximise its Laplace approximation (Ripatti and
+  Palmgren 2000, Therneau's coxme documentation). Standard errors come from the inverse of the penalised
+  information matrix at those variances, as in coxme.
+"""
+import io
+
+import fsspec
+import numpy as np
+import openpyxl
+import pandas as pd
+from scipy import optimize, stats
+
+ARTICLE = "8052488"
+VERSION = "1"
+FILE_ID = 15008342
+FILES_API = f"https://api.figshare.com/v2/articles/{ARTICLE}/versions/{VERSION}"
+
+RANDOM_EFFECTS = {
+    "(a) replicate, replicate within selection, individual": ["replicate", "line", "ID"],
+    "(b) replicate nested in selection (six lines)": ["line"],
+    "(c) replicate, replicate within selection": ["replicate", "line"],
+}
+MAIN = "(a) replicate, replicate within selection, individual"
+TIMES = {"(i) days": "lifespan", "(ii) weekly censuses": "week"}
+
+
+def read_bytes():
+    """The one file of the pinned version, read into memory."""
+    with fsspec.open(f"https://ndownloader.figshare.com/files/{FILE_ID}", block_size=2**20) as f:
+        return f.read()
+
+
+def load(raw):
+    """One row per fish, with readable labels beside the codes."""
+    sheet = openpyxl.load_workbook(io.BytesIO(raw))["Data"]
+    rows = [[c.value for c in r[:5]] for r in sheet.iter_rows()]
+    fish = pd.DataFrame(rows[1:], columns=rows[0]).dropna(how="all").astype(int)
+    fish["regime"] = fish.selection.map({0: "small-brained", 1: "large-brained"})
+    fish["sex_label"] = fish.sex.map({1: "male", 0: "female"})
+    fish["line"] = fish.selection.astype(str) + "/" + fish.replicate.astype(str)
+    fish["week"] = np.ceil(fish.lifespan / 7).astype(int)
+    return fish
+
+
+def partial_likelihood(eta, X, times):
+    """Efron log partial likelihood with its gradient and information, every time being a death."""
+    r = np.exp(eta - eta.max())
+    loglik = (eta - eta.max()).sum()
+    grad = X.sum(axis=0).astype(float)
+    info = np.zeros((X.shape[1], X.shape[1]))
+    for t in np.unique(times):
+        at_risk, dead = times >= t, times == t
+        d = int(dead.sum())
+        for k in range(d):
+            w = np.where(at_risk, r, 0.0) - np.where(dead, r, 0.0) * k / d
+            total = w.sum()
+            mean = w @ X / total
+            loglik -= np.log(total)
+            grad -= mean
+            info += (X * w[:, None]).T @ X / total - np.outer(mean, mean)
+    return loglik, grad, info
+
+
+def fit_at(sds, F, groups, times):
+    """Penalised fit for given random-effect standard deviations (random effects scaled to unit variance)."""
+    Z = [sd * g for sd, g in zip(sds, groups)]
+    X = np.hstack([F] + Z)
+    p = F.shape[1]
+    penalty = np.r_[np.zeros(p), np.ones(X.shape[1] - p)]
+    theta = np.zeros(X.shape[1])
+
+    def objective(th):
+        ll, g, info = partial_likelihood(X @ th, X, times)
+        return ll - 0.5 * (penalty * th**2).sum(), g - penalty * th, info + np.diag(penalty)
+
+    value, grad, H = objective(theta)
+    for _ in range(100):
+        step = np.linalg.solve(H, grad)
+        scale = 1.0
+        while True:
+            new = objective(theta + scale * step)
+            if new[0] >= value - 1e-10 or scale < 1e-6:
+                break
+            scale /= 2
+        theta = theta + scale * step
+        value, grad, H = new
+        if np.abs(grad).max() < 1e-8:
+            break
+    else:
+        raise RuntimeError("the penalised fit did not converge")
+    logdet = np.linalg.slogdet(H[p:, p:])[1] if X.shape[1] > p else 0.0
+    return {"beta": theta[:p], "cov": np.linalg.inv(H)[:p, :p], "integrated": value - 0.5 * logdet}
+
+
+def cox_mixed(fish, fixed, random, time="lifespan", variances=None):
+    """Mixed-effects Cox regression. `variances` fixes the random-effect variances instead of estimating them."""
+    F = np.column_stack([fish[a] * fish[b] if b else fish[a]
+                         for a, _, b in (name.partition(":") for name in fixed)]).astype(float)
+    groups = [pd.get_dummies(fish[name]).to_numpy(float) for name in random]
+    times = fish[time].to_numpy()
+    if variances is not None or not random:
+        sds = np.sqrt(variances if variances is not None else [])
+    else:
+        runs = [optimize.minimize(lambda s: -fit_at(s, F, groups, times)["integrated"], np.full(len(random), start),
+                                  method="L-BFGS-B", bounds=[(0, 5)] * len(random)) for start in (0.05, 0.3, 1.0)]
+        sds = min(runs, key=lambda run: run.fun).x
+    fit = fit_at(sds, F, groups, times)
+    se = np.sqrt(np.diag(fit["cov"]))
+    z = fit["beta"] / se
+    table = pd.DataFrame({"coef": fit["beta"], "exp_coef": np.exp(fit["beta"]), "se": se, "z": z,
+                          "p": 2 * stats.norm.sf(np.abs(z))}, index=fixed)
+    return {"table": table, "cov": fit["cov"], "variances": dict(zip(random, np.asarray(sds)**2)),
+            "integrated": fit["integrated"]}
