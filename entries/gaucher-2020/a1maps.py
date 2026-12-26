@@ -3,8 +3,9 @@
 The deposit holds no response traces. Per ferret neuron it holds: a position on the common A1 template, a best
 frequency (BF) and a selection flag (utils.zip, utils/globalCoord/<ferret>_globalCoord.mat), and an automatic and a
 visual count of tuning peaks (<ferret>_manualPeaks_allROI.mat). Four deposited vector figures (ferretTonotopy*.svg)
-plot one point per neuron (position on the tonotopic axis, BF or peak 2), and ferretCumulativeDistribution.svg holds
-the authors' cumulative curves for all neurons. Those points and curves are read here as data.
+plot one point per neuron (position on the tonotopic axis, BF or peak 2). ferretCumulativeDistribution.svg and
+miceCumulativeDistribution.svg hold the authors' cumulative curves for all neurons, one step per neuron or tie, so each
+neuron's distance from the median can be read back (`curve_values`). Those points and curves are read here as data.
 
 Where each choice comes from ("script" is a Matlab file of the deposit, the paper's own code):
 
@@ -134,16 +135,30 @@ def add_figure_bfs(used, tones):
     return pd.DataFrame(report)
 
 
-def curves():
-    """The first three cumulative curves of ferretCumulativeDistribution.svg (single, double, peak 2): distance from
-    the median (oct/mm) and cumulative fraction, from the grid lines (1, 3, ... oct/mm; 0 to 100%)."""
-    s = re.sub(r"\s+", " ", read("ferretCumulativeDistribution.svg").decode())
+def curves(species="ferret"):
+    """The five cumulative curves of <species>CumulativeDistribution.svg ("ferret" or "mice"), in the order of the file:
+    single, double, peak 2, all neurons, complex ("Fig 2c / 5d" plots them in this order). Each is the distance from the
+    median (oct/mm) and the cumulative fraction, from the grid lines (1, 3, ... oct/mm; 0 to 100%)."""
+    s = re.sub(r"\s+", " ", read(f"{species}CumulativeDistribution.svg").decode())
     gx = sorted({float(v) for v in re.findall(r'<line y2="39" style="fill:none;" x1="([\d.]+)" x2="\1"', s)} - {96.0})
     out = []
-    for p in re.findall(r'<path d="(M96 443[^"]*)"', s)[:3]:
+    for p in re.findall(r'<path d="(M96 443[^"]*)"', s):
         v = np.array(re.findall(r"(-?[\d.]+) (-?[\d.]+)", p), float)
         out.append(((v[:, 0] - gx[0]) / (gx[1] - gx[0]) * 2 + 1, (443 - v[:, 1]) / (443 - 39)))
     return out
+
+
+def curve_values(x, f, most, tolerance=0.02):
+    """The values behind an empirical cumulative curve: the smallest number of neurons (50 to `most`) that makes every
+    step a whole number of neurons, and one value per neuron. Returns the values and the largest departure of a step from
+    a whole number (neurons)."""
+    step = np.diff(f)
+    at, step = x[1:][step > 1e-5], step[step > 1e-5]
+    for n in range(50, most + 1):
+        off = np.abs(step * n - np.round(step * n)).max()
+        if off < tolerance:
+            return np.repeat(at, np.round(step * n).astype(int)), off
+    raise ValueError("no number of neurons fits the steps")
 
 
 def field_widths(used):
@@ -151,7 +166,7 @@ def field_widths(used):
     Starts from the width that puts most of a field's distances on a step of the curves, then changes single fields
     while that lowers the mismatch. Returns the widths, the mismatch (neurons), and the smallest mismatch after
     changing any one field."""
-    target = curves()
+    target = curves()[:3]
     cols = [(1, "bf_figure"), (2, "bf_figure"), (2, "peak2")]
     dist = [{k: np.abs(np.log2(g[c].median() / g[c].values)) for k, g in used[used.peaks == p].groupby(FIELD)}
             for p, c in cols]
