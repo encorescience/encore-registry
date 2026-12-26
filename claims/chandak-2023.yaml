@@ -46,8 +46,15 @@
 # - Training group sizes. Rebuttal Figure 14a labels benzaldehyde-ON n = 10 and citral-ON n = 18,
 #   but its fractions (0.39 and 0.60) are only possible with 18 and 10, and Supplementary Figure
 #   8d gives 18 for benzaldehyde-ON.
+# - Isoamyl acetate-ON group. Rebuttal Figure 14a gives n = 16, Supplementary Figure 8b n = 19.
+# - Sex differences. The Results give P > 0.1 for all odorants, but the linalool counts drawn in
+#   Supplementary Figure 1a (0 of 13 males, 3 of 13 females) give p = 0.07 in a two-sided t-test.
 # - Supplementary Figure 8a. The legend prints R2 = 0.78, p = 8.4*10-18; the figure prints
-#   R = 0.73, p = 2.3*10-14.
+#   R = 0.73, p = 2.3*10-14. The legend's p fits 0.78 as R, not R2. The legend says 158 time points,
+#   but the p-values of all four panels fit about 80, the 8 s shown at 10 Hz.
+# - Supplementary Figure 5a. The second reply to Reviewer 1 (peer review file) says the axes are
+#   vector norms, but the axes hold negative values. The points as drawn give R near 0.42 and R2
+#   near 0.17, so the printed R2 = 0.42 looks like an R.
 # - Figure 7b. The legend gives n-2 degrees of freedom with 158 time points; the p-values in the
 #   rebuttal version fit 100 time points, the length the Methods give per odorant.
 schema_version: 2
@@ -76,15 +83,16 @@ claims:
     value: -0.23
     tolerance: 0.023
   criterion: Normalized score is the number of locusts with a POR over 26, and the preference index
-    subtracts a central value over the 22 odorants (Methods, Preference index). The Methods say
-    the median; the values printed in Supplementary Figure 3 fit the mean. Readings are (a) the
-    median and (b) the mean. The classes come from a one-sided binomial test at P < 0.1 (Figure 1c
-    legend, "deviation from the median response"), whose null probability is the same central
-    value, (a) or (b). Reproduced when, under one reading, hexanol 10% is highest and linalool
-    lowest, the four indices are within tolerance, and the test gives the paper's five appetitive
-    odorants (hexanol 10%, hexanol, IAA, 2-octanol, hexanal) and four unappetitive ones (neem,
-    garlic, citral, linalool; colors of Supplementary Figure 1a). Partially reproduced when the
-    two extremes hold but the indices or the classes do not.
+    subtracts a central value over the 22 odorants (Methods, Preference index). The Methods say the
+    median; the values printed in Supplementary Figure 3 fit the mean, and so do the classes,
+    computed from the counts of Supplementary Figure 1a. Readings are (a) the median and (b) the
+    mean. The classes come from a one-sided binomial test at P < 0.1 (Figure 1c legend, "deviation
+    from the median response"), whose null probability is the same central value, (a) or (b).
+    Reproduced when, under one reading, hexanol 10% is highest and linalool lowest, the four indices
+    are within tolerance, and the test gives the paper's five appetitive odorants (hexanol 10%,
+    hexanol, IAA, 2-octanol, hexanal) and four unappetitive ones (neem, garlic, citral, linalool;
+    colors of Supplementary Figure 1a). Partially reproduced when the two extremes hold but the
+    indices or the classes do not.
 - id: supp1a-no-sex-difference
   statement: Innate palp-opening responses do not differ significantly between male and female
     locusts for any odorant.
@@ -99,7 +107,10 @@ claims:
   criterion: A claim of absence, judged on the paper's test. For each odorant, a two-sided
     two-sample t-test of the binary scores of 13 males against 13 females (Supplementary Figure 1a
     legend), uncorrected. Reproduced when P > 0.1 for all 22 odorants, and not reproduced when any
-    falls at or below 0.1. The differences in counts are given either way.
+    falls at or below 0.1. The counts drawn in Supplementary Figure 1a already give p = 0.07 for
+    linalool (0 against 3 of 13; 0.08 with unequal variances), so a failure at linalool alone
+    repeats the paper's own figure, and the notes should say so. The differences in counts are given
+    either way.
 - id: fig1d-vapor-pressure
   statement: The vapor pressure of the odorants poorly explains the number of palp-opening responses
     they evoke, with or without the outlier ethyl acetate.
@@ -633,9 +644,9 @@ claims:
     value: 0.94
     tolerance: 0.094
   criterion: Per paradigm, PN activity and mean palp separation for the four test odorants, averaged
-    over trials (locusts for the palps), at 10 Hz, from 2 s before to 8 s after odor onset, joined to
-    400 points; scikit-learn Lasso with alpha 0.01, fitted and evaluated on the same data; R is the
-    correlation of predicted and observed traces per test odorant over its 100 points (Methods,
+    over trials (locusts for the palps), at 10 Hz, from 2 s before to 8 s after odor onset, joined
+    to 400 points; scikit-learn Lasso with alpha 0.01, fitted and evaluated on the same data; R is
+    the correlation of predicted and observed traces per test odorant over its 100 points (Methods,
     Mapping neural responses onto palp-opening response dynamics; Figure 7b legend). The values are
     from a table in the text layer of the peer review file, page 33, which does not show when the
     page is rendered; the published table could not be seen. Open, and able to change the fit
@@ -643,13 +654,14 @@ claims:
     spikes per 50 ms bin, and whether palp separation is raw or minus its 2 s baseline. The
     intercept is the Lasso default. Reproduced when at least ten of the twelve values are within
     tolerance under one reading; partially reproduced when all twelve correlations are positive with
-    p < 0.05. The benzaldehyde and citral test correlations, low in that table (-0.25 to 0.62), are
-    reported and not judged.
+    p < 0.05. The p-values printed beside these twelve run from 5.62e-52 to 3.01e-20. The
+    benzaldehyde and citral test correlations, low in that table (-0.25 to 0.62), are reported and
+    not judged.
 - id: fig8ab-weights-similar
   statement: The six models give highly similar weights to the projection neurons, and about half of
     the neurons suffice, with 21 positive, 19 negative and 49 zero weights.
-  source: Results, A linear model predicts behavioral response dynamics, paragraph 3; Methods, Mapping
-    neural responses, paragraph 2; Figure 8a to 8c
+  source: Results, A linear model predicts behavioral response dynamics, paragraphs 3 and 5;
+    Methods, Mapping neural responses, paragraph 2; Figure 8a to 8c
   quote: As can be seen, the weights assigned to PNs are highly similar, given the high correlation for
     all pairwise comparisons. c Mean spiking activities of all PNs that were assigned positive
     (black) or negative (gray) weights are shown. In total 21 PNs were assigned positive weights, 19
@@ -714,18 +726,19 @@ claims:
     computed as in fig3a-pca-on-trajectories with the OFF bins added.
 - id: fig9c-on-similarity
   statement: ON responses of appetitive odorants point closer to those of other appetitive odorants
-    than to non-appetitive ones, and those of unappetitive odorants the reverse.
+    than to non-appetitive ones, and those of non-appetitive odorants tend to do the reverse.
   source: Results, A spatiotemporal coding logic, paragraph 3; Figure 9c; Supplementary Figure 5b
   quote: appetitive odors tend to have very similar neural responses within the group (dark cluster on
     the top left), and likewise for non-appetitive odors (dark cluster on bottom right)
-  criterion: For each odorant, the 89-vector of mean ON responses, its angle (from cosine similarity)
-    to the 21 others, and the mean angle to non-appetitive minus the mean angle to appetitive
-    odorants (Figure 9c legend). Whether the mean response is (a) the raw rate or (b) minus the
-    pre-odor baseline is not said; both are run. Reproduced when, under one reading, the net angle is
-    positive for all five appetitive odorants and negative for all four unappetitive ones, as in the
-    rebuttal version of the panel (Rebuttal Figure 9c). Partially reproduced when the mean net angle
-    is positive for the appetitive and negative for the unappetitive group with exceptions among
-    single odorants.
+  criterion: For each odorant, the 89-vector of mean ON responses, its angle (from cosine
+    similarity) to the 21 others, and the mean angle to non-appetitive minus the mean angle to
+    appetitive odorants (Figure 9c legend). Whether the mean response is (a) the raw rate or (b)
+    minus the pre-odor baseline is not said; both are run. Reproduced when, under one reading, the
+    net angle is positive for all five appetitive odorants and negative for all four unappetitive
+    ones and on average over the 17 non-appetitive ones, as in the rebuttal version of the panel
+    (Rebuttal Figure 9c), where several neutral odorants are positive. Partially reproduced when the
+    mean net angle is positive for the appetitive and negative for the non-appetitive group with
+    exceptions among single odorants.
 - id: fig9d-off-similarity
   statement: The same analysis of OFF responses gives a similar, less pronounced result.
   source: Results, A spatiotemporal coding logic, paragraph 3; Figure 9d; Supplementary Figure 5b
@@ -741,7 +754,7 @@ claims:
 - id: supp5a-on-off-strength
   statement: Odorants with strong ON responses in PCA space also tend to have strong OFF responses (R2
     = 0.42).
-  source: Supplementary Figure 5a
+  source: Supplementary Figure 5a; second reply to Reviewer 1, comment 6 (peer review file)
   quote: The best-fit line shown in red has an R2 = 0.42, indicating that the odors which have strong
     (or weak) ON-period responses (trajectories) also tend to have strong (or weak) OFF-period
     responses
@@ -751,12 +764,17 @@ claims:
     tolerance: 0.042
   depends_on:
   - fig9ab-four-clusters
-  criterion: Each odorant's mean response in the PCA space of Figure 9a, OFF against ON (legend). How a
-    response in three components becomes one number is not said. The figure shows negative values,
-    which excludes a vector length. Readings are (a) the mean over the three components and (b) the
-    first component alone, each averaged over the 80 bins of the period. As the paper prints R2 for
-    an R elsewhere (Supplementary Figure 8a), the correlation is reported beside its square.
-    Reproduced when R2 is within tolerance with a positive slope under one reading.
+  criterion: Each odorant's mean response in the PCA space of Figure 9a, OFF against ON (legend).
+    The authors' second reply (comment 6) says how. The 80 points of a period are averaged to one
+    three-component vector, and its norm is the response strength. The published figure shows
+    negative values, which a norm cannot give, and its legend says only "mean response". Readings
+    are (a) the norm, as the reply says, and, for the signed values drawn, (b) the mean over the
+    three components and (c) the first component alone, each averaged over the 80 bins. The printed
+    0.42 has two readings, (i) R2, as labeled, and (ii) R, because the points as drawn give R near
+    0.42 and the paper prints R2 for an R elsewhere (Supplementary Figure 8a). Reproduced when R2 or
+    R is within tolerance with a positive slope under one reading of the response; the notes say
+    which. Partially reproduced when the slope is positive under (a) but no value is within
+    tolerance.
 - id: supp6-manifolds-in-behaving-locusts
   statement: Similar appetitive and non-appetitive response manifolds appear in behaving locusts, and
     they overlap less after training.
@@ -791,22 +809,23 @@ claims:
     rests on that choice of measure.
 - id: fig10c-odor-ensembles
   statement: Hexanol and isoamyl acetate activate mainly the neurons of encoding ensemble 1, and
-    benzaldehyde activates mainly ensemble 2 while still activating some neurons of ensemble 1.
-  source: Results, A Hebbian neural network, paragraph 3; Figure 10c
+    benzaldehyde and citral activate mainly ensemble 2 while still activating some neurons of
+    ensemble 1.
+  source: Results, A Hebbian neural network, paragraphs 2 and 3; Figure 10b and 10c
   quote: some neurons (at the top of PN activity vectors) were activated more by hexanol and isoamyl
     acetate while responding less to benzaldehyde and citral. On the other hand, only a smaller
     subset of neurons that were strongly activated by benzaldehyde (near the bottom of PN activity
     vectors) also responded to hexanol and isoamyl acetate
-  criterion: A PN responds to an odorant when its peak odor-evoked activity is above the mean plus 6.5
-    s.d. of pre-stimulus activity (Figure 10c legend), on trial-averaged 50 ms bins (Methods,
-    Hebbian neural network model). The 89 PNs are split into two nearly equal groups, those with more
-    response to hexanol and those with more response to benzaldehyde (Methods). The quantity ranked
-    is open. Readings are the hexanol minus benzaldehyde difference in (a) mean ON activity and (b)
-    peak activity, split at the median. By construction hexanol and benzaldehyde fall in their own
-    groups, so the test is on the rest. Reproduced when, under one reading, more ensemble 1 than
-    ensemble 2 neurons respond to isoamyl acetate, more ensemble 1 neurons respond to isoamyl acetate
-    than to benzaldehyde or to citral, and at least one ensemble 1 neuron responds to benzaldehyde
-    and to citral each.
+  criterion: A PN responds to an odorant when its peak odor-evoked activity is above the mean plus
+    6.5 s.d. of pre-stimulus activity (Figure 10c legend), on trial-averaged 50 ms bins (Methods,
+    Hebbian neural network model). The 89 PNs are split into two nearly equal groups, those with
+    more response to hexanol and those with more response to benzaldehyde (Methods). The quantity
+    ranked is open. Readings are the hexanol minus benzaldehyde difference in (a) mean ON activity
+    and (b) peak activity, split at the median. By construction hexanol and benzaldehyde fall in
+    their own groups, so the test is on the rest. Reproduced when, under one reading, more ensemble
+    1 than ensemble 2 neurons respond to isoamyl acetate, more ensemble 2 than ensemble 1 neurons
+    respond to citral, more ensemble 1 neurons respond to isoamyl acetate than to benzaldehyde or to
+    citral, and at least one ensemble 1 neuron responds to benzaldehyde and to citral each.
 - id: fig10de-hebbian-model
   statement: A network with a decoding neuron, an anti-neuron and Hebbian plasticity on one input
     ensemble gives palp-opening output to hexanol and isoamyl acetate, and none to benzaldehyde and
@@ -816,14 +835,16 @@ claims:
     and no responses to bza and cit , consistent with our experimental data
   depends_on:
   - fig10c-odor-ensembles
-  criterion: The model of the Methods, Hebbian neural network model. X is trial-averaged activity of 89
-    PNs in 50 ms bins before, during and after the four odorants; W1 and W2 are the least-squares
-    weights of Equations 4 and 5; learning adds 0.25 times the activity, during the rewarded odorant,
-    of ensemble 1 neurons that respond to it (Equations 6 and 7); DN2's threshold is half the maximum
-    of its input; a POR occurs when DN1 exceeds DN2. Three details are open. DN1's threshold is only
-    said to be above any value before learning; readings are (a) just above the maximum and (b) 10%
-    above it. The update is a sum over bins as the matrix form implies, or a mean. The input is
-    counts per bin or Hz. Reproduced when, under one combination, no odorant gives a POR before
+  criterion: The model of the Methods, Hebbian neural network model. X is trial-averaged activity of
+    89 PNs in 50 ms bins before, during and after the four odorants; W1 and W2 are the least-squares
+    weights of Equations 4 and 5; learning adds 0.25 times the activity, during the rewarded
+    odorant, of ensemble 1 neurons that respond to it (Equations 6 and 7); DN2's threshold is half
+    the maximum of its input; a POR occurs when DN1 exceeds DN2. Four details are open. DN1's
+    threshold is only said to be above any value before learning; readings are (a) just above the
+    maximum and (b) 10% above it. The update is a sum over bins as the matrix form implies, or a
+    mean. The input is counts per bin or Hz. The output of a decoding neuron above its threshold is
+    not defined; readings are its input itself (zero below threshold) and the excess of its input
+    over the threshold. Reproduced when, under one combination, no odorant gives a POR before
     learning, and after learning with either odorant hexanol and isoamyl acetate give one and
     benzaldehyde and citral do not. Partially reproduced when this holds for one training odorant.
     The combinations that fail are reported.
@@ -868,11 +889,56 @@ claims:
     tolerance: 0.055
   criterion: Over the 8 s of ON and OFF periods, the correlation across 89 PNs between the training
     stimulus's response and the test odorant's response in each time bin, then the correlation of
-    that curve with the mean palp separation (Supplementary Figure 8 legend and figure). The legend's
-    0.78 for the first panel is a second value the paper prints; it lies within the tolerance of 0.73.
-    Open is the template, (a) the mean of the training odorant's 4 s ON period (or OFF, for OFF
-    training) or (b) its response in the same time bin, which would give 1 throughout when the
-    training and test odorants are the same and so cannot be the first panel's. Reading (a) is used.
-    The bin is open too, (i) 100 ms as for Figure 7 or (ii) 50 ms, as is the smoothing of the curves.
-    Reproduced when all four values are within tolerance under one bin; partially reproduced when all
-    four correlations are positive with p < 0.05.
+    that curve with the mean palp separation (Supplementary Figure 8 legend and figure). The
+    legend's 0.78 for the first panel is a second value the paper prints; it lies within the
+    tolerance of 0.73. Open is the template, (a) the mean of the training odorant's 4 s ON period
+    (or OFF, for OFF training) or (b) its response in the same time bin, which would give 1
+    throughout when the training and test odorants are the same and so cannot be the first panel's.
+    Reading (a) is used. The bin is not stated. The p-values printed in the four panels fit about 80
+    time points, which is 100 ms bins over 8 s, as for Figure 7, so (i) 100 ms is the main reading
+    and (ii) 50 ms, nearer the legend's 158 time points, the other. The curves look smoothed and no
+    smoothing is given, so they are run without and with the three-point moving average of the PCA
+    (Methods). Reproduced when all four values are within tolerance under one of these; partially
+    reproduced when all four correlations are positive with p < 0.05.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. Three disagreements inside the paper added (isoamyl acetate-ON group size, linalool sex
+    difference, axes and R2 of Supplementary Figure 5a), and the note on Supplementary Figure 8a
+    extended (its p-values fit about 80 time points, not 158).
+  - supp5a-on-off-strength. The criterion said the measure is not given and ruled out a vector
+    length. The second reply to Reviewer 1 (comment 6) defines it as the norm of the mean
+    three-component vector, so the norm is now the first reading; the two signed readings stay
+    because the figure shows negative values. The points as drawn give R near 0.42, not R2, so R is
+    named as a second reading of the printed value. Source extended and a partial outcome added.
+  - supp8-por-follows-neural-similarity. The bin was left fully open; the printed p-values fit about
+    80 points (100 ms over 8 s), so 100 ms is now the main reading. The open smoothing now has named
+    readings.
+  - fig10c-odor-ensembles. Citral was left out of the statement and of the ensemble 2 test, although
+    Results paragraphs 2 and 3 require both benzaldehyde and citral to activate mainly ensemble 2;
+    added, with the source.
+  - fig10de-hebbian-model. The output of a decoding neuron above threshold is not defined in the
+    Methods and can change when DN1 exceeds DN2; named as a fourth open detail with two readings.
+  - fig9c-on-similarity. The statement said unappetitive where the paper says non-appetitive;
+    corrected, and the criterion now also tests the mean of the 17 non-appetitive odorants.
+  - supp1a-no-sex-difference. Criterion kept; added that the counts in Supplementary Figure 1a give
+    p = 0.07 for linalool, against the paper's P > 0.1 for all.
+  - fig1c-preference-classes. Added that the class labels, not only the four indices, fit the mean
+    and not the median (binomial test recomputed from the counts of Supplementary Figure 1a).
+  - fig8ab-weights-similar. Source now includes paragraph 5, which states that about 50% of the
+    neurons suffice.
+  - fig7-pn-activity-predicts-por-dynamics. Added the range of the twelve printed p-values.
+  - Checked without change. The values read from Supplementary Figures 1 to 8 and Rebuttal Figures
+    7, 8, 9 and 14 were compared with the rendered pages and agree.
+  - Open. The main figures were not supplied, so values from Rebuttal Figure 14 and from the hidden
+    table on page 33 of the peer review file (fig5b, fig6a, fig6b, fig6cd, fig7) may differ from the
+    published Figures 6 and 7b.
+  - Open. The paper's code is only inside the Figshare deposit and was not read. It may settle the
+    regression settings (fig4b), the baseline for response classification (fig2d), the palp response
+    window (fig5b) and the model details (fig10de).
+  - Open. The paper gives no measure for several findings (trajectory overlap in fig3a, stable or
+    weak weights in fig4d and fig4e, cluster purity in fig9ab, manifold overlap in supp6). The
+    criteria say so, and outcomes on them rest on the measure chosen there.
