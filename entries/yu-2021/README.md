@@ -30,10 +30,10 @@ Checks made on the data: file MD5, unit counts by condition and label, animals a
 time range and order, units of IP and AHP, sampling rate, trials per unit, response after onset, spikes shared
 between units, intervals between spikes, the step and scale of the time axis, and the deposited script against the deposited
 table. The spike times before and after onset turned out to be on different scales; results on a restored scale are shown as
-variants and decide no outcome. The problems
+variants and decide no outcome. Their absolute size is assumed, not measured. The problems
 they found, the reasons for each outcome and the differences from the paper's method are in
 [`attempts/yu-2021-01.yaml`](../../attempts/yu-2021-01.yaml).
 
-- `reproduce_yu_2021.ipynb`: the analysis. It takes about a minute.
+- `reproduce_yu_2021.ipynb`: the analysis. It takes about two minutes.
 - `tfus.py`: loading the deposit, the normalized rate as described and as the script computes it, k-means
   classes, the tests, the comparison of spike trains between units, and the scale of the time axis.

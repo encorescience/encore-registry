@@ -28,7 +28,7 @@ Where the parameters come from:
   approximation with continuity correction, which is what R's wilcox.test does.
 - Time scales (`time_scales`, `restore`): measured on the deposited times, not taken from the paper, which
   says nothing of them. The ratio of the scales before and after onset is measured. Their absolute size
-  assumes that unscaled times are multiples of 0.1 sample, the coarsest step found in the deposit (assumption,
+  assumes that unscaled times are multiples of 0.1 sample, the largest step found in the deposit (assumption,
   used only for variants).
 """
 
@@ -211,6 +211,22 @@ def time_step(times, fs):
     x = np.asarray(times)[:1000] * fs
     fits = [k for k, step in STEPS.items() if abs(np.exp(2j * np.pi * x / step).mean()) > 0.95]
     return max(fits, key=STEPS.get) if fits else None
+
+
+def largest_step(times, fs, smallest=1 / 16, biggest=4.0):
+    """The largest step of any size between the two limits, in samples, of which the first 1000 times are all multiples
+    (the same score as time_step, over 0.95), or nan. A search by Fourier transform, so that the steps of STEPS are
+    not taken for granted."""
+    n = 2**21
+    x = np.asarray(times)[:1000] * fs
+    x = np.round((x - x.min()) * 256).astype(int)
+    score = np.abs(np.fft.rfft(np.bincount(x, minlength=n).astype(np.float32))) / len(x)
+    f = np.arange(len(score)) * 256 / n
+    hit = np.flatnonzero((score > 0.95) & (f >= 1 / biggest) & (f <= 1 / smallest))
+    if not len(hit):
+        return np.nan
+    near = np.arange(hit[0], hit[0] + 30)  # the first peak
+    return 1 / f[near[score[near].argmax()]]
 
 
 def time_scales(units):
