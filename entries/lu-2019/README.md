@@ -18,7 +18,7 @@ Nothing here speaks for or against the paper's findings.
 Checks made on the data. Every participant has one recording with 16 laser events, and the events match
 the raw trigger channel. The grand average at Cz shows a laser-evoked response (negative at 201 ms,
 positive at 335 ms), near the latencies in the paper. Its P2 minus N2 is 15.0 uV, against 4.4 uV with the
-events moved 1 s earlier. Single recordings show the response clearly in 21 of 26. No recording is
+events moved 1 s earlier. Of the 26 single recordings, 21 pass both timing checks. No recording is
 deposited twice. Ages, education and laser energies are consistent with the paper's participants, which does
 not show that they are the same people.
 
