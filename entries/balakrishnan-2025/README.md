@@ -5,7 +5,7 @@ swim tracking of larval zebrafish at ten uniform temperatures (000697 to 000706)
 gradients (000707, 000708), and calcium imaging of the medulla (001337) and the trigeminal ganglion
 (001339).
 
-Of 78 claims, 59 are reproduced, 14 partially reproduced, 4 not reproduced and 1 blocked.
+Of 78 claims, 60 are reproduced, 12 partially reproduced, 5 not reproduced and 1 blocked.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -29,14 +29,18 @@ the later claims with each redraw and with the cutoff of 0.5 that the Methods pr
 The smoothing of the positions uses weights with a correctly rounded exponential. Bouts that start at the
 limit of the edge zone count or not by the last digit of these weights, and NumPy's own exponential
 differs in that digit between processors (`01_behavior.ipynb`, cell `rounding`). The weights used here
-give the bout counts of Table S1 on every machine. The network fits of `03_imaging.ipynb` can still
-differ in the third digit between processors. fig2g-reversal-trends lies on its limit, and it and the
-outcomes marked as depending on the seed are borderline.
+give the bout counts of Table S1 on every machine. The network fits of `03_imaging.ipynb` still
+differ slightly between processors. The outcomes are the same on the two types used for this entry, but two of
+the four redraws give other clusters, and the notebook lists what changes. The text quotes one of the two
+runs. fig2g-reversal-trends lies on its limit, and it and the outcomes marked as depending on the seed are
+borderline.
 
-Two changes of outcome are proposed in the attempt record and wait for a third verification round.
-fig4b-tg-novel-clustered would be reproduced, with the hot type that is stronger on warming counted as
-new in the medulla. fig4c-decode-temperature would be not reproduced, as its criterion has no rule for a
-partial outcome.
+Two outcomes changed in a third verification round. fig4b-tg-novel-clustered is reproduced, with the hot
+cluster that is stronger on warming counted as the paper's hot and heating type, which is new in the
+medulla. Counted as the plain hot type, one of the two intervals just includes 1.
+fig4c-decode-temperature is not reproduced, as its criterion has no rule for a partial outcome. The median
+R2 is 0.877 and 0.861 where more than 0.9 is needed. The cutoff of 0.5 passes, and so do one or two of the
+four redraws, depending on the processor, so this is weak evidence against the paper.
 
 The problems found are in the attempt record,
 [`attempts/balakrishnan-2025-01.yaml`](../../attempts/balakrishnan-2025-01.yaml). The most important
@@ -93,9 +97,9 @@ one is a 28 C recording in DANDI:000703 that is deposited twice.
 | fig3hi-three-trigeminal-types | Reproduced |
 | fig3h-hot-type-in-one-fish | Not reproduced |
 | fig4a-cold-hot-clustered | Reproduced |
-| fig4b-tg-novel-clustered | Partially reproduced |
+| fig4b-tg-novel-clustered | Reproduced |
 | figs4b-prediction-of-types | Not reproduced |
-| fig4c-decode-temperature | Partially reproduced |
+| fig4c-decode-temperature | Not reproduced |
 | fig4c-decode-temperature-change | Reproduced |
 | fig4c-decode-context | Reproduced |
 | figs4f-sensitivity-cooling-heating | Partially reproduced |
