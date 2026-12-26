@@ -65,7 +65,7 @@ response or the sample of a test. The attempt record gives each choice, the resu
 others, and the problems found: [`attempts/speed-2020-01.yaml`](../../attempts/speed-2020-01.yaml).
 
 The printed numbers of Fig. 1f and of the decision criterion are what the authors' script `Fig1f.m` gives on the
-deposited counts, but the script sums over trial positions, so its "trials 1 to 3" and "4 to 6" are two groups of
+deposited counts, to rounding (except the rise in hits, 26.1% where the paper has 27%), but the script sums over trial positions, so its "trials 1 to 3" and "4 to 6" are two groups of
 mice. The behaviour claims are tested here over trial positions (cell `finding-behaviour` of the notebook).
 
 Checks made on the data: the MD5 of the file, every variable's shape and range, the pre-stimulus baseline of
