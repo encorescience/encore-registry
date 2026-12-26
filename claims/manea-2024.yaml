@@ -37,10 +37,14 @@
 # dropped, and channels with more than 20% failures are dropped. The area's value is the median over
 # its channels.
 #  - Session-wide: 10 s windows with 5 s overlap, the first 1190 windows (about 99 min) of each
-#    session, sessions under 95 min left out (two of Y, three of W).
+#    session, sessions under 95 min left out (two of Y, three of W). 1190 windows span 99.25 min, so
+#    a session of 95 to 99 min cannot fill them; the paper does not say how such a session was
+#    treated. The readings are to keep it with the windows it has, or to leave it out.
 #  - Event-related: 5 s windows with 2.5 s overlap from 15 s before to 15 s after a press, a channel
 #    dropped for an event if any window fails, then the median per area, giving one time series per
-#    session and area. The window centered on the press is left out (Results), which leaves five
+#    session and area. How channels and events are collapsed into it is open. The readings are one
+#    median over all channels and events of the area, or the median over channels for each event and
+#    then the median over events. The window centered on the press is left out (Results), which leaves five
 #    before and five after (Fig. 4 legend), centered at 2.5, 5, 7.5, 10 and 12.5 s from the press.
 #  - Task-free: 5 s windows with 2.5 s overlap, averaged within a task-free period; the session's
 #    median over periods is the area's resting baseline.
@@ -74,7 +78,7 @@ claims:
     Results, so the counts per monkey are reported against both and do not decide the outcome.
 - id: lever-press-counts
   statement: Per session there were on average 44.7 first, 45.1 final, 19.1 stay and 11.9 leave
-    lever presses, with fewer first, final and leave presses in monkey W than in monkey Y.
+    lever presses.
   source: Methods, Behavioral variables, Lever presses
   quote: "The average number of lever presses per session for this category was 44.7 (Monkey W: 38.7;
     Monkey Y: 51.1) ... The average number of lever presses per session for this category was 45.1
@@ -338,8 +342,8 @@ claims:
     within tolerance; partially reproduced when the 95% interval of b lies above 0 but b is outside
     tolerance. Three details are open. The observations are (a) every window of every session or (b)
     one median per session; b is (c) the average step between neighboring areas or (d) the whole
-    change from the first to the last area, as the Methods call it "the average increase/decrease in
-    the dependent variable associated with the variable"; the priors, likelihood, software and any
+    change from the first to the last area, since the Methods' words, "the average increase/decrease
+    in the dependent variable associated with the variable", fit either; the priors, likelihood, software and any
     grouping by session or subject are not given, so a Gaussian model with the defaults of the
     software used and no grouping is the plainest reading of the Methods.
 - id: hierarchy-stable-over-session
@@ -370,6 +374,9 @@ claims:
     prefrontal areas in nonhuman primates 23 , exhibited the slowest temporal dynamics in our
     foraging environment
   data: with_inputs
+  depends_on:
+  - fig2a-hierarchy-order
+  - fig3b-task-free-hierarchy
   criterion: The paper gives no test. The earlier values are those of the studies in Figures 1A and 6A,
     whose numbers are not in the text read. Reproduced when, for session-wide and for task-free
     medians, PM and SMA are the two slowest areas and the ACC is neither slower than them nor among
@@ -419,8 +426,8 @@ claims:
     all areas at every time point before and after the press.
   source: Results, Neural timescales changes are dependent on the behavioral context, paragraph 2;
     Figure 3C and 3D
-  quote: increase compared to baseline (defined as the median task-free timescales at rest) at any time
-    point before and after the event
+  quote: all areas showed significant ... increase compared to baseline (defined as the median
+    task-free timescales at rest) at any time point before and after the event
   statistics:
   - about: timescale against task-free baseline, each area, time point and event type
     test: one-sided Wilcoxon signed-rank test
@@ -439,6 +446,9 @@ claims:
     Figure 3C and 3D
   quote: We found an expansion in the magnitude of timescales during task engagement without an associated
     change in the relative position of an area in the overall hierarchy
+  depends_on:
+  - fig2a-hierarchy-order
+  - fig3b-task-free-hierarchy
   criterion: The paper gives no test for this. Its own measure of a stable order is the Spearman rank
     correlation of the areas' ranks at each time point with a reference order, there with a mean of
     0.99 and SD 0.01 (Results, Neural timescales are variable, paragraph 5). Here, the ranks of the
@@ -479,8 +489,11 @@ claims:
     corrected: Bonferroni, 32 comparisons
   criterion: As fig3c-first-press-ramp-before, over the five windows after the first press. Reproduced
     when the one-sided test for coefficients above 0 is significant at p < 0.05/32 in the five named
-    areas and not in OFC, DLPFC and PM; partially reproduced when five to seven of the eight areas
-    give the printed result. The words "some areas such as" leave open whether the list is complete;
+    areas and there is no significant trend in OFC, DLPFC and PM; partially reproduced when five to
+    seven of the eight areas give the printed result. The direction of the one-sided test in those
+    three areas is not given. The readings of "no significant trend" are (a) the test for
+    coefficients above 0 is not significant and (b) neither that test nor the one for coefficients
+    below 0 is. The words "some areas such as" leave open whether the list is complete;
     it is read as complete because the paper contrasts it with "the others".
 - id: fig3d-final-press-ramp-before
   statement: Timescales increase linearly in the seconds before the final lever press in all areas.
@@ -540,6 +553,20 @@ claims:
     holds for both but some of the six pairs are not significant. The paper does not say that the
     third group is significantly above the second in every pair; those nine tests are reported. The
     change as a percentage of baseline (Supplementary Fig. 5, not supplied) is shown as a variant.
+- id: fig4-undifferentiated-early
+  statement: Several time points before the first and final lever presses, the areas do not differ in
+    their change from baseline.
+  source: Results, The temporal adaptation of neural timescales varies by area, paragraph 1; Figure 4B
+    and 4C
+  quote: while the change was undifferentiated several time points before the event, a differentiated
+    hierarchy emerged just before the events of interest
+  criterion: A claim of absence, judged on the paper's test, as in fig4-grouping-before-presses. The
+    paper does not say which time points are meant; the test is made in the earliest of the five
+    windows before the press, the one farthest from it. Reproduced when none of the 28 pairs is
+    significant at p < 0.05/280 there for either event type, not reproduced when any is. The number
+    of significant pairs and the mean effect size are reported for all five windows. The tables of
+    Figure 4 were not seen, so whether the paper's own test left single pairs significant is not
+    known to this reader.
 - id: fig4b-undifferentiated-after-first
   statement: Immediately after the first lever press, the areas no longer differ in their change from
     baseline.
@@ -650,8 +677,8 @@ claims:
     for an increase. Reproduced when all eight areas are significant; partially reproduced when five
     to seven are.
 - id: window-size-robust
-  statement: The length of the Hamming window used for the spectra (500, 1000 or 1500 ms) does not
-    affect the areas' relative position in the hierarchy.
+  statement: There is no evidence that the length of the Hamming window used for the spectra (500,
+    1000 or 1500 ms) affects the areas' relative position in the hierarchy.
   source: Methods, Timescales estimation, PSD (Supplementary Fig. 6, not supplied)
   quote: We did not find any evidence for the Hamming window size having an impact on the areas’ relative
     position in the hierarchy
@@ -662,3 +689,21 @@ claims:
     median timescales is the same for the three lengths and (b) the Spearman correlation of the order
     at each other length with that at 1 s, the paper's measure of a stable order, is at least 0.98,
     its reported mean less its SD.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, Session-wide. Added an open detail. 1190 windows of 10 s in 5 s steps span 99.25 min, but sessions from 95 min are kept (Methods, Session-wide), and the paper does not say how a session between the two was treated; two readings named.
+  - Header, Event-related. Added an open detail. The Methods take "the median of the resulting neural timescales time series within individual areas" without saying how channels and events are collapsed; two readings named.
+  - lever-press-counts. Removed the comparison of the monkeys from the statement. The paper prints the averages per monkey but states no comparison, the clause left out the stay presses, and the criterion does not test it.
+  - bayesian-monotonic-effect. The criterion tied the Methods' description of b to reading (d) alone; the sentence fits (c) as well, and the criterion now says so.
+  - fig3cd-expansion-from-baseline. The quote began after the words that carry the finding; it now includes "all areas showed significant".
+  - fig3c-first-press-after. The criterion tested only for coefficients above 0 in OFC, DLPFC and PM, so a significant decline would have passed as "no significant trend". The paper does not give the direction of the test there; both readings are named.
+  - fig4-undifferentiated-early. Added. The finding that the change is undifferentiated several time points before the presses (The temporal adaptation of neural timescales varies by area, paragraph 1) had no claim.
+  - hierarchy-differs-from-earlier-work, event-hierarchy-order-stable. Added depends_on for the session-wide and task-free orders their criteria use.
+  - window-size-robust. The statement said the window length does not affect the order; the paper says only that it found no evidence of an effect.
+  - Open. The Supplementary Information, Source Data and figures were not supplied. The sample sizes per area, the tables of p-values in Figure 4, the spiking values of Figure 1A and the window comparison of Supplementary Fig. 6 could not be checked.
+  - Open. The paper contradicts itself on the sessions per monkey (101 and 96, or 102 and 95) and on the trend after the final press ("continued to increase" against coefficients below 0); the claims name both.
+  - Open. The grades of partial reproduction, and the thresholds for findings the paper gives no test for (the 0.98 rank correlation, the comparisons in fig6b-differentiation-index), are this file's, as the header or the criterion says.
