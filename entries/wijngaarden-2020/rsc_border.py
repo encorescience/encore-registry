@@ -10,16 +10,20 @@ Where each parameter comes from:
   deposited `spatialCorr`, which the archive describes as the correlation "between the spatial rate maps of the first
   and last regular recording session on a given day". `regular_pair` finds them from the data. Seven days
   have two recordings and no `spatialCorr`. ASSUMPTION: only the first recording is regular there (`lone="first"`),
-  because the deposit gives a `spatialCorr` on all 27 other days with two recordings, so its absence says there was no
+  because the deposit gives a `spatialCorr` on all 27 other days with two recordings, so its absence suggests there was no
   regular pair, and because a regular session comes first in every design of the Methods ("where A is a regular
   session, and the manipulation was performed in B"; whiskers, "one behavioral session before and after trimming").
   `lone="last"` and `lone="both"` give the other readings.
+- MIN_RATE is applied to the mean rate over the day's recordings (`rate="day"`) or to the rate in each regular recording (`rate="each"`), the
+  two readings of the criterion. The Methods ("applied only for the regular sessions of the manipulation experiments") also allow
+  the mean over the regular recordings; the notebook runs it under fig1g-rate-not-different, where the reading decides the outcome.
 - Border score: Methods, "MEC border cells" (field of at least 200 cm2 and at most 70% of the arena above 30% of the
   peak; b = (cM - dM) / (cM + dM)). dM is "the average distance to the nearest wall over all bins covered by the
   field", so it is taken over the bins of the one field that covers most of the wall (`dm="field"`). Variants:
   the field with the best score (`dm="best"`), and the distance pooled over the bins of all fields (`dm="pooled"`).
   Distances are divided by half the side of the arena, as in Solstad et al. (2008), the source the Methods cite.
-- Boundary map axes: undocumented. ASSUMPTION: 17 angle nodes from -180 to 180 degrees (row 16 repeats row 0) and
+- Boundary map axes: undocumented. ASSUMPTION: 17 angle nodes from -180 to 180 degrees (row 16 repeats row 0; which row is straight
+  ahead, and the sense of the angles, are open, see fig4i-hemispheric-bias in the notebook) and
   26 distance nodes from 0 to 50 cm in steps of 2 cm (column 0 is constant over angle, the last two are empty).
 - EMD ground distance: Euclidean distance between bins divided by 18.5 bins, found by matching the deposited scores.
 - 8-connected fields: a standard choice (MATLAB's default); 4-connected is shown as a variant.
