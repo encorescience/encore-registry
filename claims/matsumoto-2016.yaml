@@ -1,0 +1,1086 @@
+# Claims for Matsumoto, Tian, Uchida & Watabe-Uchida (2016), eLife 5:e17328,
+# "Midbrain dopamine neurons signal aversion in a reward-context-dependent manner".
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-25, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, full text from PubMed Central (PMC5070948, JATS XML flattened),
+# with the Results, Discussion, Materials and methods, all figure legends, the legends of the figure
+# supplements (eLife prints them with the figures) and Table 1. The text names no other supplement.
+# No PDF was supplied, so the figure images were not seen: values shown only in a plot (box
+# medians, mean auROC arrows, which bracket carries which asterisk) are not used, and the claims
+# say where this matters.
+#
+# Code read: https://github.com/hide-matsumoto/prog_hide_matsumoto_2016, commit
+# 2f308d7f4710e16082dc57c13848a78a499ef2ef (README.md, eye_extraction.m, eye_tracking.m). It holds
+# only the extraction of the eye area from video files. It has no spike, lick or statistics code, so
+# it settles no choice about firing rates. It sets the eye threshold for each video from the
+# intensity histogram of frame 100, where the Methods give "around 234", and it fills every hole in
+# the eye patch, where the Methods fill those smaller than 500 pixels.
+#
+# What the reader knew of the dataset: its title and description, and, from the reason recorded in
+# papers/match/dryad-8cz8w9gxj.yaml (opened while looking up the target), that its file names give 74
+# units from 14 mice in four task groups (17, 27, 17 and 13) against the paper's 72 neurons. No data
+# were opened, and no criterion below uses those counts.
+#
+# Data the paper used:
+# - 15 adult male DAT-Cre mice, 14 with spike recordings and 8 with video; tetrodes in the lateral
+#   ventral tegmental area; 176 neurons, 72 optogenetically identified as dopaminergic.
+# - Four classical conditioning tasks (Table 1). Odor for 1 s, delay of 1 s, outcome (US) at 2 s
+#   after odor onset. Odor A predicts water, Odor B nothing, Odor C air puff, Odor D both.
+#     mixed prediction task (low reward context): A 25% water, B nothing, C 75% air puff, D 25% water
+#       and 75% air puff; 63 sessions, 3 mice, 26 dopamine neurons
+#     low reward probability task (low reward context): A 20% water, C 90% air puff; 20 sessions,
+#       3 mice, 12 dopamine neurons
+#     high reward probability task (high reward context): A 90% water, C 90% air puff; 38 sessions,
+#       4 mice, 17 dopamine neurons
+#     high reward probability task 2 (high reward context): A 90% water, C 80% air puff; 39 sessions,
+#       4 mice, 17 dopamine neurons
+# - No-odor trials with unpredicted water or air puff (4% to 13% of trials).
+# - Measured: spike times, event times, licks (infrared beam), and right-eye area from 60 Hz video.
+#
+# Methods shared by the criteria (Data analysis, and the figure legends):
+# - Unit of analysis: the neuron. Its response is the mean over trials of the firing rate in a window.
+# - CS window: 0 to 1000 ms after odor onset; later CS window: 200 to 1000 ms. All trials of an odor
+#   count, whatever their outcome, as the window ends before the outcome.
+# - US window: 0 to 600 ms after US onset; for air puff omission and nothing trials, 0 to 1000 ms
+#   after the time the US would have come.
+# - Baseline: the mean rate from -1000 to 0 ms before odor onset, over all trial types, subtracted for
+#   each neuron. It is one number per neuron, so it cancels in paired comparisons.
+# - Tests are two-sided. The legends name the test used in each panel; the Methods say it was chosen
+#   by a Kolmogorov-Smirnov normality test. The criteria use the test the legend names.
+# - The Methods say Bonferroni correction was applied for multiple comparisons, and no legend says
+#   where. The printed p-values checked (15 of the t-tests) agree with uncorrected two-sided values
+#   for the printed t and degrees of freedom, up to the rounding of t (the loosest is t(7) = 3.2,
+#   printed p=0.01, computed 0.015). They are recorded without a correction and judged at 0.05.
+# - The printed chi-square of 5.34 (Figure 5K) follows from 12 of 12 against 11 of 17 without
+#   continuity correction, and that of 4.44 (Figure 5, figure supplement 2C) from 9 of 12 against 6
+#   of 17. The chi-square tests below are therefore Pearson's, without correction.
+schema_version: 2
+paper: doi:10.7554/elife.17328
+claims:
+- id: fig1-identified-neurons
+  statement: Of 176 neurons recorded in the VTA, 72 were identified optogenetically as dopamine
+    neurons, from 14 mice, with 26, 29 and 17 of them from the mixed prediction task, the high and
+    low reward probability tasks, and high reward probability task 2.
+  source: Results, Identification of dopamine neurons and task designs, paragraph 1; Figure 1D, 1F,
+    1H to 1J and 1L to 1N legends
+  quote: We obtained 72 optogenetically-identified dopamine neurons in total (5 ± 4 neurons per mouse;
+    mean ± S.D.; n = 14 mice)
+  expected:
+  - quantity: neurons recorded
+    value: 176
+    tolerance: 0
+    unit: neurons
+  - quantity: identified dopamine neurons
+    value: 72
+    tolerance: 0
+    unit: neurons
+  - quantity: identified dopamine neurons, mixed prediction task
+    value: 26
+    tolerance: 0
+    unit: neurons
+  - quantity: identified dopamine neurons, high and low reward probability tasks
+    value: 29
+    tolerance: 0
+    unit: neurons
+  - quantity: identified dopamine neurons, high reward probability task 2
+    value: 17
+    tolerance: 0
+    unit: neurons
+  - quantity: mice with identified dopamine neurons
+    value: 14
+    tolerance: 0
+    unit: mice
+  criterion: A neuron is identified when the SALT test (stimulus-associated spike latency) on light
+    pulses of all frequencies (1 to 50 Hz) gives p < 0.001 and the correlation between its spontaneous
+    and light-evoked waveforms exceeds 0.9 (Figure 1D legend), and it is included when well isolated
+    (L-ratio < 0.05, with two exceptions at 0.055 and 0.057) and recorded in or between the sessions
+    in which dopamine neurons were identified on the same tetrode (Methods, Electrophysiology). The
+    paper does not give the windows of the SALT test and cites Kvitsiani et al., 2013 and Eshel et
+    al., 2015 for it. Tolerances are zero because these are counts of the units the paper analysed. Reproduced when these
+    tests, applied to the recorded units, give the printed counts. A count of units already labelled
+    as dopaminergic is not a test of the identification and is reported apart.
+
+- id: fig2-cs-inhibition-excitation
+  statement: In the mixed prediction task the vast majority of dopamine neurons were inhibited by the
+    air puff-predicting CS and excited by the reward-predicting CS.
+  source: Results, Dopamine neurons integrate values of both valences, appetitive and aversive,
+    paragraph 2; Figure 2B to 2D
+  quote: We found that the vast majority of the neurons were inhibited by the air puff-predicting CS
+    while excited by the reward-predicting CS
+  criterion: For each of the 26 neurons of the mixed prediction task, the mean rate 0 to 1 s after odor
+    onset minus the baseline rate (Figure 2C legend), for Odor C and Odor A. The paper gives no number
+    and does not say how a neuron was counted as inhibited or excited. The readings are (a) by the
+    sign of the baseline-subtracted response, as plotted in Figure 2C and 2D, below zero for Odor
+    C and above zero for Odor A; (b) by a one-sample t-test of the trial rates against the neuron's
+    average baseline at p < 0.05, the test the paper uses for inhibition in Figure 5C and 5H. The
+    paper calls 65% and 75% of neurons "most" (Results, Reward-context dependent representation,
+    paragraph 6), so "vast majority" is read as more than 75%. Reproduced when more than 75% of
+    neurons are inhibited by Odor C and more than 75% are excited by Odor A; partially reproduced
+    when both shares exceed 50%. The share of neurons with both signs is reported.
+
+- id: fig2e-cs-value-order
+  statement: In the mixed prediction task the firing rate during the CS was lower for the air
+    puff-predicting CS than for the CS predicting nothing, and higher for the reward-predicting CS than
+    for the CS predicting nothing.
+  source: Results, Dopamine neurons integrate values of both valences, appetitive and aversive,
+    paragraph 2; Figure 2E; Figure 5, figure supplement 1D
+  quote: On average, the firing rate during the CS period was significantly lower for the air
+    puff-predicting CS than for the CS predicting nothing, while it was higher for the
+    reward-predicting CS than for the CS that predicted nothing
+  statistics:
+  - about: CS responses in Figure 2E (reward, nothing and air puff); the legend prints one value for
+      its asterisks
+    test: paired t test
+    statistic: t(25) = 3.7
+    p: 0.001
+    n: 26 dopamine neurons
+  - about: air puff CS against nothing CS, mixed prediction task (Figure 5, figure supplement 1D)
+    test: paired t test
+    statistic: t(25) = 3.7
+    p: 0.0012
+    n: 26 dopamine neurons
+  criterion: Per neuron, the mean rate 0 to 1 s after odor onset, baseline-subtracted (Figure 2 legend).
+    Paired t-tests over the 26 neurons of Odor C against Odor B, and of Odor A against Odor B, with
+    the neuron above 5 Hz for Odor A kept, as the legend's 25 degrees of freedom include it.
+    Reproduced when Odor C is below Odor B and Odor A above Odor B, each at p < 0.05; partially
+    reproduced when one comparison holds. The legend prints one t value for the panel, which equals
+    that of Odor C against Odor B in the supplement; the result for Odor A against Odor B has no
+    value of its own in the text.
+
+- id: fig2e-monotonic-neurons
+  statement: Of the 26 dopamine neurons of the mixed prediction task, 22 (85%) were significantly
+    modulated by the reward, nothing and air puff odors, and 13 of those 22 (59%) coded CS value
+    monotonically (water > nothing > air puff).
+  source: Results, Dopamine neurons integrate values of both valences, appetitive and aversive,
+    paragraph 2
+  quote: Among 26 identified dopamine neurons, 85% (22 neurons) were significantly modulated by these
+    three odors (p<0.05, one-way ANOVA), and 59% (13 of 22 significant neurons) showed the monotonic CS
+    value coding (water > nothing > air puff)
+  expected:
+  - quantity: neurons modulated by Odors A, B and C
+    value: 22
+    tolerance: 2.2
+    unit: neurons of 26
+  - quantity: modulated neurons with monotonic coding
+    value: 59
+    tolerance: 5.9
+    unit: percent of modulated neurons
+  criterion: From the Methods (Data analysis, last paragraph). Per neuron, a one-way ANOVA of the
+    trial rates 0 to 1 s after odor onset on odor (A, B, C), p < 0.05. A modulated neuron is monotonic when
+    its response to Odor A is significantly larger than to Odor C (unpaired t-test, p < 0.05) and
+    its mean response to Odor B lies between the two. Reproduced when both values are within
+    tolerance; partially reproduced when one is.
+
+- id: fig2fg-mixed-cs-intermediate-neurons
+  statement: The majority of dopamine neurons responded to the CS predicting both water and air puff
+    at a level between their responses to the CS predicting water only and the CS predicting air puff
+    only.
+  source: Results, Dopamine neurons integrate values of both valences, appetitive and aversive,
+    paragraph 3; Figure 2B, 2F and 2G
+  quote: we found that the majority of neurons showed an intermediate response to the CS predicting both
+    water and air puff (Odor D) compared to the CSs predicting water only (Odor A) or air puff only
+    (Odor C)
+  criterion: Per neuron of the mixed prediction task, the mean baseline-subtracted rate 0 to 1 s after
+    odor onset for Odors A, C and D (Figure 2F and 2G legends). The paper does not say how a neuron was
+    counted as intermediate. The readings are (a) its mean for Odor D lies between those for Odor C
+    and Odor A, with Odor A the largest, as plotted in Figure 2F and 2G; (b) it meets the Methods'
+    three conditions for monotonic coding, as in fig2h-monotonic-neurons, which the paper reports for
+    15 of the 26. Reproduced when more than half of the 26 neurons are intermediate. The neurons with a significant difference between D and A and
+    between D and C (unpaired t-test, p < 0.05, the filled circles of the figure) are reported.
+
+- id: fig2h-mixed-cs-population
+  statement: As a population, the CS response increased with the combined value of water and air puff,
+    the response to the odor predicting both lying between those to the reward odor and the air puff
+    odor.
+  source: Results, Dopamine neurons integrate values of both valences, appetitive and aversive,
+    paragraph 3; Figure 2H
+  quote: As a population, the net response to these CSs increased monotonically according to the values of
+    both water and air puff, with the CS response to Odor D falling in between that of Odor A and Odor
+    C
+  statistics:
+  - about: one of the two comparisons with Odor D; the legend's text does not say which
+    test: paired t test
+    statistic: t(25) = 2.5
+    p: 0.02
+    n: 26 dopamine neurons
+  - about: the other comparison; the legend's text does not say which
+    test: paired t test
+    statistic: t(25) = 4.4
+    p: 0.0002
+    n: 26 dopamine neurons
+  criterion: Per neuron, the mean baseline-subtracted rate 0 to 1 s after odor onset (Figure 2 legend).
+    Paired t-tests over the 26 neurons of Odor A against Odor D and of Odor D against Odor C.
+    Reproduced when the population mean is highest for Odor A, lower for D and lowest for C, and both
+    tests have p < 0.05; partially reproduced when the order holds and one test does. The two
+    printed t values are attached to brackets of the figure, which was not seen, so neither is
+    required of a particular comparison.
+
+- id: fig2h-monotonic-neurons
+  statement: Of the 26 dopamine neurons of the mixed prediction task, 23 (printed as 89%) were
+    significantly modulated by the odors predicting water, both outcomes and air puff, and 15 of those 23
+    (65%) coded their value monotonically (water > water and air puff > air puff).
+  source: Results, Dopamine neurons integrate values of both valences, appetitive and aversive,
+    paragraph 3
+  quote: 89% (23 of 26 neurons) of identified dopamine neurons were significantly modulated by these three
+    odors (p<0.05, one-way ANOVA), and 65% (15 of 23 significant neurons) showed the monotonic CS value
+    coding (water > water and air puff > air puff)
+  expected:
+  - quantity: neurons modulated by Odors A, D and C
+    value: 23
+    tolerance: 2.3
+    unit: neurons of 26
+  - quantity: modulated neurons with monotonic coding
+    value: 65
+    tolerance: 6.5
+    unit: percent of modulated neurons
+  criterion: As in fig2e-monotonic-neurons, with Odor D in the place of Odor B (Methods, Data analysis,
+    last paragraph). A one-way ANOVA of trial rates 0 to 1 s after odor onset on odor (A, D, C), p <
+    0.05; monotonic when the response to Odor A is significantly larger than to Odor C (unpaired
+    t-test, p < 0.05) and the mean response to Odor D lies between them. Reproduced when both values
+    are within tolerance; partially reproduced when one is.
+
+- id: fig2s1-leave-one-animal-out
+  statement: The order of the CS responses (reward above nothing above air puff) was similar when any
+    one of the three animals of the mixed prediction task was left out.
+  source: Results, Dopamine neurons integrate values of both valences, appetitive and aversive,
+    paragraph 2; Figure 2, figure supplement 1
+  quote: A similar tendency was observed using data from two animals instead of three (i.e. leaving one
+    animal out of three)
+  expected:
+  - quantity: neurons in the first two-animal subset
+    value: 18
+    tolerance: 0
+    unit: neurons
+  - quantity: neurons in the second two-animal subset
+    value: 18
+    tolerance: 0
+    unit: neurons
+  - quantity: neurons in the third two-animal subset
+    value: 16
+    tolerance: 0
+    unit: neurons
+  criterion: The measure of fig2e-cs-value-order in each of the three subsets of two animals. The
+    legend's text gives the counts, whose tolerance is zero as they are the neurons analysed, and no
+    test. The finding is a "similar tendency", so it is judged on direction. Reproduced when, in
+    all three subsets, the mean response over neurons is higher for Odor A than for Odor B and
+    lower for Odor C than for Odor B; partially reproduced when that holds in two. A difference in
+    the counts alone is reported as a deviation. The paired t-tests are shown.
+
+- id: fig3-predicted-air-puff
+  statement: The inhibitory response of dopamine neurons to an air puff was smaller when an odor
+    predicted the air puff than when it came unpredicted.
+  source: Results, Dopamine neurons signal prediction errors for aversion, paragraph 1; Figure 3A to 3D
+  quote: We found that the inhibitory response to an air puff was significantly reduced when the air puff
+    was predicted by an odor cue
+  statistics:
+  - about: predicted against unpredicted air puff, firing rate (Figure 3C)
+    test: paired t test
+    statistic: t(37) = 2.4
+    p: 0.02
+    n: 38 dopamine neurons
+  - about: auROC of predicted against unpredicted air puff, against 0.5 (Figure 3D)
+    test: one-sample t test
+    statistic: t(37) = 2.5
+    p: 0.015
+    n: 38 dopamine neurons
+  criterion: The 38 neurons of the mixed prediction and low reward probability tasks (low reward
+    contexts). Per neuron, the mean rate 0 to 600 ms after air puff onset minus the baseline rate,
+    for unpredicted air puffs (no-odor trials) and predicted ones, and the auROC between the trial rates
+    of the two (Methods, Data analysis). The paper says only that the predicted air puff followed
+    "an odor cue". The readings are (a) air puffs after Odor C, which the figure's red, the
+    colour of the punishment trials in Figure 2, supports best; (b) air puffs after Odor C or, in
+    the mixed prediction task, Odor D. Reproduced when the response to unpredicted air puff is more
+    negative than to predicted, by a paired t-test at p < 0.05, and the mean auROC differs from 0.5 in the same
+    direction by a one-sample t-test at p < 0.05; partially reproduced when one test holds.
+
+- id: fig3-air-puff-omission
+  statement: Omission of a predicted air puff slightly raised the firing rate of dopamine neurons compared
+    with trials in which nothing was predicted.
+  source: Results, Dopamine neurons signal prediction errors for aversion, paragraph 1; Figure 3E to 3H
+  quote: We found that the omission of a predicted air puff slightly but significantly increased firing
+    rates, compared to no change in nothing trials
+  statistics:
+  - about: air puff omission against nothing trials, firing rate (Figure 3G)
+    test: paired t test
+    statistic: t(37) = 2.8
+    p: 0.008
+    n: 38 dopamine neurons
+  - about: auROC of air puff omission against nothing trials, against 0.5 (Figure 3H)
+    test: one-sample t test
+    statistic: t(37) = 2.7
+    p: 0.011
+    n: 38 dopamine neurons
+  criterion: The 38 neurons of the two low reward context tasks. Per neuron, the mean rate 0 to 1000 ms
+    after the time of the US (2 s after odor onset) minus the baseline rate, in Odor C trials without
+    an air puff and in Odor B trials, and the auROC between their trial rates (Figure 3F to 3H
+    legends; Methods, Data analysis). Reproduced when the rate is higher in omission trials by a paired
+    t-test at p < 0.05 and the mean auROC differs from 0.5 in that direction by a one-sample t-test at
+    p < 0.05; partially reproduced when one test holds. The mean change from baseline in each trial
+    type is reported, as the paper gives no test for "no change in nothing trials".
+
+- id: fig3s1-predicted-water
+  statement: In low reward contexts, dopamine neurons responded less to water predicted by an odor than
+    to unpredicted water.
+  source: Results, Dopamine neurons signal prediction errors for aversion, paragraph 1; Figure 3,
+    figure supplement 1
+  quote: It has been shown that dopamine neurons’ responses to reward are greatly reduced when the reward
+    is predicted, a signature of prediction error coding ... We replicated these findings here even in
+    low reward probability conditions
+  statistics:
+  - about: predicted against unpredicted water, firing rate (panel C)
+    test: paired t test
+    statistic: t(36) = 4.5
+    p: 7.6e-05
+    n: 37 dopamine neurons
+  - about: auROC of predicted against unpredicted water, against 0.5 (panel D)
+    test: one-sample t test
+    statistic: t(36) = 4.4
+    p: 8.1e-05
+    n: 37 dopamine neurons
+  criterion: The neurons of the two low reward context tasks. Per neuron, the mean rate 0 to 600 ms after
+    water onset minus the baseline rate, for unpredicted water (no-odor trials) and predicted water,
+    and the auROC between their trial rates (panels B to D legends). The paper uses 37 of the 38
+    neurons and does not say why one is left out; neurons without both trial types are excluded,
+    and the number is reported. Predicted water is (a) water after Odor A, which the panel's blue, the
+    colour of the reward trials in Figure 2, supports best, or (b) water after Odor A or Odor D.
+    Reproduced when the response to predicted water is smaller by a paired t-test at p < 0.05 and the
+    mean auROC differs from 0.5 in the same direction by a one-sample t-test at p < 0.05; partially
+    reproduced when one test holds.
+
+- id: fig4a-inhibition-scales-with-prediction-effect
+  statement: Dopamine neurons more strongly inhibited by an unpredicted air puff showed a larger
+    prediction-dependent reduction of their response to the air puff (r = 0.69).
+  source: Results, Homogeneous response function of dopamine neurons, paragraph 3; Figure 4A
+  quote: dopamine neurons that were strongly inhibited by air puff also exhibited a larger
+    prediction-dependent reduction of their responses to air puff
+  statistics:
+  - test: Pearson's correlation
+    statistic: r = 0.69
+    p: 1.9e-06
+    n: 38 dopamine neurons
+  expected:
+  - quantity: Pearson's r between the response to unpredicted air puff and the effect of prediction
+    value: 0.69
+    tolerance: 0.069
+  depends_on:
+  - fig3-predicted-air-puff
+  criterion: Over the 38 neurons of the two low reward context tasks, Pearson's correlation between the
+    baseline-subtracted response to unpredicted air puff and the effect of prediction, both 0 to
+    600 ms after air puff onset (Figure 4A legend). The legend describes the effect as "subtraction of
+    responses to unpredicted air puff from responses to predicted air puff". Read literally this is
+    predicted minus unpredicted, for which the finding as worded gives a negative r. The printed
+    positive r fits unpredicted minus predicted. The two orders differ only in the sign of r, so r is computed
+    as unpredicted minus predicted and compared with the printed value, and the other order is shown.
+    Predicted air puffs are read as in fig3-predicted-air-puff (a) and (b). Reproduced when r is
+    within tolerance with p < 0.05; partially reproduced when r is positive with p < 0.05 and outside
+    tolerance.
+
+- id: fig4b-cs-response-and-prediction-effect
+  statement: Inhibitory responses to the air puff-predicting CS were correlated with the
+    prediction-dependent reduction of the response to the air puff (r = 0.39).
+  source: Results, Homogeneous response function of dopamine neurons, paragraph 3; Figure 4B
+  quote: inhibitory responses to the air puff-predicting CS were correlated with prediction-dependent
+    reduction of responses to air puff US
+  statistics:
+  - test: Pearson's correlation
+    statistic: r = 0.39
+    p: 0.016
+    n: 38 dopamine neurons
+  expected:
+  - quantity: Pearson's r between the response to the air puff CS and the effect of prediction
+    value: 0.39
+    tolerance: 0.039
+  depends_on:
+  - fig3-predicted-air-puff
+  criterion: Over the same 38 neurons, Pearson's correlation between the baseline-subtracted response to
+    Odor C (0 to 1000 ms after odor onset) and the effect of prediction on the response to air puff
+    (0 to 600 ms), taken as unpredicted minus predicted for the reason given in
+    fig4a-inhibition-scales-with-prediction-effect (Figure 4B legend). Predicted air puffs are read as
+    in fig3-predicted-air-puff (a) and (b). Reproduced when r is within tolerance with p < 0.05;
+    partially reproduced when r is positive with p < 0.05 and outside tolerance.
+
+- id: fig4c-water-air-puff-uncorrelated
+  statement: The responses of individual dopamine neurons to unpredicted water and to unpredicted air
+    puff were not correlated.
+  source: Results, Homogeneous response function of dopamine neurons, paragraph 4; Figure 4C
+  quote: we did not find any negative or positive correlation of neurons’ responses to water and air puff
+  statistics:
+  - test: Pearson's correlation
+    statistic: r = -0.04
+    p: 0.834
+    n: 37 dopamine neurons
+  criterion: A claim of absence, judged on the paper's test. Pearson's correlation, over the neurons of
+    the two low reward context tasks with both unpredicted outcomes (37 in the paper), between the
+    baseline-subtracted responses 0 to 600 ms after water onset and after air puff onset in no-odor
+    trials (Figure 4C legend). The threshold is p < 0.05, the paper's level throughout. Reproduced when p
+    is 0.05 or more; not reproduced otherwise. r is reported either way.
+
+- id: fig4c-most-inhibited-and-excited
+  statement: Most dopamine neurons were inhibited by unpredicted air puff and excited by unpredicted
+    water, with no separate cluster of neurons.
+  source: Results, Homogeneous response function of dopamine neurons, paragraph 4; Figure 4C
+  quote: We observed no obvious unique clusters across neurons ... we found that most of dopamine neurons
+    were inhibited by unpredicted aversive stimuli and excited by unpredicted rewarding stimuli
+  criterion: The responses of fig4c-water-air-puff-uncorrelated. The paper gives no count and does not say
+    how a neuron was classed. The readings are (a) by the sign of the baseline-subtracted
+    response, as plotted in Figure 4C; (b) by a one-sample t-test of the trial rates against the average
+    baseline at p < 0.05, the paper's test of inhibition in Figure 5C and 5H. Reproduced when more
+    than half of the neurons are both inhibited by air puff and excited by water. The absence of
+    clusters was judged by eye in the paper, with no test, so the scatter plot is shown and it does not
+    enter the outcome.
+
+- id: fig4s1-omission-and-prediction-effect
+  statement: The firing rate after omission of a predicted air puff was correlated with the effect of
+    prediction on the response to the air puff (r = -0.38).
+  source: Figure 4, figure supplement 1; cited in Results, Homogeneous response function of dopamine
+    neurons, paragraph 3
+  quote: Correlation between responses related to air puff omission and the effects of prediction on the
+    responses to air puff US ... Pearson’s correlation, r = -0.38, p=0.02
+  statistics:
+  - test: Pearson's correlation
+    statistic: r = -0.38
+    p: 0.02
+    n: 38 dopamine neurons
+  expected:
+  - quantity: Pearson's r between the omission response and the effect of prediction
+    value: -0.38
+    tolerance: 0.038
+  depends_on:
+  - fig3-predicted-air-puff
+  - fig3-air-puff-omission
+  criterion: Over the 38 neurons of the two low reward context tasks, Pearson's correlation between the
+    baseline-subtracted rate 0 to 1 s after the time of the air puff in omission trials and the effect
+    of prediction on the response to air puff (0 to 600 ms), taken as unpredicted minus predicted
+    for the reason given in fig4a-inhibition-scales-with-prediction-effect. Predicted air puffs are read
+    as in fig3-predicted-air-puff (a) and (b). Reproduced when r is within tolerance with p < 0.05;
+    partially reproduced when r is negative with p < 0.05 and outside tolerance.
+
+- id: discussion-excitation-before-inhibition
+  statement: On average the peak of the excitation to reward cues came earlier than the trough of the
+    inhibition to aversive cues, and the response to the cue predicting both outcomes showed first
+    excitation and then inhibition.
+  source: Discussion, Integration of aversiveness and reward in dopamine neurons, paragraph 4; Figure 2B
+  quote: on average, the peak of excitation for reward cues occurred earlier than the trough of inhibition
+    for aversive cues. Interestingly, dopamine responses to the cue predicting both rewarding and
+    aversive outcomes in our mixed prediction tasks first showed excitation and then inhibition
+  criterion: The population mean spike density function (1 ms bins, box filter of 100 ms; Methods, Data
+    analysis) aligned to odor onset, within the CS window of 0 to 1000 ms. The peak time is that of
+    the maximum for Odor A and the trough time that of the minimum for Odor C. The paper does not say
+    which neurons the average covers. The readings are (a) the 26 of the mixed prediction task, shown in Figure 2B;
+    (b) the 38 of the low reward contexts; (c) all 72. Reproduced when the peak for Odor A precedes
+    the trough for Odor C and, in the mixed prediction task, the mean for Odor D has its maximum
+    above baseline and before its minimum, which is below baseline; partially reproduced when one of
+    the two parts holds.
+
+- id: fig5bg-neutral-cue-excitation
+  statement: The nothing-predicting CS evoked a short-latency excitation more prominently in the high
+    than in the low reward probability task.
+  source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph
+    3; Figure 5B and 5G
+  quote: nothing-predicting CS (neutral cue) elicited short-latency excitation more prominently in the
+    high reward compared to the low reward probability condition
+  criterion: The paper shows this in the mean traces and reports no test. Per neuron, the rate 0 to 200
+    ms after onset of Odor B, the early excitation period as the Results define it (paragraph 6 of the
+    section), minus the baseline rate, in the high (17 neurons) and low (12 neurons) reward
+    probability tasks. Reproduced when the mean over neurons is above zero in the high reward
+    probability task and larger than in the low reward probability task. An unpaired t-test
+    between the tasks is reported and does not decide, as the paper gives none.
+
+- id: fig5b-biphasic-air-puff-cs
+  statement: In the high reward probability task dopamine neurons responded to the air puff-predicting CS
+    with a short-latency excitation followed by a later inhibition.
+  source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph
+    3; Figure 5B
+  quote: in the high reward probability condition, dopamine neurons exhibited biphasic responses to the
+    air puff-predicting CS ... short-latency excitation followed by later inhibition
+  criterion: The paper shows this in the mean trace and reports no test. Over the 17 neurons of the high
+    reward probability task, the mean baseline-subtracted rate for Odor C in the two periods the
+    Results name, the early excitation (0 to 200 ms after odor onset) and the later window (200 to
+    1000 ms). Reproduced when the population mean is above zero in the first and below zero in the
+    second. The same values for the low reward probability task and high reward probability task 2 are
+    reported.
+
+- id: fig5hij-low-reward-air-puff-below-nothing
+  statement: In the low reward probability task the response to the air puff-predicting CS was lower than
+    to the nothing-predicting CS.
+  source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph
+    3; Figure 5H to 5J
+  quote: In the low reward context, the difference between the responses to air puff- and
+    nothing-predicting CSs remained significantly different
+  statistics:
+  - about: air puff CS against nothing CS, firing rate (Figure 5I)
+    test: paired t test
+    statistic: t(11) = 3.8
+    p: 0.003
+    n: 12 dopamine neurons
+  - about: auROC of nothing CS against air puff CS, against 0.5 (Figure 5J)
+    test: one-sample t test
+    statistic: t(11) = 4.2
+    p: 0.002
+    n: 12 dopamine neurons
+  criterion: Per neuron of the low reward probability task, the mean rate 0 to 1 s after odor onset for
+    Odors C and B, and the auROC between their trial rates (Figure 5H to 5J legends; Methods, Data
+    analysis). Reproduced when the response to Odor C is lower by a paired t-test at p < 0.05 and the mean
+    auROC differs from 0.5 in that direction by a one-sample t-test at p < 0.05; partially
+    reproduced when one test holds.
+
+- id: fig5cde-high-reward-no-difference
+  statement: In the high reward probability task the net responses to the air puff-predicting and
+    nothing-predicting CSs did not differ significantly.
+  source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph
+    3; Figure 5C to 5E; Figure 5, figure supplement 1B
+  quote: dopamine neurons’ net responses to the air puff-predicting CS and nothing-predicting CS were no
+    longer significantly different
+  statistics:
+  - about: air puff CS against nothing CS, firing rate (Figure 5D; printed as p=0.05 in figure
+      supplement 1B)
+    test: paired t test
+    statistic: t(16) = 2.1
+    p: 0.05
+    p_relation: ">"
+    n: 17 dopamine neurons
+  - about: auROC of nothing CS against air puff CS, against 0.5 (Figure 5E)
+    test: one-sample t test
+    statistic: t(16) = 1.9
+    p: 0.05
+    p_relation: ">"
+    n: 17 dopamine neurons
+  criterion: A claim of absence, judged on the paper's tests at p < 0.05. Per neuron of the high reward
+    probability task, the mean rate 0 to 1 s after odor onset for Odors C and B, compared by a paired
+    t-test, and the auROC between their trial rates, compared with 0.5 by a one-sample t-test (Figure
+    5C to 5E legends). Reproduced when neither test is significant; partially reproduced when only
+    the auROC test is; not reproduced when the paired t-test on the net responses is. The mean
+    difference is reported either way, as the paper's own p is close to 0.05.
+
+- id: fig5k-inhibited-share-by-task
+  statement: All 12 dopamine neurons of the low reward probability task were inhibited by the air
+    puff-predicting CS, against 11 of 17 (65%) in the high reward probability task.
+  source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph
+    3; Figure 5C, 5H and 5K
+  quote: In the low reward context, all the dopamine neurons (12 of 12 dopamine neurons; p<0.05,
+    one-sample t test; filled grey circles in Figure 5H ) were inhibited by the air puff-predicting CS
+    whereas in the high reward context, a large fraction of dopamine neurons (6 of 17 dopamine neurons;
+    p>0.05, one-sample t test; filled white circles in Figure 5C ) did not show consistent inhibition by
+    air puff CS
+  statistics:
+  - test: chi-square test
+    statistic: chi(1) = 5.34
+    p: 0.02
+    n: 12 neurons in the low and 17 in the high reward probability task
+  expected:
+  - quantity: neurons inhibited by the air puff CS, low reward probability task
+    value: 100
+    tolerance: 10
+    unit: percent of neurons
+  - quantity: neurons inhibited by the air puff CS, high reward probability task
+    value: 65
+    tolerance: 6.5
+    unit: percent of neurons
+  criterion: A neuron is inhibited when its trial rates 0 to 1 s after onset of Odor C (80 trials) are below
+    its average baseline rate by a one-sample t-test at p < 0.05 (Figure 5C and 5H legends). The shares
+    in the two tasks are compared by Pearson's chi-square test without continuity correction, which
+    gives the printed 5.34 from the printed counts. The Results sentence after the quote describes the same 100%
+    and 65% as a stronger inhibition to the air puff CS than to the nothing CS; the legend of 5K
+    and the counts are for inhibition below baseline, which is what is tested. Reproduced when both shares are within
+    tolerance and the share is higher in the low reward task at p < 0.05; partially reproduced
+    when the test holds and a share is outside tolerance.
+
+- id: fig5s1-low-contexts-air-puff-below-nothing
+  statement: Pooled over the two low reward context tasks, the response to the air puff-predicting CS was
+    lower than to the nothing-predicting CS.
+  source: Figure 5, figure supplement 1F; Results, Reward-context dependent representation of aversion
+    in dopamine neurons, paragraph 4
+  quote: The response to air puff-predicting CS was consistently smaller than that to nothing-predicting
+    CS in low reward contexts
+  statistics:
+  - test: paired t test
+    statistic: t(37) = 5.0
+    p: 1.5e-05
+    n: 38 dopamine neurons
+  criterion: Per neuron of the mixed prediction and low reward probability tasks, the mean rate 0 to 1 s
+    after odor onset for Odors C and B (figure supplement 1 legend). Reproduced when Odor C is lower
+    by a paired t-test at p < 0.05 over the 38 neurons. The two tasks taken singly are claims
+    fig2e-cs-value-order and fig5hij-low-reward-air-puff-below-nothing.
+
+- id: fig5s1-high-contexts-no-difference
+  statement: In high reward probability task 2, and pooled over the two high reward context tasks, the
+    responses to the air puff-predicting and nothing-predicting CSs did not differ significantly.
+  source: Figure 5, figure supplement 1A and 1C; Results, Reward-context dependent representation of
+    aversion in dopamine neurons, paragraph 4
+  quote: Similar results were obtained by using dopamine neurons in each of these experiments or by
+    pooling neurons from these experiments separately for high and low reward contexts
+  statistics:
+  - about: high reward probability task 2 (panel A)
+    test: paired t test
+    statistic: t(16) = 0.35
+    p: 0.73
+    n: 17 dopamine neurons
+  - about: both high reward context tasks pooled (panel C)
+    test: paired t test
+    statistic: t(33) = 1.5
+    p: 0.14
+    n: 34 dopamine neurons
+  criterion: A claim of absence, judged on the paper's test at p < 0.05. Per neuron, the mean rate 0 to 1 s
+    after odor onset for Odors C and B, compared by a paired t-test over the 17 neurons of high reward
+    probability task 2 and over the 34 neurons of both high reward tasks (figure supplement 1
+    legend). Reproduced when neither test is significant; partially reproduced when one is; not
+    reproduced when both are. The mean differences are reported either way.
+
+- id: fig5s1g-inhibited-share-by-context
+  statement: A larger share of dopamine neurons was inhibited below baseline by the air puff-predicting CS
+    in low than in high reward contexts, with the tasks pooled.
+  source: Figure 5, figure supplement 1G; Results, Reward-context dependent representation of
+    aversion in dopamine neurons, paragraph 4
+  quote: Comparison of the percentage of dopamine neurons showing significant inhibition to punishment CS
+    than baseline (Air puff CS < Baseline) between high and low reward contexts
+  statistics:
+  - test: chi-square test
+    statistic: chi(1) = 7.25
+    p: 0.0071
+    n: 34 neurons in high and 38 in low reward contexts
+  criterion: The classification of fig5k-inhibited-share-by-task (one-sample t-test of trial rates 0 to 1
+    s after onset of Odor C against the average baseline, p < 0.05), over the 34 neurons of the high and the 38 of
+    the low reward contexts, compared by Pearson's chi-square test without continuity correction.
+    Reproduced when the share is higher in low reward contexts at p < 0.05. The legend's text does not
+    state the direction, which is read from the Results, where pooling gave results similar to those
+    of the single tasks (Figure 5K). The shares are only in
+    the figure, which was not seen. The counts that give the printed 7.25 with a larger low share are 33 of
+    38 and 20 of 34; this is the reader's arithmetic, given for comparison and not required.
+
+- id: fig5s1h-air-puff-below-nothing-share
+  statement: A larger share of dopamine neurons was inhibited more by the air puff-predicting CS than by
+    the nothing-predicting CS in low than in high reward contexts, with the tasks pooled.
+  source: Figure 5, figure supplement 1H; Results, Reward-context dependent representation of
+    aversion in dopamine neurons, paragraph 4
+  quote: Comparison of the percentage of dopamine neurons showing significant inhibition to punishment CS
+    than nothing CS (Air puff CS < Nothing CS) between high and low reward contexts
+  statistics:
+  - test: chi-square test
+    statistic: chi(1) = 4.57
+    p: 0.03
+    n: 34 neurons in high and 38 in low reward contexts
+  criterion: Per neuron, the trial rates 0 to 1 s after odor onset for Odor C against Odor B. The legend does
+    not name the test for a single neuron; the paper compares two trial types within a neuron by an unpaired
+    t-test at p < 0.05 wherever it names one (Figures 2C and 3B), and that is used. The shares with Odor C
+    significantly lower are compared by Pearson's chi-square test without continuity correction.
+    Reproduced when the share is higher in low reward contexts at p < 0.05. The legend's text does not
+    state the direction, which is read from the Results, where pooling gave results similar to those
+    of the single tasks (there, inhibition below baseline). The shares are only
+    in the figure, which was not seen. The counts that give the printed 4.57 with a larger low share are
+    23 of 38 and 12 of 34; this is the reader's arithmetic, given for comparison and not required.
+
+- id: fig5s2a-late-response-low-reward
+  statement: In the later window (200 to 1000 ms) the response to the air puff-predicting CS was lower
+    than to the nothing-predicting CS in the low reward probability task.
+  source: Figure 5, figure supplement 2A; Results, Reward-context dependent representation of aversion
+    in dopamine neurons, paragraph 6
+  quote: The later response to air puff-predicting CS was smaller than that to nothing-predicting CS in
+    the low reward probability task
+  statistics:
+  - test: paired t test
+    statistic: t(11) = 4.0
+    p: 0.002
+    n: 12 dopamine neurons
+  criterion: Per neuron of the low reward probability task, the mean rate 200 to 1000 ms after odor onset
+    for Odors C and B (figure supplement 2 legend). Reproduced when Odor C is lower by a paired t-test at p <
+    0.05.
+
+- id: fig5s2b-late-response-high-reward
+  statement: In the later window (200 to 1000 ms) the responses to the air puff-predicting and
+    nothing-predicting CSs did not differ significantly in the high reward probability task.
+  source: Figure 5, figure supplement 2B; Results, Reward-context dependent representation of aversion
+    in dopamine neurons, paragraph 6
+  quote: We obtained similar results even if we compared only later time bins (200–1,000 ms), excluding
+    the early excitation phase
+  statistics:
+  - test: paired t test
+    statistic: t(16) = 2.0
+    p: 0.07
+    n: 17 dopamine neurons
+  criterion: A claim of absence, judged on the paper's test at p < 0.05. Per neuron of the high reward
+    probability task, the mean rate 200 to 1000 ms after odor onset for Odors C and B, compared by a
+    paired t-test (figure supplement 2 legend). Reproduced when p is 0.05 or more; not reproduced
+    otherwise. The mean difference is reported either way.
+
+- id: fig5s2-late-inhibition-below-baseline
+  statement: Without the early excitation period, many dopamine neurons were inhibited below baseline by
+    the air puff-predicting CS in both the low (92%) and the high (82%) reward context.
+  source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph 6
+  quote: By excluding the early excitation period (0–200 ms), many dopamine neurons showed inhibition to
+    air puff-predicting CS in both low and high reward contexts compared to the baseline firing (92% and
+    82%, respectively)
+  expected:
+  - quantity: neurons inhibited in the later window, low reward context
+    value: 92
+    tolerance: 9.2
+    unit: percent of neurons
+  - quantity: neurons inhibited in the later window, high reward context
+    value: 82
+    tolerance: 8.2
+    unit: percent of neurons
+  criterion: Per neuron, the trial rates 200 to 1000 ms after onset of Odor C against the average baseline
+    rate by a one-sample t-test at p < 0.05, the test the paper uses for the full window (Figure 5C and
+    5H legends). The sentence does not say which neurons form the denominators. The readings are (a) the low (12) and
+    high (17) reward probability tasks, as in figure supplement 2, where 11 of 12 and 14 of 17 give
+    the printed values; (b) the pooled low (38) and high (34) reward contexts. Reproduced when,
+    under one reading, both shares are within tolerance; partially reproduced when more than half of the
+    neurons are inhibited in both contexts and a share is outside tolerance.
+
+- id: fig5s2c-late-discrimination-share
+  statement: In the later window, 75% of dopamine neurons in the low and 35% in the high reward
+    probability task were inhibited more by the air puff-predicting CS than by the nothing-predicting
+    CS.
+  source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph
+    6; Figure 5, figure supplement 2C
+  quote: 35% and 75% of neurons distinguished air puff CS from nothing CS in high and low reward contexts,
+    respectively; p=0.04, chi-square test
+  statistics:
+  - test: chi-square test
+    statistic: chi(1) = 4.44
+    p: 0.04
+    n: 12 neurons in the low and 17 in the high reward probability task
+  expected:
+  - quantity: neurons with a lower response to the air puff CS, low reward probability task
+    value: 75
+    tolerance: 7.5
+    unit: percent of neurons
+  - quantity: neurons with a lower response to the air puff CS, high reward probability task
+    value: 35
+    tolerance: 3.5
+    unit: percent of neurons
+  criterion: Per neuron, the trial rates 200 to 1000 ms after odor onset for Odor C against Odor B, by an
+    unpaired t-test at p < 0.05, as in fig5s1h-air-puff-below-nothing-share, since the legend does not name
+    the test for a single neuron. The shares with Odor C significantly lower in the low (12 neurons) and high (17
+    neurons) reward probability tasks are compared by Pearson's chi-square test without continuity
+    correction. Reproduced when both shares are within tolerance and the low share is higher at p < 0.05;
+    partially reproduced when the test holds and a share is outside tolerance.
+
+- id: fig5s3-cs-and-us-excitation-differ
+  statement: In high reward contexts, the neurons strongly excited by the air puff-predicting CS were not
+    necessarily those excited by the air puff itself.
+  source: Results, Reward-context dependent representation of aversion in dopamine neurons, paragraph
+    6; Figure 5, figure supplement 3
+  quote: Neurons that showed a large excitation to the air puff CS were not necessarily the same group of
+    neurons which showed excitation to the air puff itself
+  criterion: Over the 34 neurons of the high reward contexts, the baseline-subtracted responses to Odor C
+    (0 to 1 s after odor onset) and to unpredicted air puff (0 to 600 ms after onset), as in figure
+    supplement 3. The paper gives no test and does not define a "large excitation". The readings are (a) a
+    response to the CS above zero; (b) trial rates above the average baseline by a one-sample t-test
+    at p < 0.05, the paper's test against baseline in Figure 5C. Reproduced when at least one
+    neuron excited by the CS has a response to the unpredicted air puff at or below zero. If no neuron is excited
+    by the CS under a reading, that reading cannot test the claim. The number of such neurons and
+    Pearson's r between the two responses are reported.
+
+- id: fig6-anticipatory-blinking
+  statement: Every animal showed anticipatory eye-blinking, its eye area being smaller in the delay than
+    before the odor in air puff trials, in both the low and the high reward probability tasks.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 1;
+    Figure 6C; Figure 6, figure supplement 2A to 2H
+  quote: We confirmed that in both low and high reward probability conditions, all of the animals showed
+    significant anticipatory eye-blinking
+  statistics:
+  - about: animal A
+    test: paired t test
+    statistic: t(21) = 3.9
+    p: 0.00085
+    n: 22 sessions
+  - about: animal B
+    test: paired t test
+    statistic: t(17) = 6.3
+    p: 8.4e-06
+    n: 18 sessions
+  - about: animal C
+    test: Mann-Whitney U test
+    statistic: U = 342
+    p: 0.02
+    n: 32 sessions
+  - about: animal D (also the example animal of Figure 6C)
+    test: paired t test
+    statistic: t(20) = 14.7
+    p: 3.4e-12
+    n: 21 sessions
+  - about: animal E
+    test: paired t test
+    statistic: t(16) = 2.9
+    p: 0.01
+    n: 17 sessions
+  - about: animal F
+    test: paired t test
+    statistic: t(15) = 4.2
+    p: 0.0007
+    n: 16 sessions
+  - about: animal G
+    test: paired t test
+    statistic: t(25) = 8.2
+    p: 1.4e-08
+    n: 26 sessions
+  - about: animal H
+    test: paired t test
+    statistic: t(18) = 5.2
+    p: 5.6e-05
+    n: 19 sessions
+  criterion: Needs the eye area from the video. Eye area is extracted as the Methods say
+    (threshold around 234), with the linked code's threshold for each video as a variant, and divided by the 99th percentile of its values in the session. Per session, the mean over Odor
+    C trials in the baseline (-1 to 0 s from odor onset) and in the delay (1 to 2 s), compared over the
+    sessions of each animal by a paired t-test, with the Mann-Whitney U test for animal C as the legend has it.
+    Reproduced when the area is smaller in the delay at p < 0.05 in all 8 animals (5 of the high and 3 of
+    the low reward probability task); partially reproduced when that holds in 5 to 7.
+    The legend's sessions add up to 171 from 8 animals, more than the 58 recording sessions from 7
+    mice the Methods give for the two tasks, and the paper does not say which further sessions were
+    filmed.
+
+- id: fig6s2i-eye-area-by-trial-type
+  statement: During the delay the eye area was smaller in air puff trials than in nothing trials, and it
+    became larger after a CS predicting reward.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 1;
+    Figure 6A and 6B; Figure 6, figure supplement 2I
+  quote: We observed that the eye area became smaller after the onset of a CS predicting air puff and
+    became larger after a CS predicting reward ... The eye area during the delay period was
+    significantly smaller in air puff trials than in nothing trials
+  statistics:
+  - about: first of two comparisons between trial types; the legend's text does not say which
+    test: paired t test
+    statistic: t(7) = 3.6
+    p: 0.009
+    n: 8 mice
+  - about: second comparison; the legend's text does not say which
+    test: paired t test
+    statistic: t(7) = 3.2
+    p: 0.01
+    n: 8 mice
+  criterion: Needs the eye area from the video, normalized as in fig6-anticipatory-blinking. Per mouse, the
+    mean area 1 to 2 s after odor onset for Odors A, B and C, compared over the 8 mice by paired
+    t-tests (figure supplement 2I legend). Reproduced when the area for Odor C is smaller than for Odor
+    B at p < 0.05 and, in the mean over mice, the area for Odor A in the delay is larger than in the baseline
+    (-1 to 0 s); partially reproduced when only the first holds. The paper shows the increase after
+    the reward cue in an example session and gives no test against baseline. Odor A against Odor B is
+    reported.
+
+- id: fig6d-blink-trials-lower-response
+  statement: Over both reward probability tasks, dopamine neurons fired less to the air puff-predicting CS
+    in trials with anticipatory blinking than in trials without.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 2;
+    Figure 6D
+  quote: We found that the firing rates of dopamine neurons to air puff CS in blink trials were
+    significantly smaller than that in no-blink trials
+  statistics:
+  - test: paired t test
+    statistic: t(22) = 3.0
+    p: 0.007
+    n: 23 dopamine neurons
+  criterion: Needs the eye area from the video. An Odor C trial is a blink trial when its mean normalized
+    eye area in the delay (1 to 2 s after odor onset) is below 0.5 and a no-blink trial when above; the
+    area is normalized by its 99th percentile in the session (Methods, Data analysis). Per neuron, the mean
+    baseline-subtracted rate 0 to 1 s after odor onset in each group. Reproduced when the rate is lower in
+    blink trials by a paired t-test at p < 0.05. The paper uses 23 of the 29 neurons of the two
+    tasks and does not say how they were chosen; every neuron with video and trials of both kinds is
+    used, and the number is reported.
+
+- id: fig6e-low-reward-blink-effect
+  statement: In the low reward probability task the inhibition by the air puff-predicting CS was greater
+    in blink than in no-blink trials.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 3;
+    Figure 6E
+  quote: In the low reward probability condition, the inhibitory response of dopamine neurons in blink
+    trials was significantly greater than in no-blink trials (p=0.02, paired t test)
+  statistics:
+  - test: paired t test
+    statistic: t(9) = 3.0
+    p: 0.016
+    n: 10 dopamine neurons
+  depends_on:
+  - fig6d-blink-trials-lower-response
+  criterion: The trial groups and measure of fig6d-blink-trials-lower-response, in the neurons of the low
+    reward probability task (10 of 12 in the paper). Reproduced when the baseline-subtracted rate is lower
+    in blink trials by a paired t-test at p < 0.05.
+
+- id: fig6e-high-reward-no-blink-effect
+  statement: In the high reward probability task the response to the air puff-predicting CS did not differ
+    significantly between blink and no-blink trials.
+  source: Figure 6E
+  quote: and t (12) = 1.3, p=0.207, paired t test. n.s., not significant
+  statistics:
+  - test: paired t test
+    statistic: t(12) = 1.3
+    p: 0.207
+    n: 13 dopamine neurons
+  depends_on:
+  - fig6d-blink-trials-lower-response
+  criterion: A claim of absence, judged on the paper's test at p < 0.05. The trial groups and measure of
+    fig6d-blink-trials-lower-response, in the neurons of the high reward probability task (13 of 17 in the
+    paper), compared by a paired t-test. Reproduced when p is 0.05 or more; not reproduced otherwise. The
+    mean difference is reported either way.
+
+- id: fig6e-blink-inhibition-by-context
+  statement: In blink trials the inhibition by the air puff-predicting CS was much weaker in the high than
+    in the low reward probability task.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 3;
+    Figure 6E
+  quote: in the high reward probability condition, the inhibitory response of dopamine neurons was greatly
+    reduced even when the animals showed anticipatory eye-blinking ( Figure 6E , p=0.009, unpaired t
+    test)
+  statistics:
+  - test: unpaired t test
+    p: 0.009
+    n: 13 neurons in the high and 10 in the low reward probability task
+  depends_on:
+  - fig6d-blink-trials-lower-response
+  criterion: The baseline-subtracted rate 0 to 1 s after onset of Odor C in blink trials, as in
+    fig6d-blink-trials-lower-response, compared between the neurons of the two tasks by an unpaired
+    t-test. The Methods say the equality of variance was validated first, so Student's test is
+    used, with Welch's shown. Reproduced when the response is more negative in the low reward
+    probability task at p < 0.05.
+
+- id: fig6e-inhibition-only-when-blinking
+  statement: In the low reward probability task dopamine neurons were significantly inhibited by the air
+    puff-predicting CS in blink trials and not in no-blink trials.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 3;
+    Figure 6E
+  quote: Importantly, dopamine neurons showed significant inhibition only when animals showed anticipatory
+    eye-blinking in the low reward context ( Figure 6E , p=4.3 × 10 −5 , one-sample t test)
+  statistics:
+  - about: response in blink trials against zero, low reward probability task
+    test: one-sample t test
+    statistic: t(9) = 7.4
+    p: 4.3e-05
+    n: 10 dopamine neurons
+  depends_on:
+  - fig6d-blink-trials-lower-response
+  criterion: One-sample t-tests against zero of the baseline-subtracted rate 0 to 1 s after onset of Odor
+    C, over the neurons of the low reward probability task, in blink and in no-blink trials. "Only" can be
+    read as (a) no significant inhibition in the no-blink trials of the low reward task; (b) no
+    significant inhibition in any of the other three groups (no-blink trials of the low reward task, and
+    both groups of the high reward task). The part about the other groups is one of absence, tested by
+    the same one-sample t-test. Reproduced when the response in blink trials of the low reward task is
+    below zero at p < 0.05 and the other groups are not, under reading (a) or (b); partially reproduced
+    when only the first part holds.
+
+- id: fig6s3-late-window-blink
+  statement: The relation between blinking and the response to the air puff-predicting CS was the same in
+    the later window (200 to 1000 ms), significant in the low and not in the high reward probability
+    task.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 3;
+    Figure 6, figure supplement 3
+  quote: The results do not change even when we only used a later window of dopamine CS responses,
+    excluding the early excitation period (0–200 ms)
+  statistics:
+  - about: response in blink trials against zero, low reward probability task
+    test: one-sample t test
+    statistic: t(9) = 7.0
+    p: 6.4e-05
+    n: 10 dopamine neurons
+  - about: blink against no-blink trials, low reward probability task
+    test: paired t test
+    statistic: t(9) = 3.0
+    p: 0.016
+    n: 10 dopamine neurons
+  - about: blink against no-blink trials, high reward probability task
+    test: paired t test
+    statistic: t(12) = 0.22
+    p: 0.83
+    n: 13 dopamine neurons
+  depends_on:
+  - fig6d-blink-trials-lower-response
+  criterion: The tests of Figure 6E with the window 200 to 1000 ms after odor onset (figure supplement 3
+    legend), on the trial groups of fig6d-blink-trials-lower-response. The legend's text does not say which
+    group each value belongs to; the assignment above follows the degrees of freedom and the order of
+    Figure 6E. Reproduced when, in the low reward probability task, the response in blink trials is below zero (one-sample
+    t-test) and below that in no-blink trials (paired t-test), both at p < 0.05, and in the high reward probability
+    task the paired t-test has p of 0.05 or more; partially reproduced when both tests of the low reward
+    task hold and that of the high reward task is significant.
+
+- id: anticipatory-behaviour-rates
+  statement: Mice blinked in anticipation in 48% of air puff trials (tasks with 90% air puff) and licked
+    in anticipation in 98% of trials with 90% water.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 4
+  quote: Whereas mice showed anticipatory blinking in 48% of air puff trials (90% air puff trials), they
+    showed more consistent anticipatory licking in water trials (98% in 90% water trials)
+  expected:
+  - quantity: Odor C trials with anticipatory blinking
+    value: 48
+    tolerance: 4.8
+    unit: percent of trials
+  - quantity: Odor A trials with anticipatory licking, 90% water
+    value: 98
+    tolerance: 9.8
+    unit: percent of trials
+  criterion: Blink trials as in fig6d-blink-trials-lower-response, over Odor C trials of the high and low
+    reward probability tasks, the two with 90% air puff; needs the eye area from the video. Lick trials
+    are Odor A trials with at least 3 licks per second in the delay (1 to 2 s after odor onset;
+    Methods, Data analysis, and Figure 6F legend), in the tasks with 90% water. The paper does not say how trials
+    were combined. The readings are (a) all trials pooled; (b) the mean over sessions of each session's
+    percentage. The 90% water trials are those of (i) both high reward tasks, as in Figure 6F, or (ii) the high
+    reward probability task alone, which is the one with eye video. Reproduced when both
+    values are within tolerance under one reading; partially reproduced when one is.
+
+- id: fig6f-reward-cue-and-licking
+  statement: Dopamine neurons were excited by the 90% reward cue in trials with anticipatory licking, and
+    not in trials without it.
+  source: Results, Trial-to-trial variability in dopamine responses to aversive stimuli, paragraph 4;
+    Figure 6F
+  quote: dopamine neurons were consistently excited by the 90% reward cue when they showed anticipatory
+    licking, but not when they did not show anticipatory licking
+  statistics:
+  - about: lick against no-lick trials, 90% water (assigned from the degrees of freedom and the test)
+    test: paired t test
+    statistic: t(8) = 2.322
+    p: 0.0488
+    n: 9 dopamine neurons
+  - about: response against zero, 90% water, read as the trials with licking, as the Results say
+    test: one-sample t test
+    statistic: t(8) = 3.141
+    p: 0.0138
+    n: 9 dopamine neurons
+  criterion: Per neuron of the two high reward tasks, the baseline-subtracted rate 0 to 1 s after onset of
+    Odor A in trials with at least 3 licks per second and with fewer than 3 in the delay (1 to 2 s; Figure
+    6F legend; the Methods leave exactly 3 unassigned). The paper used 9 of 34 neurons, as trials
+    without licking were few, and does not give the number of trials it required. The readings are (a) neurons
+    with at least one trial of each kind; (b) neurons with at least N trials of each kind, N being the
+    smallest number that leaves the 9 neurons the legend reports, or the nearest to 9 if none does. Reproduced when the
+    response with licking is above zero (one-sample t-test) and above that without licking (paired t-test), both
+    at p < 0.05, and the response without licking is not above zero at p < 0.05; partially reproduced when the
+    response with licking is above zero and one of the other two parts fails. The same values for the
+    20 to 25% water tasks (33 of 38 neurons in the paper) are reported; the text gives no test for them.
+
+- id: fig6s4-licking-by-reward-probability
+  statement: Mice licked more in the delay after the cue for 90% water than after the cue for 20 to 25%
+    water.
+  source: Figure 6, figure supplement 4B; Figure 6F legend for the direction
+  quote: Comparison of the lick rates during the delay period between 90% water trials and 20–25% water
+    trials
+  statistics:
+  - test: unpaired t test
+    statistic: t(70) = 8.8
+    p: 5.3e-13
+    n: 34 and 38 sessions
+  criterion: The mean lick rate 1 to 2 s after onset of Odor A in each session in which a dopamine neuron was
+    identified, compared between the two high and the two low reward tasks by an unpaired t-test (figure
+    supplement 4 legend). The numbers of sessions equal the numbers of dopamine neurons in Figure 5, figure
+    supplement 1, and the paper does not say whether a session with two neurons counts twice. The
+    readings are (a) one value per neuron, taken from its session; (b) one value per distinct
+    session. Reproduced when the lick rate is higher for 90% water at p < 0.05. The legend's
+    text does not state the direction. It is read from the Figure 6F legend, where trials without
+    anticipatory licking were too few in 90% water trials for all but 9 of 34 neurons, against 33 of
+    38 neurons kept in 20 to 25% water trials.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, data. The paper used 15 mice, 14 with spike recordings and 8 with video (Methods, Animals); the header gave only the 14.
+  - Header, code. The linked code was read again at the commit named. It fills every hole in the eye patch, where the Methods fill those under 500 pixels; this second difference is now stated.
+  - fig1-identified-neurons. The statement gives 176 recorded neurons but expected lacked them; added with tolerance zero, as a count.
+  - fig1-identified-neurons. The criterion left out the second inclusion rule of the Methods (recorded in or between sessions with identified dopamine neurons on the same tetrode); added. The SALT windows, which the paper does not give, are named as open.
+  - fig1-identified-neurons. The source cited panel 1D for the 26 neurons, which are in the legend of 1F; corrected, and the panel ranges of the other two counts given as printed.
+  - fig2fg-mixed-cs-intermediate-neurons. The paper does not define "intermediate" for a neuron, and the criterion gave one definition as if it did; it is now named as open, with the Methods' monotonicity conditions as a second reading.
+  - fig5s1g-inhibited-share-by-context, fig5s1h-air-puff-below-nothing-share. The legend does not say which context has the larger share; the criterion now says the direction is read from Results paragraph 4, and the source cites it.
+  - fig5s2-late-inhibition-below-baseline. The statement said "most" neurons where the paper says "many"; corrected.
+  - fig6-anticipatory-blinking. The criterion told the author to follow both the Methods and the code, which differ on the eye threshold; the Methods now come first and the code's threshold is a variant (protocol, reader, step 2).
+  - fig6s4-licking-by-reward-probability. The direction was attributed to a Results sentence that compares licking with blinking, not 90% with 20 to 25% water; it is now read from the Figure 6F legend.
+  - No change. The checker does not find p = 0.0002 (fig2h-mixed-cs-population) and p = 0.0007 (fig6-anticipatory-blinking, animal F). Both were confirmed by reading; the legends print 2.0 × 10 −4 and 7.0 × 10 −4.
+  - Open. No PDF was supplied, so values and comparisons shown only in the figures could not be checked, including which bracket carries which t value in Figure 2E and 2H and in Figure 6, figure supplement 2I.
+  - Open. The cut-offs for "vast majority" (75%) and for partial outcomes are this file's operational choices, not the paper's.
+  - Open. The paper does not say where Bonferroni correction was applied; the printed p-values agree with uncorrected tests, and the criteria use none.
