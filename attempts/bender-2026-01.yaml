@@ -1,0 +1,265 @@
+schema_version: 3
+id: bender-2026-01
+datasets:
+- archive: sparc
+  id: '655'
+  version: '1'
+  doi: 10.26275/5cwo-mkpz
+  relation: primary
+paper: doi:10.1109/tnsre.2026.3663907
+date: 2026-12-26
+entry: bender-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51998963990
+outcomes:
+- claim: fig4-stimulation-sensitivity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no calibration recording, no heart rate per frequency step and no slope. The only
+    calibration file, derivative/Calibration/Regression_R2.xlsx, lists R2 values. The 27 recordings are all controlled
+    trials.
+- claim: fig4-block-starting-amplitude
+  outcome: partially_reproduced
+  measured: [1.863, 0.994]
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig4-block-starting-amplitude
+  notes: Starting block currents of eight sets are 3.0, 0.4, 0.5, 1.0, 2.4, 2.0, 2.2 and 2.6 mA, the same in the three trials of each set
+    to about 0.02 mA. Under reading (a), one 0.1 mA step higher, over sets, the mean is 1.863 mA and the range 0.5 to 3.1 mA, within
+    tolerance, and the standard deviation 0.994 mA is just over the limit of 0.99. Under reading (b) the mean is 1.763 and the smallest
+    value, 0.4, is below the range allowed. Averaged per rat (five rats) the standard deviation is 1.126. The ninth set, of rat Bimodal01, is recorded only in
+    volts (about 10 Vpp). Any value of it from 0.9 to 2.8 mA would bring reading (a) within tolerance, so the paper's numbers are consistent with these
+    data.
+  deviations:
+  - The calibration recordings are not in the dataset. The starting block current is read from the trials as the smallest block amplitude of
+    the control electrode, since the controller's block output is the coefficient over the slope plus the starting block current (Methods,
+    Calibration, paragraph 2, "By dividing the absolute value of negative c out values by the slope, and adding the starting block current").
+  - Eight of nine sets. The control amplitude of the first rat is in volts, with no conversion to current.
+- claim: fig4-block-sensitivity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The slope of heart rate on block amplitude needs the calibration recordings, which are not in the dataset. No slope is given in any file.
+- claim: calibration-linear-fits
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The fits cannot be repeated without the calibration recordings, and the claim depends on two blocked claims. The deposited table
+    of R2 values has the paper's means and ranges (stimulation 0.9860, 0.9743 to 0.9985; block 0.9523, 0.8307 to 0.9999), over 11 calibrations,
+    two more than the nine sets.
+- claim: fig3-bidirectional-single-electrode
+  outcome: partially_reproduced
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig3-bidirectional-single-electrode
+  notes: Part (1) holds in 25 of 27 trials (stimulation, and heart rate under 60% within 120 s). Part (2) holds in all 27 (change to block at
+    a median of 172 s), under both readings. Part (3) fails. The output returns to stimulation between 420 and 720 s in 5 of 27 trials, after 720 s in 18 and
+    never in 4. The sweep ends at about 715 s after controller on, so most returns follow the end of the perturbation, within about 30 s
+    of 720 s. The comparison with the trials without control could not be made, as they are not in the dataset, so whether block raised heart
+    rate above the uncontrolled course is untested. The criterion gives the same outcome whatever it would show, because
+    part (3) fails.
+  deviations:
+  - The claim lists fig5a-no-control-trajectory, which is blocked, in depends_on. It is not blocked here because the parts that can be tested settle the outcome.
+  - For rat Bimodal01, recorded with another stimulator, the pulse times take the place of the frequency envelope.
+- claim: fig5a-no-control-trajectory
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The four trials without control, from a preliminary animal, are not in the dataset. All 27 recordings are controlled trials of the six rats.
+- claim: fig5b-gain2-too-slow
+  outcome: reproduced
+  measured: [298.5, 50.75, 16.98]
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig5b-gain2-too-slow
+  notes: From the authors' deposited traces, 298.5 s under 40%, mean 50.75% and standard deviation 16.98%. From the raw beat times with the
+    saved 0% and 100% levels, 295.5 s, 50.97% and 16.96% with the authors' smoothing, 295.0 s, 50.88% and 17.04% with the controller's rolling mean, and 278.0 s, 50.91% and
+    17.12% beat by beat (just under the 280 s asked for). With 0% at the lowest heart rate of the test stimulation, as the Methods say, and
+    the resting rate under reading (i) or (ii), the average line is never under 40% and its mean is 61 to 70%.
+  deviations: &hr
+  - The reported values are from the authors' normalized heart rates in derivative/HR, the claim's reading (b). Recomputed from the raw beat times,
+    these are the mean of the beat-by-beat rate within 2 s either side, the smoothing saved in the .s2rx files, which the paper does not give.
+  - Reading (iii) of the 100% level uses the 0%, 50% and 100% levels the experimenters saved as cursors with each recording. The setpoint itself is not a recorded channel.
+- claim: fig5c-gain5-near-setpoint
+  outcome: reproduced
+  measured: [51.05, 9.53]
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig5c-gain5-near-setpoint
+  notes: Deposited traces give a mean of 51.05% and a standard deviation of 9.53%. The average line peaks at 73.7% at 722.5 s, above the setpoint.
+    Raw signals with the saved levels give 51.6 to 51.7% and 9.7 to 10.0%, within tolerance. Under readings (i) and (ii) the values are out of tolerance.
+  deviations: *hr
+- claim: fig5d-gain10-near-setpoint-ringing
+  outcome: reproduced
+  measured: [50.6, 8.02]
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig5d-gain10-near-setpoint-ringing
+  notes: Deposited traces give a mean of 50.60% and a standard deviation of 8.02%. Raw signals with the saved levels give 51.9 to 52.1% and 8.1 to 8.6%. Three
+    of nine trials oscillate under reading (a), and the average line, with 2 pairs of excursions, does not. Under reading (b) with the
+    start counted, the average line has 5 alternations and would just meet the rule; without the start it does not.
+  deviations: *hr
+- claim: fig6-gain2-slow
+  outcome: partially_reproduced
+  assumed: true
+  measured: [6, 3]
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig6-gain2-slow
+  notes: No reading of any signal gives 8 slow and 1 stable. The authors' deposited code on their own traces gives 6 slow and 3 stable, as do the
+    readings that try slow first. With oscillation tried first, 3 to 5 trials are slow. Three gain 2 trials spend 498, 503 and
+    646.5 s of 840 s in the zone and so are not slow by the paper's rule. The same times give the paper's Figure 8 mean of 355.2 s, so the counts of Figure 6 do not fit
+    the times of Figure 8. Question for the authors - which traces, thresholds and order of the rules gave the counts of Figure 6? The
+    passages are Results, Behavior ("went above and below this range 5 times"; "for over half the duration of the trial"), and Discussion, Effect of Gain ("went above 60% and
+    then below 40% five times in a row").
+  deviations:
+  - Assumed that the authors' deposited code, trialClassify.m, shows how the categories were meant. The paper gives no order of the rules, and "most trials are slow" depends
+    on it. The code smooths each trace over 20 samples, asks for five entries below 35% and five above 66%, and tries oscillation
+    first; by it no gain 2 trial oscillates. Every reading of the criterion is shown.
+  - The reported values are from the authors' normalized heart rates in derivative/HR, and the raw signals are shown beside them.
+- claim: fig6-gain5-stable
+  outcome: partially_reproduced
+  measured: 7
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig6-gain5-stable
+  notes: The authors' code on their traces gives 7 stable and 2 slow; the criterion's readings of the same traces give 5 or 6 stable. No reading gives nine. Two trials spend 411 and
+    370.5 s of 840 s in the zone, under half. On the deposited classification file, where a gain 10 trial takes the place of the first of these, the code
+    gives 8 stable. By the text's 40 and 60% limits two trials oscillate under reading (a); by the code's 35 and 66% limits none does.
+  deviations:
+  - The measured value is from the authors' code, trialClassify.m, a variant of the criterion's readings; the outcome is the same under all of them on the deposited traces.
+- claim: fig6-gain10-oscillations
+  outcome: partially_reproduced
+  assumed: true
+  measured: [5, 3]
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig6-gain10-oscillations
+  notes: Under reading (a) with oscillation tried first, 3 trials oscillate, 5 are stable and 1 is slow (347.5 s in the zone). With slow first, 2 oscillate. The
+    authors' code gives 6 stable, 2 oscillating and 1 slow. No reading gives 6 and 3. Under reading (b), 4 of 9 are stable. The three fig6 claims do not match under any one reading. The question to the authors is
+    in fig6-gain2-slow.
+  deviations:
+  - Assumed reading (a), five pairs of an excursion above 60% followed by one below 40%, because the Discussion words it so. Under reading (b) fewer than half
+    of the trials are stable and the criterion's "most are stable" fails.
+- claim: fig7-time-to-setpoint
+  outcome: reproduced
+  measured: [54.39, 50.66, 13.39, 3.93, 10.0, 6.26]
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig7-time-to-setpoint
+  notes: Deposited traces give the paper's six values. The raw signal with the authors' smoothing and saved levels gives 57.5 (53.7), 13.7 (3.9) and 10.1 (6.1) s, all
+    within tolerance. With the lowest heart rate as 0% (readings i and ii) the mean at gain 2 is 93 to 114 s, and one trial at gain 5 and one at gain 10 never reach the zone with
+    the smoothed signals.
+  deviations: *hr
+- claim: fig7-two-gain2-trials-after-perturbation
+  outcome: reproduced
+  measured: 2
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig7-two-gain2-trials-after-perturbation
+  notes: Two gain 2 trials reach the zone at 138.5 and 129.0 s, after the sweep starts in the recorded envelope (125.5 s after controller on). The raw
+    smoothed and rolling signals with the saved levels also give two, and the beat-by-beat signal one.
+  deviations: *hr
+- claim: fig7-gain2-slower-than-5-and-10
+  outcome: reproduced
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig7-gain2-slower-than-5-and-10
+  notes: Rank-sum tests give p = 0.0040 (2 against 5) and p = 0.0011 (2 against 10) with the normal approximation and continuity correction, the paper's
+    values. Without the correction 0.0035 and 0.0009, exact 0.0028 and 0.0003. The raw signals with the saved levels give 0.0011 to 0.0035 and 0.0011 to 0.0015. The test treats nine
+    trials from six rats as independent.
+  deviations: *hr
+- claim: fig7-gain5-gain10-similar
+  outcome: reproduced
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig7-gain5-gain10-similar
+  notes: p = 0.0631, the paper's value, above 0.005. Gain 10 is faster by 3.4 s in the mean and 4.0 s in the median. The raw signals give 0.0515 to 0.0771.
+  deviations: *hr
+- claim: fig8-time-in-zone
+  outcome: reproduced
+  measured: [355.2, 183.2, 544.3, 120.5, 555.7, 155.0]
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig8-time-in-zone
+  notes: Deposited traces give the paper's six values. The raw signal with the authors' smoothing and saved levels gives 357.6 (185.9), 534.2 (109.4) and 537.3 (157.2) s, within
+    tolerance and in the same order. With the lowest heart rate as 0% (readings i and ii) gain 10 is not the highest.
+  deviations: *hr
+- claim: fig8-no-significant-differences
+  outcome: reproduced
+  notebook: reproduce_bender_2026.ipynb
+  output: claim:fig8-no-significant-differences
+  notes: p = 0.0273, 0.0521 and 0.7239, the paper's values, all above 0.005. Gain 2 spends 189 s less in the zone than gain 5 and 200 s less than gain 10 on average. Gain 10
+    exceeds gain 5 by 11 s. The raw signals give 0.0423 to 0.0774, 0.0934 to 0.1120 and 0.9296 to 1.0.
+  deviations: *hr
+- claim: discussion-slow-block-to-stimulation
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_bender_2026.ipynb
+  notes: The paper gives no measure of a slow transition and no count for "many" (Discussion, Calibration Protocol, paragraph 2). From the end of the last block to
+    controller off, heart rate is above 60% for more than 5, 10, 20, 30 and 60 s in 24, 22, 13, 7 and 5 of 27 trials. From 600 s on it is above 60% for more than 30 s
+    in all 27. The count depends on the time chosen, and the paper supports none. Question for the authors - how long a delay counts as slow, and in how
+    many trials was it seen?
+- claim: discussion-onset-no-impact
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_bender_2026.ipynb
+  notes: The paper does not say how an onset response was identified or what efficacy was compared with (Discussion, Study Limitations, paragraph 5). In the 10 s after the
+    change to block, mean heart rate changes by -0.6, 0.5 and 4.2 bpm at gains 2, 5 and 10 on average, with single trials from -8.4 to 28.9 bpm. Question
+    for the authors - what measure of the onset response, and of efficacy, does the sentence rest on?
+findings:
+- kind: data_missing
+  severity: major
+  statement: The calibration recordings, the slopes in bpm/Hz and bpm/mA of Figure 4, and the four trials without control of Figure 5A are not in the
+    dataset, whose readme calls it complete. The only calibration file lists R2 values of 11 calibrations, two more than the nine sets, and does not say which
+    calibration belongs to which set.
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-missing-data
+- kind: metadata_error
+  severity: major
+  statement: In performances.xlsx, 12 of 27 rows (all trials of sub-Bimodal02, 03 and 04) give the start time and internal trial number of another trial of the same
+    rat, with another gain in most cases. The start times stored in the recordings, and the match of each recording to its trace in derivative/HR, show the file names are right
+    and the sheet is wrong.
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-performances-sheet
+- kind: metadata_error
+  severity: major
+  statement: The second trial of derivative/Classification/5x_combined_file.csv is the gain 10 trial Vagus161 t012, not the gain 5 trial Vagus166 t006 that derivative/HR/5x_HR.xlsx
+    holds. Sheet3 of derivative/t_at_SP/All_Trials_Combined.xlsx has the same swap in its gain 5 time in the zone (463 s for 411 s). The paper's Figure 7 and 8 values come from the right trial.
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-gain5-classification-file
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: The 0% level used to normalize heart rate is not the lowest rate of the 30 Hz test stimulation, as the Methods say. It is above it by more than 10 bpm in 10 of 26 trials and by up to
+    73 bpm. The levels are saved only as cursors in the .s2rx files, and no file explains how they were set. With the lowest rate as 0%, the
+    values of Figures 5, 7 and 8 are not recovered.
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-zero-level
+- kind: metadata_error
+  severity: minor
+  statement: In two recordings (Bimodal06 set 3, gain 10 and gain 5) the saved 100% cursor is about 15 bpm below the level that gives back the deposited normalized trace.
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-saved-levels
+- kind: metadata_insufficient
+  severity: major
+  statement: The control electrode amplitude of sub-Bimodal01 is recorded in Vpp, and in mA in the other five rats. No file gives the conversion of the voltage-to-current source, so the
+    block and stimulation currents of that rat are not known.
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-missing-data
+- kind: data_missing
+  severity: minor
+  statement: The CSV exports hold the ECG and the two amplitude envelopes only. The frequency envelopes, which tell stimulation from block, and the beat times are only in the Spike2 files (.smrx).
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-missing-data
+- kind: metadata_error
+  severity: minor
+  statement: subjects.xlsx gives an age of 3 to 6 months for the rats, and its dates of birth make two of them 13 and 26 weeks old, where the paper says about 7 to 11 weeks. One rat weighed 337 g, below the paper's 400 to 600 g.
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-subject-ages
+- kind: paper_inconsistency
+  statement: The counts of Figure 6 do not fit the times of Figure 8. By the paper's rule a slow trial is outside the zone for over half of the 840 s. Three gain 2 trials spend more than 420 s in the zone, where Figure 6 allows
+    one, and two gain 5 trials spend less, where Figure 6 has none. These times give the paper's Figure 8 means.
+- kind: code_mismatch
+  statement: The deposited classification code (trialClassify.m) counts an oscillation from entries below 35% and above 66%, after smoothing, where the paper says the 40 to 60% range. On the deposited traces it gives 6 slow and 3 stable at gain 2, 7 stable and 2
+    slow at gain 5, and 6 stable, 2 oscillating and 1 slow at gain 10, not the counts of Figure 6.
+- kind: paper_inconsistency
+  statement: The Methods say the test stimulation was given for less than 30 s on the control electrode. In all 26 recordings that hold one it is on the perturbation electrode, as the Figure 3 legend says, and lasts 44 to 314 s.
+- kind: methods_unavailable
+  statement: Questions for the authors. How was the 0% level chosen, given that it is often above the lowest heart rate of the test stimulation? Which traces, thresholds and order of rules gave the counts of Figure 6?
+- kind: methods_unavailable
+  statement: Questions for the authors. What delay counts as a slow transition from block to stimulation, and in how many trials was it seen? What measure of the onset response and of efficacy supports the
+    statement that the onset response did not impact efficacy at any gain?
