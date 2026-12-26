@@ -241,13 +241,15 @@ def empty_room(url, raw, cal, ctc):
     """The empty-room recording, with the tSSS settings of the infant's and no movement to correct.
 
     MNE-Python gives it the head position and the coils of the infant's recording (raw), so that the same
-    expansion is applied to both."""
-    empty = mne.preprocessing.maxwell_filter_prepare_emptyroom(load_raw(url), raw=_crop(raw, 0, 1)[0],
+    expansion is applied to both. Also returns the number of samples with a trigger."""
+    room = load_raw(url)
+    triggers = int(np.count_nonzero(room.get_data("STI101")))
+    empty = mne.preprocessing.maxwell_filter_prepare_emptyroom(room, raw=_crop(raw, 0, 1)[0],
                                                                emit_warning=False)
     empty.notch_filter([60, 120, 180], picks="meg")
     empty.pick("meg").resample(FS_SSS)
     return mne.preprocessing.maxwell_filter(empty, st_duration=8.0, st_correlation=0.95,
-                                            calibration=cal, cross_talk=ctc)
+                                            calibration=cal, cross_talk=ctc), triggers
 
 
 def epoch_noise(epochs):
