@@ -9,7 +9,7 @@ deposit, [DRYAD:0cfxpnvxm](https://doi.org/10.5061/dryad.0cfxpnvxm) (version 791
 - `pairs.ipynb`: cross-correlations, noise correlations, bursts and pauses.
 - `schwab.py`: loading and measures, with the source of each parameter.
 
-Of 47 claims, 27 are reproduced, 9 partially reproduced, 10 not reproduced and 1 blocked. 16 of the
+Of 47 claims, 28 are reproduced, 10 partially reproduced, 8 not reproduced and 1 blocked. 19 of the
 outcomes rest on an assumption about a method the paper leaves open. For claims on both datasets, the result from the spike
 times of 000947 decides, and the result from the deposit's stored values is shown beside it.
 
@@ -30,32 +30,32 @@ times of 000947 decides, and the result from the deposit's stored values is show
 | `increases-nominally-more-in-vla` | Not reproduced | yes |  |
 | `fig2c-population-increase` | Reproduced |  |  |
 | `integrated-change-positive` | Reproduced |  |  |
-| `directional-units` | Partially reproduced |  |  |
+| `directional-units` | Partially reproduced | yes |  |
 | `figs6a-population-no-direction-effect` | Reproduced |  |  |
-| `figs6b-form-consistent-across-directions` | Partially reproduced |  |  |
+| `figs6b-form-consistent-across-directions` | Partially reproduced | yes |  |
 | `figs6c-integrated-change-correlated` | Reproduced |  |  |
 | `figs6d-polarity-similar` | Reproduced |  |  |
 | `fig3a-vla-leads-gpi` | Reproduced | yes |  |
 | `fig3b-gpi-decr-lag-vla-incr` | Reproduced | yes |  |
 | `fig3c-vla-decr-lead-gpi-incr` | Not reproduced |  |  |
 | `gating-conflict-fraction` | Reproduced |  |  |
-| `latency-no-direction-difference` | Reproduced |  |  |
+| `latency-no-direction-difference` | Reproduced | yes |  |
 | `figs8ac-preferred-direction-latencies` | Not reproduced |  |  |
-| `figs8df-ten-percent-latencies` | Not reproduced |  |  |
+| `figs8df-ten-percent-latencies` | Not reproduced | yes |  |
 | `figs9-latency-magnitude` | Not reproduced | yes |  |
 | `figs5-detection-bias` | Reproduced | yes |  |
 | `figs7-no-latency-bias` | Not reproduced |  |  |
 | `fig4-ccf-rare` | Reproduced |  |  |
 | `table2-ccf-fraction` | Partially reproduced |  |  |
-| `ccf-direction-specific` | Reproduced |  |  |
+| `ccf-direction-specific` | Reproduced |  | yes |
 | `fig4df-population-ccf` | Reproduced |  |  |
 | `ccf-sign-balance` | Reproduced |  |  |
-| `ccf-peak-tracks-noise` | Reproduced | yes | yes |
-| `ccf-sensitivity` | Not reproduced | yes |  |
+| `ccf-peak-tracks-noise` | Reproduced | yes |  |
+| `ccf-sensitivity` | Reproduced | yes | yes |
 | `fig4-noise-corr-rare` | Not reproduced |  |  |
 | `table2-noise-corr-fraction` | Partially reproduced |  |  |
 | `noise-corr-sign-balance` | Reproduced |  |  |
-| `figs12-gpi-gpi-synchrony-low` | Not reproduced | yes | yes |
+| `figs12-gpi-gpi-synchrony-low` | Partially reproduced |  | yes |
 | `fig5-vla-decrease-after-gpi-bursts` | Partially reproduced | yes |  |
 | `fig5-pairs-mostly-decreases` | Not reproduced | yes |  |
 | `fig5d-pauses-follow-bursts` | Partially reproduced | yes |  |
@@ -71,5 +71,7 @@ times of 000947 decides, and the result from the deposit's stored values is show
 - Trial times, durations, sampling rates and spike times are in plausible ranges. Spikes lie within the recordings.
 - Units of one file are compared for shared spikes.
 - The two published versions of 000947 are compared.
+- The groups and table columns of every pre-MPTP file are listed. None holds stimulation or mapping data.
+- The detection of onsets is run on the deposit's own mean functions and compared with its stored onsets.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.

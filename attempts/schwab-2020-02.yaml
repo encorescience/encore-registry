@@ -95,24 +95,29 @@ outcomes:
   notebook: units_and_responses.ipynb
   output: claim:table1-ap-width
   measured:
-  - 0.25
-  - 0.467
+  - 0.263
+  - 0.531
   assumed: true
-  notes: 'With the width as the time from the minimum to the maximum of the mean waveform, pairing (a)(ii),
-    it is 0.250 ms in GPi and 0.467 ms in VLa (p = 7e-19), both within tolerance. GPi is narrower under all
-    four pairings (p below 1e-13), but the others put a mean outside the tolerance: 0.264 and 0.556 ms with
-    the maximum after the minimum, 0.387 and 0.653, and 0.401 and 0.572 ms over single spikes. The means also
-    move with the window searched. In shorter windows pairing (a)(ii) gives VLa 0.375 to 0.446 ms, below the
-    tolerance. The difference is larger in I (0.239 against 0.536 ms) than in G (0.262 against 0.340 ms).'
+  notes: With the width as the time from the minimum of the mean waveform to the maximum that follows it, pairing
+    (a)(i), it is 0.263 ms in GPi and 0.531 ms in VLa (p = 5e-28), both within tolerance, GPi just below its
+    upper bound of 0.264. GPi is narrower under all four pairings (p below 1e-11). The others put a mean outside
+    the tolerance, VLa by 0.003 ms with the largest maximum anywhere (0.249 and 0.447 ms), and GPi when single
+    spikes are measured (0.382 and 0.625, 0.403 and 0.546 ms). The lowest point of the waveform lies 0.70 ms
+    (GPi) and 0.74 ms (VLa) after the stored spike time at the median, so the minimum is searched from -0.4
+    to 1.4 ms. The means move with the windows. Pairing (a)(i) has both within tolerance in five of the eight
+    other windows, and not when the waveform is cut at 1.2 ms (VLa 0.353 ms) or the minimum is searched only
+    to 0.82 ms (GPi 0.264, VLa 0.556 ms) or from 0 ms (GPi 0.274 ms). The difference is larger in I (0.237
+    against 0.553 ms) than in G (0.289 against 0.490 ms).
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Assumed, pairing (a)(ii), the time between the minimum and the maximum of the unit's mean waveform. Table
-    1 says "ms min-to-max", which names the two extremes of one waveform without an order. The other three
-    pairings would give partially reproduced.
+  - Assumed, pairing (a)(i), the time from the minimum of the unit's mean waveform to the maximum after it.
+    Table 1 says "ms min-to-max", which names the minimum first, and this is the usual trough-to-peak width.
+    The other three pairings would give partially reproduced.
   - The waveforms are cut from the raw trace of 000947, high-pass filtered at 300 Hz as in the Methods, over
-    the up to 1000 spikes of the data chunk that holds most of a unit's spikes. The window, 1.2 ms before to
-    2.5 ms after the spike, is a choice, as the paper gives none; others are shown.
+    the up to 1000 spikes of the data chunk that holds most of a unit's spikes. They run from 1.2 ms before
+    to 2.5 ms after the stored spike time, and the minimum is searched from 0.4 ms before to 1.4 ms after it.
+    Both windows are choices, as the paper gives none; others are shown.
 - claim: hold-period-ramps
   outcome: reproduced
   notebook: units_and_responses.ipynb
@@ -146,7 +151,8 @@ outcomes:
     the animals differ in reaction time by p = 0.047, which would leave only the movement part. Over all 253
     pre-MPTP sessions they differ clearly (p = 1e-6), as I is faster in sessions the paper's table does not
     have. The deposit's values give no effect on reaction time (p = 0.98 and 0.69), its interaction (p = 0.002),
-    and both effects on movement duration.
+    and both effects on movement duration. Leaving out the trials that start before the cue changes nothing
+    in the sessions of the deposit's table (p = 0.14, 0.26 and 0.12 for reaction time).
   deviations:
   - Assumed, the session's value is the mean of its valid trials. The deposit's stored reaction times equal
     the means computed from 000947 (median difference 0.0000 ms) and not the medians (2.42 ms).
@@ -167,7 +173,7 @@ outcomes:
     sessions of the deposit's table. I is within tolerance of 3.4%, and G is below the 3.6% that the tolerance
     around 4.8% allows. With outliers found per direction (reading b) they are 3.64% and 3.60%, both within
     it. Over all pre-MPTP sessions they are 3.46% and 5.56%. They are rare in both animals, but G does not
-    make more of them than I.
+    make more of them than I. Counting the trials that start before the cue as errors gives 3.46% and 3.72%.
   deviations:
   - Assumed, the sessions are those of the deposit's table that are in 000947; the paper does not list them,
     and all pre-MPTP sessions are shown.
@@ -185,7 +191,8 @@ outcomes:
   notes: With the paper's 70 ms rule (a), the earlier agonist, anterior deltoid, starts at -124 (left) and
     -128 ms (right) in G and at -131 and -138 ms in I, all within tolerance; the mean of the two agonists is
     -121.0 and -119.0 ms in G and -125.5 and -127.5 ms in I, within it as well. With the 10% rule (b) the onsets
-    are -103 and -105 ms in G and -112 and -121 ms in I, before movement but outside the tolerance.
+    are -103 and -105 ms in G and -112 and -121 ms in I, before movement but outside the tolerance. The traces
+    start 500 ms before movement, so the control period is the 271 ms before the cue and not 700 ms.
   deviations:
   - Assumed, onset rule (a), the first ms of a 70 ms run above the control threshold, which is the paper's
     standard rule for the onset of a change (Methods, Spike sorting and detection); the 10% rule is its check
@@ -193,6 +200,8 @@ outcomes:
     reproduced.
   - The values recorded are of the earlier muscle for left reaches; the mean of the two muscles and right reaches
     give the same outcome.
+  - The control period is the trace from its start, 500 ms before movement, to the median cue (271 ms), as
+    the deposited traces are too short for the 700 ms the paper uses for neurons.
 - claim: mvt-responsive-fraction
   outcome: partially_reproduced
   notebook: units_and_responses.ipynb
@@ -258,7 +267,7 @@ outcomes:
     VLa. The deposit gives 61.5% and 68.8% (p = 0.027), as in the paper. The variant that follows the deposit's
     fits and windows also does (63.3 and 75.0%, p = 0.0005), so the paper's difference comes from how its functions
     were made. With outliers found per direction the shares are 61.0 and 61.1% (p = 0.995), which would count
-    as partially reproduced.
+    as partially reproduced. With the longer trend alone they are 61.1 and 63.7% (p = 0.44).
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
@@ -307,9 +316,12 @@ outcomes:
   measured:
   - 50.7
   - 28.0
+  assumed: true
   notes: 105 of 207 responsive GPi units (50.7%) and 51 of 182 VLa units (28.0%) are directional. GPi is within
     tolerance, and VLa is below its lower bound of 28.17% by a fraction of one unit. The deposit gives 109
-    of 206 and 56 of 179, the printed counts. GPi has the larger share in both animals.
+    of 206 and 56 of 179, the printed counts. GPi has the larger share in both animals. The variant that follows
+    the deposit's fits and ISI windows gives 54.0% and 32.0%, both within tolerance, so VLa's small shortfall
+    comes from how the functions are made.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
@@ -317,6 +329,11 @@ outcomes:
     readings the claims file uses; the other readings are shown (Methods, Behavior; Methods, Spike sorting
     and detection).
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+  - Assumed, the ISI function is made from the whole spike train, where the deposit's functions seem made from
+    the spikes in the window only. The control trend is fitted to the 700 ms before the median cue, as the
+    Methods say ("a 700-ms window that ended at the median time of target LED onset") and the claims file takes
+    over, where the deposit's stored fits run from -1500 ms to the cue. With both of the deposit's choices
+    the outcome would be reproduced.
 - claim: figs6a-population-no-direction-effect
   outcome: reproduced
   notebook: units_and_responses.ipynb
@@ -338,10 +355,13 @@ outcomes:
   measured:
   - 64.6
   - 66.3
+  assumed: true
   notes: The form is the same in both directions for 64.6% of GPi and 66.3% of VLa units with four forms (a),
     and for 68.2 and 66.3% with three (b), all with p below 1e-11. GPi is within tolerance and VLa is below
     its bound of 70.2%. The deposit gives 67.0 and 74.8%, within tolerance. The printed 71 and 78% come out
-    of the deposit only with the script's miscounted cell (71.2 and 78.5%).
+    of the deposit only with the script's miscounted cell (71.2 and 78.5%). With the trend fitted from -1500
+    ms to the cue, the period of the deposit's fits, 000947 gives 67.6 and 74.2%, both within tolerance, so
+    the shortfall in VLa comes from the 700 ms of the Methods.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
@@ -351,6 +371,11 @@ outcomes:
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
   - The script's increase-increase cell counts every unit with an increase to the left whatever its form to
     the right; it is a variant, as the claims file says.
+  - Assumed, the ISI function is made from the whole spike train, where the deposit's functions seem made from
+    the spikes in the window only. The control trend is fitted to the 700 ms before the median cue, as the
+    Methods say ("a 700-ms window that ended at the median time of target LED onset") and the claims file takes
+    over, where the deposit's stored fits run from -1500 ms to the cue. With the longer trend, alone or with
+    the ISI windows, the outcome would be reproduced.
 - claim: figs6c-integrated-change-correlated
   outcome: reproduced
   notebook: units_and_responses.ipynb
@@ -390,7 +415,9 @@ outcomes:
     within tolerance. The deposit gives -47.0 and -89.5 ms (z = 3.31, p = 0.0009). The result is close to the
     bounds. With one cue time for both directions the GPi median is -52.0 ms, outside by 0.3 ms, and with the
     trend fitted from -1500 ms p is 0.072. VLa leads significantly in G (p = 0.009) and not in I (p = 0.45).
-    All of 000947's own units give a smaller lead (-60.0 and -79.5 ms, p = 0.38).
+    All of 000947's own units give a smaller lead (-60.0 and -79.5 ms, p = 0.38). With the trend and the ISI
+    windows of the deposit, 000947 gives -47.0 and -85.5 ms (p = 0.009), as the paper. A question on this is
+    in questions/schwab-2020.yaml.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
@@ -400,6 +427,11 @@ outcomes:
     readings the claims file uses; the other readings are shown (Methods, Behavior; Methods, Spike sorting
     and detection).
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+  - Assumed, the ISI function is made from the whole spike train, where the deposit's functions seem made from
+    the spikes in the window only. The control trend is fitted to the 700 ms before the median cue, as the
+    Methods say ("a 700-ms window that ended at the median time of target LED onset") and the claims file takes
+    over, where the deposit's stored fits run from -1500 ms to the cue. With the longer trend alone the outcome
+    would be not reproduced, and with both of the deposit's choices reproduced.
 - claim: fig3b-gpi-decr-lag-vla-incr
   outcome: reproduced
   notebook: units_and_responses.ipynb
@@ -412,7 +444,8 @@ outcomes:
     The GPi median is within tolerance of Table 1's -31.5 ms (reading b), not of the Results' -27 ms. The deposit
     gives -27.0 and -83.0 ms (p = 0.0014). GPi decreases lag in every variant (p of 0.0033 or less); with one
     cue time for both directions the GPi median is -36.0 ms, outside the tolerance. The lag is significant
-    in G (31.0 against -98.0 ms) and not in I (-52.0 against -80.0 ms, p = 0.20).
+    in G (31.0 against -98.0 ms) and not in I (-52.0 against -80.0 ms, p = 0.20). With the deposit's trend
+    and ISI windows the GPi median is -22.0 ms, outside both readings, and the lag remains (p = 0.0009).
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
@@ -423,6 +456,11 @@ outcomes:
     readings the claims file uses; the other readings are shown (Methods, Behavior; Methods, Spike sorting
     and detection).
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+  - Assumed, the ISI function is made from the whole spike train, where the deposit's functions seem made from
+    the spikes in the window only. The control trend is fitted to the 700 ms before the median cue, as the
+    Methods say ("a 700-ms window that ended at the median time of target LED onset") and the claims file takes
+    over, where the deposit's stored fits run from -1500 ms to the cue. With both of the deposit's choices
+    the outcome would be partially reproduced.
 - claim: fig3c-vla-decr-lead-gpi-incr
   outcome: not_reproduced
   notebook: units_and_responses.ipynb
@@ -463,6 +501,7 @@ outcomes:
   outcome: reproduced
   notebook: units_and_responses.ipynb
   output: claim:latency-no-direction-difference
+  assumed: true
   notes: 'None of the four tests finds a difference between left and right: GPi increases -28.0 ms (p = 0.12),
     GPi decreases 26.0 ms (p = 0.10), VLa increases 12.0 ms (p = 0.93), VLa decreases 1.0 ms (p = 0.91). The
     deposit gives p of 0.071 or more. The variant that follows the deposit''s fits and windows finds one, for
@@ -474,6 +513,11 @@ outcomes:
     readings the claims file uses; the other readings are shown (Methods, Behavior; Methods, Spike sorting
     and detection).
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+  - Assumed, the ISI function is made from the whole spike train, where the deposit's functions seem made from
+    the spikes in the window only. The control trend is fitted to the 700 ms before the median cue, as the
+    Methods say ("a 700-ms window that ended at the median time of target LED onset") and the claims file takes
+    over, where the deposit's stored fits run from -1500 ms to the cue. With both of the deposit's choices
+    the outcome would be not reproduced.
 - claim: figs8ac-preferred-direction-latencies
   outcome: not_reproduced
   notebook: units_and_responses.ipynb
@@ -504,12 +548,14 @@ outcomes:
   - 71.0
   - -20.5
   - -14.0
+  assumed: true
   notes: With onsets at 10% of the peak, latencies move by a median of -14.0 ms, as in the paper. VLa increases
     lead GPi decreases by 71.0 ms (p = 9e-8), and VLa leads over all changes by 34.0 ms, just short of significance
     (p = 0.052). VLa decreases lag GPi increases by 20.5 ms (p = 0.010), where the paper has a lead of 13.5
     ms. The deposit gives leads of 49.0, 69.5 and 30.0 ms (p = 5e-5, 9e-7 and 0.21) and a shift of -21.0 ms,
     the same pattern as the paper with other values, which would be partially reproduced. 39 of 953 onsets
-    are dropped by the rule and 4 slopes were reset.
+    are dropped by the rule and 4 slopes were reset. The variant that follows the deposit's fits and ISI windows
+    gives leads of 45.0, 69.0 and 23.0 ms (p = 0.0004, 4e-6 and 0.55), which would be partially reproduced.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
@@ -517,6 +563,11 @@ outcomes:
     readings the claims file uses; the other readings are shown (Methods, Behavior; Methods, Spike sorting
     and detection).
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+  - Assumed, the ISI function is made from the whole spike train, where the deposit's functions seem made from
+    the spikes in the window only. The control trend is fitted to the 700 ms before the median cue, as the
+    Methods say ("a 700-ms window that ended at the median time of target LED onset") and the claims file takes
+    over, where the deposit's stored fits run from -1500 ms to the cue. With both of the deposit's choices
+    the outcome would be partially reproduced.
 - claim: figs9-latency-magnitude
   outcome: not_reproduced
   notebook: units_and_responses.ipynb
@@ -529,6 +580,7 @@ outcomes:
     comes largely from ISI functions cut at the edges of the window. Measured in spikes/s, VLa decreases do
     shrink with latency (rho = -0.192, p = 0.014). In G the VLa increases do (rho = -0.319, p = 0.002). With
     outliers found per direction, VLa increases reach p = 0.043, which would count as partially reproduced.
+    The variant with the ISI windows would count as partially reproduced.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
@@ -573,13 +625,14 @@ outcomes:
   notebook: pairs.ipynb
   output: claim:fig4-ccf-rare
   notes: Peaks are not larger than those of the jittered controls in whole recordings (p = 0.993, 338 pairs),
-    at rest (p = 0.915, 122) or during movement (p = 0.985, 183). The smallest p over the five seeds is 0.905,
-    and over all ways of jittering and rules for c0 0.735. The deposit gives 0.975, 0.675 and 0.998, the printed
-    values.
+    at rest (p = 0.995, 147) or during movement (p = 0.985, 205). The smallest p over the five seeds is 0.985,
+    and over all ways of jittering and rules for c0 0.388. 000947's own units give p = 1.000 in each period.
+    The deposit gives 0.975, 0.675 and 0.998, the printed values.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (5 lags).
+  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (4 lags for whole
+    recordings, 6 at rest and during movement).
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
 - claim: table2-ccf-fraction
   outcome: partially_reproduced
@@ -587,43 +640,50 @@ outcomes:
   output: claim:table2-ccf-fraction
   measured:
   - 1.8
-  - 5.7
+  - 5.4
   - 0.0
-  notes: Significant pairs are 1.8% over whole recordings (6 of 338), 5.7% at rest (7 of 122) and 0.0% during
-    movement (0 of 183). None is above 5% (binomial p of 0.41 or more, and all are below the 95th percentile
+  notes: Significant pairs are 1.8% over whole recordings (6 of 338), 5.4% at rest (8 of 147) and 0.0% during
+    movement (0 of 205). None is above 5% (binomial p of 0.45 or more, and all are below the 95th percentile
     of the controls), as the paper says, but each lies outside the tolerance around its printed value. Over
-    the other four seeds the fractions are 1.8 to 2.4, 4.1 to 4.9 and 0.5 to 1.6%, or 0.0% in one, always outside.
-    The deposit gives the printed 15 of 427, 4 of 183 and 9 of 172.
+    the other four seeds the fractions are 1.8 to 2.4, 4.1 to 4.8 and 0.0 to 1.5%, always outside. The 5% is
+    a generous reference. Trains put out of step, which cannot be synchronous, give 2.7, 2.0 and 0.0%, so for
+    these trains the test finds fewer than 5% by chance, and "not above 5%" is weak evidence. The deposit gives
+    the printed 15 of 427, 4 of 183 and 9 of 172.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (5 lags).
+  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (4 lags for whole
+    recordings, 6 at rest and during movement).
   - The surrogates are those of fig4-ccf-rare, drawn under that claim's seed, as this criterion names them.
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
 - claim: ccf-direction-specific
   outcome: reproduced
   notebook: pairs.ipynb
   output: claim:ccf-direction-specific
-  notes: With each direction alone, 2 of 182 pairs are significant for left and 2 of 183 for right reaches
-    (p = 0.996). Together they are 1.1%, against 0.0% over both directions (p = 0.155). The other seeds give
-    0.8 to 1.4% and p of 0.112 or more for both tests.
+  seed_sensitive: true
+  notes: With each direction alone, 3 of 203 pairs are significant for left and 4 of 205 for right reaches
+    (p = 0.71). Together they are 1.7%, against 0.0% over both directions (p = 0.059). The second test depends
+    on the seed. The other seeds give 1.2 to 2.0% and p of 0.059, 0.059, 0.111 and, at seed + 1000, 0.044,
+    which would be not reproduced. All these fractions are below 5%.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
   - The pairs are those kept for movement over both directions; leaving out pairs by the c0 of one direction
-    alone keeps 85 and 64, none of them significant.
-  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (5 lags).
+    alone keeps 104 and 82, none of them significant.
+  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (4 lags for whole
+    recordings, 6 at rest and during movement).
 - claim: fig4df-population-ccf
   outcome: reproduced
   notebook: pairs.ipynb
   output: claim:fig4df-population-ccf
   notes: The population average stays inside the shifted band at all 41 lags in the three periods, with a smallest
-    margin of 0.0022 (whole recordings), 0.0089 (rest) and 0.0108 (movement) of the VLa rate. It does so under
-    all five seeds, in every variant, in each animal and in the deposit.
+    margin of 0.0022 (whole recordings), 0.0082 (rest) and 0.0067 (movement) of the VLa rate. It does so under
+    all five seeds, in every variant, in each animal, in 000947's own units and in the deposit.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (5 lags).
+  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (4 lags for whole
+    recordings, 6 at rest and during movement).
   - The surrogates are those of fig4-ccf-rare, drawn under that claim's seed, as this criterion names them.
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
 - claim: ccf-sign-balance
@@ -632,11 +692,13 @@ outcomes:
   output: claim:ccf-sign-balance
   notes: Three significant peaks are positive and three negative over whole recordings (p = 1.00), and the
     other seeds give 3 against 3 to 5 (p of 0.48 or more). Six pairs give the test little power. The deposit
-    gives 8 and 7. At rest 6 are positive and 1 negative (p = 0.06).
+    gives 8 and 7. At rest 7 are positive and 1 negative (p = 0.03, and 0.06 to 0.10 under the other seeds),
+    which is not the inhibition that gating predicts either.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (5 lags).
+  - Pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (4 lags for whole
+    recordings, 6 at rest and during movement).
   - The surrogates are those of fig4-ccf-rare, drawn under that claim's seed, as this criterion names them.
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
 - claim: ccf-peak-tracks-noise
@@ -645,46 +707,54 @@ outcomes:
   output: claim:ccf-peak-tracks-noise
   measured:
   - 0.824
-  - 0.58
-  - 0.56
+  - 0.584
+  - 0.629
   assumed: true
-  seed_sensitive: true
-  notes: The peak grows with the 95th percentile of its controls at r = 0.824 over whole recordings, 0.580
-    at rest and 0.560 during movement, all within tolerance. Over the five seeds the values are 0.822 to 0.835,
-    0.580 to 0.610 and 0.538 to 0.570. Two seeds put the movement value just below its bound of 0.549, which
-    would be partially reproduced. With c0 from 2 lags, which keeps 46 pairs at rest, that value is 0.324.
-    A surrogate set in the place of the data gives about the same (0.831, 0.569 and 0.561), as expected of
-    peaks that are noise. The deposit gives 0.822, 0.619 and 0.611.
+  notes: The peak grows with the 95th percentile of its controls at r = 0.824 over whole recordings, 0.584
+    at rest and 0.629 during movement, all within tolerance, as they are under all five seeds (0.822 to 0.835,
+    0.584 to 0.602 and 0.610 to 0.634). The values depend on which pairs the limit on c0 keeps. With c0 from
+    4 lags the movement value is 0.530 and with 2 lags the last two are 0.324 and 0.492, below their bounds,
+    which would be partially reproduced. A surrogate set in the place of the data gives about the same (0.831,
+    0.601 and 0.585), as expected of peaks that are noise. The deposit gives 0.822, 0.619 and 0.611.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Assumed, pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (5 lags).
+  - Assumed, pairs with c0 above 0.3 are left out, with c0 from the assumption of ccf-sensitivity (4 lags for
+    whole recordings, 6 at rest and during movement).
   - The surrogates are those of fig4-ccf-rare, drawn under that claim's seed, as this criterion names them.
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
 - claim: ccf-sensitivity
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: pairs.ipynb
   output: claim:ccf-sensitivity
   measured:
-  - 17.0
-  - 9.25
-  - 5.25
+  - 18.15
+  - 10.0
+  - 5.75
   assumed: true
-  notes: With the imposed correlation on 5 neighbouring 1 ms lags, the width whose c0 is nearest to the deposit's
-    relative to the noise of each pair, correlations of 17.0, 9.25 and 5.25% can be detected in 90, 50 and
-    10% of pairs. All three are below the tolerance around 20.1, 10.5 and 6.1%, by 0.2 to 1.1 points. The result
-    rests on that width. With 4 lags, almost as near (mean log distance 0.063 against 0.057), they are 18.2,
-    10.0 and 5.8%, and with 3 lags 20.0, 11.0 and 6.5%; both would reproduce the claim. The deposit's stored
-    c0 gives 19.8, 10.3 and 6.1%, as printed. Under the four extra seeds the three values are 16.75 to 17.08,
-    9.13 to 9.25 and 5.25%. Over all pairs c0 follows the peak at r = 0.835, 0.585 and 0.545 in 000947 and
-    0.837, 0.854 and 0.890 in the deposit, whose significant pairs alone give the printed 0.98, 0.97 and 0.98.
+  seed_sensitive: true
+  notes: The paper does not give the time course of the imposed correlation, and it is found here from the
+    deposit alone. The deposit's surrogates give the expected coincidence count of each of its pairs. With
+    the correlation on 4 neighbouring 1 ms lags, c0 simulated at those counts equals the c0 stored for the
+    same 427 pairs (median log ratio 0.000, SD 0.052, and 0.006 or less in size in each quarter of the counts),
+    while 3 and 5 lags miss by 0.111 and -0.081. With 4 lags, correlations of 18.15, 10.0 and 5.75% can be
+    detected in 90, 50 and 10% of the pairs of 000947, all within tolerance, the first by 0.06 points. The
+    first is 18.0 to 18.58% under the four extra seeds. At seed + 1000 it is 18.0% both over the pairs kept
+    and over all pairs, below its bound of 18.09%, which would be partially reproduced. The result rests on
+    the width. With 3 lags the claim would hold (19.98, 11.0 and 6.5%), and with 5 it would not (17.0, 9.25
+    and 5.25%). The deposit's stored c0 gives 19.8, 10.3 and 6.1%, as printed. Over all pairs c0 follows the
+    peak at r = 0.827, 0.587 and 0.626 in 000947 and 0.837, 0.854 and 0.890 in the deposit, whose significant
+    pairs alone give the printed 0.98, 0.97 and 0.98.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
   - Assumed, the time course of the imposed correlation, which the Methods do not give (Spike and rate correlations,
-    paragraph 3). It is put on a number of neighbouring 1 ms lags, and the number is the one whose ratio of
-    c0 to the 95th percentile of the surrogate peaks is nearest to the deposit's over the three periods. The
-    rule was set before c0 was computed for the widths near the chosen one. Widths of 1 to 11 lags are shown.
+    paragraph 3). It is put on a number of neighbouring 1 ms lags, and the number is found per period from
+    the deposit alone, as the one whose c0, simulated at each deposited pair's own coincidence count, is nearest
+    to the c0 stored for that pair (4 lags for whole recordings, 6 at rest and during movement). Neither 000947
+    nor the printed percentiles enter the choice. The rule replaces that of round 1, which gave 5 lags and
+    compared the ratio of c0 to the surrogate peaks between 000947 and the deposit; the results of 4 lags on
+    000947 were known when it was changed.
   - The simulated CCFs are drawn as Poisson coincidence counts with the pair's expected count, which is what
     Poisson trains give, on a grid of 0.0025.
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
@@ -696,17 +766,24 @@ outcomes:
     (p = 0.035), and under all five seeds (movement p of 0.020 to 0.035). The shift is small, a median of 0.0179
     against 0.0012 at rest and none during movement (-0.0005 against 0.0013), where the distribution is wider
     on both sides (shift to the left p = 0.013). It comes from I (p < 0.0025 and p = 0.020) and is absent in
-    G (p = 0.23 and 0.50). The deposit gives no shift (p = 0.69 and 0.26), but it holds 332 and 372 correlations
-    of 866, and the stated rule keeps all 742 here. With at least 10 spikes per trial in both units, which
-    is not the stated rule, neither period shows the shift (p = 0.16 and 0.48).
+    G (p = 0.23 and 0.50). The deposit gives no shift to the right (p = 0.69 and 0.26). These are not the printed
+    0.07 and 0.388, which a two-sided version of the test gives (0.0700 and 0.3875). 000947 fails that version
+    too (p < 0.0025 and p = 0.028). The deposit holds 332 and 372 correlations of 866, and the stated rule
+    keeps all 742 here. A rule of at least 8 spikes per trial in both units keeps the deposit's shares (39.4
+    and 43.7% against 38.3 and 43.0%), and rest still differs (p = 0.025, two-sided 0.043). With at least 10
+    spikes per trial the one-sided test finds nothing (p = 0.16 and 0.48), but the two-sided one does during
+    movement (p = 0.010). A question on this is in questions/schwab-2020.yaml.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
   - A unit's window is left out when its total count over all trials is below 10 (Methods, "If the total spike
     count in a time bin across all trials of a unit was lower than 10"), which leaves out none here. The deposit
-    leaves out more than half, by a rule that is not described.
+    leaves out more than half, by a rule that is not described; a mean of at least 8 spikes per trial in both
+    units would leave out as many.
   - Trials are shuffled within each file (Methods, "Randomly shuffling trials within each recording").
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+  - The one-sided test of the claims file and the Methods is judged. The two-sided one, which gives the printed
+    p-values on the deposit, is a variant with the same outcome.
 - claim: table2-noise-corr-fraction
   outcome: partially_reproduced
   notebook: pairs.ipynb
@@ -716,8 +793,9 @@ outcomes:
   - 7.4
   notes: Of 742 pairs and targets, 7.8% are significant at rest and 7.4% during movement. The movement value
     is within tolerance of 7.2% and the rest value above the 6.6% allowed around 5.4%. By pair (reading b)
-    the fractions are 14.6 and 13.7%. The five seeds give the same counts. The deposit gives 18 of 332 and
-    27 of 372, the printed values.
+    the fractions are 14.6 and 13.7%. The five seeds give the same counts. With at least 8 spikes per trial,
+    which keeps the deposit's shares of pairs and targets, they are 7.5 and 7.1%, with the same outcome. The
+    deposit gives 18 of 332 and 27 of 372, the printed values.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
@@ -736,25 +814,32 @@ outcomes:
   - The surrogates are those of fig4-noise-corr-rare.
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
 - claim: figs12-gpi-gpi-synchrony-low
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: pairs.ipynb
   output: claim:figs12-gpi-gpi-synchrony-low
-  measured: 11.2
-  assumed: true
+  measured: 10.6
   seed_sensitive: true
-  notes: 16 of 143 GPi pairs (11.2%) are significant, just above the 11.1% that the tolerance allows. The mean
-    CCF leaves its band at 7 lags with all pairs and still at 3 without the three outliers. One of those outliers
-    (peak 4.76) is one neuron listed as two units, G_140728_1 channels 1 and 2. The other seeds give 10.5 to
-    13.3%, and the one at 10.5% would be partially reproduced, as would the claim's seed without that pair
-    (15 of 142, 10.6%). In the deposit 16 of 148 pairs are significant (10.8%, where the paper prints 13),
-    and its mean leaves the band only with the three outliers in. Synchrony is rare in both, and commonest
-    on neighbouring channels (10 of 49).
+  notes: One of the 174 pairs, G_140728_1 channels 1 and 2, is one neuron listed as two units and is left out.
+    Of the other pairs, 15 of 142 (10.6%) are significant, within the 11.1% that the tolerance allows, and
+    the mean CCF leaves its band at 4 lags. It still does at 3 lags without the two outliers, and also when
+    the band is made again without them, where the paper has none, so this part does not hold. The other seeds
+    give 9.9, 10.6, 12.7 and 10.6%, and the one at 12.7% would be not reproduced. With the neuron listed twice
+    the values are 11.2%, 7 lags, and 3 lags without three outliers, which would be not reproduced. In the
+    deposit 16 of 148 pairs are significant (10.8%, where the paper prints 13), and its mean leaves the band
+    only with the three outliers in. Synchrony is rare in both, and commonest on neighbouring channels (9 of
+    48). It is more common in G (7 of 38) than in I (8 of 104), and in I the mean stays inside its band without
+    the outlier.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Assumed, pairs with c0 above 0.3 are left out as for GPi-VLa pairs, with c0 from the assumption of ccf-sensitivity
-    (5 lags); this leaves 143 of 174.
+  - Pairs with c0 above 0.3 are left out as for GPi-VLa pairs (4 lags). Of the pairs that meet the rate and
+    count rules this leaves out none.
   - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+  - The pair of G_140728_1 channels 1 and 2 is left out, as the two units are one neuron (99% of their spikes
+    coincide within 0.1 ms) and so are no pair of GPi units. The claims file counts each record of the paper's
+    list as a unit; with that pair in, the outcome would be not reproduced.
+  - The mean without the outliers is compared with the band of all pairs, as Fig4_S10to13.m does; a band made
+    again without them gives the same.
 - claim: fig5-vla-decrease-after-gpi-bursts
   outcome: partially_reproduced
   notebook: pairs.ipynb
@@ -763,16 +848,21 @@ outcomes:
   notes: The VLa rate falls below the band after pause onsets, from 66 ms on (65 to 70 ms over the other seeds),
     where the paper has 50 ms, and it does so by at most 0.21 percentage points under the claim's seed. It
     does not after burst onsets or offsets, where the average is 102.03 and 101.38% of baseline over the 800
-    ms that follow and lies above the band's lower edge by at least 2.55 points. The deposit's averages fall
-    below their bands from 119, 96 and 50 ms, as printed, and stay low, at 96.62 and 96.78% after bursts. Without
-    the VLa rates of the movement periods, with jittered surrogates (reading b) or with base 10, no event is
-    followed by a decrease. Pairs are as many as in the paper for bursts (165 and 167, against 163 and 167)
-    and fewer for pauses (129 against 153).
+    ms that follow and lies above the band's lower edge by at least 2.55 points. This evidence is weak. A shuffled
+    event can land outside the rest segment it is moved to. When such events are dropped, the average after
+    pauses stays above the band by 0.68 points, and the one after burst onsets touches it at 779 ms by 0.11
+    points. Without the VLa rates of the movement periods, with jittered surrogates (reading b) or with base
+    10, no event is followed by a decrease. 000947's own units give the result of the main analysis (after
+    pauses only, from 77 ms). The deposit's averages fall below their bands from 119, 96 and 50 ms, as printed,
+    and stay low, at 96.62 and 96.78% after bursts. Pairs are as many as in the paper for bursts (165 and 167,
+    against 163 and 167) and fewer for pauses (129 against 153).
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Assumed, S uses the natural logarithm and counts the spikes of the burst (Legendy and Salcman, the Methods'
-    reference 102). These give the paper's mean durations, and base 10 or a count of intervals does not (gpi-burst-pause-durations).
+  - Assumed, S = -log(P) with P the chance of as many spikes as the burst has, or more, in its duration, which
+    is how Legendy and Salcman define it (the Methods' reference 102), and with the natural logarithm, the
+    usual meaning of a log without a base and that of MATLAB, the language of the paper's scripts. Base 10
+    and a count of intervals are variants.
   - Assumed, surrogates by reading (a), trials shuffled within a recording, aligned to the movement onset that
     ends the rest period; aligned to its start the result is the same (64 ms). The claims file calls (a) the
     better supported. Reading (b) would not reproduce the claim.
@@ -782,6 +872,8 @@ outcomes:
     200 surrogates.
   - Sessions of Gaia without a time of the return to the home key use the start of the next trial (66 of the
     159 files).
+  - Shuffled events may land outside the rest segment they are moved to, when it is shorter; a variant drops
+    those.
 - claim: fig5-pairs-mostly-decreases
   outcome: not_reproduced
   notebook: pairs.ipynb
@@ -799,8 +891,10 @@ outcomes:
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Assumed, S uses the natural logarithm and counts the spikes of the burst (Legendy and Salcman, the Methods'
-    reference 102). These give the paper's mean durations, and base 10 or a count of intervals does not (gpi-burst-pause-durations).
+  - Assumed, S = -log(P) with P the chance of as many spikes as the burst has, or more, in its duration, which
+    is how Legendy and Salcman define it (the Methods' reference 102), and with the natural logarithm, the
+    usual meaning of a log without a base and that of MATLAB, the language of the paper's scripts. Base 10
+    and a count of intervals are variants.
   - Sessions of Gaia without a time of the return to the home key use the start of the next trial (66 of the
     159 files).
 - claim: fig5d-pauses-follow-bursts
@@ -811,13 +905,17 @@ outcomes:
   notes: Pauses start less often than average shortly before the end of a burst, in a run of 160 ms that starts
     176 ms before it (mean correlation x 1000 of -1.74 and -3.97 in the last two 100 ms) and more often after
     it, with a peak of 8.84 at 6 ms and positive means in each 100 ms up to 500 ms (4.31 or more). The run
-    is short of the 200 ms the claim asks, and earlier lags are positive. The deposit has the same shape with
-    a run of 206 ms, which meets the criterion. Both animals show it (169 and 154 ms).
+    is short of the 200 ms the claim asks. The mean before the burst's end is negative over the last 200 and
+    300 ms (-2.85 and -0.80) and positive over all 500 ms (1.33). The deposit has the same shape with a run
+    of 206 ms, which meets the criterion, and is negative over all 500 ms (-0.76). Both animals show it (169
+    and 154 ms). A question on this is in questions/schwab-2020.yaml.
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Assumed, S uses the natural logarithm and counts the spikes of the burst (Legendy and Salcman, the Methods'
-    reference 102). These give the paper's mean durations, and base 10 or a count of intervals does not (gpi-burst-pause-durations).
+  - Assumed, S = -log(P) with P the chance of as many spikes as the burst has, or more, in its duration, which
+    is how Legendy and Salcman define it (the Methods' reference 102), and with the natural logarithm, the
+    usual meaning of a log without a base and that of MATLAB, the language of the paper's scripts. Base 10
+    and a count of intervals are variants.
   - '"Negative on average before" is read over the 200 ms before burst offset, the period the criterion names;
     over the whole 500 ms the mean is positive.'
   - Assumed, the correlation is the coefficient at each lag of the two smoothed trains with their means removed,
@@ -833,16 +931,19 @@ outcomes:
   - 23.3
   - 178.9
   assumed: true
-  notes: With the natural logarithm and the burst's spikes counted, bursts last 23.3 ms and pauses 178.9 ms
-    over all events (a), both within tolerance; over units' means (b) they are 23.6 and 162.2 ms, and the pauses
-    are then outside. With base 10 they last 81.1 and 259.9 ms, and with intervals counted 42.3 ms (bursts).
-    The two animals agree (23.2 and 23.4 ms, 171.7 and 182.8 ms).
+  notes: With the surprise as Legendy and Salcman define it, from the burst's spikes, and the natural logarithm,
+    bursts last 23.3 ms and pauses 178.9 ms over all events (a), both within tolerance; over units' means (b)
+    they are 23.6 and 162.2 ms, and the pauses are then outside. The result depends on that reading. With base
+    10 they last 81.1 and 259.9 ms, and with intervals counted 42.3 ms (bursts). The two animals agree (23.2
+    and 23.4 ms, 171.7 and 182.8 ms).
   deviations:
   - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
     (unit-link).
-  - Assumed, S uses the natural logarithm and counts the spikes of the burst (Legendy and Salcman, the Methods'
-    reference 102). The choice was made because it gives the paper's durations, so this claim is a weak test
-    of it. Base 10 would not reproduce the claim, and counting intervals would do so in part.
+  - Assumed, S = -log(P) with P the chance of as many spikes as the burst has, or more, in its duration, which
+    is how Legendy and Salcman define it (the Methods' reference 102), and with the natural logarithm, the
+    usual meaning of a log without a base and that of MATLAB, the language of the paper's scripts. Base 10
+    would not reproduce the claim, and counting intervals would do so in part. The reading was first chosen,
+    in round 1, because it gives the paper's durations, so the claim is a weak test of it.
   - The search for bursts is written from the description of the surprise method; the paper gives no code.
   - Sessions of Gaia without a time of the return to the home key use the start of the next trial (66 of the
     159 files).
@@ -850,15 +951,19 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: The mapping recordings made before formal data collection, with each thalamic neuron's position and
-    its responses to GPi and SCP stimulation, are not in 000947, whose pre-MPTP files are recordings in the
-    reaching task, nor in the Dryad deposit. The paper names no other deposit of them.
+    its responses to GPi and SCP stimulation, are not in 000947. Its 254 pre-MPTP files hold one electrical
+    series and, but for one, a table of reaching trials, and none has a group or a column for stimulation or
+    mapping. The electrode tables give positions, but no response to stimulation. The Dryad deposit holds none
+    either, and the paper names no other deposit of them.
 - claim: fig6-simulation
   outcome: reproduced
   notebook: units_and_responses.ipynb
   output: claim:fig6-simulation
   notes: Inhibition (the negative mean cross-correlation at 0 to 10 ms) grows with synchrony c at every step
     for each N, from 0.0702 to 0.1304 at N = 5 and from 0.0005 to 0.0987 at N = 100, and shrinks with N at
-    every step for each c. The line with k = 0.2596 explains 93.8% of the variance of the 15 means.
+    every step for each c. The line with k = 0.2596 explains 93.8% of the variance of the 15 means. The stored
+    axis runs from -1 to 9 ms over the samples the criterion names; at 0 to 10 ms both trends hold as well
+    (k = 0.2871, R2 = 0.895). A question on this is in questions/schwab-2020.yaml.
   deviations:
   - The stored model output is analysed; the simulation is not run again, as the criterion says.
 findings:
@@ -889,8 +994,8 @@ findings:
   - dryad-0cfxpnvxm
   severity: critical
   statement: The paper's unit list counts one GPi neuron twice, G_140728_1 channels 1 and 2 (99% of spikes
-    within 0.1 ms in 000947). Both are in Gaia_Analy.mat as separate units, so every pair with that neuron
-    is counted twice.
+    within 0.1 ms in 000947). Both are in Gaia_Analy.mat as separate units, so the neuron counts twice among
+    the single units, and as a pair of GPi units with itself.
   notebook: pairs.ipynb
   output: finding-duplicate-gpi-unit
 - kind: other
@@ -958,11 +1063,14 @@ findings:
   output: claim:unit-link
 - kind: code_mismatch
   statement: The stored onsets do not follow the Methods. The baseline trend is fitted from -1500 ms to the
-    median cue of the direction, where the Methods subtract the trend of the 700 ms control period, and the
-    ISI functions behave as if made only from spikes between -1500 and +1000 ms, so they fall at both ends.
-    With the Methods' version on 000947, VLa has 162 decreases where the deposit has 113, their median onset
-    is -80 ms and not -108 ms, and three findings that rest on these onsets are not reproduced (fig3c-vla-decr-lead-gpi-incr,
-    figs9-latency-magnitude, increases-nominally-more-in-vla).
+    median cue of the direction, where the Methods subtract the trend of the 700 ms control period. On the
+    deposit's own functions, the longer fit gives 96% or more of the onsets it finds within 1 ms of the stored
+    ones, and the 700 ms fit 15 to 17%. The ISI functions behave as if made only from spikes between -1500
+    and +1000 ms, so they fall at both ends. With the Methods' version on 000947, VLa has 162 decreases where
+    the deposit has 113, and their median onset is -80 ms and not -108 ms. Which version is used changes the
+    outcome of eight claims (increases-nominally-more-in-vla, directional-units, figs6b-form-consistent-across-directions,
+    fig3a-vla-leads-gpi, fig3b-gpi-decr-lag-vla-incr, latency-no-direction-difference, figs8df-ten-percent-latencies
+    and figs9-latency-magnitude).
   notebook: units_and_responses.ipynb
   output: finding-deposit-methods
 - kind: code_mismatch
@@ -1003,14 +1111,16 @@ findings:
 - kind: methods_unavailable
   statement: The Methods leave out a unit's window from the noise correlations when it has fewer than 10 spikes
     over all trials. In 000947 that leaves out none of 742 pairs and targets, while the deposit has 332 (rest)
-    and 372 (movement) of 866. Question for the authors. Which rule selected these correlations?
+    and 372 (movement) of 866. A rule of at least 8 spikes per trial in both units would keep about the same
+    shares. Question for the authors. Which rule selected these correlations?
   notebook: pairs.ipynb
   output: finding-deposit-noise-pairs
 - kind: methods_unavailable
   statement: The time course of the correlation imposed in the simulations of the minimum detectable correlation
-    c0 is not given (Methods, Spike and rate correlations, paragraph 3). Question for the authors. Over how
-    many ms was the added correlation spread, and on what grid was it searched? The outcome of ccf-sensitivity
-    depends on it.
+    c0 is not given (Methods, Spike and rate correlations, paragraph 3). The c0 stored for whole recordings
+    is matched when the correlation is spread over 4 ms, and at rest and during movement over 6 ms. Question
+    for the authors. Over how many ms was the added correlation spread, why does it seem to differ between
+    the periods, and on what grid was it searched? The outcome of ccf-sensitivity depends on it.
   notebook: pairs.ipynb
   output: claim:ccf-sensitivity
 - kind: methods_unavailable
@@ -1053,3 +1163,384 @@ findings:
     of their tolerance.
   notebook: units_and_responses.ipynb
   output: claim:fig3a-vla-leads-gpi
+- kind: identifier_missing
+  datasets:
+  - dryad-0cfxpnvxm
+  severity: major
+  statement: The pair data of the deposit name no units or files, and hold more pairs than its unit list can
+    form. Data_Fig4_S10.mat has 433 GPi-VLa pairs for the noise correlations and 432 for the CCFs, while the
+    394 units of the list give 374 pairs recorded in a common file. About 59 pairs then involve units that
+    the list does not have, and no pair can be traced to its units.
+  notebook: pairs.ipynb
+  output: finding-deposit-pair-count
+- kind: metadata_error
+  datasets:
+  - 000947
+  severity: minor
+  statement: In 279 pre-MPTP trials of Isis, in 73 files, movement_start_time is before cue_onset_time. Only
+    one of them has an error_onset_time. 52 pass the paper's rule for outliers, most of them in five files
+    of June 2017. Only one of these is in a file with units of the paper.
+  notebook: units_and_responses.ipynb
+  output: finding-movement-before-cue
+- kind: paper_inconsistency
+  statement: The Methods describe a one-sided KS permutation test for differences in distributions, but the
+    printed p-values for the noise correlations (0.07 at rest and 0.388 during movement) come from a two-sided
+    one. On the deposit's stored values the two-sided test gives 0.0700 and 0.3875, and the one-sided test
+    0.685 and 0.263. The p-values printed for the peaks of the CCFs do come from the one-sided test.
+  notebook: pairs.ipynb
+  output: claim:fig4-noise-corr-rare
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebooks with the conclusion cells and the summaries removed, the helper module
+    and the claims file, with the paper's full text. The verifier tested the CCF sign convention, the jitter
+    test, the onset detection, the burst search and the shuffled surrogates on synthetic data, and checked
+    the file list and metadata of both archives. Cells are cited as u[n] in units_and_responses.ipynb and p[n]
+    in pairs.ipynb, as numbered in those copies, and problems as numbered in its report, transcripts/schwab-2020/verifier-1-report.md.
+  results:
+  - claim: unit-link
+    agrees: true
+    outcome: reproduced
+    reason: 391 of 394 units found (99.2%). SDF r > 0.9 for 98.6% of unit-directions (u[10]).
+    response: No change.
+  - claim: table1-unit-counts
+    agrees: true
+    outcome: reproduced
+    reason: 207 GPi and 184 VLa units, both within tolerance (u[22]).
+    response: No change.
+  - claim: recording-trials-per-unit
+    agrees: true
+    outcome: reproduced
+    reason: Mean 135.9 trials, minimum 16 per direction. Minimum duration is 191.9 s by spike span, just inside
+      the 192.17 s limit; the 192.2 s recording length sits on the limit (u[24]).
+    response: No change.
+  - claim: table1-rest-rate
+    agrees: true
+    outcome: reproduced
+    reason: 69.8 and 13.3 spikes/s, p = 9e-117 (u[26]).
+    response: No change.
+  - claim: table1-ap-width
+    agrees: true
+    outcome: reproduced
+    reason: Sensitive. Only pairing (a)(ii) has both means in tolerance (0.250 and 0.467 ms). The other three
+      give only the difference (u[28]). (Problem 6) The comment says the spike lies within 0.6 ms of its time,
+      but the search runs from -0.74 to +0.82 ms. Troughs sit near the edge of the search. The outcome depends
+      on window and pairing.
+    response: Fixed. The times of the troughs are printed. They lie 0.70 ms (GPi) and 0.74 ms (VLa) after the
+      stored spike time at the median, and the old search cut some off. The minimum is now searched from -0.4
+      to 1.4 ms, the comment is corrected, and more windows are shown. With the troughs found, the pairing
+      within tolerance is (a)(i), the maximum after the minimum (0.263 and 0.531 ms), and the assumption is
+      changed to it. Outcome unchanged.
+  - claim: hold-period-ramps
+    agrees: true
+    outcome: reproduced
+    reason: 99.0% and 98.4% with a slope, 49.7% positive, p = 0.149. Fitting to the cue agrees (u[30]).
+    response: No change.
+  - claim: behavior-rt-mt
+    agrees: true
+    outcome: reproduced
+    reason: 'Mean values, sessions of the deposit''s table: reaction time p = 0.14 and 0.22, both movement-duration
+      effects present. The reaction-time interaction is absent (p = 0.096). Medians (animal p = 0.047) or all
+      sessions break the reaction-time part (u[33]). (Problem 11) Valid trials include a reaction time of -2.48
+      s and a movement duration of 2.85 s. The rule follows the paper but lets clear errors through.'
+    response: The paper's rule is kept, and a variant leaves out the trials that start before the cue, without
+      effect on the outcome. There are 279 such trials, 52 of them valid, and one of these is in a file with
+      units of the paper; a finding is added. Outcome unchanged.
+  - claim: behavior-error-rates
+    agrees: true
+    outcome: partially_reproduced
+    reason: G 3.46% is below 3.6%; I 3.64% is within tolerance. Per-direction outliers (3.64%, 3.60%) would
+      put both inside (u[35]).
+    response: The rates with the trials that start before the cue counted as errors are added (3.46 and 3.72%).
+      Outcome unchanged.
+  - claim: figs3-emg-onset
+    agrees: true
+    outcome: reproduced
+    reason: 'Every version of rule (a) is in tolerance: G -119 to -128 ms, I -125.5 to -138 ms. Rule (b) is
+      later and out of tolerance (u[37]). (Problem 12) The control period is the whole trace up to the cue,
+      not 700 ms. The docstring says so.'
+    response: The deposited traces start 500 ms before movement, so a 700 ms control period is not possible.
+      The length used (271 ms) is now printed, and recorded as a deviation. Outcome unchanged.
+  - claim: mvt-responsive-fraction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 100% and 98.9% are in tolerance, but p = 0.133 (u[41]).
+    response: No change.
+  - claim: monophasic-more-in-vla
+    agrees: true
+    outcome: reproduced
+    reason: 65.2% and 80.7%, p = 2e-6. The VLa value is just above its 80.0% limit (u[43]).
+    response: No change.
+  - claim: increases-most-common
+    agrees: true
+    outcome: partially_reproduced
+    reason: The order holds and pooled p = 5e-12. VLa 53.4% and 61.0% are below tolerance (u[45]).
+    response: No change.
+  - claim: increases-nominally-more-in-vla
+    agrees: true
+    outcome: not_reproduced
+    reason: GPi 61.3%, VLa 61.0%, p = 0.91. D gives p = 0.027 (u[47]). (Problem 3) With the longer trend and
+      the ISI windows of the deposit it is reproduced (p = 0.00045).
+    response: The deviation already named both choices. The value with the longer trend alone is added (p =
+      0.44). As it asked, the detection is now run on the deposit's own mean functions. With the longer fit
+      it finds 555 of 567 stored increases and 277 of 312 decreases, 96% or more of them within 1 ms. Outcome
+      unchanged.
+  - claim: fig2c-population-increase
+    agrees: true
+    outcome: reproduced
+    reason: Mean minus SEM is above zero for most of the epoch in both areas (u[49]).
+    response: No change.
+  - claim: integrated-change-positive
+    agrees: true
+    outcome: reproduced
+    reason: 3.80 and 1.86 spikes, both p < 1e-11 (u[51]).
+    response: No change.
+  - claim: directional-units
+    agrees: true
+    outcome: partially_reproduced
+    reason: GPi 50.7% is in tolerance. VLa 28.0% is just below 28.17% (u[53]).
+    response: The outcome now carries `assumed`, a deviation gives its value under the deposit's trend and
+      ISI windows, and the summary has a table of the eight claims these change. With both of the deposit's
+      choices this one would be reproduced. Outcome unchanged.
+  - claim: figs6a-population-no-direction-effect
+    agrees: true
+    outcome: reproduced
+    reason: Smallest p is 0.087 in GPi and 0.340 in VLa (u[55]).
+    response: No change.
+  - claim: figs6b-form-consistent-across-directions
+    agrees: true
+    outcome: partially_reproduced
+    reason: GPi 64.6% is in tolerance. VLa 66.3% is below 70.2% (u[57]). (Problem 3) With the longer trend
+      it becomes reproduced.
+    response: The outcome now carries `assumed`, a deviation gives its value under the deposit's trend and
+      ISI windows, and the summary has a table of the eight claims these change. As it asked, the detection
+      is now run on the deposit's own mean functions. With the longer fit it finds 555 of 567 stored increases
+      and 277 of 312 decreases, 96% or more of them within 1 ms. Outcome unchanged.
+  - claim: figs6c-integrated-change-correlated
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.640 and 0.794 (u[59]).
+    response: No change.
+  - claim: figs6d-polarity-similar
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.448 (u[61]).
+    response: No change.
+  - claim: fig3a-vla-leads-gpi
+    agrees: true
+    outcome: reproduced
+    reason: Fragile. -51.5 and -83.0 ms, p = 0.021. The limits are -51.7 and -81. Significance is lost with
+      the deposit's trend period (0.072), with 000947's own units (0.38) and in animal I alone (0.45) (u[65]).
+      (Problem 3) The deposit's stored fits run from -1500 ms to the cue. With the longer trend this claim
+      loses significance. These non-reproductions reflect method details more than the recordings. (Problem
+      13) The claims file's header does not list the detection trend period as open.
+    response: The outcome now carries `assumed`, a deviation gives its value under the deposit's trend and
+      ISI windows, and the summary has a table of the eight claims these change. As it asked, the detection
+      is now run on the deposit's own mean functions. With the longer fit it finds 555 of 567 stored increases
+      and 277 of 312 decreases, 96% or more of them within 1 ms. The trend period is asked as a question to
+      a reader. The variant with both of the deposit's choices gives p = 0.009. Outcome unchanged.
+  - claim: fig3b-gpi-decr-lag-vla-incr
+    agrees: true
+    outcome: reproduced
+    reason: -34.0 ms fits the Table 1 reading, and VLa is -88.0 ms, p = 5e-4. Animal I alone gives p = 0.2
+      (u[67]). (Problem 3) With both changes it becomes partial.
+    response: A deviation gives its value under the deposit's trend and ISI windows, and the summary has a
+      table of the eight claims these change. Outcome unchanged.
+  - claim: fig3c-vla-decr-lead-gpi-incr
+    agrees: true
+    outcome: not_reproduced
+    reason: -81 and -80 ms, p = 0.67. D reproduces it (u[69]).
+    response: No change.
+  - claim: gating-conflict-fraction
+    agrees: true
+    outcome: reproduced
+    reason: '95.69% and 4.31%. Weak evidence: the reverse order gives 4.95% (u[71]).'
+    response: No change.
+  - claim: latency-no-direction-difference
+    agrees: true
+    outcome: reproduced
+    reason: Four tests, smallest p = 0.097 (u[73]).
+    response: The outcome now carries `assumed`, a deviation gives its value under the deposit's trend and
+      ISI windows, and the summary has a table of the eight claims these change. With both of the deposit's
+      choices this one would be not reproduced. Outcome unchanged.
+  - claim: figs8ac-preferred-direction-latencies
+    agrees: true
+    outcome: not_reproduced
+    reason: The leads are 29, 38 and 35 ms, and the first test gives p = 0.151. D also fails (u[75]).
+    response: No change.
+  - claim: figs8df-ten-percent-latencies
+    agrees: true
+    outcome: not_reproduced
+    reason: The first test gives p = 0.052, and the third lead is reversed (-20.5 ms, p = 0.01) (u[77]).
+    response: The outcome now carries `assumed`, a deviation gives its value under the deposit's trend and
+      ISI windows, and the summary has a table of the eight claims these change. With both of the deposit's
+      choices this one would be partially reproduced. Outcome unchanged.
+  - claim: figs9-latency-magnitude
+    agrees: true
+    outcome: not_reproduced
+    reason: VLa rho = -0.111 (p = 0.078) and -0.060 (p = 0.45). D reproduces it (u[80]). (Problem 3) With both
+      changes it becomes partial.
+    response: The notes now say that the variant with the deposit's choices would be partial. As it asked,
+      the detection is now run on the deposit's own mean functions. With the longer fit it finds 555 of 567
+      stored increases and 277 of 312 decreases, 96% or more of them within 1 ms. Outcome unchanged.
+  - claim: figs5-detection-bias
+    agrees: true
+    outcome: reproduced
+    reason: VLa gap is 0.321 below 100% and 0.035 above. GPi curves stay within the wider SD band at every
+      size, but not the narrower (30 sizes) (u[83]).
+    response: No change.
+  - claim: figs7-no-latency-bias
+    agrees: true
+    outcome: not_reproduced
+    reason: 'GPi increases against VLa decreases: p = 6e-5. The script''s vectors give 0.003 (u[85]).'
+    response: No change.
+  - claim: fig4-ccf-rare
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.993, 0.915 and 0.985 (p[11]). (Problem 1) The width also sets which pairs are kept at rest
+      and during movement (46 to 167 and 68 to 219); the conclusions of the variants do not change. (Problem
+      9) R has 371 GPi-VLa pairs and the deposit 432 CCF columns. Three missing units are unlikely to explain
+      this. The notebook neither explains the gap nor runs the header's variant (000947's own units) on pairs.
+    response: The limit on c0 now uses the widths found for ccf-sensitivity, which keeps 338, 147 and 205 pairs.
+      The pair counts are printed in a cell of their own. The paper's list of 394 units gives 374 pairs and
+      the deposit has 433, so the three missing units explain 3 of the difference; a finding is added. The
+      pair claims are now also run on 000947's own 463 units (493 pairs), with p = 1.000 in each period. Outcome
+      unchanged.
+  - claim: table2-ccf-fraction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 1.8%, 5.7% and 0.0%. None is above 5%, and none is in tolerance (p[13]). (Problem 7) In a synthetic
+      null, Poisson trains gave 6.0% significant pairs and regular GPi-like trains 2.4 to 3.2%. The paper's
+      5% chance level is therefore too high for such trains, and "not above 5%" is weak evidence. The method
+      is the paper's own.
+    response: A null from the recordings is added, with trains put out of step, which gives 2.7, 2.0 and 0.0%
+      significant pairs, in line with the verifier's simulation. The result now says that "not above 5%" is
+      weak evidence. Numbers updated for the new widths of c0. Outcome unchanged.
+  - claim: ccf-direction-specific
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.996 between directions, 0.155 for the pooled fraction (p[15]).
+    response: Numbers updated for the pairs that the new width of c0 keeps. The second test is now close (p
+      = 0.059) and gives 0.044 at one extra seed, so the outcome is marked `seed_sensitive`. Outcome unchanged.
+  - claim: fig4df-population-ccf
+    agrees: true
+    outcome: reproduced
+    reason: No lag is outside the band in any period (p[17]).
+    response: Numbers updated for the pairs that the new width of c0 keeps; 000947's own units are added. Outcome
+      unchanged.
+  - claim: ccf-sign-balance
+    agrees: true
+    outcome: reproduced
+    reason: 3 positive and 3 negative, p = 1.00; only 6 pairs (p[19]).
+    response: Numbers at rest updated for the pairs that the new width of c0 keeps (7 positive, 1 negative,
+      p = 0.03). Outcome unchanged.
+  - claim: ccf-peak-tracks-noise
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.824, 0.580 and 0.560. Movement falls below 0.549 in 2 of 5 seeds (p[21]).
+    response: With the widths of c0 found from the deposit the values are 0.824, 0.584 and 0.629, inside tolerance
+      under all five seeds, so `seed_sensitive` is removed. The result says that 4 lags or 2 would put a value
+      outside. Outcome unchanged.
+  - claim: ccf-sensitivity
+    agrees: false
+    outcome: reproduced
+    reason: Low confidence. At the author's 5-lag width all three percentiles miss (17.0, 9.3, 5.3%). Widths
+      of 3 and 4 lags put all three in tolerance, as does D (19.8, 10.3, 6.1%) (p[8]). (Problem 1) The width
+      of the imposed correlation is picked to match the deposit's own c0 ratio, so R is not independent of
+      D. The choice is nearly a tie, mean log distance 0.057 for 5 lags and 0.063 for 4. The claim concerns
+      whole recordings only, and there 4 lags fits best, which reverses the outcome.
+    response: Changed to reproduced, as the verifier gives it. The width no longer rests on a comparison of
+      000947 with the deposit. The deposit's surrogates give each of its pairs' expected coincidence count,
+      and c0 simulated at those counts equals the stored c0 with 4 lags for whole recordings (median log ratio
+      0.000), and is nearest with 6 at rest and during movement. The three values are then 18.15, 10.0 and
+      5.75%. At one of the four extra seeds the first falls to 18.0%, below its bound, so the outcome is marked
+      `seed_sensitive`.
+  - claim: fig4-noise-corr-rare
+    agrees: true
+    outcome: not_reproduced
+    reason: Rest p = 0.000, movement p = 0.035. The absolute-value and score variants also fail (p[28]). (Problem
+      4) The printed rule removes nothing in R, while the deposit keeps 332 and 372 of 866, so the authors
+      evidently applied a stricter rule. With at least 10 spikes per trial, R gives p = 0.163 and 0.482, which
+      would be reproduced. On D the signed test gives 0.685 and 0.263, not the printed 0.07 and 0.388, so the
+      claims file's signed reading is probably not the paper's test.
+    response: The thresholds are printed. A mean of at least 8 spikes per trial in both units keeps the deposit's
+      shares of pairs and targets in both periods; with it rest still differs (p = 0.025). A two-sided version
+      of the test gives exactly the printed p-values on the deposit (0.0700 and 0.3875), so it is likely the
+      paper's; 000947 fails it too. A finding and a question to a reader are added. Outcome unchanged.
+  - claim: table2-noise-corr-fraction
+    agrees: true
+    outcome: partially_reproduced
+    reason: Movement 7.4% is in tolerance. Rest 7.8% is not (p[30]).
+    response: The fractions under the rule that keeps the deposit's shares are added (7.5 and 7.1%), with the
+      same outcome. No other change.
+  - claim: noise-corr-sign-balance
+    agrees: true
+    outcome: reproduced
+    reason: 31/27 and 27/28, p = 0.60 and 0.89 (p[32]).
+    response: No change.
+  - claim: figs12-gpi-gpi-synchrony-low
+    agrees: true
+    outcome: not_reproduced
+    reason: Borderline. 16 of 143 = 11.2% against a limit of 11.1%, and the mean stays outside the band at
+      3 lags without the outliers. One seed (10.5%), or removing a duplicated unit (10.6%), makes it partial.
+      D reproduces it (p[23]). (Problem 5) G_140728_1 channels 1 and 2 share 99% of their spikes, yet count
+      as a GPi-GPi pair. Removing it moves the fraction to 10.6%, inside tolerance. (Problem 10) The mean without
+      outliers is compared with the band computed with them.
+    response: Changed to partially reproduced. The pair of one neuron listed twice is left out, as it is no
+      pair, which puts the fraction at 10.6%, inside tolerance; the values with it are still shown. The mean
+      stays outside the band at 3 lags without the outliers, also with the band made again on the remaining
+      pairs, as asked. One of the four extra seeds gives 12.7%, so the outcome stays `seed_sensitive`. `assumed`
+      is removed, as the limit on c0 leaves out no pair here.
+  - claim: fig5-vla-decrease-after-gpi-bursts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Weak. Only pause onset falls below the band (66 ms, not 50). Burst averages rise. The pause effect
+      is lost with VLa rates at rest only (p[38]). (Problem 8) Trial-shuffle surrogates are biased, as events
+      moved to a rest segment of another length can land in movement periods. The pause result is less secure,
+      because it disappears with rest-only rates.
+    response: The averages with shuffled events kept inside rest segments are added, with all VLa rates and
+      with rates at rest only. The decrease after pauses is then no longer below the band, and the one after
+      burst onsets touches it at 779 ms. The result now calls the evidence weak. Under the criterion one event
+      out of three still gives partial. The claim is also run on 000947's own units, with the same result.
+      Outcome unchanged.
+  - claim: fig5-pairs-mostly-decreases
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Decreases against increases: 7/9, 8/9 and 10/4. Decreases do not outnumber increases after bursts
+      (p[40]).'
+    response: 000947's own units are added (9.9, 9.3 and 7.4% of pairs). The reason for the reading of the
+      surprise is restated as for gpi-burst-pause-durations. Outcome unchanged.
+  - claim: fig5d-pauses-follow-bursts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Positive for 0 to 500 ms. The negative run before is 160 ms, not more than 200. The mean over the
+      full 500 ms before is positive, so "partial" rests on the last 200 ms (p[42]). (Problem 13) The claims
+      file does not say over what period "negative on average before" is taken.
+    response: The means over the last 200, 300 and 500 ms are printed (-2.85, -0.80 and 1.33, x 1000), the
+      period is a recorded deviation, and the wording is asked as a question to a reader. Outcome unchanged.
+  - claim: gpi-burst-pause-durations
+    agrees: true
+    outcome: reproduced
+    reason: Circular choice. 23.3 ms and 178.9 ms (p[35]). (Problem 2) Natural log and spike counting are justified
+      "as these give the paper's mean durations", which is the quantity this claim tests. Counting n or more
+      spikes is defensible from Legendy and Salcman's definition, but that should be the stated reason.
+    response: The stated reason is now Legendy and Salcman's definition for the count, and the usual meaning
+      of a log without a base, which is MATLAB's, for the logarithm. The deviation still says that the reading
+      was first chosen by its result and that the claim is a weak test of it. Outcome unchanged.
+  - claim: fig1-vla-localization
+    agrees: true
+    outcome: blocked
+    reason: All 378 assets of 000947 are reaching-task sessions (254 pre-MPTP, 124 post-MPTP), and no asset's
+      metadata mentions stimulation, SCP or mapping. The 36 Dryad files are the scripts and the figure inputs,
+      and none is named for mapping data. No part of the claim can be tested. A listing of one file's groups
+      and electrode columns would confirm the absence.
+    response: The groups and the columns of the electrode, trial and unit tables of all 254 pre-MPTP files
+      are now listed in the notebook. None is for stimulation or mapping. Outcome unchanged.
+  - claim: fig6-simulation
+    agrees: true
+    outcome: reproduced
+    reason: Both trends hold at every step, R2 = 0.938 (u[87]). (Problem 13) The claims file equates samples
+      100 to 110 with 0 to 10 ms, but the stored axis there runs from -1 to 9.
+    response: The same analysis at lags 0 to 10 ms is added, and both trends and the fit hold there. The axis
+      is asked as a question to a reader. Outcome unchanged.

@@ -1,0 +1,55 @@
+# Questions from attempt schwab-2020-02 (author revision after verifier round 1, 2026-12-26) about
+# the claims file claims/schwab-2020.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+paper: doi:10.1371/journal.pbio.3000829
+questions:
+- claim: fig3a-vla-leads-gpi
+  asked: 2026-12-26
+  question: The header (DETECTION) fixes the control trend to the 700 ms before the median go cue and
+    does not list the period of the fit as open. The Results and the legends of Figs 2 and S4 speak
+    of the trend of activity before the go cue without a length, and the fits stored in the deposit
+    run from -1500 ms to the cue. Should the header name the longer fit as a second reading, for this
+    claim and the others that use the detected changes?
+  passage: Methods, Spike sorting and detection, "a 700-ms window that ended at the median time of
+    target LED onset) after any linear trend in the mean activity function from that period was
+    subtracted"; Results, "linear trend ± confidence interval [CI] of activity prior to go-cue
+    presentation".
+  why: With the longer fit on 000947 this claim loses significance (p = 0.072) and would be not
+    reproduced, figs6b-form-consistent-across-directions would be reproduced, and
+    increases-nominally-more-in-vla would be partially reproduced.
+- claim: fig4-noise-corr-rare
+  asked: 2026-12-26
+  question: The criterion takes the one-sided KS permutation test, for a shift to the right, on signed
+    correlations, and says that this choice is the file's reading. On the deposit's stored values
+    that test gives p = 0.685 and 0.263, not the printed 0.07 and 0.388. A two-sided version, the
+    larger of the KS statistics in the two directions, gives 0.0700 and 0.3875. Should the criterion
+    judge the two-sided test?
+  passage: Results, Correlated activity in GPi-VLa cell pairs is rare and unbiased, paragraph 5,
+    "the overall distribution of noise correlations was not significantly different from the control
+    distribution (Fig 4G and 4H; p = 0.07 during rest, p = 0.388 during movement; permutation test)",
+    which does not say one-sided, as paragraph 1 does for the CCFs; Methods, Statistical testing,
+    paragraph 2, "We computed the one-sided KS statistic".
+  why: The outcome on 000947 is not reproduced under both (two-sided p below 0.0025 at rest and 0.028
+    during movement), but under a stricter rule for which correlations are kept the two tests differ.
+    With at least 10 spikes per trial the one-sided test finds nothing and the two-sided one finds a
+    difference during movement (p = 0.010).
+- claim: fig5d-pauses-follow-bursts
+  asked: 2026-12-26
+  question: Partial reproduction asks that the mean be "negative on average before" the end of the
+    burst, without saying over what period. Is it the 200 ms that the first part of the criterion
+    names, or all 500 ms before it?
+  passage: Results, VLa activity decreases with bursts and pauses in GPi activity, paragraph 2,
+    "showed a broad (>200 ms) period of negative correlation (i.e., reduced likelihood of a pause) at
+    negative time lags".
+  why: On 000947 the mean is negative over the last 200 ms and positive over all 500 ms. The claim is
+    partially reproduced under the first reading, which the attempt used, and not reproduced under the
+    second.
+- claim: fig6-simulation
+  asked: 2026-12-26
+  question: The criterion takes "0 to 10 ms (samples 100 to 110, Fig6.m)". On the lag axis stored in
+    Data_Fig6.mat these samples are -1 to 9 ms. Should the criterion name the samples, as the script
+    does, or the lags?
+  passage: Fig6.m and the variable `lags` of Data_Fig6.mat; Results, Simulations suggest GPi-VLa
+    communication scales with GPi synchrony and convergence, paragraph 1.
+  why: It does not change the outcome here. Both trends hold at every step at -1 to 9 and at 0 to 10
+    ms, with R2 of 0.938 and 0.895.

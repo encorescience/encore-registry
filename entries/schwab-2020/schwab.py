@@ -11,8 +11,11 @@ Methods or the deposited MATLAB scripts. Taken from elsewhere, or assumed:
   its trials are pooled over those files, as its rows of `evt_spkt` show.
 - Sort code. Two units of Isis have different sort codes in RespSDFIncr and RespISIIncr; the one of
   RespISIIncr is used, as it leaves no two records with the same file, channel and code.
-- Smoothing kernel cut at 5 SDs; spikes and intervals are taken from the whole spike train, so the
-  functions have no edges at -1500 and +1000 ms (standard choices).
+- Smoothing kernel cut at 5 SDs (a standard choice). Spikes and intervals are taken from the whole spike train, so
+  the functions have no edges at -1500 and +1000 ms. For the ISI function this is an assumption that changes some
+  outcomes, as the deposit's ISI functions seem made from the spikes in the window only (`peri`, window=True).
+- Trend of the control period: over the 700 ms before the median cue, as the Methods and the claims file say. The
+  deposit's stored fits run from -1500 ms to the cue (`detect`, fit='all'), which changes some outcomes too.
 - Return to the home key: the `return_stop_time` column where a session has it. The 87 sessions of
   Gaia without it use the start of the next trial, which the animal starts from the home key
   (assumption; in the other sessions it follows the return by a median of 0.46 s).
@@ -20,12 +23,17 @@ Methods or the deposited MATLAB scripts. Taken from elsewhere, or assumed:
   (the Methods' references 102 and 54), written here from its description: runs of intervals shorter
   than half the mean interval, the end moved to the largest surprise (up to 10 more intervals), then
   the start. An assumption in its details, as the paper gives no code.
-- Surprise S = -log(P): the natural logarithm, and P the chance of as many spikes as the burst has, or more, in
-  its duration (Legendy and Salcman). Assumed, as these give the paper's mean durations of bursts and pauses;
-  base 10 and a count of intervals are variants (`bursts_pauses`).
+- Surprise S = -log(P): P is the chance that a Poisson train has as many spikes as the burst, or more, in the burst's
+  duration, which is Legendy and Salcman's definition of the measure (the Methods' reference 102). "log" is read as
+  the natural logarithm, its usual meaning without a base and that of MATLAB's `log`, the language of the paper's
+  scripts. Both are assumptions, as the paper gives no code; base 10 and a count of intervals are variants
+  (`bursts_pauses`).
 - Minimum detectable correlation c0: the paper gives no time course for the imposed correlation. `c0` puts it on a
-  number of neighbouring 1 ms lags, and the notebook takes the number whose c0, relative to the 95th percentile of
-  the surrogate peaks, comes nearest to the deposit's (assumption).
+  number of neighbouring 1 ms lags. The number is found from the deposit alone: `stored_counts` recovers the expected
+  coincidence count of each deposited pair, and the notebook takes, per period, the number of lags whose simulated
+  c0 at those counts is nearest to the c0 stored for the same pairs (assumption).
+- Search for the trough of an action potential from 0.4 ms before to 1.4 ms after the stored spike time, as the
+  troughs lie 0.5 to 1.2 ms after it (`_width`; a choice, as the paper gives none; other windows are shown).
 - Surrogates of the burst analysis: trials shuffled within a recording, aligned to movement onset (assumption,
   the better supported reading by the claims file).
 """
@@ -112,6 +120,10 @@ def read_session(asset):
             raw = f['acquisition/ElectricalSeries']
             s['rate'] = float(raw['starting_time'].attrs['rate'])
             s['duration'] = raw['data'].shape[0] / s['rate']
+            s['holds'] = sorted({f'{a}/{b}' for a in ('acquisition', 'processing', 'intervals', 'stimulus/presentation', 'analysis')
+                                 if a in f for b in f[a]} | {'electrodes: ' + c for c in e}
+                                | {'trials: ' + c for c in (g if g is not None else [])}
+                                | {'units: ' + c for c in (f['units'] if 'units' in f else [])})
             return s
         except Exception:
             if attempt == 4:
@@ -141,7 +153,8 @@ def _outlier(x, groups):
 
 def mark_trials(t):
     """Adds rt and md (s), d (0 left, 1 right), error, and valid (a: mean and difference over all trials of the
-    file) and valid_b (per direction)."""
+    file) and valid_b (per direction). valid_c is valid with the trials whose movement starts before the cue counted
+    as errors."""
     if t is None:
         return None
     t = t.copy()
@@ -153,6 +166,8 @@ def mark_trials(t):
     ok = ~t.error.values
     rt, md, d = t.rt.values, t.md.values, t.d.values
     t['valid'] = ok & ~_outlier(rt, [ok]) & ~_outlier(md, [ok])
+    early = ok & ~(rt <= 0)
+    t['valid_c'] = early & ~_outlier(rt, [early]) & ~_outlier(md, [early])
     g = [ok & (d == k) for k in (0, 1)]
     t['valid_b'] = ok & ~_outlier(rt, g) & ~_outlier(md, g)
     return t
@@ -524,10 +539,12 @@ def _waves(job):
 
 
 def _width(w, rate, how, up=8):
-    """ms from minimum to maximum of one waveform (rows are waveforms); the spike is within 0.6 ms of its time."""
+    """ms from minimum to maximum of one waveform (rows are waveforms, with the spike time at sample 30
+    of 90). The minimum is searched from 0.4 ms before to 1.4 ms after the spike time, the maximum over the whole cut (1.2
+    ms before to 2.5 ms after)."""
     from scipy.signal import resample
     w = resample(w, w.shape[1] * up, axis=1)
-    lo, hi = 12 * up, 50 * up
+    lo, hi = 20 * up, 64 * up
     mn = lo + np.argmin(w[:, lo:hi], 1)
     if how == 'after':
         q = np.where(np.arange(w.shape[1])[None] >= mn[:, None], w, -np.inf)
@@ -628,9 +645,10 @@ def make_pairs(R, kind='GPi-VLa'):
     return P
 
 
-def series(R, S, i, j, period, dirs=(0, 1)):
+def series(R, S, i, j, period, dirs=(0, 1), null=False):
     """Spike samples (1 ms) of the two units over the files they share, laid end to end with zeros between files or
-    trials, the length, and the time covered (ms)."""
+    trials, the length, and the time covered (ms). null=True pairs trains that cannot be synchronous: the VLa train
+    is taken from the next trial, or, for whole recordings, moved by half the recording, end to start."""
     a, b = R[i], R[j]
     g, v, pos, T = [], [], 40, 0
     for f, x, y in shared(a, b):
@@ -641,8 +659,11 @@ def series(R, S, i, j, period, dirs=(0, 1)):
             t = S[f]['trials']
             t = t[t.valid & t.d.isin(dirs)]
             seg = [(o + WINDOW[period][0], 500) for o in t.movement_start_time.values]
-        for s0, D in seg:
-            for l, st in ((g, a['spikes'][x]), (v, b['spikes'][y])):
+        gs, vs = a['spikes'][x], b['spikes'][y]
+        if null and period == 'whole':
+            vs = np.sort((vs + D / 2000) % (D / 1000))
+        for k, (s0, D) in enumerate(seg):
+            for l, st, s0 in ((g, gs, s0), (v, vs, seg[(k + null) % len(seg)][0])):
                 q = st[np.searchsorted(st, s0):np.searchsorted(st, s0 + D / 1000)]
                 l.append(np.minimum(((q - s0) * 1000).astype(np.int64), D - 1) + pos)
             pos += D + 40                                          # keeps the 20 ms windows aligned
@@ -658,12 +679,13 @@ def eligible(g, v, T, kind='GPi-VLa'):
             and len(v) / T * 1000 >= (1 if kind == 'GPi-VLa' else 30))
 
 
-def ccfs(R, S, P, period, seed_, dirs=(0, 1), jitter=0, both=True, nsur=400, kind='GPi-VLa', threads=4):
+def ccfs(R, S, P, period, seed_, dirs=(0, 1), jitter=0, both=True, nsur=400, kind='GPi-VLa', threads=4,
+         null=False):
     """CCFs (pairs by 41 lags) and jittered CCFs (pairs by surrogates by lags), both minus the mean of the surrogates,
     for the pairs that meet the rate and count rules; and those pairs with their counts."""
     seeds = np.random.default_rng(seed_).integers(0, 2 ** 32, len(P))
     def one(k):
-        g, v, L, T = series(R, S, *P[k], period, dirs)
+        g, v, L, T = series(R, S, *P[k], period, dirs, null)
         if not eligible(g, v, T, kind):
             return None
         norm = len(g) * len(v) / T
@@ -699,14 +721,21 @@ def ks_right(x, y_sorted):
     return max(0., (Fy - np.arange(len(x)) / len(x)).max())
 
 
-def ks_permutation(x, sur):
+def ks_left(x, y_sorted):
+    """The one-sided statistic the other way, large when x lies to the left of y."""
+    x = np.sort(x)
+    return max(0., (np.arange(1, len(x) + 1) / len(x) - np.searchsorted(y_sorted, x, side='right') / len(y_sorted)).max())
+
+
+def ks_permutation(x, sur, two_sided=False):
     """Statistical testing, paragraph 2: x (n) against surrogates (n by sets). p is the share of control statistics
-    above the test statistic."""
+    above the test statistic. The Methods' statistic is one-sided, for a shift to the right; two_sided takes the larger of the
+    two directions."""
     x = x[np.isfinite(x)]
     n = sur.shape[1]
     allv = np.sort(sur[:, :-1].ravel())
     allv = allv[np.isfinite(allv)]
-    test = ks_right(x, allv)
+    test = max(ks_right(x, allv), ks_left(x, allv)) if two_sided else ks_right(x, allv)
     full = np.sort(sur.ravel())
     full = full[np.isfinite(full)]
     N = len(full)
@@ -717,6 +746,9 @@ def ks_permutation(x, sur):
         m = len(q)
         cnt = np.searchsorted(full, q, side='left') - np.searchsorted(q, q, side='left')
         ctl[k] = max(0., (cnt / (N - m) - np.arange(m) / m).max())
+        if two_sided:
+            below = np.searchsorted(full, q, side='right') - np.searchsorted(q, q, side='right')
+            ctl[k] = max(ctl[k], (np.arange(1, m + 1) / m - below / (N - m)).max())
     return test, float((ctl > test).mean()), np.percentile(ctl, 95)
 
 
@@ -726,6 +758,27 @@ def shifted_band(sur, sel=slice(None)):
     lo, hi = np.percentile(sur, [2.5, 97.5], axis=0, method='hazen')
     return (lo + np.percentile((sur - lo)[:, sel].min(1), 2.5, method='hazen'),
             hi + np.percentile((sur - hi)[:, sel].max(1), 97.5, method='hazen'))
+
+
+def stored_counts():
+    """Per period, for the deposited pairs with a CCF: the expected number of coincidences per 1 ms lag, (GPi spikes)(VLa
+    rate), and the stored c0. A surrogate CCF is a count divided by that number, so its values at one lag differ
+    between surrogates by multiples of its inverse, which gives the number. c0 is stored before pairs above 0.3 are left out, for
+    more pairs than have a CCF; those at or below 0.3 are as many and in the same order. Also the largest departure from a multiple."""
+    x, y = mat('Data_Fig4_S10.mat'), mat('Data_S11.mat')
+    out = {}
+    for e, p in enumerate(PERIODS):
+        c = x['CCF'][e]
+        k = np.isfinite(c).all(0) & (np.abs(c).sum(0) > 0)
+        v = np.sort(x['cCCF'][e][k, 20].astype(float), 1)                # pairs by surrogates, at lag 0
+        d = np.diff(v, axis=1)
+        d[d < 1e-8] = np.inf
+        step = np.array([np.median(q[q < 1.5 * q.min()]) for q in d])
+        m = (v - v[:, :1]) / step[:, None]
+        z = y['c0'][e][y['c0'][e] <= .3]
+        assert len(z) == k.sum()
+        out[p] = 1 / step, z, float(np.abs(m - np.round(m)).max())
+    return out
 
 
 def c0(lam, seed_, shape=2, nsim=400):
@@ -932,12 +985,13 @@ def _event_times(bu, pa):
 
 
 def triggered(R, S, P, seed_, log='ln', count='spikes', rest_only=False, surrogate='shuffle', align='movement', nsur=400,
-              threads=4):
+              threads=4, inside=False):
     """Averages of the smoothed VLa rate around the GPi events of each pair, in percent of the pair's mean from -800 to
     -50 ms, and `nsur` surrogates. surrogate='shuffle' puts the events of one rest segment on the VLa train of another
     segment of the file, at the same time from its movement onset (align='movement') or its start (align='start');
     'jitter' moves each event within its 20 ms window. rest_only leaves the VLa rate out of the averages in the movement
-    periods that are left out of the search for events."""
+    periods that are left out of the search for events. inside drops a shuffled event that lands outside the rest segment it
+    is moved to, which happens when that segment is shorter."""
     rate, ev, good_ms = {}, {}, {}
     for i, j in P:
         for f, x, y in shared(R[i], R[j]):
@@ -980,7 +1034,10 @@ def triggered(R, S, P, seed_, log='ln', count='spikes', rest_only=False, surroga
                 pos = np.searchsorted(good, own[use])
                 for q in range(nsur):
                     perm = rng.permutation(len(good))
-                    x = ref[good[perm[pos]]] + rel
+                    to = good[perm[pos]]
+                    x = ref[to] + rel
+                    if inside:
+                        x = x[(x >= A[to]) & (x <= B[to])]
                     _ta(r, ok, (x * 1000).astype(np.int64), sur[e, q], cs[e, q])
         return real, sur, cnt, cs
     keep = {e: [] for e in range(3)}
