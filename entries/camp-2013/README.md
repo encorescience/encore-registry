@@ -40,13 +40,14 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 The deposit has no sorted spikes and the paper gives no thresholds or templates, so the recordings were sorted
 again, and all but one of the tested outcomes rest on that assumed sort. The notebook runs them under ten other sorts and
 five seeds, and compares the sort with the 28 spikes whose unit the paper's figures print (18 agree) and with the spike
-counts that Table 1 implies. The attempt record, with the reasons and the differences from the paper's method, is
+counts that Table 1 implies. It also shows how far the sort depends on where k-means starts and on which of two equal
+peaks is kept: one outcome, on heptanal and hexanol in n90127b, turns on a single spike. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/camp-2013-01.yaml`](../../attempts/camp-2013-01.yaml).
 
 Checks made on the data that passed: the MD5 of every file, durations against Figure 5, the stimulus lists of the
 other five recordings with text markers against the legend of Figure 5, the length of the stimuli (4.03 s), the
 clock of the markers against the spikes in two recordings, the stretches of recording drawn in Figures 6C, 7F and 11C, and no recording deposited twice.
 
-- `reproduce_camp_2013.ipynb`: the analysis. It takes about two minutes.
+- `reproduce_camp_2013.ipynb`: the analysis. It takes about four minutes.
 - `pct.py`: a reader for Spike2 `.smr` files held in memory, which also recovers deleted channels, and the
   filtering, sorting, correlations and response measures. Other notebooks on this dataset can import it.

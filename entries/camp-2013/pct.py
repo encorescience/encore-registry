@@ -17,7 +17,10 @@ Where each parameter comes from:
 - Clusters: the method is not given. ASSUMPTION: k-means on the three components, the nearest counterpart of
   template matching (each spike goes to the nearest mean shape). Variants: normal mixtures (Spike2's other
   clustering method) and k-means on the peak-to-trough height alone.
-  k-means runs to full convergence (tolerance 0), so that the sort hardly depends on the machine or the seed.
+  k-means stops in local optima, and n90122ri and n80108 have several whose costs differ by less than 0.1%. With the
+  usual 10 starts the one reached depends on the seed and on rounding, so on the machine. `sort` therefore runs 1000
+  starts to full convergence (tolerance 0) and keeps the lowest cost. The notebook compares five seeds.
+- Equal peaks: see `peaks`; the notebook judges every claim under other orders too.
 - Labelled spikes: Figures 6C and 7F draw 28 spikes with the unit the author gave each, and Figure 11C draws 25
   of the single neuron. `figure_trace` finds them in the recordings by their intervals. They say how near a sort
   is to the author's, and check the voltage scale against the scale bars.
@@ -200,6 +203,21 @@ def gain(raw, filtered, fs, limit):
     return np.abs((F * R.conj()).sum(0) / (np.abs(R) ** 2).sum(0)), int(ok.sum())
 
 
+def peaks(f, least, distance, ties="earlier"):
+    """Peaks of at least this height and distance apart; of two nearer ones the higher is kept.
+
+    The stored traces have few levels, so equal peaks are common. `find_peaks` alone picks one of them by an order that
+    differs between processors, and the spikes with it. Ranks without ties settle it: the earlier peak is kept, as by a
+    trigger that runs forward in time. The paper does not say; `ties` can be "later" or the seed of a random order.
+    """
+    p = signal.find_peaks(f, height=least)[0]
+    order = {"earlier": -np.arange(len(p)), "later": np.arange(len(p))}
+    order = order[ties] if ties in order else np.random.default_rng(ties).random(len(p))
+    rank = np.zeros(len(f))
+    rank[p[np.lexsort((order, f[p]))]] = np.arange(1, len(p) + 1)
+    return signal.find_peaks(rank, height=1, distance=distance)[0]
+
+
 def valley(heights, noise):
     """Threshold in the deepest valley of the histogram of peak heights above twice the noise."""
     h = heights[heights > 2 * noise]
@@ -231,12 +249,12 @@ class Recording:
             kind = "figure" if self.printed else "stored"
         return highpass(self.raw, self.fs, 100, 50) if kind == "figure" else self.stored
 
-    def spikes(self, scale=1.0, kind=None):
+    def spikes(self, scale=1.0, kind=None, ties="earlier"):
         """Peaks over the threshold: times, aligned waveforms, three components, heights."""
         f, n, w = self.filtered(kind), int(self.fs // 10), int(.001 * self.fs)
         good = f[:len(self.bad) * n].reshape(-1, n)[~self.bad].ravel()
         noise = float(np.median(np.abs(good)) / .6745)
-        p = signal.find_peaks(f[:len(self.bad) * n], height=1.5 * noise, distance=w)[0]
+        p = peaks(f[:len(self.bad) * n], 1.5 * noise, w, ties)
         p = p[(p > 10 * w) & (p < len(f) - 10 * w)]
         p = p[~self.bad[p // n]]
         found = valley(f[p], noise)
@@ -290,11 +308,14 @@ def components(waves):
 
 # --- sorting ------------------------------------------------------------------
 
-def cluster(s, k, method, seed):
+STARTS = 1000   # of k-means in `sort`; see the docstring
+
+
+def cluster(s, k, method, seed, starts=10):
     if method == "mixture":
         return GaussianMixture(k, n_init=3, random_state=seed).fit_predict(s["pc"])
     x = s["pc"] if method == "kmeans" else s["height"][:, None]
-    return KMeans(k, n_init=10, max_iter=2000, tol=0, random_state=seed).fit_predict(x)
+    return KMeans(k, n_init=starts, max_iter=2000, tol=0, random_state=seed).fit_predict(x)
 
 
 def separation(pc, labels):
@@ -355,7 +376,7 @@ def numbered(name, t, labels, duration):
 def sort(rec, s, method="kmeans", seed=0):
     """The units of a recording, with the number of units of Figure 5 imposed: labels, {unit: spike times}, and
     the RMS difference from Figure 5 (Hz)."""
-    labels, off = numbered(rec.name, s["t"], cluster(s, rec.units, method, seed), rec.duration)
+    labels, off = numbered(rec.name, s["t"], cluster(s, rec.units, method, seed, STARTS), rec.duration)
     return labels, {u: s["t"][labels == u] for u in range(1, rec.units + 1)}, off
 
 
@@ -785,15 +806,6 @@ TABLE1 = {
     "N90122ri u1u2": (-0.12, 0.012, 0.26, 0.026),
 }
 EXPECTED = {"s": {k: v[:2] for k, v in TABLE1.items()}, "l": {k: v[2:] for k, v in TABLE1.items()}}
-
-
-def evaluate(recs, spikes, method="kmeans", seed=0):
-    """Sort the seven recordings and judge every claim that uses the sort (`judge`), with the RMS difference from
-    Figure 5 at the end."""
-    units, off = {}, {}
-    for n in COUPLED:
-        _, units[n], off[n] = sort(recs[n], spikes[n], method, seed)
-    return *judge(recs, units), off
 
 
 def judge(recs, units):
