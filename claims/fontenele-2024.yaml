@@ -66,6 +66,12 @@
 #     spanned by the first few principal components; Figure 1J). The wording ("the number of PCs
 #     that can be removed ... before") could mean one fewer, but the paper calls the model
 #     one-dimensional when removing PC1 alone takes it below 1.5 (Figure 3I), which fixes this.
+#     Open, with readings, as the range need not fall steadily. dc is the smallest number of removed
+#     PCs (a) at which the range is first below 1.5, the wording taken literally, or (b) from which it
+#     stays below 1.5 for every larger number removed. In Figure 1J the example drops below 1.5
+#     after two or three PCs and then returns to about 1.5 near a cutoff of 4 or 5, while the Fig. S3
+#     legend gives dc = 5 for that recording, which fits (b) better. Claims that use dc take the reading
+#     that gives 5 for the 208-unit recording, or (a) if neither or both do, and show the other.
 # [G] <ISI> is the average interspike interval of the pooled spikes of all units (Results, Temporal
 #     coarse-graining is required to reveal critical subspace).
 # [H] The dT grid of Figure 2 is not listed. It spans 1 (or 3) to 500 ms, log-spaced. A standard grid
@@ -167,10 +173,13 @@ claims:
   depends_on:
   - fig1ef-power-law-avalanches
   criterion: Per recording, [A], [C], [D] and [E] on the full population sum at 50 ms and 8%.
-    Compared are the fitted 1/(sigma nu z) and (tau_t - 1)/(tau - 1), the two lines of Figure 1G.
-    The paper gives no number for agreement; the registry's default of 10% of the fitted value is
-    used. Reproduced when the mean over recordings of the second is within 10% of the mean of the
-    first, under either reading of [E]. The example recording (208 units) is reported if found.
+    Compared are the measured and predicted tau and tau_t, the comparison the Methods define
+    (Crackling noise scaling law), averaged over recordings. The paper gives no number for agreement;
+    15% of the measured value is used, for the reason given in fig2gj-scaling-law-above-10-ms.
+    Reproduced when both exponents agree within 15% under either reading of [E], partially reproduced
+    when one does. The fitted 1/(sigma nu z) and (tau_t - 1)/(tau - 1), the two lines of Figure 1G, are
+    reported for each recording, and for the example recording (208 units) if found. They do not
+    decide, since the ratio magnifies small errors when tau is near 1.
 - id: fig1ei-five-pcs-keep-criticality
   statement: In the example recording, activity reconstructed from the first five PCs keeps the
     power-law avalanche statistics and the scaling law of the original.
@@ -221,9 +230,9 @@ claims:
     tolerance: 1.3
     unit: dimensions
   criterion: dc by [F] for each recording at 50 ms and 8%. "Rarely" has no number. It is read as fewer
-    than half of the recordings, the weakest reading, and the count above 3 is reported; Figure 4F
-    also plots several recordings above 3. Reproduced when the largest dc is within tolerance and
-    fewer than half exceed 3. Partially reproduced when the largest is outside tolerance but fewer
+    than half of the recordings, the weakest reading, and the count above 3 is reported; the bars of
+    Figure 1K above 3 add to 7 of 19, as read from the figure. Reproduced when, under either reading
+    of [F], the largest dc is within tolerance and fewer than half exceed 3. Partially reproduced when the largest is outside tolerance but fewer
     than half exceed 3. A recording whose range starts below 1.5, or never falls below it, has no dc;
     it is counted and reported, and left out of claims that need dc.
 - id: figs1-subspace-stable
@@ -240,10 +249,11 @@ claims:
     (Results, same paragraph; Fig. S1 legend). The bin is open for the sentence; readings are (a) 50
     ms and (b) 500 ms, both in Fig. S1D. dc is open; readings are (c) from the whole recording and
     (d) from the second half ("the critical subspace for data B", Fig. S1 legend). "Nearly every" has
-    no number and is read as at least 17 of 19 (90%), the reader's cut-off. Reproduced when one
+    no number and is read as at least 17 of 19 (89%), the reader's cut-off. Reproduced when one
     combination reaches it, partially reproduced when one has more than half of the recordings
-    above 0.9. In Fig. S1D several 50 ms points lie visibly below 0.9, so the
-    sentence and the figure do not fully agree; the count is reported for every combination.
+    above 0.9. The sentence and the figure do not fully agree. Read from Fig. S1D, about 14 of 19
+    recordings are above 0.9 at 500 ms and 12 or 13 at 50 ms. The count is reported for every
+    combination, and the notes say when it matches the figure and not the sentence.
 - id: figs1-stability-needs-coarse-graining
   statement: The stability of the critical subspace between halves of a recording is seen only when
     the time bin is large enough; at 5 ms the two reconstructions are weakly correlated.
@@ -309,10 +319,13 @@ claims:
     for 18 recordings. Per recording, the fraction of time wheel speed exceeds 15% of its maximum
     (Fig. S2 legend), and the size and duration ranges and exponents [D] of the
     activity rebuilt from PCs 1 to dc at 50 ms and 8%. Pearson's correlation, the
-    only measure of association the paper uses, relates the fraction to each of the four. The test at
-    p < 0.05, two-sided and uncorrected, is a convention and not the paper's, so the outcome rests on
-    an assumption. Reproduced when none of the four is significant, not reproduced when any is. All
-    four correlations are given. The maximum speed is that of each recording ("max speed").
+    only measure of association the paper uses, relates the fraction to each of the four. The test is
+    two-sided at p < 0.05, Bonferroni-corrected for the four (p < 0.0125 each). It is a convention and
+    not the paper's, so the outcome rests on an assumption. Reproduced when none of the four is
+    significant, not reproduced when any is. All four correlations and uncorrected p-values are
+    given. Values read from Fig. S2D to S2G give r of about 0.47 (size range), 0.49 (duration range),
+    0.04 (tau) and 0.11 (tau_t), the first two with uncorrected p near 0.05, so an uncorrected test
+    would turn on the paper's own values, and a weak relation with the ranges is to be reported. The maximum speed is that of each recording ("max speed").
 - id: figs3-discard-20-percent
   statement: Discarding a random 20% of the neurons changes the critical subspace very little; the
     subsampled and original activity correlate above 0.9 in 18 of 19 recordings.
@@ -475,10 +488,13 @@ claims:
   depends_on:
   - fig1k-critical-dimension
   criterion: Measured and predicted tau and tau_t [D, E] in the subspace of PCs 1 to dc at 8%, for dT
-    of [H], averaged over recordings. The paper gives no number for agreement, so the registry's
-    default of 10% of the measured value is used. Compared is the mean, over dT, of the absolute
-    difference of the two mean curves relative to the measured one. Reproduced when for both tau
-    and tau_t it is at most 10% for dT above 10 ms and above 10% for dT below 10 ms. Partially
+    of [H], averaged over recordings. The paper gives no number for agreement. The registry's
+    default of 10% was considered, but the paper's own tau_t curves in Figure 2J, which it calls in good
+    agreement, differ by about 12% on average above 10 ms (read from the figure) and by far more
+    below. The cut-off is therefore 15% of the measured value, the reader's. Compared is the mean,
+    over dT, of the absolute difference of the two mean curves relative to the measured one.
+    Reproduced when for both tau and tau_t it is at most 15% for dT above 10 ms and above 15% for dT
+    below 10 ms. Partially
     reproduced when that holds for one exponent, or when for both it is smaller above 10 ms than below.
 - id: figs5-exponential-without-coarse-graining
   statement: At small timescales avalanche distributions are better fit by an exponential than by a
@@ -498,9 +514,12 @@ claims:
     (Supplementary Text). The supplement prints the log-likelihood without the usual factor 2, which
     cannot change the sign with equal parameters. Open. The signal is (a) the full population sum or
     (b) that rebuilt from PCs 1 to dc; the threshold is 8%, that of Figures 1 and 2G; densities start
-    at the smallest avalanche. The likelihoods are continuous or, for durations, discrete. A recording
-    counts when both size and duration favour the exponential, the white area of Fig. S5; the counts
-    for each are reported. 18 is all 19 "except 1".
+    at the smallest avalanche. The likelihoods are continuous or, for durations, discrete. What
+    makes a recording count is open, as the text says only "a better fit for all experiments except 1";
+    readings are that the exponential is favoured for (c) both size and duration, the white area of
+    Fig. S5, (d) size, or (e) duration. In Fig. S5 more than one circle lies at or below zero for size,
+    so (c) may not give the paper's own count. Reproduced when one reading is within tolerance; every
+    count is reported. 18 is all 19 "except 1".
 - id: figs5-power-law-with-coarse-graining
   statement: At a bin of 30 mean interspike intervals the power law fits better than an exponential in
     every recording.
@@ -527,7 +546,7 @@ claims:
   criterion: As figs5-exponential-without-coarse-graining, with a log-normal in place of the
     exponential. The supplement gives one fitting parameter for all fits, while a log-normal has two;
     readings are (a) one and (b) two parameters. Reproduced when the log-normal is better for sizes and
-    durations in all recordings (17 or more of 19, 10%) at one <ISI>, and for sizes in more than half
+    durations in all recordings (18 or more of 19, within 10%) at one <ISI>, and for sizes in more than half
     at 30 <ISI>. Partially reproduced when one of these holds. Durations at 30 <ISI> are
     reported. The model part is not judged here.
 - id: fig3gh-experiments-in-isi-units
@@ -601,6 +620,21 @@ claims:
     Reproduced when all three lie inside, and the model's (tau_t - 1)/(tau - 1) is within 10% of its
     1/(sigma nu z) (the registry's default, as the paper gives no number). Partially reproduced when
     two of the three lie inside. Threshold and signal as in fig3gh-experiments-in-isi-units.
+- id: fig3gh-experiments-match-near-critical-model
+  statement: The power-law ranges of the recordings, as a function of the time bin in mean interspike
+    intervals, agree best with the near-critical model (0.99), and not with the subcritical one (0.9).
+  source: Figure 3G and 3H and legend; Results, Theory of critical dynamics confirms experimental
+    results, paragraph 3
+  quote: Individual experiments (gray) and mean across experiments (black) agree best with a model with
+    Λ = 0.99
+  data: with_inputs
+  criterion: Size and duration ranges [D] for dT of 0.5 to 100 <ISI>, for the recordings (as
+    fig3gh-experiments-in-isi-units) and for the model [I] at L of 0.99 and 0.9 with 200 units (as
+    fig3dg-model-power-law-near-criticality), simulated with Figshare 24530434. The paper gives no
+    measure of agreement; the one used is the absolute difference between the mean over recordings
+    and the model, averaged over dT, which is the reader's, so the outcome rests on an assumption.
+    Reproduced when it is smaller for 0.99 than for 0.9 for both ranges, partially reproduced for one.
+    The number of single recordings closer to 0.99 is reported.
 - id: fig3i-model-one-dimensional
   statement: The model's critical subspace is one-dimensional; removing the first PC takes the size
     power-law range below 1.5 decades.
@@ -732,8 +766,32 @@ claims:
   data: elsewhere
   where: Table S1 of the paper's supplement (sciadv.adj9303_sm.pdf in PMC11051676), a summary of
     published studies
-  criterion: From Table S1, the bin and the verdict of each of the 23 rows. Reproduced when 10 cases are
-    positive and each has a bin above 10 ms. The rows shaded as poor evidence and the text's count of
-    negative cases (13) are compared, since the shading as read here does not plainly give 13. The
-    table was not made from the recordings, and checking it against the cited studies is outside this
-    claim.
+  criterion: From Table S1, the bin and the verdict of each of the 23 rows. Which rows are the 10
+    positive cases is open. Readings are (a) the rows not from references 30 to 35, which the
+    Introduction names as the source of the 13 negative cases, and (b) the rows not shaded as poor
+    evidence (Table S1 legend). As read here, (a) gives 10 rows, among them Fontenele et al. 2019 with a
+    bin of 3 ms and Hahn et al. 2017 (14 to 31 ms), which is shaded, and (b) gives 12 rows, all with bins of
+    16 ms or more, with 10 shaded yellow and Fontenele et al. 2019 in another colour that the legend does
+    not explain. Reproduced when one reading gives 10 cases that all have bins above 10 ms, partially
+    reproduced when one gives 10 cases or has every bin above 10 ms, but not both. The table was not
+    made from the recordings, and checking it against the cited studies is outside this claim.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Sources checked. The supplement and Figures 1 to 4 were fetched again from the PubMed Central open access bucket (the supplement's md5 matches the header) and read, and mhpSim.m was read (md5 matches). The analysis code on Figshare 25451788 was not opened, as it sits with the dataset. Values said to be read from a figure were measured by eye on enlarged images and are approximate.
+  - Header, [F]. Added two readings of dc (first drop below 1.5 decades, or the number from which the range stays below). In Figure 1J the example's range drops below 1.5 and then returns to about 1.5, and the Fig. S3 legend gives dc = 5 for that recording, which the first-drop rule alone does not appear to give. The 208-unit recording now decides which reading the dependent claims use.
+  - fig1k-critical-dimension, criterion. Judged under either reading of [F]. The count above 3 in Figure 1K (7 of 19) is given in place of the pointer to Figure 4F.
+  - fig2gj-scaling-law-above-10-ms, criterion. The 10% cut-off for agreement was the registry's default, not the paper's, and the tau_t curves of Figure 2J that the paper calls in good agreement differ by about 12% above 10 ms. Now 15%, which still separates them from the curves below 10 ms.
+  - fig1g-crackling-noise, criterion. It compared 1/(sigma nu z) with (tau_t - 1)/(tau - 1) over recordings at 10%. The Methods compare measured with predicted exponents, and the ratio is unstable for tau near 1 (the mean curves of Figure 2G and 2J at 50 ms give a ratio near 2 against a slope near 1.3). It now compares exponents at 15%, and the two slopes are reported.
+  - figs2-unrelated-to-running, criterion. Any one of four uncorrected tests at p < 0.05 would have refuted the claim, and the paper's own values in Fig. S2 give p near 0.05 for the size and duration ranges. The four tests are now Bonferroni-corrected, and the approximate correlations from the figure are given.
+  - figs5-exponential-without-coarse-graining, criterion. Counting only recordings where both size and duration favour the exponential was one reading of "all experiments except 1", and Fig. S5 shows more than one circle at or below zero for size. Size alone and duration alone added as readings.
+  - figs5-lognormal, criterion. 10% of 19 is 1.9, so "all recordings" within 10% is 18 or more, not 17.
+  - figs1-subspace-stable, criterion. 17 of 19 is 89%, not 90%. The mismatch with Fig. S1D holds at 500 ms too (about 14 of 19 above 0.9), not only at 50 ms, and the counts are now given.
+  - tables1-previous-studies, criterion. The positive cases can be read two ways and neither gives 10 cases with bins above 10 ms. Both readings and their counts are stated, and a rule for partial reproduction added.
+  - fig3gh-experiments-match-near-critical-model. New claim. The agreement of the recordings' power-law ranges with the model at 0.99 (Figure 3G and 3H legend) is a main finding of the model section and had no claim.
+  - Open. The paper's sentence on figs1-subspace-stable ("nearly every recording") is stronger than its Fig. S1D. The cut-off keeps to the sentence, so an attempt that matches the figure would be partially reproduced.
+  - Open. Several cut-offs are the reader's because the paper gives none (majority of recordings, 15% agreement, 20% and 10% of units in fig2b, skewness 0.5, wheel correlation 0.1, consistency and agreement measures for Figure 3G and 3H, the spread in figs6). Each is labelled in its criterion or in the header.
+  - Open. The likelihood used in the power-law fit, the least number of avalanches, the dT grid, the filter type, the model's threshold and the unit of mu are not in the paper. The analysis code on Figshare 25451788 may settle those on the recordings, and the author should read it first.
