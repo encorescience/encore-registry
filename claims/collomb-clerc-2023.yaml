@@ -37,7 +37,8 @@
 #   is the difference between obtained and expected values; the difference, R - Q, is used.
 # (M2) Power. Multitaper (1 to 32 Hz, 6 cycles, 3 tapers; 32 to 200 Hz, 200 ms windows, 4 to 31
 #   tapers), dB, trial-wise z-score over the 10 s window centred on the event. Trials with power above
-#   5 SD of the average signal (50 ms sliding window) are excluded per site.
+#   5 SD of the average signal (50 ms sliding window) are excluded per site. The paper reports 6.1% of
+#   trials excluded per patient on average, and 20.6% on average in two patients.
 # (M3) Regression. Per site and time point, Y = a + bR * R + bQ * Q (equation 14), separately in the
 #   reward and punishment conditions for the 4 to 12 Hz (LFO) time series, with Q and R z-scored
 #   across trials per patient.
@@ -47,16 +48,20 @@
 #   and 60,000 combinations across sites, taking the maximal cluster; the result is pc.
 #
 # Details the paper leaves open, with the readings its text allows. The criteria cite them by letter.
-# (O1) Which Q enters the regression. (a) the Q of the chosen option, which is the expectation term of
-#   the prediction error (equations 11 and 12); (b) the sum of the Q-values of the two options shown,
-#   as the Results speak of "option-specific expected values" and of "Q-values" without naming one.
-#   Reading (a) is the better supported.
+# (O1) Which Q enters the regression. The Methods say only "expected value (Q)". The reading taken is the
+#   Q of the chosen option, which is the expectation term of the prediction error (equations 11 and 12)
+#   and fits "option-specific expected values" (Results, Behavioral results, last paragraph). The paper
+#   nowhere sums the Q-values of the two options; such a sum may be shown as a variant but decides
+#   nothing.
 # (O2) The sign of punishment regressors. (a) signed, R = -1 or 0 and Qp at or below 0, as the Methods
 #   give R(t) among -1, 0 and +1; (b) magnitude, a loss counted as +1 and Qp as the expected loss, as
 #   the Results speak of "the magnitude of the outcome" and say that the negative estimates come from
 #   lower LFO after losses than after neutral outcomes, which needs a loss to be the larger value.
 #   The sign of every punishment estimate, and of the punishment prediction error, turns on this. One
-#   reading is to be kept for all claims.
+#   reading is to be kept for all claims. Reading (b) is the better supported, since under (a) the
+#   negative estimate of P (Figure 3d) would mean higher LFO after losses, against that sentence and
+#   against the Discussion (outcome associations "went in the same direction in both learning
+#   conditions").
 # (O3) The LFO time series. (a) the mean over 4 to 12 Hz of the multitaper power of M2; (b) the envelope
 #   of the band-passed signal ("normalized envelope", Contributions of frequency bands).
 # (O4) The z-scoring of regressors. (a) across all of a patient's trials; (b) across the patient's
@@ -219,7 +224,9 @@ claims:
     text does not name it. The method the main text gives for comparing estimates is M4. The readings
     are, for the estimates of Q and R in each condition, (a) an unpaired two-sided t-test between the
     two groups of sites at each time point with the cluster correction of M4; (b) a paired test within
-    electrode or patient with the same correction. ATN sites are the two upper contact pairs of an
+    electrode or patient with the same correction. Reading (a) decides, as an assumption, because the
+    paper's group tests take the site as the unit; (b) is shown as a variant. The epochs compared are
+    not given either, so the cue-, choice- and outcome-locked estimates are all tested. ATN sites are the two upper contact pairs of an
     electrode and DMTN sites the more ventral pair (Results, Electrophysiological results, paragraph
     1). Reproduced when no cluster has pc < 0.05 for nucleus or for side. The supplement should be read
     before this is judged, since absence is judged on the paper's own test. O1 to O4 apply.
@@ -543,10 +550,11 @@ claims:
     unit: patients of 8
   criterion: >-
     Figure S6 was not available and the main text does not give the test within a patient. The
-    association is that of equation 1, prediction error regressed on LFO power averaged 0 to 2 s after
-    outcome onset. The readings are, per patient, (a) a one-sample two-sided t-test of the estimates of
+    association is taken, as an assumption, to be that of equation 1, prediction error regressed on LFO
+    power averaged 0 to 2 s after outcome onset, except in reading (c). The readings are, per patient, (a) a one-sample two-sided t-test of the estimates of
     the patient's 6 sites against 0; (b) the regression across the patient's trials, with LFO averaged
-    over sites; (c) the cluster test of M4 on the time course over the patient's sites. For each, the
+    over sites; (c) the cluster test of M4 over the patient's sites on the time course of the
+    estimates of prediction error on LFO, 0 to 2 s after outcome onset. For each, the
     prediction errors are (i) of both conditions pooled, or (ii) taken per condition, a patient
     counting when either is significant. Reproduced when 7 patients have p < 0.05 with a negative sign
     under one reading. O2 and O3 apply.
@@ -644,8 +652,8 @@ claims:
     fig4-lfo-prediction-errors.
 - id: bms-lfo-only
   statement: Among models of prediction errors that combine LFO with the other frequency bands, the
-    model with LFO alone gave the best account of both reward and punishment prediction errors, so delta
-    added no information.
+    model with LFO alone gave the best account of both reward and punishment prediction errors, so the
+    information delta carried was redundant with that of LFO.
   source: Results, Electrophysiological results, paragraph 5; Methods, Contributions of frequency bands
   quote: >-
     Bayesian model selection designated the LFO-only GLM as providing the best account of both types of
@@ -665,8 +673,8 @@ claims:
     tolerance: 0.1
   criterion: >-
     The eight models of equations 3 to 10, LFO alone or with every combination of delta, beta and gamma
-    power averaged 0 to 2 s after outcome onset, fitted per site to the prediction errors of each
-    condition. Log-evidence per site enters a random-effects Bayesian model selection in the VBA
+    power averaged 0 to 2 s after outcome onset, printed without an intercept, fitted per site to the
+    prediction errors of each condition. Log-evidence per site enters a random-effects Bayesian model selection in the VBA
     toolbox (Methods, Contributions of frequency bands). Reproduced when the LFO-only model has the
     highest expected frequency in both conditions and all four values are within tolerance. Partially
     reproduced when it is the best model in both conditions and a value is not within tolerance, or in
@@ -694,3 +702,20 @@ claims:
     each cortical or hippocampal region. Reproduced when both show a negative cluster with pc < 0.05
     after outcome onset, and the cortical and hippocampal sites, but not the thalamic ones, show an
     earlier positive cluster with pc < 0.05.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M2. Added the reported share of excluded trials (6.1% per patient, 20.6% in two patients; Methods, Local field potentials acquisition and processing), which lets the author check the exclusion rule.
+  - Header O1, used by the claims on Q. Removed the sum of the two Q-values as a reading that could decide a claim. The paper nowhere sums them, and "option-specific expected values", cited for it, points to the Q of one option. The Q of the chosen option is now the reading taken.
+  - Header O2, used by the claims on punishment. Reading (b), a loss counted as +1, is now named as the better supported. Under (a) the negative estimate of P would mean higher LFO after losses, against Results, Electrophysiological results, paragraph 3.
+  - figs2-s3-no-nucleus-side, criterion. It gave two tests for a claim of absence without saying which decides. The unpaired test across sites now decides, as an assumption, since the site is the unit of the paper's group tests. The epochs compared are now named as open.
+  - figs6-seven-of-eight, criterion. It stated as fact that the association is that of equation 1. The main text does not say so, and it is now marked as an assumption. The measure and window of reading (c) are now given.
+  - bms-lfo-only, statement. "Delta added no information" said more than the paper, which says that delta "carried redundant information relative to that extracted from LFO". Reworded.
+  - bms-lfo-only, criterion. Added that equations 3 to 10 are printed without an intercept.
+  - Not settled, the supplement. Table S1 and Figures S1 to S6 were not supplied and could not be fetched in this check either (server errors). The tests behind figs2-s3-no-nucleus-side, figs5-outcome-against-neutral, figs6-seven-of-eight and figs4-cortex-similar stay unknown, and their criteria rest on assumptions.
+  - Not settled, fig1h-ql-better-than-random. The printed AIC values contradict the sentence they stand in. The criterion names both readings.
+  - Not settled, fig2d-qr-before-choice. The end of the window, 1.32 s, may have lost a minus sign. The criterion names both readings.
+  - Not settled, the regression estimates. The paper does not say what their +/- 0.01 or 0.02 is a spread over, so the 10% tolerance stands.
