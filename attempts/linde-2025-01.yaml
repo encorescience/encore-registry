@@ -45,30 +45,35 @@ outcomes:
   notebook: electrophysiology.ipynb
   output: claim:fig1b-pv-spontaneous-rate
   assumed: true
-  notes: By the authors' rule for PV cells the medians are 5.77 Hz (58 control cells) and 10.26 Hz (37
-    KO cells), p = 0.0072. This depends on the authors' selection of units at all depths of the probe.
-    In that selection 2 of the 37 KO cells lie within 1.5 mm, and single units within 1.5 mm (p = 0.38)
-    or deeper (p = 0.36) do not differ significantly by themselves. Cells picked by the Methods' words
-    within 1.5 mm give 0.80 and 1.30 Hz with p = 0.062, or p = 0.010 and 0.005 when the pulse response
-    is tested by a binomial test. Within 1 mm p = 0.51. The KO median is higher under every rule, and
-    the significance depends on the rule. With the mouse as random effect, the test of the authors' current
-    code, the main reading has p = 0.15. The paper has 54 and 37 cells, p = 0.0297, and about 1.8 and
-    3.8 Hz by eye. The medians here are far from those, so the matching count of 37 does not show that
-    these are the paper's cells. Question for the paper's authors. Which test and threshold selected the
-    PV cells, and were cells below the cortex included?
+  notes: Cells picked by the Methods' words within 1.5 mm, with a binomial test of the pulse response,
+    have medians of 0.68 Hz (25 control cells) and 1.33 Hz (9 KO cells), p = 0.010. At a threshold of
+    p < 0.01 for the pulse response p = 0.005, within 1 mm p = 0.033, and over all depths p = 0.0049.
+    With the stored delay and AUCs in place of the binomial test the medians are 0.80 and 1.30 Hz, p =
+    0.062, and within 1 mm p = 0.51. The authors' rule gives 5.77 Hz (58) and 10.26 Hz (37), p = 0.0072,
+    but only 2 of its 37 KO cells lie within 1.5 mm, and its single units within 1.5 mm (p = 0.38) or
+    deeper (p = 0.36) do not differ significantly by themselves. The KO median is higher under every rule,
+    and the significance depends on the rule. With the mouse as random effect, the test of the authors'
+    current code, p = 0.93 for the main reading and 0.15 for the authors' rule. The 9 KO cells come from
+    4 recordings of two mice, and 16 of the 25 control cells from one recording. The paper has 54 and
+    37 cells, p = 0.0297, and about 1.8 and 3.8 Hz by eye. The authors' rule gives medians far from those,
+    so its matching count of 37 does not show that these are the paper's cells. Question for the paper's
+    authors. Which test and threshold selected the PV cells, and were cells below the cortex included?
   deviations:
   - The authors' code (github.com/musall/dnmt1PV at commit 81fa37e) is not named in the preprint. The
     version of record (doi:10.1038/s42003-026-11079-x, Code availability) names it. It is used where the
     Methods leave a choice open.
-  - Assumption. PV cells are single units with a laser-ramp AUC above 0.55 at every depth, as in the authors'
-    code; their KO count equals the paper's 37. The Methods ask for "short-latency responses (<2 ms)"
-    to the pulses and a higher rate during the 3-s pulse, with no test or threshold. The readings of that
-    rule are run beside it.
+  - Assumption. PV cells are units not labelled noise and shallower than 1,500 um whose spikes in the
+    2 ms after a laser pulse exceed the 5 ms before it (one-sided binomial test, p < 0.05) and whose rate
+    rises during the laser. The Methods ask for "short-latency responses (<2 ms)" to the pulses and a
+    higher rate during the 3-s pulse, and name no test, threshold or depth. The authors' code uses a laser-ramp
+    AUC above 0.55 for single units at every depth. It is run as a variant, because the Methods come before
+    the code and most of its KO cells lie below V1. In the first two rounds the code's rule was the main
+    reading; the outcome is the same.
   - Only the 1 s before a stimulus is deposited, as trial averages. The spontaneous period is reading
     (a) of the criterion, and readings (b) and (c) cannot be run.
   - 7 recordings per genotype hold spikes, where the paper has 8.
-  - Units above the 99th percentile of the rate are dropped, as in the authors' code; without this p =
-    0.012.
+  - In the variants with the authors' rule, units above the 99th percentile of the rate are dropped, as
+    in the authors' code; without this p = 0.012. The main reading drops none.
 - claim: fig1c-all-spontaneous-rate
   outcome: reproduced
   notebook: electrophysiology.ipynb
@@ -135,14 +140,15 @@ outcomes:
   notebook: electrophysiology.ipynb
   output: claim:fig1f-visual-peak-weaker
   assumed: true
-  notes: Every reading gives a lower peak in KO. The authors' code gives 27.1 Hz (189 control units) and
-    13.3 Hz (41 KO), p = 3.7e-14; the plotted medians are about 31 and 13 Hz. Responsive units in 10-ms
-    bins give 17.7 and 9.9 Hz (272 and 74 units), p = 6.5e-08, and the eight readings of selection, window
-    and presentation all have p of 0.0001 or less. The paper has 293 and 74 neurons. The population rule
-    is an assumption that no reading of the criterion depends on for its sign.
+  notes: Every reading within 1.5 mm gives a lower peak in KO. The authors' code gives 27.1 Hz (189 control
+    units) and 13.3 Hz (41 KO), p = 3.7e-14; the plotted medians are about 31 and 13 Hz. Responsive units
+    in 10-ms bins give 17.7 and 9.9 Hz (272 and 74 units), p = 6.5e-08, and the eight readings of selection,
+    window and presentation all have p of 0.0001 or less. The paper has 293 and 74 neurons. The outcome
+    depends on the depth taken as V1. Within 1 mm the medians are 19.7 and 11.5 Hz (p = 7e-06), and over
+    all depths of the probe they are 22.2 and 24.6 Hz and do not differ (p = 0.67).
   deviations:
-  - V1 units are the clusters not labelled noise and shallower than 1,500 um, the rule of the authors'
-    code for visual responses (github.com/musall/dnmt1PV at commit 81fa37e, dpv_sensoryStimulation.m).
+  - Assumption. V1 units are the clusters not labelled noise and shallower than 1,500 um, the rule of
+    the authors' code for visual responses (github.com/musall/dnmt1PV at commit 81fa37e, dpv_sensoryStimulation.m).
     The deposit names no area, and the paper gives no depth. This population gives 31.2% and 21.8% responsive
     units, the paper's 31% and 22%.
   - The authors' code (github.com/musall/dnmt1PV at commit 81fa37e) is not named in the preprint. The
@@ -155,9 +161,9 @@ outcomes:
   notebook: electrophysiology.ipynb
   output: claim:edfig1a-visual-peak-delayed
   assumed: true
-  notes: Every reading gives a later peak in KO. The authors' code gives 58.5 and 109.5 ms, p = 2.9e-25
-    (paper 2.0e-26, about 60 and 115 ms by eye). Responsive units in 10-ms bins give 55 and 115 ms, p
-    = 3.2e-17.
+  notes: Every reading gives a later peak in KO, within 1 mm (55 and 115 ms) and over all depths of the
+    probe too (65 and 75 ms, p = 9.5e-16). The authors' code gives 58.5 and 109.5 ms, p = 2.9e-25 (paper
+    2.0e-26, about 60 and 115 ms by eye). Responsive units in 10-ms bins give 55 and 115 ms, p = 3.2e-17.
   deviations:
   - Assumption. V1 units are the clusters not labelled noise and shallower than 1,500 um, the rule of
     the authors' code for visual responses (github.com/musall/dnmt1PV at commit 81fa37e, dpv_sensoryStimulation.m).
@@ -221,6 +227,8 @@ outcomes:
   notes: The median AUC is 0.641 in control and 0.619 in KO for responsive units (p = 0.026), and 0.548
     and 0.526 for all units (p = 0.0005). The plotted medians are about 0.65 and 0.61, with p = 0.00014.
     Responsive single units alone do not differ significantly (0.652 and 0.645, p = 0.22; 91 and 17 units).
+    The outcome depends on the depth taken as V1. Within 1 mm the medians are 0.639 and 0.611 (p = 0.038),
+    and over all depths of the probe the KO median is the higher one (0.675 and 0.708, p = 0.0034).
   deviations:
   - Assumption. V1 units are the clusters not labelled noise and shallower than 1,500 um, the rule of
     the authors' code for visual responses (github.com/musall/dnmt1PV at commit 81fa37e, dpv_sensoryStimulation.m).
@@ -255,8 +263,8 @@ outcomes:
   notes: The first deflection of the mean trace is -345 +- 64 uV in control (5 recordings) and -139 +-
     20 uV in KO (7). Taken per recording it is -372 +- 69 and -180 +- 21 uV. KO is smaller above 0.3 mm
     (-339 against -179), at 0.3 to 0.5 mm (-420 against -166) and below 0.5 mm (-347 against -104). The
-    absolute values are about five times those read from Figure 1h (-70 and -33 uV). Two KO recordings
-    have no evoked trough.
+    absolute values are about five times those read from Figure 1h (-70 and -33 uV). In two KO recordings
+    the LFP is lowest at the end of the window, possibly from a drift of the baseline.
   deviations:
   - The baseline is the 0.5 s before onset, all that is deposited.
   - 5 control and 7 KO recordings hold an LFP, where the paper has 8 and 8.
@@ -266,12 +274,12 @@ outcomes:
   notebook: electrophysiology.ipynb
   output: claim:fig1h-rebound-absent
   notes: The control mean trace rises to +66.9 +- 30.8 uV at 188 ms, and the KO mean stays below zero
-    (-19.6 +- 43.4 uV), so the criterion is met. This rests on two of the 7 KO recordings, which have
-    no evoked trough and fall to the end of the window. Without them the KO mean rises to +44.7 +- 11.1
-    uV, and the rebound is present. The five other KO recordings all have a positive rebound, of 17 to
-    79 uV, against 18 to 149 uV in control. The outcome hinges on whether PV-DNMT1/animal_1/rec_2 and
-    PV-DNMT1/animal_2/rec_1 are valid. Question for the paper's authors. Were these two recordings part
-    of Figure 1h?
+    (-19.6 +- 43.4 uV), so the criterion is met. This rests on two of the 7 KO recordings, whose LFP falls
+    to the end of the window, possibly from a drift of the baseline. Without them the KO mean rises to
+    +44.7 +- 11.1 uV, and the rebound is present. The five other KO recordings all have a positive rebound,
+    of 17 to 79 uV, against 18 to 149 uV in control. The outcome hinges on whether PV-DNMT1/animal_1/rec_2
+    and PV-DNMT1/animal_2/rec_1 are valid. Question for the paper's authors. Were these two recordings
+    part of Figure 1h?
   deviations:
   - The baseline is the 0.5 s before onset, all that is deposited.
   - 5 control and 7 KO recordings hold an LFP, where the paper has 8 and 8.
@@ -298,20 +306,23 @@ outcomes:
   notes: The largest change of the KO mean spectrum is 126% at 5 Hz. The control spectrum is largest at
     27 Hz (61%), just below the band, and has a peak of 55% at 67 Hz with a prominence of 13.1 points.
     KO is flat there. At a prominence of 3 points or more it has no peak between 30 and 90 Hz. At 2 points
-    it has one at 56 Hz (25%, prominence 2.2, with an SEM of 5.0), and at 1 point also one at 66 Hz. If
-    the 56 Hz peak counts and KO must have none anywhere in the band, the claim is partially reproduced.
-    Seven of the 8 KO recordings have a peak between 50 and 80 Hz of their own, with prominences of 4
-    to 18, and all 6 control ones do, with 4 to 48. The criterion's second form for controls applies (a
-    peak in the band that KO lacks). The largest change lies below 20 Hz in all 8 KO recordings and in
-    2 of 6 control ones. The verifier reads the control part as failed. Question for the paper's authors.
-    How was the frequency of the oscillations determined?
+    it has one at 56 Hz (25%, prominence 2.2, with an SEM of 5.0), and the 67 Hz peak still counts as
+    lacking in KO, since the two are 11 Hz apart. At 1 point KO also has peaks at 66 and 71 Hz (prominences
+    1.3 and 1.4), within 5 Hz of the control peak, so the rule used here fails and only the KO part of
+    the claim holds. If the 56 Hz peak counts and KO must have none anywhere in the band, the claim is
+    partially reproduced. Seven of the 8 KO recordings have a peak between 50 and 80 Hz of their own,
+    with prominences of 4 to 18, and all 6 control ones do, with 4 to 48. The criterion's second form
+    for controls applies (a peak in the band that KO lacks). The largest change lies below 20 Hz in all
+    8 KO recordings and in 2 of 6 control ones. The verifier read the control part as failed in round
+    1 and agreed with reproduced in round 2. Question for the paper's authors. How was the frequency of
+    the oscillations determined?
   deviations:
   - The deposited multitaper spectra are used, averaged over 0 to 1 mm, for 6 control and 8 KO recordings.
     They cover the 1 s after onset, not the 5 s of the grating.
   - Assumption. The paper gives no rule for a peak. A control peak counts as lacking in KO when KO has
     no peak within 5 Hz of it, and a peak needs a prominence of 3 percentage points. Prominences of 1
     to 10 are run. The stricter reading, that KO has no peak anywhere in the band, holds from 3 points
-    up and fails at 1 and 2.
+    up and fails at 1 and 2. The rule adopted holds from 2 points up and fails at 1.
 - claim: edfig1de-s1-control-response
   outcome: blocked
   blocked_by: data_missing
@@ -364,7 +375,10 @@ outcomes:
     the version of record names (Data availability).
   - Assumption. The set-up of the binomial test is not stated. The share of trials that did not time out
     is taken as the success rate, because over the five days of 12 trials its repeated-measures ANOVA
-    gives p = 0.72, the paper's printed 0.716. Three set-ups and two definitions of success are run.
+    gives p = 0.72, close to the paper's printed 0.716. Over the six sessions of the main reading the
+    same ANOVA gives p = 0.84, and with only the trials marked as found it gives 0.56, so the printed
+    value supports the choice only weakly. Three set-ups and two definitions of success are run, and the
+    outcome is the same under both definitions.
   - Sessions are the repeated factor. Extended Data Figure 2b to 2d plot six, read as the first day (stage
     "Tag 1", 4 trials a mouse) and the five days of stage "Tag 2+" (12 trials). The five days alone are
     shown beside them. The stages with other platform cues are left out.
@@ -388,7 +402,9 @@ outcomes:
   - The preprint names no deposit. The data are the authors' task table figshare 29432525 version 1, to
     which their workbook figshare 33752629 points.
   - Assumption. The genotypes are missing, so the claim is taken to hold when no assignment of 3 control
-    and 4 KO mice gives an effect over the whole learning curve.
+    and 4 KO mice gives an effect over the whole learning curve. This leaves out the first 20 sessions,
+    the range closest to the plotted one, where 3 of 35 assignments give an effect. The outcome cannot
+    be settled without the genotypes.
   - The test is on mouse means, which equals the genotype effect of a repeated-measures ANOVA. Visual
     trials without laser or automatic reward are used.
 - claim: edfig2j-alm-pv-impairs-decisions
@@ -641,8 +657,10 @@ outcomes:
   - Assumption. Trailmaker is a web service and could not be run. Its steps are replaced as stated in
     `linde_nuclei.py`, with the cutoffs, components and resolution of the version of record, Scrublet
     for doublets and Harmony for integration. 9,510 control and 12,782 KO nuclei remain (published 9,008
-    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that every machine
-    gives the same clusters.
+    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that the clusters
+    depend little on the processor. A second process held to the instructions of an older processor puts
+    all 22,292 nuclei in the same clusters under the five seeds (single_nucleus.ipynb). Other processors
+    were not tested.
   - Assumption. Clusters are named by fixed rules on the marker genes of Figure 4b, which the authors
     named by hand (Methods, "cross-referenced with established cell type-specific markers"). Which cluster
     is high or low in a gene follows the figure, and the cutoffs are this attempt's, since the paper gives
@@ -672,8 +690,10 @@ outcomes:
   - Assumption. Trailmaker is a web service and could not be run. Its steps are replaced as stated in
     `linde_nuclei.py`, with the cutoffs, components and resolution of the version of record, Scrublet
     for doublets and Harmony for integration. 9,510 control and 12,782 KO nuclei remain (published 9,008
-    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that every machine
-    gives the same clusters.
+    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that the clusters
+    depend little on the processor. A second process held to the instructions of an older processor puts
+    all 22,292 nuclei in the same clusters under the five seeds (single_nucleus.ipynb). Other processors
+    were not tested.
   - Assumption. Clusters are named by fixed rules on the marker genes of Figure 4b, which the authors
     named by hand (Methods, "cross-referenced with established cell type-specific markers"). Which cluster
     is high or low in a gene follows the figure, and the cutoffs are this attempt's, since the paper gives
@@ -697,8 +717,10 @@ outcomes:
   - Assumption. Trailmaker is a web service and could not be run. Its steps are replaced as stated in
     `linde_nuclei.py`, with the cutoffs, components and resolution of the version of record, Scrublet
     for doublets and Harmony for integration. 9,510 control and 12,782 KO nuclei remain (published 9,008
-    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that every machine
-    gives the same clusters.
+    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that the clusters
+    depend little on the processor. A second process held to the instructions of an older processor puts
+    all 22,292 nuclei in the same clusters under the five seeds (single_nucleus.ipynb). Other processors
+    were not tested.
   - Assumption. Clusters are named by fixed rules on the marker genes of Figure 4b, which the authors
     named by hand (Methods, "cross-referenced with established cell type-specific markers"). Which cluster
     is high or low in a gene follows the figure, and the cutoffs are this attempt's, since the paper gives
@@ -724,8 +746,10 @@ outcomes:
   - Assumption. Trailmaker is a web service and could not be run. Its steps are replaced as stated in
     `linde_nuclei.py`, with the cutoffs, components and resolution of the version of record, Scrublet
     for doublets and Harmony for integration. 9,510 control and 12,782 KO nuclei remain (published 9,008
-    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that every machine
-    gives the same clusters.
+    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that the clusters
+    depend little on the processor. A second process held to the instructions of an older processor puts
+    all 22,292 nuclei in the same clusters under the five seeds (single_nucleus.ipynb). Other processors
+    were not tested.
   - Assumption. Clusters are named by fixed rules on the marker genes of Figure 4b, which the authors
     named by hand (Methods, "cross-referenced with established cell type-specific markers"). Which cluster
     is high or low in a gene follows the figure, and the cutoffs are this attempt's, since the paper gives
@@ -750,9 +774,9 @@ outcomes:
     appears as a rise. The large rise toward layer 4 is then a product of the significance filter and
     not of a change in signaling. Moving the Rorb cutoff between layers 5/6 IT and 4 from 1.5 to 1.0 gives
     +0.302 toward layer 4 under the claim's seed, and to 2.0 gives -0.063. The rise toward VIP cells seen
-    in Figure 4e is 0.41 to 0.44 under two seeds and near zero under three. The verifier's partial outcome
-    was given on a run whose clusters differed, because the arithmetic of the processors differed; the
-    clusters are now the same under the two processor code paths tested. Question for the paper's authors.
+    in Figure 4e is 0.41 to 0.44 under two seeds and near zero under three. The verifier gave a partial
+    outcome in round 1, on a run whose clusters differed. The arithmetic of the processors is the likely
+    reason, which was not shown. It agreed with not reproduced in round 2. Question for the paper's authors.
     Can the cluster label of each nucleus be shared, and does the rise toward layer 4 rest on NEGR1-NEGR1
     passing the permutation test in one genotype only?
   deviations:
@@ -799,8 +823,10 @@ outcomes:
   - Assumption. Trailmaker is a web service and could not be run. Its steps are replaced as stated in
     `linde_nuclei.py`, with the cutoffs, components and resolution of the version of record, Scrublet
     for doublets and Harmony for integration. 9,510 control and 12,782 KO nuclei remain (published 9,008
-    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that every machine
-    gives the same clusters.
+    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that the clusters
+    depend little on the processor. A second process held to the instructions of an older processor puts
+    all 22,292 nuclei in the same clusters under the five seeds (single_nucleus.ipynb). Other processors
+    were not tested.
   - Assumption. Clusters are named by fixed rules on the marker genes of Figure 4b, which the authors
     named by hand (Methods, "cross-referenced with established cell type-specific markers"). Which cluster
     is high or low in a gene follows the figure, and the cutoffs are this attempt's, since the paper gives
@@ -824,8 +850,10 @@ outcomes:
   - Assumption. Trailmaker is a web service and could not be run. Its steps are replaced as stated in
     `linde_nuclei.py`, with the cutoffs, components and resolution of the version of record, Scrublet
     for doublets and Harmony for integration. 9,510 control and 12,782 KO nuclei remain (published 9,008
-    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that every machine
-    gives the same clusters.
+    and 12,141). The neighbours are exact, and coordinates and weights are rounded, so that the clusters
+    depend little on the processor. A second process held to the instructions of an older processor puts
+    all 22,292 nuclei in the same clusters under the five seeds (single_nucleus.ipynb). Other processors
+    were not tested.
   - Assumption. Clusters are named by fixed rules on the marker genes of Figure 4b, which the authors
     named by hand (Methods, "cross-referenced with established cell type-specific markers"). Which cluster
     is high or low in a gene follows the figure, and the cutoffs are this attempt's, since the paper gives
@@ -973,8 +1001,10 @@ findings:
 - kind: metadata_insufficient
   statement: No variable is described. The files do not say what the stored AUCs compare, which windows
     the spectra use, or that `clusterLabels` marks 6,098 of 8,847 clusters as noise, and they name no
-    brain area for clusters down to 3.8 mm. The meaning used here comes from the authors' code, and for
-    the AUCs from the PETHs, since the code's window does not fit them.
+    brain area for clusters down to 3.8 mm. The outputs are in electrophysiology.ipynb, the field names,
+    the count of noise clusters and the depths in finding-no-trials-no-areas and the fit of the AUC window
+    in claim:edfig1c-fewer-responsive. The meaning used here comes from the authors' code, and for the
+    AUCs from the PETHs, since the code's window does not fit them.
   severity: major
   notebook: electrophysiology.ipynb
   output: finding-no-trials-no-areas
@@ -994,10 +1024,12 @@ findings:
   - '2'
 - kind: other
   about: data
-  statement: Two KO recordings, PV-DNMT1/animal_1/rec_2 and PV-DNMT1/animal_2/rec_1, have no visually
-    evoked trough in the LFP. Their lowest values, -268 and -122 uV, come at 250 and 246 ms, against 66
-    to 92 ms in the ten others. Nothing in the files marks them. The absence of a rebound in KO mice depends
-    on them.
+  statement: In two KO recordings, PV-DNMT1/animal_1/rec_2 and PV-DNMT1/animal_2/rec_1, the visually evoked
+    LFP falls to the end of the window. Its lowest values, -268 and -122 uV, come at 250 and 246 ms, against
+    66 to 92 ms in the ten others. A slow drift of the baseline is a likely cause and is not proven. It
+    shows before onset in the second recording (-121 uV/s) and only weakly in the first (-28 uV/s). The
+    first does respond to the stimulus, with 35.4% of its units and a small dip of the LFP at 73 ms. Nothing
+    in the files marks the two recordings. The absence of a rebound in KO mice depends on them.
   severity: major
   notebook: electrophysiology.ipynb
   output: finding-lfp-without-response
@@ -1071,8 +1103,8 @@ findings:
   statement: Questions on the recordings. How deep was V1 taken to be, and were units below it meant to
     enter Figures 1b to 1d? What tests and thresholds define a PV cell and an inhibited neuron? Which
     windows does the visual AUC compare, and how was the frequency of the visual oscillations determined?
-    Was the laser on for 3 s or 1.5 s? Were the two KO recordings without an evoked LFP part of Figure
-    1h?
+    Was the laser on for 3 s or 1.5 s? Were the two KO recordings whose LFP falls to the end of the window
+    (PV-DNMT1/animal_1/rec_2 and PV-DNMT1/animal_2/rec_1) part of Figure 1h?
 - kind: methods_unavailable
   statement: Questions on behaviour and histology. Which of mice 2661, 2662, 2688, 2728, 2729, 2730 and
     2731 are KO? How was the binomial test of the water maze set up? Which values give p = 0.019 for mounting
@@ -1108,7 +1140,9 @@ verifications:
     modules and the claims file, with the paper's text. The verifier gave its own outcome for each claim
     without seeing the author's. Its report is transcripts/linde-2025/verifier-1-report.md. It found no
     place where the claims file misreads the paper. The numbers of single_nucleus.ipynb that it read differ
-    from those of the revised entry, because the clusters depended on the processor.
+    from those of the revised entry, because its clusters differed. The author put this down to the arithmetic
+    of the processors, which was not shown. The cell numbers in the reasons (such as "Ephys 15") are those
+    of the round-1 notebooks and do not match the present ones.
   results:
   - claim: fig1b-pv-spontaneous-rate
     agrees: true
@@ -1541,4 +1575,369 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: 'Behaviour 51: section pairs p = 0.2767, matching the paper. Animal pairs p = 0.72.'
+    response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks after the round-1 revision, with the conclusions and
+    summaries, the helper modules, the README and the attempt record. Its report is transcripts/linde-2025/verifier-2-report.md.
+    It agreed with all 56 outcomes and found no place where the claims file misreads the paper. No finding
+    is rated critical, and it would not raise any of them to critical. It called major right for findings
+    4 and 5, and asked for a correction to the wording of finding 5 and more cells cited in finding 3,
+    which are made. It also asked for corrections to the README and to the data check of electrophysiology.ipynb
+    (which recordings respond, the laser in control cortex, and what shows that no recording is deposited
+    twice), which are made with the outputs behind them.
+  results:
+  - claim: fig1b-pv-spontaneous-rate
+    agrees: true
+    outcome: reproduced
+    reason: 'The main reading uses the code''s PV rule at all depths, while the criterion asks for the
+      Methods'' rule. 35 of the 37 KO cells lie deeper than 1.5 mm, outside the attempt''s own definition
+      of V1. The outcome is better supported by the binomial pulse test within 1.5 mm (p = 0.010 and 0.005,
+      ephys 16). The notebook itself calls that test the closer reading of the Methods. fig1b, fig1c,
+      fig1d: The outcomes depend on the selection of units. With the mouse as random effect, the main
+      readings give p = 0.15, 0.12 and 0.48 (the last in Hz).'
+    response: The assumption is revised. The main reading is now the Methods' rule with the binomial pulse
+      test within 1.5 mm (25 and 9 cells, 0.68 and 1.33 Hz, p = 0.010), and the code's rule is a variant.
+      The readings within 1 mm (p = 0.033) and over all depths (p = 0.0049) and the cells by recording
+      are added. With the mouse as random effect the new main reading has p = 0.93. Outcome unchanged.
+  - claim: fig1c-all-spontaneous-rate
+    agrees: true
+    outcome: reproduced
+    reason: 'README: "The firing rates of Figures 1b to 1d depend on units from all depths of the probe".
+      This is too broad. The attempt''s main readings for 1c and 1d are within 1.5 mm and significant
+      (p = 0.00087, ephys 19; p = 0.0004, ephys 22). Only the authors'' own selections depend on depth.
+      fig1b, fig1c, fig1d: The outcomes depend on the selection of units. With the mouse as random effect,
+      the main readings give p = 0.15, 0.12 and 0.48 (the last in Hz).'
+    response: The README now says that the main readings are within 1.5 mm and significant, and that the
+      selections of the authors' code take all depths and are not significant within 1.5 mm. Outcome unchanged.
+  - claim: fig1d-pv-inhibition-weaker
+    agrees: true
+    outcome: reproduced
+    reason: 'The attempt''s main readings for 1c and 1d are within 1.5 mm and significant (p = 0.0004,
+      ephys 22). Only the authors'' own selections depend on depth. fig1b, fig1c, fig1d: The outcomes
+      depend on the selection of units. With the mouse as random effect, the main readings give p = 0.15,
+      0.12 and 0.48 (the last in Hz).'
+    response: The README is corrected, as under fig1c-all-spontaneous-rate. Outcome unchanged.
+  - claim: fig1f-visual-peak-weaker
+    agrees: true
+    outcome: reproduced
+    reason: Ephys 26 says only that the outcome "rests on an assumption (attempt record)". The record's
+      deviation is not labelled as an assumption; only its notes say so. State it in the cell.
+    response: The assumption is stated in the cell and labelled in the deviations. Two depths are added.
+      The KO peak is lower within 1 mm (p = 7e-06), and over all depths the genotypes do not differ (22.2
+      and 24.6 Hz, p = 0.67). The notes had said that no reading depends on the population rule, which
+      was wrong, and now say that the outcome depends on the depth taken as V1. Outcome unchanged.
+  - claim: edfig1a-visual-peak-delayed
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change was asked for. Two depths are added, and the KO peak is later in both. Outcome
+      unchanged.
+  - claim: edfig1b-visual-response-broader
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig1c-fewer-responsive
+    agrees: true
+    outcome: reproduced
+    reason: The stored AUC fits 0 to 200 ms (rho 0.82) and not 0 to 35 ms (-0.03). This answers my concern
+      about a short window.
+    response: No change.
+  - claim: edfig1c-lower-specificity
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change was asked for. The check of depth made for fig1f-visual-peak-weaker is run here
+      too. Over all depths of the probe the KO median AUC is higher (0.675 and 0.708, p = 0.0034), and
+      the conclusion now says that the outcome depends on the depth taken as V1. Outcome unchanged.
+  - claim: fig1g-control-laminar
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig1h-lfp-reduced
+    agrees: true
+    outcome: reproduced
+    reason: The fivefold LFP amplitude difference is stated but unexplained. It does not affect the comparison.
+    response: No explanation was found, and the notebook says so. The words "no evoked trough" are corrected
+      here too (fig1h-rebound-absent).
+  - claim: fig1h-rebound-absent
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome rests on two drifting KO recordings. Without them KO has a rebound of 44.7 ±
+      11.1 uV. README: "two KO recordings without an evoked response". Ephys 49 and finding 5: "no evoked
+      trough". In PV-DNMT1/animal_1/rec_2, 35.4% of units respond (ephys 34), so there is an evoked response.
+      The figure in ephys 48 shows both traces drifting down from before onset, with a small dip near
+      75 ms in that recording. What the outputs show is that the lowest value falls at the end of the
+      window. Baseline drift is a likely cause and should be named.'
+    response: The wording is corrected in the README, the notebook, the notes and finding 5, which now
+      say that the LFP falls to the end of the window and name a drift as a likely cause. New output gives
+      the dips and the slope before onset. The slope is -121 uV/s in PV-DNMT1/animal_2/rec_1 and only
+      -28 uV/s in PV-DNMT1/animal_1/rec_2, and with it removed the lowest value stays at the end of the
+      window in both, so the drift is not called proven. Outcome unchanged.
+  - claim: fig1ij-gamma-reduced
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig1ij-low-frequency-shift
+    agrees: true
+    outcome: reproduced
+    reason: 'I now agree with reproduced. The criterion asks for a control peak in the band that KO lacks.
+      The 67 Hz control peak has no KO peak within 5 Hz at a prominence of 2 points or more (ephys 54).
+      The 56 Hz KO peak has a prominence of 2.2 against an SEM of 5.0, and the KO curve is flat there
+      (figure, ephys 55). Ephys 56 and the record''s notes: "at 1 point also one at 66 Hz". Ephys 54 lists
+      KO peaks at both 66 and 71 Hz. At 1 point the adopted rule itself fails (`control peaks KO lacks`
+      is empty). Only the response to me implies this; the conclusion should say it.'
+    response: The conclusion, the notes and the deviation now give both peaks and say that the rule fails
+      at 1 point, where only the KO part would hold. The note on the verifier's round-1 reading is brought
+      up to date. Outcome unchanged.
+  - claim: edfig1de-s1-control-response
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig1de-s1-response-altered
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig1f-s1-pv-suppression
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig2h-alm-visual-weaker
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig2i-alm-pv-inhibition-weaker
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig2bcd-water-maze
+    agrees: true
+    outcome: reproduced
+    reason: The definition of success is justified by p = 0.72, which comes from the five-day set. The
+      main reading is now six sessions, where the same ANOVA gives 0.84 (behaviour 60). The outcome does
+      not change.
+    response: The assumption now gives both values and says that the printed p supports the choice only
+      weakly. Outcome unchanged.
+  - claim: edfig2fg-task-learning
+    agrees: true
+    outcome: reproduced
+    reason: The assumption leaves out the first 20 sessions, the range closest to the plotted one, where
+      3 of 35 labelings give an effect. This is disclosed, and confidence stays low. The outcome cannot
+      be settled without the genotypes.
+    response: The assumption itself now says so, in the notebook and the record. Outcome unchanged.
+  - claim: edfig2j-alm-pv-impairs-decisions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: ed-tables-depression-models
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig2b-home-cage-activity
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig2c-rotarod
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig2d-wire-hang
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig2e-body-weight
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 56. fig2e, fig6e and the leptin t-test: Significance is lost when the animal
+      is the unit.'
+    response: No change. The conclusion gives the values per mouse.
+  - claim: edfig3-food-intake
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig3c-relative-intake
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig3d-hormones
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 56. fig2e, fig6e and the leptin t-test: Significance is lost when the animal
+      is the unit.'
+    response: No change. The conclusion gives the values on pair means.
+  - claim: edfig4-pv-hypothalamus-count
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig5-pv-pomc-agrp
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig2f-nest-building
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig2g-coat-state
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig3a-wheel-running
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig3b-mounting
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig3b-social-sniffing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig3c-urine-sniffing
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig3e-arena-latency
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig3d-forage-near-walls
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig3f-home-cage-latency
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig6-weight-loss-consumption
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig4ab-cell-types
+    agrees: true
+    outcome: reproduced
+    reason: 'README: "Its clusters no longer depend on the processor." Nuclei 4: "every machine gives
+      the same clusters". The record''s deviations say the same. No output shows this. The record''s own
+      notes claim only "the two processor code paths tested", and that test is not printed either. The
+      record''s explanation that my round-1 run differed because of processor arithmetic is also not shown.'
+    response: The statements are cut back to what is tested, and the test is now in the notebook. A second
+      process held to the instructions of an older processor puts every nucleus in the same cluster under
+      the five seeds. It runs on one machine and starts after the filters and doublet scores, and the
+      text says so. The explanation of the round-1 difference is now given as likely and not shown. Outcome
+      unchanged.
+  - claim: edfig7-excitatory-proportions
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The cutoffs are declared and varied. The result still depends on them: all three differences
+      hold in 29 of 135 cases, two in 77, one in 20 and none in 9. The outcomes depend on the seed.'
+    response: No change. The conclusion gives these counts, and the outcome is marked as depending on
+      the seed.
+  - claim: fig4c-deg-layers-4-6
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig4d-layer4-go
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig4ef-pv-output-shift
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I now agree with not reproduced, under the rule that the claim''s seed decides. That seed
+      gives layer 4 -0.022 and layer 5/6 IT +0.072 (nuclei 28). Three of the five seeds, and one of the
+      two other cutoffs, would give partially reproduced. The seed mark is essential. The NEGR1-NEGR1
+      table supports the explanation given. The outcomes depend on the seed. For the two CellChat claims,
+      one pair crossing the permutation threshold decides. All seven CellChat claims: The port has not
+      been run against the R package.'
+    response: The seed mark stays. The note on the verifier's round-1 reading is brought up to date. The
+      port is still not run against the R package, since R is not available in this environment, and the
+      notebook, the deviations and now the README say so.
+  - claim: fig4ef-pv-input-decline
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 56. All seven CellChat claims: The port has not been run against the R package.'
+    response: No change. The port is still not run against the R package, since R is not available in
+      this environment, and the notebook, the deviations and now the README say so.
+  - claim: fig5a-perineuronal-oligodendrocytes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: edfig8-perineuronal-genes
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 56.
+    response: No change.
+  - claim: fig5b-pv-opc-decoupling
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 56. The outcomes depend on the seed. For the two CellChat claims, one pair
+      crossing the permutation threshold decides. All seven CellChat claims: The port has not been run
+      against the R package.'
+    response: The seed mark stays. The port is still not run against the R package, since R is not available
+      in this environment, and the notebook, the deviations and now the README say so.
+  - claim: fig5de-incoming-more-altered
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 56. All seven CellChat claims: The port has not been run against the R package.'
+    response: No change. The port is still not run against the R package, since R is not available in
+      this environment, and the notebook, the deviations and now the README say so.
+  - claim: fig5d-pv-to-opc-pairs
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 56. All seven CellChat claims: The port has not been run against the R package.'
+    response: No change. The port is still not run against the R package, since R is not available in
+      this environment, and the notebook, the deviations and now the README say so.
+  - claim: fig5e-nrg1-erbb4
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 56. All seven CellChat claims: The port has not been run against the R package.'
+    response: No change. The port is still not run against the R package, since R is not available in
+      this environment, and the notebook, the deviations and now the README say so.
+  - claim: fig5e-glia-to-pv-pairs
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 56. All seven CellChat claims: The port has not been run against the R package.'
+    response: No change. The port is still not run against the R package, since R is not available in
+      this environment, and the notebook, the deviations and now the README say so.
+  - claim: fig6e-wfa-density
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 56. fig2e, fig6e and the leptin t-test: Significance is lost when the animal
+      is the unit.'
+    response: No change. The conclusion gives the pairs of animals.
+  - claim: fig6f-enwrapped-fraction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 56.
     response: No change.

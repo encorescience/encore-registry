@@ -70,20 +70,27 @@ the task on [FIGSHARE:29432525](https://doi.org/10.6084/m9.figshare.29432525.v1)
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 "Assumption" marks an outcome that rests on a choice the paper leaves open. Several outcomes are
-fragile, and the attempt record says where. The firing rates of Figures 1b to 1d depend on units from
-all depths of the probe, the missing LFP rebound depends on two KO recordings without an evoked
-response, the shares of cell types and two CellChat results change with the seed of the clustering,
-and some tests of behaviour and histology count repeated measurements of the same animals as
-independent. The record, with the reasons, the differences from the paper's
-method and the questions for its authors, is
+fragile, and the attempt record says where. The tests of Figures 1b to 1d depend on which units are
+taken. The main readings here use units within 1.5 mm of the surface and are significant, while the
+selections of the authors' code take units from all depths of the probe and are not significant
+within 1.5 mm. The lower visual peak, the lower ROC area and the smaller share of responsive units
+in KO mice hold within 1.5 mm and not over all depths. The missing LFP rebound depends on two KO
+recordings whose LFP falls to the end of the window, possibly from a drift of the baseline. The
+shares of cell types and two CellChat results change with the seed of the clustering, and the Python
+port of CellChat was not run against the R package. Some tests of behaviour and histology count
+repeated measurements of the same animals as independent. The record, with the reasons, the
+differences from the paper's method and the questions for its authors, is
 [`attempts/linde-2025-01.yaml`](../../attempts/linde-2025-01.yaml).
 
-Checks made on the recordings: the stored baseline rates equal the means of the deposited PETHs, no
-recording is deposited twice, every recording with spikes responds to both flashes, and the laser
-lowers rates in control cortex.
+Checks made on the recordings: the stored baseline rates equal the means of the deposited PETHs. No
+two files, LFP recordings or spectra are the same. Of the 14 recordings with spikes, 11 show a
+significant rise of the mean rate at one or both of the two visual stimuli. The laser lowers the
+rate of the median unit in control cortex, while the mean control rate rises, because some units
+fire much more.
 
 - `electrophysiology.ipynb` (`linde_ephys.py`): the recordings, under a minute.
 - `behaviour_histology.ipynb` (`linde_behaviour.py`): behaviour, hormones and histology, about a
   minute.
 - `single_nucleus.ipynb` (`linde_nuclei.py`): clustering, expression and a Python port of CellChat,
-  about seven minutes. Its clusters no longer depend on the processor.
+  about twelve minutes. Its clusters are the same under two sets of processor instructions on one
+  machine; other processors were not tested.

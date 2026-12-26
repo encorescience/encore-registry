@@ -21,6 +21,8 @@ Sources of the parameters.
   Gaussian of 0.08 mm (pC_SplineCSD.m), where the Methods say 0.1 mm.
 - The test: the preprint's legends name a rank-sum test over neurons, which decides. The current code (LME_compare_groups.m,
   LME_compare.m) tests with a mixed model, `value ~ group + (1|animal)`; `compare` gives its p beside the other.
+- PV cells of Figure 1b (assumption): the Methods ask for responses at under 2 ms to the pulses and a rise during the laser, with
+  no test. The notebook uses a one-sided binomial test of the 2 ms after a pulse against the 5 ms before it, within 1,500 um.
 - "assumption" is said where neither fixes a value.
 """
 import hashlib

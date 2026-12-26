@@ -17,13 +17,15 @@ Sources of the parameters.
   the figure's; the cutoffs are an assumption, since the paper names clusters by hand and gives no value
   (Methods: markers "were cross-referenced with established cell type-specific markers"). They were set on the gaps
   between clusters. The three that divide the excitatory neurons of layers 2 to 5 by Rorb are varied in the notebook.
-- To give the same clusters on every machine (standard choices): exact neighbours in place of approximate ones, one Harmony
-  thread, and rounding of the components (1e-4), the Harmony coordinates and the graph weights (1e-3). Without
-  these the last bits of the arithmetic, which differ between processors, changed the Leiden clusters.
+- To make the clusters depend little on the processor (standard choices): exact neighbours in place of approximate ones, one Harmony
+  thread, and rounding of the components (1e-4), the Harmony coordinates and the graph weights (1e-3). The
+  notebook compares the clusters under two sets of processor instructions; other machines are not tested.
 """
 import gzip
 import hashlib
 import io
+import multiprocessing
+import os
 import re
 import urllib.request
 import zlib
@@ -139,6 +141,30 @@ def embed(a):
     sc.pp.neighbors(a, use_rep="Z", n_neighbors=20, metric="cosine", random_state=s, transformer="sklearn")
     graph = a.obsp["connectivities"]
     graph.data = np.round(graph.data.astype(float), 3)
+
+
+def kernels():
+    """The processor families whose OpenBLAS kernels this process uses."""
+    from threadpoolctl import threadpool_info
+
+    return sorted({i["architecture"] for i in threadpool_info() if i.get("architecture")})
+
+
+def _labels(a, n_seeds):
+    embed(a)
+    return kernels(), [cluster(a, k)[2].astype(str) for k in range(n_seeds)]
+
+
+def start_on_other_kernels(a, family="Nehalem", n_seeds=5):
+    """Repeat `embed` and `cluster` on a copy of the raw counts in a new process, held to the instructions of an older processor."""
+    old = dict(os.environ)
+    os.environ.update(OPENBLAS_CORETYPE=family, NUMBA_CPU_NAME=family.lower(), NPY_DISABLE_CPU_FEATURES="X86_V3 X86_V4 AVX512_ICL AVX512_SPR",
+                      PYTHONWARNINGS="ignore")  # read when the new process imports the libraries
+    try:
+        return ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")).submit(_labels, a.copy(), n_seeds)
+    finally:
+        os.environ.clear()
+        os.environ.update(old)
 
 
 MARKERS = ("Snap25 Slc17a7 Gad1 Cux2 Satb2 Rorb Fezf2 Tle4 Foxp2 Tshz2 Pvalb Sst Vip Reln Pdgfra Anln Mbp Mog Opalin "
