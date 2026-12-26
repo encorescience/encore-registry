@@ -1,0 +1,1457 @@
+schema_version: 3
+id: baratham-2022-01
+datasets:
+- archive: crcns
+  id: ac-7
+  version: unversioned
+  doi: 10.6080/K0VT1Q93
+  relation: primary
+paper: doi:10.1523/jneurosci.1787-21.2022
+date: 2026-12-25
+entry: baratham-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51805034870
+outcomes:
+- claim: tuned-electrode-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:tuned-electrode-counts
+  notes: The counts are totals over five placements. The data set has four, with 320 channels in total
+    against 333 electrodes tuned in high gamma alone. Counts found, tuning reading b - beta 268, gamma
+    291, high gamma 267, ultra-high gamma 228, tMuA 92; reading a - 212, 134, 120, 137 and 47. The notebook
+    gives them by recording and for every reading of tMuA. They are not scaled up to five placements.
+    With tone frequencies shuffled among trials, reading b calls 4.1% of electrodes tuned in high gamma
+    (0 to 10.3 over ten shuffles) and reading a 0.3%, so reading a is very conservative.
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+- claim: hg-most-tuned
+  outcome: not_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:hg-most-tuned
+  notes: High gamma does not have the most tuned electrodes under any reading of [T] or [M] or any of
+    the five seeds. Reading b gives beta 267, gamma 287, high gamma 266, ultra-high gamma 227 and tMuA
+    72 to 125 (over the seeds, gamma 287 to 289 and high gamma 265 to 271). Reading a gives beta 206,
+    gamma 132, high gamma 119 and ultra-high gamma 132. Under reading b nearly every electrode is tuned
+    in the first three components; 126 against 107 of 128 electrodes in R32_B7 make most of the difference
+    between gamma and high gamma.
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig1e-hg-peak
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig1e-hg-peak
+  notes: The mean over 267 electrodes peaks at 94.5 Hz (z 8.47). Component means from beta to tMuA are
+    1.60, 4.95, 7.47, 3.39 and 0.75. It holds in each recording (peaks at 168, 75, 106 and 94.5 Hz), at
+    -10 dB, under both tuning readings, for the code's selection of electrodes and for all seeds. Other
+    local maxima of the mean are at 47 Hz (5.58), 378 Hz (3.03) and 952 Hz (0.62), so it is not strictly
+    unimodal. The maximum at 47 Hz comes from line noise at 60 Hz in the baseline of R32_B7, and is gone
+    from that recording and from the average after the code's notch, with the peak still at 94.5 Hz. In
+    R18_B12 the notch and subtracting the common average leave the outcome unchanged.
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+  - The code's 60 Hz notch was run on R18_B12 and R32_B7, and subtracting the common average on R18_B12
+    only.
+- claim: fig1e-multiunit-response
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig1e-multiunit-response
+  notes: All seven bins from 500 to 1100 Hz exceed baseline by 11 to 18 SE over 267 electrodes at 0 dB,
+    and all do at -10 dB, under both tuning readings and all seeds. The mean is 0.75 SD, 9% of the high
+    gamma peak. By recording it is 0.45, 0.43, 0.25 and 1.30.
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig1-hg-exceeds-5sd
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig1-hg-exceeds-5sd
+  assumed: true
+  notes: At 0 dB 60.8% of single presentations of the best tone exceed 5 SD (60.7 to 61.0% over the seeds;
+    69.7% under tuning reading a), and high gamma has the largest component mean, so reading (a) holds.
+    By recording 68.5, 19.7, 65.9 and 70.3%. At -10 dB the share is 30.5% and only reading (b) holds,
+    which would be a partial reproduction. By chance, 0.48% of 50 ms windows of silence exceed 5 SD. With
+    the baseline rows stored in R18_B12 and R32_B7 the share at 0 dB is 61.6%. Open question for the paper's
+    authors - which attenuation is the "single amplitude" of Figure 1? The text does not say, and the
+    code selects amp 7, which is -10 dB in the deposited files.
+  deviations:
+  - 0 dB is amplitude code 8, the loudest in the data. The code plots amp == 7, which is -10 dB in these
+    files, so -10 dB is run as a variant. An assumption where the level changes the outcome.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig1-low-frequencies-unmodulated
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig1-low-frequencies-unmodulated
+  notes: The 12 bins below 10 Hz have mean z 0.05 to 0.48, below 1 SD and below the smallest component
+    mean (0.74). Both conditions hold at 0 and -10 dB, under both tuning readings and all seeds. By recording,
+    the largest of these bins is 0.47, 0.56, 0.99 and 0.30, which is below 1 SD in each but above the
+    smallest component mean in the three 64-channel recordings.
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig2-v-shaped-tuning
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig2-v-shaped-tuning
+  notes: The average tMuA area meets the criterion under every reading of [M] and [T] (adopted, 12, 3
+    and 0 tones at 0, -10 and -20 dB, the softest from 6.6 to 10.2 kHz; over the other readings the softest
+    tones run from 4.3 to 15.6 kHz). The average high gamma area reaches half its maximum only at 0 dB
+    (7 tones), so no narrowing can be seen, under both tuning readings and all seeds. The outcome depends
+    on the level of one half that the criterion sets. At 0.4 of the maximum high gamma has 15 then 2 tones
+    and at 0.3 21 then 6, and both components would pass; at 0.6 and 0.7 high gamma fails.
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+- claim: fig2g-boundaries-overlap
+  outcome: not_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig2g-boundaries-overlap
+  assumed: true
+  notes: Adopted reading. The ranges mean +/- SE overlap at 10 to 53% of tones, depending on the pair,
+    so (a) fails, and the mean boundaries differ by up to 18.4 dB, so (b) fails. Over the seeds the smallest
+    overlap is 10 to 13% and the largest difference 17.0 to 18.4 dB. No reading meets (a). Only the steepest
+    rise with scaling a meets (b) (up to 9.5 dB with the adopted tMuA), which would be a partial reproduction,
+    but it puts nearly every boundary at -5 dB and leaves almost none of the electrodes that the Methods
+    count at -50 to -20 dB. Open question for the paper's authors - how is the inflection point found
+    on eight amplitudes (Eq. 3), and to what range is the normalized height scaled (Eq. 4)?
+  deviations:
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig2c-tonotopy
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig2c-tonotopy
+  notes: The electrode table gives x and y with no anatomical direction, and the paper delimits the fields
+    by a rule it does not give. The paper says that Figure 2a and 2b show electrodes spanning 1.8 mm anteroposterior
+    and 0.4 mm dorsoventral. Eight contacts span 1.4 mm, so there the 16-contact axis is anteroposterior.
+    If R32_B7 was placed in the same way, its x is anteroposterior, but which end is anterior stays unknown,
+    and so does the sign of the gradient that the criterion asks for. In R32_B7 best frequency (Eq. 6,
+    adopted boundary) correlates with x at 0.70 and with y at -0.26, and neighbours differ by 0.155 octaves
+    along x and 0.082 along y, in line with the claim up to that sign. In R6_B10, R6_B16 and R18_B12,
+    which are square and cannot be oriented, the correlations are 0.54, -0.28 and 0.58 with x and -0.23,
+    -0.47 and -0.51 with y, and neighbours differ by 0.056, 0.115 and 0.104 octaves along x and 0.021,
+    0.032 and 0.111 along y. With [Q-max] the median difference between neighbours is 0, as many electrodes
+    share a best tone. Question for the data's owners - which way do x and y run on the brain?
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - The likely anteroposterior axis of the 8 x 16 grid is taken from the paper (Results, Robust frequency
+    tuning, paragraph 1, "several electrodes spanning 1.8 mm anteroposterior (AP) and 0.4 mm dorsoventral
+    (DV)"). That R32_B7 was placed as in that figure is not known, so it is shown and decides nothing.
+- claim: fig2d-neighbours-differ
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig2d-neighbours-differ
+  assumed: true
+  notes: With [Q-max], 19 of 448 pairs of adjacent tuned electrodes differ by more than 1.5 octaves (largest
+    2.69), under all five seeds; 3, 0, 5 and 11 by recording, and 10 under tuning reading a. From odd
+    and even trials apart, 11 of the 19 exceed 1.5 octaves in both halves and in the same direction (5
+    in R18_B12, 6 in R32_B7). The five in R18_B12 are the firmer support and meet the criterion alone.
+    There 47 of 55 tuned electrodes keep the same best tone in both halves, against 15 of 107 in R32_B7,
+    10 of 44 in R6_B16 and 56 of 63 in R6_B10. The response areas of the two most different pairs correlate
+    at 0.82 and 0.88, so the areas as a whole are alike. With Eq. 6 and the adopted boundary no pair passes
+    (largest 1.15); other readings of Eq. 6 give 0 to 21 pairs. Whether pairs cross a field border cannot
+    be told. Open question for the paper's authors - which definition of best frequency do Figure 2c and
+    2d use?
+  deviations:
+  - Best frequency is the tone with the largest high gamma response [Q-max], as the Results define it
+    ("the stimulus frequency, which maximally drives activity on that electrode"). An assumption, as Eq.
+    6 defines it otherwise.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig2h-median-bf
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig2h-median-bf
+  measured: 9.12
+  notes: Boundary scaled to the loudest amplitude, weight as the height above it, average in Hz. Pooled
+    median 9.12 kHz (reading b) and median of medians 9.09 (reading c); over the seeds 9.10 to 9.12 and
+    9.06 to 9.10. Component medians are 9.15, 8.69, 9.42, 9.09 and 8.14, and high gamma alone is outside,
+    so reading (a) fails. All three ways of finding the inflection match with this scaling. The test cannot
+    tell tuned electrodes from untuned ones, as response areas with shuffled entries give 7.97 kHz, also
+    within tolerance. Averages in octaves give 3.3 to 7.1 kHz pooled, and [Q-max] of high gamma 6.6 kHz.
+  deviations:
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig2h-bf-by-component
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig2h-bf-by-component
+  assumed: true
+  notes: Adopted reading. Kruskal-Wallis chi-squared 15.6, df 4, p = 0.0036 (0.0023 to 0.0044 over the
+    seeds), n 267, 284, 263, 230 and 87. The paper's p < 0.001 does not hold. Medians (kHz) are 9.15,
+    8.69, 9.39, 9.06 and 8.05 with interquartile ranges of 1.6 to 4.3. Most other readings give p < 0.05,
+    and all do under tuning reading a, but not all under reading b, for example 0.29 to 0.96 with the
+    boundary as the weight and a 3 SD threshold for tMuA. Open question for the paper's authors - is B(f)
+    in Eq. 6 the boundary itself or the height of the region above it, and is the average in Hz or in
+    octaves?
+  deviations:
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - In Eq. 6 the weight is the height of the responsive region above the boundary and the average is in
+    Hz (readings a and i). The boundary itself would give most weight to the tones the electrode responds
+    to least. An assumption; all combinations are run.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: bf-correlated-across-components
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:bf-correlated-across-components
+  measured: 0.947
+  notes: Adopted boundary, weight a, in Hz. Median R 0.947 over the ten pairs, range 0.89 to 0.97, largest
+    p 4e-29, n 78 to 252. In octaves the median is 0.949 (0.947 to 0.950 over the seeds). Of 672 combinations
+    of readings, 341 have a median within 0.825 to 0.955, and in 317 of these every pair also has p <
+    0.00001. The correlation also holds within recordings.
+  deviations:
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig2i-median-bandwidth
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig2i-median-bandwidth
+  measured: 1.4
+  notes: Boundary scaled to the loudest amplitude. The pooled median is 1.40 octaves (1.40 to 1.41 over
+    the seeds), reading (b). The components are 2.44, 1.73, 1.19, 1.29 and 0.87, so reading (a) fails,
+    and the median of medians is 1.29. The pooled value mixes recordings at 0.97 (R6_B10), 2.24 (R6_B16),
+    1.54 (R18_B12) and 1.99 (R32_B7), of which only one is within tolerance, and with one recording left
+    out it is 1.15 to 2.02. Scaled over the full range of amplitudes the pooled median is 1.01 or less,
+    and under tuning reading a it is 1.26 (1.25 to 1.37 over the readings of tMuA). Response areas with
+    shuffled entries give 0.35 octaves, so the match is not one that noise would give.
+  deviations:
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig2i-bandwidth-decreases
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig2i-bandwidth-decreases
+  assumed: true
+  notes: Adopted reading. Chi-squared 190.6, df 4, p = 4e-40. Medians from beta to tMuA are 2.44, 1.68,
+    1.19, 1.28 and 0.89 octaves, so ultra-high gamma is wider than high gamma and the fall is not steady.
+    The outcome is the same for every reading of tMuA and tuning and for all seeds. It differs only with
+    the steepest rise and the full amplitude range, where nearly every width is one tone step (0.21 octaves)
+    and the outcome changes with the reading of tMuA.
+  deviations:
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig3-model-fit-quality
+  outcome: not_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig3-model-fit-quality
+  notes: Adopted reading. Median R2 is 0.998 (beta), 0.999 (gamma), 0.996 (high gamma), 0.954 (ultra-high
+    gamma) and 0.585 (tMuA), and the share above 0.9 is 97, 95, 96, 78 and 0%. The lowest R2 is -0.22.
+    Over all readings of the regressors, the response and tMuA, the median for tMuA is 0.321 to 0.854,
+    the highest for unthresholded activity. Neither the full nor the partial criterion is met under any
+    reading of the regressors, the response or tMuA. Over the seeds the tMuA median is 0.585 to 0.664
+    and the lowest R2 -0.09 to -0.88. One model with a threshold of 4 SD, under the seed plus 3000, was
+    left out because the response did not vary. With a threshold of 5 SD, 11 to 15 targets were left out
+    for the same reason. Tuning reading a and leaving out one channel of each near-identical pair in R32_B7
+    change no median but that of tMuA by more than 0.005 (0.517 under tuning reading a).
+  deviations:
+  - The regressors are the other electrodes tuned in the component ("all other active electrodes", Methods),
+    and the response is the mean within 5 ms of the channel's high gamma peak. The Results say "all other
+    electrodes". An assumption; all four combinations are run.
+  - UoI Lasso is written out in csep.py, as pyuoi 1.1.1 does not install on this Python, with that package's
+    default settings (24 selection and 24 estimation resamples, 48 penalties down to 0.001 of the largest).
+    The paper gives no settings. An assumption.
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig3-weights-localized
+  outcome: not_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig3-weights-localized
+  measured: 85.3
+  notes: No pooling is within 63 to 77% for every component or for the mean over components. (a) From
+    the map of medians the components give 44.2 (tMuA) to 100% (mean 85.3; 83.0 to 85.6 over the seeds),
+    (b) along the axes 100% (95.9 to 100), (c) per electrode 53.0 to 64.1% (mean 59.2; 58.4 to 59.9).
+    With neighbours that were not regressors counted as weight 0, (a) gives 85.5 to 100% (mean 94.5).
+    Under tuning reading a the means are 48.4, 95.1 and 57.1. No other reading of [G] gives 63 to 77%
+    either. The measured value is reading (a), the first in the criterion. Weights are strongly local
+    all the same, since an even spread would leave 0.9% at the four positions. Open question for the paper's
+    authors - how is the share pooled over electrodes and positions?
+  deviations:
+  - The regressors are the other electrodes tuned in the component ("all other active electrodes", Methods),
+    and the response is the mean within 5 ms of the channel's high gamma peak. The Results say "all other
+    electrodes". An assumption; all four combinations are run.
+  - A neighbour that was not a regressor of a model (not tuned in the component) has no weight and is
+    left out of the medians and means. The paper places "the estimated weights ... for each recording
+    site (independent variables)" by position (Methods, linear model), and such a site has none. Counting
+    it as weight 0 is run as a variant.
+  - UoI Lasso is written out in csep.py, as pyuoi 1.1.1 does not install on this Python, with that package's
+    default settings (24 selection and 24 estimation resamples, 48 penalties down to 0.001 of the largest).
+    The paper gives no settings. An assumption.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig3c-dv-exceeds-ap
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig3c-dv-exceeds-ap
+  notes: Which axis is dorsoventral is not in the files. Pooled over recordings, weights at 200 um are
+    larger along y than x in four or five components, depending on the seed (tMuA p 0.105 under the claim's
+    seed), and over all distances in all five. At 200 um the difference comes mostly from the two recordings
+    of rat R6, where median weights along x are near 0. R18_B12 shows it in three components. The paper
+    says that Figure 2a and 2b span 1.8 mm anteroposterior, which only the 16-contact axis can hold. If
+    R32_B7 was placed in that way, x is anteroposterior and y dorsoventral, and the two readings conflict.
+    At 200 um no component is larger along y and three are larger along x (p 0.004 or less), the reverse
+    of the claim. Over all distances the medians are larger along y in all five, with p < 0.05 in three.
+    The second follows from the shape of the grid, as x has more far electrodes. Over the same distances
+    on both axes none is larger along y and three are larger along x. The claim stays blocked, as the
+    placement of R32_B7 is an assumption and the other grids are square.
+  deviations:
+  - The regressors are the other electrodes tuned in the component ("all other active electrodes", Methods),
+    and the response is the mean within 5 ms of the channel's high gamma peak. The Results say "all other
+    electrodes". An assumption; all four combinations are run.
+  - A neighbour that was not a regressor of a model (not tuned in the component) has no weight and is
+    left out of the medians and means. The paper places "the estimated weights ... for each recording
+    site (independent variables)" by position (Methods, linear model), and such a site has none. Counting
+    it as weight 0 is run as a variant.
+  - UoI Lasso is written out in csep.py, as pyuoi 1.1.1 does not install on this Python, with that package's
+    default settings (24 selection and 24 estimation resamples, 48 penalties down to 0.001 of the largest).
+    The paper gives no settings. An assumption.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+  - The likely anteroposterior axis of the 8 x 16 grid is taken from the paper (Results, Robust frequency
+    tuning, paragraph 1, "several electrodes spanning 1.8 mm anteroposterior (AP) and 0.4 mm dorsoventral
+    (DV)"). That R32_B7 was placed as in that figure is not known, so it is shown and decides nothing.
+- claim: fig3c-lower-frequencies-spread
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig3c-lower-frequencies-spread
+  assumed: true
+  notes: The directions are the file's y and x, as the claim does not depend on which is dorsoventral.
+    Along y chi-squared is 20.9, p = 3e-4, medians 0.528, 0.500, 0.500, 0.500 and 0.353, rank correlation
+    -0.97, which meets the criterion under all five seeds. Along x chi-squared is 12.0, p = 0.017, medians
+    0.170, 0.191, 0.280, 0.302 and 0.245, rank correlation 0.70, which does not. Over the five seeds the
+    rank correlation along x is 0.60 to 0.70 and p is 0.017 to 0.070, and the outcome is partial under
+    each. It is also partial with each neighbour as a sample, with near-identical channels left out, and
+    with neighbours that were not regressors counted as weight 0. The outcome rests on the regressors,
+    the response and the threshold of tMuA together. With one value per electrode, the claim would be
+    reproduced under none of the seven readings of tMuA with the adopted regressors and response, four
+    with the 10 to 20 ms maximum as the response, four with all other electrodes as regressors, and all
+    seven with both. With the adopted tMuA it would be with all other electrodes as regressors under either
+    response (rank correlation along x -0.10 and -0.20). With one value per neighbour it never would be.
+    Under tuning reading a neither direction is significant (p 0.38 and 0.13). Open question for the paper's
+    authors - are the regressors all other electrodes or only the tuned ones, and is the sample one value
+    per electrode or one per neighbour?
+  deviations:
+  - The regressors are the other electrodes tuned in the component ("all other active electrodes", Methods),
+    and the response is the mean within 5 ms of the channel's high gamma peak. The Results say "all other
+    electrodes". An assumption; all four combinations are run.
+  - A neighbour that was not a regressor of a model (not tuned in the component) has no weight and is
+    left out of the medians and means. The paper places "the estimated weights ... for each recording
+    site (independent variables)" by position (Methods, linear model), and such a site has none. Counting
+    it as weight 0 is run as a variant.
+  - UoI Lasso is written out in csep.py, as pyuoi 1.1.1 does not install on this Python, with that package's
+    default settings (24 selection and 24 estimation resamples, 48 penalties down to 0.001 of the largest).
+    The paper gives no settings. An assumption.
+  - The sample is one value per target electrode, the mean of its two neighbours, as in the paired test
+    before it. An assumption; the other sample is also run.
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig3ab-tmua-weights-smaller
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig3ab-tmua-weights-smaller
+  assumed: true
+  notes: Adopted reading. The median weight is larger for high gamma at the two neighbours along y (0.464
+    and 0.513 against 0.347 and 0.309) and smaller at the two along x (0.195 and 0.194 against 0.275 and
+    0.272), so at two of four positions, for all five seeds and all seven readings of tMuA. Median held-out
+    R2 is 0.996 for high gamma and 0.638 for tMuA, so that part of the claim holds. Over all 28 combinations
+    of regressors, response and tMuA, high gamma is larger at four positions in 12, at three in 5 and
+    at two in 11. Counting neighbours that were not regressors as weight 0 gives four of four, but only
+    because fewer neighbours are tuned in tMuA (about half, against 82% in high gamma). In R32_B7 alone
+    high gamma is larger at all four, in the two R6 recordings both components are near 0 along x (at
+    most 0.058), and R18_B12 has no tMuA weight there. Along x R32_B7 has 28 of 47 tMuA targets and 97
+    of 225 high gamma targets. The shares of the recordings do not explain the reversal along x, as giving
+    high gamma those of tMuA lowers it to 0.148 and 0.140. Over the 45 targets that have both weights
+    high gamma is larger along x (0.500 and 0.371 against 0.291 and 0.276) and at all four positions,
+    under every reading of tMuA and every seed. The paper's maps take each component over its own tuned
+    electrodes (333 and 113), as the outcome does. Open question for the paper's authors - are the regressors
+    all other electrodes or only the tuned ones, and what is the single-trial response?
+  deviations:
+  - The regressors are the other electrodes tuned in the component ("all other active electrodes", Methods),
+    and the response is the mean within 5 ms of the channel's high gamma peak. The Results say "all other
+    electrodes". An assumption; all four combinations are run.
+  - A neighbour that was not a regressor of a model (not tuned in the component) has no weight and is
+    left out of the medians and means. The paper places "the estimated weights ... for each recording
+    site (independent variables)" by position (Methods, linear model), and such a site has none. Counting
+    it as weight 0 is run as a variant.
+  - UoI Lasso is written out in csep.py, as pyuoi 1.1.1 does not install on this Python, with that package's
+    default settings (24 selection and 24 estimation resamples, 48 penalties down to 0.001 of the largest).
+    The paper gives no settings. An assumption.
+  - tMuA is taken as crossings of 4 SD of the noise (median absolute value / 0.6745) in the 500 to 1100
+    Hz band, counted in 2.5 ms bins and z-scored. The paper names a threshold and does not give it. An
+    assumption; six threshold readings and the unthresholded component are also run.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig4f-peak-near-100hz
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig4f-peak-near-100hz
+  measured:
+  - 94.5
+  - 47.2
+  notes: The recordings peak at 94.5 Hz (ratio 9.94), within tolerance, at both levels and for all seeds
+    (106.1 Hz under tuning reading a). The simulated 35 Hz run peaks at 47.2 Hz (ratio 22.3), and is nearly
+    flat up to 94 Hz (19.1). With the baseline stored in the files it peaks at 84.2 Hz, still outside
+    90 to 110 Hz. The ratio is at least half its peak from 38 to 189 Hz in the recordings and from 24
+    to 150 Hz in the simulation. By recording the peak is at 168, 75, 106 and 94.5 Hz. The criterion defines
+    no partial outcome. It is given here because one of the two peaks is within tolerance; read strictly,
+    the claim is not reproduced.
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig4g-correlation-mean-normalized
+  outcome: not_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig4g-correlation-mean-normalized
+  measured: 0.775
+  notes: The outcome depends on the baseline of the simulated spectra and on the level. With that of the
+    Methods, which the criterion fixes, median R is 0.775 from 10 to 1100 Hz (interquartile range 0.62
+    to 0.85) and 0.823 over all bins, below 0.87, under both tuning readings, both levels and all seeds.
+    With the 0.3 s before each stimulus, which the files store and the paper's code uses, the medians
+    at 0 dB are 0.901 and 0.919, within tolerance, and with the stored rows of R18_B12 and R32_B7 too
+    0.902 and 0.921. At -10 dB, the level the code selects, they are 0.830 and 0.865, and 0.822 and 0.858
+    with the stored rows of the recordings, all outside the tolerance, so the match holds at 0 dB only.
+    The stored rows of the recordings alone give 0.790 and 0.838. Question for the paper's authors - which
+    baseline was used for the simulated spectra?
+  deviations:
+  - The baseline of the simulated run is 100 to 1000 ms after onset, as the criterion says. The baseline
+    stored in the files, used by analysis.py, is a variant. The last stimulus is left out of the baseline,
+    as its silence is cut by the end of the run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig4g-correlation-zscored
+  outcome: not_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig4g-correlation-zscored
+  measured: 0.839
+  assumed: true
+  notes: The outcome depends on the baseline of the simulated spectra and on the level. With the baseline
+    of the Methods, which the criterion fixes, median R is 0.839 from 10 to 1100 Hz (interquartile range
+    0.78 to 0.90; 0.834 to 0.839 over the seeds) and 0.872 over all bins, above 0.815, so the agreement
+    is closer than in the paper. It is not lower than with mean normalization (0.775 and 0.823). With
+    the baseline stored in the simulation, which the paper's code uses, it is 0.785 (within tolerance)
+    and 0.826, and with the stored rows of R18_B12 and R32_B7 too, 0.759 and 0.812, both within tolerance
+    and both lower than with mean normalization (0.902 and 0.921), as in the paper. With both stored baselines
+    at -10 dB, the level the code selects, it is 0.613 and 0.688, also within tolerance and below mean
+    normalization (0.822 and 0.858). At -10 dB with the baseline of the Methods the medians are 0.755
+    and 0.810, also within tolerance. The question about the level under fig1-hg-exceeds-5sd bears on
+    this claim, and so does the one about the baseline under fig4g-correlation-mean-normalized.
+  deviations:
+  - 0 dB is amplitude code 8, the loudest in the data. The code plots amp == 7, which is -10 dB in these
+    files, so -10 dB is run as a variant. An assumption where the level changes the outcome.
+  - The last stimulus is left out of the simulated baseline, as its silence is cut by the end of the run.
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig4f-simulation-lacks-low-frequency-zscore
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig4f-simulation-lacks-low-frequency-zscore
+  notes: Divided by its maximum, the simulated spectrum has a mean of 0.155 in beta against 0.189 in the
+    recordings, and 0.231 against 0.336 in beta and gamma. It holds at both levels, under both tuning
+    readings and baselines, and for all seeds. R6_B10 alone goes the other way (0.082 and 0.142).
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig4c-layer-time-to-peak
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig4c-layer-time-to-peak
+  notes: The simulation files hold the surface potential and its parts by layer or slice. There are no
+    spike times. The potentials at depths (Poly) could give a rough proxy of multiunit activity, but not
+    a spike rate per cell. They are not in the paper's code repository either.
+- claim: fig5a-simulation-magnitude-and-frequency
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig5a-simulation-magnitude-and-frequency
+  notes: Eight runs, 20 to 44 Hz. Magnitude is 13.3, 15.8, 16.0, 17.5, 18.9, 27.9, 21.0 and 23.3 and peak
+    frequency 59.5, 66.8, 66.8, 75.0, 75.0, 94.5, 94.5 and 94.5 Hz. Rank correlations with input are 0.93
+    (p = 0.0009) and 0.96 (p = 0.0001), but magnitude falls from the 35 to the 38 Hz run. Both readings
+    of the number of stimuli agree. The 35 Hz run comes from another file, whose background is about four
+    times that of the others. Without it every step holds.
+  deviations:
+  - The 35 Hz run is taken from simulation_ecp_layers, as the data set has no ampl_vary file for it. The
+    Methods' rates of 5, 10 and 15 Hz are not in the data set, so the Methods' six rates cannot be tested
+    alone.
+- claim: fig5c-experiment-magnitude-and-frequency
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig5c-experiment-magnitude-and-frequency
+  assumed: true
+  notes: Adopted reading, 258 electrodes, from -50 to 0 dB. Magnitude is 0.03, 0.10, 0.13, 0.25, 0.44
+    and 1.00 and frequency 0.41, 0.59, 0.57, 0.54, 0.51 and 0.59. Frequency is higher at 0 than at -50
+    dB but falls between -40 and -10 dB, under all five seeds. If the peak time is set once per electrode
+    both rise at every step and the claim would be reproduced. With best frequency from Eq. 6 outcomes
+    range from not reproduced to reproduced. The numbers of electrodes are 226, 243, 246, 258, 258 and
+    258, so 88% are left at -50 dB, against 69% in the paper. Only R6_B10 and R32_B7 end higher in frequency
+    than they start. Open question for the paper's authors - which best frequency is used here, and is
+    the peak time found again at each attenuation?
+  deviations:
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - Best frequency is [Q-max], the Results' definition, and the peak time is found at each attenuation,
+    as tone_power_spectrum.py does for each stimulus. An assumption; the other choices are run.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig5c-curves-correspond
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig5c-curves-correspond
+  assumed: true
+  notes: The intermediate points lie above unity by 0.18 in the simulations and 0.32 in the recordings,
+    so (a) holds. Five of eight simulated points lie within one SD of the recordings, so (b) does not.
+    Other readings give four to eight of eight; with the steepest rise and [Q-max] the recordings lie
+    below unity on the few electrodes that are left, and with the steepest rise and Eq. 6 above it (+0.30
+    and +0.29). The concave shape of the simulated curve comes from the 35 Hz run, whose magnitude sets
+    the scale and whose file has another background. Without it the simulated points lie on unity on average
+    (+0.0045) and five of seven are within the SD, so neither (a) nor (b) would hold.
+  deviations:
+  - The boundary [A] uses the softest zero of the second derivative of a cubic spline through the eight
+    points as the inflection point (Eq. 3 as written), and scales the height to the distance from there
+    to the loudest amplitude (reading a). An assumption. It exists for 262 of 266 electrodes and leaves
+    0.88, 0.95 and 1.00 of them at -50, -30 and -20 dB, against 0.69, 0.97 and 1.00 from the numbers in
+    the Methods. The first sign change of the second difference gives 0.54, 0.89 and 1.00 but exists for
+    203, and the steepest rise leaves almost none. All six combinations are run.
+  - Best frequency, peak time and the 35 Hz run are as in the two claims this one depends on. An assumption.
+  - '[T] is taken as reading b, entries shuffled along frequency within each amplitude and then along
+    amplitude within each frequency. The paper says "along both the frequency and amplitude axes". Reading
+    a leaves no electrode tuned in high gamma in R6_B16, although its high gamma tuning repeats between
+    halves of the trials. An assumption. The statistic averages over amplitudes, so the second step of
+    reading b cannot change it.'
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+- claim: fig6a-infragranular-largest-raw
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig6a-infragranular-largest-raw
+  notes: Largest deviation from the pre-stimulus mean, layers I to VI - 0.010, 0.019, 0.193, 0.099, 0.603
+    and 0.423. Peak to peak - 0.013, 0.024, 0.227, 0.147, 0.630 and 0.431. Layers I and II are 2 to 4%
+    of the largest and layer III 32 to 36%.
+- claim: fig6b-layer-shares-high-gamma
+  outcome: partially_reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig6b-layer-shares-high-gamma
+  measured:
+  - 56.29
+  - 29.88
+  - 13.83
+  notes: Layers V, VI and I to IV give 56.3, 29.9 and 13.8% with the window at the full signal's peak,
+    and 56.2, 29.8 and 14.0% at each contribution's own peak. The last share is within tolerance; layer
+    V is 0.2 points above its range and layer VI 1.6 points below. Together V and VI give 86.2%. The narrower
+    window and the stored baseline change shares by at most 0.2 points.
+- claim: fig6-layer5-lesion
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig6-layer5-lesion
+  notes: The drop from the full signal when a layer is removed is largest for layer V, 11.5 at 94 Hz (60%
+    of 19.1) and 9.3 over 65 to 170 Hz, in units of the baseline. Layer VI follows with 4.4 and 3.9.
+- claim: fig6d-contribution-grows-with-depth
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig6d-contribution-grows-with-depth
+  notes: The slope is 5.71 per mm under both readings of the window (6.1 when the maximum is taken within
+    65 to 170 Hz). With six layers r is 0.71 and p 0.12. The deepest layer, VI, has a smaller peak contribution
+    (7.05) than layer V (13.7).
+- claim: fig6f-layer-regression
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig6f-layer-regression
+  notes: The number of simulated neurons per layer, the depth of their segments and the somatic membrane
+    potentials are not in the data set, the paper or the code repository.
+- claim: fig7ab-segments-by-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig7ab-segments-by-depth
+  notes: The depth and layer of the segments are not in the data set, and the file the code writes them
+    to (layer_slice_counts.json) is not in its repository.
+- claim: fig7c-slices-largest-raw
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig7c-slices-largest-raw
+  notes: The slices 800 to 1000, 1000 to 1200 and 1200 to 1400 um have the three largest amplitudes, 0.208,
+    0.300 and 0.204 by deviation and 0.238, 0.304 and 0.213 peak to peak. The fourth, 1600 to 1800 um,
+    has 0.179 and 0.180.
+- claim: fig7d-slices-share-high-gamma
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig7d-slices-share-high-gamma
+  measured: 56.8
+  notes: The three slices from 800 to 1400 um give 56.8% of the response at 94 Hz and are the three largest
+    (19.3, 22.7 and 14.7%), under both readings of the window and every variant.
+- claim: fig7h-slice-regression
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:fig7h-slice-regression
+  notes: The number of segments per slice and the membrane potentials are not in the data set, the paper
+    or the code repository.
+- claim: secondary-peak-375hz
+  outcome: reproduced
+  notebook: reproduce_baratham_2022.ipynb
+  output: claim:secondary-peak-375hz
+  measured: 378.0
+  notes: At 0 dB 104 of 267 tuned electrodes have a local maximum at 378 Hz, and in 46 it stands more
+    than 2 SE above the trough before it (median height 2.17, largest 7.57). At -10 dB it is 72, and 42
+    above 2 SE. No simulated run has one there with either baseline. Of the 104, 83 are in R32_B7 and
+    one is in R6_B10. Over the seeds the number is 104 or 105. The bin at 378 Hz is the only one within
+    tolerance. The evidence is the 46, since other bins above 140 Hz have a local maximum in 2 to 52%
+    of electrodes, and at -70 dB the rule finds one at 378 Hz in 71, of which 8 are above 2 SE. Four simulated
+    runs have one just outside the tolerance (337 Hz in the 29 Hz run, 424 Hz in the 23, 32 and 38 Hz
+    runs).
+  deviations:
+  - Four placements in three rats are used, not five in four, and each tone has 20 presentations, not
+    25. The tone sequence of the two R6 recordings is taken from the other two files.
+findings:
+- kind: data_missing
+  severity: major
+  statement: R6_B10 and R6_B16 have no trials table, though the description gives one for every file.
+    They hold the times of the 4800 marks but not which tone was played. The sequence shared by the other
+    two files fits both (split-half correlation of the response areas 0.88 and 0.65, about 0 when it is
+    shifted), so adding it as a trials table would make the files usable alone.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-r6-no-trials
+- kind: data_missing
+  severity: major
+  statement: The paper reports five placements of a 128-channel grid in four rats and 25 presentations
+    of each tone. The data set has four recordings from three rats, three of them with 64 channels, and
+    20 presentations of each tone.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-fewer-data
+- kind: metadata_insufficient
+  severity: major
+  statement: Nothing gives the orientation of the electrode grid. The electrode table has x and y in micrometres
+    without an anatomical direction, and location holds channel numbers. The paper's text implies that
+    the 16-contact axis of an 8 x 16 grid is anteroposterior (Figure 2a and 2b span 1.8 mm on that axis),
+    but not which end is anterior, nor that R32_B7 was placed in that way, and it says nothing of the
+    three 8 x 8 grids. The paper's claims about the anteroposterior and dorsoventral axes cannot be settled.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-grid-orientation
+- kind: other
+  about: data
+  severity: critical
+  statement: In R32_B7 the clock of the sound that was played (raw_stimulus, 96 kHz) drifts against the
+    recording by 11.7 ms per 1000 s, about 17 ms over the session. The drift is in the sound. From the
+    first to the last eighth of the session the sound moves by 14.8 ms against the marks, while the high
+    gamma response stays 25 to 27.5 ms after the mark. Responses aligned to the sound would be misplaced
+    by up to about 15 ms late in the session. The marks and the trials table agree with each other and
+    are safe to use. Nothing in the file mentions the drift.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-stimulus-clock
+- kind: other
+  about: data
+  severity: major
+  statement: In R32_B7 five pairs of ECoG channels carry almost the same signal (raw r 0.9999 or higher,
+    differences of 3 to 7 uV on signals of 234 to 380 uV). One pair, electrodes 90 and 99, is 800 um apart.
+    They may be shorted contacts or an error in the channel map; the files do not say.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-near-identical-channels
+- kind: other
+  about: data
+  severity: major
+  statement: The 35 Hz simulation (simulation_ecp_layers) has a background 3.7 to 4.9 times that of the
+    seven ampl_vary runs, though the paper gives one input between stimuli for all. The files do not say
+    what differs. Compared across files, its response is larger than that of the 38 and 44 Hz runs. The
+    files also state volt for values up to 3.4, which fit millivolts.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-simulation-scale
+- kind: data_missing
+  severity: major
+  statement: The simulation files hold the surface potential by layer and slice only. The spike times,
+    somatic membrane potentials, and numbers and depths of neurons and segments that Figures 4c, 6f, 7a,
+    7b and 7h need are in neither the data set nor the code repository.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-simulation-inputs-missing
+- kind: metadata_error
+  severity: minor
+  statement: In R6_B16 and R18_B12 the series recorded_stim is a sample-for-sample copy of recorded_mark.
+    It is not the sound.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-stim-is-mark
+- kind: metadata_error
+  severity: minor
+  statement: Descriptive fields hold placeholders. session_description is "foo" and pharmacology "TODO"
+    in every recording, no file describes its subject, and the start dates of R6_B10 and R6_B16, one rat
+    in an acute experiment, are 2019 and 2021.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-metadata-placeholders
+- kind: other
+  about: data
+  severity: minor
+  statement: In three of the four recordings almost every tuned electrode responds most to the same tone,
+    6608 Hz (61 of 63, 42 of 44 and 49 of 55), including two placements in different rats. In R32_B7 it
+    is 24 of 107. The files give no calibration of the sound system, so a louder tone cannot be told from
+    tuning.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-common-best-tone
+- kind: methods_unavailable
+  statement: Question for the authors - what threshold and band define tMuA? The Results refer to the
+    Methods for the threshold, and the Methods do not give it. Crossings of 4 SD from 500 to 1100 Hz were
+    assumed.
+- kind: methods_unavailable
+  statement: Question for the authors - how is the inflection point of Eq. 3 found on eight amplitudes,
+    and to what range is the normalized height in Eq. 4 scaled? The softest zero of the second derivative
+    of a cubic spline, and the distance from there to the loudest amplitude, were assumed. This decides
+    fig2g-boundaries-overlap and bears on best frequency, bandwidth and Figure 5c.
+- kind: methods_unavailable
+  statement: Question for the authors - in the tuning test, are the entries of the response area shuffled
+    all together, or along each axis in turn? The second was assumed. It gives about twice as many tuned
+    electrodes in high gamma (267 against 120).
+- kind: methods_unavailable
+  statement: Question for the authors - which best frequency is used in Figures 2c, 2d and 5c, the tone
+    with the largest response or Eq. 6? In Eq. 6, is the weight the boundary or the height above it, and
+    is the average in Hz or in octaves? In Figure 5c, is the peak time found again at each attenuation?
+    The largest response, the height above the boundary in Hz, and a peak time per attenuation were assumed.
+- kind: methods_unavailable
+  statement: Question for the authors - in the linear models, are the regressors all other electrodes
+    (Results) or the active ones (Methods), what is the single-trial response, what are the UoI settings,
+    how are the weights pooled for the 70%, and is the sample of the Kruskal-Wallis tests one value per
+    electrode? The tuned electrodes, the mean within 5 ms of the peak, the defaults of pyuoi and one value
+    per electrode were assumed.
+- kind: methods_unavailable
+  statement: Question for the authors - which attenuation do Figures 1, 4f and 4g use? The text says "a
+    single amplitude". 0 dB was assumed. At -10 dB, fig1-hg-exceeds-5sd would hold in part and fig4g-correlation-zscored
+    would be reproduced.
+- kind: code_mismatch
+  statement: tone_power_spectrum.py selects amplitude code 7 for the figures of the best tone. In the
+    deposited files the codes run from 1 to 8 and 8 is the loudest, so the code selects -10 dB there.
+- kind: code_mismatch
+  statement: The Methods take the baseline of the simulations from the silence between stimuli without
+    the first 50 ms after each. The code (analysis.py, get_baseline_periods) uses the baseline rows stored
+    in the files, the 0.3 s before each stimulus. With the first the median correlations of recorded and
+    simulated spectra are 0.775 (mean-normalized) and 0.839 (z-scored), with the second 0.901 and 0.785
+    at 0 dB, near the paper's 0.91 and within its spread of 0.70, and in the paper's order. At -10 dB,
+    the level the code selects, the second gives 0.830 and 0.656, so only the z-scored value is then near
+    the paper's.
+- kind: other
+  about: data
+  severity: minor
+  statement: R32_B7 has line noise at 60 Hz, though the paper says that shielding avoided any significant
+    60 Hz noise. Its baseline amplitude in the bin at 59.5 Hz is 1.14 times that at 47 Hz, against 0.66
+    to 0.74 in the other recordings, and 0.64 after a notch. In z-scores the evoked spectrum then dips
+    at 60 Hz and shows a false peak at 47 Hz.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-line-noise
+- kind: metadata_insufficient
+  severity: minor
+  statement: The simulation files hold two series, ECoG_i and Poly, whose description is "no description"
+    and which the data set's documentation does not explain. In the 35 Hz files ECoG_i has 100 columns
+    and refers to 4 electrodes, and in the layer and 20 Hz files Poly has 19 columns and refers to 20,
+    so columns cannot be matched to electrodes with certainty.
+  notebook: reproduce_baratham_2022.ipynb
+  output: finding-simulation-series
+verifications:
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's text. The verifier tested helper functions on synthetic
+    data, read the authors' code and queried the archive's listing and file headers. It did not download
+    the data or re-run the notebook. Its report is transcripts/baratham-2022/verifier-1-report.md.
+  results:
+  - claim: tuned-electrode-counts
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Four of five placements are archived. The four-recording counts (reading
+      b: 268/291/267/228, tMuA 74–130) cannot be compared with five-placement totals. Beta and gamma landing
+      near 260 and 292 is not a match. (B8) Tuning reading a is very conservative, flagging 0% of synthetic
+      areas with no frequency tuning against 5.5% for b, which supports adopting b. In b the second shuffle
+      has no effect on the statistic.'
+    response: Outcome unchanged. A new control shuffles the tone frequencies among real trials; reading
+      b calls 4.1% of electrodes tuned and reading a 0.3%. The deviation, the header and the helper now
+      say that the second shuffle of b cannot change the statistic.
+  - claim: hg-most-tuned
+    agrees: true
+    outcome: not_reproduced
+    reason: High gamma is never the largest under either [T] reading or any seed (cell 23). Gamma leads
+      in reading b (287–289 vs 265–271) and beta in reading a (206–213 vs 117–122).
+    response: No change.
+  - claim: fig1e-hg-peak
+    agrees: true
+    outcome: reproduced
+    reason: The peak is at 94.5 Hz (z 8.47) and high gamma has the largest component mean (cell 26). There
+      is also a local maximum at 47 Hz with 66% of the peak height, and one at 378 Hz, so "unimodal" is
+      loose. (B10) The 60 Hz check is on the wrong recording for the 47 Hz peak, as the dip at 60 Hz is
+      mainly in R32_B7. Line noise in the baseline is a possible cause.
+    response: Outcome unchanged. The notch is now run on R32_B7. It removes the 47 Hz maximum there and
+      in the average, so line noise is the cause. This is a new finding (minor).
+  - claim: fig1e-multiunit-response
+    agrees: true
+    outcome: reproduced
+    reason: All 7 bins exceed 2 SE (ratios 11–18) in the main reading. The mean is 0.75 z, 9% of the peak.
+    response: No change.
+  - claim: fig1-hg-exceeds-5sd
+    agrees: true
+    outcome: reproduced
+    reason: High gamma is the largest component, and 60.8% of presentations exceed 5 SD at 0 dB. At -10
+      dB it is 30.5%, which would be partial. R6_B16 reaches only 19.7%. (B7) The stored 100 to 180 ms
+      baseline of R18_B12 and R32_B7 was not run.
+    response: Outcome unchanged. The stored baseline of R18_B12 and R32_B7 gives 61.6% at 0 dB, and the
+      chance level in silence is 0.48%; both are now in the notebook.
+  - claim: fig1-low-frequencies-unmodulated
+    agrees: true
+    outcome: reproduced
+    reason: Pooled bins below 10 Hz are 0.05–0.48, below the lowest component (0.74) and below 1 SD. Part
+      (a) fails within R6_B10, R6_B16 and R18_B12 taken singly.
+    response: No change. The notes and the conclusion already give the three recordings where (a) fails.
+  - claim: fig2-v-shaped-tuning
+    agrees: true
+    outcome: partially_reproduced
+    reason: tMuA passes. High gamma fails at half maximum in both tuning readings, because no tone reaches
+      it below 0 dB (widths [7,0,…]). It passes at levels 0.3 and 0.4.
+    response: No change.
+  - claim: fig2g-boundaries-overlap
+    agrees: true
+    outcome: not_reproduced
+    reason: In the main reading the minimum pairwise overlap is 10% of tones and the largest difference
+      is 18.4 dB. Only "steepest-a" meets (b), and it squeezes every boundary into about 5 dB.
+    response: Outcome unchanged. (B9) Every reading of tMuA is now also run under tuning reading a, with
+      the same result.
+  - claim: fig2c-tonotopy
+    agrees: true
+    outcome: blocked
+    reason: Blocked, metadata_insufficient. The files give no anatomical axes. Part of it is testable;
+      see B3. (B3) The Results describe Figure 2a/b as spanning "1.8 mm anteroposterior (AP) and 0.4 mm
+      dorsoventral (DV)". Eight contacts at 200 um span only 1.4 mm, so AP must be the 16-contact axis,
+      which is x in R32_B7, assuming the recording was placed as in that figure. The direction stays unknown.
+    response: Still blocked. The passage is now quoted and used to read R32_B7, as an assumption that
+      decides nothing, since the end that is anterior stays unknown. The finding on the grid's orientation
+      says so too. No question to a reader was added, as this is a detail the claims file lacks and not
+      a misreading.
+  - claim: fig2d-neighbours-differ
+    agrees: true
+    outcome: reproduced
+    reason: (depends on the definition) With [Q-max], 19 pairs exceed 1.5 octaves, and the plotted FRAs
+      peak at clearly different tones. The adopted Eq. 6 reading gives 0 pairs. The FRAs of the two shown
+      pairs still correlate at 0.82 and 0.88. It asked for [Q-max] from odd and even trials for the 19
+      pairs.
+    response: Outcome unchanged. In odd and even trials apart, 11 of the 19 pairs exceed 1.5 octaves in
+      both halves.
+  - claim: fig2h-median-bf
+    agrees: true
+    outcome: reproduced
+    reason: (uninformative) The pooled median is 9.12 kHz, within 7.65–9.35. An untuned FRA gives 7.97
+      kHz, also within tolerance. Every octave-averaged reading fails, and [Q-max] gives 6.6 kHz. (B4)
+      The median best frequency cannot separate tuned from untuned. The claim's status should carry this.
+    response: Outcome unchanged, as the criterion is met. The conclusion, the notes and the README now
+      say first that the test cannot tell tuned electrodes from untuned ones.
+  - claim: fig2h-bf-by-component
+    agrees: true
+    outcome: reproduced
+    reason: p = 3.6e-3 (chi2 15.6) in the main reading, so p < 0.001 does not hold there. A few readings
+      exceed 0.05.
+    response: Outcome unchanged. (B9) Every reading of tMuA is now also run under tuning reading a, where
+      all give p < 0.05.
+  - claim: bf-correlated-across-components
+    agrees: true
+    outcome: reproduced
+    reason: Median R is 0.947 (Hz) and 0.949 (octaves), near the top of 0.825–0.955. Every pair has p
+      < 1e-5.
+    response: Outcome unchanged. (B9) Every reading of tMuA is now also run under tuning reading a, and
+      the counts of combinations are updated.
+  - claim: fig2i-median-bandwidth
+    agrees: true
+    outcome: reproduced
+    reason: (fragile) The pooled median is 1.40 octaves, within 1.35–1.65, by pooling (b) only. Tuning
+      a (1.26) and every "-b" scaling fail. Component medians run from 0.87 to 2.44. It asked for the
+      bandwidth of shuffled FRAs, as was done for best frequency.
+    response: Outcome unchanged. Shuffled response areas give 0.35 octaves, so noise would not give the
+      match. The conclusion now says that the match depends on the reading, and all readings of tMuA are
+      run under tuning reading a.
+  - claim: fig2i-bandwidth-decreases
+    agrees: true
+    outcome: partially_reproduced
+    reason: p = 4e-40 and tMuA is below beta, but the median rises from high gamma (1.19) to ultra-high
+      gamma (1.28).
+    response: Outcome unchanged. (B9) Every reading of tMuA is now also run under tuning reading a, with
+      the same outcome except where nearly all widths are one tone step.
+  - claim: fig3-model-fit-quality
+    agrees: true
+    outcome: not_reproduced
+    reason: The minimum R2 is negative and the tMuA median is 0.585. The highest tMuA median under any
+      reading run is 0.851, so the partial rule fails too. (B9) tMuA readings are only partly crossed.
+      (B11) Five near-duplicate channel pairs in R32_B7 were kept, which inflates some R2 values, and
+      tests treat electrodes as independent.
+    response: Outcome unchanged. All seven readings of tMuA are now crossed with both regressors and both
+      responses (highest median 0.854), and tuning reading a and a fit without one channel of each near-duplicate
+      pair are added. The summary says that electrodes are not independent.
+  - claim: fig3-weights-localized
+    agrees: true
+    outcome: not_reproduced
+    reason: No pooling puts every component, or the mean, in 63–77%. Means are 94.5 (a), 100 (b) and 59.2
+      (c). Weights are still strongly local (an even spread gives 0.9%). (B2) Electrodes that were not
+      offered to the model get weight 0 instead of missing, which affects the shares.
+    response: Outcome unchanged. An electrode that was not a regressor is now missing and not 0. Pooling
+      (a) gives a mean of 85.3 (it was 94.5), and the old rule is kept as a variant. Tuning reading a
+      and a fit without near-duplicate channels are added.
+  - claim: fig3c-dv-exceeds-ap
+    agrees: true
+    outcome: blocked
+    reason: Blocked, metadata_insufficient. The criterion requires a known orientation. R32_B7 is partly
+      testable; see B3. (B3) At 200 um no component is larger along y in R32_B7, and two are significantly
+      larger along x. Over all distances all five are larger along y. The two readings conflict. (B2)
+      Electrodes that were not offered to the model get weight 0 instead of missing, which also affects
+      any x–y comparison.
+    response: Still blocked. The passage is now quoted and R32_B7 read with it, as an assumption that
+      decides nothing. With the weights corrected, three components are larger along x at 200 um. A new
+      comparison over the same distances on both axes finds none larger along y, so the result over all
+      distances comes from the shape of the grid.
+  - claim: fig3c-lower-frequencies-spread
+    agrees: true
+    outcome: partially_reproduced
+    reason: Along y the criterion holds in all readings. Along x the medians rise from beta to ultra-high
+      gamma (0.142 to 0.241) and only tMuA drops. Some readings and one seed pass along x with rho of
+      only -0.1 to -0.2. (B2) Electrodes that were not offered to the model get weight 0 instead of missing,
+      which lowers tMuA medians.
+    response: Outcome unchanged. With missing weights in place of 0 it is partial under all five seeds,
+      so it is no longer marked as seed sensitive. It rests on the choice of regressors, as all other
+      electrodes would give a reproduction.
+  - claim: fig3ab-tmua-weights-smaller
+    agrees: false
+    outcome: partially_reproduced
+    reason: High gamma is larger at 4 of 4 positions in the main reading, but at 2 of 4 with all electrodes
+      as regressors and response a. The ±y difference holds throughout. The ±x difference is affected
+      by B2. (B2) Electrodes that were not offered to the model get weight 0 instead of missing. In a
+      simple grid test, a true neighbour weight of 0.4 gives a median of 0 when 36% of electrodes are
+      tuned.
+    response: Changed to partially reproduced. The author's outcome rested on counting electrodes that
+      were not regressors as weight 0. With them missing, high gamma is larger at two of four positions
+      under the adopted readings, for every seed and every reading of tMuA. All readings of tMuA are now
+      crossed with those of the regressors and the response.
+  - claim: fig4f-peak-near-100hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: Recordings peak at 94.5 Hz. The simulation peaks at 47.2 Hz, or 84.2 Hz with the stored baseline,
+      both outside 90–110. The criterion defines no partial outcome; read strictly, this is not reproduced.
+    response: Outcome kept as partially reproduced, since one of the two peaks is within tolerance. The
+      conclusion and the notes now say that the criterion defines no partial outcome and that a strict
+      reading gives not reproduced.
+  - claim: fig4g-correlation-mean-normalized
+    agrees: true
+    outcome: not_reproduced
+    reason: (hinges on B1) Medians are 0.775 and 0.823 against 0.87–0.95. The authors' stored baseline
+      gives 0.901 and 0.919, both within. (B1) With the baseline the authors' code uses, mean normalization
+      passes under both frequency ranges, z-scoring passes under 10–1100 Hz, and the paper's ordering
+      of the two returns. Any "not reproduced" for the two fig4g claims must say that it depends on this
+      choice.
+    response: Outcome unchanged, as the criterion fixes the baseline of the Methods. The conclusion, the
+      notes, the summary and the README now say that it depends on this choice. The stored baseline of
+      the recordings is run too (B7), alone (0.790 and 0.838) and with that of the simulation (0.902 and
+      0.921). No question to a reader was added, as the claims file follows the Methods and lacks only
+      the code's rule.
+  - claim: fig4g-correlation-zscored
+    agrees: true
+    outcome: not_reproduced
+    reason: (hinges on B1) Medians are 0.839 and 0.872 against 0.585–0.815, and above the mean-normalized
+      ones, the reverse of the paper. The stored baseline gives 0.785 (within) and 0.826. (B1) With the
+      baseline the authors' code uses, mean normalization passes under both frequency ranges, z-scoring
+      passes under 10–1100 Hz, and the paper's ordering of the two returns. Any "not reproduced" for the
+      two fig4g claims must say that it depends on this choice.
+    response: Outcome unchanged, as the criterion fixes the baseline of the Methods. The conclusion, the
+      notes, the summary and the README now say that it depends on this choice. With the stored rows of
+      both the recordings and the simulation (B7) the medians are 0.759 and 0.812, both within tolerance
+      and below those of mean normalization.
+  - claim: fig4f-simulation-lacks-low-frequency-zscore
+    agrees: true
+    outcome: reproduced
+    reason: Beta is 0.155 vs 0.189, and beta plus gamma 0.231 vs 0.336. Both baselines agree. R6_B10 alone
+      goes the other way.
+    response: No change.
+  - claim: fig4c-layer-time-to-peak
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. There are no spike times in the archive. (B12) The notebook does not
+      mention the series ECoG_i and Poly. Poly could give a rough multiunit proxy, but that is not the
+      cell-averaged spike rate the criterion needs.
+    response: Still blocked. The two series are now listed in the data check and recorded as a finding
+      (minor), and the notes say what Poly could give.
+  - claim: fig5a-simulation-magnitude-and-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: Rank correlations are 0.93 and 0.96, but magnitude falls from 35 Hz (27.9) to 38 Hz (21.0).
+      Every step holds without the 35 Hz file. (B5) The background of the 35 Hz file is 3.7 to 4.9 times
+      that of the other runs, so it may not be the same simulation series.
+    response: Outcome unchanged. The criterion uses all runs available. The conclusion now adds that the
+      files do not say whether the 35 Hz run belongs to the same series.
+  - claim: fig5c-experiment-magnitude-and-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: In the main reading magnitude rises at every step, while frequency goes 0.41, 0.59, 0.57,
+      0.54, 0.51, 0.59. Three "peak once" readings pass fully, and several Eq. 6 "each" readings fail.
+    response: No change.
+  - claim: fig5c-curves-correspond
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both curves lie above unity, but only 5 of 8 simulated points fall within the SD. See B5.
+      (B5) Without the 35 Hz file the simulated curve's mean offset from unity prints as +0.00, yet cell
+      82 reports "same side True" from the sign of that rounded-off value. The simulated concavity comes
+      from this file.
+    response: Outcome unchanged. The offset is printed to four decimals (+0.0045), and one that rounds
+      to zero is now reported as on unity. The conclusion says that without the 35 Hz file neither condition
+      would hold.
+  - claim: fig6a-infragranular-largest-raw
+    agrees: true
+    outcome: reproduced
+    reason: Layers V (0.603) and VI (0.423) are largest under both measures. Layer III is 0.32–0.36 of
+      the largest, which is not "very little".
+    response: No change.
+  - claim: fig6b-layer-shares-high-gamma
+    agrees: true
+    outcome: partially_reproduced
+    reason: V is 56.29% (limit 56.1), VI 29.88% (limit 31.5) and the rest 13.83%. The order holds and
+      V plus VI is 86.2%.
+    response: No change.
+  - claim: fig6-layer5-lesion
+    agrees: true
+    outcome: reproduced
+    reason: The layer V drop is largest at 94 Hz (11.52 vs 4.41 for VI) and over 65–170 Hz (9.26 vs 3.90).
+    response: No change.
+  - claim: fig6d-contribution-grows-with-depth
+    agrees: true
+    outcome: reproduced
+    reason: The slope is positive under both windows (5.71 per mm). With p = 0.12, six points, and layer
+      VI at half of layer V, the evidence is weak.
+    response: No change.
+  - claim: fig6f-layer-regression
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Neuron counts and somatic membrane potentials are absent.
+    response: No change.
+  - claim: fig7ab-segments-by-depth
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. There is no segment table.
+    response: No change.
+  - claim: fig7c-slices-largest-raw
+    agrees: true
+    outcome: reproduced
+    reason: The slices from 800 to 1400 um are the three largest under both measures.
+    response: No change.
+  - claim: fig7d-slices-share-high-gamma
+    agrees: true
+    outcome: reproduced
+    reason: The share is 56.8%, and the three slices are the largest, under both windows.
+    response: No change.
+  - claim: fig7h-slice-regression
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. Segment counts and membrane potentials are absent.
+    response: No change.
+  - claim: secondary-peak-375hz
+    agrees: true
+    outcome: reproduced
+    reason: 104 of 267 electrodes have a peak at 378 Hz, 46 of them above 2 SE and 44 of those in R32_B7.
+      No simulated run has one there. See B6. (B6) A given bin is a local maximum by chance about one
+      third of the time, so 104 of 267 is close to chance. The 46 above 2 SE are the evidence.
+    response: Outcome unchanged. The notebook now shows how often other bins have a local maximum and
+      what the rule finds at -70 dB (71 electrodes, 8 above 2 SE), and the conclusion rests on the 46.
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook with its conclusions, the helper module, the README, the claims
+    file and this record, after the first revision. The verifier did not download the data or re-run anything.
+    Its report is transcripts/baratham-2022/verifier-2-report.md. It agreed with all 38 outcomes, found
+    each assumption reasonable, found no new misreading in the claims file, and listed sentences and points
+    to correct.
+  results:
+  - claim: tuned-electrode-counts
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. (B8) Resolved. Shuffled trials give 4.1% (b) and 0.3% (a).
+    response: No change.
+  - claim: hg-most-tuned
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig1e-hg-peak
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. Cell 32 says "(next cell)" for the raised 60 Hz baseline. That
+      output is in the previous cell, 31.
+    response: The conclusion now points to the cell above.
+  - claim: fig1e-multiunit-response
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig1-hg-exceeds-5sd
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. The assumption that 0 dB is the "single amplitude" is reasonable;
+      the effect of -10 dB is stated.
+    response: No change.
+  - claim: fig1-low-frequencies-unmodulated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig2-v-shaped-tuning
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. Cell 45 says that the tMuA area is centred on 6.6 to 10 kHz
+      where it is softest under every reading of tMuA. The criterion does hold under every reading, but
+      the range does not. Cell 44 prints 4.3 to 13.5 kHz for 500–1100 Hz at 3 SD, and 7.6 to 15.6 kHz
+      for 500–5000 Hz at 3 SD.
+    response: The conclusion and the notes now give the range of the adopted reading and, apart from it,
+      that of the others.
+  - claim: fig2g-boundaries-overlap
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes. The assumptions (boundary, weight, tuning and tMuA readings)
+      are reasonable; alternatives are run.
+    response: No change.
+  - claim: fig2c-tonotopy
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. (B3) Resolved. The passage is quoted, used for R32_B7 and decides
+      nothing.
+    response: No change.
+  - claim: fig2d-neighbours-differ
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. The assumption of [Q-max] as best frequency is reasonable; Eq.
+      6 with the adopted boundary gives 0 pairs, and this is stated. Cell 55 prints that only 15 of 107
+      electrodes in R32_B7, and 10 of 44 in R6_B16, keep the same best tone in both halves. The text omits
+      this. The five repeatable pairs in R18_B12, where 47 of 55 electrodes repeat, are the firmer support
+      and still meet the criterion.
+    response: The conclusion and the notes now give these counts and name the five pairs in R18_B12 as
+      the firmer support.
+  - claim: fig2h-median-bf
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. Correctly not marked as assumed, as the criterion accepts a
+      match under one reading. (B4) Resolved in the conclusion, notes and README.
+    response: No change.
+  - claim: fig2h-bf-by-component
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. The assumptions (boundary, weight, tuning and tMuA readings)
+      are reasonable; alternatives are run.
+    response: No change.
+  - claim: bf-correlated-across-components
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. Correctly not marked as assumed, as the criterion accepts a
+      match under one reading.
+    response: No change.
+  - claim: fig2i-median-bandwidth
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. The pooled 1.40 octaves combines recordings at 0.97, 2.24, 1.54
+      and 1.99 (cell 67). Only one of the four is within tolerance. Neither the conclusion nor the notes
+      say so. Cell 68 says that scaling the boundary over all eight amplitudes gives 0.94 octaves or less,
+      but cell 67 prints 1.01 for first-b under tuning reading a, with two tMuA readings. The conclusion
+      is unaffected.
+    response: The conclusion and the notes now give the medians by recording and say that one of four
+      is within tolerance. The notebook also leaves out one recording at a time (1.15 to 2.02). The 0.94
+      is corrected to 1.01.
+  - claim: fig2i-bandwidth-decreases
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. The assumptions (boundary, weight, tuning and tMuA readings)
+      are reasonable; alternatives are run.
+    response: No change.
+  - claim: fig3-model-fit-quality
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig3-weights-localized
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig3c-dv-exceeds-ap
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. The round-1 reason recorded for this claim does not carry my
+      note that B2 affects x–y comparisons, although the response addresses it.
+    response: The note is added to the reason recorded for round 1.
+  - claim: fig3c-lower-frequencies-spread
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. The assumptions (tuned electrodes as regressors, one value per
+      target) are reasonable, but the stated dependence is too narrow. That the claim is met with all
+      other electrodes as regressors is true for the adopted tMuA. With response a, cell 83 gives +0.20
+      and a failure for three tMuA readings. With tuned regressors and response b, four tMuA readings
+      meet the criterion in both directions. The outcome therefore also rests on the response and the
+      tMuA threshold.
+    response: The conclusion and the notes now say that the outcome rests on the regressors, the response
+      and the threshold of tMuA together. The notebook counts the readings of tMuA that meet the criterion
+      under each combination (0, 4, 4 and 7 of 7).
+  - claim: fig3ab-tmua-weights-smaller
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. The one I disagreed with in round 1 is now partially reproduced,
+      and cell 86 supports that (2 of 4 positions, all seeds and all tMuA readings). The outcome is right
+      by the criterion, but the reversal along x may come from pooling recordings. In R32_B7 high gamma
+      is larger at all four positions. In the two R6 recordings both components are near 0 along x (at
+      most 0.058). R18_B12 has no tMuA value along x. R32_B7 supplies 37 of 64 tMuA targets but 105 of
+      252 high gamma targets. Cell 87 mentions R32_B7 but not this explanation.
+    response: The explanation was tested and does not hold as stated. The notebook now prints the targets
+      by recording, and the medians with the high gamma targets weighted to the recordings of tMuA, which
+      leaves the reversal along x and widens it (0.148 and 0.140 against 0.275 and 0.272). Over the targets
+      that have both weights high gamma is larger at all four positions, so the reversal comes from which
+      electrodes are compared. The conclusion and the notes say so. The outcome stays, as the paper takes
+      each component over its own tuned electrodes.
+  - claim: fig4f-peak-near-100hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. "Partially reproduced" is not defined by the criterion. The
+      record and cell 92 both say so, which is acceptable.
+    response: No change.
+  - claim: fig4g-correlation-mean-normalized
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes. "Not reproduced" is right under the criterion's baseline. The
+      explanation given is incomplete. The figures 0.902 and 0.921 are right for 0 dB, but the code also
+      selects amplitude 7, which is -10 dB. Cell 94 prints the stored simulation baseline at -10 dB as
+      0.830 and 0.865, both outside tolerance. That the difference from the paper most likely comes from
+      the baseline is an inference. Given this, the level matters as well.
+    response: The conclusion, the notes, the summary, the README and finding 18 now say that the match
+      holds at 0 dB only. The notebook adds both stored baselines at -10 dB (0.822 and 0.858, outside
+      the tolerance). The sentence on where the difference most likely comes from is removed. The reason
+      recorded for round 1 is corrected on (B1).
+  - claim: fig4g-correlation-zscored
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes. "Not reproduced" is right under the criterion's baseline. The
+      assumption that 0 dB is the "single amplitude" is reasonable; the effect of -10 dB is stated. With
+      the stored simulation baseline at -10 dB the z-scored claim passes (0.656 and 0.718), and the paper's
+      order of the two holds.
+    response: The conclusion and the notes add both stored baselines at -10 dB (0.613 and 0.688, within
+      tolerance and below mean normalization). The reason recorded for round 1 is corrected on (B1).
+  - claim: fig4f-simulation-lacks-low-frequency-zscore
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig4c-layer-time-to-peak
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. (B12) Resolved. The undescribed series are listed in cell 18
+      and recorded as a finding.
+    response: No change.
+  - claim: fig5a-simulation-magnitude-and-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig5c-experiment-magnitude-and-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. The assumptions ([Q-max], peak time per attenuation, 35 Hz run
+      included) are reasonable. Cell 108 says that electrode numbers "fall off as the paper's do". At
+      -50 dB, 226 of 258 (88%) remain, against 206 of 299 (69%).
+    response: The conclusion and the notes now give both shares and say that the numbers fall off less
+      than the paper's.
+  - claim: fig5c-curves-correspond
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. The assumptions ([Q-max], peak time per attenuation, 35 Hz run
+      included) are reasonable; the paper's text places the Figure 4 input among the Figure 5 simulations.
+      The note that with the steepest rise the recordings lie below unity holds for [Q-max] only. With
+      Eq. 6, steepest-b gives +0.30 and +0.29 (cell 110). (B5) Resolved. The offset prints as +0.0045
+      and is reported as on unity.
+    response: The notes now separate [Q-max] from Eq. 6.
+  - claim: fig6a-infragranular-largest-raw
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig6b-layer-shares-high-gamma
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig6-layer5-lesion
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig6d-contribution-grows-with-depth
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig6f-layer-regression
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig7ab-segments-by-depth
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig7c-slices-largest-raw
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig7d-slices-share-high-gamma
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig7h-slice-regression
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: secondary-peak-375hz
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. (B6) Resolved. The conclusion rests on the 46 electrodes, against
+      8 at -70 dB.
+    response: No change.
+  findings:
+  - finding: 4
+    agrees: true
+    severity: critical
+    reason: No finding is rated critical. I would rate finding 4, now major, as critical. Its named output,
+      cell 4, shows what it states. The slope is -11.69 ms per 1000 s, and the offset moves by 16.6 ms
+      from the first to the last sampled tone. "Signals on different clocks" is one of the definition's
+      own examples, the finding says nothing in the file mentions the drift, and an analysis aligned to
+      that series would be wrong without warning. The case for major is that the marks and the trials
+      table are correct, and comparing them with the sound reveals the drift.
+    response: The record rated the finding major when it was reviewed. It is changed to critical, the
+      verifier's rating. The notebook now also shows which clock is off. The response keeps its time after
+      the mark in all eight blocks of the session while the sound moves by 14.8 ms. Finding 5 (near-identical
+      channels) stays major, as the verifier advised.
