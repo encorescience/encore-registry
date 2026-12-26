@@ -1,0 +1,37 @@
+# Questions from attempt siegle-2021-02 (author revision after verifier round 2, 2026-12-25) about the
+# claims file claims/siegle-2021.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+paper: doi:10.1038/s41586-020-03171-x
+questions:
+- claim: ed1jk-units-per-experiment
+  asked: 2026-12-25
+  question: >-
+    The criterion says "the files hold only units not classified as noise (Methods, Spike-sorting
+    quality control)", so that asking for quality == good adds nothing. The passage says that all units
+    not classified as noise are packaged; it does not say that noise units are left out. Should the
+    criterion drop the "only", and say that units marked as noise are to be left out with the quality
+    column, as ExtDataFigure1jk.py does? The opening of survey-total-units leans on the same passage.
+  passage: >-
+    "All units not classified as noise are packaged into Neurodata Without Borders (NWB) files for
+    potential further analysis." (Methods, Spike-sorting quality control)
+  why: >-
+    The files hold 136,556 units, of which 36,712 are marked as noise. A test that took the files to
+    hold no noise units would count them, 136,556 units in place of 99,844 in survey-total-units, which is
+    outside its tolerance. This attempt left them out in every claim, so no outcome of it changes.
+- claim: fig3c-latency-hierarchy
+  asked: 2026-12-25
+  question: >-
+    The criterion takes "all flashes, dark and light together, as Figure3/get_flash_PSTH.py takes them",
+    and the opening comment lists "all flashes enter the latency (fig3c)" among the details the paper or
+    its code settles. That script reads data/time_to_first_spike.csv and did not write it, and the
+    Methods do not say how the two flash colours are combined. Should the criterion treat the flash
+    colour as open, with all flashes and each unit's preferred colour as readings?
+  passage: >-
+    "The overall latency for each unit was defined as the median TFS across trials." (Methods, Response
+    latency); "a series of dark or light full-field flashes, lasting 250 ms each" (Methods,
+    on the stimulus sets)
+  why: >-
+    The latencies of the authors' table are matched within 1 ms for 98.3% of units by the flashes of each
+    unit's preferred colour from 30 to 200 ms, and for 25.9% by all flashes. With the preferred colour and
+    the Methods' windows, fig3c, ed9a, fig3-unit-counts and ed10b-layers keep their outcomes, and ed9d,
+    ed9e and ed9h have one, four and three pairs that disagree in place of two, four and five.
