@@ -23,7 +23,7 @@ capsule (ON and OFF), the task EEG and MRI of eight of them and resting EEG of f
 | `fig3c-dbs-theta-aifg-stim` | Partially reproduced |
 | `fig3d-dbs-theta-aifg-resp` | Reproduced (seed sensitive) |
 | `fig3ef-dbs-specific-to-theta` | Partially reproduced |
-| `figs3-dbs-theta-left-favored` | Not reproduced (seed sensitive) |
+| `figs3-dbs-theta-left-favored` | Reproduced |
 | `discussion-dbs-theta-medial-lateral` | Reproduced |
 | `results-aifg-largest-theta-effects` | Partially reproduced (assumption) |
 | `fig3g-theta-cluster-timing` | Reproduced |
@@ -37,7 +37,7 @@ capsule (ON and OFF), the task EEG and MRI of eight of them and resting EEG of f
 | `figs1-no-eeg-dbs-interference-interaction` | Reproduced (seed sensitive) |
 | `fig4c-dacc-erp-interference` | Not reproduced |
 | `fig4ef-no-dbs-effect-on-erp` | Not reproduced |
-| `fig4g-interference-arousal-only` | Not reproduced |
+| `fig4g-interference-arousal-only` | Partially reproduced (seed sensitive) |
 | `figs5ab-interference-erp-fcz` | Reproduced |
 | `figs5cd-dbs-erp-fcz` | Reproduced |
 | `figs7-interference-alpha-beta-timing` | Partially reproduced |
@@ -51,14 +51,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The paper's head models and source time courses are not in the dataset. The claims on cortical labels
 use head models made here from the deposited MRI. The notebook also shows the power normalization of
-the paper's code beside that of its Methods, because several outcomes depend on it. The reasons, the
+the paper's code beside that of its Methods, because several outcomes depend on it, and a table of the
+outcomes under other head models, registrations and tests. The cap of sub-01 is registered with the
+help of the other subjects' caps, because its fiducials are unusable. The reasons, the
 differences from the paper's method and the problems found in the data are in
 [`attempts/widge-2019-01.yaml`](../../attempts/widge-2019-01.yaml).
 
 Checks made on the data: trial counts, conditions and value ranges of the behavior tables, Table 1
 against the participants file, the EEG triggers against the behavior tables of the same and of the
-other DBS state, amplitudes, the fit of the digitized points to the scalp, and repeated files.
+other DBS state, amplitudes, the fit of the digitized points to the scalp, the place of each cap
+against the other caps, and repeated files.
 
-- `reproduce_widge_2019.ipynb`: the analysis. It takes about half an hour.
+- `reproduce_widge_2019.ipynb`: the analysis. It takes about 40 minutes.
 - `afmsit.py`: loading the files from OpenNeuro, the behavioral model, the EEG epochs, the substitute
   head models and source estimate, power, and the cluster tests.

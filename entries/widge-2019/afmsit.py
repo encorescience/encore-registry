@@ -9,14 +9,19 @@ github.com/mghneurotherapeutics/EMOTE-afMSIT at 16347125634f584175dcb16427db6a99
   The picture-to-MSIT interval is taken as 0.4 s, as there; the triggers give 0.416 s.
 - head_surfaces, coregister, forward: SUBSTITUTES. The paper's head models and coregistration are not deposited (README of
   derivatives/freesurfer). The three shells are made here from the deposited brain.mgz and defaced T1w image, and the digitized
-  points are fitted to the scalp. Skull at 2 to 8 mm outside the brain mask is an assumption. Source space (oct-6, patch
+  points are fitted to the scalp. Skull at 2 to 8 mm outside the brain mask is an assumption; subject() makes variants of it. Source space (oct-6, patch
   statistics) and mesh (ico-4) follow that README; loose 0.2, depth 0.8 and the shrunk covariance follow the Methods.
-- source_kernel, template, label_courses: dSPM, SNR 1, normal orientation, mapping to the template with 25 smoothing steps and
+- register_to_caps, cap_deviation: SUBSTITUTE, for sub-01 only, whose fiducials are unusable and whose cap a fit to the scalp turns by 20 degrees.
+  The rotation comes from the other subjects' caps on a common brain (common_brain). Assumes a cap worn in the usual place.
+- shrunk_covariance: the "shrunk" method (Methods, EEG source localization) as MNE-Python 0.12, the version the code pins, computes it (mne/cov.py).
+- source_kernels, template, label_courses: dSPM, SNR 1, normal orientation, mapping to the template with 25 smoothing steps and
   pca_flip (Methods, EEG source localization; code, Primary, cell 7, and Preprocessing, cell 17). fsaverage is not in the
   dataset; its oct-6 points are taken on the deposited registration spheres and its normals as the subjects' mean normals.
 - power, lowpass, cluster_test: criterion of fig3c-dbs-theta-aifg-stim and fig4c-dacc-erp-interference. Decimation by 7
   before the wavelets (207 Hz, after the 50 Hz filter) cannot change a result.
-- rest_epochs: criterion of figs4b-resting-theta-unchanged (code, figures_02, cell 14).
+  add_one: the code adds one to both counts for the labels and not for the sensors (Primary, cell 13).
+- rest_epochs: criterion of figs4b-resting-theta-unchanged (code, figures_02, cell 14). The code applies a projection file where a recording has
+  one and the average reference otherwise; the snapshot has none for the resting recordings, so the average reference is used.
 """
 import functools, io, os, tempfile
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"): os.environ.setdefault(_v, "1")
@@ -129,7 +134,7 @@ def _relax(r,tris,n):
     for _ in range(n):
         a=np.bincount(e[:,0],r[e[:,1]],len(r))+np.bincount(e[:,1],r[e[:,0]],len(r)); c=np.bincount(e[:,0],minlength=len(r))+np.bincount(e[:,1],minlength=len(r)); r=.5*r+.5*a/c
     return r
-def head_surfaces(m,grade=4):
+def head_surfaces(m,grade=4,skull=(2.,8.),scalp=.2):
     from scipy.ndimage import map_coordinates, gaussian_filter, binary_opening
     B,ab,tk,T,at=m; mask=binary_opening(B>0,iterations=2); ijk=np.argwhere(mask); c=(tk@np.r_[(ijk.min(0)+ijk.max(0))/2,1])[:3]
     d,tris=_sphere(grade); r=np.arange(20,150,.5); P=c+d[:,None]*r[:,None]
@@ -140,11 +145,12 @@ def head_surfaces(m,grade=4):
     ref=np.median(tv[bm]); last=lambda x:np.where(x.any(1),r[x.shape[1]-1-np.argmax(x[:,::-1],1)],0)
     edge=last(bm); brain=_relax(edge,tris,4)
     air=tv[(r[None]>edge[:,None]+40)&(d[:,2:]>0)&(tv>0)]; bg=np.median(air) if len(air)>100 else 0.   # some images have a nonzero background
-    skin=last(tv>np.maximum(.2*ref,2*bg))
-    inner=brain+2.; skin=np.clip(skin,inner+5,inner+28); skin=_relax(skin,tris,3); skin=np.maximum(skin,inner+6)
-    outer=np.minimum(inner+6,skin-2.5)
+    skin=last(tv>np.maximum(scalp*ref,2*bg)); thick=skull[1]-skull[0]
+    inner=brain+skull[0]; skin=np.clip(skin,inner+5,inner+28); skin=_relax(skin,tris,3); skin=np.maximum(skin,inner+6)
+    outer=np.minimum(inner+thick,skin-2.5)
     return dict(center=c,dirs=d,tris=tris,inner=inner,outer=outer,skin=skin,bg=bg/ref)
-def coregister(info,S):
+def coregister(info,S,rotation=None):
+    """Fit of the digitized points to the scalp. With `rotation` (a rotation vector) only the position and the distance to the scalp are fitted."""
     from scipy.optimize import least_squares
     from scipy.spatial import cKDTree
     from scipy.spatial.transform import Rotation as R
@@ -154,12 +160,40 @@ def coregister(info,S):
         q=q-S["center"]; n=np.linalg.norm(q,axis=1); k,i=tree.query(q/n[:,None],3); w=1/(k+1e-6); return n-(S["skin"][i]*w).sum(1)/w.sum(1)
     top=(S["dirs"]*S["skin"][:,None])[S["dirs"][:,2]>-.2]; mid=S["center"]+(top.min(0)+top.max(0))/2
     f=lambda x:rad((p-pc)@R.from_rotvec(x[:3]).as_matrix().T+mid+x[3:6]*50)-x[6]*10
-    best=None
-    for pitch in np.deg2rad([-40,-20,0,20,40]):
-        x0=np.r_[pitch,0,0,0,0,0,.3]; o=least_squares(f,x0,loss="soft_l1",f_scale=2.,bounds=(np.r_[-1.2,-.5,-.5,-1.5,-1.5,-1.5,0],np.r_[1.2,.5,.5,1.5,1.5,1.5,.8]))
-        if best is None or o.cost<best.cost: best=o
-    x=best.x; M=np.eye(4); M[:3,:3]=R.from_rotvec(x[:3]).as_matrix(); M[:3,3]=mid+x[3:6]*50-M[:3,:3]@pc; M[:3,3]/=1e3
-    res=f(x); return M,dict(median=np.median(np.abs(res)),p90=np.percentile(np.abs(res),90),offset=x[6]*10,pitch=np.rad2deg(x[0]),roll=np.rad2deg(x[1]),yaw=np.rad2deg(x[2]),n=len(p))
+    best=None; g=lambda y:f(np.r_[rotation,y])
+    if rotation is not None:
+        o=least_squares(g,np.r_[0,0,0,.3],loss="soft_l1",f_scale=2.,ftol=1e-10,xtol=1e-10,gtol=1e-10,bounds=(np.r_[-1.5,-1.5,-1.5,0],np.r_[1.5,1.5,1.5,.8])); o.x=np.r_[rotation,o.x]; best=o
+    for pitch in [] if rotation is not None else np.deg2rad([-40,-20,0,20,40]):
+        x0=np.r_[pitch,0,0,0,0,0,.3]; o=least_squares(f,x0,loss="soft_l1",f_scale=2.,ftol=1e-10,xtol=1e-10,gtol=1e-10,bounds=(np.r_[-1.2,-.5,-.5,-1.5,-1.5,-1.5,0],np.r_[1.2,.5,.5,1.5,1.5,1.5,.8]))
+        if best is None or o.cost<best.cost-1e-6: best=o
+    x=best.x.round(4); M=np.eye(4); M[:3,:3]=R.from_rotvec(x[:3]).as_matrix(); M[:3,3]=mid+x[3:6]*50-M[:3,:3]@pc; M[:3,3]/=1e3
+    res=f(x); return M,dict(median=np.median(np.abs(res)),p90=np.percentile(np.abs(res),90),offset=x[6]*10,pitch=np.rad2deg(x[0]),roll=np.rad2deg(x[1]),yaw=np.rad2deg(x[2]),n=len(p),cost=best.cost)
+def electrodes(sub):
+    """Measurement info of the task recording (electrode positions, digitized points), from the first 3 MB of the file. In three recordings two bad channels are still among them."""
+    n=f"derivatives/eeg_derivatives/{sub}/eeg/{sub}_task-afmsit_acq-concat_eeg.fif"; q=requests.get(files()[n]["urls"][0],headers={"Range":"bytes=0-2999999"},timeout=120); q.raise_for_status()
+    d,p=_tmp(q.content[:3000000],"x-raw.fif"); i=mne.io.read_info(p); return mne.pick_info(i,mne.pick_types(i,eeg=True,exclude="bads"))
+def register(sub):
+    info=electrodes(sub); S=head_surfaces(mris(sub),4); M,fit=coregister(info,S); return dict(info=info,S=S,M=M,fit=fit)
+def on_mri(info,M): return {c["ch_name"]:(M[:3,:3]@c["loc"][:3]+M[:3,3])*1e3 for c in info["chs"]}
+def common_brain(anat):
+    """For each subject the similarity transform (rotation, scale, shift) that takes its white surface to the group mean, by the matched template points."""
+    X=[np.concatenate([h["rr"][h["vertno"]][q] for h,q in zip(k["src"],k["pts"])])*1e3 for k in anat]
+    def sim(a,b):
+        a0,b0=a.mean(0),b.mean(0); U,_,V=np.linalg.svd((a-a0).T@(b-b0)); Q=(U@np.diag([1,1,np.sign(np.linalg.det(U@V))])@V).T; k=((b-b0)*((a-a0)@Q.T)).sum()/((a-a0)**2).sum(); return Q,k,b0-k*Q@a0
+    ref=X[0]
+    for _ in range(20): ref=np.mean([(k*x@Q.T+h) for x in X for Q,k,h in [sim(x,ref)]],0)
+    return [sim(x,ref) for x in X],(ref.min(0)+ref.max(0))/2
+def cap_positions(regs,sims): return {s:{n:k*Q@p+h for n,p in on_mri(regs[s]["info"],regs[s]["M"]).items()} for s,(Q,k,h) in zip(EEG,sims)}
+def cap_deviation(caps,centre,sub):
+    """How far the cap of `sub` is from the median position of the other subjects' caps on the common brain: rotation (degrees, about the axes to the right, front and top) and mean distance (mm)."""
+    from scipy.spatial.transform import Rotation as R
+    o=[c for s,c in caps.items() if s!=sub]; ch=[n for n in caps[sub] if sum(n in c for c in o)>=5]; t=np.array([np.median([c[n] for c in o if n in c],0) for n in ch])-centre; x=np.array([caps[sub][n] for n in ch])-centre; u=lambda v:v/np.linalg.norm(v,axis=1)[:,None]
+    return -np.rad2deg(R.align_vectors(u(t),u(x))[0].as_rotvec()),np.linalg.norm(t-x,axis=1).mean(),dict(zip(ch,t+centre))
+def register_to_caps(reg,sim,target):
+    """Registration of a subject whose fiducials are unusable: the rotation takes its electrodes to the median positions of the other subjects' caps, brought to its MRI; the position is then fitted to its scalp."""
+    from scipy.spatial.transform import Rotation as R
+    Q,k,h=sim; loc={c["ch_name"]:c["loc"][:3]*1e3 for c in reg["info"]["chs"]}; ch=list(target); a=np.array([loc[n] for n in ch]); b=(np.array([target[n] for n in ch])-h)@Q/k
+    return coregister(reg["info"],reg["S"],R.align_vectors(b-b.mean(0),a-a.mean(0))[0].as_rotvec())
 ROIS=[f"{r}-{h}" for r in ["racc","dacc","pcc","dmpfc","dlpfc_1","dlpfc_2","dlpfc_3","dlpfc_4","dlpfc_5","dlpfc_6"] for h in ("lh","rh")]
 NAMES=dict(racc="rACC",dacc="dACC",pcc="mCC",dmpfc="SFG",dlpfc_1="pMFG 1",dlpfc_2="pMFG 2",dlpfc_3="aMFG 1",dlpfc_4="aMFG 2",dlpfc_5="aIFG",dlpfc_6="pIFG")
 def label_vertices(sub,roi):
@@ -180,7 +214,12 @@ def forward(info,src,S,M):
         surfs.append(mne.surface.complete_surface_info(s,copy=False))
     bem=mne.make_bem_solution(surfs); trans=mne.transforms.Transform("head","mri",M)
     return mne.make_forward_solution(info,trans,src,bem,meg=False,eeg=True,mindist=1.0)
+_SMOOTH={}
 def _smoother(src,steps,at):
+    k=(src["np"],steps,src["vertno"].tobytes(),at.tobytes())
+    if k not in _SMOOTH: _SMOOTH[k]=_smoothing(src,steps,at)
+    return _SMOOTH[k]
+def _smoothing(src,steps,at):
     """Weights that spread the values at a hemisphere's source vertices over the cortical mesh in `steps` steps and read them at the vertices `at`."""
     from scipy.sparse import coo_matrix, eye
     n=src["np"]; e=np.concatenate([src["tris"][:,[a,b]] for a,b in ((0,1),(1,2),(2,0),(1,0),(2,1),(0,2))]); A=coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(n,n)).tocsr(); A.data[:]=1; A=A+eye(n,format="csr")
@@ -198,11 +237,20 @@ def template_points(sub,src):
         d,q=_tmp(read(f"derivatives/freesurfer/{sub}/anat/surf/{h}.sphere.reg"),"x.sphere"); r=nib.freesurfer.read_geometry(q)[0]; r=r/np.linalg.norm(r,axis=1)[:,None]
         out.append(cKDTree(r[s["vertno"]]).query(P)[1])
     return out
-def source_kernels(ep,fwd,anat,smooths=(25,)):
+def shrunk_covariance(ep,space="channels"):
+    """The "shrunk" noise covariance (Methods) from -0.5 to 0 s: the shrinkage of largest likelihood on three contiguous folds, out of 30 from 1e-4 to 1.
+    "channels" shrinks over all channels, as MNE-Python 0.12 (the paper's version) does; "rank" within the space the projections leave. MNE-Python 1.13
+    is not used for this: with data of reduced rank it repeats a component, and its result differs between processors."""
+    t=ep["times"]; x=ep["data"][:,:,(t>=-.5)&(t<=0)].astype(float); X=x.transpose(0,2,1).reshape(-1,x.shape[1]); n=len(X); w,U=np.linalg.eigh(X.T@X/n); U=U[:,w>1e-9*w[-1]]
+    if space=="rank": X=X@U
+    p=X.shape[1]; cut=np.array_split(np.arange(n),3); G=[X[c].T@X[c] for c in cut]; grid=np.logspace(-4,0,30); shr=lambda C,a:(1-a)*C+a*np.trace(C)/p*np.eye(p); L=[]
+    for a in grid:
+        S=[shr((sum(G)-g)/(n-len(c)),a) for g,c in zip(G,cut)]; L.append(-sum(np.linalg.slogdet(s)[1]+np.trace(np.linalg.solve(s,g/len(c))) for s,g,c in zip(S,G,cut)))
+    a=grid[int(np.argmax(L))]; C=shr(sum(G)/n,a); C=U@C@U.T if space=="rank" else U@(U.T@C@U)@U.T     # the projections leave no noise outside their space
+    return mne.Covariance((C+C.T)/2,ep["info"]["ch_names"],[],ep["info"]["projs"],n-1),float(a)
+def source_kernels(ep,fwd,anat,smooths=(25,),space="channels"):
     """The dSPM kernels (normal orientation, lambda2 = 1) at the template points, one per number of smoothing steps."""
-    info=ep["info"]; t=ep["times"]; m=(t>=-.5)&(t<=0); mn=mne.minimum_norm
-    e=mne.EpochsArray(ep["data"][:,:,m].astype(float),info,tmin=-.5)
-    cov=mne.compute_covariance(e,method="shrunk",n_jobs=1); inv=mn.make_inverse_operator(info,fwd,cov,loose=.2,depth=.8)
+    info=ep["info"]; mn=mne.minimum_norm; cov,_=shrunk_covariance(ep,space); inv=mn.make_inverse_operator(info,fwd,cov,loose=.2,depth=.8)
     stc=mn.apply_inverse(mne.EvokedArray(np.eye(len(info["ch_names"])),info,tmin=0,nave=1),mn.prepare_inverse_operator(inv,1,1.,"dSPM"),lambda2=1.,method="dSPM",pick_ori="normal",prepared=True)
     data=[stc.lh_data,stc.rh_data]
     # the forward solution leaves out sources within 1 mm of the inner skull; the mapping reads all template points all the same
@@ -265,19 +313,19 @@ def eeg_design(df):
 def _runs(T,seg,thr):
     m=np.abs(T)>thr; m=np.pad(m,((0,0),(1,1))).astype(np.int8); dd=np.diff(m,axis=1); r,s=np.nonzero(dd==1); _,e=np.nonzero(dd==-1)
     cs=np.pad(np.cumsum(T,axis=1,dtype=np.float64),((0,0),(1,0))); return r,s,e,cs[r,e]-cs[r,s],seg[s]
-def cluster_test(blocks,df,seed,n_perm=1000,add_one=True,min_len=.05):
-    """blocks: {key: (times, trials x times)}. Sliding regression, cluster mass permutation test, FDR within a term and a time-lock over all blocks."""
+def cluster_test(blocks,df,seed,n_perm=1000,add_one=True,min_len=.05,ratings=True,without=None):
+    """blocks: {key: (times, trials x times)}. `ratings`: with the norms for valence and arousal in the model; `without`: a subject to leave out. Sliding regression, cluster mass permutation test, FDR within a term and a time-lock over all blocks."""
     from mne.stats import fdr_correction
-    thr=1.959963984540054; X=eeg_design(df); sub=pd.factorize(df.subject)[0]; keys=list(blocks); Y=[]; seg=[]; tm=[]
+    thr=1.959963984540054; use=np.ones(len(df),bool) if without is None else (df.subject!=without).to_numpy(); df=df[use]; X=eeg_design(df); names=[t for t in TERMS if ratings or t not in ("valence","arousal")]; X=X[:,[TERMS.index(t) for t in names]]; sub=pd.factorize(df.subject)[0]; keys=list(blocks); Y=[]; seg=[]; tm=[]
     for i,k in enumerate(keys):
-        t,y=blocks[k]; y=y.astype(np.float32); y=np.concatenate([y,np.zeros((len(y),1),np.float32)],1)
+        t,y=blocks[k]; y=y[use].astype(np.float32); y=np.concatenate([y,np.zeros((len(y),1),np.float32)],1)
         for s in np.unique(sub): y[sub==s]-=y[sub==s].mean(0)
         Y.append(y); seg.append(np.full(y.shape[1],i)); tm.append(np.r_[t,np.nan])
     Y=np.concatenate(Y,1); seg=np.concatenate(seg); tm=np.concatenate(tm); G=np.linalg.inv(X.T@X); yy=np.concatenate([(Y[:,i:i+2000].astype(np.float64)**2).sum(0) for i in range(0,Y.shape[1],2000)]); dof=X.shape[0]-X.shape[1]; gd=np.sqrt(np.diag(G))
     def tval(XY):
         XY=XY.astype(np.float64); b=G@XY; mse=(yy-(b*XY).sum(0))/dof; se=gd[:,None]*np.sqrt(np.maximum(mse,1e-30)); T=b/se; T[:,np.isnan(tm)]=0; return T
     cross=lambda Xs: (np.concatenate([x.T for x in Xs]).astype(np.float32)@Y).reshape(len(Xs),X.shape[1],-1)
-    T=tval(cross([X])[0]); r,s,e,mass,sg=_runs(T,seg,thr); rng=np.random.default_rng(seed); null=np.zeros((n_perm,len(TERMS),len(keys))); groups=[np.flatnonzero(sub==q) for q in np.unique(sub)]
+    T=tval(cross([X])[0]); r,s,e,mass,sg=_runs(T,seg,thr); rng=np.random.default_rng(seed); null=np.zeros((n_perm,len(names),len(keys))); groups=[np.flatnonzero(sub==q) for q in np.unique(sub)]
     def draw():
         ix=np.arange(len(X))
         for g in groups: ix[g]=rng.permutation(g)
@@ -287,7 +335,7 @@ def cluster_test(blocks,df,seed,n_perm=1000,add_one=True,min_len=.05):
             a,_,_,m,h=_runs(tval(XY),seg,thr); np.maximum.at(null[p],(a,h),np.abs(m))
     rows=[]
     for i in range(len(r)):
-        c=(np.abs(mass[i])<null[:,r[i],sg[i]]).sum(); rows.append((TERMS[r[i]],)+tuple(keys[sg[i]])+(tm[s[i]],tm[e[i]-1],mass[i],(c+1)/(n_perm+1) if add_one else c/n_perm))
+        c=(np.abs(mass[i])<null[:,r[i],sg[i]]).sum(); rows.append((names[r[i]],)+tuple(keys[sg[i]])+(tm[s[i]],tm[e[i]-1],mass[i],(c+1)/(n_perm+1) if add_one else c/n_perm))
     R=pd.DataFrame(rows,columns=["term","lock","label","band","start","end","mass","p"]); R=R[R.end-R.start>=min_len].reset_index(drop=True); R["q"]=1.
     for _,g in R.groupby(["term","lock"]): R.loc[g.index,"q"]=fdr_correction(g.p.to_numpy())[1]
     T={k:(blocks[k][0],T[:,seg==i][:,:-1]) for i,k in enumerate(keys)}
@@ -327,24 +375,35 @@ def phase_split(x,trials,avg=np.mean):
         P=mne.time_frequency.tfr_array_morlet(y[:,None,8::7],SF/7,F,n_cycles=3,output="power",decim=2,zero_mean=True)[:,0]
         a=[np.median(P[trials.dbs.to_numpy()==d],0) for d in (0,1)]; out.append([q/np.median(q[:,m],-1,keepdims=True) for q in a])
     return t,np.array(out)          # (removed or not, state, frequency, time)
-def subject(sub,beh,anat,tmpl):
-    """Everything the notebook needs from one subject's task EEG. Models: 'main' (fine mesh), 'coarse' (1280 triangles per shell), 'unmapped' (no template smoothing)."""
-    ep=stimulus_epochs(sub,beh); tr=ep["trials"]; n=ep["info"]["ch_names"]; R,_=response_epochs(ep); m=mris(sub); S3=head_surfaces(m,3); S4=head_surfaces(m,4); M,fit=coregister(ep["info"],S4)
-    fit.update(shell=float(np.median(S4["skin"]-S4["inner"]))); dig=[(int(x["kind"]),x["r"]*1e3) for x in ep["info"]["dig"]]
-    out=dict(trials=tr,log=ep["log"],fit=fit,soa=ep["soa"],onsets=ep["onsets"],offsets=ep["offsets"],zeros=ep["zeros"],dig=dig,M=M,channels=n,amp=float(np.median(ep["data"].std(-1))*1e6))
+HEADS=["coarse","thin skull","thick skull","scalp threshold","cap to front","cap to back","rank covariance","first registration"]
+def _tilt(M,S,deg):
+    """The registration M turned by `deg` about the left-right axis through the middle of the brain; positive takes the cap to the back."""
+    a=np.deg2rad(deg); T=np.eye(4); T[:3,:3]=[[1,0,0],[0,np.cos(a),-np.sin(a)],[0,np.sin(a),np.cos(a)]]; T[:3,3]=(S["center"]-T[:3,:3]@S["center"])/1e3; return T@M
+def subject(sub,beh,anat,tmpl,reg,first=None):
+    """Everything the notebook needs from one subject's task EEG. `reg`: the registration (register, or register_to_caps); `first`: another one to show beside it.
+    Models: 'main' (5120 triangles per shell), 'unmapped' (no template smoothing) and, on shells of 1280 triangles, those of HEADS: 'coarse' (as main), a skull of 3 or 9 mm
+    in place of 6, the scalp cut at 0.35 of the brain's intensity in place of 0.2 (and registered again), the cap turned 10 degrees to the front or back, the covariance shrunk
+    in the rank space, and the other registration. The variants are kept in half precision (steps below 0.01 dB and 0.004 dSPM)."""
+    from scipy.spatial.transform import Rotation
+    M=reg["M"]; fine=forward(reg["info"],anat["src"],reg["S"],M)     # first, as it needs most memory
+    ep=stimulus_epochs(sub,beh); tr=ep["trials"]; info=ep["info"]; n=info["ch_names"]; fine=mne.pick_channels_forward(fine,n,ordered=True); R,_=response_epochs(ep); m=mris(sub)
+    out=dict(trials=tr,log=ep["log"],soa=ep["soa"],onsets=ep["onsets"],offsets=ep["offsets"],zeros=ep["zeros"],channels=n,shrinkage=(shrunk_covariance(ep)[1],shrunk_covariance(ep,"rank")[1]),amp=float(np.median(ep["data"].std(-1))*1e6))
     out["topo"]=topography(ep)[0]; z,c=n.index("FZ"),n.index("FCZ")
     out["fz"]={w:power(ep["data"][:,z],R[:,z],tr,w) for w in ("methods","code")}; out["fcz"]=lowpass(ep["data"][:,c]*1e6,R[:,c]*1e6)
-    K={}
-    for g,S in ((3,S3),(4,S4)):
-        k=source_kernels(ep,forward(ep["info"],anat["src"],S,M),anat,(25,0) if g==4 else (25,))
-        if g==3: K["coarse"]=k[25]
-        else: K["main"],K["unmapped"]=k[25],k[0]
-    for name,k in K.items():
-        ops=[(k[h][ix].astype(float),f) for h,ix,f in tmpl]; Y,Yr=label_courses(ep["data"],ops),label_courses(R,ops)
-        out[name]={"methods":[power(Y[:,j],Yr[:,j],tr) for j in range(len(ops))],"erp":lowpass(Y,Yr)}
-        if name=="main":
-            out[name]["code"]=[power(Y[:,j],Yr[:,j],tr,"code") for j in range(len(ops))]; j=ROIS.index("dlpfc_5-lh")
-            out["phase"]={"mean":phase_split(Y[:,j],tr),"median":phase_split(Y[:,j],tr,np.median)}
+    def courses(k): ops=[(k[h][ix].astype(float),f) for h,ix,f in tmpl]; return label_courses(ep["data"],ops),label_courses(R,ops)
+    def measures(Y,Yr,norm="methods"): return [power(Y[:,j],Yr[:,j],tr,norm) for j in range(len(tmpl))]
+    k=source_kernels(ep,fine,anat,(25,0)); del fine; j=ROIS.index("dlpfc_5-lh")
+    Y=courses(k[25]); out["main"]=dict(methods=measures(*Y),code=measures(*Y,"code"),erp=lowpass(*Y)); out["phase"]={"mean":phase_split(Y[0][:,j],tr),"median":phase_split(Y[0][:,j],tr,np.median)}
+    Y=courses(k[0]); out["unmapped"]=dict(methods=measures(*Y),erp=lowpass(*Y)); S=head_surfaces(m,3); T=head_surfaces(m,3,scalp=.35)
+    models={"coarse":(S,M),"thin skull":(head_surfaces(m,3,skull=(2.,5.)),M),"thick skull":(head_surfaces(m,3,skull=(2.,11.)),M),"scalp threshold":(T,coregister(info,T,Rotation.from_matrix(M[:3,:3]).as_rotvec() if first is not None else None)[0]),
+        "cap to front":(S,_tilt(M,S,-10)),"cap to back":(S,_tilt(M,S,10)),"rank covariance":(S,M)}
+    if first is not None: models["first registration"]=(S,first)
+    half=lambda d:{a:(t,x.astype(np.float16)) for a,(t,x) in d.items()}; F=None
+    for name,(s,q) in models.items():
+        if name=="rank covariance": f=F
+        else: f=forward(info,anat["src"],s,q)
+        if name=="coarse": F=f
+        Y=courses(source_kernels(ep,f,anat,space="rank" if name=="rank covariance" else "channels")[25]); out[name]=dict(methods=[half(x) for x in measures(*Y)],erp=half(lowpass(*Y)))
     return out
 def pool(n):
     import multiprocessing as mp
@@ -352,11 +411,11 @@ def pool(n):
     return ProcessPoolExecutor(n,mp_context=mp.get_context("fork"))
 _SHARED={}
 def _job(j):
-    name,seed,add=j; return cluster_test(*_SHARED[name],seed=seed,add_one=add)
+    name,seed=j; b,df,o=_SHARED[name]; return cluster_test(b,df,seed=seed,**o)
 def run_tests(data,jobs,workers=4):
-    """jobs: (key of data, seed, add_one). data: {key: (blocks, trials)}, shared with the workers by fork."""
+    """jobs: (key of data, seed). data: {key: (blocks, trials, options of cluster_test)}, shared with the workers by fork."""
     _SHARED.clear(); _SHARED.update(data)
-    with pool(workers) as ex: return dict(zip([(a,b) for a,b,_ in jobs],ex.map(_job,jobs)))
+    with pool(workers) as ex: return dict(zip(jobs,ex.map(_job,jobs)))
 def seeds(claim):
     import zlib
     s=zlib.crc32(f"widge-2019/{claim}".encode()); return [s+k*1000 for k in range(5)]
