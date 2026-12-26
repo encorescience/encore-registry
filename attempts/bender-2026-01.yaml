@@ -26,7 +26,10 @@ outcomes:
   blocked_by: data_missing
   notes: The dataset holds no calibration recording, no heart rate per frequency step and no slope. The only
     calibration file, derivative/Calibration/Regression_R2.xlsx, has one sheet of R2 values. The 27 recordings are all controlled
-    trials. The 30 Hz periods before the controller is turned on are on the perturbation electrode, and only its amplitude changes in them, in 4 of 26.
+    trials. The detected 30 Hz test stimulations are on the perturbation electrode, and only its amplitude changes in them, in 4 of 26.
+    The control electrode also gives output before the trial in six recordings, and in Bimodal04-set01-trial02-gain05 it climbs from 1 to 30 Hz and stays there for 89 s. That period is
+    read as a stopped start of the trial, because the perturbation's first 1 Hz step follows 125.5 s after it begins, the interval from controller on to the sweep in the trial itself. Whatever it is, one period could not supply
+    the claim's nine sets or six rats. Two Bimodal01 trials hold bursts of 30 Hz of under 1 s on both electrodes.
 - claim: fig4-block-starting-amplitude
   outcome: partially_reproduced
   assumed: true
@@ -39,7 +42,7 @@ outcomes:
     value, 0.4, is below the range allowed. Averaged per rat (five rats) the standard deviation is 1.126. The ninth set, of rat Bimodal01, is recorded only in
     volts (about 10 Vpp). Any value of it from 0.9 to 2.8 mA would bring reading (a) within tolerance, so on the standard
     deviation the claim is undetermined, not contradicted. If the channel's "mAp" means peak, the values double, the mean is 3.6 mA under reading (a) (range 0.9 to 6.1) and the claim would not be
-    reproduced. The recorded values lie on 0.1 mA steps, which fits peak-to-peak but does not prove it. The dataset lists 11 calibrations, so the paper's sample may be neither
+    reproduced. The recorded values lie on 0.1 mA steps, which fits peak-to-peak but does not prove it. The dataset's readme gives the block calibration in "bpm/mAp-p", and does not mention the label "mAp". The dataset lists 11 calibrations, so the paper's sample may be neither
     nine sets nor six rats. Question for the authors - is the recorded amplitude, "mAp", peak or peak-to-peak, and which calibrations are in Figure 4?
   deviations:
   - Assumed that the control amplitude channel, labelled "mAp", holds mA peak-to-peak. It is the controller's output, which the Methods define in mA peak-to-peak (Calibration, paragraph 2, "This gave us a slope in bpm/mA p–p . By
@@ -65,8 +68,8 @@ outcomes:
   output: claim:fig3-bidirectional-single-electrode
   notes: Part (1) holds in 25 of 27 trials (stimulation, and heart rate under 60% within 120 s). Part (2) holds in all 27 (change to block at
     a median of 172 s), under both readings. Part (3) fails. The output returns to stimulation between 420 and 720 s in 5 of 27 trials, after 720 s in 18 and
-    never in 4. The sweep ends at about 715 s after controller on, so most returns follow the end of the perturbation, within about 30 s
-    of 720 s. The comparison with the trials without control could not be made, as they are not in the dataset, so whether block raised heart
+    never in 4. The sweep ends at about 715 s after controller on, so most returns follow the end of the perturbation, 12 of the 18 by
+    750 s. One of the 18 (Bimodal06-set02-trial02-gain05, at 726.5 s) comes before its own sweep ends at 727.5 s. Counting it gives 6 of 27, and part (3) still fails. The comparison with the trials without control could not be made, as they are not in the dataset, so whether block raised heart
     rate above the uncontrolled course is untested. As a check within each trial, heart rate at the 30 Hz step under block is above the saved 0% level, the rate under 30 Hz without control, in 25 of 26
     trials (median 50% of the range). The criterion gives the same outcome whatever it would show, because
     part (3) fails.
@@ -178,7 +181,7 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_bender_2026.ipynb
   output: claim:fig7-gain5-gain10-similar
-  notes: p = 0.0631, the paper's value, above 0.005. Gain 10 is faster by 3.4 s in the mean and 4.0 s in the median. The raw signals with the saved levels give 0.0515 to 0.0771, and those with 0% at the lowest rate (readings i and ii) 0.11 to 0.47.
+  notes: p = 0.0631, the paper's value, above 0.005. Gain 10 is faster by 3.4 s in the mean and 4.0 s in the median. The raw signals with the saved levels give 0.0515 to 0.0771, and those with 0% at the lowest rate (readings i and ii) 0.11 to 0.47, all with the continuity correction. Without it p is 0.0464 or more under every reading.
   deviations: *hr
 - claim: fig8-time-in-zone
   outcome: reproduced
@@ -194,7 +197,7 @@ outcomes:
   notebook: reproduce_bender_2026.ipynb
   output: claim:fig8-no-significant-differences
   notes: p = 0.0273, 0.0521 and 0.7239, the paper's values, all above 0.005. Gain 2 spends 189 s less in the zone than gain 5 and 200 s less than gain 10 on average. Gain 10
-    exceeds gain 5 by 11 s. The raw signals with the saved levels give 0.0423 to 0.0774, 0.0934 to 0.1120 and 0.9296 to 1.0, and with 0% at the lowest rate (readings i and ii) every p is above 0.5.
+    exceeds gain 5 by 11 s. The raw signals with the saved levels give 0.0423 to 0.0774, 0.0934 to 0.1120 and 0.9296 to 1.0, and with 0% at the lowest rate (readings i and ii) every p is above 0.5 with the continuity correction and 0.48 or more without it.
   deviations: *hr
 - claim: discussion-slow-block-to-stimulation
   outcome: blocked
@@ -276,12 +279,19 @@ findings:
     statement that the onset response did not impact efficacy at any gain?
 - kind: metadata_insufficient
   severity: major
-  statement: The amplitude channels of five rats are labelled "mAp", and the perturbation amplitude of the first rat "mApp". Nothing in the files or the readme says whether "mAp" is peak or peak-to-peak. The paper gives block currents in mA peak-to-peak,
+  statement: The amplitude channels of five rats are labelled "mAp", and the perturbation amplitude of the first rat "mApp". Neither the channel comments nor the readme say whether "mAp" is peak or peak-to-peak. The paper gives block currents in mA peak-to-peak and the readme the block calibration in "bpm/mAp-p",
     so a user cannot tell which of two values, a factor of two apart, a recorded current is.
   notebook: reproduce_bender_2026.ipynb
   output: finding-current-units
 - kind: methods_unavailable
   statement: Questions for the authors. Is the recorded electrode amplitude, labelled "mAp", peak or peak-to-peak? Which of the 11 calibrations in Regression_R2.xlsx give the starting block currents of Figure 4, and what was the starting block current of the first rat in mA?
+- kind: metadata_insufficient
+  severity: minor
+  statement: Six recordings (Bimodal02 set 1 gains 10 and 2, Bimodal03 set 1 gain 2, Bimodal04 set 1 gain 5, Bimodal06 set 2 gain 2 and set 3 gain 10) hold earlier output of the control electrode,
+    before the controller on that starts the trial. No column of performances.xlsx gives the time the controller was turned on or mentions the earlier output, so taking the first output as the start of the trial misplaces it. In two of them the
+    perturbation follows after 125.5 s, as in a trial, so they look like trials that were stopped and started again.
+  notebook: reproduce_bender_2026.ipynb
+  output: finding-earlier-starts
 verifications:
 - date: '2026-12-26'
   kind: agent
@@ -348,7 +358,9 @@ verifications:
     reason: 'Cell [15], deposited: 298.5 s, 50.75%, 16.98%. Raw spike2 iii also passes, with 295.5 s, 50.97% and 16.96%. (Problem 3)
       The matches depend on the authors'' own normalization. With 0% as the lowest rate in the test stimulation, as the Methods say
       (readings i and ii), the Figure 5, 7 and 8 values do not reproduce. The criteria accept any one reading, so the outcome stands,
-      but the conclusion should state this. For example, gain 2 spends 0 s under 40%.'
+      but the conclusion should state this. For example, gain 2 spends 0 s under 40%. (Problem 7) The saved
+      "50%" cursor is read but never compared with the midpoint of "VS" and "BL". In two trials the saved 100% level is not the one the
+      authors used (cell [10]).'
     response: The conclusion and the notes now say that the match rests on the 0% and 100% levels the authors chose. The saved 0% level
       is now compared with the end of the test stimulation, and a variant with 0% taken there is shown; it decides no outcome. (Problem
       7) The saved 50% cursor is now compared with the midpoint of the saved levels, and they are equal in all 27 trials.
@@ -384,7 +396,7 @@ verifications:
     outcome: partially_reproduced
     reason: 'Cell [23]: 0 of 90 readings give 9 stable. The deposited traces give 5 to 7 stable. (Problem 5) One gain 5 trial is unexplained.
       For Bimodal02-set01-trial01 the authors'' sheet gives 463.0 s in the zone and the trace gives 411.0 s. At 463 s it would not be
-      slow, but Bimodal05-set01-trial03 (44%) would still prevent nine stable.'
+      slow, but Bimodal05-set01-trial03 (44%) would still prevent nine stable. The paper''s mean of 544.3 s matches 411.0 s, not 463.0 s.'
     response: The 463 s is the time of the gain 10 trial that takes this trial's place in the classification file, which is now printed;
       Sheet2 of the same workbook has 411 s. The rms difference of 0.039 comes from slightly different 0% and 100% levels and falls
       to 0.002 with the levels that fit. That of the fourth outlier, Bimodal03-set01-trial03-gain10, does not, and the notebook says
@@ -448,4 +460,145 @@ verifications:
     agrees: true
     outcome: blocked
     reason: The paper defines neither an onset response nor the efficacy comparison.
+    response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (separate context, did not write the notebook)
+  reviewed: Round 2, by the verifier of round 1, so not a blind review. The full executed notebook with its conclusions and summary,
+    the figure in cell [7], the helper module, the attempt record, the claims file and the paper's text. It did not re-run the notebook
+    or download the dataset. It agreed with all 20 outcomes, found the three assumptions stated and reasonable, and found no misreading
+    of the paper in the claims file that changes an outcome. No finding is rated critical and it would raise none to it, so there is
+    no review of critical findings to record. Cell numbers are those of the copy it was given; two cells inserted after cell [8] move
+    the later ones. Points not tied to one claim were also corrected. The data check now gives the highest stimulation frequency with
+    the controller on as 12 Hz, not 30. The readme's ages, the search of the readme for the unit and the notebook's run time are now
+    printed. The cells that findings 1, 8 and 14 name now show all that those findings state. Two details of its round-1 report that
+    the record had left out are restored under round 1 (fig5b-gain2-too-slow and fig6-gain5-stable). Its report is transcripts/bender-2026/verifier-2-report.md.
+  results:
+  - claim: fig4-stimulation-sensitivity
+    agrees: true
+    outcome: blocked
+    reason: 'No slopes or heart rate per step (cells [19], [73]). The control-electrode ramp to 30 Hz before controller on in Bimodal04-set01-trial02-gain05
+      should be named and explained. In cell [7] it could be an aborted controller start or a frequency test. One such period could
+      not supply the claim''s nine sets or six rats, so "blocked" stands. The notes'' sentence that the 30 Hz periods before the controller
+      is turned on are on the perturbation electrode is not fully supported: the detected test stimulations are, but cell [6] also shows
+      the control electrode reaching 30.04 Hz in that trial, with 125.5 s of stimulation, and 30 Hz for 1 s or less in two Bimodal01
+      trials.'
+    response: The notes and the data check now name the ramp and the two Bimodal01 trials. A new cell (tag finding-earlier-starts) lists
+      every output of the control electrode before the trial. In Bimodal04-set01-trial02-gain05 the perturbation's first 1 Hz step follows
+      125.5 s after the output begins, the same interval as in the trial itself, so the ramp is read as a stopped start of the trial.
+      The sentence in the data check that called all such periods stopped starts is corrected, since the outputs support it for two
+      of six recordings. A minor finding is added.
+  - claim: fig4-block-starting-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell [63]: mean 1.863 and range 0.50 to 3.10 pass; SD 0.994 misses the 0.99 limit. "mAp" is read as peak-to-peak. This
+      now rests on the Methods'' definition of the controller output. The contrary label "mApp" and the result for peak are both shown.
+      What remains is the meaning of "mAp", the first rat''s current in mA, and which calibrations the paper used. Only the authors
+      can settle these. Cell [21] says no passage of the readme gives the unit, but the readme is not searched in any output. Cell [64]
+      says seven of the eight are even multiples of 0.1; the count is right, but the text does not say what it implies for peak or peak-to-peak.'
+    response: Both readme files are now searched in the notebook (tag finding-current-units). Neither mentions "mAp", but the readme
+      gives the block calibration in "bpm/mAp-p", which is added to the basis of the assumption. The conclusion now says that the even
+      multiples do not separate the two readings. The three open points stay as questions to the authors.
+  - claim: fig4-block-sensitivity
+    agrees: true
+    outcome: blocked
+    reason: No block before controller on in any recording (cell [6]) and no slopes.
+    response: No change.
+  - claim: calibration-linear-fits
+    agrees: true
+    outcome: blocked
+    reason: Only the R2 values are deposited (cell [73]).
+    response: No change of outcome. The count of 11 calibrations is now also printed in the cell that the finding on missing data names.
+  - claim: fig3-bidirectional-single-electrode
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell [66]: 25, 27 and 5 of 27. Part (3) fails. The sentence that in 18 trials the return comes after 720 s, once the sweep
+      has ended, is false for Bimodal06-set02-trial02-gain05. Its sweep ends at 727.5 s and it returns at 726.5 s, still on its own
+      ramp down. Counting it would give 6 of 27, so part (3) still fails. Part (1) uses the deposited traces only, where the README
+      and cell [0] say each result on heart rate is also computed from the beat times.'
+    response: The conclusion and the notes now name this trial and give 6 of 27 if it is counted, and the notebook prints the returns
+      before each trial's own sweep end. The README and the header now limit the statement on the two sources to Figures 5 to 8 and
+      say that part (1) uses the deposited traces only.
+  - claim: fig5a-no-control-trajectory
+    agrees: true
+    outcome: blocked
+    reason: No uncontrolled recording (cell [19]).
+    response: No change.
+  - claim: fig5b-gain2-too-slow
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [25]: 298.5 s, 50.75%, 16.98%.'
+    response: No change.
+  - claim: fig5c-gain5-near-setpoint
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [28]: 51.05%, 9.53%, peak of 73.7% at 722.5 s.'
+    response: No change.
+  - claim: fig5d-gain10-near-setpoint-ringing
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [42]: 50.60%, 8.02%, 3 trials oscillate. The average line does not under reading (a).'
+    response: No change.
+  - claim: fig6-gain2-slow
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell [33]: 0 of 90 readings match; 6 slow and 3 stable by the authors'' code. The assumption is stated and reasonable.
+      The authors'' code is taken to show how the categories were meant. With oscillation tried first, the criterion''s readings give
+      3 to 5 slow trials, so "most are slow" does depend on this.'
+    response: No change. The notes already give the 3 to 5 trials and the dependence.
+  - claim: fig6-gain5-stable
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell [36]: 5 to 7 stable on the deposited traces.'
+    response: No change.
+  - claim: fig6-gain10-oscillations
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell [39]: 5 stable, 3 oscillating, 1 slow. The assumption is stated and reasonable. Reading (a) is taken from the Discussion''s
+      wording. Under reading (b), 4 of 9 trials are stable and the criterion for a partial outcome fails.'
+    response: No change. The deviation already says this.
+  - claim: fig7-time-to-setpoint
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [45]: all six values.'
+    response: No change.
+  - claim: fig7-two-gain2-trials-after-perturbation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [48]: 2 of 9.'
+    response: No change.
+  - claim: fig7-gain2-slower-than-5-and-10
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [51]: p = 0.0040 and 0.0011.'
+    response: No change.
+  - claim: fig7-gain5-gain10-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [54]: p = 0.0631. The README says the matches of Figures 5, 7 and 8 rest on the 0% levels the authors chose. The paper''s
+      values do, but this outcome holds under every reading, as cell [55] says.'
+    response: The README and the summary now say that the two findings of no difference hold under every reading. The conclusion and
+      the notes now also say which p-values have the continuity correction.
+  - claim: fig8-time-in-zone
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [57]: all six values, with the ordering.'
+    response: No change.
+  - claim: fig8-no-significant-differences
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell [60]: p = 0.0273, 0.0521 and 0.7239. "With readings i and ii every p is above 0.5" (cell [61] and the notes) holds
+      only with the continuity correction. Cell [60] prints uncorrected p = 0.4797 for 5 vs 10 under "raw beat i" and "raw spike2 i".
+      The outcome holds under every reading, which the README''s sentence on the 0% levels does not say.'
+    response: Corrected. The conclusion and the notes now say above 0.5 with the correction and 0.48 or more without it. The README
+      is corrected as for fig7-gain5-gain10-similar.
+  - claim: discussion-slow-block-to-stimulation
+    agrees: true
+    outcome: blocked
+    reason: 'Cell [77]: 24 down to 5 trials, depending on the cut.'
+    response: No change.
+  - claim: discussion-onset-no-impact
+    agrees: true
+    outcome: blocked
+    reason: The paper gives no measure of onset or efficacy.
     response: No change.

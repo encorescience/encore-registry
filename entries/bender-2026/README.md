@@ -29,14 +29,14 @@ calibration recordings and the four trials without control are not in it.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Each result on heart rate is computed from the authors' deposited normalized traces and again from the beat times
-in the raw recordings. The matches of Figures 5, 7 and 8 rest on the 0% levels the authors chose, which are close to the heart rate at the end
-of the test stimulation. With the lowest heart rate as 0%, as the Methods say, the values are not recovered. The checks made: every raw recording matches one deposited trace, with the gain of its file name; the
+Each result of Figures 5 to 8 is computed from the authors' deposited normalized traces and again from the beat times
+in the raw recordings. The first part of the Figure 3 test uses the deposited traces only. The paper's values in Figures 5, 7 and 8 come back only with 0% levels close to the ones the authors chose, near the heart rate at the end
+of the test stimulation. With the lowest heart rate as 0%, as the Methods say, they are not recovered. The two findings of no difference (gains 5 and 10 in Figure 7, all gains in Figure 8) hold under every reading. The checks made: every raw recording matches one deposited trace, with the gain of its file name; the
 deposited traces come back from the raw beats, their smoothing and the saved 0% and 100% levels (closely in 23 of 27 trials); the saved setpoint is the midpoint of the two levels; the electrode envelopes
 share the clock of the heart rate; and the sweep and block are present in every trial. The attempt record, with the
 reasons and the problems found in the dataset, is
 [`attempts/bender-2026-01.yaml`](../../attempts/bender-2026-01.yaml).
 
-- `reproduce_bender_2026.ipynb`: the analysis. It takes under a minute.
+- `reproduce_bender_2026.ipynb`: the analysis. It prints its run time, which is under a minute.
 - `vagal_control.py`: reading the Spike2 files from the archive, the heart rate signals and their normalization, and the
   measures of the target zone. Other notebooks on this dataset can import it.
