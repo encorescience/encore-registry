@@ -12,6 +12,15 @@ Where the parameters come from:
 - group statistic: both readings of M3, a one-sample t across contact-pairs ("t") and the mean T ("mean").
   For the mean, a point passes when |mean T| * sqrt(n) > 1.96, since under shuffled labels a contact's T is close
   to a standard normal;
+  This holds for one point of a map. A band average of T-values has a null SD below 1, so for the band the threshold
+  is too strict and the test conservative; `label_null` measures the threshold instead. M3 (ii) asks for the T of
+  band-averaged power, which needs single trials, so T-values are averaged over the band in its place;
+- simulated label-shuffle null (`label_null`), a check on the sign flips and not the paper's test: under shuffled
+  labels a contact's T has mean 0 and SD 1 at each point, and is smooth in time and frequency. Each surrogate keeps a
+  contact's own smoothness by randomizing the phases of its T map over time, the same phases at every frequency, with
+  a random sign for its mean and each frequency scaled to a root mean square of 1. Contact-pairs get independent
+  phases, as labels shuffled within each contact-pair (Methods) give, or one set per patient (`shared`), the extreme
+  of correlated contact-pairs. That labels are shuffled independently is an assumption, as is the Gaussian shape;
 - time step of the STN maps: thinned from 5 to 20 ms, the step of the paper's spectral analysis (Methods);
 - 5000 sign flips for band time courses, 2000 for maps, all 2^n for n of 14 or less: a standard choice.
 """
@@ -59,7 +68,10 @@ def load_all():
 
 
 def trials(table, first_subject=0):
-    """Trials with subj, hit, switch, and the number of non-switch trials in a row before each trial."""
+    """Trials with subj, hit, switch, and the number of non-switch trials in a row before each trial.
+
+    The count follows the order of the rows. It runs across excluded trials and session boundaries, which the behavior
+    files do not mark (an assumption; the notebook shows a variant without the runs where a gap can be seen)."""
     d = table.rename(columns=str.strip).copy()
     d["subj"] = d.subj_idx.astype(int) + first_subject
     d["hit"] = d.accuracy.astype(int)
@@ -171,13 +183,16 @@ def clusters_map(m, rng_seed, kind="t", count=2000):
 
 
 def in_band(clusters, m, name):
-    """The part of each cluster inside a band: its extent in time."""
+    """The part of each cluster inside a band: its extent in time. f_low and f_high are the frequency range of the
+    whole cluster and share the fraction of its points that lie in the band."""
     lo, hi = BANDS[name]
     rows, times = (m["f"] >= lo) & (m["f"] <= hi), []
     for c in clusters:
         t = m["t"][c["mask"][rows].any(0)]
         if len(t):
-            times.append(dict(sign=c["sign"], start=t[0], end=t[-1], sum=c["sum"], p=c["p"], points=t))
+            f = m["f"][c["mask"].any(1)]
+            times.append(dict(sign=c["sign"], start=t[0], end=t[-1], sum=c["sum"], p=c["p"], points=t, f_low=f[0],
+                              f_high=f[-1], share=c["mask"][rows].sum() / c["mask"].sum()))
     return times
 
 
@@ -200,6 +215,70 @@ def band_tests(pool, m, name, claim):
             t = m["t"][(m["t"] >= c["start"]) & (m["t"] <= c["end"])]
             rows.append(dict(statistic=kind, domain="band", seed=offset, **c, points=t))
     return pd.DataFrame(rows)
+
+
+def _surrogate(m, rng, shared):
+    X = m["x"]
+    R = X / np.sqrt((X**2).mean(-1, keepdims=True))
+    n, T = len(X), X.shape[-1]
+    who = np.unique([c[0] for c in m["contacts"]], return_inverse=True)[1] if shared else np.arange(n)
+    phase = np.exp(2j * np.pi * rng.random((who.max() + 1, T // 2 + 1)))
+    phase[:, 0] = rng.choice([-1, 1], len(phase))
+    return np.fft.irfft(np.fft.rfft(R, axis=-1) * phase[who][:, None], n=T, axis=-1)
+
+
+def _group(X, kind):
+    m = X.mean(0)
+    return m if kind == "mean" else m / (X.std(0, ddof=1) / np.sqrt(len(X)))
+
+
+def _largest_map(s, crit):
+    best = 0.0
+    for sign in (1, -1):
+        lab, k = ndimage.label(sign * s > crit)
+        if k:
+            best = max(best, np.bincount(lab.ravel(), sign * s.ravel())[1:].max())
+    return best
+
+
+def label_null(job):
+    """Simulated label-shuffle null of one map (module docstring). job: map, seed, shared, number of surrogates.
+    Returns, for the map and each band and for each group statistic, the point threshold and the largest clusters."""
+    m, rng_seed, shared, count = job
+    rng, tcrit = np.random.default_rng(rng_seed), stats.t.ppf(0.975, len(m["x"]) - 1)
+    crit = {("map", "t"): tcrit, ("map", "mean"): 1.96 / np.sqrt(len(m["x"]))}
+    if shared:  # the SD of the mean of correlated contact-pairs, from the first surrogates
+        probe = np.random.default_rng(rng_seed + 1)
+        crit["map", "mean"] = 1.96 * np.std([_surrogate(m, probe, True).mean(0) for _ in range(100)])
+    null = {k: np.zeros(count) for k in crit}
+    course = {(b, k): [] for b in BANDS for k in ("t", "mean")}
+    for i in range(count):
+        s = _surrogate(m, rng, shared)
+        for kind in ("t", "mean"):
+            null["map", kind][i] = _largest_map(_group(s, kind), crit["map", kind])
+            for b in BANDS:
+                course[b, kind].append(_group(band(dict(m, x=s), b), kind))
+    for (b, kind), y in course.items():
+        y = np.array(y)
+        crit[b, kind] = tcrit if kind == "t" else 1.96 * y.std()
+        null[b, kind] = _largest_1d(y, crit[b, kind])
+    return crit, null
+
+
+def label_p(m, name, window, result):
+    """p under `label_null` of the largest positive cluster in a band that overlaps a window, for the four readings."""
+    crit, null = result
+    rows, w = (m["f"] >= BANDS[name][0]) & (m["f"] <= BANDS[name][1]), (m["t"] >= window[0]) & (m["t"] <= window[1])
+    out = {}
+    for kind in ("t", "mean"):
+        for domain in ("map", "band"):
+            key = (domain if domain == "map" else name, kind)
+            s = _group(m["x"] if domain == "map" else band(m, name), kind)
+            lab = ndimage.label(s > crit[key])[0]
+            ids = np.setdiff1d(lab[rows][:, w] if domain == "map" else lab[w], 0)
+            total = max((s[lab == i].sum() for i in ids), default=0.0)
+            out[f"{kind}, {domain}"] = (null[key] >= total).mean() if total > 0 else 1.0
+    return out
 
 
 def judge(table, window, sign=1):

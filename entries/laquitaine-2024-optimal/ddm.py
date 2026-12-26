@@ -7,12 +7,19 @@ likelihood, priors and outlier mixture, sampled with an adaptive Metropolis samp
 Where each part comes from:
 - upper boundary for hits, lower for errors; the models a, t, v or z ~ 1 + C(condition); the neural models
   z ~ 1 + power:C(condition); models compared by DIC (Methods, both HDDM sections; claims file, M7);
-- priors, the 5% outlier mixture with density 0.1, and group_only_regressors: the defaults of the HDDM module
+- priors and the 5% outlier mixture with density 0.1: the defaults of the HDDM module
   (github.com/hddm-devs/hddm, commit 19feaa98, hddm/models/hddm_info.py, base.py and hddm_regression.py).
   The paper does not state them; the claims file (M7) takes the module's defaults as a standard choice;
+- what has a subject level. The behavioral fits give every parameter one, the coefficient of trial type included
+  (shared="none"), since the Methods compute their posteriors "for each subject and for the group". This is not the
+  module's default, group_only_regressors=True, which gives the regressed parameter a group level only
+  (shared="regressor"); the notebook runs that as a variant. For the neural models the Methods have "the posterior of
+  all parameters for the group only" (shared="all"), with shared="regressor" as the second reading;
 - first-passage density: Navarro and Fuss (2009), as in HDDM, truncation error 1e-4;
 - chain length: shorter than the paper's 150000 samples, because each sweep here updates a subject's
-  parameters jointly. Convergence is shown by comparing chains from five seeds.
+  parameters jointly. Convergence is shown by comparing chains from five seeds. A seed fixes a chain on one
+  machine. On another processor rounding can differ in the last digit and the chain then takes another path, so
+  results move between machines by about as much as between seeds.
 """
 import math
 

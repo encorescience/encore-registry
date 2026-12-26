@@ -61,10 +61,10 @@ Tests the findings of [Laquitaine et al. (2024)](https://doi.org/10.1038/s41467-
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Checks made. The trial counts of all 7 patients equal Table S3, RTs are within the 1 s limit, and the contact-pairs of the dmPFC maps match the paper. The peaks of the time courses were used to identify the condition headed `nswe`, which holds incorrect switches. The drift diffusion density was checked against the exact error rate, and chains from five seeds agree.
+Checks made. The trial counts of all 7 patients equal Table S3, RTs are within the 1 s limit, and the contact-pairs of the dmPFC maps match the paper. The peaks of the time courses were used to identify the condition headed `nswe`, which holds incorrect switches. The drift diffusion density was checked against the exact error rate, and chains from five seeds agree. The undescribed columns `BBG` and `presstemporL` were identified from the deposited DIC tables and from their values, as a noise regressor and the time limit for responses. The null of the cluster tests was checked against a simulated shuffle of trial labels: dmPFC theta at rule onset is close to the threshold there, so its failure is not firm.
 
 The attempt record is [`attempts/laquitaine-2024-optimal-01.yaml`](../../attempts/laquitaine-2024-optimal-01.yaml).
 
-- `reproduce_laquitaine_2024_optimal.ipynb`: the analysis, about 9 minutes, most of it model fits.
+- `reproduce_laquitaine_2024_optimal.ipynb`: the analysis, about 13 minutes, most of it model fits.
 - `switching.py`: loading, cluster tests and peak and onset measures.
 - `ddm.py`: the hierarchical drift diffusion model and its sampler.
