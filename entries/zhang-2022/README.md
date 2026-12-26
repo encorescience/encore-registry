@@ -30,7 +30,7 @@ classes as tetradirectional (TD), bidirectional (BD) or head direction (HD) cell
 | The tuning of BC-BD cells rotates by about 180 degrees between the two compartments (cross-correlation peak at 174 degrees). | Reproduced, assumed |
 | Twenty-two of the 48 BD cells (46%) are within-compartment bidirectional (WC-BD). | Partially reproduced, assumed |
 | Within single compartments WC-BD cells have BD scores above the shuffle control (means 0.80 in lemon and 0.68 in vanilla) and autocorrelograms that differ from shuffle. | Partially reproduced, assumed |
-| Where the two peaks of WC-BD cells are asymmetric within a compartment, the direction of the larger one rotates by about 180 degrees between the compartments (mean change in preferred direction 188 degrees). | Reproduced, assumed (a change to not reproduced is proposed) |
+| Where the two peaks of WC-BD cells are asymmetric within a compartment, the direction of the larger one rotates by about 180 degrees between the compartments (mean change in preferred direction 188 degrees). | Not reproduced, assumed |
 | The remaining 17 of 48 BD cells (35%) are below the threshold for directionality in single compartments and stay unclassified. | Partially reproduced, assumed |
 | In the open arena, 14 of 32 former BD cells (44%) show broad unidirectional tuning in both 1-box baselines (median Rayleigh vector lengths 0.12 and 0.13) and 56% lose directionality; as a population their cross-correlogram between the baselines has a central peak and differs from shuffle. | Reproduced, assumed |
 | In the cue-controlled cylinder, 28 of 73 former MD cells (38%; 26 TD and 2 BD) are unidirectional in both 1-box baselines (median Rayleigh vector lengths 0.17 and 0.18) and 62% lose directionality; the population cross-correlogram has a single central peak and differs from shuffle. | Partially reproduced, assumed |
@@ -56,9 +56,11 @@ and the differences from the paper's method.
 differently from its code. The reasons are in the attempt record,
 [`attempts/zhang-2022-01.yaml`](../../attempts/zhang-2022-01.yaml).
 
-The second verification disagreed with one outcome, the rotation of the larger peak of WC-BD cells. With preferred directions
-from the smoothed curve, as the criterion asks, the mean change is 168.6 degrees, just outside the accepted 169.2 to 206.8. The
-recorded outcome used the deposited directions (180.4 degrees). A change to not reproduced is proposed and awaits a third round.
+The rotation of the larger peak of WC-BD cells was recorded as reproduced until the third verification, from the deposited
+directions (mean change 180.4 degrees). With directions from the smoothed curve, as the criterion asks, the mean is 168.6 degrees,
+just outside the accepted 169.2 to 206.8, and the outcome is now not reproduced. It depends on the direction in which the change is
+counted, which the paper does not give. Counted from vanilla to lemon the mean is 191.4 degrees, inside the range. The test against
+180 degrees is significant either way, so the outcome does not count against a rotation of about 180 degrees.
 
 Checks made on the data: cells per rat against Table 2, trial lengths, mean firing rates, the number
 of TD cells with dark trials and of cells with 1-box baselines against the paper, spike times
