@@ -22,14 +22,14 @@ where it does not.
 | Tactile and FUS power differ in time course in all bands | Reproduced |
 | FUS on the insula raises delta and theta power in the VPL | Reproduced |
 | Time to valley differs between FUS on the insula and on the thalamus | Not reproduced |
-| FUS on the insula evokes responses similar to FUS on the VPL | Reproduced |
+| FUS on the insula evokes responses similar to FUS on the VPL | Partially reproduced |
 | Response latencies are typically 100 ms or more | Partially reproduced |
 | FUS raises the firing rate at nearly all 32 channels (source data) | Reproduced |
 | Spiking is sustained for FUS and brief for tactile stimulation (source data) | Reproduced |
 | FUS-responsive units have a lower baseline rate (source data) | Reproduced |
 | FUS-responsive units have a higher maximum rate (source data) | Partially reproduced |
 | Rates after stimulation equal those before (source data) | Reproduced |
-| FUS on the insula raises spiking in the VPL (source data) | Reproduced |
+| FUS on the insula raises spiking in the VPL (source data) | Partially reproduced |
 | BOLD in the VPL is larger and earlier than in the insula (source data) | Partially reproduced |
 | Fractions of responsive units, and no locking to the pulses | Blocked: data missing |
 | fMRI maps and tests, targeting, simulations, correspondence (eight claims) | Blocked: data missing |
@@ -37,15 +37,16 @@ where it does not.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
 the differences from the paper's method.
 
-Many outcomes rest on an assumption about a method the paper leaves open, such as the channel used in
-each run, the window searched for the tactile peak, and power computed on the run average. The notebook
+Many outcomes rest on an assumption about a method the paper leaves open, such as the runs,
+trials and channels used, the window searched for the tactile peak, and power computed on the run average. The notebook
 shows the other readings. The attempt record, with the reasons and the differences from the paper's
 method, is [`attempts/zheng-2026-01.yaml`](../../attempts/zheng-2026-01.yaml).
 
 Checks made on the data: recordings deposited twice, sampling rate and duration against the sidecars,
-trial counts and windows, empty channels, the clock of the event tables against the LFP (not
-established for five of 42 recordings), and the match between the dataset and the paper's deposited
-traces.
+trial counts and windows, empty channels, the clock of the event tables against the LFP (a response
+stands out at the true onsets in 35 of 42 recordings, and five of the other seven are runs that the
+paper averaged around the same onsets), and the match between the dataset and the paper's deposited traces, which shows that the
+paper left some trials out of its averages.
 
 - `reproduce_zheng_2026.ipynb`: the analysis. It takes about three minutes, most of it streaming.
 - `vpl_fus.py`: loading the recordings and the source data, filtering, spectra, and the measures of

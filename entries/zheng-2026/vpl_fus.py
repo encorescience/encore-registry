@@ -11,13 +11,19 @@ Where the parameters come from.
 - Two-pass Butterworth filters of order 4 (notch 1 Hz to each side): FieldTrip's default type, a
   standard choice for a detail the paper leaves open.
 - 1 Hz frequency grid: reading (b) of the criterion; the deposited spectra have 80 rows (1 to 80 Hz).
-- Assumption: the tactile valley and peak are searched in 0 to 50 ms, the peak after the valley. The
-  Results put the tactile peak at about 24 ms, right after the valley, and Figure 2 shows that part
-  in an expanded view. The FUS search covers the 500 ms of stimulation (Methods).
+- Valley and peak are searched in the 500 ms of stimulation, the peak after the valley (criterion of
+  fig2e-tactile-lfp-larger, detail 3). Assumption, for the tactile latencies only: 0 to 50 ms. The
+  Results put the tactile peak at about 24 ms, right after the valley, and Figure 2 shows that part in
+  an expanded view. Both windows are shown.
+- `explain_rows`: which trials the paper averaged is not stated. It is read from the paper's deposited
+  traces by least squares; a trial is kept when its weight is above half the largest.
 - Assumption: power is that of the run-averaged trace (`evoked_power`), as the Methods average the
   trials first and the deposited powers follow it. `spectra` gives the trial-averaged power instead.
+- Half-open windows (`window_mean` with `half_open`) and a baseline that ends before the 0.25 s spectral
+  window reaches onset (`CLEAN`): variants added after the first verification round, not the paper's.
 - Everything named "reading" is one of the readings the criteria list.
 """
+import hashlib
 import io
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -124,6 +130,26 @@ def load_lfp(files, name):
     return np.frombuffer(r.content, "<f8").reshape(shape)[:, :32].copy()
 
 
+def lfp_hash(files, name):
+    """Shape and MD5 of the whole LFP array of one file, read as a stream."""
+    with open_nwb(files, name) as f:
+        d = f["acquisition/lfp/data"]
+        offset, shape = d.id.get_offset(), d.shape
+    n, seen, md5 = shape[0] * shape[1] * 8, 0, hashlib.md5()
+    r = fetch(files[name]["urls"][0], headers={"Range": f"bytes={offset}-{offset + n - 1}"}, timeout=600, stream=True)
+    for block in r.iter_content(2**20):
+        md5.update(block)
+        seen += len(block)
+    if seen != n:
+        raise OSError(f"{name}: {seen} of {n} bytes")
+    return shape, md5.hexdigest()
+
+
+def hash_all(files, names, workers=6):
+    with ThreadPoolExecutor(workers) as p:
+        return list(p.map(partial(retried, lfp_hash, files), names))
+
+
 def filter_lfp(x):
     """Notch 60 and 120 Hz, then band-pass 1 to 150 Hz, both two-pass."""
     for f0 in (60, 120):
@@ -204,6 +230,7 @@ def num(rows):
 # ---------------------------------------------------------------- measures on run averages
 BASE = (T >= -0.5) & (T < 0)                 # baseline, 500 ms before onset (Methods, Analysis)
 SBASE = (STEPS >= -0.5) & (STEPS < 0)
+CLEAN = (STEPS >= -0.5) & (STEPS <= -0.15)    # baseline steps whose 0.25 s spectral window ends before onset
 STIM = (STEPS >= 0) & (STEPS <= 0.5)
 FREQ = np.arange(81)
 WINDOWS = {"1 baseline": (-0.5, 0), "2 early": (0, 0.25), "3 late": (0.25, 0.5), "4 post": (0.5, 1.0)}   # Figure S4
@@ -256,16 +283,51 @@ def match_rows(rows, runs, threshold=0.9):
     return pd.DataFrame(out)
 
 
+def explain_rows(files, row, rows):
+    """How well one run can give each deposited trace (rows by samples): best r over the 32 channels for the
+    unfiltered run average, for any weighted sum of the 32 channel averages, and for any weighted sum of the trials
+    of one channel (least squares, so any subset of trials is covered). For the last, also the channel, the weights
+    and the average of the trials whose weight is above half the largest."""
+    ev = read_table(files, row.file.replace("_ieeg.nwb", "_events.tsv"))
+    raw = load_lfp(files, row.file)
+    trials = cut(filter_lfp(raw), ev.onset)
+    y = rows - rows.mean(1, keepdims=True)
+    y /= np.linalg.norm(y, axis=1, keepdims=True)
+    u = cut(raw, ev.onset).mean(0)
+    u = u - u.mean(0)
+    m = trials.mean(0)
+    fits = []
+    for x in [m - m.mean(0)] + [trials[:, :, c].T - trials[:, :, c].T.mean(0) for c in range(trials.shape[2])]:
+        q, r = np.linalg.qr(x)
+        fits.append((np.sqrt(((q.T @ y.T) ** 2).sum(0)), q, r))
+    by_trials = np.array([f[0] for f in fits[1:]])
+    out = []
+    for i in range(len(y)):
+        c = int(by_trials[:, i].argmax())
+        _, q, r = fits[c + 1]
+        w = np.linalg.solve(r, q.T @ y[i])
+        keep = w > w.max() / 2
+        out.append(dict(unfiltered=float((y[i] @ (u / np.linalg.norm(u, axis=0))).max()), channels=float(fits[0][0][i]),
+                        trials=float(by_trials[c, i]), channel=c, weights=w / w[keep].mean(), kept=keep,
+                        average=trials[keep][:, :, c].mean(0)))
+    return out
+
+
+def explain_all(files, runs, rows, workers=4):
+    with ProcessPoolExecutor(workers) as p:
+        return list(p.map(partial(retried, explain_rows, files), [r for _, r in runs.iterrows()], [rows] * len(runs)))
+
+
 def band(power, name, grid=1):
     lo, hi = BANDS[name]
     f = np.arange(power.shape[1]) * grid
     return power[:, (f >= lo) & (f <= hi)].sum(1)
 
 
-def percent(power, name, grid=1):
+def percent(power, name, grid=1, base=SBASE):
     """Band power as a fraction of change from the mean of the baseline steps (runs by steps)."""
     x = band(power, name, grid)
-    return x / x[:, SBASE].mean(1, keepdims=True) - 1
+    return x / x[:, base].mean(1, keepdims=True) - 1
 
 
 def share_all(power, name, grid=1):
@@ -283,16 +345,29 @@ def evoked_power(traces, nfft=1000):
     return spectra(np.asarray(traces).T[None], nfft)
 
 
-def window_mean(x, lo, hi):
-    return np.nanmean(x[:, (STEPS >= lo) & (STEPS <= hi)], 1)
+def window_mean(x, lo, hi, half_open=False):
+    """Mean over the steps from lo to hi, both ends included; half_open leaves out the step at hi, so that
+    neighbouring windows share no step."""
+    return np.nanmean(x[:, (STEPS >= lo - 1e-9) & (STEPS < hi - 1e-9 if half_open else STEPS <= hi + 1e-9)], 1)
+
+
+def chance_of_a_step(x, y, rng, n=200, raised=True):
+    """Label permutation. x and y: runs by signals by steps. For n random splits of the pooled runs, whether each
+    signal has at least one step at p < 0.05 (with x higher, if raised). Returns the n by signals array."""
+    pool, k = np.concatenate([x, y]), len(x)
+
+    def hit(z):
+        r = stats.mannwhitneyu(z[:k], z[k:], axis=0)
+        return ((r.pvalue < 0.05) & ((r.statistic > k * (len(z) - k) / 2) | (not raised))).any(-1)
+    return np.array([hit(rng.permutation(pool)) for _ in range(n)])
 
 
 def steps_that_differ(x, y, steps=STIM, test=mw):
-    """Steps (s) where x is above y, and where it is below, at p < 0.05."""
+    """Steps (s) where x is above y, and where it is below, at p < 0.05. The direction is that of the ranks."""
     up, down = [], []
     for j in np.flatnonzero(steps):
         if test(x[:, j], y[:, j]) < 0.05:
-            higher = np.median(x[:, j]) > np.median(y[:, j])
+            higher = superiority(x[:, j], y[:, j]) > 0.5
             (up if higher else down).append(float(STEPS[j]))
     return up, down
 
@@ -314,13 +389,37 @@ def rate(x, lo, hi, t=UT):
 
 def bin_tests(p, base, lo, hi):
     """20-ms bins from lo to hi (left edges, s) against each unit's baseline rate, two-tailed Mann-Whitney.
-    Returns the bins with a higher mean than baseline at p < 0.05, those with a lower one, and the number of bins."""
+    Returns the bins raised and lowered at p < 0.05 and the number of bins. The direction is that of the ranks, as
+    the test compares ranks: with few spikes the mean can be above baseline while most units are below it."""
     up, down, n = [], [], 0
     for j in np.flatnonzero((BT >= lo - 1e-9) & (BT < hi - 1e-9)):
         n += 1
         if mw(p[:, j], base) < 0.05:
-            (up if p[:, j].mean() > base.mean() else down).append(float(BT[j]))
+            (up if superiority(p[:, j], base) > 0.5 else down).append(float(BT[j]))
     return up, down, n
+
+
+def bin_table(b, s):
+    """Every bin of s against the baseline bins b (both units by bins), by three comparisons, one row per bin:
+    unpaired, the bin against each unit's mean baseline (the criterion); paired, the same by Wilcoxon signed-rank;
+    pooled, the bin against all baseline bins. `sup` is the probability that a bin value exceeds a baseline one,
+    and for the paired test the share of the rank sum of units that rise."""
+    m = b.mean(1)
+    d = s - m[:, None]
+    rank = stats.rankdata(np.abs(d), axis=0)
+    out = {"mean": s.mean(0), "baseline": np.full(s.shape[1], m.mean())}
+    for name, ref in (("unpaired", m), ("pooled", b.ravel())):
+        r = stats.mannwhitneyu(s, np.repeat(ref[:, None], s.shape[1], 1), axis=0)
+        out[f"sup_{name}"], out[f"p_{name}"] = r.statistic / len(s) / len(ref), r.pvalue
+    out["sup_paired"] = np.where(d > 0, rank, np.where(d == 0, rank / 2, 0)).sum(0) / rank.sum(0)
+    out["p_paired"] = stats.wilcoxon(d, axis=0).pvalue
+    return pd.DataFrame(out)
+
+
+def raised(table):
+    """Number of bins raised, and lowered, at p < 0.05 by each comparison of `bin_table`."""
+    return {k: (int(((table[f"p_{k}"] < .05) & (table[f"sup_{k}"] > .5)).sum()), int(((table[f"p_{k}"] < .05) & (table[f"sup_{k}"] < .5)).sum()))
+            for k in ("unpaired", "paired", "pooled")}
 
 
 def first_bin_above(p, se=False):
