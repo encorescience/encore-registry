@@ -1,0 +1,537 @@
+schema_version: 3
+id: miltiadous-2021-01
+datasets:
+- archive: openneuro
+  id: ds004504
+  version: 1.0.9
+  doi: 10.18112/openneuro.ds004504.v1.0.9
+  relation: primary
+paper: doi:10.3390/diagnostics11081437
+date: 2026-12-26
+entry: miltiadous-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51933996508
+inputs:
+- what: The Weka 3.8.5 software, the version the paper names, and the libraries it loads (bounce, mtj, netlib-java,
+    arpack_combined_all, java-cup-runtime). Software only, no data. Each jar is pinned by SHA-256 in wekafit.py.
+  source: https://repo1.maven.org/maven2/nz/ac/waikato/cms/weka/weka-stable/3.8.5/
+outcomes:
+- claim: table1-cohort
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:table1-cohort
+  notes: The dataset gives no key to the paper's 28 participants. None of the 378,378 groups of 6 men and 4 women
+    among the 23 FTD participants has the age and MMSE of Table 1 as printed (1 has with three times the rounding
+    error), and no control recording is as long as the paper's (at most 17.0 min against 20 to 23), though 358 groups
+    of controls fit in age and sex. For AD 6 groups fit. A second reason is metadata_insufficient, as no identifier
+    links the two samples. The 88 participants have mean ages of 66.4 (AD), 63.7 (FTD) and 67.9 (CN) and mean MMSE
+    of 17.8, 22.2 and 30, which do not settle the claim.
+- claim: epoch-length-5s
+  outcome: partially_reproduced
+  notebook: epoch_length_miltiadous_2021.ipynb
+  output: claim:epoch-length-5s
+  notes: Reading (a), decision trees for AD/CN are most accurate with 5 s (73.0%, against 70.4% with 2 s and 71.9%
+    with 10 s), but random forests for FTD/CN are most accurate with 10 s (70.3%, against 69.8% with 5 s and 68.4%
+    with 2 s). (b) 64.95% with 5 s and 65.54% with 10 s. (c) 82.55% with 5 s and 83.07% with 10 s. 5 s is highest
+    for one of the two results in (a) and in neither (b) nor (c). The differences in (a) are at most 1.3 times their
+    standard error. Over five seeds random forests are 0.5 to 2.5 points better with 10 s than with 5 s; decision
+    trees do not depend on the seed. The seeds of (b) and (c) were not varied.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+  - Reading (a) uses every second pair of held-out participants, (b) six pairs per problem and (c) the first two
+    of the ten folds. The ANN is left out of all, and random forests are left out of (b) and (c) for 2 s, for time,
+    so (b) and (c) are means over 15 pairs of classifier and problem, not 18.
+- claim: lopo-adcn-decision-trees
+  outcome: reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:lopo-adcn-decision-trees
+  measured: 76.0
+  notes: Mean accuracy 76.0% over 36 iterations (SD 16.4, against the paper's 5.8; standard error 2.8), within 72.7
+    to 84.3. Always answering the larger class gives 54.4%. p3 gives 75.1%. Other readings, on every pair, give
+    74.4% (m2), 75.5% (e2), 78.6% (e3) and 73.9% (w3), all within tolerance. The seed only shuffles the training
+    rows in J48 and changes nothing. 29 of 36 AD patients and 23 of 29 controls have most epochs right. In three
+    cohorts of the paper's size it was 64.1% to 69.9%.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+- claim: lopo-ftdcn-random-forests
+  outcome: partially_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:lopo-ftdcn-random-forests
+  measured: 77.7
+  notes: Mean accuracy 77.7% over 23 iterations (SD 21.6, against the paper's 7.1; standard error 4.6), below the
+    79.2% the tolerance allows and above the 55.4% of always answering the larger class. The effect is present and
+    weaker, which is why it is not recorded as not reproduced. Other readings give 76.2% (m2), 75.9% (e2), 75.8%
+    (e3), 77.0% (w2) and 76.3% (w3), and the five seeds 76.0% to 77.7%, all below tolerance. 22 of 23 controls and
+    14 of 23 FTD patients have most epochs right. In three cohorts of the paper's size it was 61.7% to 78.8%.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+- claim: lopo-adcn-ranking
+  outcome: partially_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:lopo-adcn-ranking
+  measured:
+  - 79.9
+  - 52.2
+  - 67.8
+  notes: Random forests 79.9%, decision trees 76.0%, SVM 71.1%, ANN 69.7%, kNN 67.8%, Naive Bayes 52.2%. The first
+    two and the last two are the paper's, but random forests lead decision trees (by 4.0 points on the same pairs,
+    standard error 1.5). The three expected values are within tolerance. Under the other readings, on six pairs,
+    decision trees and random forests stay the first two of five classifiers. On six pairs the forest gives 81.4%
+    to 82.0% over five seeds, against 76.1% for decision trees, which do not depend on the seed. Naive Bayes is
+    below always answering the larger class (54.4%).
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+  - The ANN is a compiled port of Weka's MultilayerPerceptron, equal to it in double precision and run in single
+    precision. It was run under one seed, on every second pair of held-out participants and on the first three of
+    the ten folds, for time, and not under the other readings.
+  - The other readings and seeds were run on six pairs of held-out participants and without the ANN.
+- claim: lopo-ftdcn-ranking
+  outcome: partially_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:lopo-ftdcn-ranking
+  measured:
+  - 69.9
+  - 67.9
+  assumed: true
+  notes: Random forests 77.7%, SVM 75.7%, decision trees 69.9%, kNN 67.9%, ANN 65.5% (every second pair), Naive
+    Bayes 62.6%. Random forests are first; decision trees are third and kNN is not last. Both expected values are
+    within tolerance. The other four seeds of the forest give 76.0% to 77.7%, still above the SVM, which has no
+    seed. With Cz-Pz as the 17th derivation (m2) the SVM leads with 76.6% against 76.2%, which would make the outcome
+    not reproduced. The question for the authors is which 17 derivations were used.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - Assumption. The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section
+    2.2, paragraph 3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading. Fz-Cz
+    is assumed because it is the first midline derivation of the double banana; nothing in the paper settles it.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+  - The ANN is a compiled port of Weka's MultilayerPerceptron, equal to it in double precision and run in single
+    precision. It was run under one seed, on every second pair of held-out participants and on the first three of
+    the ten folds, for time, and not under the other readings.
+- claim: lopo-adftd-low-accuracy
+  outcome: partially_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:lopo-adftd-low-accuracy
+  measured: 56.2
+  notes: (i) fails, decision trees give 56.2% (62 to 84 needed) and random forests are first with 56.9%. (ii) holds,
+    the mean over the six classifiers is 53.7% for AD/FTD, 69.5% for AD/CN and 69.9% for FTD/CN. (iii) fails, the
+    SDs are 13.9 (decision trees), 14.1 (random forests), 21.2 (ANN), 6.6 (SVM), 8.8 (Naive Bayes) and 11.8 (kNN).
+    Always answering the larger class gives 55.5%, so no classifier separates the groups. Under the other readings,
+    on six pairs, decision trees reach at most 60.3%.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+  - The ANN is a compiled port of Weka's MultilayerPerceptron, equal to it in double precision and run in single
+    precision. It was run under one seed, on every second pair of held-out participants and on the first three of
+    the ten folds, for time, and not under the other readings.
+- claim: lopo-adftd-ftd-called-ad
+  outcome: partially_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:lopo-adftd-ftd-called-ad
+  notes: Share of FTD epochs called AD, decision trees 63.4%, random forests 80.1%, ANN 61.3%, SVM 98.0%, Naive
+    Bayes 3.8%, kNN 60.4%. Reading (a) holds for five of six. Reading (b) also holds for five of six (18, 20, 11
+    of 18, 23, 1 and 16 of 23 FTD participants). (c) fails for Naive Bayes only. The same four of the five classifiers
+    run hold (a) under the other readings. AD epochs are 63.7% of the epochs here, which can add to the tendency,
+    while the paper's groups had equal numbers of patients. The 10-fold sensitivity is above the specificity for
+    all but Naive Bayes, as in Table 2 if AD is the positive class.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+  - The ANN is a compiled port of Weka's MultilayerPerceptron, equal to it in double precision and run in single
+    precision. It was run under one seed, on every second pair of held-out participants and on the first three of
+    the ten folds, for time, and not under the other readings.
+- claim: table4-adcn-decision-trees
+  outcome: reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:table4-adcn-decision-trees
+  measured:
+  - 77.7
+  - 74.2
+  assumed: true
+  notes: Reading (a) gives sensitivity 77.7% and specificity 74.2%, reading (b) 76.7% and 74.3%, both within 10%.
+    m2, e3 and w3 agree under reading (a). With e2 the sensitivity is 73.2%, below the 74.2% needed, which would
+    make the outcome partially reproduced.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - Assumption. The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean
+    power (e2) and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph
+    2, are the other readings. e1 is adopted as the claims file's first reading, taken from the diagram of the processing
+    the paper ran.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+- claim: table4-ftdcn-random-forests
+  outcome: not_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:table4-ftdcn-random-forests
+  measured:
+  - 61.6
+  - 92.0
+  assumed: true
+  notes: Reading (a) gives sensitivity 61.6% and specificity 92.0%, reading (b) 60.2% and 92.3%, against 78.3 to
+    95.7 and 74.7 to 91.3. Neither value is within tolerance under any of the five seeds. With m2, e2, e3, w2 or
+    w3 the specificity (90.1% to 91.1%) falls inside its range and the sensitivity (57.7% to 62.2%) does not, which
+    would make the outcome partially reproduced. The missed FTD epochs are the main difference in every case.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - Assumption. The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section
+    2.2, paragraph 3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - Assumption. The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean
+    power (e2) and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph
+    2, are the other readings. e1 is adopted as the claims file's first reading, taken from the diagram of the processing
+    the paper ran.
+  - Assumption. maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1).
+    Weka has no option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest
+    (w3) are the other readings. w1 is assumed as the sentence speaks of the random forest, and a depth limit is
+    its usual setting.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+- claim: table4-other-pairs
+  outcome: partially_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:table4-other-pairs
+  measured:
+  - 78.2
+  - 81.5
+  - 57.6
+  - 81.4
+  notes: Random forests for AD/CN, sensitivity 78.2% and specificity 81.5%. Decision trees for FTD/CN, 57.6% and
+    81.4%. All but the sensitivity of decision trees for FTD are within 10%, in readings (a) and (b). Under the
+    other readings, on six pairs, that sensitivity is 63.8% to 69.9%, still below the 74.0% needed, and both forest
+    values stay in range.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+- claim: kfold-mostly-above-90
+  outcome: partially_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:kfold-mostly-above-90
+  assumed: true
+  notes: 29 of 54 scores are above 90% (9 accuracies, 10 sensitivities, 10 specificities), against 44 in Table 2.
+    Decision trees 8 of 9, random forests 8, kNN 9, Naive Bayes 3, SVM 1, ANN 0. Without the ANN, on two folds,
+    five seeds give 29 or 30 of 45. With e2 or e3 the count is 24 of 45, which would be not reproduced unless the
+    ANN added three. On the dataset's own cleaned recordings, a variant that does not decide, 42 of 54 are above
+    90% in the first fold, so uncleaned artifacts explain most of the shortfall.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - Assumption. The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean
+    power (e2) and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph
+    2, are the other readings. e1 is adopted as the claims file's first reading, taken from the diagram of the processing
+    the paper ran.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - The ANN is a compiled port of Weka's MultilayerPerceptron, equal to it in double precision and run in single
+    precision. It was run under one seed, on every second pair of held-out participants and on the first three of
+    the ten folds, for time, and not under the other readings.
+  - The other seeds and readings of 10-fold validation were run on one or two of the ten folds and without the ANN,
+    for time.
+- claim: table2-kfold-accuracies
+  outcome: not_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:table2-kfold-accuracies
+  measured:
+  - 96.7
+  - 97.5
+  - 93.8
+  - 47.0
+  - 66.3
+  - 36.9
+  assumed: true
+  seed_sensitive: true
+  notes: Random forests 96.7%, 97.5% and 93.8%, within 10% of the paper. Naive Bayes 47.0%, 66.3% and 36.9%, all
+    out of tolerance. Naive Bayes is last in every problem, but kNN is first in every problem (97.7%, 98.8%, 98.6%),
+    and random forests are 1.05, 1.3 and 4.9 points behind, more than the 1 point allowed. In the first two folds
+    the AD/CN gap is 0.5 to 1.4 points over five seeds, so under some seeds the order holds in one problem and the
+    outcome would be partially reproduced. With e2 or e3 random forests are first in every problem, also partially
+    reproduced.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - Assumption. The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean
+    power (e2) and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph
+    2, are the other readings. e1 is adopted as the claims file's first reading, taken from the diagram of the processing
+    the paper ran.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - The ANN is a compiled port of Weka's MultilayerPerceptron, equal to it in double precision and run in single
+    precision. It was run under one seed, on every second pair of held-out participants and on the first three of
+    the ten folds, for time, and not under the other readings.
+  - The other seeds and readings of 10-fold validation were run on one or two of the ten folds and without the ANN,
+    for time.
+- claim: kfold-exceeds-lopo
+  outcome: partially_reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:kfold-exceeds-lopo
+  notes: 10-fold accuracy is higher in 16 of 18 pairs of classifier and problem, with a mean difference of 16.5
+    points (paper 23.3, at least 11.7 needed). Naive Bayes is lower by 5.2 points for AD/CN and 9.5 for AD/FTD.
+    For decision trees, random forests and kNN the difference is 16.8 to 42.3 points.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power (e2)
+    and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
+    other readings.
+  - maxFolds = 8 (Section 4, paragraph 8) is read as a maximum depth of 8 for the random forest (w1). Weka has no
+    option of that name. Eight backfitting folds (w2) and eight J48 pruning folds with a default forest (w3) are
+    the other readings.
+  - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default
+    perceptron). The Butterworth filter has order 4 and zero phase, a standard choice.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+  - The ANN is a compiled port of Weka's MultilayerPerceptron, equal to it in double precision and run in single
+    precision. It was run under one seed, on every second pair of held-out participants and on the first three of
+    the ten folds, for time, and not under the other readings.
+- claim: knn-adcn-kfold-inflation
+  outcome: reproduced
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: claim:knn-adcn-kfold-inflation
+  measured:
+  - 97.7
+  - 67.8
+  assumed: true
+  notes: k = 1 gives 97.7% with 10-fold and 67.8% (SD 14.2) with leave-one-patient-out. k = 3 gives 97.2% and 68.9%,
+    k = 5 97.0% and 69.8%. With e2 or e3 the 10-fold accuracy is about 79% (two folds), out of tolerance, which
+    would make the outcome partially reproduced.
+  deviations:
+  - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1),
+    who cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
+  - Nothing is removed as artifact (reading a2). Section 2.2, paragraph 1 removes the device's artifact marks, which
+    are not in the files, and then electrode movement by visual inspection, for which it gives no rule.
+  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
+    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - Assumption. The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean
+    power (e2) and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph
+    2, are the other readings. e1 is adopted as the claims file's first reading, taken from the diagram of the processing
+    the paper ran.
+  - k = 1, Weka's default, is an assumption the claims file makes; k = 3 and 5 give the same outcome.
+  - Held-out participants are paired in list order, one iteration per patient (p2), not in every combination (p1),
+    which would take about 2539 iterations and over 5 hours with 88 people. The p3 pairs are the first of the p2
+    pairs and are shown. p1 was run on one cohort of the paper's size.
+  - The other seeds and readings of 10-fold validation were run on one or two of the ten folds and without the ANN,
+    for time.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: finding-paper-sample
+  statement: The 28 participants of the paper cannot be found in the dataset. No group of 6 men and 4 women among
+    its 23 FTD participants has the age (67.5, SD 4.5) and MMSE (21.5, SD 1.83) of the paper's Table 1, and every
+    control recording is shorter (12.5 to 17.0 min) than the paper's (20 to 23 min). Nothing in the metadata says
+    which participants earlier papers used.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: finding-no-artifact-marks
+  statement: The recording device's automatic artifact marks, which the paper used to remove artifacts, are not
+    in the raw files (the README says so), and most raw recordings exceed 1000 uV somewhere. The paper's cleaning
+    cannot be repeated, and classifiers that scale by the range or variance of a feature do much worse on the raw
+    files than on the cleaned ones in derivatives/.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: finding-readme
+  statement: The README gives 8.22 as the SD of the FTD group's MMSE. That is the SD of its age; the MMSE SD is
+    2.64. The recording lengths it gives are those of the cleaned files in derivatives/, not of the raw files (AD
+    maximum 21.3 against 21.5 min, total 485.5 against 490.1 min).
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: finding-readme
+  statement: The README says the deposited montage uses Cz as the common reference. The files and sidecars give
+    A1 and A2, and channel Cz is not flat, so Cz is not the reference of the deposited signals.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: finding-original-names
+  statement: In sub-083 the subject field inside the raw file is F6908 and the original file name is F6098_reduced.edf.
+    One of the two is a typing error, and the files do not say which.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_miltiadous_2021.ipynb
+  output: finding-original-names
+  statement: Every raw file was made from an original named *_reduced.edf. The README calls the raw recordings unprocessed
+    and does not say what was reduced (length, channels or something else).
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. Which 17 derivations of the double banana were used (Section 2.2,
+    paragraph 3)? Was the energy of a band the mean of the FFT amplitude, the mean of the FFT power, or the sum
+    of squares of a band-pass filtered signal (Section 2.2, paragraph 2, and Figure 1)? Which Weka option is the
+    maxFolds setting of the random forest (Section 4, paragraph 8)? How were the held-out patients paired, and in
+    how many iterations (Section 3)? The outcomes of lopo-ftdcn-ranking, table4-adcn-decision-trees, table4-ftdcn-random-forests,
+    kfold-mostly-above-90, table2-kfold-accuracies and knn-adcn-kfold-inflation depend on the first three. Assumed
+    here were Fz-Cz with the 16 lateral derivations, mean amplitude, a maximum depth of 8, and one iteration per
+    patient.
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. What rule was used to remove electrode movement by visual inspection
+    (Section 2.2, paragraph 1)? What were the settings of the SVM, ANN and kNN, including k (Section 2.3)? Which
+    class was positive for AD/FTD in Table 2? Which participants of ds004504, if any, are the 28 of the paper?
+- kind: paper_inconsistency
+  statement: The accuracy of kNN for FTD/CN with leave-one-patient-out is 67.30% in Table 3 and 69.7% in Section
+    4, paragraph 5. Section 3 describes training sets of nine AD and nine CN subjects, while Table 1 has eight CN
+    subjects, which leaves seven.
