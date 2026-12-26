@@ -24,8 +24,13 @@ with per-cell values for Figures 1 to 5.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
+The three outcomes marked as resting on an assumption would be "reproduced" under another reading shown in the
+notebook. For SKF 81297 and NAS the choice is which averaging window is the paper's 10 to 20 min after pairing, as
+no sheet says from when its times count. For Figure 4e it is which cells are the nimodipine control. The signals of
+Figure 2b are not deposited, but the ratios of Figure 2c agree with their pattern.
+
 Checks made on the data: file MD5s, the number of cells in every group against the paper, the ranges
-and units of every variable, the averaging window of the one group deposited trial by trial, and
+and units of every variable, the label and pasted summary of every range, the averaging window of the one group deposited trial by trial, and
 which data give each printed statistic. The attempt record, with the reasons, the differences from
 the paper's method and the problems found, is
 [`attempts/shindou-2018-01.yaml`](../../attempts/shindou-2018-01.yaml).

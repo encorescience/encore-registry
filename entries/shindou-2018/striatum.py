@@ -7,17 +7,20 @@ pasted statistics.
 Where the methods come from
 - Change in EPSP (M1), paired t-test (M2), independent samples t-test with equal variances (M3): the claims file,
   from the paper's "Experimental design and statistical analysis".
-- The averaging window of M1, 10 to 20 min after the end of pairing, is the block the sheets call "20-30 min period".
-  Pairing lasts 10 min (60 pairings at 10 s, "Synaptic plasticity"), so 20-30 min counted from its start is 10 to
-  20 min after its end. That the labels count from the start of pairing is an assumption; the notebook's window
-  check supports it for the one group deposited trial by trial.
+- The averaging window of M1, 10 to 20 min after the end of pairing, is taken to be the block the sheets call "20-30 min
+  period". Pairing lasts 10 min (60 pairings at 10 s, "Synaptic plasticity"), so 20-30 min counted from its start is 10
+  to 20 min after its end. That the labels count from the start of pairing is an assumption. No sheet says so. The
+  trials of the D2 pre-post group, whose window has no label, show that the authors averaged 10.3 to 20.3 min of the
+  block after pairing in that group; they do not show what a label means in another sheet.
 - The item gives EPSPs as percent of baseline, never in mV.
 """
 
 import functools
 import hashlib
 import io
+import re
 import warnings
+import zipfile
 
 import fsspec
 import numpy as np
@@ -58,17 +61,44 @@ UNCAGING = {"-2 s": "B2:B6", "0 s": "D2:D5", "+2 s": "F2:F8", "+4 s": "H2:H5", "
 
 
 @functools.cache
-def workbook(short):
-    """One workbook, streamed into memory the first time it is asked for; stops if its MD5 is not the version's."""
+def content(short):
+    """One file's bytes, streamed into memory the first time they are asked for; stops if the MD5 is not the version's."""
     name, file_id, md5 = FILES[short]
     with fsspec.open(f"https://ndownloader.figshare.com/files/{file_id}", block_size=2**20) as f:
         data = f.read()
     found = hashlib.md5(data).hexdigest()
     if found != md5:
         raise ValueError(f"{name}: MD5 {found} is not the version's {md5}")
+    return data
+
+
+@functools.cache
+def workbook(short):
+    """One workbook, with the values its formulas last gave."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # openpyxl warns of a formatting extension it does not keep
-        return openpyxl.load_workbook(io.BytesIO(data), data_only=True)
+        return openpyxl.load_workbook(io.BytesIO(content(short)), data_only=True)
+
+
+def embedded(short):
+    """Pictures, charts and embedded files inside a workbook: (path in the package, size in bytes)."""
+    parts = zipfile.ZipFile(io.BytesIO(content(short))).infolist()
+    return [(p.filename, p.file_size) for p in parts if re.search(r"xl/(media|charts/chart|embeddings|externalLinks/ext)", p.filename)]
+
+
+def numeric_blocks(sheet):
+    """Every run of rows that hold numbers in a sheet: (range, count of numbers, smallest, largest)."""
+    blocks, rows = [], []
+    for row in [*sheet.iter_rows(), ()]:
+        cells = [c for c in row if isinstance(c.value, (int, float))]
+        if cells:
+            rows += cells
+        elif rows:
+            first, last = min(rows, key=lambda c: c.column).column_letter, max(rows, key=lambda c: c.column).column_letter
+            values = [c.value for c in rows]
+            blocks.append((f"{first}{rows[0].row}:{last}{rows[-1].row}", len(rows), min(values), max(values)))
+            rows = []
+    return blocks
 
 
 class Item:
@@ -110,7 +140,11 @@ def sem(x):
 
 
 def change(g):
-    """M1, one value per cell: percent change on the item's own normalisation (100 = baseline)."""
+    """M1, one value per cell: percent change on the item's own normalisation (100 = baseline).
+
+    This is how the paper's printed means are obtained for every group but NAS, whose printed mean is after minus own
+    baseline. `change_ratio` takes each cell's own baseline instead, and the notebook shows both.
+    """
     return g["after"].to_numpy() - 100
 
 
