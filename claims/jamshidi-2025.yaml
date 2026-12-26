@@ -40,7 +40,7 @@
 #      deceased and Supplementary Data 3 with the living; this cannot matter in practice.
 #   A tuple (low cutoff Hz, high cutoff Hz, LPC order, hyperplane dimension) gives the hyperparameters.
 #
-# Details the paper leaves open, with the readings it allows (named O1 to O6 in the criteria):
+# Details the paper leaves open, with the readings it allows (named O1 to O7 in the criteria):
 #   O1 Which 22 of the 72 living patients form the balanced 44. Reading (a): the selection the dataset
 #      or its documentation marks, if any. Reading (b), when it marks none: random draws of 22 living
 #      patients, the result being the median over draws, with the central 95% range and the paper's
@@ -63,14 +63,23 @@
 #      (b) its first 120 s.
 #   O6 Artifact handling beyond dropping channels (FASTER and pop_rejchan are named, with no settings,
 #      and no other step). The signals are used as deposited, with the Pz reference kept.
-# Where readings of O1 to O6 give different outcomes, docs/protocol.md, Reader, step 3 applies.
+#   O7 Which tuple is kept when a search on accuracy ends in a tie, which is likely with 30 or 44
+#      subjects. The paper does not say. The 2020 code keeps the first maximum in the order of its
+#      loops (hyperparameter_finder.m), so the lowest low cutoff, then the lowest high cutoff, order and
+#      dimension. That rule is followed, and the spread of the result over all tied tuples is shown.
+#      It matters only where a tuple is searched on some data and then used on others.
+#   The measure maximized inside the training 30 is also not named ("maximized classification accuracy",
+#   Methods, LEAPD and Feature Extraction, paragraph 3). Leave-one-out accuracy, the paper's measure
+#   for the 44, is used; the 2020 code used cross-validated accuracy too, with k folds (kfold_cv.m).
+# Where readings of O1 to O7 give different outcomes, docs/protocol.md, Reader, step 3 applies.
 #
 # Inconsistencies in the paper, recorded here and in the claims they touch: the lowest single-channel
 # accuracy is 93.33% in the Results and 93.182% in Table A1 (only the second, 41 of 44, is possible with
-# 44 subjects); P6 has 100% accuracy in the Results and 95.455% in Table A1; PO4 is a "top 5" channel
+# 44 subjects; 93.33% is 28 of 30, the size of the training set); P6 has 100% accuracy in the Results and 95.455% in Table A1; PO4 is a "top 5" channel
 # but has 95.455% in Table A1; the class is called death "within 3 years", yet all 22 deceased are in
 # it with a median time to death of 45 months (range 9 to 79), so the label tested is living or
-# deceased at chart review; Table 1 and the Results differ on Hoehn-Yahr stage and LEDD.
+# deceased at chart review; Table 1 and the Results differ on Hoehn-Yahr stage and LEDD, and the
+# Results print LEDD and sex in the order deceased, living although the sentence announces living first.
 schema_version: 2
 paper: doi:10.1016/j.prdoa.2025.100409
 claims:
@@ -166,7 +175,9 @@ claims:
     way. Whether the Chi-square test used a continuity correction is not stated; both forms are
     shown and the uncorrected one is judged, being the closer to the printed p for the printed
     percentages (47 of 72 and 16 of 22 give 0.52 without and 0.70 with it). The LEDD values differ
-    between the Results (935.7 and 798.8) and Table 1 (950 and 750), so neither is an expected value.
+    between the Results (935.7 and 798.8) and Table 1 (deceased 950, living 750), so neither is an
+    expected value. By their ranges and by Table 1, the Results print LEDD and sex with the deceased
+    group first, although the sentence announces the living group first; Table 1's assignment is used.
 - id: fig1e-single-channel-loocv
   statement: In a balanced set of 22 deceased and 22 living patients, single-channel LEAPD classified
     mortality status with high leave-one-out accuracy at every one of 59 channels; most channels
@@ -241,7 +252,7 @@ claims:
     readings T1 to T3 and the same open details. Reproduced when all four accuracies are within
     tolerance; partially reproduced when the full-length one and at least one truncated one are; not
     reproduced otherwise. If the reported tuple fails at full length, the result with a tuple found
-    again on the 44 subjects (O3) is shown as a variant.
+    again on the 44 subjects (O3, O7) is shown as a variant.
 - id: fig1f-p5-truncation
   statement: Channel P5 classified with 100%, 100%, 81.8% and 72.7% accuracy when 100%, 90%, 66% and 50%
     of the recording was kept.
@@ -268,7 +279,7 @@ claims:
     T1 to T3 and the same open details. Reproduced when all four accuracies are within tolerance;
     partially reproduced when the full-length one and at least one truncated one are; not reproduced
     otherwise. If the reported tuple fails at full length, the result with a tuple found again on the
-    44 subjects (O3) is shown as a variant.
+    44 subjects (O3, O7) is shown as a variant.
 - id: fig2ab-p5-truncation-auc
   statement: The LEAPD indices of deceased and living patients at P5 stayed distinct as the data were
     shortened, with ROC areas of 1.00 at 100% and 90% of the data, 0.89 at 66% and 0.74 at 50%.
@@ -320,14 +331,18 @@ claims:
     (P1) the reported tuples of Supplementary Table A2, CP2 (0.1, 44, 9, 4), FC5 (0.1, 6, 3, 2), F4
     (0.3, 40, 9, 1), PO4 (0.1, 17, 3, 1) and CP4 (0.1, 79, 10, 1), with only the hyperplanes built
     from each training set; (P2) the tuples of these five channels searched again on each training
-    set for the highest leave-one-out accuracy (O3), which keeps the paper's separation of training
-    from testing. Under O2 (b), P1 is not strictly out of sample, since the tuples were chosen on
+    set for the highest leave-one-out accuracy (O3, O7), which keeps the paper's separation of training
+    from testing (Study design, paragraph 2). P1 is the best supported under O2 (a), where the printed
+    tuples belong to that training set, and P2 under O2 (b). The printed tuples of PO4 and CP4 are the
+    same as those of the 44-subject analysis (Results, Initial classification and truncation analysis,
+    paragraph 2), so they may have been chosen on all 44; the notes must say so. Under O2 (b), P1 is not strictly out of sample, since the tuples were chosen on
     patients who may fall in the test set, and the notes must say so. How the five channels were
     chosen ("best-performing") is not stated, nor whether test data were used; choosing them again
     on each training set is a variant, if run. Under O2 (b), use 1,000 splits for P1 and at least 20
     for P2. Reproduced when the mean accuracy (the median over splits) is within tolerance; partially
-    reproduced when it is not but at least 95% of splits have a mean accuracy above 50%; not
-    reproduced otherwise. Open details O4, O5 and O6 also apply. Reported as well, the SD over the
+    reproduced when it is not but at least 95% of splits have a mean accuracy above 50% (under O2 (a),
+    with one split, when its mean accuracy is above 50%); not reproduced otherwise. The 95% and the
+    chance level of 50% are this file's bounds, not the paper's. Open details O4, O5 and O6 also apply. Reported as well, the SD over the
     10,000 comparisons beside the paper's 7%, sensitivity and specificity, and the place of 83% in the
     distribution over splits. Variant, the 2020 code combines channels by the geometric mean g of
     index / (1 - index), then takes g / (1 + g) (combined_classifier.m).
@@ -349,7 +364,8 @@ claims:
     living test patients, or (b) the mean over the 10,000 comparisons of 7 with 7 (Methods,
     Five-Channel classification, paragraph 2). The two agree up to sampling error, as (a) is what (b)
     estimates. Reproduced when the area (the median over splits under O2 (b)) is within tolerance;
-    partially reproduced when it is not but at least 95% of splits have an area above 0.5; not
+    partially reproduced when it is not but at least 95% of splits have an area above 0.5 (under O2
+    (a), when the one area is above 0.5), bounds that are this file's and not the paper's; not
     reproduced otherwise. The medians of the two groups' indices are reported.
 - id: corr-top5-time-to-death
   statement: Among the 22 deceased patients, higher LEAPD indices went with shorter time from EEG to
@@ -448,7 +464,9 @@ claims:
     between index and time to death over the 7 deceased not in training (Study design, paragraph 4;
     Methods, Correlation analysis, paragraph 4). The training set is open (O2). Readings for the
     tuples, (P1) the reported ones, C1 (0.1, 11, 2, 1) and P6 (0.5, 18, 6, 1); (P2) those searched
-    again on each training set for the most negative rho (O3). How rho is computed inside the
+    again on each training set for the most negative rho (O3). P1 is the best supported under O2 (a),
+    where the printed tuples belong to that training set, and P2 under O2 (b), as the Methods choose
+    the tuples on the training set. Under O2 (b), P1 is not strictly out of sample. How rho is computed inside the
     training set is not stated for this analysis; leave-one-out over its 15 deceased, as in the
     analysis of 22, is the reading the text supports. Under O2 (b), with 1,000 splits for P1 and at
     least 20 for P2, the value is the median over splits. Reproduced when both values are within
@@ -497,7 +515,8 @@ claims:
     "separately"). The paper gives no adjusted values and no bound for "virtually unchanged"; the
     registry's usual 10% of the unadjusted rho is used. Which channels are meant ("each correlation
     value") is open. Readings, (a) the five of corr-top5-time-to-death; (b) all 59 of
-    corr-all-channels. Reproduced when every adjusted rho is within 10% of its unadjusted value;
+    corr-all-channels; (c) the seven named just before the sentence (C1, AFz, AF7, AF4, P6, F4 and Cz),
+    with C1 and P6 taken from corr-all-channels. Open details O1, O3, O4, O5 and O6. Reproduced when every adjusted rho is within 10% of its unadjusted value;
     partially reproduced when every one stays negative with p < 0.05 but some move by more than 10%;
     not reproduced otherwise. Partial correlation is computed on ranks, the standard form for
     Spearman's rho.
@@ -530,3 +549,22 @@ claims:
     classification tuples of Supplementary Table A2. (a) is the best supported. Reproduced when all
     five values are within tolerance; partially reproduced when all five are negative with p < 0.05
     but not all are within tolerance; not reproduced otherwise. Open details O1, O4, O5 and O6.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header O7, fig1f-fcz-truncation, fig1f-p5-truncation, oos-five-channel-accuracy. Added the tie between tuples of equal accuracy as an open detail. The paper does not settle it and it can change results on other data; the 2020 code keeps the first maximum in loop order (hyperparameter_finder.m, read for this check), so that rule is followed.
+  - Header, after O7. Said that the paper does not name the accuracy maximized inside the training set of 30; the file had used leave-one-out without saying it was a choice.
+  - oos-five-channel-accuracy, corr-out-of-sample. Named which of P1 and P2 the paper best supports in each case of O2, since the outcome follows the best supported reading when they disagree and the file named none.
+  - oos-five-channel-accuracy. Added that the printed tuples of PO4 and CP4 are identical to those of the 44-subject analysis, which bears on whether they were chosen on the training 30 alone.
+  - oos-five-channel-accuracy, fig2cd-oos-five-channel-auc. The rule for partially reproduced counted splits and could not be applied to a single marked split (O2 (a)); added that case, and said that the 95% and chance bounds are this file's.
+  - corr-adjusted-for-covariates. Added the reading that "each correlation value" means the seven channels named in the sentences just before it (Results, Correlation, paragraph 3), and listed the open details that apply.
+  - table1-no-difference-duration-ledd-sex and header. Added that the Results print LEDD and sex with the deceased first although the sentence announces the living first; the ranges and Table 1 show the swap.
+  - Header, inconsistencies. Added that 93.33% is 28 of 30, a possible value for the training set and not for 44 subjects.
+  - Open. The 22 living patients of the 44 and the training 30 are not identified in the paper (O1, O2), so unless the dataset marks them the EEG claims rest on random draws.
+  - Open. fig1f-truncation-top5 reads "strong" as at least 65.4%, and corr-adjusted-for-covariates reads "virtually unchanged" as within 10%; the paper gives no bound for either.
+  - Open. corr-out-of-sample counts two negative median values as partially reproduced; with 7 patients this is weak evidence, and the paper gives no p-value.
+  - Open. Figures 1 and 2 were not available, so the heatmap values of CP4, PO4 and P2 under truncation are not claimed.
+  - Open. The header's remarks on the archive's description and on the lab's Datasets page were not checked again.
