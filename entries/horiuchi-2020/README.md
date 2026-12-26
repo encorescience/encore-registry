@@ -33,10 +33,15 @@ The dataset holds processed values, not recordings or trials, so the steps befor
 checked. The pH sensitivity is tested on a different calibration from the paper's, whose voltages are
 not deposited.
 
-Checks made on the data: file MD5s, counts of mice, saline experiments, sensors, pixels and
-directions, missing values, that the maps sum to zero over directions, that the percentages are whole
-counts of 4096 pixels, that the Fig. 5c rows are the means of the Fig. 5b rows, and the frame rate from
-the edges of the stimulus. The last one failed: the time courses run at 43.5 frames/s, not 50.
+Checks made on the data: file MD5s, the header cells above each block, counts of mice, saline
+experiments, sensors, pixels and directions, missing values, that the maps sum to zero over directions,
+that the percentages are whole counts of 4096 pixels, that the Fig. 5c rows are the means of the Fig. 5b
+rows, and the frame rate from the edges of the stimulus. The last one failed: the time courses run at
+43.5 frames/s, not 50.
+
+The time courses of Supplementary Fig. 4b average pixels over the same trials they were selected on. The
+notebook shows that noise without a response, sorted that way, can give nearly the same trace, so the
+sub-second time constants are weak evidence of a real time course.
 
 The attempt record is [`attempts/horiuchi-2020-01.yaml`](../../attempts/horiuchi-2020-01.yaml).
 

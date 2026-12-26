@@ -21,6 +21,9 @@ Where the parameters come from:
   having the sign of the response. `fit_free` (amplitudes of any sign) and `fit_exp2`
   (a exp(bt) + c exp(dt), MATLAB's two-term exponential model) are variants. The search range for the time
   constants, 5 ms to 100 s, is a standard choice that brackets the printed values.
+- `selection_trace` is a check of this attempt and not a method of the paper: the trace that the
+  paper's sorting of pixels (stimulus against pre-stimulus over the same trials, Methods, Data analysis,
+  last paragraph) gives for noise without any response. Its noise model is an assumption.
 """
 
 from __future__ import annotations
@@ -35,7 +38,7 @@ import openpyxl
 import requests
 import tifffile
 from scipy import stats
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, lsq_linear
 
 ARTICLE, VERSION = 11378433, 1
 API = f"https://api.figshare.com/v2/articles/{ARTICLE}/versions/{VERSION}"
@@ -174,6 +177,29 @@ def fit_rising(t, y, constant, n=400):
     return dict(fast=tau[i], slow=tau[j], a1=a, a2=c2, c=c, rss=rss[i, j],
                 fast_range=(tau[near[:, 0].min()], tau[near[:, 0].max()]),
                 slow_range=(tau[near[:, 1].min()], tau[near[:, 1].max()]))
+
+
+def rss_at(t, y, fast, slow, constant):
+    """Residual sum of squares of the model of `fit_rising` with the two time constants held fixed."""
+    x = 1 - np.exp(-t[:, None] / np.array([[fast, slow]]))
+    if constant:
+        x = np.c_[x, np.ones(len(t))]
+    return 2 * lsq_linear(x, y, bounds=([0, 0] + [-np.inf] * constant, np.inf)).cost
+
+
+def selection_trace(n, on, off, rate, white, tau):
+    """Expected trace of noise chosen for a higher mean in frames [on, off) than in [0, on).
+
+    Gaussian noise without a response, a share `white` of its variance independent between frames and the
+    rest with an autocorrelation exp(-lag / tau) (tau in s). The expected value at a frame is
+    proportional to its covariance with (stimulus mean - pre-stimulus mean), so no random draws are
+    needed. The pre-stimulus mean is subtracted, and the mean over the stimulus is scaled to 1.
+    """
+    i = np.arange(n)
+    c = (1 - white) * np.exp(-abs(i[:, None] - i[None]) / rate / tau) + white * np.eye(n)
+    s = c[:, on:off].mean(1) - c[:, :on].mean(1)
+    s = s - s[:on].mean()
+    return s / s[on:off].mean()
 
 
 def _varpro(design, y, starts):
