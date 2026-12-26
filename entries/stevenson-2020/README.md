@@ -8,7 +8,7 @@ Of 38 claims, 29 are reproduced, 3 are not reproduced and 6 are blocked because 
 The analyses behind the paper's main findings give its printed statistics.
 Three of those results, the two wanting and liking interactions and memory retention on Day 8, are not significant
 without the 30 participants whose Day 1 values fall outside an inclusion criterion. Leaving out 30 participants at
-random has the same effect in 44 to 64% of draws.
+random has the same effect on each of the three, taken separately, in 44 to 64% of draws.
 
 | Claim | Outcome |
 |---|---|
@@ -60,6 +60,6 @@ least-squares models. The problems found are in the attempt record,
 [`attempts/stevenson-2020-01.yaml`](../../attempts/stevenson-2020-01.yaml), with the reasons for each
 outcome and the differences from the paper's method.
 
-- `reproduce_stevenson_2020.ipynb`: the analysis. It takes about a minute.
+- `reproduce_stevenson_2020.ipynb`: the analysis.
 - `wsdiet.py`: reads the workbook, names its columns, and holds the ANOVA, ANCOVA, bootstrap and
   correlation tests. Other notebooks on this dataset can import it.
