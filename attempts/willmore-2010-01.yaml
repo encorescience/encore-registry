@@ -33,14 +33,16 @@ outcomes:
   notebook: reproduce_willmore_2010.ipynb
   output: claim:strf-prediction-accuracy
   assumed: true
-  notes: V2 only, so at most one area can match. The median correlation in V2 is 0.324 against 0.30 (0.27 to 0.33),
-    under the readings (b) median and (b) correlation. Under the five draws it is 0.324, 0.319, 0.324, 0.319
-    and 0.324. The mean correlation is 0.338 (0.335 to 0.338 over the draws), just outside. Squared
-    correlation over the explainable fraction, which is how Table 1 is headed, gives a mean of 0.164 and a
-    median of 0.122, about half of 0.30, so the match rests on reading the paper's proportion as a
-    correlation, as its text does for the logistic model. The paper's ceiling formula could not be obtained,
-    so the exact size of the shortfall is not known. Over all 73 neurons with a validation run the median
-    correlation is 0.325.
+  notes: V2 only, so at most one area can match. The median correlation in V2 is 0.324 against 0.30 (0.27
+    to 0.33), under the readings (b) median and (b) correlation. Under the five draws it is 0.324, 0.319,
+    0.324, 0.319 and 0.324. The mean correlation is 0.338 (0.335 to 0.338 over the draws), just outside.
+    Squared correlation over the explainable fraction, which is how Table 1 is headed, gives a mean of
+    0.164 and a median of 0.122, about half of 0.30, so the match rests on reading the paper's proportion
+    as a correlation, as its text does for the logistic model. The paper's ceiling formula could not be
+    obtained, so the exact size of the shortfall is not known. Over all 73 neurons with a validation run
+    the median correlation is 0.325. Other readings of the pipeline take the median out of the tolerance,
+    to 0.340 with the whole image as the region, 0.338 with the mean of the ten jackknives, and 0.191
+    and 0.243 with fitting stopped at the first fall of the prediction.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
@@ -65,7 +67,10 @@ outcomes:
   notes: The median over 50 V2 neurons is 0.324, and between 0.319 and 0.324 over the five draws. The
     mean is 0.338, just outside the tolerance. On the second reserved tenth the median is 0.168 (96 neurons).
     A correlation of 0.3 over the 590 scored frames has p = 9.8e-14, so the part of the statement on p
-    < 1e-7 holds; 36 of 50 neurons reach it on their own.
+    < 1e-7 holds; 36 of 50 neurons reach it on their own. Other readings of the pipeline take the median
+    out of the tolerance, to 0.340 with the whole image as the region, 0.338 with the mean of the ten
+    jackknives, and 0.191 and 0.243 with fitting stopped at the first fall of the prediction. The training
+    frames, which hold the second reserved tenth, were nearly all presented once (95% in the median neuron).
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
@@ -84,10 +89,10 @@ outcomes:
   output: claim:prediction-no-cluster-difference
   assumed: true
   seed_sensitive: true
-  notes: Kruskal-Wallis of explained variance by cluster gives p = 0.005 (medians 0.04 in A and 0.15 in B), with 6
-    scored neurons in A and 44 in B. Under the four other draws p is 0.420, 0.341, 0.585 and 0.193, with 13
-    to 26 scored neurons in A. Over all 73 neurons with a validation run p = 0.001. The four subclusters
-    give p = 0.017. The outcome depends on which few neurons fall in A.
+  notes: Kruskal-Wallis of explained variance by cluster gives p = 0.005 (medians 0.04 in A and 0.15 in
+    B), with 6 scored neurons in A and 44 in B. Under the four other draws p is 0.808, 0.341, 0.585 and
+    0.193, with 10 to 26 scored neurons in A. Over all 73 neurons with a validation run p = 0.001. The
+    four subclusters give p = 0.017. The outcome depends on which few neurons fall in A.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -107,13 +112,17 @@ outcomes:
   - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: table1-bwt-predicts-best
   outcome: partially_reproduced
-  notebook: reproduce_willmore_2010.ipynb
+  notebook: alternative_models.ipynb
   output: claim:table1-bwt-predicts-best
   assumed: true
   notes: The criterion holds in V2, the one area that can be tested. The largest ratio of an alternative
-    to the rectified BWT is 1.025 for the mean correlation, 1.018 for its median, 1.047 for the mean explained
+    to the rectified BWT is 1.025 for the mean correlation, 1.018 for its median, 1.048 for the mean explained
     variance and 1.069 for its median. Over all 73 neurons with a validation run one reading of the threshold
     model reaches 1.13 in the median explained variance and the other summaries reach 1.05 at most. Of
     nine V2 values of Table 1, three are within 10% taking the median correlation, one taking either mean
@@ -139,7 +148,7 @@ outcomes:
     the outcome.
 - claim: table1-linear-model
   outcome: partially_reproduced
-  notebook: reproduce_willmore_2010.ipynb
+  notebook: alternative_models.ipynb
   output: claim:table1-linear-model
   assumed: true
   notes: In V2 the linear model explains less than the rectified BWT and every other model under all four
@@ -164,20 +173,26 @@ outcomes:
     not fit the time limit, so the effect of the draw is not known.
   - The criterion asks for the prediction part in both areas; the outcome is partial because it holds
     in the one that can be tested.
+  - The formula of E is inferred from the legend of Figure 6 ("a contrast ratio between the summed excitatory
+    (h+) and suppressive (h-) weights") in the form of the index C of the same figure, E = (sum h+ - sum
+    |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that gives it was not available.
 - claim: fig4-two-clusters
   outcome: reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig4-two-clusters
   assumed: true
-  notes: The top separation is 3.84 against a 95th percentile of 3.08 over 1000 reshuffles of each dimension over
-    neurons, and none of the reshuffles is as large. The same holds under all five draws and all eight
-    readings of the classes. The 25 values permuted within neurons give 0 of 1000 for the adopted draw and p
-    = 0.023 at most over the draws. Sizes are 13 in A and 83 in B; A has 13, 26, 39, 38 and 47 neurons over
-    the draws, against 41 in the paper. The test does not show two separate groups. It calls 38 of 40
-    samples from a single normal distribution with the covariance of the data two clusters, and against 1000
-    such samples the observed separation has p = 0.135. Ten of the 13 neurons of A have STRFs of six or
-    fewer wavelet weights (median 103 in B), so A is largely the neurons in which the fit found little, and
-    may not be the cluster A of the paper.
+  notes: The top separation is 3.84 against a 95th percentile of 3.08 over 1000 reshuffles of each dimension
+    over neurons, and none of the reshuffles is as large. The same holds under all five draws and all
+    eight readings of the classes. The 25 values permuted within neurons give 0 of 1000 for the adopted
+    draw and p = 0.023 at most over the draws. Sizes are 13 in A and 83 in B; A has 13, 23, 39, 38 and
+    47 neurons over the draws, against 41 in the paper. The test does not show two separate groups. It
+    calls 38 of 40 samples from a single normal distribution with the covariance of the data two clusters,
+    and against 1000 such samples the observed separation has p = 0.135. Ten of the 13 neurons of A have
+    STRFs of six or fewer wavelet weights (median 103 in B), so A is largely the neurons in which the
+    fit found little, and may not be the cluster A of the paper. Of the other readings of the pipeline,
+    bwt_best_mse and bwt_whole_image_draw_2 would be partially reproduced, and bwt_fall and bwt_fall_mse,
+    whose STRFs have few weights, not reproduced. The top division holds in 15 of 19 fits with the columns
+    reshuffled and in 12 of 19 with the rows.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -198,14 +213,14 @@ outcomes:
   output: claim:fig4-subclusters
   assumed: true
   seed_sensitive: true
-  notes: Reshuffling each dimension of the complete sample and comparing the same level of the tree, p = 0.309 for A
-    and 0 of 1000 for B, so only B divides. Under the four other draws the p-values of A and B are 0 and 0,
-    0 and 0.043, 0 and 0, 0.003 and 0.251, so draws 1 to 3 would be reproduced and draw 4 partial. The
-    readings disagree on A. Within the cluster being divided p is 0.001 for A and 0 of 1000 for B with the
-    dimensions reshuffled, which would be reproduced under every draw; values permuted within neurons give
-    0.998 and 0.001 within the cluster, and 1.000 and 0 of 1000 in the complete sample. Against single
-    normal groups with the covariance of the cluster, p is 0.183 for A and 0.215 for B. The question of
-    which vectors were reshuffled is for the authors.
+  notes: Reshuffling each dimension of the complete sample and comparing the same level of the tree, p
+    = 0.294 for A and 0 of 1000 for B, so only B divides. Under the four other draws the p-values of A
+    and B are 0 and 0, 0 and 0.047, 0 and 0, 0.003 and 0.244, so draws 1 to 3 would be reproduced and
+    draw 4 partial. The readings disagree on A. Within the cluster being divided p is 0.001 for A and
+    0 of 1000 for B with the dimensions reshuffled, which would be reproduced under every draw; values
+    permuted within neurons give 0.998 and 0.001 within the cluster, and 1.000 and 0 of 1000 in the complete
+    sample. Against single normal groups with the covariance of the cluster, p is 0.183 for A and 0.208
+    for B. The question of which vectors were reshuffled is for the authors.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -224,20 +239,24 @@ outcomes:
     (Cluster analysis, last paragraph) reshuffle "the set of vectors representing the complete V1-V2 sample"
     and use "the same procedure" for the subclusters. The first round adopted the vectors of the cluster
     being divided.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: fig7-suppression-by-subcluster
   outcome: partially_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig7-suppression-by-subcluster
   assumed: true
   seed_sensitive: true
-  notes: Mean summed suppression, raw weights, is 0.000 in A1, 0.020 in A2, 0.419 in B1 and 0.427 in B2 (SEM 0.000,
-    0.010, 0.072, 0.060); with vectors of length 1 it is 0.000, 0.199, 0.944 and 1.117. B exceeds A (p of
-    3e-06 or less). That B2 is the strongest is not shown, as it differs from B1 by 0.008 (p = 0.92). At the
-    peak latency alone B1 (0.090) exceeds B2 (0.066). The order of the raw means taken literally would be
-    reproduced in the adopted draw and draw 4, and partial in draws 1 to 3; the peak latency gives partial
-    in four draws and not reproduced in draw 3. As A is named by its higher E, that B exceeds A follows in
-    part from the naming, and as B2 is named by its larger suppression on vectors of length 1, its rank over
-    B1 on that scale does so wholly.
+  notes: Mean summed suppression, raw weights, is 0.000 in A1, 0.020 in A2, 0.419 in B1 and 0.427 in B2
+    (SEM 0.000, 0.010, 0.072, 0.060); with vectors of length 1 it is 0.000, 0.199, 0.944 and 1.117. B
+    exceeds A (p of 3e-06 or less). That B2 is the strongest is not shown, as it differs from B1 by 0.008
+    (p = 0.92). At the peak latency alone B1 (0.090) exceeds B2 (0.066). The order of the raw means taken
+    literally would be reproduced in the adopted draw and draws 1 and 4, and partial in draws 2 and 3;
+    the peak latency gives partial in three draws and not reproduced in draws 2 and 3. As A is named by
+    its higher E, that B exceeds A follows in part from the naming, and as B2 is named by its larger suppression
+    on vectors of length 1, its rank over B1 on that scale does so wholly.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -252,21 +271,28 @@ outcomes:
   - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
-  - Assumed, raw weights summed over all lags; both normalizations are shown and agree.
-  - A difference of a tenth of its SEM between B1 and B2 is taken as a tie, which the criterion cannot decide.
-    The other reading of P6, the peak latency, breaks it against B2.
+  - Assumed, raw weights summed over all lags; both normalizations are shown. By the literal order of
+    the means they agree in the adopted draw and in draws 1, 3 and 4, and not in draw 2 (raw partial,
+    unit length reproduced).
+  - A difference of a tenth of its SEM between B1 and B2 is taken as a tie, which the criterion cannot
+    decide. The other reading of P6, the peak latency, breaks it against B2.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: fig7-excitation-similar
   outcome: partially_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig7-excitation-similar
   assumed: true
   seed_sensitive: true
-  notes: Mean excitation at 0, 45 and 90 degrees is 0.009, 0.002, 0.001 in A1; 0.084, 0.037, 0.013 in A2; 0.453,
-    0.210, 0.090 in B1; 0.211, 0.260, 0.119 in B2, so three of four subclusters peak at 0 degrees. The share
-    at 0 degrees is 0.86, 0.69, 0.65 and 0.33 (SEM 0.09, 0.07, 0.03, 0.01). Over the five draws the
-    criterion gives partial, partial, not, partial, not. At the peak latency only it gives reproduced, then
-    partial in the four other draws. With 45 degrees as the mean of its two orientations, all four peak at 0
-    under every draw. Which of these Figure 7 shows is a question for the authors.
+  notes: Mean excitation at 0, 45 and 90 degrees is 0.009, 0.002, 0.001 in A1; 0.084, 0.037, 0.013 in
+    A2; 0.453, 0.210, 0.091 in B1; 0.211, 0.260, 0.119 in B2, so three of four subclusters peak at 0 degrees.
+    The share at 0 degrees is 0.86, 0.69, 0.65 and 0.33 (SEM 0.09, 0.07, 0.03, 0.02). Over the five draws
+    the criterion gives partial, not, not, partial, not. At the peak latency only it gives reproduced
+    in the adopted draw and draw 1, and partial in the three others. With 45 degrees as the mean of its
+    two orientations, all four peak at 0 under every draw. Which of these Figure 7 shows is a question
+    for the authors.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -283,17 +309,21 @@ outcomes:
     draw after results had been seen; the last tenths are shown as a variant.
   - Assumed, the 45 degree sum takes both oblique orientations relative to the primary (45 and 135 degrees),
     as the class off/45 of the cluster analysis does.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: fig4-a2-broad-orientation
   outcome: not_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig4-a2-broad-orientation
   assumed: true
   seed_sensitive: true
-  notes: The median share of excitation at 0 degrees is 1.00 in A1 (7 neurons) and 0.68 in A2 (6 neurons), p = 0.33;
-    the second index gives 1.00 and 0.59, p = 0.18, so both readings give the same outcome. Over the other
-    draws, p of the two indices is 0.00046 and 0.00046, 0.029 and 0.054, 0.24 and 0.061, 0.022 and 0.11, so
-    the first index would be reproduced in draws 1, 2 and 4 and the second in draw 1 only. Across the eight
-    readings of the classes the first index has p from 0.00035 to 0.96.
+  notes: The median share of excitation at 0 degrees is 1.00 in A1 (7 neurons) and 0.68 in A2 (6 neurons),
+    p = 0.33; the second index gives 1.00 and 0.59, p = 0.18, so both readings give the same outcome.
+    Over the other draws, p of the two indices is 0.0013 and 0.0013, 0.027 and 0.054, 0.24 and 0.061,
+    0.022 and 0.11, so the first index would be reproduced in draws 1, 2 and 4 and the second in draw
+    1 only. Across the eight readings of the classes the first index has p from 0.00035 to 0.57.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -308,20 +338,24 @@ outcomes:
   - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
-  - Assumed, the indices of tuning strength are the two of the claims file, each judged alone by the
-    Kruskal-Wallis test, as the paper names no index and no test. The first round required both to differ.
+  - Assumed, the indices of tuning strength are the two of the claims file, each judged alone by the Kruskal-Wallis
+    test, as the paper names no index and no test. The first round required both to differ.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: fig6bc-bimodal
   outcome: partially_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig6bc-bimodal
   assumed: true
   seed_sensitive: true
-  notes: In V2 the dip is 0.0625, p = 0.003 (paper 0.002). The combined sample cannot be tested. Over the five draws
-    p is 0.003, 0 of 1000, 0.054, 0.005 and 0 of 1000. This does not support two groups of neurons. In the
-    adopted draw 12 neurons have E of exactly 1, no suppressive weight at all; without them p = 0.907, and
-    at least 0.209 in every draw. One normal distribution with 12 values at exactly 1 is rejected in all of
-    500 simulated samples. With E at the peak latency only, p = 0.228, and 0.089 or more in every draw,
-    which would be not reproduced.
+  notes: In V2 the dip is 0.0625, p = 0.003 (paper 0.002). The combined sample cannot be tested. Over
+    the five draws p is 0.003, 0 of 1000, 0.054, 0.005 and 0 of 1000. This does not support two groups
+    of neurons. In the adopted draw 12 neurons have E of exactly 1, no suppressive weight at all; without
+    them p = 0.907, and at least 0.209 in every draw. One normal distribution with 12 values at exactly
+    1 is rejected in all of 500 simulated samples. With E at the peak latency only, p = 0.228, and 0.089
+    or more in every draw, which would be not reproduced.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
@@ -331,20 +365,29 @@ outcomes:
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
   - The null of the test is the uniform distribution, the standard choice, with 1000 samples.
-  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown beside it.
+  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown
+    beside it.
+  - The formula of E is inferred from the legend of Figure 6 ("a contrast ratio between the summed excitatory
+    (h+) and suppressive (h-) weights") in the form of the index C of the same figure, E = (sum h+ - sum
+    |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that gives it was not available.
 - claim: fig6c-cluster-b-more-suppressed
   outcome: reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig6c-cluster-b-more-suppressed
   assumed: true
   seed_sensitive: true
-  notes: Median E is 1.00 in A (13 neurons) and 0.31 in B (83); Welch t = 9.45, df = 21, p = 4.5e-09. Over the draws
-    p is 4.5e-09, 0.00065, 3.9e-05, 0.035 and 1.2e-06, the fourth being partial. Over the eight readings of
-    the classes p is at most 8.2e-06. At the peak latency only p = 2.6e-05 (reproduced, reproduced, partial,
-    not, reproduced over the draws). The result is largely built in. The direction is given by the naming of
-    A (random divisions renamed in the same way reach p = 5.9e-05 at the smallest of 1000), and the
-    clustered vectors contain the suppressive sums. Clusters made from the 13 excitatory classes alone do
-    not differ in E (p = 0.48; 0.17, 0.01, 0.014 and 9.3e-05 under the other draws). With random reserved frames, or the whole image as the region, the claim is not reproduced.
+  notes: Median E is 1.00 in A (13 neurons) and 0.31 in B (83); Welch t = 9.45, df = 21, p = 4.5e-09.
+    Over the draws p is 4.5e-09, 1.6e-05, 4.3e-05, 0.035 and 1.2e-06, the fourth being partial. Over the
+    eight readings of the classes p is at most 1.5e-07. At the peak latency only p = 2.6e-05 (reproduced,
+    reproduced, partial, not, reproduced over the draws). The result is partly built in. The naming of
+    A gives the direction but not the size of the difference. Random divisions renamed in the same way
+    reach p < 0.05 in 6% of cases, and p = 5.9e-05 at the smallest of 1000. The clustered vectors also
+    contain the suppressive sums. Clusters made from the 13 excitatory classes alone do not differ in
+    E in the adopted draw (p = 0.48) or draw 1 (0.17), and do in draws 2, 3 and 4 (0.0081, 0.014 and 9.3e-05).
+    Other readings of the pipeline do not all agree. The claim is not reproduced with random reserved
+    frames, with fitting stopped at the first fall, with the mean of the ten jackknives, or with the whole
+    image as the region under the adopted draw. Under five other choices of the reserved tenths the whole
+    image gives reproduced, not, partially, not and partially reproduced.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -359,15 +402,20 @@ outcomes:
   - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
-  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown beside it.
+  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown
+    beside it.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: fig6de-no-animal-difference
   outcome: partially_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig6de-no-animal-difference
   assumed: true
-  notes: In V2 the medians are 0.39, 0.20 and 0.32 in the three animals (65, 16 and 15 neurons), Kruskal-Wallis p =
-    0.299, and p is 0.188 or more under every draw. At the peak latency only p = 0.066, and 0.12 or more
-    under the other draws. V1 cannot be tested.
+  notes: In V2 the medians are 0.39, 0.20 and 0.32 in the three animals (65, 16 and 15 neurons), Kruskal-Wallis
+    p = 0.299, and p is 0.188 or more under every draw. At the peak latency only p = 0.066, and 0.12 or
+    more under the other draws. V1 cannot be tested.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
@@ -377,7 +425,11 @@ outcomes:
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
   - Assumed, the Kruskal-Wallis test, as the claims file has it; the paper names none.
-  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown beside it.
+  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown
+    beside it.
+  - The formula of E is inferred from the legend of Figure 6 ("a contrast ratio between the summed excitatory
+    (h+) and suppressive (h-) weights") in the form of the index C of the same figure, E = (sum h+ - sum
+    |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that gives it was not available.
 - claim: fig6f-suppression-in-crf
   outcome: not_reproduced
   notebook: reproduce_willmore_2010.ipynb
@@ -385,10 +437,12 @@ outcomes:
   assumed: true
   notes: C is above 0 in 18 of 74 V2 neurons with suppressive weights at scale level 2 (median C -0.53),
     and in 15 to 22 of 70 to 78 under the other draws. Readings (b) and (c) of the scales give 7 of 80
-    and 11 of 83. At the peak latency alone they are 21 of 47, 12 of 73 and 19 of 78. No reading of the
-    criterion reaches half. Comparing the central square with the mean of the eight around it, the center
-    is stronger in 44 of 74, so a figure drawn per position would look like the paper's; this measure
-    is not the paper's formula.
+    and 11 of 83. At the peak latency alone they are 21 of 47, 12 of 73 and 19 of 78. In the adopted fit
+    no reading of the scales or lags reaches half. Among the other fits one does. With bwt_fall_mse, which
+    stops when the mean-square error first rises (a reading of P4), readings (a) and (c) meet the criterion,
+    over all lags and at the peak latency. That fit leaves STRFs of a few weights and predicts poorly
+    (median correlation 0.243), so the outcome stands. Comparing the central square with the mean of the
+    eight around it, the center is stronger in 44 of 74; this measure is not the formula of the paper.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
@@ -397,18 +451,25 @@ outcomes:
   - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
+  - Assumed, only the wavelets of scale level 2 enter C, reading (a) of the claims file. Readings (b)
+    and (c), with the finer and the coarsest wavelets, are shown beside it.
+  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown
+    beside it.
 - claim: cluster-a-single-channel
   outcome: not_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:cluster-a-single-channel
   assumed: true
-  notes: The strongest channel holds more than half of the excitatory weight in 6 of 13 neurons of A, reading (a), so
-    most are not dominated by one channel. The two readings disagree. It has more than twice the weight of
-    the next in 8 of 13, reading (b), which would be partially reproduced. The second part fails under both.
-    A1 has a median E of 1.00 and none of its 7 neurons has a suppressive weight on a wavelet, so there is
-    none to be strongest at 90 degrees. Under the draws the counts are 6 and 8 of 13, 6 and 14 of 26, 5 and
-    14 of 39, 4 and 13 of 38, 3 and 13 of 47. Reading (a) gives not reproduced in every draw, and reading
-    (b) partial in the first two only. What the paper means by dominated is a question for the authors.
+  notes: The strongest channel holds more than half of the excitatory weight in 6 of 13 neurons of A,
+    reading (a), so most are not dominated by one channel. The two readings disagree. It has more than
+    twice the weight of the next in 8 of 13, reading (b), which would be partially reproduced. The second
+    part fails under both. A1 has a median E of 1.00 and none of its 7 neurons has a suppressive weight
+    on a wavelet, so there is none to be strongest at 90 degrees. Under the draws the counts are 6 and
+    8 of 13, 6 and 12 of 23, 5 and 14 of 39, 4 and 13 of 38, 3 and 13 of 47. Reading (a) gives not reproduced
+    in every draw, and reading (b) partial in the first two only. What the paper means by dominated is
+    a question for the authors. With 45 degrees as the mean of its two orientations, the suppression of
+    A1 in draw 4 is largest at 90 degrees (0.0874 against 0.0872 at 0 degrees), so the second part would
+    hold in that draw.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -423,22 +484,27 @@ outcomes:
   - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
-  - Assumed, dominated means more than half of the excitatory weight, reading (a), the plain sense of the word
-    and the first reading of the claims file. The first round took whichever reading was more favourable,
-    unlike the other claims.
+  - Assumed, dominated means more than half of the excitatory weight, reading (a), the plain sense of
+    the word and the first reading of the claims file. The first round took whichever reading was more
+    favourable, unlike the other claims.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: fig5b-v2-example
   outcome: reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig5b-v2-example
   assumed: true
   seed_sensitive: true
-  notes: Judged as existence, since the text does not name the cell. One neuron of the 49 in B2, z0109, meets every
-    part of the rule. Draw 3 finds one other neuron (e0080) and draws 1, 2 and 4 find none. The rule sets no
-    strength, where the paper says strong suppressive channels. The strongest suppressive weight of z0109 is
-    0.3 of its strongest excitatory weight, and counting only suppressive weights of at least a quarter of
-    that no neuron meets the rule in the adopted draw. z0109 has 4768 training images, and its validation
-    set is hardly repeated. Suppression at two or more orientations is common (36 of 49); a strongest
-    wavelet that is vertical, of middle scale and central is not (2 of 49).
+  notes: Judged as existence, since the text does not name the cell. One neuron of the 49 in B2, z0109,
+    meets every part of the rule. Draw 1 finds one other neuron (e0022), draw 3 finds e0080, and draws
+    2 and 4 find none. The rule sets no strength, where the paper says strong suppressive channels. The
+    strongest suppressive weight of z0109 is 0.3 of its strongest excitatory weight, and counting only
+    suppressive weights of at least a quarter of that no neuron meets the rule in the adopted draw. z0109
+    has 4768 training images, and its validation images were shown 5 times in the median and some not
+    at all, below the 10 of the paper. Suppression at two or more orientations is common (36 of 49); a
+    strongest wavelet that is vertical, of middle scale and central is not (2 of 49).
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -453,17 +519,23 @@ outcomes:
   - The paper does not say which tenths are reserved. They are drawn with the seed of strf-prediction-accuracy,
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
+  - B2 is named here as the part of B with the larger summed suppression on vectors of length 1, as the
+    claims file defines B2 as the subcluster of B with the stronger suppression. The scale is an assumption.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: cluster-b-few-excitatory-many-suppressive
   outcome: not_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:cluster-b-few-excitatory-many-suppressive
   assumed: true
-  notes: The two readings disagree. Counting channels with any weight, suppressive ones outnumber excitatory ones in
-    26 of 83 neurons (medians of 51 excitatory and 40 suppressive channels). Counting the smallest number
-    that holds half of the weight, they do in 52 of 83, which would be reproduced. Over the draws reading
-    (a) gives 26 of 83, 17 of 69, 15 of 56, 16 of 57 and 11 of 49, always below half, and reading (b) 52,
-    31, 30, 30 and 24, above half in three of five. Whether small and large numbers of channels were counted
-    or judged by eye is a question for the authors.
+  notes: The two readings disagree. Counting channels with any weight, suppressive ones outnumber excitatory
+    ones in 26 of 83 neurons (medians of 51 excitatory and 40 suppressive channels). Counting the smallest
+    number that holds half of the weight, they do in 52 of 83, which would be reproduced. Over the draws
+    reading (a) gives 26 of 83, 19 of 72, 15 of 56, 16 of 57 and 11 of 49, always below half, and reading
+    (b) 52, 34, 30, 30 and 24, above half in three of five. Whether small and large numbers of channels
+    were counted or judged by eye is a question for the authors.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -480,18 +552,22 @@ outcomes:
     draw after results had been seen; the last tenths are shown as a variant.
   - Assumed, every channel with a weight of that sign is counted, reading (a), as the paper speaks of
     a number of channels and gives no threshold.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: suppression-diverse
   outcome: not_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:suppression-diverse
   assumed: true
-  notes: The outcome rests on reading (b). The mean distance between suppressive vectors is 0.596 against 0.672
-    between excitatory ones, and smaller under every draw. Reading (a) fails too, but says nothing about
-    diversity. One of the six classes, 45 degrees outside the CRF, is the strongest in 61 of 80 neurons
-    (0.76; 0.72 to 0.83 over the draws), but it holds 44% of the wavelets, and weights dealt at random to
-    the wavelets give a largest share of 0.86. By the mean weight per wavelet the largest share is 0.36.
-    Random placement gives distances of 0.407 (suppressive) and 0.333 (excitatory), so both kinds of vector
-    are more spread than chance. The paper gives no measure.
+  notes: The outcome rests on reading (b). The mean distance between suppressive vectors is 0.597 against
+    0.673 between excitatory ones, and smaller under every draw. Reading (a) fails too, but says nothing
+    about diversity. One of the six classes, 45 degrees outside the CRF, is the strongest in 61 of 80
+    neurons (0.76; 0.70 to 0.83 over the draws), but it holds 44% of the wavelets, and weights dealt at
+    random to the wavelets give a largest share of 0.86. By the mean weight per wavelet the largest share
+    is 0.36. Random placement gives distances of 0.408 (suppressive) and 0.333 (excitatory), so both kinds
+    of vector are more spread than chance. The paper gives no measure.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -507,17 +583,21 @@ outcomes:
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
   - The measures of diversity are the assumptions of the claims file.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: fig8b-no-fit-quality-bias
   outcome: reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig8b-no-fit-quality-bias
   assumed: true
-  notes: Over 50 V2 neurons E and the validation correlation have r = -0.28, r2 = 0.08, p = 0.049. Over the draws r2
-    is 0.08, 0.13, 0.11, 0.06 and 0.03, and p is 0.049, 0.01, 0.021, 0.1 and 0.21. With all 73 neurons r =
-    -0.38 (p = 0.00099), and on the second reserved tenth r = -0.30 (p = 0.0031, 96 neurons). Better
-    predicted neurons have somewhat lower E, so reading (a), no significant correlation, fails while reading
-    (b), no strong one, holds. With E at the peak latency only r = -0.01 (p = 0.96) and no draw has a
-    significant correlation, so both readings hold.
+  notes: Over 50 V2 neurons E and the validation correlation have r = -0.28, r2 = 0.08, p = 0.049. Over
+    the draws r2 is 0.08, 0.13, 0.11, 0.06 and 0.03, and p is 0.049, 0.01, 0.021, 0.1 and 0.21. With all
+    73 neurons r = -0.38 (p = 0.00099), and on the second reserved tenth r = -0.30 (p = 0.0031, 96 neurons).
+    Better predicted neurons have somewhat lower E, so reading (a), no significant correlation, fails
+    while reading (b), no strong one, holds. With E at the peak latency only r = -0.01 (p = 0.96) and
+    no draw has a significant correlation, so both readings hold.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - Scored on the 50 of 73 neurons whose validation images were all shown at least 10 times (Methods,
@@ -529,18 +609,23 @@ outcomes:
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
   - Assumed, no strong relationship means r2 below 0.5, reading (b), as these are the words of the statement
-    and of the Figure 8 legend.
-  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown beside it.
+    and of the Figure 8 legend. The Results also say that there is no "systematic relationship", the words
+    of reading (a).
+  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown
+    beside it.
+  - The formula of E is inferred from the legend of Figure 6 ("a contrast ratio between the summed excitatory
+    (h+) and suppressive (h-) weights") in the form of the index C of the same figure, E = (sum h+ - sum
+    |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that gives it was not available.
 - claim: fig10-frequency-pooling
   outcome: reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:fig10-frequency-pooling
   assumed: true
-  notes: Judged as existence. By the rule of the criterion 65 of 83 neurons of B pool over two or more scales at one
-    orientation, 16 over all three, and 20 for horizontal. Under the other draws 42 of 69, 31 of 56, 36 of
-    57 and 31 of 49 pool over two or more, and 14, 6, 5 and 5 over three. The rule asks for no minimum
-    weight and is easy to meet. Weights dealt at random to the wavelets meet it in 38% of neurons (28 to
-    48%), and in 3% for three scales, against 78% and 19% measured.
+  notes: Judged as existence. By the rule of the criterion 65 of 83 neurons of B pool over two or more
+    scales at one orientation, 16 over all three, and 20 for horizontal. Under the other draws 41 of 72,
+    31 of 56, 35 of 57 and 31 of 49 pool over two or more, and 12, 6, 5 and 5 over three. The rule asks
+    for no minimum weight and is easy to meet. Weights dealt at random to the wavelets meet it in 38%
+    of neurons (28 to 49%), and in 3% for three scales, against 78% and 19% measured.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - The clusters are of 96 V2 neurons, not of 142 neurons of both areas, so their make-up can differ from
@@ -556,17 +641,22 @@ outcomes:
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
   - The rule of the criterion is an assumption of the claims file.
+  - The formula of E, by which A is named, is inferred from the legend of Figure 6 ("a contrast ratio
+    between the summed excitatory (h+) and suppressive (h-) weights") in the form of the index C of the
+    same figure, E = (sum h+ - sum |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that
+    gives it was not available.
 - claim: jackknife-excitation-index
   outcome: not_reproduced
   notebook: reproduce_willmore_2010.ipynb
   output: claim:jackknife-excitation-index
   assumed: true
-  notes: Even a partial match needs the mean of both areas within tolerance, so V2 decides the outcome without V1,
-    which is not in the data set. The jackknife mean of E in V2 is 0.41, 0.41 and 0.35 under the readings
-    (a), (b) and (c), against 0.25 (0.186 to 0.314). The SEM is 0.061, 0.438 and 0.071 (paper 0.064), within
-    tolerance under (a). Over the draws the means are 0.41 to 0.46 for (a) and (b) and 0.34 to 0.40 for (c),
-    with the whole image as the region 0.40, 0.40 and 0.34, and at the peak latency only 0.61 or more, all
-    outside.
+  notes: Even a partial match needs the mean of both areas within tolerance, so V2 decides the outcome
+    without V1, which is not in the data set. The jackknife mean of E in V2 is 0.41, 0.41 and 0.35 under
+    the readings (a), (b) and (c), against 0.25 (0.186 to 0.314). The SEM is 0.060, 0.438 and 0.071 (paper
+    0.064), within tolerance under (a). Under (a) it is within tolerance in draw 1 too (0.060), and below
+    it in draws 2, 3 and 4 (0.050, 0.057 and 0.038) and with the whole image (0.047). Over the draws the
+    means are 0.41 to 0.46 for (a) and (b) and 0.34 to 0.40 for (c), with the whole image as the region
+    0.40, 0.40 and 0.34, and at the peak latency only 0.61 or more, all outside.
   deviations:
   - Tested on the 96 V2 neurons alone. The 46 V1 neurons of the paper are not in the data set.
   - Assumed, the first reading of each open detail of the pipeline (P1 to P6 of the claims file). These
@@ -576,7 +666,11 @@ outcomes:
     as all claims share the fits. The last two tenths were used first, and this was changed to the seeded
     draw after results had been seen; the last tenths are shown as a variant.
   - Neurons with an empty STRF in one of the ten jackknives are left out, 3 of 96 in the adopted draw.
-  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown beside it.
+  - Weights are summed over all lags, reading (a) of P6. The peak latency only, reading (b), is shown
+    beside it.
+  - The formula of E is inferred from the legend of Figure 6 ("a contrast ratio between the summed excitatory
+    (h+) and suppressive (h-) weights") in the form of the index C of the same figure, E = (sum h+ - sum
+    |h-|) / (sum h+ + sum |h-|), as in the claims file. The inset that gives it was not available.
 - claim: prediction-no-area-difference
   outcome: blocked
   blocked_by: data_missing
@@ -620,8 +714,9 @@ outcomes:
   blocked_by: data_missing
   notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
     was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
-    set, not the paper's sample. The median E in V2 is 0.30 to 0.35 with a positive threshold and 0.48
-    to 0.54 with half-squaring, over the readings (paper 0.30 and 0.47).
+    set, not the paper's sample. The median E in V2 is 0.30 to 0.35 with a positive threshold (0.36 at
+    most in the run the second round read) and 0.48 to 0.54 with half-squaring, over the readings (paper
+    0.30 and 0.47).
 - claim: table1-logistic-threshold
   outcome: blocked
   blocked_by: data_missing
@@ -645,11 +740,11 @@ outcomes:
 - claim: fig9-suppression-increases-selectivity
   outcome: blocked
   blocked_by: data_missing
-  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4, was
-    checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
+  notes: The claim needs the V1 neurons, which are not in the data set. The lab's V1 data set, CRCNS pvc-4,
+    was checked. Its natural image recordings are 23 V1 cells at 72 Hz without a repeated 600 image validation
     set, not the paper's sample. A variant within V2, cluster A against cluster B, decides nothing. The
     median share of images with a strong response is 0.006 in A and 0.010 in B (p = 0.16), and with none
-    0.112 and 0.116 (p = 0.55).
+    0.113 and 0.116 (p = 0.53).
 - claim: fig9b-suppressive-channel-twice
   outcome: blocked
   blocked_by: data_missing
@@ -753,7 +848,8 @@ verifications:
     agrees: false
     outcome: partially_reproduced
     reason: B exceeds A, but B1 and B2 are tied (0.419 +- 0.072, 0.427 +- 0.060). The order reverses at
-      peak latency, and three of five draws give P.
+      peak latency, and three of five draws give P. (Problem 4) Many cluster outcomes depend on the random
+      draw. Single-draw outcomes for this claim should not be stated firmly.
     response: Changed from reproduced to partially_reproduced, for the verifier's reason. The test of
       B2 against B1 (p = 0.92), the SEMs at the peak latency and the other draws at the peak latency were
       added.
@@ -761,14 +857,16 @@ verifications:
     agrees: true
     outcome: partially_reproduced
     reason: Excitation is largest at 0 degrees in three of four subclusters. With 45 degrees averaged
-      over its two orientations it is four of four in every draw.
+      over its two orientations it is four of four in every draw. (Problem 4) Many cluster outcomes depend
+      on the random draw. Single-draw outcomes for this claim should not be stated firmly.
     response: No change of outcome. The outcomes by draw in the notes were from an earlier run and are
       corrected.
   - claim: fig4-a2-broad-orientation
     agrees: true
     outcome: not_reproduced
     reason: Fragile. p = 0.33 and 0.18, with n = 7 and 6. Reading (a) alone is significant in three of
-      five draws. (Problem 1) The judgement requires both readings.
+      five draws. (Problem 1) The judgement requires both readings. (Problem 4) Many cluster outcomes
+      depend on the random draw. Single-draw outcomes for this claim should not be stated firmly.
     response: Outcome kept, as both readings give it in the adopted fit. Each reading is now judged alone,
       and the conclusion calls the outcome fragile and says which draws find a difference.
   - claim: fig6ab-excitation-index
@@ -828,7 +926,9 @@ verifications:
     reason: Weak. Dominance holds only under reading (b), 8 of 13; (a) gives 6 of 13. The A1 part fails,
       as one of seven neurons has any suppression. Three of five draws give N. (Problem 1) The claim takes
       the more favourable of its two readings. (Problem 15) A1 suppression is printed as [0.0, 0.0, 0.0],
-      and the rounding hides which orientation is largest, which is what the criterion asks.
+      and the rounding hides which orientation is largest, which is what the criterion asks. (Problem
+      4) Many cluster outcomes depend on the random draw. Single-draw outcomes for this claim should not
+      be stated firmly.
     response: Changed from partially_reproduced to not_reproduced, against the outcome the verifier would
       give, as a consequence of its problem 1. Reading (a) is now adopted, as for the other claims, and
       not the more favourable one; it gives not_reproduced in every draw. The result by reading (b) is
@@ -840,7 +940,8 @@ verifications:
     reason: Existence only, weak. One neuron, z0109. Three of five draws find none. (Problem 6) The rule
       accepts any nonzero negative weight as "strong" suppression. (Problem 9) Counter.update with NumPy
       booleans saturates at 1; "Primary vertical" and "primary at the middle scale", 1 of 49 each, are
-      artifacts.
+      artifacts. (Problem 4) Many cluster outcomes depend on the random draw. Single-draw outcomes for
+      this claim should not be stated firmly.
     response: Outcome kept as existence only. The counts are corrected (14 vertical, 15 at the middle
       scale and 2 with all three, of 49) and also given for all 96 neurons. The rule was also run counting
       only suppressive weights of at least a quarter or a half of the strongest excitatory one, which
@@ -918,6 +1019,231 @@ verifications:
       rule in about 40% of simulated neurons.
     response: Outcome kept as existence only. The chance level was added from the neurons' own weights
       dealt at random (38% for two scales, 3% for three), beside the measured 78% and 19%.
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision with its conclusions and summary, the README,
+    the helper modules, the claims file, this record and the round 1 report, with the paper's full text.
+    It recomputed cluster sizes, medians of E, the ties at E = 1, the correlations and the mean suppression
+    from the table of 96 neurons, and did not re-run the fits. It rated no finding critical and found
+    none rated so, which leaves no critical finding to review. Of the data findings it noted that the
+    claim of several frames per image rests on one movie, that the effect of the shared validation image
+    was not tested, and that the three neurons shown a training movie twice could be added; all three
+    are taken up. It also noted that the formula of E is inferred and that no outcome in the record said
+    so, which is now a deviation of every outcome that uses E. The cell numbers and values it gives are
+    those of the notebook it read. The revision ran on another processor, where rounding settled some
+    near ties of the single-precision fits otherwise. Every outcome is as before, and some numbers differ,
+    mostly in draw 1. The linear algebra library is now held to one set of routines so that later runs
+    round alike. Its report is transcripts/willmore-2010/verifier-2-report.md.
+  results:
+  - claim: strf-prediction-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Weak. Rests on reading the paper's proportion as r. The median r leaves the tolerance (0.33)
+      with the whole image (0.340) and with the mean of the ten jackknives (0.338). Neither the conclusions
+      nor the notes say so. The size of the shortfall in explained variance is unknown.
+    response: Outcome kept. The conclusion, the summary and the notes now name the readings of the pipeline
+      under which the median leaves the tolerance. The shortfall stays unknown, as the formula is not
+      available.
+  - claim: prediction-correlation
+    agrees: true
+    outcome: reproduced
+    reason: V2 only. The median r leaves the tolerance with the whole image (0.340) and with the mean
+      of the ten jackknives (0.338), and neither the conclusions nor the notes say so. "Mostly single
+      presentations" is not printed anywhere.
+    response: The two readings are now in the conclusion and the notes. The share of training frames presented
+      once is printed (95% in the median neuron) and the sentence gives it.
+  - claim: prediction-no-cluster-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Fragile. The four other draws reverse it.
+    response: No change. The conclusion and the notes already say so.
+  - claim: table1-bwt-predicts-best
+    agrees: true
+    outcome: partially_reproduced
+    reason: V2 half only, one draw. The effect of the draw is unknown.
+    response: The conclusion and the summary now say that the effect of the draw is not known. The alternative
+      models were not fitted under more draws, as that would take the notebooks over their time limit.
+      The claim now has its section in a second notebook, alternative_models.ipynb, with the same fits.
+  - claim: table1-linear-model
+    agrees: true
+    outcome: partially_reproduced
+    reason: V2 half only, one draw. The effect of the draw is unknown.
+    response: The conclusion and the summary now say that the effect of the draw is not known.
+  - claim: fig4-two-clusters
+    agrees: true
+    outcome: reproduced
+    reason: Agrees by the criterion only. A single correlated group passes the same test (38 of 40). The
+      notes should say that bwt_best_mse and bwt_whole_image_draw_2 give P and bwt_fall_mse gives N; this
+      point of round 1 was quoted, but neither the response nor the notes took it up. "The top division
+      holds under nearly every reading" is fair for column reshuffling (16 of 19 R). For row reshuffling
+      only 11 of 19 are R and 5 are N.
+    response: These readings are now named in the conclusion and the notes, with bwt_fall, which gives
+      N in the present run. The sentence on the top division now gives the counts for columns and for
+      rows (15 and 12 of 19 in the present run).
+  - claim: fig4-subclusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: The Methods support the complete-sample reading.
+    response: No change.
+  - claim: fig7-suppression-by-subcluster
+    agrees: true
+    outcome: partially_reproduced
+    reason: The literal order of the means gives "reproduced". Treating a 0.008 difference as a tie is
+      reasonable and stated. "Both normalizations are shown and agree" is true in the adopted draw, but
+      not in draws 1 and 2 (raw P, unit length R).
+    response: The deviation is corrected, and the conclusion says where the two normalizations differ.
+      In the present run draw 1 gives R by both, so they differ in draw 2 only.
+  - claim: fig7-excitation-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: Depends on whether 45 degrees is summed or averaged.
+    response: No change. The conclusion and the notes already say so.
+  - claim: fig4-a2-broad-orientation
+    agrees: true
+    outcome: not_reproduced
+    reason: Fragile. n = 7 and 6.
+    response: No change. The conclusion already calls it fragile.
+  - claim: fig6bc-bimodal
+    agrees: true
+    outcome: partially_reproduced
+    reason: Weak. Produced by the ties at E = 1.
+    response: No change. The conclusion and the notes already say so.
+  - claim: fig6c-cluster-b-more-suppressed
+    agrees: true
+    outcome: reproduced
+    reason: Weak. That the claim is not reproduced with random reserved frames or the whole image holds
+      only for the adopted draw; the other whole-image fits give R, N, P, N and P, and cell 62 does not
+      mention that any pipeline reading fails. "Largely by construction" and "do not differ in E" are
+      overstated. The clusters of excitatory classes do differ in draws 2, 3 and 4 (0.01, 0.014, 9.3e-05),
+      and the renamed random divisions reach p < 0.05 in only 6% of cases, so naming fixes the direction
+      but not the size of the effect. "Partly by construction" is what the outputs support.
+    response: Outcome kept. The conclusion, the summary and the notes now say partly by construction,
+      give the result of the excitatory clusters by draw, and list which readings of the pipeline fail.
+  - claim: fig6de-no-animal-difference
+    agrees: true
+    outcome: partially_reproduced
+    reason: V2 half only.
+    response: No change.
+  - claim: fig6f-suppression-in-crf
+    agrees: true
+    outcome: not_reproduced
+    reason: '"No reading of the criterion reaches half" is true for the scale and lag readings of the
+      adopted fit. bwt_fall_mse, a P4 reading, gives R for (a) and (c), both over all lags and at the
+      peak. That fit predicts poorly, so the outcome stands. "A figure drawn per position would look like
+      the paper''s" is a guess, as no figure was seen. The deviations do not list the adopted readings
+      (scale level 2 only, all lags).'
+    response: Outcome kept. The exception is stated in the conclusion and the notes, the guess about the
+      figure is removed, and the two readings are listed as deviations.
+  - claim: cluster-a-single-channel
+    agrees: true
+    outcome: not_reproduced
+    reason: I gave "partially" in round 1. Adopting reading (a) is consistent and reasonable. "Neither
+      part holds under any draw" is true for summed 45 degree weights. If 45 degrees is averaged over
+      its two orientations, A1 suppression in draw 4 is largest at 90 degrees (0.0874 against 0.0870 and
+      0.064).
+    response: The conclusion and the notes state this exception (0.0874 against 0.0872 in the present
+      run), and the averaged sums are now printed for every draw.
+  - claim: fig5b-v2-example
+    agrees: true
+    outcome: reproduced
+    reason: Existence only. The deviations do not say how B2 is named. That the validation set of z0109
+      "is hardly repeated" is overstated, as the median is 5 presentations and the minimum 0; "below the
+      paper's 10" would be accurate. "No neuron meets it" needs "in the adopted draw", because e0080 meets
+      it in draw 3.
+    response: All three are corrected.
+  - claim: cluster-b-few-excitatory-many-suppressive
+    agrees: true
+    outcome: not_reproduced
+    reason: Reading (b) reverses it; this is stated.
+    response: No change.
+  - claim: suppression-diverse
+    agrees: true
+    outcome: not_reproduced
+    reason: Weak. Rests on reading (b). With mean weight per wavelet, the largest share in (a) is 0.36.
+    response: No change. Both are in the conclusion and the notes.
+  - claim: fig8b-no-fit-quality-bias
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) only. The looser reading is adopted because "no strong relationship" are the paper's
+      words, but the paper's Results also say there is no "systematic relationship", so both readings
+      use its words.
+    response: The conclusion and the deviation now quote both phrases and give another reason, that the
+      looser one is the wording of the claim's statement.
+  - claim: fig10-frequency-pooling
+    agrees: true
+    outcome: reproduced
+    reason: Existence only.
+    response: No change.
+  - claim: jackknife-excitation-index
+    agrees: true
+    outcome: not_reproduced
+    reason: V2 alone decides it. That the SEM is within tolerance, "so the consistency over jackknives
+      is similar", fails under reading (a) in draws 2 and 4 (0.048, 0.039) and for the whole image (0.047).
+    response: The conclusion and the notes now say in which draws of the present run the SEM is within
+      the tolerance and in which it is below it. The remark on consistency is removed.
+  - claim: prediction-no-area-difference
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: fig4-area-distribution
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: fig6ab-excitation-index
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: fig6a-v1-unimodal
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: fig5a-v1-example
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: table1-spatial-structure
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: table1-output-nonlinearity
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct. "0.30 to 0.35 with a positive threshold" is wrong; cell 75 gives
+      0.30 to 0.36 (threshold_aa is 0.36).
+    response: Corrected in the notes. In the present run threshold_aa is 0.35, so the range is 0.30 to
+      0.35, and the notes give both.
+  - claim: table1-logistic-threshold
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: table1-contrast-normalization
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: fig8a-no-strength-bias
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: fig9-suppression-increases-selectivity
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
+  - claim: fig9b-suppressive-channel-twice
+    agrees: true
+    outcome: blocked
+    reason: data_missing is correct.
+    response: No change.
 findings:
 - kind: data_missing
   statement: The paper's 46 V1 neurons are not in the data set; all 326 natural image runs are from V2.
@@ -931,8 +1257,9 @@ findings:
   about: data
   statement: Nothing marks which of the 129 cells with natural image runs are the paper's 96 V2 neurons.
     Movies with a new image in every 16.7 ms frame and patches of 2 to 4 CRF diameters, both from the
-    Methods, leave exactly 96 neurons from three animals. Nine cells have movies at 60 Hz that hold each
-    image for several frames (indexfast), which the stated image rate does not show.
+    Methods, leave exactly 96 neurons from three animals. Nine cells have only movies at 60 Hz of another
+    kind (indexfast). In the one checked, 48% of the first 300 frames repeat the frame before, about two
+    frames per image, which the stated image rate does not show.
   severity: minor
   notebook: reproduce_willmore_2010.ipynb
   output: finding-sample-not-marked
@@ -962,11 +1289,11 @@ findings:
 - kind: other
   about: data
   statement: For 10 of the 73 neurons with a validation run, one of the 600 validation images also occurs
-    in the training movie. The paper says that none does. It is one frame in 600 and does not matter to
-    the scores.
+    in the training movie. The paper says that none does. It is one frame in 600, and leaving it out changes
+    the prediction correlation of a neuron by 0.004 at most.
   severity: minor
   notebook: reproduce_willmore_2010.ipynb
-  output: sanity
+  output: finding-validation-image-in-training
 - kind: methods_unavailable
   statement: Questions for the authors on the fits. Which two 10% subsets were reserved, contiguous or
     at random? Did fitting stop at the best prediction of the first subset or at its first fall, and was
@@ -982,7 +1309,7 @@ findings:
   statement: Questions for the authors on the clusters. Was each of the 25 classes reshuffled over neurons,
     or the values within neurons? For the subclusters, were the vectors of the cluster or of the complete
     sample reshuffled? Is the primary wavelet one rectified channel or its four phases, and are the coarsest
-    wavelets in the CRF? Cluster A divides significantly (p = 0.001) or not (p = 0.309 and 0.998) depending
+    wavelets in the CRF? Cluster A divides significantly (p = 0.001) or not (p = 0.294 and 0.998) depending
     on the answer.
 - kind: methods_unavailable
   statement: Questions for the authors on the measures. Does the 45 degree bar of Figure 7 sum or average
@@ -996,3 +1323,12 @@ findings:
     The Table 1 legend says seven other models and the rows give nine. The text writes r = 0.39 for what
     Table 1 calls a proportion of explainable variance. Ten lags from 0 in steps of 16.7 ms end at 150
     ms, not at 167.8 ms.
+- kind: other
+  about: data
+  statement: Three neurons (e0073, e0083 and r0318) were shown the same training movie in two runs, and
+    nothing in the summaries marks it. Parts of the training data that are held out can then share images
+    with the rest. Here 55% of the images of the stopping tenth of e0073, and 20% of that of e0083, were
+    also in the training frames.
+  severity: minor
+  notebook: reproduce_willmore_2010.ipynb
+  output: finding-movie-shown-twice

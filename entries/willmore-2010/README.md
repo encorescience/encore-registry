@@ -48,7 +48,8 @@ The paper does not say which tenths of the data are reserved to stop the fits. T
 here, and eight of the outcomes change with the draw; the notebook and the attempt record say which.
 Cluster A is named by its weaker suppression, as there are no V1 neurons to name it by, so the differences
 in suppression between the clusters are partly built in. The cluster and dip tests do not show separate
-groups of neurons here. The record, with the reasons and the differences from the paper's method, is
+groups of neurons here. The formula of the excitation index is inferred from the legend of Figure 6, as
+the inset that gives it was not in the text at hand. The record, with the reasons and the differences from the paper's method, is
 [`attempts/willmore-2010-01.yaml`](../../attempts/willmore-2010-01.yaml).
 
 Checks made on the data: the PSTH against the single trials, the display rate, the ranges of CRF sizes
@@ -56,7 +57,8 @@ and rates, that every movie is whole and changes image in every frame, that vali
 the training movies (one image is, for ten neurons), that no recording is deposited twice under two
 neurons, whether a training movie was shown twice to a neuron (three neurons), and that stimulus and response share a clock.
 
-- `reproduce_willmore_2010.ipynb`: the analysis. It takes about 50 minutes, most of it fitting; less on a fast machine.
+- `reproduce_willmore_2010.ipynb`: the analysis, but for Table 1. It takes about 45 minutes, most of it fitting; less on a fast machine.
+- `alternative_models.ipynb`: the alternative models of Table 1, for `table1-bwt-predicts-best` and `table1-linear-model`. Also about 45 minutes.
 - `v2data.py`: streams the responses and the stimulus movies, and reduces the movies to 27 x 27 pixels.
 - `strf.py`: the wavelet transform, the boosting, and the alternative models.
 - `measures.py`: explainable variance, the 25 classes, the clustering tests and the other measures.

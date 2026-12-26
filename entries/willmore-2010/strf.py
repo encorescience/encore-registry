@@ -363,8 +363,8 @@ def _join(runs, movies, crf):
     return P.astype(np.float32), np.concatenate([q["mean"] for q in m]), np.concatenate([q["sd"] for q in m])
 
 
-def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "splits", "whole", "alt", "logistic")):
-    """Every fit of one neuron. cell: dict(id, est=[runs], val=[runs]); a run holds psth, n, movie, crf.
+def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "jackknife", "splits", "whole", "alt", "logistic")):
+    """Every fit of one neuron, or those of `parts`. cell: dict(id, est=[runs], val=[runs]); a run holds psth, n, movie, crf.
 
     Returns weights (lag x channel) and predictions for the validation movie by fit name."""
     est, val = cell["est"], cell["val"]
@@ -435,8 +435,9 @@ def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "splits", "whole"
         keep("bwt_11_lags", S, hs["best"], info, Sv)
         hs, info = boost(C, stop, nlag=10)
         keep("contrast_filter", S, hs["best"], info, Sv)
-        jk = jackknife("bwt", C, stop, allowed=bwt, nlag=10)
-        keep("bwt_jackknife_mean", S, np.mean(jk, 0), {}, Sv)
+        if "jackknife" in parts:
+            jk = jackknife("bwt", C, stop, allowed=bwt, nlag=10)
+            keep("bwt_jackknife_mean", S, np.mean(jk, 0), {}, Sv)
         del C
         if "splits" in parts:
             (tr, st, te), _ = C0.split("frames", np.random.default_rng([seeds[0], cell["index"]]))
@@ -471,13 +472,13 @@ def fit_cell(cell, movies, seeds, jackknives=10, parts=("bwt", "splits", "whole"
 
 
 def _fit_job(args):
-    return fit_cell(args[0], _MOVIES, args[1])
+    return fit_cell(args[0], _MOVIES, args[1], parts=args[2])
 
 
-def fit_all(cells, movies, seeds, workers=4):
+def fit_all(cells, movies, seeds, parts, workers=4):
     """fit_cell for every neuron, the longest recordings first, sharing the movies between processes."""
     global _MOVIES
     _MOVIES = movies
     order = sorted(cells, key=lambda c: -sum(len(r["n"]) for r in c["est"]))
     with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as ex:
-        return {o["id"]: o for o in ex.map(_fit_job, [(c, seeds) for c in order])}
+        return {o["id"]: o for o in ex.map(_fit_job, [(c, seeds, parts) for c in order])}
