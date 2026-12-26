@@ -1,0 +1,469 @@
+schema_version: 3
+id: mughrabi-2023-01
+datasets:
+- archive: sparc
+  id: '418'
+  version: '1'
+  doi: 10.26275/cokc-3yfs
+  relation: primary
+paper: doi:10.1186/s12974-023-02902-x
+date: '2026-12-26'
+entry: mughrabi-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52023499076
+inputs:
+- what: The authors' table of results (data_table.mat), with the oxidation current trace, window, Eo and
+    Qo of 39 recordings. Used for figs1bc-ne-transient-not-saline, to check the port of the algorithm
+    and the labels, for the timing of the stimulus, and as a comparison for the claims on Figure 4. Also
+    the raw recordings named sham1 of the sessions invivotitration5 and invivotitration6, shown beside
+    figs1bc-ne-transient-not-saline.
+  source: https://github.com/mgerber000/SpleenFSCV at commit cc9ae17d6d8fc3cefdddf8adfaf273d64444f08c
+outcomes:
+- claim: figs1a-eo-blood-above-pbs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No in vitro recordings are in the dataset, whose 80 recordings are all from the spleen. The authors'
+    repository (https://github.com/mgerber000/SpleenFSCV at cc9ae17), which the paper names for all of
+    the raw data, does not have them either.
+- claim: figs1a-eo-spleen
+  outcome: not_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:figs1a-eo-spleen
+  notes: Mean Eo 0.912 +/- 0.002 V over the 3 NE animals of the dataset (0.908, 0.916, 0.912), 0.032 V
+    above the paper's 0.88 and outside its standard error of 0.02. The same in every variant of the algorithm.
+    The authors' table of results has 0.880 +/- 0.023 V over all 6 experiments, which is the paper's value,
+    and 0.873 V for the 3 that are here, within the tolerance. The difference is NE-Injection2, 0.800
+    V in the table and 0.916 V here for the largest dose. Which recording gave the authors' value is not
+    stored. The comparison with blood could not be tested, as there are no in vitro recordings.
+  measured: 0.912
+  deviations:
+  - The dataset has 3 of the 6 experiments.
+  - The part on blood is not tested.
+- claim: figs1bc-ne-transient-not-saline
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:figs1bc-ne-transient-not-saline
+  notes: The dataset has no saline injection. In the authors' data_table.mat, NE has a window and a larger
+    Qo than saline in 3 of 3 sessions, 35.4, 38.4 and 52.3 uC against 0, 0.56 and 2.23 uC, near the values
+    of Figure S1c. The table stores 19.8 uC for the third NE injection, where its own trace and window
+    give 52.4 before smoothing. The raw sham1 recordings of two of the dataset's NE animals, also in the
+    repository, do give a valid window (largest similarity 9 and 11 thousand against 35 and 93 thousand
+    for the largest NE dose). Whether they are saline is not said, so they do not decide.
+  deviations:
+  - Tested on the authors' stored oxidation current traces and windows, as the raw sweeps of these six
+    recordings are not public. The detection of the window is therefore theirs and not tested here.
+  - A stored window of 2 sweeps with no Qo is taken as no valid window.
+- claim: fig1c-io-dose
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig1c-io-dose
+  notes: Peak io at the three doses is 173, 185 and 233 nA in NE-Injection1, 58, 217 and 487 nA in NE-Injection2,
+    and 0, 480 and 1003 nA in NE-Injection3. It rises at both steps in 3 of 3 animals. The lowest dose
+    gives a valid window in 2 of 3. All variants agree. The first step in NE-Injection1 is 12 nA.
+  deviations:
+  - The dataset labels the doses 400, 4000 and 20000 ng. They are taken in order as the paper's 0.02,
+    0.2 and 1 ug (Methods, Intravenous infusions), which have the same ratios.
+- claim: fig1d-qo-linear-in-ne
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig1d-qo-linear-in-ne
+  notes: r = 0.785, p = 0.012 over 9 injections with the sub-threshold one as zero (reading a), and r
+    = 0.759, p = 0.029 without it (reading b). The paper has r = 0.79, p = 0.01. Between 0.75 and 0.79
+    in every variant. Within each animal r is 0.97 to 1.00 over 3 points.
+  measured: 0.785
+  deviations:
+  - The dose labels are read as in fig1c-io-dose.
+- claim: fig1d-detection-threshold
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig1d-detection-threshold
+  notes: A signal is found in 3 of 3 injections at an estimated 0.1 ug/mL (Qo 3.02, 3.42 and 7.17 uC)
+    and in 2 of 3 at 0.01 ug/mL, in every variant. The dataset's readme says that subjects that did not
+    respond to stimulation were not included, which would favour this result.
+  deviations:
+  - The dose labels are read as in fig1c-io-dose.
+- claim: fig2a-spns-transient-not-sham
+  outcome: partially_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig2a-spns-transient-not-sham
+  notes: Neither sham recording gives a window. In SplenicNS-DoseResponse2 both recordings at the highest
+    intensity (500 uA) do. In SplenicNS-DoseResponse1 the one at the highest intensity (4000 uA) does
+    not, because the recording stops at 180 s with the signal still above zero (similarity to NE 101 thousand
+    at its peak and 20 thousand at the end). The contrast therefore holds by the algorithm in 1 of 2 animals.
+    By the dataset's own label only DoseResponse2 has a sham, and with that reading the claim is reproduced
+    in the one animal. Closing a window at the end of the recording, which is not in the paper, makes
+    it hold in both. Question for the authors, how were recordings scored whose signal had not returned
+    to baseline.
+  deviations:
+  - SplenicNS-DoseResponse1-Stim1, labelled 1000 uA, is treated as a sham, as its file is named sham1
+    and it has no stimulus artefact and no response.
+  - Assumes, as the Supplementary Methods define Qo (last paragraph), that a recording with no valid window
+    counts as zero even when the reason is that its signal had not returned to baseline when the segment
+    ended. The paper does not say how such recordings were treated.
+  - With two animals the criterion's "most" is the same as "every". One of two is taken as holding in
+    part, an assumption. Read strictly, it would not be met.
+  - The dataset has two animals with a sham recording.
+  assumed: true
+- claim: fig2a-spns-latency
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig2a-spns-latency
+  notes: Over 20 recordings with a window in 11 animals, the median latency is 0 s (0 to 8.6 s), within
+    the 10 s train, and durations run from 40 to 169 s (median 123), 2 under 60 s and 11 at 120 s or more.
+    The outcome is the same in every variant. In 17 of 20 the window starts at the onset because the algorithm
+    sets it there. The similarity to NE reaches half its peak after a median of 8.8 s (5.7 to 15.2). No
+    window ends at the end of a recording, and 4 recordings whose signal did not return within 180 s have
+    no window.
+  deviations:
+  - The time of the stimulus is not in the dataset. Sweeps 101 to 200 are used for splenic trains, from
+    the StimBounds of the authors' data_table.mat, and the stimulus artefacts agree.
+  - Follows the 180 s segment of the authors' code (total_t = 1800 in main.m), which their stored traces
+    also have. The Methods do not mention it. The whole recording is a variant.
+- claim: fig2a-magnitude-duration-intensity
+  outcome: partially_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig2a-magnitude-duration-intensity
+  notes: Slopes of peak io and duration per 1000 uA are 438 nA and 185 s in SplenicNS-DoseResponse2, and
+    -36 nA and -31 s in SplenicNS-DoseResponse1, so both are positive in 1 of 2 animals. The negative
+    slopes come from three recordings at 3000 and 4000 uA that count as zero because the signal had not
+    returned to baseline. Without recordings that have no window both slopes are positive in both animals
+    (40 nA and 2.7 s in DoseResponse1, r2 0.17 and 0.05). With the whole recording they are still negative
+    in DoseResponse1 (-8 nA and -17 s).
+  deviations:
+  - Assumes, as the Supplementary Methods define Qo (last paragraph), that a recording with no valid window
+    counts as zero even when the reason is that its signal had not returned to baseline when the segment
+    ended. The paper does not say how such recordings were treated.
+  - With two animals the criterion's "most" is the same as "every". One of two is taken as holding in
+    part, an assumption. Read strictly, it would not be met.
+  - Follows the 180 s segment of the authors' code (total_t = 1800 in main.m), which their stored traces
+    also have. The Methods do not mention it. The whole recording is a variant.
+  - SplenicNS-DoseResponse1-Stim1, labelled 1000 uA, is treated as a sham, as its file is named sham1
+    and it has no stimulus artefact and no response.
+  - The dataset has two animals with several intensities.
+  assumed: true
+- claim: fig2b-qo-spns-intensity
+  outcome: partially_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig2b-qo-spns-intensity
+  notes: The slope of Qo is 27.1 uC per 1000 uA (r2 0.37) in SplenicNS-DoseResponse2 and -1.65 (r2 0.05)
+    in SplenicNS-DoseResponse1, positive in 1 of 2. The readings differ. With the whole recording the
+    slope in DoseResponse1 is 1.85 (r2 0.03), and without recordings that have no window 4.40 (r2 0.20),
+    so both animals are then positive and the claim would be reproduced. The 180 s segment is kept because
+    the authors' code and stored traces have it. Question for the authors, how were recordings scored
+    whose signal had not returned to baseline, and was the whole recording used.
+  deviations:
+  - Assumes, as the Supplementary Methods define Qo (last paragraph), that a recording with no valid window
+    counts as zero even when the reason is that its signal had not returned to baseline when the segment
+    ended. The paper does not say how such recordings were treated.
+  - Follows the 180 s segment of the authors' code (total_t = 1800 in main.m), which their stored traces
+    also have. The Methods do not mention it. The whole recording is a variant.
+  - With two animals the criterion's "most" is the same as "every". One of two is taken as holding in
+    part, an assumption. Read strictly, it would not be met.
+  - SplenicNS-DoseResponse1-Stim1, labelled 1000 uA, is treated as a sham, as its file is named sham1
+    and it has no stimulus artefact and no response.
+  - The dataset has two animals with several intensities, where the paper has three.
+  assumed: true
+- claim: fig2c-reserpine-abolishes
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig2c-reserpine-abolishes
+  notes: Mean Qo is 0.61 uC after reserpine and 15.70 uC after vehicle (n = 5 each), unpaired t test p
+    = 0.019, Welch p = 0.041, the same in all variants to 0.001 except when a window may close at the
+    end of the recording (p = 0.005). "Absent" is not exact by the algorithm. No reserpine animal has
+    Qo zero for lack of a window, and their Qo runs from -0.70 to 3.16 uC. One vehicle animal (Saline5)
+    counts as zero because its large signal had not returned to baseline. Each animal has one recording
+    at 500 uA, so the three readings are the same.
+  deviations:
+  - In Reserpine5 the mean voltammogram has no peak in the accepted band, and the mean NE position of
+    the authors' NEID.mat is used. Its Qo is then -0.70 uC.
+- claim: fig2d-lidocaine-reduces
+  outcome: partially_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig2d-lidocaine-reduces
+  notes: Mean Qo falls from 21.85 to 10.05 uC, lower in 4 of 5 animals, paired t test p = 0.10. In SplenicNS-Lidocaine2
+    it rises from 34.8 to 43.4 uC. The file of its second recording is named post3 and was made 31 minutes
+    after the first, so it may be a later one, after recovery. Without this animal p = 0.009. The readings
+    differ. With the whole recording p = 0.008, but only because that second recording stops before the
+    signal returns and then counts as zero. With the empty sweeps of the deposited code p = 0.34, as Lidocaine3
+    loses its window before the drug. The other variants give 0.095 to 0.105. Question for the authors,
+    which recording after lidocaine was used for this animal.
+  deviations:
+  - Follows the 180 s segment of the authors' code (total_t = 1800 in main.m), which their stored traces
+    also have. The Methods do not mention it. The whole recording is a variant.
+  - Assumes that segments follow each other without empty sweeps, as in the authors' stored traces.
+  - The recording deposited as after lidocaine is used for each animal. Whether it is the first after
+    the drug is not said.
+  assumed: true
+- claim: fig3a-vns-transient-not-sham
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No vagus nerve animal in the dataset has a sham recording. The lowest intensities are 10 uA (VNS-DoseResponse1)
+    and 50 uA (VNS-DoseResponse2). Vagus nerve stimulation gives a window at the highest intensity in
+    both, as fig3b-qo-vns-intensity shows. The authors' repository (https://github.com/mgerber000/SpleenFSCV
+    at cc9ae17), which the paper names for all of the raw data, does not have them either.
+- claim: fig3b-qo-vns-intensity
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig3b-qo-vns-intensity
+  notes: Slopes of Qo are 30.8 and 10.7 uC per 1000 uA (r2 0.70 and 0.37) and of peak io 1804 and 1285
+    nA per 1000 uA (r2 0.93 and 0.49), positive in both animals, also without recordings that have no
+    window. In VNS-DoseResponse2 there is a positive Qo only from 90 uA, and three recordings with a window
+    have a Qo of -0.05 to -0.18 uC. If the trains started at sweep 101 the Qo slope of that animal would
+    be -10.9, but the authors' table has this animal's train at sweeps 61 to 140.
+  deviations:
+  - The dataset has two animals with several intensities, where the paper has three.
+  - The recording at 8 Hz for 6 s is left out, as the Figure 3A legend gives 10 Hz. Including it changes
+    nothing.
+  - Trains are taken at sweeps 61 to 140, from the StimBounds of the authors' data_table.mat, as the dataset
+    does not give the time.
+- claim: fig3c-distal-vagotomy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording is described as made after vagotomy, and there is no ECG. The authors' repository
+    (https://github.com/mgerber000/SpleenFSCV at cc9ae17), which the paper names for all of the raw data,
+    does not have them either.
+- claim: fig3d-proximal-vagotomy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording is described as made after vagotomy, and there is no nasal airflow signal. The authors'
+    repository (https://github.com/mgerber000/SpleenFSCV at cc9ae17), which the paper names for all of
+    the raw data, does not have them either.
+- claim: fig3e-efferent-not-afferent
+  outcome: partially_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig3e-efferent-not-afferent
+  notes: All 3 ChAT-ChR animals have a signal (Qo 4.29, 2.56 and 8.54 uC). One of 3 Vglut2-ChR animals
+    has a valid window too, with a Qo of 0.09 uC, about 28 times below the lowest ChAT-ChR value, and
+    the other two have none. The same in every variant, also with trains from sweep 101. Each animal has
+    one recording at 3 V, so the two readings are the same.
+  deviations:
+  - The dataset gives 20 Hz for the Vglut2-ChR trains and 30 Hz for the ChAT-ChR ones. The paper has 30
+    Hz for optogenetic stimulation.
+  - Trains are taken at sweeps 61 to 140, as for electrical vagus nerve stimulation. Sweeps 101 to 180
+    are a variant.
+- claim: fig3f-splanchnic-elicits
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig3f-splanchnic-elicits
+  notes: Both animals have a signal at one or more frequencies. SplanchnicNS-DoseResponse1 has one at
+    3, 5, 10 and 30 Hz (Qo 3.30, 7.75, 15.73 and 122.26 uC), and SplanchnicNS-DoseResponse2 in both recordings
+    at 3 Hz (1.05 and 2.20 uC). Its 30 Hz recording has a large signal that had not returned within 180
+    s, and gives a window with the whole recording. By frequency, 3 of 3 at 3 Hz, 1 of 1 at 5 and 10 Hz,
+    1 of 2 at 30 Hz. The dataset's readme says that subjects that did not respond were not included, which
+    favours this result.
+  deviations:
+  - The dataset has two animals, where the paper has 6 to 8 per frequency.
+  - Frequencies are 3, 5, 10 and 30 Hz, where the paper has 2, 4 and 30 Hz, and trains in SplanchnicNS-DoseResponse1
+    last 20 s, not 10 s.
+  - Follows the 180 s segment of the authors' code (total_t = 1800 in main.m), which their stored traces
+    also have. The Methods do not mention it. The whole recording is a variant.
+- claim: fig3g-splanchnic-frequency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording is at 2 or 4 Hz, so the comparison of the claim cannot be made. The dataset has
+    3 Hz in two animals. As context only, Qo at 30 Hz against 3 Hz is 122.3 and 3.3 uC in SplanchnicNS-DoseResponse1,
+    and 0 and 1.6 uC in SplanchnicNS-DoseResponse2, where the 30 Hz signal had not returned within 180
+    s. With the whole recording 30 Hz is higher in both (122.3 against 36.3 and 42.9 against 22.1). The
+    authors' repository (https://github.com/mgerber000/SpleenFSCV at cc9ae17), which the paper names for
+    all of the raw data, does not have them either.
+- claim: fig4a-shape-consistent
+  outcome: reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig4a-shape-consistent
+  notes: The average voltammogram of each of the 4 conditions has an oxidation peak in the accepted band
+    (0.912 V for NE, 0.872 splenic, 0.800 splanchnic, 0.836 vagus) with a trough on each side, in every
+    variant. Pearson correlations of the averages are 0.87 to 0.96.
+  deviations:
+  - The dataset has 3, 7, 2 and 2 animals for the four conditions, where the paper has 6, 11, 9 and 10.
+  - One recording stands for each animal, the one with the largest peak of the similarity to NE, as in
+    fig4c-eo-similar.
+  - Vehicle animals and optogenetic stimulation are left out, as the authors' table of Figure 4 has neither.
+- claim: fig4c-eo-similar
+  outcome: not_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig4c-eo-similar
+  notes: The one-way ANOVA gives p = 0.044. NE injection (mean 0.912 V, SD 0.004, n = 3) is above splanchnic
+    stimulation (0.784, SD 0.034, n = 2; Tukey-Kramer p = 0.033). Splenic (0.863, SD 0.053, n = 7) and
+    vagus (0.836, SD 0.006, n = 2) differ from none. The result is not firm. With the mean over recordings
+    p = 0.083, with the vehicle animals 0.066, with the empty sweeps of the deposited code 0.057, and
+    with the whole recording 0.0065. In the authors' table, with all 36 animals, p = 0.123 and splanchnic
+    has the highest mean, which agrees with the paper. The difference here rests on 2 splanchnic animals
+    and should not be read as evidence against the paper.
+  deviations:
+  - The dataset has 3, 7, 2 and 2 animals for the four conditions, where the paper has 6, 11, 9 and 10.
+  - Assumes that the vehicle animals of Figure 2C are not among the splenic animals of Figure 4, as the
+    authors' table has no such session. With them p = 0.066.
+  - Assumes that segments follow each other without empty sweeps, as in the authors' stored traces.
+  assumed: true
+- claim: fig4de-ranges
+  outcome: not_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig4de-ranges
+  notes: No reading reaches all four bounds or has all values inside the reported ranges, in any variant.
+    With one value per animal (largest Qo) peak io runs from 74.9 to 1121.8 nA, or 51.3 to 586.6 nA at
+    Eo, and Qo from 0.78 to 122.26 uC. With the mean per animal both current bounds are met (21.3 and
+    741.6 nA) but not those of Qo (0.20 and 37.26 uC). The highest Qo is close to the paper's by coincidence,
+    as it is a splanchnic recording here and a splenic one in the authors' table. That table has the paper's
+    highest current (688.3 nA, at Eo), lowest current (21.5 nA) and highest Qo (121.7 uC), so the paper's
+    peak is reading (b) and its values one per animal. Its lowest Qo is 0.45 uC, and 8 of 10 vagus values
+    are below the paper's 2.3 uC.
+  measured:
+  - 74.9
+  - 1121.8
+  - 0.78
+  - 122.26
+  deviations:
+  - The dataset has 14 of the 36 animals of Figure 4, and no saline recordings, so readings (a) and (b)
+    of the conditions are the same.
+- claim: fig4de-vns-below-spns
+  outcome: partially_reproduced
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: claim:fig4de-vns-below-spns
+  notes: Vagus nerve stimulation is lower for Qo (1.44 against 23.09 uC with the largest Qo per animal,
+    0.54 against 18.65 with the mean), peak io (96 against 319 nA, 36 against 273) and the current at
+    Eo. No post hoc comparison is significant under any reading (Tukey-Kramer p = 0.24 to 0.83, Bonferroni
+    0.42 to 1). With 2 vagus animals the test has little power. In the authors' table, with 11 and 10
+    animals, the same test gives p = 0.0008 for Qo and 0.0038 for the current at Eo.
+  deviations:
+  - The dataset has 2 vagus and 7 splenic animals, where the paper has 10 and 11, and no saline recordings.
+  - Vehicle animals are left out, as the authors' table has none. With them the outcome is the same.
+- claim: vns-heart-rate-drop
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no ECG and no nasal airflow signal, only voltammetry sweeps. The authors' repository
+    (https://github.com/mgerber000/SpleenFSCV at cc9ae17), which the paper names for all of the raw data,
+    does not have them either.
+- claim: fig5b-spns-suppresses-tnf
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording has a 3 min stimulus (the longest train is 20 s), and there are no TNF values and
+    no animals given LPS. The authors' repository (https://github.com/mgerber000/SpleenFSCV at cc9ae17),
+    which the paper names for all of the raw data, does not have them either.
+- claim: fig5b-non-responders
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording has a 3 min stimulus (the longest train is 20 s), and there are no TNF values and
+    no animals given LPS. The authors' repository (https://github.com/mgerber000/SpleenFSCV at cc9ae17),
+    which the paper names for all of the raw data, does not have them either.
+- claim: fig5c-qo-tnf-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording has a 3 min stimulus (the longest train is 20 s), and there are no TNF values and
+    no animals given LPS. The authors' repository (https://github.com/mgerber000/SpleenFSCV at cc9ae17),
+    which the paper names for all of the raw data, does not have them either.
+- claim: fig5c-variance-explained
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording has a 3 min stimulus (the longest train is 20 s), and there are no TNF values and
+    no animals given LPS. The authors' repository (https://github.com/mgerber000/SpleenFSCV at cc9ae17),
+    which the paper names for all of the raw data, does not have them either.
+findings:
+- kind: metadata_error
+  about: data
+  statement: The recording SplenicNS-DoseResponse1-Stim1 is labelled as splenic nerve stimulation at 1000
+    uA. Its file is named sham1, it has none of the stimulus artefacts that the other recording at 1000
+    uA (Stim4) has in 15 sweeps of the train, and it has no response. It is a sham recording.
+  severity: critical
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: finding-sham-label
+- kind: metadata_error
+  about: data
+  statement: The amounts of injected NE in performances.xlsx (400, 4000 and 20000 ng) are 20 times those
+    the paper gives (100 uL of 0.2, 2 and 10 ug/mL, that is 20, 200 and 1000 ng). The ratios agree. Which
+    scale is right cannot be read off the data. The files of NE-Injection3 are named 200 and 2000, which
+    fit the paper's concentrations in ng/mL.
+  severity: major
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: finding-ne-amount
+- kind: metadata_error
+  about: data
+  statement: Two recordings that the authors' own table of results also has are described there in another
+    way. Lidocaine1-Stim1 is 1500 uA in performances.xlsx and 1000 uA in the table, and SplenicNS-DoseResponse2-Stim2
+    has an 8 s train in performances.xlsx and a 10 s train in the table. The 8 s is given for all recordings
+    of SplenicNS-DoseResponse2, SplenicNS-Lidocaine2 and SplenicNS-Lidocaine3. Which source is right is
+    not known.
+  severity: major
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: finding-stimulus-labels
+- kind: metadata_insufficient
+  about: data
+  statement: The time of the stimulus or injection within a recording is not given anywhere. All 80 files
+    say that the stimulator was not used and have no annotation, and the start and end columns of performances.xlsx
+    are empty. The signal cannot be measured without it. It is in the authors' table for 8 of the recordings,
+    and the deposited master.m has one timing (sweeps 61 to 140) that does not fit the splenic recordings.
+  severity: major
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: finding-stimulus-timing
+- kind: data_missing
+  about: data
+  statement: The dataset describes itself as complete, but has no in vitro recordings, saline injections,
+    recordings after vagotomy, sham recordings in vagus nerve animals, ECG or airflow signals, or endotoxemia
+    experiments (3 min stimulation and TNF values), and no splanchnic stimulation at 2 or 4 Hz. Ten of
+    the paper's findings cannot be tested. For Figure 4 it has 14 of 36 animals.
+  severity: major
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: finding-missing-experiments
+- kind: other
+  about: data
+  statement: In SplenicNS-Lidocaine2 the recording given as after lidocaine has a larger signal than the
+    one before (Qo 43.4 against 34.8 uC), where the other four animals fall by at least 84%. Its file
+    is named post3 and was made 31 minutes after the first, so it may be a later recording, after recovery.
+    The dataset does not say, and the paper's test is not significant with it (p = 0.10, and 0.009 without).
+  severity: major
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: finding-lidocaine2
+- kind: metadata_error
+  about: data
+  statement: The reporter strain of the six ChAT-ChR and Vglut2-ChR mice is given as IMSR_JAX:007914,
+    which the paper gives for tdTomato, where it gives 024109 for ChR2-eYFP. The driver strain of the
+    Vglut2 mice is given as IMSR_JAX:014546, where the paper has 016963. All 30 subjects are male, where
+    the paper used both sexes, and the readme counts 28.
+  severity: minor
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: finding-strain-ids
+- kind: paper_inconsistency
+  about: paper
+  statement: The paper gives 2.3 uC as the lowest Qo across all modalities. In the authors' table behind
+    Figure 4, 8 of the 10 values for vagus nerve stimulation are lower, down to 0.45 uC. The lowest value
+    outside vagus nerve stimulation is 2.28 uC, which fits the paper's number. The other three bounds
+    of the sentence are those of the table.
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: finding-qo-range
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods give a moving average of 5 ms on each sweep. The code averages 50 samples, which
+    is 0.5 ms at the 10 us per sample of the files. A 5 ms average would be about half of a sweep.
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: sanity
+- kind: code_mismatch
+  about: paper
+  statement: readFCSV.m, in the dataset and in the authors' repository, puts 5 empty sweeps after each
+    segment. The traces stored in the authors' table have none, and are rebuilt to 0.002 nA only without
+    them. The choice moves windows by up to 5 s and changes whether the Eo of Figure 4C differs between
+    conditions (p = 0.057 against 0.044).
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: authors-table
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. How were recordings scored whose signal had not returned to baseline
+    when the 180 s segment or the recording ended? The algorithm returns no window and Qo zero, which
+    here affects some of the largest signals (splenic stimulation at 3000 and 4000 uA, one vehicle animal,
+    one splanchnic recording at 30 Hz). The outcomes of the claims on splenic intensity depend on it.
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: cut-signals
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which recording after lidocaine was used for each animal in Figure
+    2D, and which recording gave the oxidation potential used for a session? For the largest NE dose of
+    NE-Injection2 the authors' table has 0.800 V, where that recording gives 0.916 V.
+  notebook: reproduce_mughrabi_2023.ipynb
+  output: authors-table
