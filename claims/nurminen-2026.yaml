@@ -48,7 +48,9 @@
 #   Figure 1 legend and the code use 100 ms windows, and the code averages the ratio over the four
 #   windows that do not overlap, so that is followed. Variants: one count over the whole 400 ms, and
 #   the average over 50 to 350 ms, which the Figure 1 legend gives. The variance is the
-#   population variance (code, numpy default).
+#   population variance (code, numpy default). The Methods name a second measure that gave the same
+#   findings, the slope of a line through zero fitted to variance against mean count in 100 ms bins
+#   that do not overlap; it is a further variant.
 # - M3, baseline (Methods, Fano-factor). The same measure from -400 to 0 ms, averaged over all
 #   diameters (code). Variant: the code's window, which by its indices runs from -280 to 120 ms and so
 #   takes in the start of the stimulus.
@@ -71,7 +73,8 @@
 # - M6, bootstrap test of a median change (Methods, Fano-factor, paragraph 2). The per-unit changes
 #   are shifted to a median of zero and resampled 9999 times with replacement; p is the
 #   proportion of resampled medians beyond the observed median, in its direction (one-sided, as the
-#   code and the Results give it).
+#   code and the Results give it). For Figures 2D and 2E the code counts resampled medians above the
+#   absolute value of the observed one (Figure2CDEF.py), a variant.
 # - M7, percent change. 100 * (FF(size) - FF(RF)) / FF(RF) from the fitted curves, and for Figure 2C
 #   100 * (FF(RF) / FF(baseline) - 1) (code Figure2CDEF.py). The MU with a 564% change at 26 degrees is
 #   left out of Figure 2F, as the Results say; the code drops changes above 300% there and for the
@@ -107,7 +110,10 @@
 #   remaining units are averaged; 9999 repeats (code: 1000), each averaged over 50 to 450 ms. Diameters are
 #   the tested ones nearest to RF, 2 and 4 times RF (code). The p-value is a bootstrap test of the
 #   difference in means with both samples drawn from one distribution; the code pools the repeated
-#   means and draws, 1000 times, two samples of n, n being the average number of matched units.
+#   means and draws, 1000 times, two samples of n, n being the average number of matched units. In the
+#   code (Figure2-Suppl2-bars-*.py) the MUs without a 0.1 degree grating (MK366 P3) are read one
+#   tested diameter below the intended one, an indexing slip; the intended diameter is used here and
+#   the code's version is a variant.
 # - M12, medians with a printed 99% interval. The tolerance is that interval, which is not symmetric, so
 #   it is given in the criterion and not as a number. The interval is a bootstrap of the median (code: scipy
 #   bootstrap, its default method).
@@ -140,6 +146,8 @@ claims:
     degrees (Results). The claim can be tested only if those units can be identified in the dataset.
     Fano-factor per M2 but averaged over 50 to 350 ms (Figure 1 legend), against tested diameter, with
     errors from 3000 bootstrap resamples of trials (code; the legend shows their standard deviation).
+    Variants from the code are the average over 50 to 450 ms, used for all three units, and for the IG
+    unit the slope measure named in M2.
     Reproduced when in all three units Fano-factor is lower at the RF than at the smallest diameter,
     and at 26 degrees against the RF it is higher in the SG unit by more than the bootstrapped
     standard deviations, and within them in the G and IG units, with the IG unit lower at twice the RF
@@ -291,8 +299,8 @@ claims:
     and the three medians are within tolerance. Partially reproduced when the tests hold in every layer and a
     median misses, or when one or two layers hold.
 - id: fig2c-sg-quenched-more-than-ig
-  statement: The reduction of Fano-factor by an RF-sized grating is larger in SG than in IG layers, and
-    does not differ between the other pairs of layers.
+  statement: The reduction of Fano-factor by an RF-sized grating is significantly larger in SG than in IG
+    layers, and does not differ significantly between the other pairs of layers.
   source: Results, Layer-dependent modulation of neural response variability by stimulus size, paragraph
     8; Figure 2C
   quote: >-
@@ -359,7 +367,6 @@ claims:
     test: bootstrap test
     p: 0.17
     p_relation: ">"
-    n: 31 SG and 15 G MUs
   criterion: >-
     M1, M2, M4 to M7 at the per-neuron surround diameter, under both readings of M5. Reproduced when the IG
     median has p < 0.05 and the SG and G medians have p of 0.05 or more. Partially reproduced when IG
@@ -376,7 +383,7 @@ claims:
   - about: SG median change, 26 degrees against RF
     test: bootstrap test, median > 0
     p: 0.04
-    n: SG MUs, one MU with a 564% change removed from the analysis
+    n: not printed; one MU with a 564% change, its layer not stated, was removed from the analysis
   expected:
     quantity: SG median change in Fano-factor, 26 degree grating against RF-sized grating
     value: 17.4
@@ -475,7 +482,8 @@ claims:
     range, divided by the RF diameter. The text does not say which RF diameter; readings are (a) the fitted
     peak of the Methods and (b) the code's (Figure2G.py), the tested diameter with the most spikes.
     Reproduced when, under one reading, the three medians lie inside 0.90 to 2.42 (SG), 0.91 to 19.41 (G) and
-    1.32 to 6.21 (IG) and the SG median is the smallest. Partially reproduced when two medians do.
+    1.32 to 6.21 (IG) and the SG median is the smallest. Partially reproduced when two medians do, or all
+    three do and SG is not the smallest.
 - id: fig2h-size-at-highest-fano
   statement: Among gratings of RF size and larger, the median diameter at which Fano-factor is highest is
     about five times the RF diameter in SG (5.02) and G (4.84) layers and close to the RF diameter in IG
@@ -611,7 +619,8 @@ claims:
     the MU with a 564% change (M7) was left out here is not said. Readings: (a) kept, as in the script for
     this panel (Figure2GHI.py), and (b) left out, as in Figure2CDEF.py. Reproduced when, under one
     reading, SG and IG have p < 0.05 with r within tolerance and G has p of 0.05 or more. Partially
-    reproduced when the significance pattern holds and an r misses, or only one of SG and IG holds.
+    reproduced when the significance pattern holds and an r misses, or only one of SG and IG holds. G is a
+    claim of absence, so its r is reported next to the paper's 0.30 and does not decide.
 - id: suppression-stronger-in-facilitated-units
   statement: Surround suppression is stronger in MUs whose Fano-factor rises with a 26 degree grating
     (74.1%, n = 21) than in those whose Fano-factor does not change (54.7%, n = 49) or falls (51.8%, n = 12).
@@ -700,9 +709,11 @@ claims:
     M1, M2 and M9. The change of each significant MU is 100 * (FF(surround) - FF(RF)) / FF(RF) at the tested
     diameters. "RF surround" is read as the 26 degree grating, as in the sentence before it and in the
     grouping of the code. As written, the code's variable for the magnitude (FF_sup_magn in
-    generate_quencher_DF.py) is set for 26 degrees and then overwritten by the tests at 2xRF and at the
-    per-neuron surround, so the printed means may come from the per-neuron surround test. Readings: (a) changes
-    at 26 degrees; (b) the code's variable as written. Reproduced when, under one reading, the mean absolute
+    generate_quencher_DF.py) is set for 26 degrees and then changed by the tests at 2xRF and at the
+    per-neuron surround, in that order. A significant increase in a later test replaces it, a later test
+    without a significant change blanks it, and a later significant decrease leaves it as it was. The
+    printed means may therefore mix gratings. Readings: (a) changes at 26 degrees; (b) the code's variable
+    as written, sorted by its sign. Reproduced when, under one reading, the mean absolute
     increase exceeds the mean absolute decrease in every layer, the pooled t-test has p < 0.05, and the means
     are within tolerance. Partially reproduced when the order and the test hold and a mean misses.
 - id: figs2-2-mean-matched-small-against-rf
@@ -880,6 +891,22 @@ claims:
     (a) the fitted Fano-factor (M2, M4) is lower at the RF than at the smallest diameter; (b) the same with
     the measured values. Reproduced when, under one combination, both percentages are within tolerance.
     Partially reproduced when both are above 50% and one or both miss.
+- id: su-units-vary-in-every-layer
+  statement: In SG and IG layers individual single units show increases, decreases or no change of
+    Fano-factor with near-surround or far-surround stimulation, relative to an RF-sized grating.
+  source: Appendix 1, Supplementary results, Single-unit analysis, paragraph 3; also Results,
+    Layer-dependent modulation of neural response variability by stimulus size, paragraph 15
+  quote: >-
+    in all layers, in response to near or far-surround stimulation, individual SUs could show increases,
+    decreases, or no change in Fano-factor relative to its value for a stimulus matched to the RF, but the
+    proportion of SUs showing each type of behavior varied somewhat between layers
+  criterion: >-
+    Sample as su-fano-falls-to-rf-in-most-units, under both readings. The paper gives no counts and no test
+    here. Each SU is sorted into increase, decrease or no change by M9, at 26 degrees and at the tested diameter
+    nearest to 2xRF, as for the MUs; applying M9 to SUs is an assumption, as the Appendix says only that the main
+    analyses were replicated. Reproduced when in both layers each of the three classes holds at least one SU
+    at one or other of the two sizes. Partially reproduced when that is so in one layer. The proportions
+    are reported per layer and size.
 - id: su-near-surround-lowers-fano
   statement: In single units a grating of twice the RF diameter lowers Fano-factor slightly relative to an
     RF-sized one, in SG (0.93) and IG (0.91) layers.
@@ -926,7 +953,9 @@ claims:
   criterion: >-
     Same sample and measure as su-near-surround-lowers-fano, at 2, 4 and 8 times RF and 26 degrees. The Results
     say that in this panel the SG increase for large stimuli "did not reach statistical significance, due to
-    the small SU sample size". Reproduced when the SG geometric mean at 26 degrees is above that at 2xRF, the
+    the small SU sample size". They do not give the side of the test. Readings: (a) two-sided, (b) one-sided
+    for an increase; the code's own test at 26 degrees is one-sided for a decrease and cannot show an
+    increase. Reproduced when the SG geometric mean at 26 degrees is above that at 2xRF, the
     one-sample t-test of the log ratio at 26 degrees against 0 is not significant for an increase in SG (p
     of 0.05 or more), and in IG the geometric means at 4xRF, 8xRF and 26 degrees are within the bootstrapped
     standard error of the 2xRF mean. "Plateaued" has no test in the paper; comparing it with the panel's own
@@ -952,13 +981,14 @@ claims:
     medians are within tolerance and above 1. Partially reproduced when one is.
 - id: su-size-at-highest-fano
   statement: In single units, among gratings of RF size and larger, the median diameter at the highest
-    Fano-factor lies significantly beyond the RF in SG layers (3.2 times the RF) and not in IG layers, and more
-    SG than IG units have their highest Fano-factor beyond the RF.
+    Fano-factor lies significantly beyond the RF in SG layers (3.2 times the RF) and not in IG layers, and a
+    larger fraction of SG than of IG units have their highest Fano-factor beyond the RF.
   source: Appendix 1, Supplementary results, Single-unit analysis, paragraph 4, and Results,
     Layer-dependent modulation of neural response variability by stimulus size, paragraph 15; Figure 2-figure
     supplement 3D
   quote: >-
-    In SG layers, the median (±bootstrapped s.e.) normalized stimulus diameter at the highest Fano-factor was
+    a larger fraction of SUs in the SG layers than in the IG layers showed max Fano-factor facilitation for
+    stimuli larger than the RF size ... In SG layers, the median (±bootstrapped s.e.) normalized stimulus diameter at the highest Fano-factor was
     3.2 (1, 6.6; 68% bootstrapped confidence interval, p = 0.04), while in IG layers, it was 1.8, 2.6, 5.3; p =
     0.22.
   statistics:
@@ -1136,7 +1166,8 @@ claims:
     Per MU, the largest significant increase and the largest significant decrease of Fano-factor from baseline
     in absolute units (M8; Figure 3D legend), after removing points at least 2.5 absolute median deviations
     from the median, per layer and per measure. The legend says medians and the text means; the text's means
-    are the expected values. Open: the form of the t-test, which neither the text nor the code gives.
+    are the expected values. The script for the panel (Figure3D.py) averages without removing outliers, a
+    variant. Open: the form of the t-test, which neither the text nor the code gives.
     Readings: (a) independent samples, all MUs with a significant decrease against all with a significant
     increase; (b) paired, MUs that have both; each two-sided and one-sided for larger quenching. Reproduced when,
     under one reading, SG and IG have p < 0.05 with quenching larger, G has p of 0.05 or more, and the means
@@ -1243,7 +1274,9 @@ claims:
     tolerance: 1.2
   criterion: >-
     M8 on the MUs of MK374 P2. Readings of the count: (a) MUs with a significant increase at 0.6 degrees, the
-    diameter of the supplement; (b) at any diameter below the RF. The second part rests on looking at rasters;
+    diameter of the supplement; (b) at any diameter below the RF. The legend shows five of the amplifying
+    units and speaks of 17 units, while its layer counts (7, 3 and 8) add to 18; the 12 MUs of the text are
+    followed and the number of units in the penetration is reported. The second part rests on looking at rasters;
     the paper gives no measure or test. It is shown as the paper does, one raster per trial of all MUs in
     depth order for the 0.6 degree grating, with the number of trials in which every MU fires fewer spikes in
     the stimulus period than its own mean over trials. The code for the time courses (Figure3-figure-supplement-2-new.py)
@@ -1703,6 +1736,34 @@ claims:
     value: 0.16
     tolerance: 0.03
   criterion: >-
-    Same measure and test as figs5-1-mean-matched-small-against-rf. A claim of absence. Reproduced when both
-    comparisons have p of 0.05 or more and the means are within tolerance; partially reproduced when the tests
+    Same measure and test as figs5-1-mean-matched-small-against-rf. A claim of absence. For IG the code takes
+    3 times the RF where the text says 4 (Figure5-figure-supplement-1-IG.py); 4 is followed and 3 is a
+    variant. Reproduced when both comparisons have p of 0.05 or more and the means are within tolerance; partially reproduced when the tests
     agree and a mean misses; not reproduced when either is significant.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M2. Added the variance-to-mean slope as a variant; Methods, Fano-factor, paragraph 1, says all findings were replicated with it.
+  - Header M6. Added as a variant the test the code uses for Figures 2D and 2E, which counts resampled medians above the absolute observed median (Figure2CDEF.py).
+  - Header M11. Added that the code reads the MUs without a 0.1 degree grating one tested diameter too low (Figure2-Suppl2-bars-*.py); the intended diameter is used.
+  - fig1-example-units. Added the code's choices as variants, 50 to 450 ms for all three units and the slope measure for the IG unit; the criterion named only the legend's 50 to 350 ms.
+  - fig2c-sg-quenched-more-than-ig. The statement said the other pairs do not differ; the paper says not significantly different.
+  - fig2e-per-neuron-surround. Removed the n of 31 SG and 15 G MUs from the statistics; the paper prints no n here, and Figure 2C has 14 G MUs.
+  - fig2f-far-surround-raises-sg. The n read as if the removed MU were in SG; the paper does not state its layer or an n for this test.
+  - fig2g-size-at-lowest-fano. The criterion had no outcome for three medians inside their intervals with SG not the smallest; now partially reproduced, as in fig5g and fig5h.
+  - fig2k-far-surround-correlation. The statement gives r = 0.30 for G and the criterion did not say how it is used; it is reported and does not decide.
+  - fano-increases-larger-than-decreases. Corrected the account of the code's magnitude variable. Later tests replace it only for increases, blank it when not significant, and leave it for decreases (generate_quencher_DF.py).
+  - su-units-vary-in-every-layer. Added; the variety of single-unit effects in Appendix 1, Single-unit analysis, paragraph 3, had no claim.
+  - su-far-surround. The side of the test at 26 degrees was not named as open; both readings are now given, and the code's test, for a decrease, is described.
+  - su-size-at-highest-fano. The statement said more SG than IG units; the paper says a larger fraction. The quote now includes that sentence.
+  - fig3d-increases-smaller-than-decreases. Added that the panel's script removes no outliers, a variant; the text's rule is followed.
+  - figs3-1-not-eye-movements. Added that the legend shows five amplifying units and that its unit counts disagree (17 against 7, 3 and 8).
+  - figs5-1-mean-matched-far-surround-ig-no-effect. Added that the code takes 3 times the RF where the text says 4 (Figure5-figure-supplement-1-IG.py).
+  - Open. The library data_analysislib is not public, so the fifth parameter of the ratio-of-Gaussians function, the outlier rule and the mean matching are known only from the text and the calls (M4, M11).
+  - Open. The counts that enter Factor Analysis (M10) differ between Methods and code. Preferring the reading that matches the example of Figure 4 for the other shared-variance claims is this file's choice, not the paper's.
+  - Open. Some printed values cannot be settled from the text, namely 1.65 for RF against 26 degrees (figs2-2-mean-matched-sg-increase), "1.8, 2.6, 5.3" (su-size-at-highest-fano) and "p = 2 –12" (amplifiers-have-lower-baseline-rate).
+  - Open. No PDF was supplied, so findings visible only in the figures were not checked.
+  - Open. The remark that firing rates show no obvious difference across layers for small stimuli (Results, Amplification, paragraph 3) has no claim; the paper gives no number or test for it.
