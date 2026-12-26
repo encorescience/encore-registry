@@ -24,12 +24,18 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 from the paper's method.
 
 Every tested claim rests on an assumption. The paper tests on 11 held-out wild-type mice of laboratory 3, and the
-dataset does not say which they are, so all 32 are used. Most of them trained the models.
+dataset does not say which they are, so all 32 are used. Most of them trained the models. No outcome here is
+therefore evidence about held-out mice.
 
 Checks made on the data: the scores and signals are equally long and share a clock (agreement of prediction and score
 peaks at no shift), no recording is deposited twice, score codes and units are as described, and the files of
-laboratory 3 are the same in snapshots 1.0.0 and 1.0.1. The rewritten network was compared, outside the notebook, with
-the original `USleep` class of utime 1.1.7 on random input; the probabilities differ by less than 0.00001.
+laboratory 3 are the same in snapshots 1.0.0 and 1.0.1. The notebook compares the rewritten network with the original
+`USleep` class of utime 1.1.7 on one recording: every epoch gets the same stage, and the probabilities differ by less
+than 0.00001. The published weights do not load into that class as it is. One layer, `dense_classifier_out`, has 6 filters
+in the weights and 3 in the class, and is given 6 in both networks.
+
+The precision of UsleepEMG depends on the order of preprocessing. It is partially reproduced with the order of the
+Methods, which the claims file fixes, and all three values match with the order of psg_utils, the package the paper lists.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/rose-2025-01.yaml`](../../attempts/rose-2025-01.yaml).
