@@ -45,7 +45,7 @@ TIME, POS, DT, SPEED, WORLD, VALVE, TRIAL, LICKS, WHEEL = range(9)
 WORLDS = {"short": 3, "long": 4}
 BLACK_BOX = 5
 LANDMARK = 220.0      # cm, the landmark's centre: 0 on the paper's axis (claims file header)
-LANDMARK_END = 240.0  # cm
+LANDMARK_START, LANDMARK_END = 200.0, 240.0  # cm
 ZONE_START = {"short": 320.0, "long": 380.0}  # cm, criterion (MTH3.m)
 BIN_CM = 5.0          # Methods, Population plot and population vector analysis
 FIRST_BIN = -120.0    # cm from the landmark's centre: 100 cm before the landmark (criterion)
@@ -119,6 +119,9 @@ def trials(beh):
         pos, valve, licks = beh[a:e, POS], beh[a:e, VALVE], beh[a:e, LICKS]
         lick_pos = pos[licks > 0]
         after = lick_pos[lick_pos >= LANDMARK_END]
+        # as in the summary plots deposited with two sessions (see the notebook): from the landmark's
+        # near edge, without the lick that triggered the reward
+        plotted = pos[(licks > 0) & (valve == 0) & (pos >= LANDMARK_START)]
         rewarded = np.flatnonzero(valve > 0)
         passed = np.flatnonzero(pos >= LANDMARK)
         zone = np.flatnonzero(pos >= ZONE_START[kind])
@@ -132,6 +135,8 @@ def trials(beh):
             "zone": a + zone[0] if len(zone) else -1,
             "first_lick": lick_pos[0] if len(lick_pos) else np.nan,
             "first_lick_after_landmark": after[0] if len(after) else np.nan,
+            "first_lick_from_landmark_start": next(iter(lick_pos[lick_pos >= LANDMARK_START]), np.nan),
+            "first_lick_as_plotted": plotted[0] if len(plotted) else np.nan,
         })
     return pd.DataFrame(rows)
 
@@ -202,7 +207,9 @@ READINGS = {
 # Not a reading of the criterion: every deposited ROI counts as active. The Methods say that ROIs with
 # few transients were excluded before analysis, so the deposit may already be the active neurons.
 NO_ACTIVITY_RULE = "variant: no activity rule"
-READINGS_ALL = {**READINGS, NO_ACTIVITY_RULE: {"active": "none"}}
+# Nor is this one: dF/F moved onto the raw signal's clock (`unlag`).
+CLOCK = "variant: clock lag removed"
+READINGS_ALL = {**READINGS, NO_ACTIVITY_RULE: {"active": "none"}, CLOCK: {}}
 
 
 def _alignment_statistics(dF, t, seed, reward="a", end="a", n_rot=N_ROT):
@@ -249,15 +256,21 @@ def _exceeds(dF, t, kind, threshold, end):
     return np.mean([dF[a:e].max(0) > level for a, e in zip(q.start, stops)], axis=0)
 
 
-def select(session, step=0, readings=("base",), n_rot=N_ROT):
+def select(session, step=0, readings=("base",), n_rot=N_ROT, lag=None, only=None):
     """Engagement and alignment of every neuron of a session, one table per reading and trial type.
 
     The rotations take the seed of task-engaged-neurons, the claim that fixes the selection, plus
     `step`. Rotations are computed only for neurons that pass an activity rule in use; the others
-    cannot be engaged, and their z-score is left missing.
+    cannot be engaged, and their z-score is left missing. `lag`: seconds per part of the session to take
+    out of dF/F (`unlag`). `only`: rows of the trial table to use; the activity rule and the standard
+    deviations still take the whole session.
     """
     s = load(session)
     dF, t = s["dF"], trials(s["beh"])
+    if lag is not None:
+        dF = unlag(dF, s["beh"], lag)
+    if only is not None:
+        t = t.loc[only]
     options = {label: {"threshold": "a", "z": "a", "align": "a", "reward": "a", "end": "a", "active": "a",
                        **READINGS_ALL[label]} for label in readings}
     rates = {k: transient_rate(dF, s["beh"][:, DT], "a" if k == "none" else k)
@@ -294,30 +307,76 @@ def _task(args):
     return select(*args)
 
 
-def select_all(workers=4):
-    """All sessions: every reading under the claim's seed, and the base reading under four more seeds."""
+def select_all(lags, workers=4):
+    """All sessions: every reading under the claim's seed, and the base reading under four more seeds.
+
+    lags: session -> lag per eighth of the session, for the variant CLOCK."""
     jobs = [(s, 0, (NO_ACTIVITY_RULE,)) for s in SESSIONS] + [(s, 0, tuple(READINGS)) for s in SESSIONS]
     jobs += [(s, step, ("base",)) for step in SEED_STEPS[1:] for s in SESSIONS]
+    jobs += [(s, 0, (CLOCK,), N_ROT, lags[s]) for s in SESSIONS]
     with ProcessPoolExecutor(workers) as pool:
         return pd.concat(pool.map(_task, jobs), ignore_index=True)
 
 
-def _bin_session(session):
+def _split_task(args):
+    session, rows, seed, readings = args
+    return select(session, seed - seed_of("task-engaged-neurons"), readings, only=rows)
+
+
+def split_selections(claim, readings, draws=10, workers=4):
+    """Selections on few trials, to show how often engagement changes with no change in the animal.
+
+    Per mouse and draw: "A" and "B" are disjoint random sets of the expert session's trials, each with
+    the naive session's number per trial type; "half 1" and "half 2" are random halves of the naive
+    session's trials. Each selection has its own rotations. Returns {(draw, mouse, set): table}.
+    """
+    rng = np.random.default_rng(seed_of(claim))
+    jobs, keys = [], []
+    for mouse, (naive, expert) in MICE.items():
+        tables = {s: trials(load(s)["beh"]) for s in (naive, expert)}
+        rows = {(s, k): t.index[(t.kind == k) & t.complete].to_numpy() for s, t in tables.items() for k in WORLDS}
+        for d in range(draws):
+            sets = {"A": [], "B": [], "half 1": [], "half 2": []}
+            for k in WORLDS:
+                n = len(rows[naive, k])
+                e, m = rng.permutation(rows[expert, k]), rng.permutation(rows[naive, k])
+                for name, part in zip(sets, (e[:n], e[n:2 * n], m[:n // 2], m[n // 2:])):
+                    sets[name].extend(part)
+            for name, part in sets.items():
+                keys.append((d, mouse, name))
+                jobs.append((expert if name in "AB" else naive, sorted(part), int(rng.integers(2 ** 32)), readings))
+    with ProcessPoolExecutor(workers) as pool:
+        return dict(zip(keys, pool.map(_split_task, jobs)))
+
+
+def _bin_session(args):
+    session, lag = args
     s = load(session)
     t = trials(s["beh"])
-    return session, {(k, a): binned(s["dF"], s["beh"], t, k, a) for k in WORLDS for a in ("landmark", "onset")}
+    dF = s["dF"] if lag is None else unlag(s["dF"], s["beh"], lag)
+    return session, {(k, a): binned(dF, s["beh"], t, k, a) for k in WORLDS for a in ("landmark", "onset")}
 
 
-def bin_all(workers=4):
+def bin_all(lags=None, workers=4):
     with ProcessPoolExecutor(workers) as pool:
-        return dict(pool.map(_bin_session, SESSIONS))
+        return dict(pool.map(_bin_session, [(s, lags and lags[s]) for s in SESSIONS]))
 
 
-def clock_lag(session, parts=8):
+def unlag(dF, beh, lag):
+    """dF/F with the lag of `clock_lag` taken out: linear between the middles of the session's parts."""
+    t = beh[:, TIME]
+    middle = [t[p].mean() for p in np.array_split(np.arange(100, len(t) - 100), len(lag))]
+    source = t - np.interp(t, middle, lag)
+    return np.stack([np.interp(source, t, x) for x in dF.T], 1).astype(np.float32)
+
+
+def clock_lag(session, parts=8, remove=None):
     """Lag (s) of dF_aligned behind or ahead of the raw fluorescence, per eighth of the session.
 
     The raw ROI minus neuropil signal (.sig) is put on the behaviour rows by the imaging time stamps,
-    taking both clocks to start together; the lag is where it correlates best with dF_aligned.
+    taking both clocks to start together; the lag is where it correlates best with dF_aligned. A
+    positive lag: dF_aligned shows an event that many seconds before the raw signal does. `remove`
+    takes a lag out first, to check `unlag`.
     """
     s = load(session)
     g, n = raw_signal(session), s["dF"].shape[1]
@@ -330,7 +389,7 @@ def clock_lag(session, parts=8):
         return x - uniform_filter1d(x, 601, axis=0)
     cols = np.arange(0, n, 5)
     a = flat(np.stack([np.interp(t, stamp, raw[:, i]) for i in range(n)], 1))
-    d = flat(s["dF"].astype(float))
+    d = flat((s["dF"] if remove is None else unlag(s["dF"], s["beh"], remove)).astype(float))
     step, lags, out = np.median(s["beh"][:, DT]), np.arange(-30, 31), []
     for part in np.array_split(np.arange(100, len(t) - 100), parts):
         r = [np.median([np.corrcoef(a[part + k, i], d[part, i])[0, 1] for i in cols]) for k in lags]
@@ -339,9 +398,10 @@ def clock_lag(session, parts=8):
             "lag_s": [round(x[0], 2) for x in out], "min_r": round(min(x[1] for x in out), 2)}
 
 
-def clock_lags(workers=3):
+def clock_lags(remove=None, workers=3):
     with ProcessPoolExecutor(workers) as pool:
-        return pd.DataFrame(pool.map(clock_lag, SESSIONS))
+        return pd.DataFrame(pool.map(clock_lag, SESSIONS, [8] * len(SESSIONS),
+                                     [remove and remove[s] for s in SESSIONS]))
 
 
 # --- population vectors (criterion of fig3h-landmark-lower-error) ---------------
@@ -372,7 +432,9 @@ def n_present(count):
 
 
 def _mean(total, count, idx, pool):
-    if pool == "points":  # variant: all data points of a bin averaged at once
+    """Mean of each bin over the trials idx. "points" is the Methods' rule ("all data points falling
+    within a bin were averaged"); "trials", a variant, averages within each trial first."""
+    if pool == "points":
         with np.errstate(invalid="ignore", divide="ignore"):
             return total[idx].sum(0) / count[idx].sum(0)[:, None]
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -425,20 +487,22 @@ def halves(sets, rng, limit=None):
     return out
 
 
-def population(sets1, sets2, n_bins, seed, scaling="a", pool="trials", n_split=10, limit=None):
-    """Error (cm) and diagonal per bin, over random halves.
+def population(sets1, sets2, n_bins, seed, scaling="a", pool="points", n_split=10, limit=None):
+    """Error (cm) and diagonal per bin, over random halves; split_* are means over bins, per split.
 
     sets1, sets2: per recording, (total, count) restricted to the neurons used. When they are the
     same object the two vectors come from the two halves of the same trials; otherwise the first
     vector is a half of sets1's trials and the second a half of sets2's.
     """
     rng = np.random.default_rng(seed)
-    errors, diagonals, maps, used = [], [], [], []
+    errors, diagonals, maps, used, low = [], [], [], [], []
     for _ in range(n_split):
         h1 = halves(sets1, rng, limit)
         h2 = h1 if sets2 is sets1 else halves(sets2, rng, limit)
         v1 = np.hstack([_mean(x, c, h[0], pool)[:n_bins] for (x, c), h in zip(sets1, h1)])
         v2 = np.hstack([_mean(x, c, h[1], pool)[:n_bins] for (x, c), h in zip(sets2, h2)])
+        peaks = np.nanmax(v1, 0)  # what scaling (b) divides by
+        low.append((peaks < 0.1).mean())
         m, n = correlation_map(scale(v1, scaling), scale(v2, scaling))
         used.append(n)
         errors.append(_error(m))
@@ -446,7 +510,8 @@ def population(sets1, sets2, n_bins, seed, scaling="a", pool="trials", n_split=1
         maps.append(m)
     mean_map = np.nanmean(maps, 0)
     return {"error": np.nanmean(errors, 0), "diagonal": np.nanmean(diagonals, 0), "map": mean_map,
-            "error_of_mean_map": _error(mean_map), "neurons": v1.shape[1], "fewest": min(used)}
+            "split_error": np.nanmean(errors, 1), "split_diagonal": np.nanmean(diagonals, 1),
+            "low_peaks": np.mean(low), "error_of_mean_map": _error(mean_map), "neurons": v1.shape[1], "fewest": min(used)}
 
 
 def t_test(a, b):
