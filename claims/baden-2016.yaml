@@ -250,6 +250,14 @@ claims:
     value: 26
     tolerance: 2.6
     unit: clusters
+  - quantity: clusters with mean GAD67 rating between -0.2 and 0.2
+    value: 5
+    tolerance: 0.5
+    unit: clusters
+  - quantity: clusters with 6 or fewer cells with GAD67 information
+    value: 8
+    tolerance: 0.8
+    unit: clusters
   - quantity: mean number of cells with GAD67 information per cluster
     value: 16.8
     tolerance: 10
@@ -258,7 +266,8 @@ claims:
     clusters of 6 or fewer rated cells set apart (Methods). The tolerance on 16.8 is the paper's
     standard deviation. The paper's counts are of clusters before the alpha cells were re-clustered,
     and sum to 69. Readings are (a) the clusters before that step, (b) the final clusters (SI Data
-    numbering up to 75). Reproduced when both cluster counts match under one reading.
+    numbering up to 75). Reproduced when the four cluster counts match under one reading, partially
+    reproduced when the counts below -0.2 and above 0.2 do.
 - id: groups-46-rgc-32-dac-14
   statement: The clusters form 46 groups holding 7,982 cells (71.2% of all), of which 32 are RGC groups
     (5,024 cells, 62.9%) and 14 displaced amacrine cell (dAC) groups (2,958 cells, 37.1%).
@@ -311,6 +320,9 @@ claims:
     value: 50.6
     tolerance: 5.06
     unit: "%"
+  criterion: Shares of the cells in any of the 46 groups, under the paper's own assignment. Reproduced when
+    both are within tolerance. The expected range is that of the paper's reference 26 and is not printed,
+    so that comparison is not tested.
 - id: ds-and-nonds-groups
   statement: The 32 RGC groups comprise 24 non-DS groups (9 OFF, 12 ON, 3 ON-OFF) and 8 DS groups (2
     ON-OFF, 4 ON, 2 OFF).
@@ -434,12 +446,12 @@ claims:
     to a histogram of CFs, (b) maximum likelihood, after leaving out outlying groups or not ("most RGC
     groups", Methods).
 - id: high-cf-groups-hold-several-types
-  statement: Some groups have a CF well above 2, which suggests that they hold several types. The ON-OFF DS
-    group G12 has a CF of 7.7, consistent with four types preferring different directions, and G17 has a
-    CF of 7.
+  statement: CFs higher than 2 may indicate groups made of multiple types. The ON-OFF DS group G12 has a CF
+    of 7.7, consistent with four types preferring different directions, and G17, which likely contains
+    more than one type, has a CF of 7.
   source: Results, A minimum of 32 mouse RGC types, paragraph 3; Results, Direction and orientation
     selectivity, paragraph 4; Fig. 2e
-  quote: has a CF of 7.7, consistent with 4 ON-OFF DS types ... included many preferred orientations,
+  quote: CFs higher than 2 may indicate groups consisting of multiple types ... has a CF of 7.7, consistent with 4 ON-OFF DS types ... included many preferred orientations,
     consistent with its CF of 7
   depends_on:
   - coverage-factor-mean
@@ -480,7 +492,8 @@ claims:
     cells in RGC and uncertain clusters (Methods, Identification of alpha-RGCs; Fig. E2g legend).
     Reproduced when the median soma area of G8 exceeds that of G9 and that of G24 exceeds that of G23,
     and the medians of G5, G8 and G24 are above 136 um^2; partially reproduced when the two differences
-    hold but not all three medians. The correlation of the mean chirp and moving bar responses within
+    hold but not all three medians. The Methods warn that somata cut by the edge of a scan field are
+    underestimated in size (their example is G5c), which bears on the median of G5. The correlation of the mean chirp and moving bar responses within
     each pair is reported for the similarity, for which the paper gives no measure. Soma size was used to
     form these groups, so agreement is expected by construction, and the notes must say so. The 136 um^2
     recomputed from the data is reported.
@@ -626,13 +639,17 @@ claims:
     smaller dendritic arbours, and the same holds for ON alpha and ON mini alpha cells.
   source: Results, Example RGC types, paragraph 2
   quote: Transient OFF mini alpha cells ( n =2) stratified similarly to transient OFF alpha cells ( n =5),
-    but with smaller dendritic arbours, consistent with their smaller RFs
+    but with smaller dendritic arbours, consistent with their smaller RFs ... The same was the case for ON
+    alpha and mini alpha RGCs
+  depends_on:
+  - groups-46-rgc-32-dac-14
   criterion: Needs the reconstructed morphologies of the filled cells and their group. The text gives no
     arbour sizes and does not say how dendritic area is measured, and the number of ON cells is not given.
     Reproduced when the mean arbour area is smaller for the mini in both pairs and the depth profiles
     (Methods, Estimation of IPL stratification profiles) of the pair peak in the same sublamina;
     partially reproduced for one pair. The area is open, read as (a) the convex hull of the arbour, (b)
-    another outline of the skeleton.
+    another outline of the skeleton. "Similarly" has no measure in the paper either; a peak in the same
+    sublamina is the reading used here, and the profiles are shown.
 - id: g10-local-edge-detector
   statement: G10, the likely W3 or local edge detector cell, has small somata and receptive fields, responds
     poorly to full-field stimuli, and responds to moving bars with a burst at both the leading and the
@@ -694,6 +711,8 @@ claims:
     smaller than that to its end (5 to 8 s; times from plotStamp.m) in the group mean. Partially reproduced
     when this holds for one group. The stratification of G2 between the ChAT bands (Fig. E6e3) needs its
     reconstructed morphology; where that is not available, the notes say that this part was not tested.
+    "These cells" in the quote can mean both OFF DS groups or G6 alone; the statement takes both, as the
+    sentence before it names both, and the result is given per group.
     That G2 is new is a comparison with the literature and is not tested.
 - id: ds-cells-share
   statement: The RGC groups contain 1,757 DS cells (35% of RGCs), and 70% of them fall into eight groups (G2,
@@ -724,14 +743,14 @@ claims:
 - id: dsi-does-not-separate-ds
   statement: The direction selectivity index alone does not separate significantly tuned from untuned cells;
     the index distributions of the two overlap substantially.
-  source: Methods, Direction and orientation selectivity, paragraph 4; Extended Data Fig. E7c
+  source: Methods, Direction and orientation selectivity, paragraph 5; Extended Data Fig. E7c
   quote: the DSi distributions of significantly and not significantly direction tuned neurons show substantial
     overlap ( Extended Data Fig. E7c,d ). Therefore, a simple threshold as a DS criterion (e.g. DSi > 0.4)
     does not provide a good separation
   criterion: Cells are split by the permutation test at p < 0.05 and by the paper's example threshold, DSi >
-    0.4. "Substantial" and "good separation" have no number in the paper. The registry's 10% convention is
-    used, and is not the paper's. Reproduced when more than 10% of the significant cells have a DSi of 0.4
-    or less, or more than 10% of the cells above 0.4 are not significant; both shares are given. Open is
+    0.4. The share of significant cells with a DSi of 0.4 or less, the share of cells above 0.4 that are not
+    significant, and the two DSi distributions are to be reported. "Substantial" and "good separation"
+    have no number in the paper, the Methods or the code, so how large the shares must be is open. Also open is
     which cells the figure shows, read as (a) all recorded cells, (b) cells passing the response quality
     criterion (Methods, Response quality index), (c) cells in RGC groups.
 - id: ds-groups-single-direction
@@ -757,15 +776,17 @@ claims:
     the four classical subtypes, and G25, 26 and 29 include the three classical sustained ON DS types.
   source: Results, Direction and orientation selectivity, paragraph 2; Fig. 4a and Extended Data Fig. E7e
   quote: The other DS groups responded to more than one direction. The two groups of ON-OFF DS cells (G 12,13 )
-    contain the four classical subtypes
+    contain the four classical subtypes ... The three classical sustained ON DS types 33 are included in G
+    25,26,29
   depends_on:
   - ds-and-nonds-groups
   criterion: Preferred directions and cells as in ds-groups-single-direction. The paper gives no method to
     count directions. Reproduced when the preferred directions of G12 and G13 together have cells in all
     four 90 degree sectors centred on the cardinal directions of the retina (dorsal, ventral, nasal,
-    temporal), each with at least the 10% that marks a sizeable part (the registry's convention, not the
-    paper's), and G2, G12, G13, G26 and G29 each have a lower mean resultant length than the least
-    concentrated of G6, G16 and G25. Partially reproduced when one of the two holds. The histograms of
+    temporal), and G2, G12, G13, G26 and G29 each have a lower mean resultant length than the least
+    concentrated of G6, G16 and G25. Partially reproduced when one of the two holds. What it takes for a sector to hold a
+    subtype is open, read as (a) any cell with its preferred direction there, (b) a local peak of the
+    circular histogram (Fig. E7e legend) there; the share of cells per sector is given. The histograms of
     G25, G26 and G29 are shown; the three classical sustained types have no stated directions here, so
     that part is described only.
 - id: os-cells-share
@@ -961,9 +982,32 @@ claims:
   criterion: The Fig. E10 legend defines the indices as (Fj - Fk) / (Fj + Fk) of sparse PCA features of the chirp, with
     j = 12 and k = 9 for frequency and j = 17 and k = 15 for contrast, each feature first passed through a
     cumulative normal distribution. A group prefers high frequencies when its frequency index is above zero.
+    The paper gives no number for "a few" and no line for "low contrast preference"; fewer than half of the
+    groups, and a contrast index below zero, are the readings used here, and the counts are given.
     Reproduced when fewer than half of the 32 groups do, and the share is smaller among groups with a
     contrast index below zero than among the rest; partially reproduced when only the first holds. The
     feature numbers refer to the paper's own feature set. If that set is available it is used. If it is not,
     the features are extracted again (cluster-numbers-bic) and matched by their time bins, which is open, read
     as (a) the same rank in time order, (b) a late against an early feature within the frequency part (10 to 18
     s) and within the contrast part (20 to 28 s, times from plotStamp.m).
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - gad-staining-separates-clusters. The statement gives 5 clusters in between and 8 with too few rated cells, but expected lacked both; added (Methods, Automatic identification of RGCs and ACs, 10%), and the criterion now covers all four counts.
+  - dac-fraction. Added a criterion. The statement says the fraction is within the expected range, which the paper takes from its reference 26 without printing it; the criterion says this part is not tested.
+  - high-cf-groups-hold-several-types. The statement said a CF "well above 2 suggests" several types; the paper says CFs "higher than 2 may indicate" them. Reworded, with that sentence added to the quote and the paper's remark that G17 likely contains more than one type.
+  - alpha-large-somata. The criterion now cites the Methods' warning that somata cut by the field edge are underestimated (G5c), which bears on the G5 median.
+  - mini-alpha-smaller-arbours. The quote lacked the sentence for the ON pair; added. The same-sublamina test for "similarly" was not marked as a reading; it now is. Added depends_on for the group assignment it uses.
+  - g2-new-off-ds. "These cells responded weakly to ON" can mean both OFF DS groups or G6 alone; the criterion now names this.
+  - dsi-does-not-separate-ds. The passage is in paragraph 5 of the Methods section, not 4. The 10% cut was attributed to a registry convention that docs/protocol.md does not contain and the paper does not give; removed, and the size of the overlap named as open.
+  - ds-groups-several-directions. The same unsupported 10% cut per sector was removed; what counts as a subtype being present is named as open, with two readings. The quote now includes the sentence on the sustained ON DS types.
+  - few-groups-prefer-high-frequency. "Fewer than half" for "a few" and zero as the line for low contrast preference were not marked as readings; they now are.
+  - Checked without change. The plotting code was fetched again (same sha256) and read; every point the header and criteria take from plotStamp.m and plotOverview.m is there.
+  - Open. The Supplementary Information was not supplied, so SI Data 1 and 2, SI Tables 1 and 2 and the SI Discussion were not checked for details the criteria name as open.
+  - Open. No figure was seen. The visual-space directions of Fig. 4c, the sets of groups in Fig. E3e and the ChAT band depths of Fig. 5 rest on the readings given in the criteria.
+  - Open. Several criteria judge words the paper gives no measure for (uniform, consistent, independent mosaics, closely resembled, moderately, broadly); their tests are readings, marked as such, and outcomes on them will rest on assumptions.
+  - Open. In alpha-smi32-positive-mini-not, the likelihood-ratio test used if the logistic fit separates completely is not in the paper; the criterion already has it recorded as a deviation.
+  - Open. Lesser observations have no claim, namely cluster separability (Fig. E2b), the large-soma, weakly SMI-32-positive G19, the DS clusters merged into G4, G18 and G28, and the anisotropy of PV labelling (Fig. E8).
