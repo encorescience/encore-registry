@@ -18,6 +18,9 @@ Where the parameters come from:
   the test stimulation to that moment, or (iii) the levels the experimenters saved with the recording
   (cursors "VS", "BL" and "50%" in the .s2rx files), which define the setpoint (Methods, Data
   Collection: the setpoint is halfway between 0% and 100%).
+- Block current. The amplitude channel, labelled "mAp", is read as mA peak-to-peak, an assumption: it is
+  the controller's output, which the Methods define in mA peak-to-peak (Calibration, paragraph 2). The
+  notebook shows the result if it is peak.
 - Sampling interval 0.5 s: the controller's, and that of the deposited traces.
 - `code_category` follows files/derivative/Classification/trialClassify.m, the authors' deposited code.
 - Output of the control electrode: the frequency envelope is -10 while the 10 kHz block is on and the
@@ -115,6 +118,8 @@ def load_recording(files: dict, path: str) -> dict:
         names = {son.GetChannelTitle(c): c for c in range(son.MaxChannels())
                  if son.ChannelType(c) != sonpy.DataType.Off}
         units = {n: son.GetChannelUnits(c) for n, c in names.items()}
+        channels = {n: {"unit": units[n], "scale": son.GetChannelScale(c), "offset": son.GetChannelOffset(c),
+                        "comment": son.GetChannelComment(c) or "(none)"} for n, c in names.items() if n in ("StimAmp", "CtrlAmp")}
         h = son.GetTimeDate()
         beats = np.array(son.ReadEvents(names["ECG Peak"], 10_000_000, 0)) * tick
         grid = np.arange(0, son.ChannelMaxTime(names["ECG"]) * tick, DT)
@@ -138,7 +143,7 @@ def load_recording(files: dict, path: str) -> dict:
     name = path.split("/")[-1][5:-5]
     subject, tset, trial, gain = name.split("-")
     return {"name": name, "subject": subject, "set": f"{subject}-{tset}", "trial": trial,
-            "gain": int(gain[4:]), "units": units, "t": grid, "beats": beats, **out,
+            "gain": int(gain[4:]), "units": units, "channels": channels, "t": grid, "beats": beats, **out,
             "start": pd.Timestamp(h[6], h[5], h[4], h[3], h[2], h[1]), "cursors": cursors}
 
 

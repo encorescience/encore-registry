@@ -21,7 +21,7 @@ calibration recordings and the four trials without control are not in it.
 | Categories at gain 5: 9 stable (Figure 6) | Partially reproduced |
 | Categories at gain 10: 6 stable, 3 oscillating (Figure 6) | Partially reproduced |
 | One electrode moves heart rate both ways, switching to block and back (Figure 3) | Partially reproduced |
-| Block starting amplitude, 0.5 to 3 mA (Figure 4) | Partially reproduced |
+| Block starting amplitude, 0.5 to 3 mA (Figure 4) | Partially reproduced, assuming the recorded current is peak-to-peak |
 | Sensitivity to stimulation, sensitivity to block, and R2 of the calibration fits (Figure 4) | Blocked: data missing |
 | Heart rate follows the perturbation without control (Figure 5A) | Blocked: data missing |
 | Slow transition from block to stimulation; no impact of the onset response (Discussion) | Blocked: methods underspecified |
@@ -30,8 +30,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 Each result on heart rate is computed from the authors' deposited normalized traces and again from the beat times
-in the raw recordings. The checks made: every raw recording matches one deposited trace, with the gain of its file name; the
-deposited traces come back from the raw beats, their smoothing and the saved 0% and 100% levels; the electrode envelopes
+in the raw recordings. The matches of Figures 5, 7 and 8 rest on the 0% levels the authors chose, which are close to the heart rate at the end
+of the test stimulation. With the lowest heart rate as 0%, as the Methods say, the values are not recovered. The checks made: every raw recording matches one deposited trace, with the gain of its file name; the
+deposited traces come back from the raw beats, their smoothing and the saved 0% and 100% levels (closely in 23 of 27 trials); the saved setpoint is the midpoint of the two levels; the electrode envelopes
 share the clock of the heart rate; and the sweep and block are present in every trial. The attempt record, with the
 reasons and the problems found in the dataset, is
 [`attempts/bender-2026-01.yaml`](../../attempts/bender-2026-01.yaml).
