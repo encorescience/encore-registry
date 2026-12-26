@@ -66,7 +66,7 @@
 #   paragraph 4; Methods, MUA and LFP data processing), two clusters; the cluster with the longer IP
 #   and/or AHP is the RSU (Figure 4a legend). Each ultrasound condition (tFUS, each sham) has its own
 #   cluster analysis (Figure 4 legend, "the cluster analysis for another identified 179 single
-#   units"). OPEN: scaling, distance and starts. MATLAB's default (squared Euclidean, unscaled) is the
+#   units"). For Figures 5 and 6 the paper does not say so, and the same is assumed. OPEN: scaling, distance and starts. MATLAB's default (squared Euclidean, unscaled) is the
 #   main reading, z-scored durations the other. The seed is a standard choice, with at least 20
 #   starts and the lowest sum of distances kept. When the deposit gives class labels, those are used.
 #
@@ -75,13 +75,20 @@
 #   two-sample Wilcoxon), from the printed p-values, which fit a chi-squared with 4 degrees of
 #   freedom, and from the group sizes, 31 of the 146 RSUs being at PRF 3000 Hz (Figure 4h) and
 #   28 + 25 = 53 PV neurons being split over two PRFs (Figure 7). So the printed unit counts are
-#   totals over the five PRFs. No minimum rate or other unit selection is stated.
+#   totals over the five PRFs. Against independence, the paper shows one unit under two PRFs (Figure 3
+#   legend, "same unit under tFUS stimulation at 300 Hz and 3000 Hz PRF") and speaks of "each single
+#   unit in different ultrasound sessions" (Results, Rat somatosensory cortex, paragraph 4). A unit
+#   recorded under several PRFs then gives one value to each of those groups.
+#   Selection: "single-unit preselection" was made in Offline Sorter (Methods, MUA and LFP data
+#   processing), with no criteria given. The units as deposited are used, with no further selection.
 #
 # M6. Tests, in R. Kruskal-Wallis over the five PRFs, significant at p < 0.05. The paper states no
 #   level for it; 0.05 is read from its calling p = 0.006 and p = 0.042 significant and p = 0.078
 #   not. Post hoc one-tailed two-sample Wilcoxon tests over the 10 pairs of PRFs with Bonferroni
-#   correction. The legends star p < 0.005, which is 0.05/10, so the printed p-values are read as
-#   uncorrected and judged at 0.005. The tail is not stated; the main reading is a higher rate at the
+#   correction. OPEN: whether the printed p-values are before or after the correction. Readings:
+#   (p1) uncorrected and judged at 0.005, the main reading, as the legends' first star is p < 0.005,
+#   which is 0.05/10; (p2) already multiplied by 10 and judged at the same star, p < 0.005, as the
+#   legends' words "with Bonferroni correction" also allow. The tail is not stated; the main reading is a higher rate at the
 #   higher PRF ("significantly increase their firing rates", Results, paragraph 5), unless a claim says otherwise.
 #
 # M7. ANOVA. Two-way ANOVA on the unit values with cell type (or another named factor), PRF level as a
@@ -194,7 +201,9 @@ claims:
   criterion: PSTH with 50 ms bins over 478 trials, mean with 95% confidence interval (Figure 3 legend).
     The tolerances are the paper's printed spreads. The unit is under ketamine/xylazine (Methods,
     Extracellular recordings) and is found by its mean IP of 0.85 ms and AHP of 1.8 ms (text) or 1.85 ms
-    (legend). Which bin carries the rate is not said; readings are the first bin from onset and the
+    (legend). The paper calls the increase significant and names no test; it is judged by the PSTH's 95%
+    confidence interval of the stimulus bin lying above that of the bin from -0.05 to 0 s, as an assumption
+    (the bin is the one the paper uses for the FSU, paragraph 3). Which bin carries the rate is not said; readings are the first bin from onset and the
     highest bin that overlaps the 67 ms of ultrasound. An example cannot be tested on another unit; if
     this one is not in the data, the claim is not testable.
 - id: fig3fg-example-fsu
@@ -301,7 +310,8 @@ claims:
   - fig4a-unit-classes
   criterion: The paper gives no coefficient or test. Open, with readings (a) Spearman and (b) Pearson
     correlation of the unit values of fig4b-rsu-prf-effect with PRF in Hz, and (c) Spearman correlation
-    of the five group means with PRF. Reproduced when the coefficient is positive under a reading. Its
+    of the five group means with PRF. Reproduced when the coefficient is positive under all three; if they
+    differ, (a) decides, as an assumption, since the paper's other tests on these values use ranks. Its
     p-value is reported and not required, as the paper claims none.
 - id: fig4c-fsu-no-prf-effect
   statement: Under ketamine/xylazine the firing rates of fast-spiking units do not differ across PRF levels.
@@ -423,6 +433,8 @@ claims:
     n: 31 tFUS and 32 SSKF units
   depends_on:
   - fig4a-unit-classes
+  - fig4de-sflp-no-prf-effect
+  - fig4fg-sskf-no-prf-effect
   criterion: Two-tailed two-sample Wilcoxon tests (Figure 4h legend, group sizes unequal and so unpaired) on
     the RSU rates in spikes/s during the UD at PRF 3000 Hz, at p < 0.05 without correction, as the legend
     names none. Reproduced when both are significant with tFUS higher, partially when one is.
@@ -621,7 +633,8 @@ claims:
 - id: fig5gh-sshk43-no-effect
   statement: With ultrasound at 43% on the electrode shank, the level meant to match the vibration of the electrode tip
     under tFUS, neither regular-spiking nor fast-spiking units show an effect of PRF level.
-  source: Results, Rat somatosensory cortex, paragraph 8; Figure 5g and 5h
+  source: Figure 5e to 5h legend; Results, Rat somatosensory cortex, paragraph 8; Methods, Quantify
+    ultrasound-induced shank vibration (the 43% level)
   quote: No significant effect was observed in both RSUs and FSUs for all SSHK conditions through statistics by
     Kruskal–Wallis H -test
   depends_on:
@@ -649,9 +662,10 @@ claims:
   criterion: The supplement was not supplied, so the units, the PRFs and any test in the figure are not known. From
     the main text, the measure is the PSTH with 50 ms bins and a 95% confidence interval (Figure 3 legend).
     Open, with readings (a) example units, the RSU and FSU with the strongest response in each condition; (b) the
-    PSTH averaged over all units of a class, over the five PRFs. Reproduced when, under one reading, the
+    PSTH averaged over all units of a class, over the five PRFs. Reproduced when, under both readings, the
     interval of the first bin from onset lies above the mean pre-stimulus rate for RSUs in the tFUS condition,
-    and does not for SSHK 100% or SSHK 43%. The rule and both readings are this file's, so an outcome rests on
+    and does not for SSHK 100% or SSHK 43%. If the readings differ, (b) decides, as it does not pick units by
+    their response. The rule and both readings are this file's, so an outcome rests on
     an assumption.
 - id: fig6b-rsu-prf-effect-constant-dc
   statement: At a constant 60% duty cycle the normalized spike rates of regular-spiking units still differ across the five
@@ -727,6 +741,8 @@ claims:
     p: 0.09
     p_relation: ">"
     n: 243 FSUs over five PRFs
+  depends_on:
+  - fig6b-rsu-prf-effect-constant-dc
   criterion: A claim of absence, as fig5b-fsu-no-prf-effect, on the stimuli of Table 2 with classes by M3 and M4.
     Reproduced when p is 0.05 or more.
 - id: fig6d-interaction-constant-dc
@@ -738,11 +754,15 @@ claims:
     test: two-way ANOVA
     p: 4.51e-10
     n: 174 RSUs and 243 FSUs
+  depends_on:
+  - fig6b-rsu-prf-effect-constant-dc
+  - fig6c-fsu-no-prf-effect-constant-dc
   criterion: Two-way ANOVA (M7) on the values of fig6b-rsu-prf-effect-constant-dc and
     fig6c-fsu-no-prf-effect-constant-dc. Reproduced when the interaction has p < 0.05.
 - id: fig6ef-sskf-no-effect-constant-dc
   statement: At a constant duty cycle neither cell type responds to PRF level in the SSKF sham.
   source: Results, Functional neuron-type-specific responses to PRF in constant duty cycle, paragraph 2; Figure 6e and 6f
+    legend
   quote: RSUs and FSUs showed homogeneous lack of response to the SSKF conditions. 120 RSUs, 128 FSUs. No significant
     effect of the ultrasound conditions was observed through statistics by Kruskal–Wallis two-sided H -test
   expected:
@@ -898,3 +918,26 @@ claims:
     hemorrhage or inflammatory response at the stimulation site
   criterion: Judged by eye on H&E sections of 5 to 10 microns (Methods, Histology). It needs the section images. The paper gives
     no score or count.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M5. Said no unit selection is stated. The Methods (MUA and LFP data processing) state a "single-unit preselection" in Offline Sorter, without criteria; now said, with the units used as deposited.
+  - Header M5. The independence of the five PRF groups was given without the evidence against it. Added that the Figure 3 legend shows the same unit under two PRFs and that Results paragraph 4 speaks of each unit in different sessions.
+  - Header M4. A separate cluster analysis per condition is stated only for Figure 4; its use for Figures 5 and 6 is now marked as assumed.
+  - Header M6. The post hoc p-values were read as uncorrected only. The legends say "with Bonferroni correction", so the reading as corrected values is now named too; the uncorrected reading stays the main one, because the first star is 0.05/10.
+  - fig3cd-example-rsu. The paper calls the increase significant, and the criterion had no way to judge it. Added the comparison of the PSTH's 95% confidence intervals, marked as an assumption, as in fig3fg-example-fsu.
+  - fig4b-rsu-rate-rises-with-prf, supp6ad-firing-only-with-tfus. One positive reading was enough, while the protocol asks for the outcome all readings of an open method give. Now all must agree, and the reading that decides when they differ is named.
+  - fig4h-tfus-above-sham. Added the dependence on the SFLP and SSKF claims, whose cluster analyses give the sham RSUs.
+  - fig6c-fsu-no-prf-effect-constant-dc, fig6d-interaction-constant-dc. Added the missing dependences on the claims whose units and values they use.
+  - fig5gh-sshk43-no-effect. The quote is in the Figure 5 legend and the purpose of the 43% level in the Methods; the source now names both.
+  - fig6ef-sskf-no-effect-constant-dc. The quote is in the Figure 6 legend; the source now says so.
+  - Confirmed by reading, no change. The checker does not find p = 9.3e-05 (fig6b-rsu-posthoc-constant-dc) because the legend prints it as 9.30 x 10-5.
+  - Open. The Supplementary Information was not supplied, so the claims whose id starts with "supp" could be checked only against main-text sentences, and several are underspecified without it.
+  - Open. The code for the normalized rate is inside the data deposit and was not read by either reader; the formula and the baseline window (M2) stay open until the author reads it.
+  - Open. No PDF was supplied, so the direction of the pairs in Figure 6b could not be read.
+  - Open. arf-range. Eq. 6 with the printed parameters gives values ten times below the printed ones (recomputed, 1.12 nN and 0.169 uN); Supplementary Table 1 is needed to settle it.
+  - Open. fig7e-camkii-prefer-300hz. The paper prints p < 0.01 in the Results and p = 0.016 in the legend, and 27 + 15 neurons where Figure 7c has 50; the text does not settle either.
+  - Not added. The simulated shank deflection ratio of 81% (Methods, shank vibration) has no claim, as the paper uses it to set the 43% level and does not report it as a finding.
