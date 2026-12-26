@@ -12,8 +12,10 @@
 #
 # Code: https://github.com/mgerber000/SpleenFSCV at commit
 # cc9ae17d6d8fc3cefdddf8adfaf273d64444f08c (2023-07-21), MATLAB files only. main.m is a template
-# of the pipeline from raw sweeps to the Qo table. No file holds the paper's statistics, model
-# fits or heart rate and breathing comparisons. The repository also has data_table.mat, example
+# of the pipeline from raw sweeps to the Qo table. No file holds the paper's statistics or model
+# fits. Heart rate and breathing rate are computed in PhysioData.m (getheartrate, getresprate) and
+# hrcalc2.m, and compute_physio_mean in UTExperiment.m, a class written for other experiments,
+# compares them before and during a train. The repository also has data_table.mat, example
 # recordings in folders named for Figures 1 and 2, and the parameter files norms.mat, NEID.mat
 # and wvfilt.mat. None of these was opened.
 #
@@ -36,9 +38,13 @@
 #
 # Method shared by the criteria, called "the paper's Qo algorithm" in them (Methods, Data
 # analysis and statistics; Supplementary Methods; code where named):
-# 1. Each sweep is smoothed with a 5 ms moving average, which readFCSV.m does as 50 samples of
-#    a 1000-sample sweep, and background-subtracted; main.m subtracts the mean of sweeps 10 to
-#    40, with stimulation at sweeps 101 to 200 of an 1800-sweep (180 s) segment.
+# 1. Each sweep is smoothed with a moving average, 5 ms in the Methods and 50 samples of a
+#    1000-sample sweep in readFCSV.m (smpV in extract_fcsv.m). The two agree only if the 1000
+#    samples span the 100 ms cycle. At 400 V/s the sweep itself lasts 8.5 ms, and if the samples
+#    span that, 50 of them are about 0.4 ms and a 5 ms average would flatten the peaks. The 50
+#    samples of the code are used, and the sampling interval is reported. The sweeps are then
+#    background-subtracted; main.m subtracts the mean of sweeps 10 to 40, with stimulation at
+#    sweeps 101 to 200 of an 1800-sweep (180 s) segment.
 # 2. The dot product of each sweep with the normalized standard NE voltammogram (the mean of 5
 #    NE injection experiments; norms.mat) gives a trace. bounddetect_v2.m drops values beyond
 #    its 0.5 and 99.5 percentiles and smooths it over 100 sweeps.
@@ -47,9 +53,12 @@
 #    kept. Each must be bounded on both sides by a zero crossing (preferred) or a trough; the
 #    stimulus start is also a valid bound. The window runs from the lowest to the highest bound.
 # 4. Eo is the oxidation peak of the mean voltammogram in the window, sought within 4 SD of the
-#    mean NE position (dynamicband.m, NEID.mat; filter wvfilt.mat), taken from the recording of
-#    the session with the largest peak and used for all its recordings (main.m). io is the
-#    current at Eo minus the current at the trough before it, per sweep (fscv_peak2trough.m).
+#    mean NE position (dynamicband.m, NEID.mat; filter wvfilt.mat), taken from one recording of
+#    the session and used for all its recordings. FCSVCompare.m takes the recording with the
+#    largest peak of the dot product. main.m takes the maximum of the third output of
+#    bounddetect_v2.m, which is the time of the peak and not its height, so as written it takes the
+#    recording with the latest peak. The largest peak is the main result and the latest a variant.
+#    io is the current at Eo minus the current at the trough before it, per sweep (fscv_peak2trough.m).
 # 5. Qo is the integral of io over the window (trapezoid, 0.1 s steps). With no valid window the
 #    signal is sub-threshold and Qo is zero.
 # The Supplementary Methods smooth io with a 10 s moving average before integrating, and
@@ -63,7 +72,8 @@
 # recordings; the conditions entered in the Figure 4 ANOVAs; how a heart rate or breathing
 # response is measured; the form of the power fit; what counts as similar, unchanged and within
 # seconds; the variance assumption of the unpaired t tests (equal variances is the MATLAB
-# default and the main result, Welch's test a variant).
+# default and the main result, Welch's test a variant), and their tails (the Methods say two-tailed
+# of the paired test only; two-tailed, the MATLAB default, is used for both).
 schema_version: 2
 paper: doi:10.1186/s12974-023-02902-x
 claims:
@@ -120,8 +130,9 @@ claims:
     Figure S1b and S1c
   quote: During NE bolus injections, io rises and then returns to baseline, as opposed to saline
     injections, where io remains unchanged
-  criterion: Qo by the paper's Qo algorithm for the NE and the saline injection of each of the 3
-    animals of Figure S1b. The paper gives no test. Figure S1c shows Qo of about 38 to 54 uC for
+  criterion: Qo by the paper's Qo algorithm for the NE injection (about 100 to 200 uL of 10 ug/mL)
+    and the saline injection of equal volume in each of the 3 animals of Figure S1b (Figure S1
+    legend). The paper gives no test. Figure S1c shows Qo of about 38 to 54 uC for
     NE and about 0 to 2 uC for saline (read by eye), so saline can give a small window.
     Reproduced when, in every animal, NE gives a valid window and a Qo above that of saline;
     partially reproduced when this holds in most animals.
@@ -189,8 +200,10 @@ claims:
   criterion: For 10 s SpNS recordings with a valid window, latency is the lower bound of the window
     minus stimulus onset and duration is the length of the window, by the paper's Qo algorithm.
     The paper sets no limit for "within seconds"; readings are (a) within the 10 s train and (b)
-    under 60 s. Reproduced when, under one reading, the median latency is within the limit and
-    durations span from under 60 s to over 60 s. Recordings whose window ends at the end of the
+    under 60 s. "Several minutes" is read as at least 120 s, since the paper gives no number.
+    Reproduced when, under one reading, the median latency is within the limit and durations span
+    from under 60 s to 120 s or more; partially reproduced when the latency part holds and the
+    longest duration is between 60 and 120 s. Recordings whose window ends at the end of the
     recording are counted and reported.
 - id: fig2a-magnitude-duration-intensity
   statement: The magnitude and the duration of the oxidation current response both increase with the
@@ -280,9 +293,10 @@ claims:
     legend), at the same VNS parameters. The text reports no test. Reproduced when Qo is lower
     after vagotomy in all 3 animals and the drop in heart rate during VNS is smaller after it in
     all 3; partially reproduced when only Qo is lower in all 3, or both hold in two. A paired
-    two-tailed t test on Qo (Methods, for comparisons within an animal) is reported. The paper and
-    its code do not say how the heart rate response is measured; readings are (a) mean heart rate
-    during the 10 s train minus the mean over the 10 s before it, and (b) the largest departure
+    two-tailed t test on Qo (Methods, for comparisons within an animal) is reported. The paper does
+    not say how the heart rate response is measured; readings are (a) the rate during the train,
+    as beats counted over its duration, minus the mean rate over the 5 s before it
+    (compute_physio_mean in UTExperiment.m, for trains over 2 s), and (b) the largest departure
     from that baseline during the train.
 - id: fig3d-proximal-vagotomy
   statement: After proximal vagotomy, vagus nerve stimulation no longer changes breathing but the NE
@@ -363,8 +377,8 @@ claims:
     saline. Reproduced when the one-way ANOVA gives p of 0.05 or more; not reproduced when it gives
     less. The post hoc comparisons (Tukey-Kramer, the MATLAB default), the condition means and the
     SD within each condition are reported. The recording that stands for an animal is not stated;
-    the main result takes the one with the largest peak, as main.m does for Eo, and the mean over
-    recordings is a variant.
+    the main result takes the one with the largest peak, as FCSVCompare.m does for Eo, and the mean
+    over recordings is a variant.
 - id: fig4de-ranges
   statement: Across all modalities, peak oxidation currents range from 21.5 to 688.3 nA and Qo from 2.3
     to 121.7 uC.
@@ -390,14 +404,17 @@ claims:
     tolerance: 12.17
     unit: uC
   criterion: Peak oxidation current and Qo by the paper's Qo algorithm, over recordings with a valid
-    window, since the reported minimum is above zero. Two details are open. The peak can be (a) the
+    window, since the reported minimum is above zero. Three details are open. The conditions behind
+    "all modalities" can be (a) NE injection, SpNS, splanchnic nerve stimulation and VNS, or (b)
+    these and saline, which the Figure 4 legend excludes by name only from panel c. The peak can be (a) the
     maximum of io, trough to peak (Methods), or (b) the current at Eo, which the code stores as
     io_max (quantifyFSCV.m, AddtoTable.m). The values can be (a) one per animal and condition, as
     Figure 4 counts animals, taking the recording with the largest Qo, (b) the mean over an
     animal's recordings, or (c) every recording. Reproduced when all four bounds are within
     tolerance under one combination of readings; partially reproduced when, under one combination,
     all values lie inside the two reported ranges widened by 10% of each bound but a bound is not
-    reached.
+    reached. The 3 min SpNS of the endotoxemia experiments is left out, an assumption, as the paper
+    reports it apart in Figure 5 and the Figure 4 legend does not mention it.
 - id: fig4de-vns-below-spns
   statement: Vagus nerve stimulation produces lower Qo and lower peak oxidation current than splenic
     nerve stimulation.
@@ -422,14 +439,16 @@ claims:
   quote: VNS produced lower Qo and peak io (Fig. 4d, e) despite causing significant drops in heart rate
     and changes in breathing
   criterion: The paper names no test or measure for this statement. The Methods name a paired
-    two-tailed t test for comparisons within an animal, significant at P < 0.05. Per animal, heart
-    rate and breathing rate during electrical VNS of the intact nerve at its highest intensity
-    against the 10 s before it. Readings of the response are (a) the mean over the 10 s train and
-    (b) the lowest heart rate, and the largest departure of breathing rate, during the train.
-    Reproduced when heart rate is lower at p < 0.05 and breathing rate changes in most animals;
-    partially reproduced when only the heart rate part holds. No size is given for a change in
-    breathing; it is counted when it exceeds 2 SD of the breathing rate before stimulation, a
-    choice the paper does not make.
+    two-tailed t test for comparisons within an animal, significant at P < 0.05. It is applied
+    across animals to heart rate and to breathing rate, before against during electrical VNS of the
+    intact nerve. The intensity is not stated; each animal's highest is used, as the Discussion
+    (paragraph 6) ties these responses to relatively high intensities. Readings of the response are
+    (a) the rate during the train, as beats or breaths counted over its duration, against the mean
+    rate over the 5 s before it (compute_physio_mean in UTExperiment.m), and (b) the lowest heart
+    rate, and the breathing rate at its largest departure, during the train against the same
+    baseline. Reproduced when heart rate is lower and breathing rate differs, each at p < 0.05;
+    partially reproduced when only the heart rate part holds. The change in breathing rate is
+    reported per animal, as the paper gives it no direction and opposite changes could cancel.
 - id: fig5b-spns-suppresses-tnf
   statement: Splenic nerve stimulation before LPS lowers plasma TNF compared with sham stimulation.
   source: Results, NE voltammetry signal during splenic nerve stimulation is predictive of subsequent
@@ -475,5 +494,26 @@ claims:
   criterion: Qo and TNF of the stimulated animals, as in fig5c-qo-tnf-correlation. The Methods fit a
     power model with MATLAB's model fitting package, and the Figure 5C legend calls it a
     second-order power fit. The equation is not given; readings are the r2 of (a) TNF = a*Qo^b + c,
-    MATLAB's two-term power model, (b) TNF = a*Qo^b, and (c) the square of Spearman's rho.
-    Reproduced when one reading is within tolerance.
+    MATLAB's two-term power model, and (b) TNF = a*Qo^b. Reproduced when one reading is within
+    tolerance. The square of Spearman's rho is reported as a variant that does not decide, since the
+    Methods use rho for the p-value and the power model for the regression.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header, code. It said no file compares heart rate or breathing. PhysioData.m and hrcalc2.m compute the rates and compute_physio_mean in UTExperiment.m compares them before and during a train; corrected.
+  - Header, step 1. It equated the 5 ms filter of the Methods with 50 samples of a 1000-sample sweep. At 400 V/s a sweep lasts 8.5 ms, so the two may differ by about ten times; now stated as open, with the 50 samples of the code used.
+  - Header, step 4, and fig4c-eo-similar. They said main.m takes Eo from the recording with the largest peak. It takes the maximum of the peak time (third output of bounddetect_v2.m), so the latest peak; FCSVCompare.m takes the largest. Largest stays the main result, latest is a variant.
+  - Header, open details. The Methods say two-tailed only of the paired t test; the choice for the unpaired tests is now named.
+  - figs1bc-ne-transient-not-saline. Added the injected volume and concentration from the Figure S1 legend.
+  - fig2a-spns-latency. A duration just over 60 s counted as "several minutes"; now 120 s or more, with 60 to 120 s partial. The limit is a reading, as the paper gives no number.
+  - fig3c-distal-vagotomy (and fig3d-proximal-vagotomy, which uses its readings). The 10 s baseline came from no source; replaced by the measure in UTExperiment.m, with a 5 s baseline.
+  - fig4de-ranges. The conditions pooled were not given; named with and without saline as readings, and leaving out the 3 min SpNS of Figure 5 as an assumption.
+  - vns-heart-rate-drop. Removed the made-up threshold of 2 SD for a breathing change and the 10 s baseline; both rates now use the paired t test of the Methods and the 5 s baseline of the code. The use of the highest intensity now cites Discussion, paragraph 6.
+  - fig5c-variance-explained. The square of Spearman's rho was a reading that could decide the claim; the Methods use the power model for the regression, so it is now a variant only.
+  - Confirmed, no change. figs1a-eo-blood-above-pbs, p = 0.026, which the checker does not find in the text, is printed in Figure S1a (image in Additional file 1), as is p = 0.010 for blood against spleen.
+  - Not settled. The main figures were not available to this check either (the publisher and Europe PMC refused the downloads), so the p-values and r2 values printed only in Figures 2 to 5 are still not recorded.
+  - Not settled. fig2c-reserpine-abolishes says the signal is absent, while the paper's test shows only that Qo is lower; the number of animals with Qo zero is reported to cover this.
+  - Not settled. UTExperiment.m was written for other experiments, and nothing shows that the paper's heart rate and breathing responses were measured with it.
