@@ -15,7 +15,7 @@ An asterisk marks an outcome that rests on an assumption about a method the pape
 | 32% of responsive neurons are suppressed, mostly in V1 and fMC | Partially reproduced |
 | Clustering gives four enhanced and two suppressed response types | Reproduced* |
 | 63% of enhanced V1 neurons respond to the stimulus only | Reproduced |
-| In PPC 48% respond to stimulus and response, 11% in the delay | Partially reproduced* |
+| In PPC 48% respond to stimulus and response, 11% in the delay | Partially reproduced |
 | In fMC 47% respond only at the response, 33% through the delay | Reproduced* |
 | Response types differ between regions | Reproduced* |
 | Sustained delay activity, mostly in PPC and fMC, follows the delay's length | Reproduced |
@@ -34,7 +34,7 @@ An asterisk marks an outcome that rests on an assumption about a method the pape
 | V1 encodes choice weakly, peaking at the response | Partially reproduced* |
 | PPC decodes the stimulus moderately, early in the trial | Not reproduced* |
 | PPC decodes choice from 1.4 s to the end of the trial | Not reproduced* |
-| fMC decodes the stimulus only in the response epoch | Partially reproduced* |
+| fMC decodes the stimulus only in the response epoch | Partially reproduced |
 | fMC decodes choice best, from 3 s on | Partially reproduced* |
 | The V1 population principally encodes the stimulus | Reproduced |
 | The PPC population encodes stimulus and choice | Partially reproduced |
@@ -42,6 +42,11 @@ An asterisk marks an outcome that rests on an assumption about a method the pape
 | Suppressed neurons encode little, except choice in fMC | Not reproduced* |
 | Video, orientation tuning, interneurons, electrophysiology, histology (6 claims) | Blocked: data missing |
 | Photoinhibition behavior, Figures 8 and 9 (9 claims) | Blocked: data missing |
+
+Two changes of outcome are proposed and wait for a third verification round. The two claims on
+decoding in V1 (the stimulus from 0.2 to 9.2 s, and weak choice) rest on readings that draw neurons
+within a session, and no V1 session has the 100 neurons the claims file sets. With 100 neurons pooled
+over sessions the first would be partially reproduced and the second not reproduced.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.

@@ -570,7 +570,8 @@ def decode_pooled(pop, size, rng, shuffle, variables=("stimulus", "choice"), n_i
 
 def decode_within(pop, size, rng, shuffle, variables=("stimulus", "choice"), n_iter=1000):
     """As decode_pooled, with neurons drawn within a session, all its trials, and the auROC
-    averaged over sessions (reading 1b). Sessions with fewer neurons than `size` use them all."""
+    averaged over sessions (reading 1b). Sessions with fewer neurons than `size` use them all, so
+    the population is then smaller than `size`; `at_least` leaves such sessions out."""
     out = {v: np.zeros((n_iter, 2, LAST + 1), "f4") for v in variables}
     for s in pop:
         idx = {k: np.flatnonzero(s["kind"] == k) for k in TYPES}
@@ -619,13 +620,18 @@ class TDR:
     stimulus and choice (each +1 or -1) at every sample; principal components are those of the
     trial-averaged hit and CR responses (Mante et al. use correct trials only, Extended Data
     Figure 4a); each axis is the regression vector at the sample where its norm is largest.
+    The z-scoring and the sample of the axis are assumptions, and both can be changed: scale
+    "centred" only subtracts each neuron's mean, and axis "mean" takes the regression vector
+    averaged over the samples from stimulus onset on.
     """
 
-    def __init__(self, pop):
+    def __init__(self, pop, scale="z"):
         self.s = []
         for p in pop:
             x = p["x"]
-            z = (x - x.mean((0, 2), keepdims=True)) / x.std((0, 2), keepdims=True)
+            z = x - x.mean((0, 2), keepdims=True)
+            if scale == "z":
+                z = z / x.std((0, 2), keepdims=True)
             self.s.append((z.reshape(len(z), -1), z.shape[1], p["kind"]))
         self.nt = LAST + 1
         self.n = sum(a[1] for a in self.s)
@@ -644,7 +650,7 @@ class TDR:
             parts.append((w @ z).reshape(6, n, self.nt))
         return np.concatenate(parts, 1)
 
-    def distance(self, m, keep=None):
+    def distance(self, m, keep=None, axis="max"):
         """{(regression, components, axis kept): 2 x samples} hit minus CR along each axis."""
         if keep is not None:
             m = m[:, keep]
@@ -664,7 +670,10 @@ class TDR:
             }
             diff = pcs.T @ (hit - cr)
             for how, q in coef.items():
-                ax = [q[v][:, np.argmax((q[v] ** 2).sum(0))] for v in (0, 1)]
+                if axis == "max":
+                    ax = [q[v][:, np.argmax((q[v] ** 2).sum(0))] for v in (0, 1)]
+                else:
+                    ax = [q[v][:, ONSET:].mean(1) for v in (0, 1)]
                 for kept in (0, 1):
                     first = ax[kept] / np.linalg.norm(ax[kept])
                     second = ax[1 - kept] - first * (first @ ax[1 - kept])
@@ -674,15 +683,20 @@ class TDR:
         return out
 
 
-def tdr_run(pop, rng, n_perm=1000):
+def tdr_run(pop, rng, n_perm=1000, scale="z", axis="max"):
     """Observed distances and the permuted ones, {reading: array}, {reading: perms x 2 x samples}."""
-    m = TDR(pop)
-    obs = m.distance(m.stats())
+    m = TDR(pop, scale)
+    obs = m.distance(m.stats(), axis=axis)
     null = {k: np.empty((n_perm, 2, m.nt), "f4") for k in obs}
     for i in range(n_perm):
-        for k, v in m.distance(m.stats(rng)).items():
+        for k, v in m.distance(m.stats(rng), axis=axis).items():
             null[k][i] = v
     return obs, null
+
+
+def at_least(pop, size=100):
+    """The sessions of a population that have `size` neurons to draw."""
+    return [s for s in pop if s["x"].shape[1] >= size]
 
 
 # ---------------------------------------------------------------- Figure 6, every reading
@@ -700,9 +714,9 @@ def decode_task(pop, variable, claim, offset, how, size=100, n_iter=1000):
     return a.mean(0), {q: np.percentile(b, q, axis=0) for q in BOUNDS}
 
 
-def decode_claim(pops, region, variable, claim, seeds=SEEDS, n_iter=1000):
+def decode_claim(pops, region, variable, claim, seeds=SEEDS, n_iter=1000, rules=RULES, draws=DRAWS):
     """{(rule, signal, draw, pooling, bound, seed offset): dict(auc, bound, runs, peak, t_peak)}."""
-    keys = [(r, s, h, o) for r in RULES for s in SIGNALS for h in DRAWS for o in seeds]
+    keys = [(r, s, h, o) for r in rules for s in SIGNALS for h in draws for o in seeds]
     res = parallel(decode_task, [(pops[region, r, s], variable, claim, o, h, 100, n_iter) for r, s, h, o in keys])
     out = {}
     t = times(6)[: LAST + 1]
