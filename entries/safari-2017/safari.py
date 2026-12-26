@@ -87,6 +87,57 @@ def between_gratings(x, settle=0.0):
     return (t < FIRST_GRATING) | ((t - FIRST_GRATING) % PERIOD >= GRATING + settle)
 
 
+def table_rows_in(ap, traces, tol=1e-6):
+    """Where each spike of the authors' AP.sav is in the recordings: one row per match (row, recording, sample).
+
+    The columns were worked out from the values, as nothing describes them beyond their labels. With p the
+    peak, RT the time before it at which the authors put the threshold, and FT the time from it to the minimum
+    of the next 3 ms, RR is (x[p] - x[p - RT]) / RT and FR is (x[p] - x[p + FT]) / RT. A match needs FT to be the
+    time of that minimum and both rates to agree to `tol` in the files' units (rounding error only).
+    """
+    rt, ft = (np.round(ap[c].to_numpy() * FS / 1000).astype(int) for c in ("RT", "FT"))
+    rise, fall = (ap[c].to_numpy() * ap.RT.to_numpy() for c in ("RR", "FR"))
+    found = []
+    for name, x in traces.items():
+        p = np.flatnonzero((x[1:-1] >= x[:-2]) & (x[1:-1] >= x[2:])) + 1
+        p = p[(p > 60) & (p < len(x) - 61) & (x[p] > np.median(x) + 0.2 * (x.max() - np.median(x)))]
+        after = x[p[:, None] + np.arange(61)]
+        drop = x[p] - after.min(1)
+        order = np.argsort(drop)
+        p, drop, low = p[order], drop[order], after.argmin(1)[order]
+        first, last = np.searchsorted(drop, fall - tol), np.searchsorted(drop, fall + tol)
+        for i in np.flatnonzero(last > first):
+            for k in range(first[i], last[i]):
+                if low[k] == ft[i] and abs(x[p[k]] - x[p[k] - rt[i]] - rise[i]) < tol:
+                    found.append((i, name, p[k]))
+    return pd.DataFrame(found, columns=["row", "recording", "sample"])
+
+
+def locked_events(x):
+    """Spike times, the interval at which spikes recur (1 to 8 s, 5 ms bins, a standard choice), and the times
+    of the first spike of each event that recurs at it."""
+    t = spikes(x) / FS
+    lags = t[None] - t[:, None]
+    lags = lags[(lags > 1) & (lags < 8)]
+    h, edges = np.histogram(lags, np.arange(1, 8.001, 0.005))
+    period = np.median(lags[np.abs(lags - edges[h.argmax()] - 0.0025) < 0.005])
+    recur = np.array([u for u in t if np.any(np.abs(np.abs(t - u) - period) < 0.004)])
+    return t, period, h, recur[np.r_[True, np.diff(recur) > 0.1]]
+
+
+def per_grating(x):
+    """For each of the 12 gratings: spikes in its 2 s, spikes in the 2 s before it, and the area of
+    depolarization (mV s) above the mean of those 2 s, without spikes. Windows and measures from the Methods
+    (Visual stimulation; Evaluation of effects), at the inferred grating times."""
+    t, y, rows = spikes(x) / FS, np.where(no_spike(x), x, np.nan), []
+    for k in range(12):
+        a = FIRST_GRATING + k * PERIOD
+        during, before = (y[int(u * FS):int((u + GRATING) * FS)] for u in (a, a - GRATING))
+        rows.append({"spikes": ((t >= a) & (t < a + GRATING)).sum(), "spikes before": ((t >= a - GRATING) & (t < a)).sum(),
+                     "area": GRATING * (np.nanmean(during) - np.nanmean(before))})
+    return pd.DataFrame(rows)
+
+
 def binned(x, n=200):
     """Means of n samples (200 is 10 ms)."""
     return x[:len(x) // n * n].reshape(-1, n).mean(1)
@@ -99,7 +150,8 @@ def circular_correlation(a, b):
 
 
 def fold_ratio(b, period_bins):
-    """Variance of the average cycle over that expected with no locking (total variance / cycles)."""
+    """Variance of the average cycle over total variance / cycles. With no locking this is 1 only when bins are
+    independent. Slow fluctuations change it, so the notebook compares it with the ratio at other periods."""
     cycles = len(b) // period_bins
     folded = b[:cycles * period_bins].reshape(cycles, period_bins)
     return folded.mean(0).var() / folded.var() * cycles
