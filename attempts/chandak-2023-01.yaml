@@ -529,42 +529,39 @@ outcomes:
     largest coefficient positive, as MATLAB''s pca returns it. The paper names neither. The reply in the
     peer review file names the norm, which does not give 0.42.'
 - claim: supp6-manifolds-in-behaving-locusts
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_chandak_2023.ipynb
   output: claim:supp6-manifolds-in-behaving-locusts
   assumed: true
   measured:
-  - 27.6
-  - 15.05
-  - 28.64
-  - 19.73
-  notes: 'With the smoothing and baseline of the authors'' script the four variances match the paper exactly.
-    The separation (mean angle between groups minus within) grows after training in the ON period, from
-    -1.2 to 10.1 degrees, and falls in the OFF period, from 2.5 to -10.7. So the outcome rests on the
-    script''s baseline. With the baseline of the Methods, the 1 s before the odor, neither part of the
-    criterion holds. The variances are 24.19, 15.67, 25.88 and 21.03%, and the first is below its lower
-    limit of 24.84. The separation grows in the ON period, from -5.1 to 9.2 degrees, and falls in the
-    OFF period, from -3.0 to -11.8. With only one of the script''s two changes (its smoothing or its baseline)
-    three of the four variances are within tolerance, and the OFF part fails in every version. Question
-    for the authors: how was overlap of the two subspaces measured?'
+  - 24.19
+  - 15.67
+  - 25.88
+  - 21.03
+  notes: 'With the baseline of the Methods, the 1 s before the odor, neither part of the criterion holds.
+    Three of the four variances are within tolerance, and the first, 24.19%, is narrowly below its lower
+    limit of 24.84. The separation (mean angle between groups minus within) grows after training in the
+    ON period, from -5.1 to 9.2 degrees, and falls in the OFF period, from -3.0 to -11.8. With the smoothing
+    and baseline of the authors'' script the four variances match the paper exactly (27.6, 15.05, 28.64
+    and 19.73%), so the published figure was very probably made with those settings. The separation then
+    goes from -1.2 to 10.1 degrees (ON) and from 2.5 to -10.7 (OFF), which would be partially reproduced.
+    With only one of the script''s two changes (its smoothing or its baseline) three of the four variances
+    are within tolerance, and the OFF part fails in every version. The outcome means that the stated method
+    does not give the printed variances and that the fall in overlap is absent in the OFF period, not
+    that the figure cannot be made from the deposit. Question for the authors: how was overlap of the
+    two subspaces measured?'
   deviations:
   - 'Assumed: overlap is measured by the net angle of Figure 9c, the criterion''s choice, as the paper
     gives no measure.'
-  - The recorded values use the authors' script, SupplementaryFigure6/Figure_3_code.m, which smooths with
-    five bins and subtracts bins 11 to 20 (1.5 to 1 s before the odor). This decides the outcome. The
-    Methods (Monitoring neural responses in behaving locusts) give "the mean of 1 s baseline prior to
-    odor presentation" and no such smoothing, and with them the criterion is not met in any part.
+  - The recorded values use the baseline of the Methods (Monitoring neural responses in behaving locusts),
+    "the mean of 1 s baseline prior to odor presentation", bins 21 to 40, with no smoothing added. The
+    authors' script, SupplementaryFigure6/Figure_3_code.m, smooths with five bins and subtracts bins 11
+    to 20 (1.5 to 1 s before the odor), and is shown as a variant. This choice decides the outcome.
+  - The Methods smooth the PN trajectories with a three-point moving average. They describe it for the
+    projected trajectories, after the variances are fixed, so it was not applied here, and a version with
+    it before the PCA was not run.
   - The files do not say which columns are hexanol-trained and which benzaldehyde-trained, so all 20 are
     used together.
-  proposed:
-    outcome: not_reproduced
-    reason: The Methods fix the baseline, "the mean of 1 s baseline prior to odor presentation", and this
-      attempt lets the Methods decide where they and the code disagree, as for Figure 3b. With that baseline
-      neither part of the criterion holds. The first component before training holds 24.19% of the variance,
-      against 27.6 with a tolerance of 2.76 (lower limit 24.84), and the OFF separation falls after training,
-      from -3.02 to -11.79 degrees. The OFF part also fails with the script's settings and with each of
-      its two changes alone. The analysis is in the cell tagged claim:supp6-manifolds-in-behaving-locusts.
-      The overlap measure remains an assumption.
 - claim: fig10c-odor-ensembles
   outcome: reproduced
   notebook: reproduce_chandak_2023.ipynb
@@ -1313,3 +1310,26 @@ verifications:
       in the variable names or the files the notebook lists flags it, and it alters results. The finding
       should add that the Figure 3a variance leaves its tolerance without these PNs.
     response: The finding now gives the variance of Figure 3a without these PNs. The rating stays critical.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The one change of outcome proposed after round 2, on supp6-manifolds-in-behaving-locusts, with
+    the notebook's code and stored outputs, the attempt record, the claims file and the paper's text. The
+    verifier did not re-run the notebook or download the data. Its report is transcripts/chandak-2023/verifier-3-report.md.
+    Cell numbers in its reason are those of the notebook it reviewed.
+  results:
+  - claim: supp6-manifolds-in-behaving-locusts
+    agrees: true
+    outcome: not_reproduced
+    reason: With the Methods' baseline, neither part of the criterion holds (cell 66). The first component
+      before training holds 24.19%, below the 24.84 limit. The OFF separation falls from -3.02 to -11.79
+      degrees, where the criterion needs it positive and larger after training. The miss is narrow, and
+      the script matches exactly. "Not reproduced" here means that the stated method does not give the
+      printed variances, and that the overlap finding fails in the OFF period. It does not mean the figure
+      cannot be regenerated from the deposit. The Methods are slightly ambiguous on smoothing. A three-point
+      version before the PCA was not run. The overlap measure is still an assumption.
+    response: The outcome is changed to not reproduced and the proposal removed. The measured values are
+      now those of the Methods' baseline. The conclusion, the summary, the notes and the README keep the
+      exact match of the script, the three of four variances within tolerance and the ON increase, and
+      say what the outcome does not mean. A deviation now says that the three-point smoothing was not
+      applied or run. The outcome stays marked as resting on an assumption.

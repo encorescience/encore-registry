@@ -39,7 +39,7 @@ conditioning, multi-unit signals of behaving locusts, and the authors' code.
 | ON responses are more alike within a valence group (`fig9c-on-similarity`) | Reproduced |
 | The same for OFF responses (`fig9d-off-similarity`) | Reproduced |
 | ON and OFF strength go together (0.42) (`supp5a-on-off-strength`) | Reproduced (rests on an assumption) |
-| Manifolds in behaving locusts overlap less after training (`supp6-manifolds-in-behaving-locusts`) | Partially reproduced (rests on an assumption); change to not reproduced proposed |
+| Manifolds in behaving locusts overlap less after training (`supp6-manifolds-in-behaving-locusts`) | Not reproduced (rests on an assumption) |
 | Two encoding ensembles (`fig10c-odor-ensembles`) | Reproduced (rests on an assumption) |
 | Hebbian model of cross-learning (`fig10de-hebbian-model`) | Reproduced |
 | NMR and infrared spectra do not predict preference (`supp7-chemical-features`) | Reproduced |
@@ -53,11 +53,6 @@ them. One outcome would change: the variance of Figure 3a rises from 32.0 to 33.
 33%, and the claim would be partially reproduced. Some other values come closer to their limits or pass
 them, with no change of outcome.
 
-A change of one outcome is proposed and awaits a further round of verification. For Supplementary
-Figure 6 the four variances match only with the smoothing and baseline of the authors' script. With the
-1 s baseline of the Methods neither part of the criterion holds, which would make the claim not
-reproduced.
-
 Several printed results appear only with the authors' code or stored values, where these depart from the
 Methods:
 
@@ -66,7 +61,11 @@ Methods:
   and a threshold cut to a whole number (the longer window alone brings every fraction within tolerance);
 - the fall in inhibited PNs with valence in Figure 2d, the 11 PNs like PN C in Figure 2c, and the two OFF
   neurons of Figure 2e;
-- the 21 positive and 19 negative weights of Figure 8a and 8b.
+- the 21 positive and 19 negative weights of Figure 8a and 8b;
+- the four variances of Supplementary Figure 6, which match exactly with the smoothing and baseline of the
+  authors' script. With the 1 s baseline of the Methods three of the four are within tolerance, and the
+  first misses narrowly (24.19%, limit 24.84%). The separation of the two groups grows after training in the
+  ON period and falls in the OFF period with either baseline.
 
 Checks made on the data: the MD5 of the file; the numbers of odorants, locusts, PNs, trials and bins;
 that each locust had each odorant once; the time of the odor, from the PN response; missing values and
