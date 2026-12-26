@@ -26,7 +26,7 @@
 # 8 SHR (Table 1). Raw FASTQ files are in the NCBI SRA (SRP132271) and quantified data in GEO
 # (GSE110197). qRT-PCR: "four independent" ganglia per strain, 15 genes plus B2m and Gapdh, three
 # replicates per sample; the Methods say the left ganglia were used "for matched qRT-PCR". Human
-# qRT-PCR: stellates of three donors (two left and two right), the same 15 genes.
+# qRT-PCR: stellates of three donors (four ganglia, two left and two right), the same 15 genes.
 #
 # The paper's pipeline, used by the claims below (Methods, Quasi-mapping; Differential Expression
 # Analysis; Gene ontology and KEGG analysis).
@@ -52,7 +52,8 @@
 #    annotation is an outside input, so these claims are data with_inputs.
 # D5 Cut-offs. The Methods give p < 0.01 and q < 0.05, but three of the KEGG pathways the paper
 #    reports have adjusted p between 0.0196 and 0.0286. So the 0.01 cannot be on the adjusted p for
-#    KEGG. Readings (a) unadjusted p < 0.01 with q < 0.05; (b) adjusted p < 0.05. For GO the Results
+#    KEGG, although the legend of Supplementary Table 3 prints "p. adj<0.01" over those same rows.
+#    Readings (a) unadjusted p < 0.01 with q < 0.05; (b) adjusted p < 0.05. For GO the Results
 #    and Supplementary Tables 1 and 2 say adjusted p < 0.01, which is used there.
 #    Set-size limits of the tests are not stated; the defaults of the named version are standard.
 # D6 qRT-PCR test. An unpaired two-tailed Student's t-test (Results; Methods, Statistical Analysis).
@@ -179,7 +180,7 @@ claims:
     mean counts"), under the two scales of D2. Reproduced when, under one scale, Dbh and Npy are in
     the top 30 of both strains and the four means are within tolerance; partially reproduced when the
     ranks hold and a mean does not. The overlap of the full top 30 lists with Table 2 is reported. Th
-    is in the printed top 30 of Wistar only.
+    and Snap25 are in the printed top 30 of Wistar only.
 - id: table2-markers-not-different
   statement: >-
     None of the sympathetic or neuronal markers among the 30 most highly expressed genes differs
@@ -207,7 +208,8 @@ claims:
     mean counts; Slc6a2 is in neither list of Table 2. Readings (a) in the 30 highest mean counts of
     at least one strain, as Table 2 lists them, for Dbh, Th and Snap25, with the rank of Slc6a2
     reported; (b) all four genes above the median mean count of the genes detected (mean count above
-    zero) in both strains. The scale is D2. Reproduced when both hold. If only one holds, the outcome
+    zero) in both strains. The median is the reader's cut-off for "high", not the paper's, and is
+    needed because Table 2 does not show Slc6a2. The scale is D2. Reproduced when both hold. If only one holds, the outcome
     is that of the reading adopted, as an assumption.
 - id: deg-count
   statement: 776 genes are differentially expressed between the stellate ganglia of SHR and Wistar rats.
@@ -335,7 +337,8 @@ claims:
   data: with_inputs
   criterion: >-
     Same test as go-extracellular-ligand-gated. Reproduced when GO:0042578 passes adjusted p < 0.01,
-    has the largest gene count of the simplified groups, and the three counts are within tolerance;
+    has the second lowest adjusted p (the Results list the groups "in order of significance") and the
+    largest gene count of the simplified groups, and the three counts are within tolerance;
     partially reproduced when it passes and one of the other parts fails. "Unchanged" can be read as
     (a) all other genes annotated to the group, or (b) those of them tested by DESeq2. Background as
     in D3, annotation as in D4.
@@ -416,9 +419,10 @@ claims:
     namely axon part (29 genes), presynapse (35), lytic vacuole (37), lysosome (37) and postsynaptic
     membrane (21).
   source: Supplementary Table 2; Results, Gene Ontology Analysis, paragraph 1
-  quote: >-
-    We identified significant differences between the SHR and Wistar transcriptome in the following GO
-    categories: Molecular Function (MF) and Cellular Component (CC).
+  inferred: >-
+    The Results say only that significant differences were found in the Cellular Component category and
+    refer to the supplement for the groups. The five groups, their gene counts and adjusted p-values
+    were read from Supplementary Table 2.
   statistics:
   - about: axon part (GO:0033267)
     test: GO over-representation test (clusterProfiler enrichGO)
@@ -770,3 +774,44 @@ claims:
     the one both give; when they differ it rests on the reading adopted, as an assumption.
   depends_on:
   - kegg-pathways
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - >-
+    Header, data. Human samples are now given as four ganglia from three donors; "n = 3 patients, two
+    left and two right stellates" (Methods, RNA Extraction) makes four, and the text read as three.
+  - >-
+    Header D5. Added that the legend of Supplementary Table 3 prints adjusted p < 0.01 although four of
+    its six rows exceed it; the file did not record this contradiction. The readings are unchanged.
+  - >-
+    table2-sympathetic-markers-high. The criterion said Th is in the printed top 30 of Wistar only;
+    the same holds for Snap25 (Table 2), now added.
+  - >-
+    adrenergic-genes-high. The criterion now says that the median cut-off is the reader's and not the
+    paper's, which gives no threshold for "high".
+  - >-
+    go-phosphoric-ester-hydrolase. The statement says the group is second in significance but the
+    criterion did not test it; the second lowest adjusted p is now required (Results, Gene Ontology
+    Analysis, "in order of significance").
+  - >-
+    go-cellular-component. The quote named none of the five groups. Replaced by an inferred note, as
+    the groups and numbers are printed only in Supplementary Table 2.
+  - >-
+    Confirmed by reading, no change. The seven p-values the checker does not find are in the text as
+    2.90 x 10-3 (twice), 1.13E-03, 1.21E-03 (twice), 4.08E-03 and 2.86E-02.
+  - >-
+    Not settled. In ligand-gated-channel-genes-changed, pde-genes-changed and cgmp-pkg-genes-down the
+    recorded p < 0.05 is the significance level of the Methods; the paper prints no p-value for these
+    genes. Kept, as the significance of each named gene is the finding.
+  - >-
+    Not settled. The bold marking of Table 2 is lost in the text, so the full set of markers meant by
+    table2-markers-not-different is unknown; the criterion rests on the four genes named in words.
+  - >-
+    Not settled. The main figure images were not supplied, so the top 20 genes (Fig. 2b), the fold
+    changes (Figs. 4b and 5b) and the human expression levels (Fig. 4c) have no expected values.
+  - >-
+    Not settled. The direction of the 776 genes (Results against the Figure 2 legend) and the test
+    behind the mapping rate comparison are not resolved by the paper; both are named in the criteria.
