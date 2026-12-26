@@ -9,7 +9,7 @@ deposit, [DRYAD:0cfxpnvxm](https://doi.org/10.5061/dryad.0cfxpnvxm) (version 791
 - `pairs.ipynb`: cross-correlations, noise correlations, bursts and pauses.
 - `schwab.py`: loading and measures, with the source of each parameter.
 
-Of 47 claims, 28 are reproduced, 10 partially reproduced, 8 not reproduced and 1 blocked. 19 of the
+Of 47 claims, 28 are reproduced, 10 partially reproduced, 8 not reproduced and 1 blocked. 21 of the
 outcomes rest on an assumption about a method the paper leaves open. For claims on both datasets, the result from the spike
 times of 000947 decides, and the result from the deposit's stored values is shown beside it.
 
@@ -26,23 +26,23 @@ times of 000947 decides, and the result from the deposit's stored values is show
 | `figs3-emg-onset` | Reproduced | yes |  |
 | `mvt-responsive-fraction` | Partially reproduced |  |  |
 | `monophasic-more-in-vla` | Reproduced |  |  |
-| `increases-most-common` | Partially reproduced |  |  |
-| `increases-nominally-more-in-vla` | Not reproduced | yes |  |
+| `increases-most-common` | Partially reproduced (reproduced proposed) | yes |  |
+| `increases-nominally-more-in-vla` | Not reproduced (partially reproduced proposed) | yes |  |
 | `fig2c-population-increase` | Reproduced |  |  |
 | `integrated-change-positive` | Reproduced |  |  |
 | `directional-units` | Partially reproduced | yes |  |
 | `figs6a-population-no-direction-effect` | Reproduced |  |  |
-| `figs6b-form-consistent-across-directions` | Partially reproduced | yes |  |
+| `figs6b-form-consistent-across-directions` | Partially reproduced (reproduced proposed) | yes |  |
 | `figs6c-integrated-change-correlated` | Reproduced |  |  |
 | `figs6d-polarity-similar` | Reproduced |  |  |
 | `fig3a-vla-leads-gpi` | Reproduced | yes |  |
 | `fig3b-gpi-decr-lag-vla-incr` | Reproduced | yes |  |
-| `fig3c-vla-decr-lead-gpi-incr` | Not reproduced |  |  |
+| `fig3c-vla-decr-lead-gpi-incr` | Not reproduced | yes |  |
 | `gating-conflict-fraction` | Reproduced |  |  |
-| `latency-no-direction-difference` | Reproduced | yes |  |
+| `latency-no-direction-difference` | Reproduced |  |  |
 | `figs8ac-preferred-direction-latencies` | Not reproduced |  |  |
-| `figs8df-ten-percent-latencies` | Not reproduced | yes |  |
-| `figs9-latency-magnitude` | Not reproduced | yes |  |
+| `figs8df-ten-percent-latencies` | Not reproduced (partially reproduced proposed) | yes |  |
+| `figs9-latency-magnitude` | Not reproduced (partially reproduced proposed) | yes |  |
 | `figs5-detection-bias` | Reproduced | yes |  |
 | `figs7-no-latency-bias` | Not reproduced |  |  |
 | `fig4-ccf-rare` | Reproduced |  |  |
@@ -55,7 +55,7 @@ times of 000947 decides, and the result from the deposit's stored values is show
 | `fig4-noise-corr-rare` | Not reproduced |  |  |
 | `table2-noise-corr-fraction` | Partially reproduced |  |  |
 | `noise-corr-sign-balance` | Reproduced |  |  |
-| `figs12-gpi-gpi-synchrony-low` | Partially reproduced |  | yes |
+| `figs12-gpi-gpi-synchrony-low` | Partially reproduced | yes | yes |
 | `fig5-vla-decrease-after-gpi-bursts` | Partially reproduced | yes |  |
 | `fig5-pairs-mostly-decreases` | Not reproduced | yes |  |
 | `fig5d-pauses-follow-bursts` | Partially reproduced | yes |  |
@@ -63,15 +63,21 @@ times of 000947 decides, and the result from the deposit's stored values is show
 | `fig1-vla-localization` | Blocked (data_missing) |  |  |
 | `fig6-simulation` | Reproduced |  |  |
 
+Five changes of outcome are proposed for a third verification round. The paper does not say what its ISI functions hold
+before a trial's first spike and after its last. The outcomes assume the whole spike train, and the deposit's stored functions
+turn out to be made in another way, which moves these five claims.
+
 ## Checks of the data
 
 - The digests of the Dryad files match the archive's list.
 - Units of the two datasets are matched by file, channel and sort code, and their mean rate functions are compared. This also
   shows that spikes and trials share a clock in every file with units of the paper.
-- Trial times, durations, sampling rates and spike times are in plausible ranges. Spikes lie within the recordings.
+- Sampling rates and recording durations are in plausible ranges, and spikes lie within the recordings. Trial times are not
+  all plausible. In 279 trials of Isis the movement starts before the go cue, and valid reaction times reach -2.48 s.
 - Units of one file are compared for shared spikes.
 - The two published versions of 000947 are compared.
 - The groups and table columns of every pre-MPTP file are listed. None holds stimulation or mapping data.
-- The detection of onsets is run on the deposit's own mean functions and compared with its stored onsets.
+- The deposit's mean functions are made again from its own spike times, which gives them back, and the detection of onsets is
+  run on them and compared with the stored onsets.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.

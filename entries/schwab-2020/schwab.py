@@ -13,7 +13,9 @@ Methods or the deposited MATLAB scripts. Taken from elsewhere, or assumed:
   RespISIIncr is used, as it leaves no two records with the same file, channel and code.
 - Smoothing kernel cut at 5 SDs (a standard choice). Spikes and intervals are taken from the whole spike train, so
   the functions have no edges at -1500 and +1000 ms. For the ISI function this is an assumption that changes some
-  outcomes, as the deposit's ISI functions seem made from the spikes in the window only (`peri`, window=True).
+  outcomes, as the deposit's functions are made from the spikes in the window only. How they are made was found by trying
+  rules on the deposit's own trial spike times until its stored functions came out (`window_functions`; the notebook's cell
+  finding-deposit-methods shows the match). The variant window=True applies that rule to 000947.
 - Trend of the control period: over the 700 ms before the median cue, as the Methods and the claims file say. The
   deposit's stored fits run from -1500 ms to the cue (`detect`, fit='all'), which changes some outcomes too.
 - Return to the home key: the `return_stop_time` column where a session has it. The 87 sessions of
@@ -265,22 +267,43 @@ def records_own(S):
 
 
 # ---------------------------------------------------------------- peri-movement activity
-def peri(st, on, window=False):
+def peri(st, on):
     """Summed spike count, summed current interval (ms) and number of trials with an interval, per ms from -1700 to
-    +1200 ms around the times `on`. window=True uses only intervals between spikes inside -1500 to +1000 ms."""
+    +1200 ms around the times `on`."""
     m = 2501 + 2 * PAD
     cnt, isi, n = np.zeros(m), np.zeros(m), np.zeros(m)
     rel = (np.arange(m) - 1500 - PAD) / 1000
     for o in on:
         k = np.round((st[np.searchsorted(st, o + rel[0]):np.searchsorted(st, o + rel[-1])] - o) * 1000).astype(int) + 1500 + PAD
         np.add.at(cnt, k[(k >= 0) & (k < m)], 1)
-        s = st[np.searchsorted(st, o - 1.5):np.searchsorted(st, o + 1.0)] if window else st
-        if len(s) > 1:
-            j = np.searchsorted(s, o + rel, side='right')
-            v = (j > 0) & (j < len(s))
-            isi[v] += (s[j[v]] - s[j[v] - 1]) * 1000
+        if len(st) > 1:
+            j = np.searchsorted(st, o + rel, side='right')
+            v = (j > 0) & (j < len(st))
+            isi[v] += (st[j[v]] - st[j[v] - 1]) * 1000
             n[v] += 1
     return cnt, isi, n
+
+
+def window_functions(trials):
+    """The mean SDF and ISI function as the deposit's stored ones are made, from the spikes between -1500 and +1000 ms alone.
+    `trials` holds each trial's spike times in samples (0 to 2500, 1500 is movement onset), as the deposit stores them. A
+    trial has no interval before its first spike and after its last. There it takes one value, the mean over time of the
+    across-trial mean of the intervals. Both functions are smoothed with their ends mirrored."""
+    x = np.arange(2501)
+    cnt, V = np.zeros(2501), np.full((len(trials), 2501), np.nan)
+    for q, s in enumerate(trials):
+        s = np.round(s[np.isfinite(s)]).astype(int)
+        s = s[(s >= 0) & (s <= 2500)]
+        np.add.at(cnt, s, 1)
+        if len(s) > 1:
+            j = np.searchsorted(s, x, side='right')
+            v = (j > 0) & (j < len(s))
+            V[q, v] = np.diff(s)[j[v] - 1]
+    mirrored = lambda y: np.convolve(np.pad(y, 125, 'reflect'), KERNEL, 'valid')
+    if not np.isfinite(V).any():
+        return mirrored(cnt / len(trials) * 1000), np.full(2501, np.nan)
+    fill = np.nanmean(np.nanmean(V, 0))
+    return mirrored(cnt / len(trials) * 1000), mirrored(np.where(np.isfinite(V), V, fill).mean(0))
 
 
 def smooth(x):
@@ -318,7 +341,8 @@ def detect(y, n_cue, fit='control'):
 
 
 def activity(R, S, valid='valid', cue='dir', fit='control', window=False):
-    """The same dict of arrays as load_list, computed from the spike times and trials of 000947."""
+    """The same dict of arrays as load_list, computed from the spike times and trials of 000947. window=True makes the mean
+    functions as the deposit's are made (window_functions)."""
     N = len(R)
     o = dict(animal=np.array([r['animal'] for r in R]), area=np.array([r['area'] for r in R]),
              n=np.zeros((N, 2), int), sdf=np.full((N, 2, 2501), np.nan), isi=np.full((N, 2, 2501), np.nan),
@@ -332,7 +356,7 @@ def activity(R, S, valid='valid', cue='dir', fit='control', window=False):
                 t = S[f]['trials']
                 t = t[t[valid] & (t.d == d)]
                 on = t.movement_start_time.values
-                c, k, m = peri(st, on, window)
+                c, k, m = peri(st, on)
                 C, I, M = C + c, I + k, M + m
                 cues[d].append(t.rt.values)
                 rel[d] += [st[(st >= x - 1.5) & (st < x + 1)] - x for x in on]
@@ -350,6 +374,10 @@ def activity(R, S, valid='valid', cue='dir', fit='control', window=False):
         o['counts'].append(rel)
     o['rasters'] = [[_raster(x) for x in rel] for rel in o['counts']]
     del o['counts']
+    for i in range(N) if window else []:
+        for d in (0, 1):
+            if o['n'][i, d]:
+                o['sdf'][i, d], o['isi'][i, d] = window_functions(o['rasters'][i][d])
     return redetect(o, fit)
 
 
