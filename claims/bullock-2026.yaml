@@ -19,7 +19,8 @@
 # LFP and units), "A06" (A06_dpca.m in the same folder) and "B01"
 # (20210922-beh-lombard-effect-PLB/B01_group_analyze.R). Its README says sections of A04v5 "must be
 # run and hand-tweaked" for each figure, so a setting in the script need not be the one behind a
-# printed number. The repository also holds an annotation table of one participant, not opened.
+# printed number. "A03" (A03_group_TFR.m in the LFP folder) is used for the beta band only. The
+# repository also holds an annotation table of one participant, not opened.
 #
 # DATA THE PAPER USED. 23 patients (17 men, 6 women, age 16 to 82) with Parkinson's disease or
 # dystonia, awake during DBS surgery; 12 with STN and 11 with GPi targets. In each trial a sentence
@@ -49,7 +50,9 @@
 #   The Methods also name 50 ms bins, A04v5 uses 20 ms bins; a plotting choice.
 # Trial and channel selection. Artifact trials removed, and channels with more than 30% artifactual
 #   bins (Methods, Data selection). Units need at least 10 trials in each of NOISE and QUIET (same
-#   section). A04v5 applies the 10-trial rule to LFP sites too, and also drops trials 0 and 1 and,
+#   section). The Results (STN and GP are modulated, paragraph 3) reject runs "in each modality
+#   separately that did not have at least 10 trials", so the rule holds for LFP sites too. A04v5
+#   asks for 10 trials in each condition and epoch, for both. It also drops trials 0 and 1 and,
 #   per channel, trials whose mean lies over 1.5 IQR outside the quartiles. The Methods do not
 #   state these last two; they are the code's choice, shown as a variant.
 # Drift removal. Methods, Permutation tests: residuals of A ~ 1 + time + time^2 per channel and run.
@@ -70,6 +73,14 @@
 #   F-statistic above the 95th percentile of its null. The code's other settings are one variant:
 #   500 unblocked residual shuffles, SPEECH as the first 1 s, BSLN as the whole epoch, and the first
 #   1 s of STIMULUS as a third level of EPOCH.
+# Sliding-window test. Unpaired t-test of drift-corrected activity in a 250 ms window against
+#   baseline, every 100 ms from -2 to 2 s around speech onset (Methods, Determining significant
+#   activation). A04v5 fixes what the Methods leave out. Baseline is the 0.75 s before stimulus onset,
+#   a window ends at its stated time, and a window counts when p < 0.01 (uncorrected) in a run of
+#   more than 5 windows of the same sign. What one observation is changes how many channels pass.
+#   Reading (s1), the Methods' "average activity within a 250 ms window", one mean per trial for the
+#   window and one for the baseline. Reading (s2), A04v5, every time sample of every trial. Claims
+#   that use this test run both, on top of the readings they name.
 # Task-active channel. One with a significant SPEECH or NOISE effect in the channel model (A04v5,
 #   "active").
 #
@@ -286,7 +297,7 @@ claims:
   criterion: Power from 7-cycle Morlet wavelets at 40 log-spaced frequencies from 4 to 250 Hz, each time
     baselined to the 1 s before stimulus onset (Methods, Local field potentials, paragraph 4),
     averaged over trials and channels. The text gives no band edges, window or test. The band is
-    taken as the conventional 13 to 30 Hz, a standard choice. The windows allowed are (a) SPEECH and
+    12 to 30 Hz, the beta range of the group script A03. The windows allowed are (a) SPEECH and
     (b) PREP to the end of SPEECH. Reproduced when, under one window, mean beta power is below
     baseline over channels by a two-sided Wilcoxon signed-rank test at p < 0.05, the test the paper
     uses for its other channel averages.
@@ -297,12 +308,9 @@ claims:
   quote: we observed exclusively positive speech-related deflections in LFP-BGA
   depends_on:
   - fig3e-lfp-proportions
-  criterion: Each task-active LFP site is typed by the sliding-window t-tests of Methods, Determining
-    significant activation (250 ms windows every 100 ms from -2 to 2 s around speech onset, against
-    baseline), as INC or DEC by the sign of the largest absolute coefficient. A04v5 fixes what the
-    Methods leave out; baseline is the 0.75 s before stimulus onset, windows end at the stated time, and
-    only windows with p < 0.01 in runs of more than 5 count. Reproduced when no task-active site is
-    DEC. The legend of Fig. 2D speaks of DEC channels, so the count and size of any is reported.
+  criterion: Each task-active LFP site is typed by the sliding-window test of the opening comment, under
+    its readings (s1) and (s2), as INC or DEC by the sign of the largest absolute coefficient among the
+    windows that count (A04v5). Reproduced when no task-active site is DEC. The legend of Fig. 2D speaks of DEC channels, so the count and size of any is reported.
 - id: fig2c-su-inc-dec-counts
   statement: Of 58 single units, 26 increased and 12 decreased their firing rate around speech, and 20
     were not significantly modulated.
@@ -324,11 +332,28 @@ claims:
     unit: percent
   criterion: Units are typed by the sign of the largest absolute coefficient in the -2 to 2 s window
     around speech onset (Results, same paragraph). Two readings of the test. (a) The sliding-window
-    unpaired t-tests of the Methods with A04v5's settings, as in fig2b-lfp-positive-only. (b)
+    unpaired t-tests of the Methods with A04v5's settings, each of (s1) and (s2) of the opening
+    comment. (b)
     The "sliding-window bootstrapped mean differences" of the Results, with the same windows and 500
     draws, a window being significant when its 95% interval excludes 0. Reproduced when all three
     percentages are within tolerance under one reading; partially reproduced when both types occur and
     INC outnumbers DEC.
+- id: fig2d-lfp-speech-activation
+  statement: Averaged over sites, broadband gamma activity rose above baseline in the window before speech
+    and stayed raised through the middle and end of the utterance.
+  source: Results, STN and GP are modulated by speech production, paragraph 5; Figure 2D
+  quote: Grand-average LFP-BGA increased relative to baseline during the speech preparatory window and was
+    sustained through the middle and end of the utterance
+  depends_on:
+  - fig3e-lfp-proportions
+  criterion: The paper names no test for this sentence. A04v5 (Plot boxplots for different speech epochs)
+    has one that fits it, and it is used. Drift-corrected BGA is averaged per channel over BSLN, PREP and
+    the first, middle and last third of SPEECH, and each is compared with BSLN by a paired two-sided
+    t-test over channels, GP and STN together. The sites are (a) the INC task-active ones, the traces
+    Fig. 2D shows, or (b) all sites with a fitted channel model, as in A04v5. Reproduced when, under one
+    reading, PREP and the middle and last thirds are each above BSLN at p < 0.05; partially reproduced
+    when the two thirds are and PREP is not. A comment beside the tests in A04v5 prints p = 0.66 for
+    PREP, for data it does not name. The result in each region is reported.
 - id: fig2d-stimulus-no-lfp-response
   statement: Neither STN nor GP broadband gamma activity increased in response to the stimulus.
   source: Results, STN and GP are modulated by speech production, paragraph 5; Figure 2D
@@ -389,10 +414,9 @@ claims:
     value: 1.3
     tolerance: 0.18
     unit: s
-  criterion: Per channel, unpaired t-tests of 250 ms windows against baseline, every 100 ms from -2 to 2
-    s around speech onset; the peak is the window with the largest coefficient; 500 bootstrap samples
-    over channels (Methods, Determining significant activation). A04v5 fixes the baseline (0.75 s
-    before stimulus onset), windows that end at the stated time, INC task-active channels only, peaks
+  criterion: Per channel, the sliding-window test of the opening comment, under its readings (s1) and
+    (s2); the peak is the window with the largest coefficient; 500 bootstrap samples over channels
+    (Methods, Determining significant activation). A04v5 takes INC task-active channels only, peaks
     among significant windows only, and a sample as the mean of 20 channels drawn with replacement. The
     readings of a sample are (a) one channel, as the Methods word it for the difference, and (b) the
     mean of resampled channels, as in A04v5. Reproduced when, under one reading, both means are within
@@ -426,8 +450,7 @@ claims:
   quote: Unlike LFP-BGA responses, SU-FR displayed a clear STIMULUS epoch modulation, with SUs
     decreasing or increasing firing rate coincident with stimulus presentation
   criterion: The paper shows this in a raster and names no test for the STIMULUS epoch. The paper's
-    sliding-window test (fig2b-lfp-positive-only, with A04v5's p < 0.01 in runs of more than 5 windows)
-    is applied locked to stimulus onset, with windows from 0 to 2 s. Reproduced when at least one unit
+    sliding-window test (opening comment, with A04v5's settings and readings (s1) and (s2)) is applied locked to stimulus onset, with windows from 0 to 2 s. Reproduced when at least one unit
     increases and at least one decreases, and the fraction of units modulated is above that of LFP
     sites. The fractions are reported, as the paper gives none.
 - id: fig2e-su-peak-times
@@ -573,8 +596,14 @@ claims:
     test: two-sided Wilcoxon signed-rank
     p: 0.73
     n: 19 channels, 8 participants
+  - about: STN, softest against middle third
+    test: two-sided Wilcoxon signed-rank
+    p: 0.26
+    n: 19 channels, 8 participants
   criterion: A claim of absence. Trials are split into thirds of voice intensity within each run, by the
-    mean intensity over the first 1 s of speech (A04v5; the text says only that trials were sorted).
+    mean intensity over the first 1 s of speech (A04v5). The legend says the levels were "determined
+    within-participant", which a split within run meets; thirds over a participant's pooled runs are a
+    variant.
     Drift-corrected BGA is averaged over 3 to 3.5 s (warped) per third and compared by paired two-sided
     Wilcoxon signed-rank tests per region. Judged on softest against loudest; reproduced when p >= 0.05
     in both regions. What a pair is stays open. The legend says a point is "a single run of the task for
@@ -610,6 +639,22 @@ claims:
   - about: STN, softest against loudest third
     test: two-sided Wilcoxon signed-rank
     p: 0.052
+    n: 25 units, 9 participants
+  - about: GP, softest against middle third
+    test: two-sided Wilcoxon signed-rank
+    p: 0.064
+    n: 12 units, 4 participants
+  - about: GP, middle against loudest third
+    test: two-sided Wilcoxon signed-rank
+    p: 0.85
+    n: 12 units, 4 participants
+  - about: STN, softest against middle third
+    test: two-sided Wilcoxon signed-rank
+    p: 1
+    n: 25 units, 9 participants
+  - about: STN, middle against loudest third
+    test: two-sided Wilcoxon signed-rank
+    p: 0.1
     n: 25 units, 9 participants
   criterion: A claim of absence. As fig3a-lfp-no-loudness-scaling, on firing rates. Reproduced when the
     softest against loudest test has p >= 0.05 in both regions. The other pairs are reported.
@@ -988,3 +1033,35 @@ claims:
   criterion: A claim of absence. As fig4-su-encoding-independent, on LFP sites. Reproduced when p >= 0.001,
     the paper's threshold. A p between 0.001 and 0.05, as the paper found, is reported as such. The
     angle (67 or, with one axis flipped, 113 degrees) is compared and does not decide.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment and fig2b-lfp-positive-only, fig2c-su-inc-dec-counts, fig2d-lfp-peak-times,
+    fig2c-su-stimulus-modulation. The sliding-window t-test did not say what one observation is. The
+    Methods compare average activity within a window; A04v5 fits every time sample of every trial, which
+    gives far more observations. Both are now named as readings, once in the opening comment, and the
+    claims (and those that follow them, fig2d-gp-lfp-peaks-later, fig2e-su-peak-times and
+    fig2e-su-peak-no-region-difference) use them.
+  - Opening comment, trial selection. It gave the 10-trial rule for LFP sites as the code's alone. The
+    Results (STN and GP are modulated, paragraph 3) state it for each modality. Corrected.
+  - figs7-beta-desynchronization. The band was 13 to 30 Hz as a standard choice; the paper's code
+    (A03_group_TFR.m, freq_rngs) has 12 to 30 Hz, which is now used.
+  - fig3a-lfp-no-loudness-scaling. The criterion said the text gives only that trials were sorted. The
+    Fig. 3A legend says the levels were determined within-participant. Now quoted, with thirds over
+    pooled runs as a variant. The STN softest against middle p (0.26) was missing and is added.
+  - fig3b-su-no-loudness-scaling. The four other p-values of the quoted legend are added to statistics.
+  - fig2d-lfp-speech-activation. Added. The rise of grand-average LFP activity before and through speech
+    (Results, same section, paragraph 5) is a main finding and had no claim.
+  - Checked without change. Barnard's test recomputed (pooled, one-sided) gives 0.048 for the unit counts
+    in A04v5, 0.34 for those in the text, and 0.37 for the LFP counts in A04v5, as the file says.
+  - Open. Whether 23 or 29 of 55 units were SPEECH modulated; text and code differ, and both are readings.
+  - Open. The Supplementary Information was not supplied, so claims on Supplementary Figs. 1, 2, 4, 5, 7,
+    9, 10 and 11 rest on the main text and code, and their legends could not be checked.
+  - Open. The paper names no test for figs7-beta-desynchronization, fig2d-stimulus-no-lfp-response,
+    fig2c-su-stimulus-modulation, fig1f-warping-aligns-intensity, fig4a-lfp-component-time-course and
+    fig4-noise-component-stable. Their criteria say which parts are readings; outcomes rest on them.
+  - Open. The similar total share of variance of the NOISE components in LFP and units (Results,
+    Population analysis, paragraph 6) has no claim, since its numbers are only in the Fig. 4 pie charts.
