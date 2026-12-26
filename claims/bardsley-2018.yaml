@@ -95,6 +95,8 @@ claims:
     value: 22
     tolerance: 2.2
     unit: million
+  data: elsewhere
+  where: NCBI SRA SRP132271 (read counts per run)
   criterion: >-
     The total is the sum over samples of the reads Salmon processed, or, where only Table 1's
     quantities exist, of mapped reads divided by mapping rate (Table 1 legend defines the rate as
@@ -115,6 +117,8 @@ claims:
     value: 74.75
     tolerance: 7.475
     unit: "%"
+  data: elsewhere
+  where: NCBI GEO GSE110197 (Salmon quant.sf files); NCBI SRA SRP132271 (read counts per run)
   criterion: >-
     The mean of the eight per-sample Salmon mapping rates (Table 1), and a comparison of the four
     Wistar with the four SHR rates. The paper does not name the test for this comparison. Its
@@ -143,6 +147,8 @@ claims:
     value: 24
     tolerance: 2.4
     unit: "%"
+  data: elsewhere
+  where: NCBI GEO GSE110197 (Salmon quant.sf files)
   criterion: >-
     PCA of the eight samples' DESeq2 values "with log normalisation" (Results). The transformation and
     the genes used are not stated. Readings for the transformation (a) DESeq2's regularised log; (b)
@@ -254,6 +260,8 @@ claims:
   quote: >-
     The dendrogram depicts overall similarity of the samples within this geneset, highlighting the
     distinction between strains as well as between samples within strains
+  data: elsewhere
+  where: NCBI GEO GSE110197 (Salmon quant.sf files)
   criterion: >-
     Hierarchical clustering of the eight samples on the expression of the differentially expressed
     genes (Figure 2c legend). Reproduced when the first split of the sample dendrogram puts the four
@@ -265,6 +273,7 @@ claims:
     expected; the notebook says so.
   depends_on:
   - deg-count
+  - geo-counts-link
 - id: glial-fibroblast-markers
   statement: >-
     The ganglia also contain transcripts of other cell types, including the fibroblast marker vimentin
@@ -273,10 +282,13 @@ claims:
   quote: >-
     we identified several markers of fibroblasts and astrocytes including vimentin and glial
     fibrillary acidic protein (GFAP) respectively
+  data: with_inputs
   criterion: >-
     Reproduced when Vim and Gfap are detected in the RNAseq data of both strains. The paper sets no
     detection threshold. Readings (a) a mean count above zero in each strain; (b) a count of at least
     one in every sample. The outcome is the one both give; the mean counts are reported.
+  depends_on:
+  - geo-counts-link
 - id: go-extracellular-ligand-gated
   statement: >-
     The most significantly over-represented molecular function group among the differentially expressed
@@ -774,6 +786,23 @@ claims:
     the one both give; when they differ it rests on the reading adopted, as an assumption.
   depends_on:
   - kegg-pathways
+- id: geo-counts-link
+  kind: link
+  statement: >-
+    The per-sample Salmon quantifications in GEO GSE110197 are the data behind the dataset's table of
+    mean counts per strain.
+  source: Data availability
+  quote: >-
+    our quasi-mapped data will be available under Gene Expression Omnibus (GEO) accession number (
+    GSE110197 )
+  data: with_inputs
+  criterion: >-
+    Added by the author (protocol, author step 1.4). Samples are matched by the GEO accession that
+    samples.xlsx gives for each. The GEO files are summarised to genes with tximport and normalised with
+    DESeq2 (Methods, Differential Expression Analysis), and genes are matched by symbol. Reproduced when
+    all eight samples match one to one with the same strain, at least 95% of the dataset's genes are
+    matched, and at least 95% of the matched genes with a mean above zero have both strain means within
+    1% of the dataset's.
 checks:
 - date: 2026-12-26
   kind: agent
