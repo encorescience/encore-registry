@@ -1,0 +1,919 @@
+# Claims for Zhu, Oh, Trepka, Chen & Moore, eLife, "Dependence of contextual modulation in macaque
+# V1 on interlaminar signal flow", doi:10.7554/elife.103255.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record, as JATS text from Europe PMC (PMC12774416): main text, Methods,
+# and the legends of Figures 1 to 5, Figure 1-figure supplement 1 and Figure 4-figure supplement 1.
+# Not available to this run: Supplementary files 1 to 3 (tables: selective neurons per recording;
+# CCG asymmetries per recording; the GLMs), of which the text gives only the titles, and any PDF or
+# figure image. The main numbers of files 1 and 3 are printed in the Results. The numbers of file 2
+# and of Figure 4-figure supplement 1 are not, so the claims on them carry no expected values.
+#
+# Code read. https://github.com/szhu-007/zhu_v1_interlaminar-signal-flow, commit
+# 7df0a2a9703785e801fed8da69ae15ff22c68c6c. It holds bo_modulation_index.m (Figure 2E: histogram,
+# sign test and depth plot of a stored index), analyze_ccgs.m, jitter.m, ccg_to_attributes_V1.m and
+# get_significant_ccgs.m (CCGs, their jitter correction and selection), CCG_CRF_vs_nCRF.m (Figures 3D
+# and 4) and CCG_asym_vs_bo.m (Figure 5, regressions and GLMs). It does not hold the code that
+# computes the ownership index, its ANOVA, the CCG smoothing, the asymmetry, the pair indices, the
+# orientation tuning, the choice of trials, or the values passed as `flag` (time window, jitter
+# window, number of SDs). The figure scripts load these quantities ready made.
+# The dataset's files, its README included, were not looked at.
+#
+# Data the paper used, as it reports them. Two adult male rhesus macaques (M1, 13 kg; M2, 8 kg),
+# anesthetized (isoflurane, N2O) and paralyzed. Four Neuropixels 3A penetrations (384 channels),
+# nearly perpendicular to V1: pen1 and pen2 in M1 (opercular surface, 4 to 6 degrees eccentricity),
+# pen3 and pen4 in M2 (calcarine sulcus, 6 to 10 degrees). Kilosort 3 and Phy. Neurons with a
+# significant visual response (paired t test against the preceding blank, 0.01) are kept, for each
+# type of stimulation: 677 for CRF stimulation (159, 181, 210, 127 for pen1 to pen4) and 621 for
+# nCRF stimulation (142, 179, 152, 148). Laminar compartments 5/6, 4C, 4A/B and 2/3, from current
+# source density and histology. Conditions:
+#   CRF stimulation: drifting Gabor gratings, 1.5 dva, 36 directions, 1 s, 5 or 10 repeats, 0.25 s
+#   blank, four spatial frequencies, one or both eyes; optimal eye and frequency chosen offline.
+#   nCRF stimulation (border ownership): white or black squares, 8x8 dva (also 4x4, not used for the
+#   ownership index), one border in the CRFs, four orientations in 45 degree steps, two local
+#   contrasts (LC1, LC2) by two object sides (Side 1 bottom-left edge, Side 2 top-right edge), 1 s,
+#   10 or 20 repeats, 0.5 s blank.
+#   CRF mapping in some sessions: 10x10 array over 4x4 dva, 0.2 s gratings of 0.4 dva, 15 repeats.
+# Measured variables: spike times, depth and compartment of each neuron, and derived from them the
+# ownership and local contrast indices and the cross-correlograms (CCGs) of neuron pairs.
+#
+# Methods common to several claims, and the details left open. The criteria refer to these by name.
+#
+# INDEX (Methods, Modulation index for border ownership). R is the mean spike rate from 0.05 to 0.5 s
+# after stimulus onset, no baseline subtracted, for each local contrast and side. Ownership index =
+# (mean of LC1 and LC2 for Side 1, minus the same for Side 2) / Rmax, at the one orientation optimal
+# for the recording's population. Rmax is the neuron's largest response over the four conditions and
+# four orientations. Positive favours Side 1. 8x8 dva objects only.
+#   Open, O1, how the population's optimal orientation is chosen. Readings: (a) the border
+#   orientation nearest the orientation most neurons prefer to the gratings (Results, Columnar
+#   organization, speaks of a column in which "most neurons preferred an orientation of 135°");
+#   (b) the border orientation with the largest population mean response to the ownership stimuli.
+#   It matters only when the index is computed from spikes; the paper's code takes it as stored.
+#
+# ANOVA (same section; Figure 2E legend; Results, Nonclassical RF stimulation, paragraph 2). Per
+# neuron, a two-factor ANOVA (MATLAB anovan) with object side and local contrast, and their
+# interaction; ownership is significant when the main effect of side has p < 0.05
+# (bo_modulation_index.m uses the first column of the stored p-values). It is run on the four basic
+# conditions at the population's optimal orientation, as the index is. The Methods state that
+# selection for the index and do not repeat it for the ANOVA, which they describe in the same
+# paragraph on the same rates, so O1 bears on the ANOVA too when it is computed from spikes.
+#   Open, O2, the observations. The text says "average spike rates for each condition" and "mean
+#   spike counts for each condition"; four condition means leave no error term beside an
+#   interaction, so the one workable reading is one value per trial (rate in 0.05 to 0.5 s; count
+#   and rate give the same test). The sums of squares type is not stated; MATLAB's default (type
+#   III) is used, a standard choice that changes nothing when repeats are balanced.
+#
+# CCG (Methods, Cross-correlograms). Spikes 0.25 to 1 s after stimulus onset, in 1 ms bins (the
+# indexing of ccg_to_attributes_V1.m, 201 lags from -100 to 100 ms), binary per bin (analyze_ccgs.m);
+# pairs with a geometric mean rate above 0.5 spikes/s; coincidences normalised for overlap and by the
+# geometric mean rate; the CCG of jittered trains (25 ms window, expected value over all jitters,
+# jitter.m) subtracted; smoothed with (0.05, 0.25, 0.4, 0.25, 0.05). Significant when the peak
+# lies within 10 ms of zero and exceeds the mean of the flanks (50 to 100 ms on both sides) by 7 SD
+# of the flanks. In the code the peak is the maximum over all 201 lags, so a CCG whose maximum is
+# beyond 10 ms is not significant.
+#   Peak lag (PL): lag of the peak, positive when reference j leads target k. Asymmetry: sum of the
+#   CCG over [0, 13] ms minus its sum over [-13, 0] ms, positive when j leads k. For the four key
+#   combinations the reference is in the input compartment (4C or 4A/B) and the target in the
+#   feedback/horizontal compartment FHi (2/3 or 5/6), written input-FHi; negative means FHi leads.
+#   Note on sign: analyze_ccgs.m stores the lag at which j leads by 100 ms in the first column, and
+#   ccg_to_attributes_V1.m flips the sign (100 - column + 1). The orientation of a CCG array must
+#   be settled against the definition above before an asymmetry is computed from it.
+#   Open, O3, the trials that enter a CCG. The text says only "during either CRF (Gabor gratings) or
+#   nCRF (border ownership) stimulation conditions". Readings for CRF: all 36 directions at the
+#   optimal eye and spatial frequency (Methods, Visual stimulation). Readings for nCRF: (a) all
+#   8x8 dva presentations, four orientations; (b) all presentations, 4x4 included; (c) 8x8 at the
+#   population's optimal orientation.
+#   Open, O4, the PSTH that the jitter preserves. Readings: (a) over all trials given, pooled, as
+#   jitter.m does with the one trials matrix it is passed; (b) within each stimulus condition.
+#   O3 and O4 matter only when CCGs are computed from spikes. The paper's figure scripts start from
+#   stored significant CCGs with their asymmetry, peak and pair indices.
+#   Also not stated: get_significant_ccgs.m requires a minimum flank SD (flag.sig_min_std) whose
+#   value is given nowhere; zero (any positive SD) is the standard choice.
+#
+# TESTS (Methods, Statistical tests; code). Sign test (MATLAB signtest) against a zero median;
+# two-sided Wilcoxon rank-sum (ranksum, 'tail', 'both') between CRF and nCRF CCGs; ordinary least
+# squares (fitlm). No correction for multiple comparisons is reported. The 0.05 level is stated for
+# the ANOVA and used in the Figure 2 legend; the paper does not restate it for the other tests, and it
+# is used for them here.
+#
+# TOLERANCES. 10% of the reported value, but never less than half a unit of the last printed digit,
+# since a smaller one would ask for more than the paper prints. Median peak lags have 0.25 ms, as
+# lags are whole milliseconds and their medians move in steps of 0.5 ms.
+#
+# Two places where the paper's printed numbers disagree with each other, named in the claims they
+# touch: the selective fraction of pen4 (fig2e-bown-fraction) and the total of CRF pairs in the four
+# key combinations (fig4-interlaminar-pair-counts).
+schema_version: 2
+paper: doi:10.7554/elife.103255
+claims:
+- id: fig1c-crfs-overlap
+  statement: In these nearly perpendicular penetrations the classical receptive fields of V1 neurons
+    largely overlap across cortical depth.
+  source: Results, Classical RF stimulation in single V1 columns, paragraph 1; Figure 1C
+  quote: As a result of the nearly perpendicular penetrations, the visual CRFs of V1 neurons were
+    largely overlapping across the cortical depth
+  criterion: CRF outlines as in Methods, Receptive field mapping (mean spike count 0.05 to 0.25 s
+    after onset on the 10x10 grid, interpolated to 40x40, Gaussian smoothing with sigma 2, contour at
+    80% of the maximum, neurons with one contour region only), stacked by depth as in Figure 1C (71
+    neurons of one example). The paper shows the overlap and gives no measure of it or threshold for
+    "largely". That is open, and the text offers no reading that fixes a number, so without a
+    defensible measure the claim is methods_underspecified; the outlines are to be shown.
+- id: fig1d-orientation-column
+  statement: Neurons across cortical depth prefer very similar grating orientations in each recording;
+    the modal pairwise difference in preferred orientation is 5, 5, 1 and 1 degrees for pen1 to pen4.
+  source: Results, Classical RF stimulation in single V1 columns, paragraph 2; Figure 1D
+  quote: The modal pairwise difference in preferred orientation between neurons across layers was near
+    zero ( pen1 =5°; pen2 =5°; pen3 =1°; pen4 =1°)
+  expected:
+  - quantity: modal pairwise difference in preferred orientation, pen1
+    value: 5
+    tolerance: 0.5
+    unit: degrees
+  - quantity: modal pairwise difference in preferred orientation, pen2
+    value: 5
+    tolerance: 0.5
+    unit: degrees
+  - quantity: modal pairwise difference in preferred orientation, pen3
+    value: 1
+    tolerance: 0.5
+    unit: degrees
+  - quantity: modal pairwise difference in preferred orientation, pen4
+    value: 1
+    tolerance: 0.5
+    unit: degrees
+  criterion: Methods, Single neuron properties during CRF stimulation. Spike rate 0.1 to 1 s after
+    onset averaged for each of 18 orientations, smoothed with a Hanning window (half-width at
+    half-height 20 degrees), fitted with the von Mises function given there; the preferred
+    orientation is the peak of the fit; neurons with R2 > 0.7; all pairs within a recording. The bin
+    in which the mode is taken is open. Readings are (a) differences rounded to whole degrees and
+    (b) the centre of the fullest bin of a histogram, with bins of 2 degrees or of 10 degrees, the
+    widths whose first centres are the printed 1 and 5. Whether differences are signed is not said;
+    absolute differences folded to 0 to 90 degrees are used, as the printed values are positive.
+    Reproduced when the four modes are within tolerance under one reading; partially reproduced when
+    they are for some of the recordings only.
+- id: fig2cd-example-neurons
+  statement: Four example V1 neurons are selective for border ownership and for local contrast; three
+    respond more to Side 1 (neurons 1, 2 and 4) and one to Side 2 (neuron 3), and neuron 4 prefers Side
+    1 at both local contrasts.
+  source: Results, Nonclassical RF stimulation and border ownership, paragraph 3; Figure 2C and 2D
+  quote: Three of the neurons responded more vigorously to borders belonging to the lower-left side of
+    object (Side 1; p<10–14, 10–10, 10–3 for neurons 1, 2, and 4, respectively), while one neuron
+    responded more vigorously to the border belonging to the upper-right side of the object (Side 2;
+    p=0.014, neuron 3). Furthermore, one of the neurons showed a consistent preference for Side 1
+    across both LCs (neuron 4).
+  statistics:
+  - about: object side, neuron 1
+    test: two-factor ANOVA
+    p: 1.0e-14
+    p_relation: "<"
+  - about: object side, neuron 2
+    test: two-factor ANOVA
+    p: 1.0e-10
+    p_relation: "<"
+  - about: object side, neuron 4
+    test: two-factor ANOVA
+    p: 1.0e-3
+    p_relation: "<"
+  - about: object side, neuron 3
+    test: two-factor ANOVA
+    p: 0.014
+  criterion: ANOVA and INDEX as in the header. The paper does not identify the four neurons (no
+    recording or unit is named), which is open. The reading the text allows is that they are among
+    the 621 neurons. Reproduced when four different neurons can be found with the printed side
+    effects (p < 1e-14, p < 1e-10 and p < 1e-3 with a positive index, p = 0.014 to the printed
+    digits with a negative one), the third of them responding more to Side 1 at both LC1 and LC2, and
+    two of the four preferring LC1 and two LC2 (Results, same paragraph). The paper names no test for
+    the contrast preference of these neurons; the main effect of the Local Contrast factor of the same
+    ANOVA at p < 0.05 is used, the Methods' rule for dependence on local contrast. A match found this way shows that such neurons exist, not that they are the ones
+    drawn, and is to be marked so.
+- id: fig2e-bown-fraction
+  statement: Of 621 V1 neurons, 133 (21.4%) respond differently to identical borders that belong to
+    opposite sides of an object (28.2, 27.9, 18.4 and 8.4% for pen1 to pen4), in anesthetized animals.
+  source: Results, Nonclassical RF stimulation and border ownership, paragraph 4; Figure 2E
+  quote: Across the 621 neurons recorded in four sessions, we found that 133 neurons (21.4% overall;
+    pen1 =28.2%; pen2 =27.9%; pen3 =18.4%; pen4 =8.4%) responded differently to identical borders yet
+    belonging to opposite sides of the object
+  expected:
+  - quantity: neurons with significant border ownership, all recordings
+    value: 133
+    tolerance: 13.3
+    unit: neurons
+  - quantity: fraction with significant border ownership, all recordings
+    value: 21.4
+    tolerance: 2.14
+    unit: percent
+  - quantity: fraction with significant border ownership, pen1
+    value: 28.2
+    tolerance: 2.82
+    unit: percent
+  - quantity: fraction with significant border ownership, pen2
+    value: 27.9
+    tolerance: 2.79
+    unit: percent
+  - quantity: fraction with significant border ownership, pen3
+    value: 18.4
+    tolerance: 1.84
+    unit: percent
+  - quantity: fraction with significant border ownership, pen4
+    value: 8.4
+    tolerance: 0.84
+    unit: percent
+  criterion: Fraction of the visually responsive neurons whose main effect of object side has p < 0.05
+    (ANOVA in the header). The printed pen4 value does not fit the other numbers. With the printed
+    sizes (142, 179, 152, 148), the first three fractions are 40, 50 and 28 neurons, which leaves 15 of
+    133 for pen4, or 10.1% of 148; no whole number of 148 neurons gives 8.4%, while 15 of 179 (the size
+    of pen2) does. Readings for pen4 are (a) the fraction of its own neurons is 8.4%, as printed, and
+    (b) its count divided by 179 is 8.4%. Reproduced when the overall count and fraction and the first
+    three fractions are within tolerance and pen4 is under (a) or (b); partially reproduced when the
+    overall values are and a recording's is not.
+- id: bown-all-compartments
+  statement: Neurons with border ownership are found in every laminar compartment, input layer 4C
+    included (5/6 19.4%, 4C 22.6%, 4A/B 16.7%, 2/3 28.3%), and their proportion does not depend on the
+    compartment.
+  source: Results, Nonclassical RF stimulation and border ownership, paragraph 4
+  quote: "Neurons with Bown were found within all cortical laminar compartments, including input layer 4 C
+    (5/6: 28/144=19.4%; 4 C: 48/212=22.6%; 4 A/B: 19/114=16.7%; 2/3: 28/99=28.3%; Supplementary file 1 ),
+    and the proportion was independent of laminar compartment ( χ 2 (3)=4.78, p=0.19, chi-square test of
+    homogeneity)"
+  statistics:
+  - test: chi-square test of homogeneity
+    statistic: chi2(3) = 4.78
+    p: 0.19
+    n: 144, 212, 114 and 99 neurons in 5/6, 4C, 4A/B and 2/3
+  expected:
+  - quantity: fraction with border ownership, layers 5/6
+    value: 19.4
+    tolerance: 1.94
+    unit: percent
+  - quantity: fraction with border ownership, layer 4C
+    value: 22.6
+    tolerance: 2.26
+    unit: percent
+  - quantity: fraction with border ownership, layers 4A/B
+    value: 16.7
+    tolerance: 1.67
+    unit: percent
+  - quantity: fraction with border ownership, layers 2/3
+    value: 28.3
+    tolerance: 2.83
+    unit: percent
+  - quantity: chi-square statistic, 3 degrees of freedom
+    value: 4.78
+    tolerance: 0.478
+  depends_on:
+  - fig2e-bown-fraction
+  criterion: Significant neurons (ANOVA in the header) counted by compartment and compared with a
+    chi-square test of homogeneity on the 4 by 2 table (Methods, Statistical tests). The absence of a
+    dependence is judged on that test at 0.05 alone. Reproduced when p is 0.05 or more and the four
+    fractions are within tolerance; partially reproduced when p is 0.05 or more but a fraction is
+    outside its tolerance; not reproduced when p < 0.05. The chi-square statistic is reported beside
+    the printed one and does not decide the outcome. The printed counts
+    sum to 569 neurons and 123 significant ones, not 621 and 133, so 52 neurons are in none of the
+    four compartments. The paper does not say where they lie; the code has a fifth label, WM.
+- id: bown-local-contrast-dependence
+  statement: Most neurons with border ownership also depend on local contrast (96, 15.5% of all
+    neurons), and ownership independent of local contrast is rare (37, 6.0%).
+  source: Results, Nonclassical RF stimulation and border ownership, paragraph 4
+  quote: "Of all V1 neurons, 96 (15.5%) exhibited Bown depending on the LC (5/6: 11.1%; 4 C: 17.9%; 4 A/B:
+    14.0%; 2/3: 20.2%), while 37 (6.0%) showed significant effects independent of local contrast (5/6:
+    8.3%; 4 C: 4.7%; 4 A/B: 2.6%; 2/3: 8.1%)"
+  expected:
+  - quantity: neurons with border ownership that depends on local contrast
+    value: 96
+    tolerance: 9.6
+    unit: neurons
+  - quantity: neurons with border ownership independent of local contrast
+    value: 37
+    tolerance: 3.7
+    unit: neurons
+  - quantity: fraction of all neurons, dependent on local contrast
+    value: 15.5
+    tolerance: 1.55
+    unit: percent
+  - quantity: fraction of all neurons, independent of local contrast
+    value: 6.0
+    tolerance: 0.6
+    unit: percent
+  depends_on:
+  - fig2e-bown-fraction
+  criterion: Among neurons with a significant main effect of side, a neuron depends on local contrast
+    when the main effect of the Local Contrast factor has p < 0.05 and is independent of it otherwise.
+    That is the Methods' rule ("Whether they were invariant to local contrast was determined by the
+    main effect of the Local Contrast factor"). The split by the side by contrast interaction is
+    shown as a variant, because the Results describe the first group as selective "for only one local
+    contrast". Reproduced when both counts are within tolerance; partially reproduced when
+    they are not but the dependent group is still the larger. The fractions by compartment in the
+    quote are reported alongside.
+- id: fig2e-unimodal-continuum
+  statement: In each recording the border ownership index is distributed as one continuum, generally
+    unimodal, with the significant neurons at its tails and not as a separate group.
+  source: Results, Columnar organization of border ownership selectivity; Figure 2E
+  quote: We found that in each of the four recordings, the distributions of Bown modulation generally
+    appeared unimodal, with neurons exhibiting Bown falling at the distribution tails
+  depends_on:
+  - fig2e-bown-fraction
+  criterion: INDEX in the header, per recording, as a histogram with the edges of bo_modulation_index.m
+    (-1.05 to 1.05 in steps of 0.1), significant neurons marked. The paper judges the shape by eye
+    ("appeared") and names no test of unimodality and no definition of the tails, so both are open.
+    The readings the text allows are (a) the histogram of each recording rises to one peak and falls,
+    with no second peak formed by the significant neurons, and (b) the significant neurons lie further
+    from the recording's median index than the others do (larger median absolute distance). Reproduced
+    when (a) and (b) hold in all four recordings; partially reproduced when they hold in some. The
+    outcome rests on this assumption.
+- id: fig2e-shared-side-preference
+  statement: Within a recording, neurons across cortical depth tend to prefer the same side of the
+    object; the median ownership index differs from zero in each (0.14, 0.08, -0.18 and 0.10 for pen1
+    to pen4).
+  source: Results, Columnar organization of border ownership selectivity; Figure 2E
+  quote: "That is, for each recording, the Bown modulation index differed significantly from 0 (Median
+    modulation index: pen1 =0.14, p<10–12; pen2 =0.08, p=0.04; pen3 =–0.18, p<10–15; pen4 =0.10, p<10–5,
+    sign test against zero-median)"
+  statistics:
+  - about: pen1
+    test: sign test against zero median
+    p: 1.0e-12
+    p_relation: "<"
+    n: 142 neurons
+  - about: pen2
+    test: sign test against zero median
+    p: 0.04
+    n: 179 neurons
+  - about: pen3
+    test: sign test against zero median
+    p: 1.0e-15
+    p_relation: "<"
+    n: 152 neurons
+  - about: pen4
+    test: sign test against zero median
+    p: 1.0e-5
+    p_relation: "<"
+    n: 148 neurons
+  expected:
+  - quantity: median border ownership index, pen1
+    value: 0.14
+    tolerance: 0.014
+  - quantity: median border ownership index, pen2
+    value: 0.08
+    tolerance: 0.008
+  - quantity: median border ownership index, pen3
+    value: -0.18
+    tolerance: 0.018
+  - quantity: median border ownership index, pen4
+    value: 0.10
+    tolerance: 0.01
+  criterion: INDEX in the header, over all visually responsive neurons of a recording, significant or
+    not (bo_modulation_index.m takes the median and the sign test over every neuron). Reproduced when
+    the four medians are within tolerance and each sign test has p < 0.05; partially reproduced when
+    the tests and signs hold but a median is outside tolerance, or when they hold in some recordings
+    only. The rule for the optimal orientation (O1) is open; its readings are run when the index is
+    computed from spikes.
+- id: fig3ab-lag-distance-and-order
+  statement: In the example recording during CRF stimulation, peak lags generally grow with the
+    distance between the neurons of a pair, and layer 4 neurons tend to lead superficial neurons.
+  source: Results, Interlaminar cross-correlations among neurons, paragraph 3; Figure 3A and 3B
+  quote: These examples illustrate the tendency of CCGs to corroborate the circuitry within V1 columns
+    under CRF conditions in that (1) PLs generally increase with larger distances between pairs, and
+    (2) layer 4 neurons tend to lead superficial neurons
+  criterion: The paper illustrates this with eight CCGs of pen1 and gives no test in that place. Part
+    (2) is judged on the sign tests of fig3d-pl-crf (4C-2/3 and 4A/B-2/3 median peak lag above zero, p <
+    0.05). Part (1) is open, as neither the pairs, the measure of the trend nor a test is named. The
+    readings are (a) the eight drawn pairs, which the paper does not identify, and (b) all significant
+    CCGs of pen1 during CRF stimulation, absolute peak lag increasing with the difference in depth. A
+    positive rank correlation at p < 0.05 is the standard choice for (b), not the paper's. Reproduced
+    when (1) under (b) and (2) hold; partially reproduced when one does. The outcome rests on this
+    assumption.
+  depends_on:
+  - fig3d-pl-crf
+- id: significant-ccg-fraction
+  statement: The share of neuron pairs with a significant CCG is nearly the same during CRF (6937 of
+    41,759, 16.6%) and nCRF stimulation (4826 of 28,430, 17.0%).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 1
+  quote: "Of those, we found that 6937 (16.6%) and 4826 (17.0%) of the CCGs were significant (CRF: pen1 :
+    1099/7956=13.8%, pen2 : 2402/11431=21.0%, pen3 : 2174/17780=12.2%, pen4 : 1262/4592=27.5%; nCRF: pen1 :
+    447/2473=18.1%, pen2 : 2750/11823=23.3%, pen3 : 839/6998=12.0%, pen4 : 790/7136=11.1%). Notably, the
+    proportion of significant connections was nearly identical under the two stimulus conditions"
+  expected:
+  - quantity: significant CCGs, CRF stimulation, all recordings
+    value: 6937
+    tolerance: 693.7
+    unit: pairs
+  - quantity: significant CCGs, nCRF stimulation, all recordings
+    value: 4826
+    tolerance: 482.6
+    unit: pairs
+  - quantity: fraction of CCGs significant, CRF stimulation
+    value: 16.6
+    tolerance: 1.66
+    unit: percent
+  - quantity: fraction of CCGs significant, nCRF stimulation
+    value: 17.0
+    tolerance: 1.7
+    unit: percent
+  criterion: CCG in the header, over all pairs of simultaneously recorded neurons with a geometric mean
+    rate above 0.5 spikes/s, whatever their compartments. No test of the two fractions is reported, so
+    "nearly identical" is judged by the two expected fractions. Reproduced when both fractions are
+    within tolerance. The counts need the pairs whose CCG is not significant as well, or the spike
+    trains; the trials used (O3) and the jitter's PSTH (O4) are open and their readings are run when
+    CCGs are computed from spikes. The counts per recording in the quote are reported alongside.
+- id: fig3d-pl-crf
+  statement: In pen1 during CRF stimulation, neurons in the input compartments lead those in layers 2/3
+    (median peak lag 2 ms for 4C-2/3 and for 4A/B-2/3) and are simultaneous with those in layers 5/6
+    (0 ms for both).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 3; Figure
+    3D
+  quote: "During CRF stimulation, the timing of spikes within compartments 4C and 4A/B generally preceded,
+    or was simultaneous with, spikes within FHi compartments (CRF: 4C-2/3 PL = 2ms, p<10–7; 4A/B-2/3 PL =
+    2ms, p<10–28; 4C-5/6 PL = 0ms, p=0.52; 4 A/B-5/6 PL = 0ms, p=0.64; Sign test against zero-median)"
+  statistics:
+  - about: 4C-2/3
+    test: sign test against zero median
+    p: 1.0e-7
+    p_relation: "<"
+  - about: 4A/B-2/3
+    test: sign test against zero median
+    p: 1.0e-28
+    p_relation: "<"
+  - about: 4C-5/6
+    test: sign test against zero median
+    p: 0.52
+  - about: 4A/B-5/6
+    test: sign test against zero median
+    p: 0.64
+  expected:
+  - quantity: median peak lag, pen1, CRF, 4C-2/3
+    value: 2
+    tolerance: 0.25
+    unit: ms
+  - quantity: median peak lag, pen1, CRF, 4A/B-2/3
+    value: 2
+    tolerance: 0.25
+    unit: ms
+  - quantity: median peak lag, pen1, CRF, 4C-5/6
+    value: 0
+    tolerance: 0.25
+    unit: ms
+  - quantity: median peak lag, pen1, CRF, 4A/B-5/6
+    value: 0
+    tolerance: 0.25
+    unit: ms
+  criterion: Significant CCGs of pen1 (CCG in the header), input compartment as reference. Reproduced
+    when the four medians are within tolerance, the sign test has p < 0.05 for both pairings with 2/3
+    and p of 0.05 or more for both with 5/6. Partially reproduced when that holds for the pairings
+    with 2/3 only or for those with 5/6 only.
+- id: fig3d-pl-ncrf
+  statement: In pen1 during nCRF stimulation, neurons in the input compartments no longer lead; they
+    lag or are simultaneous with those in the FHi compartments (median peak lag 0 ms, and -2.5 ms for
+    4C-5/6), with no median that differs significantly from zero.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 3; Figure
+    3D
+  quote: "Specifically, during nCRF stimulation, the timing of spikes within compartments 4C and 4A/B
+    lagged or was simultaneous with spikes within FHi compartments (nCRF: 4C-2/3 PL = 0 ms, p=0.80;
+    4A/B-2/3 PL = 0 ms, p=0.70; 4C-5/6 PL = -2.5 ms, p=0.11; 4A/B-5/6 PL = 0 ms, p=0.56; Sign test against
+    zero median)"
+  statistics:
+  - about: 4C-2/3
+    test: sign test against zero median
+    p: 0.80
+  - about: 4A/B-2/3
+    test: sign test against zero median
+    p: 0.70
+  - about: 4C-5/6
+    test: sign test against zero median
+    p: 0.11
+  - about: 4A/B-5/6
+    test: sign test against zero median
+    p: 0.56
+  expected:
+  - quantity: median peak lag, pen1, nCRF, 4C-2/3
+    value: 0
+    tolerance: 0.25
+    unit: ms
+  - quantity: median peak lag, pen1, nCRF, 4A/B-2/3
+    value: 0
+    tolerance: 0.25
+    unit: ms
+  - quantity: median peak lag, pen1, nCRF, 4C-5/6
+    value: -2.5
+    tolerance: 0.25
+    unit: ms
+  - quantity: median peak lag, pen1, nCRF, 4A/B-5/6
+    value: 0
+    tolerance: 0.25
+    unit: ms
+  criterion: Significant CCGs of pen1 (CCG in the header), input compartment as reference. The absence
+    of a lead is judged on the paper's sign test at 0.05. Reproduced when none of the four has p <
+    0.05 and the medians are within tolerance; partially reproduced when no test is significant but a
+    median is outside tolerance; not reproduced when any test is significant.
+- id: fig3d-asymmetry-pen1
+  statement: In pen1 CCG asymmetries differ between CRF and nCRF stimulation in all four interlaminar
+    combinations, each shifted during nCRF stimulation in favour of neurons in the FHi compartments
+    (shifts of the median of -0.04, -0.051, -0.034 and -0.04).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 3; Figure
+    3D, bottom row
+  quote: "In each case, the distribution of asymmetries during nCRF stimulation shifted to favor neurons in
+    FHi laminar compartments, when compared to CRF stimulation (4C-2/3: CRF Asym = 0.036, nCRF Asym =
+    –0.004, Δ =–0.04, p<10–6; 4A/B-2/3: CRF Asym = 0.046, nCRF Asym = –0.005, Δ =–0.051, p<10–11; 4C-5/6:
+    CRF Asym = –0.010, nCRF Asym = –0.044, Δ =–0.034, p=0.0015; 4A/B-5/6: CRF Asym = 0.012, nCRF Asym =
+    –0.028, Δ =–0.04, p<10–5; Wilcoxon rank-sum test)"
+  statistics:
+  - about: 4C-2/3, CRF against nCRF
+    test: Wilcoxon rank-sum test
+    p: 1.0e-6
+    p_relation: "<"
+  - about: 4A/B-2/3, CRF against nCRF
+    test: Wilcoxon rank-sum test
+    p: 1.0e-11
+    p_relation: "<"
+  - about: 4C-5/6, CRF against nCRF
+    test: Wilcoxon rank-sum test
+    p: 0.0015
+  - about: 4A/B-5/6, CRF against nCRF
+    test: Wilcoxon rank-sum test
+    p: 1.0e-5
+    p_relation: "<"
+  expected:
+  - quantity: median asymmetry, pen1, 4C-2/3, CRF
+    value: 0.036
+    tolerance: 0.0036
+  - quantity: median asymmetry, pen1, 4C-2/3, nCRF
+    value: -0.004
+    tolerance: 0.0005
+  - quantity: median asymmetry, pen1, 4A/B-2/3, CRF
+    value: 0.046
+    tolerance: 0.0046
+  - quantity: median asymmetry, pen1, 4A/B-2/3, nCRF
+    value: -0.005
+    tolerance: 0.0005
+  - quantity: median asymmetry, pen1, 4C-5/6, CRF
+    value: -0.010
+    tolerance: 0.001
+  - quantity: median asymmetry, pen1, 4C-5/6, nCRF
+    value: -0.044
+    tolerance: 0.0044
+  - quantity: median asymmetry, pen1, 4A/B-5/6, CRF
+    value: 0.012
+    tolerance: 0.0012
+  - quantity: median asymmetry, pen1, 4A/B-5/6, nCRF
+    value: -0.028
+    tolerance: 0.0028
+  criterion: Significant CCGs of pen1 (CCG in the header), input compartment as reference; two-sided
+    Wilcoxon rank-sum test of CRF against nCRF asymmetries for each combination, as in
+    CCG_CRF_vs_nCRF.m. Reproduced when every test has p < 0.05 with a lower nCRF median and the
+    medians are within tolerance; partially reproduced when the four shifts hold but a median is
+    outside tolerance, or when one to three of them hold.
+- id: fig4-interlaminar-pair-counts
+  statement: Over all recordings the four interlaminar combinations hold 2573 significant pairs during
+    CRF stimulation and 2118 during nCRF stimulation.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4
+  quote: Across all recordings, we identified a total of 2573 and 2118 significant neuronal pairs from the
+    four interlaminar combinations during CRF ( pen1 =274; pen2 =1187; pen3 =560; pen4 =302) or nCRF
+    stimulation ( pen1 =210; pen2 =1226; pen3 =382; pen4 =300)
+  expected:
+  - quantity: significant interlaminar pairs, CRF stimulation, all recordings
+    value: 2573
+    tolerance: 257.3
+    unit: pairs
+  - quantity: significant interlaminar pairs, nCRF stimulation, all recordings
+    value: 2118
+    tolerance: 211.8
+    unit: pairs
+  criterion: Significant CCGs (CCG in the header) between one neuron in 4C or 4A/B and one in 2/3 or
+    5/6. The printed CRF counts per recording sum to 2323, not 2573, while the nCRF counts do sum to
+    2118. Readings for CRF are (a) the total 2573 and (b) the four counts, 274, 1187, 560 and 302 (total
+    2323), each within 10%. Reproduced when the nCRF total is within tolerance and CRF agrees under
+    (a) or (b); partially reproduced when only one stimulus condition agrees. State which reading
+    matches, since a total between the two would pass both.
+- id: fig4-asymmetry-4c-23
+  statement: Over all recordings, the CCG asymmetry of 4C-2/3 pairs is lower during nCRF than CRF
+    stimulation (median 0.012 against 0.028), a shift in favour of layers 2/3.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4; Figure 4
+  quote: "the distribution of asymmetries during nCRF stimulation shifted to favor neurons in FHi laminar
+    compartments, when compared to CRF stimulation (4C-2/3: CRF Asym = 0.028, nCRF Asym = 0.012, Δ
+    =–0.016, p<10–9"
+  statistics:
+  - test: Wilcoxon rank-sum test
+    p: 1.0e-9
+    p_relation: "<"
+  expected:
+  - quantity: median asymmetry, 4C-2/3, CRF
+    value: 0.028
+    tolerance: 0.0028
+  - quantity: median asymmetry, 4C-2/3, nCRF
+    value: 0.012
+    tolerance: 0.0012
+  criterion: Significant CCGs of all four recordings pooled (CCG in the header), 4C as reference;
+    two-sided Wilcoxon rank-sum test as in CCG_CRF_vs_nCRF.m. Reproduced when p < 0.05 with the lower
+    median during nCRF stimulation and both medians are within tolerance; partially reproduced when
+    the shift holds and a median is outside tolerance.
+- id: fig4-asymmetry-4ab-23
+  statement: Over all recordings, the CCG asymmetry of 4A/B-2/3 pairs is lower during nCRF than CRF
+    stimulation (median 0.022 against 0.038), a shift in favour of layers 2/3.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4; Figure 4
+  quote: "the distribution of asymmetries during nCRF stimulation shifted to favor neurons in FHi laminar
+    compartments, when compared to CRF stimulation ... 4A/B-2/3: CRF Asym = 0.038, nCRF Asym = 0.022, Δ
+    =–0.016, p<10–9"
+  statistics:
+  - test: Wilcoxon rank-sum test
+    p: 1.0e-9
+    p_relation: "<"
+  expected:
+  - quantity: median asymmetry, 4A/B-2/3, CRF
+    value: 0.038
+    tolerance: 0.0038
+  - quantity: median asymmetry, 4A/B-2/3, nCRF
+    value: 0.022
+    tolerance: 0.0022
+  criterion: As fig4-asymmetry-4c-23, with 4A/B as reference and 2/3 as target.
+- id: fig4-asymmetry-4c-56
+  statement: Over all recordings, the CCG asymmetry of 4C-5/6 pairs is lower during nCRF than CRF
+    stimulation (median -0.047 against -0.033), a shift in favour of layers 5/6.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4; Figure 4
+  quote: "the distribution of asymmetries during nCRF stimulation shifted to favor neurons in FHi laminar
+    compartments, when compared to CRF stimulation ... 4C-5/6: CRF Asym = –0.033, nCRF Asym = –0.047, Δ
+    =–0.014, p<10–5"
+  statistics:
+  - test: Wilcoxon rank-sum test
+    p: 1.0e-5
+    p_relation: "<"
+  expected:
+  - quantity: median asymmetry, 4C-5/6, CRF
+    value: -0.033
+    tolerance: 0.0033
+  - quantity: median asymmetry, 4C-5/6, nCRF
+    value: -0.047
+    tolerance: 0.0047
+  criterion: As fig4-asymmetry-4c-23, with 4C as reference and 5/6 as target.
+- id: fig4-asymmetry-4ab-56
+  statement: Over all recordings, the CCG asymmetry of 4A/B-5/6 pairs is lower during nCRF than CRF
+    stimulation (median -0.05 against -0.018), a shift in favour of layers 5/6.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4; Figure 4
+  quote: "the distribution of asymmetries during nCRF stimulation shifted to favor neurons in FHi laminar
+    compartments, when compared to CRF stimulation ... 4A/B-5/6: CRF Asym = –0.018, nCRF Asym = –0.05, Δ
+    =–0.032, p<10–20"
+  statistics:
+  - test: Wilcoxon rank-sum test
+    p: 1.0e-20
+    p_relation: "<"
+  expected:
+  - quantity: median asymmetry, 4A/B-5/6, CRF
+    value: -0.018
+    tolerance: 0.0018
+  - quantity: median asymmetry, 4A/B-5/6, nCRF
+    value: -0.05
+    tolerance: 0.005
+  criterion: As fig4-asymmetry-4c-23, with 4A/B as reference and 5/6 as target.
+- id: asymmetry-shift-each-recording
+  statement: The shift of CCG asymmetry in favour of the FHi compartments during nCRF stimulation is
+    consistent across the individual recordings.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4;
+    Supplementary file 2
+  quote: This observation was consistent across individual recording sessions ( Supplementary file 2 )
+  depends_on:
+  - fig4-asymmetry-4c-23
+  - fig4-asymmetry-4ab-23
+  - fig4-asymmetry-4c-56
+  - fig4-asymmetry-4ab-56
+  criterion: The analysis of the Figure 4 claims within each recording. Supplementary file 2, which holds
+    the values, was not available to this reader, and the text does not say what counts as consistent.
+    Readings are (a) the nCRF median is below the CRF median in every combination of every recording
+    (16 comparisons), and (b) it is so in every recording when its four combinations are pooled.
+    Reproduced when (a) or (b) holds; partially reproduced when neither does but the shift is found
+    in more than half of the 16 comparisons. The rank-sum p-value of each comparison is shown.
+- id: fig4s1a-peak-lag-shift
+  statement: The same shift in favour of the FHi compartments is seen over all recordings when peak lags
+    are compared instead of asymmetries.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4; Figure
+    4-figure supplement 1A
+  quote: Notably, we observed a similar pattern when instead of asymmetry, we compared CCG peak lags (
+    Figure 4—figure supplement 1A )
+  criterion: Significant CCGs (7 SD) of all recordings pooled (CCG in the header), peak lag, two-sided
+    Wilcoxon rank-sum test of CRF against nCRF for each of the four combinations (Methods, Statistical
+    tests). The text gives no values; the legend says the figure shows the shift in median, which was
+    not read. Reproduced when
+    all four tests have p < 0.05 with nCRF lags lower; partially reproduced when some do. Lower is
+    judged by the medians, as the legend does; lags are whole milliseconds, so if two medians tie, by
+    the mean rank that the test itself compares, which is not the paper's wording.
+- id: fig4s1b-all-pairs-shift
+  statement: The same shift of asymmetry is seen when all pairs of the four combinations are compared,
+    significant or not (15,920 during CRF and 11,263 during nCRF stimulation).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4; Figure
+    4-figure supplement 1B
+  quote: when we compared the total number of both significant and nonsignificant pairs (CRF = 15,920; nCRF
+    = 11,263; Figure 4—figure supplement 1B )
+  expected:
+  - quantity: interlaminar pairs, significant or not, CRF stimulation
+    value: 15920
+    tolerance: 1592
+    unit: pairs
+  - quantity: interlaminar pairs, significant or not, nCRF stimulation
+    value: 11263
+    tolerance: 1126.3
+    unit: pairs
+  criterion: CCG in the header without the significance step, asymmetry, two-sided Wilcoxon rank-sum
+    test for each of the four combinations. The text gives no medians or p-values, and the figure was
+    not read. Reproduced when both counts are within tolerance and all four tests have p < 0.05
+    with a lower nCRF median; partially reproduced when the shift holds in some combinations or
+    the counts do not agree. It needs the CCGs of pairs that are not significant, or the spike trains,
+    in which case the readings of O3 and O4 are run.
+- id: fig4s1cd-stricter-criterion
+  statement: The same shift is seen, in peak lag and in asymmetry, when a CCG must exceed 10 SD of the
+    noise to count as significant.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 4; Figure
+    4-figure supplement 1C and 1D
+  quote: when we compared CCGs with a more stringent significance criterion (10 SDs) in the combined
+    dataset ( Figure 4—figure supplement 1C–D )
+  criterion: CCG in the header with 10 SD in place of 7, all recordings pooled; peak lag (C) and asymmetry
+    (D), two-sided Wilcoxon rank-sum test of CRF against nCRF for each of the four combinations. The
+    text gives no medians, shifts or p-values, and the figure was not read. Reproduced when all eight
+    tests have p < 0.05 with nCRF lower (ties of median peak lag as in fig4s1a-peak-lag-shift);
+    partially reproduced when some do.
+- id: fig5a-bown-vs-asymmetry
+  statement: Over all recordings, pairs with lower CCG asymmetry (more flow from FHi to input layers)
+    have a larger border ownership index (slope -0.32).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 6; Figure 5A
+  quote: "we observed a negative relationship between the Bown modulation index and CCG asymmetry across the
+    population and within individual sessions (linear regression: population slope (β)=–0.32, p<10–27"
+  statistics:
+  - about: slope over all recordings
+    test: linear regression
+    p: 1.0e-27
+    p_relation: "<"
+  expected:
+  - quantity: slope of pair ownership index on CCG asymmetry, all recordings
+    value: -0.32
+    tolerance: 0.032
+  criterion: Significant CCGs during nCRF stimulation in the four interlaminar combinations, input
+    compartment as reference, all recordings pooled. The pair's index is the geometric mean of the
+    absolute ownership indices of its neurons (INDEX in the header; Methods, Relationship between Bown
+    modulation and interlaminar signal flow). Ordinary least squares of the pair index on asymmetry
+    (fitlm). Reproduced when the slope is within tolerance and has p < 0.05; partially reproduced when
+    it is negative with p < 0.05 but outside tolerance. CCG_asym_vs_bo.m fits every row of the stored
+    table without selecting the four combinations; if the table holds other pairs, that fit is a
+    variant and the Methods' selection is the main result.
+- id: fig5a-bown-vs-asymmetry-sessions
+  statement: The slope of the border ownership index on CCG asymmetry is negative in each recording
+    (-0.52, -0.06, -0.25 and -0.20 for pen1 to pen4), and significant in all but pen2.
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 6; Figure 5A
+  quote: "individual sessions: pen1 =–0.52, p<10–5; pen2 =–0.06, p=0.14; pen3 =–0.25, p<10–4; pen4 =–0.20,
+    p=0.008"
+  statistics:
+  - about: slope, pen1
+    test: linear regression
+    p: 1.0e-5
+    p_relation: "<"
+  - about: slope, pen2
+    test: linear regression
+    p: 0.14
+  - about: slope, pen3
+    test: linear regression
+    p: 1.0e-4
+    p_relation: "<"
+  - about: slope, pen4
+    test: linear regression
+    p: 0.008
+  expected:
+  - quantity: slope of pair ownership index on CCG asymmetry, pen1
+    value: -0.52
+    tolerance: 0.052
+  - quantity: slope of pair ownership index on CCG asymmetry, pen2
+    value: -0.06
+    tolerance: 0.006
+  - quantity: slope of pair ownership index on CCG asymmetry, pen3
+    value: -0.25
+    tolerance: 0.025
+  - quantity: slope of pair ownership index on CCG asymmetry, pen4
+    value: -0.20
+    tolerance: 0.02
+  criterion: The regression of fig5a-bown-vs-asymmetry within each recording. Reproduced when the four
+    slopes are within tolerance, with p < 0.05 for pen1, pen3 and pen4 and not for pen2; partially
+    reproduced when all four are negative but a value or a p-value disagrees.
+- id: fig5b-lc-vs-asymmetry
+  statement: Over all recordings the local contrast index has the opposite relation, increasing with CCG
+    asymmetry (slope 0.46).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 6; Figure 5B
+  quote: "the LC index was positively correlated with CCG asymmetry across the population (linear
+    regression: population slope (β)=0.46, p<10–28"
+  statistics:
+  - about: slope over all recordings
+    test: linear regression
+    p: 1.0e-28
+    p_relation: "<"
+  expected:
+  - quantity: slope of pair local contrast index on CCG asymmetry, all recordings
+    value: 0.46
+    tolerance: 0.046
+  criterion: As fig5a-bown-vs-asymmetry, with the local contrast (LC) index. The Figure 5 legend defines
+    it as the difference in responses to borders of opposite contrast polarity over the maximum
+    response; no formula is given. The reading the text allows is the ownership formula with the
+    factors exchanged (mean of the two sides for LC1 minus the same for LC2, over Rmax, same window and
+    orientation), and the geometric mean of the absolute values for a pair ("A similar calculation was
+    performed for LC (pair)"). Reproduced when the slope is within tolerance and has p < 0.05;
+    partially reproduced when it is positive with p < 0.05 but outside tolerance.
+- id: fig5b-lc-inconsistent-sessions
+  statement: The relation of the local contrast index to CCG asymmetry is not consistent across
+    recordings, with a negative slope in pen1 (-0.30) and positive ones in pen2 to pen4 (0.33, 0.23 and
+    0.14).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 6
+  quote: "this relationship was not consistent across sessions (individual sessions: pen1 =–0.30, p=0.09;
+    pen2 =0.33, p<10–5; pen3 =0.23, p=0.006; pen4 =0.14, p=0.04)"
+  statistics:
+  - about: slope, pen1
+    test: linear regression
+    p: 0.09
+  - about: slope, pen2
+    test: linear regression
+    p: 1.0e-5
+    p_relation: "<"
+  - about: slope, pen3
+    test: linear regression
+    p: 0.006
+  - about: slope, pen4
+    test: linear regression
+    p: 0.04
+  expected:
+  - quantity: slope of pair local contrast index on CCG asymmetry, pen1
+    value: -0.30
+    tolerance: 0.03
+  - quantity: slope of pair local contrast index on CCG asymmetry, pen2
+    value: 0.33
+    tolerance: 0.033
+  - quantity: slope of pair local contrast index on CCG asymmetry, pen3
+    value: 0.23
+    tolerance: 0.023
+  - quantity: slope of pair local contrast index on CCG asymmetry, pen4
+    value: 0.14
+    tolerance: 0.014
+  criterion: The regression of fig5b-lc-vs-asymmetry within each recording. Reproduced when the four
+    slopes are within tolerance, with p < 0.05 for pen2, pen3 and pen4 and not for pen1; partially
+    reproduced when the signs are as printed (pen1 negative, the others positive) but a value or a
+    p-value disagrees.
+- id: glm-bown-asymmetry
+  statement: With interlaminar combination and recording in the model, CCG asymmetry still predicts the
+    magnitude of border ownership modulation (coefficient -0.16; R2 0.11).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 6;
+    Supplementary file 3
+  quote: "for Bown modulation, this analysis confirmed that the magnitude of modulation was reliably
+    predicted by interlaminar information flow, independent of variations across interlaminar
+    combinations and recording sessions (GLM: coefficient = –0.16 p=1.1*10–6; R2=0.11)"
+  statistics:
+  - about: coefficient of CCG asymmetry
+    test: GLM
+    p: 1.1e-6
+  expected:
+  - quantity: coefficient of CCG asymmetry, ownership model
+    value: -0.16
+    tolerance: 0.016
+  - quantity: R2 of the ownership model
+    value: 0.11
+    tolerance: 0.011
+  criterion: The data of fig5a-bown-vs-asymmetry. Pair ownership index on asymmetry, interlaminar
+    combination and recording, main effects only with an intercept, the last two categorical (Methods,
+    equation; CCG_asym_vs_bo.m, fitlm, so a linear model with normal errors). Pairs outside the four
+    combinations have no combination in the code and drop out of the fit. Reproduced when the
+    coefficient of asymmetry is within tolerance with p < 0.05 and R2 is within tolerance; partially
+    reproduced when the coefficient is negative with p < 0.05 but a value is outside tolerance. The
+    text does not say whether R2 is the ordinary or the adjusted one, both of which fitlm prints; both
+    are readings.
+- id: glm-lc-asymmetry
+  statement: With interlaminar combination and recording in the model, CCG asymmetry does not reliably
+    predict local contrast modulation (coefficient -0.04, p = 0.30; R2 0.27).
+  source: Results, Comparison of cross-correlations during CRF and nCRF stimulation, paragraph 6;
+    Supplementary file 3
+  quote: "For LC modulation, this analysis indicated that the magnitude of LC modulation was not reliably
+    predicted by interlaminar information flow (GLM: coefficient = –0.04, p=0.30; R2=0.27; Supplementary
+    file 3 )"
+  statistics:
+  - about: coefficient of CCG asymmetry
+    test: GLM
+    p: 0.30
+  expected:
+  - quantity: coefficient of CCG asymmetry, local contrast model
+    value: -0.04
+    tolerance: 0.005
+  - quantity: R2 of the local contrast model
+    value: 0.27
+    tolerance: 0.027
+  criterion: The model of glm-bown-asymmetry with the pair's LC index (fig5b-lc-vs-asymmetry). The
+    absence of an effect is judged on the model's test of the asymmetry coefficient at 0.05.
+    Reproduced when p is 0.05 or more and the coefficient and R2 (ordinary or adjusted) are within
+    tolerance; partially reproduced when p is 0.05 or more but the coefficient or R2 is outside
+    tolerance; not reproduced when p < 0.05.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, ANOVA. It did not say at which orientation the ANOVA is run, which can change which neurons are significant. Now the population's optimal orientation, as for the index, with a note that the Methods state this selection for the index only and that O1 applies.
+  - fig2cd-example-neurons. The criterion gave a main effect of local contrast at p < 0.05 as if the Results stated it; they say only that each neuron preferred one contrast. The test is now named as taken from the Methods' rule for local contrast.
+  - bown-all-compartments. The criterion called the claim reproduced on the test alone and then partially reproduced for the same result with a fraction outside tolerance. The outcomes no longer overlap, and the chi-square statistic is reported without deciding.
+  - glm-lc-asymmetry. Same overlap between reproduced and partially reproduced, removed.
+  - fig3d-asymmetry-pen1. "Fewer than four hold" made a result with no shift at all partially reproduced; now one to three.
+  - fig4s1a-peak-lag-shift, fig4s1b-all-pairs-shift, fig4s1cd-stricter-criterion. The criteria said p-values are printed in the figure, which neither the text nor the legend says and no figure was available to show. Now they say what the text and legend give.
+  - Confirmed, no change. The checker does not find p = 1.1e-6 (glm-bown-asymmetry) because the paper prints it as 1.1*10-6; read in Results, Comparison of cross-correlations, paragraph 6.
+  - Confirmed, no change. The code was read at the cited commit and the header's account of it holds, including the sign of the lag. The printed compartment counts give a chi-square of 4.78.
+  - Open. Supplementary files 1 to 3 and the figure images were not available, so the values per recording (asymmetry-shift-each-recording) and those of Figure 4-figure supplement 1 could not be checked or given as expected values.
+  - Open. The paper's numbers disagree with each other for the pen4 fraction (8.4% fits no whole number of 148 neurons) and for the CRF pairs in the four combinations (2573 against a sum of 2323). The text does not settle either; both readings are in the criteria.
+  - Open. The counts by compartment cover 569 of 621 neurons and 123 of 133 selective ones; the paper does not say where the others lie.
+  - Open. The population's optimal orientation (O1), the trials that enter a CCG (O3), the PSTH kept by the jitter (O4), the bin of the orientation mode, and the measures of CRF overlap, unimodality and lag against distance are not fixed by the paper or its code. The readings are named in the file.
