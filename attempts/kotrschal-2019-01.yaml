@@ -33,19 +33,26 @@ outcomes:
     s.e. 0.292, hazard ratio 2.32, z = 2.88, p = 0.0040. Over the readings the coefficient runs from
     0.765 to 0.841 and p from 0.0035 to 0.0067. The variances in the main model are 0 for replicate
     within selection, 0.064 for replicate and 0.017 for individual (Table 1 has 0.0004, 0.0106 and
-    0.4809). With the variances set to those of Table 1 the coefficient is 0.979 (s.e. 0.369).
+    0.4809). With the variances set to those of Table 1 the coefficient is 0.979 (s.e. 0.369). Holding only the
+    individual variance at 0.4809 lowers twice the log likelihood by 0.86, so the data allow it, and gives
+    1.019. No value from 0 to 4 brings the coefficient within tolerance. The R package coxme 2.2.22, run in the
+    notebook, gives the same outcome in all 16 fits (coefficient 0.765 to 0.844, p from 0.0035 to 0.0068).
+    Tests on scaled Schoenfeld residuals find no departure from proportional hazards for selection (p from
+    0.477 to 0.880), in models without random effects.
     Table 1's s.e. of 0.196 is below the smallest possible with 58 deaths and a covariate coded 0 and 1,
     2 / sqrt(58) = 0.263, so its coefficient is either on another scale or not from one death for each of
     these 58 fish. Coded -0.707 and 0.707, R's contrast for an ordered factor, the main model prints
-    0.595 (s.e. 0.206), and random effects (b) print 0.541 (s.e. 0.199), with z and p unchanged. That is
-    close to Table 1, but the paper does not state its coding, so it is a possible explanation only and
-    does not decide the outcome. Question for the paper's authors, how were regime and sex coded, how
+    0.595 (s.e. 0.206), and random effects (b) print 0.541 (s.e. 0.199), with z and p unchanged, and
+    readings (a), (b) and (c) on days would all be within tolerance. This is a likely explanation of the miss, and
+    the paper's hazard ratio of large to small would then be 2.16. It is an inference, as the paper does not
+    state its coding, and it does not decide the outcome. Question for the paper's authors, how were regime and sex coded, how
     many rows and deaths did the model have, and how was the individual random effect defined?
   deviations:
   - >-
-    Fitted with a Python implementation of coxme's method (Laplace approximation of the integrated
-    partial likelihood, maximised over the variances), not with the R package coxme that the Methods
-    name, because R cannot be pinned in the entry's environment.
+    The estimates given are from a Python implementation of coxme's method (Laplace approximation of the
+    integrated partial likelihood, maximised over the variances, with the full information matrix). The R
+    package coxme that the Methods name was also run, in version 2.2.22, and gives the same outcome. The paper
+    does not give its version.
   - >-
     The Methods give "replicate nested in brain size" as the random effects and Table 1 lists
     replicate (selection), replicate and individual. Readings (a), (b) and (c) of the claims file were
@@ -101,21 +108,21 @@ outcomes:
   notes: >-
     Main model, male against female, coefficient -0.074, s.e. 0.273, hazard ratio 0.93 (95% CI 0.54 to
     1.58), z = -0.27, p = 0.785, for 30 males and 28 females. The other readings give p from 0.767 to
-    0.814. The interval is wide, so a moderate difference is not excluded. Table 1's s.e. of 0.195 is
+    0.814, and coxme from 0.767 to 0.817. The interval is wide, so a moderate difference is not excluded. Table 1's s.e. of 0.195 is
     below the smallest possible with these fish and a 0 and 1 coding (0.263), as for the regime.
   deviations:
-  - Fitted with a Python implementation of coxme's method, not with the R package coxme.
+  - The estimates given are from a Python implementation of coxme's method. coxme 2.2.22 was also run and gives the same outcome.
 - claim: selection-effect-similar-in-both-sexes
   outcome: reproduced
   notebook: reproduce_kotrschal_2019.ipynb
   output: claim:selection-effect-similar-in-both-sexes
   notes: >-
     Interaction in the main model -0.332, s.e. 0.559, Wald p = 0.552 (paper 0.56). The other readings
-    give Wald p from 0.547 to 0.689, and likelihood ratio tests p from 0.551 to 0.688. The selection
+    give Wald p from 0.547 to 0.689, and likelihood ratio tests p from 0.551 to 0.688. coxme gives 0.552 in the main model and 0.548 to 0.688 over its fits. The selection
     effect is 1.016 (s.e. 0.420) in females and 0.684 (s.e. 0.386) in males. The standard error of the
     interaction is large, so a sizeable difference between the sexes is not excluded.
   deviations:
-  - Fitted with a Python implementation of coxme's method, not with the R package coxme.
+  - The estimates given are from a Python implementation of coxme's method. coxme 2.2.22 was also run and gives the same outcome.
   - The paper does not say how the p-value was obtained; the Wald test is used, as the criterion says, and a likelihood ratio test is shown.
 - claim: overall-mean-lifespan
   outcome: reproduced
@@ -130,7 +137,12 @@ outcomes:
   measured: 1952
   notes: >-
     The longest-lived fish is ID 29, 1952 days (5.34 years), of the small-brained line of replicate 2, with
-    sex code 1, which the file's key gives as male.
+    sex code 1, which the file's key gives as male. The key does not define code 0. If the two labels were
+    swapped, this fish would be a female and the claim would be partially reproduced.
+  deviations:
+  - >-
+    The sex column holds 1 and 0 while its key gives 1 male and 2 female. Code 1 is taken as male, as the key
+    says, and 0 as female.
 findings:
 - kind: metadata_error
   about: data
@@ -155,8 +167,9 @@ findings:
   statement: >-
     Table 1's standard errors (0.196 for selection regime, 0.195 for sex) are smaller than a Cox
     regression on the 58 deposited fish can give for covariates coded 0 and 1, which is at least
-    2 / sqrt(58) = 0.263. Either the covariates were coded further apart, in which case 1.723 is not the
-    hazard ratio of large-brained to small-brained fish, or the model was not fitted to one death per fish.
+    2 / sqrt(58) = 0.263. The paper does not explain this. A likely reason is that the covariates were coded
+    further apart, as R codes ordered factors, in which case 1.723 is not the hazard ratio of large-brained to
+    small-brained fish. Another is that the model was not fitted to one death per fish.
   notebook: reproduce_kotrschal_2019.ipynb
   output: finding-table1-standard-error
 - kind: methods_unavailable
@@ -174,3 +187,80 @@ findings:
     live 22% longer. The deposited lifespans give 22.0% longer, which is 18.0% shorter.
   notebook: reproduce_kotrschal_2019.ipynb
   output: claim:small-brained-live-22-percent-longer
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module and the
+    claims file, with the paper's full text. The verifier did not re-run the notebook or download the dataset, and
+    tested the helper on synthetic data only. Its report is transcripts/kotrschal-2019/verifier-1-report.md. It found
+    no misreading in the claims file that changes an outcome. Its problem 6 (seven IDs absent, two exclusions explained)
+    asked for no change. The paper's Figure 1 could not be compared, as the supplied text holds only its legend.
+  results:
+  - claim: large-brained-higher-death-hazard
+    agrees: true
+    outcome: partially_reproduced
+    reason: All six readings give a positive coefficient with p between 0.0035 and 0.0067. All six coefficients (0.765
+      to 0.841) fall outside 0.348 to 0.740. The main model gives 0.841, s.e. 0.292, z = 2.88, p = 0.004. Only one
+      of the two conditions holds, under every reading. Table 1's coefficient may not be on the 0/1 scale the criterion
+      assumes (problem 1). The criterion fixes the coefficient as large relative to small, so the outcome stays partial.
+      The contrast is the notebook's inference, and the notebook should present it as a likely explanation, not a
+      finding. The helper is not an exact copy of coxme's default, whose sparse setting zeroes some off-diagonal information
+      terms (problem 2). The comparison with coxme 2.2.22 is asserted without output (problem 3). The variances do
+      not match Table 1, and the individual term is weakly identified (problem 4). Proportional hazards are never
+      checked (problem 7).
+    response: Outcome kept. The ordered-factor coding is now presented as a likely explanation and an inference, with
+      the hazard ratio of 2.16 it would imply, and it is fitted in coxme (cell finding-table1-standard-error). The
+      claims file's scale assumption was not asked of a reader, since the paper itself does not state the coding.
+      It stays a question for the authors. coxme 2.2.22 now runs in the notebook from a pinned R environment, for
+      readings (a), (b) and (c), days and weeks, and both sparse settings (cell coxme). The selection coefficients differ from the Python fits by at most 0.003. The default sparse setting takes effect only when the individual term is written
+      first, and then gives 0.840 in place of 0.841. The statement that R cannot be pinned was wrong and is removed.
+      A profile over the individual variance was added (cell individual-variance). Holding it at 0.4809 lowers twice
+      the log likelihood by 0.86, so the data allow it. A test on scaled Schoenfeld residuals was added (cell proportional-hazards),
+      with p from 0.477 to 0.880 for selection. It uses models without random effects, because cox.zph crashes on
+      coxme fits here.
+  - claim: small-brained-live-22-percent-longer
+    agrees: true
+    outcome: reproduced
+    reason: Over individual fish, divided by the large-brained mean, the value is 21.99%. The other three readings
+      (18.03, 24.22, 19.50) miss 19.8 to 24.2, but the criterion accepts any reading. The passing one matches the
+      Results' wording.
+    response: No change.
+  - claim: group-mean-lifespans
+    agrees: true
+    outcome: reproduced
+    reason: Means over fish are 1044.26 (s.e. 68.15) and 1273.89 (s.e. 94.56), against 1044 ± 68 and 1274 ± 95. Both
+      reading (a) and reading (b) pass. The standard errors show the paper averaged over fish.
+    response: No change.
+  - claim: fig1b-effect-in-all-replicates
+    agrees: true
+    outcome: reproduced
+    reason: The large-brained line is lower in 3 of 3 replicates by mean (-239, -201, -306 days) and by median (-243,
+      -339, -418). The per-replicate evidence is directional only (problem 8).
+    response: Outcome kept. The conclusion now says that the evidence within a replicate is of direction only.
+  - claim: no-sex-difference-in-lifespan
+    agrees: true
+    outcome: reproduced
+    reason: The main model gives z = -0.27, p = 0.785. All variants give p ≥ 0.767. If the sex labels were swapped,
+      the two absence claims would not change (problem 5).
+    response: Outcome kept. The fits by coxme were added, with p from 0.767 to 0.817.
+  - claim: selection-effect-similar-in-both-sexes
+    agrees: true
+    outcome: reproduced
+    reason: The interaction has Wald p = 0.552, against the paper's 0.56. The likelihood ratio p is 0.557, and all
+      variants give p ≥ 0.547.
+    response: Outcome kept. The fits by coxme were added, with p from 0.548 to 0.688.
+  - claim: overall-mean-lifespan
+    agrees: true
+    outcome: reproduced
+    reason: The mean is 1151.16 days against 1152 ± 115.
+    response: No change.
+  - claim: last-survivor-small-brained-male
+    agrees: true
+    outcome: reproduced
+    reason: The longest-lived fish is ID 29, 1952 days, small-brained, sex code 1, which the key gives as male. The
+      sex coding is an assumption. Taking 1 as male is reasonable, and the notebook states it, but its agreement with
+      the paper's male last survivor makes the sex part of the claim partly circular. If the labels were swapped,
+      the claim would drop to partially reproduced (problem 5).
+    response: Outcome kept. The assumption about code 0 is now a deviation, and the notebook and the notes say what
+      a swap would do. The reading of code 1 as male comes from the file's own key.

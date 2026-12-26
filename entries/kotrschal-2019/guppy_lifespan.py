@@ -13,9 +13,18 @@ Where the choices come from:
 - Estimation: that of coxme. Random effects are normal. For given variances the penalised partial likelihood is
   maximised over fixed and random effects; the variances maximise its Laplace approximation (Ripatti and
   Palmgren 2000, Therneau's coxme documentation). Standard errors come from the inverse of the penalised
-  information matrix at those variances, as in coxme.
+  information matrix at those variances, as in coxme. The full information matrix is used. coxme's default
+  `sparse` setting leaves out off-diagonal terms for the individual effect when that term is written first.
+- coxme itself: `coxme_fits` runs coxme_fits.R in an R environment built from r-environment.txt, which pins every
+  package by its MD5. The notebook sets its fits beside those of this module.
 """
+import hashlib
 import io
+import os
+import subprocess
+import tempfile
+import urllib.request
+from pathlib import Path
 
 import fsspec
 import numpy as np
@@ -34,6 +43,8 @@ RANDOM_EFFECTS = {
     "(c) replicate, replicate within selection": ["replicate", "line"],
 }
 MAIN = "(a) replicate, replicate within selection, individual"
+MICROMAMBA = ("https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64",
+              "443d1d661dae658b6759b11202ab3f914678e4a0fff571d27c0d574182d1b520")
 TIMES = {"(i) days": "lifespan", "(ii) weekly censuses": "week"}
 
 
@@ -106,17 +117,26 @@ def fit_at(sds, F, groups, times):
 
 
 def cox_mixed(fish, fixed, random, time="lifespan", variances=None):
-    """Mixed-effects Cox regression. `variances` fixes the random-effect variances instead of estimating them."""
+    """Mixed-effects Cox regression. `variances` maps a random effect to a variance it is held at; the variances of
+    the others are estimated."""
     F = np.column_stack([fish[a] * fish[b] if b else fish[a]
                          for a, _, b in (name.partition(":") for name in fixed)]).astype(float)
     groups = [pd.get_dummies(fish[name]).to_numpy(float) for name in random]
     times = fish[time].to_numpy()
-    if variances is not None or not random:
-        sds = np.sqrt(variances if variances is not None else [])
-    else:
-        runs = [optimize.minimize(lambda s: -fit_at(s, F, groups, times)["integrated"], np.full(len(random), start),
-                                  method="L-BFGS-B", bounds=[(0, 5)] * len(random)) for start in (0.05, 0.3, 1.0)]
-        sds = min(runs, key=lambda run: run.fun).x
+    held = {name: np.sqrt(v) for name, v in (variances or {}).items()}
+    free = [name for name in random if name not in held]
+
+    def all_sds(s):
+        estimated = dict(zip(free, s))
+        return [held[name] if name in held else estimated[name] for name in random]
+
+    s = []
+    if free:
+        runs = [optimize.minimize(lambda s: -fit_at(all_sds(s), F, groups, times)["integrated"],
+                                  np.full(len(free), start), method="L-BFGS-B", bounds=[(0, 5)] * len(free))
+                for start in (0.05, 0.3, 1.0)]
+        s = min(runs, key=lambda run: run.fun).x
+    sds = all_sds(s)
     fit = fit_at(sds, F, groups, times)
     se = np.sqrt(np.diag(fit["cov"]))
     z = fit["beta"] / se
@@ -124,3 +144,27 @@ def cox_mixed(fish, fixed, random, time="lifespan", variances=None):
                           "p": 2 * stats.norm.sf(np.abs(z))}, index=fixed)
     return {"table": table, "cov": fit["cov"], "variances": dict(zip(random, np.asarray(sds)**2)),
             "integrated": fit["integrated"]}
+
+
+def coxme_fits(fish):
+    """The models fitted by coxme itself: its versions, the fits and the tests of proportional hazards."""
+    url, sha256 = MICROMAMBA
+    with tempfile.TemporaryDirectory(prefix="kotrschal-r-") as tmp:
+        tmp = Path(tmp)
+        blob = urllib.request.urlopen(url, timeout=300).read()
+        if hashlib.sha256(blob).hexdigest() != sha256:
+            raise RuntimeError("micromamba does not have the pinned SHA-256")
+        (tmp / "micromamba").write_bytes(blob)
+        (tmp / "micromamba").chmod(0o755)
+        env = {**os.environ, "MAMBA_ROOT_PREFIX": str(tmp / "mamba"), "OMP_NUM_THREADS": "1"}
+
+        def run(*command):
+            done = subprocess.run([str(c) for c in command], env=env, capture_output=True, text=True)
+            if done.returncode:
+                raise RuntimeError(f"{command[0]} failed:\n{done.stdout[-2000:]}\n{done.stderr[-4000:]}")
+            return done.stdout
+
+        run(tmp / "micromamba", "create", "-y", "-q", "-p", tmp / "r", "--file", Path("r-environment.txt").resolve())
+        fish.to_csv(tmp / "fish.csv", index=False)
+        versions = run(tmp / "r/bin/Rscript", "coxme_fits.R", tmp / "fish.csv", tmp).strip()
+        return versions, pd.read_csv(tmp / "fits.csv"), pd.read_csv(tmp / "ph.csv")
