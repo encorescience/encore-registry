@@ -67,18 +67,20 @@
 #   250 Hz. The Methods filter and then down-sample; the code down-samples between the two filters,
 #   which gives the high-pass a different transition band. The Methods' order is the main result and
 #   the code's a variant. Correlated components: eigenvectors of the between-participant covariance
-#   against the within-participant covariance, the latter shrunk with gamma = 0.4 (code; the Methods
-#   do not give gamma), sorted by ISC. The projection is computed without the participant being
-#   scored. A participant's ISC per component is the projected between-participant covariance over the
-#   projected within-participant covariance, summed over the reference group. ISC sum score: the
+#   against the within-participant covariance, the latter shrunk with gamma = 0.4 towards its mean
+#   eigenvalue times the identity (code; the Methods do not mention shrinkage), sorted by ISC.
+#   The projection is computed without the participant being scored. A participant's ISC per
+#   component is the projected between-participant covariance over the projected
+#   within-participant covariance, summed over the reference group. ISC sum score: the
 #   three strongest components.
 #
 # ENTROPY (Methods, Spectral Entropy; 03_SpE_01 to 03_SpE_05). PREP and ASR on the three blocks;
 #   channels correlating less than 0.6 with their robust estimate (clean_channels) are artifactual
 #   (one channel in each of three participants). The code then filters 1 to 40 Hz (FIR, Hann, orders
 #   100 for the low-pass and 776 for the high-pass), which the Methods do not mention; it is
-#   followed. Per 60 s segment and channel, MATLAB pmtm with 7 tapers (time-halfbandwidth 4), read at
-#   0.5 Hz steps from 8 to 32 Hz (49 bins, code), divided by the sum over these bins; entropy is the
+#   followed. Per 60 s segment and channel, MATLAB pmtm with 7 tapers (time-halfbandwidth 4,
+#   pmtm's default adaptive weighting, as the code sets no other), read at 0.5 Hz steps from
+#   8 to 32 Hz (49 bins, code), divided by the sum over these bins; entropy is the
 #   sum of p*log(1/p) over log(49). Mean of the channels' entropies. The Methods average over
 #   non-artifactual channels; the code averages entropy over all 16 (figures 4B, S3, S4). The Methods
 #   are the main result and the code a variant.
@@ -105,8 +107,10 @@ claims:
     participants. Reproduced when it is within tolerance and above the chance level drawn in Figure
     2A, a "binomial significance threshold" for 30 segments (Methods). The code computes it with
     check_classifier.m as an adjusted Wald limit at alpha 0.05 (64.1%); the exact binomial threshold
-    (20 of 30, 66.7%) is the other reading of the Methods. The number of participants above chance is
-    reported. Open detail D1.
+    (20 of 30, 66.7%) is the other reading of the Methods. The code's level decides, since the code
+    draws the figure, and the other is reported. No sentence of the Results compares the accuracy with
+    chance; that part of the statement is read from Figure 2A and its legend. The number of
+    participants above chance is reported. Open detail D1.
 - id: fig2a-asr-no-effect
   statement: Artifact correction with ASR does not significantly increase the decoding accuracy (71.3%
     without, 72.13% with).
@@ -131,11 +135,12 @@ claims:
   criterion: A claim of absence, judged on the paper's test, a Wilcoxon signed rank test (normal
     approximation) of the participants' accuracies without against with ASR, each with group-level
     hyperparameters. The data without ASR go from PREP directly to the 2 to 8 Hz filters (code).
-    Reproduced when p is 0.05 or more, not reproduced when p < 0.05 with ASR higher. The two
-    accuracies and their difference are reported against the expected values. The code selects the
-    group hyperparameters separately for each version of the data, and this is the test; the legend
-    of Figure 2A says one pair (95 to 140 ms, 10^-2) was used for all models, and that pair applied
-    to both versions is shown as a variant.
+    Reproduced when p is 0.05 or more, not reproduced when p < 0.05, in either direction, and
+    the direction is reported. The two accuracies and their difference are reported
+    against the expected values. The code selects the group hyperparameters separately for each
+    version of the data, and this is the test; the
+    Results and the legend of Figure 2A name one pair (95 to 140 ms, 10^-2) for this analysis, and
+    that pair applied to both versions is shown as a variant. Open detail D1.
 - id: fig2b-group-hyperparameters
   statement: The group-level optimum is a time lag window from 95 to 140 ms and a regularization
     parameter of 10^-2.
@@ -227,7 +232,9 @@ claims:
     holds. The text gives no nested accuracies. The code draws the same segments for all participants
     in a repeat, where the Methods say "per participant"; both are run, the Methods' first. The
     Methods break ties by the lowest prediction error; the code's indexing takes the error of a
-    single segment, not the mean over segments, and this is a variant. The random seed is not given.
+    single segment, which from repeat 2 on belongs to an earlier repeat, not the mean over the
+    current segments, and this is a variant. The code predicts the held-out segments without
+    zero-padding (mTRFpredict, zeropad 0), which is followed. The random seed is not given.
   depends_on:
   - fig2c-individual-hyperparameters-better
 - id: fig3a-isc-same-higher
@@ -334,7 +341,8 @@ claims:
     scores of all 36 participants with the left-attending ones classify left against right. Chance is
     the 95th percentile of the area under the curve over 1000 random permutations of the labels; the
     code pools the permutations of the left and right classifications into one level. Reproduced when
-    the area is within tolerance and above the chance level computed. The random seed is not given.
+    the area is within tolerance and above the chance level computed. The chance level is reported
+    against its expected value and does not decide the outcome. The random seed is not given.
 - id: fig3b-classify-right
   statement: Participants attending to the right story are identified from their ISC sum score with
     right-attending participants with an accuracy (area under the ROC curve) of 80.05%, above the
@@ -353,7 +361,8 @@ claims:
     tolerance: 6.594
     unit: '%'
   criterion: As fig3b-classify-left, with the projection and the scores computed on right-attending
-    participants. Reproduced when the area is within tolerance and above the chance level computed.
+    participants. Reproduced when the area is within tolerance and above the chance level computed. The
+    chance level is reported against its expected value and does not decide the outcome.
 - id: figs2-patterns-similar
   statement: Apart from their sign, the spatial patterns of the ISC components do not differ strongly
     between left-attending participants, right-attending participants and all participants.
@@ -369,6 +378,8 @@ claims:
     rank in the other two sets, once signs are aligned; (b) the same three patterns occur in each set,
     whatever their rank. The maps are shown sign-aligned for both, and the pattern correlations over
     the 16 channels are given as a description only, since the paper sets no value for them to reach.
+    Judged by eye, as in the paper, and reproduced when the maps agree under either reading. The
+    outcome rests on that judgement and is marked as resting on an assumption.
 - id: disc-isc-less-above-chance-than-cap
   statement: ISC sum scores, and the scores of individual components, are less often above chance for
     cEEGrid data than for the cap EEG recorded at the same time.
@@ -381,8 +392,9 @@ claims:
     score, exceed the chance level of fig3c-components-above-chance (for the sum score, the 95th
     percentile of the shifted sum scores, 02_ISC_05_plot_ISC_figure), against the same counts for cap
     EEG in Rosenkranz et al. (2021). The paper gives neither count and does not say where the cap
-    EEG data are. Reproduced when both cEEGrid counts are the lower ones, in the same and in the other
-    condition. The cEEGrid counts alone cannot decide the claim.
+    EEG data are. It does not say in which condition either. The readings are (a) the same
+    condition; (b) the other condition; (c) both together. Reproduced when both cEEGrid counts are the
+    lower ones under one reading. The cEEGrid counts alone cannot decide the claim.
   depends_on:
   - fig3c-components-above-chance
 - id: fig4b-entropy-decreases
@@ -404,8 +416,8 @@ claims:
     with p < 0.05 outside the tolerance. The average over all 16 channels, as in the code, is shown
     as a variant.
 - id: figs3-entropy-individual
-  statement: Within participants, spectral entropy decreases significantly over time in 12, increases in
-    5 and does not change in 19.
+  statement: Within participants, spectral entropy decreases significantly over time in 12, increases
+    significantly in 5 and shows no significant change in 19.
   source: Results, Spectral Entropy, paragraph 1; Supplementary Figure 3
   quote: On an individual level the spectral entropy significantly decreased over time for 12
     participants while it significantly increased for 5 participants. For the remaining 19 participants
@@ -507,8 +519,7 @@ claims:
     The paper reports no values, and the code does not hold this analysis. It mentions no correction
     for the 36 tests, so the test is taken as written, uncorrected at 0.05 and two-sided like the
     code's other test of these two measures. Reproduced when no participant has p < 0.05, not
-    reproduced when any does. The number of such participants is reported, with the number that remain
-    after a Bonferroni correction as a variant.
+    reproduced when any does. The number of such participants is reported.
   depends_on:
   - fig2c-individual-hyperparameters-better
 - id: figs4b-isc-entropy-none
@@ -528,3 +539,43 @@ claims:
     Rho is reported either way, as is the average over all 16 channels, which the code uses.
   depends_on:
   - fig3a-isc-same-higher
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, ISC. Added the target of the shrinkage (mean eigenvalue times the identity), which the code
+    fixes (02_ISC_04_same_other) and the file left out.
+  - Header, ENTROPY. Added that pmtm runs with its default adaptive weighting, because the code passes no
+    other option and implementations outside MATLAB may default to another weighting.
+  - fig2a-decoding-above-chance. Two chance levels were named without saying which decides; the level of
+    the code that draws Figure 2A now does. Added that the comparison with chance is read from the figure,
+    since no sentence of the Results states it.
+  - fig2a-asr-no-effect. The criterion gave no outcome for p < 0.05 with ASR lower. The test is two-sided,
+    so a significant difference in either direction is now not reproduced. The single pair of
+    hyperparameters is now also attributed to the Results, and open detail D1 is named.
+  - fig2d-nested-cv-group-better. The code's tie-break error comes from a single segment, which from
+    repeat 2 on belongs to an earlier repeat (index n runs over the 20 segments, then over repeats). Added
+    that the held-out prediction is not zero-padded in the code.
+  - fig3b-classify-left and fig3b-classify-right. The expected chance level had no stated role in the
+    outcome; it is now said to be reported only.
+  - figs2-patterns-similar. The criterion had no rule for the outcome. It is now judged by eye, as the
+    paper does, under either reading, and marked as resting on an assumption.
+  - disc-isc-less-above-chance-than-cap. The criterion required the lower count in both conditions, which
+    the paper does not say. The conditions are now listed as readings.
+  - figs3-entropy-individual. The statement said entropy "does not change" in 19 participants; the paper
+    says there was no significant change.
+  - results-gain-entropy-none-within. Removed the Bonferroni variant, which is not in the paper or its code.
+  - Checked without change. All expected values, statistics and quotes agree with the text. The panel
+    titles of Supplementary Figure 3 were recounted as 12 decreases, 3 increases and 21 n.s.
+  - Open. The Methods shift the EEG by 54 and 70 ms and the code applies no shift (D1). The paper does not
+    say whether the archived recordings are already shifted.
+  - Open. The Results give 8 to 12 Hz for the ASR power change, and the Methods, Supplementary Figure 1 and
+    code give 2 to 8 Hz. The file follows the latter.
+  - Open. The Results count 5 participants with a significant entropy increase and Supplementary Figure 3
+    shows 3. Both are kept as readings.
+  - Open. The paper gives no measure of similarity for the ISC patterns, no counts for the comparison with
+    cap EEG and no location for the cap EEG data.
+  - Open. The images of the main figures were not available, so what is read from them rests on the
+    legends, the text and the plotting code.
