@@ -7,14 +7,18 @@ compared with the manifest.
 Where the parameters come from.
 
 * Diameter: "the mean of the longest and shortest distances across the soma" in the projection
-  (Methods, Vagal ganglia imaging; criterion of fig3a-diameter-overlap). Here the major and minor
-  axes of the ellipse with the second moments of the segmented soma.
+  (Methods, Vagal ganglia imaging; criterion of fig3a-diameter-overlap). Here the mean of the major and
+  minor axes of the ellipse with the second moments of the soma. Where the edge of a soma lies is open.
+  ASSUMPTION: at half of its own peak above the tissue around it (half_diameter), as one limit for the whole
+  image makes bright somata look larger than dim ones of the same size (tested in the notebook on discs of
+  known size). The outline at the image's limit, used before review, is kept as the variant d_threshold.
 * Labelled neuron (O2 of the claims file). The paper gives no rule. ASSUMPTION: a soma is found
   where the smoothed image is above Fiji's default automatic threshold (IsoData) and is locally
   bright at the scale of a soma. It is positive for another label when the mean of that channel in
   the soma is above the same kind of threshold of that channel. IsoData is the default of the
   program the Methods name (Fiji). Otsu, Li and 0.7 and 1.4 times IsoData are run as variants, and
-  so is a laxer rule for the second label (half and 0.7 of its threshold).
+  so are laxer and stricter rules for the second label (0.5 to 2 times its threshold). Six small crops
+  were also counted by eye (HAND), by the agent, before the outlines were drawn on them.
 * Smoothing and shape limits (1.5 um smoothing, 3 and 5 um blob scales, solidity of 0.75, minor
   over major axis of 0.45, diameter of 6 to 45 um). ASSUMPTION, set on overlays of the outlines on
   the images so that touching neurons are split and nerve fibres left out. The diameter limits
@@ -23,14 +27,19 @@ Where the parameters come from.
   waist of the fused ganglion on a grey image of the brighter of the two channels at each pixel,
   so that the marker of a neuron was not visible. The paper assigned neurons by eye, "blinded to
   the marker being evaluated", from the "gross anatomy" (Discussion, paragraph 4).
-* Pixel size of the ganglion images: samples.xlsx, 1.51 um (Keyence, 10x) and 0.62 um (FV1200, 20x).
+* Pixel size of the ganglion images: samples.xlsx, 1.51 um (Keyence, 10x) and 0.62 and 1.24 um (FV1200, 20x and 10x).
 * Position relative to obex (O8): 40 um (samples.xlsx, slice thickness) times the slide position of
   the section less the "Obex" number of subjects.xlsx. That this number counts slide positions, and
   that sections run from caudal to rostral, is not documented; the notebook shows the evidence.
 * Medulla structures. The paper identified them from the atlas of Paxinos and Franklin (2012)
   (Methods, Sequential imaging). ASSUMPTION: an ellipse per structure and level (ROI), placed by
   eye after that atlas in a frame that runs from the dorsal to the ventral midline surface and from
-  the midline to the lateral edge. The midline points (LANDMARKS) were placed by eye.
+  the midline to the lateral edge. The midline points (LANDMARKS) were placed by eye. Sp5 is the band 35 to
+  300 um inside the lateral and ventral outline (sp5_band), where its superficial layer lies; its ellipse is
+  kept as a variant.
+* Labelled structure (O6, reading b): brighter than the reticular formation between nTS and Sp5 (RETICULAR)
+  in the same section. ASSUMPTION: the paper names no label there for Pirt, 5-HT3 or TRPV1, and it lies next
+  to the structures, so it is a stricter background than the larger ventral region (REST), the variant.
 * Background of a medulla image: the 3rd percentile of the smoothed image, which is bare slide. A
   standard choice; every measure of labelling is also given against unlabelled tissue (REST).
 """
@@ -50,6 +59,7 @@ import pandas as pd
 import tifffile
 from scipy import ndimage as ndi
 from scipy import stats
+from scipy.optimize import linear_sum_assignment
 from skimage.feature import peak_local_max
 from skimage.filters import threshold_isodata, threshold_li, threshold_otsu
 from skimage.measure import regionprops
@@ -109,6 +119,7 @@ def tiff(raw):
 # ---------------------------------------------------------------- ganglia
 STRAINS = ["Pirt", "5HT3", "TRPV1", "Tac1"]
 UM_10X, UM_20X = 1.51, 0.62
+UM_TRK10 = 1.24  # 10x images of the FV1200: twice the 20x pixel, as both are 736 pixels wide
 
 # Boundary of the two ganglia: height of the line at the left and right edge of the image, as a
 # fraction of the image height from the top. Neurons above it are jugular.
@@ -197,12 +208,110 @@ def ganglia_20x():
     return out
 
 
+# The same six ganglia whole, at 10x: boundary (as CUT) and the strips that show another ganglion. ASSUMPTION,
+# placed by eye like CUT, on a grey image of the brightest of the three channels at each pixel.
+CUT_TRK = {"sam-1": (0.46, 0.44), "sam-2": (0.4, 0.4), "sam-3": (0.52, 0.5), "sam-4": (0.53, 0.42),
+           "sam-5": (0.5, 0.5), "sam-6": (0.49, 0.45)}
+EXCLUDE_TRK = {"sam-1": [(0, 0, 0.07, 1), (0.96, 0, 1, 1)], "sam-2": [(0, 0, 0.04, 1)], "sam-3": [(0, 0, 0.15, 1)],
+               "sam-4": [(0.95, 0, 1, 1)], "sam-5": [(0, 0, 0.13, 1)], "sam-6": [(0.93, 0, 1, 1)]}
+
+
+def ganglia_trk10():
+    """The 10x images of the TRK set, whole ganglia: {sample: (image, channel names)}."""
+    fields = {}
+    for p in sorted(MANIFEST):
+        name = p.split("/")[-1]
+        if re.match(r"files/primary/sub-(Trpv1|Tac1)-0", p) and "_10x_" in name and "merged" not in name:
+            ch = ("tdT" if "omato" in name else "TRPV1" if name.endswith("VR1.tif") else
+                  "TRKA" if name.endswith("TrkA.tif") else "TRKB")
+            fields.setdefault(p.split("/")[3], {})[ch] = p
+    images = read_many([p for f in fields.values() for p in f.values()], tiff)
+    out = {}
+    for k, f in fields.items():
+        names = ["tdT", "TRKA", "TRPV1" if "TRPV1" in f else "TRKB"]
+        out[k] = (np.stack([images[f[n]].max(2) for n in names], -1), names)
+    return out
+
+
+# Somata marked by eye in six crops of 100 x 100 pixels (151 um) of the 10x anti-TRPV1 images, by the agent, from
+# the two raw channels alone and before the automatic outlines were seen. The crop is centred on the soma nearest
+# to the median position of the ganglion in the first image of the strain's first mouse. The paper's percentages were
+# known to the agent. (image, ganglion, left, top): (x, y, TRPV1+) of clear tdT+ somata, and of dim ones.
+HAND = {
+    ("VG01-Pirt1|a", "N", 483, 391): (
+        [(30, 9, 0), (30, 26, 1), (53, 11, 1), (54, 32, 0), (52, 53, 1), (83, 12, 0), (92, 21, 0), (88, 64, 1),
+         (34, 85, 0), (56, 94, 0), (95, 94, 1)], []),
+    ("VG01-Pirt1|a", "J", 473, 202): (
+        [(50, 49, 0), (66, 86, 0), (85, 94, 0)], [(21, 33, 1), (82, 5, 0), (53, 34, 1), (84, 39, 1), (45, 91, 0)]),
+    ("VG01-5HT3|a", "N", 424, 692): (
+        [(29, 9, 0), (41, 5, 1), (49, 20, 0), (75, 5, 0), (92, 6, 0), (64, 18, 0), (78, 16, 1), (95, 21, 1),
+         (64, 30, 1), (72, 27, 1), (80, 32, 1), (57, 37, 0), (71, 39, 0), (94, 40, 0), (49, 49, 0), (85, 49, 1),
+         (64, 55, 0), (75, 61, 0), (62, 68, 1), (87, 60, 0), (86, 69, 0), (73, 77, 0), (6, 80, 0), (95, 78, 0),
+         (84, 93, 1)], []),
+    ("VG01-TRPV1|a", "N", 534, 391): (
+        [(6, 6, 1), (54, 5, 1), (49, 13, 1), (69, 11, 1), (92, 10, 1), (17, 19, 1), (31, 17, 1), (41, 20, 1),
+         (36, 29, 0), (8, 31, 1), (59, 31, 0), (66, 37, 1), (78, 39, 1), (50, 45, 0), (52, 54, 1), (65, 54, 0),
+         (91, 49, 0), (95, 57, 0), (27, 60, 0), (65, 67, 0), (39, 72, 0), (90, 69, 1), (81, 79, 1), (35, 86, 0),
+         (6, 84, 1), (65, 87, 1), (19, 94, 1)], []),
+    ("VG01-TRPV1|a", "J", 659, 82): (
+        [(40, 15, 1), (45, 26, 0), (54, 5, 0), (68, 5, 1), (59, 14, 1), (65, 22, 0), (72, 16, 0), (80, 22, 1),
+         (80, 34, 1), (53, 24, 0), (54, 34, 1), (33, 34, 1), (23, 44, 1), (23, 61, 1), (50, 50, 0), (51, 62, 0),
+         (35, 69, 1), (17, 74, 0), (50, 77, 0), (61, 69, 1), (74, 70, 1), (62, 82, 0), (85, 80, 0), (76, 83, 0),
+         (29, 91, 0), (43, 90, 1), (62, 94, 1), (80, 93, 1), (93, 90, 1)], [(93, 27, 0), (88, 62, 0), (70, 50, 0)]),
+    ("VG01-Tac1|a", "J", 398, 255): (
+        [(65, 10, 1), (62, 19, 1), (87, 12, 0), (92, 29, 0), (56, 22, 1), (57, 29, 1), (70, 26, 1), (64, 35, 1),
+         (57, 41, 0), (73, 42, 1), (82, 49, 1), (50, 52, 0), (47, 61, 1), (61, 54, 1), (71, 54, 1), (67, 63, 1),
+         (74, 64, 1), (57, 68, 1), (75, 73, 1), (71, 82, 0), (83, 64, 0), (39, 80, 0), (51, 80, 0), (39, 91, 0),
+         (75, 90, 1), (54, 95, 0), (67, 95, 0), (35, 70, 0)], []),
+}
+
+
+def hand_match(key, cells, shape):
+    """Automatic tdT+ somata of a hand-counted crop paired one to one with the marks (nearest, within 7 pixels):
+    the somata inside the crop, their positions in it, the marks, and the paired indices."""
+    clear, dim = HAND[key]
+    marks = np.array(clear + dim, float)
+    x, y = cells.x * shape[1] - key[2], cells.y * shape[0] - key[3]
+    inside = x.between(5, 95) & y.between(5, 95)
+    d = np.hypot(x[inside].to_numpy()[:, None] - marks[:, 0], y[inside].to_numpy()[:, None] - marks[:, 1])
+    a, b = linear_sum_assignment(np.where(d < 7, d, 1e3))
+    ok = d[a, b] < 7
+    return cells[inside], np.c_[x[inside], y[inside]], marks, len(clear), a[ok], b[ok]
+
+
 FIELD_ANIMAL = {"sam-1": "TRPV1 01", "sam-2": "TRPV1 01", "sam-3": "TRPV1 02",
                 "sam-4": "Tac1 01", "sam-5": "Tac1 01", "sam-6": "Tac1 02"}
 
 
+def half_diameter(fine, lab, owner, r, um, reach=8.0):
+    """Diameter (um) of one soma outlined at half of its own peak above the tissue around it.
+
+    fine is the image smoothed by 1 um, lab the labelled somata and r the region of the soma. The peak is
+    the 90th percentile of the soma and the surround the lower quartile of the free tissue within reach.
+    owner gives the nearest soma of every pixel: a pixel nearer to another soma belongs to that one.
+    """
+    pad = int(round(reach / um))
+    y0, x0, y1, x1 = r.bbox
+    box = (slice(max(0, y0 - pad), y1 + pad), slice(max(0, x0 - pad), x1 + pad))
+    im, near = fine[box], lab[box]
+    me, free = near == r.label, near == 0
+    ring = ndi.binary_dilation(me, iterations=pad) & free
+    low = np.percentile(im[ring], 25) if ring.sum() > 10 else 0.0
+    part = (im > (low + np.percentile(im[me], 90)) / 2) & (owner[box] == r.label)
+    pieces, n = ndi.label(part)
+    if not n or not (pieces[me] > 0).any():
+        return np.nan
+    part = ndi.binary_fill_holes(pieces == np.bincount(pieces[me & (pieces > 0)]).argmax())
+    if part.sum() > 30:
+        pieces, n = ndi.label(ndi.binary_opening(part))
+        part = pieces == 1 + np.argmax(np.bincount(pieces.ravel())[1:]) if n else part
+    q = regionprops(part.astype(int))[0]
+    return (q.axis_major_length + q.axis_minor_length) / 2 * um
+
+
 def segment(channel, um, thr, dmin=6.0, dmax=45.0):
-    """Somata of one channel: [(centre, diameter in um, pixels)], and the smoothed image."""
+    """Somata of one channel: [(centre, diameters in um at half maximum and at the threshold, pixels)],
+    the smoothed image and the number of objects left out. dmin and dmax apply to the threshold outline."""
     x = channel.astype(float)
     smooth = ndi.gaussian_filter(x, 1.5 / um)
     blob = -ndi.gaussian_laplace(x, 3 / um)
@@ -215,29 +324,57 @@ def segment(channel, um, thr, dmin=6.0, dmax=45.0):
     markers[tuple(peaks.T)] = np.arange(1, len(peaks) + 1)
     full = ndi.binary_dilation(core, iterations=max(1, int(round(1.5 / um)))) & (smooth > thr)
     lab = watershed(-smooth, watershed(-seed, markers, mask=core), mask=full)
-    cells, dropped = [], 0
+    cells, dropped, fine = [], 0, ndi.gaussian_filter(x, 1.0 / um)
+    owner = lab[tuple(ndi.distance_transform_edt(lab == 0, return_distances=False, return_indices=True))]
     for r in regionprops(lab):
         d = (r.axis_major_length + r.axis_minor_length) / 2 * um
         if dmin <= d <= dmax and r.solidity >= 0.75 and r.axis_minor_length >= 0.45 * r.axis_major_length:
-            cells.append((r.centroid, d, tuple(r.coords.T)))
+            cells.append((r.centroid, half_diameter(fine, lab, owner, r, um), d, tuple(r.coords.T)))
         else:
             dropped += 1
     return cells, smooth, dropped
 
 
-def find_cells(image, um, names, setting):
-    """One row per soma found in each channel; r_X is the soma's mean in channel X over X's threshold."""
+def partners(cells, shape):
+    """Symmetric double labelling: for each pair of channels, the somata that are one another's best match
+    and share at least half of the smaller one. {(a, b): set of indices in a}."""
+    maps = []
+    for found in cells:
+        m = np.zeros(shape, int)
+        for i, c in enumerate(found, 1):
+            m[c[3]] = i
+        maps.append(m)
+    size = [np.bincount(m.ravel(), minlength=len(f) + 1) for m, f in zip(maps, cells)]
+    out = {}
+    for a in range(len(cells)):
+        for b in range(a + 1, len(cells)):
+            on = (maps[a] > 0) & (maps[b] > 0)
+            pairs, n = np.unique(np.stack([maps[a][on], maps[b][on]]), axis=1, return_counts=True)
+            best_a, best_b = {}, {}
+            for (i, j), k in zip(pairs.T, n):
+                if k >= 0.5 * min(size[a][i], size[b][j]):
+                    best_a[i] = max(best_a.get(i, (0, 0)), (k, j)); best_b[j] = max(best_b.get(j, (0, 0)), (k, i))
+            both = [(i, j) for i, (_, j) in best_a.items() if best_b[j][1] == i]
+            out[a, b], out[b, a] = {i - 1 for i, _ in both}, {j - 1 for _, j in both}
+    return out
+
+
+def find_cells(image, um, names, setting, dmin=6.0, dmax=45.0):
+    """One row per soma found in each channel; r_X is the soma's mean in channel X over X's threshold, and
+    m_X tells whether it is matched one to one with a soma found in X (NaN where X is not stained)."""
     fn, k = THRESHOLDS[setting]
     smooth, thr, cells, drop = [], [], [], {}
     for c, n in enumerate(names):
         a = ndi.gaussian_filter(image[..., c].astype(float), 1.5 / um)
         t = k * fn(a[a > np.percentile(a, 20)])  # the darkest fifth is bare slide
-        found, a, drop[n] = segment(image[..., c], um, t)
+        found, a, drop[n] = segment(image[..., c], um, t, dmin, dmax)
         smooth.append(a), thr.append(t), cells.append(found)
     h, w = image.shape[:2]
-    rows = [[names[c], x / w, y / h, d] + [smooth[j][px].mean() / thr[j] for j in range(len(names))]
-            for c, found in enumerate(cells) for (y, x), d, px in found]
-    t = pd.DataFrame(rows, columns=["found_in", "x", "y", "d"] + [f"r_{n}" for n in names])
+    pair = partners(cells, (h, w))
+    rows = [[names[c], x / w, y / h, d, e, image[..., c][px].max() == 255] + [smooth[j][px].mean() / thr[j] for j in range(len(names))]
+            + [float(j == c or i in pair[c, j]) for j in range(len(names))]
+            for c, found in enumerate(cells) for i, ((y, x), d, e, px) in enumerate(found)]
+    t = pd.DataFrame(rows, columns=["found_in", "x", "y", "d", "d_threshold", "clipped"] + [f"r_{n}" for n in names] + [f"m_{n}" for n in names])
     return t.assign(dropped=t.found_in.map(drop))
 
 
@@ -249,8 +386,8 @@ def _inside(t, boxes):
 
 
 def cells_10x(args):
-    key, image, setting = args
-    t = find_cells(image, UM_10X, ["tdT", "TRPV1"], setting)
+    key, image, setting, *gate = args
+    t = find_cells(image, UM_10X, ["tdT", "TRPV1"], setting, *gate)
     t = t[~_inside(t, EXCLUDE.get(key, []))].copy()
     left, right = CUT[key]
     # height above the line, as a fraction of the image height; positive is jugular
@@ -269,6 +406,16 @@ def cells_20x(args):
     return t.assign(jug=field == "J", other=_inside(t, FIELD_EXCLUDE[sample, field]),
                     strain=FIELD_ANIMAL[sample].split()[0], animal=FIELD_ANIMAL[sample],
                     image=f"{sample} {field}", setting=setting)
+
+
+def cells_trk10(args):
+    sample, (image, names), setting = args
+    t = find_cells(image, UM_TRK10, names, setting)
+    t = t[~_inside(t, EXCLUDE_TRK[sample])].copy()
+    left, right = CUT_TRK[sample]
+    t["above"] = left + (right - left) * t.x - t.y
+    return t.assign(jug=t.above > 0, strain=FIELD_ANIMAL[sample].split()[0], animal=FIELD_ANIMAL[sample],
+                    image=sample, setting=setting)
 
 
 def fraction(t, label, laxity=1.0):
@@ -487,6 +634,27 @@ def place(warped, level):
     return out
 
 
+# Reticular formation between nTS and Sp5, named by the paper as labelled in no strain but Tac1-tdT (by its
+# "widespread" label). A stricter background than REST, as it lies next to the labelled structures.
+RETICULAR = (0.5, 0.45, 0.05, 0.06)
+# The intermediate subnucleus, for Fig. 13 only: between SolM and SolV, ventral of the tract.
+SOLIM = (0.365, 0.245, 0.012, 0.015)
+# Sp5 as a band along the surface of the section (the tract and the superficial and outer part of the
+# nucleus): from 35 to 300 um inside the outline of the tissue, lateral of the first number and between the
+# depths that follow, by level. ASSUMPTION, after the atlas: the outline sets the course, brightness does not.
+SP5_BAND = {480: (0.66, 0.24, 0.65), 240: (0.66, 0.24, 0.65), 0: (0.66, 0.24, 0.65), -200: (0.66, 0.24, 0.65),
+            -360: (0.66, 0.24, 0.65), -720: (0.5, 0.1, 0.6), -1080: (0.48, 0.1, 0.6)}
+
+
+def sp5_band(w, level, du=0.0, dv=0.0, inner=300.0, outer=35.0):
+    """Mask of the Sp5 band of a warped section."""
+    um = (1.5 * w["length"] / SIDE * 6.45, 1.2 * w["width"] / SIDE * 6.45)  # per frame pixel in depth, laterality
+    solid = ndi.binary_fill_holes(w["tissue"])
+    deep = ndi.distance_transform_edt(solid, sampling=(um[1], um[0]))
+    lat, top, bottom = SP5_BAND[level]
+    return ((deep > outer) & (deep < inner) & w["tissue"] & (LATERAL > lat + dv) & (DEPTH > top + du) & (DEPTH < bottom + du))
+
+
 GRID = np.meshgrid(np.linspace(0, 1, SIDE), np.linspace(0, 1, SIDE))
 DEPTH, LATERAL = GRID
 
@@ -499,7 +667,8 @@ def ellipse(e, du=0.0, dv=0.0):
 def measure(warped, du=0.0, dv=0.0):
     """Mean brightness above the slide of each structure, by mouse and level.
 
-    OUT is the tissue of the section outside every named structure, WHOLE the whole section. A
+    OUT is the tissue of the section outside every named structure, WHOLE the whole section, RET the reticular
+    formation next to the nTS. Sp5 is the band of sp5_band, "Sp5 core" the ellipse of ROI inside it. A
     structure less than half covered by tissue is left empty. du, dv move the ellipses.
     """
     rows = []
@@ -516,9 +685,16 @@ def measure(warped, du=0.0, dv=0.0):
                 move = n != "REST"
                 e = ellipse(at[m, n], du * move, dv * move)
                 part = e & w["tissue"]
-                rows.append((m, l, n, w["image"][part].mean() if part.sum() > 0.5 * e.sum() else np.nan))
+                rows.append((m, l, "Sp5 core" if n == "Sp5" else n, w["image"][part].mean() if part.sum() > 0.5 * e.sum() else np.nan))
                 if move:
                     named |= e
+            band = sp5_band(w, l, du, dv)
+            named |= band
+            rows.append((m, l, "Sp5", w["image"][band].mean()))
+            rows.append((m, l, "RET", w["image"][ellipse(RETICULAR) & w["tissue"]].mean()))
+            if l == -360:
+                shift = at[m, "SolM"][0] - ROI[l]["SolM"][0]  # follows the surface as SolM does
+                rows.append((m, l, "SolIM", w["image"][ellipse(SOLIM, du + shift, dv) & w["tissue"]].mean()))
             # one rule for all levels: every pixel of the lateral dorsal quarter, where Sp5, its tract
             # and Pa5 lie (variant for the rostral-caudal comparison of Sp5)
             side = w["tissue"] & (LATERAL > 0.6) & (DEPTH < 0.65)
@@ -531,11 +707,72 @@ def measure(warped, du=0.0, dv=0.0):
     return t
 
 
-def spots(w, mask, scale=2.0, k=5.0):
-    """Bright spots of about the size of a soma in a mask, per mm2: peaks of a Laplacian filter."""
-    blob = -ndi.gaussian_laplace(w["image"], scale)
-    ref = blob[ellipse(ROI[0]["REST"]) & w["tissue"]]
-    level = np.median(ref) + k * 1.4826 * np.median(np.abs(ref - np.median(ref)))
-    peaks = peak_local_max(blob, min_distance=2, threshold_abs=level, labels=mask.astype(int))
-    px = (1.5 * w["length"] / SIDE) * (1.2 * w["width"] / SIDE) * (2 * 3.225e-3) ** 2
-    return len(peaks), mask.sum() * px
+NATIVE_UM = 3.225
+
+
+def native_crop(raw, w, centre, half_um=330.0):
+    """The full-resolution image around a point of the frame, turned so that depth runs right and laterality
+    down, less the slide's brightness; and a function from frame coordinates to pixels of the crop."""
+    a = nd2.ND2File(io.BytesIO(raw)).asarray()
+    a = a.reshape(-1, *a.shape[-2:])[0].astype("f4")
+    n = int(half_um / NATIVE_UM)
+    s = np.arange(-n, n + 1)
+    uu, vv = np.meshgrid(s, s)
+    at = 2 * (w["d"] + (centre[0] * 1.5 - 0.35) * w["length"] * w["e"] + (centre[1] * 1.2 - 0.1) * w["width"] * w["n"])
+    x = at[0] + uu * w["e"][0] + vv * w["n"][0]
+    y = at[1] + uu * w["e"][1] + vv * w["n"][1]
+    im = ndi.map_coordinates(a, [y, x], order=1, cval=0) - np.percentile(ndi.gaussian_filter(a, 4), 3)
+    scale = np.array([1.5 * w["length"] * 2, 1.2 * w["width"] * 2])
+    return im, lambda u, v: (n + (u - centre[0]) * scale[0], n + (v - centre[1]) * scale[1]), scale
+
+
+def somata(im, contrast=0.4, um=NATIVE_UM):
+    """Soma-like bodies of a full-resolution crop: (row, column) of compact peaks of 10 to 20 um that stand out
+    from the ring around them by a share of its brightness, so that the grain of dense fibres does not pass.
+    ASSUMPTION: the limit of 0.4 was set by eye on the crops shown in the notebook; 0.3 and 0.6 are run too."""
+    fine = ndi.gaussian_filter(im, 3 / um)
+    blob = -ndi.gaussian_laplace(im, 5 / um)
+    r = int(round(24 / um))
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    d = np.hypot(yy, xx) * um
+    ring = ndi.percentile_filter(fine, 75, footprint=(d > 14) & (d <= 24))
+    unlit = np.median(fine[fine > 0]) if (fine > 0).any() else 1.0
+    ok = fine - ring > contrast * np.maximum(ring, 0.5 * unlit)
+    return peak_local_max(np.where(ok, blob, 0), min_distance=int(round(10 / um)), threshold_abs=1e-6, exclude_border=r)
+
+
+def in_ellipse(points, e, frame_to_crop, scale, grow=1.0):
+    """Which (row, column) points of a crop lie in an ellipse of the frame."""
+    x, y = frame_to_crop(e[0], e[1])
+    if not len(points):
+        return np.zeros(0, bool)
+    return ((points[:, 1] - x) / (e[2] * scale[0] * grow)) ** 2 + ((points[:, 0] - y) / (e[3] * scale[1] * grow)) ** 2 <= 1
+
+
+def match_outline(a, b):
+    """Section b in the frame of section a, at its own size (no stretching), turned and moved so that the two
+    outlines overlap best. The label is not used. Returns the image, the overlap of the outlines (area shared
+    over area covered) and the ratios of height and half width (b over a)."""
+    ratio = np.array([b["width"] / a["width"], b["length"] / a["length"]])  # rows (laterality), columns (depth)
+    origin = np.array([0.1 / 1.2, 0.35 / 1.5]) * SIDE  # the dorsal midline point in the frame
+    aspect = (1.2 * a["width"]) / (1.5 * a["length"])  # frame pixels are not square
+
+    def transform(turn, dy, dx):
+        c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn))
+        m = np.diag(1 / ratio) @ np.array([[c, -s / aspect], [s * aspect, c]])
+        return m, origin - m @ (origin + np.array([dy, dx]))
+
+    def overlap(p):
+        m, off = transform(*p)
+        step = 4
+        moved = ndi.affine_transform(b["tissue"].astype("f4"), m * step, off, output_shape=(SIDE // step,) * 2, order=1) > 0.5
+        other = a["tissue"][::step, ::step]
+        return (moved & other).sum() / (moved | other).sum()
+
+    best = max(((overlap((t, y, x)), (t, y, x)) for t in range(-8, 9, 4) for y in range(-16, 17, 8) for x in range(-16, 17, 8)))
+    for size in (0.5, 0.25):
+        t, y, x = best[1]
+        best = max([best] + [(overlap(q), q) for q in ((t + i * 4 * size, y + j * 8 * size, x + k * 8 * size)
+                                                       for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1))])
+    m, off = transform(*best[1])
+    return ndi.affine_transform(b["image"], m, off, order=1), best[0], ratio[::-1]

@@ -2,7 +2,7 @@
 
 Tests the findings of [Kim et al. (2020)](https://doi.org/10.1523/eneuro.0494-19.2020) that can be tested on
 [SPARC:381](https://sparc.science/datasets/381), version 1. The dataset holds images of immunostained vagal ganglia
-(Figs. 1 to 6 of the paper) and 2x serial sections of the medulla (Figs. 8 to 12) from Pirt, 5-HT3, TRPV1 and Tac1
+(Figs. 1 to 6 of the paper) and 2x serial sections of the medulla (Figs. 8 to 12, and part of 13 and 14) from Pirt, 5-HT3, TRPV1 and Tac1
 reporter mice.
 
 | Claim | Outcome |
@@ -20,7 +20,7 @@ reporter mice.
 | In Pirt-tdT, 5-HT3-tdT and TRPV1-tdT mice the labelled nodose neurons are larger than the labelled jugular neurons. | Reproduced |
 | In Tac1-tdT mice the labelled nodose neurons are not larger than the labelled jugular neurons. | Reproduced |
 | Among tdTomato-positive neurons, those with TRPV1 immunoreactivity are smaller than those without it in Pirt-tdT and in TRPV1-tdT mice. | Not reproduced |
-| In Tac1-tdT mice neurons with and without TRPV1 immunoreactivity do not differ in size. | Not reproduced |
+| In Tac1-tdT mice neurons with and without TRPV1 immunoreactivity do not differ in size. | Reproduced |
 | In 5-HT3-tdT mice, unlike the other strains, neurons with TRPV1 immunoreactivity are larger than those without it. | Reproduced |
 | In TRPV1-tdT mice neurons with TRPV1 immunoreactivity are smaller than those without it in both the nodose and the jugular ganglion. | Not reproduced |
 | TRKA immunoreactivity is found in many jugular and very few nodose neurons, and TRKB immunoreactivity almost only in nodose neurons. | Reproduced |
@@ -39,14 +39,20 @@ reporter mice.
 | The main difference between 5-HT3-tdT and Pirt-tdT medulla is lower expression in the area postrema and the external cuneate, cuneate and gracile nuclei in 5-HT3-tdT. | Reproduced |
 | In TRPV1-tdT mice nTS labelling is largely restricted to medial subnuclei, at obex and more caudally, and Sp5 labelling is robust in the caudal medulla with little rostral to obex. | Reproduced |
 | Reporter expression in Tac1-tdT and TRPV1-tdT mice overlaps little in the nTS but substantially in Pa5 and the caudal Sp5. | Not reproduced |
-| Figs. 7, 13 and 15 to 20, and two claims of the Discussion: cleared medulla, Nissl and TRPV1 stained medulla, virus tracing (33 claims) | Blocked: data missing |
+| In Pirt-tdT mice the reporter is expressed throughout the nTS, with very strong fibre labelling in SolC, SolG, SolDL, SolM and the TS, strong labelling in the intermediate (SolIM), ventral and ventrolateral subnuclei, and fibres crossing into the area postrema and DMX. | Reproduced |
+| In 5-HT3-tdT mice the reporter is expressed throughout the nTS, very strongly in fibres of SolC, SolG and the TS and strongly in SolM, SolIM, SolDL, SolV and SolVL, while virtually no nTS neurons express it. | Partially reproduced |
+| In TRPV1-tdT mice labelling is very strong in SolC, SolG, TS and SolDL, less in SolM and the area postrema, and limited in SolIM, SolV, SolVL and DMX; sporadic intrinsic neurons are labelled in the nTS and DMX but not in the area postrema. | Partially reproduced |
+| Figs. 7 and 15 to 20, two claims on neurons in Fig. 13, and two claims of the Discussion: cleared medulla, Nissl and TRPV1 stained medulla, virus tracing (30 claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 The dataset has images only, without counts, diameters or neuron labels. The paper does not say what counts as a
 labelled neuron, where one ganglion ends and the other begins, or how brightness was processed. Nearly every outcome
-rests on assumptions about these, and the notebook shows how each result changes with them.
+rests on assumptions about these, and the notebook shows how each result changes with them. The outcomes most open to
+the choice are the shares of TRPV1+ neurons in Fig. 2, which change with the limit for that label, and the claim that
+Tac1-tdT neurons with and without TRPV1 do not differ in size, which changes with the form of the ANOVA. A count by eye
+of six small crops found the automatic rule to miss about a third of the neurons and to call more of them TRPV1+.
 
 Checks made on the data: every file against the SHA-256 of the manifest; the strain of each mouse between the two
 metadata sheets and against the images; the obex numbers against the slide positions and the images; pixel size, exposure and gain
@@ -54,6 +60,6 @@ of the medulla files used; the number of files against the listed number of sect
 images. The problems found are in the attempt record,
 [`attempts/kim-2020-mapping-01.yaml`](../../attempts/kim-2020-mapping-01.yaml), with the reasons for each outcome.
 
-- `reproduce_kim_2020.ipynb`: the analysis. It takes about two minutes.
+- `reproduce_kim_2020.ipynb`: the analysis. It takes about four minutes.
 - `vagal.py`: reading the files at their pinned versions, finding and measuring neurons, the ANOVA with Sidak's test, and
   the medulla sections in a common frame with the regions of each structure. Other notebooks on this dataset can import it.
