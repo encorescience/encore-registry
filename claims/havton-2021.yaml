@@ -1,0 +1,695 @@
+# Claims for Havton et al. (2021), "Human organ donor-derived vagus nerve biopsies allow for well-preserved ultrastructure
+# and high-resolution mapping of myelinated and unmyelinated fibers", Sci. Rep., on SPARC:225.
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-26, protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read: the open access full text from Europe PMC (PMC8668909, JATS XML flattened;
+# paper/10.1038-s41598-021-03248-1.txt), with the abstract, Introduction, Results, Table 1, figure
+# legends, Discussion and Methods. The text cites no supplement. No PDF was supplied, so no figure
+# was read; the histograms of Figures 1, 3 and 4 and the plots of Figure 5 are known only from
+# their legends and the Results. The reference list is empty in the text read.
+#
+# Code read: none. The paper links no code and has no data availability statement in the text
+# read. The Methods name the tools, Neurolucida 360 for segmentation and Prism 8 for statistics
+# and frequency distributions.
+#
+# The dataset, from its title and description on the archive only: "Ultrastructural analysis of
+# human vagus nerve", "Ultrastructural studies of cervical and sub-diaphragmatic human vagus nerve
+# segments" (doi:10.26275/rt8g-gu2v, version 1). It is meant to hold the electron microscopy (EM)
+# of the paper. The light microscopy (LM) claims (Figures 1 to 3) are included all the same.
+#
+# Data the paper used.
+# - Donors: 27 consecutive brain-dead organ donors, 14 male (44.3 +/- 3.7 years) and 13 female
+#   (48.2 +/- 3.1 years); cervical, anterior and posterior abdominal, and gastric vagus biopsies.
+#   LM of toluidine blue-stained 0.5 um sections in all 27; EM of 70 to 90 nm sections in 8.
+# - Figure 1, LM, one cervical fascicle (345 myelinated fibers) of a 49 year old female.
+# - Figure 2, LM and EM of the cervical nerve, 45 year old female (A to G), 49 year old male (H, I).
+# - Figure 3, LM, one abdominal fascicle (22 myelinated fibers) of a 49 year old female (A to J);
+#   EM of the abdominal nerve of a 52 year old male (K, L).
+# - Figure 4, EM, one area of the left cervical nerve of a 49 year old male (7 myelinated, 92
+#   unmyelinated) and one of the posterior abdominal branch of a 52 year old male (1 myelinated,
+#   170 unmyelinated). By sex, age and site these are cervical subject 2 and abdominal subject 3
+#   of Table 1. The areas are much smaller than the ROIs of Table 1. The counts, mean diameters
+#   and percentages, with fibers taken as circles, imply roughly 75 to 105 um2 (cervical) and 485
+#   to 730 um2 (abdominal). This is an estimate of this file, not a number of the paper.
+# - Table 1 and Figure 5, EM, 7 cervical and 5 abdominal samples, one fascicle and one ROI each.
+#   ROI area 5435 +/- 234 um2 (cervical) and 4661 +/- 862 um2 (abdominal).
+#     cervical   1 M47 left, 2 M49 left, 3 F47 right, 4 F50 right, 5 F49 left, 6 F49 right,
+#                7 F45 right
+#     abdominal  1 M45 anterior, 2 M47 anterior, 3 M52 posterior, 4 F37 anterior, 5 F63 posterior
+#   Table 1 gives each sample's total, myelinated and unmyelinated counts and two ratios.
+# - Measured: cross-sectional area, perimeter and centroid of each contour (outer and inner myelin
+#   contours, unmyelinated axons), Schwann cell nuclei, inner and outer perineurium outlines.
+#
+# Methods shared by the criteria (Methods, paragraphs on data segmentation, on the estimate of
+# total fiber numbers, and on statistics).
+# - Diameter. The shape-adjusted ellipse (SAE) correction, "using cross-sectional area and
+#   perimeter measurement data to calculate the minor diameter of an ellipse". The formula is in
+#   the paper's reference 14 and is not printed. Open detail, with the readings the text allows:
+#   (S1) the minor diameter of the ellipse with the contour's area and perimeter, the perimeter
+#   computed exactly or by an accurate series; (S2) the same with the common approximation
+#   P = 2 pi sqrt((a^2 + b^2) / 2) for semi-axes a and b. A contour whose perimeter is below that
+#   of the circle of its area fits no ellipse, and takes that circle's diameter; this is a
+#   standard choice of this file. Diameters already deposited as SAE values may be used as they
+#   are, since they are the paper's measure.
+# - G-ratio is the SAE diameter of the axon over that of its myelinated fiber, the two contours
+#   paired by centroid. Myelin thickness is (fiber diameter - axon diameter) / 2.
+# - ROI of the counts. A rectangle in the mid portion of one representative fascicle per site, "guided
+#   by the centroid location for each fascicle"; all axons and Schwann cell nuclei in it were
+#   contoured. How a fiber cut by the ROI edge was counted is not said. Contours deposited for the
+#   ROI are counted as they are.
+# - Total number of fibers of a type is the count in the ROI, times the total endoneurium area
+#   (inner perineurium outlines summed over all fascicles at the site), over the ROI area. The
+#   paper says "an extrapolation based on the quantitative data provided by each ROI and cross
+#   sectional areas"; this proportional scaling is the plain reading of it.
+# - Values are mean +/- standard error (SE).
+# - Statistics. "The non-parametric ANOVA One-way testing followed by the Kruskal-Wallis test and
+#   Dunn's multiple comparison test", significant at p < 0.05. The Results name no test per
+#   comparison. How p is computed is not said. The per-sample values of Table 1 give, for both
+#   comparisons printed as p = 0.0025, an exact (permutation) p of 0.0025 (2 of 792) and a
+#   chi-square Kruskal-Wallis p of 0.0045 (0.0044 for the ratio). The exact p matches the printed
+#   value and is used here, an inference of this file; the chi-square p is a variant. With two groups the exact Kruskal-Wallis and the exact two-sided
+#   Mann-Whitney tests are the same test and Dunn's test has one comparison. For the findings of
+#   no difference (donor age, Figure 5A, 5C, 5E and 5F) the paper prints no p, so those claims have
+#   no `statistics` entry; their criteria name the test and threshold.
+#
+# Tolerances. Where the paper gives an SE, the tolerance is that SE, the paper's own uncertainty;
+# elsewhere it is 10% of the value.
+#
+# Places where the paper disagrees with itself (rows are those of Table 1).
+# - Myelinated fibers, cervical: 19,990 in the Results, 19,770 in Table 1. The rows give 19,770.
+# - SE of the cervical total: 19,217 in the Results, 19,130 in Table 1. The rows give 19,130.
+# - SE of the abdominal myelinated count: 1209 in both. The rows give 1029.
+# - The Results call the cervical unmyelinated to myelinated ratio (5.0) "significantly higher"
+#   than the abdominal one (33.4). The numbers and the Figure 5D legend say the reverse.
+# - EM was done on 8 subjects (Results, paragraph 1), but the sexes and ages of Table 1 need at least
+#   10 donors (males of 45, 47, 49 and 52; females of 37, 45, 47, 49, 50 and 63 years).
+# - "Extensive overlap" of the sexes in myelinated counts: the rows show none (sexes-overlap).
+#
+# Not given a claim: comparisons with the literature (cat vagus nerve, autopsy studies) and the
+# Discussion's case for organ donors as a tissue source, which report no measurement of the paper.
+schema_version: 2
+paper: doi:10.1038/s41598-021-03248-1
+claims:
+- id: donor-age-by-sex
+  statement: The 27 donors were 14 males aged 44.3 ± 3.7 years and 13 females aged 48.2 ± 3.1 years
+    (mean ± SE), with no statistical difference in age between the sexes.
+  source: Results, paragraph 1
+  quote: biopsies were obtained in male (n = 14) and female (n = 13) organ donors aged 44.3 ± 3.7 and
+    48.2 ± 3.1 years, respectively. There was no statistical difference in age between female and
+    male donors.
+  expected:
+  - quantity: mean age, male donors
+    value: 44.3
+    tolerance: 3.7
+    unit: years
+  - quantity: mean age, female donors
+    value: 48.2
+    tolerance: 3.1
+    unit: years
+  criterion: A claim of absence, judged on the test of the Methods (statistics paragraph), a
+    Kruskal-Wallis test of age between the sexes over all 27 donors, at p < 0.05. Reproduced when
+    p is 0.05 or more and both means are within tolerance; partially reproduced when p is 0.05 or
+    more and a mean is not; not reproduced when p is below 0.05. It needs the ages of all 27 donors; the subset studied by EM does not test it.
+- id: fig1a-cervical-fascicles-vary
+  statement: The distal cervical vagus nerve typically has multiple fascicles that vary extensively
+    in size and are rounded, elongated or irregular in shape, each outlined by a perineurium and
+    holding numerous myelinated axons.
+  source: Results, paragraph 2; Figure 1A to 1C
+  quote: LM of toluidine blue-stained sections of the distal cervical vagus nerve typically showed
+    multiple fascicles, which varied extensively in size and included rounded, elongated, and
+    irregular shapes ... Each fascicle was outlined by a perineurium, which formed a distinct fibrous
+    border. Numerous myelinated axons and intermittent Schwann cell nuclei populated each fascicle.
+  criterion: The paper shows this with images and gives no measure. On whole cross sections of the
+    cervical nerve, count the fascicles, a fascicle being a profile enclosed by its own perineurium
+    (Results, paragraph 2), and give each one's area inside the inner perineurium (Methods, estimate
+    of total fiber numbers). "Typically" is read as more than half of the samples and "extensively"
+    as a largest fascicle at least twice the area of the smallest; both are readings of this file,
+    as the paper gives no numbers. Reproduced when more than half of the cervical samples have two
+    or more fascicles and, in more than half of those, the areas differ at least twofold. Partially
+    reproduced when only the first part holds. Shapes and the number of
+    myelinated axons per fascicle are described, not scored.
+- id: fig1e-cervical-myelinated-area
+  statement: In a representative cervical fascicle the 345 myelinated fibers occupy 35.0% of the
+    endoneurium in cross section.
+  source: Results, paragraph 2; Figure 1D and 1E
+  quote: The myelinated fibers (n = 345) occupied 35.0% of the endoneurium space in the transverse
+    sectional plane
+  expected:
+  - quantity: myelinated fibers in the fascicle
+    value: 345
+    tolerance: 34.5
+    unit: fibers
+  - quantity: endoneurium area occupied by myelinated fibers
+    value: 35.0
+    tolerance: 3.5
+    unit: percent
+  criterion: Tested on the fascicle of Figure 1D (LM, 49 year old female). The percentage is the
+    summed area of the myelinated fibers over the area inside the perineurium (Figure 1E legend,
+    "percent of fascicle area inside of perineurium occupied by myelinated axons"). The fiber area
+    can be read as (a) the area enclosed by the outer myelin contour, which the Results' "myelinated
+    fibers" supports, or (b) the area of the axon inside the inner contour, from the legend's
+    "myelinated axons". Reproduced when both values are within tolerance under a reading.
+- id: fig1fg-cervical-fiber-axon-diameter
+  statement: The myelinated fibers of that cervical fascicle have a mean fiber diameter of 3.43 ± 0.11
+    µm and a mean axon diameter of 1.46 ± 0.05 µm.
+  source: Results, paragraph 2; Figure 1F and 1G
+  quote: The myelinated fiber diameter and axon diameter were 3.43 ± 0.11 µm and 1.46 ± 0.05 µm,
+    respectively.
+  expected:
+  - quantity: mean myelinated fiber diameter
+    value: 3.43
+    tolerance: 0.11
+    unit: µm
+  - quantity: mean axon diameter of myelinated fibers
+    value: 1.46
+    tolerance: 0.05
+    unit: µm
+  criterion: The mean over the fibers of the Figure 1D fascicle (n = 345) of the SAE diameters of the
+    outer and inner myelin contours (Methods, data segmentation). The SAE formula is open, with
+    readings S1 and S2 in this file's opening comment. Reproduced when both means are within
+    tolerance under a reading.
+- id: fig1fg-cervical-two-size-peaks
+  statement: The size distribution of the cervical fascicle's myelinated fibers has two peaks, one at
+    fiber diameters of 0 to 4 µm and one above 4 and up to 9 µm, suggesting two fiber populations;
+    axon diameter also has two peaks.
+  source: Results, paragraph 2; Figure 1F and 1G and legend
+  quote: A size distribution display of the myelinated fiber and axon size showed two frequency peaks,
+    one within the 0–4 µm and one within the > 4–9 µm myelinated fiber diameter range
+  criterion: Frequency distributions of SAE fiber and axon diameters of the Figure 1D fascicle
+    (Methods, data segmentation and statistics). The text gives no bin width, no
+    test and no rule for calling a peak. The bin width is open; the readings are fiber diameter bins of (a) 1
+    µm and (b) 0.5 µm, both of which place edges at the paper's 0, 4 and 9 µm, with axon bins half as
+    wide. A peak is read here as a bin, or run of equal bins, higher than the bins on both sides, the range
+    beyond the data counting as zero. Reproduced when the highest peak within 0 to 4 µm and the highest
+    within 4 to 9 µm of fiber diameter both exist and are separated by a lower bin, and axon diameter
+    has at least two peaks. Partially reproduced when only the fiber diameter part holds. The SAE
+    formula is open (S1, S2).
+- id: fig1h-cervical-myelin-thickness
+  statement: Myelin thickness in the cervical fascicle is 0.98 ± 0.03 µm on average, and its
+    distribution has two peaks.
+  source: Results, paragraph 2; Figure 1H
+  quote: The myelin thickness was 0.98 ± 0.03 µm with size distribution display demonstrating two peaks
+  expected:
+    quantity: mean myelin thickness
+    value: 0.98
+    tolerance: 0.03
+    unit: µm
+  criterion: Myelin thickness is (fiber diameter − axon diameter)/2 per fiber, from SAE diameters
+    (Methods, data segmentation), over the fibers of the Figure 1D fascicle. The SAE formula is open
+    (S1, S2). The bin width of the distribution is not in the text; the readings are (a) 0.25 µm and
+    (b) 0.5 µm, and a peak is defined as in fig1fg-cervical-two-size-peaks. Reproduced when the mean
+    is within tolerance and the distribution has at least two peaks. Partially reproduced when only
+    one of the two holds.
+- id: fig1i-cervical-g-ratio
+  statement: The G-ratio of the cervical fascicle's myelinated fibers is 0.44 ± 0.01.
+  source: Results, paragraph 2; Figure 1I
+  quote: and the G-ratio was 0.44 ± 0.01
+  expected:
+    quantity: mean G-ratio
+    value: 0.44
+    tolerance: 0.01
+  criterion: The mean over the fibers of the Figure 1D fascicle of the ratio of the SAE diameters of
+    axon and fiber, contours paired by centroid (Methods, data segmentation). The SAE formula is open
+    (S1, S2). Reproduced when the mean, rounded to two decimals as printed, is within tolerance under
+    a reading.
+- id: fig1j-cervical-perineurium-ratio
+  statement: The perineurium thickness ratio of the cervical fascicle is 0.90.
+  source: Results, paragraph 2; Figure 1J
+  quote: The perineurium thickness ratio, calculated as the endoneurium area divided by the area outlined
+    by the outer surface of the perineurium was 0.90
+  expected:
+    quantity: perineurium thickness ratio
+    value: 0.90
+    tolerance: 0.09
+  criterion: For the Figure 1D fascicle, the area inside the inner perineurium outline over the area
+    inside its outer outline (Results, paragraph 2; Methods, data segmentation). Reproduced when the
+    ratio is within tolerance. As the ratio cannot exceed 1, the tolerance is wide for this measure,
+    and the size of the difference is to be reported.
+- id: fig2abc-perineurium-lamellae
+  statement: In the cervical nerve, epithelioid perineurial cells form multiple concentric layers, and
+    myelinated axons lie along the inner surface of the perineurium.
+  source: Results, paragraph 3; Figure 2A to 2C
+  quote: Perineurial cells with epithelioid features formed multiple concentric layers with a lamellar
+    organization and myelinated axons were readily encountered along the inner surface of the
+    perineurium
+  criterion: The paper shows this in LM images of one 45 year old female and gives no measure. Judged
+    by eye on micrographs of the cervical perineurium. Reproduced when, in the donor of Figure 2A to
+    2C, at least two concentric perineurial layers are seen and myelinated axons lie next to the
+    innermost one. EM images of the same structures are shown as a variant if LM is not available.
+- id: fig2-cervical-em-preservation
+  statement: EM of the cervical vagus nerve shows well-preserved ultrastructure, with intact axonal
+    membranes, microtubules, neurofilaments and mitochondria, an intact lamellar myelin wall across
+    fiber sizes, and a basal lamina around all Schwann cell membranes.
+  source: Results, paragraph 3; Figure 2D to 2I
+  quote: The ultrastructure was well-preserved with demonstration of intact axonal membranes, cytoskeleton
+    and organelles, including microtubules, neurofilaments and mitochondria. The myelin sheaths
+    associated with myelinated fibers across a wide size range were also well preserved with an intact
+    lamellar wall structure (Fig. 2 H). All Schwann cell membranes were outlined by a basal lamina
+  criterion: The paper shows this in example micrographs and gives no score. Judged by eye on the
+    cervical EM images, at a magnification that resolves each structure (the Methods give 6500 to
+    42,000 times; Figure 2E to 2I have scale bars of 0.2 to 0.5 µm). For each cervical donor, record
+    whether these are seen, (1) continuous axonal membranes, (2) microtubules or neurofilaments, (3)
+    mitochondria, (4) compact lamellar myelin, (5) basal lamina around Schwann cells. Reproduced when
+    all five are seen in at least the two donors the figure shows (45 year old female, 49 year old
+    male). Partially reproduced when three or four are, or in one donor only. How many images or
+    donors were examined is not in the paper, so this rule is a reading of this file.
+- id: fig2d-cervical-unmyelinated-interspersed
+  statement: In the cervical vagus nerve a large population of unmyelinated axons and Remak bundles is
+    interspersed between the myelinated fibers.
+  source: Results, paragraph 3; Figure 2D to 2G
+  quote: EM studies of the cervical vagus nerve confirmed the presence of myelinated axons and demonstrated
+    an additional large population of unmyelinated axons and Remak bundles interspersed between the
+    myelinated fibers
+  criterion: Judged on the contoured ROIs of the cervical samples (Methods, estimate of total fiber
+    numbers; Table 1). "Large" is read as more unmyelinated than myelinated axons, a reading of this
+    file, and Table 1 shows it in all seven samples. Reproduced when unmyelinated axons outnumber
+    myelinated ones in the ROI of every cervical sample and the images or contours show unmyelinated
+    axons lying between myelinated fibers. Partially reproduced when this holds in more than half of
+    the samples.
+- id: fig3abc-abdominal-sparse-myelinated
+  statement: Fascicles of the anterior and posterior abdominal vagus nerve, each enclosed by a
+    perineurium, hold a modest number of myelinated axons, and most of the neuropil has none.
+  source: Results, paragraph 4; Figure 3A to 3C
+  quote: Within each fascicle, a modest number of myelinated axons of varied size and myelination was
+    present. Most of the neuropil was devoid of myelinated fibers but showed an intermittent
+    distribution of Schwann cell nuclei.
+  criterion: The paper gives no threshold for "modest". It is read here from the only area it reports
+    for LM, 5.8% of the abdominal fascicle (Results, paragraph 4), and from "most", as less than half
+    of the endoneurium. The passage makes no comparison with the cervical nerve; "modest" is also set
+    here against the "numerous myelinated axons" of the cervical fascicles (Results, paragraph 2), a
+    reading of this file. Reproduced when (1) in every abdominal fascicle contoured, myelinated fibers
+    are present and their summed outer-contour area is below half of the endoneurium or ROI area, and
+    (2) their density (fibers per endoneurium or ROI area) is lower in the median abdominal sample
+    than in the median cervical one. Partially reproduced when only one of the two parts holds.
+- id: fig3e-abdominal-myelinated-area
+  statement: In a representative abdominal fascicle the 22 myelinated fibers occupy 5.8% of the
+    endoneurium in cross section.
+  source: Results, paragraph 4; Figure 3D and 3E
+  quote: The myelinated fibers (n = 22) occupied 5.8% of the endoneurium space in the transverse plane
+  expected:
+  - quantity: myelinated fibers in the fascicle
+    value: 22
+    tolerance: 2.2
+    unit: fibers
+  - quantity: endoneurium area occupied by myelinated fibers
+    value: 5.8
+    tolerance: 0.58
+    unit: percent
+  criterion: As fig1e-cervical-myelinated-area, on the fascicle of Figure 3D (LM, 49 year old female),
+    with the same two readings of the fiber area, (a) outer myelin contours and (b) axons inside the
+    inner contours (Figure 3E legend). Reproduced when both values are within tolerance under a
+    reading.
+- id: fig3fg-abdominal-diameters
+  statement: The abdominal fascicle's myelinated fibers have a mean fiber diameter of 1.75 ± 0.08 µm and
+    a mean axon diameter of 0.74 ± 0.05 µm, and all are within 0 to 4 µm in fiber diameter.
+  source: Results, paragraph 4; Figure 3F and 3G
+  quote: The myelinated fiber diameter and axon diameter were 1.75 ± 0.08 µm and 0.74 ± 0.05 µm,
+    respectively, and a size distribution display showed all fibers within the 0–4 µm myelinated fiber
+    diameter range
+  expected:
+  - quantity: mean myelinated fiber diameter
+    value: 1.75
+    tolerance: 0.08
+    unit: µm
+  - quantity: mean axon diameter of myelinated fibers
+    value: 0.74
+    tolerance: 0.05
+    unit: µm
+  criterion: SAE diameters over the 22 fibers of the Figure 3D fascicle (Methods, data segmentation),
+    the SAE formula being open (S1, S2). Reproduced when both means are within tolerance and no fiber
+    diameter exceeds 4 µm under a reading. Partially reproduced when only one of the two parts holds.
+- id: fig3hi-abdominal-myelin-g-ratio
+  statement: The abdominal fascicle's myelinated fibers have a myelin thickness of 0.50 ± 0.03 µm and a
+    G-ratio of 0.35 ± 0.04.
+  source: Results, paragraph 4; Figure 3H and 3I
+  quote: The myelin thickness was 0.50 ± 0.03 µm (Fig. 3 H), and the G-ratio was 0.35 ± 0.04
+  expected:
+  - quantity: mean myelin thickness
+    value: 0.50
+    tolerance: 0.03
+    unit: µm
+  - quantity: mean G-ratio
+    value: 0.35
+    tolerance: 0.04
+  criterion: Per fiber, thickness is (fiber diameter − axon diameter)/2 and the G-ratio is the axon over
+    the fiber SAE diameter, paired by centroid (Methods, data segmentation), averaged over the 22
+    fibers of the Figure 3D fascicle. The SAE formula is open (S1, S2). Reproduced when both means are
+    within tolerance under a reading.
+- id: fig3j-abdominal-perineurium-ratio
+  statement: The perineurium thickness ratio of the abdominal fascicle is 0.80.
+  source: Results, paragraph 4; Figure 3J
+  quote: The perineurium thickness ratio was 0.80
+  expected:
+    quantity: perineurium thickness ratio
+    value: 0.80
+    tolerance: 0.08
+  criterion: For the Figure 3D fascicle, the area inside the inner perineurium outline over the area
+    inside its outer outline (Methods, data segmentation). Reproduced when the ratio is within
+    tolerance.
+- id: fig3kl-abdominal-em-unmyelinated-dominate
+  statement: EM of the abdominal and gastric vagus nerve shows a sparse population of well-preserved
+    myelinated axons, while a large number of unmyelinated fibers dominates the endoneurium and forms
+    Remak bundles with Schwann cells, with abundant collagen between them.
+  source: Results, paragraph 4; Figure 3K and 3L
+  quote: Ultrastructural studies of the abdominal and gastric vagus nerve segments confirmed the presence
+    of a relatively sparse population of myelinated axons with excellent myelin sheath preservation and
+    well-preserved axonal cytoskeleton, including neurofilaments and microtubules. A large number of
+    unmyelinated fibers dominated the endoneurium space and, together with Schwann cells, formed Remak
+    bundles ... An abundance of collagen fibers was interspersed between the fibers and Schwann cells.
+  criterion: Two parts, both readings of this file, as the paper gives no measure here. (1) Dominance is
+    read as number, since the one percentage the paper gives for the abdominal nerve (21.8% of the
+    Figure 4D area for unmyelinated axons, Results, paragraph 5) is below half;
+    unmyelinated axons outnumber myelinated ones in the ROI of every abdominal sample (Table 1) and
+    occupy more of its area. (2) By eye on the abdominal EM images, Remak bundles, collagen fibers,
+    compact myelin, and neurofilaments or microtubules are each seen. Reproduced when both parts hold,
+    partially reproduced when one does. The gastric branch is reported apart when EM of it is present;
+    the paper gives no counts for it.
+- id: fig4c-cervical-em-area
+  statement: In a representative EM area of the left cervical vagus nerve, 7 myelinated fibers occupy
+    15.2% and 92 unmyelinated axons 18.5% of the region.
+  source: Results, paragraph 5; Figure 4A to 4C
+  quote: For the cervical vagus nerve sample, the region of interest occupied by myelinated fibers (n = 7)
+    and unmyelinated axons (n = 92) was 15.2% and 18.5%, respectively
+  expected:
+  - quantity: myelinated fibers in the region
+    value: 7
+    tolerance: 0.7
+    unit: fibers
+  - quantity: unmyelinated axons in the region
+    value: 92
+    tolerance: 9.2
+    unit: axons
+  - quantity: area occupied by myelinated fibers
+    value: 15.2
+    tolerance: 1.52
+    unit: percent
+  - quantity: area occupied by unmyelinated axons
+    value: 18.5
+    tolerance: 1.85
+    unit: percent
+  criterion: Tested on the area of Figure 4A (left cervical, 49 year old male), which is far smaller than
+    that sample's ROI in Table 1. The percentage is the summed contour area over the area of the region,
+    outer myelin contours for myelinated fibers and axon outlines for unmyelinated ones (Figure 4B
+    legend; Methods, data segmentation). How the region is bounded, and how fibers cut by its edge are
+    treated, is open. The readings of the region are (a) the outlined region of interest, where one is
+    given, and (b) the whole tiled image; the readings for cut fibers are (i) the part inside the region
+    and (ii) the whole contour. Reproduced when all four values are within tolerance under one
+    combination, partially reproduced when the counts are and the percentages are not. If the area
+    cannot be located within a larger image, the claim is not tested on another area.
+- id: fig4c-cervical-em-sizes
+  statement: In that cervical EM area the mean myelinated fiber and axon diameters are 1.43 ± 0.08 and
+    0.50 ± 0.06 µm, myelin thickness 0.47 ± 0.04 µm, G-ratio 0.35 ± 0.04, and unmyelinated fiber
+    diameter 0.52 ± 0.02 µm.
+  source: Results, paragraph 5; Figure 4C
+  quote: For the cervical vagus nerve, the myelinated fiber and axon diameters were 1.43 ± 0.08 µm and 0.50
+    ± 0.06 µm, respectively (Fig. 4 C). The myelin thickness and G-ratio were 0.47 ± 0.04 µm and 0.35 ±
+    0.04, respectively. The unmyelinated fiber diameter was 0.52 ± 0.02
+  expected:
+  - quantity: mean myelinated fiber diameter
+    value: 1.43
+    tolerance: 0.08
+    unit: µm
+  - quantity: mean axon diameter of myelinated fibers
+    value: 0.50
+    tolerance: 0.06
+    unit: µm
+  - quantity: mean myelin thickness
+    value: 0.47
+    tolerance: 0.04
+    unit: µm
+  - quantity: mean G-ratio
+    value: 0.35
+    tolerance: 0.04
+  - quantity: mean unmyelinated fiber diameter
+    value: 0.52
+    tolerance: 0.02
+    unit: µm
+  criterion: SAE diameters, thickness and G-ratio as in the Methods (data segmentation), averaged over the
+    7 myelinated and 92 unmyelinated fibers of the Figure 4A area. The SAE formula is open (S1, S2). The
+    unit of the unmyelinated diameter is not printed here and is taken as µm, as for the abdominal
+    sample. Reproduced when all five means are within tolerance under a reading, partially reproduced
+    when three or four are.
+- id: fig4f-abdominal-em-area
+  statement: In a representative EM area of the posterior abdominal vagus nerve, 1 myelinated fiber
+    occupies 1.1% and 170 unmyelinated axons 21.8% of the region.
+  source: Results, paragraph 5; Figure 4D to 4F
+  quote: In contrast, the region of interest for the abdominal vagus nerve occupied by myelinated fibers (n
+    = 1) and unmyelinated axons (n = 170) was 1.1% and 21.8%, respectively
+  expected:
+  - quantity: myelinated fibers in the region
+    value: 1
+    tolerance: 0.1
+    unit: fibers
+  - quantity: unmyelinated axons in the region
+    value: 170
+    tolerance: 17
+    unit: axons
+  - quantity: area occupied by myelinated fibers
+    value: 1.1
+    tolerance: 0.11
+    unit: percent
+  - quantity: area occupied by unmyelinated axons
+    value: 21.8
+    tolerance: 2.18
+    unit: percent
+  criterion: As fig4c-cervical-em-area, with the same open details and readings, on the area of Figure 4D
+    (posterior abdominal branch, 52 year old male). Reproduced when all four values are within tolerance
+    under one combination, partially reproduced when the counts are and the percentages are not.
+- id: fig4f-abdominal-em-sizes
+  statement: In that abdominal EM area the single myelinated fiber has a fiber diameter of 3.20 µm, an
+    axon diameter of 1.96 µm, a myelin thickness of 0.62 µm and a G-ratio of 0.61, and the unmyelinated
+    fibers have a mean diameter of 0.89 ± 0.03 µm.
+  source: Results, paragraph 5; Figure 4F
+  quote: For the abdominal vagus nerve, the single myelinated fiber and axon diameters were 3.20 µm and 1.96
+    µm, respectively Fig. 4 F). The myelin thickness was 0.62 µm and the G-ratio was 0.61 (Fig. 4 F). The
+    unmyelinated fiber diameter was 0.89 ± 0.03 µm
+  expected:
+  - quantity: myelinated fiber diameter
+    value: 3.20
+    tolerance: 0.32
+    unit: µm
+  - quantity: axon diameter of the myelinated fiber
+    value: 1.96
+    tolerance: 0.196
+    unit: µm
+  - quantity: myelin thickness
+    value: 0.62
+    tolerance: 0.062
+    unit: µm
+  - quantity: G-ratio
+    value: 0.61
+    tolerance: 0.061
+  - quantity: mean unmyelinated fiber diameter
+    value: 0.89
+    tolerance: 0.03
+    unit: µm
+  criterion: SAE diameters, thickness and G-ratio as in the Methods (data segmentation), for the one
+    myelinated and 170 unmyelinated fibers of the Figure 4D area. The SAE formula is open (S1, S2).
+    Reproduced when all five values are within tolerance under a reading, partially reproduced when
+    three or four are.
+- id: table1-intersubject-variability
+  statement: The number of nerve fibers varies widely between subjects at both the cervical and the
+    abdominal site.
+  source: Results, paragraph 6; Table 1; Discussion, paragraphs 7 and 8
+  quote: There was extensive variability in the number of fibers at both the cervical and abdominal sites
+  criterion: The paper gives no measure or threshold. The estimated number of fibers per sample
+    (Methods, estimate of total fiber numbers) is compared as the ratio of the largest to the smallest
+    sample, for the total, myelinated and unmyelinated counts at each site. In Table 1 these ratios are
+    4.1, 3.5 and 5.3 (cervical, n = 7) and 3.4, 8.5 and 3.4 (abdominal, n = 5). "Extensive" is read as at
+    least twofold, a reading of this file. Reproduced when all six ratios are 2 or more, partially
+    reproduced when those of one site or of some counts are. The counts by side (left, right) and by
+    branch (anterior, posterior) are reported, as the Discussion says they vary too.
+- id: sexes-overlap
+  statement: The numbers of myelinated and unmyelinated fibers overlap extensively between males and
+    females at both the cervical and the abdominal site, so the sexes were pooled.
+  source: Discussion, paragraph 7; Table 1
+  quote: Both the cervical and abdominal human vagus nerve samples showed marked inter-subject variability as
+    well as extensive overlap between males and females with regards to the number of myelinated and
+    unmyelinated fibers.
+  criterion: The paper reports no test and says the study was not powered for sex differences. Overlap is
+    read as the range of the male samples intersecting the range of the female samples, a reading of this
+    file, for the estimated myelinated and unmyelinated counts at each site (2 male and 5 female cervical,
+    3 male and 2 female abdominal samples). Reproduced when the ranges intersect in all four
+    comparisons, partially reproduced when in some, not reproduced when in none. By the paper's own Table
+    1 the ranges intersect for unmyelinated fibers at both sites and not for myelinated fibers at either
+    (cervical, males up to 13,405 and females from 16,499; abdominal, males up to 2739 and females from
+    2967), so the notes say whether the data agree with the sentence or with the table.
+- id: fig5a-total-fibers-no-difference
+  statement: The estimated total number of nerve fibers does not differ significantly between the cervical
+    (111,984, n = 7) and the abdominal vagus nerve (82,861, n = 5).
+  source: Results, paragraph 6; Figure 5A; Table 1
+  quote: The total number of nerve fibers in the cervical vagus was 111,984 ± 19,217 (n = 7) and not
+    significantly different from the corresponding total number nerve fibers of 82,861 ± 19,217 in the
+    abdominal vagus (n = 5
+  expected:
+  - quantity: mean total number of fibers, cervical
+    value: 111984
+    tolerance: 19130
+    unit: fibers
+  - quantity: mean total number of fibers, abdominal
+    value: 82861
+    tolerance: 19217
+    unit: fibers
+  criterion: Per sample, the ROI counts scaled by total endoneurium area over ROI area (Methods, estimate
+    of total fiber numbers). A claim of absence, judged on the paper's test, the Kruskal-Wallis test of
+    the 7 cervical against the 5 abdominal samples at p < 0.05, with the exact p (opening comment).
+    Reproduced when p is 0.05 or more and both means are within tolerance; partially reproduced when p is
+    0.05 or more and a mean is not; not reproduced when p is below 0.05. The cervical tolerance is the SE
+    of Table 1, which its rows give, and not the 19,217 of the Results.
+- id: fig5b-more-myelinated-cervical
+  statement: The cervical vagus nerve has significantly more myelinated fibers than the abdominal vagus nerve
+    (19,770 in Table 1, printed as 19,990 in the Results, against 3000).
+  source: Results, paragraph 6; Figure 5B; Table 1
+  quote: The number of myelinated fibers in the cervical vagus nerve was 19,990 ± 2851 (n = 7) and
+    significantly higher than the number of myelinated fibers of 3000 ± 1209 in the abdominal vagus nerve (n
+    = 5; p = 0.0025
+  statistics:
+  - test: Kruskal-Wallis test with Dunn's multiple comparison test (Methods; not named in the Results)
+    p: 0.0025
+    n: 7 cervical and 5 abdominal samples
+  expected:
+  - quantity: mean number of myelinated fibers, cervical
+    value: 19770
+    tolerance: 2851
+    unit: fibers
+  - quantity: mean number of myelinated fibers, abdominal
+    value: 3000
+    tolerance: 1209
+    unit: fibers
+  criterion: Counts estimated as in fig5a-total-fibers-no-difference, for myelinated fibers. The expected
+    cervical mean is that of Table 1 (19,770), which its rows give; the Results print 19,990, also within
+    the tolerance. Reproduced when the Kruskal-Wallis test (exact p, opening comment) gives p < 0.05 with
+    the cervical counts higher and both means are within tolerance. Partially reproduced when the test
+    holds and a mean is outside tolerance.
+- id: fig5c-unmyelinated-no-difference
+  statement: The estimated number of unmyelinated fibers does not differ between the cervical (92,214) and
+    the abdominal vagus nerve (79,861).
+  source: Results, paragraph 6; Figure 5C; Table 1
+  quote: The number of unmyelinated fibers was 92,214 ± 17,589 for the cervical vagus nerve (n = 7) and was
+    not different from the number of unmyelinated fibers of 79,861 ± 18,210 for the abdominal vagus nerve (n
+    = 5
+  expected:
+  - quantity: mean number of unmyelinated fibers, cervical
+    value: 92214
+    tolerance: 17589
+    unit: fibers
+  - quantity: mean number of unmyelinated fibers, abdominal
+    value: 79861
+    tolerance: 18210
+    unit: fibers
+  criterion: Counts estimated as in fig5a-total-fibers-no-difference, for unmyelinated fibers. A claim of
+    absence, judged on the Kruskal-Wallis test (exact p, opening comment) at p < 0.05. Reproduced when p is
+    0.05 or more and both means are within tolerance; partially reproduced when p is 0.05 or more and a
+    mean is not; not reproduced when p is below 0.05.
+- id: fig5d-ratio-higher-abdominal
+  statement: The ratio of unmyelinated to myelinated fibers is significantly higher in the abdominal (33.4)
+    than in the cervical vagus nerve (5.0).
+  source: Figure 5D legend; Results, paragraph 6; Table 1
+  quote: Please note a significantly higher number of UM to M fibers in the abdominal compared to cervical
+    vagus nerve ( p = 0.0025)
+  statistics:
+  - test: Kruskal-Wallis test with Dunn's multiple comparison test (Methods; not named in the legend)
+    p: 0.0025
+    n: 7 cervical and 5 abdominal samples
+  expected:
+  - quantity: mean ratio of unmyelinated to myelinated fibers, cervical
+    value: 5.0
+    tolerance: 1.1
+  - quantity: mean ratio of unmyelinated to myelinated fibers, abdominal
+    value: 33.4
+    tolerance: 7.8
+  criterion: Per sample, the number of unmyelinated over the number of myelinated fibers, then the mean over
+    samples, as the rows of Table 1 show. The direction is that of the legend and the numbers; the Results
+    sentence calls the cervical ratio "significantly higher", which its own values contradict. Reproduced
+    when the Kruskal-Wallis test (exact p, opening comment) gives p < 0.05 with the abdominal ratios higher
+    and both means are within tolerance. Partially reproduced when the test holds and a mean is outside
+    tolerance.
+- id: fig5e-g-ratio-no-difference
+  statement: The G-ratio of myelinated fibers does not differ between the cervical (0.41) and the abdominal
+    vagus nerve (0.42).
+  source: Results, paragraph 6; Figure 5E
+  quote: The G-ratio for myelinated fibers was 0.41 ± 0.08 for the cervical vagus nerve and not different from
+    the corresponding G-ratio of 0.42 ± 0.06 for the abdominal vagus nerve (n = 5
+  expected:
+  - quantity: mean G-ratio, cervical
+    value: 0.41
+    tolerance: 0.08
+  - quantity: mean G-ratio, abdominal
+    value: 0.42
+    tolerance: 0.06
+  criterion: G-ratios per fiber as in the Methods (data segmentation), for the myelinated fibers of the ROIs
+    of Table 1. How fibers are combined is not said. The printed n of 5 abdominal samples supports one mean
+    G-ratio per sample, then the mean over samples and the test between samples; this is the reading the
+    outcome uses, and a test over pooled fibers is shown as a variant. The SAE formula is open (S1, S2). A
+    claim of absence, judged on the Kruskal-Wallis test (exact p, opening comment) at p < 0.05. Reproduced
+    when p is 0.05 or more and both means are within tolerance; partially reproduced when p is 0.05 or more
+    and a mean is not; not reproduced when p is below 0.05.
+- id: fig5f-remak-ratio-no-difference
+  statement: The number of unmyelinated axons per Schwann cell nucleus not associated with a myelinated axon,
+    an estimate of Remak bundle size, does not differ between the cervical (22.2) and the abdominal vagus
+    nerve (20.6).
+  source: Results, paragraph 6; Figure 5F; Table 1
+  quote: In an assessment of Remak bundle size, the ratio of unmyelinated axons to Schwann cell nuclei without
+    an association with a myelinated axon was 22.2 ± 2.5 for the cervical vagus nerve (n = 7) and not
+    significantly different from the corresponding ratio of 20.6 ± 1.6 for the abdominal nerve (n = 5
+  expected:
+  - quantity: mean unmyelinated axons per Schwann cell nucleus, cervical
+    value: 22.2
+    tolerance: 2.5
+  - quantity: mean unmyelinated axons per Schwann cell nucleus, abdominal
+    value: 20.6
+    tolerance: 1.6
+  criterion: Per ROI, the number of unmyelinated axons over the number of Schwann cell nuclei not associated
+    with a myelinated axon (Methods, estimate of total fiber numbers), then the mean over samples. The
+    paper does not say how a nucleus is judged to be associated; labels in the data are followed where they
+    exist, and otherwise a nucleus whose cell forms a myelin sheath is left out, judged on the image. A
+    claim of absence, judged on the Kruskal-Wallis test (exact p, opening comment) at p < 0.05. Reproduced
+    when p is 0.05 or more and both means are within tolerance; partially reproduced when p is 0.05 or more
+    and a mean is not; not reproduced when p is below 0.05.
+- id: majority-unmyelinated
+  statement: Most axons of the human vagus nerve are unmyelinated at both sites, about 80% in the cervical
+    nerve and 96.7% in the abdominal nerve.
+  source: Discussion, paragraph 6; Table 1
+  quote: for both the cervical and abdominal branches of the human vagus nerve, the vast majority of axons are
+    unmyelinated. ... we calculated that about 80% of the over 110,000 axons in the human cervical vagus
+    nerve are unmyelinated
+  expected:
+  - quantity: unmyelinated share of fibers, cervical
+    value: 79.8
+    tolerance: 7.98
+    unit: percent
+  - quantity: unmyelinated share of fibers, abdominal
+    value: 96.7
+    tolerance: 9.67
+    unit: percent
+  criterion: The share of unmyelinated among all fibers, from the per-sample numbers estimated as in
+    fig5a-total-fibers-no-difference. The Discussion does not say how its 80% was calculated. The
+    readings, checked on the rows of Table 1, are (a) the mean over
+    samples of each sample's percentage, which reproduces the printed 79.8 and 96.7 from the rows, and (b)
+    the mean unmyelinated count over the mean total, which gives 82.3 and 96.4. Reproduced when both shares
+    are within tolerance under a reading and unmyelinated fibers are more than half in every sample.
+    Partially reproduced when only one of these holds.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, Figure 4 areas. "Roughly 100 and 500 um2" replaced by the ranges the printed counts, diameters and percentages give (75 to 105 and 485 to 730 um2), and marked as an estimate of this file.
+  - Header, shared methods. Added how the ROI was placed (Methods, estimate of total fiber numbers), which was missing, and named the counting of fibers cut by its edge as open.
+  - Header, statistics. The exact p was said to be "the paper's"; the paper does not say how p was computed, so it is now an inference from the match with the printed 0.0025. The chi-square p for the ratio is 0.0044.
+  - Header, disagreements. Added that EM is reported for 8 subjects while Table 1 needs at least 10 donors by sex and age.
+  - donor-age-by-sex. Added the missing outcome for no difference with a mean outside tolerance, as in the Figure 5 claims.
+  - fig1a-cervical-fascicles-vary. Quote extended to the perineurium and the numerous myelinated axons, which the statement gives; the criterion now says the axons are not scored.
+  - fig1fg-cervical-two-size-peaks. Removed "The paper judges the peaks by eye", which the paper does not say; the peak rule is marked as a reading.
+  - fig3abc-abdominal-sparse-myelinated. The density comparison with the cervical nerve is not in the cited passage; it is now marked as a reading of this file and tied to Results, paragraph 2. The two parts are numbered.
+  - fig3kl-abdominal-em-unmyelinated-dominate. Quote extended to the collagen, which the statement gives; the 21.8% is of the Figure 4D area only, not of the abdominal nerve; both parts are marked as readings.
+  - fig5b-more-myelinated-cervical. The statement gave only the 19,770 of Table 1; it now also gives the 19,990 of the Results.
+  - majority-unmyelinated. The criterion took the share "from Table 1", the paper's own numbers; it now takes it from the estimated counts, and says the Discussion does not explain its 80%.
+  - Open. The SAE formula is in the paper's reference 14, not in the text read; readings S1 and S2 stand.
+  - Open. No figure could be read, so histogram bin widths (Figures 1 and 3) and the peak rule are choices of this file.
+  - Open. The abdominal myelinated SE is printed as 1209 in the Results and Table 1 while the rows give 1029; the printed value is kept as the tolerance.
+  - Open. The paper names no test per comparison and no way of computing p, and does not say how G-ratios were combined within a sample or how a Schwann cell nucleus was judged associated with a myelinated axon.
+  - Open. The thresholds for "typically", "extensively", "large", "modest" and "extensive overlap", and the rules for judging micrographs by eye, are readings of this file, as the paper gives none.
