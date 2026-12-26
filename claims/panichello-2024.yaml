@@ -36,14 +36,15 @@
 #   for each test trial and time point a logistic regression is trained on the other trials of the
 #   same and the opposite (180 degrees) cue location, subsampled to equal counts; all units of the
 #   session. Accuracy is the proportion of test trials classified correctly; confidence is the
-#   probability given to the correct label. The paper names MATLAB's fitclinear and no options, so
-#   its documented defaults hold (ridge penalty, lambda 1/n for n training trials, unpenalised
-#   bias).
+#   probability given to the correct label. The paper names MATLAB's fitclinear and no options
+#   besides logistic regression, so its documented defaults hold (ridge penalty, lambda 1/n for n
+#   training trials, unpenalised bias). The default solver depends on the number of units; see O11.
 # - STATES (Labelling of On and Off states; clusterMassOneSampZ.m): the DECODER repeated 50 times
 #   with training labels shuffled; each trial's confidence is z-scored at each time point by its
 #   own 50 null values. Points beyond 1.96 form clusters whose mass is the sum of z; the null mass
 #   comes, as in the code, from treating each shuffle in turn as the data and taking its largest
-#   absolute cluster mass. Clusters above the 95th percentile are On states when positive and
+#   absolute cluster mass; that shuffle is z-scored by the other 49 and the real series together, as
+#   the code does. Clusters above the 95th percentile are On states when positive and
 #   "confidently incorrect" when negative. Off states are runs of at least five time points (50 ms)
 #   with P > 0.20.
 # - SPLIT (Tuning curves; Results): a session's units are randomly halved, STATES come from one
@@ -53,8 +54,8 @@
 #   rates above 1 Hz; one CCG per pair and cue location, lags -100 to 100 ms, divided by the
 #   geometric mean of the two spike counts, minus the same quantity from the expected 25 ms
 #   jittered trains (jitter.m). Significant when the peak is at a non-zero lag within 10 ms and
-#   exceeds the mean of the baseline (lags of absolute value between 50 and 100 ms) by more than 7
-#   of its standard deviations.
+#   exceeds the mean of the baseline (lags of absolute value above 50 and below 100 ms) by more than
+#   7 of its standard deviations.
 # - MANHATTAN (Manhattan distance): graphs of significant CCGs per cue location; for each pair of
 #   locations the number of edges that differ; averaged over the 28 pairs; z-scored per session
 #   against 50 analyses with cue labels shuffled between the two locations compared (25 for On and
@@ -85,9 +86,19 @@
 # - O8, denominators for proportions of units. (a) all units of the session; (b) units passing the
 #   1 Hz criterion of the CCG analysis.
 # - O9, the time point "immediately after fixation offset". (a) the first 10 ms sample at or after
-#   it; (b) the first sample whose 100 ms boxcar lies wholly after it.
+#   it; (b) the first sample whose 100 ms boxcar lies wholly after it. States at that point need
+#   DECODER and STATES to run past the end of the delay; the paper does not say how far. The series
+#   is run to the sample used, and trials that are in neither state there are left out.
 # - O10, classifiers for error trials, which the preprocessing excludes but Extended Data Fig 2b
 #   needs. (a) trained on correct trials, tested on the error trials; (b) trained on all trials.
+# - O11, the solver of fitclinear, for every claim that uses DECODER. Its documentation gives, for
+#   logistic regression with a ridge penalty, BFGS at 100 or fewer predictors and stochastic
+#   gradient descent (SGD) above 100; the mean is 329 units a session. (a) these defaults, so above
+#   100 units one pass of SGD through the training trials in random order, batches of 10, learning rate
+#   g/(1 + lambda g t) at step t with g = 1/sqrt(1 + the largest sum of squares of a trial's rates),
+#   halved if the objective rises at the start; (b) the converged minimum of the same objective. One
+#   pass stops short of the minimum, so (a) and (b) can give different confidence values. The
+#   documentation read is that of the current release; the paper names R2022a for the task only.
 # Standard choices the paper does not fix: random seeds, the trials drawn when subsampling, the
 # random halves of SPLIT, and one shuffle or many for a null tuning function.
 # Where a criterion names several open details, (a) of each is run together as the base and each
@@ -99,7 +110,10 @@
 # so 10% is used there.
 #
 # Not given a claim: the three example neurons of Fig 1c and the example trials of Figs 3b and 4a,
-# which illustrate and are not identified in the text.
+# which illustrate and are not identified in the text. Also without a claim: remarks with no measure
+# or number (transitions not aligned across trials, Fig 3; significant CCGs at all penetration sites;
+# no relation of functional class to depth, "not shown"; the same results with zero-lag CCGs) and the
+# hidden Markov model comparison, which the Methods name without describing.
 schema_version: 2
 paper: doi:10.1038/s41586-024-08139-9
 claims:
@@ -125,11 +139,13 @@ claims:
 - id: fig1b-performance
   statement: All three monkeys performed the MTS and MGS tasks well, and incorrect trials were rare.
   source: Results, Main, last paragraph; Figure 1b; Methods, Data preprocessing
-  quote: All three monkeys achieved excellent performance (Fig. 1b ).
+  quote: All three monkeys achieved excellent performance (Fig. 1b ). ... Incorrect trials were rare
+    (Fig. 1b )
   criterion: Proportion correct per session and task (Fig 1b), averaged over each monkey's sessions.
     The paper prints no value and no threshold for excellent. Reproduced when, for every monkey and
     task it performed, the mean proportion correct is at least 0.73, the lowest bar of Extended Data
-    Fig 2b (monkey H, MGS, Off; read off the plot in Peer Review File Fig R6). Two readings of the
+    Fig 2b (monkey H, MGS, Off; read off the plot in Peer Review File Fig R6). That bound is this
+    file's reading of excellent, not the paper's. Two readings of the
     denominator are allowed, (a) completed trials, correct and incorrect; (b) all trials on which a
     cue was shown, including fixation breaks. The Methods list fixation breaks apart from incorrect
     responses, which supports (a).
@@ -238,7 +254,8 @@ claims:
     coefficient is expected. The time of the confidence value is open. Readings are (a) at the onset
     of the response phase, fixation offset, as the Discussion says ("single-trial confidence at the
     onset of the behavioural response phase predicted behaviour"); (b) the mean over the memory
-    delay. How the interval is formed is open; across sessions is used, as the legend averages across
+    delay. The legend's "Shaded area" suggests a coefficient drawn over time, so its time course is
+    reported too. How the interval is formed is open; across sessions is used, as the legend averages across
     sessions. Reproduced when, under one reading, the coefficient is negative and its interval
     excludes zero in all three monkeys; partially reproduced when that holds in two.
 - id: fig3-confidence-lapses
@@ -255,7 +272,8 @@ claims:
     on each trial of each session's preferred cue location (Fig 3a, Extended Data Fig 3). Reproduced
     when in every one of the 25 sessions more than half the trials have at least one Off state in the
     delay and, over all trials, the median number is at least two; partially reproduced when only the
-    first holds. O2 is open and both readings are run.
+    first holds. More than half and at least two are this file's readings of "often" and "multiple
+    times"; the paper gives no count for the delay alone. O2 is open and both readings are run.
 - id: edfig4-microsaccades
   statement: Decoder confidence in the memory delay is not affected by microsaccades, including those
     directed to the cued location.
@@ -263,7 +281,8 @@ claims:
   quote: Lapses in confidence were not associated with microsaccades
   criterion: Microsaccades are peaks in eye speed of at least 10 degrees per second and at least 50 ms
     apart, from eye position smoothed with a Gaussian of 4.75 ms (Analysis of microsaccades).
-    DECODER confidence in the delay is averaged from 100 ms before to 100 ms after each peak, for all
+    DECODER confidence in the delay is averaged at each lag from 100 ms before to 100 ms after each
+    peak (the axis of Peer Review File Fig R7), for all
     microsaccades (8,910 in the paper) and for those within 20 degrees of the cued location. A claim
     of absence for which the paper reports no test, only the mean with its 95% confidence interval.
     Judged on that display. Reproduced when, for both sets, the interval across microsaccades at
@@ -295,8 +314,8 @@ claims:
     so a mixture with free concentrations is the Methods' form and the main result, and the code's
     shared concentration is the variant. The printed chi-squared agrees with 19 against 6 sessions
     tested against an equal split (6.76, P = 0.009), so that test is used. Reproduced when the
-    two-state model is better in more sessions with P < 0.05 and the count is at least 17, the
-    tolerance's lower end; a larger count also reproduces the claim. Partially reproduced when it is
+    two-state model is better in more sessions with P < 0.05 and the count is at least 18, as
+    19 less 10% is 17.1; a larger count also reproduces the claim. Partially reproduced when it is
     better in more than half the sessions without meeting both conditions.
 - id: edfig5b-component-modes
   statement: The two components of the mixture have average modes of about 0.66 and 0.53 in
@@ -334,7 +353,7 @@ claims:
   criterion: The analysis of edfig5-two-state-model with one Gaussian against a mixture of two. The
     statistic is from the Peer Review File, which says the two-state log-likelihood was larger in each
     of the 25 sessions. Reproduced when the two-state model is better in more sessions with P < 0.05
-    by the same chi-squared test. Equal or free variances of the components are open and both are run.
+    by the same chi-squared test; the count is reported beside the paper's 25. Equal or free variances of the components are open and both are run.
 - id: fig4b-states-per-trial
   statement: From the cue to the end of the delay a trial has a mean of 2.35 On states (median 2) and
     3.74 Off states (median 4).
@@ -427,10 +446,11 @@ claims:
     set or held out as test; test confidence averaged over 500 to 1,400 ms, per session (Classification
     of cue location, cross-state). The test is not named for this panel; SIGN-RANK over sessions
     against 0.5, the paper's test for other session means, is used. The finding for Off is a claim of
-    absence. Reproduced when training on Off and testing on Off is not significantly above 0.5 and
-    training and testing on On is; not reproduced when Off to Off is significantly above 0.5;
-    partially reproduced when Off to Off is not above chance and On to On is not either. O2 is taken
-    at reading (a), with (b) as a variant. Off to On and On to Off are reported.
+    absence. Reproduced when training and testing on On is significantly above 0.5 and the other three
+    pairings (Off to Off, Off to On, On to Off) are not; not reproduced when Off to Off is
+    significantly above 0.5; partially reproduced when Off to Off is not above 0.5 but one of the
+    other conditions fails. O2 is taken at reading (a), with (b) as a variant. All four means are
+    reported.
 - id: edfig6b-no-lfp-phase-relation
   statement: The phase of the local field potential from 4 to 60 Hz does not predict On and Off
     states.
@@ -441,10 +461,12 @@ claims:
   criterion: LFP filtered 2 to 200 Hz, notched at 60 Hz and transformed with Morlet wavelets (Data
     preprocessing). Per session, channel and frequency, the absolute angular difference between the
     circular mean phases at On and Off onsets in the delay, z-scored by 1,000 permutations of the
-    labels and averaged over channels, then tested against zero over sessions with a cluster-corrected
-    randomization test (Phase-state relationships). A claim of absence. Reproduced when no frequency
-    cluster is significant at 0.05; not reproduced when one is. The wavelet width and frequency
-    spacing are not given.
+    labels and averaged over channels, then tested for being greater than zero over sessions with a
+    cluster-corrected randomization test (Phase-state relationships). The form of that test is not
+    described; sign flips of the session scores with a per-point threshold of 1.96, the threshold
+    used for states, are used. A claim of absence. Reproduced when no cluster of frequencies above
+    zero is significant at 0.05; not reproduced when one is. The wavelet width and frequency spacing
+    are not given.
 - id: edfig6c-background-noise
   statement: Background noise in the recording does not differ between On and Off states.
   source: Results, Coordinated, intermittent rate-coding of memoranda, paragraph 1; Extended Data Fig.
@@ -648,8 +670,8 @@ claims:
     above zero with P < 0.001 by SIGN-RANK; partially reproduced when it is above zero with P < 0.05.
     O5, O6 and O7 are open and each reading is run.
 - id: fig5f-manhattan-on
-  statement: During On states alone, the ensembles do not differ between remembered locations more than
-    chance.
+  statement: During On states alone, the ensembles do not differ between remembered locations
+    significantly more than chance.
   source: Results, Cue-specific neuronal ensembles during memory delay, paragraph 3; Figure 5f
   quote: Manhattan distance was not significantly greater than chance during On states ( P = 0.129,
     sign-rank
@@ -738,7 +760,8 @@ claims:
     observations, as the figure's lines are sessions. The normalisation is not described; readings are
     (a) division by the session's mean over locations; (b) z-score within session. The numbering of
     locations is not defined in the text; taskCode.m numbers them 1 to 8 from 0 to 315 degrees in 45
-    degree steps, which is followed. Reproduced when the ANOVA over eight has P < 0.05 and both ANOVAs
+    degree steps, which is followed. The inset of Extended Data Fig 9a that shows the locations was not
+    available. Reproduced when the ANOVA over eight has P < 0.05 and both ANOVAs
     over four have P of at least 0.05, under reading (a); partially reproduced when only the first
     holds. Reading (b) is shown as a variant, since two of the three parts claim absence.
 - id: edfig9b-matched-delay-and-off
@@ -828,9 +851,10 @@ claims:
     marginalisation; (b) the same with a further noise part from single-trial variability in the
     denominator. The components number (i) 20, as in the demo script of the dPCA authors' toolbox
     (machenslab/dPCA, matlab/dpca_demo.m; the function itself has no default), or (ii) all available,
-    with the toolbox's default regularisation of zero. Reproduced when all three are within tolerance under one reading; partially reproduced
-    when cue explains more than time and time more than the interaction, the order the finding rests
-    on.
+    with the toolbox's default regularisation of zero. Peer Review File Fig R4B prints the share of
+    each session's first component (5.9 to 52.3%), which the readings are set beside. Reproduced when
+    all three are within tolerance under one reading; partially reproduced when cue explains more than
+    time and time more than the interaction, the order the finding rests on.
 - id: edfig10bc-dpca-first-component
   statement: In 21 of 25 sessions the leading dPCA component carries the cue in a time-invariant way; in
     the other 4 it is a cue-invariant ramp and the second component carries the cue.
@@ -848,7 +872,8 @@ claims:
   criterion: From the dPCA of edfig10a-dpca-variance, the marginalisation of the component with the most
     variance. Reproduced when the leading component is of the cue marginalisation in a number of
     sessions within tolerance, and in the other sessions it is of the time marginalisation with a cue
-    component second; partially reproduced when only the count holds.
+    component second; partially reproduced when only the count holds. The four sessions are the
+    first and sixth of monkey H and the second and seventh of monkey J in Peer Review File Fig R4B.
 - id: edfig10d-single-unit-anova
   statement: In the delay, 67% of units have a significant effect of cue location, 29% of time and 7.6%
     of their interaction.
@@ -952,3 +977,29 @@ claims:
     least one but not all eight locations for the same pair. The percentage is (i) over all units
     pooled, as "Overall" suggests, or (ii) the mean over sessions. O5, O6 and O8 are open. Reproduced
     when all three values are within tolerance under one reading, partially reproduced when two are.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header DECODER and new O11, all claims that use the decoder. The file gave the fitclinear defaults as ridge, lambda 1/n and a free bias, and left out the solver. MathWorks' documentation gives SGD with one pass and batches of 10 for logistic regression with more than 100 predictors, which need not converge. The default and the converged fit are now the two readings, the default as base.
+  - Header STATES. Added from clusterMassOneSampZ.m that each shuffle treated as data is z-scored by the other 49 and the real series together.
+  - Header CCG. The baseline lags are above 50 and below 100 ms (Methods, CCG analysis), exclusive at both ends.
+  - Header O9, for edfig2b-state-predicts-accuracy and edfig2c-state-predicts-reaction-time. O3 ends the states at fixation offset at the latest, but these claims need the state after it. The series now runs to the sample used, and trials in neither state are left out.
+  - Header, findings without a claim. Listed the paper's remarks that have no claim, with the reason, among them the hidden Markov model comparison.
+  - fig1b-performance, quote and criterion. The quote did not cover "incorrect trials were rare"; the sentence from Data preprocessing was added. The 0.73 bound is now said to be the file's own.
+  - edfig2a-confidence-reaction-time, criterion. The legend's shaded area points to a coefficient drawn over time, so the time course is also reported.
+  - fig3-confidence-lapses, criterion. The two thresholds are now said to be the file's readings of "often" and "multiple times", not the paper's.
+  - edfig4-microsaccades, criterion. The window of 100 ms either side was not cited; it is the axis of Peer Review File Fig R7.
+  - edfig5-two-state-model, criterion. It accepted 17 sessions as the lower end of 19 with a tolerance of 1.9, but that end is 17.1, so 18 is the least count.
+  - edfig5-gaussian-mixture, criterion. The count is now reported beside the 25 of 25 in the Peer Review File.
+  - edfig6a-off-states-carry-no-code, criterion. The statement says only On to On is above chance (Peer Review File, page 18), but Off to On and On to Off did not enter the outcome; now they do.
+  - edfig6b-no-lfp-phase-relation, criterion. The Methods test whether scores are greater than zero, so only clusters above zero count. The undescribed form of the cluster test is named, with the choice taken.
+  - fig5f-manhattan-on, statement. "Significantly" added, as the paper says the distance was not significantly greater than chance.
+  - edfig9a-pair-firing-rates, criterion. Noted that the inset showing the locations was not available.
+  - edfig10a-dpca-variance and edfig10bc-dpca-first-component, criteria. Added from Peer Review File Fig R4B the range of first-component shares and which four sessions have the ramp.
+  - Open. The plots of Figs 1 to 6 and Extended Data Figs 1, 2a, 3, 8 and 9 were not seen, as no PDF of the article is under paper/. The numbering of cue locations 1 to 8 (edfig9a-pair-firing-rates, edfig9b-matched-delay-and-off, edfig9b-matched-on) rests on taskCode.m.
+  - Open. The fitclinear defaults were read in the current documentation, not that of the release the authors ran, which the paper does not name for the analysis.
+  - Open. The 1.36% of pairs, 52,314 pairs per session and 12,740 CCGs agree only if the percentage is a mean over sessions (pooled, 12,740 is 0.97% of about 1,307,850 pairs); ccg-prevalence averages over sessions, and the paper does not say how cue conditions enter.
+  - Open. fig5d-example-session cannot be settled unless the session is identified; the paper does not name it.
