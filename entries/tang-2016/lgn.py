@@ -7,15 +7,19 @@ Units: rates in spikes/s, times in s from the start of the trial (the grating st
 frequency in c/deg, temporal frequency in Hz, contrast from 0 to 1, positions and radii in deg.
 """
 import hashlib
+import io
+import logging
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
 import scipy.io
+from pypdf import PdfReader
 from scipy.optimize import least_squares, nnls
 
 PATH = "/tmp/dryad/b2t22/2614/cells.mat"  # version 2614, staged from Dryad (docs/archives/dryad.md)
 MD5 = "097ca093b6b4ec21489cb21e2212769b"  # the digest Dryad's file list gives
+TEXTS = {"README_for_cells.pdf": "5a22d591e5447b49fbeab4a0b947f9f4", "samplePlots.m": "a069755d50a4d69c3afe5123e4904e28"}
 SETS = {"sf": 7.0, "tf": 14.0, "c": 7.0, "d": 7.0}  # grating duration in s (Table 1)
 
 
@@ -27,6 +31,17 @@ def load(path=PATH):
         digest = hashlib.md5(f.read()).hexdigest()
     assert digest == MD5, digest
     return scipy.io.loadmat(path)["cells"][0]
+
+
+def text_of(name):
+    """The text of one of the dataset's two other files, after checking its digest."""
+    with open(PATH.replace("cells.mat", name), "rb") as f:
+        raw = f.read()
+    assert hashlib.md5(raw).hexdigest() == TEXTS[name], name
+    if name.endswith(".pdf"):
+        logging.getLogger("pypdf").setLevel(logging.ERROR)
+        return "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(raw)).pages)
+    return raw.decode("utf-8", "replace")
 
 
 def scalar(cells, name):
@@ -320,17 +335,30 @@ def flicker(c):
     return out
 
 
-def transient_index(times, dur, onset):
+def onset_time(times, dur):
+    """Start of the response: the 50 ms bin with the largest rise after stimulus onset, the bin before being the
+    last of the phase (the phases alternate); an assumption, the one the claims file names."""
+    h = np.histogram(times, np.arange(0, dur + 1e-9, 0.05))[0].astype(float)
+    return 0.05 * int(np.diff(np.r_[h[-1], h])[:-1].argmax())
+
+
+def transient_index(times, dur, onset, onset_from=None):
     """Rate in the first 50 ms of the response over the rate in the rest of it (Methods, Data analysis).
-    onset "stimulus": from 0. onset "response": from the 50 ms bin with the largest rise after stimulus
-    onset, the bin before being the last of the phase (the phases alternate); an assumption."""
+    onset "stimulus": from 0. onset "response": from onset_time of the same spikes, or of the spikes given as
+    onset_from. The largest rise tends to land on a bin that is high by chance, which raises the index of the
+    same spikes; an onset taken from other presentations does not have that bias."""
     start = 0.0
     if onset == "response":
-        h = np.histogram(times, np.arange(0, dur + 1e-9, 0.05))[0].astype(float)
-        start = 0.05 * int(np.diff(np.r_[h[-1], h])[:-1].argmax())
+        start = onset_time(times if onset_from is None else onset_from, dur)
     first = ((times >= start) & (times < start + 0.05)).sum() / 0.05
     rest = (times >= start + 0.05).sum() / (dur - start - 0.05)
     return first / rest if rest > 0 else np.inf
+
+
+def flicker_halves(c, phase):
+    """Spike times of one flicker phase ("spk_on" or "spk_off") in the odd and in the even presentations."""
+    s = c["f_spikes"][phase][0, 0].ravel()
+    return [np.concatenate([a.ravel() for a in s[h::2]]).astype(float) for h in (0, 1)]
 
 
 # ---------------------------------------------------------------- units that share spikes

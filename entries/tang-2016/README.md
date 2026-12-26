@@ -8,7 +8,7 @@ curves and receptive field maps of 185 units from the mouse lateral geniculate n
 |---|---|
 | Of 189 well-isolated LGN units with centre-surround receptive fields, from 28 penetrations in 20 mice, 4 (2.1%) did not respond to any drifting grating, which left 185 units. | Partially reproduced |
 | ON-centre and OFF-centre cells are similarly frequent, 90 of 185 (48.6%) ON and 95 of 185 (51.4%) OFF. | Reproduced |
-| Most receptive field centres lie between -30 and 0 deg vertically and between 40 and 100 deg horizontally on the monitor. | Reproduced |
+| Most receptive field centres lie between -30 and 0 deg vertically and between 40 and 100 deg horizontally on the monitor. | Partially reproduced |
 | Receptive fields are mostly circular; 139 of 185 units (75.1%) have a horizontal to vertical radius ratio between 0.7 and 1.3. | Partially reproduced |
 | Among the circular units the median receptive field centre radius is 6.5 deg (quartiles 5.3 and 8.1), 5 of 139 (3.6%) exceed 10 deg, and the largest is 11.5 deg. | Partially reproduced |
 | Most units (149 of 185, 80.5%) fire below 5 spikes/s spontaneously, with a median spontaneous rate of 2.0 spikes/s (quartiles 0.9 and 4.3). | Reproduced |
@@ -34,7 +34,7 @@ curves and receptive field maps of 185 units from the mouse lateral geniculate n
 | C50 is spread widely, from 0.10 to 0.98, with a mean of 0.51 +/- 0.02 (SEM). | Not reproduced |
 | A small proportion of cells are selective, 7 of 129 for direction (DSI above 0.33) and 2 of 129 for orientation (OSI above 0.6), together 7.0%. | Partially reproduced |
 | Most cells are not direction or orientation selective; the median DSI is 0.0717 (quartiles 0.0380 and 0.1261) and the median OSI 0.1332 (0.0824 and 0.2060). | Reproduced |
-| 3 of the 9 direction or orientation selective cells have non-circular receptive fields. | Partially reproduced |
+| 3 of the 9 direction or orientation selective cells have non-circular receptive fields. | Not reproduced |
 | Most cells respond transiently to full-field flicker, 121 of 127 (95.3%) with a transient/sustained index above 1. | Reproduced |
 | ON-centre cells have a higher contrast gain than OFF-centre cells (1.10 +/- 0.05 against 0.87 +/- 0.06 spikes/s, P < 0.01). | Not reproduced |
 | ON-centre cells have a lower C50 than OFF-centre cells (0.47 +/- 0.03 against 0.56 +/- 0.03, P < 0.05). | Partially reproduced |
@@ -56,7 +56,8 @@ reasoning and the differences from the paper's method.
 Checks made on the data: the stored mean rates against counts from the spike times, the conditions and
 durations against Table 1, the clock of the spike times and the temporal frequency labels against the
 modulation of the responses, the flicker labels against the receptive field polarity, the stored fits
-and indices against recomputed ones, and the units of each session against each other for shared spikes.
+and indices against recomputed ones, the response-onset rule of the flicker index against spikes placed at
+random, and the units of each session against each other for shared spikes.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/tang-2016-01.yaml`](../../attempts/tang-2016-01.yaml).
