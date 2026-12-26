@@ -10,7 +10,7 @@ participants and intracerebral EEG (SEEG) of seven patients watching sequences o
 | Experiment 1, fixation-cross task and face recognition | Partially reproduced (rests on an assumption; the questionnaire is not deposited) |
 | Experiment 2a, significant harmonics over the scalp, overall and by condition (2) | Partially reproduced (1 rests on an assumption) |
 | Experiment 2a, condition and hemisphere effects, Face Name against the sum of the controls, base rate (17) | Reproduced (4 rest on an assumption) |
-| Experiment 2a, noise level of the left and right ROIs | Partially reproduced (rests on an assumption; a change to not reproduced is proposed) |
+| Experiment 2a, noise level of the left and right ROIs | Not reproduced (rests on an assumption; under the other reading of the noise measure, three of four versions would reproduce it) |
 | Experiment 2a, fixation-cross task by condition | Blocked: metadata insufficient |
 | Experiment 2b, SEEG (8) | Blocked: data missing |
 
