@@ -64,7 +64,8 @@
 #    (i) the time-frequency map, 4-200 Hz, taking the part of a cluster inside the band; (ii) the
 #    band-averaged time course. Permutation seeds cannot matter; any is a standard choice.
 #    The printed windows and sums of t are compared and reported. They do not decide a claim,
-#    since both depend on the open choices, unless the criterion says so.
+#    since both depend on the open choices, unless the criterion says so. The Methods name the
+#    correction "Bonferroni-Holmes Family-Wise-Error corrections at the cluster level".
 # M4 Task-responsive contact-pairs. For each band, single-trial power averaged over the group
 #    cluster of correct switch against correct non-switch, rule-locked (theta, dmPFC -150 to 560
 #    ms, STN 0 to 1100 ms), then an unpaired t-test of switch against non-switch trials at
@@ -80,9 +81,11 @@
 #    (b) the 95% interval of rule onset up to the end of the significant error-against-hit cluster
 #    (dmPFC theta 522 ms, dmPFC high-gamma 366 ms, STN theta 390 ms after the response).
 # M6 Neuro-psychometric regression. Per contact-pair, power is sorted into 10 bins, accuracy is
-#    computed per bin for each trial type, accuracy is regressed on power in percentiles, and the
+#    computed per bin for each trial type, the two are regressed, with power in percentiles, and the
 #    slopes are tested against zero by a two-tailed one-sample t-test across contact-pairs
-#    (Methods). Power is averaged in the group-level significant cluster before the response
+#    (Methods). The Methods do not say which is the dependent variable. Accuracy on power is used,
+#    as the axes of Figs. 2d and 3d show; power on accuracy, which the words of the Fig. S12 legend
+#    also allow, is a variant. Power is averaged in the group-level significant cluster before the response
 #    (Fig. S12 legend). OPEN: the bins. Readings: (a) deciles formed within each trial type
 #    ("binned into deciles separately during switch and non-switch trials", Fig. 2d legend);
 #    (b) deciles of all trials together, with accuracy then taken per trial type (Methods). OPEN:
@@ -97,7 +100,9 @@
 #    models z ~ 1 + theta:C(condition), group-level posteriors only, with single-trial power
 #    normalized per subject and per trial type. OPEN: the power window, "the significant increase
 #    time window (Figs. 2c and 4c)", though Fig. 4c shows no time course. Readings: (a) the
-#    rule-locked windows of M4; (b) the error-against-hit clusters of Fig. 2c and 3c. OPEN: how
+#    rule-locked windows of M4; (b) the error-against-hit clusters of Fig. 2c and 3c, as printed,
+#    relative to the response (theta, dmPFC -299 to 522 ms, STN -40 to 390 ms; high-gamma, dmPFC -6
+#    to 366 ms, Fig. 2e, STN about -100 to 350 ms, the bar of Fig. 3e read by eye). OPEN: how
 #    several contact-pairs of a patient enter. Readings: (a) averaged per patient and trial;
 #    (b) one copy of the trials per contact-pair.
 #
@@ -111,6 +116,11 @@
 #   degrees of freedom, so again 9 contact-pairs.
 # - The dmPFC beta cluster is given with t(23), where 33 contact-pairs give t(32).
 # - STN theta peaks of -76 and +172 ms differ by 248 ms, but -219 ms is printed.
+# - The controls' interaction, F(1,36) = 15.9, gives p = 3.1e-4; Table S3 prints 7E-04.
+# - The STN mixed models have 6244 and 1332 degrees of freedom. Two contact-pairs in each of the 4
+#   patients with all the Table S3 trials would give 6492 and 1384. The paper does not explain it.
+# - The Fig. S11 legend says darker colors are high baseline trials, but the darker traces are the
+#   lower ones before the rule.
 # - Sessions number "two to four" in the Results and "four to five" in the Methods.
 schema_version: 2
 paper: doi:10.1038/s41467-024-52290-w
@@ -131,7 +141,8 @@ claims:
     Trials as M1. Mean RT per patient in the four cells. The paper names a repeated measures ANOVA
     but prints 24 error degrees of freedom, which a two-way ANOVA on the 28 cell means has and a
     repeated measures one (error df 6) has not. Readings: (a) two-way ANOVA with interaction on the
-    28 means; (b) repeated measures ANOVA with patient as the repeated unit. Reproduced when the
+    28 means; (b) repeated measures ANOVA with patient as the repeated unit. Table S3 prints
+    F(1,36) for the 10 controls, again the error df of (a). Reproduced when the
     interaction has p < 0.05. F is compared with 15.12 under (a).
 - id: fig1b-switch-cost-rt
   statement: Patients respond later on correct switch trials than on correct non-switch trials, by
@@ -364,7 +375,8 @@ claims:
     tolerance: 0.8
     unit: contact-pairs
   criterion: >-
-    M4 on the 33 dmPFC contact-pairs. Reproduced when both counts are within tolerance under one
+    M4 on the 33 dmPFC contact-pairs. The key of Figure 2b gives 14 pairs for theta, 6 for both bands
+    and 2 for high-gamma alone, so the 14 include the 6 (Figure 2c and 2e legends). Reproduced when both counts are within tolerance under one
     combination of the readings of M4. A significant effect is counted for switch above non-switch;
     pairs significant the other way are reported. A list of selected pairs in the dataset does not
     test this claim by itself, since it is the paper's own selection.
@@ -624,7 +636,7 @@ claims:
     p: 1.81e-2
     n: 14 dmPFC and 8 STN contact-pairs
   expected:
-  - {quantity: mean dmPFC theta onset latency, value: -0.419, tolerance: 0.0419, unit: s}
+  - {quantity: mean dmPFC theta onset latency, value: -0.419, tolerance: 0.03, unit: s}
   - {quantity: mean STN theta onset latency, value: -0.234, tolerance: 0.08, unit: s}
   criterion: >-
     From the Fig. S7 legend. Per contact-pair, mean theta on switch hits minus non-switch hits,
@@ -632,8 +644,7 @@ claims:
     steps of 0.1, of the pair's maximum. The printed onsets match the proportion 0 in Figure S7 (read
     by eye). OPEN: how the time at proportion 0 is found. Readings: (a) the last crossing of zero
     before the peak; (b) the first time after the baseline from which the trace stays above zero up
-    to the peak, searched from -0.5 s. The STN tolerance is the paper's SEM; the dmPFC one is 10%,
-    as its SEM of 0.03 is smaller. Reproduced when both onsets are within tolerance and the unpaired
+    to the peak, searched from -0.5 s. The tolerances are the paper's SEM. Reproduced when both onsets are within tolerance and the unpaired
     two-sided t-test has p < 0.05 with the dmPFC earlier; partially reproduced when only the test
     holds. The other thresholds, each reported as p < 0.05, are shown.
   depends_on: [fig2b-dmpfc-responsive-counts]
@@ -649,12 +660,11 @@ claims:
     n: 14 dmPFC and 8 STN contact-pairs
   expected:
   - {quantity: mean dmPFC theta peak latency, value: 0.199, tolerance: 0.074, unit: s}
-  - {quantity: mean STN theta peak latency, value: 0.575, tolerance: 0.0575, unit: s}
+  - {quantity: mean STN theta peak latency, value: 0.575, tolerance: 0.052, unit: s}
   criterion: >-
     The traces of figs7-theta-onset-dmpfc-before-stn, latency at proportion 1, the peak. OPEN: the
     interval searched. Readings: (a) -0.5 to 1.5 s, the rest of the range Figure S7 shows after the
-    baseline; (b) the rule-locked windows of M4. The dmPFC tolerance is the paper's SEM and the STN
-    one 10%. Reproduced when both peaks are within tolerance and the unpaired two-sided t-test has
+    baseline; (b) the rule-locked windows of M4. The tolerances are the paper's SEM. Reproduced when both peaks are within tolerance and the unpaired two-sided t-test has
     p < 0.05 with the dmPFC earlier; partially reproduced when only the test holds.
   depends_on: [fig2b-dmpfc-responsive-counts]
 - id: figs8a-dmpfc-beta-anticipation
@@ -819,8 +829,8 @@ claims:
   criterion: >-
     M6 with high-gamma power on the high-gamma-responsive dmPFC contact-pairs, switch trials. The
     window is before the response ("pre-response", Results). Readings: (a) the response-locked
-    high-gamma cluster of correct switch against correct non-switch, cut at the response; (b) 98 ms
-    after rule onset to the response of each trial, from the rule-locked cluster. Reproduced when
+    high-gamma cluster of correct switch against correct non-switch, cut at the response (Fig. S12
+    legend); (b) the rule-locked cluster, 98 to 625 ms, as in M6. Reproduced when
     the mean slope is positive with p < 0.05. The slope is compared with 0.18.
   depends_on: [fig2b-dmpfc-responsive-counts]
 - id: fig2f-dmpfc-highgamma-hit-nonswitch
@@ -879,7 +889,8 @@ claims:
   criterion: >-
     The z model of fig4b-starting-point-best. Readings of the printed values: (a) the group posterior
     mean; (b) the mean over patients of their posterior means, which the plus or minus 0.06, wider than
-    the curves of Figure 4c, may be the SEM of. Reproduced when, under one reading, both values are
+    the curves of Figure 4c, may be the SEM of. The non-switch curve of Figure 4c peaks near 0.47 (read by eye), not at the
+    printed 0.44. Reproduced when, under one reading, both values are
     within tolerance and fewer than 0.1% of posterior samples have switch z at or above non-switch z.
   depends_on: [fig4b-starting-point-best]
 - id: figs13-healthy-starting-point
@@ -973,8 +984,8 @@ claims:
     about -0.38 for switch and -0.05 for non-switch (read by eye), compared only.
   depends_on: [fig4g-stn-theta-model]
 - id: figs16-pre-rule-theta
-  statement: Theta in the 250 ms before rule onset already lowers the starting point on switch trials, in the
-    dmPFC and in the STN.
+  statement: On switch trials, higher theta in the 250 ms before rule onset already goes with a lower
+    starting point, in the dmPFC and in the STN.
   source: Results, Theta activity and the starting point, paragraph 4; Figure S16a and S16d
   quote: this negative correlation between the starting point and residual trial-by-trial theta power
     fluctuations during switch trials was also observed as early as 250 ms before rule onset in both the
@@ -985,7 +996,9 @@ claims:
     Reproduced when, in both regions, at least 95% of posterior samples of the switch coefficient are
     below zero (Methods, HDDM with behavioral data) and at least 99.9% are below the non-switch
     coefficient (Fig. S16 legend); partially reproduced in one region. The windows 0 to 250 and 250 to
-    500 ms, reported alike, are shown.
+    500 ms, reported alike, are shown. The sentence quoted adds that at this moment theta did not
+    differ on average between correct and erroneous switches; the paper gives no test of it, so the
+    difference is reported and does not decide.
 - id: figs17-insula-gamma-beta
   statement: In the anterior insula, gamma (60-200 Hz) and beta power are higher on correct switch than on
     non-switch trials.
@@ -1002,17 +1015,21 @@ claims:
   criterion: >-
     The 20 anterior insula contact-pairs of the epileptic patients, M1 to M3, correct switch against
     correct non-switch, rule-locked and response-locked. Beta is 15-35 Hz in the text and 15-30 Hz in
-    the Fig. S17 legend, two readings. Reproduced when gamma and beta each have a positive cluster with
-    corrected p < 0.05 after rule onset; partially reproduced for one.
+    the Fig. S17 legend, two readings. Reproduced when, in the rule-locked power, gamma and beta each
+    have a positive cluster with corrected p < 0.05 after rule onset; partially reproduced for one.
+    The response-locked result is reported beside it.
 - id: figs17-insula-no-theta
   statement: Theta power in the anterior insula is not modulated by switching.
   source: Results, Theta activity and the starting point, paragraph 5; Figure S17
   quote: there was no modulation of theta band activity in aIns
   criterion: >-
-    A claim of absence, judged on the test of figs17-insula-gamma-beta in 5-10 Hz, on rule-locked
-    power. Reproduced when no cluster of either sign with corrected p < 0.05 has a part in 5-10 Hz
-    between rule onset and 1 s after it, the longest response time kept (M1), not reproduced when one
-    does. Figure S17, right, shows a low-frequency positive cluster in response-locked power before
+    A claim of absence, judged on the test of figs17-insula-gamma-beta applied to theta as the Methods
+    define it, power averaged over 5-10 Hz (M2; M3, domain ii), rule-locked. Reproduced when no cluster
+    of either sign with corrected p < 0.05 has time points between rule onset and 1 s after it, the
+    longest response time kept (M1), not reproduced when one does. The map (M3, domain i) is a variant
+    that does not decide. In Figure S17, left, the lower edge of the large beta cluster reaches about 8
+    Hz (read by eye), so a rule against any part in 5-10 Hz would contradict the paper's own figure.
+    Figure S17, right, shows a low-frequency positive cluster in response-locked power before
     the response (read by eye), which the text does not mention, so the response-locked result is
     shown as a variant.
 - id: figs17-insula-error-after-response
@@ -1028,3 +1045,26 @@ claims:
     corrected p < 0.05 after the response and none before it; partially reproduced for one band.
     Figure S17 draws a significance bar for gamma only (read by eye), so the beta part may rest on
     the curves alone.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read for this check. The main text under paper/, and the Supplementary Information, Peer Review File and images of Figures 2 to 4 fetched again from Europe PMC. The download was cut short, so the last strip of the Figure 2 image was missing, and the Figure 1 image was not looked at. For Figs. S1, S2, S9, S10, S14 and S15 only the legends were read.
+  - figs17-insula-no-theta, criterion. It failed the claim if any significant cluster had a part in 5-10 Hz, but the rule-locked cluster of Figure S17 itself reaches down to about 8 Hz. The test is now on power averaged over 5-10 Hz, as the Methods define theta, and the map is a variant.
+  - figs17-insula-gamma-beta, criterion. It did not say what decides when rule-locked and response-locked results differ. The rule-locked result now decides, since the window is given from rule onset.
+  - figs7-theta-onset-dmpfc-before-stn and figs7-theta-peak-dmpfc-before-stn, tolerances. The dmPFC onset (0.0419 s) and STN peak (0.0575 s) used 10% although the paper prints SEMs. They are now those SEMs, 0.03 and 0.052 s, as the protocol asks and as the other claims do.
+  - fig2f-dmpfc-highgamma-hit-switch, criterion (also used by fig2f-dmpfc-highgamma-hit-nonswitch). Reading (b) cut the window at each trial's response, which the paper does not describe. It is now the whole rule-locked cluster, 98 to 625 ms.
+  - figs16-pre-rule-theta, statement. "Lowers the starting point" was causal, and the paper reports a negative correlation. The criterion now also reports the untested remark that theta did not yet differ between correct and erroneous switches.
+  - Header M6. It cited the Methods for regressing accuracy on power, but they do not give the direction. The direction is now taken from the axes of Figs. 2d and 3d, with the reverse as a variant.
+  - Header M7. Reading (b) of the power window gave no times or time-locking. The windows are now written out, with the high-gamma ones.
+  - Header M3. The name the Methods give the correction (Bonferroni-Holmes) was missing and is added.
+  - Header, oddities. Added the p-value of the controls' interaction, the STN mixed model degrees of freedom, and the colors of the Fig. S11 legend.
+  - fig1b-interaction-rt, fig2b-dmpfc-responsive-counts and fig4c-starting-point-lower, criteria. Added what bears on them, which is F(1,36) for the controls in Table S3, the 14, 6 and 2 of the Figure 2b key, and the Figure 4c non-switch peak near 0.47 against the printed 0.44. How they are judged is unchanged.
+  - Open. The search interval for peak latencies (M5) is stated nowhere. Both readings are built from what the figures show, and the four peak timing claims rest on that choice.
+  - Open. How the baseline is formed (M2), the group statistic and cluster domain (M3), the trials and high-gamma window of the selection (M4), the bins (M6), and how several contact-pairs enter the neural models (M7) are not fixed by the paper. The code is available only on request.
+  - Open. The paper defines no significant DIC difference. The 16.5 of fig4e-dmpfc-theta-model comes from bar heights read by eye.
+  - Open. The bar in Figure 3e starts before the response and may contradict fig3e-stn-highgamma-no-accuracy-effect. The paper does not explain it.
+  - Open. The supplement and the review file are not under paper/, and many criteria rest on them. An author must fetch them from Europe PMC (PMC11380695) to check the citations.
+  - Open. Three minor results have no claim. They are the lack of a relation between STN high-gamma and hit rate (Fig. 3f, Fig. S12b), the behavioral differentiation times (Figs. S1 and S2), and the Discussion's remark that STN beta does not scale with switch probability, for which no result is shown.
