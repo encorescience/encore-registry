@@ -1,0 +1,662 @@
+schema_version: 3
+id: tang-2016-01
+datasets:
+- archive: dryad
+  id: b2t22
+  version: '2614'
+  doi: 10.5061/dryad.b2t22
+  relation: primary
+paper: doi:10.1371/journal.pone.0146017
+date: 2026-12-26
+entry: tang-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51879539475
+outcomes:
+- claim: unit-yield
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:unit-yield
+  notes: The file holds 185 units from 28 sessions. The 4 excluded units are not in it, so their number
+    cannot be checked. Every unit's largest grating response is above its spontaneous rate. Sessions hold
+    1 to 15 units, where the paper says 3 to 12.
+  deviations:
+  - The excluded units are not in the file, so only the 185 is tested.
+- claim: on-off-proportions
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:on-off-proportions
+  measured:
+  - 87
+  - 98
+  notes: The stored spike-triggered averages give 87 ON and 98 OFF units by the sign of the largest deviation,
+    and 88 and 97 by the sign at the stored centre; both are within tolerance. The two disagree on 7 units,
+    6 of which have a degenerate stored Gaussian fit. The file stores the average at one lag, the authors'
+    choice, and no ON or OFF label. The sign of the largest deviation is used below, as an assumption,
+    because it does not depend on the fitted centre.
+  deviations:
+  - The file has no ON or OFF label. The sign is read from the stored average, at the one lag the authors
+    stored, in two ways that agree on the outcome.
+- claim: fig1d-rf-centres
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig1d-rf-centres
+  notes: 'It holds under the criterion''s second reading, each axis taken separately: 73.0% of units lie
+    in the horizontal range and 66.5% in the vertical one. Under the first reading, both coordinates inside
+    at once, it narrowly fails, with 89 of 185 units (48.1%). Refitted centres give the same picture (47.0%,
+    71.4% and 64.9%).'
+  deviations:
+  - The stored centres are used, with a refit as a check. The criterion's two readings disagree; the claim
+    is reproduced under the second (each axis separately) and not under the first (both at once, 48.1%).
+- claim: fig1e-circular-fields
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig1e-circular-fields
+  measured: 66.5
+  notes: 'Most receptive fields are circular by the paper''s rule, but fewer than printed: 123 of 185
+    (66.5%) from the stored radii, below the tolerance of 67.6%, and 122 (65.9%) from a refit of the stored
+    averages. Leaving out the 11 degenerate stored fits gives 70.7%.'
+  deviations:
+  - The stored radii are used, as the criterion says; the refit is a check.
+- claim: rf-radius
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:rf-radius
+  measured:
+  - 6.375
+  - 4
+  - 11.4
+  notes: The median radius of the circular units is 6.38 deg and the largest 11.4 deg, both within tolerance.
+    Four units exceed 10 deg, where the paper has 5, and the number of circular units is 123, not 139.
+  deviations:
+  - The stored radii are used; the count is over 123 circular units, not 139.
+- claim: spontaneous-below-5
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:spontaneous-below-5
+  measured:
+  - 80.5
+  - 1.978
+  notes: 149 of 185 units (80.5%) fire below 5 spikes/s and the median is 1.98 spikes/s, from the stored
+    Spont_mean; the 1 s blank screens give 148 units and 1.88 spikes/s.
+  deviations:
+  - The spontaneous period is not named in the paper; both readings of the criterion are shown.
+- claim: fig2a-evoked-rate
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig2a-evoked-rate
+  measured:
+  - 12.06
+  - 43.77
+  notes: The largest mean rate over all grating conditions has a median of 12.06 spikes/s and a maximum
+    of 43.8, against 7.3 and 35. Subtracting the spontaneous rate gives a median of 9.40 and a maximum
+    of 38.7, which does not match either. The nearest variant is the contrast set alone less the spontaneous
+    rate (131 units), with 6.77 (3.46, 13.0), but its maximum is 28.2.
+  deviations:
+  - The response is the mean rate over the whole grating, which the stored tuning curves are.
+- claim: evoked-above-spontaneous
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:evoked-above-spontaneous
+  measured: 100.0
+  notes: The evoked rate is above the spontaneous rate in all 185 units under both readings of the spontaneous
+    period, within the tolerance of the printed 98.9%. The paper's two exceptions are not found.
+  deviations:
+  - The spontaneous period is not named in the paper; both readings of the criterion are shown.
+- claim: fig2b-evoked-slope
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig2b-evoked-slope
+  measured:
+  - 3.272
+  - 0.131
+  notes: The line through zero has a slope of 3.27 (95% CI 2.98 to 3.56) and an R2 of 0.13, 0.73 or 0.48
+    under the three definitions, against 2.25 and 0.31. With the spontaneous rate subtracted from the
+    evoked rate the slope is 2.27, close to the printed one, but no R2 then matches.
+  deviations:
+  - The spontaneous period is not named in the paper; both readings of the criterion are shown.
+  - R2 of a line through zero is computed in the criterion's three ways.
+- claim: sf-well-fitted
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:sf-well-fitted
+  measured: 85
+  assumed: true
+  notes: 'With kc and ks free, 85 of 185 units reach 95% of the variance, within the tolerance of 92 +/-
+    9.2; the authors'' stored curves give 83. With kc and ks held non-negative the count is 72, outside
+    it. The free fit is adopted as an assumption: it agrees with the stored curves on 183 of 185 units,
+    and 44 stored curves are better than the constrained fit allows. The printed 92 itself is the count
+    of stored curves under the SSE rule. Question for the authors: were the parameters of Eq. 2 bounded,
+    and was the criterion the variance explained or the summed squared error of peak-normalised rates?'
+  deviations:
+  - 'Assumed: kc and ks of Eq. 2 are not held non-negative. The paper gives no bounds. The free fit agrees
+    with the authors'' stored curves, which reach variances the constrained fit cannot.'
+  - The paper gives no starting values or bounds; a grid of shape parameters followed by bounded least
+    squares is used, a standard choice.
+- claim: sf-low-pass-half
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:sf-low-pass-half
+  measured: 47.1
+  assumed: true
+  notes: With the free fit and the fitted peak (reading a), 40 of 85 units (47.1%) are low-pass, within
+    the tolerance of 51.1 +/- 5.11, though not over half. The largest measured mean (reading b) gives
+    42.4%, outside it. The stored curves give 42 of 83 (50.6%). With the constrained fit neither reading
+    matches, so the outcome rests on the free fit.
+  deviations:
+  - 'Assumed: kc and ks of Eq. 2 are not held non-negative. The paper gives no bounds. The free fit agrees
+    with the authors'' stored curves, which reach variances the constrained fit cannot.'
+  - The two readings of low-pass disagree; the claim matches under reading (a) and not (b).
+- claim: fig3b-preferred-sf
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig3b-preferred-sf
+  measured: 0.034
+  assumed: true
+  notes: With the free fit and reading (a) the median preferred spatial frequency of the 45 band-pass
+    units is 0.034 c/deg, and 0.035 from the stored curves. Reading (b) gives 0.030, just outside the
+    tolerance. In 16 of the 45 cells the fitted peak lies between the two lowest frequencies tested.
+  deviations:
+  - 'Assumed: kc and ks of Eq. 2 are not held non-negative. The paper gives no bounds. The free fit agrees
+    with the authors'' stored curves, which reach variances the constrained fit cannot.'
+  - The two readings of low-pass disagree; the claim matches under reading (a) and not (b).
+- claim: fig3c-cutoff-sf
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig3c-cutoff-sf
+  measured: 0.149
+  assumed: true
+  notes: With the amplitude measured above b, the median cut-off of the 45 band-pass units is 0.149 c/deg,
+    within 0.16 +/- 0.016; the stored curves also give 0.149. With the fitted rate itself as the amplitude
+    no cell has a cut-off. With band-pass defined by the measured means (reading b) the median is 0.184,
+    outside the tolerance.
+  deviations:
+  - 'Assumed: kc and ks of Eq. 2 are not held non-negative. The paper gives no bounds. The free fit agrees
+    with the authors'' stored curves, which reach variances the constrained fit cannot.'
+  - The amplitude is the fitted rate above b (reading b); under reading (a) no cell has a cut-off. The
+    claim matches with band-pass by the fitted peak and not by the largest measured mean.
+- claim: tf-well-fitted
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:tf-well-fitted
+  measured: 61
+  notes: 61 of 185 units reach 95% of the variance, against 58, with the peak held in the band or free.
+    The SSE rule, which gives the printed counts for spatial frequency and contrast, gives 106 here.
+  deviations:
+  - The paper gives no starting values or bounds; a grid of shape parameters followed by bounded least
+    squares is used, a standard choice.
+- claim: tf-tuning-types
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:tf-tuning-types
+  measured:
+  - 93.4
+  - 3
+  - 1
+  notes: No reading matches. By the fitted peak, 57 of 61 units (93.4%) are band-pass, 3 low-pass and
+    1 high-pass, so band-pass is just above the tolerance (up to 92.95%). By the 50% points, 42 (68.9%)
+    or 16 (26.2%) are band-pass. Band-pass tuning is the commonest type under the first two readings,
+    and all three types occur under each.
+  deviations:
+  - The paper gives no rule for the types; the criterion's readings are all shown.
+- claim: fig4-bandpass-cutoffs
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig4-bandpass-cutoffs
+  measured:
+  - 5.822
+  - 0.5544
+  - 5.055
+  notes: With the amplitude above the baseline of each side, the median high50 of the band-pass units
+    is 5.82 Hz and the median bandwidth 5.06 Hz, both within tolerance, but the median low50 is 0.55 Hz,
+    not 1.40. The low50 then exists in 17 of 57 cells only. With the fitted rate itself all three are
+    outside (7.01, 0.89 and 6.14 Hz).
+  deviations:
+  - Band-pass units are those of each reading of tf-tuning-types; the measured values are for band-pass
+    by the fitted peak and the amplitude above the baseline of each side.
+- claim: fig4e-preferred-tf
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig4e-preferred-tf
+  measured: 3.031
+  assumed: true
+  notes: 'With band-pass taken by the fitted peak, the median preferred temporal frequency is 3.03 Hz,
+    within 3.2 +/- 0.32, but 9 of 57 cells lie outside 1.8 to 6.05 Hz (range 0.59 to 6.11). Taking band-pass
+    by the 50% points above the baseline meets both conditions (3.31 Hz, 1.99 to 4.08), but keeps only
+    16 cells. The 50% points of the fitted rate give the same result as the peak (3.04 Hz, 5 of 42 cells
+    outside). The definition by the peak is adopted as an assumption: it and the second, with 57 and 42
+    cells, come nearest to the paper''s 49, and both give this outcome. Question for the authors: by what
+    rule was a unit called band-pass, low-pass or high-pass?'
+  deviations:
+  - 'Assumed: band-pass cells are those whose fitted peak lies inside the band presented. The paper gives
+    no rule. This definition and the one by the 50% points of the fitted rate give numbers of cells near
+    the paper''s 49 and the same outcome; the third keeps 16 cells and would give reproduced.'
+- claim: fig5-low-high-pass-values
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig5-low-high-pass-values
+  notes: The numbers of cells do not match under any reading. By the 50% points of the fitted rate, 8
+    low-pass and 10 high-pass units are found, and 5 of the 9 printed values have a partner within 10%
+    among their 18 values, which meets the criterion's bound for a partial match. With twice as many values
+    as printed, some of these matches are expected by chance. By the fitted peak, 2 of 9 have a partner.
+  deviations:
+  - The numbers of cells differ from the paper's, so values are paired by the largest number of one-to-one
+    matches within 10%, not in sorted order.
+- claim: fig6c-mostly-linear
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig6c-mostly-linear
+  measured: 41.2
+  notes: 'Under every reading fewer than half of the units are linear. With F1 as the amplitude, 35 of
+    85 units (41.2%) have F1/F0 above 1, and with the modulus 4 (4.7%), against 95.6%. The stored curves
+    and the SSE rule give at most 44.6%. The gratings do modulate the units at 1 Hz (data check), but
+    the modulation is mostly smaller than the mean response. Question for the authors: how is F1 scaled,
+    and which spontaneous rate is subtracted?'
+  deviations:
+  - F1 is computed from the spike times without bins; the paper gives no bin.
+  - The units are the 85 well fitted here, not the paper's 92.
+- claim: table2-linearity-index
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:table2-linearity-index
+  measured:
+  - 0.86
+  - 1.37
+  notes: The median F1/F0 over all well-fitted units is 0.86, far from 13.66, under every reading below
+    1. All nine DS/OS units have a higher median (1.37), as the paper says, but the 3 that are among the
+    well fitted do not (0.85). The difference is not significant (p = 0.88 for the 3 against the rest).
+    The printed medians imply another scale for F1/F0, which the paper does not give.
+  deviations:
+  - The unit F1/F0 readings are those of fig6c-mostly-linear. A selective unit without a good spatial
+    frequency fit takes the tested frequency with the largest response. The measured values are for the
+    85 well-fitted units and for all nine selective units; the DS/OS median is higher only in this second
+    reading of the units.
+- claim: dsos-linear
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:dsos-linear
+  measured: 5
+  notes: 5 of the 9 selective units have F1/F0 above 1 with F1 as the amplitude, and 2 or 3 with the modulus,
+    against 8.
+  deviations:
+  - A selective unit without a good spatial frequency fit takes the tested frequency with the largest
+    response.
+- claim: contrast-well-fitted
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:contrast-well-fitted
+  measured:
+  - 131
+  - 104
+  notes: 131 units were given the contrast set, as printed. The hyperbolic function explains at least
+    95% of the variance in 104 of them (79.4%), from this fit and from the authors' stored curves, below
+    the tolerance around 128. The 128 stored curves with a summed squared error below 0.05 (SSE rule)
+    explain as little as 52% of the variance.
+  deviations:
+  - The paper gives no starting values or bounds; a grid of shape parameters followed by bounded least
+    squares is used, a standard choice.
+- claim: fig7ad-contrast-response-types
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig7ad-contrast-response-types
+  notes: 'The paper describes the four types in words, with no rule. Neither the README, samplePlots.m
+    nor any field of the file gives a rule or the type of a unit. The spread of the fitted exponent (median
+    1.68) and half-saturation (median 0.70) over the 104 well-fitted units is shown for information. Question
+    for the authors: how were the units assigned to the four types?'
+- claim: contrast-all-increase
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:contrast-all-increase
+  notes: The fitted curve rises with contrast in all 104 well-fitted units, and the mean rate at 0.98
+    is above that at 0.10 in all of them. Of all 131 units one does not rise. It is badly fitted (52.6%
+    of the variance) and its rates are flat, 0.54 to 0.79 spikes/s.
+  deviations:
+  - The units are the 104 well fitted here, not 128.
+- claim: fig7e-contrast-gain
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig7e-contrast-gain
+  measured: 38.54
+  notes: 'The tangent slope at 20% of the response at full contrast has a median of 11.8 (fitted rate)
+    or 14.5 spikes/s (rate above b) per unit contrast, or 0.118 and 0.145 per percent. The means, 38.5
+    and 4627, are set by a few very steep fits; none is near 0.98. The printed mean, SEM and range are
+    those of another quantity: the stored c_gain, which is Rmax - b of a fit to peak-normalised rates,
+    over the 87 units whose stored c_c50 lies in the printed C50 range (0.982 +/- 0.039, 0.156 to 1.78).'
+  deviations:
+  - The units are the 104 well fitted here, not 128. The measured value is for the fitted rate as amplitude,
+    per unit contrast.
+- claim: fig7f-c50
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig7f-c50
+  measured: 0.362
+  notes: The contrast at 50% of the response at full contrast has a mean of 0.36 (fitted rate) or 0.41
+    (rate above b), below 0.51 +/- 0.02, and is spread widely, from 0.002 to 0.82 for the latter. The
+    printed mean is that of the stored c_c50, the parameter h, over the 87 of 128 units where it lies
+    between 0.10 and 0.98 (0.513 +/- 0.021).
+  deviations:
+  - The units are the 104 well fitted here, not 128. The measured value is for the fitted rate as amplitude.
+- claim: fig8-selective-cells
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig8-selective-cells
+  measured:
+  - 8
+  - 3
+  notes: 'With Spont_mean subtracted and negative responses set to zero, 9 units are selective, 6.6% of
+    137, within 10% of the printed 7.0%. They are 8 above the DSI threshold and 3 above the OSI threshold,
+    with 2 above both, where the paper has 7 and 2. This reading gives the stored indices in all 137 units.
+    Several of the nine rest on few responses: one has a single direction above the spontaneous rate and
+    another two.'
+  deviations:
+  - Negative responses are set to zero, the criterion's second reading, which reproduces the stored indices.
+    The cells above both thresholds are counted in both.
+- claim: fig8cd-median-indices
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig8cd-median-indices
+  measured:
+  - 0.0717
+  - 0.1332
+  notes: The median DSI is 0.0717 and the median OSI 0.1332, the printed values, with the printed quartiles,
+    over 137 units. The paper gives 129 units. All four readings are within tolerance.
+  deviations:
+  - 137 units have an index in this reading, where the paper has 129.
+- claim: dsos-noncircular
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:dsos-noncircular
+  measured: 4
+  notes: 'A minority of the nine selective units have non-circular receptive fields, but not three: 4
+    from the stored radii (ratios 0.15, 1.36, 1.33 and 1.31) and 2 from the refit. The unit with the ratio
+    0.15 has a degenerate stored fit, with radii of 0.0001 and 0.0004 deg.'
+  deviations:
+  - The stored radii are used; the refit is a check. The criterion gives no rule for a partial match;
+    partial is used because non-circular fields are found in a minority of the nine, but not in three.
+- claim: fig9c-mostly-transient
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig9c-mostly-transient
+  measured: 98.5
+  assumed: true
+  notes: 'When the first 50 ms are counted from the response onset, 98.5% to 99.2% of 131 units are transient,
+    within the tolerance of 95.3%. When they are counted from the stimulus onset, 69.5% to 84.7% are,
+    outside it. The Discussion words the window as after response onset, which supports the first. The
+    onset rule, the bin with the largest rise, is an assumption, and it favours a high index because it
+    picks a peak. The stored index is above 1 in 121 of 127 units, the printed counts, but no reading
+    reproduces its values (rank correlations 0.03 to 0.27). Question for the authors: how was the response
+    onset found, and which stimulus was used?'
+  deviations:
+  - 'Assumed: the response starts at the 50 ms bin with the largest rise after stimulus onset. The Methods
+    say the first 50 ms of the response and the Discussion after response onset, with no detection rule.
+    Counting from the stimulus onset gives 69.5% to 84.7%, outside the tolerance.'
+  - 42 of the 131 units have phases of 1.0 s, not 0.6 s.
+  - The white phase is taken to be spk_on, from the legend of Figure 9A and the README; the 0.6 s sessions
+    are consistent with this and the 1.0 s ones do not show it.
+- claim: fig10a-on-higher-gain
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig10a-on-higher-gain
+  measured:
+  - 39.06
+  - 38.04
+  notes: The mean gain does not differ between ON and OFF units under any reading (p from 0.23 to 0.96),
+    and no mean is near the printed ones. The stored c_gain over the 87 units that give the printed overall
+    mean is 0.95 for ON and 1.03 for OFF units (p = 0.30), so it does not show the difference either.
+  deviations:
+  - 'Assumed: ON or OFF is the sign of the largest deviation of the stored spike-triggered average from
+    its median. The Methods say only that polarity comes from the receptive field; the sign at the stored
+    centre, which differs in 7 units, is shown as a variant.'
+- claim: fig10b-on-lower-c50
+  outcome: partially_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig10b-on-lower-c50
+  measured:
+  - 0.329
+  - 0.393
+  notes: ON units have a lower C50 than OFF units, 0.33 against 0.39 (fitted rate, p = 0.044) and 0.36
+    against 0.45 (rate above b, p = 0.018), but the means are outside the tolerances. With the polarity
+    read at the stored centre the p-values are 0.032 and 0.055. The stored h, limited to 0.10 to 0.98,
+    gives 0.47 and 0.57 (p = 0.017), the printed values.
+  deviations:
+  - 'Assumed: ON or OFF is the sign of the largest deviation of the stored spike-triggered average from
+    its median. The Methods say only that polarity comes from the receptive field; the sign at the stored
+    centre, which differs in 7 units, is shown as a variant.'
+- claim: fig10c-on-lower-preferred-tf
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig10c-on-lower-preferred-tf
+  measured:
+  - 2.678
+  - 2.893
+  notes: ON units prefer slightly lower temporal frequencies under every reading, but the difference is
+    not significant (p from 0.081 to 0.49). Over all 61 fitted units the means are 2.6 and 2.9 Hz. The
+    means match the printed ones only in the 16 units that are band-pass by the 50% points above the baseline.
+  deviations:
+  - 'Assumed: ON or OFF is the sign of the largest deviation of the stored spike-triggered average from
+    its median. The Methods say only that polarity comes from the receptive field; the sign at the stored
+    centre, which differs in 7 units, is shown as a variant.'
+- claim: fig10d-on-narrower-bandwidth
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig10d-on-narrower-bandwidth
+  measured:
+  - 6.006
+  - 6.09
+  notes: The bandwidth does not differ significantly between ON and OFF units under any reading (p from
+    0.19 to 0.88). The measure exists in 12 to 42 of the 61 fitted units.
+  deviations:
+  - 'Assumed: ON or OFF is the sign of the largest deviation of the stored spike-triggered average from
+    its median. The Methods say only that polarity comes from the receptive field; the sign at the stored
+    centre, which differs in 7 units, is shown as a variant.'
+- claim: fig10e-high50-comparable
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig10e-high50-comparable
+  assumed: true
+  notes: 'Under the reading closest to the printed means of the other three panels (band-pass by the 50%
+    points of the fitted rate, 50% points above the baseline), high50 is 5.5 Hz in ON and 5.7 Hz in OFF
+    units, p = 0.73. Seven of the eight readings agree. One, with 5 ON and 8 OFF units, finds a difference
+    (p = 0.037), so the outcome rests on the choice of reading. Both means are below the printed 7.2 and
+    7.6 Hz. Question for the authors: which units enter Figure 10C to 10F, and is the 50% amplitude measured
+    above the baseline?'
+  deviations:
+  - 'Assumed: the reading is the one nearest to the printed means of Figure 10C, 10D and 10F (mean relative
+    difference), as the criterion says. One of the eight readings gives another outcome.'
+  - 'Assumed: ON or OFF is the sign of the largest deviation of the stored spike-triggered average from
+    its median. The Methods say only that polarity comes from the receptive field; the sign at the stored
+    centre, which differs in 7 units, is shown as a variant.'
+- claim: fig10f-on-higher-low50
+  outcome: not_reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig10f-on-higher-low50
+  measured:
+  - 0.785
+  - 0.937
+  notes: The low50 does not differ significantly under any reading (p from 0.095 to 0.98), and with the
+    amplitude as the fitted rate it is lower in ON units (0.79 against 0.98 Hz over all fitted units),
+    the opposite of the paper. With the polarity read at the stored centre that opposite difference has
+    p = 0.033.
+  deviations:
+  - 'Assumed: ON or OFF is the sign of the largest deviation of the stored spike-triggered average from
+    its median. The Methods say only that polarity comes from the receptive field; the sign at the stored
+    centre, which differs in 7 units, is shown as a variant.'
+- claim: on-off-overlap-size-rates
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:on-off-overlap-size-rates
+  assumed: true
+  notes: Radius (p = 0.14), spontaneous rate (p = 0.56) and evoked rate (p = 0.29) do not differ between
+    ON and OFF units, and the interquartile ranges overlap for all three. Reading overlap as the absence
+    of a significant difference is the criterion's assumption.
+  deviations:
+  - 'Assumed, as the criterion says: overlap is read as the absence of a significant difference.'
+  - 'Assumed: ON or OFF is the sign of the largest deviation of the stored spike-triggered average from
+    its median. The Methods say only that polarity comes from the receptive field; the sign at the stored
+    centre, which differs in 7 units, is shown as a variant.'
+- claim: on-off-other-properties-comparable
+  outcome: reproduced
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:on-off-other-properties-comparable
+  assumed: true
+  notes: 'None of the six measures differs at 0.05; the smallest p-values are 0.051 (OSI) and 0.093 (cut-off).
+    With the polarity read at the stored centre, OSI (p = 0.026) and the transient index (p = 0.037) differ,
+    which would make the outcome partial. The outcome rests on the assumption that the polarity is the
+    sign of the largest deviation. Question for the authors: how was the polarity read from the spike-triggered
+    average, and can the ON and OFF labels be shared?'
+  deviations:
+  - 'Assumed: ON or OFF is the sign of the largest deviation of the stored spike-triggered average from
+    its median. The Methods say only that polarity comes from the receptive field; the sign at the stored
+    centre, which differs in 7 units, is shown as a variant.'
+  - The spatial frequency measures use the free fit and reading (a) of low-pass, F1/F0 the amplitude and
+    Spont_mean, and the transient index the response onset. The other readings of low-pass and of the
+    transient index shown also find no difference.
+- claim: fig11-3d-model
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-no-location
+  notes: The dataset holds no image stack or volume. The paper names no other archive for them, and Dryad
+    lists three files, none of them images.
+- claim: fig11fg-cell-regions
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-no-location
+  notes: No field gives a unit's region or position in the LGN, and the README describes none. A unit's
+    name gives only its cluster, channel and session.
+- claim: fig11h-on-off-regions
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-no-location
+  notes: No field gives a unit's region or position in the LGN, and the README describes none. A unit's
+    name gives only its cluster, channel and session.
+- claim: fig11h-dsos-regions
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-no-location
+  notes: No field gives a unit's region or position in the LGN, and the README describes none. A unit's
+    name gives only its cluster, channel and session.
+- claim: fig11h-nonlinear-regions
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-no-location
+  notes: No field gives a unit's region or position in the LGN, and the README describes none. A unit's
+    name gives only its cluster, channel and session.
+findings:
+- kind: other
+  statement: Units of one session share spikes. In six pairs, 45% to 78% of the smaller unit's spikes
+    coincide within 0.5 ms with a spike of the larger unit, at one fixed lag of at most 0.2 ms, where
+    0.5% to 1.5% would by chance; 15 of 698 pairs share at least 20%. This is consistent with spikes of
+    one neuron having been sorted into two units. The units are not independent, and nothing in the file
+    marks them. The highest are ID:13 and ID:10 of m0711_mea1, ID:21 and ID:24 of m0713_mea2, and ID:30
+    and ID:18 of m0712_mea1.
+  about: data
+  severity: critical
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-shared-spikes
+- kind: metadata_error
+  statement: c_gain and c_c50 are described as the contrast gain and C50, but hold the parameters Rmax
+    - b and h of a fit to peak-normalised rates, in all 131 units. They are not the tangent slope at 20%
+    and the contrast at 50% of the response at full contrast that the Methods define. c_c50 is above 1,
+    beyond full contrast, in 41 units, and c_gain reaches 49.9.
+  severity: major
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-contrast-fields
+- kind: data_missing
+  statement: No unit has a location in the LGN (region, position or depth), and the reconstructed volume
+    is not in the dataset, so the five claims on Figure 11 cannot be tested. No unit has an ON or OFF
+    label, and temporal frequency has no fits or derived values, unlike spatial frequency and contrast.
+  severity: major
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-no-location
+- kind: metadata_insufficient
+  statement: The flicker stimulus differs between sessions, which the README does not say. In 42 units
+    of six sessions the phases last 1.0 s, with 200 presentations of each polarity; in 89 units they last
+    0.6 s with 400, as the paper describes for all. The README gives f_spikes as parameters by period
+    by repeats, but it is a structure with the fields spk_on, spk_off, spk_onoff and spk_offon, which
+    are not described. f_transient_index is 0 in 4 units that do have spikes.
+  severity: minor
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-flicker-format
+- kind: metadata_error
+  statement: rf_sigma is degenerate in 11 units, with radii below 1 deg (as low as 0.00001) or above 20
+    deg (up to 485) on a map of 109 by 68 deg. Failed fits are not marked.
+  severity: minor
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-rf-sigma
+- kind: other
+  statement: 'Counts differ from the paper: 139 units have direction responses and 137 stored indices,
+    where the paper has 129 (the printed medians and quartiles are those of the 137), and the unit names
+    hold 17 mouse numbers, where the paper has 20 mice.'
+  about: data
+  severity: minor
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-counts
+- kind: code_mismatch
+  statement: The paper says a unit was kept when its fit explained at least 95% of the variance. The authors'
+    stored curves do so in 83 units for spatial frequency and 104 for contrast. The printed 92 and 128
+    are the numbers of stored curves whose summed squared error, on peak-normalised rates, is below 0.05,
+    a rule that keeps fits explaining as little as 52% of the variance.
+  notebook: reproduce_tang_2016.ipynb
+  output: finding-fit-criterion
+- kind: code_mismatch
+  statement: The printed mean, SEM and range of the contrast gain (0.98 +/- 0.04, 0.15 to 1.78) and mean
+    of C50 (0.51 +/- 0.02) are those of the stored fit parameters Rmax - b and h over the 87 of 128 units
+    whose h lies between 0.10 and 0.98 (0.982 +/- 0.039, 0.156 to 1.78, and 0.513 +/- 0.021), not of the
+    quantities the Methods define over 128 units. The paper mentions no exclusion of the other 41 units.
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig7e-contrast-gain
+- kind: methods_unavailable
+  statement: The scale of F1/F0 is not given. The spikes give a median of 0.86 with F1 as an amplitude,
+    where the paper prints 13.66 and finds 95.6% of cells above 1 where 41% are here. How was F1 computed
+    and scaled, over which window and bin, and which spontaneous rate was subtracted?
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig6c-mostly-linear
+- kind: methods_unavailable
+  statement: The printed evoked rates (median 7.3, up to 35 spikes/s) do not follow from the largest mean
+    response to any grating (12.1 and 43.8), with or without the spontaneous rate subtracted; the printed
+    slope of 2.25 is close to that of the subtracted rate (2.27). How was the evoked rate computed?
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig2a-evoked-rate
+- kind: methods_unavailable
+  statement: Were the parameters of the difference of Gaussians (Eq. 2) bounded? With kc and ks held non-negative
+    72 units are well fitted, and without bounds 85. The free fit was assumed.
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:sf-well-fitted
+- kind: methods_unavailable
+  statement: By what rule was a unit called low-pass, band-pass or high-pass, for spatial and for temporal
+    frequency, and is the response amplitude at 1% or 50% of the peak measured from zero or from the fitted
+    baseline? The readings give between 16 and 57 band-pass units of 61 for temporal frequency. Band-pass
+    by the fitted peak was assumed for the preferred temporal frequency.
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:tf-tuning-types
+- kind: methods_unavailable
+  statement: How was the onset of the flicker response found, and which of the two stimuli was used? From
+    stimulus onset at most 84.7% of units are transient, from the largest rise at least 98.5%, and no
+    reading gives the stored index. The largest rise was assumed.
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig9c-mostly-transient
+- kind: methods_unavailable
+  statement: Which units enter Figure 10C to 10F, and how was the ON or OFF polarity read from the spike-triggered
+    average? The sign of the largest deviation was assumed; read at the fitted centre, 7 units change
+    sign and two more measures differ between ON and OFF units.
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:on-off-other-properties-comparable
+- kind: methods_unavailable
+  statement: How were the 128 units assigned to the four types of contrast response of Figure 7A to 7D?
+    The paper gives no rule.
+  notebook: reproduce_tang_2016.ipynb
+  output: claim:fig7ad-contrast-response-types
