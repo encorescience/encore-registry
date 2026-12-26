@@ -35,7 +35,8 @@
 #   3000 Hz. Their sampling rate is not given.
 # - Interventions (Table III). Capsaicin 0.3 uM intravesical (3 rats, 13 control and 15 intervention voids);
 #   PGE2 100 uM intravesical (2 rats, 9 and 9); accessory nerve intervention (5 rats, 20 and 21); pelvic
-#   nerve intervention proximal to the array (3 rats, 13 and 10).
+#   nerve intervention proximal to the array (3 rats, 13 and 10). Capsaicin and PGE2 were each infused for
+#   30 min (about 4.5 ml).
 #
 # Method shared by the claims on evoked activity (Methods, Recording and cross-correlation analysis).
 # - Average cross correlation. Rec 1 against Rec 2 over large segments, "typically 30 s". Negative lag is
@@ -76,11 +77,15 @@
 # - Accessory nerve cuts number five rats in one sentence and four in another. Table III's -76 +/- 18.1% over
 #   5 subjects is what three rats at -100%, one at -73% and the TTX rat at -7% give (-76.0 +/- 18.0), so
 #   the table appears to pool four cuts with the TTX rat. Its lag range (-0.88 to -1.1 ms) leaves out the
-#   -0.3 ms of the example in Figure 5(b-1).
+#   -0.3 ms of the example in Figure 5(b-1) and the -0.2 ms (16.3 m/s) of the TTX rat.
 # - Proximal pelvic nerve interventions are n = 4 in one place and 3 rats in Table III and another. Two
 #   rats at -100% and one at -70% give Table III's -90 +/- 10%.
 # - Figure 5's tests are on n = 5 voids; its legend averages three voids.
 # - The Methods print velocity as lag/distance; the numbers are distance/lag.
+# - On Figure 4, the Results have A-delta activity continue from CP to BP and efferent activity start just
+#   before OP; the Discussion (paragraph 4) has all activity cease after CP and efferent activity "only during
+#   phase II". The claims follow the Results. The Results also print the relaxation phase as "OP to BP" in the
+#   sentence on efferent activity; the claims take it as CP to BP, as the sentence on C-fibers does.
 schema_version: 2
 paper: doi:10.1063/5.0164951
 claims:
@@ -92,12 +97,26 @@ claims:
   quote: our model shows efferent activity (Eff, pink circle, ∼1 ms) and two populations of afferent (Aff,
     fast dotted green circle, ∼1 ms; slow dashed green circle, ∼4 ms) activity, as well as
     electromyographic (EMG) activity (lag 0 ms)
+  expected:
+  - quantity: lag of the efferent peak
+    value: 1
+    tolerance: 0.1
+    unit: ms
+  - quantity: lag of the fast afferent peak
+    value: -1
+    tolerance: 0.1
+    unit: ms
+  - quantity: lag of the slow afferent peak
+    value: -4
+    tolerance: 0.4
+    unit: ms
   criterion: A simulation that uses no recording. From the Methods, each signal is single cycles of a 500 to
     600 Hz sinusoid repeating 5 to 20 times per second; 1000 signals per neural type are summed after a
     random jitter of up to 100 ms, with delays between recordings of 1 ms (efferent), 1 ms (fast afferent)
     and 4 ms (slow afferent), plus EMG at zero delay and Gaussian noise. The two recordings are cross
     correlated in 50 ms segments with 25 ms overlap. Reproduced when the average cross correlation has
-    local peaks within 10% of +1, -1 and -4 ms and one at 0 ms. Open are the relative amplitudes of the four
+    local peaks within 10% of +1, -1 and -4 ms and one at 0 ms. The paper reads the peaks off the heatmap;
+    averaging it over time is this file's way to locate them. Open are the relative amplitudes of the four
     components and the noise level (the paper says only "a low signal-to-noise ratio") and the timing of
     each population's bursts. Equal neural amplitudes with noise that puts the SNR at 0 dB and at -10 dB are
     the two readings, both shown.
@@ -174,7 +193,8 @@ claims:
     given. The readings are (a) the nearest of Table I's mean latencies; (b) order of latency within the
     rat.
 - id: table1-latencies
-  statement: P1, P2 and P3 have similar latencies in the two electrode configurations, about 1.4, 3.0 and 5.3 ms.
+  statement: P1, P2 and P3 have similar latencies in the two electrode configurations (P1 1.4 and 1.3 ms, P2 3.0 and
+    3.0 ms, P3 5.3 and 5.3 ms).
   source: Table I; Results, Electrically evoked pelvic nerve activity, paragraph 4
   quote: Similar latencies of P1, P2, and P3 waveforms were recorded by electrode configurations S12R34 and S34R12
   expected:
@@ -205,7 +225,8 @@ claims:
   criterion: Tolerances are the paper's SEMs. Latency is that of the positive peak, averaged over the rats with
     that response. The paper reports no test of latency, so "similar" is judged on the means. Reproduced when
     all six are within tolerance; partially reproduced when for each population the two configurations differ
-    by no more than the sum of their two SEMs but a mean is out of tolerance. The current at which latency was
+    by no more than the sum of their two SEMs (a choice, as the paper gives no margin) but a mean is out of
+    tolerance. The current at which latency was
     read is not given. The readings are (a) at threshold; (b) at the highest current. Assignment to P1, P2 and
     P3 has the readings of table1-recording-efficiency.
   depends_on:
@@ -268,8 +289,8 @@ claims:
   depends_on:
   - table1-recording-efficiency
 - id: table1-threshold-population
-  statement: Stimulation threshold depends on neural population, with higher thresholds for P2 than P1, clearly so
-    in configuration S34R12 (696 against 356 uA) and as a trend in S12R34 (695 against 528 uA).
+  statement: Stimulation threshold depends on neural population, which the paper attributes to higher thresholds for P2
+    than P1 (S34R12, 696 against 356 uA, P = 0.009; S12R34, 695 against 528 uA, P = 0.054).
   source: Results, Electrically evoked pelvic nerve activity, paragraph 2; Table I
   quote: a main effect of neural population ... was attributed to an increase in thresholds between P1 and P2
   statistics:
@@ -383,9 +404,11 @@ claims:
     correlation (Aδ 1.1 against 1.0 ms, C-fiber 3.7 against 3.7 ms, efferent 2.0 against 1.5 ms).
   source: Results, Classification of physiologically evoked activity using cross-correlation analysis, paragraph 2;
     Figure 3(c)
-  quote: The electrically evoked compound action potential (ECAP) waveform peaks align with peaks in the
+  quote: 'The electrically evoked compound action potential (ECAP) waveform peaks align with peaks in the
     cross-correlation analysis (lags), with green shading indicating fast afferent, i.e., Aδ activity (ECAP
-    latency
+    latency: 1.1 ms, cross-correlation lag: −1.0 ms), orange shading that of slow afferent, i.e., C-fiber activity
+    (ECAP latency: 3.7 ms, cross-correlation lag: −3.7 ms), and pink shading efferent [ECAP latency: 2.0 ms,
+    cross-correlation lag: +1.5 ms'
   expected:
   - quantity: Aδ, ECAP latency
     value: 1.1
@@ -421,6 +444,18 @@ claims:
   - fig3b-fast-afferent-peak
   - fig3b-slow-afferent-peak
   - fig3b-efferent-peak
+- id: c-fiber-extraction-less-robust
+  statement: C-fiber afferent activity was extracted less robustly than Aδ afferent and efferent activity, and only
+    occasionally.
+  source: Discussion, paragraph 6 (velocity selective recording)
+  quote: The ability to extract C-fiber afferent activity was less robust but was occasionally possible
+  criterion: The paper gives no count or measure. The number of rats whose average cross correlation in saline voids has a
+    peak is counted for C-fibers (lags of -2.5 to -21.7 ms, the Introduction's 0.15 to 1.3 m/s over 3.25 mm), for Aδ
+    fibers (-0.15 to -2.5 ms, its 1.3 to 21 m/s) and for efferents (+1.45 to +2.30 ms, Table III). What counts as a
+    peak is open. The readings are (a) a local peak at the same lag, within 10%, in most of the rat's saline voids and
+    (b) such a peak that is also larger than the largest beyond 21.7 ms. Reproduced when a C-fiber peak is found in at
+    least one rat and in fewer rats than each of the other two; partially reproduced when in fewer than only one of
+    them. Counting rats is this file's choice.
 - id: fig4-filling-minimal
   statement: Afferent and efferent activity is minimal during bladder filling, before threshold pressure is reached.
   source: Results, Selective extraction of simultaneous patterns of neural activity during voiding, paragraph 1;
@@ -429,7 +464,8 @@ claims:
     (TP) was reached
   criterion: Average over five saline voids of the sliding RMS of the heatmap at -1 ms (Aδ), -3.55 ms (C) and +1.5
     ms (efferent) (Figure 4 legend). The window is 2 s with 0.5-s overlap, stated for Figure 6 and assumed here.
-    "Minimal" has no threshold in the paper. It is judged by order; reproduced when, for all three classes, the
+    "Minimal" has no threshold in the paper. Judging it by the order of the phases, with a 10% margin, is this
+    file's choice; reproduced when, for all three classes, the
     mean RMS before TP is below the mean RMS between OP and CP and is the lowest or within 10% of the lowest
     phase mean (filling, TP to OP, OP to CP, CP to BP); partially reproduced when this holds for one or two
     classes. The voids are aligned on (a) TP or (b) OP, as the paper does not say which. Marks as in Open E,
@@ -501,8 +537,8 @@ claims:
   criterion: Per void, the peak of the average cross correlation of Rec 1 and Rec 2 near -0.2 ms, during saline and
     during capsaicin. Reproduced when the control peak is at the expected lag, the mean peak is higher with
     capsaicin and the t-test has P < 0.05. Readings as in Open A to D (scale, segment, peak value, pairing), rat as
-    in Open F. Which voids of each condition were taken is not said; the readings are the last five and all of
-    them.
+    in Open F. Which voids of each condition were taken is not said. The readings are (a) five voids of each, the
+    last five; (b) three consecutive voids of each, the last three, as Figure 5 averages three; (c) all of them.
 - id: table3-capsaicin-increase
   statement: Across three rats, capsaicin raised the peak correlation of fast afferent activity by 185% over the saline
     control.
@@ -598,8 +634,8 @@ claims:
   statement: Cutting the accessory nerve abolished the fast afferent response in three of four rats and reduced it by 73%
     in the fourth.
   source: Results, Inhibiting afferent activity, paragraph 1
-  quote: fast afferent responses were abolished following accessory nerve cut. In the remaining one of four rats, the
-    correlation of the afferent response decreased by –73%, compared to control (saline) correlation values
+  quote: In three out of four rats, including animals, fast afferent responses were abolished following accessory nerve
+    cut. In the remaining one of four rats, the correlation of the afferent response decreased by –73%, compared to control (saline) correlation values
   expected:
   - quantity: rats with the response abolished, of 4
     value: 3
@@ -674,6 +710,19 @@ claims:
     in accessory-cut-abolishes. The interventions are a cut or crush, lidocaine (one rat) and TTX (one rat).
     Reproduced when all three values match; partially reproduced when all rats decrease and a value does not. The
     section also says n = 4; if four rats have the intervention, every set of three is shown along with all four.
+- id: pelvic-block-lidocaine-ttx
+  statement: Lidocaine (one rat) or TTX (one rat) on the proximal pelvic nerve reduced or abolished efferent responses,
+    as cutting the nerve did.
+  source: Results, Inhibiting efferent activity, paragraph 1
+  quote: Similar reductions/abolition of efferent responses were observed in rats after lidocaine (n = 1) or TTX (n = 1)
+    was applied to the proximal pelvic nerve to block efferent action potentials
+  criterion: Per rat, the change in peak correlation computed as in table3-pelvic-reduction. The paper gives no value for
+    either rat and no measure of "similar". The smallest reduction it reports for this intervention is 70%, so a rat
+    counts as similar when its response is abolished (judged as in accessory-cut-abolishes) or falls by at least 63%
+    (70% less a tenth), a choice of this file. Reproduced when both rats do; partially reproduced when both decrease
+    and one or both do not reach it. Readings of Open A to C apply.
+  depends_on:
+  - table3-pelvic-reduction
 - id: table3-response-counts
   statement: Neural responses were extracted from most control voids (11 of 13, 7 of 9, 18 of 20, 13 of 13), from most
     voids with capsaicin (14 of 15) or PGE2 (8 of 9), and from few after accessory (2 of 21) or pelvic (2 of 10)
@@ -741,8 +790,8 @@ claims:
     whole or (e) starts at the end of the void before. The extracted activity is used (f) as signed or (g)
     rectified. Scale as in Open A, OP as in Open E, rat as in Open F.
 - id: fig6b1-rms-weak
-  statement: In the same rat, the sliding RMS of the extracted Aδ activity correlates with bladder pressure with R2 =
-    0.488.
+  statement: In the same rat, the sliding RMS of the extracted Aδ activity correlates only weakly with bladder pressure
+    in the 120 s before opening pressure (R2 = 0.488).
   source: Results, Correlation of integrated neural activity with bladder pressure, paragraph 1; Figure 6(b-1)
   quote: there was a weak correlation between the RMS of the extracted afferent activity and pressure during the five
     voids
@@ -873,3 +922,37 @@ claims:
     a test, so the P of that rat's correlation is reported and does not decide the outcome.
   depends_on:
   - integrated-pressure-saline-rats
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, data. Added that capsaicin and PGE2 were infused for 30 min (Methods, Urodynamic manipulation), which the
+    author needs to find the voids.
+  - Header, inconsistencies. Added that the Discussion (paragraph 4) contradicts the Results on when Aδ and efferent
+    activity occur, that the Results misprint the relaxation phase as OP to BP, and that Table III's accessory lag range
+    also leaves out the TTX rat.
+  - fig2-synthetic-model. Added the legend's lags as expected values (10%), which the statement gave without them, and
+    said that averaging the heatmap is this file's choice.
+  - table1-latencies. The statement gave one latency per population; P1 is 1.4 and 1.3 ms in Table I. The margin for
+    "similar" is now marked as a choice.
+  - table1-threshold-population. The statement called S34R12 "clearly so" and S12R34 "a trend", words the paper does not
+    use; it now gives the two P values.
+  - fig3c-ecap-lag-alignment. The quote stopped before the numbers the claim rests on; extended to include them.
+  - fig4-filling-minimal. The order rule and its 10% margin are now marked as this file's choice, since the paper has no
+    threshold.
+  - fig5a-capsaicin-example (and the claims that use its readings). Added the reading of three consecutive voids, which
+    the Figure 5 legend and the Results on Figure 5(a) support.
+  - accessory-cut-abolishes. The quote left out "In three out of four rats", the count the claim rests on; restored.
+  - fig6b1-rms-weak. The statement left out that the paper calls the correlation weak, and the 120-s window; added.
+  - pelvic-block-lidocaine-ttx. Added; the Results report the lidocaine and TTX rats and no claim stated it.
+  - c-fiber-extraction-less-robust. Added; the Discussion states this limit of the method and no claim covered it.
+  - Open. The supplement (Table 1, urodynamic parameters and their ANOVAs) was not supplied, so its results have no claim.
+  - Open. No PDF was supplied, so nothing shown only in a figure could be checked.
+  - Open. The Abstract says activity of low to negative SNR is extracted, but the paper reports no SNR value or measure for
+    the recordings, so there is no claim for it.
+  - Open. The paper gives no rule for a peak, an abolished response or the urodynamic marks, and does not say which voids
+    form n = 5; the rules in the criteria are this file's readings.
+  - Open. The number of rats with an accessory cut (four or five) and with a proximal block (three or four) cannot be
+    settled from the text.
