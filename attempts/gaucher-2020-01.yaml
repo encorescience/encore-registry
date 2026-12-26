@@ -23,16 +23,20 @@ provenance:
 outcomes:
 - claim: ferret-frequency-sensitive-fraction
   outcome: reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:ferret-frequency-sensitive-fraction
   measured: 19.78
-  notes: 713 of 3604 neurons (19.78%) carry the deposited sensitivity flag, against 693 (19.23%) in the paper,
+  notes: '713 of 3604 neurons (19.78%) carry the deposited sensitivity flag, against 693 (19.23%) in the paper,
     within the accepted 17.31 to 21.15%. The share runs from 7.6% (Bender) to 42.0% (Harambe) across the eight
-    ferrets. This checks the authors' stored selection, not the ANOVA behind it. The variant on the main effect
-    of frequency alone cannot be shown.
+    ferrets. This checks the authors'' stored selection, not the ANOVA behind it. The variant on the main effect
+    of frequency alone cannot be shown. Question for the authors: is `idx` the selection of the paper, and
+    why does it mark 713 neurons and not 693?'
   deviations:
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
   - The kept fields are those whose neurons were nearly all inspected by eye. This gives the paper's 32 fields
     and 3604 neurons exactly.
 - claim: mouse-frequency-sensitive-fraction
@@ -42,6 +46,7 @@ outcomes:
     The 11 mouse files hold 2875 neurons, 1962 of them with a visual class, the paper's number.
 - claim: gcamp6m-more-sensitive-neurons
   outcome: reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:gcamp6m-more-sensitive-neurons
   measured:
@@ -49,10 +54,13 @@ outcomes:
   - 11.45
   notes: 462 of 1412 neurons (32.72%) are flagged in the GCaMP6m ferrets and 251 of 2192 (11.45%) in the GCaMP6f
     ferrets, against 32.29% and 10.81% in the paper. Both are within tolerance. The denominators, 1412 and
-    2192, are those the claims file derived from the printed percentages.
+    2192, are those the claims file derived from the printed percentages. The outcome rests on the flag being
+    the paper's selection (see the question under ferret-frequency-sensitive-fraction).
   deviations:
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
   - The indicator groups come from the deposited script (Fig 2-supp 2), which names four ferrets for each.
     It settles which animals had which indicator, but not the ferret numbers of the paper.
 - claim: fig1cd-example-field
@@ -63,19 +71,24 @@ outcomes:
   notes: 'The field cannot be identified by ferret and depth, and the criterion forbids choosing it by its
     fit. Three ferrets have the tones of ferret 1 (Harambe, Coral, Naja), and two of their fields lie at 120
     um, Harambe field 6 and Naja field 8. Their widths, 0.40 and 0.32 mm, do not settle which is the 300 um
-    field. The Methods place ferret 1 on the template by in vivo surface images, but neither Harambe nor Naja
-    has such an image in the files, and no script names a ferret number. The choice would decide the outcome.
-    Harambe 6 gives 54 of 196 neurons sensitive (27.6%) and a mean BF of 15.06 kHz, within tolerance, with
-    a highest BF of 28.8 kHz and 7.4% of BFs beyond an octave, outside, so partially reproduced. Naja 8 gives
-    11 of 57 (19.3%), a mean of 14.57 kHz and 27.3% beyond an octave, so not reproduced. Question for the authors:
-    which of the named ferrets is ferret 1, and which field is Figure 1A?'
+    field. The Methods place ferret 1 on the template by in vivo surface images, and the files do not say what
+    kind of image each ferret has. Judged by eye, which is an inference, the large tiled images of Leela, Nala,
+    Bender and Anna show blood vessels and look like in vivo surface images, while those of Harambe and Naja
+    do not. No script names a ferret number. The choice would decide the outcome. Harambe 6 gives 54 of 196
+    neurons sensitive (27.6%) and a mean BF of 15.06 kHz, within tolerance, with a highest BF of 28.8 kHz and
+    7.4% of BFs beyond an octave, outside, so partially reproduced. Naja 8 gives 11 of 57 (19.3%), a mean of
+    14.57 kHz and 27.3% beyond an octave, so not reproduced. Question for the authors: which of the named ferrets
+    is ferret 1, and which field is Figure 1A?'
   deviations:
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
-  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020 for
-    139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those in the authors' deposited figures
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
 - claim: fig2c-local-variance-by-class
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig2c-local-variance-by-class
   measured:
@@ -94,14 +107,17 @@ outcomes:
     693: with 20 flagged neurons removed at random (200 draws under each of five seeds), all three means of
     the scripts'' reading are within tolerance in 31 to 40% of draws. The order of the classes is not affected.'
   deviations:
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
   - Fields are recovered from the recorded depth and field widths from the authors' plotted curves, as the
     files label neither.
-  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020 for
-    139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+  - BFs are the ones stored in the globalCoord files. They differ from those in the authors' deposited figures
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
 - claim: fig2c-peak2-variance-comparable
   outcome: reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig2c-peak2-variance-comparable
   notes: Peak 2 varies by 2.61 oct/mm and BFd by 2.26 over 170 double-peaked neurons, a paired t of 1.35 with
@@ -112,8 +128,10 @@ outcomes:
   deviations:
   - Peak 2 (and the BFd paired with it) is decoded from the per-neuron points of two deposited vector figures
     (ferretTonotopyDouble.svg and ferretTonotopyPeak2.svg), the only place where the deposit has it.
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
   - Fields are recovered from the recorded depth and field widths from the authors' plotted curves, as the
     files label neither.
 - claim: fig2d-single-peaked-stronger
@@ -187,6 +205,7 @@ outcomes:
     nor anywhere the paper names.
 - claim: fig4c1-global-gradient-single
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig4c1-global-gradient-single
   measured: 0.455
@@ -194,9 +213,10 @@ outcomes:
     in octaves), but the correlation is stronger than the paper''s 0.40: |r| = 0.455 in Hz and 0.582 in octaves,
     both above the accepted 0.44. Spearman''s correlation, which the script computes, is 0.415 and would be
     within tolerance. With the plotted BFs |r| is 0.485 in Hz and 0.587 in octaves, and Spearman''s 0.441.
-    The gradient is mostly between animals, as each was imaged in part of the map; within single ferrets r
-    runs from -0.40 to 0.37. With each ferret''s mean position and BF taken out, nothing is left of the gradient
-    (r = -0.033, p = 0.57 in Hz; r = -0.003, p = 0.96 in octaves).'
+    The gradient is mostly between animals, whose neurons lie on different stretches of the axis (Harambe''s
+    mostly 0.08 to 0.44 mm from its dorsal end, mean BF 15.1 kHz; Anna''s 1.92 to 2.48 mm, 5.1 kHz); within
+    single ferrets r runs from -0.40 to 0.37. With each ferret''s mean position and BF taken out, nothing is
+    left of the gradient (r = -0.033, p = 0.57 in Hz; r = -0.003, p = 0.96 in octaves).'
   deviations:
   - The authors' script computes Spearman's correlation, where the paper says Pearson's. Spearman's is shown
     as a variant.
@@ -205,10 +225,12 @@ outcomes:
     draws its high-frequency end there. The paper puts high frequencies at "the dorsal tip of the ectosylvian
     gyrus" and lower ones "toward the ventral border with secondary posterior fields" (Results, Frequency response
     organization at the global scale).
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
-  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020 for
-    139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those in the authors' deposited figures
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
 - claim: fig4c2-global-gradient-double
   outcome: partially_reproduced
   assumed: true
@@ -234,12 +256,15 @@ outcomes:
     draws its high-frequency end there. The paper puts high frequencies at "the dorsal tip of the ectosylvian
     gyrus" and lower ones "toward the ventral border with secondary posterior fields" (Results, Frequency response
     organization at the global scale).
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
-  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020 for
-    139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those in the authors' deposited figures
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
 - claim: fig4c4-global-gradient-complex
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig4c4-global-gradient-complex
   measured: 0.287
@@ -256,12 +281,15 @@ outcomes:
     draws its high-frequency end there. The paper puts high frequencies at "the dorsal tip of the ectosylvian
     gyrus" and lower ones "toward the ventral border with secondary posterior fields" (Results, Frequency response
     organization at the global scale).
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
-  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020 for
-    139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those in the authors' deposited figures
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
 - claim: fig4c-double-more-variable-than-single
   outcome: reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig4c-double-more-variable-than-single
   measured:
@@ -275,12 +303,15 @@ outcomes:
   - The paper does not state the loss of the exponential fit. Least squares in Hz, the script's robust fit
     in Hz and a line in octaves are all run, and all give the same outcome. The robust fit here follows the
     authors' plotted curves to within 0.004%.
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
-  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020 for
-    139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those in the authors' deposited figures
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
 - claim: fig4c-complex-most-variable
   outcome: reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig4c-complex-most-variable
   measured: 1.316
@@ -291,10 +322,12 @@ outcomes:
   - The paper does not state the loss of the exponential fit. Least squares in Hz, the script's robust fit
     in Hz and a line in octaves are all run, and all give the same outcome. The robust fit here follows the
     authors' plotted curves to within 0.004%.
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
-  - BFs are the ones stored in the globalCoord files. They differ from those the authors plotted in 2020 for
-    139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - BFs are the ones stored in the globalCoord files. They differ from those in the authors' deposited figures
+    for 139 of the 713 sensitive neurons, so the test is repeated with the plotted BFs.
 - claim: fig4c3-peak2-not-ordered
   outcome: reproduced
   assumed: true
@@ -314,10 +347,13 @@ outcomes:
     as a variant.
   - Peak 2 (and the BFd paired with it) is decoded from the per-neuron points of two deposited vector figures
     (ferretTonotopyDouble.svg and ferretTonotopyPeak2.svg), the only place where the deposit has it.
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
 - claim: fig4s2-peak-difference-not-ordered
   outcome: not_reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig4s2-peak-difference-not-ordered
   measured: 0.217
@@ -326,14 +362,21 @@ outcomes:
     to 0.143. The confidence interval of the absolute reading, 0.083 to 0.343, includes the paper''s 0.13.
     The paper calls the difference unordered although its own p is 0.046, below its threshold, so its wording
     and its test disagree. The absolute difference, which the script uses, has the paper''s positive sign and
-    is given as measured. The effect comes largely from one ferret (Naja, r = 0.42 over 65 neurons).'
+    is given as measured. The effect does not rest on one ferret. Naja alone has a clearly positive absolute
+    r (0.42 over 65 neurons), but without it the pooled r is still 0.188 (p = 0.024), and leaving out any one
+    ferret gives 0.178 to 0.267 (p = 0.035 or less). The signed r is -0.188 to -0.237 in the same way, except
+    without Harambe (-0.104, p = 0.22). Part of the effect lies between ferrets: with each ferret''s means
+    taken out, the absolute r is 0.096 (p = 0.18) and the signed r -0.075 (p = 0.29).'
   deviations:
   - Peak 2 (and the BFd paired with it) is decoded from the per-neuron points of two deposited vector figures
     (ferretTonotopyDouble.svg and ferretTonotopyPeak2.svg), the only place where the deposit has it.
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
 - claim: fig4s2d-peak-distance
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig4s2d-peak-distance
   measured: 1.87
@@ -344,8 +387,10 @@ outcomes:
   deviations:
   - Peak 2 (and the BFd paired with it) is decoded from the per-neuron points of two deposited vector figures
     (ferretTonotopyDouble.svg and ferretTonotopyPeak2.svg), the only place where the deposit has it.
-  - Frequency sensitivity is the deposited flag `idx`, which the files do not define and which gives 713 neurons
-    where the paper has 693. The ANOVA could not be repeated, as the responses are not in the deposit.
+  - ASSUMPTION. The deposited flag `idx`, which the files do not define, is taken to be the paper's selection
+    of frequency-sensitive neurons, because both figure scripts give that name to the neurons that pass their
+    selectivity test (`idx = selidx`), its count (713) is within 3% of the paper's (693), and the deposit has
+    no other record of the selection. The ANOVA could not be repeated, as the responses are not in the deposit.
 - claim: fig4s3a-non-deconvolved-local-variance
   outcome: blocked
   blocked_by: data_missing
@@ -416,20 +461,20 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak counts.
-    The authors' mouse curves (miceCumulativeDistribution.svg) pool all 1831 neurons of the fields shown, sensitive
-    or not, so they cannot stand in.
+    The authors' mouse curves (miceCumulativeDistribution.svg) hold 1831 of the 1962 classified neurons, more
+    than the paper's 854 sensitive ones, and do not say which are sensitive, so they cannot stand in.
 - claim: fig5d-mouse-single-double-equal
   outcome: blocked
   blocked_by: data_missing
   notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak counts.
-    The authors' mouse curves (miceCumulativeDistribution.svg) pool all 1831 neurons of the fields shown, sensitive
-    or not, so they cannot stand in.
+    The authors' mouse curves (miceCumulativeDistribution.svg) hold 1831 of the 1962 classified neurons, more
+    than the paper's 854 sensitive ones, and do not say which are sensitive, so they cannot stand in.
 - claim: fig5d-mouse-peak2-variance-equal
   outcome: blocked
   blocked_by: data_missing
   notes: The deposit has no BFs, sensitivity flags or field labels for the mouse neurons, only their peak counts.
-    The authors' mouse curves (miceCumulativeDistribution.svg) pool all 1831 neurons of the fields shown, sensitive
-    or not, so they cannot stand in.
+    The authors' mouse curves (miceCumulativeDistribution.svg) hold 1831 of the 1962 classified neurons, more
+    than the paper's 854 sensitive ones, and do not say which are sensitive, so they cannot stand in.
 - claim: fig5s3ad-variance-independent-of-count
   outcome: blocked
   blocked_by: data_missing
@@ -447,6 +492,7 @@ outcomes:
   output: blocked-parts
 - claim: fig5s4a-all-neurons-class-proportions
   outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_gaucher_2020.ipynb
   output: claim:fig5s4a-all-neurons-class-proportions
   notes: 'The species difference holds: over all neurons 45.06% of mouse and 24.17% of ferret neurons are single-peaked
@@ -459,8 +505,11 @@ outcomes:
   deviations:
   - One of the criterion's three conditions, a higher share of complex neurons among all than among sensitive
     mouse neurons, cannot be tested. The other two are.
-  - The ferret share among sensitive neurons uses the deposited flag `idx`, which the files do not define and
-    which gives 713 neurons where the paper has 693.
+  - For the ferret share among sensitive neurons. ASSUMPTION. The deposited flag `idx`, which the files do
+    not define, is taken to be the paper's selection of frequency-sensitive neurons, because both figure scripts
+    give that name to the neurons that pass their selectivity test (`idx = selidx`), its count (713) is within
+    3% of the paper's (693), and the deposit has no other record of the selection. The ANOVA could not be repeated,
+    as the responses are not in the deposit.
 - claim: fig5s4bc-all-neurons-local
   outcome: reproduced
   notebook: reproduce_gaucher_2020.ipynb
@@ -471,9 +520,12 @@ outcomes:
     neurons). In mice single-peaked and double-peaked neurons do not differ significantly (p = 0.1), and complex
     neurons exceed both (p = 2.2e-18 and 3.0e-07); in ferrets every step is significant. The three mouse curves
     sum to the 1831 neurons of the authors'' curve for all neurons, more than the paper''s 854 sensitive ones,
-    so they are not the curves of Figure 5D. The same decoding of the ferret curves gives 2.13, 2.94 and 3.60,
-    against 2.13, 2.94 and 3.59 from the plotted BFs. The claims file makes this claim depend on fig5s4a-all-neurons-class-proportions;
-    it uses only the classes of all neurons, not the untested share.'
+    so they are not the curves of Figure 5D. The other 131 of the 1962 classified mouse neurons (74 single-peaked,
+    21 double-peaked, 36 complex) are not in the curves. The script leaves out fields with fewer than three
+    neurons of a class, which may be why, but the files do not label mouse fields, so this cannot be checked.
+    The same decoding of the ferret curves gives 2.13, 2.94 and 3.60, against 2.13, 2.94 and 3.59 from the
+    plotted BFs. The claims file makes this claim depend on fig5s4a-all-neurons-class-proportions; it uses
+    only the classes of all neurons, not the untested share.'
   deviations:
   - The mouse distances are the authors' own, read from their cumulative curves (miceCumulativeDistribution.svg),
     as the deposit has no mouse BFs. The step from BF to distance cannot be checked for mice, and only one
@@ -549,10 +601,11 @@ findings:
   notebook: reproduce_gaucher_2020.ipynb
   output: finding-missing-responses
 - kind: metadata_insufficient
-  statement: The ferret BFs stored in utils/globalCoord/*_globalCoord.mat (April 2019) are not the ones behind
-    the authors' own 2020 figures. They differ for 1265 of 3595 neurons, in every field of Leela, Nala, Elsa,
-    Bender and Anna and in one field of Harambe, and agree in all others. Nothing in the files says so. The
-    scripts never use the stored BFs; they take BF from the missing toneData files.
+  statement: The ferret BFs stored in utils/globalCoord/*_globalCoord.mat (dated April 2019 in the zip) are
+    not the ones behind the authors' deposited figures. They differ for 1265 of 3595 neurons, in every field
+    of Leela, Nala, Elsa, Bender and Anna and in one field of Harambe, and agree in all others. Nothing in
+    the files says so. The three scripts read only positions and template images from these files, and take
+    BF from the missing toneData files.
   severity: major
   versions:
   - '68502'
@@ -560,9 +613,10 @@ findings:
   notebook: reproduce_gaucher_2020.ipynb
   output: finding-two-sets-of-bfs
 - kind: metadata_insufficient
-  statement: The flag idx of the globalCoord files, the only record of which neurons are frequency sensitive,
+  statement: 'The flag idx of the globalCoord files, the only record of which neurons are frequency sensitive,
     has no definition. It marks 713 of the 3604 neurons, where the paper has 693, and 307, 208 and 198 single-peaked,
-    double-peaked and complex neurons, where the paper has 296, 220 and 173 or 177.
+    double-peaked and complex neurons, where the paper has 296, 220 and 173 or 177. Question for the authors:
+    is it the paper''s selection, and why does the count differ?'
   severity: major
   versions:
   - '68502'
@@ -591,11 +645,12 @@ findings:
   notebook: reproduce_gaucher_2020.ipynb
   output: sanity
 - kind: metadata_insufficient
-  statement: 'Nothing links the ferret names in the files (Leela, Nala, ...) to the ferret numbers 1 to 8 of
-    the paper. Table 1''s tone ranges narrow them to groups of two or three, and the images used to place each
-    ferret on the template do not fit the paper''s list of ferrets placed by in vivo images (1, 5, 6 and 7):
-    four ferrets have such images, two of them with the tones of ferrets 2, 7 and 8, and none with those of
-    ferret 1. The example field of Figure 1 cannot be identified.'
+  statement: Nothing links the ferret names in the files (Leela, Nala, ...) to the ferret numbers 1 to 8 of
+    the paper. Table 1's tone ranges narrow them to groups of two or three, and the images used to place each
+    ferret on the template are not labelled by kind. Judged by eye, four ferrets (Leela, Nala, Bender and Anna)
+    have images that look like in vivo surface images. If they are, they do not fit the paper's list of ferrets
+    placed that way (1, 5, 6 and 7), as two of them have the tones of ferrets 2, 7 and 8, and none has those
+    of ferret 1. The example field of Figure 1 cannot be identified.
   severity: minor
   versions:
   - '68502'
@@ -654,7 +709,9 @@ verifications:
   reviewed: 'Round 1: the executed notebook with the conclusion cells and the summary removed, the helper module
     and the claims file, with the paper''s full text under paper/. The verifier queried the Dryad API for the
     version''s file list, and tested lrt, exp_fit, local_distance, in_range and the axis projection on synthetic
-    input. It reported no misreading in the claims file.'
+    input. On the claims file it wrote "I found no misreading of the paper that changes an outcome", and noted
+    a gap in the "same reading" rule (which reading of BF the double-peaked claim takes when the single-peaked
+    claim matches under neither).'
   results:
   - claim: ferret-frequency-sensitive-fraction
     agrees: true
@@ -959,11 +1016,11 @@ verifications:
     response: Changed to partially_reproduced, in a section of its own. The species comparison and the ferret
       condition hold, and the one condition that cannot be tested is named. Round 2 should review the change.
   - claim: fig5s4bc-all-neurons-local
-    agrees: true
+    agrees: false
     outcome: blocked
-    reason: Blocked as presented, not established. The ferret half holds (2.18 / 3.05 / 3.52). `miceCumulativeDistribution.svg`
-      was never opened. If it is the counterpart, the mean per class follows from its steps, and fig5s4bc could
-      be tested.
+    reason: Blocked as presented, not established. Can any part be tested? Probably yes. The ferret half holds
+      (2.18 / 3.05 / 3.52). `miceCumulativeDistribution.svg` was never opened. If it is the counterpart, the
+      mean per class follows from its steps, and fig5s4bc could be tested.
     response: Changed to reproduced. The mouse curves decode to 810, 331 and 690 neurons, which sum to the
       1831 of the curve for all neurons, with means of 2.98, 3.29 and 4.35 oct/mm. The number of curves, their
       neurons, means and tests are printed, with the same decoding of the ferret curves as a check. Round 2
@@ -995,4 +1052,306 @@ verifications:
     outcome: blocked
     reason: Blocked (data_missing). Ferret half only is shown. The mouse half needs per-neuron mouse BFs or
       a sensitivity flag.
+    response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook with its conclusions, the attempt record, the README and the
+    claims file. It agreed with all 53 outcomes. It rated no finding `critical` and would raise none to it;
+    of finding 3 it wrote that `major` is right. It found no misreading of the paper in the claims file that
+    changes an outcome. In reply to its other points, the notebook now prints the digests of both published
+    versions, the dates of the files with the stored BFs and what the scripts read from them, and says that
+    3595 of the 3604 neurons are in the authors'' figures. No finding gives `fixed_in`, as the version read
+    is the newest and the older one has the same files.'
+  results:
+  - claim: ferret-frequency-sensitive-fraction
+    agrees: true
+    outcome: reproduced
+    reason: 19.78%, inside 17.31-21.15. `idx` as the paper's selection is called an "ASSUMPTION" in `a1maps.py`,
+      but appears in the record only as a deviation. It is stated and reasonable. The record should be consistent,
+      at least for the two claims which rest on it directly.
+    response: The deviation now says ASSUMPTION and why, and the outcome is marked `assumed`. The same is done
+      for every tested claim that uses the flag. The script lines that give the flag its name are printed.
+  - claim: mouse-frequency-sensitive-fraction
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: gcamp6m-more-sensitive-neurons
+    agrees: true
+    outcome: reproduced
+    reason: 32.72% and 11.45%. The record should be consistent on `idx` as an assumption, as this claim rests
+      on it directly.
+    response: The outcome is marked `assumed`, with the assumption and its reasons in the deviation.
+  - claim: fig1cd-example-field
+    agrees: true
+    outcome: blocked
+    reason: Two candidates remain, Harambe 6 and Naja 8, and they give different outcomes. That the four large
+      uint16 images are in vivo surface images is an inference, and should be worded as one.
+    response: Worded as an inference in the conclusion, the notes and finding 7. The eight placement images
+      are now plotted, so that it can be judged.
+  - claim: fig2c-local-variance-by-class
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both tests hold in all 72 readings. At most 2 of 3 means are within tolerance.
+    response: No change of outcome. It is now marked `assumed`, as it rests on the selection flag.
+  - claim: fig2c-peak2-variance-comparable
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.155-0.208.
+    response: No change of outcome. It is now marked `assumed`, as it rests on the selection flag.
+  - claim: fig2d-single-peaked-stronger
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig2d-double-complex-equal
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig2e-fano-factor-equal
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig2s2-both-indicators
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig2f-microelectrodes-oversample-single
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig2s4-spike-rates-equal
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig3a-signal-correlations-by-class
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig3ef-signal-correlation-distance
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig3g-complex-no-distance-effect
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig3b-noise-correlations-complex-lower
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig3b-noise-single-double-equal
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig3s1-noise-correlation-distance
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig3cd-cross-class-correlations
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig4c1-global-gradient-single
+    agrees: true
+    outcome: partially_reproduced
+    reason: '|r| is 0.455-0.587, above 0.44 in every Pearson reading. The flag for the Hz assumption is not
+      needed, because Hz and octaves give the same outcome. "Each imaged in part of the map": no output shows
+      position by ferret.'
+    response: The position on the axis and the mean BF of each ferret's single-peaked neurons are now printed,
+      and the sentence gives those numbers. The outcome is marked `assumed` for the selection flag only.
+  - claim: fig4c2-global-gradient-double
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.342 in Hz. The Hz assumption is reasonable. The script has three correlation lines (Pearson,
+      Kendall, Spearman), not two, and the unit of `BFs` is not printed.
+    response: The text now says three lines. The script's lines for `BFs`, its fit and its axis label "BFs
+      (Hz)" are printed.
+  - claim: fig4c4-global-gradient-complex
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.248-0.287 in every Pearson reading, below 0.288. The flag for the Hz assumption is not needed,
+      because Hz and octaves give the same outcome.
+    response: No change of outcome. It is now marked `assumed`, as it rests on the selection flag.
+  - claim: fig4c-double-more-variable-than-single
+    agrees: true
+    outcome: reproduced
+    reason: All six variants pass.
+    response: No change of outcome. It is now marked `assumed`, as it rests on the selection flag.
+  - claim: fig4c-complex-most-variable
+    agrees: true
+    outcome: reproduced
+    reason: All six variants pass.
+    response: No change of outcome. It is now marked `assumed`, as it rests on the selection flag.
+  - claim: fig4c3-peak2-not-ordered
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.36 in Hz. The Hz assumption is reasonable.
+    response: No change of outcome. The unit of the script's `BFs` is now shown, as for fig4c2.
+  - claim: fig4s2-peak-difference-not-ordered
+    agrees: true
+    outcome: not_reproduced
+    reason: '|r| = 0.200 and 0.217, both p < 0.05. "The effect comes largely from one ferret": cell 58 shows
+      Naja is the only ferret with a clearly positive absolute r. It does not show the pooled r without Naja,
+      or with ferret means removed, so differences between ferrets are not excluded.'
+    response: The sentence was wrong and is replaced. Both outputs are added. Without Naja the absolute r is
+      0.188 (p = 0.024), and with ferret means removed it is 0.096 (p = 0.18), so the effect does not rest
+      on Naja and lies partly between ferrets. The outcome is judged on the pooled r and stays.
+  - claim: fig4s2d-peak-distance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Mean 1.872, p = 0.38. All 646 neurons give the same outcome.
+    response: No change of outcome. It is now marked `assumed`, as it rests on the selection flag.
+  - claim: fig4s3a-non-deconvolved-local-variance
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig4s3b-non-deconvolved-response-strength
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig4s3c-non-deconvolved-fano
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig4s3de-non-deconvolved-global
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig4s4a-neuropil-shifts-bf
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig4s4b-neuropil-local-variance-trend
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig4s4d-neuropil-orders-peak2
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig4s4cd-neuropil-global-tonotopy
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5c-class-proportions
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5s1c-mouse-complex-weaker
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5s1d-mouse-complex-more-reliable
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5s2a-single-bandwidth-broader-in-mice
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5s2a-multipeaked-bandwidth-equal
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5s2bc-bandwidth-not-predictive
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5d-mouse-complex-most-variable
+    agrees: true
+    outcome: blocked
+    reason: 'Cells 11 and 13 show no responses, mouse BFs or microelectrode files. The mouse curves "pool all
+      neurons, sensitive or not": they hold 1831 of the 1962 classified neurons.'
+    response: No change of outcome. The notes and the notebook now give the 1831 of 1962.
+  - claim: fig5d-mouse-single-double-equal
+    agrees: true
+    outcome: blocked
+    reason: 'Cells 11 and 13 show no responses, mouse BFs or microelectrode files. The mouse curves "pool all
+      neurons, sensitive or not": they hold 1831 of the 1962 classified neurons.'
+    response: No change of outcome. The notes and the notebook now give the 1831 of 1962.
+  - claim: fig5d-mouse-peak2-variance-equal
+    agrees: true
+    outcome: blocked
+    reason: 'Cells 11 and 13 show no responses, mouse BFs or microelectrode files. The mouse curves "pool all
+      neurons, sensitive or not": they hold 1831 of the 1962 classified neurons.'
+    response: No change of outcome. The notes and the notebook now give the 1831 of 1962.
+  - claim: fig5s3ad-variance-independent-of-count
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5s3-equal-count-controls
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5s4a-all-neurons-class-proportions
+    agrees: true
+    outcome: partially_reproduced
+    reason: The species difference holds (p = 1.2e-56), and so does the ferret rise in complex neurons. The
+      mouse rise is untestable, and the record says so.
+    response: No change of outcome. It is now marked `assumed`, as it rests on the selection flag.
+  - claim: fig5s4bc-all-neurons-local
+    agrees: true
+    outcome: reproduced
+    reason: 'Ferret means are 2.18 / 3.05 / 3.52, mouse means 2.98 / 3.29 / 4.35. The decoding is well supported.
+      The criterion asks only for the order of the means. In mice the single-to-double step is not significant
+      (p = 0.1), which the conclusion states. The curves hold 1831 of the 1962 classified neurons. The missing
+      131 are not explained, and cell 68 does not mention them. `agrees: true` for round 1 is generous, since
+      I wrote "blocked as presented, not established".'
+    response: 'The 131 neurons are now counted by class and mentioned in the conclusion, with a possible reason
+      that the files cannot confirm. The round-1 entry is changed to `agrees: false` and now has its "Probably
+      yes".'
+  - claim: fig5s4dg-all-neurons-global
+    agrees: true
+    outcome: reproduced
+    reason: The order holds in all six variants.
+    response: No change.
+  - claim: fig5e-mouse-single-more-variable-per-mm
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5f-class-effect-on-expected-range
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: fig5f-no-species-effect
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
+    response: No change.
+  - claim: discussion-expected-range-percentages
+    agrees: true
+    outcome: blocked
+    reason: Cells 11 and 13 show no responses, mouse BFs or microelectrode files.
     response: No change.

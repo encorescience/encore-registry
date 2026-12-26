@@ -3,8 +3,8 @@
 The deposit holds no response traces. Per ferret neuron it holds: a position on the common A1 template, a best
 frequency (BF) and a selection flag (utils.zip, utils/globalCoord/<ferret>_globalCoord.mat), and an automatic and a
 visual count of tuning peaks (<ferret>_manualPeaks_allROI.mat). Four deposited vector figures (ferretTonotopy*.svg)
-plot one point per neuron (position on the tonotopic axis, BF or peak 2). ferretCumulativeDistribution.svg and
-miceCumulativeDistribution.svg hold the authors' cumulative curves for all neurons, one step per neuron or tie, so each
+plot one point per neuron with up to three peaks (position on the tonotopic axis, BF or peak 2).
+ferretCumulativeDistribution.svg and miceCumulativeDistribution.svg hold the authors' cumulative curves for all neurons, one step per neuron or tie, so each
 neuron's distance from the median can be read back (`curve_values`). Those points and curves are read here as data.
 
 Where each choice comes from ("script" is a Matlab file of the deposit, the paper's own code):
@@ -16,7 +16,7 @@ Where each choice comes from ("script" is a Matlab file of the deposit, the pape
 - class: the visual count, or the automatic count where there is no visual one (every script,
   `newPeaks(isnan(newPeaks)) = Peaks(isnan(newPeaks))`); 1 single-peaked, 2 double-peaked, 3 or more complex.
 - sensitive: the flag `idx` of the globalCoord files. ASSUMPTION: it is the paper's "frequency sensitive"
-  (`idx = selidx` in every script, selidx being the ANOVA result); the files do not define it.
+  (`idx = selidx` in both figure scripts, selidx being the ANOVA result); the files do not define it.
 - position: the scaling, shift and projection of "Fig 4a-b" and "Fig 4d" of tonotopy_paper_figures.m, whose axis
   coordinates (`taxis`) are AXIS below. It grows from the dorsal to the ventral end.
 - field width: the scripts divide by 512 pixels times getPixelSize(zoom). The zoom is not in the files; the width is

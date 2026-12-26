@@ -26,12 +26,15 @@ curves of local BF scatter allow two claims about all neurons to be tested.
 | With all imaged neurons included, local BF scatter still increases with FRA complexity in ferrets and mice | Reproduced |
 | 37 other claims (response strength, reliability, correlations, bandwidth, mice, microelectrodes, control traces) | Blocked: data missing |
 
+The files do not define the selection flag. That it marks the paper's frequency-sensitive neurons is an assumption, and every
+tested claim about those neurons rests on it.
+
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 Checks that passed: the 32 ferret fields and 3604 neurons of the paper are recovered exactly, as are its 1962 mouse neurons; the tones
-match Table 1; the neurons match the points of the authors' figures one to one; and the authors' cumulative curves are
-reproduced from the recovered fields and widths. Not matched: the spread of field depths, the field widths, and the agreement of automatic
+match Table 1; 3595 of the 3604 neurons match the points of the authors' figures one to one, and the other nine, with more than three peaks, are in no figure; and the authors' cumulative curves are
+reproduced from the recovered fields and widths. Both published versions (68502 and 68505) hold the same files. Not matched: the spread of field depths, the field widths, and the agreement of automatic
 and visual classes.
 
 The attempt record, with the reasons and the differences from the paper's method, is
