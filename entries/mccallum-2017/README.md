@@ -18,7 +18,7 @@ implant. The paper's other experiments (vagus and sciatic nerves, impedance, ben
 | table1-refractory-below-017 | Not reproduced (assumption) | 2 of 6 fractions below 0.17 |
 | table2-group1-more-undetected | Reproduced (assumption) | 3 of 3 days |
 | table2-few-censored-overlapping | Partially reproduced (assumption) | 8 of 12 fractions within limits |
-| fig4a-pc-stable | Reproduced (assumption) | 6 of 6 (3 of 6 in common components) |
+| fig4a-pc-stable | Partially reproduced (assumption) | 4 of 6 group and day pairs (3 of 6 in common components) |
 | fig4b-crosscorrelation-trend | Reproduced (assumption) | slope 19.1 Hz per s, p = 0.0066 |
 | fig4cd-refractory-day10 | Not reproduced (assumption) | 96 violations in Group 1, 13 in Group 2 |
 | methods-five-components | Not reproduced | 96.5% to 98.2% with T1 |
@@ -26,11 +26,12 @@ implant. The paper's other experiments (vagus and sciatic nerves, impedance, ben
 | 14 claims on other experiments | Blocked, data missing | |
 
 "Assumption" marks an outcome that rests on a choice the paper leaves open, most often the spike threshold, which the paper
-calls "user-specified" and does not give. A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+calls "user-specified" and does not give. The claims on Figure 4 and Tables 1 and 2 also rest on
+the fuzzy c-means clusters, while the paper may have used clusters separated by hand. A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Checks made on the data: the number of events per day (11 in all, as in the paper), the recovery time after each event (only
 recordings 1 and 2 are too short, as the paper says of its experiments 1 and 2), the sampling rate, bandwidth and timestamps, which
-channel holds the nerve, whether the response follows the trigger, and the ported quality measures on made-up spikes.
+channel holds the nerve, whether the response follows the trigger, whether spikes are detected twice, and the ported quality measures on made-up spikes.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/mccallum-2017-01.yaml`](../../attempts/mccallum-2017-01.yaml).

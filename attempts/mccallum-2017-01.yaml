@@ -36,9 +36,14 @@ outcomes:
     amplitudes form one continuous distribution that fcm cuts in two; the halves are separated as well
     as those of one Gaussian cloud of the same covariance (d' 2.87, 2.71 and 2.56 against 2.63, 2.64 and
     2.64). L-Ratios are 0.09 to 0.24. The mixture fit was checked against scikit-learn while preparing
-    (not run in the notebook). Question for the paper's authors. Which spike threshold was used on each
-    day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated by hand
-    in UMS2000?
+    (not run in the notebook). With T1 the mixture fit ends with one component holding 91% to 94% of the
+    spikes and a broad one for the rest, which inflates the fractions near 0.9. At the fcm clusters before
+    any fit the overlap is 0.06 to 0.23 with T1, still above the limits for both groups on every day.
+    Pairs of detections 1.25 to 1.75 ms apart are too many, most clearly on day 10, but no day passes
+    with a dead time of 0.75 or 1.75 ms either. The result is for the fcm clusters and does not show that
+    clusters separated by hand would fail. Question for the paper's authors. Which spike threshold was
+    used on each day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated
+    by hand in UMS2000?
   deviations:
   - Run under the claims file's readings T1 and T2 of the threshold; all agree.
   - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
@@ -50,6 +55,9 @@ outcomes:
     3 V.
   - T2 is searched between 2.5 and 8 SD, a range chosen here, as above it most spikes are lost. The fcm
     options are the MATLAB defaults, as the paper gives none.
+  - Variants with a dead time in the detection, which the paper does not mention, are shown and decide
+    nothing. They are 0.75 ms (the shadow of ss_detect in UMS2000) and 1.75 ms (chosen here from the excess
+    of close pairs of detections).
 - claim: fig3d-group1-falls
   outcome: reproduced
   notebook: reproduce_mccallum_2017.ipynb
@@ -57,9 +65,10 @@ outcomes:
   assumed: true
   notes: Leading reading, 9.93 to 3.93 spikes/s, difference -6.00 (95% interval -7.89 to -4.12), p = 3.3e-05,
     11 events, all falling (paper p = 0.00036). All four T1 readings are significant. With T2 the rate
-    falls by 1.60 to 1.78 with p = 0.061 to 0.10, which would be partially reproduced. By threshold it
-    is significant from 3 to 6 SD and not at 7 SD. Same under five seeds. Question for the paper's authors.
-    Which spike threshold was used on each day?
+    falls by 1.33 to 1.61 with p = 0.12 to 0.23, which would be partially reproduced. By threshold it
+    is significant from 3 to 6 SD and not at 7 SD. Same under five seeds. With a dead time of 1.75 ms
+    the difference is -5.87 (p = 4.3e-05). Question for the paper's authors. Which spike threshold was
+    used on each day?
   deviations:
   - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
     file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
@@ -77,10 +86,11 @@ outcomes:
   output: claim:fig3d-group1-recovers
   assumed: true
   notes: Leading reading, 4.00 to 8.40 spikes/s, difference 4.40 (2.98 to 5.82), p = 9.7e-05, 9 events
-    (paper p = 0.0023). 12 of 16 readings are significant; T2 with W2 (4 readings, 8 events) gives a rise
-    of 1.47 to 1.65 with p = 0.074 to 0.11, which would be partially reproduced. Same under five seeds.
-    Question for the paper's authors. Which threshold, and is the recovery rate taken over the 5 s before
-    or after the 90 s mark?
+    (paper p = 0.0023). 11 of 16 readings are significant; five with T2 (all four with W2, and one with
+    W1) give a rise of 0.82 to 1.58 with p = 0.071 to 0.32, which would be partially reproduced. With
+    a dead time of 1.75 ms the difference is 4.39 (p = 6.7e-05). Same under five seeds. Question for the
+    paper's authors. Which threshold, and is the recovery rate taken over the 5 s before or after the
+    90 s mark?
   deviations:
   - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
     file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
@@ -104,8 +114,8 @@ outcomes:
   notes: Leading reading, 9.32 before and 8.40 after recovery, difference -0.93 (-1.74 to -0.11), p =
     0.030, 9 events (paper p = 0.34), so the paper's test finds a difference. The result is fragile. 13
     of 16 readings, all 8 with T2 among them, find none, and at 4.5 and 5 SD p is 0.10 and 0.51. The criterion
-    judges absence on the leading readings. Same under five seeds. Question for the paper's authors. Which
-    threshold, and where is the 5 s recovery interval?
+    judges absence on the leading readings. Same under five seeds. With a dead time of 1.75 ms p is 0.048.
+    Question for the paper's authors. Which threshold, and where is the 5 s recovery interval?
   deviations:
   - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
     file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
@@ -126,7 +136,7 @@ outcomes:
   notebook: reproduce_mccallum_2017.ipynb
   output: claim:fig3d-group2-rises
   notes: Leading reading, 3.38 to 9.03 spikes/s, difference 5.65 (3.16 to 8.15), p = 0.0005, 11 events,
-    all rising (paper p = 0.00019). All 8 readings are significant (p at most 0.0011). Mean rise 9.00,
+    all rising (paper p = 0.00019). All 8 readings are significant (p at most 0.0021). Mean rise 9.00,
     2.04 and 6.76 on days 7, 10 and 16. Same under five seeds.
   deviations:
   - Run under the claims file's readings T1 and T2 of the threshold, which the paper does not give; all
@@ -182,10 +192,10 @@ outcomes:
   output: claim:fig3-hypoxia-repeatable-days
   notes: Group 1 falls and Group 2 rises on average on all three days under every reading (leading reading,
     Group 1 -9.04, -4.57 and -5.15, Group 2 9.00, 2.04 and 6.76 spikes/s). Both change in the stated direction
-    in 11 of 11 events with T1 and in 7 or 8 with T2. With all spikes together the rate does not change
-    (13.31 and 13.15 per second, p = 0.88) and the median height rises from 10.05 to 13.10 uV (p = 8.6e-05),
-    so the opposite changes can come from spikes growing across the boundary between the groups. Same
-    under five seeds.
+    in 11 of 11 events with T1 and in 5 to 7 with T2, where the mean fall of Group 1 on days 10 and 16
+    is only 0.10 to 0.50. With all spikes together the rate does not change (13.31 and 13.15 per second,
+    p = 0.88) and the median height rises from 10.05 to 13.10 uV (p = 8.6e-05), so the opposite changes
+    can come from spikes growing across the boundary between the groups. Same under five seeds.
   deviations:
   - Run under the claims file's readings T1 and T2 of the threshold; all agree.
   - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
@@ -202,8 +212,12 @@ outcomes:
   notes: With T1 2 of 6 fractions are below 0.17. Group 1 has 0.447, 0.710 and 0.702 (paper 0.1143, 0
     and 0) and Group 2 0.172, 0.101 and 0.054 (paper 0, 0.1646 and 0). With T2 5 of 6 are, which would
     be partially reproduced. The fraction falls with the threshold, and at 7 SD all six are below 0.17.
-    Same under five seeds. Question for the paper's authors. Which spike threshold was used on each day,
-    and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated by hand in UMS2000?
+    Same under five seeds. A dead time of 0.75 ms changes at most 3 violations. One of 1.75 ms leaves
+    20, 33 and 42 of 35, 96 and 96 violations in Group 1 and fractions of 0.26, 0.24 and 0.30, with 3
+    of 6 below 0.17 (not reproduced). The result is for the fcm clusters and does not show that clusters
+    separated by hand would fail. Question for the paper's authors. Which spike threshold was used on
+    each day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated by
+    hand in UMS2000?
   deviations:
   - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
     file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
@@ -216,16 +230,20 @@ outcomes:
     the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
     of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
     3 V.
+  - Variants with a dead time in the detection, which the paper does not mention, are shown and decide
+    nothing. They are 0.75 ms (the shadow of ss_detect in UMS2000) and 1.75 ms (chosen here from the excess
+    of close pairs of detections).
 - claim: table2-group1-more-undetected
   outcome: reproduced
   notebook: reproduce_mccallum_2017.ipynb
   output: claim:table2-group1-more-undetected
   assumed: true
-  notes: With T1 the undetected fraction is 0.0314, 0.0444 and 0.000647 for Group 1 and below 1e-7 for
+  notes: With T1 the undetected fraction is 0.0331, 0.052 and 0.00032 for Group 1 and 0.0001 or less for
     Group 2 on days 7, 10 and 16 (paper 0.1208, 0.1713 and 0.1472 for Group 1). It holds on 3 of 3 days
     at 5 SD and on 2 of 3 at 3 SD. It follows in part from Group 1 being defined as the smaller group.
-    Same under five seeds. Question for the paper's authors. Which spike threshold was used on each day,
-    and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated by hand in UMS2000?
+    Same under five seeds. The paper's fractions may come from clusters separated by hand. Question for
+    the paper's authors. Which spike threshold was used on each day, and do Tables 1 and 2 and Figure
+    4 rest on the fcm clusters or on clusters separated by hand in UMS2000?
   deviations:
   - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
     file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
@@ -244,10 +262,13 @@ outcomes:
   output: claim:table2-few-censored-overlapping
   assumed: true
   notes: 8 of 12 fractions are within their limits with T1 and with T2. All six censored fractions are
-    (0.0040 to 0.0059 with T1, 0.0025 to 0.0054 with T2), and 2 of 6 overlap fractions. The failing overlap
-    fractions are 0.046 to 1.11 with T1. Same under five seeds. Question for the paper's authors. Which
-    spike threshold was used on each day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters
-    or on clusters separated by hand in UMS2000?
+    (0.0040 to 0.0059 with T1, 0.0024 to 0.0054 with T2), and 2 of 6 overlap fractions. The failing overlap
+    fractions are 0.046 to 1.11 with T1. Same under five seeds. At the clusters before the mixture is
+    fitted no overlap fraction is within the limit (6 of 12 together, the same outcome). With a dead time
+    of 1.75 ms it is 8 of 12 with T1 and 7 of 12 with T2. The result is for the fcm clusters and does
+    not show that clusters separated by hand would fail. Question for the paper's authors. Which spike
+    threshold was used on each day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on
+    clusters separated by hand in UMS2000?
   deviations:
   - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
     also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
@@ -257,20 +278,27 @@ outcomes:
     of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
     3 V.
 - claim: fig4a-pc-stable
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_mccallum_2017.ipynb
   output: claim:fig4a-pc-stable
   assumed: true
-  notes: With components for each day (a) the criterion holds for 6 of 6 group and day pairs under T1
-    and T2. With components common to all days (b) it holds for 3 of 6 under both, which would be partially
-    reproduced. Under (a) the test is weak, as each day's scores are centred on that day. In common components
-    Group 2 of day 16 lies at Group 1 of days 7 and 10. The statement also says that the groups are separate,
-    which fig3c-two-groups does not find. Same under five seeds. Question for the paper's authors. Were
-    the components of Figure 4a and Supplementary Figures 6a and 7a computed for each day or for all days
-    together?
+  notes: With components for each day and uncentred scores (a0) the criterion holds for 4 of 6 group and
+    day pairs under T1 and 3 of 6 under T2. With components common to all days (b) it holds for 3 of 6
+    under both. With each day's scores centred on that day (a) it holds for 6 of 6, which would be reproduced,
+    but almost by construction, as centring puts the two groups on opposite sides of 0 every day. Under
+    (a0) and (b) Group 2 of day 16 lies nearer to Group 1 of an earlier day than to itself, as the spikes
+    are smaller on day 16. The statement also says that the groups are separate, which fig3c-two-groups
+    does not find. Same under five seeds. The paper's plots may be of clusters separated by hand. Question
+    for the paper's authors. Were the components of Figure 4a and Supplementary Figures 6a and 7a computed
+    for each day or for all days together, and were the waveforms centred?
   deviations:
-  - Assumption on the components. Reading (a), components for each day, is adopted, as the paper calculated
-    the quality metrics "for each day" (Methods) and shows each day in a figure of its own.
+  - Assumption on the components. Reading (a), components for each day, is adopted with the waveforms
+    projected as they are, without centring. The paper calculated the quality metrics "for each day" (Methods)
+    and shows each day in a figure of its own, whose legend says it uses that day's data. It made the
+    plots with plot_features of UMS2000 (Methods), which multiplies uncentred waveforms by the components,
+    and the first component runs from 0 to 120 and from 0 to 80 on the axes of Supplementary Figures 6a
+    and 7a. The uncentred scores here run from 20 to 118 on day 7 and from 5 to 77 on day 16 with T1,
+    which fits those axes. Centred scores and components common to all days are shown beside it.
   - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
     also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
     cannot be repeated from the paper.
@@ -284,11 +312,15 @@ outcomes:
   output: claim:fig4b-crosscorrelation-trend
   assumed: true
   notes: With T1 the slope on day 10 is 19.1 Hz per s of lag (95% interval +/- 13.7), p = 0.0066, with
-    20.0 Hz on average below zero lag and 21.0 above. With T2 it is 2.3, p = 0.71, which would be not
+    20.0 Hz on average below zero lag and 21.0 above. With T2 it is 1.9, p = 0.74, which would be not
     reproduced. By threshold it is significant at 3.5 and 4.5 SD and not at 3, 5, 6 or 7. Days 7 and 16
-    have steeper positive slopes under both (45.6 to 87.8). Same under five seeds. Question for the paper's
-    authors. Which spike threshold was used on each day, and do Tables 1 and 2 and Figure 4 rest on the
-    fcm clusters or on clusters separated by hand in UMS2000?
+    have steeper positive slopes under both (45.9 to 87.8). Same under five seeds. The support is weak.
+    The day-10 curve is no steady rise; with T1 it climbs to 23.3 Hz at -58 to -20 ms, dips around zero
+    lag and is 22.8 and then 21.0 Hz at positive lags. A test over 20 s blocks, which does not take neighbouring
+    bins as independent, agrees with the regression (p = 6.4e-05 with T1, 0.58 with T2). The paper's curve
+    may be of clusters separated by hand. Question for the paper's authors. Which spike threshold was
+    used on each day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated
+    by hand in UMS2000?
   deviations:
   - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
     file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
@@ -308,11 +340,13 @@ outcomes:
   notebook: reproduce_mccallum_2017.ipynb
   output: claim:fig4cd-refractory-day10
   assumed: true
-  notes: On day 10 Group 1 has more violations than Group 2, 96 against 13 with T1 and 10 against 1 with
-    T2, and the larger estimated fraction (0.710 against 0.101, and 0.120 against 0.029; paper 0 and 0.1646).
-    Among the variants only 3 SD gives Group 2 the larger count. Same under five seeds. Question for the
-    paper's authors. Which spike threshold was used on each day, and do Tables 1 and 2 and Figure 4 rest
-    on the fcm clusters or on clusters separated by hand in UMS2000?
+  notes: On day 10 Group 1 has more violations than Group 2, 96 against 13 with T1 and 9 against 1 with
+    T2, and the larger estimated fraction (0.710 against 0.101, and 0.118 against 0.032; paper 0 and 0.1646).
+    Among the variants only 3 SD gives Group 2 the larger count. Same under five seeds. With a dead time
+    of 0.75 ms the counts with T1 are 93 and 13, and with 1.75 ms 33 and 7. The result is for the fcm
+    clusters and does not show that clusters separated by hand would fail. Question for the paper's authors.
+    Which spike threshold was used on each day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters
+    or on clusters separated by hand in UMS2000?
   deviations:
   - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
     also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
@@ -321,12 +355,15 @@ outcomes:
     the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
     of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
     3 V.
+  - Variants with a dead time in the detection, which the paper does not mention, are shown and decide
+    nothing. They are 0.75 ms (the shadow of ss_detect in UMS2000) and 1.75 ms (chosen here from the excess
+    of close pairs of detections).
 - claim: methods-five-components
   outcome: not_reproduced
   notebook: reproduce_mccallum_2017.ipynb
   output: claim:methods-five-components
   notes: The first five components hold 0.979, 0.980 and 0.965 of the variance on days 7, 10 and 16 with
-    T1 and 0.975, 0.961 and 0.955 with T2; for single recordings 0.965 to 0.982 and 0.954 to 0.979. Six
+    T1 and 0.976, 0.960 and 0.954 with T2; for single recordings 0.965 to 0.982 and 0.953 to 0.979. Six
     are needed for 99% on each day with T1. No random step is involved.
   deviations:
   - Run under the claims file's readings T1 and T2 of the threshold; all agree.
@@ -503,5 +540,217 @@ findings:
     with it. Question for the authors. Which interval and window were used?
 - kind: methods_unavailable
   statement: The paper does not say whether the principal components of Figure 4a and Supplementary Figures
-    6a and 7a were computed for each day or for all days together. The groups keep their places in the
-    first case and not in the second. Question for the authors. Which was it?
+    6a and 7a were computed for each day or for all days together, or whether the waveforms were centred.
+    The axes, which start at 0 on the first component, suggest uncentred waveforms. The groups keep their
+    places on all days only with components for each day and centred waveforms. Question for the authors.
+    Which was it?
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file. The verifier tested helper functions on synthetic inputs, compared the
+    ports with the UMS2000 source, and checked the archive's file list for the blocked claims. It did
+    not download the recordings or rerun the notebook, and says that docs/protocol.md was not supplied
+    to it. Its report is transcripts/mccallum-2017/verifier-1-report.md.
+  results:
+  - claim: fig3c-two-groups
+    agrees: true
+    outcome: not_reproduced
+    reason: No day is within both limits under T1/T2 x S1/S2 or any of five seeds. T1 S1 false-positive
+      overlap is 0.86-0.91 for Group 1, against a limit of 0.0377. (Problem 2) Possible repeat detections
+      were never checked; they could draw one mixture component onto the tail, which would explain overlaps
+      near 0.9. (Problem 3) Negative outcomes under C1 do not show that the paper's own clusters fail.
+      It asked for a histogram of intervals under 3 ms, the mean waveform of the tail events, a rerun
+      with a 0.75 ms dead time, the fitted components and the overlap at the starting clusters.
+    response: All of these are added. The verifier is right that one component goes to a broad minority
+      of the spikes (6% to 9% with T1), and the conclusion says so. The overlap at the starting clusters
+      (0.06 to 0.23) is still above the limits on every day. Close pairs of detections are in excess at
+      1.25 to 1.75 ms, so 0.75 ms removes almost none; a variant of 1.75 ms is added, and no day passes
+      with either. The conclusion now says so. Outcome unchanged.
+  - claim: fig3d-group1-falls
+    agrees: true
+    outcome: reproduced
+    reason: 'Leading reading: -6.00 spikes/s, p = 3.3e-5, n = 11. All four T2 readings fall with p = 0.061-0.10
+      (partial), but T2 is mis-set. (Problem 1) The port of undetected.m sets the starting SD from values
+      at or below the mode where the original uses those at or above it, so the T2 thresholds are probably
+      too high and all T2 results are unreliable.'
+    response: The port is corrected and tested at seven known fractions from 0.02 to 0.45. T2 is now 5.1,
+      7.1 and 6.8 SD on days 7, 10 and 16 (it was 5.2, 6.9 and 6.5), so the corrected thresholds are not
+      lower on the whole. Under it the fall is 1.33 to 1.61 with p = 0.12 to 0.23, still partial. Outcome
+      unchanged, on the assumption of T1.
+  - claim: fig3d-group1-recovers
+    agrees: true
+    outcome: reproduced
+    reason: +4.40, p = 9.7e-5, n = 9. 12 of 16 readings reproduce. The four partial ones are all T2 with
+      W2.
+    response: With the corrected T2, 11 of 16 readings reproduce and five with T2 are partial. Outcome
+      unchanged.
+  - claim: fig3d-group1-returns-to-baseline
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The criterion is judged on the leading reading only: -0.93 [-1.74, -0.11], p = 0.030. This
+      is fragile: 13 of 16 readings give p >= 0.05, and so do thresholds of 4.5-6 SD.'
+    response: No change to the outcome. The conclusion already calls it fragile. A variant with a dead
+      time of 1.75 ms is added (p = 0.048).
+  - claim: fig3d-group2-rises
+    agrees: true
+    outcome: reproduced
+    reason: +5.65, p = 5.0e-4. All 8 readings agree.
+    response: Rerun with the corrected T2; all 8 still agree.
+  - claim: fig3d-group2-recovers
+    agrees: true
+    outcome: reproduced
+    reason: -3.99, p = 4.9e-4. All 16 readings agree.
+    response: Rerun with the corrected T2; all 16 still agree.
+  - claim: fig3d-group2-above-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: +0.71, p = 0.063. Readings split 2 reproduced, 10 partial, 4 not reproduced.
+    response: Rerun with the corrected T2; the split is the same.
+  - claim: fig3-hypoxia-repeatable-days
+    agrees: true
+    outcome: reproduced
+    reason: Group 1 falls and Group 2 rises on all three days in every reading. Under T1, 11 of 11 events
+      do both.
+    response: Rerun with the corrected T2. All three days still hold; both groups change as stated in
+      5 to 7 of 11 events (7 or 8 before), and the conclusion says that the fall of Group 1 is then small
+      on days 10 and 16.
+  - claim: table1-refractory-below-017
+    agrees: true
+    outcome: not_reproduced
+    reason: T1 has 2 of 6 values below 0.17, with Group 1 at 0.45, 0.71 and 0.70. T2 has 5 of 6 (partial),
+      but that rests on problem 1. (Problem 2) Repeat detections could inflate Group 1 violations. (Problem
+      3) Negative outcomes under C1 do not show that the paper's own clusters fail.
+    response: The port is corrected and tested at seven known fractions from 0.02 to 0.45. T2 is now 5.1,
+      7.1 and 6.8 SD on days 7, 10 and 16 (it was 5.2, 6.9 and 6.5), so the corrected thresholds are not
+      lower on the whole. It still gives 5 of 6. With a dead time of 0.75 ms T1 gives 2 of 6, and with
+      1.75 ms, which removes about half of the Group 1 violations, 3 of 6, both not reproduced. The conclusion
+      now says so. Outcome unchanged.
+  - claim: table2-group1-more-undetected
+    agrees: true
+    outcome: reproduced
+    reason: Group 1 exceeds Group 2 on 3 of 3 days under T1. The day-16 value is only 0.0006, against
+      0.1472 in the paper. (Problem 1) The port and the original agree at low fractions, so the T1 result
+      probably stands.
+    response: It stands with the corrected port, on 3 of 3 days (0.0331, 0.052 and 0.00032 against 0.0001
+      or less). The conclusion now notes how small the day-16 value is.
+  - claim: table2-few-censored-overlapping
+    agrees: true
+    outcome: partially_reproduced
+    reason: '8 of 12 values are within limits under both T1 and T2: censored 6 of 6, overlap 2 of 6. (Problem
+      3) Negative outcomes under C1 do not show that the paper''s own clusters fail.'
+    response: Still 8 of 12 under both. The overlap at the starting clusters and with a dead time of 1.75
+      ms is added (6 of 12, and 8 and 7 of 12). The conclusion now says so.
+  - claim: fig4a-pc-stable
+    agrees: false
+    outcome: partially_reproduced
+    reason: Reading (a) holds for 6 of 6 and reading (b) for 3 of 6, under both T1 and T2. Reading (a)
+      is nearly automatic (Problem 4), as per-day centring places the two groups on opposite sides of
+      zero every day. The axes of Supplementary Figures 6a and 7a run from 0 to 120 and 0 to 80 on PC1,
+      and plot_features projects uncentred waveforms, so the paper's plots are probably per-day and uncentred.
+      Neither the claims file nor the notebook includes that reading.
+    response: Outcome changed from reproduced to partially reproduced. The uncentred reading is added
+      and adopted, as the axes and plot_features support it. It holds for 4 of 6 pairs with T1 and 3 of
+      6 with T2, and as the verifier expected Group 2 of day 16 lies nearer to Group 1 of day 7 than to
+      Group 2 of day 7. Uncentred scores are one way of computing reading (a) of the criterion, a detail
+      the claims file leaves open and does not misread, so no question is put to a reader.
+  - claim: fig4b-crosscorrelation-trend
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced, weakly. T1 day 10: slope +19.1, p = 0.0066. T2: slope +2.3, p = 0.71. Mean rates
+      are 20.0 Hz below zero lag and 21.0 Hz above. (Problem 5) The day-10 correlogram is not a steady
+      upward trend, and the regression treats neighbouring bins as independent. The claims file prescribes
+      this test, so the outcome stands, but the support is weak.'
+    response: The conclusion now says that the support is weak and describes the shape of the curve. A
+      test over 20 s blocks is added, which gives p = 6.4e-05 with T1 and 0.58 with T2. With the corrected
+      T2 the slope is 1.9 (p = 0.74). Outcome unchanged.
+  - claim: fig4cd-refractory-day10
+    agrees: true
+    outcome: not_reproduced
+    reason: Group 1 exceeds Group 2 by count and by fraction under T1 (96 vs 13; 0.71 vs 0.10) and T2
+      (10 vs 1; 0.12 vs 0.03). (Problem 2) The failure may partly reflect detection. (Problem 3) Negative
+      outcomes under C1 do not show that the paper's own clusters fail.
+    response: Rerun with a dead time. The T1 counts are 93 and 13 with 0.75 ms and 33 and 7 with 1.75
+      ms, so Group 1 still exceeds Group 2. The conclusion now says so. Outcome unchanged.
+  - claim: methods-five-components
+    agrees: true
+    outcome: not_reproduced
+    reason: Five components hold 95.4-98.2% under T1/T2 and S1/S2. None exceeds 99%.
+    response: With the corrected T2 the range is 95.3% to 98.2%. Outcome unchanged.
+  - claim: snr-above-10db
+    agrees: true
+    outcome: partially_reproduced
+    reason: Every glossopharyngeal group and recording exceeds 10 dB, the lowest at 10.1 dB (unfiltered,
+      10 log10). There are no vagus data, and the criterion makes that case partial.
+    response: No change.
+  - claim: fig2c-snr-levels
+    agrees: true
+    outcome: blocked
+    reason: These need three subjects over 10 weeks. The archive has one rat on days 7-16.
+    response: No change.
+  - claim: fig2c-snr-stable
+    agrees: true
+    outcome: blocked
+    reason: These need three subjects over 10 weeks. The archive has one rat on days 7-16.
+    response: No change.
+  - claim: fig2b-impedance-stable
+    agrees: true
+    outcome: blocked
+    reason: There is no impedance series, and the impedances stored in the recordings are 0.
+    response: No change.
+  - claim: fig2a-flexural-rigidity
+    agrees: true
+    outcome: blocked
+    reason: There are no bench data.
+    response: No change.
+  - claim: suppfig1a-conductive-flexible
+    agrees: true
+    outcome: blocked
+    reason: There are no bench data.
+    response: No change.
+  - claim: suppfig5-no-triboelectric-noise
+    agrees: true
+    outcome: blocked
+    reason: There are no bench data.
+    response: No change.
+  - claim: fig1f-vagus-16-weeks
+    agrees: true
+    outcome: blocked
+    reason: There are no vagus recordings.
+    response: No change.
+  - claim: fig5-vagus-gastric-bursts
+    agrees: true
+    outcome: blocked
+    reason: There are no vagus recordings.
+    response: No change.
+  - claim: fig6-7-no-inflammation
+    agrees: true
+    outcome: blocked
+    reason: There are no histology images. The only jpg is the banner.
+    response: No change.
+  - claim: fig6-7-thin-encapsulation
+    agrees: true
+    outcome: blocked
+    reason: There are no histology images. The only jpg is the banner.
+    response: No change.
+  - claim: disc-thinner-than-other-implants
+    agrees: true
+    outcome: blocked
+    reason: There are no histology images. The only jpg is the banner.
+    response: No change.
+  - claim: fig8-threshold-slope
+    agrees: true
+    outcome: blocked
+    reason: There are no stimulation data.
+    response: No change.
+  - claim: fig8-threshold-rise-week4
+    agrees: true
+    outcome: blocked
+    reason: There are no stimulation data.
+    response: No change.
+  - claim: disc-stimulation-16-months
+    agrees: true
+    outcome: blocked
+    reason: There are no stimulation data.
+    response: No change.

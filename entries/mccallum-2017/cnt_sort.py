@@ -52,10 +52,21 @@ def trigger_runs(adc, fs, bounce=BOUNCE_S):
     return np.array(out)
 
 
-def detect(x, thr):
-    """Samples of the local maxima above thr with a whole window around them."""
+def detect(x, thr, dead=0, keep="first"):
+    """Samples of the local maxima above thr with a whole window around them. The paper's rule has no
+    dead time (dead=0). With one (in samples), a variant, a maximum closer than that to the last one
+    kept is dropped (keep="first", the shadow of ss_detect), or the lower of the two is ("taller")."""
     i = np.flatnonzero((x[1:-1] > x[:-2]) & (x[1:-1] >= x[2:]) & (x[1:-1] > thr)) + 1
-    return i[(i >= HALF) & (i < x.size - HALF)]
+    i = i[(i >= HALF) & (i < x.size - HALF)]
+    if dead:
+        kept = []
+        for k in i.tolist():
+            if not kept or k - kept[-1] > dead:
+                kept.append(k)
+            elif keep == "taller" and x[k] > x[kept[-1]]:
+                kept[-1] = k
+        i = np.array(kept, int)
+    return i
 
 
 def waveforms(x, i):
@@ -88,10 +99,10 @@ def fcm(x, seed, c=2, m=2.0, max_iter=100, tol=1e-5):
     return u, it
 
 
-def sort_unit(traces, fs, thr, seed):
+def sort_unit(traces, fs, thr, seed, dead=0, keep="first"):
     """Detect, align, reduce and cluster the filtered traces of one unit of clustering (one recording,
     or the recordings of a day). Labels are 1 (smaller amplitude) and 2."""
-    idx = [detect(x, thr) for x in traces]
+    idx = [detect(x, thr, dead, keep) for x in traces]
     w = np.concatenate([waveforms(x, i) for x, i in zip(traces, idx)])
     score, comp, var = pca(w)
     u, it = fcm(score[:, :5], seed)
@@ -101,6 +112,7 @@ def sort_unit(traces, fs, thr, seed):
         k = 1 - k
     return {"idx": idx, "rec": np.repeat(np.arange(len(idx)), [len(i) for i in idx]),
             "t": np.concatenate(idx) / fs, "w": w, "score": score[:, :5], "comp": comp[:5],
+            "offset": comp[:5] @ w.mean(0),  # score + offset: projection of the uncentred waveforms
             "var": var, "label": k + 1, "iterations": it, "thr": thr, "height": height,
             "ptp": np.ptp(w, axis=1), "dur": np.array([x.size / fs for x in traces]), "fs": fs}
 
@@ -143,13 +155,13 @@ def unwrapped(s, spacing=0.5):
     return s["t"] + off[s["rec"]]
 
 
-def rpv_contamination(s, g):
+def rpv_contamination(s, g, shadow=SHADOW):
     """ss_rpv_contamination: expected fraction of false positives and the number of violations."""
     t = np.sort(unwrapped(s)[s["label"] == g])
     n = np.count_nonzero(np.diff(t) <= REFRACTORY)
     if len(t) == 0:
         return np.nan, 0
-    p = (n / (2 * (REFRACTORY - SHADOW) * len(t))) / (len(t) / s["dur"].sum())
+    p = (n / (2 * (REFRACTORY - shadow) * len(t))) / (len(t) / s["dur"].sum())
     return min(p, 1.0), int(n)
 
 
@@ -166,7 +178,7 @@ def undetected(s, g, bins=75):
     shift = int(np.floor(len(crit) * 0.05 + 0.5))
     m = crit[min(int(np.floor(np.argmin(crit[shift:] - crit[:len(crit) - shift]) + 1 + shift / 2 + 0.5)),
                  len(crit)) - 1]
-    init = np.sqrt(np.mean((m - crit[crit <= m]) ** 2))
+    init = np.sqrt(np.mean((m - crit[crit >= m]) ** 2))  # undetected.m: thresh_val >= m
     if init == 0:
         return np.nan
     sd = np.linspace(init / 2, init * 2, 20)
@@ -188,10 +200,18 @@ def _logpdf(x, mu, cov):
     return -0.5 * (z**2).sum(0) - np.log(np.diag(c)).sum() - 0.5 * x.shape[1] * np.log(2 * np.pi)
 
 
-def gaussian_overlap(s, max_iter=100, tol=1e-6):
+def _confusion(post, lab):
+    """{group: (false positives, false negatives)} from the memberships, as gaussian_overlap.m."""
+    n1, n2 = np.count_nonzero(lab == 1), np.count_nonzero(lab == 2)
+    a, b = post[1, lab == 1].sum(), post[0, lab == 2].sum()
+    return {1: (a / n1, b / n1), 2: (b / n2, a / n2)}
+
+
+def gaussian_overlap(s, max_iter=100, tol=1e-6, info=None):
     """ss_gaussian_overlap: false positives and false negatives of each group from the posteriors of
     a two-Gaussian mixture started at the clusters. Equal starting weights, the MATLAB default, as the
-    package misspells the field that would set them. Returns {group: (fp, fn)}, dimensions, iterations."""
+    package misspells the field that would set them. Returns {group: (fp, fn)}, dimensions, iterations.
+    A dict given as `info` receives the fitted weights, means, covariances and memberships."""
     w = s["w"] - s["w"].mean(0)
     _, sv, vt = np.linalg.svd(w, full_matrices=False)
     cum = np.cumsum(sv)
@@ -200,6 +220,9 @@ def gaussian_overlap(s, max_iter=100, tol=1e-6):
     lab = s["label"]
     par = [(x[lab == g].mean(0), np.cov(x[lab == g].T)) for g in (1, 2)]
     pi, last = np.array([0.5, 0.5]), -np.inf
+    if info is not None:   # overlap at the starting clusters, before any fitting
+        lp = np.array([np.log(p) + _logpdf(x, *q) for p, q in zip(pi, par)])
+        info["start"] = _confusion(np.exp(lp - np.logaddexp(*lp)), lab)
     try:
         for it in range(1, max_iter + 1):
             lp = np.array([np.log(p) + _logpdf(x, *q) for p, q in zip(pi, par)])
@@ -215,9 +238,10 @@ def gaussian_overlap(s, max_iter=100, tol=1e-6):
         return {1: (np.nan, np.nan), 2: (np.nan, np.nan)}, nd, -1
     if post[0, lab == 1].mean() + post[1, lab == 2].mean() < 1:
         post = post[::-1]
-    n1, n2 = np.count_nonzero(lab == 1), np.count_nonzero(lab == 2)
-    a, b = post[1, lab == 1].sum(), post[0, lab == 2].sum()
-    return {1: (a / n1, b / n1), 2: (b / n2, a / n2)}, nd, it
+        pi, par = pi[::-1], par[::-1]
+    if info is not None:
+        info.update(weights=pi, par=par, share=[[post[c, lab == g].mean() for c in (0, 1)] for g in (1, 2)])
+    return _confusion(post, lab), nd, it
 
 
 def l_ratio(s, g):
