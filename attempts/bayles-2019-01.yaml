@@ -25,12 +25,16 @@ inputs:
     (reference 2). SPARC dataset 208, version 4, files/derivative/Mouse_transcriptome_data.xlsx, for table3-overlap-with-mouse.
   source: https://doi.org/10.26275/etae-2vnq
 - what: The paper's RNA-seq reads, 12 runs (SRR8258199 to SRR8258210), read from the European Nucleotide Archive.
-    Read counts, read headers (lanes) and the first 4000 pairs of each run, for rnaseq-depth-and-mapping and the
-    lane variant.
+    Read counts, read headers (lanes), the first 4000 pairs of each run and 1000 pairs from its middle, for rnaseq-depth-and-mapping
+    and the lane variant. Mate 2 of SRR8258208 was not served in the last run, so its pairs are not in the sample.
   source: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA505849
 - what: The rat genome assembly Rnor_6.0 (Ensembl, GCA_000001895.4), as genome.fa in the public iGenomes bucket,
     for the mapping rate.
   source: https://ngi-igenomes.s3.amazonaws.com/igenomes/Rattus_norvegicus/Ensembl/Rnor_6.0/Sequence/WholeGenomeFasta/genome.fa
+- what: Mean expression of 4 Wistar and 4 SHR male rat stellate ganglia, the Bardsley study (references 8 and 9)
+    as analysed again by its authors. SPARC dataset 139, version 3, files/derivative/Differential_expression/Average_per_strain.csv,
+    shown without a judgement for top-genes-match-earlier-studies.
+  source: https://doi.org/10.26275/6b53-usyr
 outcomes:
 - claim: body-weight-sex
   outcome: blocked
@@ -45,17 +49,23 @@ outcomes:
   output: claim:rnaseq-depth-and-mapping
   measured:
   - 74.53
-  - 97.29
+  - 97.26
   notes: The 12 runs of SRA PRJNA505849 average 37.27 million pairs, or 74.53 million single reads (reading b).
-    Of 48000 sampled pairs 97.29% map (ii) and 85.21% map uniquely (i); per library 95.9 to 97.9%. With other length
-    rules the mapped rate is 91.2 to 98.7%. The dataset holds no reads or mapping statistics.
+    Of 44000 sampled pairs from 11 runs 97.26% map (ii) and 85.13% map uniquely (i); per library 95.9 to 97.9%.
+    With other length rules the mapped rate is 91.1 to 98.7%. The mapping half is weak evidence, as the tolerance
+    is wide, the unique rate is inside it by half a point and the aligner is another one. The first reads stand
+    for the rest, since 1000 pairs per run from the middle of the files map at 83.5% and the first 1000 at 83.7%
+    when the same bases are unknown in both (73.5% uniquely in both). The dataset holds no reads or mapping statistics.
   deviations:
   - The paper aligned all reads with STAR 020201 in two-pass mode (Methods, Bioinformatics, paragraph 1). STAR is
     not a Python package and its rat index does not fit the memory here. minimap2 (mappy, preset splice:sr) is used
     on the same assembly, Rnor_6.0, without the annotation.
-  - The first 4000 pairs of each file are aligned, not all, and adapters are not trimmed.
+  - The first 4000 pairs of each file are aligned, not all, and adapters are not trimmed. Library Male 3 (SRR8258208)
+    is left out of the mapping rate, because the archive did not serve its second read file when the entry was run.
   - A pair is mapped when 0.66 of its bases match on one piece of the genome, the length rule of STAR by default.
     The paper gives no setting.
+  - Pairs from the middle of a gzip file have about 4 unknown bases in 100, given to the aligner as N, and pairs
+    with more than 8 in a mate are skipped. They are used only for the comparison with the first pairs.
 - claim: gene-filter-count
   outcome: reproduced
   notebook: reproduce_bayles_2019.ipynb
@@ -64,8 +74,9 @@ outcomes:
   - 15977
   notes: The expression table has 15977 genes, and all pass more than 0.3 CPM in at least 5 of 12 samples. The fifth
     highest CPM starts at 0.3004, with 136 genes from 0.30 to 0.33; a rule of six samples keeps 15825. 0.3 CPM is
-    a count of 7.55 in the smallest library, as the paper says. The counts of the genes that were removed are not
-    deposited, so the test shows that the retained genes pass and not that the others fail.
+    a count of 7.55 in the smallest library, as the paper says. The test is close to circular, as the table had
+    already been filtered. It shows that the table is consistent with the rule and not that filtering all genes
+    gives 15977, since the counts of the genes removed are not deposited.
   deviations:
   - The filter is applied to genes that had already passed it, with library sizes summed over them.
 - claim: fig1b-ne-higher-female-ventricles
@@ -86,9 +97,13 @@ outcomes:
   output: claim:fig1b-base-to-apex-gradient
   notes: Region effect F(3, 30) = 97.65, p = 1.4e-15 over the four regions (reading a) and F(2, 20) = 7.97, p =
     0.0028 over the left ventricle (reading b). Means over both sexes fall from 5.15 to 4.37 to 4.15 pmol/mg, in
-    the same order within each sex. p < 0.0001 holds under reading (a) only.
+    the same order within each sex. p < 0.0001 holds under reading (a) only, with the right ventricle in the model,
+    while the gradient lies within the left ventricle. With the Greenhouse-Geisser correction the p are 1.5e-13
+    and 0.0034.
   deviations:
   - The regions entered in the ANOVA are not listed; both readings are run.
+  - The paper names no correction for sphericity. None is applied in the main result, and the Greenhouse-Geisser
+    correction is a variant.
 - claim: fig1c-right-atrium-ne-ach
   outcome: reproduced
   notebook: reproduce_bayles_2019.ipynb
@@ -96,13 +111,16 @@ outcomes:
   notes: With five females NE is 24.96 in males and 32.35 in females (Student p = 0.0019, Welch 0.0022) and ACh
     8.40 and 10.52 pmol/mg (p = 0.026 and 0.026). With all six females in the dataset neither differs, NE 29.51
     (p = 0.19) and ACh 9.14 (p = 0.65), and the outcome would be not reproduced. Leaving out any other female gives
-    p of 0.24 or more for NE. Question for the authors - was Female Rat 3 the right atrium left out of Figure 1C,
-    and why?
+    p of 0.24 or more for NE and 0.73 or more for ACh. Female Rat 3 was identified by matching Figure 1C, so the
+    match of the means is not independent evidence. It is an outlier among the six by Grubbs' test (NE 1.91, ACh
+    2.01, two-sided 5% limit 1.887). The HPLC workbook has no note or comment on it. Question for the authors -
+    was Female Rat 3 the right atrium left out of Figure 1C, and why?
   deviations:
   - Assumption. The Figure 1 legend gives n = 5 for the female right atrium and no reason. The dataset has six.
     The one left out is taken to be Female Rat 3, because only then do the means match Figure 1C (about 32 and 10.5),
     and its NE and ACh are the lowest. The claims file (O6) says to use all values present, on the understanding
-    that there are five; its criterion for the ratio names five females. The result with all six is shown.
+    that there are five; its criterion for the ratio names five females. The result with all six is shown. The two
+    statements of the claims file are asked about in questions/bayles-2019.yaml.
   - ACh is deposited in pmol/mL. It is converted with the 300 ul homogenization volume (Methods, HPLC analysis)
     and the tissue weight.
   assumed: true
@@ -128,8 +146,9 @@ outcomes:
   output: claim:heart-no-dhpg
   notes: 7 of 72 heart samples have DHPG above zero, 0.013 to 0.130 pmol/mg, 0.2 to 1.8% of their NE. Three are
     right ventricles and four are female left apex samples. The other 65 are zero. The claim would hold if values
-    this small count as below detection, which neither the paper nor the dataset says. No chromatogram is deposited.
-    Question for the authors - what was the detection limit for DHPG?
+    this small count as below detection, which neither the paper nor the dataset says. No chromatogram is deposited,
+    so integration noise cannot be excluded, and the HPLC workbook states no detection limit. Question for the authors
+    - what was the detection limit for DHPG?
   deviations:
   - Assumption. No detection limit is given in the paper or the data, so any value above zero counts as detected,
     as the criterion has it.
@@ -208,9 +227,9 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_bayles_2019.ipynb
   output: claim:neurotransmission-genes-no-difference
-  notes: Of the 218 genes labelled in S1 to S8 Figs, Htr3b differs (log2FC 0.49, FDR 0.029), as in Table 2 of the
-    paper. Without it none does; the next is Htr2b at FDR 0.062. Of ten genes for the synthesis, storage, reuptake
-    and metabolism of NE none is below 0.05; Slc18a1 is at 0.054.
+  notes: No label of the figures is missing from the table. Of the 218 genes labelled in S1 to S8 Figs, Htr3b differs
+    (log2FC 0.49, FDR 0.029), as in Table 2 of the paper. Without it none does; the next is Htr2b at FDR 0.062.
+    Of ten genes for the synthesis, storage, reuptake and metabolism of NE none is below 0.05; Slc18a1 is at 0.054.
   deviations:
   - limma, voom and TMM are Python versions written for this entry. They agree with the log2FC and p-values in the
     dataset to about 1e-9.
@@ -287,8 +306,9 @@ outcomes:
   outcome: blocked
   blocked_by: methods_underspecified
   notes: The paper gives no background, annotation set, correction or threshold for Panther v13 and DAVID and shows
-    no result. The gene list itself is reproduced (table2-gene-list). No enrichment was run. Question for the authors
-    - which gene list, background, annotation sets, correction and threshold were used?
+    no result. The gene list itself is reproduced (table2-gene-list). No enrichment was run. The analysis report
+    in the dataset says nothing on enrichment. Question for the authors - which gene list, background, annotation
+    sets, correction and threshold were used?
 - claim: table3-overlap-with-mouse
   outcome: reproduced
   notebook: reproduce_bayles_2019.ipynb
@@ -316,75 +336,85 @@ outcomes:
   output: context:top-genes-match-earlier-studies
   notes: The paper gives no number of genes, measure or threshold for the match. Shown unjudged, 63 genes are in
     the top 100 of both the rat and the mouse data, among 12214 genes in common, and the mean CPM correlate (Spearman
-    0.81). The Bardsley data were not compared. Question for the authors - how many genes were compared, and by
-    what measure?
+    0.81). With the Bardsley data (SPARC dataset 139) 60 genes are shared for Wistar and 59 for SHR rats, among
+    11794 in common (Spearman 0.78 for both). Unrelated lists would share about one. Question for the authors -
+    how many genes were compared, and by what measure?
+  deviations:
+  - The Bardsley values are strain means from a later analysis by that study's authors (Salmon, DESeq2), not those
+    the paper saw.
 - claim: fig3-qpcr-higher-in-males
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 3, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself.
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself.
 - claim: fig3-qpcr-higher-in-females
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 3, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself.
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself.
 - claim: fig3-th-ret-similar
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 3, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself. The RNA-seq half
-    agrees, with log2FC 0.001 (FDR 0.99) for Th and 0.108 (FDR 0.46) for Ret.
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself. The RNA-seq half agrees, with log2FC 0.001 (FDR 0.99) for Th and 0.108 (FDR
+    0.46) for Ret.
 - claim: fig3-nr4a2-not-significant
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 3, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself. In the RNA-seq Nr4a2
-    is higher in females (log2FC -0.76, FDR 0.026).
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself. In the RNA-seq Nr4a2 is higher in females (log2FC -0.76, FDR 0.026).
 - claim: qpcr-agrees-with-rnaseq
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 3, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself. The claim depends
-    on two blocked claims.
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself. The claim depends on two blocked claims.
 - claim: fig4-scg-penk-htr3b
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 4, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself.
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself.
 - claim: fig4-scg-no-difference-others
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 4, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself.
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself.
 - claim: fig4-scg-th-similar
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 4, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself.
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself.
 - claim: fig4-scg-higher-than-stellate
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
   notes: The dataset holds qPCR only as an image of Figure 4, with a bar and an error bar per sex. No value per
-    animal is deposited, here or in SRA. Reading the bars would test the figure against itself. The figure for the
-    stellate is an image too.
+    animal is deposited, here or in SRA. A count of the marks in the image finds no points. Reading the bars would
+    test the figure against itself. The figure for the stellate is an image too.
 - claim: fig5-th-protein-no-difference
   outcome: blocked
   blocked_by: methods_underspecified
@@ -394,14 +424,18 @@ outcomes:
     bands (b), on grey levels and on optical density. The base (Student p 0.25 to 0.38) and the mean per heart (0.61
     to 0.89) do not differ in any reading. The apex is higher in females in all, with p = 0.047 (a) and 0.033 (b)
     on grey levels and 0.061 (a) and 0.056 (b) on optical density; Welch p are 0.047 to 0.079. The outcome turns
-    on the intensity scale, on which the paper says nothing, and some bands reach the darkest grey level. Question
-    for the authors - how was the densitometry done (software, scale, background, which TH bands), and can the values
-    be deposited?
+    on the intensity scale, on which the paper says nothing. Over eight sets of lane widths, windows and backgrounds
+    the apex p runs from 0.030 to 0.102, below 0.05 in 14 of 32 results, and the base and the mean per heart never
+    fall below 0.24 and 0.59. Up to 8.8% of the pixels in four GAPDH bands of the apex and 2.4% in four TH bands
+    of the base are at grey level 0, so these volumes are too low. The means per heart nearest to Figure 5B (0.51
+    and 0.38) are those of optical density with the main band (0.47 and 0.36), with an apex p of 0.061. That is
+    too little to choose a scale by. Question for the authors - how was the densitometry done (software, scale,
+    background, which TH bands), and can the values be deposited?
   deviations:
   - The paper has no methods for the blots (O7). Lane positions, windows and background are standard choices of
     this entry.
-  - Lane k of the base and apex blots is taken as the same heart, as the order of the labels is the same. The files
-    do not say so. It affects only the mean per heart.
+  - Lane k of the base and apex blots is taken as the same heart. The Figure 5 legend says "Samples shown are base
+    and apex from the same hearts" and does not give the order of the lanes. It affects only the mean per heart.
 - claim: sprague-dawley-no-sex-difference
   outcome: blocked
   blocked_by: data_missing
@@ -433,7 +467,8 @@ findings:
   output: finding-atrium-exclusion
 - kind: data_missing
   statement: The qPCR of Figures 3 and 4 is deposited only as images of the figures, with no value per animal. Nine
-    claims of the paper cannot be tested.
+    claims of the paper cannot be tested. Each panel of the images holds two bars, an error bar for each and asterisks,
+    and no points.
   severity: major
   notebook: reproduce_bayles_2019.ipynb
   output: finding-qpcr-values-missing
@@ -476,15 +511,16 @@ findings:
   notebook: reproduce_bayles_2019.ipynb
   output: finding-gene-names-as-dates
 - kind: metadata_insufficient
-  statement: ACh in the atria is given in pmol/mL with no homogenization volume. The 300 ul of the paper turns it
-    into the pmol/mg of Figure 1C.
+  statement: ACh in the atria is given in pmol/mL, and the atria sheet has no homogenization volume. The 300 ul
+    of the paper, also in a note on the stellate sheet, turns it into the pmol/mg of Figure 1C.
   severity: minor
   notebook: reproduce_bayles_2019.ipynb
   output: finding-atrium-exclusion
 - kind: other
   statement: The report files/docs/DE_gender_RAT.pdf describes another run of the RNA-seq analysis than the one
     deposited, with 14850 retained genes and 19 genes in each direction, against 15977, 22 and 20 in the expression
-    table. The manifest calls it additional experimental information.
+    table. It has the same 12 samples and filter rule and a smaller smallest library, so it was made from other
+    counts, and it does not say so. The manifest calls it additional experimental information.
   about: data
   severity: minor
   notebook: reproduce_bayles_2019.ipynb
@@ -538,3 +574,240 @@ findings:
   statement: Table 1 of the paper labels its rows female then male. The table in the dataset and the values per
     ganglion show that the first value is the male one, on both sides. The unit is per ganglion, not per mg, and
     the right side has five females, not six.
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebooks with the conclusion cells and the summary removed, the helper modules
+    and the claims file, with the paper and the archive's file list. The verifier's outcomes are those of the record
+    for all 36 claims. It did not run the helper functions on synthetic inputs. It found no place where the claims
+    file misreads the paper, apart from the ambiguity of O6 on the female right atrium. Of its general points, the
+    different run behind the analysis report in files/docs is now explained in the notebook (the same samples and
+    rule, other counts), and the heads of the heart sheets and all texts of the HPLC workbook are printed.
+  results:
+  - claim: body-weight-sex
+    agrees: true
+    outcome: blocked
+    reason: Cell 7 finds 0 values under body mass. The archive file list has no other weight file.
+    response: No change to the outcome. The search for a body weight now also covers the Word, PDF and readme files,
+      and finds none.
+  - claim: rnaseq-depth-and-mapping
+    agrees: true
+    outcome: reproduced
+    reason: 74.53 M single reads; 97.3% mapped, 85.2% uniquely mapped (window 84.6 to 103.4). The mapping half is
+      weak evidence. minimap2 replaces STAR, on the first 4000 pairs of each file, not a random sample; the unique
+      rate passes by only 0.6 points and the tolerance is wide, so this is not a check of the 94% itself.
+    response: The conclusion now says that the mapping half is weak evidence and does not check the 94%. A second
+      block of 1000 pairs per library from the middle of the files was added, as asked. It maps at the rate of the
+      first 1000 pairs with the same bases unknown (83.5% and 83.7%). The archive did not serve one read file of
+      SRR8258208 in this run, so the rates are over 11 libraries, 97.26% and 85.13%.
+  - claim: gene-filter-count
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, weakly. All 15977 genes in the table pass the rule, and 0.3 CPM is a count of 7.55. The
+      rejected genes are not deposited, so the rejection step is untested. The filter test is nearly circular, because
+      the table was already filtered; the conclusion should say so.
+    response: The conclusion now says that the test is close to circular and shows consistency only. The claim that
+      the rule made the table was removed.
+  - claim: fig1b-ne-higher-female-ventricles
+    agrees: true
+    outcome: reproduced
+    reason: Females are higher in all four regions; the largest adjusted p with the pooled error is 0.045 (Sidak)
+      or 0.046 (Bonferroni). The mid region is marginal.
+    response: No change needed. The conclusion gives these values.
+  - claim: fig1b-base-to-apex-gradient
+    agrees: true
+    outcome: reproduced
+    reason: Under reading (a) the region effect has p = 1.4e-15, and base > mid > apex. The left ventricle alone
+      gives p = 0.0028. The p < 0.0001 region effect needs the right ventricle in the model, although the claimed
+      gradient is within the left ventricle. No sphericity correction is shown.
+    response: The conclusion now says that p < 0.0001 needs the right ventricle and gives p = 0.0028 for the left
+      ventricle. The Greenhouse-Geisser correction was added (1.5e-13 and 0.0034).
+  - claim: fig1c-right-atrium-ne-ach
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, only at the paper's n = 5. Without Female Rat 3, NE p = 0.0019 and ACh p = 0.026. With all
+      six females, p = 0.19 and 0.65. The omitted right atrium was identified by matching Figure 1C, so agreement
+      of the means is not independent evidence. The choice is reasonable. The claims file is ambiguous, as O6 says
+      to use all values while the criterion says 5 females. The conclusion must state both results.
+    response: The conclusion gives both results, says that the claim would not be reproduced on all the data, and
+      says that the match of the means is not independent evidence. Grubbs' test was added (1.91 for NE and 2.01
+      for ACh, limit 1.887). All texts and comments of the HPLC workbook are printed, and none is about this rat.
+      The ambiguity of O6 was added to questions/bayles-2019.yaml. The outcome stays, marked as assumed.
+  - claim: fig1c-ne-ach-ratio-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.84 with 5 females and 0.33 with 6.
+    response: No change needed.
+  - claim: ne-higher-every-region
+    agrees: true
+    outcome: reproduced
+    reason: The female mean is higher in all six regions. The stronger "significantly higher" wording fails for
+      the left atrium (p = 0.20).
+    response: No change needed. The conclusion says so.
+  - claim: heart-no-dhpg
+    agrees: true
+    outcome: not_reproduced
+    reason: 7 of 72 heart samples have DHPG above zero (0.013 to 0.130 pmol/mg), and no detection limit is stated.
+      The seven values are small (0.2 to 1.8% of NE) and could be integration noise. No chromatogram is deposited
+      to check the 3.2-minute peak. The criterion still gives not_reproduced.
+    response: The texts of the HPLC workbook were printed and hold no detection limit. The notes say that integration
+      noise cannot be excluded.
+  - claim: table1-left-stellate-dopac-ratio
+    agrees: true
+    outcome: reproduced
+    reason: DOPAC 10.40 and 15.19 (p = 0.026); ratio 17.09 and 13.31 (p = 0.0018). All four means are within tolerance.
+    response: No change needed.
+  - claim: table1-stellate-no-other-differences
+    agrees: true
+    outcome: reproduced
+    reason: The smallest Student p of the six comparisons is 0.086 (left dopamine). Means match Table 1 read as
+      male then female.
+    response: No change needed.
+  - claim: stellate-no-dhpg
+    agrees: true
+    outcome: reproduced
+    reason: All 23 measured ganglia are marked "ND".
+    response: No change needed.
+  - claim: fig2-mds-separates-sexes
+    agrees: true
+    outcome: reproduced
+    reason: A line separates the sexes under both readings, and dimension 1 alone does too.
+    response: No change needed.
+  - claim: sympathetic-genes-highly-expressed
+    agrees: true
+    outcome: reproduced
+    reason: Slc6a2, Dbh, Th and Slc18a2 rank between 2 and 51 in both sexes.
+    response: No change needed.
+  - claim: top100-genes-same-in-sexes
+    agrees: true
+    outcome: reproduced
+    reason: 99 genes are shared under both CPM readings.
+    response: No change needed.
+  - claim: catecholaminergic-genes-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: The smallest FDR is 0.20 (Dbh).
+    response: No change needed.
+  - claim: neurotransmission-genes-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Htr3b has FDR 0.029, and the criterion fails if any gene is significant. Without Htr3b none is. The
+      paper's own Table 2 already conflicts with the sentence.
+    response: The words of the figures that match no gene of the table are now printed, as asked. They are headings,
+      axis texts and legends, so no label was missed.
+  - claim: vmat1-low-vmat2-high
+    agrees: true
+    outcome: not_reproduced
+    reason: Slc18a1 is 4.04 CPM (all) or 4.69 (females), against 3.5 ± 0.35. Slc18a2 (1620 and 1562) and the direction
+      hold, but partial credit requires both values to hold.
+    response: No change needed.
+  - claim: de-counts-fdr05
+    agrees: true
+    outcome: reproduced
+    reason: 22 and 20 genes. With lane as a covariate the counts are 20 and 18.
+    response: No change needed.
+  - claim: table2-gene-list
+    agrees: true
+    outcome: reproduced
+    reason: 42 of 42 genes are significant, 42 of 42 values are within tolerance, and there are no extra genes.
+      With lane as a covariate only 36 of 42 Table 2 genes stay significant, below the 38 required. Sex alone is
+      justified, as it matches the deposited statistics to about 1e-10.
+    response: No change needed. The second notebook says that the lane variant falls below 38 and why sex alone
+      is used.
+  - claim: table2-sex-chromosomes-and-autosomes
+    agrees: true
+    outcome: reproduced
+    reason: The first twelve are all on X or Y; counts are 16 and 26.
+    response: No change needed.
+  - claim: autosomal-fold-differences-small
+    agrees: true
+    outcome: reproduced
+    reason: The largest autosomal value is 1.005 (Adgrf4).
+    response: No change needed.
+  - claim: no-pathway-enrichment
+    agrees: true
+    outcome: blocked
+    reason: The paper gives no background, annotation sets, correction or threshold.
+    response: The headings of the analysis report and a search of it for enrichment terms were added. It has none.
+  - claim: table3-overlap-with-mouse
+    agrees: true
+    outcome: reproduced
+    reason: 12214 or 12114 genes in common (12289 ± 1229), and exactly the four named genes are shared under both
+      readings. Mouse Kdm5c is -0.46, outside -0.52 ± 0.052, under both main readings; the 10-mouse variant matches
+      Table 3 much better, which suggests the paper used 10 mice. These values are reported only, not judged.
+    response: No change needed. The conclusion and a finding already say that Table 3 seems to rest on 10 of the
+      12 mice.
+  - claim: top-genes-match-earlier-studies
+    agrees: true
+    outcome: blocked
+    reason: The paper gives no number of genes, measure or threshold. Only the mouse comparison is shown. SPARC:139
+      (Davis, Bardsley, Paterson; Wistar and SHR stellate RNA-seq) appears to hold the Bardsley data of refs 8 and
+      9 and is not mentioned. The claim stays blocked for lack of a criterion.
+    response: SPARC:139 version 3 is now an input, and the overlap with it is shown unjudged, 60 of the top 100
+      for Wistar and 59 for SHR rats.
+  - claim: fig3-qpcr-higher-in-males
+    agrees: true
+    outcome: blocked
+    reason: Only an image file is deposited; there are no per-animal qPCR values.
+    response: A count of the marks in each panel of the two images was added. It finds two bars, an error bar for
+      each and asterisks, and no points. The images are not displayed, because the entry rules allow no figure read
+      from an image file. The search for qPCR values now covers the Word and PDF files too.
+  - claim: fig3-qpcr-higher-in-females
+    agrees: true
+    outcome: blocked
+    reason: Same as fig3-qpcr-higher-in-males.
+    response: As for fig3-qpcr-higher-in-males.
+  - claim: fig3-th-ret-similar
+    agrees: true
+    outcome: blocked
+    reason: Same as fig3-qpcr-higher-in-males. The RNA-seq side has FDR 0.99 for Th and 0.46 for Ret.
+    response: As for fig3-qpcr-higher-in-males.
+  - claim: fig3-nr4a2-not-significant
+    agrees: true
+    outcome: blocked
+    reason: Same as fig3-qpcr-higher-in-males.
+    response: As for fig3-qpcr-higher-in-males.
+  - claim: qpcr-agrees-with-rnaseq
+    agrees: true
+    outcome: blocked
+    reason: Only the RNA-seq signs are available.
+    response: As for fig3-qpcr-higher-in-males.
+  - claim: fig4-scg-penk-htr3b
+    agrees: true
+    outcome: blocked
+    reason: Only an image file is deposited.
+    response: As for fig3-qpcr-higher-in-males.
+  - claim: fig4-scg-no-difference-others
+    agrees: true
+    outcome: blocked
+    reason: Same as fig4-scg-penk-htr3b.
+    response: As for fig3-qpcr-higher-in-males.
+  - claim: fig4-scg-th-similar
+    agrees: true
+    outcome: blocked
+    reason: Same as fig4-scg-penk-htr3b.
+    response: As for fig3-qpcr-higher-in-males.
+  - claim: fig4-scg-higher-than-stellate
+    agrees: true
+    outcome: blocked
+    reason: Same as fig4-scg-penk-htr3b.
+    response: As for fig3-qpcr-higher-in-males.
+  - claim: fig5-th-protein-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Apex p is 0.047 and 0.033 on grey level, 0.061 and 0.056 on optical density. The verdict depends on
+      a scale the paper does not give. Base and per-heart mean are never significant. Some bands reach grey level
+      0, so saturation is likely. The band windows and background positions are the author's own, and their sensitivity
+      was not tested. The per-heart means (0.34 and 0.32 for grey, main band) do not recover Figure 5B (about 0.51
+      and 0.38). This supports blocked over either verdict. The Figure 5 legend partly supports the pairing of lanes.
+    response: A table of p over eight sets of lane widths, windows and backgrounds was added (apex 0.030 to 0.102,
+      below 0.05 in 14 of 32), with the share of pixels at grey level 0 per band. The Figure 5 legend is now cited
+      for the pairing. The means on optical density with the main band (0.47 and 0.36) are nearer to Figure 5B than
+      those the report names, and the conclusion now says so. The claim stays blocked.
+  - claim: sprague-dawley-no-sex-difference
+    agrees: true
+    outcome: blocked
+    reason: The paper names no deposit. My SPARC searches (Sprague Dawley, Habecker, infarct norepinephrine) found
+      no such dataset.
+    response: No change needed.

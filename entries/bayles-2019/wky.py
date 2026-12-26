@@ -11,7 +11,7 @@ Where the parameters come from ("O1" to "O7" are the open details listed in clai
   "All tissue was homogenized in perchloric acid (300 ul, 0.1 M)"), so pmol/mg = pmol/mL x 0.3 / mg.
 - Two-way ANOVA: region within a heart, sex between hearts (O5).
 - Densitometry: not described in the paper (O7). The windows here are standard choices, and the readings
-  of intensity scale and band are all shown.
+  of intensity scale and band are all shown, with the effect of the other choices.
 """
 import base64
 import hashlib
@@ -24,7 +24,7 @@ import fsspec
 import numpy as np
 import pandas as pd
 import pymupdf
-from scipy import optimize, special, stats
+from scipy import ndimage, optimize, special, stats
 from statsmodels.nonparametric.smoothers_lowess import lowess
 
 BUCKET = "https://sparc-prod-aod-discover-publish50-use1.s3.amazonaws.com"
@@ -123,7 +123,8 @@ def mixed_anova(d, regions):
     """Two-way ANOVA of NE, region repeated within a heart, sex between hearts (balanced groups).
 
     Females are compared with males in each region with two error terms: `pooled`, the hearts-within-sex and
-    residual sums of squares together (what Prism uses for a comparison between hearts), and `residual`."""
+    residual sums of squares together (what Prism uses for a comparison between hearts), and `residual`. The paper
+    names no correction for sphericity; `region, Greenhouse-Geisser` is the region effect with it, as a variant."""
     table = d[d.region.isin(regions)].pivot(index="rat", columns="region", values="ne")[regions]
     y, sex = table.to_numpy(), np.array([r[0] for r in table.index])
     n, k = y.shape
@@ -140,6 +141,11 @@ def mixed_anova(d, regions):
     effects = {"region": (f_region, k - 1, df_r, stats.f.sf(f_region, k - 1, df_r)),
                "sex": (f_sex, 1, df_w, stats.f.sf(f_sex, 1, df_w)),
                "sex x region": (f_inter, k - 1, df_r, stats.f.sf(f_inter, k - 1, df_r))}
+    within = sum((g - g.mean(0)).T @ (g - g.mean(0)) for g in groups) / df_w      # covariance of the regions
+    centre = np.eye(k) - 1 / k
+    s = centre @ within @ centre
+    eps = np.trace(s) ** 2 / ((k - 1) * (s * s).sum())
+    effects["region, Greenhouse-Geisser"] = (f_region, eps * (k - 1), eps * df_r, stats.f.sf(f_region, eps * (k - 1), eps * df_r))
     rows = []
     for error, ms, df in (("pooled", (ss_within + ss_res) / (df_w + df_r), df_w + df_r),
                           ("residual", ss_res / df_r, df_r)):
@@ -264,6 +270,13 @@ def mds(y, top):
     return vectors[:, order] * np.sqrt(values[order]), values[order] / values[values > 0].sum()
 
 
+def grubbs(v):
+    """Grubbs' statistic for the value furthest from the mean, and the two-sided 5% limit."""
+    v, n = np.asarray(v, float), len(v)
+    t2 = stats.t.ppf(1 - 0.05 / (2 * n), n - 2) ** 2
+    return np.abs(v - v.mean()).max() / v.std(ddof=1), (n - 1) / np.sqrt(n) * np.sqrt(t2 / (n - 2 + t2))
+
+
 def separating_line(points, male):
     """Whether a straight line has all males on one side and all females on the other (a linear program)."""
     sign = np.where(np.asarray(male) == 1, 1.0, -1.0)
@@ -282,6 +295,15 @@ def pdf(path):
     return pymupdf.open(stream=read(path))
 
 
+def bardsley():
+    """Mean expression per strain in the study of references 8 and 9 (4 Wistar and 4 SHR males), as analysed again by
+    its authors in SPARC dataset 139, version 3 (doi:10.26275/6b53-usyr)."""
+    data = _get("139", "files/derivative/Differential_expression/Average_per_strain.csv", "Y.eZs3ONw3OaI8jFz_XFtLFW03KttGcB")
+    if base64.b64encode(hashlib.sha256(data).digest()).decode() != "4eklsSqGIo6KrObGdAqhWb5faxH6xRKdJf6UfRUCsuc=":
+        raise ValueError("Bardsley file: SHA-256 differs from the archive's")
+    return pd.read_csv(io.BytesIO(data), index_col=0)
+
+
 def mouse():
     data = _get(MOUSE_ID, MOUSE_PATH, MOUSE_VERSION_ID)
     if base64.b64encode(hashlib.sha256(data).digest()).decode() != MOUSE_SHA256:
@@ -289,6 +311,37 @@ def mouse():
     d = pd.read_excel(io.BytesIO(data), sheet_name="Sheet 1 Expression Data")
     d["gene"] = d["GeneId"].str.split("|").str[1]
     return d
+
+
+def panel_marks(path):
+    """What a deposited bar chart holds. A panel is the dark shape made of the axes and the black (male) bar. Returned
+    per panel: the grey (female) bars in it, the share of the bar's inside that is not plain grey, the same for the
+    black bar, and the number of separate dark marks within the axes (an error bar, asterisks, or points)."""
+    page = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.Pixmap(read(path)))
+    image = np.frombuffer(page.samples, np.uint8).reshape(page.h, page.w)[::4, ::4]
+    dark, n = ndimage.label(image < 60)
+    boxes, grey = ndimage.find_objects(dark), (image > 100) & (image < 200)
+    rows = []
+    for k, box in enumerate(boxes, 1):
+        h, w = (b.stop - b.start for b in box)
+        if h < 0.15 * image.shape[0] or w < 0.1 * image.shape[1]:
+            continue
+        frame = dark[box] == k
+        columns = np.flatnonzero(frame.sum(0) > 0.1 * h)            # the axis line, then the black bar
+        bar = columns[columns > columns[0] + 8]
+        top = np.flatnonzero(frame[:, bar].mean(1) > 0.9)[0]
+        base = h - 1 - np.flatnonzero(frame[::-1].mean(1) > 0.8)[0]
+        black = frame[top + 3:base - 3, bar[3]:bar[-1] - 2]
+        shapes, m = ndimage.label(ndimage.binary_opening(grey[box], iterations=4))
+        females = [b for b in ndimage.find_objects(shapes)]
+        inside = [1 - grey[box][b[0].start + 6:b[0].stop - 6, b[1].start + 6:b[1].stop - 6].mean() for b in females]
+        marks = [b for j, b in enumerate(boxes, 1) if j != k and (dark[b] == j).sum() > 8
+                 and b[0].start >= box[0].start and b[0].stop <= box[0].start + base and b[1].start >= box[1].start + columns[0]
+                 and b[1].stop <= box[1].stop]
+        rows.append({"row": box[0].start, "column": box[1].start, "grey bars": m, "grey bar, not grey": max(inside, default=np.nan),
+                     "black bar, not black": 1 - black.mean(), "separate marks": len(marks),
+                     "their sizes": [f"{b[1].stop - b[1].start}x{b[0].stop - b[0].start}" for b in marks]})
+    return pd.DataFrame(rows)
 
 
 # --- Western blots ------------------------------------------------------------
@@ -339,18 +392,29 @@ def lanes(image, rows):
     return x, np.array([a + c - 4 + int(lane[i, c - 4:c + 5].argmax()) for i, c in enumerate(centre)])
 
 
-def density(image, rows, band, scale):
+def density(image, rows, band, scale, half=HALF_LANE, widen=0, away=0, background="line"):
     """Background-corrected band volume per lane. `band` is main (the upper TH band), both, or gapdh; `scale` is
-    grey (255 minus the grey level) or od (optical density)."""
+    grey (255 minus the grey level) or od (optical density). The rest is for the check of the choices: half of the
+    lane's width, pixels added to each side of the band's window, pixels by which the background is read further
+    out, and the background (a line between both sides, the side above only, or none)."""
     x, peak = lanes(image, rows)
     signal = 255 - image if scale == "grey" else -np.log10(np.clip(image, 1, 255) / 255)
     lo, hi = {"gapdh": (-14, 15), "main": (-6, 6), "both": (-7, 19)}[band]
+    lo, hi = lo - widen, hi + widen
     above, below = (-14, 15) if band == "gapdh" else (-9, 20)   # the background is read outside all the bands
+    above, below = above - away, below + away
     out = []
     for q, p in zip(x, peak):
-        lane = signal[:, int(q) - HALF_LANE:int(q) + HALF_LANE + 1].mean(1)
+        lane = signal[:, int(q) - half:int(q) + half + 1].mean(1)
         r = np.arange(p + lo, p + hi)
-        ground = np.interp(r, [p + above - 2, p + below + 2], [np.median(lane[p + above - 5:p + above]),
-                                                               np.median(lane[p + below:p + below + 5])])
+        top, bottom = np.median(lane[p + above - 5:p + above]), np.median(lane[p + below:p + below + 5])
+        ground = {"line": np.interp(r, [p + above - 2, p + below + 2], [top, bottom]), "above": top, "none": 0}[background]
         out.append((lane[r] - ground).sum())
     return np.array(out)
+
+
+def black(image, rows, protein):
+    """Per lane, the share of the pixels in the band's window that are at grey level 0, the darkest there is."""
+    x, peak = lanes(image, rows)
+    lo, hi = (-14, 15) if protein == "GAPDH" else (-7, 19)
+    return np.array([(image[p + lo:p + hi, int(q) - HALF_LANE:int(q) + HALF_LANE + 1] == 0).mean() for q, p in zip(x, peak)])

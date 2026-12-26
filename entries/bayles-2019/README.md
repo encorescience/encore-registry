@@ -7,10 +7,10 @@ neurochemistry of the heart and stellate ganglia of male and female Wistar Kyoto
 | Claim | Outcome |
 |---|---|
 | rnaseq-depth-and-mapping | reproduced (second notebook) |
-| gene-filter-count | reproduced, for the retained genes |
+| gene-filter-count | reproduced, for the retained genes only |
 | fig1b-ne-higher-female-ventricles | reproduced |
 | fig1b-base-to-apex-gradient | reproduced |
-| fig1c-right-atrium-ne-ach | reproduced, on the assumption that Female Rat 3 is the atrium left out |
+| fig1c-right-atrium-ne-ach | reproduced with n = 5, on the assumption that Female Rat 3 is the atrium left out; not with all six |
 | fig1c-ne-ach-ratio-unchanged | reproduced |
 | ne-higher-every-region | reproduced |
 | heart-no-dhpg | not reproduced, taking any value above zero as detected |
@@ -40,7 +40,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The deposited CPM follow from the raw counts and TMM, and the deposited statistics from limma with sex alone. Chromosome Y genes
 agree with the sex labels of the expression columns. Copies of a table in several files hold the same values. The runs in SRA
-follow the order of the expression columns (r = 0.976 between pairs sequenced and reads counted).
+follow the order of the expression columns (r = 0.976 between pairs sequenced and reads counted). The first reads of each file map at the
+same rate as reads from its middle. The HPLC workbook has no comment, exclusion note or detection limit.
 
 ## Problems in the dataset
 
@@ -49,12 +50,12 @@ follow the order of the expression columns (r = 0.976 between pairs sequenced an
 - qPCR values, densitometry and body weights are not in the dataset. qPCR is there as images of two figures.
 - Seven heart samples have DHPG above zero, where the paper says none was detected.
 - The stellate values are per ganglion and labelled pmol/mg in the table made from them; one right ganglion has no values.
-- 22 gene names have become dates, the female RNA-seq samples have no key to the subjects, the neurochemistry sheets are repeated in up to four files, and the analysis report in `docs` describes another run (14850 genes).
+- 22 gene names have become dates, the female RNA-seq samples have no key to the subjects, the neurochemistry sheets are repeated in up to four files, and the analysis report in `docs` describes another run (14850 genes, from other counts).
 
 ## Files
 
 - `reproduce_bayles_2019.ipynb`: every claim but one. About a minute.
-- `reads_bayles_2019.ipynb`: depth, mapping rate and lanes, from the reads in SRA PRJNA505849. About four minutes.
+- `reads_bayles_2019.ipynb`: depth, mapping rate and lanes, from the reads in SRA PRJNA505849. About eight minutes, much of it waiting for the read archive.
 - `wky.py`: loading, statistics, limma, MDS and densitometry. `reads.py`: reads and alignment.
 
 The record, with reasons and differences from the paper's method, is
