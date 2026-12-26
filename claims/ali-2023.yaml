@@ -23,7 +23,7 @@
 # maximum tolerance. Pain was scored on a 10-point visual analog scale at each pressure. Two
 # patients were left out as outliers, so n = 17 in every table (85 visits). One had a mean baseline
 # SI of 355.82 over five visits. The other had a baseline SI of 294.82 in visit 2 and 271.95 in
-# visit 5 and lacked some ECG during RD (Results, paragraph 1).
+# visit 5, and its ECG during RD was not recorded for technical reasons (Results, paragraph 1).
 #
 # Fifteen parameters, in the paper's groups (Table 1).
 # - Sympathetic: SI (Sympathetic Index).
@@ -40,9 +40,9 @@
 # against RD over the 17 patients, by a paired t-test if a Shapiro-Wilk test finds the parameter
 # normally distributed and by a Wilcoxon test (signed-rank, as the data are paired) if not.
 # Percentage change is that of the group mean, 100 x (RD mean / baseline mean - 1). The text does
-# not define it, but this formula gives the printed percentages from the printed means.
+# not define it, but this formula gives the printed percentages from the printed means, within rounding.
 #
-# Details the paper leaves open, named O1 to O8 and cited by the claims. The HRV values the authors
+# Details the paper leaves open, named O1 to O9 and cited by the claims. The HRV values the authors
 # deposited, if the dataset has them, settle O2 to O5 and come first. An outcome from values
 # recomputed from the ECG rests on the reading it uses.
 # O1 The Shapiro-Wilk step. Its threshold and what it is run on are not stated ("performed on each
@@ -77,6 +77,10 @@
 # O7 Pain correlation. The coefficient, the pain score used and the unit are not given; see the claim.
 # O8 Patients behind the mean tolerated pressure and duration. Readings (a) the 17 analysed;
 #    (b) all 19.
+# O9 The two patients left out. The paper calls them outliers and gives no rule. They are to be found
+#    by the baseline SI values it prints (355.82; 294.82 and 271.95) and the missing ECG during RD.
+#    This bears on every claim with n = 17. If they cannot be told apart, the choice of patients is an
+#    assumption, and no outlier rule can be cited to the paper.
 #
 # Tolerances. 10% of the reported value. The SDs in the tables are the spread between patients, not
 # the uncertainty of the mean, and would admit almost any value, so they are not used.
@@ -235,14 +239,15 @@ claims:
     within tolerance; partially reproduced when both tests hold but not all values, or when one
     parameter meets test and values. Open details O1 to O3.
 - id: visit1-si-largest-change
-  statement: In visit 1 the Sympathetic Index changed by a larger percentage than any other
-    parameter, which the authors read as the highest sensitivity.
+  statement: In visit 1 the Sympathetic Index showed the largest percent increase of all the
+    parameters, which the authors read as the highest sensitivity.
   source: Results, paragraph 4; Table 2
   quote: based on the data collected from visit 1, the SI value showed the largest percent increase,
     indicating the highest sensitivity amongst all the parameters
   criterion: The percentage change of the group mean from baseline to RD in visit 1, for all 15
     parameters (Table 2). Reproduced when the change of SI is an increase and is the largest of the
-    15 in absolute size. Open details O2 to O5.
+    15 in absolute size. The text says "largest percent increase"; absolute size is used because it
+    ranks sensitivity "amongst all the parameters", most of which fell. Open details O2 to O5.
 - id: visit2-si-increase
   statement: In visit 2 the increase in the Sympathetic Index during rectal distension was smaller
     than in visit 1, at 43.51%, and still significant.
@@ -586,8 +591,21 @@ claims:
     (Tables 2 to 6). "Overall trend" is not defined. Reproduced when mean SI rises in all five visits
     and more than half of the 45 changes of the nine parasympathetic parameters are decreases (31 of
     45 in the tables); partially reproduced when only the SI part holds. Table 4 itself shows seven of
-    nine parasympathetic means rising in visit 3, so the count per visit is reported. Open details
-    O2 to O5.
+    nine parasympathetic means rising in visit 3, so the count per visit is reported. The shift of
+    autonomic balance in the quote is reported and not judged, as LF/HF and SD2/SD1 move in opposite
+    directions in visits 1, 4 and 5 and the paper reads SD2/SD1 both ways. Open details O2 to O5.
+- id: si-change-exceeds-parasympathetic
+  statement: Rectal distension influenced the sympathetic nervous system more than the
+    parasympathetic, judging by the amount of change in the Sympathetic Index.
+  source: Results, paragraph 7; Tables 2 to 6
+  quote: Rectal distension influenced the sympathetic nervous system more (due to the amount of change
+    in the SI) as compared to the parasympathetic nervous system.
+  criterion: The percentage change of the group mean from baseline to RD in each visit (Tables 2 to 6),
+    for SI and the nine parasympathetic parameters. The paper gives no test of this comparison.
+    Reproduced when SI rises and its change is larger in absolute size than that of each of the nine in
+    all five visits, as in the tables (the closest is visit 4, 32.64% against 26.70% for pNN50);
+    partially reproduced when that holds in visit 1 and in at least two other visits. Open details O2
+    to O5.
 - id: response-habituates
   statement: The autonomic response to rectal distension was largest in the first visit and smaller in
     the later ones, which the authors attribute to habituation.
@@ -809,8 +827,7 @@ claims:
   source: Discussion, paragraph 2; Results, paragraph 8; Tables 2 to 7
   quote: The frequency-domain parameters HF, HFn, RSA, LF, LFn and LF/HF and their ratio did not show
     any change during any visit, which could be due to the fact that the duration of the HRV recording
-    during rectal distension was relatively brief (an average of 9.2 min). The overall comparisons also
-    indicated similar results
+    during rectal distension was relatively brief (an average of 9.2 min).
   statistics:
   - about: HF, baseline against RD, visit 1
     test: paired t-test or Wilcoxon test, chosen by a Shapiro-Wilk test
@@ -959,8 +976,9 @@ claims:
   criterion: A claim of absence, judged on the paired test (Methods 2.4) on each of the six parameters
     in each visit and in the five-visit average, 36 tests with no correction, n = 17, under reading (a)
     of O1. Reproduced when all have p of 0.05 or more; not reproduced when any is below, with the
-    number and size of the changes given. The explanation by the short recording is not tested. Open
-    details O1 to O3 and O5.
+    number and size of the changes given. The quote covers the visits; the five-visit average is read
+    from the p-values of Table 7. The explanation by the short recording is not tested. Open details
+    O1 to O3 and O5.
 - id: baseline-no-difference-among-visits
   statement: The baseline value of no HRV parameter differed significantly among the five visits.
   source: Results, The Reproducibility, Sensitivity and Robustness of the HRV Parameters; Table 8
@@ -989,7 +1007,8 @@ claims:
   source: Results, The Reproducibility, Sensitivity and Robustness of the HRV Parameters; Discussion,
     paragraph 5; Tables 8 and 9
   quote: the averages for each parameter were consistent across visits as the maximum and the minimum of
-    each parameter could be encompassed within two standard deviations from the mean
+    each parameter could be encompassed within two standard deviations from the mean ... the average
+    value of the SI for visit 2–5 was within one SD of the mean while this first one was within two SD
   expected:
   - quantity: mean of the five visit means of SI, baseline
     value: 36.12
@@ -1009,8 +1028,9 @@ claims:
     unit: "s^-2"
   criterion: For each parameter the mean and the sample SD (n - 1, which gives the printed 4.08) of the
     five visit means, as in Tables 8 and 9. With five values and this SD no value can lie more than
-    1.79 SD from the mean, so the two-SD part holds for any data and cannot decide the claim. Judged
-    on SI. Reproduced when baseline SI lies within one SD in visits 2 to 5 and between one and two SD
+    1.79 SD from the mean, so the two-SD part holds for any data and cannot decide the claim. The
+    Discussion does not say whether its sentence on SI means baseline or RD; only the baseline values
+    of Table 8 fit it (in Table 9 visits 4 and 5 lie beyond one SD). Judged on SI. Reproduced when baseline SI lies within one SD in visits 2 to 5 and between one and two SD
     in visit 1, and the four expected values are within tolerance; partially reproduced when only the
     first part holds. Open details O2 to O4.
 - id: baseline-percent-variation
@@ -1038,7 +1058,7 @@ claims:
     unit: "%"
   criterion: The measure is the mean over the five visits of the absolute difference between the visit's
     baseline mean and the mean of the five, as a percentage of the latter. The paper does not define
-    it, but it gives 4.28%, 5.68% and 8.56% exactly from Table 8, and 7.7% for SI. "Less than 10%" for
+    it, but it gives 4.28%, 5.68% and 8.56% exactly from Table 8, and 7.8% for SI. "Less than 10%" for
     SI is false of visit 1 taken alone (29.12 against 36.12, 19%), so the mean is meant. RMSSD is
     compared with SDSD, pNN50, SDNN and SDNN Index, and HFn with HF and RSA. For RMSSD the text says
     "due to rectal distension", so the readings are (a) this measure; (b) the size of the change from
@@ -1076,3 +1096,22 @@ claims:
     LF, LFn and LF/HF correlates with pain at p < 0.05 and none of the other nine does. With this many
     combinations a match can arise by chance, so the number that match is reported, and the outcome
     rests on an assumption. The author may block the claim as methods_underspecified.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. The second excluded patient "lacked some ECG during RD"; the paper says the ECG during rectal distension was not recorded. Reworded.
+  - Header. Added open detail O9. The paper gives no rule for leaving out the two outlier patients, and every claim with n = 17 rests on that choice.
+  - Header. The percentage formula matches the printed percentages only within rounding (HFn, LFn and the ratios are printed to two decimals). Said so.
+  - visit1-si-largest-change. The statement said "changed by a larger percentage than any other"; the paper says "largest percent increase". Reworded, and the criterion now says why absolute size is used.
+  - si-increase-every-visit. The quote also names a shift of autonomic balance, which the criterion passed over. It now says that this part is reported and not judged, and why.
+  - si-change-exceeds-parasympathetic. New claim. Results, paragraph 7 states that distension influenced the sympathetic system more than the parasympathetic, and no claim covered it across visits.
+  - frequency-domain-unchanged. Cut "The overall comparisons also indicated similar results" from the quote. The paper goes on "i.e., a significant increase in sympathetic and a decrease in parasympathetic nervous system activity", so it is not about these parameters. The criterion now says the five-visit part is read from Table 7.
+  - visit-means-within-two-sd. Added the Discussion sentence on SI to the quote, as half the statement rests on it, and noted that "baseline" is inferred from Tables 8 and 9.
+  - baseline-percent-variation. The mean deviation of SI from Table 8 is 7.75%, so 7.7% is now 7.8%.
+  - Open. The SI histogram bin, the spectral method and units, the RSA algorithm, artifact removal and the Shapiro-Wilk step are not given by the paper (O1 to O5). Values recomputed from the ECG rest on assumptions.
+  - Open. The 50 ms bin (O4), the decibel reading of HF and LF (O5) and the cut-offs for partial reproduction are this file's choices, not the paper's.
+  - Open. The pain correlation has no coefficient, p-value, n or method in the paper, so its criterion lists readings and allows a block.
+  - Open. The paper's own inconsistencies listed in the header, among them the identical SDNN and SDNN Index means in Table 3 and the HFn and LFn values in Table 7, cannot be settled from the text. No PDF was supplied to compare the tables with.
