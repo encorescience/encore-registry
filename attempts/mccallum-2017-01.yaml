@@ -1,0 +1,507 @@
+schema_version: 3
+id: mccallum-2017-01
+datasets:
+- archive: sparc
+  id: '48'
+  version: '1'
+  doi: 10.26275/t4ng-2zm6
+  relation: primary
+paper: doi:10.1038/s41598-017-10639-w
+date: 2026-12-26
+entry: mccallum-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51968947281
+inputs:
+- what: Definitions and default parameters of the UltraMegaSort2000 quality measures (ss_undetected, ss_censored,
+    ss_gaussian_overlap, ss_rpv_contamination, pxcorr), ported to Python. No data.
+  source: https://github.com/danamics/UMS2K at commit 07e99b11e12a874d044e1367e548baeeb63e507b
+outcomes:
+- claim: fig3c-two-groups
+  outcome: not_reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig3c-two-groups
+  assumed: true
+  notes: No day has both groups within the overlap limits (0.0377 for false positives, 0.0430 for false
+    negatives) under T1 or T2 and S1 or S2, or under any of five seeds. In the leading reading one group
+    on each day has a false positive fraction of 0.897, 0.864 and 0.915 (paper, at most 0.0343). The spike
+    amplitudes form one continuous distribution that fcm cuts in two; the halves are separated as well
+    as those of one Gaussian cloud of the same covariance (d' 2.87, 2.71 and 2.56 against 2.63, 2.64 and
+    2.64). L-Ratios are 0.09 to 0.24. The mixture fit was checked against scikit-learn while preparing
+    (not run in the notebook). Question for the paper's authors. Which spike threshold was used on each
+    day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated by hand
+    in UMS2000?
+  deviations:
+  - Run under the claims file's readings T1 and T2 of the threshold; all agree.
+  - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
+    also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
+    cannot be repeated from the paper.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+  - T2 is searched between 2.5 and 8 SD, a range chosen here, as above it most spikes are lost. The fcm
+    options are the MATLAB defaults, as the paper gives none.
+- claim: fig3d-group1-falls
+  outcome: reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig3d-group1-falls
+  assumed: true
+  notes: Leading reading, 9.93 to 3.93 spikes/s, difference -6.00 (95% interval -7.89 to -4.12), p = 3.3e-05,
+    11 events, all falling (paper p = 0.00036). All four T1 readings are significant. With T2 the rate
+    falls by 1.60 to 1.78 with p = 0.061 to 0.10, which would be partially reproduced. By threshold it
+    is significant from 3 to 6 SD and not at 7 SD. Same under five seeds. Question for the paper's authors.
+    Which spike threshold was used on each day?
+  deviations:
+  - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
+    file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
+    UMS2000, the sorting package the paper names. T2 (matched to the undetected fractions of Table 2)
+    is shown beside it.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+  - The 2 s sliding window (Methods) is centred on the time point; the paper does not say. A window that
+    ends at the time point is shown as a variant.
+- claim: fig3d-group1-recovers
+  outcome: reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig3d-group1-recovers
+  assumed: true
+  notes: Leading reading, 4.00 to 8.40 spikes/s, difference 4.40 (2.98 to 5.82), p = 9.7e-05, 9 events
+    (paper p = 0.0023). 12 of 16 readings are significant; T2 with W2 (4 readings, 8 events) gives a rise
+    of 1.47 to 1.65 with p = 0.074 to 0.11, which would be partially reproduced. Same under five seeds.
+    Question for the paper's authors. Which threshold, and is the recovery rate taken over the 5 s before
+    or after the 90 s mark?
+  deviations:
+  - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
+    file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
+    UMS2000, the sorting package the paper names. T2 (matched to the undetected fractions of Table 2)
+    is shown beside it.
+  - Assumption on the recovery interval. The paper has "end of the 90 second recovery time" (Results)
+    and "after a 90-second recovery period" (Methods). W1, the 5 s that end 90 s after the event, is adopted,
+    as the claims file's leading reading; it keeps the third event, whose recording ends 90.3 s after
+    the trigger falls.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+  - The 2 s sliding window (Methods) is centred on the time point; the paper does not say. A window that
+    ends at the time point is shown as a variant.
+- claim: fig3d-group1-returns-to-baseline
+  outcome: not_reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig3d-group1-returns-to-baseline
+  assumed: true
+  notes: Leading reading, 9.32 before and 8.40 after recovery, difference -0.93 (-1.74 to -0.11), p =
+    0.030, 9 events (paper p = 0.34), so the paper's test finds a difference. The result is fragile. 13
+    of 16 readings, all 8 with T2 among them, find none, and at 4.5 and 5 SD p is 0.10 and 0.51. The criterion
+    judges absence on the leading readings. Same under five seeds. Question for the paper's authors. Which
+    threshold, and where is the 5 s recovery interval?
+  deviations:
+  - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
+    file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
+    UMS2000, the sorting package the paper names. T2 (matched to the undetected fractions of Table 2)
+    is shown beside it.
+  - Assumption on the recovery interval. The paper has "end of the 90 second recovery time" (Results)
+    and "after a 90-second recovery period" (Methods). W1, the 5 s that end 90 s after the event, is adopted,
+    as the claims file's leading reading; it keeps the third event, whose recording ends 90.3 s after
+    the trigger falls.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+  - The 2 s sliding window (Methods) is centred on the time point; the paper does not say. A window that
+    ends at the time point is shown as a variant.
+- claim: fig3d-group2-rises
+  outcome: reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig3d-group2-rises
+  notes: Leading reading, 3.38 to 9.03 spikes/s, difference 5.65 (3.16 to 8.15), p = 0.0005, 11 events,
+    all rising (paper p = 0.00019). All 8 readings are significant (p at most 0.0011). Mean rise 9.00,
+    2.04 and 6.76 on days 7, 10 and 16. Same under five seeds.
+  deviations:
+  - Run under the claims file's readings T1 and T2 of the threshold, which the paper does not give; all
+    agree.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+  - The 2 s sliding window (Methods) is centred on the time point; the paper does not say. A window that
+    ends at the time point is shown as a variant.
+- claim: fig3d-group2-recovers
+  outcome: reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig3d-group2-recovers
+  notes: Leading reading, 8.54 to 4.55 spikes/s, difference -3.99 (-5.63 to -2.36), p = 0.00049, 9 events,
+    all falling (paper p = 0.0018). All 16 readings are significant. Same under five seeds.
+  deviations:
+  - Run under the claims file's readings of the threshold and the recovery interval, which the paper leaves
+    open; all agree.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+  - The 2 s sliding window (Methods) is centred on the time point; the paper does not say. A window that
+    ends at the time point is shown as a variant.
+- claim: fig3d-group2-above-baseline
+  outcome: partially_reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig3d-group2-above-baseline
+  assumed: true
+  notes: Leading reading, 3.84 before and 4.55 after recovery, difference 0.71 (-0.05 to 1.47), p = 0.063,
+    9 events (paper p = 0.012), 13% of the rise during hypoxia. Of 16 readings 2 are significant (T1 with
+    S2 and W1), 10 have the right direction only, and 4 (T2 with W2) the opposite one. Same under five
+    seeds. Question for the paper's authors. Which threshold, and where is the 5 s recovery interval?
+  deviations:
+  - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
+    file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
+    UMS2000, the sorting package the paper names. T2 (matched to the undetected fractions of Table 2)
+    is shown beside it.
+  - Assumption on the recovery interval. The paper has "end of the 90 second recovery time" (Results)
+    and "after a 90-second recovery period" (Methods). W1, the 5 s that end 90 s after the event, is adopted,
+    as the claims file's leading reading; it keeps the third event, whose recording ends 90.3 s after
+    the trigger falls.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+  - The 2 s sliding window (Methods) is centred on the time point; the paper does not say. A window that
+    ends at the time point is shown as a variant.
+- claim: fig3-hypoxia-repeatable-days
+  outcome: reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig3-hypoxia-repeatable-days
+  notes: Group 1 falls and Group 2 rises on average on all three days under every reading (leading reading,
+    Group 1 -9.04, -4.57 and -5.15, Group 2 9.00, 2.04 and 6.76 spikes/s). Both change in the stated direction
+    in 11 of 11 events with T1 and in 7 or 8 with T2. With all spikes together the rate does not change
+    (13.31 and 13.15 per second, p = 0.88) and the median height rises from 10.05 to 13.10 uV (p = 8.6e-05),
+    so the opposite changes can come from spikes growing across the boundary between the groups. Same
+    under five seeds.
+  deviations:
+  - Run under the claims file's readings T1 and T2 of the threshold; all agree.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+  - The 2 s sliding window (Methods) is centred on the time point; the paper does not say. A window that
+    ends at the time point is shown as a variant.
+- claim: table1-refractory-below-017
+  outcome: not_reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:table1-refractory-below-017
+  assumed: true
+  notes: With T1 2 of 6 fractions are below 0.17. Group 1 has 0.447, 0.710 and 0.702 (paper 0.1143, 0
+    and 0) and Group 2 0.172, 0.101 and 0.054 (paper 0, 0.1646 and 0). With T2 5 of 6 are, which would
+    be partially reproduced. The fraction falls with the threshold, and at 7 SD all six are below 0.17.
+    Same under five seeds. Question for the paper's authors. Which spike threshold was used on each day,
+    and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated by hand in UMS2000?
+  deviations:
+  - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
+    file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
+    UMS2000, the sorting package the paper names. T2 (matched to the undetected fractions of Table 2)
+    is shown beside it.
+  - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
+    also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
+    cannot be repeated from the paper.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+- claim: table2-group1-more-undetected
+  outcome: reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:table2-group1-more-undetected
+  assumed: true
+  notes: With T1 the undetected fraction is 0.0314, 0.0444 and 0.000647 for Group 1 and below 1e-7 for
+    Group 2 on days 7, 10 and 16 (paper 0.1208, 0.1713 and 0.1472 for Group 1). It holds on 3 of 3 days
+    at 5 SD and on 2 of 3 at 3 SD. It follows in part from Group 1 being defined as the smaller group.
+    Same under five seeds. Question for the paper's authors. Which spike threshold was used on each day,
+    and do Tables 1 and 2 and Figure 4 rest on the fcm clusters or on clusters separated by hand in UMS2000?
+  deviations:
+  - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
+    file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
+    UMS2000, the sorting package the paper names. T2 (matched to the undetected fractions of Table 2)
+    is shown beside it.
+  - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
+    also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
+    cannot be repeated from the paper.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+- claim: table2-few-censored-overlapping
+  outcome: partially_reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:table2-few-censored-overlapping
+  assumed: true
+  notes: 8 of 12 fractions are within their limits with T1 and with T2. All six censored fractions are
+    (0.0040 to 0.0059 with T1, 0.0025 to 0.0054 with T2), and 2 of 6 overlap fractions. The failing overlap
+    fractions are 0.046 to 1.11 with T1. Same under five seeds. Question for the paper's authors. Which
+    spike threshold was used on each day, and do Tables 1 and 2 and Figure 4 rest on the fcm clusters
+    or on clusters separated by hand in UMS2000?
+  deviations:
+  - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
+    also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
+    cannot be repeated from the paper.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+- claim: fig4a-pc-stable
+  outcome: reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig4a-pc-stable
+  assumed: true
+  notes: With components for each day (a) the criterion holds for 6 of 6 group and day pairs under T1
+    and T2. With components common to all days (b) it holds for 3 of 6 under both, which would be partially
+    reproduced. Under (a) the test is weak, as each day's scores are centred on that day. In common components
+    Group 2 of day 16 lies at Group 1 of days 7 and 10. The statement also says that the groups are separate,
+    which fig3c-two-groups does not find. Same under five seeds. Question for the paper's authors. Were
+    the components of Figure 4a and Supplementary Figures 6a and 7a computed for each day or for all days
+    together?
+  deviations:
+  - Assumption on the components. Reading (a), components for each day, is adopted, as the paper calculated
+    the quality metrics "for each day" (Methods) and shows each day in a figure of its own.
+  - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
+    also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
+    cannot be repeated from the paper.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+- claim: fig4b-crosscorrelation-trend
+  outcome: reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig4b-crosscorrelation-trend
+  assumed: true
+  notes: With T1 the slope on day 10 is 19.1 Hz per s of lag (95% interval +/- 13.7), p = 0.0066, with
+    20.0 Hz on average below zero lag and 21.0 above. With T2 it is 2.3, p = 0.71, which would be not
+    reproduced. By threshold it is significant at 3.5 and 4.5 SD and not at 3, 5, 6 or 7. Days 7 and 16
+    have steeper positive slopes under both (45.6 to 87.8). Same under five seeds. Question for the paper's
+    authors. Which spike threshold was used on each day, and do Tables 1 and 2 and Figure 4 rest on the
+    fcm clusters or on clusters separated by hand in UMS2000?
+  deviations:
+  - Assumption on the spike threshold. The Methods call it "user-specified" and give no value. The claims
+    file's leading reading T1 is adopted, 3.9 standard deviations of the filtered trace, the default of
+    UMS2000, the sorting package the paper names. T2 (matched to the undetected fractions of Table 2)
+    is shown beside it.
+  - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
+    also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
+    cannot be repeated from the paper.
+  - Assumption of the claims file. The paper gives no test for the trend; a linear regression of the binned
+    rate on lag is used.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+- claim: fig4cd-refractory-day10
+  outcome: not_reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:fig4cd-refractory-day10
+  assumed: true
+  notes: On day 10 Group 1 has more violations than Group 2, 96 against 13 with T1 and 10 against 1 with
+    T2, and the larger estimated fraction (0.710 against 0.101, and 0.120 against 0.029; paper 0 and 0.1646).
+    Among the variants only 3 SD gives Group 2 the larger count. Same under five seeds. Question for the
+    paper's authors. Which spike threshold was used on each day, and do Tables 1 and 2 and Figure 4 rest
+    on the fcm clusters or on clusters separated by hand in UMS2000?
+  deviations:
+  - Assumption on the clusters. The measures are computed on the fuzzy c-means clusters (C1). The Methods
+    also say "Spikes were separated using the splitmerge_tool GUI" of UMS2000, a sorting by hand that
+    cannot be repeated from the paper.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+- claim: methods-five-components
+  outcome: not_reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:methods-five-components
+  notes: The first five components hold 0.979, 0.980 and 0.965 of the variance on days 7, 10 and 16 with
+    T1 and 0.975, 0.961 and 0.955 with T2; for single recordings 0.965 to 0.982 and 0.954 to 0.979. Six
+    are needed for 99% on each day with T1. No random step is involved.
+  deviations:
+  - Run under the claims file's readings T1 and T2 of the threshold; all agree.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+- claim: snr-above-10db
+  outcome: partially_reproduced
+  notebook: reproduce_mccallum_2017.ipynb
+  output: claim:snr-above-10db
+  notes: In the glossopharyngeal nerve every group in all seven recordings is above 10 dB under every
+    reading. The lowest is 25.2 dB (20 log10) and 12.6 dB (10 log10) on the filtered trace and 10.1 dB
+    (10 log10) on the unfiltered one. The dataset has no vagus recording, so the criterion gives partially
+    reproduced. The recordings cover days 7 to 16.
+  deviations:
+  - One nerve of two, one rat, days 7 to 16.
+  - The noise is taken in the longest stretch without a detected spike (1.1 to 1.9 s), less 31 samples
+    at each end, and with spikes detected at T1.
+  - Taken from the authors' script in the dataset (files/code/run_Intan_postProcess.m, butt_band.m), as
+    the paper does not say. The nerve channel is the mean of amplifiers 0 to 7, the filter is a Butterworth
+    of order 7, high-pass then low-pass, each run forward and backward, and the trigger is high above
+    3 V.
+- claim: fig2c-snr-levels
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no SNR over 10 weeks in three rats. Its file list (version 1, the only one) holds
+    only the glossopharyngeal recordings of one rat. The paper says its data are available on request.
+    A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316,
+    400 and 522), each naming another paper. For the glossopharyngeal recordings alone the mean ratio
+    is 37.8, 29.7 and 22.7 for the High, Medium and Low groups (see snr-above-10db).
+- claim: fig2c-snr-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no SNR over 10 weeks in three rats. Its file list (version 1, the only one) holds
+    only the glossopharyngeal recordings of one rat. The paper says its data are available on request.
+    A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316,
+    400 and 522), each naming another paper. For the glossopharyngeal recordings alone the mean ratio
+    is 37.8, 29.7 and 22.7 for the High, Medium and Low groups (see snr-above-10db).
+- claim: fig2b-impedance-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no weekly impedances of 10 yarns in five rats. Its file list (version 1, the
+    only one) holds only the glossopharyngeal recordings of one rat. The paper says its data are available
+    on request. A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory
+    (316, 400 and 522), each naming another paper.
+- claim: fig2a-flexural-rigidity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no flexural rigidity measurements. Its file list (version 1, the only one) holds
+    only the glossopharyngeal recordings of one rat. The paper says its data are available on request.
+    A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316,
+    400 and 522), each naming another paper.
+- claim: suppfig1a-conductive-flexible
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no impedance spectra of yarns and wires. Its file list (version 1, the only one)
+    holds only the glossopharyngeal recordings of one rat. The paper says its data are available on request.
+    A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316,
+    400 and 522), each naming another paper.
+- claim: suppfig5-no-triboelectric-noise
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no bench recordings of moved leads. Its file list (version 1, the only one) holds
+    only the glossopharyngeal recordings of one rat. The paper says its data are available on request.
+    A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316,
+    400 and 522), each naming another paper.
+- claim: fig1f-vagus-16-weeks
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no vagus recording at 16 weeks. Its file list (version 1, the only one) holds
+    only the glossopharyngeal recordings of one rat. The paper says its data are available on request.
+    A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316,
+    400 and 522), each naming another paper.
+- claim: fig5-vagus-gastric-bursts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no vagus recordings during gastric distension. Its file list (version 1, the
+    only one) holds only the glossopharyngeal recordings of one rat. The paper says its data are available
+    on request. A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory
+    (316, 400 and 522), each naming another paper.
+- claim: fig6-7-no-inflammation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no histology images. Its file list (version 1, the only one) holds only the glossopharyngeal
+    recordings of one rat. The paper says its data are available on request. A search of the SPARC archive
+    on 2026-12-26 found three other datasets from this laboratory (316, 400 and 522), each naming another
+    paper. The paper also gives no rule for judging the images.
+- claim: fig6-7-thin-encapsulation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no histology images. Its file list (version 1, the only one) holds only the glossopharyngeal
+    recordings of one rat. The paper says its data are available on request. A search of the SPARC archive
+    on 2026-12-26 found three other datasets from this laboratory (316, 400 and 522), each naming another
+    paper.
+- claim: disc-thinner-than-other-implants
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6-7-thin-encapsulation, which is blocked. The dataset has no histology images.
+    Its file list (version 1, the only one) holds only the glossopharyngeal recordings of one rat. The
+    paper says its data are available on request. A search of the SPARC archive on 2026-12-26 found three
+    other datasets from this laboratory (316, 400 and 522), each naming another paper.
+- claim: fig8-threshold-slope
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no sciatic charge thresholds. Its file list (version 1, the only one) holds only
+    the glossopharyngeal recordings of one rat. The paper says its data are available on request. A search
+    of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316, 400 and 522),
+    each naming another paper.
+- claim: fig8-threshold-rise-week4
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no sciatic charge thresholds. Its file list (version 1, the only one) holds only
+    the glossopharyngeal recordings of one rat. The paper says its data are available on request. A search
+    of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316, 400 and 522),
+    each naming another paper.
+- claim: disc-stimulation-16-months
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset has no 16 month stimulation and impedance. Its file list (version 1, the only one)
+    holds only the glossopharyngeal recordings of one rat. The paper says its data are available on request.
+    A search of the SPARC archive on 2026-12-26 found three other datasets from this laboratory (316,
+    400 and 522), each naming another paper.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_mccallum_2017.ipynb
+  output: finding-missing-data
+  statement: The dataset holds only the hypoxia recordings of the glossopharyngeal nerve of one rat. The
+    vagus recordings, the 10 week impedance and SNR series, the sciatic stimulation thresholds, the bench
+    tests and the histology of the paper are not in it, so 14 of 30 claims cannot be tested. The spike
+    times, the thresholds, the clustering code and the blood oxygen values of the hypoxia experiment are
+    also missing. The readme calls the dataset complete.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_mccallum_2017.ipynb
+  output: finding-nerve-pair
+  statement: Each file has two sets of eight amplifier channels, and no metadata sheet says which one
+    is the nerve. A comment in run_Intan_postProcess.m does; channels 1 to 8 are the nerve and 9 to 16
+    an electrode just outside it, as a control. The paper does not mention the control. The signals agree
+    with the comment.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_mccallum_2017.ipynb
+  output: finding-trigger-drops
+  statement: The hypoxia trigger drops below 3 V within an event or flickers at its edges in four of seven
+    recordings, for up to 0.59 s. The rule of the authors' script (above 3 V) alone gives more than the
+    11 events; joining drops shorter than 1 s gives 11.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_mccallum_2017.ipynb
+  output: finding-manifest-time
+  statement: The source manifest gives 15:05:59 as the start of GN060716_GSK3-16_Hypoxia-2_160617_130559.rhd,
+    whose name gives 13:05:59. The readme says that the primary folder includes MATLAB files; it holds
+    only Intan .rhd files.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_mccallum_2017.ipynb
+  output: finding-duplicate-copies
+  statement: Every recording is deposited twice, under files/primary and files/source, with the same name
+    and checksum. There are 7 recordings in 14 files. files/primary has no manifest.
+- kind: methods_unavailable
+  statement: The spike threshold is "user-specified" and not given, and the paper does not say whether
+    Figure 4 and Tables 1 and 2 rest on the fuzzy c-means clusters or on clusters separated by hand in
+    UltraMegaSort2000. Several outcomes change with the threshold. Question for the authors. Which threshold
+    was used on each day, and which clusters are in the tables? The censored fractions of Table 2 imply
+    about 6060, 9500 and 8270 spikes on days 7, 10 and 16, which here correspond to 2.7, 5.6 and 6.6 standard
+    deviations.
+- kind: methods_unavailable
+  statement: The place of the 5 s recovery interval (before or after the 90 s mark) and of the 2 s window
+    (centred or trailing) is not given. The comparisons of recovery with the rate before hypoxia change
+    with it. Question for the authors. Which interval and window were used?
+- kind: methods_unavailable
+  statement: The paper does not say whether the principal components of Figure 4a and Supplementary Figures
+    6a and 7a were computed for each day or for all days together. The groups keep their places in the
+    first case and not in the second. Question for the authors. Which was it?
