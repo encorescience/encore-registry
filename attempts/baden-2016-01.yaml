@@ -54,10 +54,11 @@ outcomes:
     assumed: true
     notes: 'With green as the first flash, 149 of 171 fields (87%) have a negative mean ON index, 134
       (78%) a negative OFF index and 146 (85%) a negative mean of both. The outcome is the same for the
-      three readings of the index. It reverses if blue came first: the data show only that the second
-      flash gives the larger response. Question for the authors: which colour is shown first in color_avg
-      and color_byrepeat? The main text and Fig. 1 legend say "green/blue", the Methods "alternating blue
-      and green 3 s flashes".'
+      three readings of the index. Second reading, blue first: 22 (13%), 37 (22%) and 25 (15%) of 171
+      fields prefer blue, and the claim would not be reproduced. The data show only that the second flash
+      gives the larger response, and no line of the README names green or blue. Question for the authors:
+      which colour is shown first in color_avg and color_byrepeat? The main text and Fig. 1 legend say
+      "green/blue", the Methods "alternating blue and green 3 s flashes".'
     deviations:
       - 'Assumption: the flash from 1 to 4 s is green and the one from 7 to 10 s blue. The dataset does
         not say. It is the order in which the main text and the Fig. 1 legend name the stimulus, and the
@@ -101,25 +102,32 @@ outcomes:
       readings of the optimum; accepted were 22 to 26 and 44 to 52. Under the seed plus 1000, 2000, 3000
       and 4000 the optima are 32 and 58, 26 and 61, 30 and 49, 28 and 55, so no seed puts both within
       tolerance. The minimum is shallow: 25 to 33 DS clusters are within about 270 BIC units, and at 24
-      and 48 the BIC is 546 and 961 above its minimum. The open choices change the outcome. A ridge of
-      1 gives 26 and 49 and a ridge of 0.01 gives 22 and 45, both within tolerance; bins scaled to unit
-      variance give 22 and 37, and all recorded cells 31 and 68. Questions for the authors: which ridge
-      penalty (delta in spca.m) was used, and were the time bins scaled before the sparse PCA?'
+      and 48 the BIC is 546 and 961 above its minimum. The open choices change the outcome. Under the
+      claim''s seed a ridge of 1 gives 26 and 49 and a ridge of 0.01 gives 22 and 47 (searched in steps
+      of one), all within tolerance. Under the four other seeds a ridge of 1 gives 28 and 45, 28 and 45,
+      32 and 48, 26 and 48, and a ridge of 0.01 gives 24 and 42, 22 and 39, 22 and 42, 22 and 45, so each
+      puts both numbers within tolerance in two of five seeds. Bins scaled to unit variance give 22 and
+      37, and all recorded cells 31 and 68. The round-1 verifier would give partially_reproduced, because
+      two ridges match; the disagreement is recorded. Questions for the authors: which ridge penalty (delta
+      in spca.m) was used, and were the time bins scaled before the sparse PCA?'
     deviations:
       - 'Assumption: the sparse PCA takes time bins that are centred but not scaled, with an infinite
         ridge penalty (soft thresholding). The paper gives neither (Methods, Feature extraction). The
         ridge is the value the authors'' later code passes to the same toolbox (ret2p-matlab, FeatBasis.m),
-        which also scales each bin. Centring only is adopted because it is the only version of the four
-        run whose features 9, 12, 15 and 17 fall in the frequency and contrast parts of the chirp, as
-        the Extended Data Fig. E10 legend needs, and that are nearly all localised in time, as the Methods
-        say.'
+        which also scales each bin. Centring only is adopted because its features are localised in time,
+        as the Methods say ("The extracted features are localised in time"): 2 of 20 spread over more
+        than 3 s, against 11 to 14 in the three other versions run. A second check agrees but assumes
+        that the features of Extended Data Fig. E10 are numbered in time order, which the paper does not
+        state: only in this version do features 9, 12, 15 and 17 then fall in the frequency and contrast
+        parts of the chirp.'
       - The clustering was run in Python with an implementation of SpaSM's spca.m (read from a copy, as
         the toolbox's page no longer serves it) and of Matlab's gmdistribution, with that object's default
         start, tolerance (1e-6) and iteration limit (100).
       - The clustered cells are those of sel_idx (reading a), which the README describes as the selection
         for use in clustering and which equals the Methods' quality criterion in every cell.
-      - The search covered 18 to 40 DS and 42 to 70 non-DS clusters in steps of one; seeds and variants
-        used wider steps of 2 to 5.
+      - The search covered 18 to 40 DS and 42 to 70 non-DS clusters in steps of one, and 16 to 36 and
+        36 to 62 for the two finite ridges. Other seeds used steps of 2 and 3, and the scaled bins and
+        all recorded cells steps of 2 to 5.
   - claim: clustering-consistency
     outcome: reproduced
     notebook: reproduce_baden_2016.ipynb
@@ -131,15 +139,19 @@ outcomes:
     notes: Mean median correlation 0.964 (s.d. 0.012) for DS and 0.967 (s.d. 0.007) for non-DS cells over
       20 surrogates. Four more seeds give 0.961 to 0.970 for DS and 0.961 to 0.970 for non-DS. With the
       paper's 24 and 48 clusters it is 0.977 and 0.971. Clusters of data with each feature shuffled across
-      cells reach 0.37 and 0.32.
+      cells reach 0.37 and 0.32. With a ridge of 1 (26 and 49 clusters, 8 surrogates) it is 0.978 and
+      0.967, and with all recorded cells (31 and 68) 0.964 and 0.963, so the outcome does not depend on
+      those choices.
     deviations:
       - 'Assumption: the sparse PCA takes time bins that are centred but not scaled, with an infinite
         ridge penalty (soft thresholding). The paper gives neither (Methods, Feature extraction). The
         ridge is the value the authors'' later code passes to the same toolbox (ret2p-matlab, FeatBasis.m),
-        which also scales each bin. Centring only is adopted because it is the only version of the four
-        run whose features 9, 12, 15 and 17 fall in the frequency and contrast parts of the chirp, as
-        the Extended Data Fig. E10 legend needs, and that are nearly all localised in time, as the Methods
-        say.'
+        which also scales each bin. Centring only is adopted because its features are localised in time,
+        as the Methods say ("The extracted features are localised in time"): 2 of 20 spread over more
+        than 3 s, against 11 to 14 in the three other versions run. A second check agrees but assumes
+        that the features of Extended Data Fig. E10 are numbered in time order, which the paper does not
+        state: only in this version do features 9, 12, 15 and 17 then fall in the frequency and contrast
+        parts of the chirp.'
       - The clustering was run in Python with an implementation of SpaSM's spca.m (read from a copy, as
         the toolbox's page no longer serves it) and of Matlab's gmdistribution, with that object's default
         start, tolerance (1e-6) and iteration limit (100).
@@ -154,20 +166,25 @@ outcomes:
     notes: With 68 clusters (lowest BIC of nine numbers tried from 48 to 88) two clusters have a majority
       of DS cells that come mostly from G12. No cluster does so for G2, G6, G16, G25, G26 or G29, under
       this or four other seeds; G13 has one under two of the four others. Cluster means correlate with
-      the best match of the split clustering at a median of 0.968 (0.966 to 0.971 over the seeds).
+      the best match of the split clustering at a median of 0.968 (0.966 to 0.971 over the seeds). With
+      a ridge of 1 (58 clusters) and with all recorded cells (78) G12 is again the only separate DS group,
+      with median correlations of 0.957 and 0.960.
     deviations:
       - 'Assumption: the sparse PCA takes time bins that are centred but not scaled, with an infinite
         ridge penalty (soft thresholding). The paper gives neither (Methods, Feature extraction). The
         ridge is the value the authors'' later code passes to the same toolbox (ret2p-matlab, FeatBasis.m),
-        which also scales each bin. Centring only is adopted because it is the only version of the four
-        run whose features 9, 12, 15 and 17 fall in the frequency and contrast parts of the chirp, as
-        the Extended Data Fig. E10 legend needs, and that are nearly all localised in time, as the Methods
-        say.'
+        which also scales each bin. Centring only is adopted because its features are localised in time,
+        as the Methods say ("The extracted features are localised in time"): 2 of 20 spread over more
+        than 3 s, against 11 to 14 in the three other versions run. A second check agrees but assumes
+        that the features of Extended Data Fig. E10 are numbered in time order, which the paper does not
+        state: only in this version do features 9, 12, 15 and 17 then fall in the frequency and contrast
+        parts of the chirp.'
       - The clustering was run in Python with an implementation of SpaSM's spca.m (read from a copy, as
         the toolbox's page no longer serves it) and of Matlab's gmdistribution, with that object's default
         start, tolerance (1e-6) and iteration limit (100).
       - The number of clusters was chosen by the BIC, as for the split clustering; the paper does not
         say.
+      - The number of clusters was searched in steps of five with one seed.
   - claim: gad-staining-separates-clusters
     outcome: partially_reproduced
     notebook: reproduce_baden_2016.ipynb
@@ -181,12 +198,14 @@ outcomes:
     notes: 'Final 75 clusters (reading b): 31 below -0.2, 26 above 0.2, 5 between and 13 with six rated
       cells or fewer; the last is outside 8 +/- 0.8. Rated cells per cluster 15.5 +/- 10.1. Leaving out
       the six clusters split off for large somata (reading a, approximated) gives 29, 26, 5 and 9, which
-      sum to the paper''s 69, with 16.5 +/- 9.9 rated cells per cluster; 9 is still outside. The clusters
-      before that step are not in the dataset.'
+      sum to the paper''s 69, with 16.5 +/- 9.9 rated cells per cluster; 9 is still outside. Without the
+      five alpha clusters alone the counts are 29, 26, 5 and 10. The clusters before that step are not
+      in the dataset.'
     deviations:
       - 'Reading (a) is approximated, as the clusters before the re-clustering of large cells are not
         deposited: the clusters of G5, G8, G19 and G24 with a median soma area above 136 um2 were left
-        out.'
+        out. G19 is not one of the five alpha clusters of the Methods; it is left out as the sixth because
+        75 less 69 is six and its median soma area is above the threshold.'
       - The stored 0 to 1 ratings were mapped linearly to the Methods' -2 to 2.
   - claim: groups-46-rgc-32-dac-14
     outcome: reproduced
@@ -214,12 +233,13 @@ outcomes:
     outcome: partially_reproduced
     notebook: reproduce_baden_2016.ipynb
     output: claim:ds-and-nonds-groups
-    notes: All cells of G2, 6, 12, 13, 16, 25, 26 and 29 are direction tuned, the eight highest shares.
-      G18 also exceeds 50%, with 64% of 171 cells, so the line does not divide the DS groups from the
-      rest. The next are G19 (44%) and G28 (43%). G18 joins a DS cluster of 106 cells to a non-DS cluster
-      of 65, although the text says such DS clusters were merged because they had fewer cells than the
-      matching non-DS ones. The median ON-OFF index is negative in G1 to G9 and, among the groups named
-      ON, also in G22, 26, 27 and 28.
+    notes: All cells of G2, 6, 12, 13, 16, 25, 26 and 29 are direction tuned, the eight highest shares,
+      which is by construction, as the paper clustered DS and non-DS cells separately. G18 also exceeds
+      50%, with 64% of 171 cells, so the line does not divide the DS groups from the rest. The next are
+      G19 (44%) and G28 (43%). G18 joins a DS cluster of 106 cells to a non-DS cluster of 65, although
+      the text says such DS clusters were merged because they had fewer cells than the matching non-DS
+      ones. The median ON-OFF index is negative in G1 to G9 and, among the groups named ON, also in G22,
+      26, 27 and 28.
   - claim: known-types-accounted-for
     outcome: partially_reproduced
     notebook: reproduce_baden_2016.ipynb
@@ -247,12 +267,12 @@ outcomes:
     output: claim:groups-uniform-in-space
     notes: 'The results point different ways. Reading (a), alike shares across fields: a permutation test
       rejects it in 16 of 20 retinas with at least four fields and 100 RGCs, among them experiment 17,
-      which matches the paper''s example (p = 0.011; 0.008 to 0.011 under four other seeds). The departure
-      there is small: Cramer''s V 0.315 against 0.286 by chance. In experiment 17, 1 of 24 groups with
-      five cells or more is confined to fewer fields than chance at p < 0.05, and over all retinas 24
-      of 294. Reading (b), regular spacing within a group, is not found in any of the five groups tried
-      (p 0.075 to 0.861). Question for the authors: how was "uniform across space" judged, and was it
-      tested?'
+      which matches the paper''s example (p = 0.009 under the claim''s seed, 0.008 to 0.011 over five).
+      The departure there is small: Cramer''s V 0.315 against 0.286 by chance. In experiment 17, 1 of
+      24 groups with five cells or more is confined to fewer fields than chance at p < 0.05, and over
+      all retinas 24 of 294. Reading (b), regular spacing within a group, is not found in any of the five
+      groups tried (p 0.075 to 0.861). Question for the authors: how was "uniform across space" judged,
+      and was it tested?'
     deviations:
       - The permutation test, Cramer's V and the count of occupied fields were chosen here; the paper
         gives no measure.
@@ -265,10 +285,11 @@ outcomes:
     output: claim:broad-types-consistent-across-experiments
     notes: 'Over 21 experiments with at least 198 cells, RGCs are 62.4% of grouped cells (s.d. 8.0, range
       46.7 to 77.2). In six sets the means and s.d. are OFF 9.2 and 3.5, ON-OFF 6.5 and 2.0, ON 19.7 and
-      5.9, DS 13.9 and 3.5, uncertain 13.2 and 8.8 and dAC 37.6 and 8.0. Every set is present in every
-      experiment, but every s.d. is larger than counting alone gives, and a chi-squared test rejects equal
-      shares (p = 2e-26 and 7e-106). Question for the authors: which sets of groups does Extended Data
-      Fig. E3e show, and what spread counts as consistent?'
+      5.9, DS 13.9 and 3.5, uncertain 13.2 and 8.8 and dAC 37.6 and 8.0. As a share of all recorded cells
+      RGCs are 45.3% (s.d. 8.7, range 34.3 to 63.8). Every set is present in every experiment, but every
+      s.d. is larger than counting alone gives, and a chi-squared test rejects equal shares (p = 2e-26
+      and 7e-106). Question for the authors: which sets of groups does Extended Data Fig. E3e show, and
+      what spread counts as consistent?'
     deviations:
       - The sets are those the criterion names; the figure's own are not in the text.
       - The chi-squared test and the spread expected from counting were added here.
@@ -281,9 +302,10 @@ outcomes:
     notes: 'Histogram fit 2.38, s.d. 0.78, with cells x 1.29 x 1.08, scan area / 0.652 and receptive fields
       with more than 0.3 variance explained; plain mean 3.16, median 2.55. Over the eight combinations
       the histogram fit gives 2.38 to 3.18, four within 2.7. The maximum likelihood mean of all groups
-      is 3.16 to 4.06, never within tolerance, and 2.61 to 3.33 without three outliers. Question for the
-      authors: how were the three corrections applied, and which groups and bins entered the Gaussian
-      fit?'
+      is 3.16 to 4.06, never within tolerance, and 2.61 to 3.33 without three outliers. The scan area
+      includes 27 fields with three cells or fewer, as the Methods count all scans; without them the adopted
+      reading gives 2.82, outside the tolerance. Question for the authors: how were the three corrections
+      applied, and which groups and bins entered the Gaussian fit?'
     deviations:
       - 'Assumption: cells are multiplied by 1.29 and 1.08 and the scan area is divided by 0.652. The
         Methods give only the percentages. It is adopted because it is the only combination that also
@@ -300,7 +322,8 @@ outcomes:
       - 7.3
     notes: 8.10 for G12 and 7.30 for G17 under one of the eight readings (cells x 1.29 x 1.08, scan area
       / 0.652, more than 0.3 variance explained), both within 10%. Over the readings G12 is 8.01 to 10.12
-      and G17 7.30 to 9.90. They rank second and third of 32 in each, behind G31 (10.02 to 12.60).
+      and G17 7.30 to 9.90. They rank second and third of 32 in each, behind G31 (10.02 to 12.60). Without
+      the 27 fields of three cells or fewer the matching reading gives 9.61 and 8.69, both outside tolerance.
     deviations:
       - The corrections can be read in several ways; all eight combinations are shown and one matches.
   - claim: more-than-32-types
@@ -318,7 +341,9 @@ outcomes:
       against G9 and 4e-20 for G24 against G23. The mean chirp responses correlate at 0.91 and 0.97 within
       the pairs. Soma size was used to form these groups, so the agreement is expected by construction.
       The mean plus 1 s.d. of soma area is 136.5 um2 over all recorded cells and 165.8 um2 over RGC and
-      uncertain groups; the three medians exceed both.
+      uncertain groups; the three medians exceed both. The claims file ties the 136 um2 to RGC and uncertain
+      clusters (Fig. E2g legend); the Methods say "total soma size distribution". A question for a reader
+      is recorded, and the outcome is the same either way.
   - claim: mini-alpha-smaller-rf
     outcome: reproduced
     notebook: reproduce_baden_2016.ipynb
@@ -343,8 +368,9 @@ outcomes:
       3 legend.
     deviations:
       - The minis are all negative and G24 all positive, so the fitted coefficient diverges and the likelihood-ratio
-        test of the same logistic model decides, as the criterion says. One regression per pair; with
-        groups as categories a joint model gives the same contrasts.
+        test of the same logistic model decides, as the criterion says. One regression was fitted per
+        pair; a single one over all groups was not run, as with a term for each group it gives the same
+        likelihood ratios.
   - claim: sustained-off-alpha-moderate-smi32
     outcome: reproduced
     notebook: reproduce_baden_2016.ipynb
@@ -366,27 +392,28 @@ outcomes:
       - 37
     notes: 16 of 26 cells of G24 and 1 of 37 of G23, as in the paper.
   - claim: alpha-mini-independent-mosaics
-    outcome: not_reproduced
+    outcome: blocked
+    blocked_by: methods_underspecified
     notebook: reproduce_baden_2016.ipynb
     output: claim:alpha-mini-independent-mosaics
-    assumed: true
-    notes: 'Reading (b): the median distance to the nearest cell of the same type is 64 (G8), 44 (G9),
-      40 (G24) and 38 um (G23), against 59, 39, 67 and 43 um with group labels shuffled within fields
-      (p = 0.219, 0.144, 1.000 and 0.846). No type is more regular than chance under any of five seeds
-      (smallest p 0.144). Distances between types are at chance (p = 0.507 and 0.612), as independence
-      predicts. Reading (a): receptive fields of nearest neighbours overlap as much within a type (distance
-      0.13 to 0.21 of a diameter) as between types (0.15 and 0.16). Power is limited: a simulated regular
-      type of 55 cells is detected in 95% of runs, 70% with a quarter of its cells misplaced and 23% with
-      half, and one of 32 cells in about half. Cells discarded or assigned to the wrong group and errors
-      in placing the fields could hide mosaics. The paper''s evidence is a map of one experiment, where
-      the ON alpha has 2 cells in experiment 17. Question for the authors: how were mosaics and their
-      independence judged?'
+    notes: 'Changed from not_reproduced after round 1. The paper gives no measure of a mosaic or of independence,
+      and its evidence is a map of one experiment, where the ON alpha has 2 cells (experiment 17). What
+      was run does not support the claim. Reading (b): the median distance to the nearest cell of the
+      same type is 64 (G8), 44 (G9), 40 (G24) and 38 um (G23), against 59, 39, 67 and 43 um with group
+      labels shuffled within fields (p = 0.219, 0.144, 1.000 and 0.846; smallest p over five seeds 0.144).
+      Within single fields, which needs no placement, p is 0.259, 0.139, 0.841 and 0.965. Distances between
+      types are at chance (p = 0.507 and 0.612), as independence predicts. Reading (a): receptive fields
+      of nearest neighbours overlap as much within a type (distance 0.13 to 0.21 of a diameter) as between
+      types (0.15 and 0.16). A null result is weak evidence: a simulated regular type of 55 cells is detected
+      in 95% of runs, 70% with a quarter of its cells misplaced and 23% with half, and one of 32 cells
+      in about half. Question for the authors: how were mosaics and their independence judged?'
     deviations:
-      - 'Assumption: a mosaic shows as a median nearest-neighbour distance within a type above that of
-        labels shuffled among the RGCs of the same field (one-sided p < 0.05), the usual test of regularity.
-        The paper gives no test (Results, Example RGC types, paragraph 2).'
+      - The nearest-neighbour test against labels shuffled within fields, and its p < 0.05, were chosen
+        here; the paper gives no test (Results, Example RGC types, paragraph 2).
       - The dataset has no field positions. Each field was placed by the median offset between its receptive
-        field centres and somata; 4,546 of 5,024 RGCs could be placed.
+        field centres and somata; 4,546 of 5,024 RGCs could be placed. The two share axes and signs (within-field
+        correlation 0.78 and 0.84 along the same axis, about 0 across), the position of a field has a
+        standard error of about 5 um, and the nine fields of experiment 17 form a grid of three by three.
   - claim: mini-alpha-smaller-arbours
     outcome: blocked
     blocked_by: data_missing
@@ -427,9 +454,10 @@ outcomes:
     outcome: reproduced
     notebook: reproduce_baden_2016.ipynb
     output: claim:g2-new-off-ds
-    notes: 'G2 and G6: 100% direction tuned, median ON-OFF index -0.75 and -0.50, group mean response
-      to the step 0.077 and 0.049 and to its end 0.159 and 0.189. The stratification of G2 was not tested,
-      as the dataset has no morphologies. That the type is new was not tested.'
+    notes: 'G2 and G6: 100% direction tuned (by construction, as DS cells were clustered separately),
+      median ON-OFF index -0.75 and -0.50, group mean response to the step 0.077 and 0.049 and to its
+      end 0.159 and 0.189. The stratification of G2 was not tested, as the dataset has no morphologies.
+      That the type is new was not tested.'
   - claim: ds-cells-share
     outcome: reproduced
     notebook: reproduce_baden_2016.ipynb
@@ -549,13 +577,296 @@ outcomes:
     notes: 'The features behind Extended Data Fig. E10 are not in the dataset. With features extracted
       again the frequency index is above zero in 16 (group median) or 14 (mean) of 32 groups for features
       12 and 9, and in 15 or 17 for the last and first feature of the frequency part, so the criterion''s
-      limit of half is met or not depending on the reading. The share is smaller among low-contrast groups
-      in all four versions (0.47 against 0.54, 0.35 against 0.53, 0.20 against 0.92, 0.26 against 0.92).
-      Question for the authors: which features are numbers 9, 12, 15 and 17, with which sign, and how
-      is a group''s value formed?'
+      limit of half is met or not depending on the reading. Under the three other versions of the sparse
+      PCA of cluster-numbers-bic it is 11 to 20. The share is smaller among low-contrast groups in all
+      four readings of the adopted version (0.47 against 0.54, 0.35 against 0.53, 0.20 against 0.92, 0.26
+      against 0.92), but not in every reading of the others. Question for the authors: which features
+      are numbers 9, 12, 15 and 17, with which sign, and how is a group''s value formed?'
     deviations:
       - The features were extracted again as for cluster-numbers-bic, with their sign set so that a larger
         response gives a larger feature.
+verifications:
+  - date: '2026-12-26'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+      module and the claims file, with the paper's full text. The verifier tested the mixture model, sparse
+      PCA, permutation, likelihood-ratio, quality and pair-concentration helpers on synthetic data. It
+      had no attempt record, and agreement is judged here against the outcomes of the record at that time.
+      Its report is transcripts/baden-2016/verifier-1-report.md.
+    results:
+      - claim: dataset-size
+        agrees: true
+        outcome: reproduced
+        reason: 11,210 cells, 50 experiments.
+        response: No change.
+      - claim: cells-per-field
+        agrees: true
+        outcome: reproduced
+        reason: Mean 65.6 over all 171 fields, within 80 ± 20. It is 77.6 without the 27 fields of 3 cells
+          or fewer.
+        response: No change.
+      - claim: ventral-chromatic-preference
+        agrees: true
+        outcome: reproduced
+        reason: Reproduced, conditional. 78 to 87% of fields are negative under the three index readings.
+          This holds only if green was flashed first (B1).
+        response: '(B1) Blue first is now run and printed as a second reading: 13, 22 and 15% of fields
+          then prefer blue, and the conclusion says the claim would not be reproduced. The README is printed;
+          no line of it names green or blue, so the order stays an assumption and a question for the authors.'
+      - claim: immunolabel-counts
+        agrees: true
+        outcome: reproduced
+        reason: 'Reading (a): 532 or 533, 104 double-labelled, 18 and 85, of 1,584, 905 and 1,912. All
+          are within tolerance. Only 886 cells have a ChAT rating.'
+        response: No change.
+      - claim: spikes-predict-calcium
+        agrees: true
+        outcome: blocked
+        reason: No spike data in the file.
+        response: No change.
+      - claim: cluster-numbers-bic
+        agrees: false
+        outcome: partially_reproduced
+        reason: 'The main version gives 33 and 58, outside tolerance. Two ridge values the criterion leaves
+          open match both numbers: ridge 1 gives 26 and 49, ridge 0.01 gives 22 and 45. (Problem 2) Seeds
+          alone move the optimum over 26 to 33 (DS) and 49 to 61 (non-DS), so neither the miss nor the
+          matches are firm.'
+        response: 'Outcome kept, disagreement recorded. The curves asked for were added: steps of one
+          for both finite ridges, and four more seeds. Under the claim''s seed they give 26 and 49 (ridge
+          1) and 22 and 47 (ridge 0.01), but each puts both numbers within tolerance in only two of five
+          seeds, and the version adopted in none. The criterion leaves the ridge open, and where such
+          readings differ the protocol has the author adopt the best supported one. The version adopted
+          is the only one whose features are localised in time, as the Methods say, which does not need
+          the feature numbers of Fig. E10 to be in time order. That second check is now said to rest on
+          this assumption. The conclusion says that both finite ridges come closer to the paper. (B2)'
+      - claim: clustering-consistency
+        agrees: true
+        outcome: reproduced
+        reason: 0.964 (DS) and 0.967 (non-DS), against a null of 0.37 and 0.32.
+        response: (B6) Added a ridge of 1 (0.978 and 0.967) and all recorded cells (0.964 and 0.963),
+          with 8 surrogates each. The outcome is the same.
+      - claim: joint-clustering-misses-ds-types
+        agrees: true
+        outcome: reproduced
+        reason: G12 is separate under all five seeds. G2, 6, 16, 25, 26 and 29 never are. Median correlation
+          with the split clustering is about 0.97.
+        response: '(B6) Added a ridge of 1 and all recorded cells: G12 is again the only separate DS group,
+          with median correlations of 0.957 and 0.960. The step of five and the single seed of the BIC
+          search are now stated. The search was not refined.'
+      - claim: gad-staining-separates-clusters
+        agrees: true
+        outcome: partially_reproduced
+        reason: (b) gives 31/26/5/13 and (a) gives 29/26/5/9, against 30/26/5/8. The last count is outside
+          8 ± 0.8 under both.
+        response: (B7) The text now says that G19 is not one of the five alpha clusters and why it was
+          left out; the count without the five alone (29, 26, 5, 10) was added.
+      - claim: groups-46-rgc-32-dac-14
+        agrees: true
+        outcome: reproduced
+        reason: All counts are exact.
+        response: No change.
+      - claim: dac-fraction
+        agrees: true
+        outcome: reproduced
+        reason: 37.1% and 50.6%.
+        response: No change.
+      - claim: ds-and-nonds-groups
+        agrees: true
+        outcome: partially_reproduced
+        reason: The eight DS groups rank highest at 100%, but G18 is also above 50%, at 63.7%.
+        response: (B8, B9) The conclusion now says that the 100% shares are by construction. The size
+          of the DS cluster in G18 was already a finding about the paper.
+      - claim: known-types-accounted-for
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Follows from its dependencies: one partial, two reproduced. "All known types" cannot
+          be tested.'
+        response: (B12) The typed line that stated three outcomes was removed from the code.
+      - claim: fingerprint-group-sizes
+        agrees: true
+        outcome: reproduced
+        reason: All seven counts are exact.
+        response: No change.
+      - claim: groups-uniform-in-space
+        agrees: true
+        outcome: blocked
+        reason: 'No measure or decision rule exists. The evidence leans against the claim: shares differ
+          between fields in 16 of 20 retinas, including experiment 17 (p ≈ 0.009), though V is only slightly
+          above its null.'
+        response: '(B4) The placement of fields is now checked in the data section: somata and receptive
+          field centres share axes and signs (within-field r 0.78 and 0.84, about 0 across), and experiment
+          17 forms a grid of three by three. The p for experiment 17 is now given under the claim''s seed
+          (0.009).'
+      - claim: broad-types-consistent-across-experiments
+        agrees: true
+        outcome: blocked
+        reason: RGC share ranges from 47 to 77%, with an s.d. of 8.0 against 2.9 from counting alone.
+          "Consistent" has no criterion.
+        response: '(B15) Shares of all recorded cells were added: RGCs 45.3%, s.d. 8.7, range 34.3 to
+          63.8.'
+      - claim: coverage-factor-mean
+        agrees: true
+        outcome: reproduced
+        reason: Fitted mean 2.38, s.d. 0.78, under the reading that also matches G12 and G17. Several
+          other readings exceed 2.7, and every estimate is above 2.0.
+        response: '(B5) A row without the 27 near-empty fields was added: 2.82, outside the tolerance.
+          The conclusion now says the match is fragile. All fields are kept in the main result, as the
+          Methods count the total scan area.'
+      - claim: high-cf-groups-hold-several-types
+        agrees: true
+        outcome: reproduced
+        reason: 8.10 and 7.30 are both within tolerance, under one of eight readings.
+        response: (B5) Without the near-empty fields G12 is 9.61 and G17 8.69, both outside tolerance.
+          The conclusion now says so.
+      - claim: more-than-32-types
+        agrees: true
+        outcome: reproduced
+        reason: Reproduced (premise only). 32 groups. G12, G17 and G31 are at least 7.3 under all readings.
+          The number 40 is untested.
+        response: No change.
+      - claim: alpha-large-somata
+        agrees: true
+        outcome: reproduced
+        reason: Medians 213, 201 and 242 µm², against 70 and 83 for the minis. This is by construction.
+        response: (B16) A question for a reader was added to questions/baden-2016.yaml. The claim is unchanged.
+      - claim: mini-alpha-smaller-rf
+        agrees: true
+        outcome: reproduced
+        reason: Medians 280/306 and 236/319, p = 0.01225 and 0.00025.
+        response: No change.
+      - claim: alpha-smi32-positive-mini-not
+        agrees: true
+        outcome: reproduced
+        reason: 15/16 against 0/3 (p = 5e-4) and 6/6 against 0/15 (p = 5e-7).
+        response: (B11) The notebook now says that the single regression over all groups was not run,
+          and why it gives the same contrast.
+      - claim: sustained-off-alpha-moderate-smi32
+        agrees: true
+        outcome: reproduced
+        reason: G5 0.79, below 0.94 and 1.00 and above 0.04. The mean rating gives the same order. G5
+          against G8 is not significant (p = 0.22).
+        response: No change.
+      - claim: on-alpha-pv-positive-mini-not
+        agrees: true
+        outcome: reproduced
+        reason: 16/26 and 1/37.
+        response: No change.
+      - claim: alpha-mini-independent-mosaics
+        agrees: false
+        outcome: blocked
+        reason: 'There is no decision rule and no field positions. Neither reading supports mosaics: no
+          type is spaced more regularly than chance, and same-type fields overlap heavily. If an outcome
+          is forced, it is not_reproduced. (Problem 3) The mosaic claim is labelled "tested", while uniformity,
+          which also lacks a measure, is labelled "blocked". The p < 0.05 rule is the author''s own.'
+        response: Changed to blocked, methods_underspecified. The paper gives no measure, the p < 0.05
+          rule was this attempt's own, and the simulated power shows that a null result is weak, so it
+          is now treated as groups-uniform-in-space is. (B3, B4) Added the check of axes and signs, the
+          map of experiment 17 and a test within single fields that needs no placement (p 0.139 to 0.965).
+          The 8 um pair lies within one field, so it is not a placement error.
+      - claim: mini-alpha-smaller-arbours
+        agrees: true
+        outcome: blocked
+        reason: No morphologies.
+        response: No change.
+      - claim: g10-local-edge-detector
+        agrees: true
+        outcome: reproduced
+        reason: All four parts hold. Peaks at 1.42 and 2.45 s fit reading (b), and the stored ON-OFF index
+          confirms those windows.
+        response: No change.
+      - claim: g11-reduced-leading-edge
+        agrees: true
+        outcome: reproduced
+        reason: Index -0.41 against 0.08, leading edge 0.34 against 0.80. The second part fails with windows
+          at the edge events (0.24 against 0.22), but the stored index excludes those windows.
+        response: No change.
+      - claim: g28-contrast-suppressed-on
+        agrees: true
+        outcome: reproduced
+        reason: Step 0.53. The response falls below the pre-modulation level in both parts. It is not
+          below baseline, so only reading (b) holds.
+        response: No change.
+      - claim: g2-new-off-ds
+        agrees: true
+        outcome: reproduced
+        reason: All conditions hold for G2 and G6. Stratification is untested.
+        response: (B8) The conclusion now says that the 100% shares are by construction.
+      - claim: ds-cells-share
+        agrees: true
+        outcome: reproduced
+        reason: 1,757, 35.0%, 70.5%.
+        response: No change.
+      - claim: dsi-does-not-separate-ds
+        agrees: true
+        outcome: reproduced
+        reason: 44 to 48% of tuned cells are at or below 0.4, and 26 to 35% of cells above 0.4 are untuned.
+        response: (B14) No change.
+      - claim: ds-groups-single-direction
+        agrees: true
+        outcome: blocked
+        reason: No retinal orientation.
+        response: No change.
+      - claim: ds-groups-several-directions
+        agrees: true
+        outcome: blocked
+        reason: Same reason.
+        response: No change. The notes already give the within-retina agreement of G29 (0.27) and G6 (0.24).
+      - claim: os-cells-share
+        agrees: true
+        outcome: reproduced
+        reason: 730 cells, 14.5%, under reading (a). Reading (b) gives 606.
+        response: No change.
+      - claim: os-enriched-groups
+        agrees: true
+        outcome: partially_reproduced
+        reason: G1 28.0, G14 32.0 and G17 27.1, but G30 is 22.4, outside 30 ± 5. All four are above 14.5.
+        response: '(B10) No change: the conclusion, which was removed from the verifier''s copy, already
+          names the seven groups above G30.'
+      - claim: os-preferred-orientations
+        agrees: true
+        outcome: blocked
+        reason: No retinal orientation.
+        response: No change.
+      - claim: g17-diverse-to-other-bars
+        agrees: true
+        outcome: blocked
+        reason: No dark-bar or stationary-bar responses.
+        response: No change.
+      - claim: pv-line-many-types
+        agrees: true
+        outcome: reproduced
+        reason: 173 cells, 23 retinas, 20 groups, 14 with at least 3 cells, over RGC groups.
+        response: No change.
+      - claim: pcp2-line-types
+        agrees: true
+        outcome: reproduced
+        reason: 15, 3, 6 and 3.
+        response: No change.
+      - claim: ipl-map-polarity-kinetics
+        agrees: true
+        outcome: blocked
+        reason: No depth profiles.
+        response: No change.
+      - claim: ipl-map-jamb-exception
+        agrees: true
+        outcome: blocked
+        reason: Same reason.
+        response: No change.
+      - claim: groups-span-polarity-and-locality
+        agrees: true
+        outcome: partially_reproduced
+        reason: Polarity spans zero. The full-field index is positive in all 32 groups, so only two quadrants
+          are filled.
+        response: (B13) No change.
+      - claim: few-groups-prefer-high-frequency
+        agrees: true
+        outcome: blocked
+        reason: 'The paper''s features are absent, and the outcome flips between variants: 16, 14, 15
+          and 17 of 32 groups.'
+        response: The group counts under the other sparse PCA versions were added (11 to 20 of 32). They
+          showed that the smaller share among low-contrast groups does not hold in every reading of the
+          other versions, and the text was corrected.
 findings:
   - kind: data_missing
     statement: The dataset holds the calcium imaging only. The electrical recordings, the 84 reconstructed

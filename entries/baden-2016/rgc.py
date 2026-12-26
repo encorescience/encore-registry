@@ -50,6 +50,12 @@ def digest(name):
     return h.hexdigest()
 
 
+def readme_lines():
+    """The lines of text of the dataset's README, a PDF."""
+    from pypdf import PdfReader
+    return [x.strip() for page in PdfReader(STAGED / "README_for_BadenEtAl_RGCs_2016_v1.pdf").pages for x in page.extract_text().splitlines()]
+
+
 def variables():
     """(name, shape, class) of every variable in the file, without reading the data."""
     return scipy.io.whosmat(str(STAGED / MAT))
@@ -167,25 +173,26 @@ def em(x, c, rng, max_iter=100, tol=1e-6, reg=1e-5):
     iteration limit are the defaults of Matlab's gmdistribution.fit, which the Methods name: c random cells as means,
     the data's variance, equal weights, 1e-6, 100."""
     n, dim = x.shape
-    x2 = x * x
+    xx = np.hstack([x * x, x])   # squares and values side by side: one matrix product per step
     mu, var, w = x[rng.choice(n, c, replace=False)], np.tile(x.var(0, ddof=1) + reg, (c, 1)), np.full(c, 1 / c)
     old = np.inf
     for _ in range(max_iter):
         iv = 1 / var
-        lp = (-0.5 * (x2 @ iv.T - 2 * x @ (mu * iv).T + (mu * mu * iv).sum(1) + np.log(var).sum(1)
-                      + dim * np.log(2 * np.pi)) + np.log(w))
-        top = lp.max(1, keepdims=True)
-        lp = np.exp(lp - top)
-        tot = lp.sum(1)
+        r = xx @ np.hstack([-0.5 * iv, mu * iv]).T
+        r += np.log(w) - 0.5 * ((mu * mu * iv).sum(1) + np.log(var).sum(1) + dim * np.log(2 * np.pi))
+        top = r.max(1, keepdims=True)
+        np.exp(np.subtract(r, top, out=r), out=r)
+        tot = r.sum(1)
         ll = (top[:, 0] + np.log(tot)).sum()
         if abs(ll - old) < tol * abs(ll):
             break
         old = ll
-        r = lp / tot[:, None]
+        r /= tot[:, None]
         nk = r.sum(0) + 1e-300
         w = np.maximum(nk / n, 1e-300)
-        mu = (r.T @ x) / nk[:, None]
-        var = np.maximum((r.T @ x2) / nk[:, None] - mu * mu, 0) + reg
+        s = r.T @ xx
+        mu = s[:, dim:] / nk[:, None]
+        var = np.maximum(s[:, :dim] / nk[:, None] - mu * mu, 0) + reg
     return ll, mu, var, w
 
 

@@ -30,7 +30,7 @@ mouse ganglion cell layer, with the paper's clusters, groups, stains and genetic
 | alpha-smi32-positive-mini-not | Reproduced |
 | sustained-off-alpha-moderate-smi32 | Reproduced |
 | on-alpha-pv-positive-mini-not | Reproduced |
-| alpha-mini-independent-mosaics | Not reproduced, on an assumption |
+| alpha-mini-independent-mosaics | Blocked: methods underspecified |
 | mini-alpha-smaller-arbours | Blocked: data missing |
 | g10-local-edge-detector | Reproduced |
 | g11-reduced-leading-edge | Reproduced |
@@ -56,9 +56,9 @@ reasoning and the differences from the paper's method.
 
 Checks made on the data: file digests; counts by retina and field; no recording deposited twice; quality indices, selection,
 mean traces, tuning p-values and the ON-OFF index recomputed from the repeats; receptive field maps recovered from the noise
-traces and stimuli. Those that failed are the findings of the attempt record,
+traces and stimuli; somata and receptive field centres on the same axes, for placing fields. Those that failed are the findings of the attempt record,
 [`attempts/baden-2016-01.yaml`](../../attempts/baden-2016-01.yaml).
 
-- `reproduce_baden_2016.ipynb`: the analysis. It takes about 13 minutes, nearly all of it the clustering.
+- `reproduce_baden_2016.ipynb`: the analysis. It takes about 18 minutes, nearly all of it the clustering.
 - `rgc.py`: loading the file, and the paper's measures: tuning, sparse PCA features, mixture model, soma positions. Other notebooks on this
   dataset can import it. Dryad files need a token, so it reads them where the registry stages them (`docs/archives/dryad.md`).
