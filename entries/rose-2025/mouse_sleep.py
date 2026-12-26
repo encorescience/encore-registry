@@ -9,7 +9,7 @@ Where each parameter comes from ("METHOD S" is the opening comment of claims/ros
 - 128 Hz, scaling to median 0 and IQR 1, clipping at 20 IQR, band-pass 0.3 to 35 Hz, in that order:
   METHOD S, from the Methods, "Data preprocessing". The FIR design is the default of
   mne.filter.filter_data, the call psg_utils makes for the code's setting `method: fir`.
-- order="library" is a variant: psg_utils 0.1.7 (SleepStudy._load), the package the paper's
+- order="library" is a variant: psg_utils 0.1.6 and 0.1.7 (SleepStudy._load), the package the paper's
   supplement lists (Data S2), filters first, then clips, then scales.
 - Labels other than the three stages: METHOD S and helper_files/correct_labels.py, which works on
   runs of equal labels.
@@ -54,6 +54,8 @@ WEIGHTS = {"EEG": "models/usleep_EEG/model/@epoch_938_val_dice_0.88000.h5",
 PYPI = "https://files.pythonhosted.org/packages/"
 WHEELS = {"utime 1.1.7": ("7b/ec/cc3985a2ca54d707f026de952e1aafdf119d3249ac39e0e365e2557e3dd4/utime-1.1.7-py3-none-any.whl",
                           "e826129365e0857c3782841692c9f83593cec030ce44e5659506d70fcb5816b0"),
+          "psg_utils 0.1.6": ("d1/f7/f0be531c0ae90fe68fbedfdc535fc0ce95f03ba6ea3881643a9b48dcf56c/psg_utils-0.1.6-py3-none-any.whl",
+                              "0ba4246af2ad457c82edb547cba1a719cc7d678312f7111c28a438dd7e441ae7"),
           "psg_utils 0.1.7": ("a4/d2/aa5cd169586a47f48b4f5c026a33c98e0f66ff23ef06af2073c3ba989966/psg_utils-0.1.7-py3-none-any.whl",
                               "2f376c388007d1be42da99796d462e5e6f657549d503f264e5ac4d80b80b3fa6")}
 FS, EPOCH, WINDOW = 128, 512, 11            # Hz; samples per 4 s epoch; epochs per model input
