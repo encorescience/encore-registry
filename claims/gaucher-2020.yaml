@@ -44,6 +44,8 @@
 #   otherwise only these neurons are used. The FRA is the trial-averaged evoked activity per
 #   frequency and level, unsmoothed (smoothing was for visualization); the frequency-response
 #   profile is its mean over levels; BF is the profile's peak (Methods, Calculating best frequency).
+#   In ferrets only neurons in A1 are analyzed (Figure 4 figure supplement 1 legend); if the dataset
+#   holds neurons outside A1, they are left out of every claim.
 # P2. FRA class is from the number of separate regions of the profile above 75% of its maximum: one is
 #   single-peaked, two double-peaked, more than two complex; BFd is the BF of a double-peaked neuron
 #   and peak 2 the best frequency of its other region. For the 17% of neurons where the automatic
@@ -105,7 +107,10 @@
 # the differences of the printed means (0.014, 0.159, 0.145); Methods give GCaMP6m to ferrets 1 to 4
 # and GCaMP6f to ferrets 5 to 8, the Figure 1 figure supplement 1 legend the reverse for ferrets 3
 # and 7; in mice, t = 3.43 for double-peaked against complex neurons does not give the printed
-# p = 1.9e-4 (two-sided it is near 7e-4 with 224 and 113 neurons).
+# p = 1.9e-4 (two-sided it is near 7e-4 with 224 and 113 neurons), nor t = 3.20 for single-peaked
+# against complex neurons the printed 0.0010 (two-sided it is near 0.0014 with 517 and 113); the SEM
+# of the single-peaked noise correlation, 0.016, is four times that of the other two classes although
+# single-peaked pairs are the most numerous, so it may be a misprint, and it is kept as the tolerance.
 #
 # Tolerances: the paper's SEM where it prints one, otherwise 10% of the value. Means taken from the
 # supplement, which prints an SD over neurons and no SEM, have 10%.
@@ -168,13 +173,16 @@ claims:
     tolerance: 1.081
     unit: '%'
   criterion: >-
-    Frequency sensitivity as in P1, neurons pooled over the ferrets of each indicator. Which ferrets
-    had which indicator is stated in two ways. The readings are (a) Methods, Viral vector
-    injections, GCaMP6m in ferrets 1 to 4 and GCaMP6f in 5 to 8; (b) the Figure 1 figure supplement
-    1 legend, which gives GCaMP6f to ferret 3 and GCaMP6m to ferret 7, against the Methods, so the
-    reverse assignment, GCaMP6f in ferrets 1 to 4 and GCaMP6m in 5 to 8. A label for the indicator in the dataset itself settles it.
-    The printed percentages fit 456 of 1412 GCaMP6m and 237 of 2192 GCaMP6f neurons, which helps to
-    identify the groups. Reproduced when both percentages are within tolerance under a reading.
+    Frequency sensitivity as in P1, neurons pooled over the ferrets of each indicator, four ferrets
+    each (Results, paragraph 1). Which ferrets had which indicator is stated in two ways. Methods,
+    Viral vector injections, give GCaMP6m to ferrets 1 to 4 and GCaMP6f to 5 to 8; the Figure 1 figure
+    supplement 1 legend gives GCaMP6f to ferret 3 and GCaMP6m to ferret 7. The readings are (a) the
+    Methods as written; (b) the reverse for all, GCaMP6f in ferrets 1 to 4 and GCaMP6m in 5 to 8;
+    (c) the Methods with only ferrets 3 and 7 exchanged, as the legend names no others. A label for
+    the indicator in the dataset itself settles it. The printed percentages fit 456 of 1412 GCaMP6m
+    and 237 of 2192 GCaMP6f neurons; these counts are derived from the result, so they are shown for
+    comparison and do not choose the groups. Reproduced when both percentages are within tolerance
+    under a reading.
 - id: fig1cd-example-field
   statement: >-
     In the example ferret field, 26.5% of neurons are sensitive to frequency or frequency and level
@@ -391,11 +399,14 @@ claims:
   statement: >-
     Microelectrode recordings in layers 2/3 of ferret A1 yield a higher proportion of single-peaked
     neurons, and lower proportions of double-peaked and complex neurons, than two-photon imaging.
-  source: Results, Frequency response organization at the local scale, paragraph 7; Figure 2F
+    More than 80% of the frequency-sensitive neurons recorded with microelectrodes are single-peaked.
+  source: Results, Frequency response organization at the local scale, paragraph 7; Figure 2F; Discussion, Comparison to previous electrophysiological studies, paragraph 1
   quote: >-
     the microelectrode recordings yielded a higher proportion of neurons with single-peaked FRAs
     (Likelihood Ratio Test: χ 2 = 68.45, p=1.1×10 −16 ) than the imaging experiments, and fewer with
-    double-peaked (χ 2 = 22.16, p=2.5×10 −6 ) and complex (χ 2 = 30.06, p=4.2×10 −8 ) FRAs
+    double-peaked (χ 2 = 22.16, p=2.5×10 −6 ) and complex (χ 2 = 30.06, p=4.2×10 −8 ) FRAs ...
+    > 80% of frequency-sensitive neurons that we recorded from superficial A1 using microelectrodes
+    had single-peaked FRAs
   statistics:
   - about: single-peaked proportion, microelectrodes against imaging
     test: Likelihood Ratio Test
@@ -416,7 +427,7 @@ claims:
     imaging neurons by the test of P5. Reproduced when all three tests give p < 0.05 in the stated
     directions and more than 80% of the sensitive single units are single-peaked (Discussion,
     Comparison to previous electrophysiological studies, paragraph 1). Partially reproduced when the
-    single-peaked result holds and one of the others does not. The number of units is printed only
+    single-peaked test holds and any of the other conditions does not. The number of units is printed only
     in Figure 2 figure supplement 4.
 - id: fig2s4-spike-rates-equal
   statement: >-
@@ -543,7 +554,8 @@ claims:
     distance along the tonotopic axis (Figure 3E and 3G legends), over pairs of complex neurons, each
     pair once (P8, the count the printed r and p imply), in the fields adopted for
     fig3ef-signal-correlation-distance. Reproduced when p >= 0.05, not reproduced when p < 0.05 with
-    a negative r. The cortical distance of the Results is shown as a variant.
+    a negative r. A positive r with p < 0.05 is no decrease but is not the paper's null result
+    either, and counts as partially reproduced. The cortical distance of the Results is shown as a variant.
 - id: fig3b-noise-correlations-complex-lower
   statement: >-
     Noise correlations differ across FRA classes and are higher for single-peaked (0.138) and
@@ -908,7 +920,8 @@ claims:
     the two-way ANOVA are not named; trace type and FRA type, the two that Figure 4 figure supplement
     3E shows, are taken, and the effect read is that of trace type. A claim of absence, judged on that
     test. Reproduced when its effect of trace type has p >= 0.05 and the BFs of single-peaked neurons
-    from non-deconvolved traces correlate with position (P7) at p < 0.05, high frequencies dorsal. Not
+    from non-deconvolved traces correlate with position (P7) at p < 0.05, high frequencies dorsal.
+    Partially reproduced when the trace effect has p >= 0.05 but that correlation is not found. Not
     reproduced when the trace effect has p < 0.05. The t-tests per FRA type that the legend reports
     as not significant are shown too. Whether peak 2 is a fourth FRA type, as in panel D, is open;
     both are run.
@@ -1205,7 +1218,9 @@ claims:
     has a positive r with p < 0.05 but one of the listed outcomes fails. Not reproduced when
     single-peaked neurons of either species have a positive r with p < 0.05. The neurons used are
     not stated; the readings are all neurons of the class (n = 296 fits the ferret r and p) or those
-    of the fields with three neurons of each class (P3).
+    of the fields with three neurons of each class (P3). The mouse r and p fit about 390 neurons, which
+    is neither the 517 of the first reading nor the 202 of the second (supplement), so the mouse
+    sample stays unexplained.
 - id: fig5d-mouse-complex-most-variable
   statement: >-
     In mice, BFs of complex neurons (4.14 oct/mm) vary more within a field than those of single-peaked
@@ -1264,7 +1279,8 @@ claims:
   criterion: >-
     A claim of absence, judged on the paper's t-test (P4) under the P3 reading adopted for
     fig5d-mouse-complex-most-variable. Reproduced when p >= 0.05, not reproduced when p < 0.05 with
-    double-peaked neurons higher.
+    double-peaked neurons higher. If p < 0.05 with double-peaked neurons lower, the claim is partially
+    reproduced, as they are then not higher but the paper's null result is not found.
 - id: fig5d-mouse-peak2-variance-equal
   statement: >-
     In mice, the local BF variability of the two peaks of double-peaked neurons does not differ.
@@ -1338,7 +1354,8 @@ claims:
     complex FRAs overall. Importantly, mice again showed substantially more single-peaked neurons than
     ferrets
   statistics:
-  - test: Likelihood Ratio Test
+  - about: single-peaked proportion, mouse against ferret (from the stars of the figure legend)
+    test: Likelihood Ratio Test
     p: 0.001
     p_relation: "<"
   depends_on:
@@ -1438,7 +1455,8 @@ claims:
     ANOVA over fields with FRA class (three levels), species and their interaction (supplement).
     Reproduced when the class effect has p < 0.05. Open details and their readings ("the 5F
     readings"), all to be run: the center is the median BF of all sensitive neurons in the field
-    (Results) or the average BF of the class (Methods); the range is slope times size wide in all, or
+    (Results), their average BF (Figure 5F legend, "average BF of each imaging field") or the average
+    BF of the class (Methods); the range is slope times size wide in all, or
     slope times size to each side; the diameter is the field's side or its diagonal; with unequal
     numbers of fields, the ANOVA's sums of squares are type II or type III. The outcome is the one the
     readings give together; when they differ, protocol step 3 applies.
@@ -1486,8 +1504,8 @@ claims:
     per class and species.
 - id: discussion-expected-range-percentages
   statement: >-
-    In both species almost 90% of single-peaked neurons in a field, about 60% of double-peaked and only
-    30% of complex neurons have a BF within the expected range.
+    In both ferrets and mice almost 90% of single-peaked neurons in a field have a BF within the
+    expected range, against about 60% of double-peaked and only 30% of complex neurons.
   source: Discussion, Tonotopy is well preserved locally for neurons with simple, but not complex, frequency receptive fields, paragraph 1; Figure 5F
   quote: >-
     In both ferrets and mice, neurons with single-peaked FRAs were organized homogeneously, with almost
@@ -1517,3 +1535,24 @@ claims:
     summary, the single-peaked value is within tolerance in each species and the other two are within
     tolerance over both species or in each. Partially reproduced when the values fall from
     single-peaked to double-peaked to complex but do not all match.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header P1. Added that only ferret neurons in A1 are analyzed; the Figure 4 figure supplement 1 legend says so and the file did not.
+  - Header, disagreeing values. Added that t = 3.20 does not give the printed p = 0.0010 in mice, and that the SEM of 0.016 for single-peaked noise correlations looks like a misprint. Expected values and tolerances are unchanged.
+  - gcamp6m-more-sensitive-neurons. Added reading (c), only ferrets 3 and 7 exchanged, because the legend contradicts the Methods for those two alone. The neuron counts derived from the printed percentages no longer help to choose the groups, as that would fit the grouping to the result.
+  - fig2f-microelectrodes-oversample-single. The criterion required more than 80% single-peaked units, which the statement and quote did not say; both now give it, with the Discussion as source. The partial outcome now covers a failure of that condition too.
+  - fig3g-complex-no-distance-effect, fig5d-mouse-single-double-equal. The criteria gave no outcome for a significant effect in the opposite direction; it is now partially reproduced.
+  - fig4s3de-non-deconvolved-global. The criterion gave no outcome for no trace effect without a tonotopic correlation; it is now partially reproduced.
+  - fig5s2bc-bandwidth-not-predictive. Added that the mouse r and p fit about 390 neurons, which neither named sample gives.
+  - fig5s4a-all-neurons-class-proportions. The test entry now says what it compares and that its bound is read from the stars in the legend.
+  - fig5f-class-effect-on-expected-range. Added the average BF of the field as a center, which the Figure 5F legend names; the file had only the median of the field and the average of the class.
+  - discussion-expected-range-percentages. The statement gave all three percentages for both species; the paper says "both ferrets and mice" only of the single-peaked value. Reworded.
+  - Checked, no change. The checker does not find p = 5.0e-7 (fig4s3b-non-deconvolved-response-strength) and p = 2.0e-5 (fig5d-mouse-complex-most-variable); both are printed in the Results, as 5.0×10 −7 and 2.0×10 −5.
+  - Checked, no change. The supplement was fetched again from eLife with the same sha256; its means, SDs, ns and tests are as recorded. Pooled variance and the uncorrected likelihood ratio test give the printed t and chi2 values that could be recomputed.
+  - Open. The Matlab scripts are inside the dataset and were not read; they may settle the reference group and unit of local BF variance (P3), the fit (P7), the pairs (P8) and the Figure 5F range.
+  - Open. No figure was seen, so values printed only in figures (unit counts of Figure 2 figure supplement 4, r and p of several supplements) are not recorded.
+  - Open. The 709 mouse neurons of Figure 5E, the four complex neurons missing from Figure 4C and the sample of the mouse bandwidth correlation are not explained by the paper.
