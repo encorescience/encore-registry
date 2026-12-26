@@ -17,7 +17,11 @@ claims/collomb-clerc-2023.yaml, which cites the Methods):
   The null takes the largest absolute sum, so that one null serves positive and negative clusters of a
   two-sided test. The paper says "maximal cluster-level statistics" only; this is a standard choice.
 - Search ranges of the fit (learning rate 0 to 1, temperature 0.001 to 20) are a standard choice; the
-  notebook prints the fitted values, so that a fit at a bound shows.
+  notebook prints the fitted values, so that a fit at a bound shows, and repeats the LFO tests with
+  other temperature ranges.
+- Not the paper's, and only for variants that decide no outcome: `nuisance` adds covariates to M3, and
+  `joint` shuffles the trials of a patient's six sites together, so that the null keeps the correlation
+  between them (the paper shuffles "for each recording site").
 """
 
 from __future__ import annotations
@@ -25,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import io
 import zlib
+from concurrent.futures import ProcessPoolExecutor
 
 import fsspec
 import numpy as np
@@ -97,7 +102,7 @@ def _run_model(alpha: float, beta: float, chosen: np.ndarray, outcome: np.ndarra
     return qc, qo, -np.logaddexp(0.0, (qo - qc) / beta)
 
 
-def fit_q_learning(b: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def fit_q_learning(b: pd.DataFrame, temperature=(0.001, 20.0)) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Fit each patient; return the fits and the behaviour with q (chosen), q_other, pe and p_choice."""
     fits, parts = [], []
     for s, g in b.groupby("subject"):
@@ -108,7 +113,7 @@ def fit_q_learning(b: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         def nll(x):
             return -_run_model(x[0], np.exp(x[1]), chosen, outcome)[2].sum()
 
-        bounds = [(0.0, 1.0), (np.log(0.001), np.log(20.0))]
+        bounds = [(0.0, 1.0), tuple(np.log(temperature))]
         best = min((minimize(nll, (a, np.log(t)), method="L-BFGS-B", bounds=bounds)
                     for a in (0.05, 0.2, 0.5, 0.8) for t in (0.1, 0.3, 1.0)), key=lambda r: r.fun)
         alpha, beta = best.x[0], float(np.exp(best.x[1]))
@@ -132,11 +137,19 @@ def regressors(g: pd.DataFrame, reward: int, sign: str, scope: str, q: str = "q"
     sign "magnitude" (O2 b): a loss is +1 and Qp the expected loss; "signed" (O2 a): as in the model.
     scope "all" (O4 a): z-scored over all of the patient's trials; "condition" (O4 b): over the
     condition's trials.
+    reward None keeps the trials of both conditions, with the z-score "condition" taken within each.
     """
-    r_, q_ = g.outcome.to_numpy(float), g[q].to_numpy(float)
+    r_, q_ = g.outcome.to_numpy(float).copy(), g[q].to_numpy(float).copy()
     if sign == "magnitude":
         flip = np.where(g.reward.to_numpy() == 1, 1.0, -1.0)
         r_, q_ = r_ * flip, q_ * flip
+    if reward is None:
+        mask = np.ones(len(g), bool)
+        if scope == "condition":
+            for c in (0, 1):
+                m = g.reward.to_numpy() == c
+                r_[m], q_[m] = zscore(r_[m]), zscore(q_[m])
+        return mask, np.column_stack([np.ones(len(g)), zscore(r_), zscore(q_)])
     mask = g.reward.to_numpy() == reward
     if scope == "all":
         r_, q_ = zscore(r_)[mask], zscore(q_)[mask]
@@ -145,25 +158,40 @@ def regressors(g: pd.DataFrame, reward: int, sign: str, scope: str, q: str = "q"
     return mask, np.column_stack([np.ones(mask.sum()), r_, q_])
 
 
-def estimates(behaviour, lfo, reward, sign="magnitude", scope="all", term="Q", keep=None, rng=None, q="q"):
+def estimates(behaviour, lfo, reward, sign="magnitude", scope="all", term="Q", keep=None, rng=None, q="q",
+              nuisance=None, joint=False):
     """Regression estimates per site: (48, times); with `rng`, (300, 48, times) for shuffled trials.
 
     keep: {subject: bool (trials, dipoles)}, the trials used per site (all when None).
+    nuisance: {subject: (trials, covariates)}, added to the design; the shuffles are then of the LFO
+    left after regression on the covariates.
+    joint: one set of shuffles per patient, the same for its sites, instead of one per site.
     """
     col = {"R": 1, "Q": 2}[term]
     out = []
     for s, g in behaviour.groupby("subject"):
         mask, X = regressors(g, reward, sign, scope, q)
+        Z = np.ones((mask.sum(), 1)) if nuisance is None else np.column_stack([np.ones(mask.sum()), nuisance[s][mask]])
+        X = np.column_stack([X, Z[:, 1:]])
+        shared = None
         for d in range(lfo[s].shape[1]):
             Y, D = lfo[s][mask, d], X
             if keep is not None:
                 k = keep[s][mask, d]
-                Y, D = Y[k], X[k]
+                Y, D, C = Y[k], X[k], Z[k]
+            else:
+                C = Z
             P = np.linalg.pinv(D)[col]
             if rng is None:
                 out.append(P @ Y)
             else:
-                order = rng.permuted(np.tile(np.arange(len(P)), (N_SHUFFLES, 1)), axis=1)
+                if nuisance is not None:
+                    Y = Y - C @ (np.linalg.pinv(C) @ Y)
+                if joint and shared is not None:
+                    assert len(P) == shared.shape[1], "joint shuffles need the same trials at every site"
+                    order = shared
+                else:
+                    order = shared = rng.permuted(np.tile(np.arange(len(P)), (N_SHUFFLES, 1)), axis=1)
                 out.append(P[order] @ Y)
     out = np.array(out)
     return out if rng is None else out.transpose(1, 0, 2)
@@ -196,14 +224,18 @@ def max_cluster(t: np.ndarray, crit: float) -> np.ndarray:
     return best
 
 
-def null_distribution(shuffled: np.ndarray, rng, statistic=t_one, df=None, n=N_COMBINATIONS) -> np.ndarray:
-    """Largest cluster of each of n random combinations of the sites' shuffles (300, sites, times)."""
+def null_distribution(shuffled: np.ndarray, rng, statistic=t_one, df=None, n=N_COMBINATIONS, unit=None) -> np.ndarray:
+    """Largest cluster of each of n random combinations of the sites' shuffles (300, sites, times).
+
+    unit: index per site of the unit that draws a shuffle (the site when None, the patient for `joint`).
+    """
     n_sites = shuffled.shape[1]
     crit = stats.t.ppf(1 - P_POINT / 2, n_sites - 1 if df is None else df)
     sites = np.arange(n_sites)
+    unit = sites if unit is None else unit
     out = []
     for start in range(0, n, 2000):
-        pick = rng.integers(0, len(shuffled), size=(min(2000, n - start), n_sites))
+        pick = rng.integers(0, len(shuffled), size=(min(2000, n - start), unit.max() + 1))[:, unit]
         out.append(max_cluster(statistic(shuffled[pick, sites], axis=1), crit))
     return np.concatenate(out)
 
@@ -220,8 +252,9 @@ def window(times, start, end):
 
 
 def expectation_effect(behaviour, lfo, kind, rng=None, **options):
-    """Estimates per site for kind "Qp" (punishment), "Qr" (reward) or "Qp-Qr"; with rng, shuffled."""
-    parts = {"Qp": (0,), "Qr": (1,), "Qp-Qr": (0, 1)}[kind]
+    """Estimates per site for kind "Qp" (punishment), "Qr" (reward), "Qp-Qr" or "pooled" (both
+    conditions in one regression); with rng, shuffled."""
+    parts = {"Qp": (0,), "Qr": (1,), "Qp-Qr": (0, 1), "pooled": (None,)}[kind]
     x = [estimates(behaviour, lfo, reward, rng=rng, **options) for reward in parts]
     return x[0] if len(x) == 1 else x[0] - x[1]
 
@@ -232,7 +265,29 @@ def cluster_test(behaviour, lfo, times, kind, seed, **options):
     observed = expectation_effect(behaviour, lfo, kind, **options)
     shuffled = expectation_effect(behaviour, lfo, kind, rng=rng, **options).astype(np.float32)
     t = t_one(observed)
-    return observed, t, cluster_table(t, times, null_distribution(shuffled, rng), len(observed) - 1)
+    unit = np.repeat(np.arange(behaviour.subject.nunique()), 6) if options.get("joint") else None
+    return observed, t, cluster_table(t, times, null_distribution(shuffled, rng, unit=unit), len(observed) - 1)
+
+
+def cluster_tests(jobs: list[tuple[tuple, dict]], workers=4) -> list:
+    """cluster_test for each (arguments, options), in parallel; every test has its own seed, so the order
+    does not matter."""
+    with ProcessPoolExecutor(workers) as pool:
+        return [f.result() for f in [pool.submit(cluster_test, *a, **k) for a, k in jobs]]
+
+
+def session_covariates(b: pd.DataFrame, sessions: bool = True) -> dict[int, np.ndarray]:
+    """{subject: (trials, k)}: trial number within the session and, with `sessions`, the outcome of the
+    trial before (0 at the start of a session) and one column per session."""
+    out = {}
+    for s, g in b.groupby("subject"):
+        x = zscore(g.groupby("session").cumcount().to_numpy(float))[:, None]
+        if sessions:
+            previous = g.groupby("session").outcome.shift(1).fillna(0).to_numpy(float)
+            dummies = pd.get_dummies(g.session, drop_first=True).to_numpy(float)
+            x = np.column_stack([x, previous, dummies])
+        out[int(s)] = x
+    return out
 
 
 def group_difference(first: np.ndarray):
@@ -245,18 +300,51 @@ def group_difference(first: np.ndarray):
     return statistic
 
 
+def paired_difference(first: np.ndarray, block: np.ndarray):
+    """One-sample t across blocks of the mean of the sites in `first` minus the mean of the others."""
+    C = np.array([np.where(first, 1 / (first & (block == b)).sum(), -1 / (~first & (block == b)).sum()) * (block == b)
+                  for b in np.unique(block)])
+    return lambda x, axis=0: t_one(np.tensordot(np.moveaxis(x, axis, -1), C.T, 1), -1)
+
+
+def site_group_tests(behaviour, lfo, times, reward, groups, seed_list, **options) -> list[dict]:
+    """Unpaired and paired cluster tests between groups of sites for the estimates of one condition.
+
+    groups: {label: (first, block)}, bool and block (electrode or patient) per site. One row per test, with
+    the smallest pc under each seed; NaN where no point has p < 0.05, so that there is no cluster to test.
+    """
+    observed, shuffles, rows = estimates(behaviour, lfo, reward, **options), {}, []
+    for label, (first, block) in groups.items():
+        for test, f, df in (("unpaired", group_difference(first), len(first) - 2),
+                            ("paired", paired_difference(first, block), len(np.unique(block)) - 1)):
+            t, pcs = f(observed), []
+            if clusters(t, stats.t.ppf(1 - P_POINT / 2, df)):
+                for seed in seed_list:
+                    if seed not in shuffles:
+                        shuffles[seed] = estimates(behaviour, lfo, reward, rng=np.random.default_rng(seed), **options).astype(np.float32)
+                    null = null_distribution(shuffles[seed], np.random.default_rng(seed + 1), f, df)
+                    pcs.append(cluster_table(t, times, null, df).pc.min())
+            rows.append({"test": test, "groups": label, "smallest pc": pcs[0] if pcs else np.nan,
+                         "lowest of 5 seeds": min(pcs, default=np.nan), "highest": max(pcs, default=np.nan)})
+    return rows
+
+
 def realign_to_choice(behaviour, lfo, times, start=-1.25):
     """Cue-locked LFO re-aligned to the choice (cue onset plus reaction time), from `start` to 0 s.
 
     Exploratory, not the paper's choice-locked power: only trials whose reaction time keeps the whole
-    window inside the cue-locked epoch are kept, and the values keep their cue-locked z-score.
+    window inside the cue-locked epoch can be used, and the values keep their cue-locked z-score. Returns
+    the LFO of all trials (0 where it cannot be used), {subject: usable (trials, dipoles)} and the times;
+    keeping every trial in the table lets the regressors be z-scored over all of them.
     """
     step = np.median(np.diff(times))
     grid = np.arange(-int(round(-start / step)), 1) * step
-    kept, out = [], {}
+    keep, out = {}, {}
     for s, g in behaviour.groupby("subject"):
-        ok = ((g.rt + grid[0] >= times[0]) & (g.rt <= times[-1])).to_numpy()
-        out[s] = np.array([[np.interp(grid + rt, times, site) for site in trial]
-                           for rt, trial in zip(g.rt.to_numpy()[ok], lfo[s][ok])])
-        kept.append(g[ok])
-    return pd.concat(kept), out, grid
+        rts = g.rt.to_numpy()
+        ok = (rts + grid[0] >= times[0]) & (rts <= times[-1])
+        out[s] = np.zeros((len(g), lfo[s].shape[1], len(grid)))
+        for i in np.flatnonzero(ok):
+            out[s][i] = [np.interp(grid + rts[i], times, site) for site in lfo[s][i]]
+        keep[s] = np.repeat(ok[:, None], lfo[s].shape[1], axis=1)
+    return out, keep, grid
