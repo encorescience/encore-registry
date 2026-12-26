@@ -145,6 +145,26 @@ def lfp_hash(files, name):
     return shape, md5.hexdigest()
 
 
+def channels_with_signal(files, name):
+    """For each channel of one file, whether any sample differs from zero. The whole array is read, as a stream."""
+    with open_nwb(files, name) as f:
+        d = f["acquisition/lfp/data"]
+        offset, shape = d.id.get_offset(), d.shape
+
+    def scan():
+        row, seen, rest, used = shape[1] * 8, 0, b"", np.zeros(shape[1], bool)
+        r = fetch(files[name]["urls"][0], headers={"Range": f"bytes={offset}-{offset + shape[0] * row - 1}"}, timeout=600, stream=True)
+        for block in r.iter_content(2**22):
+            rest += block
+            k = len(rest) // row
+            used |= (np.frombuffer(rest[:k * row], "<f8").reshape(k, -1) != 0).any(0)
+            seen, rest = seen + k, rest[k * row:]
+        if seen != shape[0]:
+            raise OSError(f"{name}: {seen} of {shape[0]} samples")
+        return used
+    return patiently(scan)
+
+
 def hash_all(files, names, workers=6):
     with ThreadPoolExecutor(workers) as p:
         return list(p.map(partial(retried, lfp_hash, files), names))

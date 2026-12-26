@@ -38,7 +38,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 the differences from the paper's method.
 
 Many outcomes rest on an assumption about a method the paper leaves open, such as the runs,
-trials and channels used, the window searched for the tactile peak, and power computed on the run average. The notebook
+trials and channels used, the window searched for the tactile peak, whether the peak must follow the valley, and power computed on the run average. The notebook
 shows the other readings. The attempt record, with the reasons and the differences from the paper's
 method, is [`attempts/zheng-2026-01.yaml`](../../attempts/zheng-2026-01.yaml).
 
