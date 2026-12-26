@@ -141,8 +141,9 @@ BESIDE_VAGUS = {"A": ((610, 625, 640, 655, 670), (388, 192, 24, 24)), "B": ((770
 # Live 3, planes 335 to 400: superior laryngeal nerve (polygon) and vagal trunk (ellipse), volume pixels.
 SLN_ROI = [(318, 212), (345, 172), (380, 132), (412, 100), (420, 140), (395, 178), (372, 205), (345, 238)]
 VAGUS_ROI = (225, 195, 68, 58)
-# Vagal trunk caudal to the ganglion: plane and ellipse, and pixels per mm. The scale of the cadaver
-# volumes follows from the video rulers (9, 9 and 6 mm over the image height). That of the live volumes
+# Vagal trunk caudal to the ganglion: plane and ellipse, and pixels per mm. The scale of
+# Cadavers 1 and 3 follows from their video rulers (9 and 6 mm over the image height). That of Cadaver 2 is an
+# assumption, 9 mm over the height of its volume, as its video is another recording. That of the live volumes
 # is approximate, from the depth rulers printed in Figures 2A, 2B and 4A, as no file gives it.
 NERVE_ROI = {"Cadaver 1": (203, 430, 310, 90, 55), "Cadaver 2": (254, 385, 285, 105, 65),
              "Cadaver 3": (246, 690, 281, 165, 105), "Live 1": (300, 270, 160, 68, 45),

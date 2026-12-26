@@ -14,7 +14,7 @@ three cadaver pigs, the scanner's videos of the cadavers and four histology slid
 | Nodose ganglion is a large round dark region (Figure 2) | Reproduced |
 | That region holds the pseudo-unipolar cells in the slide (Figure 2) | Reproduced |
 | Resolution does not depend on live or post-mortem state | Partially reproduced |
-| Superior laryngeal nerve and its fascicles visible (Figure 4A) | Reproduced |
+| Superior laryngeal nerve and its fascicles visible (Figure 4A) | Reproduced, on an assumption about the medial side |
 | Best contact location 6:45, 5:00 and 10:15 (Table 1) | Reproduced, on an assumption about the rule |
 | Undissected tissue at 10:15 and not at 7:00 in subject 3 (Figure 7) | Reproduced |
 | Ultrasound groupings confirmed by the slides in three cadavers | Partially reproduced (2 of 3) |
@@ -34,7 +34,7 @@ volume, the wire artifact near the cuff planes, the side of the laryngeal branch
 and dates in the sheets against the files, and the handedness of the slides. What they found is in the
 attempt record, [`attempts/settell-2021-01.yaml`](../../attempts/settell-2021-01.yaml).
 
-- `reproduce_settell_2021.ipynb`: the analysis. It takes about seven minutes, most of it streaming.
+- `reproduce_settell_2021.ipynb`: the analysis. It takes five to eight minutes, most of it streaming.
 - `vagotopy.py`: reads the v3draw volumes, videos and slides by range from the archive, turns the slides
   to the paper's orientation, traces a patch from plane to plane, and segments the fascicles. Its
   docstring says where each parameter comes from. Other notebooks on this dataset can import it.
