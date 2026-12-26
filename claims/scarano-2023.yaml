@@ -1,0 +1,689 @@
+# Claims for Scarano, Deivarajan Suresh, Tiraboschi, Cabirol, Nouvian, Nowotny & Haase (2023),
+# Scientific Reports, "Geosmin suppresses defensive behaviour and elicits unusual neural responses in
+# honey bees", on Figshare 22312216.
+# Text read: the version of record (PMC9995521, JATS flattened) with its Results, Methods and legends.
+# The stored text has neither figures nor the supplement. Figures 1 to 4 and Supplementary Information
+# 1 (docx, Supplementary Figures 1 to 7 with legends) were read from the same article's files in the
+# PubMed Central open access bucket (pmc-oa-opendata, PMC9995521.1). Supplementary Movies 1 and 2 were
+# not viewed; no claim rests on them. All quotes are from the main text.
+# Code read: github.com/tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8. It
+# holds the antennal lobe model (PyGeNN) and the notebooks for its figures. It holds no analysis code
+# for the stinging assay, the EAG or the imaging (the latter "custom MATLAB ... scripts", not linked).
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md. The dataset's files were not looked at. Its title on
+# Figshare calls it the research data for this paper. The registry's match record says it has three
+# parts, the stinging assay, the EAG and the calcium imaging; the modelling is in the code above.
+#
+# The data the paper used. Forager honey bees (Apis mellifera ligustica), Rovereto, Italy. Geo is
+# geosmin, IAA is isoamyl acetate, MO is mineral oil (solvent control). Concentrations are vol/vol.
+#   Stinging assay: dyads of bees, six odour groups (MO, Geo 10^-6, Geo 10^-3, IAA 10^-1, IAA 10^-1 +
+#     Geo 10^-6, IAA 10^-1 + Geo 10^-3), one 3 min trial per dyad, scored 1 when at least one bee
+#     stings. Hive and dummy are recorded (random factors of the model).
+#   EAG: 24 antennae (14 left, 10 right), one per bee, 15 stimuli (IAA 0, 10^-3, 10^-1, each with Geo
+#     0, 10^-6, 10^-5, 10^-4, 10^-3), 2 s long, 10 repetitions.
+#   Calcium imaging: 14 bees, fura2 in projection neurons, 10.1 Hz, up to 19 glomeruli (17, 18, 19, 23,
+#     25, 28, 29, 33, 35, 36, 37, 38, 42, 43, 47, 48, 49, 52, 60), 3 s before, during and after each
+#     stimulus, 10 trials. Odours are Geo 10^-6, Geo 10^-3, IAA 10^-1, the two mixtures, and
+#     1-nonanol, acetophenone and 3-hexanol at 5 x 10^-3.
+#
+# Terms used in the criteria.
+#   Stinging model (Methods, Behavioural experiments, Data analysis): a generalized linear model of
+#     stinging with odour group as fixed factor, hive and dummy as random factors, pairwise
+#     comparisons with glht (R), Benjamini-Hochberg FDR correction, significance at 0.05 (the groups'
+#     letters in Figure 1b).
+#   EAG amplitude (Methods, EAG, Data analysis): voltage averaged over 1 s before the stimulus
+#     subtracted from the voltage averaged over 1 s after onset, averaged over the 10 repetitions.
+#     The figures draw a voltage drop as a positive response, in microvolts.
+#   Normalized EAG: within each IAA level, each bee's amplitude divided by its amplitude to that level
+#     without geosmin. For IAA 0 (MO), 1 is added to all values first. As the amplitudes are in
+#     microvolts (axis of Supplementary Fig. 1a), 1 means 1 microvolt. One bee's MO amplitude in
+#     Supplementary Fig. 1a is about -1.9, so its divisor stays negative after adding 1, yet
+#     Supplementary Fig. 1d shows no negative normalized value. How the paper treated it is open.
+#     Readings at IAA 0 are (a) the formula as written, (b) for the test, the ranks of the amplitudes
+#     themselves (what any positive divisor gives, as the Friedman test ranks within a bee) and, for
+#     the means, that bee left out. Both are shown.
+#   EAG test: a Friedman test over the five stimuli of one IAA level, then Dunn's multiple comparisons
+#     of each of the four geosmin concentrations with the stimulus without geosmin (Figure 2 legend).
+#     Supplementary Fig. 1a to 1c shows a repeated-measures ANOVA with Bonferroni comparisons on the
+#     amplitudes; it is a variant.
+#   Glomerular response (Methods, calcium imaging): dF/F = -(F - Fb)/Fb with Fb the mean of the 3 s
+#     before the stimulus, averaged over the 10 trials and over the 3 s stimulus (Figure 3c legend).
+#   Imaging test: paired t-test over the bees in which the glomerulus was identified, with FDR
+#     correction (Methods). Two-sided.
+#
+# Details the paper leaves open, with the readings its text allows. A criterion names those it needs.
+#   Number of dyads: the Figure 1 legend and t(47) give 48 dyads per group. The Methods give 288 bees,
+#     "48 bees per group", which would be 24 dyads. The bars of Figure 1b (5/48, 7/48, 21/48) fit 48.
+#   Stinging model family: not stated, nor how many comparisons the FDR covers. The outcome is one
+#     yes or no per trial, so a binomial model with logit link is the standard choice. Readings are,
+#     for the FDR, (a) all 15 pairs of groups, (b) the pairs whose p-value the Results print, (c) no
+#     correction. The printed p-values equal the two-sided p of the printed t(47) with no correction,
+#     so (c) is what the text prints, while Figure 1b says the letters are corrected.
+#   FDR family of the imaging tests: not stated. Readings are (a) the printed p-values, each the t
+#     test's own or close to it, (b) Benjamini-Hochberg over the glomeruli within one odour
+#     comparison, (c) over all glomeruli and the four odour comparisons. The printed p-values lie
+#     between 1.0 and 2.0 times the uncorrected p of the printed t (for example t(13) = -2.2 gives
+#     0.047 as printed, t(13) = -2.6 gives 0.022 against 0.043 printed), which is less than (b) over
+#     19 glomeruli could give for so few significant ones. Reading (a) therefore uses the uncorrected
+#     p-value at 0.05, and (b) and (c) are shown.
+#   Sign of the printed t: for IAA against its mixtures the first-named minus the second fits Figure 3b.
+#     For Geo 10^-6 against Geo 10^-3 the printed t is negative although Figure 3a shows the larger
+#     response to 10^-6. Expected t values are therefore given as magnitudes, and the direction is
+#     taken from the text and the figure.
+#   Threshold for calling a glomerulus responding, tonic, phasic or inhibited: not stated.
+#   Model: the seeds, odours and Hill exponents of the published run are not in the repository. Its
+#     notebooks keep printed output of a run of 2021-07-22, whose receptor neuron counts match Figure
+#     4b. experiment2.py and experiment3.py load the Hill exponents experiment1.py saved. The
+#     Hill exponent n is not given in the Methods; the code draws it uniformly from 0.95 to 1.05 per
+#     receptor type. k2 of "Geosmin" is 0.003 kHz in the Methods and the code and 0.03 kHz in the
+#     Results (where the ratio to IAA is "roughly 1:3").
+#   Averaging window of the model's SDF: the paper averages over the odour presentation (Figure 4d
+#     legend; Supplementary Fig. 6 legend), which is used here. In figure3.ipynb the slice 3000:6000
+#     of an array that starts 600 ms before the trial (300 ms padded there, 300 ms in helper.py)
+#     runs from 0.6 s before odour onset to 2.4 s after it. That window is a variant, to be shown.
+schema_version: 2
+paper: doi:10.1038/s41598-023-30796-5
+claims:
+- id: fig1b-iaa-increases-stinging
+  statement: Isoamyl acetate (10^-1) raises the share of trials with stinging from 15% with mineral
+    oil to 50%.
+  source: Results, Behavioural responses to geosmin, IAA, and their mixtures, paragraph 1; Figure 1b
+  quote: In this group, in 15% of the trials, at least one of the two bees showed stinging behaviour
+    against the dummy ... the stinging behaviour increased significantly to 50% stinging
+  statistics:
+  - test: GLM, pairwise comparison
+    statistic: t(47) = 3.3
+    p: 0.002
+    corrected: FDR (Benjamini and Hochberg)
+    n: 48 dyads per group
+  expected:
+  - quantity: trials with stinging, mineral oil
+    value: 15
+    tolerance: 1.5
+    unit: "%"
+  - quantity: trials with stinging, IAA 10^-1
+    value: 50
+    tolerance: 5
+    unit: "%"
+  criterion: The stinging model of the header, IAA against MO. Reproduced when both frequencies are
+    within tolerance and IAA is higher with p < 0.05. The FDR family is open, with the three
+    readings of the header. Should the random factors not be estimable, a GLM without them is shown
+    as a deviation.
+- id: fig1b-geosmin-alone-no-effect
+  statement: Geosmin alone, at 10^-6 or 10^-3, does not change the frequency of stinging compared with
+    mineral oil.
+  source: Results, Behavioural responses to geosmin, IAA, and their mixtures, paragraph 1; Figure 1b
+    (groups sharing the letter a)
+  quote: If bees were exposed to geosmin within the arena, no effect on the frequency of stinging
+    behaviour was observable
+  criterion: A claim of absence, judged on the paper's test, the stinging model of the header with
+    FDR-corrected pairwise comparisons (Figure 1b legend). Reproduced when neither geosmin
+    concentration differs from MO at p < 0.05; not reproduced when either does. The correction is
+    taken over all 15 pairs, as the letters of Figure 1b compare all groups; uncorrected p-values
+    are shown. The frequencies are reported either way (the bars of Figure 1b are at about 0.10 for
+    10^-6 and 0.15 for 10^-3).
+- id: fig1b-low-geosmin-suppresses-iaa-stinging
+  statement: Adding geosmin at 10^-6 to isoamyl acetate lowers the frequency of stinging to 25%,
+    significantly below isoamyl acetate alone.
+  source: Results, Behavioural responses to geosmin, IAA, and their mixtures, paragraph 2; Figure 1b
+  quote: with a stinging probability of 25%, a significant reduction of the frequency of this behaviour
+    compared with bees exposed to IAA only
+  statistics:
+  - test: GLM, pairwise comparison
+    statistic: t(47) = 2.4
+    p: 0.02
+    corrected: FDR (Benjamini and Hochberg)
+    n: 48 dyads per group
+  expected:
+    quantity: trials with stinging, IAA 10^-1 + Geo 10^-6
+    value: 25
+    tolerance: 2.5
+    unit: "%"
+  criterion: The stinging model of the header, IAA + Geo 10^-6 against IAA. Reproduced when the
+    frequency is within tolerance and lower than with IAA at p < 0.05. The FDR family is open, with
+    the three readings of the header.
+- id: fig1b-low-geosmin-mixture-like-control
+  statement: Stinging with isoamyl acetate plus geosmin at 10^-6 does not differ significantly from the
+    mineral oil control.
+  source: Results, Behavioural responses to geosmin, IAA, and their mixtures, paragraph 2; Figure 1b
+  quote: There was no significant difference anymore with respect to the mineral oil control
+  statistics:
+  - test: GLM, pairwise comparison
+    statistic: t(47) = 1.1
+    p: 0.27
+    corrected: FDR (Benjamini and Hochberg)
+    n: 48 dyads per group
+  criterion: A claim of absence, judged on the stinging model of the header with FDR over all 15 pairs
+    (Figure 1b letters). Reproduced when IAA + Geo 10^-6 does not differ from MO at p < 0.05; not
+    reproduced when it does. The uncorrected p-value and the difference in frequency are given.
+- id: fig1b-high-geosmin-no-suppression
+  statement: With geosmin at 10^-3 in the mixture the suppression is gone. Stinging occurs in 40% of
+    trials, not significantly different from isoamyl acetate alone.
+  source: Results, Behavioural responses to geosmin, IAA, and their mixtures, paragraph 3; Figure 1b
+  quote: when the geosmin concentration in the mixture was 10 –3 , stinging was observed in 40% of the
+    cases, which was not significantly different from the behaviour of the bees stimulated with IAA
+    only
+  statistics:
+  - test: GLM, pairwise comparison
+    statistic: t(47) = 0.6
+    p: 0.57
+    corrected: FDR (Benjamini and Hochberg)
+    n: 48 dyads per group
+  expected:
+    quantity: trials with stinging, IAA 10^-1 + Geo 10^-3
+    value: 40
+    tolerance: 4
+    unit: "%"
+  criterion: A claim of absence, judged on the stinging model of the header with FDR over all 15 pairs
+    (Figure 1b letters). Reproduced when the frequency is within tolerance and IAA + Geo 10^-3 does
+    not differ from IAA at p < 0.05; not reproduced when it differs. The bar of Figure 1b is at about
+    0.44, not 0.40; both lie within the tolerance. The uncorrected p-value is given.
+- id: fig1b-high-geosmin-above-control
+  statement: Stinging with isoamyl acetate plus geosmin at 10^-3 is significantly more frequent than
+    with mineral oil.
+  source: Results, Behavioural responses to geosmin, IAA, and their mixtures, paragraph 3; Figure 1b
+  quote: this stinging frequency was again significantly higher than for control bees
+  statistics:
+  - test: GLM, pairwise comparison
+    statistic: t(47) = 2.9
+    p: 0.006
+    corrected: FDR (Benjamini and Hochberg)
+    n: 48 dyads per group
+  criterion: The stinging model of the header, IAA + Geo 10^-3 against MO. Reproduced when the mixture
+    is higher with p < 0.05. The FDR family is open, with the three readings of the header.
+- id: fig2b-geosmin-dose-response
+  statement: The antenna's response to geosmin grows with concentration and is significantly above the
+    mineral oil control at 10^-4 and 10^-3.
+  source: Results, Olfactory receptor neuron responses at the level of the antennae, paragraph 2;
+    Figure 2b; Supplementary Fig. 1d
+  quote: Results showed a response significantly different from the mineral oil control at a geosmin
+    concentration of 10 –4 or higher. The signals followed the typical exponential amplitude increase
+    in response to growing concentrations
+  statistics:
+  - about: Geo 10^-4 against MO
+    test: Friedman test followed by Dunn's multiple comparisons
+    p: 0.001
+    p_relation: "<"
+    corrected: Dunn's multiple comparisons
+    n: 24 antennae
+  - about: Geo 10^-3 against MO
+    test: Friedman test followed by Dunn's multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    corrected: Dunn's multiple comparisons
+    n: 24 antennae
+  criterion: The EAG test of the header on the normalized amplitudes at IAA 0 (1 microvolt added).
+    Reproduced when Geo 10^-4 and Geo 10^-3 are both above MO at p < 0.05 and the mean normalized
+    response rises from 10^-5 to 10^-4 to 10^-3. No exponential fit is reported, so none is
+    required. The means read from Figure 2b are about 3.7 and 6.7, given for comparison only.
+- id: fig2b-low-geosmin-not-detected
+  statement: The antenna's responses to geosmin at 10^-6 and 10^-5 do not differ significantly from the
+    mineral oil control.
+  source: Results, Olfactory receptor neuron responses at the level of the antennae, paragraph 2;
+    Figure 2b
+  quote: The responses to the lowest concentrations of geosmin (10 −5 and 10 –6 ) were not significantly
+    different from the control
+  criterion: A claim of absence, judged on the EAG test of the header on the normalized amplitudes at
+    IAA 0 (Figure 2 legend). Reproduced when neither concentration differs from MO at p < 0.05; not
+    reproduced when either does. The repeated-measures ANOVA with Bonferroni comparisons on the
+    amplitudes is shown as a variant; Supplementary Fig. 1a marks 10^-5 as significant (**) under it.
+- id: fig2c-iaa3-mixtures-increase
+  statement: With isoamyl acetate at 10^-3, adding geosmin at 10^-4 or 10^-3 increases the antenna's
+    response above isoamyl acetate alone.
+  source: Results, Olfactory receptor neuron responses at the level of the antennae, paragraph 3;
+    Figure 2c; Supplementary Fig. 1e
+  quote: With Geosmin at concentrations 10 –4 or higher, the signals in response to mixtures were
+    significantly increased in comparison to IAA-only stimulation
+  statistics:
+  - about: IAA 10^-3 + Geo 10^-4 against IAA 10^-3
+    test: Friedman test followed by Dunn's multiple comparisons
+    p: 0.01
+    p_relation: "<"
+    corrected: Dunn's multiple comparisons
+    n: 24 antennae
+  - about: IAA 10^-3 + Geo 10^-3 against IAA 10^-3
+    test: Friedman test followed by Dunn's multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    corrected: Dunn's multiple comparisons
+    n: 24 antennae
+  criterion: The EAG test of the header on the normalized amplitudes at IAA 10^-3. Reproduced when both
+    mixtures are above IAA alone at p < 0.05; partially reproduced when one is. The means read from
+    Figure 2c are about 1.3 and 1.8, given for comparison only.
+- id: fig2c-iaa3-geo6-not-significant
+  statement: With isoamyl acetate at 10^-3, the response seems reduced by geosmin at 10^-6, but not
+    significantly.
+  source: Results, Olfactory receptor neuron responses at the level of the antennae, paragraph 3;
+    Figure 2c; Supplementary Fig. 1b and 1e
+  quote: which seemed reduced in the presence of Geosmin 10 –6 although the effect is not significant
+  criterion: The EAG test of the header on the normalized amplitudes at IAA 10^-3. Reproduced when the
+    mean normalized response to IAA 10^-3 + Geo 10^-6 is below 1 and does not differ from IAA alone
+    at p < 0.05; not reproduced when it differs significantly. Partially reproduced when it is not
+    significant but the mean is not below 1.
+- id: fig2d-geo5-reduces-iaa-response
+  statement: With isoamyl acetate at 10^-1, adding geosmin at 10^-5 significantly reduces the antenna's
+    response.
+  source: Results, Olfactory receptor neuron responses at the level of the antennae, paragraph 3;
+    Figure 2d; Supplementary Fig. 1f
+  quote: the signals showed a reduction when a Geosmin concentration of 10 –5 was present and in this
+    case, the difference was significant with respect to IAA
+  statistics:
+  - test: Friedman test followed by Dunn's multiple comparisons
+    p: 0.01
+    corrected: Dunn's multiple comparisons
+    n: 24 antennae
+  criterion: The EAG test of the header on the normalized amplitudes at IAA 10^-1. Reproduced when the
+    response to IAA 10^-1 + Geo 10^-5 is below IAA alone at p < 0.05. The mean read from Figure 2d is
+    about 0.97, given for comparison only.
+- id: figs1c-most-bees-reduced
+  statement: In 18 of 24 bees (75%) the response to isoamyl acetate at 10^-1 is smaller when geosmin at
+    10^-5 is present.
+  source: Results, Olfactory receptor neuron responses at the level of the antennae, paragraph 3;
+    Supplementary Fig. 1c
+  quote: 75% of the bees (18 of 24) display a reduced response in presence of Geosmin at a concentration
+    of 10 –5 compared to pure IAA at a concentration of 10 –1
+  expected:
+    quantity: bees with a smaller mean amplitude to IAA 10^-1 + Geo 10^-5 than to IAA 10^-1
+    value: 18
+    tolerance: 1.8
+    unit: bees
+  criterion: EAG amplitudes as in the header, not normalized (Supplementary Fig. 1c), counted per bee.
+- id: fig2d-geo6-geo4-not-significant
+  statement: With isoamyl acetate at 10^-1, geosmin at the behaviourally effective 10^-6 has no
+    significant effect on the antenna's response, and no increase is seen until geosmin reaches 10^-3.
+  source: Results, Olfactory receptor neuron responses at the level of the antennae, paragraph 4;
+    Discussion, ORN responses, paragraph 1; Figure 2d
+  quote: geosmin 10 –6 did not have a significant effect (Fig. 2 d) ... the expected significant increase
+    is not observable until a geosmin concentration of 10 –3
+  statistics:
+  - about: IAA 10^-1 + Geo 10^-3 against IAA 10^-1
+    test: Friedman test followed by Dunn's multiple comparisons
+    p: 0.001
+    p_relation: "<"
+    corrected: Dunn's multiple comparisons
+    n: 24 antennae
+  criterion: The EAG test of the header on the normalized amplitudes at IAA 10^-1. Reproduced when
+    Geo 10^-6 does not differ from IAA alone at p < 0.05, Geo 10^-4 is not significantly above it, and
+    Geo 10^-3 is above it at p < 0.05. Not reproduced when Geo 10^-6 differs. Partially reproduced
+    when Geo 10^-6 does not differ but another part fails.
+- id: figs1f-mixture-below-sum
+  statement: At isoamyl acetate 10^-1, the antenna's responses to the mixtures are lower than the sum of
+    its responses to the two compounds alone.
+  source: Results, Olfactory receptor neuron responses at the level of the antennae, paragraph 4;
+    Supplementary Fig. 1f (dashed against continuous lines)
+  quote: for the behaviourally tested concentration of IAA (10 –1 ), the response amplitudes to mixtures
+    were lower than the sum of responses to the individual compounds
+  criterion: No test is reported; the paper compares means. For each of the four geosmin
+    concentrations, the mean normalized response to the mixture against the mean normalized response
+    expected from a purely additive interaction (Supplementary Fig. 1 legend). How the expected value
+    treats the solvent response is open. Readings are (a) (IAA + Geo) / IAA from each bee's
+    amplitudes, (b) (IAA + Geo - MO) / IAA. Reproduced when the mixture mean is below the expected
+    mean at all four concentrations; partially reproduced at three (this file's bound). The dashed lines read from
+    Supplementary Fig. 1f are at about 1.01, 1.02, 1.07 and 1.14, given for comparison only.
+- id: fig3a-geosmin-low-response-map
+  statement: Geosmin at 10^-6 evokes responses in various imaged glomeruli, with tonic excitation in 19,
+    28 and 36, phasic excitation in 25, 29, 35 and 49, and inhibition in at least 42, 48 and 60.
+  source: Results, Projection neuron responses, paragraph 2; Figure 3a
+  quote: It shows tonic excitatory responses in 3 glomeruli (19, 28, 36), phasic excitatory responses in
+    other 4 (25, 29, 35, 49), and inhibition in at least 3 glomeruli (42, 48, 60)
+  criterion: The paper gives no threshold and no definition of tonic or phasic, and reads them from the
+    mean response curves of Figure 3a. The mean curve over bees of dF/F is computed per glomerulus.
+    The sign is judged first. For the excited glomeruli the readings are (a) the mean over the 3 s
+    stimulus is above zero, (b) the maximum of the mean curve during the stimulus exceeds the
+    largest value before it (a standard choice for a brief phasic response); for the inhibited ones
+    the mean over the 3 s is below zero. Reproduced when, under one reading, all ten glomeruli have
+    the stated sign; partially reproduced when seven to nine do. The numbers for a partial outcome are
+    this file's. Whether tonic glomeruli keep a larger share of their early (first second) response
+    in the last second than phasic ones is reported and does not decide.
+- id: fig3a-geosmin-broader-than-floral
+  statement: Geosmin at 10^-6 activates more of the imaged glomeruli than the floral odours 1-nonanol,
+    acetophenone and 3-hexanol do, which evoke comparable responses in at most 4 glomeruli.
+  source: Results, Projection neuron responses, paragraph 2; Figure 3a
+  quote: Geosmin at concentration 10 –6 elicits responses in various glomeruli, the spectrum turns out to
+    be broader than those of the floral odour ... while the floral odours elicit comparable responses
+    in only up to 4 glomeruli
+  expected:
+    quantity: largest number of glomeruli responding to one floral odour
+    value: 4
+    tolerance: 0.4
+    unit: glomeruli
+  criterion: The paper gives no threshold for a response. The nearest standard it gives is
+    "comparable" to the ten geosmin responses it lists (fig3a-geosmin-low-response-map). Readings are
+    (a) absolute mean dF/F over the 3 s stimulus at least as large as the smallest of those ten
+    glomeruli for Geo 10^-6, (b) the largest absolute value of the mean curve during the stimulus at
+    least as large as the smallest of the ten. Reproduced when, under one reading, geosmin has more
+    responding glomeruli than each floral odour and no floral odour exceeds 4 (the paper says "up
+    to", so fewer also agree). Partially reproduced when geosmin has the most but a floral odour
+    exceeds 4.
+- id: fig3a-geosmin-high-response-vanishes
+  statement: The glomerular responses to geosmin almost completely disappear at the 1000-fold higher
+    concentration of 10^-3.
+  source: Results, Projection neuron responses, paragraph 2; Figure 3a
+  quote: the responses to geosmin disappear almost completely at the 1000-fold higher concentration of 10
+    –3 , suggesting a non-monotonic concentration dependence in the projection neuron (PN) response
+    pattern
+  criterion: The paper gives no measure of the overall disappearance; its tests are in the two claims on
+    single glomeruli. From the glomerular response of the header averaged over bees, for the ten
+    glomeruli the paper lists as responding to Geo 10^-6, the ratio of the mean absolute response to
+    Geo 10^-3 to that to Geo 10^-6. Reproduced when the ratio is below 0.5 and the absolute response
+    is smaller at 10^-3 in at least eight of the ten; partially reproduced when only one holds.
+    Both bounds are this file's, as "almost completely" is not defined.
+- id: fig3a-glomeruli-19-36-geosmin-concentration
+  statement: Glomeruli 19 and 36 respond significantly more to geosmin at 10^-6 than at 10^-3.
+  source: Results, Projection neuron responses, paragraph 2; Figure 3a and its legend
+  quote: Differences between Geosmin 10 –6 and 10 –3 are significant for glomerulus 19 ( t (2) = − 12.1, p
+    = 0.013) and glomerulus 36 ( t (13) = − 2.2, p = 0.047)
+  statistics:
+  - about: glomerulus 19
+    test: paired t-test
+    statistic: t(2) = -12.1
+    p: 0.013
+    corrected: FDR
+    n: 3 bees
+  - about: glomerulus 36
+    test: paired t-test
+    statistic: t(13) = -2.2
+    p: 0.047
+    corrected: FDR
+    n: 14 bees
+  expected:
+  - quantity: absolute t, glomerulus 19, Geo 10^-6 against Geo 10^-3
+    value: 12.1
+    tolerance: 1.21
+  - quantity: absolute t, glomerulus 36, Geo 10^-6 against Geo 10^-3
+    value: 2.2
+    tolerance: 0.22
+  criterion: The imaging test of the header. Reproduced when both t values are within tolerance, the
+    response to 10^-6 is the larger one, and both p-values are below 0.05 under reading (a) of the
+    FDR family; readings (b) and (c) are shown. Partially reproduced when both differences have that
+    direction and p < 0.05 but a t value is outside tolerance, or when one glomerulus meets
+    everything. The printed sign of t is open (header).
+- id: fig3a-glomerulus-28-not-significant
+  statement: Glomerulus 28 also seems to respond more to geosmin at 10^-6 than at 10^-3, but the
+    difference is not significant because responses vary across bees.
+  source: Results, Projection neuron responses, paragraph 2; Figure 3a
+  quote: The mean values suggest a difference also in glomerulus 28, but because of the high fluctuation
+    across subjects, the effect is not significant
+  statistics:
+  - test: paired t-test
+    statistic: t(13) = -1.5
+    p: 0.17
+    corrected: FDR
+    n: 14 bees
+  criterion: The imaging test of the header. Reproduced when the mean response of glomerulus 28 is larger
+    for Geo 10^-6 and the paired t-test has p of 0.05 or more without correction (it then has under
+    any FDR family). Not reproduced when the corrected test is significant under readings (b) and
+    (c). Otherwise partial, with all p-values shown.
+- id: fig3b-iaa-glomeruli-also-geosmin
+  statement: All imaged glomeruli that respond to isoamyl acetate also respond to geosmin at 10^-6.
+  source: Results, Projection neuron responses, paragraph 3; Discussion, PN responses, paragraph 1;
+    Figure 3a and 3b
+  quote: Noticeably, all glomeruli responding to IAA, seem also to be responding to geosmin
+  criterion: The glomeruli responding to IAA are not listed and no threshold is given. The Discussion
+    (Compatibility of the individual results, paragraph 3) says "only 2 responded strongly to IAA",
+    which Figure 3b shows as 28 and 36. Readings are (a) the two glomeruli with the largest mean
+    response to IAA; (b) every glomerulus whose mean response to IAA is above zero with p < 0.05 in a
+    one-sample t-test over bees (a standard choice). A glomerulus responds to geosmin when it is one
+    of the ten the Results list for 10^-6. Reproduced when every IAA glomerulus of one reading is
+    among them and its mean response to Geo 10^-6 has the listed sign.
+- id: fig3b-geo6-changes-iaa-response
+  statement: Adding geosmin at 10^-6 to isoamyl acetate changes the response significantly in glomeruli
+    49 and 52.
+  source: Results, Projection neuron responses, paragraph 3; Figure 3b and its legend
+  quote: Differences between pure IAA and IAA + Geosmin 10 –6 are significant for glomerulus 49 ( t (13) =
+    -2.6, p = 0.043) and glomerulus 52 ( t (6) = − 3.3, p = 0.02)
+  statistics:
+  - about: glomerulus 49
+    test: paired t-test
+    statistic: t(13) = -2.6
+    p: 0.043
+    corrected: FDR
+    n: 14 bees
+  - about: glomerulus 52
+    test: paired t-test
+    statistic: t(6) = -3.3
+    p: 0.02
+    corrected: FDR
+    n: 7 bees
+  expected:
+  - quantity: absolute t, glomerulus 49, IAA against IAA + Geo 10^-6
+    value: 2.6
+    tolerance: 0.26
+  - quantity: absolute t, glomerulus 52, IAA against IAA + Geo 10^-6
+    value: 3.3
+    tolerance: 0.33
+  criterion: The imaging test of the header. Reproduced when both t values are within tolerance with
+    p < 0.05 under reading (a) of the FDR family; readings (b) and (c) are shown. Partially
+    reproduced when both have p < 0.05 but a t value is outside tolerance, or when one glomerulus
+    meets everything. The text does not state the direction; the sign of IAA minus mixture is
+    reported (negative as printed, a larger response to the mixture).
+- id: fig3b-glomerulus-19-not-significant
+  statement: Glomerulus 19 also seems to differ between isoamyl acetate and its mixture with geosmin at
+    10^-6, but not significantly, as it was identified in only three bees.
+  source: Results, Projection neuron responses, paragraph 3; Figure 3b and 3c
+  quote: Mean values suggest a difference also in glomerulus 19, but the glomerulus is clearly identified
+    only in three bees (Fig. 3 c), so the effect is not significant
+  statistics:
+  - test: paired t-test
+    statistic: t(2) = -2.5
+    p: 0.14
+    corrected: FDR
+    n: 3 bees
+  expected:
+    quantity: bees with glomerulus 19 identified
+    value: 3
+    tolerance: 0.3
+    unit: bees
+  criterion: The imaging test of the header. Reproduced when glomerulus 19 is identified in three bees and
+    its paired t-test has p of 0.05 or more without correction. Not reproduced when the corrected test
+    is significant under readings (b) and (c) of the FDR family. Otherwise partial. The difference
+    of the means is reported.
+- id: fig3b-geo3-changes-iaa-response
+  statement: With geosmin at 10^-3 the differences in glomeruli 49 and 52 disappear, and the mixture
+    differs significantly from pure isoamyl acetate in glomerulus 43.
+  source: Results, Projection neuron responses, paragraph 3; Figure 3b and its legend
+  quote: These differences disappear for the mixture IAA + Geosmin 10 –3 . Response to this mixture is
+    significantly different from response to pure IAA for glomerulus 43 ( t (6) = − 3.3, p = 0.02)
+  statistics:
+  - about: glomerulus 43
+    test: paired t-test
+    statistic: t(6) = -3.3
+    p: 0.02
+    corrected: FDR
+    n: 7 bees
+  expected:
+    quantity: absolute t, glomerulus 43, IAA against IAA + Geo 10^-3
+    value: 3.3
+    tolerance: 0.33
+  criterion: The imaging test of the header, IAA against IAA + Geo 10^-3. Reproduced when glomerulus 43
+    has t within tolerance and p < 0.05 under reading (a) of the FDR family, and glomeruli 49 and 52
+    have p of 0.05 or more without correction. Partially reproduced when only one of the two parts
+    holds. Readings (b) and (c) are shown.
+- id: fig3b-glomerulus-52-between-mixtures
+  statement: The responses to the two mixtures, isoamyl acetate with geosmin at 10^-6 and at 10^-3,
+    differ significantly in glomerulus 52.
+  source: Results, Projection neuron responses, paragraph 3; Figure 3b legend
+  quote: Responses to IAA + Geosmin 10 –6 and IAA + Geosmin 10 –3 differ significantly for glomerulus 52 (
+    t (6) = 3.2, p = 0.028)
+  statistics:
+  - test: paired t-test
+    statistic: t(6) = 3.2
+    p: 0.028
+    corrected: FDR
+    n: 7 bees
+  expected:
+    quantity: absolute t, glomerulus 52, IAA + Geo 10^-6 against IAA + Geo 10^-3
+    value: 3.2
+    tolerance: 0.32
+  criterion: The imaging test of the header. Reproduced when t is within tolerance and p < 0.05 under
+    reading (a) of the FDR family; readings (b) and (c) are shown. Partially reproduced when p < 0.05
+    but t is outside tolerance. The direction is reported (a larger response with 10^-6 if the
+    printed t is first minus second).
+- id: fig3b-mixture-is-sum
+  statement: No significant interaction between geosmin and isoamyl acetate is detected in the imaged
+    glomeruli; the responses to the mixtures appear to be the sum of the responses to the single
+    compounds.
+  source: Results, Projection neuron responses, paragraph 4; Discussion, PN responses, paragraph 3
+  quote: A significant interaction between geosmin and IAA was not detectable and responses to the mixture
+    seem to be accurately the sum of the single compound responses
+  criterion: A claim of absence whose test is not named. The Methods name one test for the imaging data,
+    the paired t-test with FDR correction, so that is used, per glomerulus, on each bee's response to
+    the mixture against the sum of its responses to IAA and to geosmin alone, for both geosmin
+    concentrations. The FDR family is open, over the glomeruli within one mixture or over all
+    glomeruli and both mixtures. Reproduced when no glomerulus is significant at corrected
+    p < 0.05 under either; not reproduced when one is under both. When the two families disagree the
+    claim rests on an assumption. A geosmin by IAA interaction in a repeated-measures ANOVA cannot be
+    formed without a response to the solvent, so it is a variant only if one was recorded. The mean
+    difference from the sum is reported per glomerulus, with uncorrected p-values.
+- id: fig3c-stereotyped-across-bees
+  statement: The glomerular response pattern, averaged over the stimulus, is highly similar from bee to
+    bee, as shown for isoamyl acetate with geosmin at 10^-6.
+  source: Results, Projection neuron responses, paragraph 1; Figure 3c
+  quote: these glomerular signals showed highly stereotypical response patterns across bees (Fig. 3 c shows
+    the IAA geosmin mixture as an example)
+  criterion: The paper shows this by a map and gives no measure, so one is fixed here. For IAA + Geo
+    10^-6, the glomerular response of the header per bee, and Pearson's correlation between each pair
+    of bees over the glomeruli identified in both. Reproduced when the median correlation is above
+    0.5 and glomeruli 28 and 36, the two bright rows of Figure 3c, are the two strongest in the mean
+    over bees. Partially reproduced when one holds. The bound of 0.5 is this file's.
+- id: fig4d-model-geosmin-nonmonotonic
+  statement: In the antennal lobe model, the projection neuron response to a broadly tuned odour
+    ("Geosmin") first rises and then falls with concentration, while the response to an odour of
+    average width and high activation ("IAA") is essentially monotonic.
+  source: Results, Computational modelling, paragraph 2; Figure 4d
+  quote: As can be seen in Fig. 4 d, “Geosmin” shows a non-monotonic response as a function of
+    concentration while “IAA” is essentially monotonic
+  data: elsewhere
+  where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
+    rerun; of the published run only values printed in the notebooks are deposited)
+  criterion: Run experiment1.py with ino 0 and connectivity hom, the settings of figure3.ipynb (100
+    odours, 25 concentrations from 10^-7 to 10^-1, 3 s each). The response is the SDF (Gaussian, 100 ms)
+    averaged over the 5 projection neurons of the strongest glomerulus and over the 3 s (Figure 4d
+    legend; figure3.ipynb). Monotonicity m is as in the Methods. Reproduced when the "Geosmin" maximum
+    lies below 10^-3 and its response at 10^-3 is less than half that maximum ("essentially
+    disappears" there, Results, paragraph 4), and m of "IAA" is closer to 0 than m of "Geosmin".
+    Figure 4d itself shows "IAA" falling slightly above 10^-2, so m = 0 is not required. The bound of
+    a half is this file's. The seed is not given; ten runs with different seeds are a standard
+    choice, and the outcome is that of the majority.
+- id: figs6-monotonicity-width-correlation
+  statement: Across the 100 model odours, broader receptor profiles go with less monotonic projection
+    neuron responses (R = -0.802 for the maximal and -0.862 for the time-averaged response).
+  source: Results, Computational modelling, paragraph 2; Supplementary Fig. 6 (R values in its legend)
+  quote: We found that the monotonicity (see “ Methods ” for a formal definition) or lack thereof of odour
+    responses strongly correlates with the width of the odour profile
+  data: elsewhere
+  where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
+    rerun; of the published run only values printed in the notebooks are deposited)
+  expected:
+  - quantity: Pearson R of odour width and monotonicity, maximal SDF
+    value: -0.802
+    tolerance: 0.0802
+  - quantity: Pearson R of odour width and monotonicity, averaged SDF
+    value: -0.862
+    tolerance: 0.0862
+  criterion: The run of fig4d-model-geosmin-nonmonotonic, m = (x(10^-1) - max(x)) / mean(x) over the 25
+    concentrations, for the maximal and the averaged SDF. The glomerulus is open. Readings are (a) the
+    strongest glomerulus over all concentrations (figure3.ipynb), (b) the maximum or average across
+    all glomeruli (Methods, Monotonicity of odour responses in the model). The width is open too.
+    Readings are (i) sigma of the profile (axis of Supplementary Fig. 6, where "Geosmin" is at 10),
+    (ii) the standard deviation over receptor types of the profile divided by its maximum
+    (figure3.ipynb). The notebook defines m with the opposite sign. Reproduced when, under one
+    combination, the mean over ten seeds of each R is within tolerance of its expected value; partially
+    reproduced when both are negative with p < 0.05 in most seeds (this file's bound). The output
+    kept in figure3.ipynb, with (a) and (ii), is 0.775 and 0.783 in the notebook's sign, not the
+    legend's values. As "Geosmin" lies far from the other odours, R without it
+    is reported.
+- id: figs3-breadth-decisive
+  statement: Of sensitivity, breadth and activation, the breadth of an odour's receptor profile decides
+    whether the model's projection neuron response is non-monotonic; for very broad profiles the
+    response vanishes.
+  source: Results, Computational modelling, paragraph 2; Discussion, Neuronal network model; Supplementary
+    Fig. 3, 4 and 5
+  quote: We found that the breadth of the response was the decisive factor leading to non-monotonic
+    response-concentration relationships in the PN
+  data: elsewhere
+  where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
+    rerun; of the published run only values printed in the notebooks are deposited)
+  criterion: Run scan_geo_breadth.py with ino 0 and connectivity hom. It crosses three sensitivities (eta
+    4.4 minus 1, 4.4, plus 1), three activations (k2 0.003 halved, as is, doubled) and eleven breadths
+    (sigma 1 to 100), the grid of Supplementary Fig. 5. m of the averaged SDF of the strongest
+    glomerulus is computed per odour. "Decisive" is not defined. Reproduced when, in all nine
+    combinations of sensitivity and activation, m is lower at sigma 10 than at sigma 1 and the largest
+    response at sigma 100 is below that at sigma 1, and the range of the mean m over breadths up to
+    sigma 10 exceeds its range over sensitivities and over activations. Partially reproduced when the
+    first part holds in at least five combinations. These bounds are this file's.
+- id: fig4b-model-orn-mixture-suppression
+  statement: In the model, when "Geosmin" activates receptors less than "IAA" does, the summed receptor
+    neuron spikes to their mixtures show suppression effects that have commonalities with the EAG,
+    without fully reproducing it.
+  source: Results, Computational modelling, paragraph 3; Figure 4b
+  quote: the responses exhibited suppression effects that showed commonalities with the experimental
+    observations
+  data: elsewhere
+  where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
+    rerun; of the published run only values printed in the notebooks are deposited)
+  criterion: Run experiment3.py (receptor neurons only, the 15 stimuli of the EAG, peaks 30 receptor
+    types apart) and sum the spikes of all receptor neurons per stimulus, as in figure2.ipynb. k2 of
+    "Geosmin" is open. Readings are (a) 0.003 kHz (Methods; code), (b) 0.03 kHz (Results). The paper
+    does not define the suppression. Its nearest definition is a mixture response below the sum of the
+    single responses (Results, antennae, paragraph 4). Reproduced when, under one reading, at IAA
+    10^-1 all four mixtures are below the sum of the single responses less the count without odour,
+    and "Geosmin" alone rises with concentration. Whether any mixture falls below IAA alone is
+    reported; in Figure 4b none does at IAA 10^-1. figure2.ipynb prints the counts behind Figure 4b.
+    There the mixture with Geo 10^-6 is below the sum by under 1% (787936 against 792680), so the
+    outcome at that concentration is that of the majority of ten runs with different seeds.
+- id: figs7-overlap-sets-interaction
+  statement: In the model, geosmin suppresses the receptor neurons' response to IAA when the two receptor
+    profiles overlap strongly, and the responses are more additive when they overlap little.
+  source: Results, Computational modelling, paragraph 3; Supplementary Fig. 7
+  quote: For small distances (large overlap), the syntopic suppression of IAA responses dominates, and for
+    large distances (small overlap) the responses are more additive
+  data: elsewhere
+  where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
+    rerun; of the published run only values printed in the notebooks are deposited)
+  criterion: experiment3.py run with the distance between the peaks (geo_shift) at 5, 10, 20, 30, 50 and
+    80 receptor types (Supplementary Fig. 7), spikes summed as in fig4b-model-orn-mixture-suppression,
+    with both readings of k2. Reproduced when, under one reading, at IAA 10^-1 the mixture with Geo
+    10^-3 is below IAA alone at distances 5 and 10 and above it at 50 and 80, and the ratio of the
+    mixture to the additive sum is higher at 80 than at 5.
+- id: fig4e-model-patterns-like-imaging
+  statement: The model's projection neuron patterns resemble the imaging data. "Geosmin" gives a moderate
+    response at 10^-6 that essentially disappears at 10^-3, adding 10^-6 to "IAA" has almost no
+    visible effect, and adding 10^-3 sharpens the response profile somewhat.
+  source: Results, Computational modelling, paragraph 4; Figure 4e
+  quote: Overall, the responses look similar to the experimental data with a moderate response to “Geosmin”
+    10 –6 , which essentially disappears at 10 –3 . In the mixtures, adding “Geosmin” 10 –6 to IAA 10
+    –1 has almost no visible effects while adding “Geosmin” 10 –3 appears to sharpen the response
+    profile somewhat
+  data: elsewhere
+  where: GitHub tnowotny/bee_al_2021 at commit c07d7660ecd85b30ba6b632ebb4cc9aa0b87acd8 (model code,
+    rerun; of the published run only values printed in the notebooks are deposited)
+  criterion: Judged by eye in the paper, so measures are fixed here. Run experiment1.py, then
+    experiment2.py for odours 0 and 1, with ino 0 and connectivity hom (figure2.ipynb), and take the
+    SDF averaged over the 5 projection neurons of each glomerulus and the 3 s. Reproduced when (i) the
+    largest glomerular response to "Geosmin" at 10^-3 is less than half that at 10^-6; (ii) the
+    patterns of IAA 10^-1 with and without Geo 10^-6 correlate above 0.95 over glomeruli; (iii) with
+    Geo 10^-3 the strongest tenth of the glomeruli of IAA alone gain on average more than the other
+    responding ones (above zero to IAA). Partially reproduced when two hold. The bounds are this
+    file's.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, normalized EAG. Added that one bee's MO amplitude in Supplementary Fig. 1a is near -1.9, so adding 1 leaves a negative divisor, which reverses that bee's ranks, while Supplementary Fig. 1d shows no negative value. Two readings are named for the claims at IAA 0.
+  - Header, model averaging window. Added that the slice in figure3.ipynb runs from 0.6 s before odour onset to 2.4 s after it (helper.py padding), while the legends say the average is over the odour presentation. The paper's window is kept and the code's is a variant.
+  - Header and the where field of the six model claims. They said the published run's output is not deposited; the notebooks keep printed values, and the counts in figure2.ipynb match Figure 4b. Also added that experiment2.py and experiment3.py need the Hill exponents from experiment1.py.
+  - fig3a-geosmin-low-response-map, statement. "Many" is now "various" and inhibition is "in at least" 42, 48 and 60, as the Results say.
+  - fig3a-glomerulus-28-not-significant, criterion. The outcome was undefined when the mean is not larger or when only one of readings (b) and (c) is significant; now partial.
+  - figs1f-mixture-below-sum, criterion. Marked the bound for a partial outcome as this file's, since the paper gives none.
+  - fig4b-model-orn-mixture-suppression, statement. "Like those of the EAG" said more than the paper, which reports commonalities and says the constant responses of Fig. 2d were not fully reproduced (Computational modelling, paragraph 3).
+  - fig4b-model-orn-mixture-suppression, criterion. Added the printed counts, which put the 10^-6 mixture under 1% below the sum, and a majority over ten seeds, as one run could fall either way.
+  - figs6-monotonicity-width-correlation, criterion. Reworded the comparison, which set R against the mean over seeds and not against the expected value; said how p is judged over seeds; added the R values printed in figure3.ipynb, which differ from the legend.
+  - Open. The Methods give 48 bees per group and the legend 48 dyads; the paper does not settle it, and the header keeps 48 dyads with the reason.
+  - Open. The printed stinging p-values equal uncorrected ones although the Methods and the Figure 1 legend say FDR; the three readings stand.
+  - Open. The FDR family of the imaging tests and the sign of the printed t for geosmin 10^-6 against 10^-3 cannot be settled from the paper.
+  - Open. The paper gives no threshold for a responding glomerulus. In fig3a-geosmin-broader-than-floral the bar is the weakest of the ten listed geosmin responses, which may be close to zero for a brief phasic one and would then count many floral responses.
+  - Open. Several bounds (half, 0.5, 0.95, eight of ten) are this file's and marked so; the paper judges these findings by eye.
