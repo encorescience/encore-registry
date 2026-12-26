@@ -1,0 +1,685 @@
+schema_version: 3
+id: zheng-2026-01
+datasets:
+- archive: openneuro
+  id: ds008610
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds008610.v1.0.0
+  relation: primary
+paper: doi:10.1038/s41467-026-75826-8
+date: '2026-12-26'
+entry: zheng-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51947781730
+inputs:
+- what: The paper's source data, deposited by its authors and named in its Data availability statement.
+    Run-averaged LFP traces (used to find the paper's runs and channels, and as the only runs without
+    ultrasound), LFP values per run, band powers, firing rates of the responsive units, and mean BOLD
+    time courses. The workbooks of Figures 1 to 6, S4 and S6, with their MD5s in the notebook.
+  source: doi:10.6084/m9.figshare.32329938.v1
+outcomes:
+- claim: fig1-tactile-bold-vpl-insula
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neither the dataset nor the Figshare source data hold fMRI images or values per run or epoch.
+    The Figure 1 sheets hold only the mean and standard error of region time courses. OpenNeuro, Figshare
+    and the paper's Data availability statement were searched.
+- claim: fig1c-arfi-targeting
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neither the dataset nor the Figshare source data hold fMRI images or values per run or epoch.
+    No MR-ARFI displacement images are deposited.
+- claim: fig1d-vpl-fus-bold-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neither the dataset nor the Figshare source data hold fMRI images or values per run or epoch.
+    The mean time course rises by 0.238% in the VPL and 0.188% in the insula (2 to 16 s against -6 to
+    -2 s), which has the claimed direction, but the paired t-test needs values per run or epoch.
+- claim: fig1d-vpl-stronger-faster-than-insula
+  outcome: partially_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig1d-vpl-stronger-faster-than-insula
+  measured:
+  - 0.34
+  - 0.26
+  - 8
+  - 10
+  notes: Reading (a), the peak of the deposited mean time course, gives 0.340% at 8 s in the VPL and
+    0.260% at 10 s in the insula. Both amplitudes are within tolerance and the order holds, but neither
+    time is (printed 6.32 and 8.157 s, and the time course has 2 s steps). Reading (b), a fitted double
+    gamma, gives 0.339% at 11.24 s and 0.248% at 10.14 s, so the VPL is larger and not earlier. Reading
+    (c), the mean over the 16 s, gives 0.244% and 0.180%. Question for the authors. How was the double
+    gamma function fitted, with which free parameters and over which span?
+  deviations:
+  - Tested on the mean time courses in the Figure 1 source data; no images or run values are public.
+  - Assumed. The order is judged on reading (a), the measured time course, because the parameters of
+    the paper's fit are not given and the fit made here leaves the second hump of the VPL response as
+    its peak. Reading (b) would not support the order.
+  assumed: true
+- claim: fig1e-insula-fus-bold-increase
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neither the dataset nor the Figshare source data hold fMRI images or values per run or epoch.
+    The mean time course rises by 0.354% in the VPL and 0.324% in the insula, which has the claimed
+    direction, but the paired t-test needs values per run or epoch.
+- claim: figs1-off-target-activation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neither the dataset nor the Figshare source data hold fMRI images or values per run or epoch.
+    The group map over 28 regions needs the images.
+- claim: fig2c-tactile-lfp-onset-offset
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig2c-tactile-lfp-onset-offset
+  notes: Set A, evoked broadband power, peaks at 12.5 times baseline at 50 ms and 13.4 times at 550
+    ms, against 1.78 from 250 to 500 ms. The rule holds in sets A, B and D, for evoked and trial-averaged
+    power and for the trace. 5 of 7 single runs show both peaks.
+  deviations:
+  - Assumed, as the criterion says. A peak counts within 250 ms after onset or offset.
+  - Assumed. Power is that of the run-averaged trace, the evoked response, not the average of single-trial
+    power. The Methods average the trials of a run first, and the deposited delta, theta and alpha powers
+    correlate at 0.92 to 0.97 with this reading and at 0.23 to 0.47 with trial-averaged power.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  - 7 tactile runs, where the paper has 6 for amplitude and 5 for latency.
+  assumed: true
+- claim: fig2d-fus-lfp-deflection
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig2d-fus-lfp-deflection
+  notes: Set A mean trace, valley -23.0 (SEM 5.2) uV at 134 ms and peak 7.0 (2.0) uV at 329 ms; without
+    ultrasound -0.6 and -0.4 uV at these times. Amplitude z 9.32 against 4.46 (medians, 31 and 15 runs),
+    p = 4.9e-06; set B p = 5e-06; set D p = 8.9e-08. Each subject p < 0.001. The dataset's runs carry
+    the deflection by themselves; only the comparison uses outside data. The link is partial, which
+    bears only on set B.
+  deviations:
+  - The 15 runs without ultrasound are the authors' deposited run averages, as the dataset has none.
+    Their channels were chosen by the authors.
+  - Assumed, as the criterion says. The two rules by which the traces are judged are not the paper's.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  assumed: true
+- claim: fig2e-tactile-lfp-larger
+  outcome: not_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig2e-tactile-lfp-larger
+  measured:
+  - 13.1
+  - 9.81
+  notes: Set A gives 13.10 against 9.81 (7 and 31 runs, p = 0.0905) and set B 9.14 against 9.89 (5 and
+    22 runs, p = 0.79). With the criterion's 0 to 500 ms window set A gives 14.39 against 9.81, p =
+    0.036, both within tolerance, which would be reproduced, and set B 14.14 against 9.89, p = 0.165,
+    which would not. With valley and peak in either order set A gives p = 0.027 (50 ms) and 0.011 (500
+    ms), set B p = 0.48 and 0.31. With 3 or 5 channels, 4 of 8 readings of set A reach p < 0.05, all
+    with the peak in either order. Z-scoring single trials gives means near 2. The deposited run values
+    give U = 51 and p = 0.0198 as printed, but amplitudes recomputed from the deposited traces do not
+    differ (p = 0.76 or 0.39). Question for the authors. How was the tactile amplitude computed (the
+    window, the z-score and the channels)? The deposited tactile amplitudes do not follow from the deposited
+    tactile traces under any reading tried (r -0.33 to -0.12), while the ultrasound ones do (r = 0.90).
+  deviations:
+  - Assumed. The tactile valley and peak are searched in 0 to 50 ms and the peak after the valley; the
+    ultrasound ones in 0 to 500 ms. The criterion lists 0 to 500 ms for both. The Results give 24 ms
+    for the tactile peak, right after the valley at 17 ms, Figure 2 shows that part in an expanded view,
+    and the deposited latencies agree with this reading within 1 ms and with the 500 ms window only
+    for the valley (421 ms off for the peak).
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  - 7 tactile runs (6 in the paper) and 31 or 22 ultrasound runs (41 in the paper).
+  assumed: true
+- claim: fig2f-tactile-lfp-faster
+  outcome: partially_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig2f-tactile-lfp-faster
+  measured:
+  - 141.32
+  - 364.19
+  - 14.43
+  - 19.57
+  notes: Set A gives a tactile valley at 14.4 ms and peak at 19.6 ms, and an ultrasound valley at 141.3
+    ms and peak at 364.2 ms; both p < 0.001. Only the tactile valley is outside tolerance, by 0.6 ms.
+    Set B gives 22.2, 27.4, 152.5 and 347.1 ms, p = 0.0007 for both, again with only the tactile valley
+    outside. With 3 or 5 channels averaged in set A all four are within tolerance. With the criterion's
+    0 to 500 ms window for tactile runs the peak falls at 253 ms (A) or 330 ms (B) and does not differ
+    from ultrasound (p = 0.21 and 0.88), which would not be reproduced. Question for the authors. In
+    which window was the tactile peak searched, and which tactile run was left out of the latencies
+    (the deposited sheet has 5 values, the legend says 6)?
+  deviations:
+  - Assumed. The tactile valley and peak are searched in 0 to 50 ms and the peak after the valley; the
+    ultrasound ones in 0 to 500 ms. The criterion lists 0 to 500 ms for both. The Results give 24 ms
+    for the tactile peak, right after the valley at 17 ms, Figure 2 shows that part in an expanded view,
+    and the deposited latencies agree with this reading within 1 ms and with the 500 ms window only
+    for the valley (421 ms off for the peak).
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  - 7 or 5 tactile runs and 31 or 22 ultrasound runs.
+  assumed: true
+- claim: fig3-low-frequency-power-increase
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig3-low-frequency-power-increase
+  notes: Set B, percentage change. Ultrasound exceeds no ultrasound at 10 (broadband), 9 (delta), 9
+    (theta) and 7 (alpha) of 11 steps, and the largest mean change is at 5 Hz. The Welch test gives
+    10, 9, 10 and 7. As a share of all steps, 9, 9, 6 and 2 steps. As a share of each step, broadband
+    is constant and alpha has none. Set A gives 11, 10, 8 and 5 steps, but its largest change is at
+    25 Hz because of one run with a 12 to 30 Hz artefact, 5 Hz without that run; as a share of all steps
+    set A has no alpha step. The increase is that of the evoked response. Averaged over trials the largest
+    change in set B is 0.9 times baseline, against 22 for evoked power, and it cannot be compared with
+    runs without ultrasound, for which only run averages exist. Question for the authors. Was power
+    computed on the run average or on single trials?
+  deviations:
+  - The 15 runs without ultrasound are the authors' deposited run averages, as the dataset has none.
+    Their channels were chosen by the authors.
+  - Assumed. Power is that of the run-averaged trace, the evoked response, not the average of single-trial
+    power. The Methods average the trials of a run first, and the deposited delta, theta and alpha powers
+    correlate at 0.92 to 0.97 with this reading and at 0.23 to 0.47 with trial-averaged power.
+  - Assumed. The percentage change from baseline is the measure judged, because the Results name it
+    as the quantity of Figure 3. The normalised shares are shown too.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - 1 Hz frequency grid, reading (b) of the criterion; the deposited spectra have 80 rows. The 4 Hz
+    grid gives the same outcome.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  assumed: true
+- claim: fig3i-beta-gamma-limited
+  outcome: not_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig3i-beta-gamma-limited
+  notes: Set B, percentage change. Gamma is higher with ultrasound at 0 ms (p = 0.015) and beta at 0,
+    50, 450 and 500 ms, not at 100 ms. Set A gives gamma at 0 ms and beta at 0, 50, 400, 450 and 500
+    ms. The gamma difference is one step whose window straddles the onset; median change 0.43 against
+    -0.11 times baseline. As a share of all steps or of each step neither band is ever higher with ultrasound,
+    so the gamma part holds and the outcome would be partially reproduced. The deposited values give
+    beta at 50 ms only (a column with an edge at 100 ms if columns are labelled by their left edge)
+    and no gamma step.
+  deviations:
+  - The 15 runs without ultrasound are the authors' deposited run averages, as the dataset has none.
+    Their channels were chosen by the authors.
+  - Assumed. Power is that of the run-averaged trace, the evoked response, not the average of single-trial
+    power. The Methods average the trials of a run first, and the deposited delta, theta and alpha powers
+    correlate at 0.92 to 0.97 with this reading and at 0.23 to 0.47 with trial-averaged power.
+  - Assumed. The percentage change from baseline is the measure judged, as in fig3-low-frequency-power-increase.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  assumed: true
+- claim: fig3-early-phase-stronger
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig3-early-phase-stronger
+  notes: Set B, evoked power as a share of all steps, early against late, delta 0.0377 and 0.0198, theta
+    0.0157 and 0.0052, alpha 0.0026 and 0.0016. The early mean is higher in all three bands in every
+    one of 10 combinations of run set, evoked or trial-averaged power and measure, in 73% to 91% of
+    runs, and in both subjects.
+  deviations:
+  - The channel of a run is the one with the largest valley-to-peak amplitude in the run average (z-scored
+    on its own baseline). The Methods say only that time series at channels "with the strongest LFP
+    responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match a deposited
+    trace, with the paper's channels. The paper analysed 41 runs and does not say how they were chosen.
+    Both give the same outcome.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+- claim: figs4-window-comparison
+  outcome: partially_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:figs4-window-comparison
+  notes: Set B, share of all steps. 4 of the 5 marked comparisons are significant with ultrasound higher
+    (delta early 6.8e-06 and late 5.8e-06, theta early 1.8e-06, alpha early 0.027); theta late is not
+    (p = 0.12). 4 of the other 15 are significant, all with ultrasound lower (alpha and beta, baseline
+    and post windows). Set A gives 3 of 5 and 6 of 15. As a share of each step, set B gives 3 of 5 and
+    set A 2 of 5, which would not be reproduced. The deposited values give 5 of 5 and 2 of 15 (beta
+    baseline p = 0.046, gamma early p = 0.028).
+  deviations:
+  - The 15 runs without ultrasound are the authors' deposited run averages, as the dataset has none.
+    Their channels were chosen by the authors.
+  - Assumed. Power is that of the run-averaged trace, the evoked response, not the average of single-trial
+    power. The Methods average the trials of a run first, and the deposited delta, theta and alpha powers
+    correlate at 0.92 to 0.97 with this reading and at 0.23 to 0.47 with trial-averaged power.
+  - Assumed. The share of all steps, reading (b) of the criterion, is judged, because its scale fits
+    Figure S4.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  assumed: true
+- claim: fig3-tactile-fus-temporal-patterns
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig3-tactile-fus-temporal-patterns
+  notes: Set B, evoked power, percentage change. Steps with a difference in 0 to 500 ms are 4 (delta),
+    4 (theta), 1 (alpha), 5 (beta) and 11 (gamma) of 11; every band has one in sets A, B and D, with
+    both measures and both spans. Trial-averaged power gives 3 or 4 bands and never beta, which would
+    be partially reproduced. The gamma difference at every step comes partly from the baseline, whose
+    last windows take in the tactile onset response; as a share of all steps gamma differs at 7 steps.
+  deviations:
+  - Assumed. Power is that of the run-averaged trace, the evoked response, not the average of single-trial
+    power. The Methods average the trials of a run first, and the deposited delta, theta and alpha powers
+    correlate at 0.92 to 0.97 with this reading and at 0.23 to 0.47 with trial-averaged power.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  - 5 or 7 tactile runs and 22 or 31 ultrasound runs.
+  assumed: true
+- claim: fig4-channels-increase-rate
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig4-channels-increase-rate
+  notes: In the one deposited run (52 units on 32 channels) the rate exceeds the 95% limit on 31 or
+    32 of 32 channels under all six readings. The rates are multiples of one spike in 25 trials, where
+    the legend says 30. That the run was at 0.70 MPa is the legend's word; the sheet does not say so.
+  deviations:
+  - Tested on the authors' processed values in the source data. The recordings with spikes are not public,
+    so the sorting and the selection of units are the paper's and could not be checked. The claim is
+    tested although fig5-responsive-unit-fractions, on which it depends, is blocked, because the units
+    selected are themselves deposited.
+  - Assumed, as the criterion says. 29 channels or more count as nearly all.
+  - One run; no other run at 0.70 MPa could be looked at. Bins of 25 ms, as deposited, in place of 20
+    ms.
+  assumed: true
+- claim: fig5-responsive-unit-fractions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no spikes, although its README describes a spikes dataset (65 of 65 files
+    hold only the 1-kHz LFP). The Figure 5 source data hold only the units that responded. Their numbers,
+    102 and 227, are the paper's, but the units that did not respond, and so the totals, are not public.
+    Searched were OpenNeuro, Figshare and the paper's Data and Code availability statements.
+- claim: fig5ab-sustained-vs-phasic-spiking
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig5ab-sustained-vs-phasic-spiking
+  notes: 102 ultrasound units have 18.4 to 22.5 spikes/s in each fifth of the 500 ms against 0.48 before
+    (all p < 1e-26). Of 227 tactile units, 4 of 5 bins are raised in the first 100 ms, 4 of 5 in the
+    100 ms after offset, and 12 of 20 bins in between are not (14 of 20 with the 500 ms baseline). The
+    68 ultrasound units with 25 trials or more show 3.2 to 4.4 spikes/s in each fifth (p < 1e-14); the
+    34 units with 5 trials average 52.3.
+  deviations:
+  - Tested on the authors' processed values in the source data. The recordings with spikes are not public,
+    so the sorting and the selection of units are the paper's and could not be checked. The claim is
+    tested although fig5-responsive-unit-fractions, on which it depends, is blocked, because the units
+    selected are themselves deposited.
+  - Assumed, as the criterion says. Judged by blocks of 100 ms.
+  assumed: true
+- claim: fig5d-baseline-rate-lower
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig5d-baseline-rate-lower
+  notes: Medians 0.16 and 0.64 spikes/s, p = 1e-08. The median difference of -0.48 is on the lower bound
+    of the printed interval, which the test counts as inside; the Hodges-Lehmann estimate is -0.40.
+    Without the units of 5 trials the difference is the same and p = 1.3e-05. The deposited sheet gives
+    U = 6904.5 and the PSTHs U = 7031, against 5946 printed.
+  deviations:
+  - Tested on the authors' processed values in the source data. The recordings with spikes are not public,
+    so the sorting and the selection of units are the paper's and could not be checked. The claim is
+    tested although fig5-responsive-unit-fractions, on which it depends, is blocked, because the units
+    selected are themselves deposited.
+- claim: fig5e-maximum-rate-higher
+  outcome: partially_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig5e-maximum-rate-higher
+  notes: 20-ms bins give medians of 12 and 10 spikes/s, difference 2.0, outside the printed 12.64 to
+    30, with p = 3e-06. The deposited sheet, whose values are maxima of 2-ms bins, gives 47.1 and 38.5,
+    difference 8.6, Hodges-Lehmann 20.1, p = 1.6e-06. Among the units with 25 trials or more the 20-ms
+    maxima do not differ (10 and 10, p = 0.86), so the difference rests on 34 units with 5 trials, in
+    which one spike weighs more. Question for the authors. Which bin width and which estimate of the
+    difference were used?
+  deviations:
+  - Tested on the authors' processed values in the source data. The recordings with spikes are not public,
+    so the sorting and the selection of units are the paper's and could not be checked. The claim is
+    tested although fig5-responsive-unit-fractions, on which it depends, is blocked, because the units
+    selected are themselves deposited.
+- claim: figs6-no-lasting-effect
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:figs6-no-lasting-effect
+  notes: Ultrasound units 0.446 before and 0.521 spikes/s after, p = 0.772; tactile units 1.733 and
+    1.552, p = 0.280. The paired Wilcoxon test, a variant, gives p = 0.23 for ultrasound and p = 5.8e-10
+    for tactile units, which fire less afterwards.
+  deviations:
+  - Tested on the authors' processed values in the source data. The recordings with spikes are not public,
+    so the sorting and the selection of units are the paper's and could not be checked. The claim is
+    tested although fig5-responsive-unit-fractions, on which it depends, is blocked, because the units
+    selected are themselves deposited.
+- claim: figs5-no-pulse-locking
+  outcome: blocked
+  blocked_by: data_missing
+  notes: It needs spike times finer than the 1-ms pulse cycle. The dataset holds no spikes, and the
+    Figshare record has no Figure S5 sheet and nothing finer than 2-ms bins.
+- claim: discussion-response-latency
+  outcome: partially_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:discussion-response-latency
+  notes: Median time to the LFP valley 137 ms (set A) or 149 ms (set B), 71% and 77% of runs at 100
+    ms or more. The first 20-ms bin above the 95% limit is the first bin after onset (median 0 ms) for
+    the ultrasound units with either limit and also for those with 25 trials or more; 10% or fewer take
+    100 ms. The LFP side comes from the dataset, the spike side from the source data. Question for the
+    authors. How was the latency of the spikes measured?
+  deviations:
+  - The spike latencies come from the deposited PSTHs of the 102 responsive units; the selection is
+    the paper's.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match a deposited
+    trace, with the paper's channels. The paper analysed 41 runs and does not say how they were chosen.
+    Both give the same outcome.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+- claim: fig6b-insula-fus-lfp-power
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig6b-insula-fus-lfp-power
+  notes: 4 runs. Evoked power as a share of all steps, set B, delta early and late and theta early each
+    p = 0.0286 with power 13.9, 4.8 and 11.3 times baseline (ratio of medians); set A and the deposited
+    traces agree. As a share of each step theta is not significant (p = 0.34), and trial-averaged power
+    gives p = 0.20 for all three as a share of all steps, which would not be reproduced.
+  deviations:
+  - Assumed. Power is that of the run-averaged trace, the evoked response, not the average of single-trial
+    power. The Methods average the trials of a run first, and the deposited delta, theta and alpha powers
+    correlate at 0.92 to 0.97 with this reading and at 0.23 to 0.47 with trial-averaged power.
+  - Assumed. The share of all steps, reading (b) of the criterion, is judged, because its scale fits
+    Figure S4.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  assumed: true
+- claim: fig6c-time-to-valley-differs
+  outcome: not_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig6c-time-to-valley-differs
+  notes: Insula 98.8 ms (4 runs) against thalamus 141.3 ms (set A, p = 0.204, superiority 0.70) and
+    152.5 ms (set B, p = 0.110, 0.76). The deposited run values give 98.0 against 144.5 ms, p = 0.030,
+    0.835. All readings have the same direction, so the smaller number of thalamus runs may be the reason.
+    The insula runs are from one day, and the thalamus runs of that day have the same latency (95.9
+    against 98.8 ms, p = 0.44).
+  deviations:
+  - The channel of a run is the one with the largest valley-to-peak amplitude in the run average (z-scored
+    on its own baseline). The Methods say only that time series at channels "with the strongest LFP
+    responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - 31 or 22 thalamus runs in place of 41; both give the same outcome.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+- claim: fig6-remote-similar-to-direct
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig6-remote-similar-to-direct
+  notes: Set B, amplitude 13.0 against 9.9 (p = 0.172) and time to peak 256.8 against 347.1 ms (p =
+    0.076). Set A, amplitude p = 0.104 and time to peak 257.2 against 364.2 ms, p = 0.031, which would
+    be partially reproduced. The deposited values give p = 0.099 and 0.070. With 4 insula runs the test
+    has little power, and the peak comes 90 ms earlier on average. Of 20 band and window comparisons
+    one is below 0.05 (gamma, late).
+  deviations:
+  - Assumed. Set A is all 31 distinct ultrasound runs in the dataset, set B the 22 whose averages match
+    a deposited trace, with the paper's channels. The paper analysed 41 runs and does not say how they
+    were chosen. Where the two sets give different outcomes set B is adopted, because it is the paper's
+    own selection as far as the data identify it.
+  - Assumed. The channel of a run is the one with the largest valley-to-peak amplitude in the run average
+    (z-scored on its own baseline). The Methods say only that time series at channels "with the strongest
+    LFP responses within each run were selected for group analysis" (criterion of fig2e-tactile-lfp-larger,
+    details 1 and 2). In 11 of the 22 matched runs the paper's own channel is another one.
+  - Two-pass Butterworth filters of order 4 (FieldTrip's default type) and a window of -1 to 3 s in
+    place of -1 to 1.5 s, which is the length of the deposited traces; standard choices for details
+    the paper leaves open.
+  assumed: true
+- claim: fig6j-insula-fus-spiking
+  outcome: reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:fig6j-insula-fus-spiking
+  notes: 12 units. 3 of 25 bins are raised at p < 0.05 (0.24, 0.26 and 0.36 s) and 6 are lower, with
+    either baseline. The mean over the 500 ms does not differ by Mann-Whitney (p = 0.125) but does paired
+    by unit (p = 0.0034; 11 of 12 units higher).
+  deviations:
+  - Tested on the authors' processed values in the source data. The recordings with spikes are not public,
+    so the sorting and the selection of units are the paper's and could not be checked. The claim is
+    tested although fig5-responsive-unit-fractions, on which it depends, is blocked, because the units
+    selected are themselves deposited.
+  - Assumed, as the criterion says. More than one raised bin of 25 counts.
+  - The sheet holds spike counts of 12 units and does not say whether they were selected as responsive,
+    so readings (a) and (b) of the criterion cannot be told apart, and trials, reading (c), are not
+    available.
+  assumed: true
+- claim: correspondence-spike-lfp-bold
+  outcome: blocked
+  blocked_by: data_missing
+  notes: It needs fig1d-vpl-fus-bold-increase and fig1e-insula-fus-bold-increase, which are blocked
+    because no fMRI data per run are public. The four electrophysiology claims it depends on are reproduced
+    here.
+- claim: simulated-pressure-transmission
+  outcome: blocked
+  blocked_by: data_missing
+  notes: It needs the subjects' CT and MR images and the transducer registration, which are in neither
+    the dataset nor the Figshare record.
+- claim: figs7-limited-heating
+  outcome: blocked
+  blocked_by: data_missing
+  notes: It needs the subjects' CT images, which are in neither the dataset nor the Figshare record.
+- claim: source-data-trace-link
+  outcome: partially_reproduced
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:source-data-trace-link
+  notes: 22 of 41 ultrasound rows, 5 of 5 tactile rows and 3 of 4 insula rows match one run each (r
+    0.925 to 0.997; best r with any other run 0.754). Condition agrees for all, and the ultrasound rows
+    are in order of recording. The other 19 ultrasound rows reach r of 0.24 to 0.72, the fourth insula
+    row 0.756. None of the 15 rows without ultrasound is in the dataset (r at most 0.39). 9 of the 31
+    ultrasound runs of the dataset match no row. The dependent claims are tested on all runs and on
+    the matched runs. The unmatched rows may be runs that are not deposited or other processing of deposited
+    runs; the files cannot tell.
+  deviations:
+  - The criterion was written by this attempt after the traces had been compared.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: 23 of the 31 distinct ultrasound recordings on the VPL are deposited twice, under ses-ieeg01
+    (called the spikes dataset in the README) and ses-ieeg02 (called the LFP dataset), with the same
+    start time, length and samples (2 s compared). Seven of them have different run numbers in the two
+    sessions. Nothing in the files says so, and pooling sessions counts these runs twice.
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-duplicate-sessions
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds no spikes, although the README describes a spikes dataset. All 65 files
+    hold only the 1-kHz LFP. There are also no control runs without ultrasound, which the paper compares
+    with (15 runs).
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-no-spikes
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Of the paper's 41 ultrasound runs, 22 can be identified in the dataset by their run-averaged
+    trace, and the dataset has 31 distinct runs on the VPL. At least 10 of the 41 are therefore absent.
+    Nothing says which runs the paper used or left out.
+  notebook: reproduce_zheng_2026.ipynb
+  output: claim:source-data-trace-link
+- kind: other
+  about: data
+  severity: major
+  statement: One ultrasound run (sub-01, 2023-09-13T20:43:26, run-04 in ses-ieeg01 and run-05 in ses-ieeg02)
+    has a 12 to 30 Hz oscillation during stimulation, 4815 times baseline power in the run average and
+    above 100 times on 31 of 32 channels, against 2.8 to 43.5 times in the other 30 runs. The files
+    do not mention it.
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-artefact-run
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The events tables give tactile events a duration of 0.02 s, while the paper says 500 ms
+    and the LFP has an offset response at 550 to 600 ms.
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-metadata
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: No file gives the ultrasound pressure or the steering target of a run. The paper used several
+    pressures and 109 locations in the thalamus, so runs cannot be grouped by either.
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-metadata
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The species of sub-01 is Macaca fascicularis in participants.tsv and Macaca mulatta in
+    the NWB files.
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-metadata
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: 21 files have 96 channels, of which 33 to 96 hold only zeros, and channels.tsv marks them
+    good.
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-metadata
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The iEEGReference field of the sidecars says TODO.
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-metadata
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: One session label covers recordings of up to three days, months apart, which only the session
+    start times in the NWB files show.
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-metadata
+- kind: paper_inconsistency
+  about: paper
+  statement: The spreads printed as SEM for the amplitude and latency of the ultrasound LFP response,
+    and for the tactile latencies, are standard deviations of the deposited run values (for example
+    341 with 99.01 over 41 runs, whose SEM is 15.46). The tactile latencies have 5 values where the
+    legend says 6 runs, and the mean of the deposited tactile amplitudes is 15.79 where the text says
+    15.33.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Discussion gives spiking latencies of 100 ms or more, while the deposited firing rates
+    of ultrasound units rise in the first 20-ms bin after onset.
+- kind: paper_inconsistency
+  about: paper
+  statement: 34 of the 102 ultrasound-responsive units come from recordings of 5 trials, where the Methods
+    state 20 to 50, and the Figure 4 run has 25 trials where the legend says 30. The 5-trial units average
+    52.3 spikes/s during ultrasound, against 0.7 to 4.2 for the others, and the higher maximum rate
+    of Figure 5e rests on them.
+- kind: paper_inconsistency
+  about: paper
+  statement: The deposited values of Figure 5d give a median difference of -0.48 and U = 6904.5 where
+    the paper prints -0.3733 and 5946. Those of Figure 5e are maxima of 2-ms bins where the Methods
+    say 20 ms.
+- kind: other
+  about: paper
+  statement: In the deposited firing rates of ultrasound units, up to 69 of 102 units have a spike in
+    the same 2-ms bin, more than the 44 of the largest of 200 random rotations, and 28 of 250 bins exceed
+    that value. Tactile units show no such excess from 100 to 500 ms. Firing starts in the first bin
+    and stops in the first bin after offset. Common timing can come from a stimulus-locked artefact,
+    one signal on several channels or repeated units; the binned rates cannot say which. Question for
+    the authors. Were spikes checked for coincidence across channels during ultrasound?
+  notebook: reproduce_zheng_2026.ipynb
+  output: finding-fus-unit-synchrony
+- kind: methods_unavailable
+  about: paper
+  statement: How were the 41 ultrasound runs and the channel or channels of each run chosen? In 11 of
+    22 identified runs the channel used is not the one with the largest valley-to-peak amplitude. It
+    decides between readings of fig6-remote-similar-to-direct.
+- kind: methods_unavailable
+  about: paper
+  statement: In which windows were the LFP valley and peak searched for tactile runs, and how was the
+    tactile amplitude z-scored? The deposited latencies fit a search within about 50 ms, and the deposited
+    tactile amplitudes fit no reading tried. It bears on fig2e-tactile-lfp-larger and fig2f-tactile-lfp-faster.
+- kind: methods_unavailable
+  about: paper
+  statement: Was LFP power computed on the run-averaged trace or on single trials? The deposited values
+    fit the former, which measures only the evoked response. Which total was used to normalise it, that
+    of one step or of the whole period? It bears on every claim on LFP power.
+- kind: methods_unavailable
+  about: paper
+  statement: Which bound was used to call a unit responsive (1.96 SD, 1.96 SE or a Poisson limit), for
+    the mean over 500 ms or for any bin, and how was spike latency measured? It bears on fig5-responsive-unit-fractions
+    and discussion-response-latency.
+- kind: methods_unavailable
+  about: paper
+  statement: How was the double gamma function of Figure 1 fitted to the BOLD time courses? A fit made
+    here peaks later in the VPL than in the insula, the reverse of the paper. It bears on fig1d-vpl-stronger-faster-than-insula.
