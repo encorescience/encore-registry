@@ -26,6 +26,10 @@ Where the parameters come from:
 - Kruskal-Wallis, one-tailed two-sample Wilcoxon and ANOVA: claims file, M6 and M7. The Wilcoxon test
   is exact when both groups have fewer than 50 values and no ties, and otherwise the normal
   approximation with continuity correction, which is what R's wilcox.test does.
+- Time scales (`time_scales`, `restore`): measured on the deposited times, not taken from the paper, which
+  says nothing of them. The ratio of the scales before and after onset is measured. Their absolute size
+  assumes that unscaled times are multiples of 0.1 sample, the coarsest step found in the deposit (assumption,
+  used only for variants).
 """
 
 from __future__ import annotations
@@ -196,3 +200,58 @@ def compare_trains(a, b):
         n = min(len(x), len(y))
         ratios.append(y[:n] / x[:n])
     return same, np.concatenate(ratios), more
+
+
+STEPS = {"1/15": 1 / 15, "2/27": 2 / 27, "1/12": 1 / 12, "1/10": 1 / 10}  # samples
+
+
+def time_step(times, fs):
+    """The largest of STEPS of which the times are all multiples, or None. The score |mean exp(2 pi i t / step)|
+    is 1 for multiples of the step and near 0 for times that are not."""
+    x = np.asarray(times)[:1000] * fs
+    fits = [k for k, step in STEPS.items() if abs(np.exp(2j * np.pi * x / step).mean()) > 0.95]
+    return max(fits, key=STEPS.get) if fits else None
+
+
+def time_scales(units):
+    """The time step before and after onset of every unit, in samples."""
+    out = []
+    for r in units.itertuples():
+        t = np.concatenate(r.trials)
+        out.append((time_step(t[t < 0], r.fs), time_step(t[t > 0], r.fs)))
+    return pd.DataFrame(out, index=units.index, columns=["step_pre", "step_post"])
+
+
+def restore(units):
+    """Adds the trials with both sides of onset put back on a 0.1 sample step, the factors, the duration before
+    onset this gives, and normalized rates on restored time: `r_all` uses the same spikes as the deposited
+    code with restored durations, `r_67` the first 67 ms after onset against all the time before it, `r_67_67`
+    the first 67 ms after onset against the last 67 ms before it."""
+    a = 0.1 / units.step_pre.map(STEPS)
+    b = 0.1 / units.step_post.map(STEPS)
+    units["up_pre"], units["up_post"] = a, b
+    units["restored"] = [[np.where(t < 0, t * x, t * y) for t in ts] for ts, x, y in zip(units.trials, a, b)]
+    units["span_pre"] = a * 0.2 / 3  # the deposited times before onset end at -66.67 ms
+    units["restored_pre"] = [p.mean() / w for p, w in zip(units.pre, units.span_pre)]
+    first = np.array([bin_counts(ts, 0, WINDOW).mean() / WINDOW for ts in units.restored])
+    last = np.array([bin_counts(ts, -WINDOW, 0).mean() / WINDOW for ts in units.restored])
+    units["r_all"] = units.norm * a / b
+    units["r_67"] = first / units.restored_pre
+    units["r_67_67"] = first / np.where(last > 0, last, np.nan)
+    return units
+
+
+def shared_across_animals(units):
+    """The largest fraction of one unit's spikes before onset found at the same time in the same trial of a unit
+    of another animal, and the number of pairs of units compared."""
+    span, codes = 2 * 10**7, []
+    for ts in units.trials:
+        t, k = np.concatenate(ts), np.repeat(np.arange(len(ts)), [len(x) for x in ts])
+        codes.append(np.unique(np.round((t[t < 0] + WINDOW) * 1e8).astype(np.int64) + k[t < 0] * span))
+    n = np.array([len(c) for c in codes])
+    values, column = np.unique(np.concatenate(codes), return_inverse=True)
+    m = sparse.csr_matrix((np.ones(len(column), np.float32), (np.repeat(np.arange(len(n)), n), column)), shape=(len(n), len(values)))
+    i, j = np.triu_indices(len(n), 1)
+    other = units.animal.to_numpy()[i] != units.animal.to_numpy()[j]
+    i, j = i[other], j[other]
+    return ((m @ m.T).toarray()[i, j] / np.minimum(n[i], n[j])).max(), len(i)

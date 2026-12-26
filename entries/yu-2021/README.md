@@ -28,10 +28,12 @@ Two claims (arf-range and safety-low-mi-and-heating) are arithmetic on parameter
 
 Checks made on the data: file MD5, unit counts by condition and label, animals and recordings present, spike
 time range and order, units of IP and AHP, sampling rate, trials per unit, response after onset, spikes shared
-between units, intervals between spikes, and the deposited script against the deposited table. The problems
+between units, intervals between spikes, the step and scale of the time axis, and the deposited script against the deposited
+table. The spike times before and after onset turned out to be on different scales; results on a restored scale are shown as
+variants and decide no outcome. The problems
 they found, the reasons for each outcome and the differences from the paper's method are in
 [`attempts/yu-2021-01.yaml`](../../attempts/yu-2021-01.yaml).
 
-- `reproduce_yu_2021.ipynb`: the analysis. It takes under a minute.
+- `reproduce_yu_2021.ipynb`: the analysis. It takes about a minute.
 - `tfus.py`: loading the deposit, the normalized rate as described and as the script computes it, k-means
-  classes, the tests, and the comparison of spike trains between units.
+  classes, the tests, the comparison of spike trains between units, and the scale of the time axis.
