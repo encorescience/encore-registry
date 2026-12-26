@@ -38,6 +38,8 @@
 # 10 subjects as S02 to S10 and S12, and GenerateData.m processes them in that order, so the
 # paper's Subject 1 is read as S02, Subject 2 as S03 and Subject 9 as S10. C1 also names S13 as
 # the subject excluded for EMG activity, and S01 and S11 as dismissed for acquisition problems.
+# The two accounts differ. The paper counts 12 subjects and loses two (one for EMG activity, one
+# for EMG data lost to a bad wire), while C1 has 13 identifiers and loses three. Both keep 10.
 #
 # Outside data. The EMG recordings are deposited in C1 (folder "EMG Data"). The clinical-grade
 # comparison uses the Ant Neuro dataset of reference [26]; the paper gives no location for it.
@@ -61,10 +63,11 @@
 #    GSDA (MI detection performance, paragraphs 2 and 3).
 # M6 PTFBCSP. As M5 in five 2-s windows overlapping by 1.5 s, so 170 features. Five such windows
 #    span exactly 4 s, so they start at 0, 0.5, 1, 1.5 and 2 s in the epoch of M3.
-# M7 Validation. 10 x 10-fold cross-validation per subject. Every step of the algorithm that
-#    learns from data (CSP filters, scaling, GSDA, classifier) is fit on the training folds. A
-#    subject's accuracy is the mean over the 10 x 10 folds, and the average is the mean over the
-#    10 subjects (MI detection performance, paragraph 5; Figure 9 legend).
+# M7 Validation. 10 x 10-fold cross-validation per subject. A subject's accuracy is the mean over
+#    the 10 x 10 folds, and the average is the mean over the 10 subjects (MI detection
+#    performance, paragraph 5; Figure 9 legend). Every step that learns from data (CSP filters,
+#    scaling, GSDA, classifier) is fit on the training folds. The paper does not say this; it is
+#    the usual meaning of cross-validation, and C3's example does so for scaling, GSDA and LDA.
 #
 # Details the paper leaves open, with the readings it allows. Criteria refer to these by number.
 # An outcome that rests on one of them rests on an assumption.
@@ -82,9 +85,13 @@
 # O4 Classifier after CSP. Not named. The one reading available is the linear discriminant of the
 #    toolbox the paper used (C2, LDA_Train.m: mean of the two class covariances, equal priors).
 # O5 GSDA settings. The penalties and the a-priori discriminative information are not given.
-#    Readings, both from C3, with features standardised on the training folds, anisotropy
-#    matrices built from the symmetric Kullback-Leibler divergence of each feature between
-#    classes (100 bins) as in Example_sda_gsda.m, and an LDA on the projection: (a) the example's
+#    Readings, both from C3, with each feature centred and scaled to unit Euclidean length over
+#    the training trials (spasm/normalize.m, the scaling gslda.m assumes; the l1 bound depends on
+#    it) and test trials scaled by the same means and lengths (the example divides them by the
+#    square root of the length, which does not match its training scaling), anisotropy
+#    matrices D1 and D2 built from the symmetric Kullback-Leibler divergence of each feature
+#    between classes (100 bins) as in Example_sda_gsda.m, and an LDA on the projection
+#    (BasicLDA.m, pooled covariance, priors from the class counts): (a) the example's
 #    settings, l2 weight searched over logspace(0, -6, 10) by BestBeta.m and an l1 bound of
 #    round(0.2 x number of features); (b) the defaults of gslda.m, l2 weight 1e-6 and
 #    ceil(half the number of features) nonzero coefficients. If the author can read reference
@@ -150,9 +157,11 @@ claims:
     The threshold is 5 times the SD of the envelope in a 0.25-s rest segment of RUN0, starting at
     10.2 s (C1, DetectEMGActivation.m). Windows of 0.05 s do not overlap (C1, EMGdetect.m) and are
     active when their mean exceeds the threshold. A trial is contaminated when 50% or more of its
-    windows are active (C1 requires more than 50 of 100, a variant). How the two muscles combine
-    is open. Readings are (a) either channel contaminated, (b) both channels, (c) each channel
-    counted alone. Reproduced when, under one reading, exactly one subject has more than 50% of the
+    windows are active (C1 requires more than 50 of 100, a variant). The rest segment is cut from
+    the filtered RUN0 signal before its envelope is computed (C1, ExtractRestEMG.m and
+    DetectEMGActivation.m). The paper does not say how the two muscles combine. Readings, both
+    computed in C1 (DetectEMGActivation.m), are (a) a trial is contaminated when either channel
+    is, and (b) each channel is counted alone. Reproduced when, under one reading, exactly one subject has more than 50% of the
     trials of RUN1 to RUN4 contaminated. C1 names that subject as S13; whether it is the same one
     is reported.
 - id: fig7-filter-removes-50hz
@@ -167,6 +176,7 @@ claims:
     and run of all subjects (Welch estimate, a standard choice). Readings of "discarded" are (a)
     after filtering no local peak remains at 50 Hz (49 to 51 Hz no higher than 45 to 48 Hz); (b)
     after filtering the 49 to 51 Hz amplitude is below the mean amplitude at 1 to 40 Hz.
+    Both readings and the rule over runs are this file's choice, and the outcome rests on them.
     Reproduced when, under one reading, this holds in the channel average of every run. The
     improvement in the time domain was judged by eye in the paper and is shown, not scored.
 - id: fig7-50hz-noise-2-to-4-times
@@ -179,7 +189,8 @@ claims:
     not given. Readings of the ratio are (a) peak spectral amplitude at 49 to 51 Hz over peak
     spectral amplitude at 1 to 40 Hz; (b) root mean square amplitude at 49 to 51 Hz over that at 1
     to 40 Hz. The segments are not identified, so the ratio is taken per run and channel and the
-    median over channels is a run's value. Reproduced when, under one reading, runs of at least two
+    median over channels is a run's value. The readings, the median and the count of subjects are
+    this file's choice, and the outcome rests on them. Reproduced when, under one reading, runs of at least two
     subjects (Figures 7c and 7d are different subjects) have a ratio from 1.8 to 4.4, the reported
     range widened by 10% of each bound; partially reproduced when runs of one subject do. The ratio
     of every run is reported, with any above the range.
@@ -356,7 +367,9 @@ claims:
     subjects between the mean accuracy over the 10 x 10 cross-validation and the KVIQ-10 score (sum
     of the 5 items), one test per method. The level is not stated; 0.05 is used as the usual
     meaning of "statistically significant". Reproduced when p >= 0.05 for all three methods; not
-    reproduced when any has p < 0.05. R and p are reported either way. The paper prints R and p only
+    reproduced when any has p < 0.05. The accuracies are those of the reading of O1 to O6 adopted
+    for the accuracy claims; R and p under the other readings are reported as variants. R and p
+    are reported either way. The paper prints R and p only
     in the figure and tabulates no scores, so the scores must come with the data.
 - id: cost-10-to-20-percent
   statement: A complete BCI recording EEG and EMG can be built for 10 to 20% of the cost of a
@@ -378,3 +391,19 @@ claims:
   criterion: An account of the experimenters' experience, with no count or measure in the paper. The
     recordings can show only its trace, the short RUN4 of Subject 1, which mcat-trial-counts tests,
     so no outcome is set here.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, data. Added that the paper and C1 count subjects differently (12 with two lost, against 13 identifiers with three lost), since the text gave both without saying they disagree. Both keep 10.
+  - Header M7. Fitting every learning step on the training folds was cited to the paper, which says only 10 x 10-fold cross-validation. It is now named as the usual meaning of the term, with C3's example as support.
+  - Header O5. Features were said to be standardised. C3 (spasm/normalize.m, called by Example_sda_gsda.m) centres them and scales them to unit Euclidean length, and the l1 bound of reading (a) depends on that scale. Corrected, with the example's mismatched test scaling and the priors of its LDA (BasicLDA.m) named.
+  - emg-one-subject-excluded. Removed the reading "both channels", which neither the paper nor C1 supports. DetectEMGActivation.m computes the either-channel count and the count of each channel, now readings (a) and (b). Added that C1 cuts the rest segment before computing its envelope, which affects the threshold.
+  - fig7-filter-removes-50hz and fig7-50hz-noise-2-to-4-times. The measures and the rules over runs, channels and subjects are not in the paper; the criteria now say they are this file's choice and that the outcome rests on them.
+  - fig11-kviq-no-correlation. The criterion did not say which accuracies enter the correlation when readings of O1 to O6 differ. It now uses the reading adopted for the accuracy claims, because absence is judged on one test.
+  - Open. The RCSP toolbox (C2) could not be downloaded in this check, so what M4 and O2 to O4 say of its files was not checked again. The C1 and C3 code files the claims cite were read at the commits given and agree with the file as corrected.
+  - Open. The file says reference [26] could not be read, and this check did not try again, so the GSDA settings behind the PFBCSP and PTFBCSP accuracies (O5) are readings from C3, not the paper's stated method.
+  - Open. No PDF was supplied, so the per-subject accuracies (Figure 9), the maps (Figure 10) and R and p (Figure 11) could not be compared with the claims.
+  - Open. Discussion, paragraph 5 also reports that EEG and EMG could not be acquired simultaneously on one computer. No claim was added, as it is a practical limitation with no measure and the recordings cannot test it.
