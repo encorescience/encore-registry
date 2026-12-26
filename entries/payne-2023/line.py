@@ -26,6 +26,7 @@ import io
 import json
 import os
 import re
+import zipfile
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import fsspec
@@ -92,6 +93,19 @@ def read(path, start=None, end=None):
 def sheet(path):
     rows = list(openpyxl.load_workbook(io.BytesIO(read(path)), data_only=False).active.iter_rows(values_only=True))
     return pd.DataFrame(rows[1:], columns=[str(c).strip() for c in rows[0]])
+
+
+def documents():
+    """Text of the dataset's documents (path -> text): readme, protocols, spreadsheets, and the archive's file lists. The Igor
+    procedures and the binary settings files (.ccf) are not among them."""
+    out = {}
+    for path in files():
+        if path.endswith((".docx", ".xlsx")):
+            with zipfile.ZipFile(io.BytesIO(read(path))) as z:
+                out[path] = " ".join(re.sub("<[^>]+>", " ", z.read(n).decode("utf-8", "ignore")) for n in z.namelist() if n.endswith(".xml"))
+        elif path.endswith((".md", ".csv")):
+            out[path] = read(path).decode("utf-8", "ignore")
+    return out
 
 
 def subjects():
