@@ -19,8 +19,13 @@ notebook's data check):
 - The neuron IDs of `Ephys_data_Revised.xlsx` are positions in the list of .mat files, and not the `Neuron ID` column
   of neuronID.xlsx, which counts 14 rows that have no file.
 
+- The recordings of rat 31 number its sessions 1 to 6, and so do the second block of its waiting times and the names of its
+  .mat files. They are sessions 11 to 16 of the session table (notebook, finding-rat31-sessions). `waits` returns the
+  session table's numbers; `Units.meta` keeps the files' numbers in `session` and has the table's in `table_session`.
+
 The authors' MATLAB scripts are not in the deposit. Dryad links them as related software, doi:10.5281/zenodo.5649232
-(17 files, one version). They were read and not run. `code_histogram` follows histfinalITIdraft_SC.m.
+(17 files, one version). They were read and not run. `code_histogram` follows histfinalITIdraft_SC.m and
+seleccionsesion.m, which make the same histogram; the second finds its highest bin and sums areas.
 
 Where the parameters come from:
 
@@ -177,8 +182,9 @@ def cells(m: pd.DataFrame, pairs: pd.DataFrame, types) -> np.ndarray:
     return np.array([[[one(r.rat, x, c) for c in types] for x in (r.early, r.late)] for r in pairs.itertuples()])
 
 
-def waits() -> pd.DataFrame:
-    """Every trial of WT_Histograms.xlsx: type, waiting time (s), rat, session, training block, sheet."""
+def waits(as_deposited: bool = False) -> pd.DataFrame:
+    """Every trial of WT_Histograms.xlsx: type, waiting time (s), rat, session, training block, sheet. The second block of
+    rat 31, numbered 1 to 6 in the file, gets the session table's numbers, 11 to 16, unless `as_deposited`."""
     out = []
     for name, d in sheets("WT_Histograms.xlsx", header=0).items():
         d = d.iloc[:, :5].apply(number)
@@ -186,7 +192,10 @@ def waits() -> pd.DataFrame:
         out.append(d.dropna(subset=["rat"]).assign(sheet=name))
     out = pd.concat(out, ignore_index=True)
     out["eight"] = out.type.isin([1, 2, 4, 9])
-    return out.astype({"rat": int, "session": int, "block": int})
+    out = out.astype({"rat": int, "session": int, "block": int})
+    if not as_deposited:
+        out.loc[(out.rat == 31) & (out.block == 2), "session"] += 10
+    return out
 
 
 def smooth(y, span: int = 4):
@@ -201,7 +210,7 @@ def wait_histogram(w, top: float = 12.0, span: int = 4):
 
 
 def code_histogram(w, top: float = 12.0, span: int = 4):
-    """The histogram of waiting times as histfinalITIdraft_SC.m makes it: 100 ms bins centred on 0.5, 0.6 ... 30 s, of
+    """The histogram of waiting times as the authors' scripts make it: 100 ms bins centred on 0.5, 0.6 ... 30 s, of
     which the first and the last also take everything beyond them, divided by the highest bin (the last one left out),
     and then smoothed. Returns centres and heights, smoothed and not, without the first bin and up to `top`."""
     x = np.round(np.arange(0.5, 30.01, 0.1), 1)
@@ -274,6 +283,7 @@ class Units:
         self.meta = pd.DataFrame(rows)
         self.meta["id"] = np.arange(1, len(self.meta) + 1)
         self.meta = self.meta.assign(entry_m=self.matrix[:, 0], exit_m=self.matrix[:, 1], lick_m=self.matrix[:, 2])
+        self.meta["table_session"] = self.meta.session + 10 * (self.meta.rat == 31)      # the session table's numbers
         self.every = self.meta                                    # all 3592 clusters; the rest of the class holds single units
         su = self.meta.single.to_numpy() == 1
         self.meta = self.meta[su].reset_index(drop=True)          # single units only from here on (README, column 6)
@@ -282,7 +292,7 @@ class Units:
         self.iti = {n[6:]: np.stack([d[1][i] for d in data]) for i, n in enumerate(iti)}
         self.mean, self.sd = np.array([d[2] for d in data]), np.array([d[3] for d in data])
         # Correct trials, z-scored again over the 400 bins. The two count alike whatever their trial numbers; weighting
-        # them by trials leaves 99.5% of the adult classes as they are (notebook, data check).
+        # them by trials leaves 99.7% of the adult classes as they are (notebook, data check).
         both = (self.rewarded + self.unrewarded) / 2
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
