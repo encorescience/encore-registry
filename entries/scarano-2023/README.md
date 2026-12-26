@@ -44,6 +44,10 @@ is not in the dataset. It is rerun from a rewrite of the paper's code
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences
 from the paper's method.
 
+Two partial outcomes depend on a choice the paper does not settle. Glomerulus 19 has the printed t when frame 30 is added
+to the README's stimulus frames. In the model, adding "Geosmin" 10^-3 sharpens the response to "IAA" in the five strongest
+glomeruli but not in the strongest tenth, the claims file's measure; `questions/scarano-2023.yaml` asks a reader about it.
+
 **Checks made.** File MD5s against the archive; stinging totals against the scores of the two bees; missing values and
 repeated traces; units of the EAG; the baseline and stimulus frames of the imaging curves; bees per glomerulus against the
 paper's degrees of freedom; the simulator's receptor neuron counts against those the authors' notebook printed, and its
