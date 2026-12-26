@@ -272,11 +272,17 @@ def data_for(measure, fish, expr):
     return fish if measure in fish else relative(expr, measure)
 
 
-def robustness(fish, expr):
+def robustness(fish, expr, start):
     """For each claim, the p farthest from the claim (the largest of the effects claimed present, the
     smallest of those claimed absent) under each outlier reading with type III sums, and under the other
-    types with the values as deposited. A star marks a p, or a direction, that does not fit the claim."""
+    types with the values as deposited. The first row is the t-test on `start`, the start
+    masses of the fish. A star marks a p, or a direction, that does not fit the claim."""
     rows, cache = {}, {}
+    row = {}
+    for k, d in readings(start, "mass", ["treatment"]).items():
+        p = stats.ttest_ind(*(d.mass[d.treatment == t] for t in ("Exercised", "Control"))).pvalue
+        row[f"({k})"] = f"{p:.2g}" + ("" if p >= 0.05 else "*")
+    rows["initial-mass-no-difference"] = row
     todo = dict(CLAIMS)
     todo.update({f"{c} (by the definition)": ("sgr_definition",) + v[1:] for c, v in CLAIMS.items() if v[0] == "sgr_deposited"})
     for claim, (y, inter, present, terms, pairs, direction) in todo.items():

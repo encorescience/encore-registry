@@ -5,15 +5,15 @@ Tests the findings of [Mes et al. (2020)](https://doi.org/10.1098/rsos.191640) o
 measurements and qPCR values of exercised and control Atlantic salmon.
 
 **Read the four growth rate (SGR) results with care.** They are reproduced on the deposited SGR column,
-which is not the paper's SGR: it uses 21 days for the eight-week fish as well as the three-week ones.
+which is not the paper's SGR: it is the log mass gain times 0.21 for every fish, whatever the time elapsed.
 With SGR as the paper defines it, and 21 and 56 days, exercised fish still grow faster overall and there
 is still no interaction, but there is no time effect, and the treatments differ at three weeks and not at
-eight. The last three results depend on the exact sampling days, which the paper does not give. The
-notebook shows both.
+eight. The last three results depend on the exact sampling days, which the paper does not give, and the
+last two also on which values are taken as outliers. The notebook shows both forms of SGR.
 
 Each treatment was one tank, so no result here separates exercise from tank. Several of the gene
 expression results depend on which values are taken as outliers; the notebook's robustness table shows
-every claim under every reading.
+the 27 tested claims under every reading.
 
 | Claim | Outcome |
 |---|---|
