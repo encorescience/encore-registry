@@ -11,6 +11,7 @@ paper's Methods, its Supplementary Data 3 and the 2020 LEAPD code):
   the centred vectors, as in Supplementary Data 3.
 - `own_mean=True`: reading (b) of open detail O4.
 - Search grid, tie rule: open details O3 and O7.
+- `other_filter`: other readings of the filter's order and direction, run as a check only.
 - Channels are taken by their place in the recording, so that the two electrode layouts of the
   dataset line up. In 86 of the 94 files the places of PO3 and PO4 are named I1 and I2, and that of
   FT9 is named Iz. The paper reports one set of 59 channels, with PO3 and PO4, for all patients. This
@@ -18,15 +19,26 @@ paper's Methods, its Supplementary Data 3 and the 2020 LEAPD code):
 """
 import concurrent.futures as cf
 import io
+import os
+import platform
 import re
 import time
 import zlib
+
+# Compile for one fixed processor type, so that results repeat to the last bit on other machines. In
+# narrow low bands the coefficients of high orders are sensitive to rounding (verifier 1, problem 4),
+# and which tuples tie for the best accuracy, and so the out-of-sample results, can change with it.
+# Import this module before numpy. A choice that affects rounding only.
+if platform.machine().lower() in ("x86_64", "amd64"):
+    os.environ.setdefault("NUMBA_CPU_NAME", "haswell")
+    os.environ.setdefault("NUMBA_CPU_FEATURES", "+avx,+avx2,+fma,+bmi,+bmi2,+sse4.2,+popcnt")
+    os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
 
 import numba as nb
 import numpy as np
 import pandas as pd
 import requests
-from scipy.signal import butter, sosfilt_zi, sosfreqz, welch
+from scipy.signal import butter, sosfilt, sosfilt_zi, sosfiltfilt, sosfreqz, welch
 
 DATASET, TAG = "ds007020", "1.0.0"
 FS = 500.0
@@ -125,8 +137,8 @@ def recordings(files, table, subs=None):
 
 
 # ---------------------------------------------------------------- features
-def make_sos(band):
-    sos = butter(6, band, btype="bandpass", fs=FS, output="sos")
+def make_sos(band, order=6):
+    sos = butter(order, band, btype="bandpass", fs=FS, output="sos")
     return sos, sosfilt_zi(sos)
 
 
@@ -157,11 +169,12 @@ def _sosfilt(sos, zi, x, back):
 
 
 @nb.njit(cache=False)
-def _filtfilt(sos, zi, x):
-    """scipy.signal.sosfiltfilt with its default odd padding, for x (time, channels)."""
+def _filtfilt(sos, zi, x, work):
+    """scipy.signal.sosfiltfilt with its default odd padding, for x (time, channels). work: an array
+    of at least len(x) + 2 pad rows, reused between calls; the result is a view of it."""
     T, C = x.shape
     pad = 3 * (2 * sos.shape[0] + 1)
-    e = np.empty((T + 2 * pad, C))
+    e = work[:T + 2 * pad]
     for i in range(pad):
         for c in range(C):
             e[i, c] = 2 * x[0, c] - x[pad - i, c]
@@ -173,11 +186,13 @@ def _filtfilt(sos, zi, x):
 
 
 @nb.njit(fastmath={"contract", "reassoc", "nsz"}, cache=False)
-def _burg_reflections(x, p):
-    """Burg's reflection coefficients of orders 1 to p."""
+def _burg_reflections(x, p, work):
+    """Burg's reflection coefficients of orders 1 to p. work: (2, at least len(x)), reused."""
     n = x.size
-    f = x.copy()
-    b = x.copy()
+    f = work[0, :n]
+    b = work[1, :n]
+    f[:] = x
+    b[:] = x
     k = np.empty(p)
     for m in range(p):
         # f[m+1:] pairs with the backward error one sample earlier, kept at b[:n-m-1]
@@ -199,25 +214,31 @@ def _burg_reflections(x, p):
     return k
 
 
-WIDTH = 8  # channels filtered together, for speed only
+WIDTH = 16  # channels filtered together, for speed only
 
 
 @nb.njit(parallel=True, cache=False)
 def _reflections(x, sos, zi, cuts, p, C):
     T, B, E = x.shape[0], sos.shape[0], cuts.shape[0]
     out = np.empty((B, E, C, p))
+    # working arrays, one set per thread, reused
+    N = nb.get_num_threads()
+    works = np.empty((N, T + 6 * (2 * sos.shape[1] + 1), WIDTH))
+    Ys = np.empty((N, WIDTH, T))
+    fbs = np.empty((N, 2, T))
     for j in nb.prange(B * E):
         b, e = j // E, j % E
         n = cuts[e, 1]
-        Y = np.empty((WIDTH, n))
+        i = nb.get_thread_id()
+        work, Y, fb = works[i], Ys[i], fbs[i]
         for c0 in range(0, x.shape[1], WIDTH):
-            y = _filtfilt(sos[b], zi[b], x[:cuts[e, 0], c0:c0 + WIDTH].copy())
+            y = _filtfilt(sos[b], zi[b], x[:cuts[e, 0], c0:c0 + WIDTH], work)
             for t0 in range(0, n, 64):
                 for c in range(WIDTH):
                     for t in range(t0, min(n, t0 + 64)):
                         Y[c, t] = y[t, c]
             for c in range(min(WIDTH, C - c0)):
-                out[b, e, c0 + c] = _burg_reflections(Y[c], p)
+                out[b, e, c0 + c] = _burg_reflections(Y[c, :n], p, fb)
     return out
 
 
@@ -239,9 +260,23 @@ def welch_power(x):
     return f, P
 
 
-def spectral_weights(bands, f):
-    """Power gain of the filter applied both ways, (bands, bins)."""
-    return np.stack([np.abs(sosfreqz(make_sos(b)[0], worN=f, fs=FS)[1]) ** 4 for b in bands])
+def spectral_weights(bands, f, order=6, both=True):
+    """Power gain of the filter applied both ways, (bands, bins), or forwards only (both=False)."""
+    return np.stack([np.abs(sosfreqz(make_sos(b, order)[0], worN=f, fs=FS)[1]) ** (4 if both else 2) for b in bands])
+
+
+def other_filter(x, bands, cuts, order=6, both=True, p=MAX_ORDER):
+    """As reflections with cuts (n, n), for another reading of "6th-order Butterworth": butter(order,
+    band), forwards and backwards or forwards only from rest. Slower; for a few bands."""
+    out = np.empty((len(bands), len(cuts), x.shape[1], p))
+    work = np.empty((2, len(x)))
+    for b, band in enumerate(bands):
+        sos = make_sos(band, order)[0]
+        for e, n in enumerate(cuts):
+            y = sosfiltfilt(sos, x[:n], axis=0) if both else sosfilt(sos, x[:n], axis=0)
+            for c in range(x.shape[1]):
+                out[b, e, c] = _burg_reflections(np.ascontiguousarray(y[:, c]), p, work)
+    return out
 
 
 def spectral_reflections(P, W, f, p=MAX_ORDER):
@@ -423,8 +458,16 @@ def all_vectors(K, own_mean):
     X = np.zeros((B, S, p + 1, p))
     for b in nb.prange(B):
         for i in range(S):
-            for n in range(2, p + 1):
-                X[b, i, n, :n] = lpc(K[b, i], n, own_mean)
+            # the recursion of lpc, whose step n gives the vector of order n
+            for n in range(1, p + 1):
+                r = K[b, i, n - 1]
+                for j in range(n - 1):
+                    X[b, i, n, j] = X[b, i, n - 1, j] + r * X[b, i, n - 1, n - 2 - j]
+                X[b, i, n, n - 1] = r
+            X[b, i, 1, 0] = 0.0
+            if own_mean:
+                for n in range(2, p + 1):
+                    X[b, i, n, :n] -= X[b, i, n, :n].mean()
     return X
 
 
@@ -681,24 +724,40 @@ def tied(counts):
     return np.argwhere(counts == counts.max())
 
 
-def searched_splits(X_by_channel, tds, tls, dec, liv, picks, g, own_mean=False, others=50):
+def searched_splits(X_by_channel, tds, tls, dec, liv, picks, g, own_mean=False, others=50, without=None):
     """P2: search each channel on each training set, then test. Returns the out_of_sample rows for
-    the first best tuples, the training accuracies, the number of ties, and mean accuracies when
-    each channel's tuple is instead drawn at random from its ties (`others` times per split)."""
+    the first best tuples, the training accuracies, the number of ties, the (accuracy, AUC) when
+    each channel's tuple is instead drawn at random from its ties (`others` times per split), and
+    the rows of the classifier that leaves out the channel at position `without` (None: no rows)."""
     counts = [search(X, tds, tls, own_mean) for X in X_by_channel]
-    rows, train, ties, spread = [], [], [], []
+    rows, train, ties, spread, fewer = [], [], [], [], []
     for d in range(len(tds)):
         T = [tied(c[d]) for c in counts]
         train.append([c[d].max() / 30 * 100 for c in counts])
         ties.append([len(t) for t in T])
 
-        def test(choice):
-            v = [np.ascontiguousarray(X[b, :, n, :n]) for X, (b, n, m) in zip(X_by_channel, choice)]
-            return out_of_sample(v, [c[2] for c in choice], tds[d], tls[d], dec, liv, picks)
+        def test(choice, drop=None):
+            v = [np.ascontiguousarray(X[b, :, n, :n]) for i, (X, (b, n, m)) in enumerate(zip(X_by_channel, choice)) if i != drop]
+            return out_of_sample(v, [c[2] for i, c in enumerate(choice) if i != drop], tds[d], tls[d], dec, liv, picks)
 
         rows.append(test([t[0] for t in T]))
-        spread.append([test([t[g.integers(len(t))] for t in T])[0] for _ in range(others)])
-    return np.array(rows), np.array(train), np.array(ties), np.array(spread)
+        if without is not None:
+            fewer.append(test([t[0] for t in T], without))
+        again = [test([t[g.integers(len(t))] for t in T]) for _ in range(others)]
+        spread.append([(r[0], r[4]) for r in again])
+    return np.array(rows), np.array(train), np.array(ties), np.array(spread), np.array(fewer)
+
+
+def tied_truncation(K, bands, tuples, dec, livs):
+    """Accuracy and AUC, each (tuples, 4 lengths), of tied tuples on one draw (T1, cut before
+    filtering, group means). K: (subjects, bands, 4 cuts, p); tuples: (band, order, dimension)."""
+    acc, area = np.empty((len(tuples), 4)), np.empty((len(tuples), 4))
+    for i, (b, n, m) in enumerate(tuples):
+        X = [vectors(np.ascontiguousarray(K[:, b, c]), n, False) for c in range(4)]
+        for c in range(4):
+            a, u = score(fixed_loo(X[0], X[c], dec, livs, m, 1), dec.size)
+            acc[i, c], area[i, c] = a[0], u[0]
+    return acc, area
 
 
 def best_by_channel(X_of, channels, dec, livs, own_mean=False, leave_out=True, keep=()):

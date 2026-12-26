@@ -21,15 +21,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 the differences from the paper's method.
 
 The paper does not say which living patients formed its balanced set of 44 or its training set of 30, and the
-dataset does not mark them, so results are medians over random draws. The best accuracy the search finds equals
-what it finds with shuffled groups. The attempt record, with the reasons and the differences from the paper's method, is
+dataset does not mark them, so results are medians over random draws. The best accuracy the search finds is
+about what it finds with shuffled groups. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/jamshidi-2025-01.yaml`](../../attempts/jamshidi-2025-01.yaml).
 
 Checks made on the data: counts of patients, sampling rate, reference, units and amplitude ranges, recording lengths and
 dates, recordings deposited twice (none), electrode names against the signals, and whether the classifier finds
 differences that are there (simulated groups, and electrodes at different sites).
 
-- `reproduce_jamshidi_2025.ipynb`: the analysis, about 40 minutes.
-- `first_120_s.ipynb`: the searches again on the first 120 s of each recording, about 25 minutes.
+- `reproduce_jamshidi_2025.ipynb`: the analysis, about 45 minutes.
+- `first_120_s.ipynb`: the searches again on the first 120 s of each recording, about 35 minutes.
+- `wide_grid.ipynb`: the single-channel search on a wider grid of filters, with its chance level and a check against exact
+  filtering, other readings of the filter, and the effect of rounding, about 35 minutes.
 - `leapd.py`: loading, the linear prediction features, the classifier and its exhaustive search. Other notebooks on
   this dataset can import it.
