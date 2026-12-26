@@ -20,7 +20,7 @@ Tests the findings of [Havton et al. (2021)](https://doi.org/10.1038/s41598-021-
 | fig3fg-abdominal-diameters | blocked, data missing (light micrographs) |
 | fig3hi-abdominal-myelin-g-ratio | blocked, data missing (light micrographs) |
 | fig3j-abdominal-perineurium-ratio | blocked, data missing (light micrographs) |
-| fig3kl-abdominal-em-unmyelinated-dominate | reproduced |
+| fig3kl-abdominal-em-unmyelinated-dominate | reproduced, on an assumption |
 | fig4c-cervical-em-area | blocked, metadata insufficient (area not marked) |
 | fig4c-cervical-em-sizes | blocked, metadata insufficient (area not marked) |
 | fig4f-abdominal-em-area | blocked, metadata insufficient (area not marked) |
@@ -39,7 +39,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 **Checks made.** Sex, age and site against Table 1; the ratio of the fiber counts against Table 1 (equal in 12 of 12 samples); pairing of axons and fibers; contours inside the region of interest; the stated scale against the burned-in scale bar and against the size of nuclei and axons; region areas against the Methods; the SHA-256 of every file read whole.
 
-**Problems found.** The scale of sample 008-3 makes every structure two to three times too small. It is a Photoshop preset that ten of the 12 images share. The cervical region areas do not give the paper's mean. The contour file of 025-2 is not valid XML. The light micrographs, perineurium outlines and whole-nerve areas are not in the dataset, and the areas of Figure 4 are not marked.
+**Problems found.** The scale of sample 008-3 makes its structures about 2.5 times too small (medians 2.5 to 2.8 times below the median of the other samples). It is a Photoshop preset that ten of the 12 images share. The cervical region areas do not give the paper's mean. The contour file of 025-2 is not valid XML. The light micrographs, perineurium outlines and whole-nerve areas are not in the dataset, and the areas of Figure 4 are not marked.
+
+**Assumptions.** fig5f rests on which nuclei count as associated with a myelinated axon, for which the paper gives no rule. Its cervical mean is close to the upper limit of the tolerance, and one combination of variants would make it partially reproduced. fig3kl takes "compact myelin" as a dense sheath, since lamellae are not resolved, and would be partially reproduced if they were required.
 
 **Judged by eye.** Which Schwann cell nuclei belong to a myelin-forming cell (fig5f) and which structures are seen (fig2, fig3kl). The answers for the nuclei are in `hvn.py`, and the notebook shows a panel for each of the 628.
 
