@@ -36,7 +36,8 @@
 #    banana (Section 2.1). OPEN: which 17. The derivations are not listed, and the usual double banana
 #    of these 19 electrodes has 18 (Fp1-F7, F7-T3, T3-T5, T5-O1, Fp1-F3, F3-C3, C3-P3, P3-O1, the same
 #    eight on the right, Fz-Cz and Cz-Pz). Readings: (m1) the 16 lateral derivations and Fz-Cz; (m2)
-#    the 16 lateral derivations and Cz-Pz; (m3) all 18.
+#    the 16 lateral derivations and Cz-Pz. All 18 is a variant only, not a reading, since the paper
+#    counts 17 channels and 137 headers; it is shown and does not decide an outcome.
 # M2 Artifacts (Section 2.2, paragraph 1). Artifacts marked by the EEG device were removed, then
 #    severe electrode movement was removed by visual inspection. OPEN: no rule or threshold is given,
 #    so the step cannot be repeated exactly. Readings: (a1) remove the segments marked as artifacts in
@@ -90,8 +91,8 @@
 # run by changing that one detail alone. Where they give different outcomes the protocol's rule for
 # several readings applies (Reader, step 3).
 #
-# Tolerances: for LOPO accuracies, the paper's own SD over iterations; otherwise 10% of the value, or 0
-# for counts. No claim has `statistics`, as the paper reports no test, p-value or confidence interval.
+# Tolerances: for LOPO accuracies, the paper's own SD over iterations; for the ages and MMSE scores of
+# Table 1, the SD given there; otherwise 10% of the value, or 0 for counts. No claim has `statistics`, as the paper reports no test, p-value or confidence interval.
 #
 # Disagreements inside the paper: kNN accuracy for FTD/CN with LOPO is 67.30% in Table 3 and 69.7% in
 # Section 4, paragraph 5; the maxFolds setting (M6), the "nine CN" (M7), and the order of filtering and
@@ -256,7 +257,7 @@ claims:
     (61.5%) than for AD/CN (69.9%) and FTD/CN (75.2%), and the AD/FTD SDs run from 11 to 21.3. Three
     parts, (i) decision trees have the highest accuracy, within 11 of 73%; (ii) the mean accuracy over
     the six is lower for AD/FTD than for both other problems; (iii) every AD/FTD SD is at least 9.9 (the
-    lowest in Table 3, less 10%). Reproduced when all three hold, partially reproduced when one or two
+    lowest AD/FTD SD in Table 3, 11, less 10%). Reproduced when all three hold, partially reproduced when one or two
     do, not reproduced when none does. Table 3 gives random forests 64% (SD 12.6), ANN 61% (15.89), SVM
     68% (18), Naive Bayes 52% (21.3) and kNN 51% (18.2).
 - id: lopo-adftd-ftd-called-ad
@@ -267,11 +268,12 @@ claims:
     The paper shows no numbers for this and does not say what a case is. The validation is LOPO, which
     the paper takes as its results (Section 4, paragraph 3). Readings, (a) more than half of the FTD
     epochs are classified as AD; (b) more than half of the FTD participants have most of their epochs
-    classified as AD; (c) a tendency only, the share of FTD epochs classified as AD exceeds the share of
-    AD epochs classified as FTD. Reproduced when, under one reading, it holds for all six classifiers;
-    partially reproduced when the best reading holds for three to five; not reproduced otherwise. The
-    10-fold results are shown beside it, where Table 2 has a lower specificity than sensitivity for all
-    six classifiers (by only 0.3 points for random forests).
+    classified as AD. A weaker measure, (c), is a tendency without "most", the share of FTD epochs
+    classified as AD exceeding the share of AD epochs classified as FTD. Reproduced when (a) or (b) holds
+    for all six classifiers; partially reproduced when (a) or (b) holds for three to five, or (c) holds
+    for all six; not reproduced otherwise. The 10-fold results are shown beside it, where Table 2 has a lower specificity than sensitivity for all
+    six classifiers (by only 0.3 points for random forests), which means more FTD called AD than the
+    reverse only if AD is the positive class (c1 of M7).
 - id: table4-adcn-decision-trees
   statement: For AD/CN with leave-one-patient-out validation, decision trees classify 82.4% of AD epochs
     (sensitivity) and 74% of control epochs (specificity) correctly.
@@ -423,3 +425,18 @@ claims:
     the 10-fold value 10%. Reproduced when both are within tolerance; partially reproduced when 10-fold
     exceeds LOPO but a value is out of tolerance; not reproduced otherwise. k is not given; k = 1 (Weka's
     default) is used as an assumption, with k = 3 and 5 as variants.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M1. Reading (m3), all 18 derivations, is now a variant that does not decide an outcome. Section 2.2 paragraph 3 fixes 17 montaged channels and 137 headers, so 18 is not a reading the paper allows.
+  - Header, tolerances. The rule left out the Table 1 means, whose tolerance is the SD in Table 1; added, to match table1-cohort.
+  - lopo-adftd-low-accuracy. The bound of 9.9 was said to come from the lowest SD in Table 3. That is 5.8 (decision trees, AD/CN); 9.9 comes from the lowest AD/FTD SD, 11. Wording corrected, bound unchanged.
+  - lopo-adftd-ftd-called-ad. Reading (c), a tendency without "most", could give reproduced on its own, but Section 4 paragraph 6 says "most FTD cases". It now gives at most partially reproduced. Also added that the Table 2 comparison supports the claim only if AD is the positive class (c1), which the paper does not say.
+  - Open. Figure 1 could not be opened in this check (PubMed Central asked for a CAPTCHA and the other addresses tried refused the image). What M3 and M5 say of it (filter before resampling, FFT, Spectrum Average) is unchecked. Equations 1 to 4 were checked in the Europe PMC XML and the Weka options and defaults of M6 in Weka's stable 3.8 class pages; both agree with the header.
+  - Open. M5 puts (e1), read from Figure 1, first, while the text of Section 2.2 paragraph 2 (filters for the five bands, then energy) is closest to (e3). The order was kept because the figure could not be seen. If the readings give different outcomes, the author has to weigh this.
+  - Open. The 17 channels, the maxFolds setting, the classifier settings, the pairing of held-out participants and the positive class for AD/FTD are not fixed by the paper. The header names readings or a stated assumption for each.
+  - Open. The paper gives no participant identifiers, so its 28 participants may not be identifiable in a larger collection.
+  - Open. The bounds for "almost all", "far above", "low" and "high" in the criteria, and the rules for partially reproduced, are this file's choices, not the paper's.
