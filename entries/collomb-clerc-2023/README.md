@@ -22,10 +22,13 @@ reasoning and the differences from the paper's method.
 The choice-locked and outcome-locked files hold the first trial of each patient only, which blocks most
 of the paper's findings.
 
-The outcomes on Figure 2c are those of the paper's test. The effects are also there before the cue. With trial
-number, previous outcome and session as covariates, the association with reward expectation is gone. When a patient's six
+The outcomes on Figure 2c are those of the paper's test. The associations with punishment expectation and
+with reward expectation are also there before the cue. With trial number, previous outcome and session as covariates, the
+association with reward expectation is gone, and that with punishment expectation then exceeds it (pc 0.035 to 0.037, losses
+counted as +1), which is in line with the paper. When a patient's six
 sites are shuffled together, only the association with punishment expectation is significant (losses counted as
-+1). These checks were added after round 1 of the verification and decide no outcome.
++1); with signed losses the difference between the two is significant as well, in the direction opposite to the paper's.
+With both controls together no cluster that overlaps the paper's windows is significant. These checks were added during the verification and decide no outcome.
 
 Checks made: the task structure and outcome probabilities against the Methods; trial counts of the LFO
 file against the behaviour; the trial order of the two files, through the link of LFO with reaction time; the
@@ -33,5 +36,5 @@ scaling of the LFO; and the correlation between sites. The zero of the LFO time 
 
 The attempt record is [`attempts/collomb-clerc-2023-01.yaml`](../../attempts/collomb-clerc-2023-01.yaml).
 
-- `reproduce_collomb_clerc_2023.ipynb`: the analysis, about four minutes on four processes.
-- `thalamus.py`: loading, the Q-learning fit, the regressions the cluster permutation test and the added checks.
+- `reproduce_collomb_clerc_2023.ipynb`: the analysis, about three minutes on four processes.
+- `thalamus.py`: loading, the Q-learning fit, the regressions, the cluster permutation test and the added checks.

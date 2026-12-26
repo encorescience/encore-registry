@@ -95,11 +95,13 @@ outcomes:
     with trial number, previous outcome and session as covariates the estimate is 0.016 before the cue
     and 0.035 in the window, with a cluster from 0.52 to 1.06 s (pc 0.038 to 0.043). With the trials of
     a patient's six sites shuffled together the main cluster has pc 0.010 to 0.014, and with the covariates
-    as well pc is 0.46 to 0.47. Without trials above 5 SD, or without patient 3, the cluster splits, the
-    first part from 0.36 to 1.22 s. The scale of the deposited LFO differs from the paper's, so the miss
-    in size is not clear evidence against it. Patient means range from -0.128 to 0.257, and across 8 patients
-    p = 0.23. Questions for the paper's authors are whether losses enter the regressions as -1 or +1,
-    over which trials Q and R were z-scored, and in what units the LFO was regressed.
+    as well pc is 0.46 to 0.47 (0.26 to 0.47 over the four readings). Without patients 1, 3 and 6, whose
+    Q-learning fits are nearly degenerate, the estimate is 0.073 in the window and 0.094 before the cue.
+    Without trials above 5 SD, or without patient 3, the cluster splits, the first part from 0.36 to 1.22
+    s. The scale of the deposited LFO differs from the paper's, so the miss in size is not clear evidence
+    against it. Patient means range from -0.128 to 0.257, and across 8 patients p = 0.23. Questions for
+    the paper's authors are whether losses enter the regressions as -1 or +1, over which trials Q and
+    R were z-scored, and in what units the LFO was regressed.
   measured: 0.054
   deviations:
   - Assumption on the sign of losses, which the paper does not state. A loss is counted as +1 and Qp as
@@ -129,10 +131,11 @@ outcomes:
     0.029 before the cue. This is weak evidence against the paper. In checks that are not the paper's
     method, the estimate in the window is -0.007 with trial number as a covariate and 0.008 with previous
     outcome and session as well, with no overlapping cluster, and with the trials of a patient's six sites
-    shuffled together the two clusters have pc 0.11 to 0.12 and 0.16 to 0.17. The criterion is the paper's
-    test as written, so the outcome stands. Across 8 patients p = 0.28. Questions for the paper's authors
-    are whether losses enter the regressions as -1 or +1, over which trials Q and R were z-scored, and
-    in what units the LFO was regressed.
+    shuffled together the two clusters have pc 0.11 to 0.12 and 0.16 to 0.17. Without patients 1, 3 and
+    6 the estimate is 0.055 in the window and 0.060 before the cue, with one cluster over the whole epoch.
+    The criterion is the paper's test as written, so the outcome stands. Across 8 patients p = 0.28. Questions
+    for the paper's authors are whether losses enter the regressions as -1 or +1, over which trials Q
+    and R were z-scored, and in what units the LFO was regressed.
   deviations:
   - Both signs of losses (O2) were run. They enter this test only through the z-score over all trials,
     and give the same outcome.
@@ -158,9 +161,11 @@ outcomes:
     with trial number, previous outcome and session as covariates and losses counted as +1, Qp exceeds
     Qr from 0.36 to 0.98 s (pc 0.035 to 0.037), in line with the paper, and with signed losses it does
     not. With the trials of a patient's six sites shuffled together pc is 0.70 to 0.71, and 0.44 to 0.45
-    with the covariates. Across 8 patients p = 0.45. The covariates were added after the outcome was known
-    and do not change it. Questions for the paper's authors are whether losses enter the regressions as
-    -1 or +1, over which trials Q and R were z-scored, and in what units the LFO was regressed.
+    with the covariates. With signed losses the difference the other way keeps pc 0.0040 to 0.0055 under
+    joint shuffles, and loses significance with the covariates as well (smallest pc 0.26 to 0.29). Across
+    8 patients p = 0.45. The covariates were added after the outcome was known and do not change it. Questions
+    for the paper's authors are whether losses enter the regressions as -1 or +1, over which trials Q
+    and R were z-scored, and in what units the LFO was regressed.
   measured: 0.033
   deviations:
   - Both signs of losses (O2) were run, with the same outcome. The main result counts a loss as +1.
@@ -193,7 +198,8 @@ outcomes:
     and is tested in the fig2c claims. With the two conditions pooled and losses counted as +1 it has
     a positive cluster over the whole epoch, before the cue as well (pc < 0.0001), and none with pc <
     0.05 once trial number, previous outcome and session are covariates. With signed losses there is no
-    positive cluster. This decides nothing.
+    positive cluster, and with the z-score within the condition and the covariates there is a negative
+    one from 0.28 to 0.98 s (pc 0.021 to 0.022). This decides nothing.
 - claim: fig2d-qr-before-choice
   outcome: blocked
   blocked_by: data_missing
@@ -308,6 +314,7 @@ verifications:
       almost exactly (1172 ± 164, 1726 ± 292, t = -3.09), but the criterion does not allow them. (B1)
       The paper never says how trials are summarised within a patient, and the median is very probably
       what the authors used, so the cause is an unstated summary statistic, not a discrepancy in the data.
+      If the criterion admitted medians, the claim would be reproduced.
     response: No change. A reader was already asked whether the median should count, and answered that
       the claim stands (questions/collomb-clerc-2023.yaml). The notebook and notes show the match of the
       medians, and a finding asks the paper's authors to confirm it. The Source Data file, which the verifier
@@ -335,8 +342,8 @@ verifications:
     reason: Q-learning 636.6 against random 732.0, t = -3.23, p = 0.014. Both are within tolerance with
       the labels swapped (reading a). (B5, does not affect a conclusion) Patients 3 and 6 sit at the lower
       temperature bound with learning rates of 0.0001 and 0.0002, and patient 1 is close. There Q is nearly
-      a running sum of outcomes. The notebook does not test other bounds. The AIC claim is safe; the effect
-      on the fig2c estimates is untested.
+      a running sum of outcomes, which strengthens the drift concern in B2. The notebook does not test
+      other bounds. The AIC claim is safe; the effect on the fig2c estimates is untested.
     response: No change of outcome. The temperature search was repeated from 0.00001 and from 0.1 (mean
       AIC 636.6 and 636.8). The fig2c tests are now shown for both, with nearly the same results, and
       without patients 1, 3 and 6. The conclusion, which the verifier did not see, already said that two
@@ -351,9 +358,10 @@ verifications:
       likely contributors, and no control was run. (B3) The permutation treats correlated sites as independent.
       This is the paper's stated method, but in simulated null data family-wise false positives were 17/50
       at a between-site correlation of 0.3 and 31/50 at 0.6, so the very small pc values are not reliable
-      evidence. (B4) The deposited LFO is z-scored across trials at each time point, so the size cannot
-      be compared fairly. (B7) The 5 SD variant and dropping patient 3 split the cluster, so its timing
-      is fragile.
+      evidence. With patients as the unit, Qp gives p = 0.23. (B4) The deposited LFO is z-scored across
+      trials at each time point, so the size cannot be compared fairly. This mismatch alone separates
+      "partially reproduced" from "reproduced". (B7) The 5 SD variant and dropping patient 3 split the
+      cluster, so its timing is fragile.
     response: No change of outcome. Added for each fig2c claim are the regression with trial number, previous
       outcome and session as covariates, the permutation with a patient's six sites shuffled together,
       both under the five seeds, and the estimates before the cue in every variant. With the covariates
@@ -519,6 +527,198 @@ verifications:
       data are in the archive. The notebook labels this "other".
     response: The outcome stays blocked, by other. The claims file marks the claim as data elsewhere,
       and the protocol keeps data_missing for claims on the dataset. The notes now say so.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook with its conclusions and summary, the helper module, the claims
+    file, this record and the README, with the paper's full text. The verifier did not download the data
+    or re-run the notebook, and checked the new helper code by reading only. It agreed with all 27 outcomes.
+    No finding was rated critical, and it would raise none to critical; it called major right for findings
+    1 and 3. It noted that the cell named by finding 2 did not show the frequency band, and that cell
+    now prints the column names. Its report is transcripts/collomb-clerc-2023/verifier-2-report.md.
+  results:
+  - claim: fig1d-slower-punishment
+    agrees: true
+    outcome: partially_reproduced
+    reason: The test holds (t = -3.06, p = 0.018). Means of 1679 and 2180 ms are outside tolerance under
+      both readings. (Claims file) The fig1d criterion narrows "Average ± SEM across patients" to per-patient
+      means. The paper does not state the within-patient summary. No misreading was found that changes
+      an outcome. (B1) Resolved as far as the criterion allows. The match is shown and put to the authors.
+    response: No change of outcome. The round-1 reason now says that the claim would be reproduced if
+      medians were admitted, a point the first record had dropped. No new question was added, because
+      a reader has already answered this one (questions/collomb-clerc-2023.yaml).
+  - claim: fig1e-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: 0.654 and 0.603, p = 0.0039 and 0.0014.
+    response: No change.
+  - claim: fig1e-accuracy-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.137.
+    response: No change.
+  - claim: fig1g-last-four-trials
+    agrees: true
+    outcome: reproduced
+    reason: Both readings pass.
+    response: No change.
+  - claim: fig1h-ql-better-than-random
+    agrees: true
+    outcome: reproduced
+    reason: 636.6 against 732.0, p = 0.014, under label reading (a). (B5) Resolved. Other temperature
+      limits barely change the estimates. The pre-cue result without patients 1, 3 and 6 should be stated.
+    response: No change of outcome. The estimates before the cue without patients 1, 3 and 6 are now stated
+      in the conclusions and notes of the fig2c claims. The round-1 reason again says that the degenerate
+      fits strengthen the drift concern.
+  - claim: fig2c-qp-after-cue
+    agrees: true
+    outcome: partially_reproduced
+    reason: A positive cluster overlaps the window, but the mean is 0.054 against 0.39. The assumption
+      that losses count as +1 is stated and reasonable. The paper speaks of "the magnitude of the outcome",
+      and the claims file prefers this reading. It decides the outcome. With signed losses the claim would
+      be not reproduced, and the text says so. Two sentences of the conclusion are not supported. "Slow
+      change over the session thus accounts for most of the effect before the cue" is a causal reading.
+      Trial number alone lowers the pre-cue estimate from 0.042 to 0.021, which is half, and previous
+      outcome is not slow change. "This is an association, not a response evoked by the cue" is not shown
+      by the outputs, since with covariates a cluster from 0.52 to 1.06 s remains. The conclusion omits
+      the larger pre-cue estimate of 0.094 without patients 1, 3 and 6.
+    response: No change of outcome. The conclusion now says that the covariates account for most of the
+      estimate before the cue, that trial number alone halves it, and that this does not give the cause.
+      It says that the association is not shown to be a response to the cue. The estimate of 0.094 before
+      the cue without patients 1, 3 and 6 was added there and to the notes. The combined check (covariates
+      and joint shuffles), which had been run in the main reading only, is now run in all four readings
+      for each fig2c claim. The round-1 reason again says that the scale mismatch alone separates the
+      two outcomes, and gives the patient-level p of 0.23. The README now says that the effect before
+      the cue is that of Qp and Qr, and not of their difference.
+  - claim: fig2c-no-qr-after-cue
+    agrees: true
+    outcome: not_reproduced
+    reason: All four readings have an overlapping cluster with pc < 0.05. Two of them overlap at one time
+      point only. The conclusion does not mention the check without patients 1, 3 and 6. There Qr is 0.055
+      in the window and 0.060 before the cue, with one whole-epoch cluster. The pre-cue effect therefore
+      does not come from the degenerate fits.
+    response: No change of outcome. The check without patients 1, 3 and 6 is now reported in the conclusion
+      and the notes. With the combined check no cluster overlaps the window in any reading.
+  - claim: fig2c-qp-above-qr-after-cue
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading of the paper's test gives a significant cluster with Qp above Qr. The Summary's
+      sentence that with sites shuffled together only the association with Qp is significant holds only
+      with losses counted as +1. With signed losses and joint shuffles, the Qp-minus-Qr difference is
+      also significant, in the negative direction (pc 0.0040 to 0.0055). The combined check was run in
+      the main reading only. The README's "The effects are also there before the cue" is not true for
+      this difference in the main reading (0.013, t 0.5 to 1.5). The README does not report that Qp exceeds
+      Qr with the covariates (pc 0.035 to 0.037), which favours the paper.
+    response: No change of outcome. The Summary now limits that sentence to losses counted as +1 and gives
+      the signed result, and so do this claim's conclusion and notes. The combined check was run in all
+      four readings, and no cluster that overlaps the window is significant in any. The README names Qp
+      and Qr as the effects present before the cue, and reports that Qp exceeds Qr with the covariates.
+  - claim: figs2-s3-no-nucleus-side
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only. (B9) Resolved. Paired tests,
+      signed readings and five seeds were added, and the claim of agreement was removed.
+    response: No change.
+  - claim: fig2ab-expected-value-lfo
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only. (B6) Resolved. The text on
+      the pooled analysis does not report the significant negative cluster in the signed, condition-scope
+      reading with covariates (0.28 to 0.98 s, pc 0.021).
+    response: The cluster is now reported in the text and the notes. The claim stays blocked.
+  - claim: fig2d-qr-before-choice
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only. (B8) Resolved. Z-scoring now
+      precedes trial selection, signed readings are shown, and support for Figure 2d is disclaimed.
+    response: No change.
+  - claim: fig2d-qp-before-choice
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only. (B8) Resolved. Z-scoring now
+      precedes trial selection, signed readings are shown, and support for Figure 2d is disclaimed.
+    response: No change.
+  - claim: fig2d-qp-above-qr-before-choice
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only. (B8) Resolved. Z-scoring now
+      precedes trial selection, signed readings are shown, and support for Figure 2d is disclaimed.
+    response: No change.
+  - claim: fig3ab-opposite-components
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: fig3c-qr-after-outcome
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: fig3c-no-qp-after-outcome
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: fig3c-no-condition-difference
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: fig3d-reward-outcome
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: fig3d-punishment-outcome
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: fig3d-similar-outcome-encoding
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: figs5-outcome-against-neutral
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: figs6-seven-of-eight
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: fig4-lfo-prediction-errors
+    agrees: true
+    outcome: blocked
+    reason: Cell 8. The choice- and outcome-locked files hold trial 1 only.
+    response: No change.
+  - claim: fig4-other-bands-none
+    agrees: true
+    outcome: blocked
+    reason: No delta, beta or gamma power is deposited.
+    response: No change of outcome. Cell 8 now prints the column names of the LFO files, which show that
+      4 to 12 Hz is the only band deposited.
+  - claim: fig4-delta-punishment
+    agrees: true
+    outcome: blocked
+    reason: No delta, beta or gamma power is deposited.
+    response: No change of outcome. Cell 8 now prints the column names of the LFO files, which show that
+      4 to 12 Hz is the only band deposited.
+  - claim: bms-lfo-only
+    agrees: true
+    outcome: blocked
+    reason: No delta, beta or gamma power is deposited.
+    response: No change of outcome. Cell 8 now prints the column names of the LFO files, which show that
+      4 to 12 Hz is the only band deposited.
+  - claim: figs4-cortex-similar
+    agrees: true
+    outcome: blocked
+    reason: The cortical data are elsewhere. The record explains the difference from the round-1 label,
+      and the verifier accepts it. It could not check the statement about the data statement of Gueguen
+      et al., because that was not supplied.
+    response: No change.
 findings:
 - kind: data_missing
   severity: major
@@ -530,9 +730,9 @@ findings:
   output: finding-one-trial
 - kind: data_missing
   severity: major
-  statement: Only power averaged over 4 to 12 Hz is deposited. The power by frequency behind Figures 2a,
-    2b, 3a and 3b and the delta, beta and gamma power behind Figure 4 and the model comparison are not
-    in the dataset.
+  statement: Only power averaged over 4 to 12 Hz is deposited (the one value column of each LFO file is
+    named "4-12Hz LFO (z-scored)"). The power by frequency behind Figures 2a, 2b, 3a and 3b and the delta,
+    beta and gamma power behind Figure 4 and the model comparison are not in the dataset.
   notebook: reproduce_collomb_clerc_2023.ipynb
   output: finding-one-trial
 - kind: other
