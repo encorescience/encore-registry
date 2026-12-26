@@ -1,0 +1,393 @@
+schema_version: 3
+id: holtze-2021-01
+datasets:
+- archive: openneuro
+  id: ds003516
+  version: 1.1.3
+  doi: 10.18112/openneuro.ds003516.v1.1.3
+  relation: primary
+paper: doi:10.3389/fnins.2021.643705
+date: '2026-12-26'
+entry: holtze-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51940700449
+inputs:
+- what: Audio of block 1 (stimuli/Block_1_32k.wav), used only to check how the deposited envelopes were
+    made and which side each belongs to; version 1.1.3 no longer holds it.
+  source: OpenNeuro ds003516 version 1.1.0, doi:10.18112/openneuro.ds003516.v1.1.0
+- what: The paper's analysis code, read for the parameters and the meaning of the stimulus files; no code
+    or number is taken from it as data.
+  source: https://github.com/BjoernHoltze/EEGCompetingSpeakerNameDistraction at commit 6f8f897ce1989ac1465deb5d3c63f2d8d5c32447
+outcomes:
+- claim: content-questionnaire
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The answers to the content questionnaire are not in the dataset. No file of version 1.1.3 or
+    1.1.0 holds them, participants.tsv has no such column, and stimuli/name_quest.mat holds only the reported
+    number of names. The paper's Data Availability Statement names no other place, and its code repository
+    holds no data and does not score the questionnaire.
+- claim: name-noticed-by-all-but-one
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:name-noticed-by-all-but-one
+  measured: 20
+  notes: 20 of the 21 included participants have a value above zero in at least one condition. The other
+    is sub-012, with zero in both.
+- claim: fig3a-name-p3
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3a-name-p3
+  notes: Mean at Pz from 500 to 1,200 ms is 4.92 uV for the name and 0.22 uV for the control words, larger
+    for the name in 18 of 21 (one-sided Z = 3.68, p = 0.0001; paper Z = 3.79). With the code's rejection
+    rule Z = 3.79, the paper's value. Without rejection Z = 3.20; with events moved by 102 ms later or
+    earlier Z = 3.44 and 3.65.
+  deviations: &id001
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The main analysis rejects an epoch with more than two bad channels (Methods, P3 Component), where
+    the paper's code rejects one with two or more; the code's rule is shown as a variant.
+  - Bad channels are interpolated with a spherical spline written for this entry in place of EEGLAB's,
+    a standard choice; it touches 18 of 1,680 epochs.
+- claim: fig3a-no-p3-to-control
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3a-no-p3-to-control
+  notes: The same test as fig3a-name-p3 decides (Z = 3.68, p = 0.0001), so the two outcomes are not independent.
+    The control words' grand mean is 0.22 uV (SE 0.46), above zero in 11 of 21; the variant testing them
+    against zero, which is not the paper's, finds nothing (Z = 0.45, p = 0.33).
+  deviations: *id001
+- claim: fig3a-p3-latency-topography
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3a-p3-latency-topography
+  measured: 760
+  notes: The grand-average latency is 760 ms; the median individual latency is 778 ms. Both readings of
+    "posterior" hold. (a) The largest value is at E39 (7.00 uV), on the midline behind Cz. (b) The mean
+    over the 24 channels behind Cz is 4.33 uV and over the 24 in front 0.61 uV. The code's rejection rule
+    gives the same latency and channel.
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The main analysis rejects an epoch with more than two bad channels (Methods, P3 Component), where
+    the paper's code rejects one with two or more; the code's rule is shown as a variant.
+  - Bad channels are interpolated with a spherical spline written for this entry in place of EEGLAB's,
+    a standard choice; it touches 18 of 1,680 epochs.
+  - The paper judges the map by eye; the two measures of "posterior" are the claims file's.
+- claim: fig3b-detected-names-p3-amplitude
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3b-detected-names-p3-amplitude
+  measured: 0.404
+  notes: rho = 0.404 with the Methods' rejection rule, inside the tolerance (0.333 to 0.407) but near
+    its edge, and 0.361 with the code's. The one-sided p is 0.035 with the Methods' rule, below 0.05,
+    and 0.054 with the code's, above it as in the paper (0.0516). The statement's "non-significant" therefore
+    holds only with the code's rule. With no rejection rho = 0.414, just outside the tolerance. With the
+    higher condition's reports alone, which the code's Figure 3B plots, rho = 0.234.
+  deviations: *id001
+- claim: fig4-attended-above-control
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-attended-above-control
+  notes: Mean tracking value 0.00781 attended and 0.00289 control, larger in 21 of 21 (one-sided Z = 4.00,
+    p = 0.00003; paper Z = 4).
+  deviations: &id002
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+- claim: fig4-ignored-above-control
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-ignored-above-control
+  notes: Mean tracking value 0.00613 ignored and 0.00289 control, larger in 20 of 21 (one-sided Z = 3.96,
+    p = 0.00004; paper Z = 3.96).
+  deviations: *id002
+- claim: fig4-attended-above-ignored
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-attended-above-ignored
+  notes: Median difference 0.00119, larger for the attended envelope in 13 of 21 (one-sided Z = 1.91,
+    p = 0.028; paper Z = 1.88, p = 0.03).
+  deviations: *id002
+- claim: fig4-attended-peak
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-attended-peak
+  measured: 158
+  notes: The peak is at 158 ms, one sample from the paper's 156, and is the maximum over all lags. Both
+    readings of the topography hold in both hemispheres, with the largest value at E43 (left) and E35
+    (right), under every split of the channels and with four or five blocks.
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The claims file divides each hemisphere's channels into halves by distance from the midline without
+    saying how to measure it or whether the two EOG electrodes count. The left-right coordinate on the
+    unit sphere is used, and the EOG electrodes are left out, as the Methods list them apart as electrooculogram
+    electrodes (Data Acquisition, Neurophysiological Data). Splits with them are shown.
+- claim: fig4-ignored-peak
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-ignored-peak
+  measured: 50
+  notes: The peak from 0 to 100 ms is at 50 ms. Over the wider range shown in Figure 4A the function is
+    slightly higher at 400 ms (0.0068 against 0.0063). With the EOG electrodes left out both readings
+    hold, (a) the largest value is at E02, a fronto-central channel, and (b) the fronto-central mean is
+    0.0049 against -0.0009 elsewhere. With the EOG electrodes counted, each hemisphere has 21 channels;
+    when the middle one is put in the outer half E02 leaves the group and (a) fails, which would make
+    the outcome partially reproduced, and when it is put in the inner half both hold. (b) holds under
+    every split. Question for the paper's authors, which channels do they mean by fronto-central, and
+    is E02 one of them?
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - 'Assumption: the claims file divides each hemisphere''s channels into halves by distance from the
+    midline without saying how to measure it or whether the two EOG electrodes count. The left-right coordinate
+    on the unit sphere is used, and the EOG electrodes are left out, as the Methods list them apart as
+    electrooculogram electrodes (Data Acquisition, Neurophysiological Data). Splits with them are shown.
+    The choice decides reading (a).'
+- claim: fig4-control-no-profile
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-control-no-profile
+  notes: From -150 to 500 ms the control function's range is 0.00076, against 0.00465 (attended) and 0.00255
+    (ignored), and its maximum of 0.00333 is below the attended (0.0103) and ignored (0.0063) peaks. Both
+    readings hold.
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The paper judges this by eye; the two measures are the claims file's.
+- claim: fig5-ignored-increase
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig5-ignored-increase
+  notes: Mean tracking value 0.01086 before and 0.01569 after the name, up in 19 of 21 (two-sided Z =
+    3.67, p = 0.0002; paper Z = 3.67).
+  deviations: &id003
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The envelope segments start one sample (2 ms) earlier than the EEG segments, as in the code (bjh_06_create_struct_seg_xcorr_name.m);
+    undoing this changes no outcome.
+- claim: fig5-attended-increase
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig5-attended-increase
+  notes: Mean tracking value 0.01206 before and 0.01481 after the name, up in 14 of 21 (two-sided Z =
+    2.73, p = 0.006; paper Z = 2.69, p = 0.007).
+  deviations: *id003
+- claim: fig5-increase-not-different
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig5-increase-not-different
+  notes: Median difference in change, ignored minus attended, 0.00068 (two-sided Z = 1.55, p = 0.122;
+    paper Z = 1.58, p = 0.114). With the events moved 102 ms earlier p would be 0.03, but the lags of
+    the tracking peaks and of the P3 show that no shift applies.
+  deviations: *id003
+- claim: fig5b-most-participants-increase
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig5b-most-participants-increase
+  notes: The change is above zero in 14 of 21 for the attended and 19 of 21 for the ignored envelope,
+    and at or below zero in 7 and 2.
+  deviations: *id003
+- claim: fig6-p3-attended-change
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig6-p3-attended-change
+  measured: 0.465
+  notes: r = 0.465, two-sided p = 0.034 (paper r = 0.48, p = 0.03); 0.473 with the code's rejection rule.
+    Leaving out one participant r is from 0.41 to 0.56.
+  deviations: &id004
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The main analysis rejects an epoch with more than two bad channels (Methods, P3 Component), where
+    the paper's code rejects one with two or more; the code's rule is shown as a variant.
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The envelope segments start one sample (2 ms) earlier than the EEG segments, as in the code (bjh_06_create_struct_seg_xcorr_name.m);
+    undoing this changes no outcome.
+- claim: fig6-p3-ignored-change
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig6-p3-ignored-change
+  measured: 0.538
+  notes: r = 0.538, two-sided p = 0.012 (paper r = 0.54, p = 0.01), and the same with the code's rejection
+    rule. Larger than for the attended envelope (0.465). Leaving out one participant r is from 0.41 to
+    0.61.
+  deviations: *id004
+- claim: fig6-changes-correlation
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig6-changes-correlation
+  measured: 0.416
+  notes: r = 0.416, two-sided p = 0.061, above 0.05 (paper r = 0.41, p = 0.06).
+  deviations: *id003
+- claim: fig7a-fewer-names-detected
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig7a-fewer-names-detected
+  measured:
+  - 40
+  - 30
+  notes: Medians 40% (higher) and 30% (lower). 13 participants reported more names in the higher condition,
+    6 the same and 2 fewer (one-sided Z = 2.58, p = 0.005, as in the paper).
+- claim: fig7b-p3-amplitude-condition
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig7b-p3-amplitude-condition
+  notes: Median difference 3.54 uV, larger in the higher condition in 17 of 21 (one-sided Z = 3.34, p
+    = 0.0004; paper Z = 3.27). With the code's rejection rule Z = 3.27, the paper's value.
+  deviations: *id001
+- claim: fig7c-p3-latency-condition
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig7c-p3-latency-condition
+  notes: Median difference -124 ms, earlier in the higher condition in 17 of 21 (one-sided Z = -2.68,
+    p = 0.004; paper Z = -2.62). Two of 42 latencies are at an edge of the window. The code's rejection
+    rule gives the same values.
+  deviations: *id001
+- claim: figs2-attended-change-no-condition-effect
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:figs2-attended-change-no-condition-effect
+  notes: Median difference between conditions 0.0016 (two-sided Z = 0.92, p = 0.36, as in the paper).
+    With the events moved 102 ms earlier p would be 0.046, but no shift applies.
+  deviations: *id003
+- claim: figs2-ignored-change-no-condition-effect
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:figs2-ignored-change-no-condition-effect
+  notes: Median difference between conditions -0.0003 (two-sided Z = 0.30, p = 0.77, as in the paper).
+  deviations: *id003
+- claim: figs2-increase-in-both-conditions
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:figs2-increase-in-both-conditions
+  notes: Reading (a) holds, the median change is above zero in all four combinations (attended 0.0030
+    higher and 0.0017 lower, ignored 0.0043 and 0.0019). Reading (b) does not, as the attended envelope
+    in the lower condition does not increase significantly (12 of 21 up, Z = 1.41, p = 0.16); the other
+    three do (p = 0.017, 0.002 and 0.007). Question for the paper's authors, what did the separate tests
+    of each condition that the Methods announce (Speech Envelope Tracking, paragraph 3) give, and does
+    the sentence rest on them?
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The envelope segments start one sample (2 ms) earlier than the EEG segments, as in the code (bjh_06_create_struct_seg_xcorr_name.m);
+    undoing this changes no outcome.
+  - 'Assumption: "an increase" is read as a median change above zero (reading a), not as a significant
+    test in each condition (reading b), because the paper reports no test for the sentence; the claims
+    file names this as the best-supported reading.'
+findings:
+- kind: data_missing
+  severity: major
+  statement: The answers to the content questionnaire (10 questions after each of the five blocks), from
+    which the paper reports 88.66% correct, are not in the dataset. No behavioural file or column holds
+    them.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-content-questionnaire-missing
+  versions: &id005
+  - 1.1.0
+  - 1.1.3
+- kind: metadata_insufficient
+  severity: major
+  statement: The 14 files under stimuli/ have no description. Nothing in the dataset says that sig1 and
+    sig2 are the envelopes of the left and right narrative, that c1 and c2 in name_time and control_time
+    are times in each of them, what the fields of name_quest mean, or that the rows of rand_array are
+    the included participants in order. The meanings come from the paper's code; the audio of version
+    1.1.0 confirms the sides.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-stimuli-undocumented
+- kind: other
+  about: data
+  severity: major
+  statement: The deposited speech envelopes were not low-passed at 15 Hz before the derivative, as the
+    paper says (Methods, Speech Envelope Tracking). In the first two minutes of block 1 they match the
+    audio of version 1.1.0 passed through the filter of order 4 in the paper's extract_envelope.m (r =
+    0.97 and 0.95), which at 32 kHz passes 200 Hz with a gain of 0.999, and not a 15 Hz low-pass (r =
+    0.15 and 0.14). They keep 10 and 21% of their power above 50 Hz. Version 1.1.3 no longer holds the
+    audio needed to make them again.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-envelope-not-lowpassed
+  versions: *id005
+- kind: metadata_insufficient
+  severity: minor
+  statement: The dataset does not say whether the 102 ms delay between EEG and event markers, which the
+    paper corrects, is already corrected in its events. The data show that it is. With no shift the tracking
+    peaks fall at 158 and 50 ms and the P3 at 760 ms, as in the paper; with a shift of 102 ms either way
+    none does.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-delay-undocumented
+- kind: metadata_error
+  severity: minor
+  statement: Two descriptions are wrong. The README says the name occurred 10 times in each 10-minute
+    block, but block 1 has none. participants.json describes the level incl of the column incl as "participants
+    were excluded for analysis", while it marks the 21 included ones, and does not list the level excl.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-wrong-descriptions
+- kind: other
+  about: data
+  severity: minor
+  statement: Some words are closer together than the paper states (at least 30 s apart). In name_time.mat
+    2 of 36 gaps between names in story 1 are shorter, the shortest 23.2 s, and in control_time.mat 3
+    of 72 gaps between control words, the shortest 24.4 s.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-gaps-under-30s
+  versions: *id005
+- kind: code_mismatch
+  statement: The Methods reject an epoch when more than two channels exceed 150 uV and interpolate one
+    or two; the code (bjh_05_tbt.m with TBT 2.5.0) rejects it from two channels on. The counts the paper
+    prints (16 epochs rejected, a single channel interpolated in 15) are exactly those of the code's rule
+    here; the Methods' rule gives 13 rejected, 15 with one and 3 with two channels interpolated. The rule
+    moves the one-sided p of Figure 3B across 0.05 (0.035 and 0.054) and changes no outcome.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-rejection-rule
+- kind: code_mismatch
+  statement: The code's Figure 3B plots the names detected in the higher intelligibility condition, where
+    the Methods use the average of the two conditions. The averaged values give the paper's rho (0.361
+    with the code's rejection rule, paper 0.37); the plotted ones give 0.182.
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3b-detected-names-p3-amplitude
+- kind: methods_unavailable
+  statement: The Methods say that the segments before and after the name were also tested for each intelligibility
+    condition separately, but no result is given, while the Results say that tracking increased in both
+    conditions. Question for the authors, what did these tests give? Here the attended envelope in the
+    lower condition does not increase significantly (p = 0.16). It was assumed that the sentence rests
+    on the medians of Supplementary Figure S2.
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:figs2-increase-in-both-conditions
+- kind: methods_unavailable
+  statement: The paper does not say which channels it calls fronto-central, temporal or posterior. Question
+    for the authors, which channels are meant, and is E02, the largest for the ignored envelope at 50
+    ms, a fronto-central one? It was assumed that the EOG electrodes do not count when each hemisphere
+    is divided into halves; counting them can take E02 out of the group.
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-ignored-peak
