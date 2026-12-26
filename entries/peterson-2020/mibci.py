@@ -5,12 +5,15 @@ of claims/peterson-2020.yaml, which cite the paper, the code it links (C1, vpete
 57b4c04), the RCSP toolbox (C2) and the first author's GSDA code (C3, vpeterson/gsda at ff7c693).
 
 - Trials, 4-s epochs, 1 to 40 Hz zero-phase filter on each continuous run: M1 to M3.
-- 8 to 30 Hz 5th order Butterworth, 3 pairs of CSP filters: M4, O2 (a).
+- 8 to 30 Hz 5th order Butterworth, 3 pairs of CSP filters: M4, O2 (a). Three filters in all, the
+  other sense of "The number of spatial filters in CSP was set to 3" (MI detection performance,
+  paragraph 3), is run as a variant under three choices of which three (cv_csp, assumed choices).
 - 17 sub-bands of 4 Hz, one pair each, window 0.5 to 2.5 s: M5. Five 2-s windows: M6.
 - 5th order means butter(5, [low, high]), the call C1 makes in ExtractTrialsMI.m.
 - A 2-s window holds 251 samples, both ends included, as C1 cuts its epochs (M3).
-- The 0-based first sample of an epoch is round(onset x 125). This reproduces, sample for sample,
-  the 4-s epochs the authors released (Database-MIOpenBCI); the notebook shows it.
+- The 0-based first sample of an epoch is round(onset x 125). The 4-s epochs the authors released
+  (Database-MIOpenBCI) start at the same sample in most trials and one sample away in some whose cue
+  falls near the middle between two samples; the notebook counts them.
 - Filter padding at segment edges is scipy's default, a standard choice.
 - EMG: the criterion of emg-one-subject-excluded, from the paper's section on corrupted trials and
   C1's EMG code, each cited at the function.
@@ -215,14 +218,21 @@ def csp(norm, y, train):
     return (u.T.copy() @ white)[::-1].copy(), lam[::-1].copy()
 
 
-@nb.njit(cache=True)
+@nb.njit(cache=True, fastmath={"reassoc", "contract", "nsz"})  # lets loops vectorise
 def projected_variance(w, var):
     """Variance of each trial projected on each filter, trials x filters."""
-    out = np.empty((var.shape[0], w.shape[0]))
-    for t in range(var.shape[0]):
-        half = w @ var[t]
-        for f in range(w.shape[0]):
-            out[t, f] = np.dot(half[f], w[f])
+    trials, p = var.shape[0], w.shape[1]
+    out = np.empty((trials, w.shape[0]))
+    for f in range(w.shape[0]):
+        a = w[f]
+        for t in range(trials):
+            total = 0.0
+            for i in range(p):
+                row, s = var[t, i], 0.0
+                for j in range(p):
+                    s += row[j] * a[j]
+                total += s * a[i]
+            out[t, f] = total
     return out
 
 
@@ -392,7 +402,9 @@ def gsda(f, y, train, setting):
     """Coefficients for features centred and scaled to unit length on the training trials, and the
     decision value of every trial (positive for imagery). setting 0 is O5 (a), 1 is O5 (b).
     With two classes the optimal scores of gslda.m are fixed after its first pass at
-    (sqrt(n0/n1), -sqrt(n1/n0)), so one call of BestBeta gives the converged solution."""
+    (sqrt(n0/n1), -sqrt(n1/n0)), so one call of BestBeta gives the converged solution. The LDA on the
+    projection is BasicLDA.m (C3): pooled covariance divided by the number of trials, and priors
+    from the class counts."""
     k = f.shape[1]
     tr = np.flatnonzero(train)
     mean, length = np.empty(k), np.empty(k)
@@ -412,25 +424,38 @@ def gsda(f, y, train, setting):
         deltas, stop = np.array([1e-6]), -int(np.ceil(k / 2))
     beta = best_beta(xt.T @ xt, xt.T @ target, np.sum(target ** 2), d1, d2, deltas, stop)
     score = x @ beta
-    m1, m0 = score[tr][yt == 1].mean(), score[tr][yt == 0].mean()
-    return beta, (score - (m1 + m0) / 2) * np.sign(m1 - m0)
+    s1, s0 = score[tr][yt == 1], score[tr][yt == 0]
+    m1, m0 = s1.mean(), s0.mean()
+    pooled = (np.sum((s1 - m1) ** 2) + np.sum((s0 - m0) ** 2)) / (n1 + n0)
+    return beta, (score - (m1 + m0) / 2) * (m1 - m0) / pooled + np.log(n1 / n0)
 
 
 # ---------------------------------------------------------------- cross-validation
 
+@nb.njit(cache=True)
+def kept_filters(lam, choice):
+    """Which CSP filters give the features, from the eigenvalues in descending order (see cv_csp)."""
+    order = np.arange(len(lam))
+    if choice == 0:
+        return np.concatenate((order[:3], order[-3:]))
+    if choice < 3:
+        return np.concatenate((order[:3 - choice], order[-choice:]))
+    return np.argsort(-np.abs(lam - 0.5))[:3]
+
+
 @nb.njit(parallel=True, cache=True)
-def cv_csp(norm, var, y, fold, filters_on_all=False):
-    """Accuracy per repetition and fold for CSP with 3 pairs and LDA, for both features of O3
-    (variance, log variance). filters_on_all learns the filters on all trials, test trials included,
+def cv_csp(norm, var, y, fold, filters_on_all=False, choice=0):
+    """Accuracy per repetition and fold for CSP and LDA, for both features of O3 (variance, log
+    variance). choice 0 is 3 pairs of filters, O2 (a). The others are three filters in all: 1 is two
+    from the imagery end and one from the rest end, 2 is one and two, 3 is the three whose eigenvalue
+    is furthest from 0.5. filters_on_all learns the filters on all trials, test trials included,
     which is not cross-validation of the whole pipeline and serves only as a diagnostic."""
     acc = np.empty((2, 10, 10))
     for job in nb.prange(100):
         rep, k = job // 10, job % 10
         train = fold[rep] != k
-        w, _ = csp(norm, y, train | filters_on_all)
-        p = w.shape[0]
-        keep = np.array([0, 1, 2, p - 3, p - 2, p - 1])
-        v = projected_variance(w[keep], var)
+        w, lam = csp(norm, y, train | filters_on_all)
+        v = projected_variance(w[kept_filters(lam, choice)], var)
         for o3 in range(2):
             f = np.log(v) if o3 else v
             weights, bias = lda_weights(f, y, train)
@@ -557,13 +582,30 @@ def emg_limit(run0, order=3, start=10.2):
     return 5 * emg_envelope(emg_filtered(run0)[i:i + 50], order).std(0, ddof=1)
 
 
+def grasp_contrast(envelope, onsets, labels, lags):
+    """How much more EMG there is in the 4 s after imagery cues (grasps in RUN0) than after rest cues, when
+    the cues are moved by each lag in seconds. In SD of the log envelope, averaged over the two channels;
+    nan where fewer than 4 trials of either kind lie inside the recording."""
+    z = np.log(np.clip(envelope, 1e-3, None))
+    total = np.vstack([np.zeros(2), np.cumsum((z - z.mean(0)) / z.std(0), axis=0)])
+    n, out = 4 * FS_EMG, np.full(len(lags), np.nan)
+    for i, lag in enumerate(lags):
+        a = np.round((onsets + lag) * FS_EMG).astype(int)
+        ok = (a >= 0) & (a + n < len(total))
+        if min((ok & (labels == 1)).sum(), (ok & (labels == 0)).sum()) >= 4:
+            level = np.full(len(a), np.nan)
+            level[ok] = ((total[a[ok] + n] - total[a[ok]]) / n).mean(1)
+            out[i] = np.nanmean(level[labels == 1]) - np.nanmean(level[labels == 0])
+    return out
+
+
 def active_windows(envelope, limit, onsets, before=0.5, length=5.0):
-    """Active 0.05-s windows per trial and channel; trials that run past the end are nan."""
+    """Active 0.05-s windows per trial and channel; trials that run past an end are nan."""
     n = int(round(length * FS_EMG))
     out = np.full((len(onsets), 2), np.nan)
     for t, onset in enumerate(onsets):
         i = int(round((onset - before) * FS_EMG))
-        if i + n <= len(envelope):
+        if 0 <= i and i + n <= len(envelope):
             out[t] = (envelope[i:i + n].reshape(-1, 10, 2).mean(1) > limit).sum(0)
     return out
 
@@ -582,3 +624,19 @@ def released_epochs(subject):
             value = value[0, 0]
         return value
     return name, field("x").transpose(2, 1, 0), (field("y").ravel() == 1).astype(int)
+
+
+def match_released(x, released):
+    """Per trial, the largest absolute difference from the released epoch over all channels and samples, and the
+    same after moving one of the two by one sample where that fits better."""
+    here = np.abs(x - released).max((1, 2))
+    moved = np.minimum(np.abs(x[..., 1:] - released[..., :-1]).max((1, 2)), np.abs(x[..., :-1] - released[..., 1:]).max((1, 2)))
+    return here, np.minimum(here, moved)
+
+
+def search(url, titles):
+    """Titles a public search returns, or the error, printed as such, when it fails."""
+    try:
+        return titles(json.loads(fetch(url)))
+    except (OSError, ValueError, KeyError) as error:
+        return f"SEARCH FAILED: {error}"
