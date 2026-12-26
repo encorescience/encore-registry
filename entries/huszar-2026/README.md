@@ -77,6 +77,10 @@ importance weights, and the last on a connection test that finds more connection
 implies. Six outcomes change with the random seed (fig7b, fig6a, figs6b, fig6b, fig6c and fig6d); the
 table gives those under the seed fixed in advance.
 
+The share of interneurons modulated by the new subspace (fig7b) misses the paper's values by little, and with the
+half-second lag of the stored speed corrected it matches them under all five seeds. figs7d is also reproduced with
+that correction. The table gives the outcomes with the speed as stored.
+
 With a baseline of numerical zero, the wording of the paper's Methods, in place of the cell's minimum its
 code uses, same-birthdate cells are more coordinated in the new decoder (fig6a) but also in the old one
 (figs6b), where the paper finds no difference. Effects on pairs of cells are pooled over sessions, as in the
@@ -97,11 +101,11 @@ What to know before using the dandiset:
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/huszar-2026-01.yaml`](../../attempts/huszar-2026-01.yaml).
 
-- `subspaces_and_interneurons.ipynb`: Figures 1 to 4 and 7, about 38 minutes.
-- `decoders.ipynb`: Figures 5 and 6, about 44 minutes.
+- `subspaces_and_interneurons.ipynb`: Figures 1 to 4 and 7, 37 to 50 minutes depending on the machine.
+- `decoders.ipynb`: Figures 5 and 6, 44 to 57 minutes.
 - `speed.ipynb`: the decoders, rate maps and demixed PCA again, with running measured by speed from the
-  positions, about 18 minutes.
-- `alternation.ipynb`: the alternation task, about 11 minutes.
+  positions, 15 to 21 minutes.
+- `alternation.ipynb`: the alternation task, 8 to 12 minutes.
 - `cheeseboard.py`: loading the files, contrastive PCA, subspace expression, decoders with integrated
   gradients, monosynaptic connections, demixed PCA and rate maps. Other notebooks on this dandiset can
   import it.

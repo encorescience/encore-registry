@@ -1210,7 +1210,8 @@ def session_one(asset, seeds):
     out["dpca"] = dp
     # variant with speed from the positions, which the stored speed lags
     S.V = np.nan_to_num(centred_speed(S))
-    out["glm_c"] = modulation(S, sps[0])
+    out["glm_c"] = [modulation(S, sp) for sp in sps]
+    out["probe1_xy_c"] = S.P[(S.T >= S.probe1[0, 0]) & (S.T < S.probe1[0, 0] + 240) & (S.V > RUN)]
     out["beh_c"], out["explore_c"] = behaviour(S), [explore_time(S, S.rew, p) for p in (0, 1)]
     out["tab_c"], _ = tables(S, [(sps[0], "a")])
     out["run_c"] = running_correlations(S, cells, i, j, [0.1]) if len(i) else np.zeros((0, 1))
