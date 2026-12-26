@@ -66,15 +66,15 @@ outcomes:
 - claim: compression-sensitive-percent
   outcome: blocked
   blocked_by: data_missing
-  notes: The files hold traces of 1 to 9 neurons per ganglion and no count of all neurons in it, which
-    is the denominator of the percentage. The paper gives the totals only by region, and the region of
-    a file is not labelled.
+  notes: The compression files hold traces of 1 to 9 neurons per ganglion and no count of all neurons
+    in it, which is the denominator of the percentage. The paper gives the totals only by region, and
+    the region of a file is not labelled.
 - claim: stretch-sensitive-percent
   outcome: blocked
   blocked_by: data_missing
-  notes: The files hold traces of 1 to 9 neurons per ganglion and no count of all neurons in it, which
-    is the denominator of the percentage. The paper gives the totals only by region, and the region of
-    a file is not labelled.
+  notes: The stretch files hold traces of 1 to 8 neurons per ganglion and no count of all neurons in it,
+    which is the denominator of the percentage. The paper gives the totals only by region, and the region
+    of a file is not labelled.
 - claim: stretch-area-change
   outcome: blocked
   blocked_by: data_missing
@@ -210,7 +210,8 @@ outcomes:
     percentages and neuron totals give about 89 compression and 64 stretch responders, against 97 and
     60 distinct traces. Counting only traces with a detected spike is shown as a second reading.
   - The trace filed under two subjects is counted once, as 20190912_G2.
-  - Ganglia are treated as independent, although some share a pig.
+  - Ganglia, and in the tests per neuron also neurons, are treated as independent, although some ganglia
+    share a pig and some neurons a ganglion.
   - The Figure 4 legend says that "the first deflection after the compression stimulus is the mechanical
     artefact due to the stimulus", and the paper does not say how such artefacts were left out. The main
     run keeps all detections after the start of the stimulus; variants leave out those within 25 to 400
@@ -291,8 +292,10 @@ findings:
   output: finding-duplicate-trace
   statement: The stretch files of sub-20190912_G1 and sub-20190912_G2 hold the same single trace (all
     3750 samples identical) under two subject ids, with different stretch marks (frames 1 to 861 and 212
-    to 1302). One ganglion is thus counted twice, and at least one mark is wrong. The mark of 20190912_G1
-    is the same as that of sub-20190916_G1, and these two are the only marks that start on the first frame.
+    to 1302). One recording is thus counted twice, and at least one mark is wrong. The files do not show
+    whether one ganglion was entered twice or two were recorded and one file holds the trace of the other.
+    The mark of 20190912_G1 is the same as that of sub-20190916_G1, and these two are the only marks that
+    start on the first frame.
 - kind: metadata_insufficient
   severity: major
   versions: *id001
@@ -354,8 +357,8 @@ findings:
   versions: *id001
   notebook: reproduce_filzmayer_2020.ipynb
   output: finding-subject-is-ganglion
-  statement: The dataset has 29 compression ganglia and 24 distinct stretch ganglia, where the legends
-    of Figures 1 and 2 give 31 (19 and 12) and 26 (13 and 13).
+  statement: The dataset has 29 compression ganglia and 25 stretch ganglia with 24 distinct recordings,
+    where the legends of Figures 1 and 2 give 31 (19 and 12) and 26 (13 and 13).
 - kind: selection_undocumented
   about: data
   severity: minor
@@ -371,8 +374,8 @@ findings:
   notebook: reproduce_filzmayer_2020.ipynb
   output: sanity
   statement: The workbooks' legend describes the traces as "change in fluorescence"; the values are raw
-    intensities, from about 630 to 3740. All pigs are listed as adult, where the paper calls them juvenile
-    (Results, first section, "the juvenile pigs were between 7 and 24 weeks old").
+    intensities, from about 630 to 3740. subjects.xlsx and the readme call all pigs adult, where the paper
+    calls them juvenile (Results, first section, "the juvenile pigs were between 7 and 24 weeks old").
 - kind: methods_unavailable
   statement: 'The paper gives no rule for detecting an action potential, for leaving out the mechanical
     artefact its Figure 4 legend describes, or for bounding the duration of spike discharge, and does
@@ -404,6 +407,15 @@ findings:
   statement: The legend sheets of sub-20190912_G1 and sub-20190912_G2 describe four neurons each, and
     each file holds the trace of one. In the other 52 files the legend and the traces agree. Either the
     legends are wrong or traces are missing.
+- kind: metadata_error
+  severity: minor
+  versions: *id001
+  notebook: reproduce_filzmayer_2020.ipynb
+  output: finding-workbook-contents
+  statement: The stretch mark of sub-20190828_G1 has a "v" in place of "STR" at frame 1636, so selecting
+    the frames marked "STR" leaves a gap of one frame. Three neuron columns have misspelled headers, "neruon4"
+    in sub-20190619_G1, "neruon2" in sub-20190626_2_G1 and "nerorn3" in sub-20190905_G2, so selecting
+    columns by the name "neuron" misses them.
 verifications:
 - date: '2026-12-26'
   kind: agent
@@ -415,7 +427,10 @@ verifications:
     trace workbooks. It listed ten problems, none affecting a conclusion. Its report is transcripts/filzmayer-2020/verifier-1-report.md.
     In reply to its problem 6, the notebook now shows the signs that the deposit is incomplete, except
     the parent dataset it mentions, since the identifier it saw is the example in the sheet's template
-    and the dataset's own field is empty.
+    and the dataset's own field is empty. The cell numbers in its reasons are those of the first notebook.
+    In the present one its cell 6 is cell 10 and its cell 13 is cell 19; cells 1 to 5 kept their numbers.
+    The reason for no-age-effect-responsiveness joins its table entry with a condensation of its problems
+    1 and 2.
   results:
   - claim: fig1-compression-reproducible
     agrees: true
@@ -665,3 +680,265 @@ verifications:
     outcome: blocked
     reason: data_missing. The human side is absent. The criterion also gives no decision rule.
     response: No change of outcome. The queries of the SPARC portal and their results are now in the notebook.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision with its conclusions, the helper module,
+    the claims file and this record. The verifier worked from the printed outputs, did not re-run the
+    notebook or download data, and viewed two of the five trace figures. It agreed with all 39 outcomes,
+    found its ten earlier problems resolved, found no misreading of the paper in the claims file, and
+    withdrew its statement that the dataset names a parent dataset. Its report is transcripts/filzmayer-2020/verifier-2-report.md.
+    It listed eight small points of wording or missing output, none bearing on an outcome. In reply, the
+    summary and the README now say 158 traces, 157 distinct (point 1); the text on the compression mark
+    gives frames 301 to 500 for the largest change (point 2); the notes on the stretch percentage give
+    1 to 8 neurons (point 3); and the notebook now prints the legend's words for the traces, the age category,
+    the sheet's definition of completeness, each place where the files give a frame rate or an injection
+    length, and the readme's count of pigs (points 4 to 8). The stray "v" it noticed in a stretch mark
+    is the new finding 15, with three misspelled column headers found when printing it.
+  results:
+  - claim: fig1-compression-reproducible
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig1a-compression-count-by-region
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. Cell 5 finds the two regions named only for the study as a whole.
+    response: No change.
+  - claim: fig1b-compression-burst-by-region
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. Cell 5 finds the two regions named only for the study as a whole.
+    response: No change.
+  - claim: fig2-stretch-reproducible
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig2a-stretch-count-by-region
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. Cell 5 finds the two regions named only for the study as a whole.
+    response: No change.
+  - claim: fig2b-stretch-burst-by-region
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. Cell 5 finds the two regions named only for the study as a whole.
+    response: No change.
+  - claim: compression-sensitive-percent
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change of outcome. The notes now say that the range of 1 to 9 is that of the compression
+      files.
+  - claim: stretch-sensitive-percent
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli. "The files hold traces of
+      1 to 9 neurons per ganglion" is the range over all files. Stretch files hold 1 to 8 (cell 3).
+    response: No change of outcome. The notes now give the range of the stretch files, 1 to 8.
+  - claim: stretch-area-change
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig3a-stretch-spikes-proximal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig3b-stretch-spikes-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: similar-distortion-nonresponders
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig4-paired-percent-burst
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig4-paired-overlap
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig4-both-burst
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: neurons-per-ganglion
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: nos-proportion-overall
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig6a-compression-code-proximal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig6a-compression-code-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig6b-stretch-code-proximal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig6b-stretch-code-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: sp-only-with-chat
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig6-majority-chat
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig6-nos-men-higher-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: nos-men-significant-distal
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: chat-sp-no-region-difference
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: nos-men-reflect-overall
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: no-age-effect-responsiveness
+    agrees: true
+    outcome: blocked
+    reason: metadata_insufficient. Cell 5 finds the two regions named only for the study as a whole. The
+      assumptions behind the pooled age comparison are stated and reasonable for a comparison that decides
+      nothing. The record's deviation on independence mentions only ganglia, and the per-neuron tests
+      also treat neurons as independent, which cell 22 does say. methods_underspecified is fair as a second
+      reason, since significance under stretch changes with the detector setting (cell 19).
+    response: No change of outcome. The deviation on independence now names neurons as well as ganglia.
+  - claim: no-age-effect-chemical-code
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: human-compression-sensitive
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: human-stretch-spikes
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: human-efs-calcium
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig7b-human-stretch-calcium
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: human-stretch-ganglion-area
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig7b-human-second-stretch
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: fig7b-human-peak-similar
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: human-time-to-peak-similar
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: human-slowly-adapting
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  - claim: pig-human-comparable
+    agrees: true
+    outcome: blocked
+    reason: data_missing. Cells 3, 5 and 6 show one trace per neuron. They show no neuron totals, areas,
+      staining results or human samples, and no ganglion with both stimuli.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: One recording is deposited under two subject ids, no file says so, and an analysis that takes
+      the files as given counts 25 stretch ganglia instead of 24. The effect is small, at one trace of
+      61. That these are the only marks starting on frame 1 is shown by cell 17 (also cell 3), not by
+      cell 11. "One ganglion is thus counted twice" is one explanation. Two ganglia may have been recorded,
+      with one file holding the other's trace. "One recording is counted twice" is what the output supports.
+    response: The rating stays critical. The statement now says that one recording is counted twice and
+      gives both explanations. Cell 11 now also prints the files whose mark starts on frame 1 and shows
+      that both files are the same in version 1.

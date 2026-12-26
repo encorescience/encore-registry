@@ -2,8 +2,8 @@
 
 Checks the findings of [Filzmayer et al. (2020)](https://doi.org/10.1038/s41598-020-70216-6) against
 [SPARC:124](https://sparc.science/datasets/124), version 2
-([doi:10.26275/0khe-2os4](https://doi.org/10.26275/0khe-2os4)): voltage-imaging traces of 158 neurons of
-the submucosa of the pig colon, in 54 files, under compression or stretch.
+([doi:10.26275/0khe-2os4](https://doi.org/10.26275/0khe-2os4)): 158 voltage-imaging traces (157 distinct) of
+neurons of the submucosa of the pig colon, in 54 files, under compression or stretch.
 
 None of the 39 claims can be decided from the dataset.
 
