@@ -62,10 +62,14 @@
 #   the second.
 # - The number taken as the LFP response. The readings are (a) the peak negativity of the early
 #   response (the bracket in Fig. 1j is on the early trough), and (b) the mean LFP from 0.075 to
-#   0.15 s after onset (the window of Supplementary Fig. 4c).
+#   0.15 s after onset (the window of Supplementary Fig. 4c, which the paper uses for probes only).
 # - The length of the pre-stimulus baseline subtracted from the LFP. No reading is given; the
 #   pre-stimulus stretch the figure shows is the standard choice.
-# - The sample of each rank-sum test (blocks, sessions, neurons or trials), which most legends omit.
+# - The sample of each rank-sum, signed-rank or sign test (blocks, sessions, neurons or trials), which
+#   most legends omit.
+# - Contrast units in the gain analysis. Supplementary Fig. 9 gives probe contrasts as deviations from
+#   grey (2.5 to 50) and labels the largest 100%, and Supplementary Fig. 10 plots the 5% probe at 10%,
+#   so its axis is twice the deviation from grey.
 schema_version: 2
 dataset:
   archive: figshare
@@ -142,9 +146,9 @@ claims:
     tolerance: 0.19
   criterion: >-
     Per day, as for monocular detection (fig1c-v1-inactivation-abolishes-monocular), with the tests
-    of the Supplementary Fig. 1d legend. Reproduced when both means are within tolerance and
-    binocular d' during inactivation is above 0 by the sign test at p < 0.05. The numbers are in the
-    Supplementary Fig. 1d legend.
+    of the Supplementary Fig. 1d legend. Reproduced when both means are within tolerance, binocular
+    d' is lower with light by the signed-rank test at p < 0.05, and binocular d' during inactivation
+    is above 0 by the sign test at p < 0.05. The numbers are in the Supplementary Fig. 1d legend.
 - id: fig1d-example-session-reaction-times
   statement: In the example session the mean reaction time is 0.49 s for binocular and 0.68 s for
     monocular stimuli.
@@ -292,7 +296,9 @@ claims:
   criterion: >-
     LFP band-passed 0.3 to 200 Hz, mean pre-stimulus LFP subtracted from each response, averaged over
     correct monocular trials of a session and then over sessions (Methods, Spike sorting and LFP
-    analysis; Fig. 1 legend). Sign test over sessions. The response measure is open; the readings are
+    analysis; Fig. 1 legend). The sample of the sign test is not stated; the readings are the 21
+    sessions (Fig. 1g to 1j legend) and the blocks (143, Fig. 1e, whose trials these are), paired
+    within each. The response measure is open; the readings are
     the early peak negativity and the mean from 0.075 to 0.15 s. The 72% is open too; the readings
     are the change of the session-averaged response and the mean of the sessions' changes. Trial
     position has readings (a) and (b) of the header. Reproduced when, under one combination, the
@@ -410,14 +416,35 @@ claims:
     different on Trials (1–3) (gray) versus Trials (4–6) (black)
   criterion: >-
     A claim of absence, judged on the rank-sum test the legend names for the whole figure, with the
-    measure and sample of fig3b-lfp-probe-response-inside-rf, on binocular blocks. Reproduced when p
-    >= 0.05; not reproduced when p < 0.05.
+    sample of fig3b-lfp-probe-response-inside-rf and the response measure that claim settles on, on
+    binocular blocks. The other measure is shown as a variant. Reproduced when p >= 0.05; not
+    reproduced when p < 0.05.
+- id: text-lfp-same-time-constant
+  statement: L4 LFP responses, to detected monocular stimuli and to probes inside the RF, grow over
+    the block with the same time constant as the behavioral improvement.
+  source: Results, Neural response enhancements are spatially specific, last paragraph; Results,
+    Neural response amplitude increases with improved detection
+  quote: Enhancement of the LFP response developed gradually over the course of each block, and with
+    the same time constant as behavioral and neural response enhancement to detected stimuli
+  depends_on:
+  - fig1e-reaction-time-improves
+  - fig1gj-l4-lfp-response-increases
+  - fig3b-lfp-probe-response-inside-rf
+  criterion: >-
+    The paper prints no time constant for the LFP, names no test and does not say how the time
+    constants were compared. The only fit it describes is the exponential of Fig. 1e, so that fit, with
+    its two readings of the offset, is applied to the L4 LFP response by trial position in the block,
+    for gratings and for probes on detect inside RF trials, with the response measures of the header.
+    "Same" is taken as within the tolerance of the behavioral value, 4.5 trials within 0.5, which also
+    covers the "~5 trials" of the Results. That limit is a choice of this file, so the outcome rests on
+    an assumption. Reproduced when both LFP time constants are within it under one reading; partially
+    when one is.
 - id: figs4c-lfp-rf-larger-inside
   statement: Averaged over the monocular RF, LFP responses to probes are larger (more negative) on
     detect inside RF trials than on detect outside RF trials.
   source: Supplementary Figure 4c
   inferred: Stated only in the legend of Supplementary Figure 4c, which is not in the text the quote
-    checker is run on. The unit prints as "V" after a lost symbol and is read as microvolts.
+    checker is run on. The unit extracts as "V" from the PDF's text; the page shows microvolts.
   statistics:
   - test: Wilcoxon signed-rank test
     p: 0.001
@@ -715,11 +742,16 @@ claims:
     then used to predict in-task responses to high contrast gratings (Methods, Gain modulation
     analysis). The error is open; the readings are (predicted minus measured) over predicted (Methods)
     and over measured (Supplementary Fig. 10 legend). The form of the fitted function is not given;
-    the hyperbolic ratio and a sigmoid are the readings. Reproduced when contrast gain has the smaller
+    the hyperbolic ratio and a sigmoid are the readings. Contrast is on the axis of Supplementary Fig.
+    10, twice the deviation from grey (header). The legend gives the grating contrasts as 75 and 100%,
+    while the Methods give at most 90% for monocular gratings; the highest contrast shown is used for
+    the second and named. The errors are compared with the printed ones, and their order decides.
+    Reproduced when contrast gain has the smaller
     error at both contrasts in both cell types; partially when in one cell type. The paper contradicts
     itself here. The Supplementary Fig. 10b legend says that for RS neurons contrast gain predicts
     "less accurately" than response gain, so the paper's own numbers support the sentence for FS
-    neurons only. The order of the two errors (75 then 100% contrast) is read from the legend.
+    neurons only, and a result equal to them is partially reproduced. The order of the two errors (75
+    then 100% contrast) is read from the legend.
 - id: figs10-lfp-contrast-gain
   statement: The enhancement of L4 LFP probe responses resembles contrast gain of 20%, which predicts
     responses to high contrast gratings better than response gain does.
@@ -727,10 +759,15 @@ claims:
   inferred: Stated only in the legend of Supplementary Figure 10, which is not in the text the quote
     checker is run on.
   statistics:
-  - about: detect inside RF mean response (0.15 mV) against the contrast response function
+  - about: detect inside RF mean response (0.15 mV) against the contrast response function; the
+      interval is that of the function, in mV
     test: rank-sum test
     p: 0.05
     p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.03
+      high: 0.12
   expected:
   - quantity: equivalent contrast gain, L4 LFP
     value: 20.0
@@ -753,7 +790,9 @@ claims:
     with time (peer review file, response R2-3; "t-test for correlation", Supplementary Fig. 8 legend),
     for RS and FS neurons, false alarm and correct reject trials, Trials 1 to 3 and Trials 4 to 6. The
     trial groups and the window, 0.4 s before to 0.2 s after blank onset, are those of the panels of
-    Supplementary Fig. 7. Reproduced when none of the eight has a positive slope at p < 0.05; a
+    Supplementary Fig. 7. The p-values printed in the panels, Trials 1 to 3 then 4 to 6, are RS false
+    alarm 0.13 and 0.74, RS correct reject 0.16 and 0.34, FS false alarm 0.07 and 0.08, FS correct
+    reject 0.02 and 0.09. Reproduced when none of the eight has a positive slope at p < 0.05; a
     significant fall does not count, as the claim is of no increase (the panels show one, FS neurons on
     correct reject trials 1 to 3, p = 0.02). The legend describes panels a and b both as false alarm
     trials; the panels label b as correct reject trials. Whether the fitted line spans the whole window
@@ -793,14 +832,16 @@ claims:
     tolerance: 0.2
     unit: spikes/s
   criterion: >-
-    A claim of absence, judged on the paper's signed-rank test, inside against outside RF, paired by
-    neuron. Reproduced when neither cell type has a higher rate inside at p < 0.05; the rates are
-    reported beside the paper's. The window in which rates are taken is not stated; the readings are
-    the 0.4 s before blank onset, the 0.2 s after it, and both together (the span of Supplementary Fig.
-    8). Which trials are used is not stated either; the readings are all blank trials, false alarms and
-    correct rejects. Absence is judged on all blank trials over the whole span, with the others shown. The Supplementary Fig. 8 legend adds one exception, a rise before the
-    blank for FS neurons on detect outside RF trials (p < 0.01), which does not count against the
-    claim.
+    A claim of absence, judged on the paper's signed-rank test, inside against outside RF. The paired
+    sample is not stated; neurons are used, as the rates are given per cell type, and recordings are
+    shown as a variant. Reproduced when p >= 0.05 for both cell types; the rates are reported beside
+    the paper's. The window in which rates are taken is not stated; the readings are the 0.4 s before
+    blank onset, the 0.2 s after it, and both together (the span of Supplementary Fig. 8). Which trials
+    are used is not stated either; the readings are all blank trials, false alarms and correct rejects.
+    Absence is judged on all blank trials over the whole span, with the others shown. Both choices are
+    assumptions. The Supplementary Fig. 8 legend adds one exception, a rise before the blank for FS
+    neurons on detect outside RF trials (p < 0.01; false alarm trials, panel c), which is a slope over
+    time and does not count against the claim.
 - id: text-noise-correlations-reduced
   statement: Pooled over cell types and layers, pairwise noise correlations during probe responses are
     lower when mice detect inside the RF (0.017) than outside it (0.021).
@@ -824,8 +865,10 @@ claims:
     Methods, Correlations. Spike trains smoothed with a 20 ms Gaussian, from 0.1 s before a probe to
     the onset of the next, probes within 10 degrees of the RF center; each neuron's mean probe response
     subtracted; cross-correlation at all lags with MATLAB xcorr, "coeff"; peak values compared by
-    rank-sum test over pairs. Two details are open. Whether 20 ms is the s.d. or the full width of the
-    Gaussian (the s.d. is the standard choice, the width a reading), and whether the peak is the value
+    rank-sum test over pairs. Three details are open. The bin of the spike trains is not stated; the
+    readings are 25 ms (the lag spacing of the curves of Fig. 5, and the PSTH bin of the Methods) and 1
+    ms, a standard choice for a 20 ms filter. The others are whether 20 ms is the s.d. or the full width of the
+    Gaussian (the s.d. is the standard choice, the width a reading) and whether the peak is the value
     at zero lag (where the curves of Fig. 5 peak) or each pair's maximum. Reproduced when, under one
     reading, both means are within tolerance and inside is lower at p < 0.05.
 - id: fig5a-noise-correlation-rs-rs
@@ -913,6 +956,8 @@ claims:
     the sessions' MI against zero. Open are the stretch of LFP used, with the readings stimulus onset
     to offset on each trial ("during the detected stimulus", Results) and 0 to 0.35 s (about the span
     of Fig. 6a), and the pwelch segment length, where MATLAB's default is the standard choice.
+    The arrows of Fig. 6b stand near -0.2 (L4) and -0.1 (L5/6) and the legend does not say what they
+    mark; the L4 arrow is not the printed -0.07, so the median MI is shown beside the mean.
     Reproduced when, under one reading, the mean MI is within tolerance and below zero at p < 0.05.
 - id: fig6b-l56-low-frequency-power
   statement: LFP power from 0 to 10 Hz in layers 5/6 falls from trial 1 to trial 5 of detection inside
@@ -1076,7 +1121,7 @@ claims:
     the periods or say how spikes are removed; the reading its figures allow is the time before probe
     onset in the interval before correct detection. The legend of Fig. 7d gives the same change as 23 ±
     1.1%, while 2.1 to 2.5 mV is 19%; both are compared. Reproduced when both SDs are within tolerance,
-    or the increase is within 2.3 points of 23%, and the increase has p < 0.05; partially when only the
+    or the increase is within 1.1 points (the printed s.e.m.) of 23%, and the increase has p < 0.05; partially when only the
     test holds.
 - id: fig7d-lfp-inside-vs-outside
   statement: The LFP response to probes on trials 4 to 6 is larger on detect inside RF trials (0.15 mV)
@@ -1151,10 +1196,17 @@ claims:
   - quantity: RS neurons recorded during the task
     value: 225
     tolerance: 0
+  - quantity: FS neurons, in and outside the task
+    value: 106
+    tolerance: 0
+  - quantity: RS neurons, in and outside the task
+    value: 306
+    tolerance: 0
   criterion: >-
     Counts are exact, so the tolerance is zero. Reproduced when the threshold of 0.57 ms on
-    peak-to-trough width gives both counts and it lies in the trough between two modes of the histogram
-    (Supplementary Fig. 6b legend); partially when only one holds. The paper names no test of
+    peak-to-trough width gives all four counts and it lies in the trough between two modes of the histogram
+    (Supplementary Fig. 6b legend); partially when only the counts, only the task counts, or only the
+    bimodality holds. The paper names no test of
     bimodality.
 - id: figs11a-vm-and-lfp-tuning-overlap-stimulus
   statement: The spatial tuning of membrane potential and LFP responses to probes overlaps the location
@@ -1197,3 +1249,31 @@ claims:
     to 0.15 s) and late (0.15 to 0.3 s) windows of Fig. 3e. Reproduced when the Fano factor is not lower
     inside at p < 0.05. As the readings rest on other analyses of the paper, the outcome rests on an
     assumption.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Text used. The supplement is not under paper/, so Supplementary Information, peer review file and main figures 1 to 7 were fetched again from the PMC open-access bucket the header names. Every supplement-only number in the file was found there.
+  - Header. The 0.075 to 0.15 s window is now said to be one the paper uses for probes only (Supplementary Fig. 4c), and the open test samples now include signed-rank and sign tests, which the legends also leave out.
+  - Header, figs10-contrast-gain-over-response-gain. Added the contrast units. Supplementary Fig. 9 lists deviations from grey up to 50 and labels the largest 100%, and Supplementary Fig. 10 plots the 5% probe at 10%; without this the fitted curve would be on the wrong axis.
+  - figs1d-binocular-detection-spared. The statement and statistics include the reduction (p = 0.04) but the criterion did not test it; added.
+  - fig1gj-l4-lfp-response-increases. The criterion gave the sign test as over sessions as if the paper said so. The legend does not; sessions and blocks are now readings.
+  - fig3b-lfp-probe-response-outside-rf. Two response measures were open with no rule for a claim of absence; it now uses the measure the inside RF claim settles on, with the other as a variant.
+  - text-lfp-same-time-constant. Added. The Results state twice that LFP enhancement has the time constant of the behavior, and no claim covered it. The limit for "same" is this file's choice and is labelled so.
+  - figs4c-lfp-rf-larger-inside. The unit is confirmed as microvolts from the page image; the note said it was inferred.
+  - figs10-contrast-gain-over-response-gain. Said that the order of the errors decides, that the paper's own numbers would give partially reproduced, and that 100% gratings conflict with the 90% maximum of the Methods.
+  - figs10-lfp-contrast-gain. Added the 95% interval of the contrast response function (0.03 to 0.12 mV) from the Supplementary Fig. 10c legend.
+  - figs7-no-firing-increase-on-blanks. Added the eight p-values printed in the panels. They are in the criterion because they are only in the image, where the checker cannot find them.
+  - figs8-blank-rates-inside-vs-outside. The statement says the rates do not differ but the criterion failed only on a higher rate inside; it now needs p >= 0.05. Pairing by neuron was given as the paper's; it is not stated and is now an assumption. The FS exception is on false alarm trials (panel c).
+  - text-noise-correlations-reduced (and fig5a, fig5b and fig5c, which use its measure). The spike train bin is not stated and can change the coefficients; added, with 25 ms (lag spacing of Fig. 5) and 1 ms as readings.
+  - fig6b-l4-low-frequency-power. Noted that the L4 arrow in Fig. 6b is near -0.2, not the printed -0.07; the median is to be shown.
+  - fig7d-vm-sd-increases. The 23% had a tolerance of 2.3 points with no reason, while the legend prints an s.e.m. of 1.1; now 1.1, as the header's rule says.
+  - figs6-spike-widths-bimodal. The statement gives 106 FS and 306 RS neurons but expected lacked them; added, and the criterion now names all four counts.
+  - Open. The checker run on the main text alone reports two values printed only in the supplement (0.16 and 0.31). Both were confirmed by reading, and with the supplement's text added the checker reports no problems.
+  - Open. The legend of Fig. 1c says d' during inactivation was "not significantly different from chance level (p < 0.01, sign test)", which contradicts itself. The criterion handles it; the paper does not settle it.
+  - Open. The gamma band, layer and dB reference are given nowhere in the paper or supplement, so the two gamma claims depend on the deposited code.
+  - Open. text-fs-enhanced-more-than-rs. The rounded RS rates of Fig. 3f (2.08 against 1.8) give 16%, outside the tolerance around the printed 13%; an unrounded outside rate near 1.84 would give 13%.
+  - Open. figs11b-vm-rate-power-law uses only the recordings of Haider et al. 2016, for which the paper names no public deposit. It is left as with_inputs, though none of its test uses this paper's own recordings.
+  - Open. The code in the dataset and the prior study (Speed et al. 2019) that the Methods cite for noise correlations and pupil analysis were not read.
