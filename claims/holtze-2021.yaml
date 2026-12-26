@@ -88,10 +88,14 @@
 #
 # Wilcoxon signed-rank tests are over the 21 participants, by the normal approximation (code,
 # signrank with method "approximate"). Neither the paper nor the code mentions a continuity
-# correction. With 21 untied differences the printed Z of the one-sided tests fit a correction of
-# 0.5 on the rank sum, and those of the two-sided tests fit none (inferred from the printed
-# values), so that is the main form; if a p-value falls on the other side of 0.05 with and without
-# it, both are shown. alpha is 0.05 throughout (Figure 5 to 7 legends). Where a claim gives a Z
+# correction. With 21 untied differences the printed Z of the one-sided tests of Figures 3A, 4 and
+# 7B (3.79, 4, 3.96, 1.88, 3.27) fit a correction of 0.5 on the rank sum, and those of the
+# two-sided tests fit none (inferred from the printed values), so that is the main form. The other
+# two one-sided tests do not settle it: Z = -2.62 (Figure 7C) fits only without a correction if
+# untied, and Z = 2.58 (Figure 7A) fits neither, so ties or zero differences are likely there. If a
+# p-value falls on the other side of 0.05 with and without the correction, both are shown. Zero
+# differences are dropped and the variance is adjusted for ties, as MATLAB's signrank does; the
+# paper does not mention either. alpha is 0.05 throughout (Figure 5 to 7 legends). Where a claim gives a Z
 # and p under statistics, the attempt reports its own beside them; the criterion decides.
 schema_version: 2
 paper: doi:10.3389/fnins.2021.643705
@@ -144,23 +148,24 @@ claims:
     n: 21 participants
   criterion: By the P3 method (header), conditions pooled, the mean of the smoothed ERP at Pz from
     500 to 1,200 ms for the names and for the control words, per participant, compared with a
-    one-sided Wilcoxon signed-rank test (Methods, P3 Component; code
-    bjh_09_plot_name_erp_cond_pool.m, which fixes the channel). Reproduced when the name value is
+    one-sided Wilcoxon signed-rank test (Methods, P3 Component; the channel from the Figure 3A
+    legend and the code, bjh_09_plot_name_erp_cond_pool.m). Reproduced when the name value is
     larger with p < 0.05. The code's epoch rejection rule is shown as a variant.
 - id: fig3a-no-p3-to-control
   statement: No P3 is seen in response to the control words.
   source: Results, Detected Names and P3 Component, paragraph 1; Figure 3A
   quote: a P3 component in response to one's name was apparent in the participants' EEG activity,
     while no such effect could be observed in response to the control words
-  criterion: The paper gives no test of the control words alone, so how the absence is judged is
-    open. Its statistical procedure for the presence of a P3 is the one-sided Wilcoxon signed-rank
-    test of the mean amplitude at Pz from 500 to 1,200 ms (Methods, P3 Component). Readings (a)
-    that test applied to the control-word values against zero, the baseline level, the absence
-    holding when p >= 0.05; (b) the paper's only stated test, name against control, the absence
-    holding when the control value is lower with p < 0.05. Values by the P3 method (header),
-    conditions pooled. Reproduced when both readings hold and not reproduced when neither does;
-    when they differ the protocol's rule for open details applies. The grand mean control
-    amplitude is given either way.
+  criterion: A claim of absence, judged on the paper's test. The only test the paper gives for the
+    presence of a P3 is the one-sided Wilcoxon signed-rank test of the mean amplitude at Pz from
+    500 to 1,200 ms, name against control words (Methods, P3 Component; Figure 3A legend), by the
+    P3 method (header), conditions pooled. Reproduced when the control value is lower than the name
+    value with p < 0.05, and not reproduced otherwise. The paper gives no test of the control words
+    alone and judges them from Figure 3A, so this outcome rests on the same test as fig3a-name-p3
+    and does not by itself exclude a smaller P3 to the control words. To show that, the grand mean
+    control amplitude is given and, as a variant that is not the paper's, the same one-sided test
+    of the control values against zero, the baseline level. The variant does not decide the
+    outcome, and the notes say what it shows.
 - id: fig3a-p3-latency-topography
   statement: The grand-average P3 to the name has a posterior scalp distribution and a latency of
     760 ms after name onset.
@@ -368,7 +373,9 @@ claims:
   criterion: From the changes of fig5-ignored-increase and fig5-attended-increase, the number of the
     21 participants with a change above zero, per envelope. "Most" is read as more than half, so
     11 or more. Reproduced when that holds for both envelopes and at least one participant has a
-    change of zero or below in one of them, partially reproduced when it holds for one envelope.
+    change of zero or below in one of them, partially reproduced when "most" holds for only one
+    envelope, or for both with no participant at zero or below, and not reproduced when it holds
+    for neither.
 - id: fig6-p3-attended-change
   statement: Participants with a larger P3 to their name show a larger increase in the tracking of
     the attended envelope (r = 0.48, p = 0.03).
@@ -544,3 +551,19 @@ claims:
     Wilcoxon signed-rank test at p < 0.05 in all four. Reproduced when both hold and not
     reproduced when neither does. When only (a) holds, the paper best supports (a), since it
     gives no test for this sentence.
+checks:
+- date: '2026-12-26'
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, Wilcoxon tests. It said that the printed Z of all one-sided tests fit a continuity correction of 0.5. Recomputed for n = 21 without ties, this holds for 3.79, 4, 3.96, 1.88 and 3.27, but -2.62 (Figure 7C) fits only without it and 2.58 (Figure 7A) fits neither. The header now says so.
+  - Header, Wilcoxon tests. Added how zero differences and ties are handled (MATLAB's signrank, which the code calls), since participants who noticed no difference between conditions have equal values by the Methods' rule, which gives zero differences in fig7a-fewer-names-detected.
+  - fig3a-no-p3-to-control, criterion. Reading (a), the control values tested against zero, is not a test the paper makes, and the criterion let it decide the outcome through the rule for several readings, which the protocol excludes for claims of absence. The paper's test (name against control) now decides, and the test against zero is a variant that is reported.
+  - fig3a-name-p3, criterion. It said the code fixes the channel; the Figure 3A legend states Pz too, and is now cited.
+  - fig5b-most-participants-increase, criterion. No outcome was given for most participants increasing in both envelopes with none at zero or below, nor for neither envelope; both are now defined.
+  - Checked without change. Code at commit 6f8f897 (windows, channel, tails of the tests, SD divided by N, lags, xcorr scaling, peak windows, five-block maps, control order) and TBT v2.5.0 (tbt_bcr2 rejects an epoch with as many bad channels as the limit or more) match the header.
+  - Open. fig3a-no-p3-to-control rests on the same test as fig3a-name-p3, because the paper tests the control words in no other way; the two outcomes are not independent.
+  - Open. The measures of "posterior", "bilateral temporal", "fronto-central" and "no clear temporal profile" (fig3a-p3-latency-topography, fig4-attended-peak, fig4-ignored-peak, fig4-control-no-profile) are this file's readings; the paper judges them by eye, and each criterion says that the paper gives no measure.
+  - Open. Whether the 102 ms delay is already corrected in the deposited events cannot be told from the paper; the header follows the code, which applies no shift, and keeps the shift as a variant.
+  - Open. The figures of the main text are not under paper/, so panels were checked from their legends and the code only; Supplementary Figure S2 was viewed.
