@@ -22,7 +22,10 @@
 # to 330 Hz analog filter, 1.2 kHz, continuous head position, about 100 digitized head points.
 # Stimulus: white noise with its amplitude modulated at a rate rising linearly from 2 to 80 Hz over
 # 6 s, with 300 ms of unmodulated noise before and after (6.6 s in all), 1 to 1.2 s silence between
-# stimuli, 65 dB SPL. Infants with fewer than 60 epochs were excluded. Behaviour: MacArthur-Bates
+# stimuli, 65 dB SPL. Excluded (Methods 2.1): 7 infants at 6 months and 17 at 12 months, for not
+# tolerating the head position coils (9), coils not localized (6), fewer than 60 epochs (6) or no
+# reliable dipole signal (3). 48 less 17 is 31, not the 29 of the final 12-month sample; the paper
+# does not explain the difference. Behaviour: MacArthur-Bates
 # CDI parent reports, infant form at 13 and 15 months (words understood, words produced, early,
 # late and total gestures), toddler form at 18, 21, 24, 27 and 30 months. Parents: WASI-II and
 # Woodcock-Johnson IV scores for 62 of 80 parents. SES: Hollingshead index for 46 of 53 families.
@@ -58,9 +61,11 @@
 #   O5 Space. The Methods say the left and right hemisphere sensors were correlated for the model;
 #      the Results speak of "the entire brain surface" and Figure 3 is in source space. Readings:
 #      (a) one value per hemisphere from its sensors; (b) the mean over a hemisphere's vertices.
-#   Also not stated: the sensor type(s) used (magnetometers, gradiometers or both), epoch rejection,
-#   any digital filter, whether the TFR holds power or amplitude (the Figure 2 legend says
-#   "oscillatory power"), and whether 1 s is the full wavelet length or another width.
+#   Also not stated: the direction of the multiple correlation (the text says the variance explained
+#   "by the cropped stimulus AM TFR", but orthonormalizing the sensors' TFRs implies that the sensors
+#   are the predictors, as written above), the sensor type(s) used (magnetometers, gradiometers or
+#   both), epoch rejection, any digital filter, whether the TFR holds power or amplitude (the Figure 2
+#   legend says "oscillatory power"), and whether 1 s is the full wavelet length or another width.
 schema_version: 2
 paper: doi:10.3390/ijerph19031180
 claims:
@@ -80,7 +85,9 @@ claims:
     the TFR of the stimulus AM in those sensors. Reproduced when the reading holds in every infant
     tested, and not reproduced when an infant lacks the response. The size of the z-score and of
     the locking is given for each infant, since the paper sets no level for high. The variance
-    explained by many sensors is positive by construction and is not evidence by itself. Open
+    explained by many sensors is positive by construction and is not evidence by itself. The final
+    sample was already selected for a reliable response, as three infants were excluded for "a lack
+    of a reliable dipole signal" (Methods 2.1); the paper does not say how that was judged. Open
     details O1 to O4 apply, as does which sensors count as temporal beyond MEG2421. An outcome
     here rests on an assumption about the level that counts as reliable.
 - id: fig2c-auditory-cortex-maximum
@@ -95,11 +102,11 @@ claims:
     does in one. The paper names no atlas or label for auditory cortex, so its extent is open. The
     readings are (a) Heschl's gyrus alone (primary auditory cortex) and (b) Heschl's gyrus with the
     superior temporal gyrus and plane. The 3-5 Hz band differs from the 4-7 Hz theta band of the
-    analysis, and includes part of the 2-3 Hz range the Methods leave out; the map at 4-7 Hz is a
-    variant. Open details O1 to O4 apply.
+    analysis and reaches down to the edge of the 2-3 Hz interval the Methods leave out; the map at
+    4-7 Hz is a variant. Open details O1 to O4 apply.
 - id: fig3-theta-reduced-at-risk
   statement: Stimulus locking at theta (4-7 Hz) is lower in infants at risk for dyslexia than in
-    control infants, with a model coefficient of -0.14.
+    control infants over the entire brain surface, with a model coefficient of -0.14.
   source: Results 3.3, LME Modelling; Table 2, row 4-7 Hz; Figure 3
   quote: Groups were significantly different at the theta band (4–7 Hz), with larger locking for
     control infants than for at-risk infants over the entire brain surface ( r = −0.14, n = 53, p <
@@ -125,10 +132,13 @@ claims:
     mixed-effects model in statsmodels with the formula the Methods give, "corr ~ freq:group + freq
     + hemi + age". Bonferroni over the six bands (0.05/6 = 0.0083, Table 2 footnote). Reproduced when
     the coefficient is within tolerance and p < 0.0083; partially reproduced when it is negative
-    with p < 0.0083 but outside the tolerance. The random effects are not stated. The readings are
-    (a) a random intercept per infant, which the Methods suggest by calling the factors within
-    subject, and (b) a random intercept per recording, which differs only if infants
-    seen at both ages (three of those recruited) are in the final sample. Open details O1 to O5 apply; the coefficient depends on O4 and O5 directly.
+    with p < 0.0083 but outside the tolerance. The paper reports no test per vertex or region, so
+    "over the entire brain surface" is judged on this one term, which pools both hemispheres; the
+    map of control minus at-risk infants (Figure 3C) is shown as a variant. The random effects are
+    not stated. The readings are (a) a random intercept per infant, which the Methods suggest by
+    calling the factors within subject, and (b) a random intercept per recording, which differs only if infants seen at both
+    ages (three of those recruited) are in the final sample. Open details O1 to O5 apply; the
+    coefficient depends on O4 and O5 directly.
 - id: disc41-theta-reduced-at-both-ages
   statement: Theta locking is weaker in at-risk than in control infants at 6 months and at 12 months.
   source: Discussion 4.1, paragraph 1, sentence 1; also Abstract and Introduction, last paragraph
@@ -141,7 +151,8 @@ claims:
     (a) the group effect at theta of that model, over both ages, which is the test of
     fig3-theta-reduced-at-risk; and (b) mean theta locking (over hemispheres) lower in the at-risk
     group within each age taken alone. For (b), the same model without the age term is fitted
-    within each age, and its theta coefficient and p-value are given. Reproduced under (b) when the
+    within each age, and its theta coefficient and p-value are given. Reproduced under (a) when the
+    theta term is negative with p < 0.0083, whatever its size. Reproduced under (b) when the
     difference is negative at both ages, partially reproduced when at one. The paper gives no
     significance for the separate ages, so none is required.
 - id: table2-alpha-beta-no-group-difference
@@ -311,8 +322,9 @@ claims:
   criterion: Test, threshold and open details as in fig4-at-risk-left-theta-words-understood, across
     the at-risk infants of both ages, with the gesture counts of fig4-control-theta-gestures.
     Reproduced when r for left theta and late gestures at 15 months is within tolerance with
-    p < 0.05, and the other gesture correlations of the group (early and all, both hemispheres, and
-    late in the right) have p of 0.05 or more; partially reproduced when the late gesture
+    p < 0.05, and the other gesture correlations of the group at 15 months (early and all, both
+    hemispheres, and late in the right) have p of 0.05 or more (those at 13 months are counted in
+    disc43-gesture-correlation-counts); partially reproduced when the late gesture
     correlation is negative with p < 0.05 but another part fails.
 - id: disc43-gesture-correlation-counts
   statement: Of twelve correlations between theta locking and gestures in each group, six are
@@ -404,8 +416,9 @@ claims:
     p < 0.05 and the correlations at 18, 24, 27 and 30 months have p of 0.05 or more; partially
     reproduced when r at 21 months is negative with p < 0.05 but another part fails.
 - id: disc43-words-understood-by-age
-  statement: The link between theta locking and words understood comes from the 6-month-olds in the
-    control group and from the 12-month-olds in the at-risk group.
+  statement: The link between theta locking and words understood likely comes from the 6-month-olds in
+    the control group (words at 15 months) and from the 12-month-olds in the at-risk group (words at
+    13 and 15 months).
   source: Discussion 4.3, paragraph 1, sentence 2
   quote: this effect likely stems from the 6-month-old infants in the control group, r = −0.566, n =
     11, p = 0.069; 12-month-old, p = 0.44 (15 months), and from the 12-month-old infants in the
@@ -450,8 +463,8 @@ claims:
   - fig4-control-theta-gestures
   - fig4-at-risk-left-theta-late-gestures
   expected:
-  - quantity: Pearson r, control 6-month-olds, middle of the reported range (-0.8 to -0.566); the
-      tolerance spans the range widened by 10% of each bound (-0.88 to -0.509)
+  - quantity: Pearson r, control 6-month-olds, reported range -0.8 to -0.566; value and
+      tolerance are the middle and half width of the range widened by 10% of each bound (-0.88 to -0.509)
     value: -0.6945
     tolerance: 0.1855
   - {quantity: "Pearson r, at-risk 12-month-olds, late gestures", value: -0.494, tolerance: 0.049}
@@ -471,15 +484,15 @@ claims:
     from the 6-month-old data ( p = 0.12–0.19) in both groups
   statistics:
   - {about: "12-month-olds, strongest correlation and lowest p of the ranges", test: Pearson correlation, statistic: r = -0.536, p: 0.048, n: 14 to 15 infants}
-  - {about: "12-month-olds, weakest correlation and highest p of the ranges", test: Pearson correlation, statistic: r = -0.464, p: 0.12, n: 14 to 15 infants}
+  - {about: "12-month-olds, highest p of its range; the range of r, printed apart from it, ends at -0.464", test: Pearson correlation, p: 0.12, n: 14 to 15 infants}
   - {about: "6-month-olds, lowest p of the range", test: Pearson correlation, p: 0.12}
   - {about: "6-month-olds, highest p of the range", test: Pearson correlation, p: 0.19}
   depends_on:
   - fig4-control-left-theta-combined-words
   - fig4-at-risk-left-theta-combined-words
   expected:
-  - quantity: Pearson r, 12-month-olds, middle of the reported range (-0.536 to -0.464); the tolerance
-      spans the range widened by 10% of each bound (-0.59 to -0.418)
+  - quantity: Pearson r, 12-month-olds, reported range -0.536 to -0.464; value and tolerance are
+      the middle and half width of the range widened by 10% of each bound (-0.59 to -0.418)
     value: -0.504
     tolerance: 0.086
   criterion: The correlations of the two claims this depends on, split by age at MEG. The paper does not
@@ -487,36 +500,40 @@ claims:
     (control at 18, 21, 24 and 27 months, at risk at 21 months), and (b) both groups at all four
     months. Reproduced when under one reading every r of the 12-month-olds is in the widened range and
     no correlation of the 6-month-olds has p < 0.05; partially reproduced when all r of the
-    12-month-olds are negative with smaller p-values than those of the 6-month-olds.
+    12-month-olds are negative with smaller p-values than those of the 6-month-olds. The reported
+    ranges do not fit each other, as r = -0.464 gives p of about 0.08 to 0.09 at n = 14 to 15, and p =
+    0.12 needs a weaker r (about -0.44 at n = 14), which the widened range still holds.
 - id: table1-parents-with-dyslexia-poorer
-  statement: Parents with dyslexia score lower than control parents on verbal IQ, reading, basic reading,
-    spelling and long-term retrieval, and read words and pseudowords more slowly, among parents of
-    both 6- and 12-month-old infants.
+  statement: Parents with dyslexia score lower than control parents on verbal IQ (though still above
+    average), reading, basic reading, spelling and long-term retrieval, and read words and
+    pseudowords more slowly, among parents of both 6- and 12-month-old infants.
   source: Results 3.1, Cognitive Testing; Table 1
   quote: showed significantly poorer, yet above average, VCIs and were significantly different from
     control parents in reading (LW; PC), basic reading (LW; WA), reading speed for words and
     pseudowords, spelling, and long-term retrieval
   statistics:
-  - {about: "VCI, parents of 6-month-olds", test: ANOVA, statistic: F = 4.270, p: 0.048, n: 8 parents with dyslexia and 22 control parents}
-  - {about: "reading, parents of 6-month-olds", test: ANOVA, statistic: F = 12.616, p: 0.001, n: 8 and 22 parents}
-  - {about: "basic reading, parents of 6-month-olds", test: ANOVA, statistic: F = 11.384, p: 0.002, n: 8 and 22 parents}
-  - {about: "reading speed (words), parents of 6-month-olds", test: ANOVA, statistic: F = 4.459, p: 0.044, n: 8 and 22 parents}
-  - {about: "reading speed (pseudowords), parents of 6-month-olds", test: ANOVA, statistic: F = 4.296, p: 0.048, n: 8 and 22 parents}
-  - {about: "spelling, parents of 6-month-olds", test: ANOVA, statistic: F = 6.998, p: 0.013, n: 8 and 22 parents}
-  - {about: "long-term retrieval, parents of 6-month-olds", test: ANOVA, statistic: F = 4.755, p: 0.038, n: 8 and 22 parents}
-  - {about: "VCI, parents of 12-month-olds", test: ANOVA, statistic: F = 4.915, p: 0.034, n: 10 parents with dyslexia and 22 control parents}
-  - {about: "reading, parents of 12-month-olds", test: ANOVA, statistic: F = 12.383, p: 0.001, n: 10 and 22 parents}
-  - {about: "basic reading, parents of 12-month-olds", test: ANOVA, statistic: F = 21.417, p: 0.001, p_relation: "<", n: 10 and 22 parents}
-  - {about: "reading speed (words), parents of 12-month-olds", test: ANOVA, statistic: F = 21.172, p: 0.001, p_relation: "<", n: 10 and 22 parents}
-  - {about: "reading speed (pseudowords), parents of 12-month-olds", test: ANOVA, statistic: F = 25.987, p: 0.001, p_relation: "<", n: 10 and 22 parents}
-  - {about: "spelling, parents of 12-month-olds", test: ANOVA, statistic: F = 26.571, p: 0.001, p_relation: "<", n: 10 and 22 parents}
-  - {about: "long-term retrieval, parents of 12-month-olds", test: ANOVA, statistic: F = 5.727, p: 0.023, n: 10 and 22 parents}
+  - {about: "VCI, parents of 6-month-olds", test: F test, statistic: F = 4.270, p: 0.048, n: 8 parents with dyslexia and 22 control parents}
+  - {about: "reading, parents of 6-month-olds", test: F test, statistic: F = 12.616, p: 0.001, n: 8 and 22 parents}
+  - {about: "basic reading, parents of 6-month-olds", test: F test, statistic: F = 11.384, p: 0.002, n: 8 and 22 parents}
+  - {about: "reading speed (words), parents of 6-month-olds", test: F test, statistic: F = 4.459, p: 0.044, n: 8 and 22 parents}
+  - {about: "reading speed (pseudowords), parents of 6-month-olds", test: F test, statistic: F = 4.296, p: 0.048, n: 8 and 22 parents}
+  - {about: "spelling, parents of 6-month-olds", test: F test, statistic: F = 6.998, p: 0.013, n: 8 and 22 parents}
+  - {about: "long-term retrieval, parents of 6-month-olds", test: F test, statistic: F = 4.755, p: 0.038, n: 8 and 22 parents}
+  - {about: "VCI, parents of 12-month-olds", test: F test, statistic: F = 4.915, p: 0.034, n: 10 parents with dyslexia and 22 control parents}
+  - {about: "reading, parents of 12-month-olds", test: F test, statistic: F = 12.383, p: 0.001, n: 10 and 22 parents}
+  - {about: "basic reading, parents of 12-month-olds", test: F test, statistic: F = 21.417, p: 0.001, p_relation: "<", n: 10 and 22 parents}
+  - {about: "reading speed (words), parents of 12-month-olds", test: F test, statistic: F = 21.172, p: 0.001, p_relation: "<", n: 10 and 22 parents}
+  - {about: "reading speed (pseudowords), parents of 12-month-olds", test: F test, statistic: F = 25.987, p: 0.001, p_relation: "<", n: 10 and 22 parents}
+  - {about: "spelling, parents of 12-month-olds", test: F test, statistic: F = 26.571, p: 0.001, p_relation: "<", n: 10 and 22 parents}
+  - {about: "long-term retrieval, parents of 12-month-olds", test: F test, statistic: F = 5.727, p: 0.023, n: 10 and 22 parents}
   criterion: For each of the seven measures and each infant age, the F test of Table 1 between parents
     with dyslexia and control parents. The table prints F without naming the test; its footnote e
     names an ANCOVA for the values after controlling for FSIQ-2, so the uncontrolled F is read as a
     one-way ANOVA. The threshold is not stated and is taken as 0.05, which every uncontrolled value
     meets. Reproduced when all fourteen have p < 0.05 in the stated direction (reading speed is in
-    seconds, so higher is poorer); partially reproduced when at least half do. The ANCOVA is a
+    seconds, so higher is poorer) and the mean verbal IQ of parents with dyslexia is above average
+    at both ages; the paper does not define average, and it is read as 100, the norm mean of the
+    WASI-II standard score (Table 1 footnote d calls it a standard score); partially reproduced when at least half do. The ANCOVA is a
     variant; in the paper it leaves several measures above 0.05 (VCI in the 12-month group,
     reading speeds in the 6-month group, long-term retrieval in both). The degrees of freedom in the
     footnotes, F(1,29) and F(1,31), are one more than the 30 and 32 parents allow for the
@@ -527,19 +544,19 @@ claims:
   quote: Parents with dyslexia did not significantly differ from control parents in age, gender, and
     FSIQ-2
   statistics:
-  - {about: "age, parents of 6-month-olds", test: ANOVA, statistic: F = 0.164, p: 0.689, n: 8 parents with dyslexia and 22 control parents}
+  - {about: "age, parents of 6-month-olds", test: F test, statistic: F = 0.164, p: 0.689, n: 8 parents with dyslexia and 22 control parents}
   - {about: "sex ratio, parents of 6-month-olds", test: Pearson's chi-square, statistic: chi2(1) = 0.368, p: 0.544, n: 8 and 22 parents}
-  - {about: "FSIQ-2, parents of 6-month-olds", test: ANOVA, statistic: F = 0.601, p: 0.445, n: 8 and 22 parents}
-  - {about: "age, parents of 12-month-olds", test: ANOVA, statistic: F = 2.545, p: 0.121, n: 10 parents with dyslexia and 22 control parents}
+  - {about: "FSIQ-2, parents of 6-month-olds", test: F test, statistic: F = 0.601, p: 0.445, n: 8 and 22 parents}
+  - {about: "age, parents of 12-month-olds", test: F test, statistic: F = 2.545, p: 0.121, n: 10 parents with dyslexia and 22 control parents}
   - {about: "sex ratio, parents of 12-month-olds", test: Pearson's chi-square, statistic: chi2(1) = 0.681, p: 0.409, n: 10 and 22 parents}
-  - {about: "FSIQ-2, parents of 12-month-olds", test: ANOVA, statistic: F = 3.594, p: 0.068, n: 10 and 22 parents}
+  - {about: "FSIQ-2, parents of 12-month-olds", test: F test, statistic: F = 3.594, p: 0.068, n: 10 and 22 parents}
   criterion: A claim of absence, judged on the tests of Table 1 for each infant age, the F test (read as
     a one-way ANOVA, see table1-parents-with-dyslexia-poorer) for age and FSIQ-2 and Pearson's
     chi-square for sex. The threshold is not stated and is taken as 0.05. Reproduced when none of
     the six has p < 0.05, and not reproduced when any does. The differences are given either way.
 - id: methods-infant-groups-matched
-  statement: At-risk and control infants do not differ in age at test or sex at either age, nor their
-    families in socioeconomic status.
+  statement: At-risk and control infants do not differ in age at test or sex at either age, and
+    families' socioeconomic status does not differ between risk groups or between infant ages.
   source: Methods 2.1, Participants, paragraph 2, last sentence; Methods 2.3, Socioeconomic Status
   quote: Mean age and gender were not significantly different between at-risk and control infants ...
     Two-way ANOVA yielded no significant differences in SES between groups ( p = 0.7) and ages ( p =
@@ -556,3 +573,26 @@ claims:
     Hollingshead index on risk group and age. The threshold is not stated and is taken as 0.05.
     Reproduced when no test has p < 0.05, and not reproduced when any does. The differences are given
     either way. Whether the two-way ANOVA includes the interaction is not stated; both are run.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Opening comment. Listed all four exclusion reasons of Methods 2.1 in place of the 60-epoch one alone, and noted that 48 less 17 infants is 31, not the 29 reported at 12 months. Named the direction of the multiple correlation as unclear in the text of Methods 2.6.
+  - sec32-reliable-assr. Added that three infants were excluded for lacking a reliable dipole signal (Methods 2.1), which bears on a claim about every infant.
+  - fig2c-auditory-cortex-maximum. The criterion said 3-5 Hz includes part of the excluded 2-3 Hz interval; the two meet only at 3 Hz, so this was corrected.
+  - fig3-theta-reduced-at-risk. Added "over the entire brain surface" to the statement, as the Results sentence says it, and said in the criterion how it is judged, since the paper reports no test per vertex.
+  - disc41-theta-reduced-at-both-ages. Reading (a) had no rule for its outcome; added one, with the Bonferroni threshold of Table 2.
+  - fig4-at-risk-left-theta-late-gestures. The criterion did not say at which month the other gesture correlations must be nonsignificant; set to 15 months, the month of the Results passage and the Figure 4 legend.
+  - disc43-words-understood-by-age. The paper says the effect "likely stems" from these groups; added "likely" and the months the sentence gives.
+  - disc43-gestures-by-age and disc43-combined-words-by-age. The expected values were labelled the middle of the reported range but are the middle of the widened range; the labels were corrected and the numbers kept.
+  - disc43-combined-words-by-age. The statistics paired r = -0.464 with p = 0.12 as one test; the paper gives two separate ranges, so the entry now holds only the p-value and names the end of the range of r, as the two values do not fit each other at n = 14 to 15. Noted this in the criterion.
+  - table1-parents-with-dyslexia-poorer and table1-parents-matched. The statistics named the test as ANOVA, which Table 1 does not; changed to F test. The criteria still say it is read as a one-way ANOVA.
+  - table1-parents-with-dyslexia-poorer. Added "though still above average" for verbal IQ, which the Results sentence states, and its reading to the criterion.
+  - methods-infant-groups-matched. Added to the statement that socioeconomic status does not differ between infant ages, which the quote and the statistics already held.
+  - Open, not settled. sec32-reliable-assr. The paper gives no measure or threshold of reliability, so any outcome rests on an assumption, as the criterion says.
+  - Open, not settled. The locking measure (O1 to O5, sensor type, wavelet width, power or amplitude) and the random effects of the model are not fixed by the paper, and it links no code. The figures were not available to this check either.
+  - Open, not settled. disc43-gesture-correlation-counts. The sixth significant gesture correlation in control infants is not in the Results.
+  - Open, not settled. fig4-control-left-theta-combined-words. The combined words score is not among the CDI subsections of Methods 2.7, and the values at 24 and 27 months are printed as identical (r, n and p); the paper does not say whether one is a misprint.
+  - Open, not settled. Two remarks of Discussion 4.3 have no claim of their own, that words understood correlates on the left in at-risk and on the right in control infants, and that control infants show a similar but nonsignificant direction on the right for combined words. The first is covered in part by the two claims on words understood; both are secondary.
