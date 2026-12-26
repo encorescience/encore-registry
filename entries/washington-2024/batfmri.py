@@ -19,7 +19,9 @@ Where the method comes from (letters as in the header of claims/washington-2024.
   coregistered to its own bat's T2 scan (`coregister`), and the two steps are applied in one interpolation
   (`template_warp`). ANTs SyN stands in for SPM's geodesic shooting; both are diffeomorphic. Assumption: the
   rebuilt template is put in the authors' coordinates by fitting it to the average mean EPI, which the rest
-  runs' headers put there. `N2` has no T2 step: SyN of each mean EPI to the group mean EPI. `N1` has no normalization:
+  runs' headers put there. SyN enlarges rounding errors: poses that differ by 1e-7 mm give warps that differ by about
+  0.02 mm, and by more in some bats, and the networks found then differ. So the arithmetic is held to one instruction
+  set (`PINNED`), and N3 is repeated from poses shifted by such amounts (`repeat_template`). `N2` has no T2 step: SyN of each mean EPI to the group mean EPI. `N1` has no normalization:
   each run stays where its header puts it.
 - I, networks (same section): spatial group ICA, Infomax, 15 components, GIFT's defaults. The defaults
   of GIFT written here are from its manual and code: removal of the mean at each time point, 23
@@ -48,8 +50,12 @@ import time
 import zlib
 from concurrent.futures import ProcessPoolExecutor
 
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+# The arithmetic is held to AVX2, which every x86-64 runner has, so that all of them round alike. This only works when it
+# is set before numpy is first imported: a notebook that imports numpy earlier must set the last two itself.
+PINNED = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "OPENBLAS_CORETYPE": "Haswell",
+          "NPY_DISABLE_CPU_FEATURES": "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"}
+for _k, _v in PINNED.items():
+    os.environ.setdefault(_k, _v)
 os.environ.setdefault("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "1")
 
 import nibabel as nib
@@ -421,7 +427,7 @@ def build_template(urls, workers=4):
     """The 13-bat template: poses from the image centres (tilt and front to back starts), then the average is
     refined three times with 12-parameter poses and twice with SyN. The mean displacement is removed each time."""
     start = [np.r_[0, y, z, t, np.zeros(8)] for t in (-2.5, 0, 2.5) for y in (-2, 0, 2) for z in (-.8, .8)]
-    mask, mask3 = G4.ellipsoid((58, 78, 42)), G3.ellipsoid((68, 92, 52))
+    mask = G4.ellipsoid((58, 78, 42))
     with ProcessPoolExecutor(workers) as p:
         t2 = list(p.map(load_t2, urls))
         at = lambda t, q, g: _sample_world(t[0], t[1], _apply(t[2] @ _affine(q), g.w)).reshape(g.n)
@@ -431,17 +437,35 @@ def build_template(urls, workers=4):
             c = np.array([f[0] for f in fits])
             ref = np.mean([at(t, f[1], G4) for t, f in zip(t2, fits) if k or f[0] >= np.sort(c)[4]], 0)
             fits = list(p.map(fit_affine, [(t, ref, mask, [f[1]], 12) for t, f in zip(t2, fits)], chunksize=1))
-        img = [at(t, f[1], G3) for t, f in zip(t2, fits)]
-        average = np.mean(img, 0)
-        for _ in range(2):
-            w = list(p.map(_syn3, [(x, average, mask3) for x in img], chunksize=1))
-            shift = np.mean([[np.nanmean((v - G3.w)[i][mask3]) for i in range(3)] for v in w], 0)
-            w = [v - shift[:, None, None, None].astype("f4") for v in w]
-            average = np.mean([G3.sample(x, v) for x, v in zip(img, w)], 0)
+        out = _nonlinear(t2, [t[2] @ _affine(f[1]) for t, f in zip(t2, fits)], p)
+    return dict(out, zoom=[np.exp(f[1][6:9] / 10) for f in fits])
+
+
+def _nonlinear(t2, pose, p):
+    """The two SyN rounds of the template, from each scan's affine pose."""
+    mask3 = G3.ellipsoid((68, 92, 52))
+    img = [_sample_world(t[0], t[1], _apply(m, G3.w)).reshape(G3.n) for t, m in zip(t2, pose)]
+    average = np.mean(img, 0)
+    for _ in range(2):
+        w = list(p.map(_syn3, [(x, average, mask3) for x in img], chunksize=1))
+        shift = np.mean([[np.nanmean((v - G3.w)[i][mask3]) for i in range(3)] for v in w], 0)
+        w = [v - shift[:, None, None, None].astype("f4") for v in w]
+        average = np.mean([G3.sample(x, v) for x, v in zip(img, w)], 0)
     cc = lambda a: float(np.corrcoef(a[mask3], average[mask3])[0, 1])
-    return dict(average=average, t2=t2, warp=w, pose=[t[2] @ _affine(f[1]) for t, f in zip(t2, fits)],
-                r_affine=[cc(x) for x in img], r_syn=[cc(G3.sample(x, v)) for x, v in zip(img, w)],
-                zoom=[np.exp(f[1][6:9] / 10) for f in fits])
+    return dict(average=average, t2=t2, warp=w, pose=pose, r_affine=[cc(x) for x in img],
+                r_syn=[cc(G3.sample(x, v)) for x, v in zip(img, w)])
+
+
+def repeat_template(tmpl, rng, workers=4, size=1e-6):
+    """The nonlinear step again, from poses shifted at random by `size` smm (1e-7 mm), the amount by which the poses
+    of two processors differ through rounding alone. Everything else is as in `build_template`."""
+    pose = []
+    for m in tmpl["pose"]:
+        q = m.copy()
+        q[:3, 3] += rng.normal(0, size, 3)
+        pose.append(q)
+    with ProcessPoolExecutor(workers) as p:
+        return _nonlinear(tmpl["t2"], pose, p)
 
 
 _PIVOT = np.array([0, -40, 5.])
@@ -462,7 +486,8 @@ def _unshade(e, brain):
 def coregister(args):
     """Rigid transform (6 parameters) from template-space coordinates, where a mean EPI sits, to a T2 image, about a
     first guess. Correlation of the two, both with the shading divided out: cortex is the bright rim in both.
-    `sample(points)` gives the T2 image. Returns transform, correlation, and the spread (smm) over seven starts."""
+    `sample(points)` gives the T2 image. Returns transform, correlation, the spread (smm) over the starts, the parameters, and how many starts failed (the
+    search left the image, so that no correlation could be computed; they are left out)."""
     from scipy.ndimage import distance_transform_edt
     from scipy.optimize import minimize
     e, cov, brain, kind, target, first, wide = args
@@ -479,10 +504,11 @@ def coregister(args):
     if wide:
         starts = [np.r_[0, y / 4, z / 4, t / 4, 0, 0] for y in (-15, 0, 15) for z in (-12, 0, 12) for t in (-10, 5)]
     r = [minimize(f, s, method="Powell", options=dict(xtol=.02, ftol=1e-6, maxiter=12)) for s in starts]
+    n_starts, r = len(r), [q for q in r if np.isfinite(q.fun) and np.isfinite(q.x).all()]
     best = min(r, key=lambda q: q.fun)
     corner = np.array([[x, y, z] for x in (-50, 50) for y in (-80, 0) for z in (-20, 45)], float).T
     far = [np.linalg.norm(_apply(_turn(q.x), corner) - _apply(_turn(best.x), corner), axis=0).mean() for q in r]
-    return first @ _turn(best.x), -best.fun, float(np.median(far)), best.x
+    return first @ _turn(best.x), -best.fun, float(np.median(far)), best.x, n_starts - len(r)
 
 
 def anchor_template(tmpl, means, covs, brain, workers=4):
@@ -1034,3 +1060,141 @@ def seed_z(series, xyz, mask, seed_xyz, target_xyz, radius, detrend=True):
         a_.append((np.sign(tt) * stats.norm.isf(stats.t.sf(np.abs(tt), n - 2))).mean())
         b_.append(np.arctanh(np.corrcoef(s[:, 0], t.mean(1))[0, 1]) * np.sqrt(n - 3))
     return np.array(a_), np.array(b_)
+
+
+# ---------------------------------------------------------------- every claim judged on one run, for the repeats of N3
+# A "preparation" is a dict: g (an ICA run), series (its bats' voxel series, in order), cn (its cochlear nucleus ROIs).
+OVERLAPS = ((2, 3), (2, 7), (3, 7), (2, 3, 7))
+NUMBERED = {2: "PCC-RSC-IC-Hpc", 3: "MidCC-Amy", 7: "PCC-PPC-RAC"}
+CENTRES = ("centre of mass, T-a", "centre of mass, T-b", "lowest Z highest")
+FIVE = {"PCC-RSC-IC-Hpc": True, "MidCC-Amy": True, "overlap 2+3": True, "PCC-PPC-RAC": False, "Te-OC-IC": False}      # Figure S24: True, at least half of the comparisons are specific
+
+
+def overlap_centre(g, ids, how):
+    """Where networks 2, 3 or 7 overlap, by the two readings of the criterion of figs23e-seed-overlap."""
+    low = np.min([g["mean"][g["labels"]["peak"][NUMBERED[k]]["comp"]] for k in ids], 0)
+    if how == "lowest Z highest":
+        return g["xyz"][low.argmax()]
+    q = low > {"centre of mass, T-a": 2, "centre of mass, T-b": 1}[how]
+    return g["xyz"][q].mean(0) if q.any() else None
+
+
+def prep_seeds(prep, xyz, target, radius=2.0, detrend=True):
+    g = prep["g"]
+    return seed_z(prep["series"], xyz, g["mask"], g["labels"]["peak"]["ACC"]["peak"], target, radius, detrend)
+
+
+def occipital(prep, xyz, brain):
+    """Seed analysis with controls over candidate positions in lateral occipital cortex: the outer 0.6 mm of the posterior
+    dorsolateral brain, clear of every network found. For each target, specific comparisons of 16 for every pair of
+    positions; None when a network was not found or the maps do not overlap."""
+    from scipy.ndimage import binary_erosion
+    g, l = prep["g"], prep["g"]["labels"]["peak"]
+    reg = (brain & ~binary_erosion(brain, iterations=3))[brain] & (xyz[:, 1] <= -50) & (xyz[:, 2] >= 10) & (np.abs(xyz[:, 0]) >= 24)
+    clear = np.zeros(len(xyz), bool)
+    clear[g["mask"]] = (g["mean"][[l[n]["comp"] for n in NETWORKS if found(l[n])]] < 1).all(0)
+    ctl = {s: np.array([prep_seeds(prep, xyz, c)[0] for c in xyz[reg & clear & (np.sign(xyz[:, 0]) == s)][::12]]) for s in (-1, 1)}
+    out = {}
+    for n in list(FIVE) + ["overlap 2+7", "overlap 3+7", "overlap 2+3+7"]:
+        ids = tuple(int(k) for k in n.split()[1].split("+")) if n.startswith("overlap") else None
+        if not all(found(l[q]) for q in ([NUMBERED[k] for k in ids] if ids else [n])):
+            out[n] = None
+            continue
+        c = overlap_centre(g, ids, "centre of mass, T-b") if ids else l[n]["peak"]
+        if c is None:
+            out[n] = None
+            continue
+        t = prep_seeds(prep, xyz, c)[0] >= 2.3
+        out[n] = (t & (ctl[-1] < 2.3)).sum(1)[:, None] + (t & (ctl[1] < 2.3)).sum(1)[None]
+    return out, ctl, int((reg & clear).sum()), int(reg.sum())
+
+
+def seed_facts(prep, xyz, brain):
+    """What one preparation says of each seed claim, with 0.4 mm ROIs and detrended series: an outcome, or None when it
+    lacks a network the claim needs. For figs24 and figs23cd, what it says of each ROI."""
+    g, l = prep["g"], prep["g"]["labels"]["peak"]
+    has = {n: found(l[n]) and found(l["ACC"]) for n in NETWORKS}
+    cn = [prep_seeds(prep, xyz, prep["cn"][s]) for s in ("left", "right")]
+    at = {n: prep_seeds(prep, xyz, l[n]["peak"]) for n in ("PCC-RSC-IC-Hpc", "MidCC-Amy", "PCC-PPC-RAC", "Te-OC-IC") if has[n]}
+    spec = lambda t, k: int(((t[k] >= 2.3) & (cn[0][k] < 2.3) & (cn[1][k] < 2.3)).sum())
+    near = lambda v, e, tol: abs(v - e) <= tol
+    r = dict(a=None, b=None, e=None, cd={}, values={n: (float(t[0].mean()), spec(t, 0), int((t[0] < 2.3).sum())) for n, t in at.items()})
+    if (t := at.get("PCC-RSC-IC-Hpc")) is not None:
+        full = any(near(t[k].mean(), 2.83, .283) and spec(t, k) == 5 for k in (0, 1))
+        part = any(t[k].mean() >= 2.3 and max(c[k].mean() for c in cn) < 2.3 for k in (0, 1))
+        r["a"] = "reproduced" if full else "partial" if part else "not reproduced"
+    if (t := at.get("MidCC-Amy")) is not None:
+        full = any(near(t[k].mean(), 4.03, .403) and spec(t, k) == 7 for k in (0, 1)) and pair(g, "ACC", "MidCC-Amy")["p"] >= .05
+        r["b"] = "reproduced" if full else "partial" if max(t[0].mean(), t[1].mean()) >= 2.3 else "not reproduced"
+    if has["PCC-RSC-IC-Hpc"] and has["MidCC-Amy"]:
+        full = part = False
+        r["overlap"] = {}
+        for how in CENTRES:
+            z = {i: None if (c := overlap_centre(g, i, how)) is None else prep_seeds(prep, xyz, c) for i in OVERLAPS}
+            if z[(2, 3)] is None:
+                continue
+            r["overlap"][how] = (float(z[(2, 3)][0].mean()), int((z[(2, 3)][0] >= 2.3).sum()))
+            for k in (0, 1):
+                m = {i: v[k].mean() for i, v in z.items() if v is not None}
+                part |= m[(2, 3)] >= 2.3
+                full |= near(m[(2, 3)], 4.25, .425) and spec(z[(2, 3)], k) == 7 and has["PCC-PPC-RAC"] and max(m, key=m.get) == (2, 3)
+        r["e"] = "reproduced" if full else "partial" if part else "not reproduced"
+    r["occipital"] = {n: None if v is None else bool((np.median(v) >= 8) == FIVE[n]) for n, v in occipital(prep, xyz, brain)[0].items() if n in FIVE}
+    for n, v, count in (("PCC-PPC-RAC", .66, (7,)), ("Te-OC-IC", 1.32, (5, 6))):       # 8, and 6 or 7, of 9 bats, one bat fewer
+        if n in at:
+            low = [(at[n][k].mean() < 2.3) and (at[n][k] < 2.3).sum() > 4 for k in (0, 1)]
+            r["cd"][n] = "partial" if any(low) else "not reproduced"
+            if any(near(at[n][k].mean(), v, v / 10) and (at[n][k] < 2.3).sum() in count for k in (0, 1)):
+                r["cd"][n] = "reproduced"
+    return r
+
+
+def _agree(values):
+    """The one value a list agrees on, leaving out None; None when there is none or they differ."""
+    v = {x for x in values if x is not None}
+    return v.pop() if len(v) == 1 else None
+
+
+def judge_run(g, facts, others, other_facts):
+    """The outcome of every claim that rests on the networks of one run. What the run lacks is taken from the other
+    preparations (`others`, their ICA runs, and `other_facts`), where they agree; otherwise the claim is blocked."""
+    l, out = g["labels"]["peak"], {}
+    top = [int(c) for c in np.argsort(-g["rez"])[:2]]
+    ok = {n: found(l[n]) for n in NETWORKS}
+    rez = {n: float(g["rez"][l[n]["comp"]]) for n in ("ACC", "PCC-RSC-IC-Hpc", "MidCC-Amy")}
+    full = all(ok.values()) and all(abs(rez[n] - v) <= v / 10 for n, v in (("ACC", 11.7), ("PCC-RSC-IC-Hpc", 11.0), ("MidCC-Amy", 6.8)))
+    part = ok["ACC"] and ok["PCC-RSC-IC-Hpc"] and {l["ACC"]["comp"], l["PCC-RSC-IC-Hpc"]["comp"]} == set(top)
+    out["fig2a-fifteen-networks"] = "reproduced" if full else "partial" if part else "not reproduced"
+
+    def side(n, th):
+        x = g["xyz"][g["mean"][l[n]["comp"]] > th][:, 0]
+        a, b = (x < 0).sum(), (x > 0).sum()
+        return abs(a - b) / max(a + b, 1), abs(l[n]["peak"][0])
+    three = ("ACC", "PCC-RSC-IC-Hpc", "MidCC-Amy")
+    wins = {(n, th, q): ok[n] and ok[q] and all(u < v for u, v in zip(side(n, th), side(q, th))) for n in three for th in (2, 1) for q in ("LAPC", "RAPC")}
+    out["results-top-three-midline-bilateral"] = "reproduced" if all(wins.values()) else "partial" if max(sum(wins[(n, th, "LAPC")] for n in three) for th in (2, 1)) >= 2 else "not reproduced"
+    pk = g["mean"].argmax(1)
+    n = {th: (g["maps"][:, np.arange(len(pk)), pk] > th).sum(0) for th in (2, 1)}
+    for key, least in (("figs18-penetrance", 7), ("figs18-penetrance (at most two bats missing)", 6)):
+        out[key] = "reproduced" if any(abs((v == 8).sum() - 10) <= 1 and v.min() >= least for v in n.values()) else "not reproduced"
+    _, _, m, p, f = all_pairs(g)
+    c = [int(((p < .05) & (m > 0)).sum()), int(((p < .05) & (m < 0)).sum()), int((f & (m > 0)).sum()), int((f & (m < 0)).sum())]
+    full = all(abs(a - b) <= b / 10 for a, b in zip(c, (24, 13, 10, 6)))
+    out["fig3-correlation-counts"] = "reproduced" if full else "partial" if c[0] > c[1] and c[2] > c[3] else "not reproduced"
+    for claim in CLAIM_PAIRS:
+        o = judge(g, claim)[0]
+        if len(o) > 1:
+            o = judge(g, claim, supply=supplied(others, claim))[0]
+        out[claim] = o[0] if len(o) == 1 else "blocked"
+    o = judge_negative(g)[0]
+    if len(o) > 1:
+        o = judge_negative(g, runs=others)[0]
+    out["fig3-cgcn-mgb-negative"] = o[0] if len(o) == 1 else "blocked"
+    for claim, k in (("figs23a-seed-pcc-rsc", "a"), ("figs23b-seed-midcc-amy", "b"), ("figs23e-seed-overlap", "e")):
+        out[claim] = facts[k] or _agree([q[k] for q in other_facts]) or "blocked"
+    cd = [facts["cd"].get(n) or _agree([q["cd"].get(n) for q in other_facts]) for n in ("PCC-PPC-RAC", "Te-OC-IC")]
+    out["figs23cd-seed-below-threshold"] = "not reproduced" if "not reproduced" in cd else "blocked" if None in cd else "reproduced" if set(cd) == {"reproduced"} else "partial"
+    five = [v if v is not None else _agree([q["occipital"][n] for q in other_facts]) for n, v in facts["occipital"].items()]
+    yes, unknown = sum(v is True for v in five), sum(v is None for v in five)
+    out["figs24-seed-occipital-control"] = "reproduced" if yes == 5 else "partial" if yes >= 3 else "blocked" if yes + unknown >= 3 else "not reproduced"
+    return out, dict(peaks=rez, counts=c, penetrance={th: (int((v == 8).sum()), int(v.min())) for th, v in n.items()})
