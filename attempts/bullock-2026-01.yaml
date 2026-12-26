@@ -50,10 +50,12 @@ outcomes:
 - claim: lombard-spl-increase
   outcome: blocked
   blocked_by: data_missing
-  notes: The echo-cancelled audio and its calibration beeps are not in the deposit. Its intensity column
-    is normalized (0.01 to 0.99), with no dB scale. Looked for in the deposit the paper names (DABI U01NS117836),
-    which gives an anonymous request an empty page, and in the paper's code repository, which does not
-    hold these data.
+  notes: The audio recording and its calibration beeps are not in the deposit. The LFP files have 100
+    Hz columns named after audio channels (audio_p, audioAEC_p and others) with no description, unit or
+    calibration, from which no dB SPL can be derived. The deposit's intensity column is normalized (0.01
+    to 0.99), with no dB scale. Looked for in the deposit the paper names (DABI U01NS117836), which gives
+    an anonymous request an empty page, and in the paper's code repository, which does not hold these
+    data.
 - claim: figs1-f0-increase
   outcome: reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -145,7 +147,12 @@ outcomes:
     now a variant.
   notes: 0 DEC sites among 4 to 8 task-active ones, under both model readings, s1 and s2, and all five
     seeds. INC are 2 to 3 under s1 and 4 to 8 under s2. Most active sites have no significant window run
-    under s1, which tests the claim weakly. The most negative coefficient is -0.026 log10 units.
+    under s1, which tests the claim weakly. The type is set by the largest coefficient and can hide a
+    smaller decrease. DM1037 Lc, typed INC, is significantly below baseline under s2 from 1.0 to 2.0 s
+    after speech onset (-0.010 to -0.022 log10 units, against its increase of 0.048). Under s1 no window
+    of a task-active site is significantly negative. The most negative coefficient of any site task-active
+    under either model at any seed, significant or not, is -0.0351 under s1 (DM1037 Lc) and -0.0265 under
+    s2 (DM1015 Lm, run 3).
 - claim: fig2c-su-inc-dec-counts
   outcome: not_reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -161,6 +168,12 @@ outcomes:
     and do not say what one observation is. s1, one mean per trial, is adopted, as the wording of the
     Methods and because s2, every 10 ms sample (A04v5), treats correlated samples as independent. On surrogates
     without a response s2 types 69% of units as responding and s1 at most 1%.
+  - Assumption on the test that types the units. The Results name "sliding-window bootstrapped mean differences"
+    for this count and refer to the Methods (Results, STN and GP are modulated, paragraph 6). The Methods
+    describe only "sliding window unpaired t-tests" (Determining significant activation), and A04v5 (apply_window_ttest)
+    types channels by a t-test, with the bootstrap left as a comment. The t-test (reading a) is adopted,
+    also because the bootstrap (reading b) types 42% to 70% of unit surrogates without a response as responding.
+    With the Methods' drift removal reading (b) would give a partial outcome.
   - The false alarm rates come from 150 surrogates per site, the site's mean course removed and each trial's
     sign drawn at random. This check is the attempt's own, not the paper's.
   - The bootstrap of reading (b) is run with one mean per trial and with every sample, as the paper does
@@ -172,8 +185,10 @@ outcomes:
     (p = 0.30 and 0.25). Judged against them there is one INC (unit3251, p = 0.007) and one DEC (unit907,
     p = 0.007 and 0.026). The bootstrap types 42% to 70% of surrogates as responding. No share can be
     within tolerance with 4 units, and at the paper's shares 4 units would meet the partial outcome with
-    probability 0.25, so the result says little about the paper's 58. Question for the authors, what one
-    observation of the test is (see findings).
+    probability 0.25, so the result says little about the paper's 58. DM1037's neural clock could not
+    be confirmed, and unit907, one of the two units that respond against the surrogates, is DM1037's.
+    Questions for the authors, what one observation of the test is and whether the units were typed by
+    the t-test or by the bootstrap (see findings).
 - claim: fig2d-lfp-speech-activation
   outcome: partially_reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -201,10 +216,10 @@ outcomes:
     bins), 5 to 6 bins (model a, s2, 4 sites), 10 bins (s1, 2 sites), under all seeds. The limit is 5.
     GP at most 2 bins in a row (2 to 3 sites), and too few sites for a bootstrap under the other readings.
     The evidence against the paper is weak. The mean STN rise over the epoch is 0.004 to 0.012 log10 units
-    by site, from 2 to 5 sites of two participants. With random signs per trial in place of a response
-    the rule is met in 6% of draws with 5 sites and 36% with 2, and a run of 6 with 5 sites in 2%. The
-    run length is the criterion's, not the paper's. DM1037's neural clock could not be confirmed, and
-    it gives 2 of the 5 STN sites.
+    by site, from 4 or 5 sites of two participants under s2 and 2 sites of one (DM1033) under s1. With
+    random signs per trial in place of a response the rule is met in 6% of draws with 5 sites and 36%
+    with 2, and a run of 6 with 5 sites in 2%. The run length is the criterion's, not the paper's. DM1037's
+    neural clock could not be confirmed, and it gives 2 of the 5 STN sites.
 - claim: fig2d-stn-gp-divergence
   outcome: reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -258,8 +273,9 @@ outcomes:
     0.57 to 1.13 and 1.12 to 1.48 s. GP means over seeds 0.77, 0.79, 0.63, 0.63, 0.63 (b), STN 0.38 in
     each. All intervals are above 0, so the part of the sentence that says both nuclei peak after speech
     onset holds. The criterion names no partial outcome. GP rests on one contact (DM1015 Lc) in two runs,
-    with peaks at 1.3 and 0.3 s. DM1037's neural clock could not be confirmed, and it gives 2 of the 5
-    STN sites.
+    with peaks at 1.3 and 0.3 s. s2 types 76% and 57% of the surrogates of these two site-runs as responding,
+    and in run 3, which peaks at 0.3 s, the response is not significant against them (p = 0.10). DM1037's
+    neural clock could not be confirmed, and it gives 2 of the 5 STN sites.
 - claim: fig2d-gp-lfp-peaks-later
   outcome: partially_reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -285,8 +301,10 @@ outcomes:
     0.96], 0.25 [-0.12, 0.67], 0.25 [-0.16, 0.92] and 0.26 [-0.16, 0.92]. Reading (a) 0.38 [-0.20, 1.00].
     Both are partial, the mean within tolerance and 0 in the interval. The variant with 20 draws gives
     0.42 [0.20, 0.66], above 0 at every seed, which would be reproduced, but it draws 20 from two values.
-    The GP sites are one contact (DM1015 Lc) in two runs, peaking at 1.3 and 0.3 s. DM1037's neural clock
-    could not be confirmed, and it gives 2 of the 5 STN sites.
+    The GP sites are one contact (DM1015 Lc) in two runs, peaking at 1.3 and 0.3 s. s2 types 76% and 57%
+    of the surrogates of these two site-runs as responding, and in run 3, which peaks at 0.3 s, the response
+    is not significant against them (p = 0.10). DM1037's neural clock could not be confirmed, and it gives
+    2 of the 5 STN sites.
 - claim: fig2c-su-stimulus-modulation
   outcome: not_reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -435,8 +453,9 @@ outcomes:
   notes: Reading (a) SPEECH 50%, NOISE 0%, reading (b) 70% and 0%, against 44 +/- 4.4 and 10 +/- 1. Over
     seeds (a) SPEECH 50, 50, 40, 50, 50 and (b) 70, 70, 80, 80, 80, NOISE 0 throughout. The 40% at seed
     +2000 is within tolerance and would be partial. Neighbouring blocks merged, (a) 60, 50, 50, 50, 60
-    and (b) 70, 70, 60, 80, 80. Code settings (a) 50% and 0%, (b) 90% and 20%. At the paper's rates, taking
-    the sites as independent, 10 sites give no NOISE site with probability 0.35 and both percentages within
+    and (b) 70, 70, 60, 80, 80. Code settings, a variant, (a) 50% and 0%, (b) 90% and 20%, where both
+    kinds occur with SPEECH the more common, which would be partial. At the paper's rates, taking the
+    sites as independent, 10 sites give no NOISE site with probability 0.35 and both percentages within
     tolerance with about 0.09, so the result says little about the cohort.
   seed_sensitive: true
 - claim: fig3e-lfp-independent
@@ -469,9 +488,12 @@ outcomes:
 - claim: fig3f-su-anticorrelated
   outcome: blocked
   blocked_by: data_missing
-  notes: Depends on fig3f-su-proportions, blocked. 4 units are too few for the test, whose smallest one-sided
-    p is 0.0625. Looked for in the deposit the paper names (DABI U01NS117836), which gives an anonymous
-    request an empty page, and in the paper's code repository, which does not hold these data.
+  notes: Depends on fig3f-su-proportions, blocked. 4 units are too few for the full outcome, as the smallest
+    one-sided p is 0.0625. The partial outcome, on direction alone, is within reach and the data would
+    meet it. The one NOISE-modulated unit (unit3217) is not SPEECH-modulated under either reading, 0 of
+    1 SPEECH units against 1 of 3 others (a) or 0 of 2 against 1 of 2 (b). That rests on one unit. Looked
+    for in the deposit the paper names (DABI U01NS117836), which gives an anonymous request an empty page,
+    and in the paper's code repository, which does not hold these data.
 - claim: fig4-first-component-condition-independent
   outcome: partially_reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -568,8 +590,9 @@ outcomes:
     all five seeds agree. 100 under the claim's seed is a variant.
   notes: The majority sign holds in 68 of 100 bins in LFP and 60 in units at every seed (69 and 61 with
     the code's drift removal, 63 and 59 with the paper's lambda). Standard deviation over time divided
-    by the mean 1.9 in LFP and 89 in units. NOISE minus QUIET in units is negative from the gap to PREP
-    and positive in speech, and rests on unit982, which has nearly all the weight of this component.
+    by the mean 1.9 in LFP and 89 in units (1.9 and 2.9 with the code's drift removal). NOISE minus QUIET
+    in units is negative from the gap to PREP and positive in speech, and rests on unit982, which has
+    nearly all the weight of this component.
 - claim: fig4-su-noise-decoding
   outcome: not_reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -581,8 +604,9 @@ outcomes:
   - The paper's lambda values and the code's drift removal are shown as variants. The number of lambda
     values in the search (28) is a standard choice.
   notes: Mean accuracy 52.5, 52.7, 53.1, 52.5 and 53.4% over the seeds. Bins above the 97.5th percentile
-    5, 6, 8, 5, 7 of 100, above the 95th 11, 9, 18, 6, 13. Code drift removal 51.8 to 52.6%. Shuffles
-    average 49.6 to 50.4%. With 4 units this tests the cohort's result weakly.
+    5, 6, 8, 5, 7 of 100, above the 95th 11, 9, 18, 6, 13. Code drift removal 51.8 to 52.6%. Paper's lambda
+    52.4 to 53.1%, with 2 to 9 bins above the 97.5th percentile and 5 to 16 above the 95th. Shuffles average
+    49.6 to 50.4%. With 4 units this tests the cohort's result weakly.
 - claim: fig4c-lfp-noise-decoding-weak
   outcome: partially_reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -590,12 +614,14 @@ outcomes:
   deviations:
   - Three of the paper's 23 participants (10 LFP site-runs of its 100, 4 units of its 58), the ones deposited.
   - Lambda is the one found for the whole data set, as in A06.
+  - The paper's lambda and the code's drift removal are shown as variants.
   - The number of repetitions of the cross-validation is not in the Methods ("standard parameters"). A06
     uses 100. 100 leave the choice for LFP to chance (0.215 or 0.464 by seed), so 2000 are used, at which
     all five seeds agree. 100 under the claim's seed is a variant.
   notes: 69 of 100 bins above 50% (66, 64, 65 and 74 at the other seeds), 90 needed. 6 bins above the
     shuffles' 97.5th percentile (3 to 6 over the seeds) and 7 above the 95th, fewer than half. Mean accuracy
-    50.9%, shuffles 49.9%. Code drift removal 63 to 73 bins above 50% and 2 to 6 significant.
+    50.9%, shuffles 49.9%. Code drift removal 63 to 73 bins above 50% and 2 to 6 significant. Paper's
+    lambda 63 to 75 bins above 50% and 3 to 6 significant.
 - claim: fig4-su-encoding-independent
   outcome: blocked
   blocked_by: data_missing
@@ -617,9 +643,9 @@ outcomes:
     all five seeds agree. 100 under the claim's seed is a variant.
   notes: Tau -0.47, p = 0.073, angle 156 degrees at every seed. Code drift removal p = 0.047. Paper's
     lambda p = 0.60, angle 138. 100 repetitions under the claim's seed tau 0.64, p = 0.0091, angle 17.
-    All are at or above 0.001. The angle is outside 67 +/- 6.7 and its mirror 113, nearer to parallel
-    than the paper's, and does not decide. The criterion is met, and with 10 sites this does not show
-    independence.
+    With both that and the code drift removal p = 0.0047, the smallest of all. All are at or above 0.001.
+    The angle is outside 67 +/- 6.7 and its mirror 113, nearer to parallel than the paper's, and does
+    not decide. The criterion is met, and with 10 sites this does not show independence.
 - claim: participant-target-link
   outcome: reproduced
   notebook: reproduce_bullock_2026.ipynb
@@ -634,8 +660,10 @@ findings:
   output: finding-three-participants
   statement: The item holds 3 of the paper's 23 participants (1 of 11 GP, 2 of 12 STN), 10 LFP site-runs
     of 100 and 4 usable units of 58. It has no electrode coordinates, vowel timing, formants, respiration,
-    raw LFP or audio. The archive description says 3 subjects and does not say that this is a part of
-    the paper's data. 27 of 51 findings of the paper cannot be tested for want of data.
+    raw LFP or audio recording. The LFP files have 100 Hz columns named after audio channels (audio_p,
+    audio_s, audioAEC_p and others), which have no description. The archive description says 3 subjects
+    and does not say that this is a part of the paper's data. 27 of 51 findings of the paper cannot be
+    tested for want of data.
 - kind: data_missing
   severity: major
   notebook: reproduce_bullock_2026.ipynb
@@ -696,6 +724,12 @@ findings:
     more in units. On surrogates with the response removed (random sign per trial) the test, with A04v5's
     threshold and run length, types 41% of LFP sites and 69% of units as responding around speech. Counts
     of INC and DEC sites and units made this way would be too high, if the printed ones were.
+- kind: methods_unavailable
+  statement: Question for the authors. Were units typed as increasing or decreasing by the t-test of the
+    Methods and A04v5, or by the "sliding-window bootstrapped mean differences" the Results name, which
+    A04v5 holds only as a comment? The t-test was assumed. With the Methods' drift removal and one mean
+    per trial, the bootstrap gives 2 increasing and 1 decreasing of 4 units here and the t-test 1 and
+    0. The bootstrap types 42% to 70% of units from which the response was removed as responding.
 verifications:
 - date: '2026-12-26'
   kind: agent
@@ -703,11 +737,13 @@ verifications:
   reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
     helper module lombard.py and the claims file, with the paper's text. The verifier checked the figshare
     file list, tested helper functions on synthetic data, and did not download the dataset or re-run the
-    notebook. It found no misreading in the claims file that changes a test. Its report is transcripts/bullock-2026/verifier-1-report.md.
-    Other points of the report, with the reply. DM1037's clock (B6), the caveat now stands beside the
-    timing claims. Unused or undocumented items (B9), the bootstrap option of sliding is now used, the
-    start of the gap is checked, and the 30% artifact rule is stated. The outputs asked for under C are
-    added.
+    notebook. It found no misreading in the claims file that changes a test, and said that three criteria
+    leave room for dispute. fig2d-gp-lfp-peaks-later fixes 20 draws whatever the group size, fig2c-su-stimulus-modulation
+    does not say what happens when s1 and s2 disagree, and fig4-secondary-components does not say how
+    to treat seeds that disagree. Its report is transcripts/bullock-2026/verifier-1-report.md. Other points
+    of the report, with the reply. DM1037's clock (B6), the caveat now stands beside the timing claims.
+    Unused or undocumented items (B9), the bootstrap option of sliding is now used, the start of the gap
+    is checked, and the 30% artifact rule is stated. The outputs asked for under C are added.
   results:
   - claim: participant-target-link
     agrees: true
@@ -1067,4 +1103,319 @@ verifications:
     outcome: blocked
     reason: Blocked through its dependency. Only one unit is NOISE-modulated, so the test would carry
       no information.
+    response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions and summary, the README, the claims
+    file and this record, with the paper's text. The verifier did not download the data or re-run the
+    notebook, and did not have docs/protocol.md or the authors' scripts, so it could not check what the
+    findings say of those scripts. It agreed with all 52 outcomes and found no misreading in the claims
+    file that changes a test. No finding is rated critical, and it would not raise any to critical. It
+    agreed with the severity of findings 1 to 5. Its report is transcripts/bullock-2026/verifier-2-report.md.
+    Other points of the report, with the reply. Finding 1 rests on the archive description and finding
+    2 on the count of 31 trials, which other cells printed, and the cells named now print them. The first
+    round's text left out three criteria the verifier had called open to dispute, and they are added there.
+    No outcome changed and none is proposed for change.
+  results:
+  - claim: fig1d-lombard-intensity
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0138, n = 3.
+    response: No change.
+  - claim: fig1e-lombard-every-participant
+    agrees: true
+    outcome: reproduced
+    reason: 3 of 3 participants and 4 of 4 runs.
+    response: No change.
+  - claim: lombard-spl-increase
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks. The files list audio_p, audio_s, audioAEC_p and similar columns.
+      They are undescribed 100 Hz series, not usable audio, but the text should say they exist. The claim
+      stays blocked.
+    response: The notes, the table of blocked claims, the summary and finding 1 now name these columns,
+      and the notebook prints their ranges.
+  - claim: figs1-f0-increase
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0179.
+    response: No change.
+  - claim: figs1-vowel-duration-increase
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: figs1-vowel-space-expansion
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: figs2-respiration-depth
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: epoch-durations
+    agrees: true
+    outcome: reproduced
+    reason: All three are within tolerance. Speech is one unbroken mark per trial.
+    response: No change.
+  - claim: fig1f-warping-aligns-intensity
+    agrees: true
+    outcome: reproduced
+    reason: Steeper in every line.
+    response: No change.
+  - claim: figs4-updrs-off-no-correlation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: figs4-updrs-medication-no-correlation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: figs5-targets-similar-behavior
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: figs7-beta-desynchronization
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig2b-lfp-positive-only
+    agrees: true
+    outcome: reproduced
+    reason: 0 DEC sites under every reading and seed. The -0.026 given as the most negative coefficient
+      of any task-active site is computed for model (b), s2, seed +0 only. DM1037 Lp, active under model
+      (a), is not covered.
+    response: Outcome unchanged, sentence corrected. The minimum is now taken over both models, all seeds,
+      s1 and s2 and both drift removals. It is -0.0351 under s1 and -0.0265 under s2. Significant windows
+      with a negative coefficient are now printed too, which the round did not ask for. Under s2 DM1037
+      Lc, typed INC, has them from 1.0 to 2.0 s after speech onset. No site is DEC, so the criterion is
+      still met, and the result and the notes report it.
+  - claim: fig2c-su-inc-dec-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree with a reservation. The assumption is incompletely stated. The record states the choice
+      of s1 over s2 and not that of the t-test (a) over the bootstrap (b), which also decides the outcome.
+      With the Methods' drift removal, the bootstrap with one mean per trial gives 2 INC and 1 DEC at
+      all five seeds, which is partial, and it is the test the Results name for this very count. Rejecting
+      it is defensible. It types 42-70% of surrogates as responding, and the calibrated count is 1 INC
+      and 1 DEC. It should be listed as an assumption with that reason. The caveat on DM1037's clock is
+      missing, where one of the two responding units is DM1037's.
+    response: Outcome unchanged. The choice is now stated as an assumption in the record, the result and
+      the summary, with the reason the verifier gives and one more, that the Methods describe only the
+      t-test and A04v5 holds the bootstrap as a comment. A question for the authors is added as finding
+      11. The caveat on DM1037's clock is added.
+  - claim: fig2d-lfp-speech-activation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (b), PREP p = 0.61, middle 0.017, last 0.030.
+    response: No change.
+  - claim: fig2d-stimulus-no-lfp-response
+    agrees: true
+    outcome: not_reproduced
+    reason: STN runs of 5 to 10 bins under every reading. Weak evidence, and now worded so. The two s1
+      sites are both DM1033, so that reading rests on one participant.
+    response: The result and the notes now say that s1 rests on one participant.
+  - claim: fig2d-stn-gp-divergence
+    agrees: true
+    outcome: reproduced
+    reason: Low weight. Model (b) and s2. Stated and reasonable, because no other combination leaves two
+      GP sites.
+    response: No change.
+  - claim: fig2d-lfp-peak-times
+    agrees: true
+    outcome: not_reproduced
+    reason: Model (b) and s2. Stated in the record. The outcome is the same for all three sample sizes.
+      The result in the notebook mentions neither s2 nor its 41% false alarm rate.
+    response: The result now says that it rests on s2 and what that costs, with the false alarm rates
+      of the two GP site-runs.
+  - claim: fig2d-gp-lfp-peaks-later
+    agrees: true
+    outcome: partially_reproduced
+    reason: Model (b), s2 and group-size draws. Stated and reasonable. 20 draws would give "reproduced".
+      The result in the notebook mentions neither s2 nor its 41% false alarm rate.
+    response: The result now says that it rests on s2 and what that costs, with the false alarm rates
+      of the two GP site-runs.
+  - claim: fig2c-su-stimulus-modulation
+    agrees: true
+    outcome: not_reproduced
+    reason: s1 over s2. Stated and reasonable. I said partial in round 1, but the criterion names no partial
+      outcome, and neither unit passes the surrogate test (p = 0.07 to 0.27). The caveat on DM1037's clock
+      is in the record and not in the notebook's result.
+    response: The caveat is added to the result.
+  - claim: fig2e-su-peak-times
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig2e-su-peak-no-region-difference
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig2f-lfp-not-clustered
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig2g-su-clustered
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig2g-stn-su-centroid
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig2g-gp-su-centroid
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig3a-lfp-no-loudness-scaling
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig3a-gp-inverted-u
+    agrees: true
+    outcome: not_reproduced
+    reason: The order is middle, soft, loud in all eight lines.
+    response: No change.
+  - claim: fig3b-su-no-loudness-scaling
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: figs10-gp-loudness-mid-sentence
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig3c-gp-noise-baseline
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig3c-gp-noise-speech
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig3c-stn-no-noise-effect
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: figs11-shuffled-labels-no-effect
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig3d-su-no-group-noise-effect
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig3e-lfp-proportions
+    agrees: true
+    outcome: not_reproduced
+    reason: 50/0% (a) and 70/0% (b) at the claim's seed. seed_sensitive is right. With A04v5's own settings
+      both kinds occur with SPEECH the more common, which the criterion calls partial. The notebook and
+      the record do not say this for that variant.
+    response: The result and the notes now say that the variant would be partial.
+  - claim: fig3e-lfp-independent
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig3f-su-proportions
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: noise-coding-more-common-in-units
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks. The block rests on the dependency on fig3f-su-proportions. The
+      notes disclose that the claim is testable by its own criterion. In round 1 the claim is marked agrees
+      true, and the reason correctly keeps my objection that it is testable by its own criterion.
+    response: No change. The round 1 entry stays as recorded.
+  - claim: figs9-su-noise-both-signs
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks. The block rests on the dependency on fig3f-su-proportions.
+    response: No change.
+  - claim: fig3f-su-anticorrelated
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks. The block rests on the dependency on fig3f-su-proportions. It
+      also has a partial outcome on direction alone, which 4 units can reach. The one NOISE unit (unit3217)
+      is not SPEECH-modulated under either reading, so the direction holds. Neither the notes nor the
+      table of blocked claims say this.
+    response: Kept blocked, as the verifier agrees. The notes and the table now say it, and the notebook
+      prints the two tables of counts.
+  - claim: fig4-first-component-condition-independent
+    agrees: true
+    outcome: partially_reproduced
+    reason: The ranking holds. 61.7% and 57.7%. "Higher percentages are expected" is an argument, not
+      a result shown here.
+    response: The sentence now says that the number of sites may be the reason and that this is not tested.
+  - claim: fig4-secondary-components
+    agrees: true
+    outcome: not_reproduced
+    reason: 2000 repetitions instead of A06's 100. Stated and reasonable. All five seeds then agree.
+    response: No change.
+  - claim: fig4a-lfp-component-time-course
+    agrees: true
+    outcome: partially_reproduced
+    reason: Parts 1 and 4 hold in every line.
+    response: No change.
+  - claim: fig4-noise-component-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: Units are lower in every line.
+    response: No change.
+  - claim: fig4-noise-component-stable
+    agrees: true
+    outcome: not_reproduced
+    reason: 68 and 60 of 100 bins. "More than 80 times in units" holds for the Methods' drift removal
+      only. With the code's it is 2.9.
+    response: Both values are now given.
+  - claim: fig4-su-noise-decoding
+    agrees: true
+    outcome: not_reproduced
+    reason: 52.5%. The counts of 5 and 11 bins are about twice chance, not "little more", and up to 8
+      and 18 at seed +2000. No decoding was run at the paper's lambda, although the record says so. That
+      decoding generally improves with more units is an argument, not a result shown here.
+    response: The decoding is now run at the paper's lambda for all five seeds (52.4 to 53.1%). The comparison
+      with chance is corrected and the argument about more units is removed.
+  - claim: fig4c-lfp-noise-decoding-weak
+    agrees: true
+    outcome: partially_reproduced
+    reason: 69 bins above 50%, 6 significant.
+    response: Outcome unchanged. The variant at the paper's lambda is added here too (63 to 75 bins above
+      50%, 3 to 6 significant).
+  - claim: fig4-su-encoding-independent
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 28 blocks.
+    response: No change.
+  - claim: fig4e-lfp-encoding-independent
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.073, and at least 0.0047 in every variant. It does not show independence, and the notebook
+      says so.
+    response: Outcome unchanged. The result and the notes now also give the smallest p, 0.0047.
+  - claim: participant-target-link
+    agrees: true
+    outcome: reproduced
+    reason: All LFP counts match.
     response: No change.

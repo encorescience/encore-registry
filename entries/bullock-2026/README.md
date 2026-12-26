@@ -40,7 +40,9 @@ recorded in two runs and are weak evidence.
 
 The published code's sliding-window test finds responses in 41% of LFP sites and 69% of units from
 which the response was removed. The notebook measures this and uses a reading with few false alarms
-where it can.
+where it can. For the types of units the paper's Results name a bootstrap, which finds responses in 42% to
+70% of such units, and the notebook uses the t-test of the Methods and the code. That choice decides the
+outcome of the unit counts.
 
 The nucleus of each participant is not in the files. It comes from the subject table of the paper's
 code repository, which the link claim checks. The attempt record, with the reasons and the
@@ -52,6 +54,6 @@ sampling step; channel, run and trial counts against the paper's subject table; 
 the LFP and rate files against each other in time; and activity against the speech marks, which
 could not establish the clock of DM1037's neural signals.
 
-- `reproduce_bullock_2026.ipynb`: the analysis. It takes about four minutes.
+- `reproduce_bullock_2026.ipynb`: the analysis. It takes about six minutes.
 - `lombard.py`: loading the files, trial events, the channel model, the sliding-window test, and dPCA
   after the MATLAB toolbox the paper used. Other notebooks on this item can import it.
