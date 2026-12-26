@@ -14,6 +14,8 @@ import hashlib
 import io
 import json
 import re
+import time
+import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
@@ -69,7 +71,14 @@ def description():
 
 def load_targets():
     """subject_id, target and the paper's own counts (nc_LFP and so on), from the paper's repository."""
-    return pd.read_csv(SUBJECT_TABLE, sep="\t").set_index("subject_id")
+    for wait in (2, 4, 8, 16, 30, 60, 60, None):           # the host at times answers 503, so the request is repeated
+        try:
+            with urllib.request.urlopen(SUBJECT_TABLE, timeout=30) as h:
+                return pd.read_csv(io.BytesIO(h.read()), sep="\t").set_index("subject_id")
+        except OSError:
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
 def runs_of(mask):
@@ -228,12 +237,13 @@ def _rss(X, Y):
     return (Y ** 2).sum(0) - ((Q.T @ Y) ** 2).sum(0)
 
 
-def channel_model(s, rng, n_perm=1000, code=False):
+def channel_model(s, rng, n_perm=1000, code=False, merge=False):
     """A ~ 1 + time + time^2 + NOISE + EPOCH + NOISE:EPOCH, and its residual permutation test. For each factor: the
     coefficient against the 2.5 to 97.5 percentile of its null (reading a), and the sequential ANOVA F against the 95th
     percentile of its null (reading b). The null permutes the residuals of the model without the factor and its
     interaction (A04v5, remove_predictor), within noise blocks and then across blocks (Methods); code: all residuals
-    at random. Coefficients use treatment coding with QUIET and BSLN as reference, as A04v5 does."""
+    at random. A block is 10 consecutive trials (Methods, Speech task: "Each block consisted of 10 trials"; so too A04v5's
+    blockwise shuffles). merge: neighbouring blocks of one condition are taken as one, a variant. Coefficients use treatment coding with QUIET and BSLN as reference, as A04v5 does."""
     d = trial_means(s, code)
     base, N, E, I = _design(d)
     full = np.column_stack(base + N + E + I)
@@ -248,10 +258,10 @@ def channel_model(s, rng, n_perm=1000, code=False):
         return {"NOISE": (b[3], (r[0] - r[1]) / s2), "SPEECH": (b[4], (r[1] - r[2]) / len(E) / s2)}
 
     obs = stat(y[:, None])
-    # blocks of consecutive trials of one condition (10 trials in the task)
-    tr = d[["trial", "noise"]].drop_duplicates().sort_values("trial")
-    block = dict(zip(tr.trial, (tr.noise.diff().fillna(0) != 0).cumsum()))
-    blk = d.trial.map(block).to_numpy()
+    blk = (d.trial.to_numpy() - 1) // 10
+    if merge:
+        tr = d[["trial", "noise"]].drop_duplicates().sort_values("trial")
+        blk = d.trial.map(dict(zip(tr.trial, (tr.noise.diff().fillna(0) != 0).cumsum()))).to_numpy()
     order = np.lexsort((d.epoch.to_numpy(), d.trial.to_numpy()))
     by_block = [order[blk[order] == b] for b in np.unique(blk)]
     home = np.concatenate(by_block)
@@ -296,14 +306,15 @@ def sliding(s, R, reading, lock="speech", ends=CENTERS, boot=None):
         return (np.where(m, np.nan_to_num(R), 0).sum(1) / np.where(c, c, np.nan))[c > 0]
 
     b = pool(base)
-    beta, sig = np.full(len(ends), np.nan), np.zeros(len(ends))
+    beta, sig, tval = np.full(len(ends), np.nan), np.zeros(len(ends)), np.full(len(ends), np.nan)
     for i, e in enumerate(ends):
         v = pool(task & (t > e - 0.25 + 1e-9) & (t <= e + 1e-9))
         if len(v) < 3:
             continue
         beta[i] = v.mean() - b.mean()
         if boot is None:
-            ok = stats.ttest_ind(v, b).pvalue < 0.01
+            r = stats.ttest_ind(v, b)
+            ok, tval[i] = r.pvalue < 0.01, r.statistic
         else:
             dd = (v[boot.integers(0, len(v), (500, len(v)))].mean(1) - b[boot.integers(0, len(b), (500, len(b)))].mean(1))
             lo, hi = np.quantile(dd, [0.025, 0.975])
@@ -315,9 +326,25 @@ def sliding(s, R, reading, lock="speech", ends=CENTERS, boot=None):
                 if j - i <= 5:
                     sig[i:j] = 0
     if not (sig != 0).any():
-        return dict(type="ns", peak=np.nan, amp=np.nan, beta=beta, sig=sig)
+        return dict(type="ns", peak=np.nan, amp=np.nan, beta=beta, sig=sig, t=tval)
     k = np.nanargmax(np.where(sig != 0, np.abs(beta), np.nan))
-    return dict(type="INC" if beta[k] > 0 else "DEC", peak=ends[k], amp=beta[k], beta=beta, sig=sig)
+    return dict(type="INC" if beta[k] > 0 else "DEC", peak=ends[k], amp=beta[k], beta=beta, sig=sig, t=tval)
+
+
+def surrogate(s, R, x, rng):
+    """A site with its own noise and no response: the mean time course along x (50 ms bins) is taken out and each trial's
+    remainder is multiplied by +1 or -1 at random. What is left keeps each trial's autocorrelation and changes of
+    variance, and its expected mean is 0 at every time. This check of the tests is the attempt's own, not the paper's."""
+    edges = np.arange(-4, 9.001, 0.05)
+    c = np.nanmean(binned(x, R, edges), 0)
+    k = np.clip(np.digitize(np.nan_to_num(x, nan=-9), edges) - 1, 0, len(c) - 1)
+    return (R - np.nan_to_num(c)[k]) * rng.choice([-1, 1], len(R))[:, None]
+
+
+def autocorrelation(R, lags):
+    """Correlation of samples lag steps of 10 ms apart within a trial, each trial's mean removed, pooled over trials."""
+    Z = R - np.nanmean(R, 1, keepdims=True)
+    return [np.nanmean(Z[:, k:] * Z[:, :-k]) / np.nanmean(Z ** 2) for k in lags]
 
 
 # ---- time courses ---------------------------------------------------------------------------------------------------
