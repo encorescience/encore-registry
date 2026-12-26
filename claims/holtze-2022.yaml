@@ -1,0 +1,530 @@
+# Claims for Holtze, Rosenkranz, Jaeger, Debener & Mirkovic (2022), Frontiers in Neuroscience,
+# "Ear-EEG Measures of Auditory Attention to Continuous Speech", doi:10.3389/fnins.2022.869426.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The published article, as JATS text from Europe PMC (PMC9111016): main text, Methods and
+# figure legends, with the supplement (Data_Sheet_1.docx: Supplementary Figures 1 to 4, legends and
+# images). No PDF and no images of the main figures were available to this run.
+#
+# Code read. https://github.com/BjoernHoltze/EarEEGAuditoryAttentionMeasures, tag v1.1, commit
+# 95debb08b6d5f10bfefcde0386f19cc1997e9394, archived as doi:10.5281/zenodo.6379903 (the DOI the paper
+# gives). It holds the MATLAB pipeline from the archived recordings to every figure, and no stored
+# results. It does not hold the block selection of the Jaeger participants, the 54 and 70 ms delay
+# correction, or the correlation of envelope tracking with entropy within participants. Files are
+# cited below without their prefix "bjh_". Also read: mTRF-Toolbox v2.1 (mTRFattncrossval.m,
+# mTRFpartition.m), which the Methods name.
+# The dataset's files were not looked at. Its title and the description quoted in
+# papers/match/openneuro-ds004015.yaml were.
+#
+# Data the paper used, as it reports them. 36 participants (mean age 23.6 years, 25 females), native
+# German speakers with normal hearing: 15 from Jaeger et al. (2020) and 21 from Holtze et al. (2021).
+# Two cEEGrids per participant (10 electrodes around each ear), 500 Hz, reference R4b, ground R4a.
+# Each participant attended to the same one of two simultaneous audio books throughout, one from the
+# left and one from the right (loudspeakers at 45 degrees in the Jaeger study, earphones and a head
+# related transfer function at 30 degrees in the Holtze study). Blocks of 10 min: six in the Jaeger
+# study, five in the Holtze study. Three blocks per participant are analysed (30 min), always
+# including the first, all with both books equally loud. Also needed: the block onset markers, the
+# attended side, the list of selected blocks, and the audio of both books (for the envelopes).
+# The code takes the attended side and the selected blocks from sourcedata/subj_info.mat and the
+# audio from stimuli/Stream*_fs32k.wav, both inside the archived dataset's folder.
+#
+# Methods common to several claims, and details left open. The criteria refer to these by name.
+#
+# PREP (Methods, Preprocessing; 01_AAD_01, 02_ISC_01, 03_SpE_01). Per block, -5 to 605 s around the
+#   onset marker, minus the mean of the first 500 ms (code); selected blocks concatenated;
+#   re-referenced to half of channel L4b; L4a removed, leaving 16 channels.
+#   Open, D1, the delay. The Methods shift the cEEGrid data by 54 ms (Jaeger) and 70 ms (Holtze); the
+#   code applies no shift. Readings: (a) the archived recordings or markers are already shifted, so
+#   nothing is applied, as in the code; (b) they are not, and the shift is applied by study. The
+#   dataset's own documentation decides, if it says. D1 bears on all envelope tracking claims.
+#   Open, D2, the blocks of the Jaeger participants, "pseudo-randomly" selected. The list in
+#   subj_info.mat is the paper's selection. Without it the selection cannot be repeated.
+#
+# ASR (Methods, Artifact Correction; 01_AAD_02_clean_rawdata). clean_rawdata 2.4 on the PREP data:
+#   high-pass with a 0.25 to 0.75 Hz transition band, burst criterion 10, calibration data chosen by
+#   the function from the recording, no removal of flat lines, channels or windows. Another
+#   implementation of ASR is a deviation.
+#
+# DECODE (Methods, Speech Envelope Tracking; 01_AAD_03 to 01_AAD_06). Envelope: audio divided by its
+#   standard deviation, absolute Hilbert transform, 8 Hz low-pass (Butterworth, order 3; filtfilt in
+#   the code), 64 Hz. EEG: low-pass 8 Hz (FIR, Hann, order 100), high-pass 2 Hz (order 500), divided
+#   by its standard deviation (one value over all channels, code), 64 Hz, 0 to 600 s of each block.
+#   30 segments of 60 s per participant. Backward model on the attended envelope with
+#   mTRFattncrossval 2.1, leave one out, Tikhonov regularization, multi-lag, zero-padded (code).
+#   A segment is correct when the Pearson correlation of the reconstruction with the attended
+#   envelope exceeds that with the ignored one. Accuracy is the percentage of correct segments.
+#   Grid: 47 windows of 45 ms, starting from -115 to 575 ms in 15 ms steps, by 11 values of lambda,
+#   10^-5 to 10^5. Legends of Figure 5 and Supplementary Figure 4 call the correlations Spearman;
+#   the Methods and the code use Pearson, which is followed, with Spearman as a variant.
+#   GROUP hyperparameters: the pair with the largest accuracy averaged over participants. Ties: the
+#   first in the code's order (smallest lambda, then earliest window).
+#   INDIVIDUAL hyperparameters: the participant's pair with the highest accuracy; ties by the lowest
+#   prediction error (mean squared error, averaged over segments in the code).
+#
+# ISC (Methods, Intersubject Correlations; 02_ISC_01 to 02_ISC_04). First block only, PREP and ASR on
+#   that block alone (code), low-pass 40 Hz (FIR, Hann, order 100), high-pass 1 Hz (order 500),
+#   250 Hz. The Methods filter and then down-sample; the code down-samples between the two filters,
+#   which gives the high-pass a different transition band. The Methods' order is the main result and
+#   the code's a variant. Correlated components: eigenvectors of the between-participant covariance
+#   against the within-participant covariance, the latter shrunk with gamma = 0.4 (code; the Methods
+#   do not give gamma), sorted by ISC. The projection is computed without the participant being
+#   scored. A participant's ISC per component is the projected between-participant covariance over the
+#   projected within-participant covariance, summed over the reference group. ISC sum score: the
+#   three strongest components.
+#
+# ENTROPY (Methods, Spectral Entropy; 03_SpE_01 to 03_SpE_05). PREP and ASR on the three blocks;
+#   channels correlating less than 0.6 with their robust estimate (clean_channels) are artifactual
+#   (one channel in each of three participants). The code then filters 1 to 40 Hz (FIR, Hann, orders
+#   100 for the low-pass and 776 for the high-pass), which the Methods do not mention; it is
+#   followed. Per 60 s segment and channel, MATLAB pmtm with 7 tapers (time-halfbandwidth 4), read at
+#   0.5 Hz steps from 8 to 32 Hz (49 bins, code), divided by the sum over these bins; entropy is the
+#   sum of p*log(1/p) over log(49). Mean of the channels' entropies. The Methods average over
+#   non-artifactual channels; the code averages entropy over all 16 (figures 4B, S3, S4). The Methods
+#   are the main result and the code a variant.
+#
+# Tests. Wilcoxon signed rank tests use the normal approximation (01_AAD_07). t-tests are paired and
+#   two-sided (ttest, 02_ISC_05). Spearman correlations are two-sided except that of Figure 5, which
+#   the code tests one-sided (04_BTW_01_plot_AAD_ISC_figure). The threshold is 0.05
+#   (significant_stars.m; figure legends).
+# Tolerances are 10% of the reported value.
+schema_version: 2
+paper: doi:10.3389/fnins.2022.869426
+claims:
+- id: fig2a-decoding-above-chance
+  statement: The attended speaker is identified from artifact-corrected cEEGrid data, with a grand
+    average decoding accuracy of 72.13% for 60 s segments, above the chance level.
+  source: Results, Speech Envelope Tracking, paragraph 1; Figure 2A
+  quote: Removing artifacts with ASR resulted in a grand average decoding accuracy of 72.13%
+  expected:
+  - quantity: grand average decoding accuracy, with ASR, group-level hyperparameters
+    value: 72.13
+    tolerance: 7.213
+    unit: '%'
+  criterion: PREP, ASR and DECODE with the GROUP hyperparameters, accuracy averaged over the 36
+    participants. Reproduced when it is within tolerance and above the chance level drawn in Figure
+    2A, a "binomial significance threshold" for 30 segments (Methods). The code computes it with
+    check_classifier.m as an adjusted Wald limit at alpha 0.05 (64.1%); the exact binomial threshold
+    (20 of 30, 66.7%) is the other reading of the Methods. The number of participants above chance is
+    reported. Open detail D1.
+- id: fig2a-asr-no-effect
+  statement: Artifact correction with ASR does not significantly increase the decoding accuracy (71.3%
+    without, 72.13% with).
+  source: Results, Speech Envelope Tracking, paragraph 1; Figure 2A
+  quote: When performing speech envelope tracking without artifact correction, the grand average
+    decoding accuracies reached 71.3% ... Removing artifacts with ASR resulted in a grand average
+    decoding accuracy of 72.13%, which was, however, not significantly higher
+  statistics:
+  - test: Wilcoxon signed rank test
+    statistic: Z = 0.84
+    p: 0.4
+    n: 36 participants
+  expected:
+  - quantity: grand average decoding accuracy, without ASR
+    value: 71.3
+    tolerance: 7.13
+    unit: '%'
+  - quantity: grand average decoding accuracy, with ASR
+    value: 72.13
+    tolerance: 7.213
+    unit: '%'
+  criterion: A claim of absence, judged on the paper's test, a Wilcoxon signed rank test (normal
+    approximation) of the participants' accuracies without against with ASR, each with group-level
+    hyperparameters. The data without ASR go from PREP directly to the 2 to 8 Hz filters (code).
+    Reproduced when p is 0.05 or more, not reproduced when p < 0.05 with ASR higher. The two
+    accuracies and their difference are reported against the expected values. The code selects the
+    group hyperparameters separately for each version of the data, and this is the test; the legend
+    of Figure 2A says one pair (95 to 140 ms, 10^-2) was used for all models, and that pair applied
+    to both versions is shown as a variant.
+- id: fig2b-group-hyperparameters
+  statement: The group-level optimum is a time lag window from 95 to 140 ms and a regularization
+    parameter of 10^-2.
+  source: Results, Speech Envelope Tracking, paragraph 1; Figure 2B, black rectangle
+  quote: the group-level chosen time lag window from 95 to 140 ms and a regularization parameter of 10
+    –2 were used
+  expected:
+  - quantity: start of the group-level time lag window
+    value: 95
+    tolerance: 9.5
+    unit: ms
+  - quantity: end of the group-level time lag window
+    value: 140
+    tolerance: 14
+    unit: ms
+  - quantity: group-level regularization parameter
+    value: 0.01
+    tolerance: 0.001
+  criterion: The GROUP hyperparameters of DECODE on ASR-corrected data (the code draws Figure 2B from
+    them). Because the grid has steps of 15 ms and factors of 10, the tolerances admit only the
+    reported pair. Reproduced when that pair has the largest grand average accuracy. Partially
+    reproduced when the time lag window is the same and the regularization parameter differs. The
+    accuracy of the reported pair and its distance from the best are reported. Open detail D1, which
+    moves the window directly.
+- id: figs1-asr-power-change
+  statement: ASR leaves most of the data nearly unchanged. Spectral power changes by less than 0.1 dB
+    in 73.41% of all 1 s segments, and by more than 3 dB in only 6.12%.
+  source: Results, Speech Envelope Tracking, paragraph 1; Supplementary Figure 1
+  quote: the change in spectral power (8–12 Hz) due to ASR was less than ±0.1 dB in 73.41% of all 1-s
+    segments. In only 6.12% of all 1-s segments, the spectral power was changed more than ±3 dB
+  expected:
+  - quantity: segments with a power change of less than 0.1 dB in either direction
+    value: 73.41
+    tolerance: 7.341
+    unit: '%'
+  - quantity: segments with a power change of more than 3 dB in either direction
+    value: 6.12
+    tolerance: 0.612
+    unit: '%'
+  criterion: PREP data with and without ASR, 0 to 600 s of the selected blocks, filtered 2 to 8 Hz with
+    the filters of DECODE, cut into consecutive 1 s segments; FFT power summed from 2 to 8 Hz,
+    averaged over channels, and the change taken as 10*log10(corrected/uncorrected), over all
+    segments of all participants (Methods, Effect of Artifact Correction; 01_AAD_02_comp_raw_and_clean).
+    The Results sentence says 8 to 12 Hz. The Methods, the legend and title of Supplementary Figure 1
+    and the code all say 2 to 8 Hz, which is followed; 8 to 12 Hz is shown as a variant. Reproduced
+    when both percentages are within tolerance, partially reproduced when one is.
+- id: fig2c-individual-hyperparameters-better
+  statement: With standard leave-one-out cross-validation, individually chosen hyperparameters give
+    higher decoding accuracies (82.59%) than group-level ones.
+  source: Results, Speech Envelope Tracking, paragraph 1; Figure 2C
+  quote: Using individually chosen hyperparameters instead of group level chosen ones significantly
+    increased the decoding accuracies to 82.59%
+  statistics:
+  - test: Wilcoxon signed rank test
+    statistic: Z = 5.04
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants
+  expected:
+  - quantity: grand average decoding accuracy, with ASR, individual hyperparameters
+    value: 82.59
+    tolerance: 8.259
+    unit: '%'
+  criterion: PREP, ASR and DECODE; each participant's accuracy with INDIVIDUAL against GROUP
+    hyperparameters, Wilcoxon signed rank test (normal approximation). Reproduced when the individual
+    accuracies are higher with p < 0.05 and their mean is within tolerance; partially reproduced when
+    only the test holds. The individual accuracy is the maximum over a grid that contains the group
+    pair, so it cannot be lower for any participant; the note on the result should say so.
+- id: fig2d-nested-cv-group-better
+  statement: With nested cross-validation the decoding accuracies drop, and group-level hyperparameters
+    outperform individually chosen ones.
+  source: Results, Speech Envelope Tracking, paragraph 1; Figure 2D
+  quote: when further controlling for overfitting with nested cross-validation the decoding accuracies
+    dropped substantially and the group-level chosen hyperparameters outperformed those of
+    individually chosen hyperparameters
+  statistics:
+  - test: Wilcoxon signed rank test
+    statistic: Z = -3.88
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants
+  criterion: PREP, ASR and DECODE, with nested cross-validation (Methods, Effect of Individually Chosen
+    Hyperparameters; 01_AAD_06_backward_mTRF_val_test_sep). Fifty times, 10 of the 30 segments are
+    drawn at random and held out; hyperparameters are chosen by leave one out on the other 20, once
+    per participant and once for the group; a model trained on the 20 is tested on the 10; accuracies
+    are averaged over the 50 repeats. Reproduced when the group-level accuracies are higher by a
+    Wilcoxon signed rank test (normal approximation) at p < 0.05 and both mean accuracies are below
+    their standard cross-validation values (claim fig2c). Partially reproduced when only the test
+    holds. The text gives no nested accuracies. The code draws the same segments for all participants
+    in a repeat, where the Methods say "per participant"; both are run, the Methods' first. The
+    Methods break ties by the lowest prediction error; the code's indexing takes the error of a
+    single segment, not the mean over segments, and this is a variant. The random seed is not given.
+  depends_on:
+  - fig2c-individual-hyperparameters-better
+- id: fig3a-isc-same-higher
+  statement: ISC sum scores are higher with participants attending to the same audio book than with
+    those attending to the other one.
+  source: Results, Intersubject Correlations, paragraph 1; Figure 3A
+  quote: ISC scores were significantly higher for participants attending to the same audio book than for
+    those attending to different audio books ( Figures 3A,C ). This was the case for the ISC sum
+    scores
+  statistics:
+  - test: paired sample t-test
+    statistic: t = 8.24
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants
+  criterion: ISC, with the projection computed on all other participants, of both books (Methods,
+    Attentional Effect on Intersubject Correlations; 02_ISC_04_same_other). ISC sum score of each
+    participant with those attending to the same book against those attending to the other. Reproduced
+    when the same score is higher by a paired two-sided t-test at p < 0.05.
+- id: fig3a-isc-same-higher-33-of-36
+  statement: The ISC sum score is higher in the same than in the other condition for 33 of the 36
+    participants.
+  source: Discussion, Intersubject Correlation, paragraph 1; Figure 3A
+  quote: the ISC sum scores were higher in the same than in the other condition for 33 out of 36
+    participants
+  expected:
+  - quantity: participants with a higher ISC sum score in the same condition
+    value: 33
+    tolerance: 3.3
+    unit: participants
+  depends_on:
+  - fig3a-isc-same-higher
+- id: fig3c-components-1-2-higher
+  statement: The attentional effect on ISC is present in each of the first two components.
+  source: Results, Intersubject Correlations, paragraph 1; Figure 3C
+  quote: as well as for the ISC scores of the first two components
+  statistics:
+  - about: component 1, same against other
+    test: paired sample t-test
+    statistic: t = 7.93
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants
+  - about: component 2, same against other
+    test: paired sample t-test
+    statistic: t = 6.2
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants
+  criterion: As fig3a-isc-same-higher, for the ISC scores of components 1 and 2 separately. Reproduced
+    when the same score is higher at p < 0.05 for both, partially reproduced when for one. No
+    correction for multiple comparisons is reported or in the code.
+  depends_on:
+  - fig3a-isc-same-higher
+- id: fig3c-component-3-no-difference
+  statement: For the third component there is no evidence of a difference in ISC between the same and
+    other conditions.
+  source: Results, Intersubject Correlations, paragraph 1; Figure 3C
+  quote: For the third component there was no evidence for a difference in ISC scores between the same
+    and other conditions
+  statistics:
+  - test: paired sample t-test
+    statistic: t = 1.5
+    p: 0.14
+    n: 36 participants
+  criterion: A claim of absence, judged on the paper's test, a paired two-sided t-test of the third
+    component's ISC scores, same against other. Reproduced when p is 0.05 or more, not reproduced when
+    p < 0.05. The mean difference is reported either way.
+  depends_on:
+  - fig3a-isc-same-higher
+- id: fig3c-components-above-chance
+  statement: Of the three strongest components, only the first and second have ISC scores above chance.
+  source: Results, Intersubject Correlations, paragraph 1; Figure 3C
+  quote: Only the ISC score of the first and second component revealed above chance level effects
+  criterion: Chance is the 95th percentile of ISC scores from 100 repeats in which each participant's
+    data are circularly shifted by a random amount, all channels together, for each component and
+    condition (Methods, Attentional Effect on Intersubject Correlations). As in the code
+    (02_ISC_05_plot_ISC_figure), the percentile is taken over all participants and repeats pooled, and
+    the mean ISC score over participants is compared with it. The text does not say in which condition
+    a component must exceed chance. The readings are (a) in the same condition; (b) in both
+    conditions; (c) in at least one. Reproduced when, under one reading, components 1 and 2 are above
+    chance and component 3 is not. The random seed is not given.
+  depends_on:
+  - fig3a-isc-same-higher
+- id: fig3b-classify-left
+  statement: Participants attending to the left story are identified from their ISC sum score with
+    left-attending participants with an accuracy (area under the ROC curve) of 97.83%, above the
+    chance level of 65.94%.
+  source: Results, Intersubject Correlations, paragraph 1; Figure 3B
+  quote: Classifying whether participants attended to the left story, using their ISC sum score with
+    participants who attended to the left story, yielded an accuracy of 97.83% ... Both classification
+    accuracies were clearly above chance level, which was at 65.94%
+  expected:
+  - quantity: area under the ROC curve, left story
+    value: 97.83
+    tolerance: 9.783
+    unit: '%'
+  - quantity: chance level of the area under the ROC curve
+    value: 65.94
+    tolerance: 6.594
+    unit: '%'
+  criterion: ISC, with a projection computed only on left-attending participants, the scored one left
+    out (Methods, Attentional Effect on Intersubject Correlations; 02_ISC_04_left_right). The ISC sum
+    scores of all 36 participants with the left-attending ones classify left against right. Chance is
+    the 95th percentile of the area under the curve over 1000 random permutations of the labels; the
+    code pools the permutations of the left and right classifications into one level. Reproduced when
+    the area is within tolerance and above the chance level computed. The random seed is not given.
+- id: fig3b-classify-right
+  statement: Participants attending to the right story are identified from their ISC sum score with
+    right-attending participants with an accuracy (area under the ROC curve) of 80.05%, above the
+    chance level of 65.94%.
+  source: Results, Intersubject Correlations, paragraph 1; Figure 3B
+  quote: Classifying whether participants attended to the right story, using their ISC sum score with
+    participants who attended to the right story, yielded an accuracy of 80.05%. Both classification
+    accuracies were clearly above chance level, which was at 65.94%
+  expected:
+  - quantity: area under the ROC curve, right story
+    value: 80.05
+    tolerance: 8.005
+    unit: '%'
+  - quantity: chance level of the area under the ROC curve
+    value: 65.94
+    tolerance: 6.594
+    unit: '%'
+  criterion: As fig3b-classify-left, with the projection and the scores computed on right-attending
+    participants. Reproduced when the area is within tolerance and above the chance level computed.
+- id: figs2-patterns-similar
+  statement: Apart from their sign, the spatial patterns of the ISC components do not differ strongly
+    between left-attending participants, right-attending participants and all participants.
+  source: Results, Intersubject Correlations, paragraph 1; Figure 3D and Supplementary Figure 2
+  quote: Keeping in mind sign ambiguities, the spatial patterns of the left and right condition did not
+    differ strongly from each other, nor from the condition-independent patterns
+  criterion: ISC projections computed on the left-attending, the right-attending and all participants,
+    none left out, and turned into spatial patterns A = Rw*W/(W'*Rw*W), with Rw the unshrunk
+    within-participant covariance (Methods, Attentional Effect on Intersubject Correlations;
+    02_ISC_04_fmodel). The three strongest components are compared, as in the figures. The paper
+    compares the maps by eye, and neither the text nor the code gives a measure or a threshold. The
+    readings of "did not differ strongly" are (a) each component resembles the component of the same
+    rank in the other two sets, once signs are aligned; (b) the same three patterns occur in each set,
+    whatever their rank. The maps are shown sign-aligned for both, and the pattern correlations over
+    the 16 channels are given as a description only, since the paper sets no value for them to reach.
+- id: disc-isc-less-above-chance-than-cap
+  statement: ISC sum scores, and the scores of individual components, are less often above chance for
+    cEEGrid data than for the cap EEG recorded at the same time.
+  source: Discussion, Intersubject Correlation, paragraph 1
+  quote: When comparing the ISC sum scores of cap-EEG with those of cEEGrid data, it becomes apparent
+    that the cEEGrid based ISC sum scores are less often above chance. This is also the case for the
+    ISC scores of the individual components
+  data: with_inputs
+  criterion: The number of participants whose ISC sum score, and the number of components whose mean
+    score, exceed the chance level of fig3c-components-above-chance (for the sum score, the 95th
+    percentile of the shifted sum scores, 02_ISC_05_plot_ISC_figure), against the same counts for cap
+    EEG in Rosenkranz et al. (2021). The paper gives neither count and does not say where the cap
+    EEG data are. Reproduced when both cEEGrid counts are the lower ones, in the same and in the other
+    condition. The cEEGrid counts alone cannot decide the claim.
+  depends_on:
+  - fig3c-components-above-chance
+- id: fig4b-entropy-decreases
+  statement: The grand average spectral entropy decreases over the 30 min (rho = -0.81).
+  source: Results, Spectral Entropy, paragraph 1; Figure 4B
+  quote: The grand average spectral entropy decreased over time
+  statistics:
+  - test: Spearman rank correlation
+    statistic: rho = -0.81
+    p: 0.001
+    p_relation: "<"
+    n: 30 one-minute segments
+  expected:
+  - quantity: Spearman correlation of grand average spectral entropy with segment number
+    value: -0.81
+    tolerance: 0.081
+  criterion: ENTROPY, averaged over the 36 participants, correlated with the segment number 1 to 30.
+    Reproduced when rho is within tolerance with p < 0.05; partially reproduced when it is negative
+    with p < 0.05 outside the tolerance. The average over all 16 channels, as in the code, is shown
+    as a variant.
+- id: figs3-entropy-individual
+  statement: Within participants, spectral entropy decreases significantly over time in 12, increases in
+    5 and does not change in 19.
+  source: Results, Spectral Entropy, paragraph 1; Supplementary Figure 3
+  quote: On an individual level the spectral entropy significantly decreased over time for 12
+    participants while it significantly increased for 5 participants. For the remaining 19 participants
+    there was no significant change over time
+  expected:
+  - quantity: participants with a significant decrease
+    value: 12
+    tolerance: 1.2
+    unit: participants
+  - quantity: participants with a significant increase
+    value: 5
+    tolerance: 0.5
+    unit: participants
+  - quantity: participants with no significant change
+    value: 19
+    tolerance: 1.9
+    unit: participants
+  criterion: ENTROPY per participant, Spearman correlation with the segment number, two-sided, p <= 0.05
+    without correction (03_SpE_05_plot_entropy_supp_figure; significant_stars.m). The paper disagrees
+    with itself. The panel titles of Supplementary Figure 3 show 12 significant decreases, 3
+    significant increases (rho 0.62, 0.57 and 0.62) and 21 panels marked n.s., where the Results say 12, 5
+    and 19. The readings are (a) the counts of the Results; (b) the counts of the figure, 12, 3 and
+    21, each with a 10% tolerance. Reproduced when all three counts match under one reading, and the
+    notes say which. Partially reproduced when the number of decreases is within tolerance and
+    exceeds the number of increases. The average over all 16 channels, as in the code that draws the
+    figure, is shown as a variant.
+- id: fig4c-alpha-increases
+  statement: The grand average normalized alpha power (8 to 12 Hz) increases over the 30 min (rho =
+    0.82).
+  source: Results, Spectral Entropy, paragraph 1; Figure 4C
+  quote: the grand average alpha power significantly increased over time
+  statistics:
+  - test: Spearman rank correlation
+    statistic: rho = 0.82
+    p: 0.001
+    p_relation: "<"
+    n: 30 one-minute segments
+  expected:
+  - quantity: Spearman correlation of grand average alpha power with segment number
+    value: 0.82
+    tolerance: 0.082
+  criterion: The normalized power of ENTROPY, averaged over the bins from 8 to 12 Hz, non-artifactual
+    channels and participants, correlated with the segment number (Methods, Spectral Entropy;
+    03_SpE_05_plot_entropy_figure). Reproduced when rho is within tolerance with p < 0.05; partially
+    reproduced when it is positive with p < 0.05 outside the tolerance.
+- id: fig5-gain-isc-correlate
+  statement: Across participants, the attentional gain in speech envelope tracking correlates positively
+    with the attentional effect on ISC sum scores (rho = 0.3).
+  source: Results, Relation Between Attentional Measures, paragraph 1; Figure 5
+  quote: The attentional gain observed in speech envelope tracking (Corr att –Corr ign ) correlated
+    positively with the attentional effect observed in the ISC sum scores
+  statistics:
+  - test: Spearman rank correlation
+    statistic: rho = 0.3
+    p: 0.04
+    n: 36 participants
+  expected:
+  - quantity: Spearman correlation of attentional gain with the ISC same minus other effect
+    value: 0.3
+    tolerance: 0.03
+  criterion: Per participant, the attended minus ignored correlation of DECODE (ASR, INDIVIDUAL
+    hyperparameters, standard cross-validation) averaged over the 30 segments, against the ISC sum
+    score same minus other (Methods, Relation Between Attentional Measures). The paper does not say
+    that its test is one-sided; the code tests for a positive correlation only, and the printed p
+    agrees with that (a two-sided test of rho = 0.3 with 36 participants gives p of about 0.075).
+    Judged on the one-sided test, as the code settles it. Reproduced when rho is within tolerance with
+    p < 0.05; partially reproduced when it is positive with p < 0.05 outside the tolerance. The
+    two-sided p is reported beside it. Open detail D1.
+  depends_on:
+  - fig2c-individual-hyperparameters-better
+  - fig3a-isc-same-higher
+- id: figs4a-gain-entropy-none
+  statement: Across participants there is no evidence of a relation between the attentional gain in
+    speech envelope tracking and the spectral entropy (rho = -0.22).
+  source: Results, Relation Between Attentional Measures, paragraph 1; Supplementary Figure 4A
+  quote: There was no evidence for a relation between the attentional gain observed in speech envelope
+    tracking and the spectral entropy, neither for any individual participant nor for the time
+    aggregated analysis
+  statistics:
+  - test: Spearman rank correlation
+    statistic: rho = -0.22
+    p: 0.19
+    n: 36 participants
+  criterion: A claim of absence, judged on the paper's test, a two-sided Spearman correlation
+    (04_BTW_01_plot_AAD_ISC_SpE_supp_figure) of the gain of fig5-gain-isc-correlate with ENTROPY
+    averaged over the 30 segments. Reproduced when p is 0.05 or more, not reproduced when p < 0.05.
+    Rho is reported either way, as is the average over all 16 channels, which the code uses.
+  depends_on:
+  - fig2c-individual-hyperparameters-better
+- id: results-gain-entropy-none-within
+  statement: In no individual participant is there evidence of a relation over time between the
+    attentional gain in speech envelope tracking and the spectral entropy.
+  source: Results, Relation Between Attentional Measures, paragraph 1
+  quote: There was no evidence for a relation between the attentional gain observed in speech envelope
+    tracking and the spectral entropy, neither for any individual participant
+  criterion: A claim of absence. For each participant, the Spearman correlation over the 30 segments of
+    the attended minus ignored correlation (ASR, INDIVIDUAL hyperparameters, standard
+    cross-validation) with ENTROPY (Methods, Relation Between Attentional Measures, first analysis).
+    The paper reports no values, and the code does not hold this analysis. It mentions no correction
+    for the 36 tests, so the test is taken as written, uncorrected at 0.05 and two-sided like the
+    code's other test of these two measures. Reproduced when no participant has p < 0.05, not
+    reproduced when any does. The number of such participants is reported, with the number that remain
+    after a Bonferroni correction as a variant.
+  depends_on:
+  - fig2c-individual-hyperparameters-better
+- id: figs4b-isc-entropy-none
+  statement: Across participants there is no evidence of a relation between the attentional effect on ISC
+    sum scores and the spectral entropy (rho = 0.06).
+  source: Results, Relation Between Attentional Measures, paragraph 1; Supplementary Figure 4B
+  quote: There was no evidence for a relation between the attentional effect observed in ISC sum scores
+    and the spectral entropy values averaged over time
+  statistics:
+  - test: Spearman rank correlation
+    statistic: rho = 0.06
+    p: 0.73
+    n: 36 participants
+  criterion: A claim of absence, judged on the paper's test, a two-sided Spearman correlation
+    (04_BTW_01_plot_AAD_ISC_SpE_supp_figure) of the ISC sum score same minus other with ENTROPY
+    averaged over the 30 segments. Reproduced when p is 0.05 or more, not reproduced when p < 0.05.
+    Rho is reported either way, as is the average over all 16 channels, which the code uses.
+  depends_on:
+  - fig3a-isc-same-higher
