@@ -31,20 +31,21 @@ of the honeybee brain. The two claims on staining use the paper's confocal image
 | In the same two units of bee n90127b, both decrease their rate to heptanal and both change in a similar way to hexanol; for octanone the paper describes the responses both as antagonistic and as similar. | Not reproduced |
 | Unit 2 of bee n90127b has a lower baseline firing rate than unit 1 and reaches higher peak rates on stimulation. | Partially reproduced |
 | Unit 2 of bee n90122b is multisensory, responding to light, sugar, odour and tactile stimuli. | Partially reproduced |
-| Unit 1 of bee n90122b responds only to the first sugar water stimulation of the ipsilateral antenna and fires very sparsely afterwards. | Reproduced |
+| Unit 1 of bee n90122b responds only to the first sugar water stimulation of the ipsilateral antenna and fires very sparsely afterwards. | Partially reproduced |
 | Over the recording of bee n90122b the activity of the two units changes in opposite directions, one rising over trials while the other falls. | Reproduced |
 | PCT units show oscillatory spiking after sensory stimulation, as in the second linalool trial of unit 2 of bee n90127b, in bee n90122b, and in unit 2 of the right hemisphere of bee n90127. | Blocked |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The deposit has no sorted spikes and the paper gives no thresholds or templates, so the recordings were sorted
-again, and all but one of the tested outcomes rest on that assumed sort. The notebook runs them under seven other sorts and
-five seeds. The attempt record, with the reasons and the differences from the paper's method, is
+again, and all but one of the tested outcomes rest on that assumed sort. The notebook runs them under ten other sorts and
+five seeds, and compares the sort with the 28 spikes whose unit the paper's figures print (18 agree) and with the spike
+counts that Table 1 implies. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/camp-2013-01.yaml`](../../attempts/camp-2013-01.yaml).
 
 Checks made on the data that passed: the MD5 of every file, durations against Figure 5, the stimulus lists of the
 other five recordings with text markers against the legend of Figure 5, the length of the stimuli (4.03 s), the
-clock of the markers against the spikes in two recordings, and no recording deposited twice.
+clock of the markers against the spikes in two recordings, the stretches of recording drawn in Figures 6C, 7F and 11C, and no recording deposited twice.
 
 - `reproduce_camp_2013.ipynb`: the analysis. It takes about two minutes.
 - `pct.py`: a reader for Spike2 `.smr` files held in memory, which also recovers deleted channels, and the

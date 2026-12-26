@@ -17,14 +17,22 @@ Where each parameter comes from:
 - Clusters: the method is not given. ASSUMPTION: k-means on the three components, the nearest counterpart of
   template matching (each spike goes to the nearest mean shape). Variants: normal mixtures (Spike2's other
   clustering method) and k-means on the peak-to-trough height alone.
+  k-means runs to full convergence (tolerance 0), so that the sort hardly depends on the machine or the seed.
+- Labelled spikes: Figures 6C and 7F draw 28 spikes with the unit the author gave each, and Figure 11C draws 25
+  of the single neuron. `figure_trace` finds them in the recordings by their intervals. They say how near a sort
+  is to the author's, and check the voltage scale against the scale bars.
+- Spike counts implied by Table 1 (`implied_counts`): under reading s1 Rho depends on the counts alone, so the
+  printed values give the counts, and a printed p gives the length of the longest list. Used by `tuned`, a
+  variant only.
 - "Only separated scatterplots in the 3D space have been used as different units" (Methods): `separation`.
   ASSUMPTION: two clusters are separated when the density along their discriminant axis falls between them to
-  less than half of the lower peak.
+  less than half of the lower peak. The notebook shows on synthetic clusters how far apart they must be.
 - Unit numbers: rows of Figure 5 matched by time course (claims file, opening comment, b): `FIG5`.
 - 1 s bins from the start of the recording, Spearman's Rho, readings s1 and s2, the 0.15 limit, windows r1 and
   r2: the claims file, opening comment.
 """
 import hashlib
+import itertools
 import struct
 import warnings
 from concurrent.futures import ThreadPoolExecutor
@@ -286,13 +294,13 @@ def cluster(s, k, method, seed):
     if method == "mixture":
         return GaussianMixture(k, n_init=3, random_state=seed).fit_predict(s["pc"])
     x = s["pc"] if method == "kmeans" else s["height"][:, None]
-    return KMeans(k, n_init=10, random_state=seed).fit_predict(x)
+    return KMeans(k, n_init=10, max_iter=2000, tol=0, random_state=seed).fit_predict(x)
 
 
 def separation(pc, labels):
     """For each pair of clusters, the lowest density between their centres over the lower of the two peaks.
 
-    Density of all spikes along the pair's discriminant axis. 0 is a clean gap, 1 no dip at all.
+    Density of the pair's own spikes along its discriminant axis. 0 is a clean gap, 1 no dip at all.
     """
     out = []
     groups = [pc[labels == u] for u in np.unique(labels)]
@@ -349,6 +357,127 @@ def sort(rec, s, method="kmeans", seed=0):
     the RMS difference from Figure 5 (Hz)."""
     labels, off = numbered(rec.name, s["t"], cluster(s, rec.units, method, seed), rec.duration)
     return labels, {u: s["t"][labels == u] for u in range(1, rec.units + 1)}, off
+
+
+# --- the author's own labels and counts, as the figures and Table 1 give them ---------------------------------
+
+# Read by eye from the page: pixels per 0.1 s, then for each spike its position (pixels) and the unit the author gave it
+# (colour or printed code; all 1 for the single neuron).
+TRACES = {
+    "N90127le": (132, [  # Figure 6C
+        (181, 1), (302, 1), (378, 2), (458, 2), (694, 2), (768, 1), (823, 1), (969, 1)]),
+    "N90127ri": (117, [  # Figure 7F
+        (143, 4), (168, 4), (221, 3), (226, 1), (347, 4), (370, 4), (439, 3), (453, 5), (458, 2),
+        (551, 3), (592, 3), (623, 3), (651, 3), (660, 5), (694, 5), (747, 3), (769, 4), (782, 5),
+        (856, 5), (957, 5)]),
+    "single": (82, [     # Figure 11C
+        (227, 1), (279, 1), (321, 1), (363, 1), (407, 1), (448, 1), (481, 1), (527, 1), (572, 1),
+        (618, 1), (661, 1), (699, 1), (742, 1), (790, 1), (830, 1), (880, 1), (922, 1), (968, 1),
+        (1008, 1), (1016, 1), (1025, 1), (1039, 1), (1065, 1), (1109, 1), (1165, 1)])}
+
+
+def figure_trace(name, t):
+    """Where a drawn stretch lies in the recording: (index of the spike nearest each drawn one, RMS error in ms,
+    the RMS error of the best place at least 1 s away, number of spikes in the stretch). The time scale may be off by 10%."""
+    tenth, drawn = TRACES[name]
+    px = np.array([p for p, _ in drawn])
+    x, found = (px - px[0]) * .1 / tenth, []
+    for scale in np.linspace(.9, 1.1, 81):
+        at = t[:, None] + x * scale
+        i = np.clip(np.searchsorted(t, at), 1, len(t) - 1)
+        i = np.where(np.abs(t[i] - at) < np.abs(t[i - 1] - at), i, i - 1)
+        error = np.sqrt((np.minimum(np.abs(t[i] - at), .02) ** 2).mean(1))
+        found += [(e, k, tuple(i[k])) for k, e in enumerate(error)]
+    found.sort()
+    best = found[0]
+    other = next(e for e, k, _ in found if abs(t[k] - t[best[1]]) > 1)
+    inside = int(best[2][-1] - best[2][0] + 1)
+    return np.array(best[2]), 1000 * best[0], 1000 * other, inside
+
+
+def templates(name, s):
+    """Labels from the author's labelled spikes: each spike goes to the nearest mean waveform of Figure 6C or 7F."""
+    index, unit = figure_trace(name, s["t"])[0], np.array([u for _, u in TRACES[name][1]])
+    means = np.array([s["waves"][index[unit == u]].mean(0) for u in range(1, unit.max() + 1)])
+    return ((s["waves"][:, None] - means[None]) ** 2).sum(2).argmin(1) + 1
+
+
+def rho_of_counts(a, b, n=1000):
+    """Reading s1 for two units with these shares (0 to 1) of the longest list."""
+    def ranks(share):
+        k = int(round(share * n))
+        return np.r_[np.arange(n - k + 1, n + 1), np.full(n - k, (n - k + 1) / 2)]
+    return float(np.corrcoef(ranks(a), ranks(b))[0, 1])
+
+
+# One printed p of the s column per recording with 0 < p (Table 1): it fixes the length of the lists.
+PRINTED_P = {"N90127ble u1u2": 2.77e-293, "N90122ri u2u3": 2.2e-110, "N90120ri u1u2": 6.9e-107,
+             "N90127ri u1u5": 1.6e-29, "N80108ri u1u4": 1.39e-237}
+
+
+def implied_counts(name):
+    """Spike counts per unit that give the printed s values of a recording under s1: (shares of the longest unit,
+    length of the longest unit or None, largest misfit in Rho)."""
+    k = RECORDINGS[name][1]
+    pairs = {(int(p[-3]), int(p[-1])): v[0] for p, v in TABLE1.items() if p.startswith(name + " ")}
+    grid = np.linspace(.02, 1, 197)
+    curve = np.array([rho_of_counts(g, 1) for g in grid])
+    found = []
+    for longest in range(1, k + 1):                            # the others follow from their Rho with the longest
+        options = []
+        for u in range(1, k + 1):
+            if u == longest:
+                options.append([1.0])
+                continue
+            miss = np.abs(curve - pairs[min(u, longest), max(u, longest)])
+            low = [i for i in range(len(grid)) if miss[i] == miss[max(0, i - 3):i + 4].min() and miss[i] < .03]
+            options.append([float(grid[i]) for i in low] or [float(grid[int(miss.argmin())])])
+        found += list(itertools.product(*options))
+
+    def misfit(x):
+        return np.array([rho_of_counts(*np.clip([x[a - 1], x[b - 1]], .01, 1)) - v for (a, b), v in pairs.items()])
+    drawn = figure5(name, max(z for row in FIG5[name] for _, z, _ in row)).sum(1)
+    solved = []
+    for x in sorted(found, key=lambda x: np.sum(misfit(x) ** 2))[:6]:
+        x = np.clip(optimize.minimize(lambda q: np.sum(misfit(q) ** 2), x, method="Nelder-Mead", options=dict(maxiter=600)).x, .01, 1)
+        solved.append((x / x.max(), float(np.abs(misfit(x / x.max())).max())))
+    # several sets of counts can fit (two units always have some); the one nearest to the row totals of Figure 5 is taken
+    fits = [q for q in solved if q[1] < max(.02, 1.01 * min(z for _, z in solved))]
+    shares, off = min(fits, key=lambda q: np.square(np.log(q[0] / q[0].sum()) - np.log(drawn / drawn.sum())).sum())
+    length = None
+    for pair, p in PRINTED_P.items():
+        if pair.startswith(name + " "):
+            r = TABLE1[pair][0]
+            length = optimize.brentq(lambda n: (np.log(2) + stats.t.logsf(abs(r) * np.sqrt((n - 2) / (1 - r * r)), n - 2)) - np.log(p), 5, 1e5)
+    return shares, length, off
+
+
+def tuned(rec, shares, total):
+    """A sort made to have the counts Table 1 implies: the `total` highest peaks, cut by height into groups of those
+    sizes. Which unit is the highest, the next and so on is read from the labelled spikes of Figures 6C and 7F for the two
+    recordings drawn there, and is the order nearest to Figure 5 for the others. {unit: times}, RMS (Hz), order."""
+    s = rec.spikes(.5)
+    peak = s["waves"].max(1)
+    order = np.argsort(-peak)[:total]
+    rows, best = figure5(rec.name, rec.duration), None
+    known = {"N90127le": [(0, 1)], "N90127ri": [(3, 2, 4, 1, 0)]}.get(rec.name)
+    for ranks in known or itertools.permutations(range(len(shares))):
+        cut = np.r_[0, np.round(np.cumsum(shares[list(ranks)]) / shares.sum() * len(order)).astype(int)]
+        units = {u + 1: np.sort(s["t"][order[a:b]]) for u, a, b in zip(ranks, cut, cut[1:])}
+        mine = np.array([ndimage.uniform_filter1d(counts(units[u + 1], rec.duration).astype(float), 5) for u in range(len(shares))])
+        off = float(np.sqrt(((rows - mine) ** 2).mean()))
+        if best is None or off < best[1]:
+            best = ({u: units[u] for u in sorted(units)}, off, [u + 1 for u in ranks])
+    return best
+
+
+def numberings(name, t, labels, duration, use=None):
+    """RMS difference from Figure 5 (Hz) of every numbering of the clusters, best first; `use` leaves out bins."""
+    rows = figure5(name, duration)
+    mine = np.array([ndimage.uniform_filter1d(counts(t[labels == u], duration).astype(float), 5) for u in range(1, len(rows) + 1)])
+    cost = ((rows[:, None] - mine[None]) ** 2)[:, :, slice(None) if use is None else use].mean(2)
+    k = range(len(rows))
+    return sorted((float(np.sqrt(np.mean([cost[i, p[i]] for i in k]))), tuple(j + 1 for j in p)) for p in itertools.permutations(k))
 
 
 # --- correlations -------------------------------------------------------------
@@ -509,9 +638,10 @@ def fig7_trends(units, on):
         for kind in ("rate", "change"):
             y = {u: rates(units[u], on, *R[r]) if kind == "rate" else change(units[u], on, r) for u in (1, 2, 5)}
             s = {u: slope(v) / abs(v.mean()) if v.mean() else np.nan for u, v in y.items()}
-            signs = s[1] < 0 and s[5] > 0
+            # a unit whose mean response is not above zero has no response that could weaken or grow
+            signs = s[1] < 0 and s[5] > 0 and min(v.mean() for v in y.values()) > 0
             v = verdict(signs and abs(s[2]) < min(abs(s[1]), abs(s[5])), signs)
-            out[f"{r} {kind}"] = dict(relative_slope=s, outcome=v)
+            out[f"{r} {kind}"] = dict(relative_slope=s, mean={u: v.mean() for u, v in y.items()}, outcome=v)
             state = max(state, v, key=[NO, PART, YES].index)
     return state, out
 
@@ -597,11 +727,12 @@ def fig10_groups(unit, groups):
     return state, out
 
 
-def fig10_first(unit, on):
+def fig10_first(unit, on, sugar):
+    """`sugar`: whether the first stimulus is sugar water, by the labels used. If not, no response to sugar is shown."""
     n = np.array([((unit >= o - 2) & (unit < o + 6)).sum() for o in on])
     first = {r: change(unit, on[:1], r)[0] for r in R}
-    rises, most = max(first.values()) > 0, n[0] > n[1:].max()
-    return verdict(rises and most, rises or most), dict(first=first, spikes=n)
+    rises, most = bool(sugar and max(first.values()) > 0), bool(n[0] > n[1:].max())
+    return verdict(rises and most, rises or most), dict(first=first, spikes=n, sugar_rises=rises, first_has_most=most)
 
 
 def fig10_trends(units, on):
@@ -609,6 +740,13 @@ def fig10_trends(units, on):
     a = [s[1][k] > 0 > s[2][k] for k in ("before", "during")]
     b = [s[2][k] > 0 > s[1][k] for k in ("before", "during")]
     return verdict(all(a) or all(b), any(a) or any(b)), dict(slopes=s, unit1_rises=a, unit2_rises=b)
+
+
+def amplitudes_verdict(units, single, cited, typical):
+    """All dye-coupled units below the single neuron, and "about 10 mV" as (a) the typical cited unit in 9 to 11 mV or
+    (b) no unit over 20 mV. Reproduced when both parts hold, partially when one does. Medians by unit, in mV."""
+    below, a, b = max(units) < single, 9 <= typical(cited) <= 11, max(units) <= 20
+    return verdict(below and (a or b), below or a or b), dict(below=bool(below), a=bool(a), b=bool(b), typical=float(typical(cited)))
 
 
 # Table 1 as the claims file gives it: pair -> (rho s, tolerance s, rho l, tolerance l). What the results are compared with.
@@ -650,14 +788,16 @@ EXPECTED = {"s": {k: v[:2] for k, v in TABLE1.items()}, "l": {k: v[2:] for k, v 
 
 
 def evaluate(recs, spikes, method="kmeans", seed=0):
-    """Sort the seven recordings and judge every claim that uses the sort.
-
-    Returns the units, the three tables of Rho, {claim: (outcome, numbers)}, {claim: outcome under s2} and the RMS
-    difference from Figure 5.
-    """
+    """Sort the seven recordings and judge every claim that uses the sort (`judge`), with the RMS difference from
+    Figure 5 at the end."""
     units, off = {}, {}
     for n in COUPLED:
         _, units[n], off[n] = sort(recs[n], spikes[n], method, seed)
+    return *judge(recs, units), off
+
+
+def judge(recs, units):
+    """The units, the three tables of Rho, {claim: (outcome, numbers)} and {claim: outcome under s2}."""
     lasts = {n: recs[n].duration for n in COUPLED}
     T = {k: table(units, lasts, k) for k in ("l", "s1", "s2")}
     out, second = {"table1-long-timescale-rho": match_values(T["l"], EXPECTED["l"])}, {}
@@ -684,9 +824,9 @@ def evaluate(recs, spikes, method="kmeans", seed=0):
     out["fig9-unit2-lower-baseline-higher-peak"] = fig9_peaks(u, onsets(rec))
     u, rec = units["N90122bri"], recs["N90122bri"]
     out["fig10-unit2-multisensory"] = fig10_groups(u[2], by_marker(rec))
-    out["fig10-unit1-first-sugar-only"] = fig10_first(u[1], valve(rec))
+    out["fig10-unit1-first-sugar-only"] = fig10_first(u[1], valve(rec), "sugar" in by_marker(rec))
     out["fig10-opposite-rate-trends"] = fig10_trends(u, valve(rec))
-    return units, T, out, second, off
+    return units, T, out, second
 
 
 def valve(rec):
@@ -709,7 +849,8 @@ def by_legend(on):
 
 IMAGES = dict(article="695020", version="3", file=1049978, md5="c9e2bd0a1c469873cb58b8b5488b0cf2")
 # case: [(what is imaged, dye channel, {antibody: channel})]. Cy5 is the dye (Streptavidin Cy5, Methods). n80108 and
-# n90127 have numbered channels; the deposit's own overlays (PCTgreen.jpg, OL.jpg) show channel 01 as the dye.
+# n90127 have numbered channels. For n90127 the microscope's text file gives channel 01 the range 650 to 750 nm (Cy5); for
+# n80108 the deposit's PCTgreen.jpg agrees better with channel 01 and GABAred.jpg with channel 00 (`which_channel`).
 CASES = {
     "n80108": [("neurites", "n80108/tifs_n80108GABA_S40/N80108_GABA_Series040_z*_ch01.tif",
                 {"GABA": "n80108/tifs_n80108GABA_S40/N80108_GABA_Series040_z*_ch00.tif"})],
@@ -755,13 +896,54 @@ def picture(archive, path):
     return np.array(out, float)
 
 
-def stained(dye, least=300):
-    """Dye-filled profiles: smoothed dye over half of its 99.95th percentile, at least `least` pixels (40 um2)."""
+def which_channel(archive, jpg, stack):
+    """Highest normalised cross-correlation of a deposited JPEG with the mean image of each channel of a stack."""
+    from imagecodecs import jpeg_decode
+    jpeg = jpeg_decode(archive.read("confocal_images/" + jpg)).astype(float).max(2)
+    out, b = {}, jpeg - jpeg.mean()
+    for ch in ("ch00", "ch01"):
+        mean = picture(archive, stack.format(ch)).mean(0)
+        a = ndimage.zoom(mean, b.shape[0] / mean.shape[0], order=1)
+        a -= a.mean()
+        shape = [a.shape[i] + b.shape[i] for i in (0, 1)]
+        f = np.fft.irfft2(np.fft.rfft2(a, shape) * np.conj(np.fft.rfft2(b, shape)), shape)
+        out[ch] = float(f.max() / np.sqrt((a ** 2).sum() * (b ** 2).sum()))
+    return out
+
+
+def stained(dye, least=300, part=.5):
+    """Dye-filled profiles: smoothed dye over `part` of its 99.95th percentile, at least `least` pixels (40 um2)."""
     smooth = ndimage.gaussian_filter(dye, (0, 2, 2))
-    label, n = ndimage.label(smooth > .5 * np.percentile(smooth, 99.95))
+    label, n = ndimage.label(smooth > part * np.percentile(smooth, 99.95))
     size = ndimage.sum_labels(np.ones_like(label), label, range(1, n + 1))
     keep = [i + 1 for i in range(n) if size[i] >= least]
     return label, keep, [int(size[i - 1]) for i in keep]
+
+
+def shifted(dye, antibody, times, rng, n=200):
+    """Control for `colocalized`: the dye mask moved by a random step of at least 60 pixels (22 um) over the antibody
+    image, n times. Returns the true ratios and those of every move (moves x profiles), largest profile first."""
+    smooth = ndimage.gaussian_filter(antibody, (0, 1, 1))
+    label, keep, size = stained(dye)
+    floor, boxes, places = np.percentile(smooth, 20), ndimage.find_objects(label), []
+    for m, i in sorted(zip(size, keep), reverse=True):
+        z, y, x = boxes[i - 1]
+        box = (z, slice(max(0, y.start - 31), y.stop + 31), slice(max(0, x.start - 31), x.stop + 31))
+        mine, start = label[box] == i, np.array([b.start for b in box])
+        flat = mine.any(0)
+        ring = ndimage.binary_dilation(flat, iterations=30) & ~ndimage.binary_dilation(flat, iterations=5)
+        a, b = np.argwhere(mine) + start, np.argwhere(np.broadcast_to(ring, mine.shape)) + start
+        places.append((a[::max(1, len(a) // 5000)], b[::max(1, len(b) // 5000)]))      # a sample is enough for a median
+
+    def ratios(dy, dx):
+        out = []
+        for a, b in places:
+            inside, around = (smooth[p[:, 0], (p[:, 1] + dy) % smooth.shape[1], (p[:, 2] + dx) % smooth.shape[2]] for p in (a, b))
+            tissue = around[around > floor]
+            out.append(np.median(inside) / np.median(tissue) if len(tissue) > 50 else 0)
+        return out
+    h, w = smooth.shape[1:]
+    return np.array(ratios(0, 0)), np.array([ratios(rng.integers(60, h - 60), rng.integers(60, w - 60)) for _ in range(n)])
 
 
 def colocalized(dye, antibody, times):
