@@ -8,16 +8,16 @@ adults of dataset 1 are not in an open archive, so the claims on dataset 1 and a
 
 | Claim | Outcome |
 |---|---|
-| Sleep-EDF: elderly adults have more isolated SOs (0.87 against 0.59) | Partially reproduced (0.849 against 0.592) |
+| Sleep-EDF: elderly adults have more isolated SOs (0.87 against 0.59) | Partially reproduced, on an assumption (0.849 against 0.592) |
 | Sleep-EDF: elderly adults have shorter SO trains | Reproduced, on an assumption |
 | Sleep-EDF: the group difference does not depend on the 2 s threshold | Reproduced |
 | Sleep-EDF: more consecutive SOs in young adults at equal SO density | Reproduced, on an assumption |
 | Sleep-EDF: density by group interaction | Reproduced, on an assumption |
 | Sleep-EDF: more consecutive SOs in young adults at 2 to 7 SOs per epoch | Reproduced |
 | ds005555: elderly adults have more isolated SOs (0.80 against 0.57) | Reproduced, on an assumption |
-| ds005555: elderly adults have shorter SO trains | Not reproduced, on an assumption (the means agree, the test of length 2 fails) |
+| ds005555: elderly adults have shorter SO trains | Not reproduced, on an assumption that is now revised (the test of length 2 fails and the young mean is just outside its tolerance). A change to partially reproduced is proposed |
 | ds005555: the group difference does not depend on the 2 s threshold | Reproduced |
-| ds005555: density, group and interaction in the regression | Partially reproduced |
+| ds005555: density, group and interaction in the regression | Partially reproduced, on an assumption |
 | ds005555: more consecutive SOs in young adults at 3 to 8 SOs per epoch | Reproduced, on an assumption |
 | Dataset 1 alone (five claims) | Blocked: dataset missing |
 | Isolated and consecutive SOs differ in waveform | Partially reproduced (elderly adults only) |
@@ -29,13 +29,16 @@ reasoning and the differences from the paper's method.
 Two choices matter. The paper does not say which of the two Sleep-EDF nights it used. The second is assumed for all
 claims, because the young adults' train lengths equal the paper's Table S8 to three decimals on that night. The
 density by group interaction is absent on the first night. For ds005555 the paper chose C3 or C4 by eye and does not list
-the choice. The cleaner channel of each recording, by an automatic rule, is assumed for all claims. The shorter trains of
-elderly adults would be reproduced with C3 for all.
+the choice. An earlier version took the cleaner channel of each recording, and the coefficients of the paper's Table S7
+speak against it. C3, and C4 where C3 is noisy, is now assumed for the young adults, and the claims are graded under every
+choice of channel for the elderly adults. On that assumption the shorter trains of elderly adults are partially reproduced
+(all but length 7). The recorded outcome waits for a third round of verification.
 
 One 6-minute run in SC4582, probably an artifact, keeps the first claim from being fully reproduced.
 
 Checks of the data: ages, sexes and counts against the paper, sampling rates, units, the clock of the scoring against
-the EEG, repeated recordings and people, lights-off times against the scored sleep, and SHA-256 of every file read.
+the EEG, repeated recordings and people, lights-off times against the scored sleep, and a checksum of every
+file read (SHA-256, or the git blob id for the text files of ds005555).
 
 The notebook also shows the pooled analysis on the 93 of 108 subjects whose data are public. Those values
 decide no outcome.

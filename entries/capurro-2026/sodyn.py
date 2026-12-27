@@ -2,7 +2,8 @@
 
 Dataset 3 of the paper is PHYSIONET sleep-edfx version 1.0.0 (doi:10.13026/c2x676). Dataset 2 is OpenNeuro
 ds005555 snapshot 1.1.0, and the elderly half of dataset 1 is OSF b6afs. Files are read into memory from
-the archives and checked against the archives' SHA-256; nothing is written to disk.
+the archives and checked against the archives' SHA-256 (the git blob id for the text files of OpenNeuro); nothing is
+written to disk.
 
 Where the parameters come from. "P1" to "P8", "T1" to "T4" and "O1" to "O13" are the pipeline steps, tests
 and open details at the head of claims/capurro-2026.yaml, which cites the paper for each. Choices made here:
@@ -13,6 +14,9 @@ and open details at the head of claims/capurro-2026.yaml, which cites the paper 
   lies between 92 and 314 minutes, so every limit in that range gives the same result.
 - Positive peak (P3). "An unspecified positive peak amplitude" (Methods, SO detection) is passed to YASA as no
   limit. YASA's default (10 uV) is a variant.
+- Channel of dataset 2 (O12). The choice is not listed. For the young adults, match_channels finds the one choice that gives
+  their column of Table S7. For the elderly adults every choice is run. ASSUMPTION. cleaner_channel, an automatic rule, is
+  another reading, and is used where datasets 1 and 2 enter the pooled variants.
 - Randomization (O10). A marker closer than 0.5 s to the one before it is drawn again. Standard choice.
 - Welch blocks (Methods, power analysis) are taken within unbroken runs of a stage. Standard choice.
 """
@@ -37,7 +41,8 @@ yasa_log = __import__("logging").getLogger("yasa")
 yasa_log.setLevel("CRITICAL")
 
 SLUG, VERSION = "sleep-edfx", "1.0.0"
-PN = f"https://physionet.org/files/{SLUG}/{VERSION}/"
+# The public bucket to which https://physionet.org/files/sleep-edfx/1.0.0/<path> redirects (docs/archives/physionet.md)
+PN = f"https://physionet-open.s3.amazonaws.com/{SLUG}/{VERSION}/"
 SUMS_SHA256 = "1bc88e19e2e921f7851d7cf61e31ceb8f6d670211ca546a323e9db5a77525edf"  # targets/physionet.json
 ON_ID, ON_TAG = "ds005555", "1.1.0"
 OSF_ID = "b6afs"
@@ -78,6 +83,14 @@ def checked(url, sha256):
 def physionet_files():
     text = checked(PN + "SHA256SUMS.txt", SUMS_SHA256).decode()
     return {p: s for s, p in (line.split(maxsplit=1) for line in text.splitlines())}
+
+
+def git_checked(f):
+    """A file OpenNeuro keeps in git, checked against its git blob id."""
+    data = get(f["urls"][0])
+    if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != f["id"]:
+        raise OSError(f"{f['filename']}: git blob hash differs")
+    return data
 
 
 def openneuro_files():
@@ -242,9 +255,7 @@ def _load_ds2(job):
     number, group, person, edf, events = job
     sha = re.search(r"--([0-9a-f]{64})", edf["id"]).group(1)
     x, sf, h = edf_signals(checked(edf["urls"][0], sha), ["PSG_C3", "PSG_C4"])
-    text = get(events["urls"][0])
-    if hashlib.sha1(b"blob %d\0" % len(text) + text).hexdigest() != events["id"]:
-        raise OSError(f"{events['filename']}: git blob hash differs")
+    text = git_checked(events)
     table = pd.read_csv(io.BytesIO(text), sep="\t")
     if not np.allclose(table.onset, np.arange(len(table)) * EPOCH):
         raise ValueError(f"{events['filename']}: epochs are not consecutive")
@@ -252,7 +263,7 @@ def _load_ds2(job):
     hyp, channels = process({"C3": x["PSG_C3"], "C4": x["PSG_C4"]}, sf, hyp, group)
     return {"dataset": 2, "subject": f"sub-{number}", "person": f"pid-{person}", "night": 0, "group": group, "sf": sf,
             "hyp": hyp, "first": 0, "main_end": len(hyp), "channels": channels, "scored": hyp,
-            "files": {edf["filename"]: sha}}
+            "files": {edf["filename"]: sha, events["filename"]: hashlib.sha256(text).hexdigest()}}
 
 
 def _load_ds1(job):
@@ -305,7 +316,7 @@ def jobs_ds3():
 
 def jobs_ds2():
     files = openneuro_files()
-    table = pd.read_csv(io.BytesIO(get(files["participants.tsv"]["urls"][0])), sep="\t").set_index("participant_id")
+    table = pd.read_csv(io.BytesIO(git_checked(files["participants.tsv"])), sep="\t").set_index("participant_id")
     stem = "sub-{0}/eeg/sub-{0}_task-Sleep_acq-psg_{1}"
     return [(n, g, table.pid[f"sub-{n}"], files[stem.format(n, "eeg.edf")], files[stem.format(n, "events.tsv")])
             for g, numbers in DS2.items() for n in numbers], table
@@ -326,9 +337,99 @@ def jobs_ds1():
 def cleaner_channel(rec, limit=500.0):
     """The channel with fewer NREM epochs that swing more than `limit` uV, then the smaller median swing. A stand-in
     for "the best-quality central channel (C3 or C4) was selected for each subject based on visual inspection" (Methods,
-    Preprocessing; O12), a choice the paper does not list. ASSUMPTION, used for all dataset 2 claims."""
+    Preprocessing; O12), a choice the paper does not list. Table S7 speaks against it for dataset 2."""
     return min(rec["channels"], key=lambda c: ((rec["channels"][c]["nrem_swing"] > limit).sum(),
                                                np.median(rec["channels"][c]["nrem_swing"])))
+
+
+def channel_assignments(n):
+    """All 2^n choices of one of two channels for n recordings, as rows of 0 and 1."""
+    return (np.arange(2 ** n)[:, None] >> np.arange(n)) & 1
+
+
+def match_channels(counts, mean, sem, tol=0.00051, near=0.002):
+    """The channel choices under which a group's train-length table comes out as printed (O12).
+
+    `counts` is recordings x 2 channels x lengths; `mean` and `sem` are the printed columns of Table S7. Every one of the
+    2^n choices is tried. A recording without a train on the chosen channel is left out, as in P5. `tol` is half the last
+    printed digit. Returns the choices whose means are all within `near` of the table (1 is the second channel), a table that
+    says for each whether its means and its SEMs agree to the printed digit, and counts over all choices."""
+    counts = np.asarray(counts, float)
+    n, total = len(counts), counts.sum(-1, keepdims=True)
+    p = np.divide(counts, total, out=np.zeros_like(counts), where=total > 0)
+    terms, k = np.concatenate([p, p ** 2, total > 0], -1), counts.shape[-1]
+
+    def sums(part):
+        out = np.zeros((1, terms.shape[-1]))
+        for i in part:
+            out = np.concatenate([out + terms[i, 0], out + terms[i, 1]])  # recording i is bit i of the row number
+        return out
+
+    first, found = sums(range(n // 2)), []
+    tally = {"choices": 2 ** n, "means agree": 0, "SEMs agree": 0, "both agree": 0, "means near": 0}
+    for j, rest in enumerate(sums(range(n // 2, n))):
+        t = first + rest
+        with np.errstate(divide="ignore", invalid="ignore"):
+            m = t[:, :k] / t[:, -1:]
+            s = np.sqrt(np.maximum(t[:, k:2 * k] / t[:, -1:] - m ** 2, 0) / (t[:, -1:] - 1))
+        off = np.abs(m - mean).max(1)
+        a, close, b = off <= tol, off <= near, (np.abs(s - sem) <= tol).all(1)
+        for key, v in zip(list(tally)[1:], (a, b, a & b, close)):
+            tally[key] += int(v.sum())
+        found += [((j << (n // 2)) + int(q), bool(a[q]), bool(b[q])) for q in np.flatnonzero(close)]
+    bits = np.array([[(q >> i) & 1 for i in range(n)] for q, _, _ in found], int).reshape(-1, n)
+    return bits, pd.DataFrame([f[1:] for f in found], columns=["means", "sems"], dtype=bool), tally
+
+
+def dirichlet_cells(mean_log, n):
+    """dirichlet_cell for many samples at once, by Newton's method: `mean_log` is samples x lengths, `n` the size of each.
+    Returns log alphas and their variances."""
+    mean_log, n = np.asarray(mean_log, float), np.broadcast_to(np.asarray(n, float), len(mean_log))
+    a = np.full(mean_log.shape, 0.5)
+    for _ in range(200):
+        g = special.digamma(a.sum(1, keepdims=True)) - special.digamma(a) + mean_log
+        q, z = -special.polygamma(1, a), special.polygamma(1, a.sum(1, keepdims=True))
+        step = (g - (g / q).sum(1, keepdims=True) / (1 / z + (1 / q).sum(1, keepdims=True))) / q
+        new = a - step
+        new = np.where(new > 0, new, a / 4)
+        done = np.abs(new / a - 1).max() < 1e-10
+        a = new
+        if done:
+            break
+    else:
+        raise RuntimeError("Dirichlet fit did not converge")
+    d, z = a ** 2 * special.polygamma(1, a), special.polygamma(1, a.sum(1))  # the information n (diag(d) - z a a')
+    var = (1 / d + (a / d) ** 2 * (z / (1 - z * (a ** 2 / d).sum(1)))[:, None]) / n[:, None]
+    return np.log(a), var
+
+
+def dirichlet_choices(fixed, options, bits):
+    """dirichlet_group for one fixed group against the other group under every channel choice in `bits`. `fixed` is
+    subjects x lengths; `options` is recordings x 2 channels x lengths, nan where a channel has no train. Returns the
+    coefficients (fixed minus other), their p-values and the other group's means, one row per choice."""
+    i, k, has = np.arange(options.shape[0]), options.shape[2], ~np.isnan(options[..., 0])
+    size, filled = has[i, bits].sum(1), np.where(np.isnan(options), 0, options)
+    b, var = np.empty((len(bits), k)), np.empty((len(bits), k))
+    for m in np.unique(size):
+        w, n = size == m, len(fixed) + m
+        inside = lambda p: (p * (n - 1) + 1 / k) / n  # the transformation of dirichlet_group; the data have zeros
+        la, cov = dirichlet_cell(inside(fixed))
+        logs = np.where(has[..., None], np.log(inside(filled)), 0)
+        lb, vb = dirichlet_cells(logs[i, bits[w]].sum(1) / m, m)
+        b[w], var[w] = la - lb, np.diag(cov) + vb
+    return b, 2 * stats.norm.sf(np.abs(b / np.sqrt(var))), filled[i, bits].sum(1) / size[:, None]
+
+
+def density_choices(cons, density, young):
+    """density_model for many channel choices at once, one row per choice. Returns b and p (columns intercept, density,
+    group, density x group)."""
+    d, g = density - density.mean(1, keepdims=True), np.broadcast_to(np.asarray(young, float), density.shape)
+    X = np.stack([np.ones_like(d), d, g, d * g], -1)
+    inv = np.linalg.inv(np.einsum("nij,nik->njk", X, X))
+    b = np.einsum("njk,nik,ni->nj", inv, X, cons)
+    res, df = cons - np.einsum("nij,nj->ni", X, b), d.shape[1] - 4
+    se = np.sqrt(np.einsum("njj->nj", inv) * (res ** 2).sum(1)[:, None] / df)
+    return b, 2 * stats.t.sf(np.abs(b / se), df)
 
 
 def _run(task):
