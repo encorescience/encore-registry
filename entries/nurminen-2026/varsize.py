@@ -9,8 +9,8 @@ Where each parameter comes from:
 - The authors' own derived tables, which are in the dataset, are used only as a check of this module.
 
 Import this module before numpy. Which minimum the basin-hopping fits reach depends on the last bits of the arithmetic, and the
-linear-algebra library picks its code by processor, so the same seed gave other fits on another machine. The two settings below
-fix that choice. The outcomes use one start from the code's seed, as M4 says; `lowest` takes the best of five starts, as a check.
+linear-algebra library picks its code by processor. Two runs of an earlier version from the same seed ended in other fits, which is
+put down to this. The two settings below fix that choice. The outcomes use one start from the code's seed, as M4 says; `lowest` takes the best of five starts, as a check.
 """
 import os
 
@@ -206,8 +206,8 @@ _BOUNDS = [(1e-4, 1), (1, 30), (1e-4, 30), (1e-4, 30), (1e-4, 100), (0, 100), (0
 
 def fit_rate(x, y, offset=True, maxfev=3000):
     """Least squares, parameters not negative; when curve_fit fails, basin hopping (code). Returns parameters, fallback used.
-    The code allows 100000 evaluations, which takes 40 s per unit that fails. 3000 are allowed here; the notebook compares the
-    two limits for every unit of its main tables that reaches the lower one."""
+    The code allows 100000 evaluations, which takes 40 s per unit that fails. 3000 are allowed here; the notebooks compare the
+    two limits for every unit of their main tables that reaches the lower one, and give the outcomes with the higher (`limit`)."""
     n = 5 if offset else 4
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -280,6 +280,14 @@ def fit_rate_limits(jobs):
     with multiprocessing.get_context("fork").Pool(4) as pool:
         r = pool.starmap(fit_rate, [(x, y, True, limit) for x, y in jobs for limit in (3000, 100000)], chunksize=1)
     return list(zip(r[::2], r[1::2]))
+
+
+def with_rate_fits(t, measured, fits, seed=FIT_SEED):
+    """The table t with the rate fits of some units replaced. fits: unit -> what fit_rate returns. The other fit of these units is
+    repeated from the seed of t, as the table does not keep its parameters."""
+    doubles = [fit_double(measured[u]["x"], measured[u]["ff"], seed=seed) for u in fits]
+    new = table({u: measured[u] for u in fits}, [(*fits[u], r.x, r.fun) for u, r in zip(fits, doubles)])
+    return pd.concat([t[~t.unit.isin(list(fits))], new]).set_index("unit").loc[t.unit].reset_index()
 
 
 def lowest(tables):

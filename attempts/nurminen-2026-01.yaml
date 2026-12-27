@@ -94,10 +94,10 @@ outcomes:
   notes: IG Fano-factor is lowest at twice the RF (geometric mean 0.94), below its value at the RF (p
     = 0.040), and does not differ from it at 4 and 8 times the RF or at 26 degrees (p = 0.70, 0.88 and
     0.81). Over five seeds p at 2xRF is 0.028 to 0.043. The geometric means at 2 and 4 times the RF differ
-    by 0.006 or less, and under seed+3000 the lowest is at 4 times the RF, which makes the outcome partial.
-    Without the offset the decrease at 2xRF has p = 0.08 (not reproduced). In the code's windows p = 0.009
-    (reproduced). With the lowest-error fit of the five starts for each MU, p at 2xRF is 0.084 and the
-    claim is not reproduced.
+    by less than 0.01 under every seed, and under seed+3000 the lowest is at 4 times the RF, which makes
+    the outcome partial. Without the offset the decrease at 2xRF has p = 0.08 (not reproduced). In the
+    code's windows p = 0.009 (reproduced). With the lowest-error fit of the five starts for each MU, p
+    at 2xRF is 0.084 and the claim is not reproduced.
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
@@ -208,8 +208,10 @@ outcomes:
     (p = 0.026). Reading (b) of M5 is adopted. All five seeds give the same outcome (G p = 0.024 to 0.027).
     Reading (a) gives IG -6.4% (p = 0.029), SG 6.6% (p = 0.0503) and G 4.3% (p = 0.21), which meets the
     criterion by a hair, and over the seeds its outcome is reproduced once, partial twice and not reproduced
-    twice. In the code's windows both readings reproduce the claim. The open question is which slope defines
-    the surround. The lowest-error fits are partial under (b) and not reproduced under (a).
+    twice. In the code's windows both readings reproduce the claim. Without the additive offset reading
+    (b) does too (IG -14.4%, p = 0.001; SG 1.5%, p = 0.29; G -6.2%, p = 0.39) and reading (a) is partial.
+    The open questions are which slope defines the surround and whether the functions carry an offset.
+    The lowest-error fits are partial under (b) and not reproduced under (a).
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
@@ -217,8 +219,10 @@ outcomes:
     Methods (Function fitting, paragraph 2) say "at least 10% higher than the minimum slope", which can
     also mean 0.9 times; the code uses 0.1, and the authors'' stored Fano-factors at the surround match
     it within 5% in 96% of MUs, against 23% for 0.9.'
-  - The rate and Fano-factor functions carry an additive offset, reading (a) of M4. The Methods (Function
-    fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
+  - 'Assumed: the fitted functions carry an additive offset, reading (a) of M4. The Methods (Function
+    fitting) print no formula, the code fits five parameters per function, and the authors'' stored RF
+    diameters are returned within 5% for 99% of MUs with the offset and 32% without it. The outcome differs
+    without the offset.'
   - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
     M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome is the
     same without them.
@@ -233,9 +237,9 @@ outcomes:
     p is 0.044, 0.047, 0.049, 0.10 and 0.048; under seed+3000 the outcome is partial. In the code's windows
     the median is 16.4 (p = 0.099), and the authors' stored fits give 17.4 with p = 0.095 by the same
     test, where the paper prints 0.04. By animal the median is 14.9 in MK366 and 53.8 in MK374. No MU
-    has a change of 564%, here (largest 236%) or in the stored fits (151%), so none is left out. Without
-    the offset 6.6% (p = 0.18). The lowest-error fits give the same median and p, with a largest change
-    of 316%.
+    has a change of 564%, in any table made here (largest 236% in the main one and 497% for a single 400
+    ms count) or in the stored fits (151%), so none is left out. Without the offset 6.6% (p = 0.18). The
+    lowest-error fits give the same median and p, with a largest change of 316%.
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
@@ -558,8 +562,11 @@ outcomes:
     fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
   - The rule of the code selects the 60 units (2 spikes above baseline, counted from 50 to 450 ms, and
     a signal-to-noise ratio above 2.5); with the Methods' 50 to 350 ms it gives 56.
-  - The rate fits of SUs 14 and 74 stop at 3000 evaluations and take the code's fallback, basin hopping.
-    With the 100000 evaluations of the code they converge, to a larger error.
+  - The rate fits of SUs 14 and 74, both in SG layers, stop at 3000 evaluations and take the code's fallback,
+    basin hopping. With the 100000 evaluations of the code they converge, to a larger error and a suppression
+    index of 0. The RF diameters in the authors' table (2.39 and 0.57 degrees) are close to those of the
+    fits used here (2.43 and 0.58), not to those of the converged ones (5.88 and 1.53). The outcome is
+    the same with the converged fits, and without the two units.
   seed_sensitive: true
 - claim: su-units-vary-in-every-layer
   outcome: reproduced
@@ -590,17 +597,25 @@ outcomes:
     all 59 units the means are 0.87 (p = 0.001) and 0.95 (p = 0.064). Partial in both samples. The two-sided
     p-values are 0.19 and 0.003 (kept) and 0.13 and 0.002 (all). Over five seeds the SG mean is 0.93 to
     0.95 and the IG mean 0.83 in the kept sample, partial under each; with all units seed+3000 gives SG
-    p = 0.013, which would reproduce the claim. The code's windows give SG 0.92 (p = 0.020) and IG 0.84
-    (p = 0.005). The 51 units of the 3-spike rule of M1 give 0.96 (p = 0.099) and 0.86 (p = 0.002), partial.
+    p = 0.013, which would reproduce the claim. Without the additive offset all 59 units reproduce the
+    claim (SG 0.93, p = 0.007, IG 0.85, p = 0.003), and the 45 kept units give SG 0.92 (p = 0.013) and
+    IG 0.80 (p = 0.002), partial. The code's windows give SG 0.92 (p = 0.020) and IG 0.84 (p = 0.005).
+    The 51 units of the 3-spike rule of M1 give 0.96 (p = 0.099) and 0.86 (p = 0.002), partial.
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
-  - The rate and Fano-factor functions carry an additive offset, reading (a) of M4. The Methods (Function
-    fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
+  - 'Assumed: the fitted functions carry an additive offset, reading (a) of M4. The Methods (Function
+    fitting) print no formula, the code fits five parameters per function, and the authors'' stored RF
+    diameters are returned within 5% for 99% of MUs with the offset and 32% without it. Without the offset
+    the claim is reproduced in the sample of all tuned units.'
   - The rule of the code selects the 60 units (2 spikes above baseline, counted from 50 to 450 ms, and
     a signal-to-noise ratio above 2.5); with the Methods' 50 to 350 ms it gives 56.
-  - The rate fits of SUs 14 and 74 stop at 3000 evaluations and take the code's fallback, basin hopping.
-    With the 100000 evaluations of the code they converge, to a larger error.
+  - The rate fits of SUs 14 and 74, both in SG layers, stop at 3000 evaluations and take the code's fallback,
+    basin hopping. With the 100000 evaluations of the code they converge, to a larger error and a suppression
+    index of 0. The RF diameters in the authors' table (2.39 and 0.57 degrees) are close to those of the
+    fits used here (2.43 and 0.58), not to those of the converged ones (5.88 and 1.53). The outcome is
+    the same with the converged fits, and without the two units.
+  assumed: true
   seed_sensitive: true
 - claim: su-far-surround
   outcome: reproduced
@@ -628,8 +643,11 @@ outcomes:
     without the offset.'
   - The rule of the code selects the 60 units (2 spikes above baseline, counted from 50 to 450 ms, and
     a signal-to-noise ratio above 2.5); with the Methods' 50 to 350 ms it gives 56.
-  - The rate fits of SUs 14 and 74 stop at 3000 evaluations and take the code's fallback, basin hopping.
-    With the 100000 evaluations of the code they converge, to a larger error.
+  - The rate fits of SUs 14 and 74, both in SG layers, stop at 3000 evaluations and take the code's fallback,
+    basin hopping. With the 100000 evaluations of the code they converge, to a larger error and a suppression
+    index of 0. The RF diameters in the authors' table (2.39 and 0.57 degrees) are close to those of the
+    fits used here (2.43 and 0.58), not to those of the converged ones (5.88 and 1.53). The outcome is
+    the same with the converged fits, and without the two units.
   assumed: true
 - claim: su-size-at-lowest-fano
   outcome: reproduced
@@ -642,7 +660,9 @@ outcomes:
     units, beyond the RF and within the paper's errors, with quartiles from about 1 to 19 times the RF.
     Those values are for all 59 units. The 45 kept by the code give 2.99 and 2.85. Over five seeds 3.2
     to 3.8 and 2.6 to 3.1. The tolerance spans 0.8 to 4.2 and 0.9 to 5.1, so the test is lenient. Without
-    the offset SG is 6.2 (partial). The 51 units of the 3-spike rule of M1 give 3.8 and 2.9 (reproduced).
+    the offset SG is 6.2 (partial). Without SUs 14 and 74, whose rate fits stop at the limit used here,
+    all tuned units give 6.1 in SG (partial) and the units kept by the code 3.2 (reproduced). The 51 units
+    of the 3-spike rule of M1 give 3.8 and 2.9 (reproduced).
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
@@ -652,8 +672,11 @@ outcomes:
     without the offset.'
   - The rule of the code selects the 60 units (2 spikes above baseline, counted from 50 to 450 ms, and
     a signal-to-noise ratio above 2.5); with the Methods' 50 to 350 ms it gives 56.
-  - The rate fits of SUs 14 and 74 stop at 3000 evaluations and take the code's fallback, basin hopping.
-    With the 100000 evaluations of the code they converge, to a larger error.
+  - The rate fits of SUs 14 and 74, both in SG layers, stop at 3000 evaluations and take the code's fallback,
+    basin hopping. With the 100000 evaluations of the code they converge, to a larger error and a suppression
+    index of 0. The RF diameters in the authors' table (2.39 and 0.57 degrees) are close to those of the
+    fits used here (2.43 and 0.58), not to those of the converged ones (5.88 and 1.53). The outcome is
+    the same with the converged fits, and without the two units.
   assumed: true
 - claim: su-size-at-highest-fano
   outcome: reproduced
@@ -677,8 +700,11 @@ outcomes:
     without the offset.'
   - The rule of the code selects the 60 units (2 spikes above baseline, counted from 50 to 450 ms, and
     a signal-to-noise ratio above 2.5); with the Methods' 50 to 350 ms it gives 56.
-  - The rate fits of SUs 14 and 74 stop at 3000 evaluations and take the code's fallback, basin hopping.
-    With the 100000 evaluations of the code they converge, to a larger error.
+  - The rate fits of SUs 14 and 74, both in SG layers, stop at 3000 evaluations and take the code's fallback,
+    basin hopping. With the 100000 evaluations of the code they converge, to a larger error and a suppression
+    index of 0. The RF diameters in the authors' table (2.39 and 0.57 degrees) are close to those of the
+    fits used here (2.43 and 0.58), not to those of the converged ones (5.88 and 1.53). The outcome is
+    the same with the converged fits, and without the two units.
   assumed: true
 - claim: fig3a-example-amplifiers
   outcome: partially_reproduced
@@ -746,7 +772,8 @@ outcomes:
     for the fitted RF with outliers kept. The other three combinations put all medians below 1 and IG
     outside its margin (0.33). Over five seeds 0.54 to 0.59, 0.28 to 0.57 and 0.39 to 0.42. The medians
     rest on 16, 9 and 17 MUs. The groups come from an uncorrected test at 18 or 19 diameters that finds
-    an increase in 90% of MUs when baseline counts stand for the stimulus (fig3-proportion-of-amplifiers).
+    an increase in 90% of MUs (80 to 90% over five seeds) when baseline counts stand for the stimulus
+    (fig3-proportion-of-amplifiers).
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
@@ -774,7 +801,8 @@ outcomes:
     stored maxima average 3.32 in SG, and 3.14 after the outlier rule of the text, not the printed 1.85,
     so how that number was formed stays open. A decrease cannot exceed the baseline Fano-factor, and MUs
     with a high baseline have more room to fall. The groups come from an uncorrected test at 18 or 19
-    diameters that finds an increase in 90% of MUs when baseline counts stand for the stimulus (fig3-proportion-of-amplifiers).
+    diameters that finds an increase in 90% of MUs (80 to 90% over five seeds) when baseline counts stand
+    for the stimulus (fig3-proportion-of-amplifiers).
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
@@ -801,8 +829,8 @@ outcomes:
     significance under seed+2000 (p = 0.087). The code's version returns the paper's values within 0.08
     (3.50 and 1.89, 4.70 and 2.30, 2.82 and 1.65, 1.63 and 1.76). A decrease from a high baseline is easier
     to detect, and an increase harder, so part of the difference is built into the grouping. The groups
-    come from an uncorrected test at 18 or 19 diameters that finds an increase in 90% of MUs when baseline
-    counts stand for the stimulus (fig3-proportion-of-amplifiers).
+    come from an uncorrected test at 18 or 19 diameters that finds an increase in 90% of MUs (80 to 90%
+    over five seeds) when baseline counts stand for the stimulus (fig3-proportion-of-amplifiers).
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
@@ -821,7 +849,8 @@ outcomes:
     the difference. The authors' stored baseline rates, in spikes per 100 ms, are 1.57 and 2.50, that
     is 15.7 and 25.0 Hz. The printed values are 2.6 and 2.4 times the stored ones, near the 2.5 that dividing
     by 0.4 s in place of 0.1 s gives. The groups come from an uncorrected test at 18 or 19 diameters that
-    finds an increase in 90% of MUs when baseline counts stand for the stimulus (fig3-proportion-of-amplifiers).
+    finds an increase in 90% of MUs (80 to 90% over five seeds) when baseline counts stand for the stimulus
+    (fig3-proportion-of-amplifiers).
   deviations:
   - Windows follow the Methods, 50 to 450 ms after onset (Methods, Fano-factor, paragraph 1). The code's
     windows hold 0 to 400 ms and are the variant `code`.
@@ -840,9 +869,11 @@ outcomes:
     a visual check and says little about eye movements, since units that share variability are expected
     to give such trials. In trial 9 firing is reduced to 53 to 66% of the mean trial in the three layers,
     and the MUs together are never silent for more than 16 ms. The code leaves out trial 4 with the comment
-    "eye movement etc"; without it the rule finds trials 9 and 28. The outcome rests on the first part.
-    The code's version of the test counts 11 MUs below the RF, near the paper's 12. The counts are the
-    same under all five seeds.
+    "eye movement etc"; without it the rule finds trials 9 and 28. The outcome is not reproduced only
+    because both parts of the criterion fail, the first by the count of MUs and the second by the literal
+    count of low trials, which one trial decides. With trial 9 set aside the second part would hold and
+    the outcome would be partial. The code's version of the test counts 11 MUs below the RF, near the
+    paper's 12. The counts are the same under all five seeds.
   deviations:
   - Fano-factor, its baseline and their difference are resampled over trials (Methods, Fano-factor, paragraph
     3). The code resamples the stimulus Fano-factor only, over 0 to 300 ms, and is the variant `code`.
@@ -919,9 +950,11 @@ outcomes:
     reading alone gives the values of Figure 4, which the claims file then prefers.'
   - The rate and Fano-factor functions carry an additive offset, reading (a) of M4. The Methods (Function
     fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
 - claim: fig5c-rf-stimulus-lowers-shared-variance
   outcome: partially_reproduced
@@ -935,8 +968,8 @@ outcomes:
     in G layers (p < 0.001), and by 18.5% in IG layers, where it is not significant (p = 0.098). All three
     medians are within the paper's margins. Over five seeds of the random starts the IG median is -21.1
     to -14.3 and p is 0.098, 0.100, 0.0475, 0.098 and 0.17; under seed+2000 the claim is reproduced. In
-    the code's windows, with a baseline that includes 50 ms of stimulus, IG is -27.9% (p = 0.009) and
-    the claim is reproduced. The layers do not differ (ANOVA p = 0.16; the paper gives no test). By animal
+    the code's windows, 49 to 349 ms with a baseline of -350 to -50 ms, IG is -27.9% (p = 0.009) and the
+    claim is reproduced. The layers do not differ (ANOVA p = 0.16; the paper gives no test). By animal
     the G median is -67.0 in MK366 and -11.8 in MK374. Without the square root shared variance rises with
     the stimulus (not reproduced). The lowest-error fits give the same outcome (IG p = 0.094).
   deviations:
@@ -948,9 +981,11 @@ outcomes:
     diameters are returned within 5% for 99% of MUs with the offset and 32% without it. The outcome differs
     without the offset.'
   - The baseline is the last 300 ms before onset.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
   seed_sensitive: true
 - claim: fig5d-near-surround-lowers-ig-shared-variance
@@ -972,9 +1007,11 @@ outcomes:
     reading alone gives the values of Figure 4, which the claims file then prefers.'
   - The rate and Fano-factor functions carry an additive offset, reading (a) of M4. The Methods (Function
     fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
 - claim: fig5e-per-neuron-surround-no-effect
   outcome: not_reproduced
@@ -996,17 +1033,18 @@ outcomes:
   - 'Assumed: Factor Analysis takes one square-rooted count per trial of 300 ms, reading (a)(ii) of M10.
     The Methods (Factor Analysis) say "A 300-ms window was used" and do not mention a transform; this
     reading alone gives the values of Figure 4, which the claims file then prefers.'
-  - 'Assumed: the fitted functions carry an additive offset, reading (a) of M4. The Methods (Function
-    fitting) print no formula, the code fits five parameters per function, and the authors'' stored RF
-    diameters are returned within 5% for 99% of MUs with the offset and 32% without it. The outcome differs
-    without the offset.'
+  - The rate and Fano-factor functions carry an additive offset, reading (a) of M4. The Methods (Function
+    fitting) print no formula; the offset returns the authors' stored fits and its absence does not. The
+    outcome is the same without it, under both readings of M5.
   - 'Assumed: the per-neuron surround is reading (b) of M5, the slope back at 0.1 times its minimum. The
     Methods (Function fitting, paragraph 2) say "at least 10% higher than the minimum slope", which can
     also mean 0.9 times; the code uses 0.1, and the authors'' stored Fano-factors at the surround match
     it within 5% in 96% of MUs, against 23% for 0.9.'
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
   seed_sensitive: true
 - claim: fig5f-far-surround-lowers-ig-shared-variance
@@ -1031,9 +1069,11 @@ outcomes:
     fitting) print no formula, the code fits five parameters per function, and the authors'' stored RF
     diameters are returned within 5% for 99% of MUs with the offset and 32% without it. The outcome differs
     without the offset.'
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
 - claim: fig5f-far-surround-sg-g-unchanged
   outcome: partially_reproduced
@@ -1045,18 +1085,20 @@ outcomes:
   notes: At 26 degrees the SG median change of shared variance is 14.9% and not significant (p = 0.10).
     The G median is 45.3%, above the paper's margin, and significantly above zero (p = 0.025). Over five
     seeds the SG median is 14.9 to 20.9 and G 12.8 to 50.4 with p = 0.025, 0.024, 0.41, 0.40 and 0.027;
-    under seeds +2000 and +3000 the claim is reproduced, as it is in the code's window. By animal the
-    G median is 58.6 in MK366 and -13.3 in MK374. So do the lowest-error fits of the five starts (SG 11.4%,
-    G 26.3% with p = 0.093).
+    under seeds +2000 and +3000 the claim is reproduced, as it is in the code's window and with the lowest-error
+    fits of the five starts (SG 11.4%, G 26.3% with p = 0.093). By animal the G median is 58.6 in MK366
+    and -13.3 in MK374.
   deviations:
   - Factor Analysis takes one square-rooted count per trial from 50 to 350 ms (Methods, Factor Analysis,
     "A 300-ms window was used"), the reading that gives the values of Figure 4. The other readings of
     M10 give the same outcome.
   - The rate and Fano-factor functions carry an additive offset, reading (a) of M4. The Methods (Function
     fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   seed_sensitive: true
 - claim: fig5g-size-at-lowest-shared-variance
   outcome: partially_reproduced
@@ -1080,9 +1122,11 @@ outcomes:
     fitting) print no formula, the code fits five parameters per function, and the authors'' stored RF
     diameters are returned within 5% for 99% of MUs with the offset and 32% without it. The outcome differs
     without the offset.'
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
   seed_sensitive: true
 - claim: fig5h-size-at-highest-shared-variance
@@ -1103,9 +1147,11 @@ outcomes:
     reading alone gives the values of Figure 4, which the claims file then prefers.'
   - The rate and Fano-factor functions carry an additive offset, reading (a) of M4. The Methods (Function
     fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
 - claim: figs5-1-mean-matched-small-against-rf
   outcome: partially_reproduced
@@ -1135,9 +1181,11 @@ outcomes:
     without the offset.'
   - The matching code is in a library that is not public; it is written here from the Appendix (Mean-matched
     Fano-factor analysis) and the calls in the code.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
 - claim: figs5-1-mean-matched-near-surround-no-effect
   outcome: reproduced
@@ -1157,9 +1205,11 @@ outcomes:
     fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
   - The matching code is in a library that is not public; it is written here from the Appendix (Mean-matched
     Fano-factor analysis) and the calls in the code.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
   seed_sensitive: true
 - claim: figs5-1-mean-matched-far-surround-raises-sg-g
@@ -1189,9 +1239,11 @@ outcomes:
     fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
   - The matching code is in a library that is not public; it is written here from the Appendix (Mean-matched
     Fano-factor analysis) and the calls in the code.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
   assumed: true
 - claim: figs5-1-mean-matched-far-surround-ig-no-effect
   outcome: partially_reproduced
@@ -1216,9 +1268,11 @@ outcomes:
     fitting) print no formula; the offset returns the authors' stored fits and its absence does not.
   - The matching code is in a library that is not public; it is written here from the Appendix (Mean-matched
     Fano-factor analysis) and the calls in the code.
-  - The rate fits of MUs 92, 105 and 106 do not converge and are kept through the code's fallback, basin
-    hopping. M4 leaves failed fits out; the authors' table holds a fit for each of these MUs. The outcome
-    is the same without them.
+  - The rate fits of MUs 105 and 106 do not converge and are kept through the code's fallback, basin hopping.
+    That of MU 92 stops at the 3000 evaluations allowed here and takes the fallback too; with the 100000
+    of the code it converges to a fit with a smaller error. M4 leaves failed fits out; the authors' table
+    holds a fit for each of these MUs. The outcome is the same without the three MUs, and with the converged
+    fit of MU 92.
 findings:
 - kind: metadata_error
   statement: selectedData_macaque_Jun2023.pkl is described in the README as "the multi-unit spiking data
@@ -1239,18 +1293,23 @@ findings:
   output: finding-multiple-spikes-per-ms
 - kind: metadata_insufficient
   statement: The field `baseline` of both raw files, which the selection of units uses, has no description.
-    It holds counts per trial that match no 400 ms window of the rasters, so its time cannot be told from
-    the files (the code says 100 to 500 ms after stimulus offset). The window of `spkC_NoL`, 50 to 450
-    ms after onset, is not stated either.
+    It holds counts per trial that match no 400 ms window of the rasters in any of the 116 and 87 units,
+    in steps of 1 ms, so its time cannot be told from the files (the code says 100 to 500 ms after stimulus
+    offset). The window of `spkC_NoL`, 50 to 450 ms after onset, is not stated either.
   severity: minor
   notebook: fano_factor.ipynb
   output: finding-stored-baseline
 - kind: other
   about: data
-  statement: In the multi-unit file, units 17 and 18 share 98% of their spikes, and units 60 to 67 share
-    93 to 95% with another unit of their penetration, at about 250 spikes per second. None is among the
-    82 analysed units. The README does not say that the file holds such near-copies.
-  severity: minor
+  statement: In the multi-unit file 28 of the 116 units, in five groups of one penetration each (17 and
+    18; 36 and 41; 60 to 67; 82 to 89; 108 to 115), are nearly the same spike train. Each shares 80 to
+    98% of its spikes, to the millisecond, with another unit of its group, where 16 to 29% would be expected
+    by chance, at 152 to 294 spikes per second. The README says that the data are "without cleaning or
+    filtering" and not that units repeat, so an analysis of all units, such as one of correlations between
+    them, would come out wrong. None of the 28 is among the 82 units the paper analyses. Three analysed
+    SG units (1, 2 and 3) have 82 to 87% of their spikes in the same millisecond as one of unit 18, an
+    IG unit that fires at 294 spikes per second, where 29% would be expected.
+  severity: critical
   notebook: fano_factor.ipynb
   output: finding-duplicate-units
 - kind: metadata_error
@@ -1311,8 +1370,8 @@ findings:
   about: paper
   statement: The test for amplification is made at 18 or 19 diameters per MU without a correction. When
     baseline counts stand for the stimulus, with as many windows and trials as in the test, 90% of MUs
-    show a significant increase at some diameter (SG 94, G 93, IG 86%), more than with the stimulus (57%).
-    The proportion of amplifiers in the paper has no such reference.
+    show a significant increase at some diameter (SG 94, G 93, IG 86%; 80 to 90% over five seeds), more
+    than with the stimulus (57%). The proportion of amplifiers in the paper has no such reference.
   notebook: fano_factor.ipynb
   output: claim:fig3-proportion-of-amplifiers
 - kind: paper_inconsistency
@@ -1323,8 +1382,8 @@ findings:
   output: claim:amplifiers-have-lower-baseline-rate
 - kind: paper_inconsistency
   statement: The Results leave out one MU with a 564% change of Fano-factor at 26 degrees. No MU has such
-    a change, in the fits made here (largest 236%) or in the authors' stored fits (151%). Which MU was
-    it, and with which measure?
+    a change in the authors' stored fits (largest 151%) or in the fits made here, whichever start, window
+    or measure is used (236% in the main fits, at most 497%). Which MU was it, and with which measure?
   notebook: fano_factor.ipynb
   output: claim:fig2f-far-surround-raises-sg
 - kind: paper_inconsistency
@@ -1388,15 +1447,17 @@ findings:
   about: paper
   statement: The one-sided bootstrap of the median rejects too often. In samples of a layer's size drawn
     from changes shifted to a median of zero it gives p < 0.05 in 8.9% (SG), 8.5% (G) and 26.6% (IG) of
-    cases when the side is fixed, and in 27.4, 20.5 and 46.6% when it is taken from the data.
+    cases when tested for an increase, in 17.5, 12.2 and 19.8% when tested for a decrease, as the paper
+    does in IG layers, and in 27.4, 20.5 and 46.6% when the side is taken from the data.
   notebook: fano_factor.ipynb
   output: finding-median-test
 - kind: other
   about: paper
   statement: Basin hopping with 1000 iterations from the code's one seed does not reach the least-squares
-    fit in every unit. Of five starts none has the lowest error in more than 55 of 82 MUs, the end point
-    changes with the processor's linear-algebra kernel, and several population results change with the
-    start (for example the Fano-factor at twice the RF in IG layers). The code uses one start.
+    fit in every unit. Of five starts none has the lowest error in more than 55 of 82 MUs, two runs of
+    an earlier version of this entry from the same seeds ended in other fits (put down to their processors,
+    and not shown in the notebook), and several population results change with the start (for example
+    the Fano-factor at twice the RF in IG layers). The code uses one start.
   notebook: fano_factor.ipynb
   output: finding-fit-starts
 verifications:
@@ -1752,3 +1813,355 @@ verifications:
     outcome: partially_reproduced
     reason: Both comparisons are n.s.; the RF mean of 0.17 misses 0.22 ± 0.04.
     response: No change of outcome. The Result text now gives the outcome in the code's windows (B6).
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (verifier-2; same harness, separate context, did not write
+    the notebooks)
+  reviewed: Round 2. The full executed notebooks with the conclusions, the README, the helper module,
+    the claims file and this record. docs/protocol.md was not among its materials, and it did not run
+    the notebooks again. It agreed with all 53 outcomes, including the four that round 1 disagreed with,
+    and found no misreading of the paper in the claims file that changes an outcome, so no question was
+    filed. General points answered in the revision, apart from those under the claims. The text on the
+    rate fits of MUs 92 and 107 is corrected, and the outcomes with the code's limit are added as the
+    column `limit`. The baseline of the code's window in the shared-variance notebook is given as -350
+    to -50 ms. Responses are now said to reach half their peak 49 to 66 ms after onset. The stored baseline
+    is compared with every 400 ms window in every unit of both files, in steps of 1 ms. The median test
+    is also checked for decreases (17.5, 12.2 and 19.8%). Finding 27 now says that the effect of the processor
+    was seen between two runs and is not shown in the notebook. The README now gives the run times as
+    ranges, as they differ between runs.
+  results:
+  - claim: fig1-example-units
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2a-fano-falls-to-rf
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2a-surround-suppression
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2b-sg-fano-rises-beyond-rf
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2b-ig-minimum-at-2rf
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. The outcome changes with the lowest-error fit, which is disclosed.
+      The geometric means at 2 and 4 times the RF under seed+2000 are 0.939 and 0.946, so they do not
+      differ by 0.006 or less.
+    response: No change of outcome. The notes now say that the two means differ by less than 0.01.
+  - claim: fig2b-g-no-surround-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2c-rf-stimulus-quenches
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2c-sg-quenched-more-than-ig
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2d-near-surround-lowers-ig
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with the stated outcome. IG -4.8%, p = 0.18 (F32).
+    response: No change.
+  - claim: fig2e-per-neuron-surround
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. It does depend on the offset. Reading (b) is reproduced without
+      it and partial with it (F34). The record lists the offset there as an ordinary deviation.
+    response: No change of outcome. The offset is now recorded as an assumption, and the Result text and
+      the notes give the result without it.
+  - claim: fig2f-far-surround-raises-sg
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. 236% as the largest change holds for `main`. Other tables
+      in F36 reach 316, 384 and 497%. None reaches 564%.
+    response: No change of outcome. The notebook now prints the largest change for every table, and the
+      notes and finding 15 give the range.
+  - claim: fig2f-far-surround-g-ig-unchanged
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2def-units-vary-in-every-layer
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2g-size-at-lowest-fano
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2h-size-at-highest-fano
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: figs2-1-increase-in-all-penetrations
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2i-near-surround-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2j-per-neuron-surround-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig2k-far-surround-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: suppression-stronger-in-facilitated-units
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fano-increases-larger-than-decreases
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: figs2-2-mean-matched-small-against-rf
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: figs2-2-mean-matched-sg-increase
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: figs2-2-mean-matched-g-ig-decrease
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: su-fano-falls-to-rf-in-most-units
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. 71.4 and 70.6% (F69). No output gives the single-unit outcomes
+      with the code's limit on the rate fit, or without units 14 and 74. SU 74 is in the kept sample,
+      and this claim turns on one IG unit.
+    response: No change of outcome. The columns `limit` and `no_failed` are added. In the kept sample
+      the converged fits give 71.4 and 70.6%, and leaving SU 74 out 70.4 and 70.6%, partial in both. Both
+      units are in SG layers, which the notebook now prints, and the IG share does not depend on them.
+  - claim: su-units-vary-in-every-layer
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: su-near-surround-lowers-fano
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. It is reproduced without the offset in the sample of all
+      tuned units (F73). The record does not say so.
+    response: No change of outcome. The columns `limit` (the code's 100000 evaluations) and `no_failed`
+      (without SUs 14 and 74) are added and give the same outcome. The outcome is now marked as resting
+      on the offset, and the Result text and the notes give the result without it.
+  - claim: su-far-surround
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. In the code's windows it is reproduced with the 3-spike sample
+      (F75), not partial, by the rule in the heading of the summary table.
+    response: No change of outcome. The columns `limit` (the code's 100000 evaluations) and `no_failed`
+      (without SUs 14 and 74) are added and give the same outcome. The outcome rests on the sample the
+      code keeps, and the heading of the summary's last column now says that the column follows the assumed
+      reading. The notes already gave the 3-spike sample.
+  - claim: su-size-at-lowest-fano
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The columns `limit` (the code's 100000 evaluations) and `no_failed`
+      (without SUs 14 and 74) are added and give the same outcome. The notes now say that without the
+      two units the sample of all tuned units alone is partial.
+  - claim: su-size-at-highest-fano
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The columns `limit` (the code's 100000 evaluations) and `no_failed`
+      (without SUs 14 and 74) are added and give the same outcome.
+  - claim: fig3a-example-amplifiers
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig3b-small-stimulus-amplifies
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig3-proportion-of-amplifiers
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The Result text now gives the range of the control over the five seeds.
+  - claim: fig3c-amplifying-size-below-rf
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the stated outcome. "finds an increase in 90% of MUs" is the highest of five
+      seeds, which run from 80 to 90%. The fig3-proportion note gives the overall range; the other places
+      do not.
+    response: No change of outcome. The notes now give the range over the five seeds.
+  - claim: fig3d-increases-smaller-than-decreases
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. "finds an increase in 90% of MUs" is the highest of five
+      seeds, which run from 80 to 90%. The fig3-proportion note gives the overall range; the other places
+      do not.
+    response: No change of outcome. The notes now give the range over the five seeds.
+  - claim: fig3e-amplifiers-have-lower-baseline-fano
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. "finds an increase in 90% of MUs" is the highest of five
+      seeds, which run from 80 to 90%. The fig3-proportion note gives the overall range; the other places
+      do not.
+    response: No change of outcome. The notes now give the range over the five seeds.
+  - claim: amplifiers-have-lower-baseline-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. "finds an increase in 90% of MUs" is the highest of five
+      seeds, which run from 80 to 90%. The fig3-proportion note gives the overall range; the other places
+      do not.
+    response: No change of outcome. The notes now give the range over the five seeds.
+  - claim: figs3-1-not-eye-movements
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree only on the literal count rule. The criterion gives "partially reproduced" when one
+      part holds, so "not reproduced" needs both parts to fail. The second part fails only because of
+      trial 9, a count the notebook itself says "says little about eye movements". If that count is set
+      aside, the outcome is partial. The reason given needs correcting.
+    response: Outcome kept. The count of low trials is the criterion's own rule, and by it both parts
+      fail. The Result text and the notes now say that this decides "not reproduced", that one trial decides
+      the second part, and that the outcome would be partial with that trial set aside.
+  - claim: fa-one-dimension-suffices
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig4-example-shared-variance-small-against-half-degree
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig4-example-far-surround
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change.
+  - claim: fig5ab-shared-variance-falls-to-rf
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. SG rises from 0.38 to 0.44 under the legend's reading (S11).
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome. The heading of the summary's last column now says that
+      an outcome resting on an assumed reading is given for that reading, so "same" is right for this
+      claim.
+  - claim: fig5c-rf-stimulus-lowers-shared-variance
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. The record says that the code's baseline includes 50 ms of
+      stimulus. The baseline used is -350 to -50 ms, so it holds no stimulus. It suggests a wrong reason
+      for the change of outcome.
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome. The window of the baseline is corrected in the notebook
+      and the notes.
+  - claim: fig5d-near-surround-lowers-ig-shared-variance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome.
+  - claim: fig5e-per-neuron-surround-no-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with the stated outcome. The record says of the offset "The outcome differs without
+      the offset." It does not. Without the offset it is not reproduced under both readings (S18).
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome. The offset is now an ordinary deviation that says the outcome
+      is the same without it. The outcome still rests on the readings of M5 and M10.
+  - claim: fig5f-far-surround-lowers-ig-shared-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with the stated outcome. The outcome changes with the lowest-error fit, which is disclosed.
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome.
+  - claim: fig5f-far-surround-sg-g-unchanged
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. The outcome changes with the lowest-error fit, which is disclosed.
+      "So do the lowest-error fits" follows the sentence on animals and has lost what it refers to.
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome. The sentence on the lowest-error fits is moved to where
+      it belongs.
+  - claim: fig5g-size-at-lowest-shared-variance
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the stated outcome. G 1.34, below 1.40 (S24). The outcome changes with the lowest-error
+      fit, which is disclosed.
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome.
+  - claim: fig5h-size-at-highest-shared-variance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome.
+  - claim: figs5-1-mean-matched-small-against-rf
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome.
+  - claim: figs5-1-mean-matched-near-surround-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome.
+  - claim: figs5-1-mean-matched-far-surround-raises-sg-g
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome.
+  - claim: figs5-1-mean-matched-far-surround-ig-no-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 53 stated outcomes, taking the claim's own seed (`main`).
+    response: No change of outcome. The text on MU 92 is corrected, and the column `limit` with its converged
+      fit is added and gives the same outcome.
+  findings:
+  - finding: 4
+    agrees: false
+    severity: critical
+    reason: Rated `minor`; I would rate it `critical`. The output shows what it states. It fits the definition.
+      One spike train is deposited as several units, and by the finding's own account the README does
+      not say so. An analysis of all 116 units, such as one of noise correlations, would come out wrong.
+      The case for `minor` is that the paper's selection rule removes these units, so no claim here is
+      affected. It leaves out that units 108, 109, 113 and 115 share 88 to 89% of their spikes with unit
+      112, and that three analysed SG units (1, 2 and 3) have 82 to 87% of their spikes in unit 18, where
+      about 29% would be expected by chance.
+    response: Severity changed from minor to critical. The cell now compares every pair of units in a
+      penetration and finds 28 such units in five groups, more than the ten first reported, and the statement
+      lists them with the three analysed SG units. The README's words "without cleaning or filtering"
+      are quoted in it.

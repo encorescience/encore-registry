@@ -35,7 +35,7 @@ one marked (s) changes with the random seed.
 | Mean-matched FF: G and IG fall beyond the RF | Partially reproduced |
 | SUs: FF falls to the RF in most | Partially reproduced (s) |
 | SUs vary in both layers | Reproduced |
-| SUs: twice the RF lowers FF in SG and IG | Partially reproduced (s) |
+| SUs: twice the RF lowers FF in SG and IG | Partially reproduced (a) (s) |
 | SUs: FF returns in SG at 26 degrees, stays low in IG | Reproduced (a) |
 | SUs: diameter at the lowest FF | Reproduced (a) |
 | SUs: diameter at the highest FF beyond the RF | Reproduced (a) |
@@ -73,7 +73,7 @@ reproduced), and SV at 26 degrees in IG, in SG and G, and the diameter at the lo
 reproduced). The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/nurminen-2026-01.yaml`](../../attempts/nurminen-2026-01.yaml).
 
-- `fano_factor.ipynb`: Figures 1 to 3 with their supplements, about 16 minutes.
-- `shared_variance.ipynb`: Figures 4 and 5 with the supplement, about 12 minutes.
+- `fano_factor.ipynb`: Figures 1 to 3 with their supplements, 10 to 13 minutes.
+- `shared_variance.ipynb`: Figures 4 and 5 with the supplement, 8 to 10 minutes.
 - `varsize.py`: loading the files, unit selection, Fano-factors, the size-tuning fits, mean matching
   and Factor Analysis. Other notebooks on this dataset can import it.
