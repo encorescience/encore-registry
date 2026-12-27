@@ -36,7 +36,8 @@
 # M1 Epochs. 5 s before, 5 s during and 5 s after stimulation (Results, paragraph on the
 #    intracranial experiments; Methods, Data Analysis).
 # M2 Spectra. Artifacts removed by template matching, line noise notched, common average
-#    reference, Morlet wavelets at 0.1 Hz steps from 0.5 to 20 Hz (Methods, Data Analysis).
+#    reference, Morlet wavelets at 0.1 Hz steps from 0.5 to 20 Hz and 1 Hz steps from 21 to 80 Hz
+#    (Methods, Data Analysis).
 # M3 Modulation index. MI = (S2 - S1) / (S2 + S1), with S the average power in the band, epoch 1
 #    before stimulation, epoch 2 during or after it (Methods, Data Analysis, equation).
 # M4 Bands. "A symmetric 3 Hz band" around the peak of the spectra for the endogenous frequency
@@ -46,7 +47,8 @@
 #    variances are assumed, the default of the Matlab toolbox the paper names. The "+/-" values are
 #    standard errors of the mean (Figure 4B legend).
 # M6 Electrodes. Parietal electrodes only (Figure 3A legend), without the stimulating electrodes,
-#    those over epileptogenic tissue and noisy ones (Methods, Data Analysis).
+#    those over epileptogenic tissue and noisy ones (Methods, Data Analysis). Figure 3A draws about
+#    12 electrodes for P001, 16 for P005 and 10 for P008, where Table 1 gives 24, 12 and 10.
 #
 # Details the paper leaves open, with the readings it allows. The first of each is the main reading.
 # O1 Unit of the t tests. No n is given. (a) every trial and electrode pair, since S5 Fig needs an MI
@@ -83,17 +85,25 @@
 #
 # Points where the paper disagrees with itself.
 #  - The P005 eyes-open MI after stimulation at 10 Hz is printed as 0.010 +/- 0.001 with p = 0.280. An
-#    error of 0.001 would make p far smaller, and Figure 4B draws a bar of about 0.01.
+#    error of 0.001 would make p far smaller, and Figure 4B draws an error bar of about 0.01.
+#  - For P005 during stimulation at 10 Hz, the participant's paragraph and the Figure 4A legend report
+#    a decrease in both states (eyes-open p = 0.031), while the later paragraph on the network model
+#    says P005 "showed no change in power at stimulation frequency" in the eyes-open state.
 #  - Figure 4B marks the P008 endogenous MI after stimulation with an asterisk (a difference between
 #    states), while the Results say only the stimulation frequency was modulated then.
 #  - The printed response function t.exp(-0.01t), t in ms, peaks at 100 ms. Figure 1B peaks at about
 #    5 ms, which fits t.exp(-0.2t).
 #  - The network model is integrated at dt = 1 ms, but its pulses last 200 us per phase. The number of
 #    units N is not given.
+#  - The left panels of S1 Fig are titled "Resting State", while the legend calls that state eyes-open.
+#    Table 2 gives different inputs for the two, 0.00 (resting) and 0.27 (eyes-open).
 #
 # Not given claims. S3 Fig (one P001 trial) and S4 Fig (one unnamed P005 electrode) are examples of
 # the findings in p001-peak-shift-during and p005-endogenous-during and p005-endogenous-after. The
-# working-memory score (71% correct, 909.80 ms) describes the task.
+# working-memory score (71% correct, 909.80 ms) describes the task. The spectral peaks found in the
+# three participants, and P008's second peak near 10 Hz at the first harmonic of its endogenous peak
+# (Results, first paragraph after Figure 4), are the ground for the choice of bands (O2), with no
+# number or test beyond P001's 7.1 Hz, which is in p001-peak-shift-during.
 #
 # Outside data. None. No claim needs data from beyond the paper's own recordings and simulations.
 schema_version: 2
@@ -157,7 +167,7 @@ claims:
     state, stimulation produces change at all phases resulting in entrainment.
   criterion: On the simulated series of the three states (Figure 1E), or, where the series are not
     available, the model rebuilt from the Results (7 Hz sine, response to a pulse every 100 ms added,
-    and the sum kept only where it exceeds 0). Power at 7 and 10 Hz before and during
+    the sum used where it exceeds 0 and the sine itself where it does not). Power at 7 and 10 Hz before and during
     stimulation. Reproduced when (1) the relative change in power at 7 Hz is smaller for eyes-closed
     than for eyes-open; (2) for eyes-open the added power at 7 Hz exceeds that at 10 Hz; and (3)
     power at 10 Hz relative to power at 7 Hz during stimulation is highest for task-engaged.
@@ -177,8 +187,10 @@ claims:
     the model. Reproduced when the largest spectral peak stays the endogenous one in all three
     epochs, not one at 10 Hz, and the absolute modulation index (M3) at that peak, during and after
     stimulation, is smaller than the eyes-open one. Partially reproduced when only the first holds.
-    Open, the band for the index, with the readings (a) the power at the peak itself, as Figure 2C
-    shows narrow peaks; (b) the bands of O3 for the ECoG. The deposited simulation is used, as the
+    Open, the band for the index, with the readings (a) the height of the endogenous peak in each
+    epoch, found within 1.5 Hz of its place before stimulation (M4), as Figure 2C shows narrow peaks
+    that move slightly between epochs (about 5.1 to 5.3 Hz for eyes-closed), so that power at one
+    fixed frequency would count the move as a loss; (b) the bands of O3 for the ECoG. The deposited simulation is used, as the
     Figure 2 legend says it is deposited; a new simulation is a variant, since N and the handling of
     200 us pulses at dt = 1 ms are not given.
 - id: network-eyes-open
@@ -223,9 +235,12 @@ claims:
     equations and Table 2 values of the Methods, for the eyes-open and task-engaged inputs.
     Reproduced when, in both states, (1) the before-stimulation spectrum has no peak between 4 and
     15 Hz as high as the eyes-open endogenous peak of the full model; (2) power at 10 Hz is
-    higher during than before stimulation; and (3) power at 10 Hz after stimulation is below that
-    during stimulation and no more than twice that before. The factor of two stands for "without any
-    outlasting effect", which the paper does not quantify, and the ratio is reported. Open, N, with
+    higher during than before stimulation; and (3) power at 10 Hz after stimulation is closer to its
+    level before than to its level during. This comparison stands for
+    "without any outlasting effect", which the paper does not quantify, and is the one used in
+    network-no-cortico-cortical. The ratio of after to before is reported. Open, the input of the
+    eyes-open panel, with the readings (i) 0.27, the eyes-open value of Table 2, as the legend names
+    the state; (ii) 0.00, the resting value, as the panel title says "Resting State". Open, N, with
     any N large enough that the result does not change with it. Open, the 200 us pulse at dt = 1
     ms, with the readings (a) one step of S then one of -S; (b) a step of 0.1 ms with the pulse as
     printed. The full model must first show network-eyes-open under the same choices.
@@ -256,7 +271,9 @@ claims:
     Artifact Removal) is applied and spectra are compared before and after it. Reproduced when peaks
     at the harmonics of 10 Hz (20 to 50 Hz) stand above the neighbouring frequencies before
     suppression and not after, and the 60 Hz peak remains. Shown in the paper for one
-    representative electrode that it does not identify. Open, the width of the segment cut around
+    representative electrode that it does not identify. The 10 Hz peak itself is shown and not
+    judged, since Figure 3E, bottom, shows clear peaks at 20 to 50 Hz and none that stands out at 10
+    Hz. Open, the width of the segment cut around
     each artifact, with the reading of 10 ms, the artifact duration the Methods give, and the
     detection threshold, for which the paper gives nothing.
 - id: p001-stimulation-during
@@ -331,7 +348,7 @@ claims:
     test: Wilcoxon rank-sum test
     p: 0.01
   expected:
-  - quantity: endogenous peak frequency, task-engaged, before stimulation
+  - quantity: endogenous peak frequency, before stimulation
     value: 7.1
     tolerance: 0.71
     unit: Hz
@@ -340,16 +357,18 @@ claims:
     tolerance: 0.9
     unit: Hz
   criterion: The peak frequency of each spectrum before and during stimulation, compared by a Wilcoxon
-    rank-sum test (Results). Reproduced when, under one combination of readings, both medians are
+    rank-sum test (Results). Reproduced when, under one combination of readings, both frequencies are
     within tolerance, the task-engaged test has p < 0.05 with the higher frequency during
     stimulation, and the eyes-closed test has p >= 0.05. Partially reproduced when the tests agree and
-    a median does not, or when the task-engaged result holds and eyes-closed shifts too. Open, the
+    a frequency does not, or when the task-engaged result holds and eyes-closed shifts too. Open, the
     unit, with the readings of O1, the spectra being averaged in (b) and (c). Open, the range searched
     for the peak, which the paper does not give. The readings are (i) 5.6 to 11 Hz, from the
     lower edge of the endogenous band to the upper edge of the stimulation band (M4); (ii) 4 to 20
     Hz, above the "low frequency (<4 Hz)" of the Introduction and up to the limit of Figure 4A. The
     peak is the largest local maximum in the range. Open, what 7.1 Hz is, with the readings (x) the
-    median of the before-stimulation peaks; (y) the peak of their average spectrum. The 10% tolerance
+    median of the task-engaged before-stimulation peaks; (y) the peak of their average spectrum; (z)
+    P001's endogenous peak over both states, O2(a), since the paper does not say which state the 7.1
+    Hz comes from. The 10% tolerance
     is used, as no spread is printed.
 - id: p001-peak-shift-after
   statement: In P001's task-engaged state, the shift in peak frequency persisted after stimulation, at a
@@ -529,7 +548,7 @@ claims:
     tolerance: 0.014
   criterion: Rule R, by M1 to M6. The tests are eyes-open MI with p >= 0.05 and eyes-closed MI negative
     with p < 0.05. The tolerance of the eyes-open MI is 0.010 and not the printed 0.001, because that
-    error cannot give p = 0.280 and Figure 4B draws a bar of about 0.01. Figure 4B marks a
+    error cannot give p = 0.280 and Figure 4B draws an error bar of about 0.01. Figure 4B marks a
     significant difference between states here, with no p-value in the text; the two-sample t
     test is reported, not judged. Open details O1 and O3.
 - id: p008-endogenous-during
@@ -631,7 +650,7 @@ claims:
   source: S5 Fig; Results, last paragraph
   quote: During stimulation, the power at stimulation frequency was enhanced very close to stimulation
     electrodes (<20 mm) while there was no change at longer distances (>20 mm).
-  criterion: The MI at 10 Hz during stimulation (M3, M4, with the readings of O3) for every trial and
+  criterion: The MI at 10 Hz during stimulation (M3, M4, M6, with the readings of O3) for every trial and
     electrode pair, against the distance from the stimulating to the recording electrode, pooled over
     the three participants ("across the participants", Results). The paper names no test for this
     figure; the one-sample t test of its Statistics section is used. Reproduced when the mean MI
@@ -639,6 +658,29 @@ claims:
     when the first holds, the MI above 20 mm is significant, and it is smaller than below 20 mm by a
     two-sample t test at p < 0.05. Pairs at exactly 20 mm are in neither group, as the legend words
     it. Open, the states pooled, which the paper does not say. The readings are (a) both states of each
-    participant; (b) eyes-closed only, the one state all three completed. The mean MI per 5 mm bin
+    participant; (b) eyes-closed only, the one state all three completed. Open, how the distance to a
+    pair of stimulating electrodes is taken, with the readings (i) the deposited distances; (ii) if
+    those give one distance per stimulating electrode, the nearer one, as S5 Fig starts at 10 mm, the
+    spacing of the grid (Methods). The mean MI per 5 mm bin
     from 10 to 90 mm, as in S5 Fig, is shown. In the figure some bins beyond 20 mm (25, 40 and 45 mm)
-    also have error bars above 0, and what the bars are is not said.
+    also have error bars wholly above 0, others (55, 80 and 85 mm) wholly below it, and what the bars
+    are is not said.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M2. Added the 1 Hz steps from 21 to 80 Hz, which the Methods (Data Analysis) give and the header left out.
+  - Header M6. Added that Figure 3A draws about 12, 16 and 10 parietal electrodes where Table 1 gives 24, 12 and 10.
+  - Header, points where the paper disagrees with itself. Added two. P005's 10 Hz power during eyes-open stimulation is a decrease in one paragraph and "no change" in another, and the S1 Fig panels are titled "Resting State" where the legend says eyes-open.
+  - Header and p005-stimulation-after. "A bar of about 0.01" now says error bar, which is what Figure 4B shows and what the tolerance rests on.
+  - Header, not given claims. Added the spectral peaks of the three participants and P008's harmonic peak, with the reason they have no claim.
+  - static-state-dependence. The rebuilt model kept the sum "only where it exceeds 0", which reads as zero elsewhere. The Results say the sine itself is used there.
+  - network-eyes-closed (and the network claims that use its band). Reading (a) took power at the peak without saying whether the frequency is fixed. Figure 2C shows the narrow peak moving from about 5.1 to 5.3 Hz, so it is now the peak height in each epoch.
+  - network-no-thalamus. The limit of twice the power before stimulation is not in the paper. Replaced by the comparison of network-no-cortico-cortical, closer to the level before than during. The eyes-open input is now named as open (Table 2 and the S1 Fig titles), for both claims on S1 Fig.
+  - artifact-suppression. The criterion left out the 10 Hz peak without saying so. It now gives the reason, that Figure 3E shows no clear peak there.
+  - p001-peak-shift-during. The expected 7.1 Hz was labelled task-engaged, but the paper does not say which state it comes from. The label is now neutral and reading (z), the peak over both states, is added.
+  - figs5-local-enhancement. Added the electrode selection (M6), the open distance to a pair of stimulating electrodes, and the bins of S5 Fig whose error bars lie below 0.
+  - Not settled. The unit of the t tests (O1), the endogenous peaks of P005 and P008 (O2) and the band width (O3) are not fixed by the paper. The shading of Figure 4A is narrower than the bands the Methods give. The readings stay as listed.
+  - Not settled. The tests on the static and network models and on S5 Fig are comparisons written for this file, since the paper reports none. The criteria say so.
