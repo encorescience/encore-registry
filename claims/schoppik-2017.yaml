@@ -65,6 +65,10 @@
 # - LIGHT-TEST, the test behind "significant" in one fish is not named. Readings (a) the signed
 #   rank test on per-trial differences, after less before, the Methods' test for a median different
 #   from zero (main reading); (b) the rank sum test of the after values against the before values.
+# - LIGHT-POOL, how a fish's trials become one peak rotation. Readings (a) the peak of the fish's mean
+#   trace over trials, as a fish's response to a step is the mean over its repeats and Figure 7C
+#   shows the average response of each fish (main reading); (b) the median over trials of each
+#   trial's peak. It applies wherever a criterion takes a fish's peak rotation.
 #
 # Model, as the Methods give it: population sizes 30, 42, 70, 105, 140, 168 and 180; 2 to 30 inputs
 # per postsynaptic neuron; 80 postsynaptic neurons; rate function is the step's velocity profile
@@ -85,6 +89,13 @@
 #   and peak 35 degrees/s, a stated choice.
 # - MODEL-FIT, how the summed response is compared with the rate function. Readings (a) at the 1 kHz
 #   steps of the model, unsmoothed; (b) both in 10 ms bins, a stated choice. No smoothing is given.
+#   The coefficient of determination is taken as the squared linear correlation of the two, as the
+#   Results (A simple model, paragraph 1) call the measure "the correlation between vestibular input
+#   and motoneuron output" and the two have different scales.
+# - MODEL-WINDOW, the samples encoding fidelity is computed on. The Methods give a window, where the
+#   rate function is positive, for output strength only. Readings (a) the same window (main reading);
+#   (b) the whole simulated time, with time at zero velocity before and after the step, whose length
+#   is not given and is a stated choice.
 # - The number of repeated simulations is not given; averaging at least 20 per parameter pair is a
 #   standard choice.
 # Where the model readings disagree, MODEL-TAU (b) with MODEL-THRESHOLD (b) is the combination the
@@ -242,7 +253,7 @@ claims:
     for "up tilts vs down". Gains as in fig5b-vestibular-ablation-gain, in the main reading of
     GAIN-STEPS and GAIN-POOL, and GAIN-NORM (a). Reproduced when the test finds no difference and both
     medians are within tolerance (the paper's MADs); partially reproduced when there is no difference
-    but a median is outside. The other readings, and a signed rank test paired by fish, are shown
+    but a median is outside; not reproduced when the test finds a difference. The other readings, and a signed rank test paired by fish, are shown
     as variants.
   depends_on:
   - fig5b-vestibular-ablation-gain
@@ -274,7 +285,8 @@ claims:
 - id: fig5c-facial-lesion-range
   statement: Control lesions of the facial nucleus do not change the range of the vestibulo-ocular
     reflex systematically.
-  source: Results, Labeled vestibular neurons are collectively necessary, paragraph 2
+  source: Results, Labeled vestibular neurons are collectively necessary, paragraph 2 (the text cites
+    Figure 5C, whose legend names the gain only)
   quote: produced no systematic change in the gain ... or the range (31 ± 52%, p = 0.44
   statistics:
   - test: Wilcoxon signed rank test (named in the Methods for the change after a lesion)
@@ -290,8 +302,9 @@ claims:
     steady-state angles, each the mean eye position over the last 2 s of a step (Methods, Behavior),
     over all steps from -60 to 60 degrees, as the restriction to 30 degrees is stated for gain only.
     Reproduced when the test finds no change; not reproduced when it does. The sign of 31% is open as
-    in fig5c-facial-lesion-gain, and the number is reported without deciding the outcome. The
-    smallest p-value the test can give with 5 fish is 0.0625, which the notes say.
+    in fig5c-facial-lesion-gain, and the number is reported without deciding the outcome. The printed
+    0.44 is a value the two-sided exact test can give with 5 fish (0.4375). The smallest it can give
+    is 0.0625, which the notes say.
 - id: fig5d-nitroreductase-ablation
   statement: After metronidazole, the vestibulo-ocular reflex is impaired in larvae that express
     nitroreductase in the labeled neurons compared with siblings that do not.
@@ -344,7 +357,7 @@ claims:
     direction is judged is open. Readings (a) the 100 ms flash, the longest and the one shown in
     Figure 7B (main reading); (b) every duration at which the fish responds significantly
     (LIGHT-TEST). Peak as in LIGHT-SIGN (a), since (b) cannot be negative. Reproduced when the
-    fish's median peak is eyes-down in every fish; partially reproduced when it is in more than
+    fish's peak (LIGHT-POOL) is eyes-down in every fish; partially reproduced when it is in more than
     half.
 - id: fig7a-scales-with-duration
   statement: The size of the evoked eye rotation grows with the duration of the light flash, with a
@@ -375,8 +388,10 @@ claims:
   criterion: A claim of absence. The paper's test of a response compares, within a fish, the median
     activity in the 200 ms after the stimulus with the 200 ms before it, at p < 0.05 (Methods, Optical
     activation and analysis, and Experimental design), by LIGHT-TEST (a), with (b) as a variant. It is
-    applied to the longest flash, 100 ms. Reproduced when none of the 3 fish responds; not reproduced
-    when any does. The median peak rotation at every duration is reported beside that of the ChR2+
+    applied to the longest flash, 100 ms. The paper names no test for these siblings and no duration
+    at which they were judged, so the 100 ms flash, the longest, is an assumption, and the same test
+    at every other duration is shown as a variant. Reproduced when none of the 3 fish responds; not
+    reproduced when any does. The median peak rotation at every duration is reported beside that of the ChR2+
     fish.
 - id: fig7b-ablation-abolishes
   statement: Laser ablation of the channelrhodopsin-expressing vestibular neurons abolishes the
@@ -424,8 +439,10 @@ claims:
   quote: it could explain the smaller downward eye movement we saw after collective activation of all
     neurons
   criterion: No number or test is given. Peak rotation over the first 2 s for the 100 ms flash in the 6
-    pan-neuronal fish against the fish of Figure 7B before the lesion (n = 10), by the Methods' rank
-    sum test between groups. Reproduced when the pan-neuronal median is lower at p < 0.05; partially
+    pan-neuronal fish against fish with expression in the labeled vestibular neurons, by the Methods'
+    rank sum test between groups. The paper does not say which of the latter it compares with.
+    Readings (a) the fish of Figure 7B before the lesion (n = 10), shown as traces for the same flash
+    as Figure 7C (main reading); (b) the ChR2+ fish of Figure 7A (n = 10) at 100 ms. Reproduced when the pan-neuronal median is lower at p < 0.05; partially
     reproduced when it is lower without reaching p < 0.05, as the paper claims no significance.
   depends_on:
   - fig7c-panneuronal-eyes-down
@@ -534,8 +551,8 @@ claims:
     readings.
 - id: fig8d-larger-population-encodes-better
   statement: In the model, larger vestibular populations let motoneuron output explain more of the
-    variance in the input rate function than smaller ones, by an amount that varies with the number of
-    inputs.
+    variance in the input rate function than smaller ones, and the variance explained varies with the
+    number of inputs per motoneuron.
   source: Results, A simple model shows how biased vestibular populations, paragraph 4; Figure 8D
   quote: Larger populations were indeed better than smaller populations, and performance varied with the
     precise number of presynaptic inputs
@@ -545,7 +562,8 @@ claims:
     positive at p < 0.05) and is higher for 180 than for 30 neurons at more than half of the input
     numbers; partially reproduced when only 180 against 30 holds. The range of fidelity across input
     numbers is reported. The legend prints R and the text R squared; R squared is used, and the
-    ordering is the same for a positive R. Run under all four model readings, MODEL-FIT included.
+    ordering is the same for a positive R. Run under the readings of all five model details,
+    MODEL-FIT and MODEL-WINDOW included.
 - id: text-basal-activity-keeps-advantage
   statement: Adding basal activity of 15% of the peak response to the model lowers the variance
     explained, but larger populations still represent the input better.
@@ -557,7 +575,8 @@ claims:
     postsynaptic activity, as random spikes at 15% of its peak rate. Reproduced when R squared averaged
     over the parameter grid is lower than without basal activity and the criterion of
     fig8d-larger-population-encodes-better still holds; partially reproduced when only one does. The
-    window is where the original rate function is positive, as in the Methods.
+    window follows MODEL-WINDOW, with "positive" taken from the rate function before basal activity is
+    added, since with it the rate is positive throughout.
   depends_on:
   - fig8d-larger-population-encodes-better
 - id: fig9-early-laser-ablation-swim-bladder
@@ -604,3 +623,40 @@ claims:
     to 5 dpf (Methods, Lesions). Reproduced when the data hold a record or images of these fish after
     the lesion and all have an inflated swim bladder. How long after the lesion they were examined is
     not given.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig8d-larger-population-encodes-better, the statement said the advantage of larger populations
+    varies with the number of inputs; the paper says performance does ("performance varied with the
+    precise number of presynaptic inputs"), so the statement now says that.
+  - fig8d-larger-population-encodes-better and text-basal-activity-keeps-advantage, the window for the
+    variance explained was attributed to the Methods, which give one for output strength only. It is
+    now named as open (MODEL-WINDOW, opening comment), with two readings.
+  - Opening comment, MODEL-FIT, now says how the coefficient of determination is taken (squared linear
+    correlation), from the Results' own description of the measure as a correlation.
+  - Opening comment, LIGHT-POOL added. The paper does not say whether a fish's peak rotation is the
+    peak of its mean trace or a summary of single-trial peaks, and the file did not name this as open.
+    fig7a-activation-eyes-down said "median peak" as if it were settled and now points to the label.
+  - fig7a-controls-no-response, the criterion used the 100 ms flash without saying that the paper names
+    neither a test nor a duration for the siblings; it now says so and shows the other durations as
+    variants.
+  - text-panneuronal-smaller, the comparison group was given as the fish of Figure 7B; the Discussion
+    does not say which fish are meant, so the fish of Figure 7A are added as a second reading.
+  - text-postlesion-up-down-equal, the criterion lacked the outcome when the test finds a difference;
+    added as not reproduced, as the protocol has it for a claim of absence.
+  - fig5c-facial-lesion-range, source now says that the text cites Figure 5C while its legend names gain
+    only; the criterion now notes that 0.44 is a value the exact test can give with 5 fish.
+  - Not settled, the p = 0.41 of fig5c-facial-lesion-gain cannot come from an exact signed rank test on
+    5 fish, and the paper does not say what the test ran on or the sign of the 38.5% and 31% changes.
+  - Not settled, the peak response of 45 degrees/s in fig7a-scales-with-duration is printed as a
+    velocity where the Methods and the Figure 7A legend measure a rotation; both readings stay.
+  - Not settled, the model's time constant (1.5 s as printed) and threshold rule conflict with the
+    Methods' own example of four spikes in 4 ms; the readings in the opening comment stay.
+  - Not settled, the figures and movies were not seen, as only the text was supplied, so values and
+    details shown only in them were not checked.
+  - No claim added. That the somata of neurons projecting only to nIII are intermingled with the others
+    (Results, first section, paragraph 6) is a passing observation without a number or figure and has
+    no claim.
