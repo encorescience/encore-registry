@@ -8,8 +8,11 @@ Where each parameter comes from:
 - the SDG model: ports of BHImodel.m (commit f538e7a, 2019; reading A) and of SDGM_LFHF.m, BHImodel_wT.m and
   BHI_InsideModel.m (commit 99069a5, 2025; reading B) of
   github.com/CatramboneVincenzo/Brain-Heart-Interaction-Indexes, as the same criterion says.
-- smoothing windows of the smoothed pseudo Wigner-Ville distribution: the defaults of MATLAB's wvd (Kaiser windows
-  with beta 20; time window a tenth of the signal, frequency window a half of the lags), from its documentation.
+- smoothing windows of the smoothed pseudo Wigner-Ville distribution: the defaults of MATLAB's wvd, from its
+  documentation (mathworks.com/help/signal/ref/wvd.html, twin and fwin). Both are Kaiser windows with beta 20. For N
+  samples twin has round(2N/10) points on a time grid of 2N points, a tenth of the signal. fwin has N/2 points where the
+  longest one allowed, N - 1, spans every lag from -N to N, so the default spans lags up to half the signal's length.
+  The page does not give the spacing of fwin's points in words; a window half as long is run as a variant (Aq).
 - standard choices, which the paper leaves open and the criterion says to set to a standard: the FIR length (Hamming,
   1691 taps at 512 Hz, a 1 Hz transition), resampling the filtered EEG to 128 Hz, the R-peak detector, the recorded
   EEG reference, no EEG artifact rejection, and the equivalent of the Kubios "medium" correction (an interval more
@@ -252,24 +255,25 @@ def segment(h, t0, t1, eeg=True):
 # ---------------------------------------------------------------- power series
 
 
-def _band_edge(fs, n):
-    """Integral over frequency of the Fourier transform of the lag window (Kaiser, beta 20, a half of the lags)."""
-    T = n / 4 / fs
-    tau = np.arange(1, int(n / 4) + 1) / fs
+def _band_edge(fs, n, lag=.5):
+    """Integral over frequency of the Fourier transform of the lag window (Kaiser, beta 20), which reaches lags of
+    `lag` times the signal's length: a half by default, see the docstring of the module."""
+    T = lag * n / fs
+    tau = np.arange(1, int(lag * n) + 1) / fs
     h = np.i0(20 * np.sqrt(np.clip(1 - (tau / T) ** 2, 0, 1))) / np.i0(20)
     f = np.linspace(-8, 8, 321) * np.sqrt(20) / (2 * np.pi * T)
     c = .5 + f / fs + np.array([(h * np.sin(2 * np.pi * v * tau) / (np.pi * tau)).sum() / fs for v in f])
     return lambda v: np.interp(v, f, c, left=0, right=1)
 
 
-def spwv_power(x, fs, bands, t_out, window_s=None):
+def spwv_power(x, fs, bands, t_out, window_s=None, lag=.5):
     """Power in each band over time, from the smoothed pseudo Wigner-Ville distribution of each row of x with the
     default windows of MATLAB's wvd. Computed exactly in the ambiguity domain: the time window (a tenth of the signal,
     Kaiser beta 20) keeps only the lowest frequency differences.
-    window_s sets another length of the time window. Returns bands x rows x times."""
+    window_s sets another length of the time window, lag another reach of the lag window. Returns bands x rows x times."""
     x = np.atleast_2d(x) - np.mean(np.atleast_2d(x), 1, keepdims=True)
     n = x.shape[1]
-    nf = int(np.ceil(1.2 * n / 2) * 2)
+    nf = int(np.ceil((1 + lag) * n / 2) * 2)             # long enough that no lag inside the window wraps around
     X = np.fft.fft(signal.hilbert(x, axis=1), nf, axis=1) / np.sqrt(nf)
     df = fs / nf
     Tg = window_s / 2 if window_s else .05 * n / fs         # half length of the time window, s
@@ -277,8 +281,8 @@ def spwv_power(x, fs, bands, t_out, window_s=None):
     g = np.i0(20 * np.sqrt(np.clip(1 - (u / Tg) ** 2, 0, 1)))
     g /= g.sum()
     kmax = int(np.ceil(6 * np.sqrt(20) / (2 * np.pi * Tg) / df))
-    edge = _band_edge(fs, n)
-    top = min(nf // 2, int(np.ceil((max(b for _, b in bands) * 1.3 + 9 * np.sqrt(20) / (2 * np.pi * n / 4 / fs)) / df)) + kmax)
+    edge = _band_edge(fs, n, lag)
+    top = min(nf // 2, int(np.ceil((max(b for _, b in bands) * 1.3 + 9 * np.sqrt(20) / (2 * np.pi * lag * n / fs)) / df)) + kmax)
     X = np.concatenate([X[:, -kmax:], X[:, :top]], 1)       # a few negative bins, reached by the frequency differences
     top += kmax
     if fs > 4:
@@ -354,7 +358,7 @@ def model_2019(P, hrv, c, w=15):
     HtB = np.stack([arx(Y, h / h.std(), w)[..., :Nt - w] / h.std() for h in hrv])
     med = median_window(Y, w + 1)[..., :Nt - w]
     with np.errstate(divide="ignore", invalid="ignore"):
-        BtH = np.stack([median_window((v[:Nt - w] - k) / med, w + 1)[..., 1:] for v, k in zip(cr, (.25, .24))])
+        BtH = np.stack([median_window((v[:Nt - w] - k) / med, w + 1) for v, k in zip(cr, (.25, .24))])
     return BtH, HtB
 
 
@@ -374,9 +378,10 @@ def model_2025(P, hrv, c, t, punctual=False, w=16):
         return smooth(np.stack([v[:n][ok] / med[..., ok] for v in cr])), smooth(np.stack([arx(Y, v, w)[..., :n] for v in h])), t[:n][ok] + 2, t[:n] + 2
 
 
-def interplay(eeg, beats, t0, dur, minutes=False, only_a=False):
+def interplay(eeg, beats, t0, dur, minutes=False, only_a=False, power=None):
     """BHI of one window: {reading: 4 x 4 x 29}, rows BtH to LF, BtH to HF, HtB from LF, HtB from HF; columns the bands.
-    With minutes, also the medians of each 1 min of the window (time-resolved readings A and B)."""
+    With minutes, also the medians of each 1 min of the window (time-resolved readings A and B).
+    power: EEG and HRV power for model A computed elsewhere, in place of that of this window (see recording_power)."""
     t = beats["t"] - t0
     k = (t >= 0) & (t <= dur)
     ti = np.arange(0, dur, .25)
@@ -399,13 +404,21 @@ def interplay(eeg, beats, t0, dur, minutes=False, only_a=False):
             m[:, :, dead] = np.nan
             mins[name] = m
 
-    P, hrv = spwv_power(eeg, FE, list(BANDS.values()), ta), spwv_power(rri, 4, hb, ta)[:, 0]
+    P, hrv = power or (spwv_power(eeg, FE, list(BANDS.values()), ta), spwv_power(rri, 4, hb, ta)[:, 0])
     out["negative"] = (float((P[:, ~dead] < 0).mean()), float((hrv < 0).mean()))      # set to 0 before the square root (EEG)
     BtH, HtB = model_2019(P, hrv, c)
     keep("A", BtH, HtB, np.arange(BtH.shape[-1]) + 1, np.arange(HtB.shape[-1]) + 1)
     if minutes:
         out["series"] = (BtH.astype("f4"), HtB.astype("f4"))
+        # for the test of EEG amplitude: median amplitude per band and channel, and the heartbeat term alone
+        out["amplitude"] = np.where(dead, np.nan, np.median(np.sqrt(np.clip(P, 0, None)), -1))
+        v = [CubicSpline(np.arange(1, len(x) + 1), x)(ta) / x.std(ddof=1) - k for x, k in zip(c, (.25, .24))]
+        out["heart"] = np.array([np.median(x[:dur - 15]) for x in v])
     if not only_a:
+        # variants with the EEG power of model A: half the lag window (Aq), and other smoothing of the HRV power (W5 to W30)
+        for name, kw in (("Aq", dict(lag=.25)), ("W10", dict(window_s=10))) + tuple((f"W{w}", dict(window_s=w)) for w in (5, 15, 20, 30) if dur == 600):
+            b, a = model_2019(P, spwv_power(rri, 4, hb, ta, **kw)[:, 0], c)
+            keep(name, b, a, *((np.arange(b.shape[-1]) + 1, np.arange(a.shape[-1]) + 1) if name in ("Aq", "W10") else ()))
         P4, h4 = bandpower(eeg, FE // 4, len(tb)), spwv_power(rri, 4, hb, tb)[:, 0]
         # variants: the 2019 model with the 2 s EEG power of the 2025 code at 1 Hz, and with the HRV power smoothed by
         # the default window (A2s, 60 s for 10 min) or by shorter ones (A5 to A30); A10 is run on every window
@@ -420,16 +433,45 @@ def interplay(eeg, beats, t0, dur, minutes=False, only_a=False):
     out["dead"] = dead
     return out
 
+
+
+def recording_power(h, e):
+    """EEG and HRV power of model A in the two 10-min windows of a seizure, as if the Wigner-Ville distribution had been
+    computed on the whole recording and cut afterwards. The default time window is then a tenth of the recording (12 min
+    for 2 h). Only the data that window reaches are read, so the lag window is that of the part read; both are far
+    longer than a period of the slowest band."""
+    reach = int(np.ceil(.05 * h["n"]))
+    a, b = max(0, e["on"] - 600 - reach), min(h["n"], e["off"] + 600 + reach)
+    eeg, ecg = [], []
+    for t in range(a, b, 1200):                              # in parts, to keep little in memory
+        seg = segment(h, t, min(b, t + 1200))
+        i = (t - seg["a"]) * FS
+        eeg.append(seg["eeg"])
+        ecg.append(seg["ecg"][:, i:i + (seg["t1"] - t) * FS])
+    beats = heartbeats(dict(leads=seg["leads"], ecg=np.concatenate(ecg, 1), a=a))
+    k = beats["t"] >= a
+    ti = np.arange(0, b - a, .25)
+    rri = CubicSpline(beats["t"][k] - a, beats["rr"][k])(np.clip(ti, beats["t"][k][0] - a, beats["t"][k][-1] - a))
+    t_out = np.concatenate([e["on"] - 600 - a + np.arange(1, 601.), e["off"] - a + np.arange(1, 601.)])
+    P = spwv_power(np.concatenate(eeg, 1), FE, list(BANDS.values()), t_out, window_s=.1 * h["n"])
+    hrv = spwv_power(rri, 4, list(HRV.values()), t_out, window_s=.1 * h["n"])[:, 0]
+    return {"pre": (P[..., :600], hrv[:, :600]), "post": (P[..., 600:], hrv[:, 600:])}
+
 # ---------------------------------------------------------------- one seizure
 
 LENGTHS = (600, 420, 300, 180, 120, 60)      # s; 10 min, and the shorter windows of the Results
 MODELS = ("A", "Bi", "Bii")
+EXTRA = ("A10", "W10", "Aq")                 # variants of model A run on every window
 
 
 def seizure(job):
     """All BHI values of one seizure. job: (EDF header, event, whether to do the far windows of the recording)."""
     h, e, far = job
+    if far == "later":
+        return moved(h, e)
     res = dict(subject=e["subject"], n=e["n"], path=e["path"], ecg={})
+    both = e["on"] >= 600 and e["length"] - e["off"] >= 600
+    rec = recording_power(h, e) if both else None
     for side in ("pre", "post"):
         a, b = (max(0, e["on"] - 600), e["on"]) if side == "pre" else (e["off"], min(e["length"], e["off"] + 600))
         seg = segment(h, a, b)
@@ -443,13 +485,19 @@ def seizure(job):
                 r = interplay(x, beats, t0, L, minutes=L == 600)
                 if L == 600:
                     res["minutes", side], res["dead", side], res["negative", side] = r["minutes"], r["dead"], r["negative"]
+                    res["amplitude", side], res["heart", side] = r["amplitude"], r["heart"]
+                    # model A without the level of the EEG: every channel's amplitude divided by its median in the window
+                    res["Alevel", side, L] = np.concatenate([r["A"][:2] * r["amplitude"], r["A"][2:] / r["amplitude"]])
+                    if rec:
+                        q = interplay(x, beats, t0, L, minutes=True, only_a=True, power=rec[side])
+                        res["Arec", side, L], res["minutes", side]["Arec"] = q["A"], q["minutes"]["A"]
                     BtH, HtB = r["series"]
                     for M in LENGTHS[1:]:      # variant: part of the 10-min estimates in place of a shorter window
                         cut = (lambda v: v[..., 600 - M:]) if side == "pre" else (lambda v: v[..., :M])
                         v = np.concatenate([np.nanmedian(cut(BtH), -1), np.nanmedian(cut(HtB), -1)])
                         v[..., r["dead"]] = np.nan
                         res["Asub", side, M] = v
-                for m in ("A", "A2s", "A5", "A10", "A15", "A20", "A30", "Bi", "Bii"):
+                for m in ("A", "A2s", "A5", "A10", "A15", "A20", "A30", "W5", "W10", "W15", "W20", "W30", "Aq", "Bi", "Bii"):
                     if m in r:
                         res[m, side, L] = r[m]
     if far and e["on"] >= 3600:
@@ -462,12 +510,33 @@ def seizure(job):
             t0 = e["on"] + s0
             if t0 >= a:
                 r = interplay(seg["eeg"][:, (t0 - a) * FE:(t0 - a + L) * FE], beats, t0, L)
-                for m in MODELS + ("A10",):
+                for m in MODELS + EXTRA:
                     res[m, name, L] = r[m]
-    if e["subject"] == "PN10":                 # the paper uses 19 channels in PN10; the other ten hold no EEG
+    return without_pn10(res)
+
+
+def moved(h, e):
+    """Model A for a seizure whose listed times are taken to be 20 s early (see all_seizures)."""
+    e = dict(e, on=e["on"] + 20, off=e["off"] + 20)
+    res = dict(subject=e["subject"], n=e["n"], path=e["path"])
+    for side in ("pre", "post"):
+        a = e["on"] - 600 if side == "pre" else e["off"]
+        seg = segment(h, a, a + 600)
+        beats = heartbeats(seg)
+        for L in LENGTHS:
+            k = 600 - L if side == "pre" else 0
+            r = interplay(seg["eeg"][:, k * FE:(k + L) * FE], beats, a + k, L, minutes=L == 600, only_a=True)
+            res["Alater", side, L] = r["A"]
+            if L == 600:
+                res["minutes", side] = {"Alater": r["minutes"]["A"]}
+    return without_pn10(res)
+
+
+def without_pn10(res):
+    if res["subject"] == "PN10":               # the paper uses 19 channels in PN10; the other ten hold no EEG
         lack = [CHANNELS.index(c) for c in PN10_LACKS]
         for k, v in res.items():
-            if isinstance(v, np.ndarray) and v.ndim == 3:
+            if isinstance(v, np.ndarray) and v.shape[-1:] == (29,) and v.dtype != bool:
                 v[..., lack] = np.nan
         for side in ("pre", "post"):
             for v in res.get(("minutes", side), {}).values():
@@ -475,15 +544,29 @@ def seizure(job):
     return res
 
 
-def all_seizures(headers, ev):
-    """Every seizure outside PN12 (excluded in the paper), in parallel; the far windows go with a recording's first one."""
+def all_seizures(headers, ev, later=()):
+    """Every seizure outside PN12 (excluded in the paper), in parallel; the far windows go with a recording's first one.
+    later: the (path, number) of seizures that are also analysed 20 s later than listed (variant Alater); for the others
+    Alater is the same as A."""
     jobs, seen = [], set()
     for e in ev:
         if e["subject"] != "PN12":
             jobs.append((headers[e["path"]], e, e["path"] not in seen))
             seen.add(e["path"])
+    jobs += [(headers[e["path"]], e, "later") for e in ev if (e["path"], e["n"]) in later]
     with ProcessPoolExecutor(4) as ex:
-        return list(ex.map(seizure, jobs))
+        out = list(ex.map(seizure, jobs))
+    k = sum(e["subject"] != "PN12" for e in ev)
+    more = {(r["path"], r["n"]): r for r in out[k:]}
+    for r in out[:k]:
+        m = more.get((r["path"], r["n"]))
+        for side in ("pre", "post"):
+            for L in LENGTHS:
+                if ("A", side, L) in r:
+                    r["Alater", side, L] = (m["Alater", side, L] if m else r["A", side, L])
+            if ("minutes", side) in r:
+                r["minutes", side]["Alater"] = m["minutes", side]["Alater"] if m else r["minutes", side]["A"]
+    return out[:k]
 
 # ---------------------------------------------------------------- statistics
 

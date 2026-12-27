@@ -12,8 +12,8 @@ directions and compares the 10 min before and after each seizure.
 | The LF-to-beta heart-to-brain difference lies mainly over the right central and occipital regions and the left frontal area. | Not reproduced | yes |
 | The smallest p values of the whole comparison, down to 4.07e-5, are found for LF to delta and LF to theta in the heart-to-brain direction. | Not reproduced | no |
 | In the heart-to-brain direction, preictal to postictal differences are less spread for HRV high-frequency (HF) power than for LF power. | Not reproduced | yes |
-| The HF-to-theta heart-to-brain interplay is higher before than after seizures over the right posterior scalp. | Not reproduced | no |
-| The HF-to-alpha heart-to-brain interplay differs between preictal and postictal periods over frontal regions, with higher preictal values. | Not reproduced | no |
+| The HF-to-theta heart-to-brain interplay is higher before than after seizures over the right posterior scalp. | Not reproduced | yes |
+| The HF-to-alpha heart-to-brain interplay differs between preictal and postictal periods over frontal regions, with higher preictal values. | Not reproduced | yes |
 | The HF-to-delta heart-to-brain interplay is higher before than after seizures at a small right central cluster of channels. | Not reproduced | no |
 | Brain-to-heart interplay from delta and from theta activity to HRV HF power is higher before than after seizures, concentrated over central regions. | Partially reproduced | yes |
 | Brain-to-heart interplay from alpha and from beta activity to HRV HF power does not differ between preictal and postictal periods. | Not reproduced | yes |
@@ -31,22 +31,25 @@ directions and compares the 10 min before and after each seizure.
 | For HF-to-theta heart-to-brain interplay the preictal to postictal difference is greatest close to the seizure, from the last three preictal minutes to the second postictal minute. | Not reproduced | yes |
 | From 3 min after the seizure, postictal interplay tends to return to the preictal level, especially over the left and right temporal lobes. | Reproduced | yes |
 | Two 5-min interictal windows separated by 1 min, taken 1 hour before the first seizure of a recording, do not differ in brain-heart interplay for any pair. | Reproduced | yes |
-| Interplay in a 10-min interictal window 1 hour before the first seizure differs little from that in the preictal window. | Reproduced | yes |
+| Interplay in a 10-min interictal window 1 hour before the first seizure differs little from that in the preictal window. | Reproduced | no |
 | Interplay in a 10-min interictal window 1 hour before the first seizure is higher than in the postictal window for several pairs. | Reproduced | yes |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The paper's code is no longer at the address it gives, and several steps are open, so each claim is run under the
-readings the claims file names. The outcomes marked as resting on an assumption change with the version of
-the model or with how much the HRV power is smoothed. They follow the 2019 version of the authors' model and MATLAB's
-default smoothing.
+readings the claims file names. The outcomes marked as resting on an assumption change with the version of the model or
+with how the power series are computed. They follow the 2019 version of the authors' model, with Wigner-Ville power of
+each window and MATLAB's default smoothing. With the 2025 version, brain-to-heart interplay gives opposite answers on
+alpha and beta to HF, on brain to LF and on whether postictal values are lower. Heart-to-brain differences from LF
+appear, at a few channels, only with 2 s EEG power and lightly smoothed HRV power. Computing the power on whole
+recordings before cutting the windows would reproduce three more of the Figure 3 claims and lose one.
 
 Checks made on the data: seizure times against the EEG and the heart rate, list times against the EDF headers, sampling
 rate and units, channel names and flat or shared channels, readable heartbeats in every window, recordings deposited
 twice (none), recorded time and the subject table. What did not match is in the attempt record,
 [`attempts/frassineti-2024-01.yaml`](../../attempts/frassineti-2024-01.yaml).
 
-- `reproduce_frassineti_2024.ipynb`: the analysis. It takes about seven minutes, half of it computing the interplay.
+- `reproduce_frassineti_2024.ipynb`: the analysis. It takes about 15 minutes, most of it computing the interplay.
 - `siena.py`: reading parts of the EDF files, the seizure times with their corrections, heartbeat detection, the
   Wigner-Ville power, both versions of the model, and the cluster statistics. Other notebooks on this dataset can
   import it.
