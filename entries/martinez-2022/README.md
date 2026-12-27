@@ -2,7 +2,7 @@
 
 Tests the findings of [Martinez et al. (2022)](https://doi.org/10.7554/elife.74929) on [DRYAD:8kprr4xpv](https://doi.org/10.5061/dryad.8kprr4xpv), version 196259. It holds trial counts, session means, waiting times and trial-averaged histograms of dorsal striatum units from adult and adolescent rats that learned to wait before making an eight-lick sequence. It has no spike times or lick times. The authors' MATLAB scripts are in a [separate record](https://doi.org/10.5281/zenodo.5649232) that Dryad links.
 
-Of 74 claims, 51 are reproduced, 12 partially reproduced, 7 not reproduced and 4 blocked.
+Of 74 claims, 50 are reproduced, 12 partially reproduced, 8 not reproduced and 4 blocked.
 
 | Claim | Outcome |
 |---|---|
@@ -26,7 +26,7 @@ Of 74 claims, 51 are reproduced, 12 partially reproduced, 7 not reproduced and 4
 | In rats trained with a 5-s waiting interval too, the probability of an 8-lick trial rises at the end of the interval, peaks just after it, and then falls gradually. | Reproduced |
 | In the 2.5 to 5 s task the first-lick latency, the 8-lick sequence time and the inter-lick interval variation do not differ between premature, timely and late trials. | Reproduced |
 | Over training with the 2.5 to 5 s window, the share of 8-lick trials started within the window changes between sessions 3 and 4 and sessions 6 and 7; with the plain 2.5-s task it does not. | Not reproduced |
-| Rats trained with the 2.5 to 5 s window reduce trial initiations after 2.5 s of waiting faster than rats of the standard 2.5-s task. | Reproduced (assumed; change to not reproduced proposed) |
+| Rats trained with the 2.5 to 5 s window reduce trial initiations after 2.5 s of waiting faster than rats of the standard 2.5-s task. | Not reproduced (assumed) |
 | About half of the striatal units of adult rats (473 of 867) fire above baseline before port entry, at port exit, or at both. | Partially reproduced |
 | On average, neurons active at port entry, port exit or both fire below baseline while the learned action sequence is executed. | Reproduced |
 | A further 12% of adult units (108) are most active while the animal is inside the port. | Reproduced |
@@ -83,7 +83,7 @@ Of 74 claims, 51 are reproduced, 12 partially reproduced, 7 not reproduced and 4
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Outcomes marked as assumed rest on a choice the paper leaves open. One change of outcome, proposed after the second verification round, waits for a third. The attempt record, with the reasons and the differences from the paper's method, is [`attempts/martinez-2022-01.yaml`](../../attempts/martinez-2022-01.yaml).
+Outcomes marked as assumed rest on a choice the paper leaves open. One outcome, on the faster decrease of trial initiations with the 2.5 to 5 s window, was changed from reproduced to not reproduced, as the third verification round agreed. It is judged on sessions 6 and 7, with 3 sessions in the comparison group, so it is a weak test and not evidence that the paper's sentence is wrong. The attempt record, with the reasons and the differences from the paper's method, is [`attempts/martinez-2022-01.yaml`](../../attempts/martinez-2022-01.yaml).
 
 ## Before using this dataset
 
