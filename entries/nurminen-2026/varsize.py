@@ -7,7 +7,16 @@ Where each parameter comes from:
   056d7f846c09ed83bdd0173a294c8205aa68ef72. It was read, not imported.
 - The rasters hold 1000 bins of 1 ms, and the stimulus starts at bin 400 (README; checked in the notebook).
 - The authors' own derived tables, which are in the dataset, are used only as a check of this module.
+
+Import this module before numpy. Which minimum the basin-hopping fits reach depends on the last bits of the arithmetic, and the
+linear-algebra library picks its code by processor, so the same seed gave other fits on another machine. The two settings below
+fix that choice. The outcomes use one start from the code's seed, as M4 says; `lowest` takes the best of five starts, as a check.
 """
+import os
+
+os.environ["OPENBLAS_CORETYPE"] = "Haswell"
+os.environ["NUMBA_CPU_NAME"] = "generic"
+
 import hashlib
 import io
 import math
@@ -195,14 +204,15 @@ def _double_cost(p, x, y):
 _BOUNDS = [(1e-4, 1), (1, 30), (1e-4, 30), (1e-4, 30), (1e-4, 100), (0, 100), (0, 100), (0, 100), (0, None), (0, None)]
 
 
-def fit_rate(x, y, offset=True):
+def fit_rate(x, y, offset=True, maxfev=3000):
     """Least squares, parameters not negative; when curve_fit fails, basin hopping (code). Returns parameters, fallback used.
-    The code allows 100000 evaluations; 3000 are allowed here, as only two units that do not converge at all need more."""
+    The code allows 100000 evaluations, which takes 40 s per unit that fails. 3000 are allowed here; the notebook compares the
+    two limits for every unit of its main tables that reaches the lower one."""
     n = 5 if offset else 4
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
-            return curve_fit(rog, x, y, p0=np.ones(n), bounds=(0, np.inf), maxfev=3000)[0], False
+            return curve_fit(rog, x, y, p0=np.ones(n), bounds=(0, np.inf), maxfev=maxfev)[0], False
         except RuntimeError:
             bounds = [(1e-4, 30), (1e-4, 30), (0, 100), (0, 100), (0, None)][:n]
             r = basinhopping(lambda p: ((rog(x, *p) - y) ** 2).sum(), np.ones(n), seed=FIT_SEED,
@@ -263,6 +273,20 @@ def fit_all(jobs):
     _double_cost(np.ones(10), jobs[0][0], jobs[0][2])
     with multiprocessing.get_context("fork").Pool(4) as pool:
         return pool.map(_fit_job, jobs, chunksize=1)
+
+
+def fit_rate_limits(jobs):
+    """For each (x, rate): the fit with at most 3000 and at most 100000 evaluations, in parallel."""
+    with multiprocessing.get_context("fork").Pool(4) as pool:
+        r = pool.starmap(fit_rate, [(x, y, True, limit) for x, y in jobs for limit in (3000, 100000)], chunksize=1)
+    return list(zip(r[::2], r[1::2]))
+
+
+def lowest(tables):
+    """Per unit, the row of the table whose Fano-factor (or shared-variance) fit has the lowest squared error. The tables hold the
+    same units in the same order, fitted from different starts. M4 asks for a least-squares fit, and one start often misses it."""
+    best = np.argmin([t.cost.to_numpy() for t in tables], 0)
+    return pd.DataFrame([tables[b].iloc[i] for i, b in enumerate(best)]).reset_index(drop=True).astype(tables[0].dtypes.to_dict())
 
 
 def surround_index(grid, rate, i_rf, fraction):
@@ -330,12 +354,16 @@ def resampled_moments(counts, generator, n=3000):
     return m, np.maximum(w @ (x * x) / t - m * m, 0)
 
 
-def resampled_fano(counts, generator, n=3000):
-    m, v = resampled_moments(counts, generator, n)
-    return (v / (m + EPS)).mean(1)
+def from_moments(m, v, kind="ratio"):
+    """fano_ratio or fano_slope of each row of means and variances (resamples, windows)."""
+    return (m * v).sum(1) / ((m * m).sum(1) + EPS) if kind == "slope" else (v / (m + EPS)).mean(1)
 
 
-def surround_effect(units, measured, t, generator, window="methods", target="LAR"):
+def resampled_fano(counts, generator, n=3000, kind="ratio"):
+    return from_moments(*resampled_moments(counts, generator, n), kind)
+
+
+def surround_effect(units, measured, t, generator, window="methods", target="LAR", kind="ratio"):
     """M9 for each unit. target: 'LAR' (26 degrees), 'F2' or a surround-diameter column of t. Returns class and percent change."""
     starts, width, _ = WINDOWS[window]
     rows = []
@@ -346,14 +374,14 @@ def surround_effect(units, measured, t, generator, window="methods", target="LAR
             rows.append((u, row.layer, "no change", 0.0))
             continue
         c = window_counts(units[u]["raster"], starts, width)
-        d = resampled_fano(c[:, j], generator) - resampled_fano(c[:, i], generator)
+        d = resampled_fano(c[:, j], generator, kind=kind) - resampled_fano(c[:, i], generator, kind=kind)
         lo, hi = np.percentile(d - d.mean(), [5, 95])
         delta = m["ff"][j] - m["ff"][i]
         rows.append((u, row.layer, "increase" if delta > hi else "decrease" if delta < lo else "no change", 100 * delta / m["ff"][i]))
     return pd.DataFrame(rows, columns=["unit", "layer", "effect", "change"])
 
 
-def baseline_effects(units, ids, generator, version="methods", n=3000):
+def baseline_effects(units, ids, generator, version="methods", n=3000, window="methods", kind="ratio", control=False):
     """M8 for each unit and tested diameter: the difference of the Fano-factor from baseline, and whether it is significant.
 
     methods: windows of M2 and M3; the trials of a diameter are resampled, and Fano-factor, baseline and their difference
@@ -363,8 +391,11 @@ def baseline_effects(units, ids, generator, version="methods", n=3000):
     code: prepare_amplification_analysis_division.py. Fano-factor over three windows centred at 50, 150 and 250 ms; baseline
         averaged over windows centred at every ms from -280 to 20 ms; only the stimulus Fano-factor resampled, as the
         ratio of its mean variance and mean count over windows centred at 50 to 350 ms (here every 10 ms).
+    window and kind choose the variants of M2, for `methods` and `stimulus only`.
+    control: no stimulus. The counts from the stimulus are replaced by the baseline counts of the trials of another diameter, so that
+        both sides hold as many windows and trials as in the test, and nothing differs between them.
     """
-    rows = []  # "no stimulus": as methods, on the baseline alone; in each trial one half of it, at random, stands for the stimulus
+    rows, f_of = [], fano_slope if kind == "slope" else fano_ratio
     for u in ids:
         d = units[u]
         r = d["raster"]
@@ -373,27 +404,39 @@ def baseline_effects(units, ids, generator, version="methods", n=3000):
             sliding = cum[..., 100:] - cum[..., :-100]  # index = first bin of the window
             c, b, dense = sliding[..., [400, 500, 600]], sliding[..., 70:370], sliding[..., 400:700:10]
         else:
-            starts, width, base = WINDOWS["methods"]
+            starts, width, base = WINDOWS[window]
             c, b = window_counts(r, starts, width), window_counts(r, base, width)
-            if version == "no stimulus":
-                swap = generator.random(b.shape[:2]) < 0.5
-                b = np.where(swap[..., None], b[..., [2, 3, 0, 1]], b)
-                c, b = b[..., :2], b[..., 2:]
+            if control:  # each diameter takes the baseline of the next one in a random order
+                order = generator.permutation(b.shape[1])
+                c = b[:, order[np.argsort(order)[np.arange(len(order))] - 1]]
         for s, x in enumerate(d["diam"]):
-            f, fb = fano_ratio(c[:, s]), fano_ratio(b[:, s])
-            if version in ("methods", "no stimulus"):
+            f, fb = f_of(c[:, s]), f_of(b[:, s])
+            if version == "methods":
                 both = np.concatenate([c[:, s], b[:, s]], 1)
                 m, v = resampled_moments(both, generator, n)
-                q, k = v / (m + EPS), c.shape[-1]
-                boot = q[:, :k].mean(1) - q[:, k:].mean(1)
+                k = c.shape[-1]
+                boot = from_moments(m[:, :k], v[:, :k], kind) - from_moments(m[:, k:], v[:, k:], kind)
             elif version == "stimulus only":
-                boot = resampled_fano(c[:, s], generator, n)
+                boot = resampled_fano(c[:, s], generator, n, kind)
             else:
                 m, v = resampled_moments(dense[:, s], generator, n)
                 boot = v.mean(1) / (m.mean(1) + EPS)
             lo, hi = np.percentile(boot - boot.mean(), [5, 95])
-            rows.append((u, d["layer"], d["pen"], x, f, fb, b[:, s].mean() * 10, f - fb, bool(f - fb > hi), bool(f - fb < lo), c[:, s].mean() * 10))
+            hz = 10 if version == "code" else 1000 / width
+            rows.append((u, d["layer"], d["pen"], x, f, fb, b[:, s].mean() * hz, f - fb, bool(f - fb > hi), bool(f - fb < lo), c[:, s].mean() * hz))
     return pd.DataFrame(rows, columns=["unit", "layer", "pen", "diam", "ff", "bsl", "bsl_rate", "delta", "up", "down", "rate"])
+
+
+def _baseline_job(job):
+    generator, options = job
+    return baseline_effects(*_baseline_job.data, generator, **options)
+
+
+def baseline_effects_all(units, ids, jobs):
+    """baseline_effects for each (generator, options), in parallel."""
+    _baseline_job.data = units, ids  # inherited by the forked workers
+    with multiprocessing.get_context("fork").Pool(4) as pool:
+        return pool.map(_baseline_job, jobs, chunksize=1)
 
 
 def amplifiers(effects, t):
@@ -423,26 +466,38 @@ def drop_outliers(v, k=2.5):
 def _match_time(b1, b2, f1, f2, n_rep, seed, out1, out2, used):
     """Adds to out1 and out2, for each repeat, the mean Fano-factor of the units left after matching at one time step."""
     np.random.seed(seed)
-    top = max(b1.max(), b2.max()) + 1
-    idx1, idx2 = np.empty(len(b1), np.int64), np.empty(len(b2), np.int64)
-    total = 0
-    for b in range(top):
-        total += min((b1 == b).sum(), (b2 == b).sum())
+    order1, order2 = np.argsort(b1, kind="mergesort"), np.argsort(b2, kind="mergesort")
+    # the bins that hold units of both conditions, as places in the two orders
+    start1, start2 = np.empty(len(b1), np.int64), np.empty(len(b1), np.int64)
+    size1, size2 = np.empty(len(b1), np.int64), np.empty(len(b1), np.int64)
+    bins = total = i = j = 0
+    while i < len(b1) and j < len(b2):
+        x, y = b1[order1[i]], b2[order2[j]]
+        n1 = n2 = 0
+        while i + n1 < len(b1) and b1[order1[i + n1]] == x:
+            n1 += 1
+        while j + n2 < len(b2) and b2[order2[j + n2]] == y:
+            n2 += 1
+        if x == y:
+            start1[bins], start2[bins], size1[bins], size2[bins] = i, j, n1, n2
+            bins += 1
+            total += min(n1, n2)
+        if x <= y:
+            i += n1
+        if y <= x:
+            j += n2
     if total == 0:
         return 0
+    idx1, idx2 = np.empty(len(b1), np.int64), np.empty(len(b2), np.int64)
     for r in range(n_rep):
         s1 = s2 = 0.0
-        for b in range(top):
-            n1 = n2 = 0
-            for i in range(len(b1)):
-                if b1[i] == b:
-                    idx1[n1] = i
-                    n1 += 1
-                if b2[i] == b:
-                    idx2[n2] = i
-                    n2 += 1
-            k = min(n1, n2)
-            for j in range(k):
+        for b in range(bins):
+            n1, n2 = size1[b], size2[b]
+            for i in range(n1):
+                idx1[i] = order1[start1[b] + i]
+            for i in range(n2):
+                idx2[i] = order2[start2[b] + i]
+            for j in range(min(n1, n2)):
                 q = j + np.random.randint(0, n1 - j)
                 idx1[j], idx1[q] = idx1[q], idx1[j]
                 s1 += f1[idx1[j]]
@@ -455,11 +510,13 @@ def _match_time(b1, b2, f1, f2, n_rep, seed, out1, out2, used):
     return total
 
 
-def sliding_psth(raster, centred=False):
-    """Mean and variance over trials in 100 ms windows at every ms of 50 to 450 ms: windows inside it, or centred in it (code)."""
+def sliding_psth(raster, window="methods"):
+    """Mean and variance over trials in 100 ms windows at every ms: windows inside 50 to 450 ms (methods) or 50 to 350 ms, or
+    centred in 50 to 450 ms (code); `whole` is one window of 400 ms."""
     cum = np.concatenate([np.zeros(raster.shape[:2] + (1,), np.int64), np.cumsum(raster, 2, dtype=np.int64)], 2)
-    starts = np.arange(ONSET, ONSET + 400) if centred else np.arange(ONSET + 50, ONSET + 351)
-    c = cum[..., starts + 100] - cum[..., starts]
+    first, last, width = {"methods": (50, 351, 100), "code": (0, 400, 100), "50-350": (50, 251, 100), "whole": (50, 51, 400)}[window]
+    starts = np.arange(ONSET + first, ONSET + last)
+    c = cum[..., starts + width] - cum[..., starts]
     return c.mean(0), c.var(0)
 
 
@@ -489,6 +546,57 @@ def match_fano(pairs, generator, n_rep=9999):
         q = lambda v: np.percentile(v, [0.5, 99.5]) - v.mean()
         rows.append(dict(mean1=a.mean(), mean2=b.mean(), p=pooled_test(a, b, max(int(round(left)), 1), generator),
                          ci1=q(a).round(3).tolist(), ci2=q(b).round(3).tolist(), units_left=left))
+    return pd.DataFrame(rows)
+
+
+@njit
+def _rematch(m1, f1, m2, f2, index, swap, seed):
+    """One matching for each row of index (which units enter) and of swap (whose two conditions change places): the difference
+    of the matched means, second minus first, averaged over time."""
+    out, B = np.empty(len(index)), index.shape[1]
+    b1, b2, g1, g2 = np.empty(B, np.int64), np.empty(B, np.int64), np.empty(B), np.empty(B)
+    for r in range(len(index)):
+        o1, o2, used = np.zeros(1), np.zeros(1), np.zeros(1)
+        for t in range(m1.shape[1]):
+            for q in range(B):
+                i = index[r, q]
+                if swap[r, q]:
+                    b1[q], g1[q], b2[q], g2[q] = m2[i, t], f2[i, t], m1[i, t], f1[i, t]
+                else:
+                    b1[q], g1[q], b2[q], g2[q] = m1[i, t], f1[i, t], m2[i, t], f2[i, t]
+            _match_time(b1, b2, g1, g2, 1, seed + 1000 * r + t, o1, o2, used)
+        out[r] = (o2[0] - o1[0]) / used[0] if used[0] else np.nan
+    return out
+
+
+def _unit_job(job):
+    m1, v1, m2, v2, index, swap, flips, seed = job
+    d = _rematch(m1, v1 / (m1 + EPS), m2, v2 / (m2 + EPS), index, swap, seed)
+    g, ps = np.random.default_rng(seed), []
+    for f in flips:  # the test of M11 after the two conditions of some units, drawn at random, have changed places
+        f = f[:, None]
+        a, b, left = _match_job((np.where(f, m2, m1), np.where(f, v2, v1), np.where(f, m1, m2), np.where(f, v1, v2), 200, seed))
+        ps.append(pooled_test(a, b, max(int(round(left)), 1), g))
+    return d, np.array(ps)
+
+
+def match_between_units(pairs, generator, draws=1000, nulls=100):
+    """What the test of M11 leaves out, the variation between units. Units are resampled with replacement and matched again: the
+    99% interval of the difference of the matched means (second minus first) and its two-sided p. `false positives` is the share
+    of comparisons without any difference, made by swapping the two conditions in a random half of the units, in which the test
+    of M11 gives p < 0.05."""
+    jobs = []
+    for m1, v1, m2, v2 in pairs:
+        n = len(m1)
+        jobs.append((m1, v1, m2, v2, generator.integers(0, n, (draws, n)), np.zeros((draws, n), bool), generator.random((nulls, n)) < 0.5,
+                     int(generator.integers(2 ** 30))))
+    with multiprocessing.get_context("fork").Pool(4) as pool:
+        done = pool.map(_unit_job, jobs, chunksize=1)
+    rows = []
+    for d, ps in done:
+        d = d[~np.isnan(d)]
+        p = min(1.0, 2 * min((d <= 0).mean(), (d >= 0).mean()))
+        rows.append(dict(low=np.percentile(d, 0.5), high=np.percentile(d, 99.5), p_units=p, false_positives=np.mean(ps < 0.05)))
     return pd.DataFrame(rows)
 
 
@@ -647,8 +755,11 @@ def _cv_job(job):
     return np.mean(errors)
 
 
-def cross_validate(units, ids, reading, seed, max_factors, folds=5, tol=1e-8):
-    """Error by layer: array (penetration, diameter, factors), diameters aligned on DIAMETERS."""
+def cross_validate(units, ids, reading, seed, max_factors, folds=5, tol=1e-8, same_folds=True):
+    """Error by layer: array (penetration, diameter, factors), diameters aligned on DIAMETERS.
+
+    same_folds: every number of factors is tested on the same division of the trials, as in the toolbox of Yu et al. (2009), whose
+    neuralTraj.m resets the state of the random numbers before it draws the folds (public copy named in M10)."""
     width, stim, _, root = FA_READINGS[reading]
     groups = pd.DataFrame([(u, units[u]["pen"], units[u]["layer"]) for u in ids], columns=["unit", "pen", "layer"])
     pens = sorted(groups.pen.unique())
@@ -658,8 +769,9 @@ def cross_validate(units, ids, reading, seed, max_factors, folds=5, tol=1e-8):
         n = r.shape[2]
         for s in range(n):
             X = fa_input(r[:, :, s], *stim, width, root)
+            first = len(jobs)
             for q in range(1, min(max_factors[layer], len(X)) + 1):
-                jobs.append((X, q, seed + 1000 * len(jobs), folds, tol))
+                jobs.append((X, q, seed + 1000 * (first if same_folds else len(jobs)), folds, tol))
                 where.append((layer, pens.index(pen), s + len(DIAMETERS) - n, q - 1))
     with multiprocessing.get_context("fork").Pool(4) as pool:
         done = pool.map(_cv_job, jobs, chunksize=20)
@@ -674,17 +786,26 @@ def cross_validate(units, ids, reading, seed, max_factors, folds=5, tol=1e-8):
 SEEDS = (0, 1000, 2000, 3000, 4000)
 
 
-def judge_all(claim, judge, tables, only=None):
+OUTCOMES = {}  # (claim, reading) -> outcome by table, for the overview at the end of a notebook
+
+
+def judge_all(claim, judge, tables, label=""):
     """Runs judge(table, generator) for every table and prints one column per table. A table named 'seed+k' gets the claim's
     seed plus k (its fits were started from 1234 + k); all others get the claim's own seed."""
     out = {}
     for name, t in tables.items():
-        if only and name not in only:
-            continue
         k = int(name.split("+")[1]) if name.startswith("seed+") else 0
         verdict, numbers = judge(t, rng(claim, k))
         out[name] = {"OUTCOME": verdict, **numbers}
+    OUTCOMES[claim, label] = {name: v["OUTCOME"] for name, v in out.items()}
     print(pd.DataFrame(out).to_string())
+
+
+def overview():
+    """Every outcome computed in the notebook, by claim, reading and table."""
+    t = pd.DataFrame(OUTCOMES).T.fillna("")
+    t.index.names = ["claim", "reading"]
+    print(t.replace({"reproduced": "repr.", "NOT": "NOT", "partial": "part."}).to_string())
 
 
 def by_layer(t, column):
@@ -692,7 +813,8 @@ def by_layer(t, column):
 
 
 def fmt(p):
-    return f"{p:.4f}" if p >= 1e-4 else f"{p:.0e}"
+    """A p-value of 0 comes from a bootstrap in which none of the 9999 or 10000 resamples was beyond the observed value."""
+    return f"{p:.4f}" if p >= 1e-4 else f"{p:.0e}" if p > 0 else "<0.0001"
 
 
 def close(values, expected, tolerance):

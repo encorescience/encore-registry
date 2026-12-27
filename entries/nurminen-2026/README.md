@@ -3,7 +3,7 @@
 Tests the findings of [Nurminen et al. (2026)](https://doi.org/10.7554/elife.86334) on
 [Dryad hqbzkh1x4](https://doi.org/10.5061/dryad.hqbzkh1x4) (version id 427265), spike rasters of
 multi-units (MUs) and single units (SUs) in supragranular (SG), granular (G) and infragranular (IG)
-layers of macaque V1. Of 53 claims, 23 are reproduced, 23 partially reproduced and 7 not
+layers of macaque V1. Of 53 claims, 22 are reproduced, 24 partially reproduced and 7 not
 reproduced. An outcome marked (a) rests on an assumption about a method the paper leaves open, and
 one marked (s) changes with the random seed.
 
@@ -35,7 +35,7 @@ one marked (s) changes with the random seed.
 | Mean-matched FF: G and IG fall beyond the RF | Partially reproduced |
 | SUs: FF falls to the RF in most | Partially reproduced (s) |
 | SUs vary in both layers | Reproduced |
-| SUs: twice the RF lowers FF in SG and IG | Partially reproduced |
+| SUs: twice the RF lowers FF in SG and IG | Partially reproduced (s) |
 | SUs: FF returns in SG at 26 degrees, stays low in IG | Reproduced (a) |
 | SUs: diameter at the lowest FF | Reproduced (a) |
 | SUs: diameter at the highest FF beyond the RF | Reproduced (a) |
@@ -50,7 +50,7 @@ one marked (s) changes with the random seed.
 | One latent dimension is enough | Partially reproduced |
 | Example penetration: shared variance (SV) higher at 0.1 than 0.5 degrees | Reproduced |
 | Example penetration: SV at 26 degrees | Reproduced |
-| SV falls at every step up to the RF | Reproduced (a) |
+| SV falls at every step up to the RF | Partially reproduced (a) |
 | RF-sized grating lowers SV below baseline, all layers | Partially reproduced (a) (s) |
 | Twice the RF lowers SV in IG only | Reproduced (a) |
 | Per-neuron surround does not change SV | Not reproduced (a) (s) |
@@ -67,10 +67,13 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The Methods place the analysis 50 to 450 ms after stimulus onset, and this entry follows them. The
 paper's code analyses 0 to 400 ms, and with that window many of the printed values return; each
-result is also given for it. The attempt record, with the reasons and the differences from the
+result is also given for it. The size-tuning fits start once, from the seed of the paper's code. With
+the lowest-error fit of five starts four outcomes change: FF in IG at twice the RF (to not
+reproduced), and SV at 26 degrees in IG, in SG and G, and the diameter at the lowest SV (to
+reproduced). The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/nurminen-2026-01.yaml`](../../attempts/nurminen-2026-01.yaml).
 
-- `fano_factor.ipynb`: Figures 1 to 3 with their supplements, about 14 minutes.
-- `shared_variance.ipynb`: Figures 4 and 5 with the supplement, about 11 minutes.
+- `fano_factor.ipynb`: Figures 1 to 3 with their supplements, about 16 minutes.
+- `shared_variance.ipynb`: Figures 4 and 5 with the supplement, about 12 minutes.
 - `varsize.py`: loading the files, unit selection, Fano-factors, the size-tuning fits, mean matching
   and Factor Analysis. Other notebooks on this dataset can import it.
