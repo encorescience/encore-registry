@@ -1,0 +1,519 @@
+# Claims for Mughrabi, Gerber et al. (2023), J Neuroinflammation, on SPARC dataset 418
+# ("Spleen Fast-Scan Cyclic Voltammetry Recordings during stimulation of splenic splanchic and
+# vagus nerves", version 1).
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-26, protocol as stated in docs/protocol.md (pilot-20), reader role.
+#
+# Text read: the version of record as served by Europe PMC (PMC10583388, open access), full
+# text with Methods, Results, Discussion and legends, and Additional file 1 (Figures S1 and S2,
+# Supplementary Methods), including the image of Figure S1. No PDF was supplied, so the main
+# figures were not seen. The p-values and r2 values printed only inside Figures 2b to 2d, 3b,
+# 3g, 4c to 4e, 5b and 5c are therefore not recorded, and each claim concerned says so.
+#
+# Code: https://github.com/mgerber000/SpleenFSCV at commit
+# cc9ae17d6d8fc3cefdddf8adfaf273d64444f08c (2023-07-21), MATLAB files only. main.m is a template
+# of the pipeline from raw sweeps to the Qo table. No file holds the paper's statistics or model
+# fits. Heart rate and breathing rate are computed in PhysioData.m (getheartrate, getresprate) and
+# hrcalc2.m, and compute_physio_mean in UTExperiment.m, a class written for other experiments,
+# compares them before and during a train. The repository also has data_table.mat, example
+# recordings in folders named for Figures 1 and 2, and the parameter files norms.mat, NEID.mat
+# and wvfilt.mat. None of these was opened.
+#
+# Data the paper used. Mice, male and female, 8 to 16 weeks, C57BL/6, ChAT-ChR2-eYFP,
+# Vglut2-ChR2-eYFP and ChAT-tdTomato, under isoflurane. Fast-scan cyclic voltammetry (FSCV) in
+# the spleen with a 34 um carbon fiber and an Ag/AgCl reference, sweep -0.4 to 1.3 to -0.4 V at
+# 400 V/s, 10 sweeps per second. Conditions:
+# - in vitro NE at 0, 0.33 and 3.3 ug/mL in PBS and heparinized blood (n = 3 each);
+# - 100 uL intravenous NE boluses of 0.2, 2 and 10 ug/mL, 10 min apart, that is 0.02, 0.2 and
+#   1 ug, estimated peak blood concentration 0.01, 0.1 and 0.5 ug/mL in 2 mL of blood; saline;
+# - splenic nerve stimulation (SpNS), 10 s, 500 us, 10 Hz, several intensities, and sham; after
+#   reserpine or vehicle (5 per group); before and after lidocaine on the nerve (5 animals);
+# - left cervical vagus nerve stimulation (VNS), 10 to 70 uA, 500 us, 10 Hz, 10 s, and sham;
+#   before and after distal or proximal vagotomy (3 animals each); optogenetic VNS, 10 s, 10 ms,
+#   30 Hz, in ChAT-ChR and Vglut2-ChR mice (3 each); ECG and nasal airflow recorded;
+# - left splanchnic nerve stimulation, 500 uA, 100 us, 10 s, at 2, 4 and 30 Hz (n = 8, 8, 6);
+# - SpNS for 3 min (300 to 500 uA, 500 us, 10 Hz) or sham, LPS 2 h later, plasma TNF 90 min
+#   after LPS (17 stimulated animals; the number of sham animals is not in the text).
+# Figure 4 pools saline (3 animals), NE (6), SpNS (11), splanchnic (9) and VNS (10).
+#
+# Method shared by the criteria, called "the paper's Qo algorithm" in them (Methods, Data
+# analysis and statistics; Supplementary Methods; code where named):
+# 1. Each sweep is smoothed with a moving average, 5 ms in the Methods and 50 samples of a
+#    1000-sample sweep in readFCSV.m (smpV in extract_fcsv.m). The two agree only if the 1000
+#    samples span the 100 ms cycle. At 400 V/s the sweep itself lasts 8.5 ms, and if the samples
+#    span that, 50 of them are about 0.4 ms and a 5 ms average would flatten the peaks. The 50
+#    samples of the code are used, and the sampling interval is reported. The sweeps are then
+#    background-subtracted; main.m subtracts the mean of sweeps 10 to 40, with stimulation at
+#    sweeps 101 to 200 of an 1800-sweep (180 s) segment.
+# 2. The dot product of each sweep with the normalized standard NE voltammogram (the mean of 5
+#    NE injection experiments; norms.mat) gives a trace. bounddetect_v2.m drops values beyond
+#    its 0.5 and 99.5 percentiles and smooths it over 100 sweeps.
+# 3. Peaks above a minimum prominence (the lowest found for 0.02 ug NE in 3 experiments; 2200 in
+#    bounddetect_v2.m), above zero, between stimulus start and 1 min after stimulus end are
+#    kept. Each must be bounded on both sides by a zero crossing (preferred) or a trough; the
+#    stimulus start is also a valid bound. The window runs from the lowest to the highest bound.
+# 4. Eo is the oxidation peak of the mean voltammogram in the window, sought within 4 SD of the
+#    mean NE position (dynamicband.m, NEID.mat; filter wvfilt.mat), taken from one recording of
+#    the session and used for all its recordings. FCSVCompare.m takes the recording with the
+#    largest peak of the dot product. main.m takes the maximum of the third output of
+#    bounddetect_v2.m, which is the time of the peak and not its height, so as written it takes the
+#    recording with the latest peak. The largest peak is the main result and the latest a variant.
+#    io is the current at Eo minus the current at the trough before it, per sweep (fscv_peak2trough.m).
+# 5. Qo is the integral of io over the window (trapezoid, 0.1 s steps). With no valid window the
+#    signal is sub-threshold and Qo is zero.
+# The Supplementary Methods smooth io with a 10 s moving average before integrating, and
+# quantifyFSCV.m does not. They set Qo to zero with no valid window, and the code returns NaN.
+# The Methods are followed for the main result, and the code's choices are variants.
+# The three .mat files are parameters of the paper's code, listed as inputs if they are used.
+#
+# Details the paper leaves open, with their readings in the criteria: which recording stands for
+# an animal when it has several; the post hoc test after the ANOVA (all calculations were done in
+# MATLAB, whose multcompare default is Tukey-Kramer); whether n in Figure 3g counts animals or
+# recordings; the conditions entered in the Figure 4 ANOVAs; how a heart rate or breathing
+# response is measured; the form of the power fit; what counts as similar, unchanged and within
+# seconds; the variance assumption of the unpaired t tests (equal variances is the MATLAB
+# default and the main result, Welch's test a variant), and their tails (the Methods say two-tailed
+# of the paired test only; two-tailed, the MATLAB default, is used for both).
+schema_version: 2
+paper: doi:10.1186/s12974-023-02902-x
+claims:
+- id: figs1a-eo-blood-above-pbs
+  statement: In vitro, the oxidation potential of NE (3.3 ug/mL) is higher in blood (0.72 V) than
+    in PBS (0.57 V).
+  source: Results, A voltammetry signal in the spleen represents NE level, paragraph 1; Figure S1a
+  quote: We found that the oxidation potential of NE (Eo) is 0.72 ± 0.05 V in blood (at 3.3 µg/mL NE
+    concentration; n = 3), which is higher than what was found in PBS at 0.57 ± 0.02 V
+  statistics:
+  - test: ANOVA with multiple comparisons
+    p: 0.026
+    n: 3 blood and 3 PBS samples
+  expected:
+  - quantity: mean Eo in blood
+    value: 0.72
+    tolerance: 0.05
+    unit: V
+  - quantity: mean Eo in PBS
+    value: 0.57
+    tolerance: 0.02
+    unit: V
+  criterion: Eo is the voltage of the NE oxidation peak on the background-subtracted averaged
+    voltammogram, with the vehicle well as background (Methods, Fast-scan cyclic voltammetry).
+    Tolerances are the paper's standard errors. Reproduced when both means are within tolerance
+    and the ANOVA over PBS, blood and spleen (Figure S1 legend) has blood above PBS at p < 0.05
+    in the post hoc comparison. The post hoc test is not named; readings are (a) Tukey-Kramer,
+    the MATLAB default, and (b) Bonferroni.
+- id: figs1a-eo-spleen
+  statement: In the spleen in vivo, the oxidation potential of injected NE is 0.88 V, higher than
+    in blood in vitro.
+  source: Results, A voltammetry signal in the spleen represents NE level, paragraph 1; Figure S1a
+  quote: Injecting NE produces a voltammogram similar in shape to the in vitro in blood trace but
+    with a higher Eo of 0.88 ± 0.02 V (n = 6 experiments)
+  statistics:
+  - test: ANOVA with multiple comparisons
+    p: 0.01
+    n: 6 spleen experiments and 3 blood samples
+  expected:
+    quantity: mean Eo in the spleen during NE injection
+    value: 0.88
+    tolerance: 0.02
+    unit: V
+  criterion: Eo from the mean voltammogram within the integration window (dynamicband.m), at an
+    estimated 0.5 ug/mL peak NE (Figure S1 legend), averaged over the 6 experiments. The
+    tolerance is the paper's standard error. Reproduced when the mean is within tolerance and
+    spleen exceeds blood at p < 0.05 in the post hoc comparison of the ANOVA over PBS, blood and
+    spleen (readings (a) Tukey-Kramer, (b) Bonferroni). Partially reproduced when only one of the
+    two parts holds or can be tested.
+- id: figs1bc-ne-transient-not-saline
+  statement: An intravenous NE bolus makes the oxidation current in the spleen rise and return to
+    baseline, while saline of the same volume leaves it without such a transient.
+  source: Results, A voltammetry signal in the spleen represents NE level, paragraph 1; Figure 1C;
+    Figure S1b and S1c
+  quote: During NE bolus injections, io rises and then returns to baseline, as opposed to saline
+    injections, where io remains unchanged
+  criterion: Qo by the paper's Qo algorithm for the NE injection (about 100 to 200 uL of 10 ug/mL)
+    and the saline injection of equal volume in each of the 3 animals of Figure S1b (Figure S1
+    legend). The paper gives no test. Figure S1c shows Qo of about 38 to 54 uC for
+    NE and about 0 to 2 uC for saline (read by eye), so saline can give a small window.
+    Reproduced when, in every animal, NE gives a valid window and a Qo above that of saline;
+    partially reproduced when this holds in most animals.
+- id: fig1c-io-dose
+  statement: The oxidation current starts to increase at about 0.02 ug of injected NE and increases
+    further with larger amounts.
+  source: Results, A voltammetry signal in the spleen represents NE level, paragraph 1; Figure 1C
+  quote: io starts increasing at approximately 0.02 µg NE injection and increases further with
+    increasing injected amounts of NE
+  criterion: Peak io in the integration window for the 0.02, 0.2 and 1 ug boluses of each animal
+    (Methods, Intravenous infusions), by the paper's Qo algorithm. The paper shows a
+    representative animal and gives no test. Reproduced when peak io rises at each step of dose in
+    every animal and the 0.02 ug bolus gives a valid window in at least one; partially reproduced
+    when the rise holds only between the lowest and highest dose.
+- id: fig1d-qo-linear-in-ne
+  statement: The total oxidation charge Qo is linearly proportional to the estimated peak NE
+    concentration in blood (Pearson's r = 0.79).
+  source: Results, A voltammetry signal in the spleen represents NE level, paragraph 1; Figure 1D
+  quote: Qo is linearly proportional to the estimated peak NE concentration in blood
+  statistics:
+  - test: Pearson correlation
+    statistic: r = 0.79
+    p: 0.01
+    n: 3 animals at several NE concentrations
+  expected:
+    quantity: Pearson's r of Qo against estimated peak NE concentration
+    value: 0.79
+    tolerance: 0.079
+  criterion: Qo by the paper's Qo algorithm, against the estimated concentration (injected amount
+    over 2 mL, Methods, Intravenous infusions), pooled over all injections of the 3 animals
+    (Figure 1D legend). Reproduced when r is within tolerance and p < 0.05; partially reproduced
+    when r is positive with p < 0.05 but outside tolerance. Whether sub-threshold injections enter
+    is not said; readings are (a) entered as zero, as the Supplementary Methods define Qo, and (b)
+    left out.
+- id: fig1d-detection-threshold
+  statement: The detection threshold of the NE voltammetry signal is an estimated 0.1 ug/mL of NE
+    in blood or less.
+  source: Results, A voltammetry signal in the spleen represents NE level, paragraph 1; Figure 1D;
+    Discussion, paragraph 3
+  quote: From this data, we estimate the detection threshold of Qo for NE to be 0.1 μg/mL or less
+  criterion: The Discussion (paragraph 3) says that 0.01 ug/mL is the lowest concentration that
+    produces a signal and that at 0.1 ug/mL a robust signal is always produced. A signal is a
+    valid window under the paper's Qo algorithm. Reproduced when every injection at an estimated
+    0.1 ug/mL gives Qo above zero; partially reproduced when most do. The fraction detected at
+    0.01 ug/mL is reported.
+- id: fig2a-spns-transient-not-sham
+  statement: Electrical stimulation of the splenic nerve makes the oxidation current in the spleen
+    rise and settle back to baseline, while sham stimulation leaves it unchanged.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the splenic
+    nerve, paragraph 1; Figure 2A
+  quote: During SpNS, io rises and then settles back to baseline, as opposed to sham stimulation,
+    where io remains unchanged
+  criterion: For each animal with both a sham and a 10 s SpNS recording, Qo by the paper's Qo
+    algorithm. The paper gives no test; its algorithm decides whether a signal is present
+    (Supplementary Methods). SpNS is taken at the animal's highest intensity, since low ones may
+    be sub-threshold. Reproduced when SpNS gives a valid window and sham gives none (Qo zero) in
+    every such animal; partially reproduced when sham gives a window in some but its Qo is below
+    that of SpNS, or when the contrast holds in most animals.
+- id: fig2a-spns-latency
+  statement: The NE signal appears within seconds of the onset of splenic nerve stimulation and
+    lasts from several seconds to several minutes.
+  source: Discussion, paragraph 5; Figure 2A
+  quote: The NE signal appears within seconds after the onset of SpNS and lasts from several seconds
+    to several minutes, depending on stimulus intensity
+  criterion: For 10 s SpNS recordings with a valid window, latency is the lower bound of the window
+    minus stimulus onset and duration is the length of the window, by the paper's Qo algorithm.
+    The paper sets no limit for "within seconds"; readings are (a) within the 10 s train and (b)
+    under 60 s. "Several minutes" is read as at least 120 s, since the paper gives no number.
+    Reproduced when, under one reading, the median latency is within the limit and durations span
+    from under 60 s to 120 s or more; partially reproduced when the latency part holds and the
+    longest duration is between 60 and 120 s. Recordings whose window ends at the end of the
+    recording are counted and reported.
+- id: fig2a-magnitude-duration-intensity
+  statement: The magnitude and the duration of the oxidation current response both increase with the
+    intensity of splenic nerve stimulation.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the splenic
+    nerve, paragraph 1; Figure 2A
+  quote: The magnitude and duration of the io trace both increase with increasing intensity of the
+    electrical stimulus
+  criterion: Per animal with 10 s SpNS at several intensities, peak io in the window and the window
+    length (zero when there is none), by the paper's Qo algorithm, each fitted by least squares
+    against intensity as Figure 2B does for Qo. The paper gives no test. Reproduced when both
+    slopes are positive in every animal; partially reproduced when only one measure does so, or
+    both do in most animals.
+- id: fig2b-qo-spns-intensity
+  statement: Qo increases with the intensity of splenic nerve stimulation in each of 3 animals.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the splenic
+    nerve, paragraph 1; Figure 2B
+  quote: expectedly, Qo also increases with stimulus intensity
+  criterion: Per animal, a least-squares line of Qo (the paper's Qo algorithm) on stimulation
+    intensity, with its r2 (Figure 2B legend; Methods, Data analysis and statistics). The r2
+    values are printed only in the figure, which was not available, so none is expected.
+    Reproduced when the slope is positive in each of the 3 animals; partially reproduced when it is
+    in two. If the 3 animals cannot be told apart from others, all animals with SpNS at three or
+    more intensities are used, and most must have a positive slope. Sub-threshold recordings enter
+    as Qo zero (Supplementary Methods); leaving them out is a variant.
+- id: fig2c-reserpine-abolishes
+  statement: The NE voltammetry signal evoked by splenic nerve stimulation is absent in
+    reserpine-treated mice and present in vehicle-treated mice.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the splenic
+    nerve, paragraph 2; Figure 2C
+  quote: The NE voltammetry signal is absent in reserpine-treated animals; in contrast, it is evoked
+    in vehicle-treated animals
+  criterion: Qo by the paper's Qo algorithm, 5 reserpine and 5 vehicle animals, compared by an
+    unpaired two-tailed t test (Figure 2C legend; Methods, Data analysis and statistics). The
+    p-value is printed only in the figure. Reproduced when Qo is lower after reserpine at p < 0.05;
+    partially reproduced when the mean is lower without p < 0.05. The number of animals in each
+    group with Qo zero is reported, as it bears on "absent". The recording used for an animal with
+    several is not stated; readings are (a) the highest intensity, (b) the mean over its SpNS
+    recordings, and (c) the intensity common to both groups.
+- id: fig2d-lidocaine-reduces
+  statement: Lidocaine applied to the splenic nerve significantly reduces the NE voltammetry signal
+    evoked by splenic nerve stimulation in the same animals.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the splenic
+    nerve, paragraph 2; Figure 2D
+  quote: The NE voltammetry signal after lidocaine application is significantly smaller compared to
+    the signal before lidocaine
+  criterion: Qo by the paper's Qo algorithm before and after lidocaine in 5 animals, compared by a
+    paired two-tailed t test (Figure 2D legend; Methods, Data analysis and statistics). The p-value
+    is printed only in the figure. Reproduced when Qo is lower after lidocaine at p < 0.05;
+    partially reproduced when the mean is lower without p < 0.05. The pair used when an animal has
+    several recordings is not stated; readings, always at the same intensity before and after, are
+    (a) the last recording before and the first after lidocaine, and (b) the means before and
+    after.
+- id: fig3a-vns-transient-not-sham
+  statement: Cervical vagus nerve stimulation makes the oxidation current in the spleen rise and
+    settle back to baseline, while sham stimulation leaves it unchanged.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the efferent
+    vagus and splanchnic nerves, paragraph 1; Figure 3A
+  quote: During VNS, io rises and then settles back to baseline, as opposed to sham stimulation, where
+    io remains unchanged
+  criterion: As for fig2a-spns-transient-not-sham, with electrical VNS of the intact nerve (10 to 70
+    uA, 500 us, 10 Hz, 10 s; Figure 3A legend) at the animal's highest intensity. Reproduced when
+    VNS gives a valid window and sham gives none in every animal with both; partially reproduced
+    when sham gives a window in some but its Qo is below that of VNS, or when the contrast holds in
+    most animals.
+- id: fig3b-qo-vns-intensity
+  statement: The oxidation current and Qo increase with the intensity of vagus nerve stimulation, in
+    3 animals.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the efferent
+    vagus and splanchnic nerves, paragraph 1; Figure 3A and 3B
+  quote: the magnitude of io, and of its derivative measure Qo, are dose-responsive to VNS intensity
+  criterion: Per animal, least-squares lines of Qo and of peak io in the window (the paper's Qo
+    algorithm) on VNS intensity, with r2 (Figure 3B legend; Methods, Data analysis and statistics).
+    The r2 values are printed only in the figure, so none is expected. Reproduced when both slopes
+    are positive in each of the 3 animals; partially reproduced when only Qo does so, or both do in
+    two animals. If the 3 animals cannot be told apart from others, all animals with VNS at three
+    or more intensities are used, and most must have positive slopes. Sub-threshold recordings
+    enter as zero; leaving them out is a variant.
+- id: fig3c-distal-vagotomy
+  statement: After distal vagotomy, vagus nerve stimulation no longer changes heart rate and the NE
+    voltammetry signal is diminished.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the efferent
+    vagus and splanchnic nerves, paragraph 2; Figure 3C
+  quote: When VNS is delivered after distal vagotomy, the heart rate response disappears, and the NE
+    voltammetry signal is diminished
+  criterion: Qo by the paper's Qo algorithm before and after distal vagotomy in 3 animals (Figure 3C
+    legend), at the same VNS parameters. The text reports no test. Reproduced when Qo is lower
+    after vagotomy in all 3 animals and the drop in heart rate during VNS is smaller after it in
+    all 3; partially reproduced when only Qo is lower in all 3, or both hold in two. A paired
+    two-tailed t test on Qo (Methods, for comparisons within an animal) is reported. The paper does
+    not say how the heart rate response is measured; readings are (a) the rate during the train,
+    as beats counted over its duration, minus the mean rate over the 5 s before it
+    (compute_physio_mean in UTExperiment.m, for trains over 2 s), and (b) the largest departure
+    from that baseline during the train.
+- id: fig3d-proximal-vagotomy
+  statement: After proximal vagotomy, vagus nerve stimulation no longer changes breathing but the NE
+    voltammetry signal is not affected.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the efferent
+    vagus and splanchnic nerves, paragraph 2; Figure 3D
+  quote: when VNS is delivered after proximal vagotomy, the breathing response disappears but the NE
+    voltammetry signal is not affected
+  criterion: The part on the NE signal is a claim of absence and decides the outcome. The text and
+    legend name no test for it; the Methods name a paired two-tailed t test for comparisons within
+    an animal, significant at P < 0.05. Reproduced when that test on Qo (the paper's Qo algorithm)
+    before and after proximal vagotomy in 3 animals gives p of 0.05 or more, and not reproduced
+    when it gives less. The size of the change is given for each animal, as 3 pairs have little
+    power. Whether the breathing rate response shrinks in each animal is reported, measured by the
+    two readings of fig3c-distal-vagotomy applied to breathing rate.
+- id: fig3e-efferent-not-afferent
+  statement: Optogenetic stimulation of efferent vagal fibers (ChAT-ChR mice) elicits the NE signal in
+    the spleen, and stimulation of afferent fibers (Vglut2-ChR mice) does not.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the efferent
+    vagus and splanchnic nerves, paragraph 2; Figure 3E
+  quote: selective activation of efferent vagal fibers by optogenetic VNS in ChAT–ChR mice, elicits
+    the NE signal in the voltammogram. In contrast, selective activation of afferent vagal fibers,
+    by optogenetic VNS in Vglut2–ChR mice, does not elicit a NE signal
+  criterion: Qo by the paper's Qo algorithm in 3 ChAT-ChR and 3 Vglut2-ChR animals (Figure 3E
+    legend). The text reports no test; the algorithm decides whether a signal is present.
+    Reproduced when all ChAT-ChR animals give a valid window and no Vglut2-ChR animal does (Qo
+    zero); partially reproduced when some Vglut2-ChR animals give one but every ChAT-ChR Qo is
+    above every Vglut2-ChR Qo. The LED voltage used is not stated; readings are (a) each animal's
+    highest and (b) the mean over its recordings, with a signal in any of them counted as present.
+- id: fig3f-splanchnic-elicits
+  statement: Electrical stimulation of the left splanchnic nerve elicits the NE voltammetry signal in
+    the spleen.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the efferent
+    vagus and splanchnic nerves, paragraph 3; Figure 3F
+  quote: We found that stimulation of the splanchnic nerves elicits the NE voltammetry signal in the
+    spleen
+  criterion: Splanchnic recordings at 500 uA, 100 us, 10 s and 2, 4 or 30 Hz (Figure 3F legend). A
+    signal is a valid window under the paper's Qo algorithm. The paper gives no test and no
+    fraction of animals. Reproduced when every animal has a signal at one or more of the
+    frequencies; partially reproduced when most do. The fraction at each frequency is reported.
+- id: fig3g-splanchnic-frequency
+  statement: Splanchnic nerve stimulation at 30 Hz produces higher Qo than at 2 Hz.
+  source: Results, NE voltammetry signal is responsive to bioelectronic activation of the efferent
+    vagus and splanchnic nerves, paragraph 3; Figure 3G
+  quote: Splanchnic nerve stimulation at high pulsing frequency (30 Hz) consistently produces higher
+    Qo than at low pulsing frequency (2 Hz)
+  criterion: Qo by the paper's Qo algorithm at 2 (n = 8), 4 (n = 8) and 30 Hz (n = 6), by a one-way
+    ANOVA with multiple comparisons (Figure 3G legend). The p-values are printed only in the
+    figure. Reproduced when Qo at 30 Hz exceeds that at 2 Hz at p < 0.05 in the post hoc
+    comparison; partially reproduced when the mean is higher without p < 0.05. The post hoc test
+    is not named; readings are (a) Tukey-Kramer, the MATLAB default, and (b) Bonferroni. Whether
+    n counts animals or recordings is not said; readings are (a) one mean value per animal and
+    frequency and (b) every recording. The number of animals with both frequencies in which 30 Hz
+    is higher is reported, as it bears on "consistently".
+- id: fig4a-shape-consistent
+  statement: Averaged voltammograms have qualitatively consistent shapes across NE injection and
+    splenic, splanchnic and vagus nerve stimulation.
+  source: Results, NE voltammetry signal maintains its shape across stimulation conditions,
+    paragraph 1; Figure 4A
+  quote: When overlaid, averaged raw voltammograms from all stimulation conditions have qualitatively
+    consistent shapes
+  criterion: The paper judges this by overlay and gives no measure. The features its code looks for
+    are used. The voltammogram averaged over the integration window and then over animals, per
+    condition (Figure 4A), must have an oxidation peak within 4 SD of the mean NE position with a
+    trough on each side (dynamicband.m). Reproduced when every condition present has them, with at
+    least two conditions; partially reproduced when most do. The pairwise Pearson correlations of
+    the averages are reported. Saline is not a stimulation condition and is left out.
+- id: fig4c-eo-similar
+  statement: The NE oxidation potential is consistent among animals within a stimulation condition and
+    similar across conditions.
+  source: Results, NE voltammetry signal maintains its shape across stimulation conditions,
+    paragraph 1; Figure 4C
+  quote: Values for NE oxidation potential were consistent among animals within same stimulation
+    condition, and similar across different stimulation conditions
+  criterion: A claim of absence, judged on the ANOVA with multiple comparisons that the Figure 4
+    legend names, at P < 0.05 (Methods). One Eo per animal (dynamicband.m, read off the recorded
+    voltage), for NE injection (6 animals), SpNS (11), splanchnic (9) and VNS (10), without
+    saline. Reproduced when the one-way ANOVA gives p of 0.05 or more; not reproduced when it gives
+    less. The post hoc comparisons (Tukey-Kramer, the MATLAB default), the condition means and the
+    SD within each condition are reported. The recording that stands for an animal is not stated;
+    the main result takes the one with the largest peak, as FCSVCompare.m does for Eo, and the mean
+    over recordings is a variant.
+- id: fig4de-ranges
+  statement: Across all modalities, peak oxidation currents range from 21.5 to 688.3 nA and Qo from 2.3
+    to 121.7 uC.
+  source: Results, NE voltammetry signal maintains its shape across stimulation conditions,
+    paragraph 1; Figure 4D and 4E
+  quote: Peak oxidation currents ranged from 21.5 to 688.3 nA, while Qo ranged from 2.3 to 121.7 µC
+    across all modalities
+  expected:
+  - quantity: lowest peak oxidation current
+    value: 21.5
+    tolerance: 2.15
+    unit: nA
+  - quantity: highest peak oxidation current
+    value: 688.3
+    tolerance: 68.83
+    unit: nA
+  - quantity: lowest Qo
+    value: 2.3
+    tolerance: 0.23
+    unit: uC
+  - quantity: highest Qo
+    value: 121.7
+    tolerance: 12.17
+    unit: uC
+  criterion: Peak oxidation current and Qo by the paper's Qo algorithm, over recordings with a valid
+    window, since the reported minimum is above zero. Three details are open. The conditions behind
+    "all modalities" can be (a) NE injection, SpNS, splanchnic nerve stimulation and VNS, or (b)
+    these and saline, which the Figure 4 legend excludes by name only from panel c. The peak can be (a) the
+    maximum of io, trough to peak (Methods), or (b) the current at Eo, which the code stores as
+    io_max (quantifyFSCV.m, AddtoTable.m). The values can be (a) one per animal and condition, as
+    Figure 4 counts animals, taking the recording with the largest Qo, (b) the mean over an
+    animal's recordings, or (c) every recording. Reproduced when all four bounds are within
+    tolerance under one combination of readings; partially reproduced when, under one combination,
+    all values lie inside the two reported ranges widened by 10% of each bound but a bound is not
+    reached. The 3 min SpNS of the endotoxemia experiments is left out, an assumption, as the paper
+    reports it apart in Figure 5 and the Figure 4 legend does not mention it.
+- id: fig4de-vns-below-spns
+  statement: Vagus nerve stimulation produces lower Qo and lower peak oxidation current than splenic
+    nerve stimulation.
+  source: Results, NE voltammetry signal maintains its shape across stimulation conditions,
+    paragraph 1; Figure 4D and 4E
+  quote: even though VNS parameters were relatively lower than SpNS, VNS produced lower Qo and peak io
+    (Fig. 4d, e) despite causing significant drops in heart rate and changes in breathing
+  criterion: Peak oxidation current and Qo per animal, SpNS (11 animals) and VNS (10), by an ANOVA
+    over the conditions of Figure 4 with multiple comparisons (Figure 4 legend). The p-values are
+    printed only in the figure. Reproduced when both measures are lower for VNS than for SpNS at
+    p < 0.05 in the post hoc comparison; partially reproduced when both means are lower but one or
+    both lack p < 0.05. Open details and their readings are the conditions entered, (a) NE, SpNS,
+    splanchnic and VNS, or (b) these and saline; the post hoc test, (a) Tukey-Kramer, the MATLAB
+    default, or (b) Bonferroni; and the value for an animal, (a) its recording with the largest Qo
+    or (b) the mean over its recordings. The peak is the maximum of io, with the code's io_max as a
+    variant.
+- id: vns-heart-rate-drop
+  statement: The vagus nerve stimulation used caused significant drops in heart rate and changes in
+    breathing.
+  source: Results, NE voltammetry signal maintains its shape across stimulation conditions,
+    paragraph 1
+  quote: VNS produced lower Qo and peak io (Fig. 4d, e) despite causing significant drops in heart rate
+    and changes in breathing
+  criterion: The paper names no test or measure for this statement. The Methods name a paired
+    two-tailed t test for comparisons within an animal, significant at P < 0.05. It is applied
+    across animals to heart rate and to breathing rate, before against during electrical VNS of the
+    intact nerve. The intensity is not stated; each animal's highest is used, as the Discussion
+    (paragraph 6) ties these responses to relatively high intensities. Readings of the response are
+    (a) the rate during the train, as beats or breaths counted over its duration, against the mean
+    rate over the 5 s before it (compute_physio_mean in UTExperiment.m), and (b) the lowest heart
+    rate, and the breathing rate at its largest departure, during the train against the same
+    baseline. Reproduced when heart rate is lower and breathing rate differs, each at p < 0.05;
+    partially reproduced when only the heart rate part holds. The change in breathing rate is
+    reported per animal, as the paper gives it no direction and opposite changes could cancel.
+- id: fig5b-spns-suppresses-tnf
+  statement: Splenic nerve stimulation before LPS lowers plasma TNF compared with sham stimulation.
+  source: Results, NE voltammetry signal during splenic nerve stimulation is predictive of subsequent
+    TNF suppression in LPS endotoxemia, paragraph 1; Figure 5B
+  quote: we found that, overall, SpNS elicits suppression of TNF compared to sham stimulation
+  criterion: Plasma TNF 90 min after LPS, animals with 3 min of SpNS (17, Discussion, paragraph 9)
+    against sham animals, by an unpaired two-tailed t test (Figure 5B legend; Methods). The p-value
+    is printed only in the figure. Reproduced when TNF is lower after SpNS at p < 0.05; partially
+    reproduced when the mean is lower without p < 0.05.
+- id: fig5b-non-responders
+  statement: Of 17 stimulated animals, at least 3 had TNF values similar to those of sham-stimulated
+    controls.
+  source: Discussion, paragraph 9; Figure 5B
+  quote: out of 17 stimulated animals, at least 3 have TNF values similar to those of sham-stimulated
+    controls
+  criterion: The number of stimulated animals whose TNF is similar to sham. "Similar" is not
+    defined; readings are (a) at or above the lowest sham value and (b) at or above the sham mean
+    minus one SD. Reproduced when at least 3 of the stimulated animals qualify under one reading.
+- id: fig5c-qo-tnf-correlation
+  statement: Qo during splenic nerve stimulation is inversely related to later TNF suppression. Small
+    Qo goes with low TNF, and large Qo with TNF close to that of sham animals.
+  source: Results, NE voltammetry signal during splenic nerve stimulation is predictive of subsequent
+    TNF suppression in LPS endotoxemia, paragraph 1; Figure 5C
+  quote: smaller values of Qo are associated with TNF suppression, whereas greater values of Qo are
+    associated with TNF values comparable to sham stimulation
+  criterion: Spearman's rank correlation of Qo during the 3 min SpNS with plasma TNF in the same
+    stimulated animals (Figure 5C legend; Methods, Data analysis and statistics). The p-value is
+    printed only in the figure. Qo is by the paper's Qo algorithm, with the stimulus end at 3 min
+    and the whole recording used (at least 10 min after stimulation, Methods, Endotoxemia model)
+    in place of the 180 s segment of main.m, which would end with the train. Reproduced when rho
+    is positive (higher Qo, higher TNF) at p < 0.05; partially reproduced when rho is positive
+    without p < 0.05.
+- id: fig5c-variance-explained
+  statement: Qo explains about 40% of the variance in TNF values.
+  source: Results, NE voltammetry signal during splenic nerve stimulation is predictive of subsequent
+    TNF suppression in LPS endotoxemia, paragraph 1; Figure 5C
+  quote: about 40% of the variance in TNF values is explained by Qo
+  expected:
+    quantity: variance in TNF explained by Qo
+    value: 40
+    tolerance: 4
+    unit: "%"
+  criterion: Qo and TNF of the stimulated animals, as in fig5c-qo-tnf-correlation. The Methods fit a
+    power model with MATLAB's model fitting package, and the Figure 5C legend calls it a
+    second-order power fit. The equation is not given; readings are the r2 of (a) TNF = a*Qo^b + c,
+    MATLAB's two-term power model, and (b) TNF = a*Qo^b. Reproduced when one reading is within
+    tolerance. The square of Spearman's rho is reported as a variant that does not decide, since the
+    Methods use rho for the p-value and the power model for the regression.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header, code. It said no file compares heart rate or breathing. PhysioData.m and hrcalc2.m compute the rates and compute_physio_mean in UTExperiment.m compares them before and during a train; corrected.
+  - Header, step 1. It equated the 5 ms filter of the Methods with 50 samples of a 1000-sample sweep. At 400 V/s a sweep lasts 8.5 ms, so the two may differ by about ten times; now stated as open, with the 50 samples of the code used.
+  - Header, step 4, and fig4c-eo-similar. They said main.m takes Eo from the recording with the largest peak. It takes the maximum of the peak time (third output of bounddetect_v2.m), so the latest peak; FCSVCompare.m takes the largest. Largest stays the main result, latest is a variant.
+  - Header, open details. The Methods say two-tailed only of the paired t test; the choice for the unpaired tests is now named.
+  - figs1bc-ne-transient-not-saline. Added the injected volume and concentration from the Figure S1 legend.
+  - fig2a-spns-latency. A duration just over 60 s counted as "several minutes"; now 120 s or more, with 60 to 120 s partial. The limit is a reading, as the paper gives no number.
+  - fig3c-distal-vagotomy (and fig3d-proximal-vagotomy, which uses its readings). The 10 s baseline came from no source; replaced by the measure in UTExperiment.m, with a 5 s baseline.
+  - fig4de-ranges. The conditions pooled were not given; named with and without saline as readings, and leaving out the 3 min SpNS of Figure 5 as an assumption.
+  - vns-heart-rate-drop. Removed the made-up threshold of 2 SD for a breathing change and the 10 s baseline; both rates now use the paired t test of the Methods and the 5 s baseline of the code. The use of the highest intensity now cites Discussion, paragraph 6.
+  - fig5c-variance-explained. The square of Spearman's rho was a reading that could decide the claim; the Methods use the power model for the regression, so it is now a variant only.
+  - Confirmed, no change. figs1a-eo-blood-above-pbs, p = 0.026, which the checker does not find in the text, is printed in Figure S1a (image in Additional file 1), as is p = 0.010 for blood against spleen.
+  - Not settled. The main figures were not available to this check either (the publisher and Europe PMC refused the downloads), so the p-values and r2 values printed only in Figures 2 to 5 are still not recorded.
+  - Not settled. fig2c-reserpine-abolishes says the signal is absent, while the paper's test shows only that Qo is lower; the number of animals with Qo zero is reported to cover this.
+  - Not settled. UTExperiment.m was written for other experiments, and nothing shows that the paper's heart rate and breathing responses were measured with it.
