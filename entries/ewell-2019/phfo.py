@@ -11,6 +11,11 @@ Where each choice comes from (M and O numbers are those of the claims file's hea
   (code/+detectHFOs/bp.m and detectHFO.m) where they differ: an RMS window of 6 samples (3 ms; the Methods say 5 points,
   2.5 ms), a minimum duration of 6 ms, merging within 10 ms (the Methods say 6 ms), 10 peaks of the rectified trace (five
   cycles). The recovered thresholds (recover_threshold) fit 6 samples better than 5, which supports following the code.
+  detect takes the Methods' window and merging as arguments (METHODS), so that they can be run as a variant.
+- fft_rule: the last step of M1 (Methods, "Detection of high-frequency oscillations"), which the deposited code does not
+  hold: an event is kept when its peak FFT power above 150 Hz exceeds that at 75 to 125 Hz. The Methods do not name the
+  taper. The deposited spectra (CL_eegfft) are those of the raw 500 ms segment averaged over nine Slepian tapers
+  (time-bandwidth 5), found by comparison with the traces, so spectrum does the same.
 - cluster: M2 (Methods, "Classification of high-frequency oscillations"), k-means with k = 2 on features over their maximum.
 - signed_rank: MATLAB's signrank, which the Methods imply by naming Matlab: zero differences dropped, exact for 15 or fewer
   differences, else the normal approximation with tie correction and no continuity correction. It returns the
@@ -43,6 +48,7 @@ PERIODS = ["sleep1", "begin1", "begin2", "begin3", "begin4", "sleep2"]
 CA3_SESSION = 13
 ONSET = 500  # sample of the 1001-sample segment at which the event starts (see recover_threshold)
 WINDOW = 6  # samples of the RMS window, detectHFO.m: floor(0.003 * Fs)
+METHODS = dict(window=5, merge=0.006)  # what the Methods say instead, for detect
 PHFO, RIPPLE_LIKE = 1, 2  # clustInfo codes, README
 
 
@@ -167,15 +173,29 @@ def recover_threshold(filtered, n=WINDOW, onset=ONSET):
     return (grid[count.argmax()] if share >= 0.5 else np.nan), share
 
 
-def detect(trace, threshold, peak_threshold, fs, peaks=10):
+def spectrum(raw, fs):
+    """Power of each row (nine Slepian tapers, time-bandwidth 5) and its frequencies, as the deposited CL_eegfft."""
+    raw = np.atleast_2d(raw)
+    n = raw.shape[1]
+    tapers = signal.windows.dpss(n, 5, 9)
+    return (np.abs(np.fft.rfft(raw[:, None] * tapers[None], axis=2)) ** 2).mean(1), np.arange(n // 2 + 1) * fs / n
+
+
+def fft_rule(raw, fs) -> np.ndarray:
+    """The last step of M1 for each row: peak power above 150 Hz (to 600 Hz, M2) larger than at 75 to 125 Hz."""
+    p, f = spectrum(raw, fs)
+    return p[:, (f > 150) & (f <= 600)].max(1) > p[:, (f >= 75) & (f <= 125)].max(1)
+
+
+def detect(trace, threshold, peak_threshold, fs, peaks=10, window=WINDOW, merge=0.010):
     """detectHFO.m on one filtered trace: (first sample, last sample, rectified peaks above peak_threshold) per event."""
-    over = np.diff(np.r_[0, (moving_rms(trace)[0] > threshold).astype(int), 0])
+    over = np.diff(np.r_[0, (moving_rms(trace, window)[0] > threshold).astype(int), 0])
     start, stop = np.flatnonzero(over == 1), np.flatnonzero(over == -1)
     long = stop - start >= 0.006 * fs
     start, stop = start[long], stop[long]
     if not len(start):
         return []
-    apart = start[1:] - stop[:-1] >= round(0.010 * fs)
+    apart = start[1:] - stop[:-1] >= round(merge * fs)
     start, stop = start[np.r_[True, apart]], stop[np.r_[apart, True]]
     out = []
     for i, j in zip(start, stop):
@@ -201,22 +221,26 @@ def reconstruct(x):
     x["length"], x["tenth_peak"] = np.array(length), np.array(tenth)
 
 
-def artifact(kind, fs, length) -> np.ndarray:
-    """A filtered artifact centred in `length` samples. kind: "step" (4000 uV on the second half) or the milliseconds per
-    phase of a biphasic artifact from -3000 to 3000 uV (0 for one sample per phase, inf for the two halves of the trace)."""
-    b = bandpass(fs)
-    margin = 4000
-    y = np.zeros(length + 2 * margin)
-    mid = margin + length // 2
+def raw_artifact(kind, fs, length) -> np.ndarray:
+    """An artifact centred in `length` samples. kind: "step" (4000 uV on the second half) or the milliseconds per phase of
+    a biphasic artifact from -3000 to 3000 uV (0 for one sample per phase, inf for the two halves of the trace)."""
+    y = np.zeros(length)
+    mid = length // 2
     if kind == "step":
         y[mid:] = 4000
+    elif np.isinf(kind):
+        y[:mid], y[mid:] = -3000, 3000
     else:
-        n = length // 2 if np.isinf(kind) else max(1, int(kind * fs / 1000))
-        y[mid - n:mid] = -3000
-        y[mid:mid + n] = 3000
-        if np.isinf(kind):
-            y[:mid - n], y[mid + n:] = -3000, 3000
-    return signal.fftconvolve(y, np.convolve(b, b), mode="same")[margin:margin + length]
+        n = max(1, int(kind * fs / 1000))
+        y[mid - n:mid], y[mid:mid + n] = -3000, 3000
+    return y
+
+
+def artifact(kind, fs, length) -> np.ndarray:
+    """raw_artifact after the zero-phase band-pass."""
+    b = bandpass(fs)
+    margin = 4000
+    return signal.fftconvolve(raw_artifact(kind, fs, length + 2 * margin), np.convolve(b, b), mode="same")[margin:margin + length]
 
 
 # --- classes ---------------------------------------------------------------------------------------------------------
