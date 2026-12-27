@@ -1,0 +1,50 @@
+# Questions from attempt murris-2021-01 (author-revise-1 and author-revise-2, 2026-12-22) about claims/murris-2021.yaml, asked
+# under docs/protocol.md, "Hand over for verification". The claims are tested as the claims file has them.
+paper: doi:10.1016/j.neuron.2021.02.013
+questions:
+- claim: fig2c-no-cue-effect
+  asked: 2026-12-22
+  question: The criterion codes the cue factor as face, body or none, from the Methods, and shows paired,
+    control or none as a variant. The values it quotes from Table S2 come from the second coding. Should
+    the criterion's main coding be paired category, control category or none?
+  passage: The factors used were cue duration (levels 0, 1, 2, 3 or 4, from shortest to longest), category
+    (face, body, or baseline), the interaction of cue duration and category, and monkey (Methods, Behavioral
+    analysis, interference test). F(2, 1106) = 0.3176 and chi-squared 4.78, 0.27, 1.18, 4.20 and 3.91
+    (Table S2).
+  why: Raised by the round-1 verifier. On the dataset the coding paired, control or none, with the misfiled
+    session m2_20180803 kept, gives F(2, 1106) = 0.3176 and the five Friedman values of Table S2 exactly.
+    Face, body or none gives F = 0.56 on the same runs. Both codings find no effect, so the outcome
+    is the same under either.
+- claim: tables3-lvf-sensitivity
+  asked: 2026-12-22
+  question: The criterion fits d-prime on visual field, the field paired with VTA-EM and pairing, the
+    formula printed in Table S3, and reads the visual field estimate as a main effect over both phases.
+    The printed estimates come from a model that also holds pairing x visual field. Should the criterion
+    use that model, and read the estimate as the effect of the field in the post phase?
+  passage: We also found a robust increase in sensitivity in the LVF over rounds, independent of the
+    location of the cue-VTA-EM association (Table S3) (Results, Category-selective effects of cue-VTA-EM
+    association, behavior, paragraph 2). Table S3, models d-prime_CONTROL and d-prime_PAIRED, with 0.52,
+    0.76, 0.61 and 0.31 for the control category at SNR 2 to 5.
+  why: Raised by the round-1 verifier. The printed formula gives 0.396, 0.691, 0.586 and 0.381 for the
+    control category. The deposited script dprime_group_control.R adds time*visual_field, and that model
+    gives 0.520, 0.761, 0.614 and 0.308 for the post phase, the values of Table S3. All intervals are
+    above zero under both, so the outcome is the same.
+- claim: tables4-no-categorical-change-in-patches
+  asked: 2026-12-22
+  question: The criterion uses a parametric bootstrap, since the paper does not state the type for the linear
+    models. The deposited script of Table S4 calls lm.boot, which resamples rows. Should the criterion name that
+    bootstrap, as the header of the claims file asks the author to record what the scripts fix?
+  passage: The type of bootstrap for the linear models is not stated; a parametric one, as for the behavioral
+    models, is used and a residual one is shown (criterion). lboot <- lm.boot(lmodel, R = 1000)
+    (scripts_storage/TablesS4_S5_visual_non_specific_model/stats_ols_stimulus_resp.R, line 29).
+  why: Raised by the round-2 verifier. With resampled rows and the claim's own seed one of the 45 intervals excludes
+    zero (right am of M1), and the outcome would be not reproduced in place of reproduced. Under the four
+    other seeds none does.
+- claim: tables4-right-patches-more-affected
+  asked: 2026-12-22
+  question: The criterion takes the bootstrap of tables4-no-categorical-change-in-patches, which is parametric. Should
+    it name resampled rows, as lm.boot in the deposited script does?
+  passage: As for tables4-no-categorical-change-in-patches.
+  why: Raised by the round-2 verifier. With resampled rows 5 left patches increase under every seed, as in Table S4, and
+    the outcome would be reproduced in place of partially reproduced. The parametric bootstrap gives 4 under the
+    claim's own seed.

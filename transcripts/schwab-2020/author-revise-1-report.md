@@ -1,30 +1,28 @@
-I've addressed all 14 problems and the 9 requested outputs. The entry re-ran cleanly with `python tools/entry.py all` in 798 s, `check` reports 0 errors, and nothing is committed.
+Round 1 of the review of `schwab-2020-02` is answered and recorded. Two outcomes changed. The clean run passed (5 and 30 minutes), the entry check gives 0 errors, and nothing is committed.
 
-**Outcome change**
-- **behavior-rt-mt** goes from partially reproduced to reproduced. The verifier pointed out (problem 7) that the reaction-time ANOVA used all 250 pre-MPTP files, including M1, SMA and VLp-only files that are not part of the paper's data. Restricted to the 165 files that hold the GPi/VLa units analysed, reaction times differ neither between animals (p = 0.89) nor between directions (p = 0.41). Movement durations keep both effects. With the paper's own files the animal effect is p = 0.053. The all-files result stays as a variant, and the change is recorded as a deviation.
-- The verifier agreed with the other 20 outcomes, and they are unchanged. Counts are now 7 reproduced, 4 partially reproduced, 7 not reproduced, 3 blocked.
+The 47 claims now stand at 28 reproduced, 10 partially reproduced, 8 not reproduced and 1 blocked. 19 outcomes rest on an assumption and 3 depend on the random seed.
 
-**What I added to the notebook**
-- **Chance level of the response detection**, measured on the real data with every trial aligned to a random time:
-  - 62% of GPi and 71% of VLa units come out responsive by chance, against 98.5% and 97.5% in the data.
-  - The hold-period slope test finds a slope in 98 to 99% of units by chance, the same as in the data. The hold-period-ramps notes now say those fractions do not separate ramps from noise. The test is the paper's own.
-  - Many VLa decreases may be false positives, which is noted under fig3c.
-- **One record per presumed neuron** for every claim, merging units with the same day, channel and sort letter. This merge also joins some units the paper kept apart (47 of the 117 multi-file groups). Onset and slope tests are also shown with one value per neuron. Fig3b keeps its lag, but its GPi median leaves the tolerance, so the notes now call that match fragile.
-- **CCF (fig4-ccf-rare)**: an approximate c0 ≤ 0.3 exclusion as a variant, since the paper's simulation is not in its deposit. It gives KS p = 0.003, 0.333 and 0.025. I also added the lags of the significant peaks and the count of identical spike times, which matches chance, so shared artefacts do not explain the result. Spike times turn out to be at sample resolution in every file, so the verifier's binning concern (problem 8) does not apply.
-- **Noise correlations**: a drift check, detrended correlations and per-pair-target bands. The excess over shuffled controls remains in all of them.
-- **Fig 5**:
-  - `Fig5_S14.m` holds no burst detector; it only plots stored averages. I added its band computation as a variant, which also shows no decrease.
-  - The per-pair test is at chance here (about 47% of shifted controls cross).
-  - Burst durations with log10 (254 ms) are now shown, not only mentioned.
-- **Smaller items**: AP-width edge cases (one zero width, nine capped, 15 not measured), a check that no file repeats a channel id, a one-sided p for fig3a, and a rate-criterion variant.
-- **Fig 1 proxy** from the electrode coordinates. VLa-labelled electrodes lie anterior of VLp-labelled ones but, by the files' stated convention, ventral of them, where the paper says dorsal. I recorded this as a new `metadata_insufficient` finding. The claim stays blocked.
+## Outcomes that changed
+- **`ccf-sensitivity`: not reproduced → reproduced**, as the verifier gave it.
+  - The width of the imposed correlation now comes from the deposit alone. At each deposited pair's own coincidence count, 4 lags gives the stored c0 (median log ratio 0.000).
+  - It is a narrow pass: the first value is 18.15% against a limit of 18.09%, and one extra seed would make it partial. I already knew the 4-lag results when I changed the rule, and the record says so.
+- **`figs12-gpi-gpi-synchrony-low`: not reproduced → partially reproduced.** One "pair" was a single neuron listed twice. Without it, 10.6% of pairs are significant, which is inside tolerance.
 
-**Other files**
-- `gpivla.py`: reads the electrode coordinates, returns the CCF peak lag, adds the c0 approximation, and gains a log-base option for bursts and pauses and a flag for capped widths.
-- The conclusions, summary, README, entry runtime (now 13 min), attempt notes and deviations all match the new numbers. Round 1 is recorded under `verifications`.
-- The paper's text is saved under `paper/`.
+## Corrected
+- **Action potential width:** my search window cut off some troughs, which lie about 0.7 ms after the stored spike times. The outcome holds, but now under a different width definition: the maximum after the minimum.
+- **Burst rule:** it is now justified by Legendy and Salcman's definition, not by the durations it produces.
+- **A critical finding overstated its effect:** it said every pair with the duplicated neuron counts twice. The neuron only forms a pair with itself and counts twice among single units.
 
-**Not done**
-- fig4 keeps the main pair set the claims file fixed before the analysis. The c0 exclusion is only a variant, so it does not decide the outcome.
-- I did not refine the merge rule that over-merges; its limit is stated in the notebook and notes.
-- I left the untracked dotfiles in the repository root (`.bashrc`, `.idea`, `scripts` and others). They were there before this run and should not be committed.
+## Added
+- **Onset detection:** run on the deposit's own functions, it finds 555 of 567 stored increases and 277 of 312 decreases. At least 96% of those are within 1 ms.
+- **Trend period and interval functions:** a table shows the eight claims whose outcome depends on these choices.
+- **Noise correlations:** a two-sided test on the deposit gives exactly the printed p-values, although the Methods describe a one-sided one. 000947 fails both.
+- **Missing pairs:** the paper's unit list can form only 374 pairs, but the deposit holds 433.
+- **VLa decrease after pauses:** it disappears when shuffled events are kept inside rest periods. The outcome stays partial, but the evidence is now called weak.
+- **Other checks:** the pair claims also run on 000947's own units, and all 254 pre-MPTP files are confirmed to hold no stimulation or mapping data.
+- **Records:** three new findings, and four questions for a reader in `questions/schwab-2020.yaml`.
+
+## Not done
+- **The authors' exact rules** for excluding noise correlations and detecting bursts are still unknown. They stay as questions for the authors.
+- **35 stored decreases** are not recovered by the detection code, and I did not find out why.
+- **`summaries/schwab-2020-01.md`**, from an earlier attempt, was in the checkout although this attempt is meant to be blind. I did not open it, but `tools/blind.sh` may need to remove it.

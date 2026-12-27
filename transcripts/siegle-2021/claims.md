@@ -1,366 +1,237 @@
-# 000253 · claims · run 39991577721
+# siegle-2021 · claims · run 51696293672
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
-
-**Agent calls Bash**
-
-```bash
-cat docs/protocol.md; ls claims/001453/ claims/000253/ paper/ 2>&1; ls tools
-```
-
-Result: not kept, because it reads the paper's text.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  awk '/^## Reader/,/^## Author/' docs/protocol.md; ls claims/001453/ claims/000253/ paper/ 2>&1; ls tools
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  cat claims/001453/*.yaml; wc -c paper/*.txt; head -40 paper/*.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  head -c 9000 claims/001453/*.yaml | tail -c 7000; echo ----; grep -n "^- id:\|^  [a-z_]*:" claims/001453/*.yaml | awk -F: '{print $3}' | sort | uniq -c; echo; wc -c paper/*.txt; head -20 paper/*.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  wc -c paper/*.txt; head -30 paper/*.txt; grep -n "expected:" -A6 claims/001453/*.yaml | head -40; grep -n "deviation\|open\b" claims/001453/*.yaml | head
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent**
-
-The paper text is present (PMC author manuscript, 156 KB). Reading it now.
-
-**Agent calls Bash**
-
-```bash
-cd  fold -s -w 200 paper/*.txt > $TMPDIR/p.txt; wc -l $TMPDIR/p.txt; echo $TMPDIR
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n '1,200p' claims/001453/*.yaml | sed -n '30,200p'
-```
-
-```
-paper: doi:10.1016/j.cub.2025.04.027
-claims:
-- id: stimulus-code-link
-  kind: link
-  statement: The dandiset's stimulus codes can be linked to the stimuli the paper names, using
-    the paper's analysis code and the protocol file of its stimulus software, and the values
-    computed through that link agree with those the paper's code printed.
-  source: Data and Code Availability; the paper's Fig1-S1.ipynb at GitLab commit 33a5c29
-  data: with_labels
-  criterion: Records are matched by the integer stimulus code. The link holds (reproduced) when
-    every code the analysis uses (0 to 7, 9, 10, 11, 13 and 20) occurs in the dandiset, and the
-    species' median speeds for the nine whole-field stimuli computed here are within 10% of the
-    values printed in Fig1-S1.ipynb for at least 14 of the 18 species and stimulus pairs. It is
-    partially reproduced for 9 to 13 pairs and not reproduced below 9. The fish cannot be
-    matched one to one, as no identifier links the dandiset's subjects to the code's folders;
-    the counts per species are compared instead. The sign of the zebrafish turning response
-    to codes 9 and 11 is reported, as the code and the protocol file disagree on which of them
-    is lateral right.
-- id: fig1d-dc-faster-all-codes
-  statement: Danionella cerebrum (DC) swim at a higher median velocity than zebrafish (ZF)
-[... 151 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "inferred\|^checks\|kind:\|data: elsewhere\|variant\|open" claims/001453/*.yaml | head -30; tail -30 claims/001453/*.yaml; sed -n '1,80p' tools/claims_check.py
-```
-
-```
-3:# from its Results, figure legends and STAR Methods. The version of record is not open access.
-33:  kind: link
-181:    variant, as is a test on per-fish medians.
-197:    protocol file's assignment of 9 and 11 is shown as a variant.
-    n: 4 ZF fish, 1887 swims
-  - about: tail angle, ZF against DC, turn-inducing stimuli
-    test: two-way ANOVA, Tukey post hoc
-    p: 0.05
-    p_relation: "<"
-- id: fig4f-longer-on-duration
-  statement: Swim-onset-associated neurons in DC have a longer active (ON) phase than in ZF,
-    while non-motor-associated neurons have similar ON durations.
-  source: Figure 4E and 4F
-  quote: While the active, above baseline, ‘ON’ duration of neural activity for non-motor associated
-    neurons is similar in ZF and DC, swim start-associated neurons in DC show a significantly longer
-    activity phase than ZF
-  statistics:
-  - test: two-way ANOVA, Tukey post-hoc
-    p: 0.05
-    p_relation: "<"
-[... 94 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;s=json.load(open('schemas/claims.schema.json'));print(json.dumps(s,indent=1)[:6000])"
-```
-
-```
-{
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "Claims proposed for one target (a dataset and one of its papers)",
- "description": "Draft. To be revised after the pilot.",
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "schema_version",
-  "dataset",
-  "paper",
-  "claims"
- ],
- "properties": {
-  "schema_version": {
-   "const": 2
-  },
-  "dataset": {
-   "description": "The dataset the claims are tested on: the archive and the dataset's identifier there.",
-   "type": "object",
-   "additionalProperties": false,
-[... 185 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;s=json.load(open('schemas/claims.schema.json'));print(json.dumps(s['\$defs'],indent=1))"
-```
-
-```
-{
- "expected": {
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-   "quantity",
-   "value"
-  ],
-  "properties": {
-   "quantity": {
-    "type": "string"
-   },
-   "value": {
-    "type": "number"
-   },
-   "tolerance": {
-    "type": "number",
-    "minimum": 0
-   },
-   "unit": {
-[... 82 more lines not kept]
-```
-
-**Agent**
-
-Now the paper.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/p.txt",
- "offset": 7,
- "limit": 250
-}
-```
-
-```
-7	pmc Nature Nature 319 nihpa 0410462 Nature 0028-0836 1476-4687 pmc-is-collection-domain yes pmc-collection-title NIHPA Author Manuscripts PMC10399640 PMC10399640.1 10399640 10399640 NIHMS1920814 
-8	33473216 10.1038/s41586-020-03171-x NIHMS1920814 NIHPA1920814 1 Article Survey of spiking in the mouse visual system reveals functional hierarchy Siegle Joshua H. 1 6 Jia Xiaoxuan 1 6 Durand Séverine 
-9	1 Gale Sam 1 Bennett Corbett 1 Graddis Nile 1 Heller Greggory 1 Ramirez Tamina K. 1 Choi Hannah 1 2 Luviano Jennifer A. 1 Groblewski Peter A. 1 Ahmed Ruweida 1 Arkhipov Anton 1 Bernard Amy 1 Billeh 
-10	Yazan N. 1 Brown Dillan 1 Buice Michael A. 1 Cain Nicolas 1 Caldejon Shiella 1 Casal Linzy 1 Cho Andrew 1 Chvilicek Maggie 1 Cox Timothy C. 3 Dai Kael 1 Denman Daniel J. 1 4 de Vries Saskia E. J. 1 
-11	Dietzman Roald 1 Esposito Luke 1 Farrell Colin 1 Feng David 1 Galbraith John 1 Garrett Marina 1 Gelfand Emily C. 1 Hancock Nicole 1 Harris Julie A. 1 Howard Robert 1 Hu Brian 1 Hytnen Ross 1 Iyer 
-12	Ramakrishnan 1 Jessett Erika 1 Johnson Katelyn 1 Kato India 1 Kiggins Justin 1 Lambert Sophie 1 Lecoq Jerome 1 Ledochowitsch Peter 1 Lee Jung Hoon 1 Leon Arielle 1 Li Yang 1 Liang Elizabeth 1 Long 
-13	Fuhui 1 Mace Kyla 1 Melchior Jose 1 Millman Daniel 1 Mollenkopf Tyler 1 Nayan Chelsea 1 Ng Lydia 1 Ngo Kiet 1 Nguyen Thuyahn 1 Nicovich Philip R. 1 North Kat 1 Ocker Gabriel Koch 1 Ollerenshaw Doug 1 
-14	Oliver Michael 1 Pachitariu Marius 5 Perkins Jed 1 Reding Melissa 1 Reid David 1 Robertson Miranda 1 Ronellenfitch Kara 1 Seid Sam 1 Slaughterbeck Cliff 1 Stoecklin Michelle 1 Sullivan David 1 Sutton 
-15	Ben 1 Swapp Jackie 1 Thompson Carol 1 Turner Kristen 1 Wakeman Wayne 1 Whitesell Jennifer D. 1 Williams Derric 1 Williford Ali 1 Young Rob 1 Zeng Hongkui 1 Naylor Sarah 1 Phillips John W. 1 Reid R. 
-16	Clay 1 Mihalas Stefan 1 Olsen Shawn R. 1 7 Koch Christof 1 7 1 Allen Institute for Brain Science, Seattle, WA, USA. 2 Department of Applied Mathematics, University of Washington, Sea
-[... 240 more lines not kept]
+grep -n "^#" docs/protocol.md; ls -la paper claims | head -60; wc paper/*.txt claims/siegle-2021.yaml claims/fouke-2025.yaml
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/p.txt",
- "offset": 256,
- "limit": 330
+ "file_path": "docs/protocol.md"
 }
 ```
 
 ```
-256	Raw neural data was streamed to a compressed format for archiving, which was extracted before analysis. Videos of the eye and body were acquired at 30 Hz. The angular velocity of the running wheel 
-257	was recorded at the time of each stimulus frame, at approximately 60 Hz. Synchronization signals for each frame were acquired by a dedicated computer with a National Instruments card acquiring 
-258	digital inputs at 100 kHz, which was considered the master clock. A 32-bit digital ‘barcode’ was sent with an Arduino Uno (SparkFun DEV-11021) every 30 s to synchronize all devices with the neural 
-259	data. Each Neuropixels probe has an independent sample rate between 29,999.90 Hz and 30,000.31 Hz, making it necessary to align the samples offline to achieve precise synchronization. The 
-260	synchronization procedure used the first matching barcode between each probe and the master clock to determine the clock offset, and the last matching barcode to determine the clock scaling factor. 
-261	If probe data acquisition was interrupted at any point during the experiment, each contiguous chunk of data was aligned separately. Because one LFP band sample was always acquired after every 12th 
-262	spike band sample, these data streams could be synchronized automatically once the spike band clock rate has been determined. To synchronize the visual stimulus to the master clock, a silicon 
-263	photodiode (PDA36A, Thorlabs) was placed on the stimulus monitor above a ‘sync square’ that flips from black to white every 60 frames. The analogue photodiode signal was thresholded and recorded as a 
-264	digital event by the sync computer. Individual frame times were reconstructed by interpolating between the photodiode on/off events. Stimulus monitor. Visual stimuli were generated using custom 
-265	scripts based on PsychoPy 62 and were displayed using an ASUS PA248Q LCD monitor, with 1,920 × 1,200 pixels (55.7 cm wide, 60 Hz refresh rate). Stimuli were presented monocularly, and the monitor
-[... 320 more lines not kept]
+1	# Protocol for an attempt
+2	
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
+4	
+5	This is what agents, or people, do to attempt a target and deposit the
+6	result. A target is a dataset in a public archive and a paper it names. How
+7	each archive's datasets are named, versioned and read is in
+8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+10	
+11	An attempt has three roles, each a separate run with a separate context:
+12	
+13	- The **reader** reads the paper and writes the claims file: every finding,
+14	  and how each is to be tested, taken from the paper. A second reader checks
+15	  it against the paper. Readers never see the dataset's data.
+16	- The **author** tests the claims on the dataset. It reads the paper to
+17	  understand the claims, but the claims file binds it: it cannot change a
+18	  claim's statement, expected values or criterion. A method detail the file
+19	  lacks it takes from the paper, citing the passage, and it asks a reader
+20	  only when it believes the file misreads the paper.
+[... 800 more lines not kept]
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/siegle-2021.yaml"
+}
+```
+
+```
+1	# Claims for Siegle, Jia et al. (2021), "Survey of spiking in the mouse visual system reveals
+2	# functional hierarchy", Nature 592, 86-92, on dandiset 000253.
+3	# Written by an agent (model "claude-opus-5-5", Claude Code in GitHub Actions), 2026-10-23,
+4	# protocol pilot-10 as stated in docs/protocol.md.
+5	#
+6	# Text read: the NIH author manuscript in PubMed Central (PMC10399640, NIHMS1920814), as served
+7	# by NCBI PMC (paper/10.1038-s41586-020-03171-x.txt). It holds the main text, the Methods, the
+8	# legends of Figures 1 to 4 and of Extended Data Figures 1 to 10, and the data and code
+9	# availability statements. The version of record was not read. No PDF was available, so no
+10	# figure was seen: numbers shown only in figures (the p-value matrices of Extended Data Fig. 9,
+11	# the matrices of Extended Data Fig. 7c and 10d, the bars of Fig. 1g) could not be read. The
+12	# Supplementary Information of the version of record is not in the text; the results rest on the
+13	# main text, Methods and Extended Data, which are present.
+14	#
+15	# Code read: github.com/AllenInstitute/neuropixels_platform_paper at commit
+16	# 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d (the figure code the paper links). It holds one folder
+17	# per figure (Figure1 to Figure4, ExtDataFigure1, 4 and 10), common/create_units_table.py (the
+18	# unit table built from AllenSDK metrics plus data/time_to_first_spike.csv, data/layer_info.csv
+19	# and data/timescale_metrics.csv), functions for time to first spike, modulation index and
+20	# exponential fits, the precomputed CCG matrices of Fig. 2 (data/processed_data/*.npy), and the
+[... 932 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/p.txt",
- "offset": 585,
- "limit": 340
+ "file_path": "claims/fouke-2025.yaml"
 }
 ```
 
 ```
-585	project was provided by the Allen Institute. We thank the Falconwood Foundation and the Tiny Blue Dot Foundation for additional funding. We thank the Mindscope Scientific Advisory Committee for 
-586	feedback on this project. We thank J. Zhuang and Q. Wang for feedback on the manuscript and A. Zandvakili for discussions. Competing interests The authors declare no competing interests. 
-587	Supplementary information The online version contains supplementary material available at https://doi.org/10.1038/s41586-020-03171-x . Online content Any methods, additional references, Nature 
-588	Research reporting summaries, source data, extended data, supplementary information, acknowledgements, peer review information; details of author contributions and competing interests; and statements 
-589	of data and code availability are available at https://doi.org/10.1038/s41586-020-03171-x . Data availability The data from all 58 passive viewing experiments used to generate main text Figs. 1 - 3 
-590	is available for download in Neurodata Without Borders (NWB) format via the AllenSDK. Example Jupyter Notebooks for accessing the data can be found at 
-591	https://allensdk.readthedocs.io/en/latest/visual_coding_neuropixels.html . The Neurodata Without Borders files are also available on the DANDI Archive ( https://gui.dandiarchive.org/#/dandiset/000021 
-592	; https://gui.dandiarchive.org/#/dandiset/000022 )) and as an AWS public dataset ( https://registry.opendata.aws/allen-brain-observatory/ ). The metrics table used to generate Fig. 4e - h (active 
-593	behaviour experiments) is available in the GitHub repository for this manuscript ( https://github.com/AllenInstitute/neuropixels_platform_paper ). Code availability Code for the following purposes 
-594	are available from these repositories: generating manuscript figures, https://github.com/AllenIn-stitute/neuropixels_platform_paper ; data pre-processing and unit metrics, 
-595	https://github.com/AllenInstitute/ecephys_spike_sort-ing ;
-[... 324 more lines not kept]
-```
-
-**Agent**
-
-The text has the main text, Methods, and Extended Data legends. Now I'll check what the repo records about dandiset 000253 and look at the paper's code.
-
-**Agent calls Bash**
-
-```bash
-cd  grep -rl "000253" --include=*.yaml --include=*.json --include=*.md --include=*.csv . 2>/dev/null | grep -v transcripts | head; ls
-```
-
-```
-./targets/dandisets.json
-./papers/manifest.yaml
-LICENSE
-README.md
-attempts
-bunfig.toml
-claims
-docs
-encore_science
-entries
-node_modules
-package-lock.json
-package.json
-paper
-papers
-pnpm-lock.yaml
-pyproject.toml
-questions
-queue
-schemas
-[... 6 more lines not kept]
+1	# Claims for Fouke, He, Loring & Naumann (2025) on dandiset 001453.
+2	# Source: the accepted author manuscript in PubMed Central (PMC12218792), full text, read
+3	# from its Results, figure legends and STAR Methods. The version of record is not open access.
+4	#
+5	# When these criteria were written, the author had seen the data check only: the file list,
+6	# subject metadata, frame rates, units, trial structure and stimulus codes of every file, and
+7	# the extent of positions. No claim's analysis had been run. The author had also read the
+8	# outputs printed in the paper's own analysis notebook (Fig1-S1.ipynb, GitLab commit 33a5c29),
+9	# which include per-stimulus median speeds and angular velocities and its statistics.
+10	#
+11	# The dandiset holds only the freely swimming tracking data of Figure 1 and Figure S1. Its
+12	# stimulus codes 0 to 20 carry no names. The names come from the paper's code and from the
+13	# stimulus software's protocol file (see stimulus-code-link), so the claims that need them
+14	# use outside data and depend on that claim.
+15	#
+16	# Method choices fixed here, from the paper's Fig1-S1.ipynb where the Methods are silent: a
+17	# trial is one stim_index; tracked frames only; positions smoothed with a Savitzky-Golay filter
+18	# (21 frames, order 2); trials rejected when the absolute cumulative heading change exceeds
+19	# 1000 degrees in the first 10 s or 2000 degrees in the first 35 s, or the mean speed exceeds
+20	# 100 mm/s; measures taken from 3 s to 35 s after the first frame (the 3 s stationary phase is
+[... 302 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-items = d if isinstance(d,list) else d.get('dandisets', d)
-for x in (items if isinstance(items,list) else items.values()):
-    if '000253' in json.dumps(x): print(json.dumps(x,indent=1)[:4000])
-"; grep -n -B3 -A15 "000253" papers/manifest.yaml | head -50
+cat papers/datasets/siegle-2021.yaml; ls questions papers | grep -i -E "siegle|author" ; ls papers/author-notes 2>/dev/null | grep siegle; ls paper; grep -ln "^datasets:" claims/*.yaml | head; grep -l "datasets:" claims/*.yaml | head -5; python tools/claims_check.py claims/siegle-2021.yaml paper/*.txt | tail -20; sed -n 1,200p tools/claims_check.py; ls attempts entries| grep siegle
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+head -c 60000 paper/10.1038-s41586-020-03171-x.txt
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+tail -c +60001 paper/10.1038-s41586-020-03171-x.txt | head -c 60000
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+tail -c +120001 paper/10.1038-s41586-020-03171-x.txt | head -c 8000
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+fold -s -w 1000 paper/*.txt > $TMPDIR/p.txt; grep -n "References\|1. Van Essen\|Extended Data Fig. 10" $TMPDIR/p.txt | cut -c1-120; head -c 29000 $TMPDIR/p.txt | tail -c +3000
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+head -c 57500 $TMPDIR/p.txt | tail -c +29000
 ```
 
 ```
-[
- {
-  "dandiset": "000003",
-  "name": "Physiological Properties and Behavioral Correlates of Hippocampal Granule Cells and Mossy Cells",
-  "published_version": "0.260218.2052",
-  "asset_count": 101,
-  "size_gb": 2559.25,
-  "data_standards": [
-   "Neurodata Without Borders (NWB)"
-  ],
-  "species": [
-   "House mouse"
-  ],
-  "approaches": [
-   "electrophysiological approach",
-   "behavioral approach"
-  ],
-  "papers": [
-   {
-    "doi": "10.1016/j.neuron.2016.12.011",
-[... 159 more lines not kept]
+access to food and water. For behavioural experiments, mice were given an amount of water required to maintain 85% of their initial body weight, with ad libitum access to food. Surgery Headframe design. To enable co-registration across 
+surgical, intrinsic signal imaging, and electrophysiology rigs, each mouse was implanted with a grade 5 titanium headframe that provides access to the brain via a cranial window and permits head fixation in a reproducible configuration 2 . The cranial window angle was at 23° of roll and 6° of pitch, referenced to a plane passing through lambda and bregma and the mediolateral axis. Use of this headframe allowed the 5 mm craniotomy to be repeatability centred at x = −2.8 mm and y = 1.3 mm (origin at lambda). The headframe was glued to a black acrylic photopolymer well that served four functions: (1) shielding the craniotomy and probes during the experiment, (2) providing a surface for precisely aligning the insertion window, (3) routeing the animal ground to an exposed gold pin, and (4) holding threads for a plastic cap that protects the craniotomy before and after the experiment. Surgical procedures. A pre-operative injection of dexamethasone (3.2 mg kg −1 , subcutaneously (s.c.)) was 
+administered 1 h before surgery to reduce swelling and postoperative pain by decreasing inflammation. Mice were initially anesthetized with 5% isoflurane (1–3 min) and placed in a stereotaxic frame (Model 1900, Kopf). Isoflurane levels were maintained at 1.5–2.5% for the duration of the surgery. Body temperature was maintained at 37.5 °C. Carprofen was administered for pain management (5–10 mg kg −1 , s.c.) and atropine was administered to suppress bronchial secretions and regulate hearth rhythm (0.02–0.05 mg mg kg −1 , s.c.). An incision was made to remove skin, and the exposed skull was levelled with respect to pitch (bregma–lambda level), roll and yaw. The headframe was placed on the skull and fixed in place with White C&B Metabond (Parkell). Once th
+[... 27 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-for x in d:
-    if x['dandiset']=='000253': print(json.dumps(x,indent=1))
-"
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<string>", line 4, in <module>
-    if x['dandiset']=='000253': print(json.dumps(x,indent=1))
-       ~^^^^^^^^^^^^
-TypeError: string indices must be integers, not 'str'
+head -c 86000 $TMPDIR/p.txt | tail -c +57500
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-print(type(d), list(d)[:5] if isinstance(d,dict) else '')
-s=json.dumps(d); i=s.find('\"000253\"'); print(s[i-50:i+2500])
-"
+head -c 115000 $TMPDIR/p.txt | tail -c +86000
 ```
 
 ```
-<class 'dict'> ['schema_version', 'generated', 'source', 'counts', 'targets']
-rint": true}], "catalystneuro": []}, {"dandiset": "000253", "name": "Allen Institute Openscope - Global/Local Oddball project", "published_version": "0.240923.1441", "asset_count": 98, "size_gb": 679.75, "data_standards": ["Neurodata Without Borders (NWB)"], "species": ["Mus musculus - House mouse"], "approaches": ["optogenetic approach", "electrophysiological approach"], "papers": [{"doi": "10.1038/s41586-020-03171-x", "title": "Survey of spiking in the mouse visual system reveals functional hierarchy ", "relation": "IsSupplementTo", "resource_type": null, "preprint": false}], "catalystneuro": []}, {"dandiset": "000289", "name": "Two-photon calcium imaging of EPG cells in Drosophila Melanogaster presented with cues of varying reliability", "published_version": "0.240801.1040", "asset_count": 221, "size_gb": 761.18, "data_standards": ["Neurodata Without Borders (NWB)"], "species": ["Drosophila melanogaster - Fruit fly"], "approaches": ["microscopy approach; cell population imaging", "behavioral approach"], "papers": [{"doi": "10.1101/2021.12.17.473253v4", "title": "Bayesian inference in ring attractor networks", "relation": "IsSupplementTo", "resource_type": null, "preprint": true}], "catalystneuro": []}, {"dandiset": "000294", "name": "A multi-modal fitting approach to construct single-neuron models with patch-clamp and high-density microelectrode arrays", "published_version": "0.260528.0854", "asset_count": 2, "size_gb": 18.17, "data_standards": ["Neurodata Without Borders (NWB)"], "species": ["Rattus norvegicus - Norway rat"], "approaches": ["electrophysiological approach"], "papers": [{"doi": "10.1162/neco_a_01676", "title": "A Multi-Modal Fitting Approach to Construct Single-Neuron Models with Patch-Clamp and High-Density Microelectrode Arrays", "relation": "IsDescribedBy", "resource_type": "JournalArticle", "preprint": false}], "catalystneuro": []}, {"dandiset": "000336", "name": "Al
-[... 1 more lines not kept]
+uses different solvents that dehydrate and delipidate the tissue. The first day, the brains were immersed in different concentrations of methanol (20, 40, 60%) for an hour each, then overnight in 80% methanol. On the second day, they were dipped into 100% methanol (twice for one hour) and then into a mixture of 1/3 methanol and 2/3 dichloromethane overnight. On the third day, the brains were moved from pure dichloromethane (2 × 20 min) to pure dibenzyl ether, where they remained for 2–3 days until clearing was complete ( Extended Data Fig. 5a ). Optical projection tomography. Whole-brain 3D imaging was accomplished with optical projection tomography (OPT) 66 - 68 . The OPT instrument consisted of collimated light sources for transmitted illumination (on-axis white LED, Thorlabs MNWHL4 with Thorlabs SM2F32-A lens and Thorlabs DG20-600 diffuser) 
+or fluorescence excitation (off-axis Thorlabs M530L3, with Thorlabs ACL2520U-DG6-A lens and Chroma ET535/70m-2P diffuser), a 0.5× telecentric lens (Edmund Optics 62-932) with emission filter (575 nm LP, Edmund Optics 64-635), and a camera (IDS UI-3280CP). The specimen was mounted on a rotating magnetic chuck attached to a stepper motor, which positioned the specimen on the optical axis and within a glass cuvette filled with dibenzyl ether. The stepper motor and illumination triggering were controlled with an Arduino Uno (SparkFun DEV-11021) and custom shield including a Big Easy Driver (SparkFun ROB-12859). Instrument communication and image capture was accomplished with MicroManager 69 . A series of400 images were captured with transmitted LED illumination with each image captured with the specimen rotated 0.9° relative to the previous position. This series of 400 images was repeated with the fluorescence excitation LED. Each channel was stored as a separate OME-TIFF dataset before 
+extracting individual planes and metadata required for reconstruction using a custom Python script ( Extended Data Fig. 5b ). Isotropic 3D volum
+[... 26 more lines not kept]
+```
+
+```
+f their mean firing rate was greater than 0.1 spikes per second and the peak of the mean SDF after image change was greater than 5 times the standard deviation of the mean SDF during the baseline window. Responses to image change and pre-change were calculated as the mean baseline-subtracted firing rate during the response window. We defined the change modulation index ( Fig. 4f ) for each unit as the difference between the mean response to each image on change and 
+pre-change presentations divided by their sum, and took the average of this value across all eight images. This analysis was repeated for data collected during a ‘passive’ session during which the lick spout was retracted and the exact sequence and timing of images viewed during the behavioural task were replayed. For comparison of decoder predictions and mouse behaviour ( Fig. 4g , h ), we trained random forest classifiers with fivefold cross validation to distinguish population activity associated with change or pre-change image presentations. The input to the decoder for each trial was a vector of length neurons × time samples, formed by concatenating the SDFs of each neuron. Using these features, the decoder is trained to predict whether each trial was a change or pre-change image presentation. For each brain region and task session we used activity from subsamples of 20 neurons, beyond which decoder accuracy improvements were minimal ( Extended Data Fig. 9o ). The number of 
+subsamples varied depending on the number of neurons recorded such that there was a greater than 99% chance that each neuron was included in at least one subsample. The result for each experiment was the median parameter value (for example, decoder accuracy) across subsamples. The average output of the ensemble of random forest classifiers ( n = 100) results in a probability predicting whether a given trial was an image change. We compared these values to the response of the mouse on each trial (hit or miss) using a Pearson corr
+[... 27 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; curl -s https://api.dandiarchive.org/api/dandisets/000253/versions/0.240923.1441/ | python -c "import json,sys;d=json.load(sys.stdin);print(d.get('name'));print(d.get('description'));print(json.dumps(d.get('relatedResource'),indent=1)); print(d.get('keywords')); print(json.dumps(d.get('assetsSummary'),indent=1)[:1500])"
+tail -c +115000 $TMPDIR/p.txt | grep -n -i -E "Fig\. [1-4] ∣|availability" | cut -c1-200; grep -o -E ".{0,300}(Data|Code) availability.{0,1800}" paper/*.txt; echo ======; grep -o -E "Fig\. [1-4] ∣.{0,2600}" paper/*.txt | grep -v "Extended Data Fig" | head; echo; grep -n -o "Fig. [1-4] ∣ .\{0,80\}" paper/*.txt; curl -sI https://github.com/AllenInstitute/neuropixels_platform_paper | head -3
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import yaml,json
+s=json.load(open('schemas/claims.schema.json'))
+print(json.dumps(s,indent=0)[:9000])
+E
+grep -n -B3 -A12 "^dataset" claims/carrier-2026.yaml claims/arbabi-2023.yaml | head -80; grep -n "datasets:" -A3 claims/carrier-2026.yaml | head -20
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && git clone -q https://github.com/AllenInstitute/neuropixels_platform_paper npp 2>&1 | tail -3; git clone -q https://github.com/jiaxx/ccg_jitter ccgj 2>&1|tail -3; git -C npp log -1 --format=%H%n%cd; git -C ccgj log -1 --format=%H; cd npp && git ls-files | head -100; for d in 000253 000022 000021; do curl -s "https://api.dandiarchive.org/api/dandisets/$d/versions/draft/" | python3 -c "import json,sys; j=json.load(sys.stdin); print(j['id'],j['name']);print(j['description'][:1800]); print([ (r.get('identifier'),r.get('relation')) for r in j.get('relatedResource',[])])"; done
+```
+
+Result: the fetched text is not kept.
+
+```
+{
+"$schema": "https://json-schema.org/draft/2020-12/schema",
+"title": "Claims proposed for one target (a dataset and one of its papers)",
+"description": "Draft. To be revised after the pilot.",
+"type": "object",
+"additionalProperties": false,
+"required": [
+"schema_version",
+"paper",
+"claims"
+],
+"properties": {
+"schema_version": {
+"const": 2
+},
+"dataset": {
+"description": "Before the cutover to paper-first records, the dataset a per-dataset claims file was read for. A paper's own claims file (claims/<paper>.yaml) leaves it out.",
+"type": "object",
+"additionalProperties": false,
+"required": [
+[... 353 more lines not kept]
 ```
 
 Result: the fetched text is not kept.
@@ -368,71 +239,15 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && git clone -q https://github.com/AllenInstitute/neuropixels_platform_paper.git npp 2>&1 | tail -2; cd npp && git log -1 --format='%H %cd' && find . -type f -not -path './.git/*' | head -100
+grep -o -i ".\{60\}supplementary.\{80\}" paper/*.txt; grep -o "Fig. 3 ∣ Four.*" paper/*.txt | head -c 5500; echo; grep -o "f , Correlation between directionality score and.\{500\}" paper/*.txt
 ```
 
-```
-4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d Wed Jul 28 12:06:51 2021 -0700
-./icon.png
-./functions/time_to_first_spike.py
-./functions/modulation_index.py
-./functions/fit_exp.py
-./environment.yml
-./data/timescale_metrics.csv
-./data/time_to_first_spike.csv
-./data/processed_data/ccg_peak_offset_grating25_limit10ms_fraction.npy
-./data/processed_data/ccg_peak_offset_grating25_limit10ms_final_shifted.npy
-./data/processed_data/FFscore_grating_10.npy
-./data/processed_data/FC_grating_dist_20_2.npy
-./data/layer_info.csv
-./data/decoding_data.csv
-./data/decoder_accuracy_vs_number_of_cells.csv
-./data/change_modulation_data.csv
-./common/get_color_palette.py
-./common/create_units_table.py
-./README.md
-./LICENSE.txt
-[... 42 more lines not kept]
-```
-
-**Agent**
-
-Cloned the paper's code (`neuropixels_platform_paper`, commit 4f8bcc2). Reading the unit selection and Figure 1, 3 and 4 scripts.
+Result: not kept, because it reads the paper's text.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/npp; cat README.md | head -60; cat common/create_units_table.py; cat ExtDataFigure4/ExtDataFigure4.py | head -150
-```
-
-```
-# Neuropixels Platform Paper
-
-<img src="icon.png" width="400">
-
-This repository contains code for generating the figures in the pre-print describing the scientific findings from the Allen Institute's [Neuropixels data collection platform](https://portal.brain-map.org/explore/circuits/visual-coding-neuropixels).
-
-Most of the figures can be generated from publicly available NWB files and unit tables, available via the AllenSDK. See [the AllenSDK documentation](https://allensdk.readthedocs.io/en/latest/visual_coding_neuropixels.html) for an overview of the dataset and example notebooks for accessing it.
-
-Each figure in the pre-print has a folder with associated code. Data required for figure generation that's not available in the October 2019 release (e.g., from the change detection experiments) is included in the `data` directory.
-
-This repository is still a work in progress; we will continue to clean up the code and add documentation throughout the review process.
-
-
-## Level of Support
-
-We are not currently supporting this code, but simply releasing it to the community AS IS.  We are not able to provide any guarantees of support. The community is welcome to submit issues, but you should not expect an active response.
-
-
-## Terms of Use
-
-[... 229 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/npp; cat Figure3/Figure3.py
+cd $TMPDIR/npp; cat Figure3/Figure3.py functions/*.py common/create_units_table.py
 ```
 
 ```
@@ -456,43 +271,183 @@ plt.figure(14781)
 plt.clf()
 
 areas = ('LGd','VISp','VISl','VISrl','LP','VISal','VISpm','VISam')
-[... 218 more lines not kept]
+[... 418 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/npp; cat Figure1/Figure1g.py functions/time_to_first_spike.py functions/modulation_index.py functions/fit_exp.py
+cd $TMPDIR/npp; cat Figure3/get_flash_PSTH.py Figure3/timescale_calculation.py Figure3/get_all_RFs.py Figure1/Figure1g.py ExtDataFigure1/ExtDataFigure1jk.py
 ```
 
 ```
-from scipy.ndimage.filters import gaussian_filter1d
-from scipy import stats
+<persisted-output>
+Output too large (32.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7b291b59-6570-4404-bfb9-11bbeb9043db/tool-results/bgwxlv1sz.txt
 
-df = pd.read_csv(os.path.join(os.getcwd(), 'data', 'unit_table.csv'), low_memory=False)
+Preview (first 2KB):
+import pandas as pd
 
-# %%
+import os
 
-areas = ('VISp','VISl','VISrl','VISal','VISpm','VISam','LGd', 'LP', 'HPC')
+import numpy as np
+import xarray as xr
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy.ndimage.filters import gaussian_filter
 
-color_palette= 'seaborn'
-
-key = 'specimen_id'
-
-mice = df[key].unique()
-
-values = np.zeros((len(mice), len(areas), 4))
-values[:] = np.nan
-
-np.random.seed(10)
-
-[... 190 more lines not kept]
+from allensdk.brain_observatory.ecephys.ecephys_project_cache import EcephysProjectCache
+from allensdk.brain_observatory.ecephys.ecephys_session import (
+    EcephysSession, 
+    removed_unused_stimulus_presentation_columns
+)
+from allensdk.brain_observatory.ecephys.stimulus_analysis import Flashes
+[... 60 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/npp; cat Figure3/timescale_calculation.py Figure3/get_all_RFs.py | head -300
+cd $TMPDIR/npp; cat Figure4/Figure4.py ExtDataFigure10/ExtDataFigure10.py ExtDataFigure4/ExtDataFigure4.py; cat README.md | head -80
+```
+
+```
+import os
+import numpy as np
+import scipy.stats
+import pandas as pd
+import matplotlib.pyplot as plt
+
+#############################################################
+code_directory = '[removed: a home directory path]/GitHub/neuropixels_platform_paper'
+###################################################
+
+dataDir = os.path.join(code_directory, 'data')
+
+regions = ['LGd','V1','LM','RL','LP','AL','PM','AM']
+
+hierScore = [-0.5150279628298357,
+             -0.35733209934482374,
+             -0.09388855125761343,
+             -0.05987132463908328,
+             0.10524780962600731,
+             0.15221797920142832,
+[... 778 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; cat > nb.py <<'E'
+import json,sys
+for f in sys.argv[1:]:
+    print("#######",f)
+    for i,c in enumerate(json.load(open(f))['cells']):
+        print(f"--- [{i}] {c['cell_type']}"); print(''.join(c['source'])[:3500])
+        for o in c.get('outputs',[]):
+            t=''.join(o.get('text',[]) or o.get('data',{}).get('text/plain',[]))
+            if t: print('OUT>',t[:900])
+E
+python3 -I nb.py npp/Figure2/compute_ccg.ipynb npp/Figure2/comparison_anatomical_functional_connectivity_final.ipynb; cat ccgj/*.py | head -200; ls ccgj
+```
+
+```
+####### npp/Figure2/compute_ccg.ipynb
+--- [0] code
+import numpy as np
+import pandas as pd
+
+import sys
+#https://github.com/jiaxx/ccg_jitter
+from ccg_jxx import get_ccgjitter
+
+import matplotlib.pyplot as plt
+plt.style.use('default')
+%matplotlib inline
+--- [1] code
+import random
+def simulate_spikes(dim):
+    # dim: [neuron, ori, rep, time]
+    # binarized
+    X = np.random.rand(dim[0], dim[1], dim[2], dim[3])
+    X[X>0.5]=1
+    X[X<=0.5]=0
+[... 221 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python3 -I nb.py npp/Figure2/ccg_distribution_model_final.ipynb
+```
+
+```
+####### npp/Figure2/ccg_distribution_model_final.ipynb
+--- [0] code
+# filtering with waveform width did not make population summary data nicer. Only noiser
+--- [1] code
+import warnings
+warnings.filterwarnings("ignore")
+
+import numpy as np
+import scipy as sp
+import os, sys,glob, copy
+import pandas as pd
+import h5py
+from scipy.ndimage.filters import gaussian_filter
+
+import scipy.sparse
+
+import matplotlib.pyplot as plt
+plt.style.use('default')
+%matplotlib inline
+
+[... 610 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/ExtDataFigure4/ExtDataFigure4b.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/npp; tail -n +75 Figure3/get_flash_PSTH.py | head -330; cat Figure1/Figure1g.py ExtDataFigure1/ExtDataFigure1jk.py
+```
+
+```
+binarize=True
+                                                    ))
+    
+    ttf_actual_fl = calc_time_to_first_spike(
+                        session.presentationwise_spike_counts(np.arange(0.03,0.2,0.001),
+                                                    fl.stim_table.index.values,
+                                                    session.units.index.values,
+                                                    binarize=True
+                                                    ))
+    
+    ttf_actual_dg = calc_time_to_first_spike(
+                        session.presentationwise_spike_counts(np.arange(0.03,0.2,0.001),
+                                                    dg.stim_table.index.values,
+                                                    session.units.index.values,
+                                                    binarize=True
+                                                    ))
+    
+    all_unit_ids.append(unit_ids)
+    all_delays.append(ttf_actual_fl)
+    all_delays_baseline.append(ttf_baseline)
+[... 449 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/npp; cat Figure3/timescale_calculation.py; wc -l Figure3/get_all_RFs.py; head -60 Figure3/get_all_RFs.py
 ```
 
 ```
@@ -516,257 +471,569 @@ import matplotlib.pyplot as plt
 from scipy.ndimage.filters import gaussian_filter1d
 
 from scipy.ndimage.filters import gaussian_filter1d
-[... 280 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/npp; sed -n 300,500p Figure3/timescale_calculation.py; echo ======; sed -n 1,200p Figure3/get_all_RFs.py | grep -v "^\s*$" | head -150
-```
-
-```
-import matplotlib
-matplotlib.rcParams['pdf.fonttype'] = 42
-matplotlib.rcParams['ps.fonttype'] = 42
-
-plt.rcParams.update({'font.size': 13})
-
-# %%
-
-from scipy.stats import linregress, spearmanr, pearsonr
-
-metric = 'timescale_ac'
-
-total_units = 0
-
-plt.figure(19191)
-plt.clf()
-
-plt.subplot(3,2,1)
-
-centers = np.zeros((8,))
-[... 230 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/npp; cat Figure4/Figure4.py | grep -v "^\s*$" | head -400; head -3 data/change_modulation_data.csv data/decoding_data.csv
-```
-
-```
-import os
-import numpy as np
-import scipy.stats
-import pandas as pd
-import matplotlib.pyplot as plt
-#############################################################
-code_directory = '[removed: a home directory path]/GitHub/neuropixels_platform_paper'
-###################################################
-dataDir = os.path.join(code_directory, 'data')
-regions = ['LGd','V1','LM','RL','LP','AL','PM','AM']
-hierScore = [-0.5150279628298357,
-             -0.35733209934482374,
-             -0.09388855125761343,
-             -0.05987132463908328,
-             0.10524780962600731,
-             0.15221797920142832,
-             0.32766807486511995,
-             0.440986074378801]
-hierColors = np.array([[217,141,194], # LGd
-                       [129,116,177], # V1
-[... 213 more lines not kept]
-```
-
-**Agent**
-
-Figure 3 and 4 code read. Now the Figure 2 CCG notebooks.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/npp/Figure2; for f in compute_ccg.ipynb comparison_anatomical_functional_connectivity_final.ipynb; do echo "#### $f"; python -c "
-import json,sys;nb=json.load(open('$f'))
-for c in nb['cells']:
-    if c['cell_type'] in('code','markdown'):
-        s=''.join(c['source']); print('---',c['cell_type']); print(s[:3000])
-        if c['cell_type']=='code':
-            for o in c.get('outputs',[]):
-                t=''.join(o.get('text',[])) or ''.join(o.get('data',{}).get('text/plain',[]))
-                if t: print('>>OUT:',t[:600])
-"; done > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt
-```
-
-```
-175 /tmp/claude-1001/nb.txt
-Shell cwd was reset to
+[... 495 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb.txt"
+ "file_path": "/tmp/claude-1001/npp/Figure3/Figure3.png"
 }
 ```
 
-```
-1	#### compute_ccg.ipynb
-2	--- code
-3	import numpy as np
-4	import pandas as pd
-5	
-6	import sys
-7	#https://github.com/jiaxx/ccg_jitter
-8	from ccg_jxx import get_ccgjitter
-9	
-10	import matplotlib.pyplot as plt
-11	plt.style.use('default')
-12	%matplotlib inline
-13	--- code
-14	import random
-15	def simulate_spikes(dim):
-16	    # dim: [neuron, ori, rep, time]
-17	    # binarized
-18	    X = np.random.rand(dim[0], dim[1], dim[2], dim[3])
-19	    X[X>0.5]=1
-20	    X[X<=0.5]=0
-[... 156 more lines not kept]
-```
+Result: no output.
 
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/npp; grep -v "^\s*$" ExtDataFigure1/ExtDataFigure1jk.py | head -80; echo =====; grep -v "^\s*$" ExtDataFigure10/ExtDataFigure10.py | grep -n "selection\|ranksums\|layer\|superficial\|deep\|cortical_layer\|print\|<\|>" | head -60
-```
-
-```
-# -*- coding: utf-8 -*-
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-import os
-### PATH VARIABLES ##############################
-cache_directory = '/mnt/nvme0/ecephys_cache_dir_2'
-code_directory = '[removed: a home directory path]/GitHub/neuropixels_platform_paper'
-###################################################
-df = pd.read_csv(os.path.join(code_directory, 'data', 'unit_table.csv'), low_memory=False)
-# %%
-areas = ('VISp','VISl','VISrl','VISal','VISpm','VISam','LGd','LP') 
-num_units_per_area = np.zeros((len(df.specimen_id.unique()), len(areas)))
-num_overlap_per_area = np.zeros((len(df.specimen_id.unique()), len(areas), len(areas)))
-min_units = 0
-num_per_mouse = []
-for mouse_idx, mouse in enumerate(df.specimen_id.unique()):
-    selection1 =  (df.specimen_id == mouse) & \
-                  (df.amplitude_cutoff < 0.1) & \
-                  (df.presence_ratio > 0.95) & \
-[... 112 more lines not kept]
-```
-
-**Agent**
-
-Figure 2 code read. The CCG step calls an outside helper, `jiaxx/ccg_jitter`, which the notebook links. Checking it for bin size and peak definition.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && git clone -q https://github.com/jiaxx/ccg_jitter.git cj 2>&1|tail -1; cd cj && git log -1 --format='%H %cd' && ls && grep -v "^\s*$" *.py | head -150
-```
-
-```
-6559a4dfbc13f8e2ac8441a881bc8768bd6363a1 Mon Oct 5 13:01:35 2020 -0700
-LICENSE
-README.md
-__pycache__
-ccg_jxx.py
-# -*- coding: utf-8 -*-
-"""
-Created on Wed Apr 16 16:25:03 2017
-@author: Xiaoxuan Jia
-"""
-###
-import numpy as np
-from scipy import stats
-import scipy
-#https://github.com/jiaxx/jitter
-from jitter import jitter
-def xcorrfft(a,b,NFFT):
-    CCG = np.fft.fftshift(np.fft.ifft(np.multiply(np.fft.fft(a,NFFT), np.conj(np.fft.fft(b,NFFT)))))
-    return CCG
-def nextpow2(n):
-[... 37 more lines not kept]
-```
-
-**Agent**
-
-I have what the claims need from the text and code. Writing the claims file now.
-
-**Agent calls Bash**
-
-```bash
-cd  grep -o "P = 0.081[^.]*" paper/*.txt | head -2; grep -o ".\{80\}1\.4%.\{40\}" paper/*.txt; grep -c "rather" paper/*.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Write**
+**Agent calls Read**
 
 ```json
 {
- "file_path": "claims/000253/10.1038-s41586-020-03171-x.yaml",
- "content": "# Claims for Siegle, Jia et al. (2021), \"Survey of spiking in the mouse visual system reveals\n# functional hierarchy\", Nature 592, 86-92, on dandiset 000253.\n# Written by an agent (model \"claude-opus-5-5\", Claude Code in GitHub Actions), 2026-10-23,\n# protocol pilot-10 as stated in docs/protocol.md.\n#\n# Text read: the NIH author manuscript in PubMed Central (PMC10399640, NIHMS1920814), as served\n# by NCBI PMC (paper/10.1038-s41586-020-03171-x.txt). It holds the main text, the Methods, the\n# legends of Figures 1 to 4 and of Extended Data Figures 1 to 10, and the data and code\n# availability statements. The version of record was not read. No PDF was available, so no\n# figure was seen: numbers shown only in figures (the p-value matrices of Extended Data Fig. 9,\n# the matrices of Extended Data Fig. 7c and 10d, the bars of Fig. 1g) could not be read. The\n# Supplementary Information of the version of record is not in the text; the results rest on the\n# main text, Methods and Extended Data, which are present.\n#\n# Code read: github.com/AllenInstitute/neuropixels_platform_paper at commit\n# 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d (the figure code the paper links). It holds one folder\n# per figure (Figure1 to Figure4, ExtDataFigure1, 4 and 10), common/create_units_table.py (the\n# unit table built from AllenSDK metrics plus data/time_to_first_spike.csv, data/layer_info.csv\n# and data/timescale_metrics.csv), functions for time to first spike, modulation index and\n# exponential fits, the precomputed CCG matrices of Fig. 2 (data/processed_data/*.npy), and the\n# per-unit and per-session metrics of the behaviour experiments (data/change_modulation_data.csv,\n# data/decoding_data.csv, data/decoder_accuracy_vs_number_of_cells.csv). Figure2/compute_ccg.ipynb\n# calls get_ccgjitter from github.com/jiaxx/ccg_jitter (read at commit\n# 6559a4dfbc13f8e2ac8441a881bc8768bd6363a1). Unit metrics (p_value_rf, area_rf, mod_idx_dg,\n# firing_rate_dg, snr) come from the AllenSDK, which the paper names as the code for stimulus\n# metrics. Choices the code settles are said in each criterion.\n#\n# The anatomical hierarchy scores are an outside input, recomputed in the paper from the\n# connectivity data of ref. 3 (Harris et al. 2019, doi:10.1038/s41586-019-1716-z). The text\n# gives only their order; the values are fixed in Figure3/Figure3.py and Figure4/Figure4.py:\n# LGN -0.515, V1 -0.357, LM -0.093, RL -0.059, LP 0.105, AL 0.152, PM 0.327, AM 0.441. Every\n# correlation with hierarchy below uses these eight values.\n#\n# Data the paper used. 58 passive viewing experiments (one session per mouse) passed quality\n# control out of 87 mice entering recording: C57BL/6J wild type (n = 30), Pvalb-IRES-Cre x Ai32\n# (8), Sst-IRES-Cre x Ai32 (12) and Vip-IRES-Cre x Ai32 (8). Up to six Neuropixels probes per\n# mouse targeted V1, LM, AL, RL, PM and AM and reached LGN (LGd) and LP; units were sorted with\n# Kilosort2 and mapped to CCFv3 structures. Each session began with receptive field mapping\n# (Gabor patches of drifting gratings at 81 locations, 250 ms each) and full-field dark or light\n# flashes (250 ms, 2 s interval), followed by one of two stimulus sets, \"Brain Observatory 1.1\"\n# (drifting gratings at 8 directions and 5 temporal frequencies, static gratings, natural\n# scenes, natural movies) or \"Functional Connectivity\" (drifting gratings at 4 directions, 2 Hz,\n# 75 repeats; contrast tuning; natural movie; dot motion; a 30 min grey screen of spontaneous\n# activity). The CCG analyses use 25 mice. Measured variables are spike times per unit, unit\n# quality metrics, stimulus tables, running speed and eye tracking. Separately, 12 mice in 21\n# sessions performed a go/no-go visual change detection task with natural images (n = 4,057\n# units), followed by passive replay of the same image sequence.\n#\n# Where the data are. The paper deposits the 58 passive viewing experiments (Figs. 1 to 3) on\n# DANDI as dandisets 000021 and 000022 and via the AllenSDK; the metrics table of the behaviour\n# experiments (Fig. 4e to h) is in the paper's GitHub repository; the raw behaviour sessions\n# are not said to be deposited anywhere. Dandiset 000253 is, by its archive title and\n# description, the \"Allen Institute Openscope - Global/Local Oddball project\", an OpenScope\n# predictive coding experiment (14 subjects, Neuropixels with optogenetics) recorded on the same\n# platform; it cites this paper as IsSupplementTo. Its title and description do not describe the\n# experiments of this paper. So every claim's data are recorded below as the paper gives them\n# (`elsewhere` with the archive, or `dataset` where the paper names no deposit), and whether\n# 000253 holds the same kind of recordings (the same receptive field mapping and flash stimuli,\n# the same areas) is for the author to find (author, step 4).\nschema_version: 2\ndataset:\n  archive: dandi\n  id: \"000253\"\npaper: doi:10.1038/s41586-020-03171-x\nclaims:\n- id: methods-sessions-passing-qc\n  statement: Of 87 mice entering the recording step, 61 passed session-level quality control and\n    58 resulted in NWB files; these 58 passive viewing experiments are the ones analysed.\n  source: Results, A survey of visually evoked spiking, paragraph 2; Methods, Quality control for\n    the Neuropixels recording session; Methods, Data processing pipeline\n  quote: reducing the number of experiments analysed and presented here from 87 to 58\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n  - quantity: passive viewing experiments analysed\n    value: 58\n    tolerance: 0\n  - quantity: C57BL/6J wild-type mice\n    value: 30\n    tolerance: 0\n  - quantity: Pvalb-IRES-Cre x Ai32 mice\n    value: 8\n    tolerance: 0\n  - quantity: Sst-IRES-Cre x Ai32 mice\n    value: 12\n    tolerance: 0\n  - quantity: Vip-IRES-Cre x Ai32 mice\n    value: 8\n    tolerance: 0\n  criterion: Counts of sessions and of mice by genotype, from the session metadata. The tolerance\n    is zero, not 10%, because these are counts of released sessions fixed by the release, as the\n    Methods (Mice) give them. The pipeline failures before recording cannot be tested on\n    released data and are not judged.\n- id: methods-probes-ccf\n  statement: About 5.7 probes per mouse entered the brain, and 284 of the 332 probes were mapped\n    to the CCFv3.\n  source: Methods, Neuropixels recordings, Probes; Methods, Ex vivo imaging quality control\n  quote: In total, 284 out of 332 probes were mapped to the CCFv3\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n  - quantity: probes in the 58 experiments\n    value: 332\n    tolerance: 0\n  - quantity: probes mapped to the CCFv3\n    value: 284\n    tolerance: 0\n  - quantity: probes per mouse\n    value: 5.7\n    tolerance: 0.57\n  criterion: A probe counts as mapped when its units carry CCF coordinates, as\n    ExtDataFigure1/ExtDataFigure1jk.py counts it (has_ccf, a nonzero sum of anterior-posterior\n    CCF coordinates over the probe's units passing the quality filters of that script). The\n    tolerance on the two counts is zero for the reason given in methods-sessions-passing-qc.\n    The text does not say whether 332 counts probes of the 58 released experiments; 332/58 =\n    5.7 suggests so, and that reading is used, the count over all 61 sessions passing quality\n    control being shown as a variant.\n- id: ed1jk-units-per-experiment\n  statement: After quality filtering, 682 +/- 144 units were recorded per experiment, 119 +/- 48\n    per probe and 56 +/- 30 per visual area, with 6.1 +/- 1.1 visual areas sampled per\n    experiment.\n  source: Results, A survey of visually evoked spiking, paragraph 2; Extended Data Fig. 1j, k\n  quote: Overall, we recorded 682 ± 144 units per experiment, 119 ± 48 units per probe and 56 ± 30\n    units per visual area ( Extended Data Fig. 1j ), sampling 6.1 ± 1.1 visual areas per experiment\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n  - quantity: units per experiment, mean\n    value: 682\n    tolerance: 144\n  - quantity: units per experiment, SD\n    value: 144\n    tolerance: 14.4\n  - quantity: units per probe, mean\n    value: 119\n    tolerance: 48\n  - quantity: units per visual area per experiment, mean\n    value: 56\n    tolerance: 30\n  - quantity: visual areas per experiment, mean\n    value: 6.1\n    tolerance: 1.1\n  criterion: Units filtered as the Extended Data Fig. 1j legend says (ISI violations < 0.5,\n    amplitude cutoff < 0.1, presence ratio > 0.95), and as ExtDataFigure1jk.py does, also\n    quality == good for the per-experiment and per-area counts but not for the per-probe count.\n    Per experiment, all structures; per area, the eight areas V1, LM, RL, AL, PM, AM, LGN and\n    LP, counting only areas with at least one unit; an area is sampled when it has at least one\n    unit. Mean and SD (numpy std) across the 58 experiments, across probes, and across\n    experiment-area pairs. The tolerance on the means is the stated spread, as the protocol\n    asks; on the SD of units per experiment, 10%.\n- id: fig1g-receptive-fields\n  statement: Units in the eight visual areas were highly visually responsive, 60% having a\n    significant spatial receptive field within the monitor, against only 1.4% of units in the\n    hippocampus (CA1, CA3 and dentate gyrus).\n  source: Results, A survey of visually evoked spiking, paragraph 3; Fig. 1g\n  quote: Units recorded in all eight cortical and thalamic visual areas were highly visually\n    responsive, with 60% displaying significant spatial receptive fields within the boundaries of\n    the monitor ... and found them in only 1.4% of units\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n  - quantity: fraction of visual area units with a significant receptive field\n    value: 0.60\n    tolerance: 0.06\n  - quantity: fraction of hippocampal units with a significant receptive field\n    value: 0.014\n    tolerance: 0.0014\n  criterion: A receptive field is significant when the chi-square shuffle test of the Methods\n    (Receptive field analysis; 1,000 location shuffles, spike counts over the 250 ms Gabor\n    presentation) gives p < 0.01 (AllenSDK p_value_rf, Extended Data Fig. 4b legend). All\n    non-noise units, with no quality filter, as Figure1/Figure1g.py loads them. The 60% is the\n    pooled fraction over all units of the eight areas in all mice, as Figure1g.py computes it.\n    The code does not compute the 1.4%; the readings are (a) pooled over all CA1, CA3 and DG\n    units, (b) the mean across mice of each mouse's fraction (the quantity Fig. 1g plots).\n    Reproduced when the 60% and, under one reading, the 1.4% are within tolerance.\n- id: fig2-sharp-peak-pairs\n  statement: Jitter-corrected CCGs during drifting gratings showed a significant sharp peak\n    (within +/-10 ms and more than seven times the flank SD) for 16,119 of 2,089,890 possible\n    cortical unit pairs, 0.96% +/- 0.13% per mouse in 25 mice.\n  source: Results, A functional hierarchy of visual areas, paragraph 2; Extended Data Fig. 7b\n  quote: yielding 16,119 pairs of units out of 2,089,890 possible pairs within the cortex ( Extended\n    Data Fig. 7b ; 0.96% ± 0.13% per mouse, n = 25 mice)\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n  - quantity: pairs with a significant sharp peak\n    value: 16119\n    tolerance: 1612\n  - quantity: possible cortical pairs\n    value: 2089890\n    tolerance: 208989\n  - quantity: fraction of pairs with a sharp peak per mouse, mean\n    value: 0.96\n    tolerance: 0.13\n    unit: percent\n  criterion: As the Methods (Cross-correlation analysis) give it. The 25 mice of the Functional\n    Connectivity stimulus set (75 repeats per orientation); drifting gratings at 0, 45, 90 and 135\n    degrees, 2 Hz, 0.04 cycles per degree, contrast 0.8; units of V1, LM, RL, AL, PM and AM with\n    mean rate above 2 Hz from 50 to 500 ms after onset; CCG normalized by the triangular overlap\n    and the geometric mean rate, computed per orientation and averaged over the four; jitter\n    window 25 ms, the jittered CCG being the analytical expected value of ref. 77; a peak is\n    significant when the maximum of the jitter-corrected CCG within +/-10 ms exceeds seven times\n    the SD of the flanks at 50 to 100 ms from zero. Open details. The bin width is not stated;\n    the example in Figure2/compute_ccg.ipynb uses 2,000 samples per 2 s presentation, so 1 ms,\n    and no other reading is given by the text. The CCG window is not stated; the readings are\n    (a) the 2 s presentation (the example's shape), (b) the 3 s of presentation and grey. The unit\n    quality filter is not stated in the text (Extended Data Fig. 4b was not seen); the readings\n    are (a) all non-noise units, (b) the filters of Extended Data Fig. 1j (ISI violations < 0.5,\n    amplitude cutoff < 0.1, presence ratio > 0.95). Variant from the code, shown not judged,\n    get_ccgjitter subtracts the CCG of one random jitter resample in place of the expected\n    value. Reproduced when, under one reading, the three values are within tolerance.\n- id: fig2d-v1-leads-lm-example\n  statement: In an example mouse, the CCG peak offsets between V1 and LM were shifted positive\n    against the V1-V1 distribution (median 3.9 ms), so V1 units on average lead LM units.\n  source: Results, A functional hierarchy of visual areas, paragraph 2; Fig. 2d\n  quote: the peak offset distribution between V1 and LM showed a significant positive delay\n    compared to the V1–V1 distribution ( Fig. 2d ; P = 2.6 × 10 −8 , two-sided Wilcoxon rank-sum\n    test), indicating that V1 neurons—on average—lead LM neurons\n  statistics:\n  - test: two-sided Wilcoxon rank-sum test\n    p: 2.6e-8\n    n: V1-LM against V1-V1 peak offsets in one example mouse\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig2-sharp-peak-pairs\n  expected:\n    quantity: median V1 to LM peak offset in the example mouse\n    value: 3.9\n    tolerance: 0.39\n    unit: ms\n  criterion: Sharp peaks as in fig2-sharp-peak-pairs, V1 as source and LM as target, a positive\n    offset meaning V1 spikes lead. The example mouse is not identified in the paper or the code;\n    the readings are each of the 25 mice. Reproduced when in at least one mouse the median V1 to\n    LM offset is within tolerance and the two-sided rank-sum test against that mouse's V1-V1\n    offsets gives p < 0.05 with the V1-LM offsets higher. The result for every mouse is shown.\n- id: fig2-neighbour-offsets-across-mice\n  statement: Across 25 mice, the CCG peak offset distributions between neighbouring cortical areas\n    differ from the within-area distributions for V1-LM, LM-RL, RL-AL and PM-AM, but not for\n    AL-PM.\n  source: Methods, Cross-correlation analysis, last paragraph; Fig. 2e legend\n  quote: All between-area distributions are significantly different from the within-area\n    distributions at the 5% confidence level, except for AL–PM\n  statistics:\n  - about: V1-LM against V1-V1\n    test: Wilcoxon rank-sum per mouse, combined across mice with Fisher's method\n    p: 0\n    n: 25 mice\n  - about: LM-RL against LM-LM\n    test: Wilcoxon rank-sum per mouse, combined across mice with Fisher's method\n    p: 1.9e-5\n    n: 25 mice\n  - about: RL-AL against RL-RL\n    test: Wilcoxon rank-sum per mouse, combined across mice with Fisher's method\n    p: 2.4e-5\n    n: 25 mice\n  - about: AL-PM against AL-AL\n    test: Wilcoxon rank-sum per mouse, combined across mice with Fisher's method\n    p: 0.081\n    n: 25 mice\n  - about: PM-AM against PM-PM\n    test: Wilcoxon rank-sum per mouse, combined across mice with Fisher's method\n    p: 3.2e-4\n    n: 25 mice\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig2-sharp-peak-pairs\n  criterion: Neighbouring areas by the anatomical hierarchy order of the cortex (V1, LM, RL, AL,\n    PM, AM), each pair compared with the within-area distribution of the lower area, as the\n    Methods list them. Per mouse, a two-sided Wilcoxon rank-sum test of the sharp peak offsets;\n    p-values combined over the mice with Fisher's method (mice lacking either distribution\n    left out, as the text does not say otherwise). Reproduced when V1-LM, LM-RL, RL-AL and PM-AM\n    give combined p < 0.05 and AL-PM gives p >= 0.05; partially reproduced when four of the five\n    pairs agree.\n- id: ed7c-v1-leads-am-follows\n  statement: On average V1 units lead the units of the other cortical areas, while AM follows\n    the other areas, placing AM at the top of the hierarchy.\n  source: Results, A functional hierarchy of visual areas, paragraph 3; Extended Data Fig. 7c\n  quote: On average, V1 units lead the activity of units in other areas ( Extended Data Fig. 7c ,\n    left column); by contrast, area AM follows other regions\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig2-sharp-peak-pairs\n  criterion: For each mouse and ordered pair of cortical areas, the median peak offset of the\n    sharp peaks, averaged across mice (Extended Data Fig. 7c legend). Reproduced when the mean\n    median offset is positive with V1 as source for each of the five other areas as target, and\n    positive with AM as target for each of the five other areas as source; partially reproduced\n    when this holds for at least eight of the ten pairs.\n- id: fig2f-directionality-vs-anatomy\n  statement: The matrix of pairwise directionality scores between cortical areas is correlated\n    with the matrix of anatomical hierarchy score differences (Pearson r = 0.74 over 21 pairs).\n  source: Results, A functional hierarchy of visual areas, paragraph 3; Fig. 2e, f\n  quote: The matrix of pairwise directionality scores ( Fig. 2e ) between areas was very similar\n    to the matrix of anatomical hierarchy score differences ( Fig. 2b ) (Pearson’s r = 0.74, P = 1\n    × 10 −4\n  statistics:\n  - test: Pearson correlation\n    statistic: r = 0.74\n    p: 1.0e-4\n    n: 21 area pairs (lower triangle and diagonal)\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig2-sharp-peak-pairs\n  expected:\n    quantity: Pearson r, directionality score against hierarchy score difference\n    value: 0.74\n    tolerance: 0.074\n  criterion: Directionality score DS = (C+ - C-)/(C+ + C-) for each source and target area, C+\n    and C- the numbers of sharp peaks with positive and negative lag (Methods, Directionality\n    score; zero lags enter neither count). The anatomical difference is the source score minus\n    the target score, from the scores in the opening comment. The 15 lower-triangle pairs and\n    the 6 diagonal entries, each pair taken in the same orientation in both matrices, as\n    Figure2/comparison_anatomical_functional_connectivity_final.ipynb does (it prints r = 0.74,\n    p = 1.47e-4). Open detail, how DS combines the 25 mice; the readings are (a) DS from the\n    offsets pooled over all mice (Fig. 2e legend, \"from peak offset distributions across 25\n    mice\"), (b) the mean across mice of each mouse's DS (Extended Data Fig. 10d legend, \"averaged\n    across mice\"). Reproduced when, under one reading, r is within tolerance and p < 0.05. The\n    precomputed DS matrix in data/processed_data/FFscore_grating_10.npy is shown as a variant.\n- id: ed7e-distance-does-not-explain\n  statement: The physical layout of the areas does not account for the correlation between\n    directionality and hierarchy in terms of average distance.\n  source: Results, A functional hierarchy of visual areas, paragraph 3; Extended Data Fig. 7e\n  quote: The spatial layout of areas could not account for this correlation in terms of average\n    physical distance\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig2f-directionality-vs-anatomy\n  criterion: A claim of absence. The legend shows Pearson and Spearman coefficients of the\n    average 3D Euclidean distance between simultaneously recorded units of each pair of areas\n    (CCFv3 coordinates) against their hierarchy score difference; their values are not in the\n    text. The test is a Pearson correlation at p < 0.05 over the 21 pairs of Fig. 2f, the test\n    the paper uses for every hierarchy correlation. Open detail, whether the difference is\n    signed or absolute; the legend does not say, and both are run. Reproduced when the\n    correlation is not significant; not reproduced when it is. r is reported either way.\n- id: ed7fg-absent-in-spontaneous\n  statement: The functional hierarchy is absent during spontaneous activity (30 min grey screen),\n    which suggests it reflects activity driven by bottom-up input.\n  source: Results, A functional hierarchy of visual areas, paragraph 3; Extended Data Fig. 7f, g\n  quote: this organization was absent during spontaneous activity ( Extended Data Fig. 7f , g )\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig2f-directionality-vs-anatomy\n  criterion: A claim of absence. Jitter-corrected CCGs and sharp peaks as in\n    fig2-sharp-peak-pairs, computed over the 30 min grey screen (Extended Data Fig. 7f legend);\n    DS averaged across mice (Extended Data Fig. 7g legend). The paper names no test for the\n    absence; the test it uses for the presence (Fig. 2f) is a Pearson correlation of DS against\n    hierarchy score difference over the 21 pairs, and that test is applied at p < 0.05.\n    Open detail, how the spontaneous period is cut into trials for the CCG; the text does not\n    say, and the readings are segments of 2 s and of 3 s matching the grating trials.\n    Reproduced when the correlation is not significant; not reproduced when it is. The number\n    of sharp peaks per mouse and r are reported either way.\n- id: ed8-total-hierarchy-score\n  statement: The measured functional network has a total hierarchy score of 0.89, close to a\n    simulated ladder-like hierarchy with feedback (0.88), above a one-to-all (0.15) or\n    three-level (0.38) network and below a strongly feedforward one (1.54).\n  source: Methods, Network model simulation; Extended Data Fig. 8\n  quote: The maximum difference of this trajectory (here between V1 and AM) is defined as the\n    total hierarchy score (THS) of the network, which is 0.89 for the measured functional network\n    in our data ... The resulting DS matrix showed a gradient very similar to the real data, with\n    a THS equal to 0.88\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig2f-directionality-vs-anatomy\n  expected:\n    quantity: total hierarchy score of the measured network\n    value: 0.89\n    tolerance: 0.089\n  criterion: The mean DS from each source area to all target areas, and THS as the largest\n    difference of these means across areas (Methods, Network model simulation). Open details,\n    whether the mean includes the area's own diagonal entry, and how DS combines mice (the two\n    readings of fig2f-directionality-vs-anatomy); all four combinations are run. Reproduced when,\n    under one reading, THS is within tolerance and lies between the three-level value 0.38 and\n    the feedforward value 1.54. The simulations need no data and are not rerun.\n- id: fig3c-latency-hierarchy\n  statement: The mean time to first spike after a full-field flash in each area is correlated\n    with its anatomical hierarchy score.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Fig. 3a to c\n  quote: the mean visual latency of each area was correlated with its anatomical hierarchy score\n    ( Fig. 3c ; Pearson’s r = 0.95, P = 0.00025)\n  statistics:\n  - test: Pearson correlation\n    statistic: r = 0.95\n    p: 0.00025\n    n: 8 areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n    quantity: Pearson r, mean time to first spike against hierarchy score\n    value: 0.95\n    tolerance: 0.095\n  criterion: Time to first spike per trial is the first spike from 30 ms after flash onset,\n    measured from onset; a unit's latency is the median over trials with a spike (Methods,\n    Response latency; functions/time_to_first_spike.py). Units as Figure3/Figure3.py selects\n    them, p_value_rf < 0.01, area_rf < 2500 deg2, snr > 1, firing_rate_dg > 0.1 Hz, and\n    latency < 100 ms; the area value is the mean over units; Pearson against the eight\n    hierarchy scores. The Methods exclude trials with no spike within 250 ms; the code's\n    default end is 500 ms, a variant. Open detail, which flashes; the text does not separate\n    dark and light, and the readings are (a) all flashes, (b) dark only, (c) light only. The\n    precomputed data/time_to_first_spike.csv is shown as a variant. Reproduced when, under one\n    reading, r is within tolerance and p < 0.05.\n- id: ed9a-latency-pairs\n  statement: Latencies differ significantly between all pairs of areas except LGN-V1, RL-LP,\n    LP-AL and AM-PM.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Extended Data Fig. 9a\n  quote: Statistical testing revealed significantly different latencies for all pairs of areas,\n    except for LGN–V1, RL–LP, LP–AL and AM–PM\n  statistics:\n  - test: two-sided Wilcoxon rank-sum test\n    p: 0.05\n    p_relation: \"<\"\n    corrected: Benjamini-Hochberg FDR\n    n: units of each area, 28 pairs of areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig3c-latency-hierarchy\n  criterion: The unit latencies of fig3c-latency-hierarchy; for each of the 28 pairs of areas a\n    two-sided Wilcoxon rank-sum test with units as independent samples, Benjamini-Hochberg FDR\n    over the 28 at alpha 0.05 (Methods, Other statistical methods; Figure3.py, which adds 1e-5\n    to each p). Reproduced when the four named pairs are not significant and the other 24 are;\n    partially reproduced when at most two of the 28 pairs disagree.\n- id: fig3f-rf-size-hierarchy\n  statement: Receptive field size increases with anatomical hierarchy score.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Fig. 3d to f\n  quote: found a systematic increase in receptive field size with anatomical hierarchy score ( Fig.\n    3d - f ; Pearson’s r = 0.97, P = 8.3 × 10 −5 )\n  statistics:\n  - test: Pearson correlation\n    statistic: r = 0.97\n    p: 8.3e-5\n    n: 8 areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n    quantity: Pearson r, mean receptive field area against hierarchy score\n    value: 0.97\n    tolerance: 0.097\n  criterion: Receptive field area as the Methods define it (spike counts over 250 ms at 81\n    locations, Gaussian smoothing with sigma 1, threshold max(RF) - std(RF), largest contiguous\n    region, pixels x 100 deg2; AllenSDK area_rf). Units selected as Figure3.py does\n    (p_value_rf < 0.01, area_rf < 2500, snr > 1, firing_rate_dg > 0.1); the area value is the\n    mean over units; Pearson against the eight hierarchy scores. Reproduced when r is within\n    tolerance and p < 0.05.\n- id: ed9d-rf-size-pairs\n  statement: Receptive field sizes differ significantly between all pairs of areas except LM-RL.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Extended Data Fig. 9d\n  quote: Statistical testing revealed significantly different receptive field sizes for all pairs\n    of areas, except for LM–RL\n  statistics:\n  - test: two-sided Wilcoxon rank-sum test\n    p: 0.05\n    p_relation: \"<\"\n    corrected: Benjamini-Hochberg FDR\n    n: units of each area, 28 pairs of areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig3f-rf-size-hierarchy\n  criterion: The test of ed9a-latency-pairs on the unit receptive field areas of\n    fig3f-rf-size-hierarchy. Reproduced when LM-RL is not significant and the other 27 pairs are;\n    partially reproduced when at most two pairs disagree.\n- id: fig3i-modulation-index-hierarchy\n  statement: The modulation index of responses to drifting gratings is highest in LGN and\n    decreases along the hierarchy.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Fig. 3g to i\n  quote: The modulation index was highest in the LGN, whereas higher areas showed gradually less\n    phase-dependent modulation ( Fig. 3g - i , Pearson’s r = −0.89, P = 0.003)\n  statistics:\n  - test: Pearson correlation\n    statistic: r = -0.89\n    p: 0.003\n    n: 8 areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n    quantity: Pearson r, mean modulation index against hierarchy score\n    value: -0.89\n    tolerance: 0.089\n  criterion: Modulation index as the Methods define it, from the Welch power spectrum of the\n    10 ms binned PSTH at each unit's preferred condition (AllenSDK mod_idx_dg, drifting\n    gratings). Units selected as Figure3.py does (as in fig3f-rf-size-hierarchy). Figure3.py\n    takes log10 of each unit's index and averages that; the Methods do not say, so the readings\n    are (a) the mean of log10 MI, as the code does, (b) the mean of MI. Pearson against the\n    eight hierarchy scores. Reproduced when, under one reading, r is within tolerance, p < 0.05\n    and LGN has the highest area mean.\n- id: ed9e-modulation-index-pairs\n  statement: Modulation indices differ significantly between all pairs of areas except RL-AL and\n    AM-PM.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Extended Data Fig. 9e\n  quote: Statistical tests revealed significantly different modulation indices for all pairs of\n    areas, except for RL–AL and AM–PM\n  statistics:\n  - test: two-sided Wilcoxon rank-sum test\n    p: 0.05\n    p_relation: \"<\"\n    corrected: Benjamini-Hochberg FDR\n    n: units of each area, 28 pairs of areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig3i-modulation-index-hierarchy\n  criterion: The test of ed9a-latency-pairs on the unit values of\n    fig3i-modulation-index-hierarchy (log10 MI as in Figure3.py; a rank test gives the same\n    result on MI). Reproduced when RL-AL and AM-PM are not significant and the other 26 pairs\n    are; partially reproduced when at most two pairs disagree.\n- id: ed9fg-intrinsic-timescale-not-correlated\n  statement: The mean intrinsic timescale of spontaneous activity in each area is not correlated\n    with the visual hierarchy.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Extended Data Fig. 9f, g\n  quote: this mean intrinsic timescale for each area was not correlated with the visual hierarchy\n    ( Extended Data Fig. 9f , g ) (Pearson’s r = −0.24, P = 0.57)\n  statistics:\n  - test: Pearson correlation\n    statistic: r = -0.24\n    p: 0.57\n    n: 8 areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  criterion: A claim of absence, judged on the paper's test, a Pearson correlation of the area\n    means against the eight hierarchy scores at p < 0.05. Intrinsic timescale as the Methods\n    give it, the 1 s before each flash in 10 ms bins, Pearson correlation of spike counts at\n    each pair of bins, diagonals of the 100 x 100 matrix averaged, an exponential fitted to the\n    first 50 points with the timescale bounded at 1 to 1,000 ms; units kept when the SD of the\n    timescale estimate is below 100 and at least 100 spikes were used. Units as in\n    Figure3/timescale_calculation.py (p_value_rf < 0.01, area_rf < 2500, snr > 1,\n    firing_rate_dg > 0.1). Variant from the code, shown not judged, the window 1.0 to 2.0 s\n    after flash onset and the further limits 5 < timescale < 400 ms. Reproduced when p >= 0.05;\n    not reproduced when p < 0.05. r is reported either way.\n- id: fig3l-response-decay-timescale-hierarchy\n  statement: Higher-order areas have a longer response decay timescale during the flash response,\n    and the area mean correlates with hierarchy score.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Fig. 3j to l\n  quote: Higher-order areas had a longer response decay timescale, and therefore maintain\n    stimulus-evoked activity over longer temporal windows, than lower stages ... ( Fig. 3j - l ;\n    Pearson’s r = 0.86, P = 0.007)\n  statistics:\n  - test: Pearson correlation\n    statistic: r = 0.86\n    p: 0.007\n    n: 8 areas, 7,837 units from 58 mice\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n    quantity: Pearson r, mean response decay timescale against hierarchy score\n    value: 0.86\n    tolerance: 0.086\n  criterion: Response decay timescale as the Methods give it, spike counts in 10 ms bins over the\n    250 ms flash presentation, a 2D autocorrelation (scipy.signal.correlate) averaged over trials,\n    an exponential fitted with the timescale bounded at 1 to 1,000 ms; units kept when the SD of\n    the estimate is below 20 and more than 50 spikes were used, and as Figure3.py also requires,\n    1 < timescale < 300 ms. Units otherwise as in fig3f-rf-size-hierarchy. Area mean, Pearson\n    against the eight hierarchy scores. The Methods and the code disagree on the window; the\n    Methods' 0 to 250 ms is the main result, and the code's 40 to 290 ms after onset\n    (timescale_calculation.py) is a variant. Reproduced when r is within tolerance and p < 0.05.\n- id: ed9h-response-decay-pairs\n  statement: Response decay timescales differ significantly between all pairs of areas except\n    LM-AL and AM-PM.\n  source: Results, A functional hierarchy of visual areas, paragraph 4; Extended Data Fig. 9h\n  quote: Statistical testing revealed significantly distinct response decay timescales for all\n    pairs of areas, except for LM–AL and AM–PM\n  statistics:\n  - test: two-sided Wilcoxon rank-sum test\n    p: 0.05\n    p_relation: \"<\"\n    corrected: Benjamini-Hochberg FDR\n    n: units of each area, 28 pairs of areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig3l-response-decay-timescale-hierarchy\n  criterion: The test of ed9a-latency-pairs on the unit values of\n    fig3l-response-decay-timescale-hierarchy. Reproduced when LM-AL and AM-PM are not significant\n    and the other 26 pairs are; partially reproduced when at most two pairs disagree.\n- id: fig3-unit-counts\n  statement: The Figure 3 analyses use 15,713 units from 58 mice, and the response decay\n    timescale 7,837 units.\n  source: Fig. 3 legend\n  quote: n = 7,837 units from 58 mice ... n = 15,713 units from 58 mice unless otherwise specified\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n  - quantity: units in the Figure 3 selection\n    value: 15713\n    tolerance: 1571\n  - quantity: units in the response decay timescale selection\n    value: 7837\n    tolerance: 784\n  criterion: The selection of Figure3.py over the eight areas, p_value_rf < 0.01, area_rf <\n    2500, snr > 1, firing_rate_dg > 0.1 (15,713), and with the timescale limits of\n    fig3l-response-decay-timescale-hierarchy (7,837). Reproduced when both counts are within\n    tolerance.\n- id: ed9bc-spontaneous-latency\n  statement: Time to first spike measured in the grey pre-stimulus interval is not correlated with\n    hierarchy score but is strongly negatively correlated with baseline firing rate, so firing\n    rate does not explain the latency result.\n  source: Methods, Response latency; Extended Data Fig. 9b, c\n  quote: Under these conditions, TFS for individual areas was not correlated with anatomical\n    hierarchy score (Pearson’s r = 0.57, P = 0.14), but was strongly negatively correlated with\n    their baseline firing rates (Pearson’s r = −0.98, P = 0.00001\n  statistics:\n  - about: spontaneous time to first spike against hierarchy score\n    test: Pearson correlation\n    statistic: r = 0.57\n    p: 0.14\n    n: 8 areas\n  - about: spontaneous time to first spike against baseline firing rate\n    test: Pearson correlation\n    statistic: r = -0.98\n    p: 0.00001\n    n: 8 areas\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig3c-latency-hierarchy\n  expected:\n    quantity: Pearson r, spontaneous time to first spike against baseline firing rate\n    value: -0.98\n    tolerance: 0.098\n  criterion: The latency procedure of fig3c-latency-hierarchy applied to the 1 s grey interval\n    before each flash, with the same units. Two parts. The absence of a correlation with\n    hierarchy is judged on the paper's test, Pearson at p < 0.05 over the eight areas\n    (reproduced when p >= 0.05). The negative correlation with baseline rate is reproduced when\n    r is within tolerance and p < 0.05. Open detail, the baseline rate; the readings are (a)\n    the mean rate in the same 1 s grey interval, (b) the overall firing rate of the unit\n    table. The claim is reproduced when both parts hold, partially when one does.\n- id: ed9ij-firing-rate-not-correlated\n  statement: Overall firing rate does not correlate with hierarchy score, so the four metrics\n    do not depend on it.\n  source: Results, A functional hierarchy of visual areas, paragraph 5; Extended Data Fig. 9i, j\n  quote: These metrics are not dependent on overall firing rate, which does not correlate with\n    hierarchy score ( Extended Data Fig. 9i , j )\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  criterion: A claim of absence. The text names no test; the legend shows Pearson and Spearman\n    coefficients, and Figure3.py's alternative branch computes the mean of log10 firing_rate\n    per area with the unit selection of Figure 3 and its Pearson correlation with the eight\n    hierarchy scores. That test at p < 0.05 is applied. Reproduced when p >= 0.05; not\n    reproduced when p < 0.05. r is reported either way; the mean of the untransformed rate is\n    shown as a variant.\n- id: ed10b-layers\n  statement: Compared with deep layers (5 and 6), superficial layers (2/3 and 4) have an earlier\n    time to first spike, smaller receptive fields, a higher modulation index and a faster response\n    decay timescale.\n  source: Extended Data Fig. 10b legend; Results, A functional hierarchy of visual areas,\n    paragraph 5\n  quote: On average, in comparison to deep layers (5 and 6), superficial layers (2/3 and 4) had an\n    earlier time to first spike (2.59 ms difference, P = 2.7 × 10 −19 , two-sided Wilcoxon\n    rank-sum test), smaller receptive fields (109° difference, P = 1.1 × 10 −33 ), higher\n    modulation index (0.09 MI difference, P = 5.0 × 10 −23 ), and faster response decay timescale\n    (6.6 ms difference, P = 3.8 × 10 −33 )\n  statistics:\n  - about: time to first spike, superficial against deep\n    test: two-sided Wilcoxon rank-sum test\n    p: 2.7e-19\n  - about: receptive field area, superficial against deep\n    test: two-sided Wilcoxon rank-sum test\n    p: 1.1e-33\n  - about: modulation index, superficial against deep\n    test: two-sided Wilcoxon rank-sum test\n    p: 5.0e-23\n  - about: response decay timescale, superficial against deep\n    test: two-sided Wilcoxon rank-sum test\n    p: 3.8e-33\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig3c-latency-hierarchy\n  - fig3f-rf-size-hierarchy\n  - fig3i-modulation-index-hierarchy\n  - fig3l-response-decay-timescale-hierarchy\n  expected:\n  - quantity: time to first spike, deep minus superficial\n    value: 2.59\n    tolerance: 0.259\n    unit: ms\n  - quantity: receptive field area, deep minus superficial\n    value: 109\n    tolerance: 10.9\n    unit: deg2\n  - quantity: modulation index, superficial minus deep\n    value: 0.09\n    tolerance: 0.009\n  - quantity: response decay timescale, deep minus superficial\n    value: 6.6\n    tolerance: 0.66\n    unit: ms\n  criterion: Cortical units of all six areas pooled, with the selections of the four Figure 3\n    metrics and cortical_depth > 0, layers from the CCF labels (data/layer_info.csv), split as\n    ExtDataFigure10/ExtDataFigure10.py does into layer < 5 and layer >= 5, and a two-sided\n    rank-sum test per metric. The legend's \"deg\" for the area is read as deg2. Open details. The\n    difference is not defined; the readings are (a) difference of means (the legend's \"on\n    average\"), (b) difference of medians. The modulation index enters the code as log10; the\n    readings are (a) log10 MI, (b) MI. The code's layer < 5 can include layer 1 units, while the\n    legend names 2/3 and 4; the readings are (a) layer < 5, (b) layers 2/3 and 4 only. Each part\n    is reproduced when, under one reading, the difference has the stated sign and is within\n    tolerance and p < 0.05; the claim is reproduced when all four parts are, partially when two\n    or three are.\n- id: ed10ce-superficial-lead-deep\n  statement: Within an area, superficial layers (2 to 4) are hierarchically lower than deep layers\n    (5 and 6), with superficial layers tending to drive deep layers in the CCG analysis.\n  source: Results, A functional hierarchy of visual areas, paragraph 5; Extended Data Fig. 10c to e\n  quote: Analysis of layer-wise CCG interactions indicated that superficial layers (2/3 and 4) were\n    hierarchically lower compared to deep layers (5, 6) in the same area\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  depends_on:\n  - fig2-sharp-peak-pairs\n  criterion: Sharp peaks as in fig2-sharp-peak-pairs, units split into superficial (layers 2 to\n    4) and deep (layers 5 and 6) per area (Extended Data Fig. 10c legend); DS averaged across mice\n    (Extended Data Fig. 10d legend). The within-area, superficial to deep DS is computed for each\n    of the six cortical areas, then averaged over areas (Extended Data Fig. 10e). Reproduced when\n    the mean DS from superficial source to deep target is positive and positive in at least four\n    of the six areas; partially reproduced when the mean is positive in fewer areas.\n- id: anatomical-hierarchy-order\n  statement: In the anatomical hierarchy recomputed from ref. 3, LGN is lowest, then V1, with LM,\n    RL, LP and AL at intermediate levels and PM and AM at the top; all areas have significantly\n    different scores except RL and LM.\n  source: Results, A functional hierarchy of visual areas, paragraph 1; Fig. 2a, b; Methods,\n    Anatomical hierarchy analysis\n  quote: The LGN sits at the bottom of the hierarchy, followed by its major target structure, V1;\n    areas LM, RL, LP and AL reside at intermediate levels, and areas PM and AM occupy the top\n    level of the areas we studied here\n  statistics:\n  - about: RL against LM, bootstrapped hierarchy scores\n    test: Wilcoxon paired signed rank-sum test\n    p: 0.08\n    n: 100 bootstrap samples of the connectivity data\n  data: elsewhere\n  where: Connectivity data of Harris et al. 2019, Nature 575, 195-202, doi:10.1038/s41586-019-1716-z (ref. 3)\n  criterion: Not tested on any recording; it rests on the anatomical tracing data of ref. 3. The\n    order is checked against the scores fixed in the paper's code (opening comment). Reproduced\n    when those scores give the stated order. The bootstrap test can only be rerun from the\n    ref. 3 data and is reported as not run if they are not used.\n- id: fig4b-behaviour-performance\n  statement: Mice performed the change detection task with high hit and low false alarm rates\n    (mean hit rate 0.78, false alarm rate 0.13, d-prime 2.0 +/- 0.1 in 12 mice, 21 sessions).\n  source: Results, A functional hierarchy of visual areas, paragraph 6; Fig. 4b\n  quote: Mice performed with high hit and low false alarm rates (mean hit rate = 0.78, mean false\n    alarm rate = 0.13, and mean detection sensitivity ( d′ ) = 2.0 ± 0.1, in 12 mice, 21 sessions\n  data: dataset\n  expected:\n  - quantity: mean hit rate\n    value: 0.78\n    tolerance: 0.078\n  - quantity: mean false alarm rate\n    value: 0.13\n    tolerance: 0.013\n  - quantity: mean d-prime\n    value: 2.0\n    tolerance: 0.1\n  criterion: Hits are licks within 750 ms of an image change, false alarms licks within 750 ms of\n    a catch (non-change) time (Methods, Behaviour training), over the 21 behaviour sessions.\n    The paper names no deposit of these sessions; whether any dataset holds them is the author's\n    to find. Open details. Aborted trials are left out (the Methods count \"contingent\n    (non-aborted) trials\"). The mean is not defined; the readings are (a) over sessions, (b) over\n    mice. The d-prime spread is read as the s.e.m. and used as its tolerance. Reproduced when,\n    under one reading, all three are within tolerance.\n- id: fig4e-behaviour-latency-hierarchy\n  statement: During behaviour the first spike latency of image responses is correlated with the\n    anatomical hierarchy score.\n  source: Results, A functional hierarchy of visual areas, paragraph 6; Fig. 4e\n  quote: the first spike latency for image responses during behaviour was correlated with the\n    anatomical hierarchy score ( Fig. 4e )\n  data: elsewhere\n  where: GitHub AllenInstitute/neuropixels_platform_paper, commit 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d, data/change_modulation_data.csv\n  criterion: As Figure4/Figure4.py computes it from the paper's metrics table, the mean of 'Time\n    To First Spike' per region over units and its Pearson correlation with the eight hierarchy\n    scores. The text gives no r; reproduced when r > 0 and p < 0.05.\n- id: fig4f-change-modulation-hierarchy\n  statement: During active behaviour the change modulation index is positive in every area and\n    increases along the hierarchy from LGN to AM, and it is larger during active behaviour than\n    during passive replay.\n  source: Results, A functional hierarchy of visual areas, paragraph 7; Fig. 4f\n  quote: During active behaviour, CMI was positive for each area ... More importantly, CMI\n    systematically increased along the hierarchy from the LGN to the AM ( Fig. 4f ; Pearson’s r =\n    0.83, P = 0.011) ... CMI values were larger during active behaviour compared with passive\n    viewing of the same stimulus sequence\n  statistics:\n  - test: Pearson correlation\n    statistic: r = 0.83\n    p: 0.011\n    n: 8 areas, 4,057 units from 12 mice\n  data: elsewhere\n  where: GitHub AllenInstitute/neuropixels_platform_paper, commit 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d, data/change_modulation_data.csv\n  expected:\n    quantity: Pearson r, mean active change modulation index against hierarchy score\n    value: 0.83\n    tolerance: 0.083\n  criterion: From the paper's metrics table, as Figure4.py computes it, the mean over units of\n    'Change Modulation Active' per region (nanmean) and its Pearson correlation with the eight\n    hierarchy scores. Three parts, (1) r within tolerance with p < 0.05, (2) the active mean\n    above zero in each of the eight areas, (3) active above passive; the paper gives no test for\n    (3), and the readings are (a) the active mean above the passive mean in every area, (b) in the\n    mean over the eight areas. Reproduced when all three hold under one reading; partially when\n    (1) holds. Recomputing the index from spikes would need the response window, which the\n    Methods do not give; it is not done.\n- id: ed9k-cmi-hit-not-miss\n  statement: The change modulation index correlates with hierarchy on hit trials but not on miss\n    trials.\n  source: Results, A functional hierarchy of visual areas, paragraph 7; Extended Data Fig. 9k\n  quote: we found a significant correlation of CMI with hierarchy on hit but not on miss trials (\n    Extended Data Fig. 9k ; hit trials, Pearson’s r = 0.85, P = 0.007; miss trials, Pearson’s r =\n    0.51, P = 0.2)\n  statistics:\n  - about: hit trials\n    test: Pearson correlation\n    statistic: r = 0.85\n    p: 0.007\n    n: 8 areas\n  - about: miss trials\n    test: Pearson correlation\n    statistic: r = 0.51\n    p: 0.2\n    n: 8 areas\n  data: elsewhere\n  where: GitHub AllenInstitute/neuropixels_platform_paper, commit 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d, data/change_modulation_data.csv\n  depends_on:\n  - fig4f-change-modulation-hierarchy\n  expected:\n    quantity: Pearson r, hit trials\n    value: 0.85\n    tolerance: 0.085\n  criterion: From the paper's metrics table, the per-region means of 'Change Modulation Hit' and\n    'Change Modulation Miss' and their Pearson correlations with the hierarchy scores, as\n    Figure4.py computes them. The hit part is reproduced when r is within tolerance and p < 0.05;\n    the miss part, a claim of absence on the same test, when p >= 0.05. Reproduced when both\n    hold, partially when one does.\n- id: ed9lmn-other-responses-not-correlated\n  statement: Baseline firing rate, the response to the pre-change image and the response to the\n    change image during the task are not correlated with hierarchy score.\n  source: Results, A functional hierarchy of visual areas, paragraph 7; Extended Data Fig. 9l to n\n  quote: Other aspects of neural activity during the task—including the baseline firing rate,\n    response to the pre-change image and the response to the change image—were not correlated\n    with hierarchy score\n  data: elsewhere\n  where: GitHub AllenInstitute/neuropixels_platform_paper, commit 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d, data/change_modulation_data.csv\n  criterion: A claim of absence. The text names no test; Figure4.py computes, for each of the\n    three measures, the per-region mean and its Pearson correlation with the hierarchy scores,\n    and that test at p < 0.05 is applied to the active ('during the task') columns. Reproduced\n    when none of the three is significant; not reproduced when any is. The passive columns,\n    which the figure also shows, are a variant; r and p are reported for all six.\n- id: fig4h-decoder-behaviour-hierarchy\n  statement: The trial-wise covariation of change decoder output with the mouse's choices\n    increases along the hierarchy, starting with no correlation in LGN.\n  source: Results, A functional hierarchy of visual areas, paragraph 8; Fig. 4g, h\n  quote: we found a strong increase in trial-wise decoder-behaviour covariation at higher levels\n    of the hierarchy, starting with no correlation at the level of the LGN ( Fig. 4h ; Pearson’s r\n    = 0.88, P = 0.004\n  statistics:\n  - test: Pearson correlation\n    statistic: r = 0.88\n    p: 0.004\n    n: 8 areas\n  data: elsewhere\n  where: GitHub AllenInstitute/neuropixels_platform_paper, commit 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d, data/decoding_data.csv\n  expected:\n    quantity: Pearson r, decoder-behaviour correlation against hierarchy score\n    value: 0.88\n    tolerance: 0.088\n  criterion: From the paper's table of per-session decoder results, the mean over sessions of\n    'Correleation of decoder prediction and mouse behavior' per region and its Pearson\n    correlation with the hierarchy scores, as Figure4.py computes it. \"No correlation\" in LGN\n    has no test in the paper; it is read from Fig. 4h's mean +/- s.e.m. across sessions, and\n    holds when that interval includes zero. Reproduced when r is within tolerance, p < 0.05 and\n    the LGN interval includes zero; partially when only the correlation holds. Recomputing the\n    decoders (random forests of 100 trees, fivefold cross validation, subsamples of 20 units) is\n    a variant.\n- id: ed9p-decoders-above-chance\n  statement: Change decoders trained on 20 units performed better than chance in all eight areas,\n    and decoder accuracy was not correlated with hierarchy score.\n  source: Results, A functional hierarchy of visual areas, paragraph 8; Extended Data Fig. 9p\n  quote: Decoders were separately trained for 20 units within each area and performed\n    significantly better than chance across trials, indicating that change trials could be read\n    out from all 8 areas\n  data: elsewhere\n  where: GitHub AllenInstitute/neuropixels_platform_paper, commit 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d, data/decoding_data.csv\n  criterion: From the per-session 'Decoder accuracy' column. Chance is 0.5 (change against\n    pre-change presentations). The paper names no test for \"better than chance\"; the readings\n    are (a) the mean minus s.e.m. across sessions (the error bars of Extended Data Fig. 9p) above\n    0.5 in each area, (b) a one-sided one-sample t-test across sessions against 0.5 at p < 0.05\n    in each area. The absence of a correlation with hierarchy (legend) is judged by the Pearson\n    test of Figure4.py at p < 0.05. Reproduced when all eight areas are above chance under one\n    reading and the correlation is not significant; partially when one of the two holds.\n- id: methods-gaze-stability\n  statement: Across 50 mice with eye tracking, 95% of gaze locations fell within 6.4 +/- 2.1\n    degrees of the mean, with a maximum of 13.6 degrees.\n  source: Methods, Eye and pupil tracking\n  quote: On average, 95% of gaze locations fell within 6.4 ± 2.1° of the mean, with a maximum of\n    13.6°\n  data: elsewhere\n  where: DANDI:000021 and DANDI:000022 (the paper's Data availability)\n  expected:\n  - quantity: radius containing 95% of gaze locations, mean across mice\n    value: 6.4\n    tolerance: 2.1\n    unit: degrees\n  - quantity: radius containing 95% of gaze locations, maximum across mice\n    value: 13.6\n    tolerance: 1.36\n    unit: degrees\n  criterion: Gaze positions in screen degrees from the AllenSDK gaze_mapping module (as the\n    Methods name it), frames with a valid ellipse fit; per mouse, the distance from the mean\n    gaze position below which 95% of frames fall; mean +/- SD and maximum across the mice with\n    processed eye tracking. The tolerance on the mean is the stated spread. Open detail, whether\n    the distance is radial (2D) or per axis; the readings are (a) radial, (b) the larger of the\n    azimuth and elevation 95th percentiles. Reproduced when, under one reading, both values are\n    within tolerance.\n"
+ "file_path": "/tmp/claude-1001/npp/Figure3/ExtDataFigure9ij.png"
 }
 ```
 
-Result: not kept, because it reads the paper's text.
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/Figure1/Figure1g.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/Figure4/Figure_4e.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/Figure4/Figure_4f.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/Figure4/ExtendedDataFigure_9l.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/Figure4/ExtendedDataFigure_9m.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/Figure4/ExtendedDataFigure_9n.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/Figure4/ExtendedDataFigure_9p.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/ExtDataFigure1/ExtDataFigure1jk.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/npp/ExtDataFigure10/ExtDataFigure10b.png"
+}
+```
+
+Result: no output.
 
 **Agent calls Bash**
 
 ```bash
-cd  python tools/claims_check.py claims/000253/10.1038-s41586-020-03171-x.yaml paper/10.1038-s41586-020-03171-x.txt; echo EXIT $?; python - <<'E'
-import yaml
-d=yaml.safe_load(open('claims/000253/10.1038-s41586-020-03171-x.yaml'))
-def walk(x,p=''):
-    if isinstance(x,dict):
-        for k,v in x.items(): walk(v,p+'.'+str(k))
-    elif isinstance(x,list):
-        for i,v in enumerate(x): walk(v,p+f'[{i}]')
-    elif isinstance(x,str):
-        for bad in [': ','—','rather']:
-            if bad in x and not p.endswith('quote'): print(p,repr(bad))
-walk(d)
-print(len(d['claims']))
+cd $TMPDIR/npp/data; for f in *.csv; do echo "$f $(($(wc -l <$f)-1))"; head -1 $f; done; cd - >/dev/null; python3 - <<'E'
+import yaml,glob
+n=0
+for f in glob.glob('claims/*.yaml'):
+    d=yaml.safe_load(open(f)); cs=d['claims']
+    if any('datasets' in c for c in cs):
+        from collections import Counter
+        print(f,'dataset' in d,Counter((c.get('data','dataset'),bool(c.get('datasets'))) for c in cs))
 E
-grep -n "—\|rather" claims/000253/*.yaml
+grep -h -A3 "data: with_inputs" claims/*.yaml | head -30
 ```
 
-Result: not kept, because it reads the paper's text.
+**Agent calls Bash**
+
+```bash
+grep -o "Fig. 3 ∣ Four.\{0,10\}" paper/*.txt; cd  git status --short | head; python3 - <<'E'
+import json
+d=json.load(open('/tmp/claude-1001/npp/Figure2/compute_ccg.ipynb'));print(len(d['cells']))
+E
+for v in v1.8.0; do curl -s https://raw.githubusercontent.com/AllenInstitute/AllenSDK/$v/allensdk/brain_observatory/ecephys/stimulus_analysis/receptive_field_mapping.py | grep -n -A28 "def _get_rf_stats\|def rf_on_screen\|p_value\|def threshold_rf" | head -150; done
+```
+
+**Agent calls Bash**
+
+```bash
+for f in drifting_gratings stimulus_analysis flashes; do echo "=== $f"; curl -s https://raw.githubusercontent.com/AllenInstitute/AllenSDK/v1.8.0/allensdk/brain_observatory/ecephys/stimulus_analysis/$f.py > $TMPDIR/$f.py; wc -l $TMPDIR/$f.py; done; grep -n -A45 "def _get_modulation_index\|def modulation_index\|def _get_mod_idx" $TMPDIR/drifting_gratings.py | head -120; grep -n "firing_rate_dg\|def overall_firing_rate\|def _get_overall" -A22 $TMPDIR/stimulus_analysis.py | head -70; grep -n "contrast\|stim_table" $TMPDIR/drifting_gratings.py | head -20
+```
+
+```
+change_modulation_data.csv 4057
+,Region,Time To First Spike,Change Modulation Active,Change Modulation Passive,Change Modulation Hit,Change Modulation Miss,Pre-change Response Active,Pre-change Response Passive,Change Response Active,Change Response Passive,Baseline Rate Active,Baseline Rate Passive
+decoder_accuracy_vs_number_of_cells.csv 98
+,Region,5,10,20,40
+decoding_data.csv 77
+,Region,Correleation of decoder prediction and mouse behavior,Decoder accuracy
+layer_info.csv 99180
+ecephys_unit_id,cortical_depth,cortical_layer
+time_to_first_spike.csv 99180
+ecephys_unit_id,time_to_first_spike_fl
+timescale_metrics.csv 23524
+ecephys_unit_id,area,session,timescale_ac,err_ac,spike_count_ac,timescale_it,err_it,spike_count_it
+claims/kim-2023.yaml False Counter({('dataset', True): 9, ('with_inputs', True): 6})
+claims/garcia-2025.yaml False Counter({('dataset', True): 22, ('elsewhere', False): 17})
+claims/jacobsen-2022.yaml False Counter({('dataset', True): 29})
+claims/pelot-2020.yaml False Counter({('dataset', True): 40, ('with_inputs', True): 2, ('elsewhere', False): 1})
+claims/modi-2019.yaml False Counter({('dataset', True): 18, ('dataset', False): 13})
+claims/carrier-2026.yaml False Counter({('dataset', True): 29})
+claims/gao-2018.yaml False Counter({('dataset', True): 46})
+claims/silkuniene-2025.yaml False Counter({('dataset', True): 28})
+[... 45 more lines not kept]
+```
+
+Result: the fetched text is not kept.
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+grep -il "what changed\|brought up to" claims/*.yaml | head; grep -h -i -A12 "what changed\|brought up to" claims/*.yaml | head -50; for f in $(grep -il "what changed\|brought up to" claims/*.yaml | head -5); do echo $f; grep -n -A6 "^checks" $f; done; head -60 claims/scala-2021.yaml; grep -n "claims\b.*exist\|checks" docs/agents/*.md | head -20
+```
+
+```
+claims/jacobsen-2022.yaml
+claims/knierim-2000.yaml
+claims/sargolini-2006.yaml
+claims/scherrer-2023.yaml
+# 2026-12-17, protocol as stated in docs/protocol.md. Brought up to that protocol from the file
+# of 2026-11-15 (pilot-14), keeping its claim ids.
+#
+# Text read: the version of record, as paper/10.1016-j.crmeth.2022.100221.txt, flattened from
+# the open access JATS of PMC9142754 (Europe PMC): main text, figure legends and STAR Methods,
+# followed by the text extracted from the supplement (Document S1, mmc1, with Tables S1 and S2)
+# and from Document S2 (mmc2, the article plus supplement as typeset). The supplement's Figures
+# S1 to S4 and their legends are images in mmc1 (pages 2 to 5) and do not appear in the text.
+# The values from those legends and panels (Figure S2A statistics, values printed in Figures
+# S3B and S4) and from the main figures (Figure 2A, pie charts of Figures 3 and 4, values printed
+# in Figure 5C) were read from the PDF, and checked again from rendered pages in the check of
+# 2026-12-17; they are marked as read from figures. The quote checker cannot find the p-values
+# 0.0036 and 0.0317 (Figure S2A legend) for that reason.
+--
+# What changed from the deprecated file, and why. That file was written from the abstract and
+# figure titles only, and its method choices were the agent's. This one is written from the full
+[... 130 more lines not kept]
+```
 
 **Agent**
 
-The checker passes: 35 claims, 35 quotes, 0 problems. Two quotes contain em dashes, which I'll cut out with "...". I'll also check the quotes for ": ".
+The remaining open points are now clear. I'm rewriting the file: unchanged claims keep their ids and text, and I'm editing the criteria the code settles and adding the findings that were missing.
 
 **Agent calls Bash**
 
 ```bash
-cd  f=claims/000253/10.1038-s41586-020-03171-x.yaml; python - <<'E'
-p='claims/000253/10.1038-s41586-020-03171-x.yaml'
-s=open(p).read()
-s=s.replace("indicating that V1 neurons—on average—lead LM neurons","indicating that V1 neurons ... lead LM neurons")
-s=s.replace("""  quote: Other aspects of neural activity during the task—including the baseline firing rate,
-    response to the pre-change image and the response to the change image—were not correlated
-    with hierarchy score""","""  quote: Other aspects of neural activity during the task ... including the baseline firing rate,
-    response to the pre-change image and the response to the change image ... were not correlated
-    with hierarchy score""")
-open(p,'w').write(s)
+cat > $TMPDIR/edit.py <<'E'
+import re,textwrap,sys
+P='claims/siegle-2021.yaml'
+src=open(P).read()
+body=src.split('claims:\n',1)[1].split('\nchecks:\n')[0]+'\n'
+blocks=re.split(r'(?m)^(?=- id: )',body)[1:]
+B={re.match(r'- id: (\S+)',b).group(1):b for b in blocks}
+order=list(B)
+W=lambda key,txt,ind='  ':textwrap.fill(f"{key}: "+' '.join(txt.split()),98,initial_indent=ind,subsequent_indent=ind+'  ',break_long_words=False,break_on_hyphens=False)+'\n'
+FIELD=lambda k:re.compile(rf'(?m)^  {k}:.*\n(?:(?:    .*|  - .*)\n)*')
+def setf(i,k,txt):
+    b=B[i]; new=W(k,txt); assert FIELD(k).search(b),(i,k)
+    B[i]=FIELD(k).sub(lambda m:new,b,count=1)
+def rep(i,a,b):
+    t=B[i]
+    pat=re.compile(r'\s+'.join(map(re.escape,a.split())))
+    assert len(pat.findall(t))==1,(i,a,len(pat.findall(t)))
+    B[i]=pat.sub(lambda m:b,t)
+    # rewrap criterion
+    m=FIELD('criterion').search(B[i]); txt=' '.join(m.group(0).split())[len('criterion: '):]
+    setf(i,'criterion',txt)
+def deps(i,ds):
+    b=FIELD('depends_on').sub('',B[i],count=1)
+    if ds:
+        new='  depends_on:\n'+''.join(f'  - {d}\n' for d in ds)
+        j=re.search(r'(?m)^  (expected|criterion):',b).start(); b=b[:j]+new+b[j:]
+    B[i]=b
+HIER='fig2f-directionality-vs-anatomy ed7e-distance-does-not-explain ed7fg-absent-in-spontaneous fig3c-latency-hierarchy fig3f-rf-size-hierarchy fig3i-modulation-index-hierarchy ed9fg-intrinsic-timescale-not-correlated fig3l-response-decay-timescale-hierarchy ed9bc-spontaneous-latency ed9ij-firing-rate-not-correlated ed10b-layers ed10ce-superficial-lead-deep link-unit-tables'.split()
+FC='fig2-sharp-peak-pairs fig2d-v1-leads-lm-example fig2-neighbour-offsets-across-mice ed7c-v1-leads-am-follows fig2f-directionality-vs-anatomy ed7e-distance-does-not-explain ed7fg-absent-in-spontaneous ed8-total-hierarchy-score ed10ce-superficial-lead-deep'.split()
+# data / where -> data / datasets
+for i,b in B.items():
+    if 'where: DANDI:' in b:
+        ds=['000022'] if i in FC else ['000021','000022']
+        new='  data: '+('with_inputs' if i in HIER else 'dataset')+'\n  datasets:\n'+''.join(f'  - "{d}"\n' for d in ds)
+        b=re.sub(r'(?m)^  data: elsewhere\n','',b,count=1)
+        B[i]=FIELD('where').sub(lambda m:new,b,count=1)
+
+# --- counts
+rep('methods-sessions-passing-qc','from the session metadata.','from the session metadata of 000021 and 000022 together.')
+setf('methods-probes-ccf','statement','284 of the 332 probes were mapped to the CCFv3, and 5.7 probes per mouse were successfully inserted.')
+setf('methods-probes-ccf','quote','we achieved a penetration success of 5.7 probes per mouse ... In total, 284 out of 332 probes were mapped to the CCFv3')
+B['methods-probes-ccf']=B['methods-probes-ccf'].replace("    value: 284\n    tolerance: 0\n","    value: 284\n    tolerance: 0\n  - quantity: probes per mouse, mean\n    value: 5.7\n    tolerance: 0.57\n")
+setf('methods-probes-ccf','criterion','''A probe counts as mapped when its units carry CCF coordinates, as
+ ExtDataFigure1/ExtDataFigure1jk.py counts it (has_ccf, a positive sum of anterior-posterior CCF
+ coordinates over the probe's units passing the quality filters of that script). The tolerance on the
+ two counts is zero for the reason given in methods-sessions-passing-qc. The text does not say which
+ sessions the 332 probes come from. The 5.7 probes per mouse of the Methods (Neuropixels recordings,
+ Probes) agree with 332 over 58 experiments (5.72) and not with 332 over the 61 sessions that passed
+ quality control (5.44), so the 58 released experiments are taken.''')
+rep('ed1jk-units-per-experiment','and as ExtDataFigure1jk.py does, also quality == good for the per-experiment and per-area counts but not for the per-probe count.',
+ '''as ExtDataFigure1jk.py does. That script also asks for quality == good (not a noise unit) in the
+ per-experiment and per-area counts; the files hold only units not classified as noise (Methods,
+ Spike-sorting quality control), so this adds nothing.''')
+rep('fig1g-receptive-fields','All non-noise units, with no quality filter, as Figure1/Figure1g.py loads them.',
+ '''All units not classified as noise, with no further quality filter, as Figure1/Figure1g.py uses
+ them (its unit table is an inner join with data/time_to_first_spike.csv, whose 99,180 rows are the
+ good units of ExtDataFigure4/ExtDataFigure4b.png).''')
+
+# --- CCG
+setf('fig2-sharp-peak-pairs','criterion','''As the Methods (Cross-correlation analysis) give it. The 25 mice that saw the Functional
+ Connectivity stimulus set (75 repeats per orientation). They are listed by mouse ID in cell 4 of
+ Figure2/ccg_distribution_model_final.ipynb (412804, 412809, 415149, 416356, 416357, 416861, 419112,
+ 419114, 419116, 419117, 419118, 419119, 424445, 434488, 437661, 448503, 433891, 432105, 432104,
+ 437660, 429857, 434494, 425597, 415148, 418196); if the files' subject identifiers cannot be matched
+ to these, all sessions with that stimulus set are used. Drifting gratings at 0, 45, 90 and 135
+ degrees, 2 Hz, 0.04 cycles per degree, contrast 0.8; units of V1, LM, RL, AL, PM and AM with mean
+ rate above 2 Hz from 50 to 500 ms after onset; CCG normalized by the triangular overlap and the
+ geometric mean rate, computed per orientation and averaged over the four; jitter window 25 ms, the
+ jittered CCG being the analytical expected value of ref. 77; a peak is significant when the maximum
+ of the jitter-corrected CCG within +/-10 ms exceeds seven times the SD of the flanks at 50 to 100
+ ms from zero. Settled by the code, the CCG is taken over the 2 s presentation in 1 ms bins
+ (Figure2/compute_ccg.ipynb, 75 trials of 2,000 samples per orientation). A pair is any two units of
+ the six areas recorded in the same mouse, counted once, within or between areas (Extended Data Fig.
+ 7b legend). Open detail, the unit quality filter. The Methods name none here, and the notebook reads
+ per-mouse tables ("all_qc_meta", "CCG_grating_full_qc_high") that are not in the repository. The
+ readings are (a) units with a significant receptive field, p < 0.01, "the primary metric for
+ selecting units for analysis" (Extended Data Fig. 4b legend, on the units of the manuscript's
+ figures), (b) all units not classified as noise, (c) the filters of Extended Data Fig. 1j (ISI
+ violations < 0.5, amplitude cutoff < 0.1, presence ratio > 0.95). Reproduced when, under one
+ reading, the three values are within tolerance; partially reproduced when only the fraction per
+ mouse is. The claims that depend on this one are run under each reading; where they differ, the
+ paper's 2,089,890 possible pairs, which do not depend on the peaks, say which reading is nearest to
+ the paper's selection. Variant from the code, shown not judged, get_ccgjitter subtracts the CCG of
+ one random jitter resample in place of the expected value, and applies its 2 to the mean spike count
+ per trial.''')
+rep('fig2d-v1-leads-lm-example','the readings are each of the 25 mice.','the readings are each of the 25 mice. Medians of lags in 1 ms bins are whole or half numbers, so the printed 3.9 is matched through the tolerance.')
+setf('fig2f-directionality-vs-anatomy','criterion','''Directionality score DS = (C+ - C-)/(C+ + C-) for each source and target area, C+ and
+ C- the numbers of sharp peaks with positive and negative lag (Methods, Directionality score; zero
+ lags enter neither count). Figure2/ccg_distribution_model_final.ipynb does the same; it counts
+ stored offsets > -1 and < -1, and its stored offset of -1 is the zero lag (it adds 1 to every median
+ it prints). DS is computed from the sharp peak offsets pooled over the 25 mice, as that notebook
+ does and as the Fig. 2e legend says ("from peak offset distributions across 25 mice"). The
+ anatomical difference is the target score minus the source score, from the scores in the opening
+ comment, so that a source lower in the hierarchy gives a positive difference
+ (Figure2/comparison_anatomical_functional_connectivity_final.ipynb, row minus column, with targets
+ as rows and sources as columns). The 21 values are the 15 pairs of the lower triangle and the 6
+ diagonal entries of both matrices, with the areas in the order V1, RL, LM, AL, PM, AM, the order the
+ notebook uses (cell 11, which prints r = 0.74, p = 1.47e-4). Reproduced when r is within tolerance
+ and p < 0.05. Shown as variants, the mean across mice of each mouse's DS, and the precomputed DS
+ matrix in data/processed_data/FFscore_grating_10.npy.''')
+deps('ed7e-distance-does-not-explain',['fig2-sharp-peak-pairs'])
+setf('ed7e-distance-does-not-explain','criterion','''A claim of absence. The legend shows Pearson and Spearman coefficients of the average 3D
+ Euclidean distance between simultaneously recorded units of each pair of areas (CCFv3 coordinates)
+ against their hierarchy score difference; their values are not in the text. The claim is judged by
+ the Pearson test at p < 0.05, the test the paper reports for Fig. 2f, over the same 21 pairs and
+ the same score differences as fig2f-directionality-vs-anatomy (Extended Data Fig. 7d legend, "21
+ pairs (lower triangle and diagonal of the matrix)", for the panel beside it). Those differences are
+ taken in the lower triangle, so all but RL to LM (-0.034) are positive, and signed or absolute
+ differences are nearly the same. Units are those entering the CCG pairs that have CCF coordinates.
+ Open detail, the legend of this panel does not repeat the 21, so the 15 pairs without the diagonal
+ are shown as well; the 21 decide. Reproduced when the correlation is not significant; not
+ reproduced when it is. r and Spearman's coefficient are reported either way.''')
+deps('ed7fg-absent-in-spontaneous',['fig2-sharp-peak-pairs'])
+setf('ed7fg-absent-in-spontaneous','criterion','''A claim of absence. Jitter-corrected CCGs and sharp peaks as in fig2-sharp-peak-pairs,
+ computed over the 30 min grey screen (Extended Data Fig. 7f legend); DS averaged across mice
+ (Extended Data Fig. 7g legend); pairs of areas without a sharp peak have no DS and are left out, as
+ the legend masks them. The paper names no test for the absence; the test it uses for the presence
+ (Fig. 2f) is a Pearson correlation of DS against hierarchy score difference over the 21 pairs, and
+ that test is applied at p < 0.05. Two details are open. How the period is cut into trials, which the
+ jitter correction needs; no source says, and 2 s segments, the length of the grating trials, are
+ taken, with 1 s segments shown. Which units; the readings are (a) mean rate above 2 Hz in the grey
+ period itself, (b) the units selected during gratings. The outcome is judged under (a), the
+ procedure applied to these data, and (b) is shown; both choices are assumptions. Reproduced when the
+ correlation is not significant; not reproduced when it is. The number of sharp peaks per mouse, the
+ pairs of areas left and r are reported either way.''')
+
+# --- fig 3
+SEL='fig3-unit-counts'
+setf(SEL,'criterion','''The selection drawn in Extended Data Fig. 4b, as ExtDataFigure4/ExtDataFigure4.py and
+ Figure3/Figure3.py apply it, in the eight areas. Units not classified as noise, p_value_rf < 0.01,
+ area_rf < 2500 deg2, snr > 1, firing_rate_dg > 0.1 Hz (rate during drifting gratings) and flash time
+ to first spike < 100 ms give the 15,713; ExtDataFigure4/ExtDataFigure4b.png prints that count at
+ this step, so it is not the count before the latency cut (after the receptive field cut alone it
+ prints 26,317). Adding 1 < response decay timescale < 300 ms, more than 50 spikes and an SD of the
+ estimate below 20 gives the 7,837. Reproduced when both counts are within tolerance.''')
+setf('fig3c-latency-hierarchy','criterion','''Time to first spike per trial is the first spike from 30 ms after flash onset, measured
+ from onset; trials with no spike within 250 ms of onset are left out; a unit's latency is the median
+ over trials (Methods, Response latency). All flashes, dark and light together, as
+ Figure3/get_flash_PSTH.py takes them (every row of the AllenSDK flash table); dark only and light
+ only are variants. Units as in fig3-unit-counts (15,713); the area value is the mean over units
+ (Figure3/Figure3.py); Pearson against the eight hierarchy scores. The code ends the search elsewhere
+ (200 ms in get_flash_PSTH.py, 500 ms by default in functions/time_to_first_spike.py); the Methods'
+ 250 ms is the main result and those are variants, as is the precomputed data/time_to_first_spike.csv.
+ Reproduced when r is within tolerance and p < 0.05.''')
+deps('fig3c-latency-hierarchy',[SEL])
+setf('fig3f-rf-size-hierarchy','criterion','''Receptive field area as the Methods define it (spike counts over 250 ms at 81 locations,
+ Gaussian smoothing with sigma 1, threshold max(RF) - std(RF), largest contiguous region, pixels x
+ 100 deg2; AllenSDK area_rf). Units as in fig3-unit-counts (15,713), including the latency cut,
+ which Figure3.py's cumulative selection carries over from the latency metric to the three later
+ metrics; the area value is the mean over units; Pearson against the eight hierarchy scores.
+ Reproduced when r is within tolerance and p < 0.05.''')
+deps('fig3f-rf-size-hierarchy',[SEL])
+rep('fig3i-modulation-index-hierarchy','Units selected as Figure3.py does (as in fig3f-rf-size-hierarchy, including the latency cut).','Units as in fig3-unit-counts (15,713).')
+rep('fig3i-modulation-index-hierarchy','and that is followed, the mean of MI being a variant.','and that is followed (Figure3/Figure3.png, drawn this way, prints the r = -0.89 of the text), the mean of MI being a variant.')
+deps('fig3i-modulation-index-hierarchy',[SEL])
+rep('ed9fg-intrinsic-timescale-not-correlated','an exponential fitted to the first 50 points',"an exponential with an offset (fit_exp in timescale_calculation.py) fitted to the first 50 points")
+rep('fig3l-response-decay-timescale-hierarchy','a 2D autocorrelation (scipy.signal.correlate) averaged over trials, an exponential fitted','''a 2D autocorrelation
+ (scipy.signal.correlate) averaged over trials, as autocorr2D in Figure3/timescale_calculation.py
+ does it (the trials by bins matrix with itself, mode "same", the row of zero trial offset removed,
+ the half from zero time lag on kept), an exponential with an offset fitted''')
+rep('fig3l-response-decay-timescale-hierarchy','units kept when the SD of the estimate is below 20 and more than 50 spikes were used, and as Figure3.py also requires, 1 < timescale < 300 ms. Units otherwise as in fig3f-rf-size-hierarchy, including the latency cut. Area mean,','units as in fig3-unit-counts (7,837). Area mean,')
+rep('fig3l-response-decay-timescale-hierarchy','(timescale_calculation.py) is a variant.','(the default of calculate_autocorrelation_timescale, whose table Figure3.py plots) is a variant.')
+deps('fig3l-response-decay-timescale-hierarchy',[SEL])
+for i in ['ed9a-latency-pairs','ed9d-rf-size-pairs','ed9e-modulation-index-pairs','ed9h-response-decay-pairs']: deps(i,[SEL])
+rep('ed9a-latency-pairs','The per-pair p-values are shown only in the matrix of the Extended Data Fig. 9 panel, which was not read, so none is recorded under statistics.' if False else 'per-pair p-values are shown only in the matrix of the Extended Data Fig. 9 panel, which was not read, so none is recorded under statistics.','per-pair p-values are shown only as colours in a matrix, so none is recorded under statistics.')
+B['ed9bc-spontaneous-latency']=B['ed9bc-spontaneous-latency']
+setf('ed9bc-spontaneous-latency','criterion','''The latency procedure of fig3c-latency-hierarchy ("the same procedure", Methods), with the
+ same units, applied to the 1 s grey interval before each flash. Two parts. The absence of a
+ correlation with hierarchy is judged on the paper's test, Pearson at p < 0.05 over the eight areas
+ (it holds when p >= 0.05). The negative correlation with baseline rate holds when r is within
+ tolerance and p < 0.05. The baseline rate is the mean over units of the unit's overall firing rate,
+ as Figure3/get_flash_PSTH.py computes it (firing_rate) and the Extended Data Fig. 9c legend words it
+ ("mean firing rate for a given area"); the rate in the grey interval is a variant. Open detail, the
+ part of the 1 s searched; the readings are (a) from 30 to 250 ms after the interval starts, trials
+ without a spike left out, the procedure as written, (b) from 30 ms to the end of the interval. The
+ absence is judged under (a); the correlation with baseline rate under either. Variant from the code,
+ 1.53 to 1.70 s after flash onset (get_flash_PSTH.py). Reproduced when both parts hold, partially
+ when one does.''')
+deps('ed9bc-spontaneous-latency',[SEL])
+rep('ed9ij-firing-rate-not-correlated',"and Figure3.py's alternative branch computes",'and Figure3.py computes, in its alternative branch,')
+rep('ed9ij-firing-rate-not-correlated','with the unit selection of Figure 3 and its','with the units of fig3-unit-counts (15,713) and its')
+rep('ed9ij-firing-rate-not-correlated','r is reported either way;',"r is reported either way (the repository's rendering of the panel, Figure3/ExtDataFigure9ij.png, prints r = -0.36, P = 0.376);")
+deps('ed9ij-firing-rate-not-correlated',[SEL])
+rep('ed10b-layers','Units with p_value_rf','Units not classified as noise with p_value_rf')
+deps('ed10b-layers',['link-unit-tables'])
+rep('fig4e-behaviour-latency-hierarchy','The text gives no r; reproduced',"The text gives no r (the repository's rendering of the panel, Figure4/Figure_4e.png, prints r = 0.92, p = 0.001); reproduced")
+rep('ed9lmn-other-responses-not-correlated','r and p are reported for all six.',"r and p are reported for all six (the repository's renderings print, for the active columns, r = -0.58, p = 0.129 for baseline, r = -0.24, p = 0.568 for pre-change and r = 0.11, p = 0.801 for change).")
+rep('ed9p-decoders-above-chance','at p < 0.05. Reproduced',"at p < 0.05 (Figure4/ExtendedDataFigure_9p.png prints r = 0.57, p = 0.144). Reproduced")
+rep('fig4b-behaviour-performance',"The paper names no deposit of these sessions; whether any dataset holds them is the author's to find.","The paper names no deposit of these sessions, and the repository's behaviour tables hold no hit or false alarm rates, so no dataset is given for the claim.")
+rep('link-unit-tables','Added by the author (protocol, Author, step 4) because ed10b-layers and ed10ce-superficial-lead-deep take','Added by the author of an attempt (protocol, Author, step 4) because the layer claims take')
+rep('link-unit-tables','(Figure3/get_flash_PSTH.py, which wrote time_to_first_spike.csv)','(Figure3/get_flash_PSTH.py, which reads time_to_first_spike.csv and writes a later table; the script that wrote the csv is not in the repository)')
+setf('link-unit-tables','source','common/create_units_table.py of the paper\'s repository (Code availability; GitHub AllenInstitute/neuropixels_platform_paper at commit 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d)')
+
+# --- new claims
+def new(i,after,fields,stats='',exp='',data='dataset',ds=('000021','000022'),dep=()):
+    b=f'- id: {i}\n'+W('statement',fields[0])+W('source',fields[1])+W('quote',fields[2])
+    b+=f'  data: {data}\n  datasets:\n'+''.join(f'  - "{d}"\n' for d in ds)
+    if dep: b+='  depends_on:\n'+''.join(f'  - {d}\n' for d in dep)
+    b+=exp+W('criterion',fields[3]); B[i]=b; order.insert(order.index(after)+1,i)
+new('survey-total-units','methods-sessions-passing-qc',('The survey holds about 100,000 units.','Results, A survey of visually evoked spiking, paragraph 1; Discussion, paragraph 1','dataset of about 100,000 units complements our previously released survey',
+ '''All units in the files of the 58 experiments, that is, all units not classified as noise (Methods,
+ Spike-sorting quality control), in every structure and with no quality filter. "About" is read as
+ the 10% tolerance. ExtDataFigure4/ExtDataFigure4b.png prints 99,180 for the units left once noise is
+ removed.'''),exp='  expected:\n    quantity: units in the 58 experiments\n    value: 100000\n    tolerance: 10000\n')
+exp='  expected:\n'+''.join(f'  - quantity: targeting success, {a}\n    value: {v}\n    tolerance: {v/10:g}\n    unit: percent\n' for a,v in [('AM',89),('PM',72),('V1',98),('LM',85),('AL',79),('RL',90)])
+new('methods-area-targeting','methods-probes-ccf',('The six target cortical areas were successfully reached in 89% (AM), 72% (PM), 98% (V1), 85% (LM), 79% (AL) and 90% (RL) of cases.','Methods, Identification of cortical visual area targets','successful targeting of the 6 target visual areas occurred at the following rates: 89% for AM, 72% for PM, 98% for V1, 85% for LM, 79% for AL and 90% for RL',
+ '''The percentage of experiments with at least one unit labelled with the area (VISam, VISpm, VISp,
+ VISl, VISal, VISrl). Open detail, the denominator, which the text does not give. The readings are (a)
+ the 58 released experiments, (b) the probes inserted for that area, one per area and mouse, where the
+ files name each probe's target. All six printed rates are whole counts out of 61, the sessions that
+ passed quality control, but three of those are not released, so that reading cannot be run.
+ Reproduced when, under one reading, all six are within tolerance; partially when at least four are.'''),exp=exp)
+new('ed7a-offset-spread','fig2-neighbour-offsets-across-mice',('Peak offset distributions have a mean of 1.1 +/- 0.4 ms between neighbouring cortical areas and a standard deviation of 3.7 +/- 0.2 ms between areas.','Methods, Network model simulation; Extended Data Fig. 7a','The distribution of offsets in the actual data has a mean of 1.1 ± 0.4 ms ( n = 5 pairs of neighbouring areas) and a standard deviation of 3.7 ± 0.2 ms ( n = 15 pairs of areas',
+ '''Sharp peak offsets within +/-10 ms pooled over the 25 mice for each pair of areas (Extended Data
+ Fig. 7a legend), source the lower area. The first value is taken over the five neighbouring pairs in
+ the order V1, LM, RL, AL, PM, AM, the second is the mean over the 15 between-area pairs of the SD of
+ their offsets. The tolerances are the paper's stated spreads. Open detail, the central value of each
+ pair; the readings are (a) its mean, as the Methods say, (b) its median, as the Extended Data Fig. 8
+ legend says ("the median CCG time lag of neighbouring areas is 1.1 ± 0.4 ms"). Reproduced when the SD
+ and, under one reading, the first value are within tolerance; partially when one is.
+ Figure2/ccg_distribution_model_final.ipynb computes the SD this way and prints 4.23, with an s.e.m.
+ of 0.14 (cells 6 and 7), which is not the paper's 3.7; the paper's value stands as the expected
+ one.'''),exp='''  expected:
+  - quantity: central peak offset over the five neighbouring pairs, mean
+    value: 1.1
+    tolerance: 0.4
+    unit: ms
+  - quantity: SD of peak offsets over the 15 between-area pairs, mean
+    value: 3.7
+    tolerance: 0.2
+    unit: ms
+''',ds=('000022',),dep=('fig2-sharp-peak-pairs',))
+new('ed7d-median-offset-vs-hierarchy','ed7c-v1-leads-am-follows',('The median peak offset between two cortical areas is correlated with the difference in their anatomical hierarchy scores.','Extended Data Fig. 7d','Correlation between the median peak offset and the difference in hierarchy scores among 21 pairs (lower triangle and diagonal of the matrix)',
+ '''The mean across mice of each mouse's median sharp peak offset for each pair of areas (Extended Data
+ Fig. 7c legend), against the target minus source hierarchy score, over the 21 pairs of
+ fig2f-directionality-vs-anatomy. The coefficients are printed only in the panel, which is not in the
+ text or the repository, so no value is expected. Reproduced when Pearson's r is positive with
+ p < 0.05, the test of Fig. 2f; Spearman's coefficient, which the paper also computes, is reported.'''),data='with_inputs',ds=('000022',),dep=('fig2-sharp-peak-pairs',))
+new('ed10b-layerwise-hierarchy','ed9ij-firing-rate-not-correlated',('The relation of the four response metrics to the cortical hierarchy is similar when units are analysed separately by cortical layer.','Results, A functional hierarchy of visual areas, paragraph 5; Extended Data Fig. 10b','we were able to assess the layer-dependence of each of these metrics and found similar results',
+ '''As ExtDataFigure10/ExtDataFigure10.py computes it. Cortical units with a depth above 0 and the
+ cumulative cuts of fig3-unit-counts, split into layers 2/3, 4, 5 and 6 (data/layer_info.csv); for
+ each metric (modulation index as log10) and layer, the mean over units in each of the six cortical
+ areas and its Pearson correlation with their hierarchy scores. The paper gives no rule for
+ "similar". It is read as the sign the same metric has over all units (positive for latency, receptive
+ field area and response decay timescale, negative for modulation index). Reproduced when the 16
+ correlations all have that sign; partially when at least 12 do. The p-values are reported, not
+ judged, as with six areas several are above 0.05 in the repository's own rendering
+ (ExtDataFigure10/ExtDataFigure10b.png).'''),data='with_inputs',dep=('link-unit-tables',))
+assert set(order)==set(B)
+head=open(sys.argv[1]).read()
+out=head+'claims:\n'+''.join(B[i].rstrip('\n')+'\n' for i in order)
+open(P,'w').write(out)
+E
+cat > $TMPDIR/head.txt <<'E'
+# Claims for Siegle, Jia et al. (2021), "Survey of spiking in the mouse visual system reveals
+# functional hierarchy", Nature 592, 86-92, doi:10.1038/s41586-020-03171-x, tested on
+# DANDI:000253, DANDI:000022 and DANDI:000021.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md. Brought up to that protocol from the file of 2026-10-23
+# (pilot-10), which was read for 000253 alone, keeping its claim ids.
+#
+# Text read: the NIH author manuscript in PubMed Central (PMC10399640, NIHMS1920814), as served
+# by NCBI PMC (paper/10.1038-s41586-020-03171-x.txt). It holds the main text, the Methods, the
+# legends of Figures 1 to 4 and of Extended Data Figures 1 to 10, and the data and code
+# availability statements. The version of record was not read. No PDF was available, so the
+# published figures were not seen. The Supplementary Information of the version of record is not in
+# the text; the main text and Methods cite no supplementary figure or table, so no claim rests on it.
+#
+# Code read: github.com/AllenInstitute/neuropixels_platform_paper at commit
+# 4f8bcc26fa6fbec1ae687c650bacc9ea67a7036d (the figure code the paper links). It holds one folder
+# per figure (Figure1 to Figure4, ExtDataFigure1, 4 and 10), common/create_units_table.py (the
+# unit table built from AllenSDK metrics plus data/time_to_first_spike.csv, data/layer_info.csv
+# and data/timescale_metrics.csv), functions for time to first spike, modulation index and
+# exponential fits, the precomputed CCG matrices of Fig. 2 (data/processed_data/*.npy), and the
+# per-unit and per-session metrics of the behaviour experiments (data/change_modulation_data.csv,
+# data/decoding_data.csv, data/decoder_accuracy_vs_number_of_cells.csv). Of the tables only the
+# headers and row counts were read. Figure2/compute_ccg.ipynb calls get_ccgjitter from
+# github.com/jiaxx/ccg_jitter (read at commit 6559a4dfbc13f8e2ac8441a881bc8768bd6363a1). Unit
+# metrics (p_value_rf, area_rf, mod_idx_dg, firing_rate_dg) come from the AllenSDK, which the paper
+# names as the code for stimulus metrics (read at v1.8.0). The repository also holds images of some
+# panels as its scripts draw them (Figs. 1g, 3 and 4e, f, h; Extended Data Figs. 1j, k, 4b, 9i to n,
+# p and 10b) and notebooks with printed outputs. These were seen before the criteria were written.
+# Where one settles a choice, or prints a number the text lacks, the criterion names it; such a
+# number is never an expected value.
+#
+# The anatomical hierarchy scores are an outside input, recomputed in the paper from the
+# connectivity data of ref. 3 (Harris et al. 2019, doi:10.1038/s41586-019-1716-z). The text
+# gives only their order; the values are fixed in Figure3/Figure3.py (Figure4/Figure4.py has them to
+# more digits): LGN -0.515, V1 -0.357, LM -0.093, RL -0.059, LP 0.105, AL 0.152, PM 0.327,
+# AM 0.441. Every correlation with hierarchy below uses these eight values and is marked
+# `with_inputs`. The layer of each unit (data/layer_info.csv, from the CCFv3 annotation volume) is
+# the other outside input.
+#
+# Data the paper used. 58 passive viewing experiments (one session per mouse) passed quality
+# control out of 87 mice entering recording: C57BL/6J wild type (n = 30), Pvalb-IRES-Cre x Ai32
+# (8), Sst-IRES-Cre x Ai32 (12) and Vip-IRES-Cre x Ai32 (8). Up to six Neuropixels probes per
+# mouse targeted V1, LM, AL, RL, PM and AM and reached LGN (LGd) and LP; units were sorted with
+# Kilosort2 and mapped to CCFv3 structures. Each session began with receptive field mapping
+# (Gabor patches of drifting gratings at 81 locations, 250 ms each) and full-field dark or light
+# flashes (250 ms, 2 s interval), followed by one of two stimulus sets, "Brain Observatory 1.1"
+# (drifting gratings at 8 directions and 5 temporal frequencies, static gratings, natural
+# scenes, natural movies) or "Functional Connectivity" (drifting gratings at 4 directions, 2 Hz,
+# 75 repeats; contrast tuning; natural movie; dot motion; a 30 min grey screen of spontaneous
+# activity). The CCG analyses use 25 mice. Measured variables are spike times per unit, unit
+# quality metrics, stimulus tables, running speed and eye tracking. Separately, 12 mice in 21
+# sessions performed a go/no-go visual change detection task with natural images (n = 4,057
+# units), followed by passive replay of the same image sequence.
+#
+# Where the data are. The paper deposits the 58 passive viewing experiments (Figs. 1 to 3) on
+# DANDI as 000021 (by its archive title, the Brain Observatory 1.1 stimulus set) and 000022 (the
+# Functional Connectivity stimulus set), and via the AllenSDK. Claims on all 58 experiments rest on
+# both; the CCG claims, which need 75 repeats per grating or the 30 min grey screen, rest on 000022.
+# The metrics table of the behaviour experiments (Fig. 4e to h) is in the paper's GitHub repository
+# (`elsewhere`); the raw behaviour sessions are not said to be deposited anywhere, so
+# fig4b-behaviour-performance names no dataset. No claim rests on 000253. Its archive title is
+# "Allen Institute Openscope - Global/Local Oddball project", and its description is of a later
+# predictive coding experiment. It lists this paper as a related resource (IsSupplementTo), but the
+# paper names neither the dandiset nor the experiment.
+#
+# What changed from the file of 2026-10-23.
+# - Every claim on the 58 experiments was `elsewhere`, as they are not in 000253. They now rest on
+#   000021 and 000022, as `dataset`, or `with_inputs` where the test needs the hierarchy scores or the
+#   layers. The `dataset` field of the old per-dataset file is dropped.
+# - New claims: survey-total-units, methods-area-targeting, ed7a-offset-spread,
+#   ed7d-median-offset-vs-hierarchy, ed10b-layerwise-hierarchy.
+# - Details that were open and that the paper or its code settles: the count of 15,713 is after the
+#   latency cut (fig3-unit-counts); all flashes enter the latency (fig3c); the baseline rate is the
+#   overall firing rate (ed9bc); CCGs are taken over the 2 s presentation, and the 25 mice are listed
+#   (fig2-sharp-peak-pairs); the notebook's zero-lag convention is the Methods' own, not a variant
+#   (fig2f); the 332 probes are those of the 58 experiments (methods-probes-ccf, which regains the 5.7
+#   probes per mouse that the check of 2026-10-23 removed as not in the paper; the Methods give it).
+# - The unit filter of the CCGs has a third reading, a significant receptive field (Extended Data Fig.
+#   4b legend). For ed7e the pairs are now fixed, and for ed7fg and ed9bc the reading that decides is
+#   now named, as absence is judged on one test.
+# - depends_on names the claim that selects the units or the pairs, no longer a correlation the test
+#   does not use.
+# - link-unit-tables no longer says get_flash_PSTH.py wrote data/time_to_first_spike.csv; it reads it.
+# - The check of 2026-10-23 was made on the old text and is left out; this file awaits its own.
+#   Its corrections are kept, except as said above.
+schema_version: 2
+paper: doi:10.1038/s41586-020-03171-x
+E
+cp claims/siegle-2021.yaml $TMPDIR/old.yaml
+python3 $TMPDIR/edit.py $TMPDIR/head.txt && python tools/claims_check.py claims/siegle-2021.yaml paper/10.1038-s41586-020-03171-x.txt; grep -n -i "—\|\brather\b" claims/siegle-2021.yaml; awk 'length>100{print FILENAME":"FNR": "length}' claims/siegle-2021.yaml; git status --short claims; git diff --stat -- claims
+python3 - <<'E'
 import yaml
-d=yaml.safe_load(s)
+d=yaml.safe_load(open('claims/siegle-2021.yaml'));o=yaml.safe_load(open('/tmp/claude-1001/old.yaml'))
+ids={c['id'] for c in d['claims']}
+print(len(ids), {c['id'] for c in o['claims']}-ids)
 for c in d['claims']:
-    if ': ' in c.get('quote',''): print(c['id'])
+    assert set(c.get('depends_on',[]))<=ids
+    print(c['id'],c.get('data'),c.get('datasets'),c.get('depends_on'))
+C=d['claims'];print(len(C),*[sum(k in c for c in C) for k in('quote','statistics','criterion','expected')])
 E
-grep -c "—" $f; python tools/claims_check.py $f paper/10.1038-s41586-020-03171-x.txt
 ```
 
 Result: not kept, because it reads the paper's text.
@@ -774,73 +1041,136 @@ Result: not kept, because it reads the paper's text.
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import yaml;d=yaml.safe_load(open('claims/000253/10.1038-s41586-020-03171-x.yaml'))
-c=d['claims'];print(len(c),sum('statistics' in x for x in c),sum(len(x.get('statistics',[])) for x in c),sum('criterion' in x for x in c),sum('expected' in x for x in c))
-from collections import Counter;print(Counter(x.get('data','dataset') for x in c))"; git status --short
+sed -i "s/occurred at the following rates: 89% for AM, 72%/occurred at the following rates ... 89% for AM, 72%/" $TMPDIR/edit.py
+cp $TMPDIR/old.yaml claims/siegle-2021.yaml
+python3 $TMPDIR/edit.py $TMPDIR/head.txt && python tools/claims_check.py claims/siegle-2021.yaml paper/10.1038-s41586-020-03171-x.txt; sed -n 730,760p claims/siegle-2021.yaml
+python3 - <<'E'
+import yaml
+d=yaml.safe_load(open('claims/siegle-2021.yaml'));o=yaml.safe_load(open('/tmp/claude-1001/old.yaml'))
+ids={c['id'] for c in d['claims']}
+print(len(ids), {c['id'] for c in o['claims']}-ids)
+O={c['id']:c for c in o['claims']}
+for c in d['claims']:
+    assert set(c.get('depends_on',[]))<=ids
+    p=O.get(c['id'],{})
+    print(c['id'],c.get('data'),c.get('datasets'),c.get('depends_on'),'| CHANGED',[k for k in ('statement','source','quote','statistics','expected','criterion') if c.get(k)!=p.get(k)])
+C=d['claims'];print(len(C),*[sum(k in c for c in C) for k in('quote','statistics','criterion','expected')])
+E
+git diff --name-only
 ```
 
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -i "s/B\[i\]=pat.sub(lambda m:b,t)/b=' '.join(b.split()); B[i]=pat.sub(lambda m:b,t)/" $TMPDIR/edit.py
+cat > $TMPDIR/sum.py <<'E'
+import yaml
+d=yaml.safe_load(open('claims/siegle-2021.yaml'));o=yaml.safe_load(open('/tmp/claude-1001/old.yaml'))
+ids={c['id'] for c in d['claims']}
+print(len(ids), {c['id'] for c in o['claims']}-ids)
+O={c['id']:c for c in o['claims']}
+for c in d['claims']:
+    assert set(c.get('depends_on',[]))<=ids
+    p=O.get(c['id'],{})
+    print(c['id'],c.get('data'),c.get('datasets'),c.get('depends_on'),'| CHANGED',[k for k in ('statement','source','quote','statistics','expected','criterion') if c.get(k)!=p.get(k)])
+C=d['claims'];print(len(C),*[sum(k in c for c in C) for k in('quote','statistics','criterion','expected')])
+E
+cp $TMPDIR/old.yaml claims/siegle-2021.yaml
+python3 $TMPDIR/edit.py $TMPDIR/head.txt && python tools/claims_check.py claims/siegle-2021.yaml paper/10.1038-s41586-020-03171-x.txt; python3 $TMPDIR/sum.py;  awk 'length>100{print FNR": "length": "substr($0,1,60)}' claims/siegle-2021.yaml; grep -n "—\|\brather\b" claims/siegle-2021.yaml
 ```
-35 18 27 35 20
-Counter({'elsewhere': 34, 'dataset': 1})
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? claims/000253/
-?? scripts
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -i "s/^assert set(order)==set(B)/deps('ed8-total-hierarchy-score',['fig2-sharp-peak-pairs'])\n&/" $TMPDIR/edit.py
+cp $TMPDIR/old.yaml claims/siegle-2021.yaml
+python3 $TMPDIR/edit.py $TMPDIR/head.txt && python tools/claims_check.py claims/siegle-2021.yaml paper/10.1038-s41586-020-03171-x.txt
+python3 - <<'E'
+import yaml
+for c in yaml.safe_load(open('claims/siegle-2021.yaml'))['claims']:
+    if c['id'] in('ed1jk-units-per-experiment','ed9a-latency-pairs','ed8-total-hierarchy-score','fig3i-modulation-index-hierarchy','fig3l-response-decay-timescale-hierarchy','ed9fg-intrinsic-timescale-not-correlated','ed10b-layers','link-unit-tables','fig1g-receptive-fields','ed10ce-superficial-lead-deep'): print(c['id'],c.get('depends_on'),'\n',c['criterion'],'\n')
+E
+git diff --name-only
 ```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -i "s/^deps('ed10b-layers',\['link-unit-tables'\])/rep('ed10b-layers','the timescale limits of fig3l-response-decay-timescale-hierarchy for the last','the timescale limits of fig3-unit-counts for the last')\n&/" $TMPDIR/edit.py
+cp $TMPDIR/old.yaml claims/siegle-2021.yaml
+python3 $TMPDIR/edit.py $TMPDIR/head.txt && python tools/claims_check.py claims/siegle-2021.yaml paper/10.1038-s41586-020-03171-x.txt; grep -c "limits of fig3-unit-counts\|fig3-unit-counts for the" claims/siegle-2021.yaml; python3 $TMPDIR/sum.py | tail -1; git diff --stat
+```
+
+Result: not kept, because it reads the paper's text.
 
 **Agent**
 
-I wrote `claims/000253/10.1038-s41586-020-03171-x.yaml`, and `tools/claims_check.py` passes it with 0 problems. But dandiset 000253 is probably not the paper's data. By its archive title and description it is the OpenScope Global/Local Oddball project (14 subjects, Neuropixels with optogenetics), recorded on the same pipeline, and it cites this paper only as "IsSupplementTo". The paper puts its 58 passive-viewing experiments in DANDI 000021 and 000022, and the Fig. 4 behaviour metrics in its GitHub repo. So 34 of the 35 claims are recorded as data `elsewhere`. Whether 000253 holds similar recordings (the same receptive-field mapping and flash stimuli, the same areas) is for the author to find.
+`claims/siegle-2021.yaml` is now up to the current protocol, and the quote checker reports 0 problems. I left out the old `checks` entry because it covered the previous text, so the file still needs its second-reader check.
 
-**Text read**
-- **Paper:** the NIH author manuscript in PubMed Central (PMC10399640), not the version of record. It has the main text, Methods, the Fig. 1–4 legends, the Extended Data Fig. 1–10 legends, and the data and code statements.
-- **Missing:** there is no PDF, so no figure was seen. The Supplementary Information is not in the text, but the results rest on the main text, Methods and Extended Data, which are all there.
-- **Code:** `AllenInstitute/neuropixels_platform_paper` at commit 4f8bcc2, plus the CCG helper `jiaxx/ccg_jitter` at 6559a4d, which the Figure 2 notebook calls. The code fixes the anatomical hierarchy scores, the unit selection, the log10 modulation index and the timescale filters; the text does not.
+## Text and code read
+- **Text:** the NIH author manuscript (PMC10399640), with the main text, Methods and all figure and Extended Data legends. I did not read the version of record.
+- **Missing:** there was no PDF or Supplementary Information. The paper cites no supplementary figure or table, so no claim rests on one.
+- **Code:** the paper's figure repository (commit `4f8bcc2`), `ccg_jitter` (commit `6559a4d`) and AllenSDK v1.8.0. The repository includes images of some panels and printed notebook outputs, which I saw before writing criteria. The file's opening comment says so, and none of those numbers is an expected value.
 
-**Claims:** 35, all with quotes and all with criteria; 20 have expected values. 18 claims carry 27 statistics: Pearson correlations, Wilcoxon rank-sum tests (Fisher-combined across mice, or Benjamini–Hochberg corrected) and one bootstrap signed-rank test.
+## Counts
 
-**Details left open, with the readings named**
-- **Sharp-peak CCGs:**
-  - Bin width: 1 ms, from the example in the code; the text gives no other reading.
-  - CCG window: the 2 s presentation, or 3 s including the grey screen.
-  - Unit quality filter: none, or the Extended Data Fig. 1j filters.
-  - How the spontaneous period is cut into trials: 2 s or 3 s segments.
-- **Directionality score across 25 mice:** pooled offsets, or the mean of each mouse's score. The total hierarchy score also has the area's own entry included or left out.
-- **Distance control:** signed or absolute hierarchy-score difference.
-- **Flash latency:** all flashes, dark only, or light only.
-- **Modulation index:** mean of log10 MI (as the code does) or of raw MI.
-- **Layer comparison:** difference of means or of medians; log10 or raw MI; the code's split (layer < 5, which may include layer 1) or layers 2/3 and 4 only.
-- **Other counts and fractions:**
-  - The 1.4% of hippocampal units with receptive fields: pooled over units, or the mean across mice.
-  - Probe counts: whether 332 counts the probes of the 58 released sessions (the main reading) or of all 61 that passed quality control (a variant).
-  - Baseline firing rate for the spontaneous-latency control: the rate in the grey interval, or the overall rate.
-  - Gaze spread: radial, or the larger axis.
-  - Hit rate and d′: averaged over sessions or over mice.
-- **Decoders above chance:** mean minus s.e.m. above 0.5, or a one-sample t-test. Change modulation larger when active than passive: in every area, or in the mean over areas.
-- **Exampled not identified:** the example mouse of Fig. 2d is not named, so every one of the 25 mice is a reading.
+| | Claims |
+|---|---|
+| Total | 41 (40 findings, 1 link) |
+| With a quote | 40 |
+| With statistics | 14 (23 p-values) |
+| With expected values | 23 |
+| With a criterion | 41 |
 
-Where the Methods and the code disagree, the Methods give the main result and the code's choice is shown as a variant:
-- the response decay window (0–250 ms against 40–290 ms);
-- the window for the intrinsic timescale;
-- the latency cutoff (250 against 500 ms);
-- the jitter correction (expected value against one random resample).
+## Datasets
+- **000021 and 000022:** the claims on all 58 experiments rest on both. The cross-correlogram (CCG) claims rest on 000022 alone.
+- **000253:** no claim rests on it. Its archive description is of a later OpenScope oddball experiment, and the paper never names it. Its listing as a primary dataset for this paper should be reviewed.
+- **No dataset given:** the anatomy and behaviour claims are `elsewhere`, except `fig4b-behaviour-performance`. The paper names no deposit for those raw behaviour sessions.
 
-**Missing for some claims**
-- The change-modulation response window is not given, so that index cannot be recomputed from spikes; the claims use the paper's precomputed table.
-- The behaviour sessions (hit rates, d′) have no deposit named in the paper.
-- No p-values for the area pairs (Extended Data Fig. 9) or the distance-correlation values could be read, because the figures were not seen.
+## What changed
+- **Data fields:** claims on the 58 experiments moved from `elsewhere` to `dataset`, or to `with_inputs` where the test needs hierarchy scores or layer labels.
+- **New claims:** `survey-total-units`, `methods-area-targeting`, `ed7a-offset-spread`, `ed7d-median-offset-vs-hierarchy` and `ed10b-layerwise-hierarchy`.
+- **Details now settled by the paper or its code:**
+  - The 15,713 units are counted after the latency cut.
+  - All flashes, dark and light, enter the latency.
+  - The baseline rate is the overall firing rate.
+  - CCGs use the 2 s presentation in 1 ms bins, and the 25 mice are listed by ID.
+  - The notebook's zero-lag convention matches the Methods.
+  - The 332 probes come from the 58 experiments.
+- **Corrections:** the 5.7 probes per mouse is restored, since the Methods do state it. The link claim no longer credits the wrong script for a table.
+- **Dependencies:** `depends_on` now names the claim that selects the units or pairs.
 
-Nothing has been committed.
+## Details left open
+
+| Claim | Open detail | Readings named |
+|---|---|---|
+| `fig2-sharp-peak-pairs` and its dependents | Unit filter for CCGs | Significant receptive field; all non-noise units; Extended Data Fig. 1j filters |
+| `fig2d` | Which example mouse | Each of the 25 |
+| `ed7a` | Central offset | Mean (Methods); median (legend) |
+| `ed7e` | Number of area pairs | 21 decide; 15 shown |
+| `ed7fg` | Trial length and units in the grey period | 2 s segments, 1 s shown; units above 2 Hz in that period, grating-selected units shown |
+| `ed9bc` | Part of the 1 s grey interval searched | 30 to 250 ms; 30 ms to the end |
+| `fig1g` | How the 1.4% is averaged | Pooled units; mean across mice |
+| `methods-area-targeting` | Denominator | 58 experiments; probes inserted per area |
+| `ed10ce` | How areas are combined | Mean over areas; pooled offsets |
+| `fig4b` | How the mean is taken | Over sessions; over mice |
+| `fig4f` | Active above passive | In every area; in the mean over areas |
+| `ed9p` | Test for "better than chance" | Mean minus s.e.m. above 0.5; one-sided t-test |
+| `methods-gaze-stability` | Distance measure | Radial; larger of the two axes |
+
+For `ed10b-layerwise-hierarchy`, the paper gives no rule for "similar". I read it as the same sign of correlation in each layer.
+
+## Missing from the paper
+- **Values given only in figures:** the Extended Data Fig. 7d and 7e coefficients and the pairwise p-values of Extended Data Fig. 9.
+- **Not in the repository:** the per-mouse unit tables behind the CCG analysis.
+- **Mismatch between paper and code:** the paper gives a peak offset SD of 3.7 ± 0.2 ms, but its notebook prints 4.23 ± 0.14. The expected value follows the paper.
 
 ## End of run
 
-35 turns, 8 minutes, result: success.
+45 turns, 9 minutes, $3.10 at API prices, result: success.

@@ -1,0 +1,1766 @@
+schema_version: 3
+id: zhang-2022-01
+datasets:
+  - archive: figshare
+    id: '21647423'
+    version: '1'
+    doi: 10.6084/m9.figshare.21647423.v1
+    relation: primary
+paper: doi:10.1523/jneurosci.0619-22.2022
+date: 2026-12-26
+entry: zhang-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51902562083
+outcomes:
+  - claim: fig1-td-cells-4box
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-unselected-cells
+    notes: The deposit holds only cells already selected as TD, BD or HD, 142 of the 743 cells of the
+      4-box experiment, so the share cannot be tested. What is there agrees with the paper. The 67 TD
+      cells are present with the paper's count per rat, all meet the TD criteria in both box baselines
+      with the deposited measures, and their mean firing rate is 5.02 Hz (paper 5.0).
+  - claim: fig1-hd-cells-4box
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-unselected-cells
+    notes: The deposit holds only selected cells, 142 of 743 in the 4-box experiment, so the share cannot
+      be tested. The 75 HD cells are present with the paper's count per rat and all meet the HD criteria
+      in both box baselines.
+  - claim: table2-td-after-2box-experience
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-unselected-cells
+    notes: The TD count can be read (15 cells from rats 974, 975 and 976, three of the four rats, as in
+      the paper), but the other cells of these rats are not deposited, so the absence of the twofold pattern
+      in the 4-box cannot be tested. No deposited cell of the four rats meets the BD criteria in both
+      4-box baselines, though the paper reports one; the one deposited 4-box cell that does is an HD cell
+      of rat 015.
+  - claim: fig2a-bc-td-share
+    outcome: partially_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig2a-bc-td-share
+    measured: 9.0
+    notes: 'Six of 67 TD cells (9.0%) are BC-TD, below the accepted 11.7 to 14.3%, whether the TD score
+      has to stay within the shuffle in all four compartments (a) or in every compartment that passes
+      the vector length criterion (b); both pick the same cells. The population threshold of 0.15 for
+      the TD score, which the paper''s wording also allows, gives the same six. With the full wording
+      of the Methods, boxcar scores and the vector length of spike headings, the count is 11 (a) or 13
+      (b), 16.4 or 19.4%, above the accepted range. The subgroup is present and three cells smaller than
+      in the paper. Nine cells (13.4%) meet a looser rule that the criterion does not name, any three
+      compartments that pass both tests. The first version of this record took that rule for reading (b)
+      and called the claim reproduced; the verifier found the difference. The three extra cells each have
+      one passing compartment with a TD score of 0.29 to 0.78, against whole-box thresholds of 0.10 to
+      0.14. The count depends on the thresholds: with the substitute shuffle''s own thresholds per compartment
+      it is 7 to 9 over five seeds, and 5 or 6 when these are scaled to the deposited ones. Four of the
+      six cells come from rat 006. Open for the paper''s authors: in how many compartments must the TD
+      score stay within the shuffle, and which shuffle is used for single compartments? fig1-td-cells-4box
+      is blocked for want of the unselected cells. The cells it selects are deposited, so this claim is
+      tested on them.'
+    deviations:
+      - Readings (a) and (b) of the criterion give the same six cells. A looser rule that gives the paper's
+        nine is shown and does not decide.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        deposit has one threshold per cell. For BC-TD cells the paper says only 'not exceeding the shuffle
+        control' (Methods, Selection criteria), so the population threshold of 0.15 for the TD score is
+        another reading. It was run and picks the same six cells under (a) and (b). Substitute thresholds
+        per compartment, scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five
+        seeds; unscaled they give 7 to 9 and 11 to 13.
+  - claim: fig2a-bc-td-single-compartments
+    outcome: not_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig2a-bc-td-single-compartments
+    measured:
+      - 0.35
+      - 0.253
+      - 0.314
+      - 0.304
+    notes: The six BC-TD cells have mean TD scores below zero, significantly in vanilla 1 (-0.17, p =
+      0.007) and lemon 1 (-0.16, p = 0.039); vanilla 2 (-0.11, p = 0.071) and lemon 2 (-0.08, p = 0.25)
+      do not differ. Three of the four median vector lengths are above the accepted range (0.35, 0.31
+      and 0.25 against 0.27, 0.25 and 0.22 in vanilla 1, lemon 1 and vanilla 2); lemon 2 matches (0.30
+      against 0.32). The criterion asks for no difference from zero even for a partial result, so the
+      claim is not reproduced. A score below zero is no fourfold pattern, so the failure is of the printed
+      test and not of the idea that these cells lose the pattern. The mean autocorrelograms have one counted
+      peak, at 0 degrees, and differ from the substitute shuffle in all four compartments. The paired
+      test against the substitute is not significant (p 0.073 or more). With the nine cells of the looser
+      rule no score differs from zero (p 0.075 to 0.91), the medians are 0.40, 0.30, 0.38 and 0.32 (vanilla
+      1, vanilla 2, lemon 1, lemon 2) and only the medians fail, which would be a partial result. Medians
+      from spike headings, as the Methods word it, are 0.47, 0.40, 0.49 and 0.47, further from the paper.
+    deviations:
+      - BC-TD cells are the six that both readings of the share claim's criterion give. The paper has
+        nine, which only a looser rule gives (any three compartments that pass both tests); its nine cells
+        are shown as a variant and do not decide.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        deposit has one threshold per cell. For BC-TD cells the paper says only 'not exceeding the shuffle
+        control' (Methods, Selection criteria), so the population threshold of 0.15 for the TD score is
+        another reading. It was run and picks the same six cells under (a) and (b). Substitute thresholds
+        per compartment, scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five
+        seeds; unscaled they give 7 to 9 and 11 to 13.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+      - A peak counts when its correlation is positive and its prominence at least 0.1, a standard choice;
+        every peak found is printed.
+  - claim: fig2a-bc-td-rotates-90
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig2a-bc-td-rotates-90
+    notes: The six cells' cross-correlograms peak 84 to 90 degrees clockwise (V = 5.99, p = 0.00027; circular
+      mean 89.0 degrees), and the mean cross-correlogram differs from the substitute shuffle under both
+      KS readings. The paper gives V = 7.98 for nine cells. The nine cells of the looser rule give V =
+      8.98, p = 1.1e-05. All cells are within 45 degrees of 90.
+    deviations:
+      - BC-TD cells are the six that both readings of the share claim's criterion give. The paper has
+        nine, which only a looser rule gives (any three compartments that pass both tests); its nine cells
+        are shown as a variant and do not decide.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        deposit has one threshold per cell. For BC-TD cells the paper says only 'not exceeding the shuffle
+        control' (Methods, Selection criteria), so the population threshold of 0.15 for the TD score is
+        another reading. It was run and picks the same six cells under (a) and (b). Substitute thresholds
+        per compartment, scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five
+        seeds; unscaled they give 7 to 9 and 11 to 13.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+      - Shifts are counted clockwise. The sign of head direction in the files is not documented and was
+        inferred from the box and cylinder rotations.
+  - claim: bc-td-not-bidirectional
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:bc-td-not-bidirectional
+    notes: The BD scores of the six BC-TD cells do not differ from zero in any compartment (means 0.067
+      to 0.250, p 0.29 or more), and the same holds with boxcar curves and with the nine cells of the
+      looser rule (p 0.79 or more). The paper's means are 0.07, 0.08, 0.04 and -0.09 (vanilla 1, vanilla
+      2, lemon 1, lemon 2); here they are 0.074, 0.250, 0.142 and 0.067. With six cells the test can only
+      find a large effect.
+    deviations:
+      - BC-TD cells are the six that both readings of the share claim's criterion give. The paper has
+        nine, which only a looser rule gives (any three compartments that pass both tests); its nine cells
+        are shown as a variant and do not decide.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        deposit has one threshold per cell. For BC-TD cells the paper says only 'not exceeding the shuffle
+        control' (Methods, Selection criteria), so the population threshold of 0.15 for the TD score is
+        another reading. It was run and picks the same six cells under (a) and (b). Substitute thresholds
+        per compartment, scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five
+        seeds; unscaled they give 7 to 9 and 11 to 13.
+  - claim: fig2b-wc-td-share
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig2b-wc-td-share
+    measured: 41.8
+    notes: 'Twenty-eight of 67 TD cells (41.8%) are WC-TD when the TD score and the quadrupled vector
+      length each exceed 0.15 in at least three compartments (b), inside the accepted 38.7 to 47.3%. When
+      both must do so in the same three (a), 19 cells (28.4%) are. The variants with boxcar scores give
+      14 to 24 cells under (b) (14 with spike headings as well), below the accepted range, so the match
+      rests on the deposited measures. No set of measures puts both this share and that of fig4c-wc-bd-share
+      within tolerance. Twenty-two of the 28 cells come from rat 006. Open for the paper''s authors: must
+      both measures pass in the same compartments? fig1-td-cells-4box is blocked for want of the unselected
+      cells. The cells it selects are deposited, so this claim is tested on them.'
+    deviations:
+      - Reading (b) of the criterion gives the paper's count within tolerance and (a) does not.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+  - claim: fig2b-wc-td-single-compartments
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig2b-wc-td-single-compartments
+    measured:
+      - 0.394
+      - 0.367
+      - 0.351
+      - 0.246
+    notes: The mean TD scores are 0.39, 0.35, 0.25 and 0.37 (vanilla 1, lemon 1, lemon 2, vanilla 2),
+      all within tolerance and above both zero and the substitute shuffle in every compartment. The autocorrelograms
+      differ from the substitute shuffle in all four. The mean autocorrelograms have counted peaks near
+      0, 90, 180 and 270 degrees in each compartment. The selection itself asks for scores above 0.15
+      in three compartments, so high mean scores are partly expected.
+    deviations:
+      - WC-TD cells are chosen by reading (b) of the share claim, which gives 28 cells where the paper
+        has 29.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+      - The t-tests use the substitute shuffle's mean score per cell (a) and zero (b); one-tailed as the
+        criterion says, and two-tailed p values are below 0.05 as well.
+  - claim: fig2b-wc-td-rotates-90
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig2b-wc-td-rotates-90
+    notes: The V-test against 90 degrees is significant (V = 16.16, p = 7.8e-06), with 21 of 28 cells
+      within 45 degrees of 90, and the mean cross-correlogram is highest at 90 degrees. It differs from
+      the substitute shuffle under both KS readings. The mean cross-correlogram has four peaks, at 0,
+      90, 180 and 270 degrees, as the Figure 2 legend says.
+    deviations:
+      - WC-TD cells are chosen by reading (b) of the share claim, which gives 28 cells where the paper
+        has 29.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+      - Shifts are counted clockwise. The sign of head direction in the files is not documented and was
+        inferred from the box and cylinder rotations.
+  - claim: td-unclassified-share
+    outcome: partially_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:td-unclassified-share
+    measured: 49.3
+    notes: Thirty-three of 67 TD cells (49.3%) are neither BC-TD nor WC-TD with reading (b) of both share
+      claims, above the accepted 38.7 to 47.3%. Reading (a) of WC-TD gives 42 cells (62.7%). A large unclassified
+      group is present, four cells larger than in the paper. With the looser BC-TD rule it is 30 cells
+      (44.8%), within the range. The change follows that of fig2a-bc-td-share.
+    deviations:
+      - Reading (b) of both share claims is used. For BC-TD it picks the same cells as (a); for WC-TD
+        it is the one that matches the paper.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        deposit has one threshold per cell. For BC-TD cells the paper says only 'not exceeding the shuffle
+        control' (Methods, Selection criteria), so the population threshold of 0.15 for the TD score is
+        another reading. It was run and picks the same six cells under (a) and (b). Substitute thresholds
+        per compartment, scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five
+        seeds; unscaled they give 7 to 9 and 11 to 13.
+  - claim: no-hierarchy-of-compartments
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:no-hierarchy-of-compartments
+    notes: 'In the first box baseline no cell directional in its single compartments keeps its direction
+      within an odour and turns between odours, by preferred directions (a), and no cell at all does by
+      cross-correlogram peaks (b). Three of the 67 TD cells show the pattern in (a) when weakly tuned
+      cells are counted. The result for (b) is the same with limits of 30 and 60 degrees. The three cells
+      have vector lengths of 0.03 to 0.15 in their compartments, where a preferred direction is poorly
+      defined; two of them pass the whole-box vector length shuffle and are WC-TD. In the door-closed
+      trials, relative to the box, the pattern appears in 3 of 66 TD cells and in 26 (a) or 27 (b) of
+      71 HD cells; in camera coordinates it is 3 and 37 or 38. All of the 26 or 27 HD cells are in sessions
+      where each odour had a trial to itself, and none of the 22 HD cells recorded with both odours in
+      each trial shows it. Within one door-closed trial, directional HD cells keep their direction across
+      two compartments of the same odour in 96 of 97 pairs and of different odours in 46 of 46. In HD
+      cells the change therefore goes with the trial and not with the odour, and these trials cannot show
+      a hierarchy by odour. This is shown for HD cells only. Four TD cells show the pattern under (a)
+      or (b) relative to the box. One of them, under (a), is among the 14 from sessions with both odours
+      in each trial, and its vector lengths of 0.02 to 0.08 point to weak tuning. Two have vector lengths
+      above 0.15 in all four compartments (0.19 to 0.73), both in sessions where each odour had its own
+      trial. Limiting the count to cells with a vector length above 0.15 in at least three compartments
+      of these trials leaves 2 of 17 TD cells and 26 (a) or 27 (b) of 70 HD cells. Open for the paper''s
+      authors: how was this looked at, and how do the door-closed trials enter?'
+    deviations:
+      - The first box baseline (i) decides. Assumed, because Results place the statement among the results
+        from it, and because the door-closed trials (ii) put the two odours in different trials in most
+        sessions (49 of 71 HD cells and 52 of 66 TD cells), where a change between trials looks like one
+        between odours. The door-closed reading gives the opposite result.
+      - A cell counts as directional in its compartments when the vector length exceeds 0.15 in at least
+        three, the paper's limit for BC-TD cells (Methods, Selection criteria). Assumed.
+      - The limit of 45 degrees is the reader's, as the criterion says.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+  - claim: fig2c-fourfold-in-all-cells
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-unselected-cells
+    notes: The claim is about all recorded cells, and only the 142 selected ones of the 4-box experiment
+      are deposited. Over those the mean autocorrelogram has peaks at 90, 180 and 270 degrees in the 4-box
+      and only at 0 in the 1-box, but nearly half were selected for a fourfold pattern, so this does not
+      test the claim.
+  - claim: fig3-td-kept-in-dark
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig3-td-kept-in-dark
+    measured:
+      - 71.4
+      - 60.0
+      - 40.0
+    notes: Twenty of 28 TD cells (71.4%) keep the pattern in the first dark trial, 15 of 25 (60.0%) in
+      the second and 10 of 25 (40.0%) in both. Each is one cell fewer than in the paper and within tolerance.
+      All 28 cells come from rat 006, in 10 sessions. fig1-td-cells-4box is blocked for want of the unselected
+      cells. The cells it selects are deposited, so this claim is tested on them.
+    deviations:
+      - Dark trials are not labelled. They are taken as the 16-minute box trials after the last box baseline
+        (Methods, Electrophysiological recording procedures), which gives the paper's 28 and 25 cells.
+      - Two cells have a third such trial, which is not used.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+  - claim: fig3b-dark-weaker-tuning
+    outcome: partially_reproduced
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig3b-dark-weaker-tuning
+    notes: 'For the quadrupled vector length the claim holds: the ANOVA is significant (F(2,78) = 3.36,
+      p = 0.040), it falls from light to dark 1 (t(27) = 4.35, p = 0.0002) and does not differ between
+      the dark trials (t(24) = -0.52, p = 0.61). The TD score also falls (F(2,78) = 5.26, p = 0.007; t(27)
+      = 2.51, p = 0.018), but it falls again from dark 1 to dark 2 (t(24) = 2.54, p = 0.018), where the
+      paper prints t(24) = -0.36, p = 0.725. Five of the six printed statistics are matched to the printed
+      digits, so the cells, trials and measures are the paper''s; the TD score of dark 1 against dark
+      2 is the one that is not. The TD score is lower in dark 2 in 16 of 25 cells. The repeated-measures
+      form of the ANOVA is also significant for both measures (p = 0.0008 and 0.0054). For the plain vector
+      length neither the independent ANOVA nor the light against dark 1 test is significant.'
+    deviations:
+      - Dark trials are not labelled. They are taken as the 16-minute box trials after the last box baseline
+        (Methods, Electrophysiological recording procedures), as for fig3-td-kept-in-dark. This gives
+        the paper's 28 and 25 cells, and five of the six printed statistics are matched, which supports
+        it.
+      - The printed F values are those of an ANOVA of independent groups; the repeated-measures form is
+        shown beside it.
+      - The Rayleigh vector length is taken with headings quadrupled, the reading that gives the printed
+        statistics.
+  - claim: fig3c-crosscorrelation-stable
+    outcome: reproduced
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig3c-crosscorrelation-stable
+    notes: 'The mean cross-correlograms do not differ (camera frame D = 0.167, p = 0.378; relative to
+      the box D = 0.133, p = 0.665). With the coefficients of all cells and lags pooled (b) they do (D
+      = 0.052, p = 0.025). The paper prints D = 0.165, p = 0.142. The D of reading (a) in the camera frame
+      is close to it and the p is not. The criterion judges the claim on (a). Open for the paper''s authors:
+      which samples does the KS test compare?'
+    deviations:
+      - Dark trials are not labelled. They are taken as the 16-minute box trials after the last box baseline
+        (Methods, Electrophysiological recording procedures), as for fig3-td-kept-in-dark. This gives
+        the paper's 28 and 25 cells.
+      - The samples of the KS test are not stated; reading (a) decides, as the criterion says, and (b)
+        gives the opposite result.
+      - The frame of head direction is not stated; both are run and agree.
+  - claim: fig4-bd-cells-2box
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-unselected-cells
+    notes: Only 75 of the 575 cells of the 2-box experiment are deposited, all selected as BD or HD, so
+      the share cannot be tested. The 48 BD cells are present with the paper's count per rat, all meet
+      the BD criteria in both box baselines, and their mean firing rate is 5.37 Hz (paper 5.4).
+  - claim: fig4-hd-cells-2box
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-unselected-cells
+    notes: Only 75 of the 575 cells of the 2-box experiment are deposited, all selected, so the share
+      cannot be tested. The 27 HD cells are present with the paper's count per rat and all meet the HD
+      criteria in both box baselines.
+  - claim: fig4b-bc-bd-share
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig4b-bc-bd-share
+    measured: 18.8
+    notes: Nine of 48 BD cells (18.8%) are BC-BD, the paper's count. Every other set of measures tried
+      also gives nine cells. With substitute thresholds per compartment it is 8 or 9 when scaled to the
+      deposited ones and 11 to 13 when not, over five seeds. Five of the nine come from rat 890. fig4-bd-cells-2box
+      is blocked for want of the unselected cells. The cells it selects are deposited, so this claim is
+      tested on them.
+    deviations:
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        paper words the rule for BC-BD cells as 'not exceeding the shuffle control per cell' (Methods,
+        Selection criteria) and the deposit has one threshold per cell. Substitute thresholds per compartment,
+        scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five seeds; unscaled
+        they give 7 to 9 and 11 to 13.
+  - claim: fig4b-bc-bd-single-compartments
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig4b-bc-bd-single-compartments
+    measured:
+      - 0.218
+      - 0.231
+    notes: The BD scores do not differ from zero (vanilla p = 0.097, lemon p = 0.37), the median vector
+      lengths are 0.218 (lemon) and 0.231 (vanilla), both within tolerance, and both mean autocorrelograms
+      have a single peak, at 0 degrees, and differ from the substitute shuffle. The mean BD scores are
+      -0.167 (vanilla) and -0.105 (lemon), where the paper has -0.12 and 0.15. The lemon mean has the
+      opposite sign, which the criterion does not test. Medians from spike headings are 0.32 in both compartments,
+      outside tolerance, so the match rests on the deposited measure. The paired test against the substitute
+      is not significant either (p 0.099 or more).
+    deviations:
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        paper words the rule for BC-BD cells as 'not exceeding the shuffle control per cell' (Methods,
+        Selection criteria) and the deposit has one threshold per cell. Substitute thresholds per compartment,
+        scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five seeds; unscaled
+        they give 7 to 9 and 11 to 13.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+  - claim: fig4b-bc-bd-rotates-180
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig4b-bc-bd-rotates-180
+    measured: 174.0
+    notes: The nine cells' cross-correlograms peak at 156 to 192 degrees (V = 8.80, p = 1.7e-05) with
+      a circular mean of 174.0 degrees, the paper's value, and the mean cross-correlogram differs from
+      the substitute shuffle under both KS readings. The V-test on the change in preferred direction gives
+      V = 4.78, p = 0.012, close to the printed V = 4.76, p = 0.012, so the printed test seems to use
+      preferred directions and the printed angle the cross-correlogram. These are the stored directions,
+      from the unsmoothed curve. Those of the boxcar curve (M1) give V = 6.38, p = 0.0013, mean 157.7
+      degrees.
+    deviations:
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        paper words the rule for BC-BD cells as 'not exceeding the shuffle control per cell' (Methods,
+        Selection criteria) and the deposit has one threshold per cell. Substitute thresholds per compartment,
+        scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five seeds; unscaled
+        they give 7 to 9 and 11 to 13.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+      - Shifts are counted clockwise. The sign of head direction in the files is not documented and was
+        inferred from the box and cylinder rotations.
+  - claim: fig4c-wc-bd-share
+    outcome: partially_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig4c-wc-bd-share
+    measured: 39.6
+    notes: Nineteen of 48 BD cells (39.6%) are WC-BD with the deposited measures, below the accepted 41.4
+      to 50.6%. With scores from boxcar curves, as Methods describe, 21 cells (43.8%) are, which is within
+      it. The subgroup is present and three cells smaller than in the paper. With the vector length of
+      spike headings as well, the full wording of the Methods, 13 cells (27.1%) are. One cell has a BD
+      score of 0.259 against the limit of 0.26. The two sets of measures give different answers, and the
+      deposited one is kept for all claims because the selection of the 217 cells needs it. fig4-bd-cells-2box
+      is blocked for want of the unselected cells. The cells it selects are deposited, so this claim is
+      tested on them.
+    deviations:
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+  - claim: fig4c-wc-bd-single-compartments
+    outcome: partially_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig4c-wc-bd-single-compartments
+    measured:
+      - 0.896
+      - 0.71
+    notes: All 19 cells have BD scores above their own 95% shuffle threshold in both compartments, and
+      both autocorrelograms differ from the substitute shuffle. The mean BD score is within tolerance
+      in vanilla (0.710 against 0.68) and above it in lemon (0.896 against 0.80, accepted up to 0.88).
+      With boxcar curves the means of the 21 cells are 0.766 (vanilla) and 1.034 (lemon). The means are
+      also above the 95th percentile of the substitute shuffle of each compartment (0.52 and 0.54). The
+      selection asks for scores above 0.26 in both compartments, so scores above the shuffle are expected.
+    deviations:
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        paper words the rule for BC-BD cells as 'not exceeding the shuffle control per cell' (Methods,
+        Selection criteria) and the deposit has one threshold per cell. Substitute thresholds per compartment,
+        scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five seeds; unscaled
+        they give 7 to 9 and 11 to 13.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+  - claim: fig4c-wc-bd-rotates-180
+    outcome: not_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig4c-wc-bd-rotates-180
+    measured: 168.6
+    notes: "With the largest peaks of the boxcar curve (M1), reading (a), the change between compartments
+      has a circular mean of 168.6 degrees, 0.6 below the accepted 169.2 to 206.8. The V-test holds (V =
+      8.34, p = 0.0034) and the cross-correlogram differs from the substitute shuffle. By cross-correlogram
+      peaks (b) the V-test is not significant (V = 3.11, p = 0.16) and the mean, 162.2 degrees, is outside
+      too, with seven of 19 cells peaking within 6 degrees of 0. The mean is outside tolerance under both
+      readings, so the criterion gives not reproduced. What fails is the match with the printed mean. The
+      V-test under (a) supports a rotation of about 180 degrees. The outcome depends on the direction of
+      subtraction, which the paper does not give. Counted from vanilla to lemon, or anticlockwise, the
+      mean is 191.4 degrees, inside the range, with the same V-test and KS test, and the claim would be
+      reproduced. The result is also close to the limit. The same bins numbered in steps of exactly 6 degrees
+      give 169.3, just inside, the curve smoothed as in the deposited code gives 165.1, and the 21 cells
+      chosen with boxcar scores give 173.0. The deposited directions, the peaks of the unsmoothed curve,
+      give 180.4 (V = 8.52, p = 0.0028), and the outcome rested on them until the third verification. The
+      paper prints V = 6.54, p = 0.024 for 22 cells. The mean cross-correlogram has peaks of nearly equal
+      height at 0 and 180 degrees (0.56 and 0.55), so for a twofold pattern reading (b) is close to a tie.
+      With the boxcar directions five of the 19 changes are more than 45 degrees from 180, and with the
+      deposited ones eight. Open for the paper's authors: is the change in preferred direction taken from
+      the smoothed or the unsmoothed curve, and from which compartment to which, in which sense?"
+    deviations:
+      - Both readings of the angle per cell, (a) and (b), are run, and both give not reproduced. The measured
+        value is that of (a), the first the criterion lists.
+      - The direction of subtraction is not given in the paper, and the criterion does not name it as open.
+        With two compartments 'the one clockwise adjacent' (Figure 2 legend) does not fix an order. The
+        change is taken from lemon to vanilla, clockwise. Assumed, because it is the convention of the
+        other rotation claims, and kept because reversing it for this claim alone after seeing the result
+        would be choosing by outcome. It decides the outcome, as the reverse gives 191.4 degrees, inside
+        the range.
+      - Preferred directions are the peaks of the boxcar curve, as Methods (HD polar plot) and M1 say and
+        as in fig6a-preferred-directions-uniform. The deposited directions are the peaks of the unsmoothed
+        curve (mapHD.m, line 54) and are shown as a variant.
+      - Directions from the boxcar curve are given at the bin centres of the deposited code (60 centres
+        from 1 to 360 degrees, 6.08 degrees apart), with which the curves were made. Bins of exactly 6
+        degrees are shown as a variant and move the mean from 168.6 to 169.3, across the limit of 169.2.
+      - All WC-BD cells are used, as the criterion says, though the text limits the finding to cells with
+        asymmetric peaks.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+      - Shifts are counted clockwise. The sign of head direction in the files is not documented and was
+        inferred from the box and cylinder rotations.
+  - claim: bd-unclassified-share
+    outcome: partially_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:bd-unclassified-share
+    measured: 41.7
+    notes: Twenty of 48 BD cells (41.7%) are neither BC-BD nor WC-BD with the deposited measures, above
+      the accepted 31.5 to 38.5%. With boxcar scores 18 cells (37.5%) are, which is within it. The paper
+      has 17 cells. The difference is that of fig4c-wc-bd-share, as the BC-BD count matches.
+    deviations:
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        paper words the rule for BC-BD cells as 'not exceeding the shuffle control per cell' (Methods,
+        Selection criteria) and the deposit has one threshold per cell. Substitute thresholds per compartment,
+        scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five seeds; unscaled
+        they give 7 to 9 and 11 to 13.
+  - claim: fig5b-bd-in-open-arena
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig5b-bd-in-open-arena
+    measured:
+      - 40.6
+      - 0.114
+      - 0.141
+    notes: Thirteen of 32 former BD cells (40.6%) are unidirectional in both open-arena baselines, and
+      their median vector lengths are 0.114 and 0.141 (b), all within tolerance. The mean cross-correlogram
+      has one counted peak, at 0 degrees, and differs from the substitute shuffle. Over all 32 cells (a)
+      the medians are 0.110 and 0.103, and the second is outside tolerance. Medians from spike headings
+      are 0.180 and 0.171 (b) or 0.144 and 0.171 (a), all outside, so the match rests on the deposited
+      measure. The spike headings cover only the part of the trial inside the arena outline, a median
+      of 82%, and the first baseline lacks two cells, while the other medians are of whole trials. The
+      deposited measure inside the same outline and for the same cells gives 0.121 and 0.127 (b) or 0.108
+      and 0.099 (a), so for (b) the difference lies in the measure and not in the part of the trial. fig4-bd-cells-2box
+      is blocked for want of the unselected cells. The cells it selects are deposited, so this claim is
+      tested on them.
+    deviations:
+      - The medians match when taken over the cells that pass (b).
+      - The substitute shuffle could be built for 30 of the 32 cells.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+  - claim: fig5c-md-in-cylinder
+    outcome: partially_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig5c-md-in-cylinder
+    measured:
+      - 41.9
+      - 0.157
+      - 0.15
+    notes: 'Thirty-one of 74 former MD cells (41.9%) are unidirectional in both cylinder baselines, just
+      above the accepted 34.2 to 41.8%, and the median vector length in the second baseline is below the
+      accepted range under both readings (0.150 and 0.107 against 0.18). The population result holds:
+      the mean cross-correlogram has one counted peak, at 0 degrees, and differs from the substitute shuffle.
+      The paper has 28 of 73 cells, 26 TD and 2 BD; here 28 TD and 3 BD. The deposit has nine BD cells
+      with two cylinder baselines where the paper has eight. Leaving out one of them gives 41.1% for three
+      of the nine, within tolerance, and 42.5% for the others. For two of the three (911.11072018.1.1
+      and 974.04112018.1.1) both medians are then within tolerance too (0.159 and 0.167, or 0.156 and
+      0.167), and the claim would be met in full. Nothing says which cell the paper left out, so all 74
+      are used and the outcome stays partial. Medians from spike headings are 0.249 and 0.240 (b). The
+      first baseline''s median is within tolerance over the cells that pass (0.157 against 0.17). fig1-td-cells-4box
+      and fig4-bd-cells-2box are blocked for want of the unselected cells. The cells they select are deposited,
+      so this claim is tested on them.'
+    deviations:
+      - 74 cells where the paper has 73; the extra BD cell cannot be named. Rat 911 contributes one cell,
+        assigned to the cylinder by the size of its map alone (30 bins, against 44 to 46 for the rat's
+        other cells).
+      - The cylinder stood the same way in both baselines for every cell, so the two frames of head direction
+        agree.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - The KS tests use a substitute for the shuffle. The paper shifts the spike train against head direction
+        (Methods, Shuffle control procedure), and the deposit has neither the head direction samples nor
+        the shuffled correlograms. The substitute keeps the spike times and gives 0.5 s segments a heading
+        drawn from the real dwell distribution. Assumed, as the nearest control that can be built; a Poisson
+        null gives the same decisions.
+      - The samples of the KS test are not stated (M8); both readings are run and agree.
+  - claim: fig5-no-multidirectional-in-1box
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig5-no-multidirectional-in-1box
+    measured:
+      - 3
+      - 1
+      - 3
+    notes: Three of 32 BD cells in the open arena, one of nine BD cells in the cylinder and three of 65
+      TD cells in the cylinder have scores above their 95% shuffle in both 1-box baselines, the paper's
+      three counts. In either baseline the counts are 14, 5 and 16. The paper has eight BD cells in the
+      cylinder.
+    deviations:
+      - For the open arena the paper does not say whether both trials are needed; both (a) gives the paper's
+        count.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+  - claim: fig5d-cue-rotation
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig5d-cue-rotation
+    notes: Of 24 MD cells above the shuffle in three consecutive 1-box trials, 21 follow the cue card
+      in every rotated trial, two in some and one in none by cross-correlogram (a). By preferred direction
+      (b) the counts are 18, four and two. Some cells follow the card and at least one does not, under
+      both readings. The inconsistent part rests on three cells. Most cells follow the card, in 48 of
+      52 trials under (a), which is stronger than the paper's wording of an inconsistent response.
+    deviations:
+      - A cell counts as following when the shift in a rotated trial is nearer to the card's turn than
+        to 0 degrees, as the criterion says; the baseline is the cell's final 1-box baseline.
+      - Rotated trials are found by their `rotation` value, as trials are not labelled.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Shifts are counted clockwise. The sign of head direction in the files is not documented and was
+        inferred from the box and cylinder rotations.
+  - claim: fig6a-preferred-directions-uniform
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig6a-preferred-directions-uniform
+    notes: With boxcar curves, as Methods describe, no group departs from uniformity in camera coordinates
+      (TD p = 0.139, BD 0.569, HD 0.690) or relative to the box (TD 0.312, BD 0.409, HD 0.424). With the
+      deposited preferred directions, from unsmoothed curves, TD cells relative to the box do (p = 0.013).
+      The paper's z values (0.76, 0.63 and 0.04) are not matched by any variant. Of the variants, only
+      TD relative to the box with unsmoothed curves is below 0.05; TD in camera coordinates is at 0.053.
+      fig1-td-cells-4box and fig1-hd-cells-4box and fig4-bd-cells-2box and fig4-hd-cells-2box are blocked
+      for want of the unselected cells. The cells they select are deposited, so this claim is tested on
+      them.
+    deviations:
+      - Preferred directions are taken from the boxcar curve (Methods, HD polar plot), not from the deposited
+        `mxPFD`, which holds the peak of the unsmoothed curve. Assumed to be the paper's, since Methods
+        define it so.
+      - The first box baseline is taken, as the criterion says.
+  - claim: fig6b-dwell-times-uniform
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig6b-dwell-times-uniform
+    notes: 'In camera coordinates none of the eight dwell-time curves departs from uniformity with weights
+      in seconds (a, p 0.36 or more) or as shares (b), and the resultant lengths are 0.015 to 0.049. Relative
+      to the box, the lemon compartment of the 2-box does (length 0.143, p = 0.003). Reading (b) cannot
+      reject uniformity, so (a) carries the result, and its p depends on the unit of time. Open for the
+      paper''s authors: how does the mean dwell-time curve enter the Rayleigh test, and in which frame?'
+    deviations:
+      - Head direction is taken in camera coordinates, as stored. Assumed, because the paper describes
+        no alignment to the box; the other frame gives one curve below 0.05.
+  - claim: fig7-few-egocentric-cells
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig7-few-egocentric-cells
+    measured: 4
+    notes: 'Four of 217 cells pass the criterion in both multicompartment baselines (c), the paper''s
+      count. Five pass in both baselines of either environment (a) and one in both 1-box baselines (b),
+      all below 5% of the cells. The four are three BD cells and one HD cell. With the distance shift
+      taken relative to the whole trial or to the mean of the halves, the count under (c) is three or
+      four. Open for the paper''s authors: which trials are combined, and what is the 50% relative to?
+      fig1-td-cells-4box and fig1-hd-cells-4box and fig4-bd-cells-2box and fig4-hd-cells-2box are blocked
+      for want of the unselected cells. The cells they select are deposited, so this claim is tested on
+      them.'
+    deviations:
+      - The deposited results of the authors' egocentric code (mean resultant length, 99th percentile
+        of the shuffle, preferred angle and distance per half) are used; the deposit has no positions,
+        so they cannot be recomputed.
+      - The distance shift of less than 50% is taken relative to the first half of the trial. Assumed
+        from the wording 'in the first half versus second half of a trial' (Methods, Egocentric spatial
+        tuning analyses); two other rules are shown.
+      - Trials without egocentric results (14 cells in the first 1-box baseline, 6 in the final one, none
+        in the box) count as not passing. The count under (c), which decides, has none.
+  - claim: fig7-single-trial-eb-md-over-hd
+    outcome: reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig7-single-trial-eb-md-over-hd
+    notes: In any one baseline (a), 17 of 67 TD, 13 of 48 BD and 7 of 102 HD cells pass; TD and BD each
+      exceed HD (chi2 = 11.37, p = 0.00075; chi2 = 11.55, p = 0.00068) and do not differ from each other
+      (chi2 = 0.04, p = 0.84). The multicompartment baselines alone (b) agree. In the 1-box baselines
+      alone (c) neither exceeds HD with the first-half distance rule (p = 0.33 and 0.14). With the whole-trial
+      rule both do (TD p = 0.036, BD p = 0.022), and with the mean of the halves BD does (p = 0.019; TD
+      p = 0.061). Seventeen cells have a 1-box baseline without egocentric results, which counts as not
+      passing; without them (a) gives p = 0.0019 (TD against HD), 0.00025 (BD against HD) and 0.44 (TD
+      against BD). The paper prints chi2 of 15.92, 17.62 and 0.16. The two other distance rules give 14.61
+      and 14.97 (TD) and 15.31 and 15.21 (BD) under (a).
+    deviations:
+      - The deposited results of the authors' egocentric code are used, as for fig7-few-egocentric-cells.
+      - The distance shift is taken relative to the first half of the trial. Assumed as for fig7-few-egocentric-cells.
+  - claim: fig8b-md-in-dysgranular
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_zhang_2022.ipynb
+    output: subregion-variant
+    notes: No column gives a cell's subregion, its tetrode's depth or the histology, and Table 2 gives
+      sites per rat only, so most cells cannot be assigned to subregions. In the rats that Table 2 lists
+      with one site, 21 of 22 MD cells are dysgranular and all five HD cells granular. This agrees in
+      direction, but it covers 27 of the 217 cells, and the site is confounded with the rat.
+  - claim: fig9-waveforms-md-larger-broader
+    outcome: reproduced
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig9-waveforms-md-larger-broader
+    measured:
+      - 68.51
+      - 74.69
+      - 60.4
+      - 402.39
+      - 405.83
+      - 162.75
+    notes: All six means and both F values are the paper's (amplitude 68.51, 74.69 and 60.40 µV, F = 7.84;
+      latency 402.39, 405.83 and 162.75 µs, F = 159.73), and TD and BD cells differ from HD cells in both
+      measures (p 0.015 or less). The values are recomputed from the deposited mean waveforms and equal
+      the deposited `waveform_params`. fig1-td-cells-4box and fig1-hd-cells-4box and fig4-bd-cells-2box
+      and fig4-hd-cells-2box are blocked for want of the unselected cells. The cells they select are deposited,
+      so this claim is tested on them.
+    deviations:
+      - The channel with the largest mean waveform is used, a standard choice.
+  - claim: fig9b-gmm-clusters
+    outcome: reproduced
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig9b-gmm-clusters
+    measured:
+      - 75.5
+      - 94.8
+    notes: Seventy-seven of 102 HD cells (75.5%) fall in the short-latency cluster and 109 of 115 MD cells
+      (94.8%) in the other (chi2 = 113.02), and the clusters differ in latency (t = 20.66) and amplitude
+      (t = 3.98), the paper's numbers. Over the five seeds the HD share is 74.5 to 75.5% (76 or 77 cells)
+      and the MD share 94.8% throughout. The HD cells in cluster 1 are not spread evenly over rats (none
+      of six in rat 910, 23 of 24 in rat 976).
+    deviations:
+      - A full covariance and the best of several random starts are used, standard choices the criterion
+        names.
+  - claim: fig10a-isi-latency
+    outcome: partially_reproduced
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig10a-isi-latency
+    measured:
+      - 39.96
+      - 39.91
+      - 35.07
+    notes: With the Methods' 50 ms window HD cells have the shortest intervals under both readings and
+      differ from TD and BD (p 8.9e-05 or less), but the means are 40.0, 39.9 and 35.1 ms (a) or 46.6,
+      46.7 and 38.4 ms (b), not 88, 90 and 42 ms. HD cells are at 0.82 to 0.88 of the MD values, not about
+      half. The deposited `isi_fwhmx` gives the printed means and F exactly. That match shows only that
+      the table was made from the column, and is not separate support. How the column was made is not
+      resolved. It is the distance between two stored half-maximum crossings. For 51 of the 106 cells
+      whose stored density covers 50 ms the later crossing lies beyond 50 ms, and 21 of these are recovered
+      within 1 ms from the spike times over 500 ms. For the 111 cells with a 500 ms density, 96 are recovered
+      within 1 ms when read in ms, so the unit there is ms and not a count of 0.5 ms bins. With a 500
+      ms window the widths are 84.7, 82.5 and 53.5 ms; the ratio of HD to MD is then 0.63 to 0.65. TD
+      is within tolerance there under (a) and TD and BD under (b), HD under neither. fig1-td-cells-4box
+      and fig1-hd-cells-4box and fig4-bd-cells-2box and fig4-hd-cells-2box are blocked for want of the
+      unselected cells. The cells they select are deposited, so this claim is tested on them.
+    deviations:
+      - The outcome is that of the Methods' 50 ms window. The 500 ms window, which the deposited densities
+        reach for 111 of the cells, is a variant.
+      - Read in ms, as Table 3 prints them, the TD and BD means are longer than the 50 ms window of the
+        Methods. The claims file already notes that the printed unit or window cannot both be right. Which
+        density the authors measured is not known.
+  - claim: fig10a-burst-index
+    outcome: partially_reproduced
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig10a-burst-index
+    measured:
+      - 0.037
+      - 0.034
+      - 0.072
+    notes: With the Methods' 6 ms, counted as spikes with such an interval on either side (b), the index
+      is 0.037, 0.034 and 0.072 for TD, BD and HD. HD cells are highest and differ from both (p 0.015
+      and 7.8e-05), but the values are less than half of the printed ones. With 12 ms, (b) gives 0.095,
+      0.101 and 0.230, the deposited `burst_index` and the printed means. Counted as intervals (a) with
+      6 ms, TD against HD is just not significant (p = 0.054). The F of the deposited values is 24.18,
+      where the paper prints 24.81 with the same degrees of freedom. fig1-td-cells-4box and fig1-hd-cells-4box
+      and fig4-bd-cells-2box and fig4-hd-cells-2box are blocked for want of the unselected cells. The
+      cells they select are deposited, so this claim is tested on them.
+    deviations:
+      - The criterion's 6 ms is used. The paper's values need 12 ms, which is shown as a variant. The
+        deposited code has no burst function, so the 12 ms comes from the match with the `burst_index`
+        column.
+  - claim: fig10b-theta-no-difference
+    outcome: reproduced
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig10b-theta-no-difference
+    notes: Theta modulation does not differ between the groups (Welch F(2,108.37) = 2.98, p = 0.055),
+      the printed statistic, with means of 0.07, 0.08 and 0.05. The p is close to the threshold. The claim
+      is one of absence and is judged on the paper's test. fig1-td-cells-4box and fig1-hd-cells-4box and
+      fig4-bd-cells-2box and fig4-hd-cells-2box are blocked for want of the unselected cells. The cells
+      they select are deposited, so this claim is tested on them.
+    deviations:
+      - The deposited per-cell resultant lengths are used. They agree with the deposited phase histograms,
+        but the LFP is not deposited, so the phases cannot be recomputed.
+  - claim: fig10c-tuning-width
+    outcome: not_reproduced
+    assumed: true
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig10c-tuning-width
+    measured:
+      - 127.73
+      - 140.22
+      - 109.38
+    notes: 'With the width of the deposited code, twice the circular standard deviation, HD cells are
+      narrowest (109.4 degrees, the printed value) against 127.7 for the six BC-TD cells and 140.2 for
+      BC-BD. BC-BD differ from HD cells (p = 0.0001) and BC-TD do not (p = 0.21), so the tests the criterion
+      asks for do not both hold. The door-closed trials agree (p = 0.21 for BC-TD), and widths at half
+      height fail for BC-TD in every variant. With the nine cells of the looser BC-TD rule both tests
+      hold (p = 0.034 and 0.0001) and the TD mean, 128.3, is just below its accepted range (133.97 plus
+      or minus 5.42), which would be a partial result. The difference between BC-TD and HD is as large
+      with six cells (18 degrees) as with nine (19 degrees), and the smaller group cannot show it. Table
+      3''s degrees of freedom agree with nine TD cells. The HD mean and standard error equal the printed
+      ones (109.38 and 2.29), which supports the code''s definition. The F is 18.61 with six cells and
+      20.05 with nine, near the 20.0 that the printed means and errors imply and unlike the printed 11.33.
+      Open for the paper''s authors: is the width twice the circular standard deviation, and which nine
+      TD cells are used? fig1-hd-cells-4box and fig4-hd-cells-2box are blocked for want of the unselected
+      cells. The cells they select are deposited, so this claim is tested on them.'
+    deviations:
+      - The paper does not define tuning width. The definition in the deposited code (mapHD.m, `width
+        = 2*circ_std`) is used beside the criterion's readings and decides. Assumed, because it gives
+        the printed HD mean and error.
+      - Compartments of the first box baseline (c) are averaged per cell; the door-closed trials (d) are
+        shown and agree.
+      - BC-TD cells are the six that both readings of the share claim's criterion give. The paper has
+        nine, which only a looser rule gives (any three compartments that pass both tests); its nine cells
+        are shown as a variant and do not decide.
+      - Vector lengths and scores are the deposited ones, made by the deposited code (mapHD.m), which
+        smooths with a 5-point Gaussian and divides by dwell time before taking the vector length. Methods
+        describe a boxcar of width 5 (HD polar plot) and the mean resultant length of the headings (Directional
+        specificity). Assumed, because the deposited 95% shuffle thresholds belong to the code's measures,
+        and all 217 cells pass their class criteria only with them.
+      - Single-compartment shuffles are not deposited, so the deposited whole-box 95% thresholds stand
+        in for them where a rule compares a single compartment with its shuffle. Assumed, because the
+        deposit has one threshold per cell, and for BC-BD cells the paper words the rule as 'not exceeding
+        the shuffle control per cell' (Methods, Selection criteria). For BC-TD cells it says only 'not
+        exceeding the shuffle control', so the population threshold of 0.15 for the TD score is another
+        reading. It was run and picks the same six cells under (a) and (b). Substitute thresholds per
+        compartment, scaled to the deposited ones, give 5 or 6 BC-TD and 8 or 9 BC-BD cells over five
+        seeds; unscaled they give 7 to 9 and 11 to 13.
+  - claim: cluster-quality-no-difference
+    outcome: blocked
+    blocked_by: data_missing
+    notebook: reproduce_zhang_2022.ipynb
+    output: cluster-quality-variant
+    notes: The paper compares directional cells with all recorded cells, which are not deposited. For
+      the other comparison in the paper, MD against HD cells, no measure differs by t-test (p = 0.593,
+      0.748 and 0.389 for isolation distance, L ratio and refractory violations), but isolation distance
+      does by Mann-Whitney test (p = 0.027). The criterion calls a mix of answers undecided.
+findings:
+  - kind: data_missing
+    about: data
+    severity: major
+    statement: Only the 217 cells already classed as TD, BD or HD are deposited, 142 of the 743 recorded
+      in the 4-box and 75 of the 575 recorded in the 2-box. The shares of directional cells, the analyses
+      over all recorded cells and the comparison of cluster quality with all cells cannot be repeated,
+      and neither can the selection be checked on cells that failed it.
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-unselected-cells
+  - kind: data_missing
+    about: data
+    severity: major
+    statement: The deposit has no position or head direction samples, no LFP, no shuffled correlograms,
+      and no tetrode depth, histology or subregion per cell. Shuffles, egocentric maps, theta phases and
+      the assignment of cells to subregions cannot be recomputed. The deposited code reads positions and
+      head direction from a separate structure (pdata) that is not in the zip.
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-no-head-direction
+  - kind: metadata_error
+    about: data
+    severity: major
+    statement: '`burst_index` counts spikes with a neighbouring interval of at most 12 ms, not the 6 ms
+      the Methods give. Recomputed from the spike times with 12 ms it matches in every cell; with 6 ms
+      the mean over cells is 0.053 where the column has 0.160.'
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-burst-index
+  - kind: metadata_error
+    about: data
+    severity: major
+    statement: '`isi_fwhmx` is the distance between two stored half-maximum crossings (`isi_half_width_3`
+      and `isi_half_width_4`), and nothing says which density they were taken from. The densities in `isi_fdist`
+      come in two settings, unevenly over the cell groups and without a label. For 106 cells (58 TD, 48
+      HD) they cover 50 ms with a kernel reaching about 5 ms, and for 111 (9 TD, 48 BD, 54 HD) 500 ms
+      with a kernel reaching about 13.4 ms. For 51 of the 106 cells the later crossing lies beyond the
+      end of the stored density, at up to 320.5 ms, and only 21 of these are recovered within 1 ms from
+      the spike times with that kernel over 500 ms. For 114 cells the width is longer than the 50 ms window
+      the Methods give. How the column was made is not resolved. If the widths follow the two settings,
+      which is not shown, a comparison of the groups by this column mixes the settings with the effect.'
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-isi-width
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: In the open-arena trials the outline used for the `compartment_*` columns is smaller than
+      the arena, so these columns cover a median of 82% of the trial (62 to 100%). In the cylinder, checked
+      in the first trial of the 4-box sessions, they cover 99.6 to 100%.
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-arena-outline
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: '`isod` and `lratio` hold -1 for 22 cells (12 HD, 10 TD) with no note that it means missing.'
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-cluster-quality
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: The README says only that trials a and g are usually the 1-box and b to f the box. No column
+      names a trial's type (1-box baseline, box baseline, door closed, dark, rotated), which 1-box was
+      used, the order and odour of the compartments, or the sense in which head direction runs. The types
+      can be worked out from trial length, compartment dwell and map size, and head direction runs anticlockwise
+      by the box and cylinder rotations.
+    notebook: reproduce_zhang_2022.ipynb
+    output: finding-trial-types
+  - kind: code_mismatch
+    about: paper
+    statement: The deposited code (mapHD.m) and the Methods describe the tuning measures differently.
+      The code smooths with a 5-point Gaussian window and takes the vector length of the curve after dividing
+      by dwell time, and takes the peak rate and preferred direction from the unsmoothed curve; Methods
+      (HD polar plot; Directional specificity) describe a boxcar of width 5 and the mean resultant length
+      of the headings. With the code's measures all 217 cells pass their class criteria in both baselines;
+      with spike headings and boxcar curves 34 of 67 TD, 28 of 48 BD and 88 of 102 HD cells do. The cell
+      shows the counts; the lines of the code are in the cell tagged deposited-code.
+    notebook: reproduce_zhang_2022.ipynb
+    output: measures
+  - kind: code_mismatch
+    about: paper
+    statement: Table 3's burst index and interspike interval widths do not follow the Methods. The burst
+      index needs 12 ms where Methods say 6 ms, and the interval widths of 88 and 90 ms, read in ms, are
+      longer than the 50 ms window Methods give. With the Methods' values HD cells still differ from MD
+      cells, by less for the interval width. The burst index is in the cell named here, the interval widths
+      in claim:fig10a-isi-latency.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig10a-burst-index
+  - kind: paper_inconsistency
+    about: paper
+    statement: In Figure 3B the TD score of dark 1 against dark 2 is printed as t(24) = -0.36, p = 0.725.
+      The deposited scores give t(24) = 2.54, p = 0.018, while the other five printed statistics of the
+      panel are matched to the printed digits.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig3b-dark-weaker-tuning
+  - kind: paper_inconsistency
+    about: paper
+    statement: Two F values in Table 3 differ from what the data give with the same means and errors.
+      The burst index has F(2,140.61) = 24.81 in print and 24.18 from the deposited values. The tuning
+      width has 11.33 in print, where the printed means and errors imply about 20.0 and this analysis
+      gives 18.61 with six BC-TD cells and 20.05 with nine. The tuning width is in the cell named here,
+      the burst index in claim:fig10a-burst-index.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig10c-tuning-width
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the paper's authors on the subgroups (Methods, Selection criteria). For BC-TD
+      cells, in how many compartments must the TD score stay within the shuffle? For WC-TD cells, must
+      the TD score and the vector length pass in the same three compartments? Which shuffle was used for
+      single compartments, and is the limit of the TD score for BC-TD cells the cell's own or the population
+      threshold? (Both give the same six cells here.) Six cells are BC-TD when it must do so in all four
+      compartments or in all that pass the vector length criterion, and nine, the paper's count, only
+      when any three that pass both tests are enough. WC-TD cells number 19 when both measures pass in
+      the same compartments and 28 when they need not. The answers also decide the claims on single compartments,
+      the unclassified cells and tuning width.
+    notebook: reproduce_zhang_2022.ipynb
+    output: subgroups
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the paper's authors on the Kolmogorov-Smirnov tests. Are the samples the coefficients
+      of all cells and lags, or the mean correlogram and the mean shuffled correlogram? In Figure 3C the
+      two give opposite results.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig3c-crosscorrelation-stable
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the paper's authors on the egocentric criterion (Methods, Egocentric spatial
+      tuning analyses). Which baseline trials are combined for the four cells, and what is the distance
+      shift of 50% relative to? A pass in both multicompartment baselines, relative to the first half,
+      gives four cells and was assumed.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig7-few-egocentric-cells
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the paper's authors on tuning width (Figure 10C). Is it twice the circular
+      standard deviation, as in the deposited code, and is it averaged over the four or two compartments
+      of the first box baseline? This gives the printed HD value and was assumed. The MD cells behind
+      the figure are not named, and with six and not nine BC-TD cells the difference from HD cells is
+      not significant.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig10c-tuning-width
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the paper's authors on Figure 6B. How does the mean dwell-time curve enter
+      the Rayleigh test, in which unit, and is head direction taken in camera coordinates or relative
+      to the box? In one of eight curves, the lemon compartment of the 2-box, the frame changes the result.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig6b-dwell-times-uniform
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the paper's authors on the hierarchy of compartments. How was the absence
+      of cells that keep a direction across like odours judged, and how were the door-closed trials used,
+      given that the box could be turned between them? In the door-closed trials 26 or 27 of 71 HD cells
+      turn with the trial, which in most sessions is also the odour. The first box baseline was assumed
+      to decide.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:no-hierarchy-of-compartments
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the paper's authors on the change in preferred direction of WC-BD cells (Results;
+      Figure 4C). Is it taken from the peak of the smoothed curve, as Methods (HD polar plot) say, or
+      of the unsmoothed curve, as in the deposited code and the deposited directions? The mean change
+      is 168.6 degrees with the first and 180.4 with the second, and the paper gives 188. For BC-BD cells
+      the printed V of 4.76 is close to the second (4.78) and not to the first (6.38). From which compartment
+      to which, and in which sense, is the change counted? The 168.6 degrees run from lemon to vanilla,
+      clockwise. The other way they are 191.4, which is within the accepted range, so the answer decides
+      the outcome.
+    notebook: reproduce_zhang_2022.ipynb
+    output: claim:fig4c-wc-bd-rotates-180
+verifications:
+  - date: '2026-12-26'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed,
+      the helper module rsc.py and the claims file, with the paper's full text. The verifier tested helper
+      functions on synthetic inputs and checked the Figshare file list. It gave its own outcomes without
+      seeing the author's, and agrees says whether they matched. Four outcomes were changed afterwards
+      because of its problem 2. Its other points led to a corrected vector length helper (problem 10,
+      a difference between recomputed and stored lengths; the author traced it to a heading bin that wrapped
+      to the wrong end, used only in variants), the printed lines of the deposited code (problem 15) and
+      the full list of columns and README. Its report is transcripts/zhang-2022/verifier-1-report.md.
+    results:
+      - claim: fig1-td-cells-4box
+        agrees: true
+        outcome: blocked
+        reason: 'Only 142 of the 743 4-box cells are deposited, all preselected (cell 85). The firing
+          rate part is testable: 5.02 or 4.65 Hz, both within tolerance (cell 3).'
+        response: No change.
+      - claim: fig1-hd-cells-4box
+        agrees: true
+        outcome: blocked
+        reason: Same reason. The 75 HD cells are present and all meet the criteria (cell 7).
+        response: No change.
+      - claim: table2-td-after-2box-experience
+        agrees: true
+        outcome: blocked
+        reason: 'The TD half is testable and agrees: 15 cells from three of the four rats (cell 85). The
+          BD count needs the undeposited cells.'
+        response: No change.
+      - claim: fig2a-bc-td-share
+        agrees: true
+        outcome: reproduced
+        reason: 9/67 = 13.4% under reading (b); reading (a) gives 9.0%, outside tolerance (cell 15). Depends
+          on problem 2. (Problem 2) The claims file asks for TD scores within the shuffle in "the three
+          or more compartments that pass the Rayleigh criterion". The code accepts any three compartments
+          that pass both tests. The strict count lies between 6 and 9 and is not shown. The share stays
+          within tolerance only at 8 or 9. (Problem 5) Whole-box 95% thresholds are applied to single
+          compartments, and no sensitivity run uses per-compartment thresholds. The BC-TD and BC-BD counts
+          could change.
+        response: Outcome changed to partially reproduced. The verifier is right that the code was looser
+          than the criterion. The strict count is 6, the same six cells as reading (a), so the share is
+          9.0%, outside tolerance under both readings. The nine cells of the looser rule are kept as a
+          labelled variant. Counts with substitute thresholds per compartment were added over five seeds
+          (5 or 6 scaled to the deposited thresholds, 7 to 9 unscaled). The deposited per-cell threshold
+          is kept, as the paper speaks of the shuffle control per cell.
+      - claim: fig2a-bc-td-single-compartments
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'No TD score differs from zero (lowest p = 0.075), the only positive peak is at 0°, and
+          all KS tests have p < 0.05. Three of four medians miss: 0.400, 0.380 and 0.297 against 0.27,
+          0.25 and 0.22 (cell 17). (Problem 4) The vector length medians are never computed from spike
+          headings. This could change this claim, whose only failure is the medians. (Problem 11) Three
+          BC-TD autocorrelograms have a secondary bump at 180° with prominence of 0.1 or more, excluded
+          because the correlation is negative. (Problem 12) The nine BC-TD cells are probably not exactly
+          the paper''s nine.'
+        response: Outcome changed to not reproduced. The claim now uses the six cells of the criterion's
+          readings. Their TD scores differ from zero, below it, in two compartments, and three medians
+          fail. The results for the nine cells are shown beside them and would give a partial result.
+          Medians from spike headings were added and are further from the paper (0.40 to 0.49). The secondary
+          bumps are printed as before.
+      - claim: fig2a-bc-td-rotates-90
+        agrees: true
+        outcome: reproduced
+        reason: V = 8.98, p = 1.1e-5, and KS p < 0.05 under both readings (cell 19). (Problem 15) The
+          heading sign is weakly supported by the box (65% and 40%) and well supported by the cylinder
+          (90% against 0%).
+        response: Now tested on the six cells of the criterion's readings (V = 5.99, p = 0.00027), with
+          the nine as a variant. The lines of contest_v2.m that give the order of the compartments and
+          the sense of rotation are printed. Outcome unchanged.
+      - claim: bc-td-not-bidirectional
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.79 to 0.92 in all four compartments (cell 21).
+        response: Now tested on the six cells of the criterion's readings (p 0.29 or more), with the nine
+          as a variant. Outcome unchanged.
+      - claim: fig2b-wc-td-share
+        agrees: true
+        outcome: reproduced
+        reason: 28/67 = 41.8% under reading (b) with deposited measures. Reading (a) gives 28.4%, and
+          every boxcar variant fails (cell 23). See problem 3. (Problem 3) No single measure set puts
+          both the WC-TD and WC-BD shares in tolerance.
+        response: The notebook and the notes now say that no set of measures puts both shares within tolerance,
+          and that the choice rests on the selection of the 217 cells. Outcome unchanged.
+      - claim: fig2b-wc-td-single-compartments
+        agrees: true
+        outcome: reproduced
+        reason: All four means are within 10%, and all t-tests and KS tests pass (cell 25). (Problem 9)
+          The BD and TD thresholds of the substitute come out about twice the deposited ones. The KS results
+          pass with both substitutes by wide margins. They are weak evidence, because a nearly flat mean
+          null differs from almost any tuned curve.
+        response: No change. The summary says that the substitute's TD and BD thresholds are about twice
+          the deposited ones.
+      - claim: fig2b-wc-td-rotates-90
+        agrees: true
+        outcome: reproduced
+        reason: V = 16.16, p = 7.8e-6, KS passes, and the largest of four mean peaks is at 90° (cell 27).
+        response: No change.
+      - claim: td-unclassified-share
+        agrees: true
+        outcome: reproduced
+        reason: 30/67 = 44.8% under readings (b, b); the other combinations fail (cell 29).
+        response: Outcome changed to partially reproduced. With the corrected BC-TD count 33 of 67 cells
+          (49.3%) are unclassified, above the accepted range. With the looser rule it is 44.8%.
+      - claim: no-hierarchy-of-compartments
+        agrees: true
+        outcome: reproduced
+        reason: 'In the first box baseline, no directional cell shows it by preferred direction and no
+          cell shows it by cross-correlogram (cell 31). The door-closed reading is invalid as run (problem
+          1). (Low confidence.) (Problem 1) Every lemon-to-vanilla comparison set crosses trials d and
+          e, and the headings are not corrected for the box''s rotation between them. The result is not
+          credible: 37 or 38 of 71 HD cells appear hierarchical, against 0 of 75 in the baseline. The
+          3 TD cells found this way are equally uninterpretable. The reading should be rerun relative
+          to the box, as cell 37 does for the dark trials.'
+        response: The door-closed trials were rerun relative to the box, with the rotations per cell printed.
+          The pattern falls from 37 or 38 to 26 or 27 of 71 HD cells and stays at 3 TD cells. All those
+          HD cells are in sessions where each odour had its own trial. A control within single trials
+          was added, in which HD cells keep their direction across different odours (46 of 46 pairs) as
+          across the same one (96 of 97), so the change goes with the trial. Outcome unchanged, resting
+          on the first box baseline; the notes say that the door-closed reading gives the opposite result.
+      - claim: fig2c-fourfold-in-all-cells
+        agrees: true
+        outcome: blocked
+        reason: The claim is about all recorded cells. The 142 selected cells show the pattern, but nearly
+          half were selected for it (cell 85).
+        response: No change.
+      - claim: fig3-td-kept-in-dark
+        agrees: true
+        outcome: reproduced
+        reason: 71.4%, 60.0% and 40.0%, all within tolerance, the last by 0.4 points (cell 33).
+        response: No change.
+      - claim: fig3b-dark-weaker-tuning
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'The quadrupled vector length meets all conditions. The TD score differs between dark
+          1 and dark 2: t(24) = 2.54, p = 0.018, against the printed t = −0.36 (cell 35).'
+        response: The TD scores of every cell in the three trials are now printed. The printed t = -0.36
+          is still not matched. Outcome unchanged.
+      - claim: fig3c-crosscorrelation-stable
+        agrees: true
+        outcome: reproduced
+        reason: Reading (a), which decides, gives p = 0.378 (camera) and 0.665 (box). Pooled reading (b)
+          gives p = 0.025 (cell 37).
+        response: No change.
+      - claim: fig4-bd-cells-2box
+        agrees: true
+        outcome: blocked
+        reason: 'Only 75 of 575 cells are deposited. The firing rate is testable: 5.37 or 5.25 Hz, within
+          tolerance.'
+        response: No change.
+      - claim: fig4-hd-cells-2box
+        agrees: true
+        outcome: blocked
+        reason: Same reason. The 27 HD cells are present and all meet the criteria.
+        response: No change.
+      - claim: fig4b-bc-bd-share
+        agrees: true
+        outcome: reproduced
+        reason: 9/48 = 18.8% under every measure set (cell 39). (Problem 5) Whole-box 95% thresholds are
+          applied to single compartments. The BC-TD and BC-BD counts could change.
+        response: Counts with substitute thresholds per compartment were added (8 or 9 scaled to the deposited
+          thresholds, 11 to 13 unscaled, over five seeds). The deposited per-cell threshold is kept. Outcome
+          unchanged.
+      - claim: fig4b-bc-bd-single-compartments
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.097 and 0.366, single peaks, KS passes, medians 0.231 and 0.218 (cell 41). The lemon
+          mean is −0.105 against the printed +0.15, which the criterion does not test.
+        response: The notes say that the sign of the lemon mean is opposite. Medians from spike headings
+          were added (0.32 in both, outside tolerance). Outcome unchanged.
+      - claim: fig4b-bc-bd-rotates-180
+        agrees: true
+        outcome: reproduced
+        reason: V = 8.80, p = 1.7e-5, KS passes, circular mean 174.0° (cell 43).
+        response: No change.
+      - claim: fig4c-wc-bd-share
+        agrees: true
+        outcome: partially_reproduced
+        reason: Deposited measures give 19/48 = 39.6%, outside 41.4 to 50.6. Boxcar scores with the code's
+          vector length give 21/48 = 43.8%, inside. The full Methods wording gives 27.1% (cell 45).
+        response: The count with the full wording of the Methods is now in the result text. Outcome unchanged.
+      - claim: fig4c-wc-bd-single-compartments
+        agrees: true
+        outcome: partially_reproduced
+        reason: Both means exceed the shuffle and KS passes. Vanilla (0.710) is within tolerance; lemon
+          (0.896 against 0.80) is not (cell 47).
+        response: No change.
+      - claim: fig4c-wc-bd-rotates-180
+        agrees: true
+        outcome: reproduced
+        reason: 'Reading (a): mean 180.4°, V = 8.52, p = 0.0028, KS passes. Reading (b) fails its V-test,
+          p = 0.16 (cell 49).'
+        response: No change.
+      - claim: bd-unclassified-share
+        agrees: true
+        outcome: partially_reproduced
+        reason: 41.7% with deposited measures (outside), 37.5% with boxcar scores (inside), following
+          fig4c-wc-bd-share (cell 51).
+        response: No change.
+      - claim: fig5b-bd-in-open-arena
+        agrees: true
+        outcome: reproduced
+        reason: 13/32 = 40.6%; medians of passing cells 0.114 and 0.141; central peak; KS passes (cell
+          54). (Problem 4) The vector length medians are never computed from spike headings, and it bears
+          on fig5b and fig5c.
+        response: Medians from spike headings were added (0.180 and 0.171 over the passing cells, outside
+          tolerance). The notes say that the match rests on the deposited measure. Outcome unchanged.
+      - claim: fig5c-md-in-cylinder
+        agrees: true
+        outcome: partially_reproduced
+        reason: The population result holds. The share is 31/74 = 41.9% (limit 41.8), and no reading puts
+          both medians in tolerance (cell 56). (Problem 13) The cylinder group has 74 cells, not 73. Rat
+          911 contributes one cell assigned by map size alone. Dropping it gives 30/73 = 41.1%, within
+          tolerance, but the medians still fail.
+        response: The share and medians without each of the nine BD cells were added. Without rat 911's
+          cell the medians over the passing cells are 0.159 and 0.167, both within tolerance, where the
+          verifier, without this output, expected them to fail. The same holds without 974.04112018.1.1.
+          Nothing says which cell the paper left out, so the outcome stays partial. Medians from spike
+          headings were added and are outside tolerance.
+      - claim: fig5-no-multidirectional-in-1box
+        agrees: true
+        outcome: reproduced
+        reason: Counts in both trials are 3, 1 and 3, as printed; the BD cylinder group has 9 cells, not
+          8 (cell 58).
+        response: No change.
+      - claim: fig5d-cue-rotation
+        agrees: true
+        outcome: reproduced
+        reason: Under (a), 21 of 24 cells follow the card in every trial, 2 in some and 1 in none (cell
+          60). "Inconsistent" rests on three cells.
+        response: The notes say that the inconsistent part rests on three cells. Outcome unchanged.
+      - claim: fig6a-preferred-directions-uniform
+        agrees: true
+        outcome: reproduced
+        reason: With M1 curves, all p ≥ 0.139 in both frames. The stored unsmoothed direction gives TD
+          p = 0.013 relative to the box, but it is not the M1 measure (cell 62).
+        response: No change.
+      - claim: fig6b-dwell-times-uniform
+        agrees: true
+        outcome: reproduced
+        reason: All eight curves have p ≥ 0.36 under (a) in camera coordinates (cell 64). See problem
+          6. (Problem 6) Relative to the box, the 2-box lemon compartment is not uniform. The claims file
+          names the reference frame as open for fig6a but not for fig6b. I kept "reproduced" because the
+          criterion as written is met in camera coordinates.
+        response: The frame is recorded as an assumption, with the result relative to the box in the result
+          text, and it is among the questions for the paper's authors. It is a gap in the claims file
+          and not a misreading, so no question was put to a reader. Outcome unchanged.
+      - claim: fig7-few-egocentric-cells
+        agrees: true
+        outcome: reproduced
+        reason: Four cells pass under reading (c) with two of three distance references (cell 68). (Problem
+          14) Trials without egocentric results count as failures (14 and 6 cells in the two 1-box trials).
+          The reference for the 50% distance shift is an assumption, and it was run three ways.
+        response: The handling of trials without results is now a deviation. None are missing in the box
+          baselines, which decide. Outcome unchanged.
+      - claim: fig7-single-trial-eb-md-over-hd
+        agrees: true
+        outcome: reproduced
+        reason: Under (a), TD and BD each exceed HD (p < 0.001) and TD against BD has p ≥ 0.79, for all
+          three references (cell 70).
+        response: The test without the 17 cells that lack a result was added and agrees (p = 0.0019, 0.00025
+          and 0.44). Outcome unchanged.
+      - claim: fig8b-md-in-dysgranular
+        agrees: true
+        outcome: blocked
+        reason: No subregion or depth per cell. A small part is testable from Table 2 (problem 8). (Problem
+          8) In rats that Table 2 lists with a single site, 21 of 22 MD cells are dysgranular and all
+          5 HD cells are granular. This agrees in direction, but it covers 27 of 217 cells and is confounded
+          with rat.
+        response: The counts for the rats with one site were added in a cell of their own, and the notes
+          no longer say that no cell can be assigned. Still blocked.
+      - claim: fig9-waveforms-md-larger-broader
+        agrees: true
+        outcome: reproduced
+        reason: All six means match, F = 7.84 and 159.73, and all four tests against HD pass (cell 73).
+        response: No change.
+      - claim: fig9b-gmm-clusters
+        agrees: true
+        outcome: reproduced
+        reason: Every seed gives 76 or 77 of 102 HD and 109 of 115 MD; all tests pass (cell 75).
+        response: No change.
+      - claim: fig10a-isi-latency
+        agrees: true
+        outcome: partially_reproduced
+        reason: HD is lowest and the tests hold in every recomputation, but no recomputation matches all
+          three means. Only the deposited `isi_fwhmx` does (cell 77). (Problem 7) The stored densities
+          use different grids by group. The match of isi_fwhmx to Table 3 only shows that the table was
+          made from that column. It is not independent support.
+        response: The notes and the result text now say that the match of the column is not separate support.
+          Outcome unchanged.
+      - claim: fig10a-burst-index
+        agrees: true
+        outcome: partially_reproduced
+        reason: At the stated 6 ms, reading (b) passes the tests, but the means are 0.037, 0.034 and 0.072.
+          The printed values need 12 ms (cell 79).
+        response: The notebook now shows that the deposited code has no burst function, so the 12 ms rests
+          on the match with the column. Outcome unchanged.
+      - claim: fig10b-theta-no-difference
+        agrees: true
+        outcome: reproduced
+        reason: Welch p = 0.055 on the deposited per-cell strengths, as printed (cell 81). It cannot be
+          recomputed from LFP.
+        response: No change.
+      - claim: fig10c-tuning-width
+        agrees: true
+        outcome: partially_reproduced
+        reason: With the code's width in the first baseline, the tests hold and HD (109.38) and BD (140.2)
+          match. TD (128.32) misses the lower limit of 128.55. Both half-height readings fail TD against
+          HD (cell 83).
+        response: Outcome changed to not reproduced, as a result of the corrected BC-TD group. With the
+          six cells of the criterion's readings BC-TD do not differ from HD cells (p = 0.21). With the
+          nine cells both tests hold as before, and this is shown as a variant. The mapHD.m line that
+          defines the width is printed.
+      - claim: cluster-quality-no-difference
+        agrees: true
+        outcome: blocked
+        reason: 'The full population is not deposited. MD against HD is testable but undecided: isolation
+          distance p = 0.593 by t-test, 0.027 by Mann-Whitney (cell 86).'
+        response: No change.
+  - date: '2026-12-26'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 2. The full executed notebook with its conclusions, the attempt record, the README
+      and the claims file, without a re-run. The verifier agreed with 40 of the 41 outcomes and gave single
+      reasons only where it had a point; for the others the reason quotes its overall statement. No finding
+      was rated critical and it would raise none, so there is no review of a finding to record. It agreed
+      with the four major and three minor ratings and asked for the isi_fwhmx finding to be reworded,
+      which was done, along with the cells named by three findings and the sentence on the cylinder outline.
+      It noted that the doubled and quadrupled vector lengths still differed from the stored ones, unexplained.
+      The deposited code doubles each heading before binning, and headings drawn inside their bins account
+      for 18 of the 20 largest differences of each. It found no misreading of the paper in the claims
+      file, so no question was put to a reader. Its report is transcripts/zhang-2022/verifier-2-report.md.
+    results:
+      - claim: fig1-td-cells-4box
+        agrees: true
+        outcome: blocked
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig1-hd-cells-4box
+        agrees: true
+        outcome: blocked
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: table2-td-after-2box-experience
+        agrees: true
+        outcome: blocked
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig2a-bc-td-share
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'I agree with this outcome, changed after round 1: 6/67 = 9.0% under both readings (cell
+          20). The whole-box threshold for BC-TD is justified by quoting the paper as "not exceeding the
+          shuffle control per cell". The paper uses "per cell" for BC-BD only. For BC-TD it says "not
+          exceeding the shuffle control". The population threshold of 0.15 is therefore another possible
+          reading, and it was not run. The notes and cell 21 do not say that the full Methods wording
+          gives 11 (a) or 13 (b) cells, which is above the accepted range (cell 20). The outcome is the
+          same either way.'
+        response: The population threshold was run. It picks the same six cells under (a) and (b), so
+          the share and every claim that uses the subgroup are unchanged (the looser rule gives ten).
+          The quotation is corrected in every deviation that used it, and the 11 and 13 cells of the full
+          Methods wording are in the notes and the result text.
+      - claim: fig2a-bc-td-single-compartments
+        agrees: true
+        outcome: not_reproduced
+        reason: 'I agree with this outcome, changed after round 1: TD scores differ from zero in vanilla
+          1 (p = 0.0068) and lemon 1 (p = 0.039), and the criterion requires no difference even for a
+          partial result (cell 23).'
+        response: No change in the result. The population threshold gives the same six cells.
+      - claim: fig2a-bc-td-rotates-90
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with 40 of the 41 outcomes. BC-TD subgroup: the population-threshold reading
+          is untested. It could change the share and the claims that use the subgroup.'
+        response: The population threshold gives the same six cells, so the result is unchanged.
+      - claim: bc-td-not-bidirectional
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with 40 of the 41 outcomes. BC-TD subgroup: the population-threshold reading
+          is untested. It could change the share and the claims that use the subgroup.'
+        response: The population threshold gives the same six cells, so the result is unchanged.
+      - claim: fig2b-wc-td-share
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes. The notes' "Boxcar scores give 19 to 24 cells under
+          (b)" is not supported. The set with boxcar scores and spike headings gives 14 (cell 32).
+        response: The notes and the result text now give 14 to 24.
+      - claim: fig2b-wc-td-single-compartments
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig2b-wc-td-rotates-90
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: td-unclassified-share
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'I agree with this outcome, changed after round 1: 33/67 = 49.3% (cell 41).'
+        response: No change in the result. The population threshold gives the same BC-TD cells.
+      - claim: no-hierarchy-of-compartments
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes. Letting the first box baseline decide is reasonable
+          and is disclosed. My confidence stays low. The explanation that direction changes with the trial
+          is shown for HD cells only. One TD cell shows the pattern under (a) in sessions with both odours
+          in each trial (1 of 14, cell 44). The door-closed counts have no filter for directional cells,
+          so this may be weak tuning. The record should mention it.
+        response: The TD cells with the pattern are now printed with their vector lengths, and the door-closed
+          counts are also given for directional cells only. The cell in question has vector lengths of
+          0.02 to 0.08, and the two directional TD cells with the pattern are from sessions where each
+          odour had its own trial. The notes and the result text say so, and that the explanation is shown
+          for HD cells only. The statement that the door-closed result was not credible is added to the
+          round 1 reason.
+      - claim: fig2c-fourfold-in-all-cells
+        agrees: true
+        outcome: blocked
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig3-td-kept-in-dark
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig3b-dark-weaker-tuning
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with 40 of the 41 outcomes. It depends on the inferred dark trials, which fig3-td-kept-in-dark
+          lists as a deviation, and does not list it. The match with the paper's 28 and 25 cells, and
+          with five of the six printed statistics, supports the inference.
+        response: The deviation is listed.
+      - claim: fig3c-crosscorrelation-stable
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes. It depends on the inferred dark trials, which fig3-td-kept-in-dark
+          lists as a deviation, and does not list it. The match with the paper's 28 and 25 cells, and
+          with five of the six printed statistics, supports the inference.
+        response: The deviation is listed.
+      - claim: fig4-bd-cells-2box
+        agrees: true
+        outcome: blocked
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig4-hd-cells-2box
+        agrees: true
+        outcome: blocked
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig4b-bc-bd-share
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig4b-bc-bd-single-compartments
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig4b-bc-bd-rotates-180
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig4c-wc-bd-share
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig4c-wc-bd-single-compartments
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig4c-wc-bd-rotates-180
+        agrees: false
+        outcome: not_reproduced
+        reason: 'Reading (a) of the criterion is the difference of preferred directions "(largest peaks,
+          M1)". M1 takes the peak of the boxcar-smoothed curve. The outcome uses the stored directions,
+          which come from the unsmoothed curve: 180.4°, V = 8.52, p = 0.0028. Cell 71 also prints the
+          M1 version: mean 168.6°, V = 8.34, p = 0.0034. The accepted range is 169.2 to 206.8, so the
+          mean misses by 0.6°. Reading (b) fails its V-test (p = 0.16), and its mean of 162.2° is also
+          outside the range. By the criterion as written this is "not reproduced otherwise". The miss
+          is very small, and the V-test and KS test hold. Neither cell 72 nor the record mentions the
+          168.6° result or states the choice of stored directions as an assumption. fig6a makes the opposite
+          choice. I agreed with this outcome in round 1 and missed the point. The notes'' "Seven of the
+          19 changes in (a) are more than 45 degrees from 180" should be eight.'
+        response: The verifier is right that the criterion names M1. As no outcome may change in this
+          round, the recorded one is kept and a change to not reproduced is proposed. The notebook now
+          leads with the M1 directions and shows the deposited ones, the curve smoothed as in the code,
+          bins of exactly 6 degrees (169.3, just inside) and the cells chosen with boxcar scores (173.0).
+          The choice of deposited directions is stated as an assumption, the count is corrected to eight,
+          and a question to the paper's authors is added.
+      - claim: bd-unclassified-share
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig5b-bd-in-open-arena
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes. The spike-heading medians cover only spikes inside
+          the arena outline, a median of 82% of the trial. The first baseline lacks two cells (cells 76,
+          78, 131). The stored medians beside them are whole-trial values.
+        response: The notes and the result text say so. The stored measure inside the same outline was
+          added (0.121 and 0.127 over the passing cells, within tolerance).
+      - claim: fig5c-md-in-cylinder
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with 40 of the 41 outcomes. The record is right that I was wrong about rat 911's
+          cell. Without it, both medians are within tolerance (0.159 and 0.167, cell 81).
+        response: No change.
+      - claim: fig5-no-multidirectional-in-1box
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig5d-cue-rotation
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig6a-preferred-directions-uniform
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig6b-dwell-times-uniform
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes. The claims file does not name the reference frame
+          as open for fig6b, a gap and not a misreading.
+        response: No change. The frame stays a stated assumption and a question for the paper's authors.
+      - claim: fig7-few-egocentric-cells
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig7-single-trial-eb-md-over-hd
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes. "The 1-box baselines alone (c) show no difference"
+          holds only for the first-half distance rule. With the whole-trial rule, TD (p = 0.036) and BD
+          (p = 0.022) both exceed HD. With the mean of halves, BD does (p = 0.019) (cell 101).
+        response: The notes and the result text now give (c) for all three rules.
+      - claim: fig8b-md-in-dysgranular
+        agrees: true
+        outcome: blocked
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig9-waveforms-md-larger-broader
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig9b-gmm-clusters
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig10a-isi-latency
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with 40 of the 41 outcomes. The sentence "those values were made with a longer
+          window" is not supported. Cell 130 shows that 58 of 67 TD and 48 of 102 HD cells have a density
+          covering only 50 ms. If those 58 TD widths were at most 50 ms, a mean of 88.17 would need a
+          standard deviation of at least 97.6. The printed standard error of 7.277 implies 59.6. Many
+          of these cells therefore hold values above 50 without a longer stored window. The unit or the
+          source of isi_fwhmx is unresolved. A width counted in 0.5 ms bins is one possibility, which
+          I did not test. The outcome does not change.
+        response: The sentences are withdrawn. The notebook now shows that the column is the distance
+          between two stored crossings, and that for 51 of the 106 cells with a 50 ms density the later
+          crossing lies beyond 50 ms. Recomputed from the spike times in ms, both crossings are recovered
+          for 96 of the 111 cells with a 500 ms density, which speaks against a count of bins, and for
+          21 of the 51. The record says that the source of the column is unresolved, and the finding is
+          reworded. Outcome unchanged.
+      - claim: fig10a-burst-index
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'I agree with 40 of the 41 outcomes. The burst_index finding comes closest to critical,
+          because nothing in the files says that it uses 12 ms. major is right: the spike times expose
+          the difference, and HD cells remain the highest at 6 ms (cells 114 and 129).'
+        response: No change.
+      - claim: fig10b-theta-no-difference
+        agrees: true
+        outcome: reproduced
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+      - claim: fig10c-tuning-width
+        agrees: true
+        outcome: not_reproduced
+        reason: 'I agree with this outcome, changed after round 1: BC-TD against HD p = 0.21 (cell 120).'
+        response: No change in the result. The population threshold gives the same BC-TD cells.
+      - claim: cluster-quality-no-difference
+        agrees: true
+        outcome: blocked
+        reason: I agree with 40 of the 41 outcomes.
+        response: No change.
+  - date: '2026-12-26'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 3. Only the proposed change of outcome for fig4c-wc-bd-rotates-180 and the analysis
+      behind it, in the full executed notebook, with the claims file and the attempt record. The verifier
+      read the printed outputs and did not re-run the notebook. It recomputed the means, V, p and the counts
+      within 45 degrees from the angles printed in cell 71, and they agree. It could not determine which
+      direction of subtraction, or which curve, the paper's authors used. Its report is transcripts/zhang-2022/verifier-3-report.md.
+    results:
+      - claim: fig4c-wc-bd-rotates-180
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Yes, narrowly; keep `assumed: true`. With the largest peaks of the boxcar curve (M1),
+          the mean is 168.6°, below the accepted 169.2 to 206.8. Reading (b) fails both its V-test and
+          the mean (cell 71). The result depends on the direction of subtraction, which neither the criterion
+          nor the record names as open. Reversing the order or the sense turns 168.6° into 191.4°, which
+          is inside the range and closer to the paper''s 188°. Reading (a) with M1 would then meet every
+          condition for "reproduced". I missed this in rounds 1 and 2. I still agree with the proposal.
+          The convention is the one used for the other rotation claims, and head direction sense is supported
+          by the cylinder rotations (cell 11). Reversing it for this claim alone, after seeing the result,
+          would be choosing by outcome. The outcome means that the printed mean was not matched within
+          the set tolerance. It does not count against a rotation of about 180°, which the V-test under
+          (a) supports.'
+        response: Outcome changed to not reproduced, measured value changed to 168.6 and the proposal removed.
+          The direction of subtraction is now a stated assumption in the deviations and part of the question
+          to the paper's authors, and cell 71 prints the result counted the other way for every variant
+          of (a) and for (b). The result text, the summary and the README say that it decides the outcome.

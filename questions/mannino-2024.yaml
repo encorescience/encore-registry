@@ -1,0 +1,54 @@
+# Questions from attempt mannino-2024-01 (author-revise-1, 2026-12-25) about the claims file
+# claims/mannino-2024.yaml. Each is asked under docs/protocol.md, "Hand over for verification", on a point
+# the round-1 verifier reported. The attempt tests the claims as the file has them and shows the other
+# reading as a variant where it can be run.
+dataset: dryad:76hdr7t39
+paper: doi:10.1038/s41598-024-70996-1
+questions:
+- claim: fig5b-nrem-bouts
+  asked: '2026-12-25'
+  question: The opening comment says "Hours without a bout have no bout length and are left out (standard)".
+    The paper does not say what it did with these hours, which the dataset stores as a mean bout length
+    of 0. Should keeping them as 0 be a second reading, for this claim and the others on hourly bout lengths
+    (table1-days-similar-bouts, fig5a, fig5c, fig5d, fig5-bout-effect-sizes, fig6 and the dark-period
+    claim)?
+  passage: '"Because outcome measures of interest were either percentages (e.g., percent recording time)
+    or overdispersed counts (e.g., bout lengths and total minutes slept), we specified Beta or negative-binomial
+    error distributions" (Methods, Statistical analyses, paragraph 1). "Data were also binned by length
+    of individual bout to calculate the hourly mean bout length (duration in seconds). To be considered
+    a bout, a minimum of two consecutive epochs had to be scored as sleep (or wake)" (Methods, on the
+    piezoelectric recordings). Neither passage mentions hours without a bout.'
+  why: With the Methods' random intercepts, and Tukey's adjustment within one day and hour, keeping
+    the zeros makes this claim reproduced (42 of 46 tests and both days at ZT 23) where leaving them
+    out gives partially reproduced. With the adjustment over the four sex by day means it stays
+    partially reproduced with the zeros (36 of 46). It also makes fig5-bout-effect-sizes partially
+    reproduced where it is not reproduced, because the REM-like bout lengths are overdispersed, as the
+    paper says, only with the zeros. The p-values of Table 1 for bout lengths of total sleep, NREM and
+    REM-like sleep are matched to within 0.01 with the zeros and not without them.
+- claim: fig5-bout-effect-sizes
+  asked: '2026-12-25'
+  question: The paper prints most effect sizes as upper bounds (d ≤ 0.01). The expected values treat them
+    as values to match, with a tolerance on both sides. Should a largest d below the bound count as a
+    match, here and in hourly-percent-effect-sizes and fig3-daily-effect-sizes?
+  passage: '"Standardized effect sizes for sex differences in WAKE bout length were small at all time
+    points analyzed ( d ≤ 0.01)" (Results, Sex differences in sleep architecture, paragraph 4); "( d ≤
+    0.11)", "( d ≤ 0.10)", "( d ≤ 0.01)" (Results, Sex differences in hourly sleep-wake behavior, paragraphs
+    1 to 4).'
+  why: The largest d for WAKE bout length is 0.0011, which satisfies the sentence and fails the tolerance
+    of 0.01 plus or minus 0.005. As the claims stand this does not decide the outcome, since the REM-like
+    value is undefined. If hours without a bout were also kept, the model whose results match the paper's
+    would meet all five values with bounds and four of five without.
+- claim: table1-days-similar-minutes
+  asked: '2026-12-25'
+  question: The statement, and the paper's sentence, say that the days do not differ for either sex. The
+    criterion tests the sex by day coefficient, which asks whether the change between days differs between
+    the sexes. Should the criterion of the three Table 1 claims also test the days within each sex, or
+    the statement be narrowed to the interaction?
+  passage: '"No statistically significant differences existed between days, for either sex, for any outcome
+    measure assessed in this study" (Results, Sleep-wake behavior was similar between day 1 and day 2,
+    paragraph 1), which cites the coefficients of Table 1. The Methods speak of differences "between sexes
+    within and between days" (Statistical analyses, paragraph 1).'
+  why: Under the coefficient the claim is reproduced (0 of 16). The direct contrasts between days within
+    a sex are significant in 5 of 8 cases for the daily minutes, and at 15 of 24 hours for REM-like percentage
+    in females, which would make this claim and table1-days-similar-percent not reproduced or partially
+    reproduced.
