@@ -7,6 +7,7 @@ to state: candidate bounds on a logarithmic grid of factor 1.2 (the bin factor o
 surrogates for durations, and for sizes a table of the KS statistic's 90th percentile from 4000
 surrogates of 1000 events per value of the shape parameter.
 """
+import math
 from collections import Counter
 
 import numba as nb
@@ -340,6 +341,98 @@ def gini(x):
 BETAS = np.exp(np.linspace(np.log(0.01), np.log(5), 160))
 
 
+LOG_BETAS = np.log(BETAS)
+
+
+@nb.njit(cache=True)
+def _stretched(q0, q1, N, l1, n, lo, hi, lb, lp):
+    """Negative log likelihood of the stretched exponential normalised on each recording's bounds."""
+    if not lb[0] <= q0 <= lb[-1]:
+        return 1e12
+    be, r = np.exp(q0), np.exp(min(max(q1, -50.0), 50.0))
+    out = -N * (q0 + q1) - (be - 1) * l1 + r * np.exp(np.interp(q0, lb, lp))
+    for i in range(len(n)):
+        a = lo[i] ** be
+        out += n[i] * (np.log(-np.expm1(-r * (hi[i] ** be - a))) - r * a)
+    return out
+
+
+@nb.njit(cache=True)
+def _log_ndtr(z):
+    """Log of the standard normal distribution function."""
+    if z > -30:
+        return math.log(0.5 * math.erfc(-z / math.sqrt(2)))
+    t = 1 / (z * z)              # asymptotic series, relative error under 1e-12 here
+    return -0.5 * z * z - math.log(-z) - 0.5 * math.log(2 * math.pi) + math.log1p(-t * (1 - 3 * t * (1 - 5 * t * (1 - 7 * t))))
+
+
+@nb.njit(cache=True)
+def _lognormal(m, q1, N, l1, l2, n, a, b):
+    """Negative log likelihood of the log-normal normalised on each recording's bounds (a, b: their logs)."""
+    s = np.exp(q1)
+    out = N * q1 + 0.5 * np.log(2 * np.pi) * N + l1 + (l2 - 2 * m * l1 + N * m * m) / (2 * s * s)
+    for i in range(len(n)):
+        za, zb = (a[i] - m) / s, (b[i] - m) / s
+        if za > 0:
+            za, zb = -zb, -za
+        u, v = _log_ndtr(za), _log_ndtr(zb)
+        out += n[i] * (v + np.log1p(-np.exp(min(u - v, -1e-12))))
+    return out
+
+
+@nb.njit(cache=True)
+def _nelder_mead(which, x0, x1, xatol, fatol, maxiter, N, l1, l2, n, lo, hi, lb, lp):
+    """Nelder-Mead in two dimensions, the steps of scipy.optimize.minimize (not adaptive), compiled for speed.
+    which: 0 the log-normal, 1 the stretched exponential. Returns the point and the value."""
+    def f(p, q):
+        return _lognormal(p, q, N, l1, l2, n, lo, hi) if which == 0 else _stretched(p, q, N, l1, n, lo, hi, lb, lp)
+    X = np.array([[x0, x1], [x0, x1], [x0, x1]])
+    for k in (0, 1):
+        X[k + 1, k] = 1.05 * X[k + 1, k] if X[k + 1, k] != 0 else 0.00025
+    F = np.array([f(X[k, 0], X[k, 1]) for k in range(3)])
+    o = np.argsort(F, kind="mergesort")
+    X, F = X[o], F[o]
+    calls, it = 3, 1
+    while calls < 400 * maxiter and it < maxiter:
+        if np.abs(X[1:] - X[0]).max() <= xatol and np.abs(F[0] - F[1:]).max() <= fatol:
+            break
+        c = (X[0] + X[1]) / 2
+        xr = 2 * c - X[2]
+        fr = f(xr[0], xr[1])
+        shrink = False
+        if fr < F[0]:
+            xe = 3 * c - 2 * X[2]
+            fe = f(xe[0], xe[1])
+            if fe < fr:
+                X[2], F[2] = xe, fe
+            else:
+                X[2], F[2] = xr, fr
+        elif fr < F[1]:
+            X[2], F[2] = xr, fr
+        elif fr < F[2]:
+            xc = 1.5 * c - 0.5 * X[2]
+            fc = f(xc[0], xc[1])
+            if fc <= fr:
+                X[2], F[2] = xc, fc
+            else:
+                shrink = True
+        else:
+            xc = 0.5 * c + 0.5 * X[2]
+            fc = f(xc[0], xc[1])
+            if fc < F[2]:
+                X[2], F[2] = xc, fc
+            else:
+                shrink = True
+        if shrink:
+            for j in (1, 2):
+                X[j] = X[0] + 0.5 * (X[j] - X[0])
+                F[j] = f(X[j, 0], X[j, 1])
+        it += 1
+        o = np.argsort(F, kind="mergesort")
+        X, F = X[o], F[o]
+    return X[0, 0], X[0, 1], F.min()
+
+
 class Alternatives:
     """AIC of alternatives minus AIC of the power law, for sizes pooled over drawn recordings. Each
     recording enters inside its own bounds (all equal under the pooled-domain reading) and every model is
@@ -369,18 +462,9 @@ class Alternatives:
         f = scipy.optimize.minimize_scalar(pl, bounds=(-3, 6), method="bounded", options=dict(xatol=1e-7))
         aic = 2 + 2 * f.fun
 
-        def ln_trunc(q):
-            m, s = q[0], np.exp(q[1])
-            za, zb = (a - m) / s, (b - m) / s
-            flip = za > 0
-            za, zb = np.where(flip, -zb, za), np.where(flip, -za, zb)
-            z = scipy.special.log_ndtr(zb) + np.log1p(-np.exp(np.minimum(
-                scipy.special.log_ndtr(za) - scipy.special.log_ndtr(zb), -1e-12)))
-            return N * q[1] + 0.5 * np.log(2 * np.pi) * N + l1 + (l2 - 2 * m * l1 + N * m * m) / (2 * s * s) + (n * z).sum()
         m0, s0 = l1 / N, np.sqrt(max(l2 / N - (l1 / N) ** 2, 1e-9))
-        best = min((scipy.optimize.minimize(ln_trunc, (m, np.log(s)), method="Nelder-Mead",
-                                            options=dict(xatol=1e-4, fatol=1e-5, maxiter=2000))
-                    for m, s in ((m0, s0), (m0 - 4 * s0, 3 * s0))), key=lambda r: r.fun)
+        best = min((_nelder_mead(0, m, np.log(s), 1e-4, 1e-5, 2000, N, l1, l2, n, a, b, LOG_BETAS, LOG_BETAS)
+                    for m, s in ((m0, s0), (m0 - 4 * s0, 3 * s0))), key=lambda r: r[2])
         plain = N * np.log(s0) + 0.5 * np.log(2 * np.pi) * N + l1 + N / 2
 
         def expo(q):
@@ -389,19 +473,10 @@ class Alternatives:
         e = scipy.optimize.minimize_scalar(expo, bounds=(-20, 15), method="bounded", options=dict(xatol=1e-7))
         lp = np.log((self.pw[k] * w[:, None]).sum(0))
 
-        def strexp(q):
-            be, r = np.exp(q[0]), np.exp(np.clip(q[1], -50, 50))
-            if not BETAS[0] <= be <= BETAS[-1]:
-                return 1e12
-            sx = np.exp(np.interp(q[0], np.log(BETAS), lp))
-            d = r * (hi**be - lo**be)
-            return (-N * (q[0] + q[1]) - (be - 1) * l1 + r * sx - (n * r * lo**be).sum()
-                    + (n * np.log(-np.expm1(-d))).sum())
-        g = min((scipy.optimize.minimize(strexp, (np.log(be), l0), method="Nelder-Mead",
-                                         options=dict(xatol=1e-4, fatol=1e-4, maxiter=3000))
-                 for be, l0 in ((0.5, 0.0), (0.1, 1.5))), key=lambda r: r.fun)
-        return dict(lognormal=4 + 2 * best.fun - aic, lognormal_plain=4 + 2 * plain - aic, exponential=2 + 2 * e.fun - aic,
-                    stretched=4 + 2 * g.fun - aic, beta=np.exp(g.x[0]))
+        g = min((_nelder_mead(1, np.log(be), l0, 1e-4, 1e-4, 3000, N, l1, l2, n, lo, hi, LOG_BETAS, lp)
+                 for be, l0 in ((0.5, 0.0), (0.1, 1.5))), key=lambda r: r[2])
+        return dict(lognormal=4 + 2 * best[2] - aic, lognormal_plain=4 + 2 * plain - aic, exponential=2 + 2 * e.fun - aic,
+                    stretched=4 + 2 * g[2] - aic, beta=np.exp(g[0]))
 
     def bootstrap(self, rng, trials=1000):
         """Half of the recordings, drawn with replacement, per trial (Methods); equal draws are computed once."""

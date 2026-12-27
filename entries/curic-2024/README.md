@@ -7,7 +7,10 @@ pentobarbital. The paper's main results use the signal before deconvolution. The
 avalanches ("elsewhere") are tested on the lists the authors deposited in
 [ZENODO:12725850](https://doi.org/10.5281/zenodo.12725850).
 
-Of the paper's 51 claims, 19 reproduced, 18 reproduced in part, 8 did not reproduce and 6 are blocked. Both link claims hold.
+Plotted values of the paper's figures come from the article's Source Data file, for comparison and for two details of
+method the text leaves out.
+
+Of the paper's 51 claims, 20 reproduced, 17 reproduced in part, 9 did not reproduce and 5 are blocked. Both link claims hold.
 
 | Claim | Data | Outcome |
 |---|---|---|
@@ -18,11 +21,11 @@ Of the paper's 51 claims, 19 reproduced, 18 reproduced in part, 8 did not reprod
 | qw-scaling-relation | elsewhere | reproduced |
 | fig1d-space-shuffle | dataset | reproduced |
 | temporal-shuffle-system-sized | dataset | reproduced |
-| fig2b-lowdose-pcf-unchanged | dataset | partially reproduced |
+| fig2b-lowdose-pcf-unchanged | dataset | not reproduced |
 | fig2c-lowdose-size-exponents | elsewhere | partially reproduced |
 | lowdose-duration-exponents | elsewhere | partially reproduced |
 | lowdose-scaling-relation | elsewhere | partially reproduced |
-| fig2d-lowdose-ks-distance | elsewhere | partially reproduced |
+| fig2d-lowdose-ks-distance | elsewhere | reproduced |
 | lowdose-size-exponent-not-different | elsewhere | reproduced |
 | lowdose-ks-only-pentobarbital-differs | elsewhere | not reproduced |
 | surgical-two-dynamical-modes | dataset | blocked, data missing |
@@ -44,12 +47,12 @@ Of the paper's 51 claims, 19 reproduced, 18 reproduced in part, 8 did not reprod
 | fig4-qw-initiation-regions | with labels | partially reproduced |
 | fig4-pentobarbital-maps | with labels | partially reproduced |
 | fig4-isoflurane-maps | with labels | partially reproduced |
-| fig4-ketamine-maps | with labels | reproduced |
+| fig4-ketamine-maps | with labels | partially reproduced |
 | figs7-awake-like-maps | dataset | not reproduced |
 | table1-lognormal-comparison | elsewhere | partially reproduced |
 | tables2-exponential-alternatives-worse | elsewhere | partially reproduced |
 | tables1-concatenated-exponents | elsewhere | partially reproduced |
-| heart-rate-differs-by-dose | dataset | blocked, data missing |
+| heart-rate-differs-by-dose | dataset | reproduced |
 | fig5-heart-rate-variability | dataset | blocked, data missing |
 | awake-like-heart-rate | dataset | blocked, data missing |
 | figs8-qw-ei-balance | dataset | not reproduced |
@@ -69,17 +72,25 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 ## How the analysis differs from the paper's
 
-- Claims on the paper's avalanches use the lists the authors deposited, not avalanches found again. The other claims use the deconvolved trace of one hemisphere in place of the filtered signal of two.
-- Avalanche events on the deconvolved trace are frames where it rises, the rule of the deposit's sample code.
-- The largest power-law domain is the widest in Smax/Smin, with KS p-values as the code's function gives them. The KS distance is taken inside the quiet wakefulness fitting domain. Gamma is fitted to avalanches chosen by size alone, as S2 has it and as a reader amended the claims file to say. The demonstration code also cuts on duration, and with that cut the gammas fall below Table 1. The errors in the scaling relation are assumed, and the counts of recordings that satisfy it depend on them.
+- Claims on the paper's avalanches use the lists the authors deposited, not avalanches found again. The other claims use the deconvolved trace of one hemisphere in place of the filtered signal of two. The paper supports that exchange for avalanche sizes and durations in quiet wakefulness only (S7). Failures of the claims on partial correlation, E/I balance, box scaling and initiation maps may come from it and are not evidence against the paper.
+- Avalanche events on the deconvolved trace are frames where it rises, the rule of the deposit's sample code. The choice decides some outcomes. Under the literal rule of the Methods, the trace above its mean plus 1 SD, figs11-nearest-neighbour and isoflurane-larger-radius-no-change are reproduced in full, and the Gini coefficient of quiet wakefulness falls out of tolerance (fig4-qw-initiation-regions).
+- The largest power-law domain is the widest in Smax/Smin, with KS p-values as the code's function gives them.
+- The KS distance is taken for S from 0.0005 to 1. The paper does not state its domain, and this one gives the distances of the drug recordings in its Source Data file.
+- Gamma is fitted to avalanches chosen by size alone, as S2 has it and as a reader amended the claims file to say. The demonstration code also cuts on duration, and with that cut the gammas fall below Table 1. The errors in the scaling relation are assumed. No single reading of them gives the paper's counts for all four claims on it.
+- The partial correlation uses a plain matrix inverse and the distance bins of the Source Data. The paper does not give its estimator, and no estimator tried gives its curve. With a regularised inverse the zero crossing of quiet wakefulness is within tolerance.
+- The heart rate is estimated from the deconvolved traces with a spectral method in place of peak detection on raw fluorescence. It agrees with the published rate of the same recording (r = 0.93).
 - The awake-like recordings are those the depositors flag. The dynamics behind the flags could not be tested.
 
 ## The dataset
 
 - Three of the seven ketamine 100 mg/kg recordings are missing.
-- The filtered signal, the raw fluorescence (heart rate) and the double-length recordings are not deposited, apart from one filtered recording in ZENODO:12725850.
-- Some pixels turn to NaN from the second frame of a segment on (up to 9.6% of a recording's values), and in three recordings some never vary. Neither is documented, nor are the deconvolution, the unit, the times of the segments and the position of the atlas.
+- The filtered signal, the raw fluorescence and the double-length recordings are not deposited, apart from one filtered recording in ZENODO:12725850.
+- Some pixels turn to NaN from the second frame of a segment on (up to 9.6% of a recording's values), and in three recordings some never vary. Neither is documented, nor are the deconvolution, the unit, the times of the segments and the position of the atlas. Counting such pixels as places where no avalanche starts changes which condition has the highest Gini coefficient.
 - The avalanche list the authors deposited for their sample recording cannot be regenerated from that recording with the stated threshold and radius.
+
+## The paper
+
+- The Results say that only low-dose pentobarbital differs from quiet wakefulness in KS distance (p = 0.002). On the distances in the paper's Source Data the rank-sum test gives p = 0.34 for pentobarbital and 0.005 for ketamine.
 
 Checks that passed. The recordings per condition match the README and, but for ketamine 100 mg/kg, the
 paper. All segments are longer than 500 frames. No recording is deposited twice. The pixels are the left
@@ -89,6 +100,6 @@ match recording 2.
 The attempt record, with the reasons and the differences for each claim, is
 [`attempts/curic-2024-01.yaml`](../../attempts/curic-2024-01.yaml).
 
-- `reproduce_curic_2024.ipynb`: the analysis. It takes about 33 minutes, most of it reading the data.
-- `widefield.py`: reading both records, avalanches on a grid of pixels, partial correlation, box scaling, phase space, functional E/I, atlas placement and initiation maps.
+- `reproduce_curic_2024.ipynb`: the analysis. It takes about 49 minutes, most of it reading the data.
+- `widefield.py`: reading both records, avalanches on a grid of pixels, partial correlation, box scaling, phase space, functional E/I, heart rate, atlas placement, initiation maps and the reader of the Source Data file.
 - `avstats.py`: power-law fits of sizes and durations, the scaling relation, KS distances, group tests and the bootstrap against other distributions.

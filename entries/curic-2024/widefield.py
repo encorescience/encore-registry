@@ -7,6 +7,11 @@ at 50 Hz. The pixels are the left hemisphere of the paper's 128 x 128 grid.
 Companion record of the same authors: ZENODO:12725850 (avalanche sizes and durations of the paper's
 own, not deconvolved, signal for 53 recordings, and one sample recording).
 
+The paper's Source Data file (Supplementary Data of the article, one spreadsheet of the plotted values)
+is read from the copy in NLM's open-access bucket. It is a published result, used for comparison and for
+two method details the paper does not state in words: the distance bins of the partial correlation
+function (sheets Fig1c, Fig2b) and the common domain of the KS distance (sheets Fig2d, Fig3d).
+
 Parameters come from the claims file (M1 to M10, which cite the paper and its code) unless a comment
 says otherwise. "S7" and so on are sections of the paper's Supplementary Information.
 """
@@ -17,6 +22,7 @@ import struct
 import threading
 import time
 import warnings
+import xml.etree.ElementTree
 import zipfile
 import zlib
 import hashlib
@@ -42,6 +48,8 @@ COMPANION_MD5 = {"avalancheStatistics_thresh=1.mat": "dfbf7e81d52b7aa357008cd51b
 FS = 50.0            # Hz, README and Methods
 FOV = (107, 54)      # README, rows x columns, stored column by column (MATLAB)
 RADIUS = 8           # pixels on the 128 grid, Results and M1
+SOURCE_DATA = ("https://pmc-oa-opendata.s3.amazonaws.com/PMC11327335.1/41467_2024_51399_MOESM4_ESM.ods",
+               "0e1eb0bd5faefdc371f4e6d3b6b49e04")
 
 
 # ---------------------------------------------------------------- reading
@@ -296,6 +304,53 @@ def upward(segments):
 
 # ---------------------------------------------------------------- correlation functions
 
+TOP2 = 40**2 + 1      # pairs up to 40 pixels apart
+
+
+@nb.njit(cache=True)
+def _by_distance(P, rows, cols, top2):
+    """Sum of P and number of pairs for every exact squared distance, so that any bins can be made later."""
+    s, c = np.zeros(top2), np.zeros(top2)
+    for i in range(P.shape[0]):
+        for j in range(i):
+            k = (rows[i] - rows[j]) ** 2 + (cols[i] - cols[j]) ** 2
+            if k < top2:
+                s[k] += P[i, j]
+                c[k] += 1
+    return s, c
+
+
+def pcf_by_distance(C, pos, ridge=0.01):
+    """Partial correlation function under three estimators, as sums and pair counts per squared distance.
+    inverse: the inverse of the sample correlation matrix (M7 a, or the pseudo-inverse, M7 b).
+    ridge: the same after adding 0.01 to the diagonal, one common way to regularise; the paper gives none.
+    half: the inverse with every second pixel in each direction, which is a 64 x 64 grid; the four possible
+    grids are taken together. Distances stay in pixels of the 128 x 128 grid."""
+    rows, cols = pos[:, 0].astype(np.int64), pos[:, 1].astype(np.int64)
+    P, how = partial_correlation(C)
+    out = {"inverse": _by_distance(P, rows, cols, TOP2)}
+    out["ridge"] = _by_distance(partial_correlation(C + ridge * np.eye(len(C)))[0], rows, cols, TOP2)
+    s, c = np.zeros(TOP2), np.zeros(TOP2)
+    for a in (0, 1):
+        for b in (0, 1):
+            k = np.flatnonzero((rows % 2 == a) & (cols % 2 == b))
+            q = _by_distance(partial_correlation(C[np.ix_(k, k)])[0], rows[k], cols[k], TOP2)
+            s, c = s + q[0], c + q[1]
+    out["half"] = (s, c)
+    return out, how
+
+
+def mean_trace_spectrum(segments, n=500):
+    """Power spectrum of the mean over pixels, 10 s windows with half overlap inside the segments."""
+    P, w = 0, 0
+    for s in segments:
+        if len(s) < n:
+            continue
+        f, p = scipy.signal.welch(np.nanmean(s, 1), FS, nperseg=n, detrend="linear")
+        P, w = P + p * len(s), w + len(s)
+    return f, P / w
+
+
 def distance_bins(pos, width, top):
     """Bin index of every pixel pair by distance (pixels)."""
     d = np.sqrt(((pos[:, None, :] - pos[None]) ** 2).sum(-1, dtype=np.float32))
@@ -328,12 +383,11 @@ def zero_crossing(r, c):
 def partial_correlation(C):
     """Partial correlations from a correlation matrix. (a) its inverse; (b) its pseudo-inverse."""
     out = {}
-    try:
-        P = scipy.linalg.cho_solve(scipy.linalg.cho_factor(C, lower=True), np.eye(len(C)))
-        out["inverse"] = P
-    except scipy.linalg.LinAlgError:
-        pass
-    if "inverse" not in out:
+    L, info = scipy.linalg.lapack.dpotrf(C, lower=1)
+    if info == 0:
+        P = scipy.linalg.lapack.dpotri(L, lower=1)[0]
+        out["inverse"] = np.tril(P) + np.tril(P, -1).T
+    else:
         w, v = np.linalg.eigh(C)
         keep = w > w.max() * len(w) * np.finfo(w.dtype).eps
         out["pinv"] = (v[:, keep] / w[keep]) @ v[:, keep].T
@@ -462,8 +516,8 @@ def process(rec, data, pos, qw=False, iso2=False):
     return measure(rec, seg, n_cells, pos, qw, iso2)
 
 
-def measure(rec, seg, n_cells, pos, qw=False, iso2=False, signals=("transient", "spike1sd", "trace1sd")):
-    """All measures of one recording's segments. qw and iso2 say which extra variants to run."""
+def measure(rec, seg, n_cells, pos, qw=False, iso2=False, signals=("transient", "spike1sd", "trace1sd"), shuffles=True):
+    """All measures of one recording's segments. qw and iso2 say which extra variants to run, shuffles whether QW is shuffled."""
     t0 = time.time()
     warnings.filterwarnings("ignore", message="Mean of empty slice|Degrees of freedom|All-NaN")
     out = dict(rec=rec, cells=n_cells, lengths=[len(s) for s in seg], minmax=(float(min(np.nanmin(s) for s in seg)),
@@ -474,6 +528,9 @@ def measure(rec, seg, n_cells, pos, qw=False, iso2=False, signals=("transient", 
     mean, sd = np.nanmean(x, 0, dtype=np.float64).astype(np.float32), np.nanstd(x, 0, dtype=np.float64).astype(np.float32)
     out["global"] = np.nanmean((x[:3000] - mean) / np.where(sd > 0, sd, np.nan), 1)
     out["mean"], out["sd"] = mean, sd
+    out["data_share"] = np.where(sd > 0, np.isfinite(x).mean(0), 0).astype(np.float32)    # 0: the pixel never varies
+    out["spectrum"] = mean_trace_spectrum(seg)
+    out["mean_trace"] = [np.nanmean(q, 1) for q in seg]
     out["fingerprint"] = np.round(x[:200, ::500], 5)      # to look for recordings deposited twice
 
     # avalanches
@@ -490,6 +547,8 @@ def measure(rec, seg, n_cells, pos, qw=False, iso2=False, signals=("transient", 
             for name, r in (("nn4", 1), ("nn8", 1.5)):
                 av[f"{k}|{name}"] = avalanches(B[k], pos, r=r)
                 av[f"{k}|{name}|point"] = avalanches(upward(B[k]), pos, r=r)
+            if not shuffles:
+                continue
             for s in SHUFFLE_SEEDS if k == signals[0] else SHUFFLE_SEEDS[:1]:
                 rng = np.random.default_rng((seed("fig1d-space-shuffle", s), rec))
                 q = rng.permutation(len(pos))
@@ -501,9 +560,6 @@ def measure(rec, seg, n_cells, pos, qw=False, iso2=False, signals=("transient", 
                 av[f"{k}|time|{s}"] = avalanches(np.split(a, np.cumsum(out["lengths"])[:-1]), pos)
             rng = np.random.default_rng((seed("fig1d-space-shuffle", 1), rec))
             av[f"{k}|space-each-frame"] = avalanches([rng.permuted(a, axis=1) for a in B[k]], pos)
-    for k in list(av):
-        if "|" in k:
-            av[k]["S"] = av[k]["S"].astype(np.float32)
     out["avalanches"] = av
     out["t_avalanches"] = time.time() - t0
     del B
@@ -530,10 +586,7 @@ def measure(rec, seg, n_cells, pos, qw=False, iso2=False, signals=("transient", 
     s = np.sqrt(np.diag(cov))
     out["box"] = box_scaling(cov, pos, BOXES, distance_bins(pos, 1.0, 1e9))
     C = cov / s[:, None] / s[None]
-    fine, wide = distance_bins(pos, 1.0, 40), distance_bins(pos, 2.0, 40)
-    out["cf"] = _bin_mean(C, wide, 20)
-    P, how = partial_correlation(C)
-    out["pcf"], out["pcf_fine"], out["pcf_how"] = _bin_mean(P, wide, 20), _bin_mean(P, fine, 40), how
+    out["pcf"], out["pcf_how"] = pcf_by_distance(C, pos)
     out["seconds"] = time.time() - t0
     return out
 
@@ -598,6 +651,34 @@ def fetch(url, md5=None, tries=6):
     r.raise_for_status()
     assert md5 is None or hashlib.md5(r.content).hexdigest() == md5, f"{url} has changed"
     return r.content
+
+
+@functools.cache
+def source_data():
+    """The article's Source Data spreadsheet: sheet name -> rows of values (numbers, text or None)."""
+    N = {"t": "urn:oasis:names:tc:opendocument:xmlns:table:1.0", "o": "urn:oasis:names:tc:opendocument:xmlns:office:1.0"}
+    t, o = "{%s}" % N["t"], "{%s}" % N["o"]
+    root = xml.etree.ElementTree.fromstring(zipfile.ZipFile(io.BytesIO(fetch(*SOURCE_DATA))).read("content.xml"))
+    out = {}
+    for table in root.iter(t + "table"):
+        rows = []
+        for row in table.iter(t + "table-row"):
+            cells = []
+            for c in row:
+                if c.tag not in (t + "table-cell", t + "covered-table-cell"):
+                    continue
+                v = c.get(o + "value")
+                v = float(v) if v is not None else ("".join(c.itertext()).strip() or None)
+                k = int(c.get(t + "number-columns-repeated", 1))
+                cells += [v] * (k if v is not None or k < 200 else 0)
+            rows.append(cells)
+        out[table.get(t + "name")] = rows
+    return out
+
+
+def source_column(sheet, column):
+    """The numbers of one column of a sheet (its headers are text)."""
+    return np.array([r[column] for r in source_data()[sheet] if len(r) > column and isinstance(r[column], float)])
 
 
 @functools.cache
@@ -684,12 +765,38 @@ def regions(m, labels, names, pos, limit=100):
     return out
 
 
-def initiation_map(records, smins, weights="points"):
+def initiation_map(records, smins, weights="points", data_share=None):
     """Mean over recordings of the initiating counts per pixel for avalanches above each one's Smin (M9),
-    weighted by (a) the number of initiating points (Methods) or (b) the number of avalanches (Figure 4)."""
+    weighted by (a) the number of initiating points (Methods) or (b) the number of avalanches (Figure 4).
+    data_share (recordings x pixels): share of frames in which a pixel has data. Counts are then divided by
+    it and a pixel is averaged over the recordings that have data for it, so that missing data are not
+    taken for an absence of initiations. A pixel with data in no recording is NaN."""
     M, W = [], []
     for a, s in zip(records, smins):
         k = a["init_size"] > s
         M.append(np.bincount(a["init_pixel"][k], minlength=4666))
         W.append(k.sum() if weights == "points" else (a["S"] > s).sum())
-    return (np.array(M) * np.array(W, float)[:, None]).sum(0) / np.sum(W)
+    M, W = np.array(M, float), np.array(W, float)[:, None]
+    if data_share is None:
+        return (M * W).sum(0) / W.sum()
+    V = np.asarray(data_share, float)
+    here = V > 0
+    return np.where(here, M / np.where(here, V, 1) * W, 0).sum(0) / np.where(here.any(0), (here * W).sum(0), np.nan)
+
+
+def heart_rate(traces, window=10.0):
+    """Heart rate (beats per minute) from the mean trace over pixels, per 10 s window with half overlap.
+    The paper filters the mean raw fluorescence at 4 to 15 Hz and detects peaks (S4). In the deconvolved
+    traces slower activity dominates that band, so (a) that method is applied as described, and (b) the
+    trace is differenced twice, which weights fast changes up, and the highest peak of each window's
+    spectrum between 4 and 15 Hz is taken. The window and the differencing are choices of this attempt.
+    Returns the recording's rate by (a), 60 over the mean interval, and the windows' rates by (b)."""
+    sos = scipy.signal.butter(4, (4, 15), "bandpass", fs=FS, output="sos")
+    beats, rates, n = [], [], int(window * FS)
+    for s in traces:
+        y = scipy.signal.sosfiltfilt(sos, s - s.mean())
+        beats.append(np.diff(scipy.signal.find_peaks(y)[0]) / FS)
+        f, _, S = scipy.signal.spectrogram(np.diff(s, n=2), FS, nperseg=n, noverlap=n // 2, nfft=4 * n, detrend="linear")
+        k = (f >= 4) & (f <= 15)
+        rates.append(f[k][S[k].argmax(0)] * 60)
+    return 60 / np.concatenate(beats).mean(), np.concatenate(rates)
