@@ -84,6 +84,7 @@ def read_gdf(b):
     ev = b[blocks * 256 + nrec * dt.itemsize:]
     n = int.from_bytes(ev[1:4], "little")
     return dict(labels=labels, sig=sig, rate=[s * den / num for s in spr], unit_codes=set(col(102, 2, "<H")),
+                filters={str(v) for f in (204, 208, 212) for v in col(f, 4, "<f")},  # low-pass, high-pass, notch
                 pos=np.frombuffer(ev, "<u4", n, 8).astype(int) - 1, typ=np.frombuffer(ev, "<u2", n, 8 + 4 * n).astype(int),
                 start=struct.unpack("<Q", b[168:176])[0] / 2**32)
 
@@ -126,7 +127,7 @@ def offline_epochs(who, files):
         l2 = band(x, 0.3, 3, order=2).astype("f4")
         cue = np.isin(g["typ"], list(CODES))
         start = g["pos"][g["typ"] == 0x300]
-        info.append(dict(run=r, n=x.shape[1], labels=tuple(g["labels"][:64]), rates=set(g["rate"]), units=g["unit_codes"],
+        info.append(dict(run=r, n=x.shape[1], labels=tuple(g["labels"][:64]), rates=set(g["rate"]), units=g["unit_codes"], filters=g["filters"],
                          start=g["start"], cue_minus_start=g["pos"][cue] - start, lead=[hashlib.md5(x[c].tobytes()).hexdigest() for c in (0, 28)]))
         for p, t in zip(g["pos"][cue], g["typ"][cue]):
             a, b = p - PRE * FS, p + POST * FS
@@ -499,9 +500,10 @@ T_TRAIN = {1: 1.875, 2: 1.625}    # s after the go cue (Methods, Online classifi
 def online_train(session, files, connections=6):
     """Training paradigm: epochs from -1 to 4 s around the go cue, and the rest trials, filtered 0.3 to 3 Hz."""
     zb = fetch(f"P09 Online Session {session} Train.zip", files, connections)
-    out = dict(causal=[], zero=[], wide=[], y=[], rest=[], rest_len=[], start_to_go=[], go_to_end=[])
+    out = dict(causal=[], zero=[], wide=[], y=[], rest=[], rest_len=[], start_to_go=[], go_to_end=[], headers=[])
 
     for r, g in runs_of(zb, "P09", sorted(TRAIN_MOVE + TRAIN_REST)):
+        out["headers"].append((g["unit_codes"], g["filters"]))
         x = eeg(g)[:61]
         ca = band(x, 0.3, 3, causal=True).astype("f4")
         st, en = g["pos"][g["typ"] == 0x300], g["pos"][g["typ"] == 0x8300]
@@ -528,8 +530,9 @@ def online_train(session, files, connections=6):
 def online_test(session, files, connections=6):
     """Test paradigm: per trial, detections and button presses (s from the trial start), and the filtered signals."""
     zb = fetch(f"P09 Online Session {session} Test.zip", files, connections)
-    trials, wide = [], []
+    trials, wide, headers = [], [], []
     for r, g in runs_of(zb, "P09", range(1, 7 if session == 1 else 6)):
+        headers.append((g["unit_codes"], g["filters"]))
         x = eeg(g)[:61]
         n = x.shape[1]
         ca, ze = band(x, 0.3, 3, causal=True).astype("f4"), band(x, 0.3, 3).astype("f4")
@@ -544,6 +547,7 @@ def online_test(session, files, connections=6):
             trials.append(dict(run=r, cls=int(t), length=(en[i] - p) / FS, det=(U - p) / FS, det_class=d[U].astype(int),
                                det_prob=np.stack([prob[:, max(u - 2 * FS, 0):u + 1].max(1) for u in U]), press=(B - p) / FS,
                                start=int(p), causal=ca, zero=ze, labels=np.array(g["labels"][:61])))
+    trials[0]["headers"] = headers
     trials[0]["local"] = deviation(np.stack(wide), trials[0]["labels"])
     return trials
 

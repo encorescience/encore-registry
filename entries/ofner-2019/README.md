@@ -44,5 +44,5 @@ test, the class codes of the detections, noisy channels, the convergence of the 
 
 The attempt record, with the reasons and the differences from the paper's method, is [`attempts/ofner-2019-01.yaml`](../../attempts/ofner-2019-01.yaml).
 
-- `reproduce_ofner_2019.ipynb`: the analysis. It takes about 50 minutes, 20 of them to stream 2.6 GB and clean the signals.
+- `reproduce_ofner_2019.ipynb`: the analysis. It takes about 55 minutes, about 25 of them to stream 2.8 GB and clean the signals.
 - `ofner.py`: reading GDF files from the record, the preprocessing, the shrinkage LDA, the topoplots with their permutation test, and the scoring of the online detections. Other notebooks on this dataset can import it.
