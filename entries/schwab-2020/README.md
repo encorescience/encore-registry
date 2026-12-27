@@ -7,6 +7,8 @@ deposit, [DRYAD:0cfxpnvxm](https://doi.org/10.5061/dryad.0cfxpnvxm) (version 791
 
 - `units_and_responses.ipynb`: the link between the datasets, units, behaviour, movement responses, onset latencies, simulations.
 - `pairs.ipynb`: cross-correlations, noise correlations, bursts and pauses.
+- `earlier_findings.ipynb`: written by the reconcile step, not by this attempt's author. It checks the findings of the
+  earlier attempt schwab-2020-01 on the present version, and two reasons why outcomes differ.
 - `schwab.py`: loading and measures, with the source of each parameter.
 
 Of 47 claims, 30 are reproduced, 11 partially reproduced, 5 not reproduced and 1 blocked. 21 of the

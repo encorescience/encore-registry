@@ -1279,6 +1279,37 @@ findings:
     correlation of their size with latency depend.
   notebook: units_and_responses.ipynb
   output: isi-reading
+- kind: selection_undocumented
+  about: data
+  datasets:
+  - 000947
+  severity: major
+  found: on_prompt
+  statement: The pre-MPTP files hold more units than the paper analysed, and nothing in them says which units
+    the paper kept. 208 GPi and 255 VLa units meet the two minima of the Methods, against 209 and 185 in the paper.
+    19 of these GPi units and 79 of these VLa units are not in the paper's list, which is only in its Dryad deposit.
+    The units tables have no column for it, and the quality rating does not separate the units (19 of the 79 VLa
+    units are rated excellent and 26 good).
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-1
+- kind: data_missing
+  datasets:
+  - 000947
+  severity: minor
+  found: on_prompt
+  statement: One pre-MPTP file, I_160616_4, has no trials table, though it has five curated GPi units and 423
+    s of recording. None of its units is in the paper's list. The other 253 pre-MPTP files have a trials table.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+- kind: data_missing
+  datasets:
+  - 000947
+  severity: minor
+  found: on_prompt
+  statement: No pre-MPTP file holds the EMG of S3 Fig or the stimulation mapping of Fig 1. The EMG is in the paper's
+    Dryad deposit. The mapping is not public.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
 verifications:
 - date: '2026-12-26'
   kind: agent
@@ -2013,3 +2044,180 @@ verifications:
       with the outcome on the measure in spikes/s (not reproduced). The deviation now says that the rule comes
       from the deposit and not from the paper's text, and that the match is not exact. `assumed` stays. The notes
       also say that the outcome would be reproduced with outliers found per direction, which isi-reading shows.
+reconciliation:
+  earlier: schwab-2020-01
+  date: '2026-12-27'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 31
+    note: 208 GPi and 255 VLa units meet the Methods' minima where the paper has 209 and 185, and no column marks
+      the paper's units (earlier_findings.ipynb, finding 1). The GPi count now fits because units can be joined
+      over files, but 19 of those GPi units and 79 of the VLa units are not in the paper's list.
+  - finding: 2
+    status: fixed
+    note: A new column, recording_site_unit_id, links the sessions of one neuron, and its description says how.
+      All 97 units of the paper that span several files are found in all of them, 95 are curated in all, and 94
+      of those carry one value throughout (earlier_findings.ipynb, finding 2).
+  - finding: 3
+    status: partly_fixed
+    now: 6
+    note: GPi and VLa are now spelled one way, and no unit lacks a location or a channel (earlier_findings.ipynb,
+      finding 3). 18 Gaia units are still labelled only Thalamus, 15 of them VLa in the paper, where there were
+      54 and 25.
+  - finding: 4
+    status: partly_fixed
+    now: 5
+    note: 391 of the paper's 394 units are now found, 13 of them only among the sorted units, which now have a
+      channel and a sort letter (earlier_findings.ipynb, finding 4). 21 files still have no curated table (finding
+      5 of schwab-2020-02) and three units are still missing (its finding 10).
+  - finding: 5
+    status: fixed
+    note: The date of session_start_time equals the date in the session_id in all 254 pre-MPTP files (earlier_findings.ipynb,
+      finding 5).
+  - finding: 6
+    status: fixed
+    note: All sort labels are now letters, and the quality column is in all 233 files with curated units with
+      a description of its values (earlier_findings.ipynb, finding 6). The description says that a few values
+      (such as F, M and B -> F) are codes of the lab that the source does not explain.
+  - finding: 7
+    status: fixed
+    note: All 253 files with trials now have movement_stop_time, and none of the 24333 trials without an error
+      lacks it. error_onset_time is still in 127 files only, and its description now says that a session without
+      it had no error trial (earlier_findings.ipynb, finding 7).
+  - finding: 8
+    status: still_present
+    now: 2
+    note: I_170518_2 still holds one spike train twice, on channels 40 and 43 (18841 identical spikes), which
+      finding 2 of schwab-2020-02 reports among six such pairs. I_160616_4 still has no trials table, which the
+      blind attempt did not report and is added as finding 32 (earlier_findings.ipynb, finding 8).
+  - finding: 9
+    status: fixed
+    note: All 254 pre-MPTP files now name the published paper (doi 10.1371/journal.pbio.3000829) before the preprint
+      (earlier_findings.ipynb, finding 9).
+  - finding: 10
+    status: still_present
+    now: 33
+    note: No pre-MPTP file has an EMG series or a table of the stimulation mapping (earlier_findings.ipynb, finding
+      10). The EMG is still only in the Dryad deposit.
+  - finding: 11
+    status: fixed
+    note: The description of the z coordinate now says that ventral is negative, where it said positive, and the
+      values are unchanged. Read that way, electrodes labelled VLa lie dorsal of those labelled VLp in both animals
+      (p = 6.7e-12 in G and 2e-27 in I), as in the paper (earlier_findings.ipynb, finding 11). The files still
+      do not say how the two labels were assigned.
+  - finding: 12
+    status: still_present
+    now: 16
+    note: The paper is unchanged. Finding 16 of schwab-2020-02 reports the same two counts of VLa units (218 and
+      185) and the same pairs of median onsets, but not the 94% against 88.1% of responsive VLa units.
+  outcomes:
+  - claim: table1-unit-counts
+    earlier: not_reproduced
+    cause: claims_changed
+    confidence: high
+    note: The earlier claims file counted every unit labelled GPi or VLa that meets the minima (268 and 279),
+      and the present one counts the paper's listed units found in 000947 (207 and 184, against 209 and 185).
+      The earlier rule still gives 297 and 306 on the new version, so the new files did not change the outcome
+      (earlier_findings.ipynb, cell check-unit-rule).
+  - claim: hold-period-ramps
+    earlier: partially_reproduced
+    cause: claims_changed
+    supports: reproduced
+    confidence: medium
+    note: The earlier outcome turned on slopes that differ between the areas (p = 0.042) in all labelled units,
+      where the present claims file takes the paper's list (p = 0.15). The earlier attempt's own variant with
+      the paper's list gave p = 0.187 and met the criterion. On the new version the earlier unit rule gives p
+      = 0.077, so the difference was close to the limit in any case.
+  - claim: mvt-responsive-fraction
+    earlier: reproduced
+    cause: claims_changed
+    supports: partially_reproduced
+    confidence: high
+    note: The present criterion also asks for significantly fewer responsive units in VLa, which the earlier one
+      did not. The fractions are alike in the two attempts (98.5 and 97.5% before, 100.0 and 98.9% now), and the
+      difference between the areas is not significant in either (p = 0.397 for the earlier counts, 0.13 now).
+  - claim: increases-most-common
+    earlier: partially_reproduced
+    cause: reading
+    choice: What does the ISI function hold before a trial's first spike and after its last, the intervals of
+      the whole spike train (earlier attempt) or the mean interval over trials (this attempt, after the deposit's
+      stored functions)?
+    supports: reproduced
+    confidence: high
+    note: With ISI functions from the whole spike train the present attempt gets 53.4 and 61.0% in VLa, close
+      to the 54.1 and 61.4% of the earlier attempt on the paper's records, and both are below tolerance. With
+      functions made as the deposit's stored ones are, it gets 63.4 and 67.1%, within tolerance of 65.3 and 68.8%.
+  - claim: monophasic-more-in-vla
+    earlier: not_reproduced
+    cause: claims_changed
+    supports: reproduced
+    confidence: high
+    note: All labelled units gave 71.0% in GPi and 76.7% in VLa (p = 0.051), and the paper's list gives 65.2 and
+      80.7% (p = 2e-06). The earlier attempt's own variant with the paper's list gave 69.0 and 81.2% (p = 0.00036),
+      so the unit rule of the claims file explains the change.
+  - claim: integrated-change-positive
+    earlier: partially_reproduced
+    cause: claims_changed
+    supports: reproduced
+    confidence: medium
+    note: The means were 3.07 and 1.50 spikes over all labelled units and are 3.80 and 1.86 over the paper's list,
+      where the paper has 3.89 and 1.75. The new version matters too. With only the paper's units that were curated
+      in the old version the VLa mean is 2.00, above the limit of 1.925 (earlier_findings.ipynb, cell check-unit-rule).
+  - claim: fig3a-vla-leads-gpi
+    earlier: not_reproduced
+    cause: claims_changed
+    supports: reproduced
+    confidence: high
+    note: All labelled units gave median onsets of -48 ms in GPi and -67 ms in VLa (p = 0.079), and the paper's
+      list gives -51.5 and -83.0 ms (p = 0.021). The earlier attempt's own variant with the paper's list gave
+      -49 and -85 ms (p = 0.004), and its unit rule on the new version still gives p = 0.068.
+  - claim: fig4-ccf-rare
+    earlier: not_reproduced
+    cause: error
+    error_in: earlier
+    supports: reproduced
+    confidence: high
+    note: The function _lag_counts of the earlier entry's gpivla.py bins spike time differences in 1 ms steps
+      at full resolution, and as the spikes lie on a 24414.0625 Hz sample grid while the jittered controls do
+      not, bins of 24 or 25 grid steps give the observed CCFs peaks and dips that the controls lack. On 387 file
+      pairs of the paper's list its test gives p = 0.043 for whole recordings, and 0.230 and 0.412 once each spike
+      is moved by less than one sample (earlier_findings.ipynb, cell check-ccf-bins). Rest, movement and the earlier
+      attempt's own 338 pairs were not run this way.
+  - claim: fig5-vla-decrease-after-gpi-bursts
+    earlier: not_reproduced
+    cause: reading
+    choice: Do the VLa rates of the movement periods, where GPi events are excluded, enter the averages around
+      events at rest (this attempt), or are they left out (earlier attempt)?
+    confidence: medium
+    note: Both attempts find no fall after burst onsets or offsets. The fall after pause onsets, from about 65
+      ms, appears when all VLa rates enter the averages and is gone when those of the movement periods are left
+      out, as the earlier attempt did. It is at most 0.21 percentage points below the band, so the evidence favours
+      neither outcome.
+  - claim: figs3-emg-onset
+    earlier: blocked
+    cause: claims_changed
+    confidence: high
+    note: The earlier attempt blocked the claim because no rule for the onset of the EMG was given, and the EMG
+      is only in the Dryad deposit. The present claims file names two rules and the deposit is one of the datasets.
+      The 70 ms rule gives onsets from -124 to -138 ms, within tolerance, and the 10% rule gives -103 to -121
+      ms, outside it.
+  - claim: fig6-simulation
+    earlier: blocked
+    cause: claims_changed
+    confidence: high
+    note: The earlier attempt blocked the claim because the model is not public and was not built again. The present
+      criterion tests the simulation's stored output in the deposit (Data_Fig6.mat), where inhibition grows with
+      synchrony and shrinks with the number of inputs, and the fitted line (k = 0.2596) explains 93.8% of the
+      variance.
+  protocol: The protocol changed from pilot-7 to pilot-20. Most of the changed outcomes come from two of the changes.
+    From pilot-10 a separate reader writes the claims from the paper, so the claims file was written again, with
+    47 claims for 21, and it takes the paper's own unit list where the earlier one took every labelled unit. From
+    pilot-14 a paper is attempted with every dataset it rests on, so the Dryad deposit became a dataset of the
+    attempt and the EMG and simulation claims could be tested. Pilot-8 asked for the paper's own words and statistics,
+    pilot-9 for methods from the full text, pilot-12 brought blind repeats and pilot-13 let a notebook take an
+    hour, which the pairs notebook uses. Findings now carry a severity (pilot-18) and the code that shows them
+    (pilot-19), and a check that passed is not a finding (pilot-20). docs/pilot-notes.md has no headings for pilot-11
+    or for pilot-15 to pilot-20, so what is said of the last three comes from docs/protocol.md, and what the others
+    changed is described in neither.
