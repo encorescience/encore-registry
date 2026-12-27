@@ -8,6 +8,12 @@ Where the parameters come from
 - One sample t test against 100, paired t test, alpha 0.05: M1, M2, M4, M5 (Methods, Experimental
   design; figure legends).
 - K-S test: M3 (legends). What it is run on is open (O1); `ks_readings` runs each reading.
+- `ks_spread` puts each interval at a random place in its 100 ms bin, to see how far the binning
+  matters. Uniform placing and 200 draws are standard choices; it decides no outcome.
+- `minutes` multiplies events by the mean interval, to check both against the recording times of the
+  Methods (sEPSCs for 3 min in rodents, 2 min in human cells).
+- Normality: Shapiro-Wilk (Methods, Experimental design). `one_sample` and `paired` give its P and the
+  Wilcoxon test beside the test each legend names (O10).
 - One-way ANOVA: M8. Its form is open (O3); `anova_readings` runs each reading. The post hoc test is
   open (O4); `posthoc` runs each one named there.
 - qRT-PCR: `rel_quantity` is the deposited worksheets' own formula, 2^-Cq per gene, HCAR1 divided by
@@ -18,13 +24,16 @@ Where the parameters come from
 """
 import hashlib
 import io
+import re
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
 import fsspec
 import numpy as np
 import openpyxl
+import pypdf
 import requests
 import tifffile
 from scipy import ndimage, stats
@@ -83,6 +92,33 @@ class Record:
         book = openpyxl.load_workbook(io.BytesIO(self.data[self.key(prefix)]), data_only=True)
         return [[c.value for c in r] for r in book.worksheets[0].iter_rows()]
 
+    def texts(self):
+        """All text of the record that is not an image: every sheet, cell and comment of each
+        workbook, the CSV copies, the .inf files and the README."""
+        out = {}
+        for k, data in self.data.items():
+            if k.endswith(".xlsx"):
+                book = openpyxl.load_workbook(io.BytesIO(data))
+                cells = [c for s in book.worksheets for r in s.iter_rows() for c in r]
+                out[k] = ([s.title for s in book.worksheets] + [c.value for c in cells if isinstance(c.value, str)]
+                          + [c.comment.text for c in cells if c.comment])
+            elif k.endswith(".pdf"):
+                pages = pypdf.PdfReader(io.BytesIO(data)).pages
+                out[k] = [line for q in pages for line in q.extract_text().splitlines()]
+            elif k.endswith((".csv", ".inf")):
+                out[k] = [t for t in re.split(r"[;\r\n]+", data.decode("latin-1")) if t.strip()]
+        return out
+
+    def parts(self, prefix):
+        """The files inside a workbook (an .xlsx file is a zip archive), by name."""
+        z = zipfile.ZipFile(io.BytesIO(self.data[self.key(prefix)]))
+        return {n: z.read(n) for n in z.namelist()}
+
+    def formulas(self, prefix):
+        """The first sheet's rows with formulas in place of their values."""
+        book = openpyxl.load_workbook(io.BytesIO(self.data[self.key(prefix)]))
+        return [[c.value for c in r if c.value is not None] for r in book.worksheets[0].iter_rows()]
+
     def columns(self, prefix):
         """The numeric columns of a table of values per cell, left to right."""
         cols = [[v for v in c if is_num(v)] for c in zip(*self.rows(prefix))]
@@ -116,7 +152,8 @@ class Record:
 # ---------------------------------------------------------------- statistics
 def one_sample(v, mu=100.0):
     v = np.asarray(v, float)
-    return dict(n=len(v), mean=v.mean(), sd=v.std(ddof=1), p=stats.ttest_1samp(v, mu).pvalue)
+    return dict(n=len(v), mean=v.mean(), sd=v.std(ddof=1), p=stats.ttest_1samp(v, mu).pvalue,
+                shapiro_p=stats.shapiro(v).pvalue, p_wilcoxon=stats.wilcoxon(v - mu).pvalue)
 
 
 def paired(b, d):
@@ -141,7 +178,7 @@ def ks_readings(x, base, drug):
 
     (a) intervals of all cells pooled. The intervals are not deposited; their counts per 100 ms bin
         are rebuilt from the curves. D is taken at the bin edges, so it is a lower bound on the D of
-        the raw intervals. P is the asymptotic one.
+        the raw intervals and its P an upper bound. P is the asymptotic one.
     (b1) the points of the curve averaged over cells; (b2) the points of every cell's curve pooled."""
     nb = np.array([event_count(c) for c in base.T])
     nd = np.array([event_count(c) for c in drug.T])
@@ -153,6 +190,28 @@ def ks_readings(x, base, drug):
     return dict(counts=(nb, nd), pooled=(pb, pd_), D_a=d, p_a=stats.kstwobign.sf(d * en),
                 median_base=np.interp(.5, pb, x), median_drug=np.interp(.5, pd_, x),
                 D_b1=b1.statistic, p_b1=b1.pvalue, D_b2=b2.statistic, p_b2=b2.pvalue)
+
+
+def minutes(x, curves):
+    """Events times mean interval, in minutes, for each cell, reading x as ms (bin centres)."""
+    n = np.array([event_count(c) for c in curves.T])
+    mean = (np.diff(x)[:, None] * (1 - curves[:-1])).sum(0) - (x[1] - x[0]) / 2
+    return n * mean / 60000
+
+
+def ks_spread(x, base, drug, seed, draws=200):
+    """P of the K-S test on pooled intervals placed at random within their bins, for each draw.
+    Intervals beyond the end of the x axis (curves that end below 1) are left out."""
+    rng, step = np.random.default_rng(seed), x[1] - x[0]
+
+    def counts(curves):
+        n = np.array([event_count(c) for c in curves.T])
+        return np.round(np.diff(curves, axis=0) * n).astype(int).sum(1)
+
+    b, d = counts(base), counts(drug)
+    return np.array([stats.ks_2samp(np.repeat(x[:-1], b) + step * rng.random(b.sum()),
+                                    np.repeat(x[:-1], d) + step * rng.random(d.sum()), method="asymp").pvalue
+                     for _ in range(draws)])
 
 
 def _rm(x):
@@ -175,6 +234,14 @@ def anova_readings(x):
     return dict(F_rm=f, p_a=stats.f.sf(f, k - 1, (n - 1) * (k - 1)), gg_eps=eps,
                 p_b_gg=stats.f.sf(f, eps * (k - 1), eps * (n - 1) * (k - 1)),
                 F_ordinary=o.statistic, p_c_ordinary=o.pvalue)
+
+
+def calcium_normality(x):
+    """Shapiro-Wilk on each condition and on the 3Cl-HBA minus baseline differences, and the
+    Friedman test, the rank counterpart of the repeated measures ANOVA."""
+    return dict(shapiro_columns=[stats.shapiro(c).pvalue for c in x.T],
+                shapiro_difference=stats.shapiro(x[:, 1] - x[:, 0]).pvalue,
+                p_friedman=stats.friedmanchisquare(*x.T).pvalue)
 
 
 def _dunnett2(t, df):

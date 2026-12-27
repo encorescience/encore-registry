@@ -9,8 +9,8 @@ statistics and printed numbers are checked, not the detection of the events.
 |---|---|
 | HCAR1 mRNA is present in the hippocampus, cortex, brain stem and cerebellum of 1-month-old wild-type mice. | Reproduced |
 | HCAR1 transcript levels in mouse hemi-brains do not differ between P7, P14 and P31. | Reproduced |
-| HCAR1 mRNA is detected in wild-type mouse brain (2.8 relative to GAPDH) and not in HCAR1 KO brain (0). | Reproduced, on an assumption |
-| In fresh slices of HCAR1 reporter mice, endogenous mRFP signal is found in the granule cell layer and hilus of the dentate gyrus, in CA3, and in the cerebellum (Purkinje cell layer). | Partially reproduced |
+| HCAR1 mRNA is detected in wild-type mouse brain (2.8 relative to GAPDH) and not in HCAR1 KO brain (0). | Reproduced, on two assumptions |
+| In fresh slices of HCAR1 reporter mice, endogenous mRFP signal is found in the granule cell layer and hilus of the dentate gyrus, in CA3, and in the cerebellum (Purkinje cell layer). | Reproduced, on an assumption |
 | By anti-mRFP immunostaining, HCAR1 reporter expression in the hippocampus is highest in the hilus and in CA3 pyramidal cells, and in the cerebellum in the Purkinje cell and molecular layers. | Partially reproduced |
 | By in situ hybridization, HCAR1 transcripts are found throughout the dentate gyrus, more abundantly in the hilus, and in CA3, and in the granule cell and Purkinje cell layers of the cerebellum. | Reproduced |
 | mRFP-positive cells of the dentate gyrus are neurons (NeuN positive) and do not colocalize with the GABAergic marker GAD67 or the astroglial marker GFAP. | Reproduced |
@@ -31,7 +31,7 @@ statistics and printed numbers are checked, not the detection of the events.
 | In HCAR1 KO granule cells 3Cl-HBA changes neither the maximum number of action potentials (36.75 against 38.75) nor the current that reaches it (202.5 against 198.8 pA). | Reproduced |
 | 3Cl-HBA does not change the rheobase, resting membrane potential or input resistance of mouse granule cells. | Reproduced |
 | In rat granule cells 3Cl-HBA significantly alters the frequency of sEPSCs, as shown by their cumulative probability distributions. | Reproduced |
-| 3Cl-HBA lowers the sEPSC frequency of rat granule cells by 27%, to 72.77% of baseline. | Reproduced |
+| 3Cl-HBA lowers the sEPSC frequency of rat granule cells by 27%, to 72.77% of baseline. | Reproduced, on an assumption |
 | 3Cl-HBA does not change the sEPSC amplitude of rat granule cells (103.2% of baseline). | Reproduced |
 | 3Cl-HBA does not significantly change the maximum number of action potentials of rat granule cells (51.69 against 47). | Reproduced |
 | 3Cl-HBA lowers the current at which rat granule cells reach their maximum firing (327.7 to 270 pA). | Reproduced |
@@ -52,7 +52,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 Checks made: every file against its MD5; each workbook against its CSV copy; numbers of cells against
-the legends; event counts read back from the cumulative curves against the frequency tables.
+the legends; event counts read back from the cumulative curves against the frequency tables and the recording times;
+all text in the record, the README and the parts inside the human qRT-PCR workbook included, for patient data.
 
 The attempt record is [`attempts/briquet-2022-01.yaml`](../../attempts/briquet-2022-01.yaml).
 
