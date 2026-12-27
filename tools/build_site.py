@@ -18,8 +18,9 @@ entries/ and transcripts/, and writes:
     check/index.html              how to run the check on your own data
     runners/index.html            how another organization adds attempts to the registry from its own runner
     datasets/index.html           every target, filterable and paginated
-    datasets/<archive>/<id>/      one static page per attempted dataset, and one per earlier attempt
-    dandisets/<id>/               redirects to the dataset's page, for links made before
+    papers/<key>/                 one static page per paper: the report on the paper and the data published with it
+    datasets/<archive>/<id>/      leads to the dataset's report, or a page of its own when no one paper has it
+    dandisets/<id>/               redirects to the dataset's report, for links made before
     data/dandisets.json           rows for the list page
     api/index.json                every dataset, paper, attempt and author: one row each, with the
                                   addresses of its page and of its JSON file
@@ -808,7 +809,7 @@ def source_ref(data: dict, source: str, root: str) -> dict:
         if key:
             has_page = key in current_attempts(data)
             return {"host": "A dataset in the registry" if has_page else ARCHIVES.get(split_key(key)[0], {}).get("label", ""),
-                    "label": dataset_label(key), "href": root + page_of(key) if has_page else f"https://doi.org/{d}"}
+                    "label": dataset_label(key), "href": root + report_path(data, key) if has_page else f"https://doi.org/{d}"}
         host = next((name for prefix, name in DOI_HOSTS if d.startswith(prefix)), "DOI")
         return {"host": host, "label": d, "href": f"https://doi.org/{d}"}
     if url:
@@ -1192,6 +1193,16 @@ def rows(data: dict) -> dict[str, list]:
             "blocked_by": sorted({o["blocked_by"] for o in outcomes if o["blocked_by"]}),
             "notebooks": sum(len(en["notebooks"]) for en in entries_for(data, t["key"])),
             "page": page_of(t["key"]) if atts else None, "url": archive_url(t["key"]),
+            # Where the row opens: the dataset's report, and the findings in it (report_path).
+            "report": report_path(data, t["key"]) if atts else None,
+            "report_findings": report_path(data, t["key"], findings=True) if atts else None,
+            # What the list's first order goes by: the problems that change results, then the other findings rated
+            # major, or critical and not confirmed. Those seen only in an earlier version are in neither.
+            "changes": sum(1 for a in atts if not a.get("deprecated") for f in a["findings"]
+                           if counts_now(f)) if atts else None,
+            "major": sum(1 for a in atts if not a.get("deprecated") for f in a["findings"]
+                         if f.get("scope", "current") == "current" and not f.get("changes_results")
+                         and f.get("severity") in ("critical", "major")) if atts else None,
             # A finding a later version fixed is not open, and one seen only in an earlier version does not make
             # the dataset one whose data change results now (finding_scope).
             "findings": sum(1 for a in atts if not a.get("deprecated") for f in a["findings"]
@@ -1303,6 +1314,7 @@ def papers_of(data: dict) -> list[dict]:
         out.append({
             "key": key, "doi": doi, "title": title, "byline": byline(key), "datasets": ds,
             "relation": sorted({d.get("relation", "primary") for d in body.get("datasets") or []}),
+            "primary": [d["key"] for d in body.get("datasets") or [] if d.get("relation", "primary") == "primary"],
             "attempts": atts, "live": live,
             "status": "attempted" if atts else "claims" if doi in claim_papers else "open",
             "date": max(a["date"] for a in atts) if atts else None,
@@ -1312,8 +1324,45 @@ def papers_of(data: dict) -> list[dict]:
     return out
 
 
+_HOMES: list = [None, {}]   # the papers (papers_of) the homes were worked out from, and each dataset's
+
+
+def used_by(q: dict) -> list[str]:
+    """The datasets a paper's current attempts used, each once."""
+    return list(dict.fromkeys(k for a in q["attempts"] for k in a.get("datasets") or [a["key"]]))
+
+
+def home_of(data: dict, key: str) -> dict | None:
+    """The paper whose page is a dataset's report: the one paper its data were published with, once an attempt on that
+    paper has used the dataset. The page has everything found about the data, by the attempts on that paper and on
+    every paper that reuses the data. None for a dataset with no such paper, or with several: it has a page of its
+    own (page_dataset)."""
+    papers = papers_of(data)
+    if _HOMES[0] is not papers:
+        primary: dict = {}
+        for q in papers:
+            for k in q["primary"]:
+                primary.setdefault(k, []).append(q)
+        _HOMES[:] = [papers, {k: qs[0] for k, qs in primary.items() if len(qs) == 1 and k in used_by(qs[0])}]
+    return _HOMES[1].get(key)
+
+
+def data_anchor(key: str) -> str:
+    """The anchor of a dataset's part of a paper's page, under "Data findings"."""
+    return "data-" + re.sub(r"[^\w.-]", "-", key)
+
+
+def report_path(data: dict, key: str, findings: bool = False) -> str:
+    """Where to read about a dataset: its report on its paper's page (home_of), or its own page. A paper with several
+    datasets is opened at this one; with `findings`, a page is opened at the findings about the data."""
+    q = home_of(data, key)
+    if not q:
+        return page_of(key) + ("#findings" if findings else "")
+    return f'papers/{q["key"]}/' + (f"#{data_anchor(key)}" if len(used_by(q)) > 1 else "#findings" if findings else "")
+
+
 AUTHORS_SHOWN = 12   # a paper's page names this many authors, and the rest on request
-DATASET_LINKS = 3     # a paper's page links each of up to this many datasets from its lead, and its table past that
+DATASET_LINKS = 3     # a paper's page names each of up to this many datasets in its lead, and counts them past that
 _AUTHORS: dict = {}
 
 
@@ -1416,7 +1465,7 @@ def dataset_card(data: dict, key: str, root: str, note: str = "") -> str:
     r = next((x for x in rows_cache(data)["datasets"] if x["id"] == key), None)
     if r is None:
         return ""
-    href = root + r["page"] if r.get("page") else r["url"]
+    href = root + r["report"] if r.get("report") else r["url"]
     tested = bool(r.get("page")) and r["status"] == "attempted"
     kinds = " ".join(f'<span class="tag">{e(FINDING_KINDS.get(k, k))}<span class="c">{n}</span></span>'
                      for k, n in (r.get("found_counts") or {}).items())
@@ -1847,8 +1896,8 @@ def attempt_path(data: dict, attempt: dict) -> str:
 
 
 def used_html(data: dict, attempt: dict, root: str) -> str:
-    """The datasets an attempt used, each a link to the dataset's page, with the version it ran on."""
-    return "; ".join(f'<a href="{root}{e(page_of(x["key"]))}">{e(x["label"])}</a> {version_text(x)}'
+    """The datasets an attempt used, each a link to the dataset's report, with the version it ran on."""
+    return "; ".join(f'<a href="{root}{e(report_path(data, x["key"]))}">{e(x["label"])}</a> {version_text(x)}'
                      for x in attempt_sets(data, attempt))
 
 
@@ -1866,6 +1915,8 @@ def paper_rows(data: dict) -> list[dict]:
             "journal": journal.get(p["doi"], "Not recorded"),
             "datasets": [{"key": k, "label": dataset_label(k), "name": by_key.get(k, {}).get("name"),
                           "page": page_of(k) if k in {a["key"] for a in atts}
+                          or k in data.get("claim_files", {}) else None,
+                          "report": report_path(data, k) if k in {a["key"] for a in atts}
                           or k in data.get("claim_files", {}) else None} for k in p["datasets"]],
             "n_datasets": len(p["datasets"]),
             "archive": sorted({split_key(k)[0] for k in p["datasets"]}),
@@ -2408,14 +2459,14 @@ def attempt_row(a: dict, root: str, share: bool = False, paper: dict | None = No
             else f'<span class="small muted">{e(a["date"])}</span>')
     mark = deprecated_badge() if a.get("deprecated") else quiet_tier(a["tier"]) if paper else tier_badge(a["tier"])
     if not paper:
-        page = f'{root}{page_of(a["key"])}'
+        page = f'{root}{report_path(data, a["key"]) if data else page_of(a["key"])}'
         return (f'<div class="row drow"><div class="id"><a href="{page}">{e(a["label"])}</a></div>'
                 f'<div><p class="title"><a href="{page}">{e(a["entry_title"] or a["id"])}</a></p>'
                 f'<div class="meta">{reproduced_line(counts)}</div></div>'
                 f'<div class="right">{mark}{side}</div></div>')
     row = next((r for r in rows_cache(data)["papers"] if r["id"] == paper["key"]), {}) if data else {}
     page = f'{root}papers/{paper["key"]}/'
-    sets = ", ".join(f'<a href="{root}{e(d["page"])}">{e(d["label"])}</a>' if d.get("page") else e(d["label"])
+    sets = ", ".join(f'<a href="{root}{e(d["report"])}">{e(d["label"])}</a>' if d.get("report") else e(d["label"])
                      for d in row.get("datasets") or [])
     journal = f'<span class="sep" aria-hidden="true">·</span>{e(row["journal"])}' if row.get("journal") else ""
     return (f'<div class="row drow prow"><div><p class="byline">{e(paper["byline"])}{journal}</p>'
@@ -3428,7 +3479,7 @@ def page_archives(data: dict) -> str:
     if badged:
         key, badge = badged
         archive_, ident_ = split_key(key)
-        badge_html = (f'<p class="badge-example"><a href="{root}{e(page_of(key))}"><img src="{root}badge/{e(archive_)}/'
+        badge_html = (f'<p class="badge-example"><a href="{root}{e(report_path(data, key))}"><img src="{root}badge/{e(archive_)}/'
                       f'{e(ident_)}.svg" alt="{e(badge["alt"])}" height="22"></a> <span class="small muted">The badge of '
                       f'{e(dataset_label(key))}</span></p>')
     body = f"""<header class="page">
@@ -3458,9 +3509,11 @@ def page_archives(data: dict) -> str:
       one archive.</p>
       <ul class="kinds-list">{rows_}</ul></div>
     <div class="stack">
-      <div class="panel" id="dataset"><h2>A dataset's page</h2>
-        <p>The page lists the papers tested on the dataset and the open findings about its data, under the version
-        they were found in. Findings fixed since an earlier attempt are listed apart.</p></div>
+      <div class="panel" id="dataset"><h2>A dataset's report</h2>
+        <p>A dataset and the paper it was published with have one report. The open findings about the data are
+        first, under the version they were found in, and the paper's claims follow. A finding made while testing
+        another paper on the same data is in the report too. Findings fixed since an earlier attempt are listed
+        apart.</p></div>
       <div class="panel" id="badges"><h2>Badges</h2>
         <p>A dataset with claims reproduced from it has a badge, which your archive can show on the dataset's
         own page. The badge links to the dataset's page in the registry, and a JSON file has the same numbers
@@ -4438,7 +4491,7 @@ def page_pipeline(data: dict) -> str:
         label = r["byline"] or r["paper"] or "Not matched yet"
         name = (f'<a href="{root}{e(r["page"])}">{e(label)}</a>' if r["page"]
                 else e(label) if r["paper"] else f'<span class="muted">{e(label)}</span>')
-        sets = ", ".join(f'<a href="{root}{e(d["page"])}">{e(d["label"])}</a>' if d["page"] else e(d["label"])
+        sets = ", ".join(f'<a href="{root}{e(report_path(data, d["key"]))}">{e(d["label"])}</a>' if d["page"] else e(d["label"])
                          for d in r["datasets"])
         if r["relation"] == ["reuses"]:
             sets += ' <span class="muted">(reused)</span>'
@@ -4619,12 +4672,15 @@ LISTS = {
         "title": "Datasets", "noun": "datasets", "data": "data/datasets.json", "only": {"status": ["attempted"]},
         "intro": "Every dataset an attempt has used, with the version it was tested on and what the attempts found "
                  "about the data themselves: a missing identifier, an error in the metadata, a file that does not "
-                 "read. For a dataset&rsquo;s owner and the curators of its archive. Results on a paper&rsquo;s "
-                 "claims are in the <a href=\"../papers/\">papers list</a>.",
+                 "read. For a dataset&rsquo;s owner and the curators of its archive. The datasets with problems that "
+                 "change results are first. Each opens the report on its paper and data. Results on a "
+                 "paper&rsquo;s claims are in the <a href=\"../papers/\">papers list</a>.",
         "facets": [("archive", "Archive"), ("found", "Open findings"), ("tested", "Tested on"),
                    ("paper_count", "Papers"), ("converted", "Converted by"), ("technique", "Technique"),
                    ("species", "Species")],
-        "sorts": [("-findings", "Most open findings"), ("-date", "Most recently tested"), ("-n_papers", "Most papers"),
+        # The first order is by three numbers of the row, each breaking the ties of the one before (list.js, sorted).
+        "sorts": [("serious", "Most serious first", ["-changes", "-major", "-findings"]),
+                  ("-findings", "Most open findings"), ("-date", "Most recently tested"), ("-n_papers", "Most papers"),
                   ("id", "Identifier"),
                   ("-id", "Identifier, newest first"), ("-size_gb", "Largest"), ("size_gb", "Smallest"),
                   ("name", "Title")],
@@ -4656,7 +4712,7 @@ def page_list(data: dict, kind: str) -> str:
         "kind": kind, "root": "../", "data": spec["data"], "noun": spec["noun"], "csv": spec["csv"],
         "only": spec.get("only"),
         "facets": [{"key": k, "label": label} for k, label in spec["facets"]],
-        "sorts": [{"key": k, "label": label} for k, label in spec["sorts"]],
+        "sorts": [{"key": k, "label": label, **({"by": by[0]} if by else {})} for k, label, *by in spec["sorts"]],
         "outcomes": {k: list(v) for k, v in OUTCOMES.items()},
         "order": {"outcome": list(OUTCOMES), "has": list(OUTCOMES), "tier": list(TIERS),
                   "status": ["attempted", "claims", "open"] if kind == "papers" else list(STATUS),
@@ -4738,12 +4794,13 @@ draw();})();</script>"""
 TABS_JS = """<script>(function(){
 document.documentElement.classList.add('js');
 var tabs=[].slice.call(document.querySelectorAll('.tabs button')),
-panels=tabs.map(function(t){return document.getElementById(t.dataset.panel);});
+panels=tabs.map(function(t){return document.getElementById(t.dataset.panel);}),
+first=tabs.filter(function(t){return t.hasAttribute('data-first');})[0]||tabs[0];
 function show(id,push){tabs.forEach(function(t,i){var on=t.dataset.panel===id;t.setAttribute('aria-selected',on);
 panels[i].hidden=!on;});if(push)history.replaceState(null,'','#'+id);}
 function fromHash(){var h=location.hash.slice(1),el=h&&document.getElementById(h);
-if(!el){show(tabs[0].dataset.panel);return;}
-var panel=el.closest('.tabpanel');if(!panel){show(tabs[0].dataset.panel);return;}
+if(!el){show(first.dataset.panel);return;}
+var panel=el.closest('.tabpanel');if(!panel){show(first.dataset.panel);return;}
 show(panel.id);if(el!==panel){if(window.revealClaim&&el.matches('li.claim'))window.revealClaim(el);[el.closest('details'),el.querySelector('details')].forEach(function(d){
 if(d)d.open=true;});var g=el.parentElement&&el.parentElement.closest('details');if(g)g.open=true;el.scrollIntoView();}}
 tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.panel,true);});});
@@ -5017,7 +5074,7 @@ def attempts_timeline(data: dict, dandiset: str, root: str, shown: list[dict], p
         name = f'Attempt {e(a["id"].rsplit("-", 1)[1])}'
         viewing = '<span class="t-viewing">Viewing</span>' if here else ""
         name = f'<strong>{name}</strong>' if here else f'<a href="{href}"><strong>{name}</strong></a>'
-        used = ("; ".join(f'<a href="{root}{e(page_of(x["key"]))}">{e(x["label"])}</a> {version_text(x)}' for x in sets)
+        used = ("; ".join(f'<a href="{root}{e(report_path(data, x["key"]))}">{e(x["label"])}</a> {version_text(x)}' for x in sets)
                 if paper else f'Dataset {version_text(a)}')
         card = (f'<div class="t-head">{name}{viewing}<span class="muted small">{e(a["date"])}</span>'
                 + f'<span class="tag">{"current" if is_current else "replaced"}</span>'
@@ -5084,19 +5141,21 @@ def finding_tags(f: dict, paper: bool = False) -> str:
     return tags
 
 
-def problems_block(problems: list[tuple[str, str, str]], counts: dict) -> str:
-    """What leads a paper's page when its attempts found open problems in the deposited data that change results:
-    each problem, in the record's words, before the outcomes of the claims. A claim that was not reproduced on data
+def problems_block(problems: list[tuple[str, str, str]], counts: dict, named: bool = False) -> str:
+    """What leads a paper's page when it has open problems in the deposited data that change results:
+    each problem, by the first sentence of its finding (the whole is under Data findings), before the outcomes of the claims. A claim that was not reproduced on data
     with such a problem says little about the paper, and the page should not be read as if it did. The record does
     not link an outcome to the finding behind it, so the line under the list says only that the two may be related.
-    `problems`: the dataset's label, the finding's statement and the HTML of the link to it."""
+    `problems`: the label of the dataset, or of each when it is about several, the finding's statement and the HTML
+    of the link to it. `named`: the page has several datasets, so each is named even when the problems are all in
+    one."""
     if not problems:
         return ""
-    seen: set = set()
+    seen: set = set()   # two attempts can have found the same problem, in the same words
     problems = [x for x in problems if not (x[:2] in seen or seen.add(x[:2]))]
     short = sum(counts.get(k, 0) for k in ("not_reproduced", "partially_reproduced"))
-    several = len({label for label, _, _ in problems}) > 1
-    items = "".join(f'<li>{f"<strong>{e(label)}</strong>: " if several else ""}{e(statement)}{see}</li>'
+    several = named or len({label for label, _, _ in problems}) > 1
+    items = "".join(f'<li>{f"<strong>{e(label)}</strong>: " if several else ""}{e(gist(statement, 240))}{see}</li>'
                     for label, statement, see in problems)
     one = len(problems) == 1
     related = (f'<p class="sub small">{short} claim{" was" if short == 1 else "s were"} not reproduced in full on '
@@ -5151,30 +5210,79 @@ def findings_list(findings: list[dict], root: str, note=None, anchor=None, code=
         for f in findings) or '<li><span></span><span class="muted">None recorded.</span></li>'
 
 
-def page_dataset(data: dict, key: str) -> str:
-    """A dataset's page. Findings about the data belong to the dataset, claims to a paper: the page has the dataset,
-    what every attempt that used it found about its data, and the papers tested on it, each opening the page of its
-    claims and outcomes."""
-    root = "../../../"
-    target = next((t for t in data["targets"] if t["key"] == key), None)
-    atts = [a for a in current_attempts(data).get(key, []) if not a.get("deprecated")]
-    papers = [q for q in papers_of(data) if key in q["datasets"]]
-    by_doi = {q["doi"]: q for q in papers}
+def by_seriousness(pairs: list[tuple[dict, dict]]) -> list[tuple[dict, dict]]:
+    """Findings, each with its attempt, in the order a page lists them: the problems that change results, then those
+    rated critical (and not confirmed) or major, then those with no rating, then minor ones; within each, in the
+    record's order. Only the first are named as a group on a page: a rating nobody else checked sets the order and
+    is not shown."""
+    rank = lambda f: 0 if f["changes_results"] else {"critical": 1, "major": 1, None: 2}.get(f.get("severity"), 3)
+    return sorted(pairs, key=lambda fa: rank(fa[0]))
+
+
+def findings_by_weight(pairs: list[tuple[dict, dict]], listed, root: str) -> str:
+    """Findings as they are in the dataset now: the problems that change results under a heading of their own, then
+    the others. `listed` writes a list's items."""
+    pairs = by_seriousness(pairs)
+    worst = [x for x in pairs if x[0]["changes_results"]]
+    rest = [x for x in pairs if not x[0]["changes_results"]]
+    out = ""
+    if worst:
+        out += (f'<h4 class="changes-head">Problems that change results <span class="count">{len(worst)}'
+                f'</span></h4><p class="sub small" style="margin:4px 0 0">{CHANGES_NOTE}</p>'
+                f'<ul class="findings">{listed(worst)}</ul>'
+                + (f'<h4 class="changes-head">Other findings <span class="count">{len(rest)}</span></h4>'
+                   if rest else ""))
+    if rest or not worst:
+        out += f'<ul class="findings">{listed(rest) or findings_list([], root)}</ul>'
+    return out
+
+
+def earlier_findings(earlier: list[tuple[dict, dict]], listed) -> str:
+    """The findings a later version of the dataset fixed, and those nobody has looked for in the newest."""
+    if not earlier:
+        return ""
+    # Fixed first, then those nobody has looked for since; within each, the problems that changed results.
+    earlier = sorted(earlier, key=lambda fa: (fa[0]["scope"] != "fixed", not fa[0]["changes_results"]))
+    n_fixed = sum(1 for f, _ in earlier if f["scope"] == "fixed")
+    said = ", ".join(x for x in (f"{n_fixed} fixed since" if n_fixed else "",
+                                 f"{len(earlier) - n_fixed} not rechecked" if len(earlier) - n_fixed else "") if x)
+    return (f'<h3 class="vhead">In earlier versions<span class="muted small"> · {e(said)}</span></h3>'
+            '<p class="sub small" style="margin:4px 0 0">Seen in an earlier version of the dataset. '
+            'A fixed finding was looked for in a later version and was gone. One not rechecked may be '
+            'out of date: it has not been looked for in the newest version. Neither counts among the '
+            'dataset&rsquo;s open findings; each still counts for the paper whose attempt found it.</p>'
+            f'<ul class="findings">{listed(earlier)}</ul>')
+
+
+def dataset_findings(data: dict, key: str, root: str, atts: list[dict], paper: dict | None = None,
+                     apart: frozenset | set = frozenset()) -> str:
+    """What the attempts `atts` found about a dataset's data, under the version of the dataset each finding was found
+    on, the newest first, then those of earlier versions: on the dataset's report, its own page or the page of a paper
+    that reuses it. On a paper's page (`paper`) a finding of the paper's own attempt says so only when there are
+    several, and one of another paper's attempt always does. `apart`: anchors of findings listed elsewhere on the
+    page, those about several of the paper's datasets."""
+    by_doi = {q["doi"]: q for q in papers_of(data) if key in q["datasets"]}
+    own = {a["id"] for a in atts if paper and a["paper"].lower() == paper["doi"]}
 
     def found_by(a, f):
         q = by_doi.get(a["paper"].lower())
         name = f'<a href="{root}papers/{e(q["key"])}/">{e(q["byline"])}</a>' if q else e(a["paper"])
         others = [k for k in a.get("datasets") or [a["key"]] if k != key]
         named = f.get("datasets") or []
-        return (f'Found by the attempt on {name} (<a href="{root}{e(attempt_path(data, a))}">{e(a["id"])}</a>, '
-                f'{e(a["date"])})'
-                # An attempt on several datasets says which of them a finding is about (`datasets`): one that
-                # does not is listed for each, and one about several says so.
-                + (f'; that attempt also used {e(", ".join(dataset_label(k) for k in others))}, and the finding '
-                   'does not say which dataset it is about' if others and not named else
-                   f'; also about {e(", ".join(dataset_label(key_of_dir(x)) for x in named if key_of_dir(x) != key))}'
-                   if len(named) > 1 else ""))
-    findings = [(f, a) for a in atts for f in a["findings"]]
+        attempt = f'<a href="{root}{e(attempt_path(data, a))}">{e(a["id"])}</a>, {e(a["date"])}'
+        said = (("" if len(own) < 2 else f"Found by attempt {attempt}") if a["id"] in own else
+                f"Found while testing {name} (attempt {attempt})" if paper else
+                f"Found by the attempt on {name} ({attempt})")
+        # An attempt on several datasets says which of them a finding is about (`datasets`): one that does not is
+        # listed for each, and one about several says so.
+        also = (f'that attempt also used {e(", ".join(dataset_label(k) for k in others))}, and the finding '
+                'does not say which dataset it is about' if others and not named else
+                f'also about {e(", ".join(dataset_label(key_of_dir(x)) for x in named if key_of_dir(x) != key))}'
+                if len(named) > 1 else "")
+        text = "; ".join(x for x in (said, also) if x)
+        return text[:1].upper() + text[1:]
+    mine = lambda a: [f for f in a["findings"] if finding_anchor(a, f) not in apart]
+    findings = [(f, a) for a in atts for f in mine(a)]
     earlier = [(f, a) for f, a in findings if f.get("scope", "current") != "current"]
     listed = lambda pairs: "".join(findings_list([f], root, note=lambda f, a=a: found_by(a, f),
                                                  anchor=lambda f, a=a: finding_anchor(a, f),
@@ -5184,12 +5292,12 @@ def page_dataset(data: dict, key: str) -> str:
     by_version: dict = {}
     for a in sorted(atts, key=version_order, reverse=True):
         by_version.setdefault(version_text(a), []).append(a)
-    findings_html = ""
+    out = ""
     for i, (version, group) in enumerate(by_version.items()):
         # Under a version, the findings that are in the dataset as it is now; those a later version fixed, and
         # those seen only in an earlier version, are listed after, apart (finding_scope).
-        now = lambda a: [f for f in a["findings"] if f.get("scope", "current") == "current"]
-        n = sum(len(now(a)) for a in group)
+        now = [(f, a) for a in group for f in mine(a) if f.get("scope", "current") == "current"]
+        n = len(now)
         if not n and earlier:
             continue   # every finding of this version is listed under "In earlier versions"
         dates = sorted({a["date"] for a in group})
@@ -5198,56 +5306,70 @@ def page_dataset(data: dict, key: str) -> str:
                  'not checked on it">an older version</span>')
         # Under its version, the problems that change results come first, under their own heading: a finding is
         # about the version it was found on, these as much as the others.
-        worst = [(f, a) for a in group for f in now(a) if f["changes_results"]]
-        rest = [(f, a) for a in group for f in now(a) if not f["changes_results"]]
-        findings_html += (f'<h3 class="vhead">Dataset {version}{older}<span class="muted small"> · tested {e(when)} · '
-                          f'{n} open finding{"" if n == 1 else "s"}</span></h3>')
-        if worst:
-            findings_html += (f'<h4 class="changes-head">Problems that change results <span class="count">{len(worst)}'
-                              f'</span></h4><p class="sub small" style="margin:4px 0 0">{CHANGES_NOTE}</p>'
-                              f'<ul class="findings">{listed(worst)}</ul>'
-                              + (f'<h4 class="changes-head">Other findings <span class="count">{len(rest)}</span></h4>'
-                                 if rest else ""))
-        if rest or not worst:
-            findings_html += f'<ul class="findings">{listed(rest) or findings_list([], root)}</ul>'
-    if earlier:
-        # Fixed first, then those nobody has looked for since; within each, the problems that changed results.
-        earlier.sort(key=lambda fa: (fa[0]["scope"] != "fixed", not fa[0]["changes_results"]))
-        n_fixed = sum(1 for f, _ in earlier if f["scope"] == "fixed")
-        said = ", ".join(x for x in (f"{n_fixed} fixed since" if n_fixed else "",
-                                     f"{len(earlier) - n_fixed} not rechecked" if len(earlier) - n_fixed else "") if x)
-        findings_html += (f'<h3 class="vhead">In earlier versions<span class="muted small"> · {e(said)}</span></h3>'
-                          '<p class="sub small" style="margin:4px 0 0">Seen in an earlier version of the dataset. '
-                          'A fixed finding was looked for in a later version and was gone. One not rechecked may be '
-                          'out of date: it has not been looked for in the newest version. Neither counts among the '
-                          'dataset&rsquo;s open findings; each still counts for the paper whose attempt found it.</p>'
-                          f'<ul class="findings">{listed(earlier)}</ul>')
-    if not atts:
-        findings_html = f'<ul class="findings">{findings_list([], root)}</ul>'
-    # Findings of an earlier attempt that a repeat attempt found fixed, on the version it ran on.
+        out += (f'<h3 class="vhead">Dataset {version}{older}<span class="muted small"> · tested {e(when)} · '
+                f'{n} open finding{"" if n == 1 else "s"}</span></h3>' + findings_by_weight(now, listed, root))
+    out += earlier_findings(earlier, listed)
+    return out or f'<ul class="findings">{findings_list([], root)}</ul>'
+
+
+def fixed_since(atts: list[dict]) -> tuple[int, str]:
+    """The findings of an earlier attempt that a repeat attempt found fixed, on the version it ran on: how many, and
+    the list."""
     fixed = [(g, a) for a in atts for g in (a.get("reconciliation") or {}).get("gone", [])
              if g["status"] == "fixed" and g.get("about", "data") == "data"]
-    fixed_html = ""
-    if fixed:
-        fixed_html = (f'<section class="panel"><h2>Fixed since an earlier attempt <span class="count">{len(fixed)}</span></h2>'
-                      '<ul class="findings">' + "".join(
-                          f'<li><span>{e(FINDING_KINDS.get(g["kind"], g["kind"]))}</span><span>'
-                          f'<span class="tag status-fixed">Fixed</span>{e(g["statement"])}'
-                          f'<br><span class="muted small">{e(g["note"])} Found fixed on dataset {version_text(a)} by '
-                          f'{e(a["id"])}, {e(a["date"])}.</span></span></li>' for g, a in fixed) + "</ul></section>")
+    return len(fixed), ('<ul class="findings">' + "".join(
+        f'<li><span>{e(FINDING_KINDS.get(g["kind"], g["kind"]))}</span><span>'
+        f'<span class="tag status-fixed">Fixed</span>{e(g["statement"])}'
+        f'<br><span class="muted small">{e(g["note"])} Found fixed on dataset {version_text(a)} by '
+        f'{e(a["id"])}, {e(a["date"])}.</span></span></li>' for g, a in fixed) + "</ul>") if fixed else ""
 
-    paper_rows_html = ""
+
+def dataset_papers(data: dict, key: str, root: str, papers: list[dict]) -> str:
+    """The papers tested on a dataset as rows, each with its attempts that used it and the version each ran on."""
+    out = ""
     for q in papers:
-        rel = next((d.get("relation", "primary") for d in paper_records.datasets_of(q["key"]) if d["key"] == key), "primary")
-        # The attempts on the paper that used this dataset, each with the version it ran on.
         mine = [a for a in current_attempts(data).get(key, []) if a["paper"].lower() == q["doi"]]
         under = ('<div class="meta" style="margin-top:6px"><span class="small">' + "; ".join(
             f'Attempt <a href="{root}{e(attempt_path(data, a))}">{e(a["id"])}</a> on {version_text(a)}'
             + (" (set aside, to redo: its findings are not listed here)" if a.get("deprecated") else "")
             for a in mine) + '</span></div>') if mine else ""
-        paper_rows_html += paper_card(data, q, root, note="its own data" if rel == "primary" else "reuses the data",
-                                      under=under)
+        out += paper_card(data, q, root, note="its own data" if key in q["primary"] else "reuses the data", under=under)
+    return out
 
+
+def dataset_badges_panel(data: dict, key: str, root: str, title: str = "Badges for this dataset") -> str:
+    """For the dataset's owner or its archive: its badges, and what to paste to show one."""
+    badge, every = badge_of(data, key), dataset_outcomes(data, key)
+    archive_, ident_ = split_key(key)
+    local = f"{root}badge/{e(archive_)}/{e(ident_)}"
+    all_note = ("It counts every claim tested on this dataset in a current attempt, verified or not, over every paper "
+                "tested on it.")
+    styles = ([{"name": "Claims reproduced", "src": f"{local}.svg", "svg": badge["svg"], "alt": badge["alt"],
+                "url": badge["url"],
+                "counts": "It counts the claims reproduced in full from this dataset by attempts an independent "
+                          "verifier has checked, over every paper tested on it."}] if badge else [])
+    if every:
+        styles += [{"name": "All outcomes", "src": f"{local}-outcomes.svg", "svg": every["svg_outcomes"],
+                    "alt": every["alt"], "url": every["url"], "counts": all_note},
+                   {"name": "Card", "src": f"{local}-card.svg", "svg": every["svg_card"], "alt": every["alt"],
+                    "url": every["url"], "counts": all_note}]
+    return badges_how(styles, title, "on the dataset&rsquo;s own page",
+                      f'{root}api/{page_of(key).rstrip("/")}.json') if styles else ""
+
+
+def page_dataset(data: dict, key: str) -> str:
+    """The page of a dataset with no report on a paper's page (home_of): one whose own paper is not in the registry,
+    one with several papers of its own, or one no attempt has used yet. It has what every attempt that used the
+    dataset found about its data, and the papers tested on it, each opening the page of its claims and outcomes."""
+    root = "../../../"
+    target = next((t for t in data["targets"] if t["key"] == key), None)
+    atts = [a for a in current_attempts(data).get(key, []) if not a.get("deprecated")]
+    papers = [q for q in papers_of(data) if key in q["datasets"]]
+    n_open = sum(1 for a in atts for f in a["findings"] if f.get("scope", "current") == "current")
+    findings_html = dataset_findings(data, key, root, atts)
+    n_fixed, fixed = fixed_since(atts)
+    fixed_html = (f'<section class="panel"><h2>Fixed since an earlier attempt <span class="count">{n_fixed}</span></h2>'
+                  f'{fixed}</section>') if fixed else ""
     tags = ""
     if target:
         tags = " ".join(
@@ -5265,27 +5387,22 @@ def page_dataset(data: dict, key: str) -> str:
         actions.append(f'<a href="{root}api/{page_of(key).rstrip("/")}.json">JSON</a>')
     name = (target or {}).get("name") or dataset_label(key)
     badge = badge_of(data, key)
-    archive_, ident_ = split_key(key)
-    # For the dataset's owner or its archive: the badge, and what to paste to show it.
-    every = dataset_outcomes(data, key)
-    local = f"{root}badge/{e(archive_)}/{e(ident_)}"
-    all_note = ("It counts every claim tested on this dataset in a current attempt, verified or not, over every paper "
-                "tested on it.")
-    styles = ([{"name": "Claims reproduced", "src": f"{local}.svg", "svg": badge["svg"], "alt": badge["alt"],
-                "url": badge["url"],
-                "counts": "It counts the claims reproduced in full from this dataset by attempts an independent "
-                          "verifier has checked, over every paper tested on it."}] if badge else [])
-    if every:
-        styles += [{"name": "All outcomes", "src": f"{local}-outcomes.svg", "svg": every["svg_outcomes"],
-                    "alt": every["alt"], "url": every["url"], "counts": all_note},
-                   {"name": "Card", "src": f"{local}-card.svg", "svg": every["svg_card"], "alt": every["alt"],
-                    "url": every["url"], "counts": all_note}]
-    badge_panel = badges_how(styles, "Badges for this dataset",
-                             "on the dataset&rsquo;s own page", f'{root}api/{page_of(key).rstrip("/")}.json') if styles else ""
     reproduced = (f'<p class="lede reproduced-line"><strong>{badge["reproduced"]}</strong> claim'
                   f'{"" if badge["reproduced"] == 1 else "s"} reproduced from this dataset'
                   + (f', in {len(badge["papers"])} papers' if len(badge["papers"]) > 1 else "")
                   + '. <span class="muted small">Reproduced in full, by attempts an independent AI verifier checked.</span></p>') if badge else ""
+    papers_panel = f'''<section class="panel" id="papers"><h2>Papers tested on this dataset <span class="count">{len(papers)}</span></h2>
+    <p class="sub small" style="margin-top:12px">Each opens the paper&rsquo;s page, with every claim, its outcome
+    and the notebook that tested it.</p>
+    <div class="results" style="margin-top:12px">{dataset_papers(data, key, root, papers) or '<p class="empty">None yet.</p>'}</div></section>'''
+    findings_panel = f'''<section class="panel" id="findings"><h2>Open findings about the data <span class="count">{n_open}</span></h2>
+    <p class="sub small" style="margin-top:12px">What the attempts that used this dataset found about the data
+    themselves, for its owner and the archive, under the version of the dataset each was found on. The most serious
+    are first.</p>
+    {findings_html}</section>
+  {fixed_html}'''
+    # The findings lead, once there has been an attempt to find any; before that, the papers whose claims are read.
+    panels = [findings_panel, papers_panel] if atts else [papers_panel, findings_panel]
     body = f'''<header class="page">
   <p class="crumbs"><a href="{root}datasets/">Datasets</a> / {e(dataset_label(key))}</p>
   <div class="dhead"><h1>{e(name)}</h1></div>
@@ -5296,20 +5413,151 @@ def page_dataset(data: dict, key: str) -> str:
   <p class="actions">{" ".join(actions)}</p>
 </header>
 <main>
-  <section class="panel" id="papers"><h2>Papers tested on this dataset <span class="count">{len(papers)}</span></h2>
-    <p class="sub small" style="margin-top:12px">Each opens the paper&rsquo;s page, with every claim, its outcome
-    and the notebook that tested it.</p>
-    <div class="results" style="margin-top:12px">{paper_rows_html or '<p class="empty">None yet.</p>'}</div></section>
-  <section class="panel" id="findings"><h2>Open findings about the data <span class="count">{len(findings) - len(earlier)}</span></h2>
-    <p class="sub small" style="margin-top:12px">What the attempts that used this dataset found about the data
-    themselves, for its owner and the archive, under the version of the dataset each was found on.</p>
-    {findings_html}</section>
-  {fixed_html}
-  {badge_panel}
+  {panels[0]}
+  {panels[1]}
+  {dataset_badges_panel(data, key, root)}
 </main>'''
     return shell(data, f"{dataset_label(key)}: {name} · {SITE_NAME}", root, "datasets", body, BADGE_PICK_JS, path=page_of(key),
                  description=f"What attempts to reproduce papers from {dataset_label(key)} on {archive_name(key)} found "
                              f"about its data, and the papers tested on it.")
+
+
+def page_findings(data: dict, paper: dict, atts: list[dict], root: str, one: dict | None = None) -> dict:
+    """The data findings on a paper's page (or on the page of `one` of its attempts), by dataset.
+
+    The paper's page is the report on each dataset it is the home of (home_of): there, everything found about the
+    data, by the attempts on this paper and on every paper that reuses the data. For another dataset, one the paper
+    reuses, and on the page of one attempt, it is what the page's own attempts found, with a link to the report.
+
+    Gives `html`; `open` and `changes`, how many different findings are in the data now and how many of those change
+    results; `earlier`, how many were only in an earlier version; `home`, the datasets the page is the report on;
+    `others`, how many of the open findings another paper's attempt found."""
+    keys = list(dict.fromkeys(k for a in atts for k in a.get("datasets") or [a["key"]]))
+    home = [] if one else [k for k in keys if (home_of(data, k) or {}).get("key") == paper["key"]]
+    current = current_attempts(data)
+    ids = {a["id"] for a in atts}
+    # Each dataset's attempts, as its rows: they have its version and the findings about it.
+    groups = {k: [a for a in (current.get(k, []) if k in home else data["attempts"])
+                  if not a.get("deprecated") and (k in home or (a["key"] == k and a["id"] in ids))] for k in keys}
+    found: dict = {}   # each finding once, by its anchor, with the datasets it is listed for
+    for k, rows_ in groups.items():
+        for a in rows_:
+            for f in a["findings"]:
+                found.setdefault(finding_anchor(a, f), []).append((k, f, a))
+    shared = {x: hits for x, hits in found.items() if len(hits) > 1}
+    is_now = lambda f: f.get("scope", "current") == "current"
+    first = {x: next((h for h in hits if is_now(h[1])), hits[0]) for x, hits in found.items()}
+    out = {"home": home, "keys": keys, "open": sum(1 for _, f, _ in first.values() if is_now(f)),
+           "changes": sum(1 for _, f, _ in first.values() if counts_now(f)),
+           # The problems that change results, each once, for what leads the page (problems_block).
+           "problems": [(", ".join(dataset_label(k) for k, _, _ in found[x]), f["statement"],
+                         f' <a href="#{e(x)}">See the finding</a>') for x, (_, f, _) in first.items() if counts_now(f)],
+           "earlier": sum(1 for _, f, _ in first.values() if not is_now(f)),
+           "others": sum(1 for _, f, a in first.values() if is_now(f) and a["paper"].lower() != paper["doi"])}
+    by_target = {t["key"]: t for t in data["targets"]}
+    html_ = ""
+    if shared:
+        # A finding about several of the page's datasets is listed once, before them.
+        def note(x):
+            keys_, (_, f, a) = [k for k, _, _ in shared[x]], first[x]
+            q = paper_of(data, a)
+            about = (f'About {e(", ".join(dataset_label(k) for k in keys_))}' if f.get("datasets") else
+                     f'The record does not say which of these it is about: {e(", ".join(dataset_label(k) for k in keys_))}')
+            other = (f'; found while testing <a href="{root}papers/{e(q["key"])}/">{e(q["byline"])}</a>'
+                     if q and q["key"] != paper["key"] else "")
+            return about + other
+        listed = lambda pairs: "".join(findings_list(
+            [f], root, note=lambda f, a=a: note(finding_anchor(a, f)), anchor=lambda f, a=a: finding_anchor(a, f),
+            code=lambda f, a=a: cell_href(data, a, f, root)) for f, a in pairs)
+        pairs = [first[x][1:] for x in shared]
+        now, earlier = [p for p in pairs if is_now(p[0])], [p for p in pairs if not is_now(p[0])]
+        html_ += (f'<h3 class="dgroup" id="data-several">Several datasets <span class="count">{len(now)}</span></h3>'
+                  '<p class="sub small">Each of these is about more than one of the datasets, and is listed here '
+                  'once.</p>' + (findings_by_weight(now, listed, root) if now else "") + earlier_findings(earlier, listed))
+    for k in keys:
+        rows_, t = groups[k], by_target.get(k) or {}
+        n = sum(1 for a in rows_ for f in a["findings"] if is_now(f))
+        n_changes = sum(1 for a in rows_ for f in a["findings"] if counts_now(f) and finding_anchor(a, f) in shared)
+        n_shared = sum(1 for a in rows_ for f in a["findings"] if is_now(f) and finding_anchor(a, f) in shared)
+        archive = e(ARCHIVES.get(split_key(k)[0], {}).get("label", split_key(k)[0]))
+        links = [f'<a href="{e(archive_url(k))}" target="_blank" rel="noopener">View on {archive}</a>']
+        if k in current:
+            links.append(f'<a href="{root}api/{page_of(k).rstrip("/")}.json">JSON</a>')
+        facts = ([f'<span title="{t["size_gb"]:,.1f} GB">{human_size(t["size_gb"])}</span>'] if t.get("size_gb") is not None else []) + (
+            [f'<span title="{t["files"]:,} files">{human_count(t["files"], "file")}</span>'] if t.get("files") is not None else []) + (
+            [f'<span title="{e("; ".join(t["catalystneuro"]))}">Converted by CatalystNeuro</span>'] if t.get("catalystneuro") else [])
+        people = people_html(data, contributors_of(data, k), root, noun="contributors") if k in home else ""
+        more = (f'<p class="sub small">{"The" if n == 1 else n_shared if n_shared < n else f"All {n}" if n > 2 else "Both"} open '
+                f'finding{"" if n_shared == 1 else "s"} {"is" if n_shared == 1 else "are"} about other datasets too, and '
+                f'{"is" if n_shared == 1 else "are"} listed under <a href="#data-several">Several datasets</a>'
+                + (f'. {n_changes} of them change{"s" if n_changes == 1 else ""} results' if n_changes and n_shared > 1 else
+                   ". It changes results" if n_changes else "") + ".</p>") if n_shared else ""
+        html_ += (f'<h3 class="dgroup" id="{e(data_anchor(k))}">{e(dataset_label(k))} <span class="count">{n}</span></h3>'
+                  + (f'<p class="dgroup-name">{e(t["name"])}</p>' if t.get("name") and t["name"] != paper["title"] else "") + people
+                  + f'<p class="dgroup-facts small">{" ".join(facts + links)}</p>')
+        if k not in home:
+            html_ += (f'<p class="sub small">These are the findings of {"this attempt" if one else "the attempts on this paper"}'
+                      f'. {report_link(data, k, root)}</p>') if k in current else ""
+        html_ += more
+        if not rows_:
+            html_ += ('<p class="sub small">The attempt that used this dataset is set aside, to redo. Its findings are '
+                      'not listed.</p>')
+        elif not n_shared or any(finding_anchor(a, f) not in shared for a in rows_ for f in a["findings"]):
+            html_ += dataset_findings(data, k, root, rows_, paper, apart=set(shared))
+        n_fixed, fixed = fixed_since(rows_)
+        if fixed:
+            html_ += f'<h4 class="changes-head">Fixed since an earlier attempt <span class="count">{n_fixed}</span></h4>{fixed}'
+        if k in home:
+            html_ += dataset_badges_panel(data, k, root, f"Badges for {e(dataset_label(k))}")
+    return {**out, "html": html_}
+
+
+def report_link(data: dict, key: str, root: str) -> str:
+    """A sentence that leads to a dataset's report, with how many open findings it has."""
+    r = next(x for x in rows_cache(data)["datasets"] if x["id"] == key)
+    q, n = home_of(data, key), open_now(data, key)
+    where = f'the report on {e(q["byline"])}' if q else "the dataset&rsquo;s page"
+    return (f'<a href="{root}{e(r["report_findings"])}">{n} open finding{"" if n == 1 else "s"} about '
+            f'{e(dataset_label(key))}</a> from every paper tested on it {"is" if n == 1 else "are"} in {where}.')
+
+
+def open_now(data: dict, key: str) -> int:
+    """How many findings are in a dataset now, over the current attempts that used it."""
+    return sum(1 for a in current_attempts(data).get(key, []) if not a.get("deprecated")
+               for f in a["findings"] if f.get("scope", "current") == "current")
+
+
+def verdicts(data: dict, paper: dict, one: dict | None, counts: dict, found: dict, root: str) -> str:
+    """What leads a paper's page: what was found about the data and how many claims reproduced, side by side. On a
+    dataset's report the data are first. On the page of a paper that reuses the data, or of one attempt, the claims
+    are, and the data's side leads to the report on each dataset."""
+    names = lambda keys: (", ".join(e(dataset_label(k)) for k in keys) if len(keys) <= DATASET_LINKS
+                          else f"{len(keys)} datasets")
+    n, tested = found["open"], [k for k in found["keys"] if k in current_attempts(data)]
+    own = f'<a href="#findings"><strong>{n}</strong> open finding{"" if n == 1 else "s"}</a>'
+    small = []
+    if found["changes"]:
+        small.append(f'<span class="tag changes">{found["changes"]} change{"s" if found["changes"] == 1 else ""} results</span>')
+    if found["home"]:
+        head, big = f'Data <span class="muted">{names(found["home"])}</span>', own
+        if found["others"]:
+            small.append(f'<span>{found["others"]} found while testing other papers</span>')
+        if found["earlier"]:
+            small.append(f'<span>{found["earlier"]} more in earlier versions</span>')
+        elsewhere = [k for k in tested if k not in found["home"]]
+    else:
+        head = f'{"Data" if one or paper["primary"] else "Reused data"} <span class="muted">{names(found["keys"])}</span>'
+        big = own
+        small.append(f'<span>Found {"by this attempt" if one else "while testing this paper"}</span>')
+        elsewhere = tested
+    links = "".join(f"<p>{report_link(data, k, root)}</p>" for k in elsewhere[:DATASET_LINKS])
+    if len(elsewhere) > DATASET_LINKS:
+        links = '<p>Each dataset&rsquo;s report is linked under <a href="#findings">Data findings</a>.</p>'
+    data_ = (f'<div class="verdict verdict-data"><p class="verdict-head">{head}</p><p class="verdict-big">{big}</p>'
+             + (f'<p class="verdict-small">{" ".join(small)}</p>' if small else "") + links + "</div>")
+    claims = (f'<div class="verdict verdict-claims"><p class="verdict-head">Claims</p>'
+              f'<p class="result-line">{reproduced_line(counts, "#claims")}</p></div>')
+    return f'<div class="verdicts">{data_ + claims if found["home"] else claims + data_}</div>'
 
 
 def page_paper(data: dict, p: dict) -> str:
@@ -5321,7 +5569,7 @@ def page_paper(data: dict, p: dict) -> str:
     root = "../../"
     row = next(r for r in rows_cache(data)["papers"] if r["id"] == p["key"])
     datasets_html = "".join(
-        f'<li><a href="{root}{e(d["page"])}">{e(d["label"])}</a>' if d["page"] else f'<li>{e(d["label"])}'
+        f'<li><a href="{root}{e(d["report"])}">{e(d["label"])}</a>' if d["report"] else f'<li>{e(d["label"])}'
         for d in row["datasets"])
     relation = " (data the paper reuses)" if p["relation"] == ["reuses"] else ""
     head = (f'<header class="page"><p class="eyebrow">{e(p["byline"])}{(" · " + e(journal_name(p["doi"]))) if journal_name(p["doi"]) else ""}</p>'
@@ -5469,9 +5717,8 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                             f'<span class="muted small">{e(why)}</span></summary>'
                             f'{by_outcome(blocked, root, a, asked)}</details>')
 
-    all_findings = [(f, a) for a in atts for f in a["findings"]]
-
-    all_findings.sort(key=lambda fa: not fa[0]["changes_results"])   # stable: the record's order within each
+    found = page_findings(data, paper, atts, root, one) if paper else {}
+    all_findings = by_seriousness([(f, a) for a in atts for f in a["findings"]])
     findings_html = "".join(
         f'{finding_open(finding_anchor(a, f))}<span><a class="kind" href="{root}datasets/?found={e(f["kind"])}">'
         f'{e(FINDING_KINDS.get(f["kind"], f["kind"]))}</a></span><span>{finding_tags(f, paper=True)}{e(f["statement"])}'
@@ -5563,7 +5810,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                      f'verifiers check it here like any other attempt.' if a.get("outside") else ""))]
         # The datasets the attempt used, each with its version: a paper's attempt can use several.
         for x in (attempt_sets(data, a) if paper else [a]):
-            rows_ += [("Dataset", (f'<a href="{root}{e(page_of(x["key"]))}">{e(x["label"])}</a> ' if paper else "")
+            rows_ += [("Dataset", (f'<a href="{root}{e(report_path(data, x["key"]))}">{e(x["label"])}</a> ' if paper else "")
                        + f'(<a href="{e(archive_url(x["key"]))}">on {e(ARCHIVES.get(split_key(x["key"])[0], {}).get("label", split_key(x["key"])[0]))}</a>)'),
                       ("Version", e(x["dataset_version"] or "not recorded")
                        + (f' (<a href="https://doi.org/{e(x["dataset"]["doi"])}">doi:{e(x["dataset"]["doi"])}</a>)'
@@ -5600,13 +5847,9 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     archive_link = lambda k, text: (f'<a href="{e(archive_url(k))}" target="_blank" rel="noopener">{text}</a>')
     archive_of = lambda k: e(ARCHIVES.get(split_key(k)[0], {}).get("label", split_key(k)[0]))
     if paper:   # the paper's DOI is under its title, and each dataset's links are in the table of datasets
-        # The lead also opens the page of each dataset the page's attempts used, where its findings about the data
-        # and its contributors are, so that a reader does not have to find it in the table at the side; a paper
-        # with many datasets links to the table instead.
-        pages = [k for k in about if current_attempts(data).get(k) or k in data.get("claim_files", {})]
-        actions = ([f'<a href="{root}{e(page_of(k))}">Dataset page: {e(dataset_label(k))}</a>' for k in pages]
-                   if len(pages) <= DATASET_LINKS else
-                   [f'<a href="#datasets">Pages of the {len(pages)} datasets</a>'])
+        # The findings about the data are on this page, and what leads it (verdicts) links to the report on a dataset
+        # that has it elsewhere.
+        actions = []
     else:
         actions = [archive_link(dandiset, f"View on {archive_of(dandiset)}")]
         actions += [f'<a href="https://doi.org/{e(a["paper"])}">Paper</a>' for a in atts] if len(atts) == 1 else []
@@ -5646,6 +5889,20 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     current = current_attempts(data)
     same_paper = [] if paper else [t for t in data["targets"] if target and t["key"] != dandiset
                                     and set(t["papers"]) & set(target["papers"])]
+    # On a dataset's report: the other papers that use its data, each opening its own page.
+    reused_by = ""
+    if paper and not one:
+        cards, n_other = "", 0
+        for k in found["home"]:
+            theirs = [q for q in papers_of(data) if k in q["datasets"] and q["key"] != paper["key"]]
+            n_other += len(theirs)
+            if theirs and len(found["home"]) > 1:
+                cards += f'<h3 style="margin-top:14px">{e(dataset_label(k))}</h3>'
+            cards += dataset_papers(data, k, root, theirs)
+        reused_by = (f'<section class="panel" id="papers"><h2>Other papers that use these data <span class="count">{n_other}'
+                     f'</span></h2><p class="sub small" style="margin-top:12px">Each opens the paper&rsquo;s page, with its '
+                     f'claims. What its attempts found about the data is in this report.</p>'
+                     f'<div class="results" style="margin-top:12px">{cards}</div></section>') if n_other else ""
     related = ""
     if same_paper:
         links = ""
@@ -5728,7 +5985,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     notes_panel = (f'<section class="tabpanel" id="notes"><h2>Notes on the paper</h2>'
                    f'<p class="sub small" style="margin-top:12px">What the attempts found about the paper itself: a '
                    f'method or rule it does not give, a place where it disagrees with itself, published code that '
-                   f'does something else. What they found about the data is on each dataset&rsquo;s page.</p>'
+                   f'does something else. What they found about the data is under <a href="#findings">Data findings</a>.</p>'
                    f'<ul class="findings">' + "".join(
                        f'{finding_open(finding_anchor(a, f))}<span><span class="kind">'
                        f'{e(FINDING_KINDS.get(f["kind"], f["kind"]))}</span></span>'
@@ -5741,15 +5998,26 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                    + '</section>') if notes else ""
     questions_panel = (f'<section class="tabpanel" id="questions"><h2>Questions</h2>{questions_body}</section>'
                        if questions and not notes else "")
-    tab_defs = [("claims", "Claims tested", n),
+    # On a dataset's report the data findings are the first tab, and the one shown unless there are none; on the page
+    # of a paper that reuses the data, or of one attempt, they follow the claims.
+    data_tab = [("findings", "Data findings", found["open"])] if paper else []
+    leads = bool(paper and found["home"])
+    tab_defs = [*(data_tab if leads else []), ("claims", "Claims tested", n), *([] if leads else data_tab),
                 *([("notes", "Notes on the paper", len(notes) + len(questions))] if notes else []),
                 *([] if paper else [("findings", "Findings about the data", len(all_findings))]),
                 *([("questions", "Questions", len(questions))] if questions and not notes else []),
                 ("notebooks", "Notebooks", n_notebooks), ("verification", "Cross-check", n_rounds),
                 ("differences", "Method differences", len(deviations)), ("provenance", "Provenance", None)]
-    # Findings about the data belong to the dataset: on a paper's page, a pointer to its datasets' pages.
     if paper:
-        findings_panel = ""
+        findings_panel = (f'<section class="tabpanel" id="findings"><h2>Data findings</h2>'
+                          f'<p class="sub small" style="margin-top:12px">'
+                          + ('What was found about the data themselves, for their owner and the archive, by the attempts '
+                             'on this paper and on any other paper that uses the data. The most serious are first'
+                             + (" under each dataset." if len(found["keys"]) > 1 else ".")
+                             if leads else
+                             f'What {"this attempt" if one else "the attempts on this paper"} found about the data '
+                             f'themselves, for their owner and the archive. The most serious are first.')
+                          + f'</p>{found["html"]}</section>')
     else:
         findings_panel = (f'<section class="tabpanel" id="findings"><h2>Findings about the data</h2>'
                           f'<p class="sub small" style="margin-top:12px">What attempts found about the dataset itself, '
@@ -5757,7 +6025,9 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     tab_buttons = ""
     for key, label, c in tab_defs:
         count = f' <span class="count">{c}</span>' if c is not None else ""
-        tab_buttons += f'<button type="button" role="tab" data-panel="{key}" aria-selected="false">{label}{count}</button>'
+        shown = " data-first" if key == ("findings" if leads and (found["open"] or found["earlier"]) else "claims") else ""
+        tab_buttons += (f'<button type="button" role="tab" data-panel="{key}"{shown} aria-selected="false">'
+                        f'{label}{count}</button>')
 
     if paper:   # the table of datasets has each one's version
         tested_on = ""
@@ -5771,7 +6041,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
              else e(dataset_label(dandiset)))
     if paper:
         # One line for each dataset, with everything about it that was scattered over the header: the version
-        # tested, its size, the findings about its data (on its page), and where it is on the archive. A paper's
+        # tested, its size, the findings about its data, and where it is on the archive. A paper's
         # page lists all the paper's datasets; an attempt's, those the attempt used.
         by_target = {t["key"]: t for t in data["targets"]}
         used_rows: dict = {}
@@ -5780,20 +6050,22 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                 used_rows.setdefault(x["key"], []).append(x)
         listed = list(used_rows) if one else list(dict.fromkeys([*paper["datasets"], *used_rows]))
         lines = ""
-        problems: list[tuple[str, str, str]] = []   # the open ones that change results: dataset, statement, link
         for k in listed:
             mine_ = used_rows.get(k, [])
             t = by_target.get(k) or {}
-            n_k = sum(1 for x in mine_ if not x.get("deprecated") for f in x["findings"] if f.get("scope") != "fixed")
+            here = k in found["home"]   # this page is the dataset's report
+            n_k = (open_now(data, k) if here else
+                   sum(1 for x in mine_ if not x.get("deprecated") for f in x["findings"] if f["scope"] == "current"))
             has_page = k in current or k in data.get("claim_files", {})
-            name_ = (f'<a href="{root}{e(page_of(k))}">{e(dataset_label(k))}</a>' if has_page else e(dataset_label(k)))
+            at = f"#{data_anchor(k)}"   # its part of the data findings on this page
+            name_ = (f'<a href="{at if here else root + e(report_path(data, k))}">{e(dataset_label(k))}</a>' if has_page else e(dataset_label(k)))
             cells = [name_,
                      "; ".join(dict.fromkeys(version_text(x) for x in mine_)) if mine_
                      else '<span class="muted">not used by an attempt</span>',
                      (f'<span title="{t["size_gb"]:,.1f} GB, {t["files"]:,} files">{human_size(t["size_gb"])}</span>'
                       if t.get("size_gb") is not None else ""),
                      "" if not mine_ else
-                     f'<a href="{root}{e(page_of(k))}#findings">{n_k} open finding{"" if n_k == 1 else "s"} about the data</a>'
+                     f'<a href="{at}">{n_k} open finding{"" if n_k == 1 else "s"} about the data</a>'
                      if n_k else '<span class="muted">no findings about the data</span>',
                      archive_link(k, f"on {archive_of(k)}"),
                      f'<a href="{root}api/{page_of(k).rstrip("/")}.json">JSON</a>' if mine_ and k in current else ""]
@@ -5814,12 +6086,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                              f'A problem in version {seen} of this dataset changed results; it has not been looked '
                              f'for in the newest version, {e(f.get("newest") or "")}' if f["scope"] == "older" else
                              'A problem in this dataset changes results')
-                    # The dataset's page lists the findings of its current attempts: an attempt a later one
-                    # replaced has no anchor there to link to (senzai-2017-01, 2026-11-25).
-                    see = (f' <a href="{root}{e(page_of(k))}#{e(finding_anchor(x, f))}">See the finding</a>'
-                           if any(c["id"] == x["id"] for c in current.get(k, [])) else "")
-                    if f["scope"] == "current":
-                        problems.append((dataset_label(k), f["statement"], see))
+                    see = f' <a href="#{e(finding_anchor(x, f))}">See the finding</a>'   # under Data findings
                     lines += (f'<tr class="sets-own"><td colspan="{len(cells)}"><span class="tag changes">'
                               f'{CHANGES_LABEL if f["scope"] == "current" else "Changed results"}</span> {where}.'
                               f'{see}</td></tr>')
@@ -5833,7 +6100,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                           f'this dataset alone'
                           + (f': {said}' if n_own else "") + '. <span class="muted">The others also use data from '
                           'outside it, or are on data the paper deposited elsewhere.</span></td></tr>')
-        problems_lead = problems_block(problems, counts)
+        problems_lead = problems_block(found["problems"], counts, named=len(found["keys"]) > 1)
         heading = ("Data the paper reuses" if paper["relation"] == ["reuses"] else
                    "Dataset" if len(listed) == 1 else "Datasets")
         sets = (f'<div class="sets" id="datasets"><table aria-label="{heading}"><caption>{heading}</caption><tbody>'
@@ -5880,8 +6147,8 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
   {top}
   <div class="phead">
   <div class="phead-main">
+  {verdicts(data, paper, one, counts, found, root)}
   {problems_lead}
-  <p class="result-line">{reproduced_line(counts, "#claims")}</p>
   {summary_block(atts, name=lambda a: ", ".join(e(x["label"]) for x in attempt_sets(data, a)))}
   {responses_block(data, paper, one, root)}
   {superseded}
@@ -5906,12 +6173,13 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     body = f'''{header}<main>
   {attempts_timeline(data, dandiset, root, atts, paper=paper)}
   <div class="tabs" role="tablist">{tab_buttons}</div>
+  {findings_panel if leads else ""}
   <section class="tabpanel" id="claims"><h2>Claims tested</h2>
     <div class="subtabs" id="claim-filter" role="group" aria-label="Show claims by outcome"></div>
     {claims_html}
     <nav class="pager" id="claim-pager" aria-label="Pages of claims"></nav></section>
+  {"" if leads else findings_panel}
   {notes_panel}
-  {findings_panel}
   {questions_panel}
   <section class="tabpanel" id="notebooks"><h2>Notebooks</h2>
     <p class="sub small" style="margin-top:12px">Every registered entry that uses {"the paper&rsquo;s datasets" if paper else "this dataset"}. An entry can hold
@@ -5924,6 +6192,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
     {deviations_html}</section>
   <section class="tabpanel" id="provenance"><h2>Provenance</h2>{provenance_html}{others_full}</section>
   {related}
+  {reused_by}
   {paper_badges_panel(data, paper, root) if paper and not one else ""}
   <div class="prevnext">{prev_link}{next_link}</div>
 </main>'''
@@ -5936,7 +6205,9 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
         return shell(data, f'{paper["byline"]}: {paper["title"]} · {SITE_NAME}', root, "papers", body,
                      CLAIMS_JS + TABS_JS + BADGE_PICK_JS, path=f'papers/{paper["key"]}/',
                      description=f'Reproduction attempts on {paper["byline"]}, "{paper["title"]}", from its open data: '
-                                 f'{n} claims, their outcomes, notebooks and verification.')
+                                 + (f'{found["open"]} open findings about the data in '
+                                    f'{", ".join(dataset_label(k) for k in found["home"][:DATASET_LINKS])}, and ' if leads else "")
+                                 + f'{n} claims, their outcomes, notebooks and verification.')
     path = f"{page_of(dandiset)}{attempt['id']}/" if attempt else page_of(dandiset)
     title = dandiset_title(dandiset, atts)
     return shell(data, f"{attempt['id']} (earlier attempt) · {title}" if attempt else title, root, "datasets",
@@ -6047,7 +6318,11 @@ def build(data: dict, output: Path) -> None:
     for key, attempts in current_attempts(data).items():
         page = output / page_of(key)
         page.mkdir(parents=True, exist_ok=True)
-        (page / "index.html").write_text(page_dataset(data, key))
+        # A dataset's address is the one its archive, its badge and its JSON file link to: it stays, and leads to the
+        # report on its paper's page when the dataset has one there. Links to one of its findings lead to the finding.
+        (page / "index.html").write_text(
+            redirect_page(report_path(data, key), "../" * page_of(key).count("/")) if home_of(data, key)
+            else page_dataset(data, key))
         for a in earlier_attempts(data, key):
             # An earlier attempt's page was under its dataset; it is under its paper now.
             (page / a["id"]).mkdir(exist_ok=True)
@@ -6083,7 +6358,7 @@ def build(data: dict, output: Path) -> None:
         # The DANDI pages and API files were at dandisets/<id>/ before; links to them are kept working.
         if split_key(key)[0] == "dandi":
             old = output / "dandisets" / split_key(key)[1]
-            for sub, target in [("", page_of(key))] + [(a["id"] + "/", attempt_own_path(data, a) or page_of(key) + a["id"] + "/")
+            for sub, target in [("", report_path(data, key))] + [(a["id"] + "/", attempt_own_path(data, a) or page_of(key) + a["id"] + "/")
                                                        for a in earlier_attempts(data, key)]:
                 (old / sub).mkdir(parents=True, exist_ok=True)
                 (old / sub / "index.html").write_text(redirect_page(target, "../../" + ("../" if sub else "")))
@@ -6346,13 +6621,15 @@ def renamed_redirects(data: dict, output: Path) -> None:
 
 
 def redirect_page(target: str, root: str) -> str:
-    """A page that sends the reader on to where its content moved, keeping the query and the anchor."""
-    url = e(root + target)
+    """A page that sends the reader on to where its content moved, keeping the query and the anchor. The target can
+    name an anchor of its own, for an address opened without one."""
+    target, _, anchor = target.partition("#")
+    url, at = e(root + target), e(f"#{anchor}" if anchor else "")
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
             f'<link rel="canonical" href="{e(SITE_URL + target)}"><meta name="robots" content="noindex">'
-            f'<meta http-equiv="refresh" content="0; url={url}">'
-            f'<script>location.replace("{url}"+location.search+location.hash)</script></head>'
-            f'<body><p>This page moved to <a href="{url}">{e(target)}</a>.</p></body></html>\n')
+            f'<meta http-equiv="refresh" content="0; url={url}{at}">'
+            f'<script>location.replace("{url}"+location.search+(location.hash||"{at}"))</script></head>'
+            f'<body><p>This page moved to <a href="{url}{at}">{e(target)}</a>.</p></body></html>\n')
 
 
 def robots(data: dict) -> str:
@@ -6381,7 +6658,9 @@ def sitemap(data: dict) -> str:
                        "runners/", "contact/", "method/",
                        "pipeline/", "api/")]
     pages += [(f"{kind}/", data["generated"][:10]) for kind in INDEX_LISTS]
-    pages += [(page_of(d), max(a["date"] for a in atts)) for d, atts in current_attempts(data).items()]
+    # A dataset read on its paper's page (home_of) is there already: its own address leads to it.
+    pages += [(page_of(d), max(a["date"] for a in atts)) for d, atts in current_attempts(data).items()
+              if not home_of(data, d)]
     pages += [(page_of(d), data["generated"][:10]) for d in claims_only(data)]
     pages += [(f'papers/{p["key"]}/', p["date"] or data["generated"][:10]) for p in papers_of(data)]
     pages += [(f"authors/{orcid}/", max([q["date"] for q in a["papers"] if q["date"]] or [data["generated"][:10]]))

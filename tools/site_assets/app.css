@@ -31,7 +31,8 @@ unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304
 :root{--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Source Serif 4",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--surface);color:var(--text);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
+/* A word longer than its line (a file name, say) breaks, so that the page does not scroll sideways on a phone. */
+body{margin:0;background:var(--surface);color:var(--text);font:16px/1.55 var(--sans);overflow-wrap:break-word;-webkit-font-smoothing:antialiased;
 text-rendering:optimizeLegibility}
 a{color:var(--link)}
 /* Where nearly every word is a link (a paper's datasets table, the rows of lists and cards, the crumbs, the attempts
@@ -327,7 +328,7 @@ border-radius:3px;cursor:pointer}
 
 /* dandiset page */
 .dhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
-.dhead h1{flex:1 1 420px}
+.dhead h1{flex:1 1 420px;min-width:0}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:14px 0 4px;font-size:.92rem}
 .summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 0}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:24px 0 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -378,8 +379,10 @@ padding:10px 12px;cursor:pointer;white-space:nowrap}
 .claim-meta .why{font-size:inherit;font-weight:600;color:var(--text2)}
 .claim-meta .why+.source::before{content:"·";margin-right:10px}
 .claim-meta .tag{font-size:.74rem}
+/* A label that names where the data are can be longer than a phone is wide: it wraps, so the page does not scroll sideways. */
+.claim-meta .tag,.claim-id{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
 .claim-id{margin-left:auto;padding-left:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.74rem;
-color:var(--muted);text-decoration:none;white-space:nowrap}
+color:var(--muted);text-decoration:none}
 .claim-id::before{content:"#";opacity:.6}
 .claim-id:hover,.claim-id:focus-visible{color:var(--link);text-decoration:underline}
 .notes{color:var(--text2);font-size:.92rem;margin:0;max-width:84ch}
@@ -416,10 +419,10 @@ border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transfo
 .group>summary::-webkit-details-marker{display:none}
 .group>summary::before{content:"+";color:var(--muted);font-weight:600;width:10px}
 .group[open]>summary::before{content:"−"}
-.findings li,.plain li{display:grid;grid-template-columns:180px 1fr;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);
+.findings li,.plain li{display:grid;grid-template-columns:180px minmax(0,1fr);overflow-wrap:anywhere;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);
 font-size:.92rem;color:var(--text2)}
 .findings li:first-child,.plain li:first-child{border-top:0}
-@media (max-width:640px){.findings li,.plain li{grid-template-columns:1fr}}
+@media (max-width:640px){.findings li,.plain li{grid-template-columns:minmax(0,1fr)}}
 /* A finding with an anchor (finding_anchor in build_site.py): a link to itself at the end of its statement, shown on
    hover or focus (and always where there is no hover), and the finding a link points to marked. */
 .findings li.finding{scroll-margin-top:70px}
@@ -428,9 +431,9 @@ font-size:.92rem;color:var(--text2)}
 .findings li.finding:hover .finding-link,.findings li.finding:target .finding-link,.finding-link:focus-visible{opacity:1}
 .finding-link:hover,.finding-link:focus-visible{color:var(--link);text-decoration:underline}
 @media (hover:none){.finding-link{opacity:.6}}
-.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 12px;font-size:.92rem;margin:0}
+.kv{display:grid;grid-template-columns:180px minmax(0,1fr);overflow-wrap:anywhere;gap:6px 12px;font-size:.92rem;margin:0}
 .kv dt{color:var(--text2)}.kv dd{margin:0}
-@media (max-width:640px){.kv{grid-template-columns:1fr}}
+@media (max-width:640px){.kv{grid-template-columns:minmax(0,1fr)}}
 .related{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.9rem}
 .prevnext{display:flex;justify-content:space-between;gap:16px;margin-top:32px;font-size:.9rem}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -529,6 +532,9 @@ td.ps.none::before{visibility:hidden}
 details.badge-how{padding:0}
 details.badge-how>summary{display:flex;align-items:center;gap:14px;padding:10px 16px;cursor:pointer;list-style:none}
 details.badge-how>summary::-webkit-details-marker{display:none}
+/* The badge is drawn about 620px wide: it shrinks to the room there is, and goes under the heading on a phone. */
+details.badge-how>summary img{min-width:0;max-width:100%;height:auto}
+@media (max-width:820px){details.badge-how>summary{flex-wrap:wrap;gap:8px 14px}}
 details.badge-how>summary h2{font-size:.95rem;margin:0;font-weight:600;color:var(--text2)}
 details.badge-how>p,details.badge-how>pre{margin-left:16px;margin-right:16px}
 details.badge-how>p:last-child{margin-bottom:14px}
@@ -565,13 +571,29 @@ pre.snippet{background:var(--surface);border:1px solid var(--line);border-radius
 .result .legend.compact{gap:6px 18px;font-size:.95rem}
 .result .legend.compact .swatch{width:18px;height:18px;font-size:.7rem;margin-right:6px;vertical-align:-3px}
 .phead-side .sets{margin:12px 0 4px;font-size:inherit;overflow:visible}
-.phead-side .sets table,.phead-side .sets tbody{display:block}
+.phead-side .sets table,.phead-side .sets tbody,.phead-side .sets caption{display:block}
 .phead-side .sets tr{display:flex;flex-wrap:wrap;gap:0 10px;padding:6px 0;border-top:1px solid var(--line)}
 .phead-side .sets tr:last-child{border-bottom:1px solid var(--line)}
 .phead-side .sets th,.phead-side .sets td{border:0!important;padding:1px 0;white-space:normal}
 .phead-side .sets td:empty{display:none}
 .phead-side .sets td.sets-break{display:block;flex:0 0 100%;height:0;padding:0}
 .phead-side .sets-why{font-size:inherit}
+/* What leads a paper's page: the findings about its data and its claims, side by side; the first is the page's subject. */
+.verdicts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.verdict{border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+.verdict:first-child{border-color:var(--text)}
+.verdict p{margin:0;font-size:.88rem;color:var(--text2)}.verdict p+p{margin-top:6px}
+.verdict .verdict-head{font-size:.82rem;font-weight:650}.verdict-head .muted{font-weight:400;margin-left:4px;overflow-wrap:anywhere}
+.verdict .verdict-big,.verdict .result-line{font-size:1.05rem;color:var(--text)}
+.verdict-big strong,.verdict .result-line strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.verdict .result-line a{display:block;font-size:.88rem;margin-top:6px}
+.verdict-small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+@media (max-width:560px){.verdicts{grid-template-columns:minmax(0,1fr)}}
+/* A dataset's part of the data findings on a paper's page. */
+.dgroup{margin:26px 0 0;padding-top:16px;border-top:2px solid var(--text);font-size:1.1rem;scroll-margin-top:70px}
+.dgroup-name{margin:4px 0 0;font-weight:600}
+.dgroup-facts{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;color:var(--text2)}
+.tabpanel .badge-how{margin-top:18px}
 /* A paper's other sources: by name in the sidebar, in full under Provenance. */
 .srcs{margin:14px 0 4px}.srcs-head{font-size:.82rem;font-weight:650;color:var(--text2);margin:0 0 4px}
 .srcs ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
