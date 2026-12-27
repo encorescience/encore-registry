@@ -78,20 +78,24 @@ outcomes:
   notes: Best mean scores with UMAP, PCA and no reduction are 0.489, 0.294 and 0.208 for K-Means (silhouette),
     -2.6, -14.3 and -222.8 for GMM (log-likelihood of the left-out patient) and 0.435, -1 and -1 for
     DBSCAN. Of the 100 GMM candidates on UMAP, 29 (two components) and 25 (three) failed to fit in some
-    subsample and were not chosen. In the cosine variant DBSCAN without reduction scores 0.443 and with
-    UMAP -0.438. The PCA grid of the code gives -1 as well. The scores are taken in the reduced space,
-    so a higher score does not by itself show better clusters. The four extra seeds were run for K-Means
-    and GMM with UMAP only, on every eighth left-out patient; the K-Means scores were 0.492 to 0.494
-    and the best GMM scores 4.6 to 28.0, so the order against PCA and no reduction is the same. The
-    DBSCAN search was not repeated with other seeds.
+    subsample and were not chosen. For DBSCAN the order holds only because no candidate on PCA or the
+    unreduced matrix gave a valid solution. In the cosine variant DBSCAN without reduction scores 0.443,
+    above the 0.435 of UMAP in the main search, and with UMAP -0.438. The PCA grid of the code gives
+    -1 as well. The scores are taken in the reduced space, so a higher score does not by itself show
+    better clusters. The four extra seeds were run for K-Means and GMM with UMAP only, on every eighth
+    left-out patient; the K-Means scores were 0.492 to 0.494 and the best GMM scores 4.6 to 28.0, so
+    the order against PCA and no reduction is the same. The DBSCAN search was not repeated with other
+    seeds.
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - UMAP's random state in the K-Means and GMM searches is not set in the paper's notebooks; it is drawn
     per left-out patient from the claim's generator.
   - The cosine DBSCAN search reuses the embeddings of the Euclidean one.
@@ -118,8 +122,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - The search shares its draws with umap-best-reduction; the extra seeds use every eighth left-out
     patient.
 - claim: gmm-three-clusters
@@ -137,18 +143,27 @@ outcomes:
     against three components 13.6 and 9.9, 11.7 and -2.8, 4.6 and 0.5, 8.1 and 28.0), and the outcome
     would be not reproduced in the other three. BIC, the code's criterion, is lower for the best three-component
     model (-3861 against 972). Final sizes 31, 40 and 45, outside tolerance, as with all four other
-    random states and 99 of 100 random states 0 to 99.
+    random states and 99 of 100 random states 0 to 99. The part that holds is not firm. The median over
+    patients is 6.77 with three components and -4.66 with two, and 79 of 116 patients have the higher
+    value with three, but the mean with three hangs on a few very low values. Three components win in
+    73% of 2000 bootstrap resamples of the patients. The two best candidates of the main search, fitted
+    again on all 116 subsamples with four other random states, give three components the higher mean
+    each time (-0.78 to -3.52 with one failed fit, against -4.72 to -4.86).
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - The search shares its draws with umap-best-reduction; the extra seeds use every eighth left-out
     patient.
   - Candidates that failed in any subsample are ranked last, as scikit-learn does.
+  - The whole search was not repeated on all 116 left-out patients with the four extra seeds, to keep
+    the notebook within its time limit. The two best candidates were.
 - claim: dbscan-two-clusters
   outcome: not_reproduced
   notebook: reproduce_vered_2026.ipynb
@@ -157,18 +172,24 @@ outcomes:
   notes: 'One cluster of 116 patients and no noise, for random state 42, the four others and all of
     0 to 99. In the same embedding eps 0.8 gives two clusters with 61 noise patients, eps 0.9 three
     clusters, and eps 1.0 or more one. The best model of the search here (eps 0.93) gives three clusters
-    of 43, 41 and 20 with 12 noise patients. While preparing (not in the notebook), umap-learn 0.6.1
-    on the authors'' feature table gave clusters of 77 and 30 with 9 noise patients, and 0.5.7 gave
-    one cluster, so the version may decide this outcome. Question for the authors: which version of
-    umap-learn produced the published DBSCAN clusters?'
+    of 43, 41 and 20 with 12 noise patients. The embedding stored in the authors'' model file gives,
+    with the same DBSCAN settings, two clusters of 77 and 28 with 11 noise patients (ARI 0.82 with their
+    assignments). UMAP fitted here to their own feature table gives one cluster and a more compact embedding
+    (median distance between patients 1.85 against 2.21), so the failure comes from the UMAP embedding
+    and not from the features. While preparing (not run in the notebook), three random states with releases
+    0.5.5 and 0.5.6 on the authors'' feature table gave no two clusters like the paper''s either, and
+    0.6.1 did, but the authors'' model files lack attributes that 0.6.1 has. Question for the authors:
+    which version of umap-learn, on which system, produced the published DBSCAN clusters?'
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
 - claim: table-s5-kmeans-best-validity
   outcome: partially_reproduced
   notebook: robustness_vered_2026.ipynb
@@ -186,8 +207,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
 - claim: kmeans-most-stable
   outcome: not_reproduced
   notebook: robustness_vered_2026.ipynb
@@ -206,8 +229,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - DBSCAN has 5 trials per subsample (580 in all, standard error 0.002) and not 50, to stay within
     the time limit; the extra seeds have 3 trials for K-Means and GMM and 1 for DBSCAN.
 - claim: model-agreement
@@ -228,8 +253,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - The pairs with DBSCAN have 5 trials per subsample and not 50, to stay within the time limit.
 - claim: clusters-same-age-sex
   outcome: reproduced
@@ -245,8 +272,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
 - claim: clusters-same-disease-characteristics
@@ -262,8 +291,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - Age at onset is age minus disease duration in months over 12, as the dataset has no such column;
@@ -284,8 +315,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - The motor family has four of its six measures, as the gait speeds are missing.
@@ -312,8 +345,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - The cognitive family of the correction has MoCA and CTT2 only, as CTT1 and the serial-7 count are
@@ -342,8 +377,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - The cognitive family of the correction has MoCA and CTT2 only, as CTT1 and the serial-7 count are
@@ -392,8 +429,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 28 controls (23 with a walking recording), where the paper states 30. The paper's own feature table
@@ -414,8 +453,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 28 controls (23 with a walking recording), where the paper states 30. The paper's own feature table
@@ -437,8 +478,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 28 controls (23 with a walking recording), where the paper states 30. The paper's own feature table
@@ -459,8 +502,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 28 controls (23 with a walking recording), where the paper states 30. The paper's own feature table
@@ -478,8 +523,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 28 controls (23 with a walking recording), where the paper states 30. The paper's own feature table
@@ -495,15 +542,19 @@ outcomes:
     each; 0.003 and 0.009 with the authors'' assignments), and without the six patients of highest power
     gamma differs (0.005). The absence therefore depends on the scale. Question for the authors: was
     absolute power compared on a linear or a logarithmic scale, and were the recordings of extreme amplitude
-    kept?'
+    kept? The outcome is not robust. It rests on three recordings with extreme power (PDM051, PDM045,
+    PDM024): without them gamma differs on the linear scale (corrected p 0.047), and theta, alpha and
+    gamma on the logarithmic one (0.002, 0.003 and 0.003).'
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - Linear power is the main reading, as the criterion sets; the logarithmic one gives the opposite
@@ -524,8 +575,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 'Assumed, as in the criterion: a global shift is the same extreme clusters in 7 or more of 13 regions,
@@ -553,8 +606,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
 - claim: exponent-pd0-below-hc
@@ -574,8 +629,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 28 controls (23 with a walking recording), where the paper states 30. The paper's own feature table
@@ -594,8 +651,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 28 controls (23 with a walking recording), where the paper states 30. The paper's own feature table
@@ -627,8 +686,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
 - claim: complexity-effect-smaller-walking
@@ -645,8 +706,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
 - claim: figs7-aperiodic-complexity-global
@@ -662,8 +725,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
   - 'Assumed, as in the criterion: a global shift is the same extreme clusters in 7 or more of 13 regions,
@@ -678,15 +743,21 @@ outcomes:
   assumed: true
   notes: Drop 0.0509 at rest and 0.0439 walking (SD over the seven features 0.009 and 0.003); rest is
     higher in 85% of trials. Extra generator seeds give 0.0525 and 0.0454, 0.0557 and 0.0495, 0.0543
-    and 0.0472, 0.0536 and 0.0469. All are outside the tolerances.
+    and 0.0472, 0.0536 and 0.0469. All are outside the tolerances. Most of each drop is the cost of
+    projecting changed data through UMAP. A control with nothing permuted drops 0.0471. Beyond it the
+    drop is +0.0037 at rest and -0.0033 walking (standard error 0.0006 each), with the same signs under
+    all five seeds. The order is unaffected, but the sizes and the tolerance checks mostly reflect the
+    projection.
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - 100 trials are used, a standard choice named in the criterion, as the paper gives no number.
 - claim: importance-stability-similar
   outcome: partially_reproduced
@@ -698,15 +769,19 @@ outcomes:
   assumed: true
   notes: 'ARI 0.796 at rest and 0.807 walking, a difference of 0.011 (extra seeds 0.009 to 0.017). Both
     are below the tolerances (0.81 and 0.83 at least) under all five seeds. Question for the authors:
-    what do the asterisks of Figure S8 compare, and by which test?'
+    what do the asterisks of Figure S8 compare, and by which test? In the control, with nothing permuted,
+    the ARI is 0.829, so most of the change in assignments is the cost of projecting the data anew through
+    UMAP.'
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - 100 trials are used, a standard choice named in the criterion, as the paper gives no number.
 - claim: importance-order-sitting
   outcome: partially_reproduced
@@ -717,14 +792,18 @@ outcomes:
   notes: Order alpha 0.0658, theta 0.0625, gamma 0.0533, LZC 0.0456, beta 0.0437, PermEn 0.0433, exponent
     0.0418 (standard errors 0.0013 to 0.0021). Beta is fifth in all five seeds. The exponent is last
     with 42 and 3042 and sixth with 1042, 2042 and 4042, where the outcome would be not reproduced.
+    Beyond the control (nothing permuted, drop 0.0471) only alpha, theta and gamma have a positive drop
+    (0.019, 0.015 and 0.006); beta has -0.003.
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - 100 trials are used, a standard choice named in the criterion, as the paper gives no number.
 - claim: importance-order-walking
   outcome: partially_reproduced
@@ -734,15 +813,19 @@ outcomes:
   seed_sensitive: true
   notes: Order beta 0.0484, PermEn 0.0457, theta 0.0455, alpha 0.0454, gamma 0.0424, LZC 0.0405, exponent
     0.0392 (standard errors 0.0016 to 0.0019). Beta is first in all five seeds. With 1042, 2042, 3042
-    and 4042 theta and alpha take the next two places and the outcome would be reproduced.
+    and 4042 theta and alpha take the next two places and the outcome would be reproduced. All seven
+    drops are within about 0.008 of the control (nothing permuted, drop 0.0471); that of beta is 0.0012
+    above it (standard error 0.0009).
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - 100 trials are used, a standard choice named in the criterion, as the paper gives no number.
 - claim: importance-same-across-regions
   outcome: reproduced
@@ -752,15 +835,20 @@ outcomes:
   notes: 'SD over regions 0.00049 with 100 trials and 0.00044 with 200 (reading a); 0.00034 at rest
     and 0.00089 walking (reading b); 0.0011 per feature and condition (reading c, above the limit).
     The mean drop of one column is 0.046. Reading (a) is below 0.001 under all five seeds (0.00052 to
-    0.00062 for the extra ones). Question for the authors: what is the SD of the text taken over?'
+    0.00062 for the extra ones). Question for the authors: what is the SD of the text taken over? The
+    test has little meaning. With nothing permuted the drop is 0.0477, more than the 0.0465 of a permuted
+    column, so the drop is the cost of projecting data anew through UMAP, which is the same for every
+    region, and evenness is close to guaranteed.'
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - 100 trials are used, a standard choice named in the criterion, as the paper gives no number.
   - The four extra seeds have 20 trials each.
 - claim: gmm-clinical-profile
@@ -770,12 +858,28 @@ outcomes:
     MoCA and CTT2 differ between the GMM clusters (corrected p = 0.012 each) and no demographic, motor
     or disease measure does, as the paper reports (cell blocked-parts).
 - claim: dbscan-clinical-profile
-  outcome: blocked
-  blocked_by: data_missing
-  notes: The criterion needs CTT1, the serial-7 count and genetic status. The DBSCAN model gives one
-    cluster here, so the present measures could not be compared either; with the authors' assignments
-    MoCA, CTT2 and part III differ (corrected p 0.022, below 0.001 and 0.024), as the paper reports
-    (cell blocked-parts).
+  outcome: not_reproduced
+  notebook: reproduce_vered_2026.ipynb
+  output: claim:dbscan-clinical-profile
+  assumed: true
+  notes: The final DBSCAN model gives one cluster of 116 patients for random state 42, the four others
+    and all of 0 to 99, so no test between two clusters exists and neither reproduced nor partially
+    reproduced can be reached, whatever the missing measures show. With the authors' assignments MoCA,
+    CTT2 and part III differ (corrected p 0.022, below 0.001 and 0.024), as the paper reports. CTT1,
+    the serial-7 count and genetic status are not in the dataset. The outcome was blocked before verification
+    round 1.
+  deviations:
+  - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
+    in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
+    the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
+    have the same rejected electrodes.
+  - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
+  - CTT1, the serial-7 count and genetic status could not be tested under any assignment, as the dataset
+    lacks them.
 - claim: gmm-neurophysiology
   outcome: reproduced
   notebook: reproduce_vered_2026.ipynb
@@ -790,8 +894,10 @@ outcomes:
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
   - Clusters are those of the final models with random state 42 (M4), named by reading (a) of M5; reading
     (b) gives the same names.
 - claim: dbscan-neurophysiology
@@ -802,21 +908,22 @@ outcomes:
   notes: The final model gives one cluster, so no difference between two clusters exists, for all random
     states tried. The authors' assignments on the features computed here show all six differences in
     the stated direction (exponent 1.070 and 1.690 at rest, 0.503 and 1.131 walking). The best model
-    of the search here gives three clusters. While preparing (not in the notebook), umap-learn 0.6.1
-    on the authors' feature table gave clusters of 77 and 30 with 9 noise patients, and 0.5.7 gave one
-    cluster, so the version may decide this outcome.
+    of the search here gives three clusters. The authors' stored UMAP embedding gives two clusters with
+    the same settings and every embedding fitted here gives one (see dbscan-two-clusters).
   deviations:
   - Preprocessing (M1) is a Python version of the authors' MATLAB toolkit, with MNE's extended infomax
     in place of runica and mne-icalabel in place of ICLabel for MATLAB. All-electrode means agree with
     the paper's feature table (correlation over participants 0.995 or more), and 270 of 277 recordings
     have the same rejected electrodes.
   - 'Assumed: umap-learn 0.5.7. The paper gives no version and its requirements.txt lists umap 0.1.1,
-    another package. The authors'' fitted models (Models/UMAP_*.pkl) hold exactly the attributes of
-    0.5.7 and were saved with scikit-learn 1.6.1.'
+    another package. The authors'' model files (Models/UMAP_*.pkl) hold the attributes of releases 0.5.5
+    to 0.5.7, those of the GMM and DBSCAN models lack one that 0.5.8 added, and they were saved with
+    scikit-learn 1.6.1 (January 2025), when 0.5.7 was the newest release. Only this version was run
+    in the notebooks.'
 findings:
 - kind: data_missing
   statement: Genetic status (LRRK2, GBA1, idiopathic), gait speed, CTT1 and the serial-7 count, which
-    the paper analyses, are not in the dataset. Eleven claims cannot be tested and one only in part.
+    the paper analyses, are not in the dataset. Ten claims cannot be tested, and two only in part.
   about: data
   severity: major
   versions: &id001
@@ -888,10 +995,11 @@ findings:
   notebook: reproduce_vered_2026.ipynb
   output: finding-channel-types
 - kind: methods_unavailable
-  statement: Which version of umap-learn was used? The paper does not say and requirements.txt lists
-    umap 0.1.1, another package. Version 0.5.7 was assumed from the attributes of the published models.
-    With it the final DBSCAN model gives one cluster, on the features computed here and on the authors'
-    own table, where the paper has two and seven noise patients.
+  statement: Which version of umap-learn was used, and on which system? The paper does not say and requirements.txt
+    lists umap 0.1.1, another package. The published model files fit releases 0.5.5 to 0.5.7, and 0.5.7
+    was assumed. With it the final DBSCAN model gives one cluster, on the features computed here and
+    on the authors' own table, where the paper has two and seven noise patients. The UMAP embedding
+    stored in the authors' model file is wider and gives two clusters (77 and 28, with 11 noise patients).
   about: paper
 - kind: methods_unavailable
   statement: Does the description of Figure 2A refer to absolute or relative power? The text says absolute
@@ -945,3 +1053,323 @@ findings:
   statement: The Results give both PD-1 and PD-0 lower alpha power than the other clusters, which cannot
     both hold. PD-0 has the lowest here.
   about: paper
+- kind: other
+  statement: The permutation importance (FeatureImportance.calc_feature_importance) compares UMAP's
+    stored embedding of the original data with a new projection of the permuted data. The projection
+    alone lowers the silhouette. With nothing permuted and the data shifted by 0.0001 the drop is 0.047
+    here, as large as the drop from permuting a feature. The reported drops therefore hold a constant
+    that is not importance, and the evenness over regions is close to guaranteed. A control with nothing
+    permuted would separate the two.
+  about: paper
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The two executed notebooks with the conclusion cells removed, the helper modules
+    and the claims file, with the paper's text. Summary tables with outcomes were still in both notebooks,
+    and the verifier saw them, so it says that this round was not blind. It ran parts of the analysis
+    on the authors' published feature table, tested the LZC helper on synthetic signals and queried
+    the archive's file lists. Its report is transcripts/vered-2026/verifier-1-report.md. Its other points.
+    The text misstated the imputation as the five nearest patients (problem 5); the column mean is what
+    runs, the text is corrected, and the notebook now prints the function, a check against column means
+    filled in by hand and the strategy named in the authors' model files, which is also the mean. Only
+    one UMAP version was run (problem 6); see dbscan-two-clusters. Seed 42 is unrepresentative for some
+    claims (problem 8); the conclusions and the summary now give the spread. It could not check the
+    Python ICA and ICLabel against EEGLAB, nor main Figures 1 to 4; nothing was added for these. It
+    found no place where the claims file misreads the paper, so no question was asked. How the revision
+    was run. The clean run of the whole entry was cut off by a two-hour limit on one command. The main
+    notebook had finished in it (73 minutes). The robustness notebook was then run in the same environment
+    with its current code, but with the features read from a cache made the same day by the same code
+    from the raw EEG, and its executed copy says so. All its outputs that existed before are identical
+    to those of the earlier clean run. A clean run of the revised robustness notebook is still to be
+    made.
+  results:
+  - claim: table1-pd-older
+    agrees: true
+    outcome: reproduced
+    reason: 66.13 vs 60.82 years, p = 0.006 (FDR 0.012). Both means are in tolerance (Main 16).
+    response: No change.
+  - claim: table1-pd-lower-cognition
+    agrees: true
+    outcome: partially_reproduced
+    reason: MoCA p = 0.0004 and CTT2 p = 0.004, with means in tolerance. CTT1 is absent, so two of three
+      tests hold (Main 18).
+    response: No change.
+  - claim: table1-pd-slower-gait
+    agrees: true
+    outcome: blocked
+    reason: There is no gait speed in the archive.
+    response: No change.
+  - claim: table1-pd-higher-updrs
+    agrees: true
+    outcome: reproduced
+    reason: Both p < 1e-15 and all four means are in tolerance (Main 20).
+    response: No change.
+  - claim: umap-best-reduction
+    agrees: true
+    outcome: reproduced
+    reason: UMAP beats PCA and vanilla for all three algorithms (Main 27). For DBSCAN this is only because
+      the Euclidean PCA and vanilla searches found no valid solution (-1). The cosine vanilla variant
+      (0.443) is above UMAP (0.435).
+    response: No change of outcome. The conclusion and the notes now say that for DBSCAN the claim holds
+      only because the other searches found no valid solution, and that the cosine variant without reduction
+      scores above UMAP.
+  - claim: kmeans-three-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: K 2 scores above K 3 (0.489 vs 0.422, and in all five seeds). Sizes are 38/38/40, and 40
+      exceeds the 38.5 limit (Main 29).
+    response: No change.
+  - claim: gmm-three-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three components score higher in the main search (-2.60 vs -4.71). Sizes 31/40/45 fail.
+      This is fragile (B4). (Problem 4) The winning score is -2.60 with an SD of 23.9 over patients,
+      against -4.71 for two components. Two components win in three of the four extra seeds. Those seeds
+      use only every eighth patient. "Partially reproduced" rests on this one comparison.
+    response: Outcome kept. Added the median and percentiles of the left-out log-likelihood, a bootstrap
+      over patients (three components win in 73%), and the two best candidates fitted again on all 116
+      subsamples with four other random states (three components win each time). The whole search with
+      the four extra seeds on all 116 patients was not run, as it would take the notebook over its time
+      limit. The conclusion, summary and notes say that the choice is not firm.
+  - claim: dbscan-two-clusters
+    agrees: true
+    outcome: not_reproduced
+    reason: One cluster of 116, in all 100 seeds (Main 33). (Problem 6) Older versions remain untested,
+      and all the DBSCAN failures depend on this assumption.
+    response: Outcome kept. The notebook now prints what the authors' model files hold. The record said
+      that they match 0.5.7 exactly; they match 0.5.5 to 0.5.7, and this is corrected. Added the authors'
+      stored embedding, on which the same DBSCAN gives two clusters (77 and 28, 11 noise), so the failure
+      comes from the UMAP fit. Other versions are not run in the notebook, as one environment holds
+      one version.
+  - claim: table-s5-kmeans-best-validity
+    agrees: true
+    outcome: partially_reproduced
+    reason: K-Means ranks best. Silhouette 0.417 and DBI 0.872 are just outside tolerance (Rob 5). DBSCAN
+      has no value, so the ranking is only against GMM.
+    response: No change.
+  - claim: kmeans-most-stable
+    agrees: true
+    outcome: not_reproduced
+    reason: DBSCAN 0.998 is above K-Means 0.743 and GMM 0.623. The DBSCAN value comes from one-cluster
+      fits (Rob 7, 9). (Problem 7) DBSCAN got 5 trials per subsample, not the 50 the criterion asks
+      for. This is disclosed. The standard error is 0.002 and the fits are degenerate.
+    response: No change. The number of trials stays at 5 for DBSCAN, for the time limit, and is recorded
+      as a deviation.
+  - claim: model-agreement
+    agrees: true
+    outcome: partially_reproduced
+    reason: K-Means and GMM agree most, 0.640 and in tolerance. Both DBSCAN pairs are 0.000 (Rob 11).
+    response: No change.
+  - claim: clusters-same-age-sex
+    agrees: true
+    outcome: reproduced
+    reason: Corrected p = 0.272 and 0.468 (Main 37).
+    response: No change.
+  - claim: clusters-same-disease-characteristics
+    agrees: true
+    outcome: reproduced
+    reason: Corrected p = 0.184, 0.277 and 0.184 (Main 39).
+    response: No change.
+  - claim: clusters-same-motor-severity
+    agrees: true
+    outcome: reproduced
+    reason: Smallest corrected p is 0.120. Part III has raw p = 0.030, and 32 of 100 seeds fail (Main
+      41).
+    response: No change of outcome. The conclusion now calls it fragile and gives the 32 of 100.
+  - claim: clusters-same-gait-speed
+    agrees: true
+    outcome: blocked
+    reason: No gait speed.
+    response: No change.
+  - claim: clusters-differ-moca
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Raw and corrected p = 0.061 at seed 42. This is seed-dependent: 67 of 100 seeds reproduce
+      it, as do the authors'' labels (Main 43). (Problem 8) The claims file fixes seed 42, so the outcomes
+      stand. The conclusions should state the spread.'
+    response: No change of outcome. The conclusion gives the 67 of 100 random states and says that 42
+      is not typical.
+  - claim: clusters-differ-ctt1
+    agrees: true
+    outcome: blocked
+    reason: There is one CTT column, and it is CTT2.
+    response: No change.
+  - claim: clusters-differ-ctt2
+    agrees: true
+    outcome: reproduced
+    reason: Corrected p = 0.005. Means 113.9/139.5/96.4 are in tolerance (Main 45).
+    response: No change of outcome. The conclusion now gives the spread over random states.
+  - claim: clusters-differ-serial7
+    agrees: true
+    outcome: blocked
+    reason: No serial-7 count.
+    response: No change.
+  - claim: pd2-best-cognition
+    agrees: true
+    outcome: blocked
+    reason: Two of four measures exist, and PD-2 is best on both. Even "partial" needs three.
+    response: No change.
+  - claim: pd0-pd1-same-cognition-distinct-eeg
+    agrees: true
+    outcome: blocked
+    reason: MoCA (p = 0.98) and CTT2 (p = 0.093) do not differ. All seven EEG features do in at least
+      one condition. CTT1 and serial-7 are unknown.
+    response: No change.
+  - claim: genetic-composition-differs
+    agrees: true
+    outcome: blocked
+    reason: No genotype.
+    response: No change.
+  - claim: lrrk2-highest-in-pd2
+    agrees: true
+    outcome: blocked
+    reason: No genotype.
+    response: No change.
+  - claim: gba1-comparable
+    agrees: true
+    outcome: blocked
+    reason: No genotype.
+    response: No change.
+  - claim: relative-power-differs
+    agrees: true
+    outcome: reproduced
+    reason: Largest corrected p is 1.8e-8 over all readings (Main 52).
+    response: No change.
+  - claim: fig2a-pd1-slowing
+    agrees: true
+    outcome: partially_reproduced
+    reason: Theta is highest and beta lowest, but alpha is lowest in PD-0, under both readings (Main
+      54).
+    response: No change.
+  - claim: fig2a-pd2-alpha
+    agrees: true
+    outcome: reproduced
+    reason: Relative alpha is highest (0.548). Theta 0.175 is below PD-1 and HC (Main 56).
+    response: No change.
+  - claim: fig2a-pd0-beta-gamma
+    agrees: true
+    outcome: partially_reproduced
+    reason: Relative beta and gamma are highest, but theta 0.272 is above HC 0.188 (Main 58).
+    response: No change.
+  - claim: fig2b-walking-relative-beta
+    agrees: true
+    outcome: reproduced
+    reason: 0.409 and 0.420 are above HC 0.357, and 0.266 is below (Main 60).
+    response: No change.
+  - claim: fig2b-walking-absolute-same
+    agrees: true
+    outcome: reproduced
+    reason: Linear corrected p = 0.39 in all bands. The result is not robust (B3). (Problem 3) Three
+      patients have walking power 50 to 70,000 times the median, which leaves the linear ANOVA with
+      almost no power. The criterion makes linear the main result, so the outcome stands. It should
+      be reported as not robust.
+    response: 'Outcome kept, and now reported as reproduced but not robust in the conclusion, summary,
+      README and notes. Added the tests without the three extreme recordings: gamma differs on the linear
+      scale (0.047), and theta, alpha and gamma on the logarithmic one.'
+  - claim: fig3-power-shifts-global
+    agrees: true
+    outcome: partially_reproduced
+    reason: 7 of 8 combinations hold. Theta at rest has a map correlation of -0.07 (Main 64).
+    response: No change.
+  - claim: exponent-differs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Corrected p < 1e-13, but PD-0 walking (0.328) is below the 0.333 limit (Main 66).
+    response: No change.
+  - claim: exponent-pd0-below-hc
+    agrees: true
+    outcome: reproduced
+    reason: PD-0 is below HC in both conditions. PD-2 is not significantly below (p = 0.98 and 0.64).
+      HC means are in tolerance (Main 68).
+    response: No change.
+  - claim: complexity-differs
+    agrees: true
+    outcome: reproduced
+    reason: Largest corrected p is 4.5e-6 (Main 70).
+    response: No change.
+  - claim: complexity-order
+    agrees: true
+    outcome: reproduced
+    reason: The order holds in 4 of 4 cases and all 12 means are in tolerance. 27 of 100 seeds fall
+      short (Main 72).
+    response: No change of outcome. The conclusion now gives the spread over random states.
+  - claim: complexity-effect-smaller-walking
+    agrees: true
+    outcome: reproduced
+    reason: Eta squared falls from 0.434 to 0.206 (LZC) and from 0.586 to 0.466 (PermEn) (Main 74).
+    response: No change.
+  - claim: figs7-aperiodic-complexity-global
+    agrees: true
+    outcome: reproduced
+    reason: 6 of 6 combinations hold (Main 76).
+    response: No change.
+  - claim: importance-higher-sitting
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.0509 is above 0.0439, but both are out of tolerance (Rob 15). (Problem 2) UMAP returns
+      its stored embedding for the original data but re-projects any changed data. Re-projection alone
+      costs silhouette. The absolute drops, and so the tolerance checks, mostly reflect the offset.
+      The rest-against-walking order is unaffected.
+    response: 'Outcome kept. Added the control asked for (nothing permuted, matrix shifted by 0.0001)
+      for all five generator seeds, and the drops minus the control: +0.0037 at rest and -0.0033 walking.
+      The method text, conclusion, summary and notes now say that the sizes mostly reflect the projection.
+      A finding about the paper''s method is added.'
+  - claim: importance-stability-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: ARI 0.796 and 0.807 differ by 0.011, but both are out of tolerance (Rob 17). (Problem 2)
+      UMAP returns its stored embedding for the original data but re-projects any changed data. Re-projection
+      alone costs silhouette.
+    response: Outcome kept. The ARI of the control (0.829) is added to the output, conclusion and notes.
+  - claim: importance-order-sitting
+    agrees: true
+    outcome: partially_reproduced
+    reason: Gamma is third and beta fifth. The exponent is last at seed 42, but only in 2 of 5 seeds
+      (Rob 19). (Problem 2) UMAP returns its stored embedding for the original data but re-projects
+      any changed data. Re-projection alone costs silhouette.
+    response: Outcome kept. The drops minus the control are printed for each feature, and the conclusion
+      says which are positive.
+  - claim: importance-order-walking
+    agrees: true
+    outcome: partially_reproduced
+    reason: Beta is first, but PermEn edges out theta by 0.0002 (standard error about 0.002). The other
+      four seeds meet the full criterion (Rob 21). (Problem 2) UMAP returns its stored embedding for
+      the original data but re-projects any changed data. Re-projection alone costs silhouette. Walking
+      features may have almost no importance. (Problem 8) It is partial at seed 42 but passes in the
+      other four.
+    response: Outcome kept. The conclusion now says that seed 42 is not typical and that the walking
+      drops are close to the control.
+  - claim: importance-same-across-regions
+    agrees: true
+    outcome: reproduced
+    reason: SD is 0.00049 under reading (a). The test has little meaning here (B2). (Problem 2) The
+      evenness across regions is close to guaranteed. The conclusions must say this.
+    response: Outcome kept, as the criterion gives it. The control for the same 200 trials is printed
+      (0.0477 against 0.0465 for one permuted column), and the conclusion says that evenness is close
+      to guaranteed and the test has little meaning.
+  - claim: gmm-clinical-profile
+    agrees: true
+    outcome: blocked
+    reason: MoCA and CTT2 differ (both 0.012), and nothing else available does. The criterion also needs
+      genetics and gait speed.
+    response: No change.
+  - claim: dbscan-clinical-profile
+    agrees: false
+    outcome: not_reproduced
+    reason: The recomputed DBSCAN model gives one cluster in every seed, so none of the tests can be
+      run. Both "reproduced" and "partially reproduced" are out of reach whatever data are missing.
+      dbscan-neurophysiology fails for the same reason and is scored not_reproduced. The two should
+      be treated alike.
+    response: Changed from blocked to not_reproduced, for the reason given. It has a section of its
+      own with the count of clusters under every random state and the tests on the authors' assignments.
+  - claim: gmm-neurophysiology
+    agrees: true
+    outcome: reproduced
+    reason: The order holds in both conditions (Main 78).
+    response: No change.
+  - claim: dbscan-neurophysiology
+    agrees: true
+    outcome: not_reproduced
+    reason: There is only one cluster, so nothing to compare (Main 80).
+    response: No change of outcome. dbscan-clinical-profile is now treated alike.

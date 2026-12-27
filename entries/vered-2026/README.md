@@ -50,14 +50,20 @@ complexity features and compares the clusters.
 | Walking: beta matters most, then theta and alpha (`importance-order-walking`) | Partially reproduced | robustness |
 | Importance even across regions (`importance-same-across-regions`) | Reproduced | robustness |
 | GMM clusters repeat the clinical picture (`gmm-clinical-profile`) | Blocked: data missing |  |
-| Clinical profile of the DBSCAN clusters (`dbscan-clinical-profile`) | Blocked: data missing |  |
+| Clinical profile of the DBSCAN clusters (`dbscan-clinical-profile`) | Not reproduced | main |
 | GMM clusters: same order of exponent and LZC (`gmm-neurophysiology`) | Reproduced | main |
 | DBSCAN: PD-1 steeper and less complex (`dbscan-neurophysiology`) | Not reproduced | main |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The features computed here agree closely with the feature table in the paper's repository. The clusters depend on the
-random state and on the version of UMAP, which the paper does not state (0.5.7 is assumed).
+random state and on the UMAP embedding, whose version the paper does not state (0.5.7 is assumed). DBSCAN gives two clusters on
+the embedding stored in the authors' model file and one on every embedding fitted here.
+
+Some outcomes are not firm. The absence of a difference in absolute power during walking rests on three extreme recordings.
+The choice of three GMM components changes with the seed. The permutation importance is mostly the cost of projecting changed
+data through UMAP, which is there with nothing permuted.
+
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/vered-2026-01.yaml`](../../attempts/vered-2026-01.yaml).
 
@@ -69,4 +75,4 @@ recordings, ranges and missing values of the clinical columns, and every recordi
 - `pdeeg.py`: loading, preprocessing and features. Other notebooks on this dataset can import it.
 - `subtypes.py`: the feature matrix, the models, the tests and the criteria of the claims.
 
-Each notebook streams all recordings and takes about 50 minutes on four cores.
+Each notebook streams all recordings and takes about 70 minutes on four cores.

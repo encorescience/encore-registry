@@ -240,7 +240,12 @@ def _tune_job(job):
 
 # ---------------------------------------------------------------- permutation importance
 def _importance_job(job):
-    """One trial of FeatureImportance.calc_feature_importance: silhouette drop and ARI per column group."""
+    """One trial of FeatureImportance.calc_feature_importance: silhouette drop and ARI per column group.
+
+    The last row is a control that is not in the authors' code: nothing is permuted, and the standardised matrix is
+    shifted by 0.0001. UMAP returns its stored embedding for the very data it was fitted on and projects any other
+    data anew, so the drop of the control is what the projection alone costs, whatever the features carry.
+    """
     x, seed, groups, perm_seed = job
     rng = np.random.default_rng(perm_seed)
     prep = Pipeline([("i", SimpleImputer(strategy="mean")), ("s", StandardScaler())]).fit(x)
@@ -250,11 +255,14 @@ def _importance_job(job):
     base, raw = silhouette_score(m.embedding_, km.labels_), km.labels_
     # the permuted copies of all groups are projected in one call per group
     out = []
-    for cols in groups:
-        xp = x.copy()
-        for c in cols:
-            xp[:, c] = rng.permutation(xp[:, c])
-        e = m.transform(prep.transform(xp))
+    for cols in [*groups, None]:
+        if cols is None:
+            e = m.transform(p + 1e-4)
+        else:
+            xp = x.copy()
+            for c in cols:
+                xp[:, c] = rng.permutation(xp[:, c])
+            e = m.transform(prep.transform(xp))
         lab = km.predict(e.astype(km.cluster_centers_.dtype))
         sil = silhouette_score(e, lab) if len(np.unique(lab)) > 1 else np.nan
         out.append((0.0 if np.isnan(sil) else base - sil, adjusted_rand_score(raw, lab)))

@@ -21,8 +21,9 @@ Where the parameters come from ("M1" to "M7" are the method notes in claims/vere
     (mne-icalabel's port of the network) and removed at the toolkit's thresholds.
 - Features (M2), matrix (M3), models (M4) and tests (M6): the paper's code (github.com/DanielVered/
   EEG-based-PD-Subtyping at e8c6780: FeatureExtraction.py, ClusteringUtilz.py, the notebooks).
-  UMAP's version is open (M4): 0.5.7 is assumed, as the authors' fitted models hold exactly the
-  attributes of that release and were saved with scikit-learn 1.6.1.
+  UMAP's version is open (M4): 0.5.7 is assumed. The authors' model files (`published_umap`) hold the
+  attributes of releases 0.5.5 to 0.5.7 and not one that 0.5.8 added, and were saved with scikit-learn
+  1.6.1 (January 2025), when 0.5.7 was the newest release.
 - Cluster names (M5): `match_table` (reading a) and `match_labels` (reading b).
 """
 
@@ -33,6 +34,7 @@ import io
 import json
 import os
 import multiprocessing
+import re
 import urllib.request
 import warnings
 from concurrent.futures import ProcessPoolExecutor
@@ -373,3 +375,19 @@ def published_clusters(subjects):
     names = {"K-Means": "Kmeans", "GMM": "GMM", "DBSCAN": "DBSCAN"}
     return {k: pd.read_csv(io.BytesIO(fetch(f"{CODE}Models/{v}_clusters.csv"))).set_index("Subject").clusterID.reindex(subjects).values
             for k, v in names.items()}
+
+
+def published_umap(name, components, patients=116):
+    """What the authors' model file Models/UMAP_<name>.pkl holds: its short strings (attribute names, settings and
+    versions) and the stored UMAP embedding. The file is read as bytes and never unpickled, as a pickle can run code."""
+    b = fetch(f"{CODE}Models/UMAP_{name}.pkl")
+    words = []
+    for m in re.finditer(rb"\x8c([\x01-\x40])", b):          # opcode SHORT_BINUNICODE and the length
+        w = b[m.end():m.end() + m.group(1)[0]]
+        if re.fullmatch(rb"[\x20-\x7e]+", w):
+            words.append(w.decode())
+    # joblib writes an array after its wrapper as one byte with the length of the padding, the padding, the values
+    k = b.index(b"\x8c\x0aembedding_")
+    m = re.compile(rb"ub([\x01-\x10])\xff").search(b, k)
+    start = m.end(1) + m.group(1)[0]
+    return words, np.frombuffer(b[start:start + 4 * patients * components], "<f4").reshape(patients, components)
