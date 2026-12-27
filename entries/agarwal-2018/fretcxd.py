@@ -24,7 +24,12 @@ Where the parameters come from:
   stored `FRET` and `FRET_Corr` values, as the notebook shows. It is used only for the image check.
 - The two readings of a response are those of the claims file, O1. (a) is the peak during the exposure
   and (b) is the level at its end. For (b) the mean of the last `END_FRAMES` = 5 frames (50 s) is used,
-  a choice made here.
+  a choice made here. The notebook also shows 3 and 10 frames.
+- The outline of each measured region is stored in the file (`MeasBlobs`), in a format that is not documented.
+  `regions` reads it as rows of runs. The notebook shows that the regions read this way give back the stored
+  intensities, which is the evidence that they are read correctly.
+- The bars of Supplementary Figure 3C and 3D are vector drawings too. The scale comes from the printed axis labels
+  and zero from the axis line under each pair of bars.
 - The supplement (Data_Sheet_1.pdf) is read from the PMC open access bucket and checked by SHA-256. The
   axis calibration of each trace panel is taken from the axis labels in the PDF itself.
 """
@@ -35,6 +40,7 @@ import base64
 import hashlib
 import io
 import json
+import re
 import struct
 from concurrent.futures import ProcessPoolExecutor
 from urllib.parse import quote
@@ -85,9 +91,56 @@ def _number(raw):
     return struct.unpack("<d", raw)[0]
 
 
+def regions(raw):
+    """The regions of a MeasBlobs stream as masks of 512 rows, largest first, or [] if it cannot be read.
+
+    After a header of varying length come 512 rows, each a count of runs and then, per run, two identifiers and
+    the first and last column. Two integers end the stream. The start is the one place where this fits."""
+    for start in range(20, min(len(raw), 3000)):
+        a = np.frombuffer(raw[start:start + 4 * ((len(raw) - start) // 4)], "<u4")
+        i, rows = 0, []
+        while i < len(a) and len(rows) < 512 and a[i] <= 64:
+            n = int(a[i])
+            rows.append(a[i + 1:i + 1 + 4 * n])
+            i += 1 + 4 * n
+        if len(rows) != 512 or len(a) - i != 2:
+            continue
+        runs = [(y, *run) for y, row in enumerate(rows) for run in row.reshape(-1, 4).tolist()]
+        if not runs or any(first > last or last >= 672 for *_, first, last in runs):
+            continue
+        masks = {}
+        for y, a_id, b_id, first, last in runs:
+            masks.setdefault((a_id, b_id), np.zeros((512, 672), bool))[y, first:last + 1] = True
+        return sorted(masks.values(), key=lambda m: -m.sum())
+    return []
+
+
+WORDS = ("cyclodextrin", "mbcd", "mβcd", "cholesterol", "deplet", "treated", "control")
+
+
+def mentions(data, words=WORDS):
+    """How often each word occurs in raw bytes, as 8-bit or 16-bit text, in either case for ASCII letters."""
+    low = data.lower()
+    return {w: low.count(w.encode()) + low.count(w.encode("utf-16-le")) for w in words}
+
+
+def stream_text(ole):
+    """Printable text (4 characters or more, 8-bit or 16-bit) by stream, without pixels, outlines and numbers."""
+    out = {}
+    for name in ole.listdir():
+        path = "/".join(name)
+        if re.search(r"/Bitmap |/Data$|/Stats/|MeasBlobs|Time_From|Image_|Binning|Depth|Components| Count$", path):
+            continue
+        found = re.findall(rb"(?:[ -~]\x00){4,}|[ -~]{4,}", ole.openstream(name).read())
+        if found:
+            out[path] = [f.replace(b"\0", b"").decode("ascii").strip() for f in found]
+    return out
+
+
 def load_recording(item):
     """Time, event markers and stored measures of one recording, with a check against its images."""
-    ole = olefile.OleFileIO(io.BytesIO(read_file(item)))
+    data = read_file(item)
+    ole = olefile.OleFileIO(io.BytesIO(data))
     names = ole.listdir()
     fields = sorted({int(n[1].split()[1]) for n in names if n[0] == "Field Data"})
     measures = sorted({n[3].strip() for n in names if n[0] == "Field Data" and n[1] == f"Field {fields[0]}"
@@ -108,30 +161,40 @@ def load_recording(item):
               for m in measures}
 
     # Images, eCFP then eYFP, each 512 x 336. Some files hold them as two planes, others side by side in one
-    # plane of 512 x 672. The brightest part of the eCFP image stands for the cell.
+    # plane of 512 x 672. The stored measures are the mean of the cell's region less that of the background's.
     two_planes = _number(get(fields[0], "Details", "Image_Width")) == 336
-    hashes, cfp, yfp = [], [], []
+    outline = next((n for n in names if n[-1].startswith("MeasBlobs")), None)
+    # Outlines are read for files with two planes only, which include every 3 nM Iso recording.
+    masks = [m[:, :336] for m in regions(ole.openstream(outline).read())] if outline and two_planes else []
+    hashes, measured = [], []
     for i, k in enumerate(fields):
         raw = get(k, "i_Image1", "Bitmap 1")
         if i in (0, 1, len(fields) // 3):
             hashes.append(hashlib.md5(raw).hexdigest())
-        pixels = np.frombuffer(raw, "<u2").astype(float)
-        c, y = pixels.reshape(2, 512, 336) if two_planes else np.split(pixels.reshape(512, 672), 2, axis=1)
-        if i == 0:
-            floor = np.median(c)
-            mask = c > floor + 0.5 * (np.percentile(c, 99.5) - floor)
-        cfp.append(c[mask].mean() - np.median(c))
-        yfp.append(y[mask].mean() - np.median(y))
-    cfp, yfp = np.array(cfp), np.array(yfp)
+        if len(masks) == 2:
+            pixels = np.frombuffer(raw, "<u2").astype(float)
+            pair = pixels.reshape(2, 512, 336) if two_planes else np.split(pixels.reshape(512, 672), 2, axis=1)
+            measured.append([x[masks[0]].mean() - x[masks[1]].mean() for x in pair])
     parts = item["path"].split("/")
     return {"file": parts[-1][:-4], "subject": parts[2], "sample": parts[3], "time": time, "events": events,
-            "stored": stored, "hashes": hashes, "image_ratio": cfp / (yfp - BLEED_THROUGH * cfp), "two_planes": two_planes,
+            "stored": stored, "hashes": hashes, "masks": masks, "from_images": np.array(measured), "two_planes": two_planes,
+            "mentions": mentions(data), "text": stream_text(ole),
             "comments": ole.openstream("Comments").read().decode("latin1")}
 
 
 def load_all(items, workers=4):
     with ProcessPoolExecutor(workers) as pool:
         return list(pool.map(load_recording, items))
+
+
+# Ways to read one response from an exposure. The first is reading (a) of the claims file's O1 and the last three are
+# reading (b). The others smooth the peak, and are tried only against the bars of the figure.
+MEASURES = {"peak": lambda y: y.max(),
+            "mean of 3 around peak": lambda y: y[max(y.argmax() - 1, 0):y.argmax() + 2].mean(),
+            "mean of 5 around peak": lambda y: y[max(y.argmax() - 2, 0):y.argmax() + 3].mean(),
+            "highest mean of 3": lambda y: np.convolve(y, np.ones(3) / 3, "valid").max(),
+            "highest mean of 5": lambda y: np.convolve(y, np.ones(5) / 5, "valid").max(),
+            "last 3": lambda y: y[-3:].mean(), "last 5": lambda y: y[-5:].mean(), "last 10": lambda y: y[-10:].mean()}
 
 
 def response(rec, event=0, baseline=BASELINE_FRAMES):
@@ -168,6 +231,27 @@ def figure_traces(doc):
         slope, offset = np.polyfit(*zip(*labels), 1)
         points = sorted({(round(x, 1), round(y, 1)) for x, y in marks if (x < middle) == left})
         out[name] = slope * np.array([y for _, y in points]) + offset
+    return out
+
+
+def figure_bars(doc):
+    """Mean and SEM of the bars of Supplementary Figure 3C (3 nM Iso) and 3D (Iso + IBMX), in percent.
+
+    Returns {probe: array of (mean, SEM) indexed by [exposure, group]}, group 0 control and 1 MbCD. The bars are
+    drawn left to right as Epac2, CAAX, MyrPalm, control before MbCD (legend)."""
+    page = doc[2]
+    drawings = [(d["type"], d["fill"], d["rect"]) for d in page.get_drawings() if d["rect"].y0 > 350]
+    words = [(w[4], (w[0] + w[2]) / 2, (w[1] + w[3]) / 2) for w in page.get_text("words") if 350 < w[1] < 460]
+    bars = sorted({tuple(r) for kind, _, r in drawings if kind == "fs" and 12.5 < r.width < 13.1 and r.y1 > 458})
+    lines = [r for kind, _, r in drawings if kind == "s"]
+    out = {p: np.zeros((2, 2, 2)) for p in PROBES}
+    for i, (x0, top, x1, _) in enumerate(bars):
+        panel, probe, group = i // 6, PROBES[i % 6 // 2], i % 2
+        labels = [(y, float(t)) for t, x, y in words if t.isdigit() and (100 < x < 115 if panel == 0 else 335 < x < 350)]
+        points_per_percent = -1 / np.polyfit(*zip(*labels), 1)[0]
+        zero = next(r.y0 for r in lines if r.width > 40 and r.height < 0.1 and r.x0 < x0 and r.x1 > x1)
+        whisker = next(r for r in lines if r.width < 0.1 and abs(r.y1 - top) < 0.1 and x0 < r.x0 < x1)
+        out[probe][panel, group] = (zero - top) / points_per_percent, whisker.height / points_per_percent
     return out
 
 

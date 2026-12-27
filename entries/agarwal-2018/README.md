@@ -22,10 +22,14 @@ Supplementary Figure 3 be tested in whole or in part.
 
 Checks made on the data: every file's SHA-256 against the manifest, the drugs in the event markers against the
 group in the sheets (3 nM isoproterenol group), the interval between images, the formula of the stored corrected
-ratio, the stored ratio against the images, and images deposited more than once.
+ratio, the stored intensities against the images and the stored outlines of the measured regions (3 nM isoproterenol
+group), and images deposited more than once.
+
+The three blocked claims of Supplementary Figure 3 were also approached from the figure itself. No choice of control
+cells gives back the means and SEMs drawn in its panels C and D, so the figure does not supply the missing labels.
 
 The attempt record is [`attempts/agarwal-2018-01.yaml`](../../attempts/agarwal-2018-01.yaml).
 
 - `reproduce_agarwal_2018.ipynb`: the analysis. It takes about three minutes, most of it reading 11.9 GB.
-- `fretcxd.py`: reads the HCImage `.cxd` files (time, event markers, stored measures, images) and the traces of the
-  supplement. Other notebooks on this dataset can import it.
+- `fretcxd.py`: reads the HCImage `.cxd` files (time, event markers, stored measures, images, region outlines) and the
+  traces and bars of the supplement. Other notebooks on this dataset can import it.
