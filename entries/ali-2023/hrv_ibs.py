@@ -117,6 +117,13 @@ def peaks(f, mode="adaptive"):
     return ss.find_peaks(f, height=th, distance=200)[0]
 
 
+def median_beat(y, pk):
+    """The median beat, from 300 ms before to 500 ms after the R peaks `pk`, of the ECG between 0.5 and 40 Hz.
+    Used to compare recordings of two patients; the band is a standard choice and enters no HRV value."""
+    y = ss.sosfiltfilt(ss.butter(2, [0.5, 40], "band", fs=FS, output="sos"), y)
+    return np.median([y[i - 150:i + 250] for i in pk if i >= 150 and i + 250 <= len(y)], axis=0)
+
+
 def intervals(parts, limits=True):
     """RR intervals (ms) and the time of each (ms, end of interval in the recording); a recording
     in two parts is joined without the interval between them. Script: 400 to 1400 ms are kept."""

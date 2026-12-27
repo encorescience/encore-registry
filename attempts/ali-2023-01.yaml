@@ -51,14 +51,16 @@ outcomes:
       - 52.24
       - 88.0
     assumed: true
-    notes: SI 27.78 to 52.24 s^-2 (+88.0%), Wilcoxon p = 3.1e-05, n = 16, higher in 16 of 16 patients
-      (paper p = 0.0131). Readings that agree 6 of 8, and 32 of 96 when readings are combined (the other
-      64 partially reproduced). Artifacts removed (33.07 to 60.47, +82.9%, p = 0.001) and inflations only
-      (27.78 to 61.38, +120.9%, p = 0.0003) are partially reproduced, as only the test holds. The test
-      holds in every reading. One patient, 1016, rises from 35.6 to 236.2; without 1016 the rise is 46.7%
-      (p = 6.1e-05), and the median change over patients is 38.8%. Part of the rise comes from the shorter
-      distension recording, as SI grows when a recording is shorter. With the baseline cut to the length
-      of the distension it is 55.6% (p = 0.044, last part) or 34.1% (p = 0.21, first part).
+    notes: SI 27.78 to 52.24 s^-2 (+88.0%), Wilcoxon p = 3.1e-05, n = 16, higher in 16 of 16
+      patients (paper p = 0.0131). Readings that agree 6 of 8, and 32 of 96 when readings are combined
+      (the other 64 partially reproduced). Artifacts removed (33.07 to 60.47, +82.9%, p = 0.001) and
+      inflations only (27.78 to 61.38, +120.9%, p = 0.0003) are partially reproduced, as only the test
+      holds. The test holds in every reading. Leaving out any one of 11 of the 16 patients gives
+      partially reproduced too. One patient, 1016, rises from 35.6 to 236.2; without 1016 the rise is
+      46.7% (p = 6.1e-05), and the median change over patients is 38.8%. Part of the rise comes from
+      the shorter distension recording, as SI grows when a recording is shorter. With the baseline cut
+      to the length of the distension it is 55.6% (p = 0.044, last part) or 34.1% (p = 0.21, first
+      part).
     deviations:
       - Visits 1 and 5 have 16 patients, not 17, because the dataset has no distension ECG for 1020-A
         and 1003-E. The five-visit average uses, for each patient, the visits that have both recordings.
@@ -320,12 +322,15 @@ outcomes:
       - 2.64
       - 2.8
     assumed: true
-    notes: SD2 97.37 to 84.52 ms (-13.2%), t-test p = 0.0527; SD2/SD1 2.57 to 2.64 (+2.8%), p = 0.67,
-      n = 17. The three SD2 values are within tolerance and only its test misses, narrowly. The outcome
-      is fragile. Readings that agree 5 of 8, and 16 of 96 combined. No RR limits (p = 0.046), artifacts
-      removed (p = 0.039) and inflations only (p = 0.018) give partially reproduced, as do 80 of the 96.
-      The main reading is kept because the authors' script and the reported duration support it. The ratio
-      does not fall significantly in any reading.
+    notes: SD2 97.37 to 84.52 ms (-13.2%), t-test p = 0.0527; SD2/SD1 2.57 to 2.64 (+2.8%), p =
+      0.67, n = 17. The means of SD2 are within tolerance, and its change misses it by 0.06 points
+      (-13.20%, limit -13.26%), so SD2 fails its test and one of its values, both narrowly. A lower
+      p-value alone would not change the outcome. The outcome is fragile. Readings that agree 5 of 8,
+      and 16 of 96 combined. No RR limits (p = 0.046), artifacts removed (p = 0.039) and inflations
+      only (p = 0.018) give partially reproduced, as do 80 of the 96, the variant with differences
+      only between adjacent beats (-13.7%, p = 0.0405) and leaving out any one of 6 patients. The main
+      reading is kept because the authors' script and the reported duration support it. The ratio does
+      not fall significantly in any reading.
     deviations:
       - The two excluded patients are identified as 1008 and 1004 by the baseline SI values the paper
         prints (Results, paragraph 1; O9). Recomputed, 1008 has a mean of 357.6 (paper 355.82) and 1004
@@ -1129,11 +1134,12 @@ findings:
     severity: major
     notebook: reproduce_ali_2023.ipynb
     output: finding-distension-ecg-missing
-    statement: The ECG during the first distension is missing for 1003-E, 1008-E and 1020-A, and that
-      of 1004-E lasts 16 s, while the barostat logs show distensions of 4.4 to 11.5 min in these visits.
-      The case report forms of the three visits name a distension recording, so the files seem to have
-      existed. The paper reports a missing recording for one excluded patient only and gives n = 17 in
-      every visit; the dataset allows 16 in visits 1 and 5.
+    statement: The ECG during the first distension is missing for 1003-E, 1008-E and 1020-A, and
+      that of 1004-E lasts 16 s, while the barostat logs show distensions of 4.4 to 11.5 min in these
+      visits. The case report forms of 1003-E and 1020-A name the missing files (03-E-2 and 20-A-2),
+      so these seem to have existed. The form of 1008-E gives the time of a distension but names a
+      file of patient 1007 (finding 19). The paper reports a missing recording for one excluded
+      patient only and gives n = 17 in every visit; the dataset allows 16 in visits 1 and 5.
   - kind: data_missing
     severity: major
     notebook: reproduce_ali_2023.ipynb
@@ -1194,11 +1200,12 @@ findings:
   - kind: code_mismatch
     notebook: reproduce_ali_2023.ipynb
     output: finding-script-settings
-    statement: The deposited script HRV_Heal_Study.m does not give the paper's analysis as it stands.
-      Its fixed peak threshold of 0.2 lies above the R peaks of 41 of 203 files and its ceiling of 0.4
-      below those of 9. The one intermediate file, RD_A.mat, was clipped at 0.15 on both sides, not at
-      0.4, so settings were changed per file and not recorded. The script also labels an RR series sampled
-      at 3.68 Hz as 10 Hz, so its HF band of 0.14 to 0.5 Hz is truly 0.051 to 0.184 Hz.
+    statement: The deposited script HRV_Heal_Study.m does not give the paper's analysis as it
+      stands. Its fixed peak threshold of 0.2 lies above the R peaks of 41 of 203 files and its
+      ceiling of 0.4 below those of 9. The one intermediate file, RD_A.mat, was clipped at 0.15 on
+      both sides, not at 0.4, so this file was made with settings other than the deposited ones, and
+      nothing records which settings were used for the other files. The script also labels an RR
+      series sampled at 3.68 Hz as 10 Hz, so its HF band of 0.14 to 0.5 Hz is truly 0.051 to 0.184 Hz.
   - kind: methods_unavailable
     statement: The paper does not describe R peak detection or artifact removal (Methods 2.3; Table 1
       says only "after removing artifacts"). Which threshold and clipping level were used for each file,
@@ -1231,10 +1238,12 @@ findings:
     severity: minor
     notebook: reproduce_ali_2023.ipynb
     output: finding-noisy-recording
-    statement: The distension ECG of 1010-D (010-D-2.wav) has noise as large as its R peaks, and nothing
-      in the dataset flags it. 14.4% of its RR intervals lie outside 400 to 1400 ms, and SDNN is 218.9
-      ms, or 139.7 ms after artifact removal. The distension ECG of 1012-C loses 14.3% of its intervals
-      to the same rules. The other 168 recordings of the 17 patients lose at most 7.6%.
+    statement: The distension ECG of 1010-D (010-D-2.wav) has noise as large as its R peaks, and
+      nothing in the dataset flags it. 14.4% of its RR intervals lie outside 400 to 1400 ms, and SDNN
+      is 218.9 ms, or 139.7 ms after artifact removal. Leaving this recording out changes
+      si-change-exceeds-parasympathetic to partially reproduced. The distension ECG of 1012-C loses
+      14.3% of its intervals to the same rules. The other 168 recordings of the 17 patients lose at
+      most 7.6%.
   - kind: other
     about: paper
     notebook: reproduce_ali_2023.ipynb
@@ -1252,21 +1261,35 @@ findings:
       3 prints for both SDNN and the SDNN Index. The five visit means in Table 8 average 77.33 ms, while
       Table 7 prints 79.60 ms. Is 67.52 the right SDNN for visit 2? With the 75.26 ms computed here the
       variation would be 6.82%.
+  - kind: metadata_error
+    severity: minor
+    notebook: reproduce_ali_2023.ipynb
+    output: finding-form-file-names
+    statement: The case report form of 1008-E names 07-E-1 and 07-E-2 as its ECG files, which are
+      the files of patient 1007, whose form names them too. The barostat logs date both visits 30
+      April 2022. The deposited 07-E-2.wav lasts 8.4 min, against 7.5 min of distension in the log of
+      1008-E and 11.5 min in that of 1007-E. Its heart rate (65.5 per min) and the height and shape of
+      its beats are those of patient 1007 (59 to 74 per min in the other recordings) and not of 1008
+      (94 to 106 per min), so the file is under the right patient and the form names another patient's files. The
+      distension ECG of 1008-E is missing. Was it saved under the name of the file of 1007-E, and does
+      it still exist?
 verifications:
   - date: 2026-12-26
     kind: agent
     by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-    reviewed: 'Round 1: the executed notebook with the conclusion cells and the summary removed, the helper
-      module and the claims file. The verifier checked the archive''s version 1 file list (the data for
-      the blocked claim exist; 1003-E, 1008-E and 1020-A have no distension ECG under any name) and tried
-      the measures and the peak finder on synthetic series. It found no misreading of the paper in the
-      claims file. Points answered here and not under one claim. Problem 4: RR intervals without limits,
-      the claims file''s reading (a) of O3, are now a reading of their own. Problem 8: traces with detected
-      peaks are plotted for the three noisiest recordings and one ordinary one; in 1019-A the limits remove
-      real slow beats. The lines of the authors'' script that set the RR limits, SI bins, filter, RSA
-      and spectrum are now printed in the notebook. A case report form shown in the notebook puts file
-      2 under "Rectal Distention One without Stimulation", before the stimulation. Findings 16 to 18 are
-      new, and findings 1, 3, 4 and 5 are more precise.'
+    reviewed: 'Round 1. The cell numbers in the reasons of this round are those of the round-1
+      notebook and do not match the present one. Reviewed: the executed notebook with the conclusion
+      cells and the summary removed, the helper module and the claims file. The verifier checked the
+      archive''s version 1 file list (the data for the blocked claim exist; 1003-E, 1008-E and 1020-A
+      have no distension ECG under any name) and tried the measures and the peak finder on synthetic
+      series. It found no misreading of the paper in the claims file. Points answered here and not
+      under one claim. Problem 4: RR intervals without limits, the claims file''s reading (a) of O3,
+      are now a reading of their own. Problem 8: traces with detected peaks are plotted for the three
+      noisiest recordings and one ordinary one; in 1019-A the limits remove real slow beats. The lines
+      of the authors'' script that set the RR limits, SI bins, filter, RSA and spectrum are now
+      printed in the notebook. A case report form shown in the notebook puts file 2 under "Rectal
+      Distention One without Stimulation", before the stimulation. Findings 16 to 18 are new, and
+      findings 1, 3, 4 and 5 are more precise.'
     results:
       - claim: rd-pressure-and-duration
         agrees: true
@@ -1445,3 +1468,173 @@ verifications:
         response: 'No change of outcome. Problem 9: the 21 misread rows are now listed and shown with
           corrected scores, and the test is repeated on them, and once more with unanswered steps filled
           in (5 and 7 of 24 match).'
+  - date: 2026-12-27
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: 'Round 2: the full executed notebook with its conclusions and summary, the README and
+      the attempt record. The verifier agreed with all 25 outcomes, called the assumptions reasonable
+      and found no misreading of the paper in the claims file. No finding was rated critical, so there
+      was none to review. The cell numbers in the reasons are those of the round-2 notebook; two cells
+      were added after cell 7, so later cells are now two higher. Points answered here and not under
+      one claim. The verifier asked whether 07-E-2.wav, filed under 1007-E, is the missing distension
+      recording of 1008-E, whose form names it, and said that it would then need a critical finding.
+      The forms, the dates in the barostat logs, the heart rate and the shape of the beats are now
+      compared in a cell of their own. The recording is from patient 1007 and stays where it is. The
+      wrong names on the form are finding 19, rated minor, and finding 1 and the summary no longer say
+      that all three forms name their missing file. The two visits were on one day by the date in the
+      logs, not one day apart as their file names suggest. Finding 9 no longer says that settings were
+      changed per file. The verifier accepted minor for finding 16 and called major arguable. It stays
+      minor, as the noise is evident from the trace, and the finding now names the outcome that
+      depends on this recording. The README and the notebook now say that the combined readings leave
+      out the R peak threshold and the SI bin, and list what these change alone.'
+    results:
+      - claim: rd-pressure-and-duration
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 26: 47.76 mmHg; 9.02 or 9.40 min.'
+        response: No change.
+      - claim: visit1-si-increase
+        agrees: true
+        outcome: reproduced
+        reason: 'Agrees, fragile. Cell 29: +88.0%; 32 of 96 combinations agree. Leaving out any one
+          of 11 of 16 patients changes the outcome to partially reproduced, and neither the conclusion
+          nor the record says this. With the first part of the baseline visit 1 is not significant
+          either (+34.1%, p 0.21).'
+        response: No change of outcome. The conclusion and the notes now give the 11 of 16 patients,
+          and the cell prints the count. The summary and the README list this outcome among the
+          fragile ones and say that with periods of equal length the rise in visit 1 is significant
+          with the last part of the baseline and not with the first.
+      - claim: visit1-sdnn-decrease
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 32: change -22.2%, limit -21.54%.'
+        response: No change.
+      - claim: visit1-sdnn-index-decrease
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 35: change -18.2%, out of tolerance.'
+        response: No change.
+      - claim: visit1-sd2-and-ratio-decrease
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 38: SD2 meets all, the ratio does not (p 0.23).'
+        response: No change.
+      - claim: visit1-si-largest-change
+        agrees: true
+        outcome: reproduced
+        reason: Agrees, on cell 41.
+        response: No change.
+      - claim: visit2-si-increase
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 44: +63.4%, p 0.0026. Marked as assumed although all its readings and
+          combinations agree; a variant changes it, and the conclusion does not mention the variant.'
+        response: No change of outcome. The conclusion now names the variant (the fixed R peak
+          threshold of the script). The notebook now says that an outcome also rests on an assumption
+          when another R peak threshold or artifact rule changes it, which fits every outcome marked.
+      - claim: visit2-sd2-and-ratio-decrease
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 47: SD2 fails its test and also its change tolerance. The change is -13.20%
+          and the limit -13.26%, so the record''s sentence that the three SD2 values are within
+          tolerance and only its test misses is wrong, and so is the conclusion that the outcome hangs
+          on the p-value.'
+        response: No change of outcome. The verifier was right. The notes and the conclusion are
+          corrected, and the cell now prints which of the three values are within tolerance. The
+          summary and the README name this as the least settled outcome, and the notes give the result
+          with differences only between adjacent beats (p = 0.0405).
+      - claim: visits3to5-si-not-significant
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 50: p 0.23, 0.24, 0.30. The sentence on all 24 combined readings that use
+          inflations only is consistent with the printed split, but the members are not listed.'
+        response: No change of outcome. The cell now lists the combined readings by outcome. The 24
+          with inflations only are the 24 that are not reproduced.
+      - claim: parasympathetic-only-sdnn-visit1
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 53: four extra parameters in visit 1.'
+        response: No change.
+      - claim: visits3to5-sd2-sd1-ratio
+        agrees: true
+        outcome: not_reproduced
+        reason: Agrees, on cell 56.
+        response: No change.
+      - claim: si-increase-every-visit
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 59: 5 of 5 visits, 28 of 45 decreases. Marked as assumed although all its
+          readings and combinations agree; a variant changes it.'
+        response: No change of outcome. The conclusion now says that this variant, the 20% artifact
+          rule, is why the outcome rests on an assumption.
+      - claim: si-change-exceeds-parasympathetic
+        agrees: true
+        outcome: reproduced
+        reason: 'Agrees, fragile. Cell 62: 15.3 against 15.1% in visit 4.'
+        response: No change.
+      - claim: response-habituates
+        agrees: true
+        outcome: reproduced
+        reason: 'Agrees, fragile. Cell 65: fails without patient 1016.'
+        response: No change.
+      - claim: average-si-increase
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 68: +37.2%. Marked as assumed although all its readings and combinations
+          agree; a variant changes it, and the conclusion does not mention the variant.'
+        response: No change of outcome. The conclusion now names the variant (the fixed R peak
+          threshold of the script).
+      - claim: average-sdnn-decrease
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 71: p 0.136.'
+        response: No change.
+      - claim: average-other-parasympathetic-unchanged
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 74: smallest p 0.104.'
+        response: No change.
+      - claim: average-sd2-and-ratio-decrease
+        agrees: true
+        outcome: not_reproduced
+        reason: Agrees, on cell 77. Marked as assumed although all its readings and combinations
+          agree; a variant changes it, and the conclusion does not mention the variant.
+        response: No change of outcome. The conclusion now names the variant (the fixed R peak
+          threshold of the script).
+      - claim: frequency-domain-unchanged
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 80: 2 of 36 below 0.05. The members of the 24 combined readings that use
+          inflations only are not listed.'
+        response: No change of outcome. The cell now lists the combined readings by outcome. The 24
+          with inflations only are the 24 that are reproduced.
+      - claim: baseline-no-difference-among-visits
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 83: smallest p 0.203.'
+        response: No change.
+      - claim: rd-no-difference-among-visits
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 86: smallest p 0.589.'
+        response: No change.
+      - claim: visit-means-within-two-sd
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 89: SDs 4.96 and 4.88 miss.'
+        response: No change.
+      - claim: baseline-percent-variation
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 92: SI 10.59%.'
+        response: No change.
+      - claim: baseline-visit1-farthest-from-mean
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 95: 11 of 15.'
+        response: No change.
+      - claim: pain-correlates-frequency-domain-only
+        agrees: true
+        outcome: blocked
+        reason: 'Cell 101: 7 of 24 match; at least one matches in 61 to 65% of permutations.'
+        response: No change.

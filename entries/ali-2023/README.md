@@ -37,18 +37,23 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The dataset has no HRV values, so all parameters are recomputed from the ECG. "Rests on an assumption" means
 that another plausible choice for a detail the paper leaves open, or two such choices together, gives another
-outcome. The notebook shows the result under each choice and under all their combinations. The attempt record, with the reasons and the differences from the paper's method, is
+outcome. The notebook shows the result under each choice, and under all combinations of the readings of the paper. The
+combinations leave out the R peak threshold, the stricter artifact rule and the bin of SI, which are changed one at a time only. The
+R peak threshold changes six outcomes and the bin three. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/ali-2023-01.yaml`](../../attempts/ali-2023-01.yaml).
 
-Some outcomes are fragile. "Response largest in visit 1" depends on one patient (1016), and "SI changes more than any
+Some outcomes are fragile. The least settled is "Visit 2, SD2 and SD2/SD1 fall", where 17% of the combined readings agree with the
+outcome given and the others give partially reproduced. For "Visit 1, SI rises by 80.98%" 33% agree, and leaving out any one of 11 of 16
+patients gives partially reproduced. "Response largest in visit 1" depends on one patient (1016), and "SI changes more than any
 parasympathetic parameter" on a margin of 0.2 points in visit 4. SI also rises when a recording is shorter, and the
-distension is shorter than the baseline. With periods of equal length the rise of SI is smaller, and not significant in visit 2 or on
-average.
+distension is shorter than the baseline. With periods of equal length the rise of SI is smaller. It is then not significant in visit 2 or on
+average, and in visit 1 it is significant with the last part of the baseline and not with the first.
 
 Checks made on the data: sampling rate against heart rate, recording lengths against the paper and the
 barostat logs, the ECG filter against the authors' intermediate file RD_A.mat, copies by SHA-256, and pain
 scores against pressure and, by eye, against the scans, the noise of each recording, and the order of recordings and
-stimulation in a case report form. The ECG and the barostat log could not be put on one clock.
+stimulation in a case report form. The form of 1008-E names a file of patient 1007, and the heart rate and beat
+shape show that this file is from 1007. The ECG and the barostat log could not be put on one clock.
 
 - `reproduce_ali_2023.ipynb`: the analysis. It takes about two minutes.
 - `hrv_ibs.py`: reading the files, R peaks, the 15 HRV parameters, the tests, the barostat logs and the pain
