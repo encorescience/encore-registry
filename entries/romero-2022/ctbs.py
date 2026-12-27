@@ -9,16 +9,19 @@ Where each parameter comes from:
 - Alignment (PULSE_MS): the MATLAB lines in README.md, "It can be used to realign the spikes on the sTMS
   artifact: if condition == 1 ... evt = light(1) + stimOffset + 12". This is the only code deposited. The Methods
   (Data analysis, paragraph 1) align stimulation trials on the pulse and no-stimulation trials "on the same time
-  bin", so the same shift is given to both trial types. Alignment on light onset itself is run as the other
-  reading.
+  bin", so the same shift is given to both trial types. It is adopted as an assumption: the gap that the removed
+  artifact leaves in the spikes is around light onset, not 12 ms after it. Alignment on light onset, where the
+  Methods put the pulse, and on the start of that gap (ONSET_MS) are run as the other readings.
 - Baseline: 800 ms before the pulse (Methods, Data analysis, paragraph 1).
 - Response window: the first 40 ms (Methods, Data analysis, paragraph 3; Results, Effect of cTBS on individual
-  neurons, paragraph 3), and 12 to 40 ms from light onset as the claims file's reading O5b.
+  neurons, paragraph 3), and 12 to 40 ms from time zero as the claims file's reading O5b.
 - Time zero: the first trial after cTBS. The files hold no cTBS time. Methods, Stimulation protocol: "Phase three
   started immediately after cTBS". A time zero at the end of the pre-cTBS file is a variant.
 - Epochs: 10 min intervals from time zero (Figure 5 legend). The pre-cTBS epoch is the whole pre-cTBS file.
+  Where the paper's epochs start is not said; other ways of cutting them (CUTS) are run as variants.
 - Trials: completed trials (Answer = 1, "1 when the animal performs a correct trial", README.md) with a light
   onset.
+  `all_trials` keeps every trial with a light onset, as a variant.
 - Rank sum test: normal approximation with tie and continuity corrections, as MATLAB's ranksum gives a z value
   (Methods: analyses were in MATLAB; the paper prints z).
 """
@@ -37,19 +40,17 @@ DRYAD_ID, DRYAD_VERSION = "ns1rn8pvr", "203399"
 STAGED = Path("/tmp")
 DIR = STAGED / "dryad" / DRYAD_ID / DRYAD_VERSION
 PULSE_MS = 12
+ONSET_MS = -4          # where spikes stop in stimulation trials, read from the spikes in the notebook's data check
 STIM_CODE = 2          # Condition of trials whose stimulator type is 'lighton'; see the notebook's data check
 EPOCHS = range(1, 7)
 
 # name -> (shift of time zero from light onset, window start, window end, subtract the baseline)
-READINGS = {
-    "pulse, 0-40, net": (PULSE_MS, 0, 40, True),       # best supported; adopted
-    "pulse, 0-40, raw": (PULSE_MS, 0, 40, False),
-    "light, 0-40, net": (0, 0, 40, True),
-    "light, 0-40, raw": (0, 0, 40, False),
-    "light, 12-40, net": (0, 12, 40, True),
-    "light, 12-40, raw": (0, 12, 40, False),
-}
-MAIN = "pulse, 0-40, net"
+READINGS = {f"{where}, {a}-40, {'net' if net else 'raw'}": (shift, a, 40, net)
+            for where, shift in (("pulse", PULSE_MS), ("light", 0), ("onset", ONSET_MS))
+            for a in (0, 12) for net in (True, False)}
+MAIN = "pulse, 0-40, net"         # adopted
+# How the hour after cTBS is cut into epochs; see `Neuron.cut`
+CUTS = ("clock", "clock per file", "120 trials", "120 trials per file", "20 stimulation trials", "20 stimulation trials per file")
 
 
 # ------------------------------------------------------------------ files
@@ -145,12 +146,12 @@ def group_neurons(pre, post):
 class Neuron:
     """Completed trials of one pre-cTBS file and its post-cTBS files, spikes in ms from light onset."""
 
-    def __init__(self, pre, posts, files, zero="first post trial"):
+    def __init__(self, pre, posts, files, zero="first post trial", cut="clock", all_trials=False):
         self.name, self.posts, self.monkey = pre, posts, monkey(pre)
         A, B = files[pre], [files[p] for p in posts]
         self.pre_minutes = (A["stop"][-1] - A["start"][0]) / 6e4
         t, stim, spikes, dur = [np.full(len(A["start"]), np.nan)], [A["condition"] == STIM_CODE], list(A["spikes"]), []
-        light, ok = [A["light"]], [(A["answer"] == 1) & np.isfinite(A["light"])]
+        light, ok = [A["light"]], [(all_trials | (A["answer"] == 1)) & np.isfinite(A["light"])]
         stop, start = [A["stop"]], [A["start"]]
         # Minutes since the first post trial. The clock runs on from file to file; where it restarts, the times
         # in the file names place the file (they agree with the clock to within about 4 min elsewhere).
@@ -167,7 +168,7 @@ class Neuron:
             stim.append(f["condition"] == STIM_CODE)
             spikes += f["spikes"]
             light.append(f["light"])
-            ok.append((f["answer"] == 1) & np.isfinite(f["light"]))
+            ok.append((all_trials | (f["answer"] == 1)) & np.isfinite(f["light"]))
             stop.append(f["stop"])
             start.append(f["start"])
         self.gap = np.nan
@@ -188,6 +189,32 @@ class Neuron:
         self.trial = np.repeat(np.arange(len(keep)), n)
         self.spk = np.concatenate([spikes[i] - light[i] for i in keep])
         self.n = len(keep)
+        self.file = np.repeat(np.arange(len(B) + 1), [len(x) for x in start])[ok]
+        self.cut(cut)
+
+    def cut(self, how="clock"):
+        """Number each trial's epoch: 0 before cTBS, k for the kth 10 min after it.
+
+        "clock" counts 10 min intervals from time zero and is adopted. The others are readings of where the paper's
+        epochs start, which it does not say. "120 trials" and "20 stimulation trials" count blocks of the size a
+        10 min interval holds. "per file" starts the count again at each post-cTBS file, at the epoch nearest the
+        file's start; trials left at the end of the file before stay in its last epoch."""
+        self.epoch = np.zeros(self.n, int)
+        post = self.file > 0
+        begins = {k: 1 + int(round(self.t[self.file == k][0] / 10)) for k in np.unique(self.file[post])}
+        parts = [(post, 1, None)] if "per file" not in how else [
+            (self.file == k, begins[k], min([v for j, v in begins.items() if j > k], default=None)) for k in begins]
+        for w, first, following in parts:
+            if not w.any():
+                continue
+            if how.startswith("clock"):
+                n = (self.t[w] - (self.t[w][0] if "per file" in how else 0)) // 10
+            elif how.startswith("120"):
+                n = np.arange(w.sum()) // 120
+            else:
+                n = np.maximum(np.cumsum(self.stim[w]) - 1, 0) // 20
+            e = first + n.astype(int)
+            self.epoch[w] = e if following is None else np.minimum(e, max(first, following - 1))
 
     def rate(self, a, b):
         """Spikes/s per trial between a and b ms from light onset."""
@@ -196,7 +223,7 @@ class Neuron:
 
     def where(self, epoch, stim=True):
         """Trials of an epoch (0 = pre-cTBS, k = the kth 10 min after cTBS); stim None for both types."""
-        e = np.isnan(self.t) if epoch == 0 else (self.t >= 10 * (epoch - 1)) & (self.t < 10 * epoch)
+        e = self.epoch == epoch
         return e if stim is None else e & (self.stim == stim)
 
     def baseline(self, reading=MAIN):

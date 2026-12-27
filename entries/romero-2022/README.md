@@ -12,7 +12,7 @@ that reason. A run with every file staged can test them, with the same notebook.
 |---|---|
 | stms-responsive-neurons | Not reproduced |
 | fig2a-immediate-reduction-recovery | Not reproduced, on an assumption |
-| fig2b-delayed-reduction-hyperexcitability | Not reproduced |
+| fig2b-delayed-reduction-hyperexcitability | Not reproduced, on an assumption |
 | fig3a-growing-reduction-no-recovery | Blocked (files not staged) |
 | fig3b-waveform-stable | Blocked (data missing) |
 | table1-stms-effect-grows | Blocked (files not staged) |
@@ -47,6 +47,10 @@ Checks made: the staged files' SHA-256 against Dryad's list; units and ranges of
 spike times; that spikes, light and condition codes share a clock (the gap left by the removed pulse
 artifact); spikes inside their trials and sorted; no recording deposited twice among the files read;
 file clocks against the times in the file names.
+
+The outcomes of the two example neurons depend on choices the paper leaves open. Figure 2A's is
+reproduced if the baseline is not subtracted from the response. Figure 2B's is partially reproduced if,
+in addition, the 10 min epochs are counted from the start of each file. The notebook shows every combination.
 
 - `reproduce_romero_2022.ipynb`: the analysis, under a minute.
 - `ctbs.py`: loading, grouping files into neurons, epochs, rates and tests, with the source of each
