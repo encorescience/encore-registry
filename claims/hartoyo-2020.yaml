@@ -44,7 +44,8 @@
 #       with lambda = 0.1 (0 for the unregularized fits); the model spectrum is scaled to the data
 #       by least squares. Particle swarm optimization with 1000 seeds per subject, the 100 with
 #       the lowest cost kept (Model fitting strategy). Swarm of 111, inertia 1.2, individual and
-#       social factors 2.8 and 1.3, step of velocity/1.3, stop after more than 100 iterations in
+#       social factors 2.8 and 1.3, each of the three times a uniform random number, step of
+#       velocity/1.3, stop after more than 100 iterations in
 #       a row that improve the best cost by less than 1/500 of it (RunPSOJointFitting.m).
 #   [R] Responses. EO minus EC of each state-distinct parameter in coordinates normalized to -1
 #       to 1 over its Table 1 range (Fig 3 legend; NormalizeParamsets.m), per fit (Eq 8), and
@@ -61,6 +62,11 @@
 #     range, which makes its penalty half of Eq 12's at the same lambda. Eq 12 is the main result.
 #     The code's penalty is run as a variant and named beside every regularized number, since the
 #     printed figures come from that code.
+#   - Swarm. The paper says it uses "the same fitting scheme" as ref 33, whose Methods (PSO-based
+#     random sampling) give 80 particles and a fixed inertia weight. The code of this paper has 111
+#     particles and multiplies the inertia of 1.2 by a uniform random number at each step. This
+#     paper's code is followed, as it is the code of these 32-parameter fits; the difference is
+#     recorded as a deviation.
 #
 # Details the paper leaves open, with the readings named here and in the criteria:
 #   - Preprocessing before Welch (reference, filtering, artifact rejection). None is mentioned in
@@ -176,6 +182,8 @@ claims:
     and 54, EC and EO. The quantiles are the 16% and 84% points of a gamma distribution with shape
     28 and scale equal to the unregularized model spectrum over 28
     (ShowReguralizedVSUnegularizedBestFits.m). "Generally" has no stated limit; it is read as most.
+    "Good fits" (Results, paragraph 1) is judged by eye in the paper, with no measure or limit, so
+    the share of bins in which the data lie between the quantiles is reported and is not decisive.
     Reproduced when the regularized spectrum lies between the quantiles in more than half of the
     frequency bins, under both readings of the count, (a) pooled over the ten spectra and (b) in
     each of the ten spectra. If only (a) holds, the paper best supports (a), as the legend speaks of
@@ -189,8 +197,10 @@ claims:
     distributions drifting increasingly higher than their corresponding EC distributions as alpha
     blocking gets larger.
   criterion: Regularized fits by [F] for subjects 34, 25, 66, 80 and 54, in normalized coordinates
-    [R], shown as Gaussian kernel densities with bandwidth 1.06 SD n^(-1/5) (Fig 3 notebook). The
-    paper compares the distributions by eye; the shift is measured by the mean response of Eq 9.
+    [R], shown as Gaussian kernel densities with bandwidth 1.06 SD n^(-1/5) (Fig 3 notebook,
+    which takes n from the wrong axis, 32 parameters in place of 100 fits; this affects the drawing
+    only). The paper compares the distributions by eye; the shift is measured by the mean response
+    of Eq 9.
     Reproduced when the p_ei response rises at each step in the order of D_JS over the five
     subjects, and its mean size over the five is the largest of the nine state-distinct parameters.
     Partially reproduced when only one of the two holds.
@@ -227,15 +237,17 @@ claims:
   source: Figure 4 legend; Figure 4, tau_e, tau_i, Gamma_e and eta panels
   quote: Several of the parameters ( τ e , τ i , Γ e , η ) show essentially zero response to alpha
     blocking.
-  criterion: A claim of absence, judged on the paper's own measure, the slope and its error by [G] on
-    the regularized fits by [F] and [R]. The paper gives no limit. Two errors is used, a standard
-    choice, and the paper's numbers support it, since its eta slope is 1.7 errors from zero and is
-    called zero. Reproduced when all four slopes are within two of their errors of zero, and not
-    reproduced when any is not. The four slopes, and their size relative to the p_ei slope (at most
-    2% in the paper), are given either way.
+  criterion: A claim of absence, judged on the paper's own measure, the slope by [G] on the
+    regularized fits by [F] and [R]. The paper names no test and no limit. Its "essentially zero" is
+    a matter of size, not of errors, since the eta and gamma_e slopes are both 1.7 errors from zero
+    and only eta is listed. The limit used is 10% of the size of the p_ei slope, a choice made here
+    that separates the paper's own numbers as the paper does (at most 1.6% for the four listed, 11%
+    for gamma_e, the smallest of the rest). Reproduced when all four slopes are within the limit, and
+    not reproduced when any is not. The slopes, their errors and whether each lies within two errors
+    of zero are given either way, the last as a variant.
 - id: fig4-pee-weak-trend
-  statement: p_ee shows a non-zero response (slope -0.24 +/- 0.051), but its trend with D_JS is weaker
-    than that of p_ei, is not monotonic, and is restricted to low values.
+  statement: p_ee shows a non-zero response (slope -0.24 +/- 0.051), but its trend with D_JS is weak,
+    not monotonic, and restricted to low values.
   source: Results, paragraph 5; Figure 4 legend; Figure 4, p_ee panel
   quote: p ee also shows a non-zero parameter response, although its trend with D JS is weak and
     restricted to low values.
@@ -244,12 +256,16 @@ claims:
     value: -0.24
     tolerance: 0.051
   criterion: Fits, responses and slope by [F], [R] and [G]; the tolerance is the error the paper prints.
+    "Weak and not monotonic" (Figure 4 legend) is read by eye in the paper; it is judged here by the
+    Spearman correlation of the mean response with D_JS being smaller in size than that of p_ei, a
+    comparison chosen here because the legend sets p_ee against p_ei.
     "Low values" has no stated limit and can mean (a) low values of D_JS or (b) small values of the
     response. For (a), the Spearman correlation of the mean response with D_JS is negative in the 41
     subjects with the lower D_JS and closer to zero in the 41 with the higher; the split at the
     median is a choice made here. For (b), the p_ee slope is smaller in size than the p_ei slope.
-    Reproduced when the slope is within tolerance and (a) or (b) holds; partially reproduced when
-    the slope is negative by more than its error and (a) or (b) holds. Both readings are shown.
+    Reproduced when the slope is within tolerance, the trend is weaker by that comparison, and (a) or
+    (b) holds; partially reproduced when the slope is negative by more than its error and at least one
+    of the other two parts holds. Both readings are shown.
 - id: fig4-pei-dominant
   statement: Of the nine state-distinct parameters only p_ei shows a clear trend with alpha blocking, so
     that alpha blocking can largely be attributed to an increase in the tonic excitatory input to
@@ -277,9 +293,10 @@ claims:
     made here; the paper's slopes pass it.
 - id: figb-unregularized
   statement: Without regularization the parameter responses are much more uncertain and show little
-    systematic scaling with the degree of alpha blocking, so that regularization is needed to see
-    which parameters matter.
-  source: Methods, Regularization of parameter differences, paragraph 1; S1 Appendix, Fig B
+    systematic scaling with the degree of alpha blocking, which makes it difficult to see whether
+    some parameters matter more than others.
+  source: Methods, Regularization of parameter differences, paragraph 1; S1 Appendix, Fig B and its
+    legend
   quote: A straightforward least-squares fit of EC/EO pairs resulted in parameter differences between
     states that showed little systematic scaling with the degree of alpha blocking
   criterion: Fits by [F] with lambda 0 and 0.1, responses by [R], slopes by [G]. The uncertainty is the
@@ -359,6 +376,7 @@ claims:
     tolerance: 0
   criterion: Fits by [F] at lambda 1e-5, 5e-5, 1e-4, 5e-4, 1e-3, 5e-3, 1e-2, 5e-2, 0.1, 0.5, 1, 5, 10,
     50, 100, 500, 1000, 5000 and 1e4 (README). The error is the first two terms of Eq 12. The
+    expected value is a point of this grid, so it has no tolerance. The
     regularized value at each lambda is the median over the 82 subjects of the error of the
     lowest-cost fit (ComputeRegularizedFittingErrors.m). The unregularized quantile is taken over
     all 82 x 100 kept fits (ComputeErrorStatistics.m); the Fig D legend can be read as the best fit
@@ -415,11 +433,54 @@ claims:
     distribution.
   criterion: No figure or number supports this sentence. The range of gamma_i in ref 33 is 0.01 to 0.5
     per ms (ref 33, Table 1), before the narrowing of Table 1 here, and the measure there is the
-    Kullback-Leibler divergence of the posterior, a kernel density of the best 100 of 1000 fits,
-    from the uniform prior. The fits are read as fits of each EO spectrum alone, as in ref 33. Open
+    Kullback-Leibler divergence of the posterior from the uniform prior, estimated for swarm fits
+    with a 10-bin histogram of the best 100 of 1000 fits (ref 33, Methods, Kullback-Leibler
+    divergence). The fits are read as fits of each EO spectrum alone, by least squares with no
+    penalty, as in ref 33 (Eq 19). Open
     points are whether eta was fitted, with readings (a) no, the 22-parameter model of ref 33, and
     (b) yes, the 23-parameter model; and how a detectable peak was defined, which neither paper
     says, with subjects 25 (alpha still pronounced) and 80 (alpha absent), so described in the Fig 1
     legend, as the only cases the paper names. Reproduced when, under both (a) and (b), the
     divergence for gamma_i is larger in subject 25 than in subject 80, and in subject 25 is the
-    largest of all the fitted parameters.
+    largest of the 22 parameters of ref 33, among which that study found gamma_i alone identifiable.
+    The divergence for eta, which was not in that study, is reported and not compared.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, S1 Appendix, S2, the journal's images of Figures 1 to 5, the Methods of
+    ref 33 and the code at the commit named above (no .mat file opened). All printed D_JS values,
+    slopes and errors match the figures.
+  - Opening comment, the swarm size and inertia of the code differ from ref 33, whose scheme the paper
+    says it uses (80 particles, fixed inertia weight); the disagreement was not named and is added. The
+    random factors in the velocity step are added to [F].
+  - fig2-good-fits, the statement says the fits are good but the criterion did not say how that part is
+    treated; it now says the paper gives no measure and that the share of bins is reported only.
+  - fig3-pei-distributions, the notebook takes n in the bandwidth from the parameter axis (32), not from
+    the 100 fits; noted. It affects the drawing only.
+  - fig4-no-response, the two-error rule was said to be supported by the paper's numbers, but gamma_e is
+    also 1.7 errors from zero and the paper does not list it as zero. Replaced by a limit on size, 10%
+    of the p_ei slope, which separates the paper's numbers as the paper does; two errors is a variant.
+  - fig4-pee-weak-trend, the statement said the trend is weaker than that of p_ei; the paper says weak.
+    Corrected. The criterion did not test "weak and not monotonic"; a comparison is added and marked as
+    a choice.
+  - figb-unregularized, the statement said regularization is needed to see which parameters matter; the
+    Fig B legend says only that it is difficult to observe. Corrected, and the legend added to source.
+  - figd-optimal-lambda, the reason for a tolerance of 0 was missing; added.
+  - gamma-i-identifiable-eyes-open, the criterion gave a kernel density for the divergence; ref 33 uses a
+    10-bin histogram for swarm fits and kernel densities for its Markov chain samples. Corrected. The
+    comparison is now with the 22 parameters of ref 33, since eta was not among them. The cost of ref
+    33 (Eq 19, no penalty) is named.
+  - Not settled, the paper gives no limits for "good", "generally", "essentially zero", "weak", "mostly
+    negligible" and "monotonically"; the limits in the criteria are choices made here and outcomes that
+    turn on them rest on an assumption.
+  - Not settled, preprocessing, detrending and what was done with a run longer than one minute are not
+    given in the paper, ref 33 or the code.
+  - Not settled, the number of seeds per lambda in Fig D is not stated; reading (a) is inferred from the
+    size of the deposited array.
+  - Not settled, gamma-i-identifiable-eyes-open rests on one sentence with no figure, and neither the fit
+    nor the definition of a detectable peak is described.
+  - Not given a claim, the remark that the input exponent eta is needed to fit some eyes-open spectra
+    (Introduction, Neural population model); it justifies a model choice and the paper shows no test.
