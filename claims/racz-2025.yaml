@@ -1,0 +1,480 @@
+# Claims for Racz et al. (2025), "Reduced temporal variability of cortical excitation/inhibition ratio
+# in schizophrenia", Schizophrenia 11, 20, doi:10.1038/s41537-025-00568-3, tested on Zenodo 14808296.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-27,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The published open access article as served by Europe PMC (PMC11836122, JATS XML
+# flattened), with main text, Table 1, legends and Methods, and its supplement
+# (41537_2025_568_MOESM1_ESM.docx, the IRASA theory and Figure S1). There is no PDF under paper/.
+# Figures 1, 3, 4 and S1 were viewed as the image files of those figures in the paper's own code
+# repository (figures/). A value or count read from an image is marked as such.
+#
+# Seen of the dataset: its title and its description on the archive. No file list, file or data.
+#
+# Dataset. The Data availability statement cites https://zenodo.org/records/14808296
+# (10.5281/zenodo.14808295), raw EEG with demographic and clinical information.
+#
+# Data the paper used. 38 patients with schizophrenia (SZ) and 39 healthy controls (HC) enrolled; 8 of
+# each excluded for low data quality, leaving 30 SZ and 31 HC. One resting-state recording each, eyes
+# closed, two minutes, 64-channel Neuroscan at 1000 Hz, 10-10 locations, linked mastoid reference.
+# Also age, sex, years in education, and for SZ illness duration, chlorpromazine (CPZ) equivalent dose
+# and PANSS total, general, negative and positive scores. One 30 s clean epoch per participant and 55
+# channels are analyzed.
+#
+# Code read. github.com/samuelracz/schizophrenia_EI_variability at commit
+# c8acc84f7ae4f00ec48b9f9df54ae05dbd317e3e (cited below as "code"). script_00_preproc_ec_mara.m is a
+# preprocessing template that says it is "not intended to be used as is"; script_01 runs IRASA;
+# script_02 the statistics; script_03 the figures; functions/ holds the helpers and the IRASA toolbox.
+# The channel labels in miscellaneous/ws_55ch_montage.mat were read, to turn the code's channel numbers
+# into names. The repository also holds the preprocessed 30 s EEG of the 61 participants (.edf and
+# .mat), a demographics table, saved correlations and miscellaneous/fnames_times_ec.mat. None of these
+# was opened.
+#
+# SHARED METHODS, cited in the criteria by letter.
+#
+# (S) Sample and epoch. The 61 participants of the final sample and the start and stop, in seconds, of
+#   each one's 30 s epoch. The Methods say the epoch was picked at random from the segments two
+#   investigators marked clean, so the text alone does not fix it; the README and script_00 say that the
+#   participants and epochs are listed in miscellaneous/fnames_times_ec.mat, and that list is followed.
+#   According to script_02, sch_002 to sch_050 are SZ and sch_101 to sch_333 are HC.
+#
+# (P) Preprocessing. Methods, EEG recording, quality control and pre-processing. Keep 55 channels (AF7,
+#   AF8, AFz, F1, F2, TP7, TP8, M1 and M2 removed; the list is in script_00). Downsample to 256 Hz,
+#   band-pass 0.5 to 100 Hz with a 4th order zero-phase Butterworth filter, notch at 50, 100 and 150 Hz,
+#   ICA, rejection of components by MARA with default settings, then common average reference.
+#   Details the Methods leave open.
+#   - Filter order. "4th order zero-phase" can mean (a) a 4th order design run forward and backward, or
+#     (b) a design whose forward and backward passes together give order 4. Neither the text nor the
+#     code settles it (script_00 uses EEGLAB's FIR filter and says the article did not). Both are run.
+#   - Notch filters. The code's stop bands are followed, 49.5 to 50.5 and 99.5 to 100.5 Hz. The 150 Hz
+#     notch lies above the 128 Hz Nyquist limit after downsampling and cannot act.
+#   - ICA algorithm. The code's is followed, extended Infomax (pop_runica, 'extended', 1). The random
+#     start is not given; use a fixed seed, and show whether other seeds change an outcome.
+#   - Order of steps. The template high-pass filters before downsampling; the Methods are followed.
+#   - EEGLAB is version 2020.0 in Code availability and 2021.0 in the template.
+#   The preprocessed EEG in the repository is the authors' own output of this step. The paper relies on
+#   it (Code availability), so it can be used, pinned to the commit, to tell a difference in
+#   preprocessing from a difference in the finding. Results from it are shown apart from those from the
+#   dataset's raw EEG.
+#
+# (I) Spectral slopes. Methods, Data analysis, with script_01 and functions/IRASA. The 30 s epoch is cut
+#   into 12 windows of 8 s in steps of 2 s. IRASA is run on each window and channel with h from 1.1 to
+#   2.6 in steps of 0.1 and frequency resolution 0.0625 Hz. From amri_sig_fractal.m, linear detrending,
+#   15 overlapping sub-segments of 1024 samples (the largest power of 2 within 90% of the window), a
+#   Hann taper, a 4096-point FFT, a low-pass filter before downsampling, the geometric mean of the
+#   spectra at h and 1/h, and the median over h. The slope beta is minus the slope of an ordinary least
+#   squares line of log fractal power on log frequency, over 1 to 4 Hz (beta_lo), 20 to 45 Hz (beta_hi)
+#   and 1 to 45 Hz (beta_bb). The code first interpolates log power onto points evenly spaced in log
+#   frequency (amri_sig_plawfit.m); the Methods do not mention it, so the code is followed, and the fit
+#   without interpolation is a variant. A larger beta is a steeper spectrum.
+#
+# (N) Networks. Methods, Data analysis, and Figure 2; channels from func_map_to_RSN.m.
+#   VN (12) P7 P8 PO7 PO5 PO3 POZ PO4 PO6 PO8 O1 OZ O2. SM (10) C5 C3 C1 CZ C2 C4 C6 CP1 CPZ CP2.
+#   DA (9) CP3 CP4 P5 P3 P1 PZ P2 P4 P6. VAL (12) F7 F8 FT7 FC5 FC1 FC2 FC6 FT8 T7 T8 CP5 CP6.
+#   FP (6) F5 F3 F4 F6 FC3 FC4. DMN (6) FP1 FPZ FP2 AF3 AF4 FZ.
+#   Beta is averaged over a network's channels in each window; then mu is the mean and sigma the
+#   standard deviation over the 12 windows (n - 1 in the denominator, the default of std in script_02).
+#
+# (G) Group tests. Methods, Statistical analysis, with func_pairwise_RSN_stat.m. If the Lilliefors test
+#   (alpha 0.05, the default in the code) rejects normality in either group, a two-sided Mann-Whitney U
+#   test, reported with medians; otherwise a two-sided two-sample t-test with pooled variance (59
+#   degrees of freedom), reported with means. HC comes first, so a positive statistic is HC above SZ.
+#
+# (F) FDR. Methods, Benjamini and Hochberg at 0.05. The family is the 6 networks, or the 55 channels, of
+#   one measure in one frequency range (script_02). The code (func_pairwise_FDR.m) stops at the first
+#   ordered p with p*N/rank of 0.05 or more, which can reject fewer tests than the Benjamini-Hochberg
+#   step-up procedure. The Methods' procedure is the main result and the code's is the variant.
+schema_version: 2
+paper: doi:10.1038/s41537-025-00568-3
+claims:
+- id: table1-groups-matched
+  statement: The 30 SZ patients and 31 HC participants of the final sample do not differ in age, in
+    the proportion of women and men, or in years of education.
+  source: Materials and methods, Participants and clinical measures, paragraph 1; Table 1
+  quote: There were no statistical differences between the two groups in terms of age, proportion of
+    female/male individuals or years spent in education.
+  statistics:
+  - about: sex, SZ against HC
+    test: chi-square test
+    statistic: chi2 = 0.1773
+    p: 0.6737
+    n: 30 SZ (11 F, 19 M) and 31 HC (13 F, 18 M)
+  - about: age, SZ against HC
+    test: two-sample t-test (named in the code; Table 1 gives t)
+    statistic: t = -0.0008
+    p: 0.9993
+    n: 30 SZ and 31 HC
+  - about: years in education, SZ against HC
+    test: Mann-Whitney U test (named in the code; Table 1 gives z)
+    statistic: z = 1.0439
+    p: 0.2965
+    n: 30 SZ and 31 HC
+  expected:
+  - quantity: women in the SZ group
+    value: 11
+    tolerance: 0
+  - quantity: women in the HC group
+    value: 13
+    tolerance: 0
+  - quantity: mean age, SZ
+    value: 33.07
+    tolerance: 3.31
+    unit: years
+  - quantity: mean age, HC
+    value: 33.06
+    tolerance: 3.31
+    unit: years
+  - quantity: median years in education, SZ
+    value: 16
+    tolerance: 1.6
+    unit: years
+  - quantity: median years in education, HC
+    value: 16
+    tolerance: 1.6
+    unit: years
+  criterion: A claim of absence, on the participants of (S). Sex by a chi-square test on the 2 by 2 table
+    without continuity correction (script_02), age and years in education by (G), each at p < 0.05
+    without correction, as Table 1 reports unadjusted p-values. Reproduced when none of the three is
+    significant and the expected values are met. Not reproduced when any is significant. The sex counts
+    are exact, so their tolerance is zero.
+- id: table1-clinical-characteristics
+  statement: The SZ group had a mean illness duration of 8.17 years, a mean CPZ equivalent dose of
+    394.16, and mean PANSS scores of 60.63 (total), 30.10 (general), 15.90 (negative) and 14.63
+    (positive).
+  source: Table 1
+  inferred: Numbers from Table 1; no sentence states them.
+  expected:
+  - quantity: mean illness duration
+    value: 8.17
+    tolerance: 0.82
+    unit: years
+  - quantity: mean CPZ equivalent dose
+    value: 394.16
+    tolerance: 39.4
+  - quantity: mean PANSS total score
+    value: 60.63
+    tolerance: 6.06
+  - quantity: mean PANSS general subscore
+    value: 30.1
+    tolerance: 3.01
+  - quantity: mean PANSS negative subscore
+    value: 15.9
+    tolerance: 1.59
+  - quantity: mean PANSS positive subscore
+    value: 14.63
+    tolerance: 1.46
+  criterion: Means over the 30 SZ patients of (S). The tolerance is 10% and not the standard deviation
+    Table 1 gives, which describes the spread between patients and not the uncertainty of the mean. The
+    standard deviations (8.57, 346.01, 17.74, 9.05, 5.70 and 5.12) are shown beside those found.
+- id: methods-rejected-components
+  statement: MARA removed on average 26.55 of the independent components per participant (about 48%),
+    24.94 in HC and 28.37 in SZ, with no difference between the groups.
+  source: Materials and methods, EEG recording, quality control and pre-processing, paragraph 2
+  quote: In the total study cohort, the average number of removed components was 26.55 ± 10.16 (~48.27%),
+    while 24.94 ± 10.78 for the HC and 28.37 ± 9.25 for the SZ groups individually. ... There was no
+    statistical difference between the number of rejected components between the HC and SZ groups
+  statistics:
+  - test: two-sample t-test
+    p: 0.1804
+    n: 31 HC and 30 SZ
+  expected:
+  - quantity: mean number of removed components, all participants
+    value: 26.55
+    tolerance: 2.66
+  - quantity: mean number of removed components, HC
+    value: 24.94
+    tolerance: 2.49
+  - quantity: mean number of removed components, SZ
+    value: 28.37
+    tolerance: 2.84
+  criterion: Components rejected by MARA in (P), out of 55 per participant, on the epochs of (S).
+    Reproduced when a two-sided two-sample t-test between the groups gives p of 0.05 or more and the
+    three means are within tolerance; partially reproduced when the test agrees and a mean does not; not
+    reproduced when the test is significant. The tolerance is 10%, as the stated spread is that between
+    participants. The rejections need MARA itself; another classifier does not test this claim.
+- id: fig1-representative-slopes
+  statement: In the group-averaged fractal spectra of both groups, the low- and high-range slopes are
+    roughly equal at F5, while at P3 the spectrum is steeper in the high range than in the low range.
+  source: Figure 1 and its legend
+  quote: In both groups low- and high-range slopes are roughly equal over F5 region, while the spectrum
+    appears steeper in high- compared to low-range over P3.
+  expected:
+  - quantity: beta_lo at F5, HC (printed in the Figure 1 image)
+    value: 1.26
+    tolerance: 0.126
+  - quantity: beta_hi at F5, HC (printed in the Figure 1 image)
+    value: 1.32
+    tolerance: 0.132
+  - quantity: beta_lo at P3, HC (printed in the Figure 1 image)
+    value: 0.91
+    tolerance: 0.091
+  - quantity: beta_hi at P3, HC (printed in the Figure 1 image)
+    value: 1.85
+    tolerance: 0.185
+  - quantity: beta_lo at F5, SZ (printed in the Figure 1 image)
+    value: 1.12
+    tolerance: 0.112
+  - quantity: beta_hi at F5, SZ (printed in the Figure 1 image)
+    value: 1.11
+    tolerance: 0.111
+  - quantity: beta_lo at P3, SZ (printed in the Figure 1 image)
+    value: 0.91
+    tolerance: 0.091
+  - quantity: beta_hi at P3, SZ (printed in the Figure 1 image)
+    value: 1.57
+    tolerance: 0.157
+  criterion: As func_plot_spectral_bimodality.m does. The fractal power spectra of (I) are averaged over
+    the 12 windows of each participant and then over the participants of a group, without log transform,
+    and one line is fitted to the log of that average in each range, without the interpolation of (I).
+    "Roughly equal" has no threshold in the paper; the test it applies to the same contrast per
+    channel is that of Figure 3, so it is used here. The pattern holds when, in both groups, that test
+    (criterion of fig3-bimodality-hc) is significant with beta_hi above beta_lo at P3 and not
+    significant at F5, as the asterisks of Figure 3 show. Reproduced when the pattern holds and the
+    eight slopes are within tolerance; partially reproduced when only the pattern holds.
+- id: fig3-bimodality-hc
+  statement: In HC, the time-averaged spectral slope is steeper in the high range (20 to 45 Hz) than in
+    the low range (1 to 4 Hz) at 36 of the 55 channels.
+  source: Results, Bimodality of power spectra; Figure 3, upper row
+  quote: Precisely, μ ( β hi ) was higher than μ ( β lo ) over 36 and 35 out of 55 cortical locations in
+    the HC and SZ groups, respectively.
+  expected:
+    quantity: channels with mu(beta_hi) significantly above mu(beta_lo), HC
+    value: 36
+    tolerance: 3.6
+    unit: channels of 55
+  criterion: Per channel, mu of beta_lo and beta_hi over the 12 windows of (I), compared over the 31 HC
+    with a two-sided paired t-test, or a Wilcoxon signed rank test when the Lilliefors test rejects
+    normality of either variable (Methods, Statistical analysis; func_pairwise_bimodal_stat.m tests the
+    two variables and not their difference). FDR as in (F) over the 55 channels. The sentence does not
+    say whether its count needs significance. The legend's asterisks mark significant channels, and
+    36 of them were counted in the upper right map of the Figure 3 image, so the count is of
+    channels significant after FDR with mu(beta_hi) above mu(beta_lo). The count of channels where
+    mu(beta_hi) is higher, whether significant or not, is shown as a variant.
+- id: fig3-bimodality-sz
+  statement: In SZ, the time-averaged spectral slope is steeper in the high range than in the low range
+    at 35 of the 55 channels.
+  source: Results, Bimodality of power spectra; Figure 3, lower row
+  quote: Precisely, μ ( β hi ) was higher than μ ( β lo ) over 36 and 35 out of 55 cortical locations in
+    the HC and SZ groups, respectively.
+  expected:
+    quantity: channels with mu(beta_hi) significantly above mu(beta_lo), SZ
+    value: 35
+    tolerance: 3.5
+    unit: channels of 55
+  criterion: As for fig3-bimodality-hc, over the 30 SZ patients. 35 asterisks were counted in the lower
+    right map of the Figure 3 image.
+- id: fig3-bimodality-topography
+  statement: The difference between the high- and low-range slopes is most prominent over
+    parieto-occipital and central regions, while spectra over temporal and frontal regions are closer to
+    unimodal.
+  source: Results, Bimodality of power spectra; Figure 3, right column
+  quote: This bimodality could be observed most prominently over parieto-occipital and central regions,
+    while EEG spectra over temporal-frontal brain regions were found ... unimodal
+  depends_on:
+  - fig3-bimodality-hc
+  - fig3-bimodality-sz
+  criterion: The paper reads this from the maps of Figure 3 and gives no test and no list of channels per
+    region. The measures are the figure's own, the channels significant in fig3-bimodality-hc and
+    fig3-bimodality-sz and the difference mu(beta_hi) - mu(beta_lo) of the group's mean (or
+    median, where the Wilcoxon test is used). Regions are read from the 10-10 labels, parieto-occipital
+    as the P, PO and O channels, central as the C and CP channels, and temporal-frontal as (a) the FP,
+    AF, F, FT and T channels or (b) the same with the FC channels. Reproduced when, in both groups and
+    under both readings, the fraction of significant channels and the average difference are
+    each higher in the parieto-occipital and in the central region than in the temporal-frontal region.
+    Partially reproduced when this holds for the parieto-occipital region only, or in one group only.
+- id: mean-slopes-no-group-difference
+  statement: The time-averaged spectral slopes do not differ between HC and SZ in the low or the high
+    frequency range after FDR adjustment.
+  source: Results, Reduced temporal variance of high-range spectral slope in Schizophrenia, paragraph 1
+  quote: We did not find any differences between HC and SZ in the mean spectral slopes in either frequency
+    regimes following FDR-adjustment
+  criterion: A claim of absence. mu(beta_lo) and mu(beta_hi) of the 6 networks (I, N), tested by (G) with
+    FDR (F). Reproduced when no network differs in either range at an adjusted p below 0.05; not
+    reproduced when any does. The network level is the paper's, as the Methods define the participants'
+    indices "RSN-wise". script_02 runs the same test on the 55 channels and calls it exploratory; it
+    is shown as a variant. Group values, statistics and unadjusted p-values are given for all.
+- id: broadband-no-group-difference
+  statement: The slope fitted over the whole 1 to 45 Hz range does not differ between HC and SZ.
+  source: Results, Reduced temporal variance of high-range spectral slope in Schizophrenia, paragraph 1
+  quote: Note that also no significant between-group differences were found for β bb at all.
+  criterion: A claim of absence. mu(beta_bb) and sigma(beta_bb) of the 6 networks (I, N), tested by (G)
+    with FDR (F). Reproduced when no network differs in either measure at an adjusted p below 0.05; not
+    reproduced when any does. "At all" could mean before adjustment too, but the Methods adjust all
+    variables, so the adjusted test decides and the unadjusted p-values are shown. The 55-channel test
+    is a variant, as for mean-slopes-no-group-difference.
+- id: fig4-da-variability-reduced
+  statement: The temporal variability of the high-range slope, sigma(beta_hi), is lower in SZ than in HC in
+    the dorsal attention network, the one network where the difference is significant after FDR
+    adjustment.
+  source: Results, Reduced temporal variance of high-range spectral slope in Schizophrenia, paragraph 1;
+    Figure 4, lower panel
+  quote: RSN-wise statistical analysis confirmed significantly lower σ ( β hi ) in SZ in the DA network
+    (mean 0.1264 vs. 0.0955, t 59 = 2.7353, p = 0.0082)
+  statistics:
+  - test: two-sample t-test
+    statistic: t(59) = 2.7353
+    p: 0.0082
+    n: 31 HC and 30 SZ
+  expected:
+  - quantity: mean sigma(beta_hi) in DA, HC
+    value: 0.1264
+    tolerance: 0.0126
+  - quantity: mean sigma(beta_hi) in DA, SZ
+    value: 0.0955
+    tolerance: 0.0096
+  criterion: sigma(beta_hi) of the DA network (I, N), HC against SZ by (G), with FDR (F) over the 6
+    networks. The printed p is unadjusted; significance is judged on the adjusted one, as in the
+    Figure 4 legend. Reproduced when SZ is lower with an adjusted p below 0.05 and both means are
+    within tolerance. Partially reproduced when SZ is significantly lower after adjustment but a mean is
+    out of tolerance, or when SZ is lower with only the unadjusted p below 0.05. Otherwise not
+    reproduced. Whether DA is the only significant network is judged in the claims on the others.
+- id: fig4-vn-tendency
+  statement: In the visual network sigma(beta_hi) tends to be lower in SZ than in HC, a difference that
+    does not survive FDR adjustment.
+  source: Results, Reduced temporal variance of high-range spectral slope in Schizophrenia, paragraph 1;
+    Figure 4, lower panel
+  quote: this difference was exhibited as a tendency for VN (mean 0.1299 vs. 0.1004, t 59 = 2.3317, p =
+    0.0232, non-significant after FDR-adjustment)
+  statistics:
+  - test: two-sample t-test
+    statistic: t(59) = 2.3317
+    p: 0.0232
+    n: 31 HC and 30 SZ
+  expected:
+  - quantity: mean sigma(beta_hi) in VN, HC
+    value: 0.1299
+    tolerance: 0.013
+  - quantity: mean sigma(beta_hi) in VN, SZ
+    value: 0.1004
+    tolerance: 0.01
+  criterion: As for fig4-da-variability-reduced, in VN. The tendency is a difference with an unadjusted p
+    below 0.05 and an adjusted p of 0.05 or more (Figure 4 legend, dotted lines). Reproduced when SZ is
+    lower with such a p and both means are within tolerance; partially reproduced when SZ is lower with
+    an unadjusted p below 0.05 but a mean is out of tolerance or the difference also survives
+    adjustment; otherwise not reproduced.
+- id: fig4-sm-tendency
+  statement: In the somatomotor network sigma(beta_hi) tends to be lower in SZ than in HC, a difference
+    that does not survive FDR adjustment.
+  source: Results, Reduced temporal variance of high-range spectral slope in Schizophrenia, paragraph 1;
+    Figure 4, lower panel
+  quote: and SM(median 0.0947 vs. 0.0728, Z = 2.0557, p = 0.0398, non-significant after FDR-adjustment)
+  statistics:
+  - test: Mann-Whitney U test
+    statistic: Z = 2.0557
+    p: 0.0398
+    n: 31 HC and 30 SZ
+  expected:
+  - quantity: median sigma(beta_hi) in SM, HC
+    value: 0.0947
+    tolerance: 0.0095
+  - quantity: median sigma(beta_hi) in SM, SZ
+    value: 0.0728
+    tolerance: 0.0073
+  criterion: As for fig4-vn-tendency, in SM, with medians. If the Lilliefors test selects the t-test here,
+    the Mann-Whitney test the paper reports is shown too.
+- id: fig4-val-fp-dmn-not-significant
+  statement: In the combined ventral attention and limbic, the frontoparietal and the default mode
+    networks sigma(beta_hi) is also lower in SZ than in HC, but not significantly.
+  source: Results, Reduced temporal variance of high-range spectral slope in Schizophrenia, paragraph 1;
+    Figure 4, lower panel
+  quote: The same pattern was also exhibited by the rest of the RSNs, namely, VAL (median 0.1047 vs. 0.0864,
+    Z = 1.5797, p = 0.1142, non-significant), FP (mean 0.1297 vs. 0.1064, t 59 = 1.6672, p = 0.1008,
+    non-significant) and DMN (mean 0.1398 vs. 0.1134, t 59 = 1.9373, p = 0.0575, non-significant),
+    although not reaching statistical significance.
+  statistics:
+  - about: VAL, HC against SZ
+    test: Mann-Whitney U test
+    statistic: Z = 1.5797
+    p: 0.1142
+    n: 31 HC and 30 SZ
+  - about: FP, HC against SZ
+    test: two-sample t-test
+    statistic: t(59) = 1.6672
+    p: 0.1008
+    n: 31 HC and 30 SZ
+  - about: DMN, HC against SZ
+    test: two-sample t-test
+    statistic: t(59) = 1.9373
+    p: 0.0575
+    n: 31 HC and 30 SZ
+  expected:
+  - quantity: median sigma(beta_hi) in VAL, HC
+    value: 0.1047
+    tolerance: 0.0105
+  - quantity: median sigma(beta_hi) in VAL, SZ
+    value: 0.0864
+    tolerance: 0.0086
+  - quantity: mean sigma(beta_hi) in FP, HC
+    value: 0.1297
+    tolerance: 0.013
+  - quantity: mean sigma(beta_hi) in FP, SZ
+    value: 0.1064
+    tolerance: 0.0106
+  - quantity: mean sigma(beta_hi) in DMN, HC
+    value: 0.1398
+    tolerance: 0.014
+  - quantity: mean sigma(beta_hi) in DMN, SZ
+    value: 0.1134
+    tolerance: 0.0113
+  criterion: As for fig4-da-variability-reduced, in VAL, FP and DMN. Reproduced when, in all three, SZ is
+    lower, the test selected by (G) gives an unadjusted p of 0.05 or more, and the values are within
+    tolerance. Partially reproduced when SZ is lower and not significant in all three but a value is out
+    of tolerance. Not reproduced when SZ is not lower in one of them, or one differs significantly.
+- id: fig4-topography
+  statement: Across the scalp sigma(beta_hi) is generally lower in SZ than in HC, most clearly over the
+    parieto-occipital cortex and with another cluster over the left frontal lobe.
+  source: Results, Reduced temporal variance of high-range spectral slope in Schizophrenia, paragraph 1;
+    Figure 4, upper panels
+  quote: However, in terms of temporal variability, σ ( β hi ) was found generally reduced in the SZ
+    population (Fig. 4 ). This difference was most apparent over the parieto-occipital cortex, with
+    another cluster over the left frontal lobe.
+  criterion: The paper reads this from the two maps and gives no test and no list of channels. The measure
+    is the maps' own (func_plot_slope_variances.m), sigma(beta_hi) per channel (I), as the group mean, or
+    the group median where (G) selects the Mann-Whitney test, and here its difference HC - SZ.
+    Regions are read from the 10-10 labels, parieto-occipital as the P, PO and O channels, and left
+    frontal as (a) FP1, AF3, F7, F5 and F3 or (b) the same with FC5, FC3 and FC1. Reproduced when the
+    difference is positive at more than half of the 55 channels, and its average over the
+    parieto-occipital channels, and over the left frontal channels under both readings, is higher than
+    over the channels in neither region. Partially reproduced when the first part holds and only one of
+    the two regions stands out. The channel-wise tests with FDR (script_02, which calls them exploratory;
+    not marked in Figure 4) are shown.
+- id: figs1-low-range-variability-no-difference
+  statement: The temporal variability of the low-range slope, sigma(beta_lo), does not differ between HC and
+    SZ.
+  source: Results, Reduced temporal variance of high-range spectral slope in Schizophrenia, paragraph 1;
+    Supplementary Figure S1
+  quote: In comparison, no significant between-group differences were identified for β lo either in terms of
+    mean or temporal variability (see Supplementary Fig. S1 for the latter).
+  criterion: A claim of absence. sigma(beta_lo) of the 6 networks (I, N), tested by (G) with FDR (F).
+    Reproduced when no network differs at an adjusted p below 0.05; not reproduced when any does. Group
+    values, statistics and unadjusted p-values are given, and the 55-channel test is a variant. The mean
+    of beta_lo, which the sentence also names, is judged in mean-slopes-no-group-difference.
+- id: fig5-da-variability-panss-positive
+  statement: In SZ, sigma(beta_hi) in the dorsal attention network is negatively correlated with the
+    positive PANSS score after adjusting both for age, sex, education, illness duration and CPZ dose.
+  source: Results, Correlations with clinical symptom scores; Figure 5
+  quote: An anticorrelated relationship between σ ( β hi ) of DA and positive PANSS scores could be
+    identified; however, assumptions of OLS regression were not satisfied (normality of the residuals in
+    particular) and thus we characterized this relationship via Spearman correlation coefficient ( r =
+    –0.3989, p = 0.0298) after adjusting for confounding variables (Fig. 5 ).
+  statistics:
+  - test: Spearman correlation
+    statistic: r = -0.3989
+    p: 0.0298
+    corrected: none (stated as exploratory)
+    n: 30 SZ
+  depends_on:
+  - fig4-da-variability-reduced
+  expected:
+    quantity: Spearman correlation of adjusted sigma(beta_hi) in DA with adjusted positive PANSS score
+    value: -0.3989
+    tolerance: 0.0399
+  criterion: Over the 30 SZ patients. sigma(beta_hi) in DA (I, N) and the positive PANSS score are each
+    regressed on age, sex, years in education, illness duration and CPZ dose, with an intercept, in one
+    multiple linear regression each, and the raw residuals are correlated (Methods, Statistical analysis;
+    func_corr_RSN_PANSS.m), two-sided, without correction. The Spearman coefficient the paper reports
+    decides. The code selects Spearman when the Lilliefors test rejects normality of either set of
+    residuals and Pearson otherwise; the result of that rule and the Pearson coefficient are shown.
+    Reproduced when the coefficient is within tolerance with p < 0.05; partially reproduced when it is
+    negative with p < 0.05 but out of tolerance; otherwise not reproduced. The test is run whether or not
+    the DA group difference is found, as the paper names the network.
