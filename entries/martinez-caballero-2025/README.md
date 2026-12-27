@@ -14,7 +14,7 @@ female mice with or without voluntary wheel running (VWR) and vicarious intermit
 | fig2b-visd-shortens-dip-latency | Reproduced (rests on an assumption) |
 | fig2b-exercise-prevents-dip-latency-effect | Reproduced (rests on an assumption) |
 | fig2c-fewer-dips-exercise-stress | Reproduced |
-| dip-frequency-anova-no-effect | Reproduced |
+| dip-frequency-anova-no-effect | Reproduced (rests on an assumption) |
 | fig2d-grooming-frequency-main-effects | Reproduced |
 | fig2d-visd-or-running-alone-reduce-grooming | Reproduced (rests on an assumption) |
 | fig2d-exercise-prevents-grooming-reduction | Reproduced |
@@ -34,10 +34,12 @@ female mice with or without voluntary wheel running (VWR) and vicarious intermit
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The outcomes marked as resting on an assumption depend on how many comparisons the paper's Bonferroni
-tests correct for, which the paper does not say.
+Seven outcomes rest on an assumption. Six depend on how many comparisons the paper's Bonferroni tests
+correct for, which the paper does not say; under the family assumed, their p-values are in effect
+uncorrected. The seventh, `dip-frequency-anova-no-effect`, depends on Type III sums of squares, the
+default of SPSS, which the paper does not name.
 
-Checks made on the data: group sizes against the paper, derived columns against their parts, ranges
+Checks made on the data: group codes against the readme, group sizes against the paper, derived columns against their parts, ranges
 against the length of each test, repeated rows, and every F value the paper prints for these measures
 against the F from the table. All of these passed. The problems found are in the attempt record,
 [`attempts/martinez-caballero-2025-01.yaml`](../../attempts/martinez-caballero-2025-01.yaml).

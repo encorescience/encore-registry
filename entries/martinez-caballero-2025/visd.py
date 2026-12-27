@@ -15,6 +15,8 @@ Sources of the choices made here:
 import hashlib
 import io
 import itertools
+import re
+import zipfile
 
 import fsspec
 import numpy as np
@@ -38,6 +40,12 @@ def read(key):
     if hashlib.md5(raw).hexdigest() != MD5[key]:
         raise ValueError(f"{key} does not have the MD5 the record gives")
     return raw
+
+
+def readme():
+    """The text of readme.odt, one line per paragraph."""
+    odt = zipfile.ZipFile(io.BytesIO(read("readme.odt"))).read("content.xml").decode()
+    return re.sub(r"<[^>]+>", " ", re.sub(r"</text:(p|h)>", "\n", odt))
 
 
 def load():
@@ -113,7 +121,7 @@ def marginal(d, y):
 def posthoc(d, y):
     """Every pair with the ANOVA's pooled error (M3). p_a is for a comparison within a level of the
     other factor (reading a), and is empty for the two pairs that cross both factors. p_b is
-    multiplied by the six pairs (reading b)."""
+    multiplied by the six pairs (reading b). p_raw has no correction, for every pair."""
     g = describe(d, y)
     dfe = int(g["count"].sum()) - 4
     mse = float(((g["count"] - 1) * g["std"] ** 2).sum() / dfe)
@@ -124,7 +132,7 @@ def posthoc(d, y):
         p = 2 * stats.t.sf(abs(t), dfe)
         simple = (a.split("+")[0] == b.split("+")[0]) or (a.split("+")[1] == b.split("+")[1])
         rows.append({"pair": f"{b} - {a}", "diff": diff, "t": t, "p_a": p if simple else np.nan,
-                     "p_b": min(1.0, 6 * p)})
+                     "p_b": min(1.0, 6 * p), "p_raw": p})
     return pd.DataFrame(rows).set_index("pair")
 
 
@@ -198,15 +206,16 @@ def pair_p(ph, pair, family):
     return ph.p_b[pair] if family == "b" or np.isnan(pa) else pa
 
 
-def cpp_table(d, screened=False):
-    """The mice in the CPP analysis: all with both values, or without |z| at or above 2 (reading b)."""
+def cpp_table(d, screened=False, by_group=True):
+    """The mice in the CPP analysis: all with both values, or without |z| at or above 2 (reading b),
+    with z within the group as that reading says, or over all mice (by_group=False)."""
     if screened:
-        a, b = screen(d, "PREC"), screen(d, "POSTC")
+        a, b = screen(d, "PREC", by_group), screen(d, "POSTC", by_group)
         d = d.assign(PREC=a.PREC, POSTC=b.POSTC)
     return d.dropna(subset=["PREC", "POSTC"])
 
 
-def judge(d, family="a", ss=3, cpp_screened=False):
+def judge(d, family="a", ss=3, cpp_screened=False, cpp_by_group=True):
     """The outcome of every testable claim, by its criterion, under one set of readings."""
     out = {}
     r, p_, n = "reproduced", "partially_reproduced", "not_reproduced"
@@ -281,7 +290,7 @@ def judge(d, family="a", ss=3, cpp_screened=False):
     out["figs1-social-interaction-no-effect"] = n if (anova(d, "ISI", ss).p < 0.05).any() else r
 
     # the CPP criteria name Type III sums of squares, so `ss` does not apply to them
-    table, simple = cpp(cpp_table(d, cpp_screened))
+    table, simple = cpp(cpp_table(d, cpp_screened, cpp_by_group))
     days = _sig(table.p["Days"]) and simple.change.mean() > 0
     others = (table.p.drop("Days") < 0.05).any()
     out["fig3-cpp-days-effect"] = n if not days else p_ if others else r
