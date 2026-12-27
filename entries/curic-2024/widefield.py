@@ -28,6 +28,7 @@ import zlib
 import hashlib
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
+import aiohttp
 import fsspec
 import numba as nb
 import numpy as np
@@ -74,9 +75,7 @@ def read_range(url, start, end, pool, chunk=2**24):
 
 
 def read_small(name, url=FILES, md5=MD5):
-    b = fsspec.open(url.format(name.replace("=", "%3D")), block_size=2**20).open().read()
-    assert hashlib.md5(b).hexdigest() == md5[name], f"MD5 of {name} differs from the record's"
-    return b
+    return fetch(url.format(name.replace("=", "%3D")), md5[name])
 
 
 def record():
@@ -84,11 +83,17 @@ def record():
     return json.loads(fetch(f"https://zenodo.org/api/records/{RECORD}"))
 
 
-def zip_index():
+def zip_index(tries=6):
     """The zip's members (from its central directory, read in place)."""
-    with fsspec.open(FILES.format("data.zip"), block_size=2**20) as f:
-        return {int(i.filename.split("recid=")[1].split("/")[0]): i
-                for i in zipfile.ZipFile(f).infolist() if i.filename.endswith("deconved.mat")}
+    for k in range(tries):
+        try:
+            with fsspec.open(FILES.format("data.zip"), block_size=2**20) as f:
+                return {int(i.filename.split("recid=")[1].split("/")[0]): i
+                        for i in zipfile.ZipFile(f).infolist() if i.filename.endswith("deconved.mat")}
+        except (OSError, aiohttp.ClientError):          # the archive answers 504 at times
+            if k == tries - 1:
+                raise
+            time.sleep(5 * (k + 1))
 
 
 def read_member(info, pool):
@@ -644,9 +649,13 @@ CORNER = (13, 5)     # where the 107 x 54 field of view sits in the code's 128 x
 def fetch(url, md5=None, tries=6):
     """A whole small file; an HTTP error or a changed file is an error."""
     for k in range(tries):
-        r = requests.get(url, timeout=300)
-        if r.status_code not in (429, 500, 502, 503, 504):
-            break
+        try:
+            r = requests.get(url, timeout=300)
+            if r.status_code not in (429, 500, 502, 503, 504) or k == tries - 1:
+                break
+        except requests.RequestException:
+            if k == tries - 1:
+                raise
         time.sleep(5 * (k + 1))
     r.raise_for_status()
     assert md5 is None or hashlib.md5(r.content).hexdigest() == md5, f"{url} has changed"
@@ -800,3 +809,32 @@ def heart_rate(traces, window=10.0):
         k = (f >= 4) & (f <= 15)
         rates.append(f[k][S[k].argmax(0)] * 60)
     return 60 / np.concatenate(beats).mean(), np.concatenate(rates)
+
+
+def heart_rate_wavelet(traces, difference=False, voices=10):
+    """Heart rate (beats per minute) by a continuous wavelet transform, the check S4 names (M10). S4 gives no
+    settings, so those of MATLAB's cwt are used: the analytic Morse wavelet with symmetry 3 and time-bandwidth
+    product 60, the same peak gain at every scale, 10 voices per octave. The mean trace is filtered at 4 to
+    15 Hz as for peak detection, and the rate at a frame is the frequency of the largest coefficient between
+    4 and 15 Hz. difference: the trace is differenced twice first, as in heart_rate (b).
+    Returns the mean and the median over frames."""
+    gamma, beta = 3.0, 20.0                                 # time-bandwidth product = gamma * beta
+    peak = (beta / gamma) ** (1 / gamma)                    # where the wavelet's spectrum w**beta * exp(-w**gamma) is largest
+    freqs = 4 * 2 ** np.arange(0, np.log2(15 / 4) + 1e-9, 1 / voices)
+    sos = scipy.signal.butter(4, (4, 15), "bandpass", fs=FS, output="sos")
+    rates = []
+    for s in traces:
+        y = np.diff(s, n=2) if difference else s
+        y = scipy.signal.sosfiltfilt(sos, y - y.mean())
+        m = len(y)
+        z = np.r_[y[::-1], y, y[::-1]]                      # reflected at the ends, as cwt does
+        F, w = np.fft.fft(z), 2 * np.pi * np.fft.fftfreq(len(z))
+        best, at = np.zeros(m), np.zeros(m)
+        for f in freqs:
+            u = np.maximum(w, 0) / (2 * np.pi * f / FS)
+            gain = np.where(u > 0, 2 * np.exp(beta * np.log(np.where(u > 0, u, 1)) - peak ** gamma * (u ** gamma - 1)), 0)
+            a = np.abs(np.fft.ifft(F * gain))[m:2 * m]
+            at, best = np.where(a > best, f, at), np.maximum(a, best)
+        rates.append(at * 60)
+    rates = np.concatenate(rates)
+    return float(rates.mean()), float(np.median(rates))

@@ -75,10 +75,11 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 - Claims on the paper's avalanches use the lists the authors deposited, not avalanches found again. The other claims use the deconvolved trace of one hemisphere in place of the filtered signal of two. The paper supports that exchange for avalanche sizes and durations in quiet wakefulness only (S7). Failures of the claims on partial correlation, E/I balance, box scaling and initiation maps may come from it and are not evidence against the paper.
 - Avalanche events on the deconvolved trace are frames where it rises, the rule of the deposit's sample code. The choice decides some outcomes. Under the literal rule of the Methods, the trace above its mean plus 1 SD, figs11-nearest-neighbour and isoflurane-larger-radius-no-change are reproduced in full, and the Gini coefficient of quiet wakefulness falls out of tolerance (fig4-qw-initiation-regions).
 - The largest power-law domain is the widest in Smax/Smin, with KS p-values as the code's function gives them.
-- The KS distance is taken for S from 0.0005 to 1. The paper does not state its domain, and this one gives the distances of the drug recordings in its Source Data file.
+- The KS distance is taken for S from 0.0005 to 1. The paper does not state its domain, and this one gives the distances of the drug recordings in its Source Data file. It is not among the readings the claims file lists. Under those, fig2d-lowdose-ks-distance would be reproduced in part at most.
 - Gamma is fitted to avalanches chosen by size alone, as S2 has it and as a reader amended the claims file to say. The demonstration code also cuts on duration, and with that cut the gammas fall below Table 1. The errors in the scaling relation are assumed. No single reading of them gives the paper's counts for all four claims on it.
-- The partial correlation uses a plain matrix inverse and the distance bins of the Source Data. The paper does not give its estimator, and no estimator tried gives its curve. With a regularised inverse the zero crossing of quiet wakefulness is within tolerance.
-- The heart rate is estimated from the deconvolved traces with a spectral method in place of peak detection on raw fluorescence. It agrees with the published rate of the same recording (r = 0.93).
+- The partial correlation uses a plain matrix inverse and the distance bins of the Source Data. The paper does not give its estimator, and no estimator tried gives its curve. With a regularised inverse the zero crossing of quiet wakefulness is within tolerance, and the partial correlation at the shortest distance is not lowered under ketamine 100 mg/kg and pentobarbital 80 mg/kg.
+- Initiation maps are averaged with the number of initiating points as weights, as the Methods say. The legend of Figure 4 says the number of avalanches, and with that weighting no part of fig4-isoflurane-maps holds.
+- The heart rate is estimated from the deconvolved traces with a spectral method of this attempt in place of the paper's peak detection and wavelet transform on raw fluorescence. It agrees with the published rate of the same recording (r = 0.93, and 0.82 within conditions). The paper's two methods do not find the heartbeat on the deconvolved traces, and with them heart-rate-differs-by-dose would not be reproduced in full.
 - The awake-like recordings are those the depositors flag. The dynamics behind the flags could not be tested.
 
 ## The dataset
@@ -92,14 +93,15 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 - The Results say that only low-dose pentobarbital differs from quiet wakefulness in KS distance (p = 0.002). On the distances in the paper's Source Data the rank-sum test gives p = 0.34 for pentobarbital and 0.005 for ketamine.
 
-Checks that passed. The recordings per condition match the README and, but for ketamine 100 mg/kg, the
-paper. All segments are longer than 500 frames. No recording is deposited twice. The pixels are the left
+Checks that passed. The recordings per condition match the paper but for ketamine 100 mg/kg, and the number
+of awake-like flags matches the dataset's README, which gives no other counts. All segments are longer than
+500 frames. No recording is deposited twice. The pixels are the left
 hemisphere of the mask in the paper's code. The segment lengths of the companion's sample recording
 match recording 2.
 
 The attempt record, with the reasons and the differences for each claim, is
 [`attempts/curic-2024-01.yaml`](../../attempts/curic-2024-01.yaml).
 
-- `reproduce_curic_2024.ipynb`: the analysis. It takes about 49 minutes, most of it reading the data.
+- `reproduce_curic_2024.ipynb`: the analysis. It takes about 50 minutes, most of it reading the data.
 - `widefield.py`: reading both records, avalanches on a grid of pixels, partial correlation, box scaling, phase space, functional E/I, heart rate, atlas placement, initiation maps and the reader of the Source Data file.
 - `avstats.py`: power-law fits of sizes and durations, the scaling relation, KS distances, group tests and the bootstrap against other distributions.
